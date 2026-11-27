@@ -204,6 +204,20 @@
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/securing_access-keys.html",
       "publisher": "AWS",
       "used_for": "Holder has the same access as the owner, different keys per application, network conditions, mobile apps, AKIA and ASIA meaning"
+    },
+    {
+      "id": "S90",
+      "title": "Amazon Bedrock API Reference: InvokeModel (Errors)",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html",
+      "publisher": "AWS",
+      "used_for": "Error name AccessDeniedException (HTTP 403)"
+    },
+    {
+      "id": "S91",
+      "title": "AWS managed policy: AWSCompromisedKeyQuarantineV3",
+      "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html",
+      "publisher": "AWS",
+      "used_for": "Newer quarantine policy version; denies bedrock:InvokeModel and related actions"
     }
   ],
   "claims": [
@@ -317,7 +331,7 @@
     },
     {
       "where": "lesson:s4",
-      "claim": "The access check was InvokeModel with max_tokens_to_sample set to -1, producing ValidationException; without access the error would be AccessDenied; errorMessage max_tokens_to_sample: range: 1..1,000,000.",
+      "claim": "The access check was InvokeModel with max_tokens_to_sample set to -1, producing ValidationException; without access the error would be AccessDeniedException; errorMessage max_tokens_to_sample: range: 1..1,000,000.",
       "source": "S1",
       "locator": "InvokeModel section and example log"
     },
@@ -440,6 +454,18 @@
       "claim": "CloudTrail values for the access-check record: eventSource bedrock.amazonaws.com, errorCode ValidationException, errorMessage text, modelId anthropic.claude-v2, readOnly true.",
       "source": "S1",
       "locator": "CloudTrail example (InvokeModel)"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Bedrock InvokeModel and Converse return AccessDeniedException when the caller lacks permission",
+      "source": "S90",
+      "locator": "Errors section"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AWSCompromisedKeyQuarantineV3 exists and denies bedrock:InvokeModel, InvokeModelWithResponseStream, CreateModelInvocationJob and PutFoundationModelEntitlement",
+      "source": "S91",
+      "locator": "Policy document"
     }
   ],
   "log_fields": [
@@ -673,7 +699,7 @@
     {
       "q": "lesson:q4",
       "taught_in": "lesson:s4",
-      "support": "A ValidationException on such a call proves the key may invoke the model, because a key without permission would get AccessDenied instead."
+      "support": "A ValidationException on such a call proves the key may invoke the model, because a key without permission would get AccessDeniedException"
     },
     {
       "q": "lesson:q5",
@@ -718,7 +744,7 @@
     {
       "q": "room:aikey-la2#1",
       "taught_in": "room:aikey-r2",
-      "support": "A ValidationException on a deliberately invalid request shows the key is allowed to invoke the model, because a key without permission gets AccessDenied."
+      "support": "A ValidationException on a deliberately invalid request shows the key is allowed to invoke the model, because a key without permission gets AccessDeniedException."
     },
     {
       "q": "room:aikey-la2#2",

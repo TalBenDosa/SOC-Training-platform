@@ -148,6 +148,20 @@
       "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview",
       "publisher": "Microsoft Learn (Purview Audit)",
       "used_for": "180-day retention in Audit (Standard), one-year default in Audit (Premium) for the AzureActiveDirectory, Exchange, OneDrive and SharePoint workloads"
+    },
+    {
+      "id": "S90",
+      "title": "Azure Monitor table reference: CopilotActivity",
+      "url": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/copilotactivity",
+      "publisher": "Microsoft Learn",
+      "used_for": "RecordType is a normalized record type name"
+    },
+    {
+      "id": "S91",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "Record type 261 is CopilotInteraction"
     }
   ],
   "claims": [
@@ -402,6 +416,18 @@
       "claim": "Sensitivity labels have a priority order defined by compliance admins, and a higher priority number usually denotes higher sensitivity",
       "source": "S11",
       "locator": "Sensitivity labels and AI interactions, AI app-specific information"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CopilotActivity.RecordType holds a name such as CopilotInteraction",
+      "source": "S90",
+      "locator": "RecordType column description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The Management Activity API lists record type 261 as CopilotInteraction",
+      "source": "S91",
+      "locator": "AuditLogRecordType table"
     }
   ],
   "log_fields": [
