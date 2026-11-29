@@ -150,6 +150,7 @@ const SM = "google.cloud.secretmanager.v1.SecretManagerService";
 const UA_SM = "gl-python/3.12.4 grpc/1.66.2 gax/2.21.0 gapic/2.21.1,gzip(gfe)";
 const UA_GO = "gcloud-golang-storage/1.43.0 gl-go/1.22.7 gccl/1.43.0,gzip(gfe)";
 const UA_CURL = "curl/8.5.0,gzip(gfe)";
+const UA_CONSOLE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36,gzip(gfe)";
 const TERRAFORM = "Terraform/1.9.8 (+https://www.terraform.io) Terraform-Plugin-SDK/2.33.0 terraform-provider-google/6.10.0,gzip(gfe)";
 type Tag = { severity: Severity; mitre?: string; tactic?: string; description: string; detect?: boolean };
 const listSecrets = (id: string, ts: string, c: Common, o: Tag & { items: number }) =>
@@ -223,6 +224,68 @@ function oldSecretVersionEnabled(): TelemetryEvent[] {
   ], "inc:s7:old-version");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// 3. cloud-gcp-broad-binding-used
+// ══════════════════════════════════════════════════════════════════════════════
+const bindingAdd = (role: string, member: string) => ({
+  "gcp.audit.service_data.policy_delta.binding_deltas[0].action": "ADD",
+  "gcp.audit.service_data.policy_delta.binding_deltas[0].role": role,
+  "gcp.audit.service_data.policy_delta.binding_deltas[0].member": member,
+});
+
+function editorForAgencyAccount(): TelemetryEvent[] {
+  const T = at("2026-11-30T03:15:00Z");
+  const admin = "n.shapiro@rocketstack.io";
+  const agency = "m.ortega@brightlane-media.example", agencyOffice = "198.51.100.77", atk = "203.0.113.48";
+  const usual: Common = { principal: agency, ip: agencyOffice, ua: UA_CONSOLE, person: false };
+  const out: Common = { principal: agency, ip: atk, ua: UA_CONSOLE, person: false };
+  const sync = sa("svc-campaign-sync"), keyHex = "6a0f3d92c7e41b58a2d9064f1c7e83b5d0a29c46";
+  return withIncident([
+    benign(g({ id: "d7t01", ts: T(-20200), principal: admin, ip: OFFICE, service: "storage.googleapis.com", method: "storage.setIamPermissions", resource: bucketOf("rs-campaign-assets"), resourceType: "gcs_bucket",
+      permission: "storage.buckets.setIamPolicy", ua: gcloud("storage.buckets.add-iam-policy-binding", "4b7d19e0", "MACOSX"), severity: "medium", extra: bindingAdd("roles/storage.objectAdmin", `user:${agency}`),
+      description: `${admin} set the IAM policy of the bucket rs-campaign-assets from the office: roles/storage.objectAdmin added for user:${agency}.` }),
+      "The agency's access as the contract defines it (change CHG0072455): one bucket, the one the agency uploads campaign material to, granted from the office."),
+    g({ id: "d7t02", ts: T(-20160), principal: admin, ip: OFFICE, service: "cloudresourcemanager.googleapis.com", method: "SetIamPolicy", resource: proj, resourceType: "project",
+      permission: "resourcemanager.projects.setIamPolicy", ua: gcloud("projects.add-iam-policy-binding", "e30c5a87", "MACOSX"), severity: "high", extra: bindingAdd("roles/editor", `user:${agency}`),
+      description: `${admin} set the IAM policy of the production project from the office: roles/editor added for user:${agency}.` }),
+    benign(g({ id: "d7t03", ts: T(-1500), ...usual, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-campaign-assets")}/objects/2026-q4/winter-launch/hero-video-v3.mp4`, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.create", severity: "informational", description: `${agency} uploaded 2026-q4/winter-launch/hero-video-v3.mp4 into rs-campaign-assets from ${agencyOffice}, in the Cloud Console.` }),
+      "The agency doing its job: an upload of campaign material into its own bucket, from the agency's usual address."),
+    listBuckets("d7t04", T(0), out, { items: 17, severity: "medium", mitre: "T1078.004", tactic: "Initial Access", detect: true,
+      description: `${agency} listed the project's buckets from ${atk}, in the Cloud Console: 17 buckets. The account's uploads come from ${agencyOffice}.` }),
+    listObjects("d7t05", T(2), out, "rs-payroll-exports", { items: 36, severity: "high", mitre: "T1619", tactic: "Discovery", description: `${agency} listed rs-payroll-exports from ${atk}: 36 objects.` }),
+    getObject("d7t06", T(3), out, "rs-payroll-exports", "2026/payroll-2026-10.csv", { severity: "high", mitre: "T1530", tactic: "Collection", description: `${agency} read 2026/payroll-2026-10.csv from rs-payroll-exports from ${atk}.` }),
+    getObject("d7t07", T(3.5), out, "rs-payroll-exports", "2026/payroll-2026-11.csv", { severity: "high", mitre: "T1530", tactic: "Collection", description: `${agency} read 2026/payroll-2026-11.csv from rs-payroll-exports from ${atk}.` }),
+    listAccounts("d7t08", T(6), out, { items: 14, severity: "medium", mitre: "T1087.004", tactic: "Discovery", description: `${agency} listed the project's service accounts from ${atk}: 14 accounts.` }),
+    createKey("d7t09", T(8), out, sync, keyHex, { severity: "critical", mitre: "T1098.001", tactic: "Persistence",
+      description: `${agency} created a key for the service account svc-campaign-sync from ${atk}: a JSON key file that keeps working after the account's own access is removed.` }),
+  ], "inc:d7:agency-editor");
+}
+
+function defaultComputeAccountEditor(): TelemetryEvent[] {
+  const T = at("2026-12-01T00:40:00Z");
+  const compute = "418772153604-compute@developer.gserviceaccount.com";
+  const batchIp = "192.0.2.143";      // the batch VMs' NAT address
+  const atk = "203.0.113.49";
+  const job: Common = { principal: compute, ip: batchIp, ua: UA_GO, person: false };
+  const out: Common = { principal: compute, ip: atk, ua: UA_CURL, person: false };
+  const deploy = sa("svc-deploy"), keyHex = "f27b0c5d91a3e684b0d25c7f9e1a43d6c8b05e72";
+  return withIncident([
+    benign(g({ id: "d7s01", ts: T(-300), ...job, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-batch-output")}/objects/thumbnails/2026-11-30/part-0007.tar`, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.create", severity: "informational", description: `The Compute Engine default service account wrote thumbnails/2026-11-30/part-0007.tar into rs-batch-output from the batch VMs' address ${batchIp}.` }),
+      "The thumbnail batch job writing its output: the account the batch VMs run as, from their NAT address, with the storage client the job is built on."),
+    benign(listObjects("d7s02", T(-299), job, "rs-batch-output", { items: 1840, severity: "informational", description: `The Compute Engine default service account listed rs-batch-output from ${batchIp}: 1,840 objects.` }),
+      "The same batch job checking which parts it has already written."),
+    listBuckets("d7s03", T(0), out, { items: 17, severity: "medium", mitre: "T1078.004", tactic: "Initial Access", detect: true,
+      description: `The Compute Engine default service account listed the project's buckets from ${atk} with curl: 17 buckets. The batch job's calls come from ${batchIp}.` }),
+    listAccounts("d7s04", T(1), out, { items: 14, severity: "medium", mitre: "T1087.004", tactic: "Discovery", description: `The Compute Engine default service account listed the project's service accounts from ${atk}: 14 accounts.` }),
+    getObject("d7s05", T(3), out, "rs-infra-state", "prod/terraform.tfstate", { severity: "high", mitre: "T1552.001", tactic: "Credential Access", description: `The Compute Engine default service account read prod/terraform.tfstate from rs-infra-state from ${atk}.` }),
+    createKey("d7s06", T(6), out, deploy, keyHex, { severity: "critical", mitre: "T1098.001", tactic: "Persistence", description: `The Compute Engine default service account created a key for the service account svc-deploy from ${atk}.` }),
+    listObjects("d7s07", T(9), { principal: deploy, ip: atk, ua: UA_CURL, keyName: keyOf(deploy, keyHex), person: false }, "rs-db-snapshots", { items: 58, severity: "high", mitre: "T1619", tactic: "Discovery",
+      description: `svc-deploy, with the newly created key, listed rs-db-snapshots from ${atk}: 58 objects.` }),
+  ], "inc:d7:default-compute");
+}
+
 export const CLOUD_ROUND7_GCP: AiStoryDef[] = [
   { id: "cloud-gcp-gcloud-credential-used-outside", title: "Developer's Google Identity Calls Cloud APIs from the Address a Package Install Script Contacted",
     complexity: "core", family: "cloud-gcp-oauth-token-abuse", mode: "team", companies: [CO], seat: "developer", events: gcloudCredentialUsedOutside() },
@@ -232,4 +295,8 @@ export const CLOUD_ROUND7_GCP: AiStoryDef[] = [
     complexity: "core", family: "cloud-gcp-secret-manager-exposure", mode: "team", companies: [CO], events: portalAccountSweepsSecrets() },
   { id: "cloud-gcp-old-secret-version-enabled", title: "Disabled Version of a Database Secret Enabled, Read and Disabled Again After a Hosting-Address Sign-In",
     complexity: "core", family: "cloud-gcp-secret-manager-exposure", mode: "solo", companies: [CO], events: oldSecretVersionEnabled() },
+  { id: "cloud-gcp-editor-for-agency-account", title: "Outside Agency Account with Editor on the Whole Project Reads Payroll Exports and Creates a Service Account Key",
+    complexity: "foundation", family: "cloud-gcp-broad-binding-used", mode: "team", companies: [CO], events: editorForAgencyAccount() },
+  { id: "cloud-gcp-default-compute-account-editor", title: "Compute Engine Default Service Account Used from Outside Lists the Project and Creates a Key",
+    complexity: "foundation", family: "cloud-gcp-broad-binding-used", mode: "solo", companies: [CO], events: defaultComputeAccountEditor() },
 ];
