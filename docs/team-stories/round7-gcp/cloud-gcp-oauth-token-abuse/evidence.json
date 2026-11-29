@@ -1,0 +1,82 @@
+{
+  "use_case": "GCP OAuth Token Abuse",
+  "family": "cloud-gcp-oauth-token-abuse",
+  "stories": ["cloud-gcp-gcloud-credential-used-outside", "cloud-gcp-oauth-app-cloud-platform-scope"],
+  "sources": [
+    { "id": "S1", "title": "Best practices for mitigating compromised OAuth tokens for the gcloud CLI", "url": "https://docs.cloud.google.com/architecture/bps-for-mitigating-gcloud-oauth-tokens", "publisher": "Google Cloud", "used_for": "The attack itself: refresh token kept on the endpoint, reuse from another machine, calls logged as the legitimate identity, limits (session length, context-aware access, VPC Service Controls), detection" },
+    { "id": "S2", "title": "OAuth Token Audit Activity Events", "url": "https://developers.google.com/workspace/admin/reports/v1/appendix/activity/token", "publisher": "Google Workspace", "used_for": "token application: event names, parameters, client_type values" },
+    { "id": "S3", "title": "How Application Default Credentials works", "url": "https://docs.cloud.google.com/docs/authentication/application-default-credentials", "publisher": "Google Cloud", "used_for": "Where the local credential file lives on Windows and Linux" },
+    { "id": "S4", "title": "Set session length for Google Cloud services", "url": "https://knowledge.workspace.google.com/admin/security/set-session-length-for-google-cloud-services", "publisher": "Google Workspace", "used_for": "Reauthentication policy that bounds a stolen token's life" },
+    { "id": "S5", "title": "Using OAuth 2.0 to Access Google APIs", "url": "https://developers.google.com/identity/protocols/oauth2", "publisher": "Google", "used_for": "What a refresh token is and when it stops working" },
+    { "id": "S6", "title": "T1550.001 Use Alternate Authentication Material: Application Access Token", "url": "https://attack.mitre.org/techniques/T1550/001/", "publisher": "MITRE ATT&CK", "used_for": "first outside use of the identity" },
+    { "id": "S7", "title": "T1528 Steal Application Access Token", "url": "https://attack.mitre.org/techniques/T1528/", "publisher": "MITRE ATT&CK", "used_for": "solo consent row" },
+    { "id": "S8", "title": "Control which apps access Google Workspace data", "url": "https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data", "publisher": "Google Workspace", "used_for": "Trusted, Limited and Blocked apps; restricting Google Cloud services" },
+    { "id": "S9", "title": "Authorize the gcloud CLI", "url": "https://docs.cloud.google.com/sdk/docs/authorizing", "publisher": "Google Cloud", "used_for": "gcloud configuration directory, gcloud auth revoke, removing the Google Cloud SDK connection" },
+    { "id": "S10", "title": "AuditLog reference", "url": "https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog", "publisher": "Google Cloud", "used_for": "AuthenticationInfo.oauthInfo.oauthClientId, serviceAccountKeyName, RequestMetadata" },
+    { "id": "S11", "title": "IAM audit logging", "url": "https://docs.cloud.google.com/iam/docs/audit-logging", "publisher": "Google Cloud", "used_for": "IAM method names, log type and permission of each" },
+    { "id": "S12", "title": "Example logs for service accounts", "url": "https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts", "publisher": "Google Cloud", "used_for": "CreateServiceAccountKey entry and the serviceAccountKeyName format" },
+    { "id": "S13", "title": "Cloud Audit Logs with Cloud Storage", "url": "https://docs.cloud.google.com/storage/docs/audit-logging", "publisher": "Google Cloud", "used_for": "Which storage operations are ADMIN_READ, DATA_READ, DATA_WRITE; Data Access off by default" },
+    { "id": "S14", "title": "OAuth 2.0 Scopes for Google APIs", "url": "https://developers.google.com/identity/protocols/oauth2/scopes", "publisher": "Google", "used_for": "Exact scope strings" },
+    { "id": "S15", "title": "T1098.001 Account Manipulation: Additional Cloud Credentials", "url": "https://attack.mitre.org/techniques/T1098/001/", "publisher": "MITRE ATT&CK", "used_for": "key creation rows" },
+    { "id": "S16", "title": "T1530 Data from Cloud Storage", "url": "https://attack.mitre.org/techniques/T1530/", "publisher": "MITRE ATT&CK", "used_for": "object read rows" },
+    { "id": "S17", "title": "T1078.004 Valid Accounts: Cloud Accounts", "url": "https://attack.mitre.org/techniques/T1078/004/", "publisher": "MITRE ATT&CK", "used_for": "use of the new key" },
+    { "id": "S18", "title": "Event Threat Detection overview", "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview", "publisher": "Google Cloud", "used_for": "Vendor detection relevant here (service account key created; no OAuth rule)" }
+  ],
+  "rows": [
+    { "event_id": "o7t02", "step": "look-alike alert: colleague from home", "source": "gcp_audit", "operation": "google.iam.admin.v1.ListServiceAccounts", "doc": "S11", "locator": "ListServiceAccounts: Data Access, iam.serviceAccounts.list (ADMIN_READ)", "fields_checked": ["methodName", "logName", "permissionType", "callerIp", "callerSuppliedUserAgent", "numResponseItems"] },
+    { "event_id": "o7t03", "step": "look-alike: developer's own listing", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S13", "locator": "listing objects: DATA_READ", "fields_checked": ["methodName", "permissionType", "resource.labels.bucket_name"] },
+    { "event_id": "o7t04", "step": "1 install script runs", "source": "edr (session product)", "operation": "process start", "doc": "S1", "locator": "malware often targets the gcloud directory; row built by csProcess", "fields_checked": ["emitter output only"] },
+    { "event_id": "o7t05", "step": "2 script calls out", "source": "edr (session product)", "operation": "network connection", "doc": "S1", "locator": "row built by csNetwork", "fields_checked": ["emitter output only"] },
+    { "event_id": "o7t06", "step": "3 identity used from outside", "source": "gcp_audit", "operation": "google.iam.admin.v1.ListServiceAccounts", "doc": "S11", "locator": "as o7t02", "fields_checked": ["methodName", "principalEmail", "callerIp", "callerSuppliedUserAgent"] },
+    { "event_id": "o7t07", "step": "look-alike: developer reads a fixture", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S13", "locator": "getting object data: DATA_READ; card GC4", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "o7t08", "step": "4 list buckets", "source": "gcp_audit", "operation": "storage.buckets.list", "doc": "S13", "locator": "listing buckets: ADMIN_READ", "fields_checked": ["methodName", "permissionType", "numResponseItems"] },
+    { "event_id": "o7t09", "step": "5 list the contracts bucket", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S13", "locator": "listing objects: DATA_READ", "fields_checked": ["methodName", "numResponseItems"] },
+    { "event_id": "o7t10", "step": "6 read a contract", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S13", "locator": "card GC4", "fields_checked": ["methodName", "resourceName", "authorizationInfo.resource"] },
+    { "event_id": "o7t11", "step": "7 read a contract", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S13", "locator": "card GC4", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "o7t12", "step": "8 create a service-account key", "source": "gcp_audit", "operation": "google.iam.admin.v1.CreateServiceAccountKey", "doc": "S12", "locator": "Creating a service account key", "fields_checked": ["methodName", "request.@type", "request.name", "response.name", "resource.type", "logName"] },
+    { "event_id": "o7t13", "step": "9 the key is used", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S12", "locator": "Authenticating with a service account key: serviceAccountKeyName", "fields_checked": ["authenticationInfo.serviceAccountKeyName", "principalEmail", "callerIp"] },
+    { "event_id": "o7s01", "step": "solo look-alike: procured app authorized", "source": "google_workspace", "operation": "token / auth / authorize", "doc": "S2", "locator": "authorize: app_name, client_id, client_type, scope", "fields_checked": ["id.applicationName", "events[].type", "events[].name", "parameters app_name, client_id, client_type, scope"] },
+    { "event_id": "o7s02", "step": "solo 1 third-party app authorized with cloud-platform", "source": "google_workspace", "operation": "token / auth / authorize", "doc": "S2", "locator": "as o7s01; scope strings from S14", "fields_checked": ["parameters", "ipAddress", "actor.email"] },
+    { "event_id": "o7s03", "step": "solo 2 app lists service accounts as the user", "source": "gcp_audit", "operation": "google.iam.admin.v1.ListServiceAccounts", "doc": "S10", "locator": "AuthenticationInfo.oauthInfo: OAuth client ID of the application acting for the user", "fields_checked": ["authenticationInfo.oauthInfo.oauthClientId", "principalEmail", "callerIp"] },
+    { "event_id": "o7s04", "step": "solo 3 list buckets", "source": "gcp_audit", "operation": "storage.buckets.list", "doc": "S13", "locator": "listing buckets: ADMIN_READ", "fields_checked": ["methodName", "oauthInfo"] },
+    { "event_id": "o7s05", "step": "solo 4 list a bucket", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S13", "locator": "listing objects: DATA_READ", "fields_checked": ["methodName", "numResponseItems"] },
+    { "event_id": "o7s06", "step": "solo 5 read a runtime configuration file", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S13", "locator": "card GC4", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "o7s07", "step": "solo 6 create a service-account key", "source": "gcp_audit", "operation": "google.iam.admin.v1.CreateServiceAccountKey", "doc": "S12", "locator": "Creating a service account key", "fields_checked": ["methodName", "request", "response.name"] }
+  ],
+  "mitre": [
+    { "id": "T1195.002", "name": "Supply Chain Compromise: Compromise Software Supply Chain", "tactic": "Initial Access", "row": "o7t04", "source": "repo library src/lib/mitre/attack.ts" },
+    { "id": "T1041", "name": "Exfiltration Over C2 Channel", "tactic": "Exfiltration", "row": "o7t05", "source": "repo library src/lib/mitre/attack.ts" },
+    { "id": "T1550.001", "name": "Use Alternate Authentication Material: Application Access Token", "tactic": "Lateral Movement", "row": "o7t06, o7s03", "source": "S6" },
+    { "id": "T1619", "name": "Cloud Storage Object Discovery", "tactic": "Discovery", "row": "o7t08, o7t09, o7s04, o7s05", "source": "repo library src/lib/mitre/attack.ts" },
+    { "id": "T1530", "name": "Data from Cloud Storage", "tactic": "Collection", "row": "o7t10, o7t11", "source": "S16" },
+    { "id": "T1098.001", "name": "Account Manipulation: Additional Cloud Credentials", "tactic": "Persistence", "row": "o7t12, o7s07", "source": "S15" },
+    { "id": "T1078.004", "name": "Valid Accounts: Cloud Accounts", "tactic": "Persistence", "row": "o7t13", "source": "S17" },
+    { "id": "T1528", "name": "Steal Application Access Token", "tactic": "Credential Access", "row": "o7s02", "source": "S7" },
+    { "id": "T1552.001", "name": "Unsecured Credentials: Credentials In Files", "tactic": "Credential Access", "row": "o7s06", "source": "repo library src/lib/mitre/attack.ts" }
+  ],
+  "pivots": [
+    { "value_kind": "outside address (endpoint remote address and Cloud Audit callerIp)", "rows": ["o7t05", "o7t06", "o7t08", "o7t09", "o7t10", "o7t11", "o7t12", "o7t13"] },
+    { "value_kind": "developer principal", "rows": ["o7t03", "o7t06", "o7t07", "o7t08", "o7t09", "o7t10", "o7t11", "o7t12"] },
+    { "value_kind": "process id and command line of node.exe", "rows": ["o7t04", "o7t05"] },
+    { "value_kind": "service-account key name", "rows": ["o7t12", "o7t13"] },
+    { "value_kind": "bucket rs-customer-contracts", "rows": ["o7t09", "o7t10", "o7t11", "o7t13"] },
+    { "value_kind": "solo: OAuth client id (Workspace client_id and Cloud Audit oauthInfo.oauthClientId)", "rows": ["o7s02", "o7s03", "o7s04", "o7s05", "o7s06", "o7s07"] },
+    { "value_kind": "solo: application address", "rows": ["o7s03", "o7s04", "o7s05", "o7s06", "o7s07"] }
+  ],
+  "not_logged": [
+    { "step": "the script reading the gcloud credential file", "why": "endpoint sensors do not record ordinary file reads; no row claims it", "source": "S3" },
+    { "step": "exchange of the refresh token for access tokens", "why": "happens at Google's OAuth endpoint, not an audited Cloud API call", "source": "S1" },
+    { "step": "a sign-in from the outside address", "why": "none happens: tokens are issued after sign-in, so the attacker bypasses passwords and 2-Step Verification", "source": "S1" },
+    { "step": "Workspace token audit events (team variant)", "why": "a named organization on Microsoft 365 has no Workspace audit stream; the platform shows Workspace rows only when the collaboration product is Google Workspace", "source": "S2" },
+    { "step": "the consent screen and how the user was led to it (solo)", "why": "only the resulting authorize event is recorded", "source": "S2" }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    { "item": "client id of the gcloud CLI's OAuth client", "why": "not stated in a fetched source", "handled": "left out: no oauthInfo on any row of the team variant" },
+    { "item": "whether every Google Cloud service fills authenticationInfo.oauthInfo", "why": "the reference documents the field, not its coverage per service", "handled": "used in the solo twin only, on IAM and Cloud Storage rows, and listed here" },
+    { "item": "scope_data parameter on the authorize event", "why": "documented, but the authoring path of the google_workspace module carries flat parameters only", "handled": "left out; scope is present" },
+    { "item": "file names inside the gcloud configuration directory other than application_default_credentials.json", "why": "not stated in a fetched source", "handled": "left out of every row and text" },
+    { "item": "Cloud Storage method strings", "why": "the vendor's audit page describes operations without method strings", "handled": "taken from the repo card and module" },
+    { "item": "ATT&CK pages for T1195.002, T1041, T1619, T1552.001", "why": "not fetched this run", "handled": "id, name and tactic from the repo library" }
+  ]
+}
