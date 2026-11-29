@@ -23,7 +23,7 @@ Checked on the rendered records:
   else is present. No secret value anywhere.
 - Activity record of the application: no UPN claim, `appid` and object id claims, `evidence.principalType`
   ServicePrincipal. Of the person: UPN and name claims.
-- All 24 rows have a native record and zero `validateNative` violations on both companies (round test).
+- All 25 rows have a native record and zero `validateNative` violations on both companies (round test).
 
 ## Level 2: the logs as a story
 
@@ -70,6 +70,15 @@ or more Secret Get operations" by a principal that does not normally do so. That
 severity and tactic are Microsoft's. The alert description is the first two sentences of Microsoft's text.
 Whether Defender would choose this alert over `KV_ListGetAnomaly` for the same activity is not knowable from
 documentation; either would be defensible.
+
+## Changes made for the gates
+
+- The change record is a context row (`is_baseline`), as the web stories' change records are.
+- A benign Activity Log row called by the application was added (`r7azkv03b`): the realism gate (R2) found
+  application-caller fields on attack rows only.
+- The emitter's vendor is `Azure Key Vault logs`: with `Azure Key Vault` the new registry entry also matched an
+  older lesson row (`src/data/rooms-batch-16-r1.ts`, vendor "Azure Key Vault diagnostic logs") whose
+  `azure.keyvault.*` field names are not Microsoft's. That row is unchanged and reported.
 
 ## Residual weaknesses (stated, not hidden)
 

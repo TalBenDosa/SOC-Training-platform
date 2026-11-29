@@ -8,7 +8,7 @@ Management Stores). Two variants that share the technique and nothing else.
 | Story id | `cloud-az-keyvault-policy-sweep` | `cloud-az-keyvault-user-backup` |
 | Complexity | core | core |
 | Companies | nexacorp, medcore | nexacorp, medcore |
-| Rows | 15 | 9 |
+| Rows | 16 | 9 |
 
 ## Team variant: `cloud-az-keyvault-policy-sweep`
 
@@ -52,6 +52,8 @@ application whose client secret was one of them.
   earlier, by the service desk from the office under change CHG0064120 (`r7azkv00`).
 - `r7azkv02` and `r7azkv03`: the pipeline's nightly sign-in and its `SecretGet` of `webshop-db-connection`, the
   same application, the same credential key, the same operation and the same secret name the attacker also reads.
+- `r7azkv03b`: the pipeline restarting the web app it deployed, an Activity Log row called by the application
+  itself, so an application caller in the Activity Log is not a tell of the attack row.
 
 The trap is real: the first attack row a Tier-1 meets is the same application doing what it does every night.
 Only the address, the client (`python-requests` against the pipeline's Azure CLI) and the `SecretList` differ.

@@ -8,7 +8,7 @@ share the technique and nothing else.
 | Story id | `cloud-az-rbac-wider-than-ticket` | `cloud-az-rbac-access-admin` |
 | Complexity | foundation | core |
 | Companies | nexacorp, medcore | nexacorp, medcore |
-| Rows | 9 | 12 |
+| Rows | 12 | 12 |
 
 ## Team variant: `cloud-az-rbac-wider-than-ticket`
 
@@ -27,7 +27,7 @@ from the same address and does two things a Reader cannot do.
 | 1 | Sign in as the service desk engineer | T1078.004 | Entra sign-in | Azure Portal | UPN, `userId` | outside address | Risk medium, a new address, MFA satisfied |
 | 2 | Write the role assignment | T1098.003 | Azure Activity Log | `MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE` | UPN claim | outside address | `properties.requestbody`: PrincipalId, RoleDefinitionId (Owner), Scope (the subscription) |
 | 3 | Sign in as the vendor application | T1078.004 | Entra sign-in (service principal) | Sign-in activity, Windows Azure Service Management API | `servicePrincipalName`, `servicePrincipalId` | outside address | The principal that was just granted is in use, from the granter's address |
-| 4 | List a storage account's keys | T1552 | Azure Activity Log | `MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION` | appid and object id claims, evidence role Owner | outside address | An action Reader does not allow, on a resource group the change never named |
+| 4 | List the keys of four storage accounts in three resource groups | T1552 | Azure Activity Log | `MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION` x4 | appid and object id claims, evidence role Owner | outside address | An action Reader does not allow, on resource groups the change never named: the reach is the subscription |
 | 5 | Write a second role assignment | T1098.003 | Azure Activity Log | `MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE` | appid and object id claims | outside address | The application grants User Access Administrator to a principal nobody has seen |
 | 6 | Analytic | T1098.003 | Sentinel | scheduled rule | account and IP entities | outside address | Owner at subscription scope, to an application |
 
@@ -46,19 +46,23 @@ from the same address and does two things a Reader cannot do.
 ### 4. The benign look-alike
 
 `r7azrb01`: the same operation, by the same engineer, in the same field shape and with a request body of the
-same form, one day earlier from the office: Reader on one resource group for another vendor application, under
-change CHG0064502 (`r7azrb00`). The attack row differs in three values inside one JSON string (role GUID,
-scope, and the address), never in shape. The open change for the vendor (`r7azrb02`) makes the attack row
-look expected.
+same form, one day earlier from the office: the Reader role definition on one resource group for another
+vendor application. The attack row differs in three values inside one JSON string (role GUID, scope, and the
+address), never in shape. The open change for the vendor (`r7azrb02`) makes the attack row look expected.
+
+`r7azrb01b`: `listKeys` on `stclaimsdocs` by the backup application from the office egress, the night before.
+The same operation on the same account as the attack's first `listKeys`, called by an application in the same
+field shape. (An earlier draft carried a second change record for the benign assignment; it was removed
+because the feed's ticket share went over the realism gate's limit.)
 
 ### 5. Pivots
 
 | Value | Rows |
 |---|---|
-| Object id of ext-uptime-monitor | r7azrb04 (`requestbody` PrincipalId), r7azrb05 (`servicePrincipalId`), r7azrb06, r7azrb07 (Activity object id claim and `evidence.principalId`) |
-| Application id of ext-uptime-monitor | r7azrb05 (`appId`), r7azrb06, r7azrb07 (`claims.appid`) |
+| Object id of ext-uptime-monitor | r7azrb04 (`requestbody` PrincipalId), r7azrb05 (`servicePrincipalId`), r7azrb06, 06b, 06c, 06d, r7azrb07 (Activity object id claim and `evidence.principalId`) |
+| Application id of ext-uptime-monitor | r7azrb05 (`appId`), r7azrb06 to 06d, r7azrb07 (`claims.appid`) |
 | Outside address | r7azrb03 to r7azrb08 |
-| The engineer's UPN | r7azrb00 to r7azrb04 |
+| The engineer's UPN | r7azrb01 to r7azrb04 |
 | Role definition GUID (Owner) | r7azrb04 (`requestbody`), r7azrb08 (alert custom details) |
 | Subscription scope | r7azrb04 (`requestbody` Scope and `resourceId`) |
 
@@ -68,8 +72,8 @@ look expected.
   close it on "there is an approved change for this application".
 - **Tier-2** should establish the difference between the change (Reader, one resource group) and the
   assignment (Owner, subscription), and that the engineer's session came from an address that is not the office.
-- **Tier-3** should confirm scope: the application acted twice with the role, keys of one storage account are
-  exposed, and a second principal now holds User Access Administrator.
+- **Tier-3** should confirm scope: the keys of four storage accounts in three resource groups are exposed, and a
+  second principal now holds User Access Administrator.
 - **SOC Manager** is asked to approve: removing both role assignments, revoking the engineer's sessions,
   disabling the vendor application's credential, and regenerating the storage keys. The hard call: the vendor
   application is a live monitoring integration with an approved change; disabling it stops the vendor's

@@ -7,15 +7,16 @@ medcore with zero `validateNative` violations.
 ## The team variant as rendered (one line per row)
 
 ```
-r7azrb00 ServiceNow change_request CHG0064502 (Reader on rg-portal-web, ext-backup-reporter)
 r7azrb01 benign ROLEASSIGNMENTS/WRITE  caller t.brooks@...  192.0.2.150    resourceId .../RESOURCEGROUPS/RG-PORTAL-WEB/.../ROLEASSIGNMENTS/A708C240-...
                 requestbody RoleDefinitionId .../acdd72a7-3385-48ef-bd42-f606fba81ae7  Scope /subscriptions/<sub>/resourceGroups/rg-portal-web
+r7azrb01b benign STORAGEACCOUNTS/LISTKEYS/ACTION  claims appid/object id of sp-backup-jobs  192.0.2.150  .../RG-CLAIMS-DATA/.../STCLAIMSDOCS
 r7azrb02 ServiceNow change_request CHG0064518 (Reader on rg-claims-app, ext-uptime-monitor)
 r7azrb03 tp  Entra sign-in  t.brooks@...  203.0.113.148  Azure Portal, risk medium
 r7azrb04 tp  ROLEASSIGNMENTS/WRITE  caller t.brooks@...  203.0.113.148  resourceId /SUBSCRIPTIONS/<sub>/PROVIDERS/MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/2B1A386E-...
                 requestbody PrincipalId 2432b558-...  RoleDefinitionId .../8e3af657-a8ff-443c-a75c-2fe8c4bcb635  Scope /subscriptions/<sub>
 r7azrb05 tp  Entra sign-in (servicePrincipal)  ext-uptime-monitor  servicePrincipalId 2432b558-...  203.0.113.148
 r7azrb06 tp  STORAGEACCOUNTS/LISTKEYS/ACTION  claims appid 492bfbbf-..., object id 2432b558-...  203.0.113.148  .../RG-CLAIMS-DATA/.../STCLAIMSDOCS
+r7azrb06b, 06c, 06d tp  the same operation and caller on STCLAIMSINTAKE, STHRDOCUMENTS (RG-HR-DATA), STFINANCELEDGER (RG-FINANCE-DATA)
 r7azrb07 tp  ROLEASSIGNMENTS/WRITE  claims appid 492bfbbf-..., object id 2432b558-...  203.0.113.148  subscription scope, role 18d7d88d-...
 r7azrb08 tp  Sentinel  "Owner assigned at subscription scope to an application"
 ```
@@ -73,10 +74,21 @@ inside `AuthorizationDetails` of all four blob rows: the data access is tied to 
 timing. The application's object id is one value on the two sign-ins, both assignment bodies, the Activity
 claims and `RequesterObjectId`.
 
+## Changes made for the gates
+
+- The realism gate's own team feed (nexacorp, medium, fixed seed) now draws this story. It found: a ticket
+  share over 10% of the feed, no low-severity attack row, change-record fields on benign rows only, and
+  application-caller fields on attack rows only. Fixes: one change record instead of two, kept as a context
+  row; the sign-in is severity low; a benign application `listKeys` row; three more `listKeys` rows, which
+  also give the Tier-3 a real scope to establish. The ticket share now stands at 7 of 72 rows (9.7%), close
+  to the gate's 10% limit: another ticket in that draw would trip it again.
+
 ## Residual weaknesses
 
 - "A custom role definition that grants more than the change says" was in the brief and is not built: no
   documented request body for `roleDefinitions/write` was found, so the permissions of a custom role could not
   be shown in a log without inventing a field. Both variants are role assignments.
+- The first render above predates the added rows; the added rows were re-rendered and validated by the round
+  test on both companies.
 - The team story stops at key listing: no data-plane row shows the keys in use. That is deliberate (scope is the
   Tier-3's open question) but it means "was data taken" has no answer in the logs.

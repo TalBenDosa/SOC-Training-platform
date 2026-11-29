@@ -11,14 +11,14 @@ r7azmi01  benign Entra sign-in  signInEventTypes [managedIdentity]  app-claims-v
                  managedServiceIdentity {msiType systemAssigned, associatedResourceId /subscriptions/<sub>/resourceGroups/rg-claims-prod/providers/Microsoft.Compute/virtualMachines/app-claims-vm01}
 r7azmi02  benign GetBlob  OAuth  RequesterObjectId e1acae2f-...  10.10.20.190:58736  stclaimstemplates
 r7azmi03  tp  process  curl.exe (parent w3wp.exe)  NT AUTHORITY\NETWORK SERVICE  app-claims-vm01
-                 curl.exe -s -H Metadata:true "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://vault.azure.net"
+                 curl.exe -s -H Metadata:true "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net"
 r7azmi03n tp  network  curl.exe  10.10.20.190 -> 169.254.169.254:80
 r7azmi05  tp  Entra sign-in  [managedIdentity]  app-claims-vm01  ipAddress ""  Azure Key Vault
 r7azmi06  tp  SecretList  203.0.113.150  object id e1acae2f-...  kv-claims-shared
 r7azmi07  tp  SecretGet   203.0.113.150  .../secrets/claims-db-connection/...
 r7azmi08  tp  SecretGet   203.0.113.150  .../secrets/docusign-integration-key/...
 r7azmi09  tp  SecretGet   203.0.113.150  .../secrets/archive-encryption-passphrase/...
-r7azmi10  tp  process  curl.exe (parent w3wp.exe)  ...resource=https://storage.azure.com/
+r7azmi10  tp  process  curl.exe (parent w3wp.exe)  ...resource=https%3A%2F%2Fstorage.azure.com%2F
 r7azmi10n tp  network  curl.exe  10.10.20.190 -> 169.254.169.254:80
 r7azmi12  tp  Entra sign-in  [managedIdentity]  app-claims-vm01  ipAddress ""  Azure Storage
 r7azmi13  tp  ListContainers  OAuth  RequesterObjectId e1acae2f-...  203.0.113.150:59292  stclaimsarchive
@@ -69,7 +69,13 @@ hosting provider.
 3. An older scenario row authors an address on a managed identity sign-in. The Entra module leaves the address
    empty only where the row states none, so that row is unchanged (reported as unverified).
 
-**Claims no row shows?** No row claims how the web application was reached, and STORY says so. The alert's text
+4. Two rows of the story read alike for the technical integrity gate (the two metadata connections, and the
+   benign and the later Storage sign-in). Each sign-in's text now carries its correlation id and each connection
+   its process id. The records themselves were already distinct.
+5. The investigability gate read the `resource=` value of the token request as a host the command fetches from.
+   The value is now URL-encoded, which is also how a query value is properly written.
+
+## Solo twin how the web application was reached, and STORY says so. The alert's text
 ("while the same identity's requests otherwise come from the VM's private address") is shown by `r7azmi02`.
 
 **Would the product raise this alert?** It is the organisation's own analytic. A Microsoft alert was not used:

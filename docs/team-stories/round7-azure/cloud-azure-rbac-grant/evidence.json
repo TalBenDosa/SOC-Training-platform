@@ -135,23 +135,6 @@
   ],
   "rows": [
     {
-      "event_id": "r7azrb00",
-      "story": "cloud-az-rbac-wider-than-ticket",
-      "step": "context: change record",
-      "source": "servicenow",
-      "operation": "change_request",
-      "doc": "card itsm-servicenow.md",
-      "locator": "change_request fields",
-      "fields_checked": [
-        "number",
-        "state",
-        "short_description",
-        "start_date",
-        "end_date",
-        "cmdb_ci"
-      ]
-    },
-    {
       "event_id": "r7azrb01",
       "story": "cloud-az-rbac-wider-than-ticket",
       "step": "benign look-alike / baseline",
@@ -166,6 +149,22 @@
         "identity.authorization",
         "callerIpAddress",
         "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azrb01b",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "benign look-alike / baseline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
       ]
     },
     {
@@ -238,6 +237,54 @@
     },
     {
       "event_id": "r7azrb06",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06b",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06c",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06d",
       "story": "cloud-az-rbac-wider-than-ticket",
       "step": "attack step",
       "source": "azure_activity",
@@ -540,6 +587,27 @@
       "source": "S7"
     },
     {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06b",
+      "source": "S7"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06c",
+      "source": "S7"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06d",
+      "source": "S7"
+    },
+    {
       "id": "T1098.003",
       "name": "Account Manipulation: Additional Cloud Roles",
       "tactic": "Privilege Escalation",
@@ -650,6 +718,9 @@
         "r7azrb04",
         "r7azrb05",
         "r7azrb06",
+        "r7azrb06b",
+        "r7azrb06c",
+        "r7azrb06d",
         "r7azrb07",
         "r7azrb08"
       ]
@@ -661,6 +732,9 @@
         "r7azrb04",
         "r7azrb05",
         "r7azrb06",
+        "r7azrb06b",
+        "r7azrb06c",
+        "r7azrb06d",
         "r7azrb07"
       ]
     },
@@ -736,6 +810,14 @@
         "r7azra08",
         "r7azra09",
         "r7azra10"
+      ]
+    },
+    {
+      "value_kind": "storage account whose keys are listed by two applications (stclaimsdocs)",
+      "value_as_authored": "stclaimsdocs",
+      "rows": [
+        "r7azrb01b",
+        "r7azrb06"
       ]
     }
   ],
