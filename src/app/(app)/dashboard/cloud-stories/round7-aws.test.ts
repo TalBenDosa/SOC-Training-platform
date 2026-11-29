@@ -15,7 +15,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";
 
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const FAMILIES = ["cloud-aws-iam-privesc", "cloud-aws-s3-public-exposure"];
+const FAMILIES = ["cloud-aws-iam-privesc", "cloud-aws-s3-public-exposure", "cloud-aws-trail-tamper"];
 /** The authored office egress: both variants of a family may show the company's own office. */
 const OFFICE = "192.0.2.150";
 const TEAM = "cloud-aws-iam-privesc-passrole-instance", SOLO = "cloud-aws-iam-privesc-policy-version";
@@ -127,7 +127,8 @@ describe("Cloud round 7: AWS families", () => {
     const keys = (r: R, p = ""): string[] => Object.entries(r).flatMap(([k, v]) => v && typeof v === "object" && !(Array.isArray(v) && v.every(x => typeof x !== "object")) ? keys(v as R, `${p}${k}.`) : [`${p}${k}`]);
     const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [SOLO, "CreatePolicyVersion"],
       ["cloud-aws-s3-public-exposure-bucket-policy", "DeleteBucketPublicAccessBlock"], ["cloud-aws-s3-public-exposure-bucket-policy", "PutBucketPolicy"],
-      ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"],];
+      ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"], ["cloud-aws-trail-tamper-selectors-stop", "PutEventSelectors"],
+      ["cloud-aws-trail-tamper-delete", "DeleteTrail"],];
     for (const [id, op] of pairs) {
       const rows = trail(id, "rocketstack").filter(r => r.eventName === op);
       expect(rows.length, `${id} ${op}`).toBe(2);
@@ -275,6 +276,34 @@ describe("Cloud round 7: AWS families", () => {
         }
         expect(gds.map(g => g.severity)).toEqual([2, 8]);
       }
+    });
+
+    it(`trail tampering on ${c}: the tampering call is the trail's last record, and only GuardDuty speaks after it`, () => {
+      for (const [id, last] of [["cloud-aws-trail-tamper-selectors-stop", "StopLogging"], ["cloud-aws-trail-tamper-delete", "DeleteTrail"]] as const) {
+        const ct = trail(id, c);
+        const end = ct[ct.length - 1];
+        expect(end.eventName, id).toBe(last);
+        expect(end.eventSource).toBe("cloudtrail.amazonaws.com");
+        const gds = guardDuty(id, c);
+        expect(gds[0].type).toBe("Stealth:IAMUser/CloudTrailLoggingDisabled");
+        expect(gds[0].service.action.awsApiCallAction.api).toBe(last);
+        expect(gds.length, id).toBeGreaterThanOrEqual(2);
+        for (const g of gds) {
+          expect(Date.parse(g.createdAt)).toBeGreaterThan(Date.parse(end.eventTime));
+          expect(g.resource.accessKeyDetails.accessKeyId).toBe(end.userIdentity.accessKeyId);
+        }
+      }
+      // The team variant: the selectors are narrowed first; a read call is in the trail before, none after.
+      const ct = trail("cloud-aws-trail-tamper-selectors-stop", c);
+      const puts = ct.filter(r => r.eventName === "PutEventSelectors");
+      expect(puts.map(r => r.requestParameters.eventSelectors[0].readWriteType)).toEqual(["All", "WriteOnly"]);
+      expect(puts.map(r => r.requestParameters.eventSelectors[0].includeManagementEvents)).toEqual([true, true]);
+      expect(puts[1].requestParameters.eventSelectors[0].dataResources).toEqual([]);
+      expect(puts[1].responseElements.eventSelectors).toEqual(puts[1].requestParameters.eventSelectors);
+      const after = ct.filter(r => Date.parse(r.eventTime) > Date.parse(puts[1].eventTime));
+      expect(after.map(r => r.eventName)).toEqual(["StopLogging"]);
+      expect(after.every(r => r.readOnly === false)).toBe(true);
+      expect(new Set(ct.filter(r => r.requestParameters?.trailName || r.requestParameters?.name).map(r => r.requestParameters.trailName ?? r.requestParameters.name)).size).toBe(1);
     });
 
   }

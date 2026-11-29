@@ -16,6 +16,10 @@
  *    team  an engineer removes Block Public Access from an exports bucket and puts a policy for principal * on it;
  *          outside addresses then list and read it with no credentials (S3 data events).
  *    solo  an upload job's key sets the canned ACL public-read on its bucket, which is then read from outside.
+ *  family cloud-aws-trail-tamper
+ *    team  a log shipper's key narrows the trail's event selectors (write-only, no data events), then stops the trail;
+ *          what the key does next is seen by GuardDuty only.
+ *    solo  an operations session reads the trail's settings from a new address, then deletes the trail.
  *
  * Effects only: CloudTrail records, GuardDuty findings and change tickets. No user data, no policy tooling, no
  * commands. Access keys follow the documentation form (ending EXAMPLE). Research and the evidence ledger:
@@ -258,6 +262,9 @@ const bucketPolicy = (bucket: string, actions: string[], sid: string): Extra => 
 });
 const GD_BPA_OFF = "An IAM entity invoked an API used to disable S3 Block Public Access on a bucket.";
 const GD_ANON_GRANTED = "An IAM principal has granted access to an S3 bucket to the internet by changing bucket policies or ACLs.";
+const GD_TRAIL_OFF = "AWS CloudTrail logging was disabled.";
+const GD_S3_EXFIL = "An IAM entity invoked an S3 API in a suspicious way.";
+const GD_S3_DISCOVERY = "An API commonly used to discover S3 objects was invoked in an anomalous way.";
 const GD_CNC = "An EC2 instance is querying an IP that is associated with a known command and control server.";
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -373,6 +380,122 @@ function s3AclExposureSolo(): TelemetryEvent[] {
   ], "inc:r7:aws-s3-exposure-solo");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-trail-tamper, team: the trail is narrowed, then stopped; what follows is seen by GuardDuty only
+// ══════════════════════════════════════════════════════════════════════════════
+function trailNarrowStopTeam(): TelemetryEvent[] {
+  const T = at("2026-11-28T22:30:00Z");
+  const atk = "192.0.2.123";
+  const tool = iamUser("svc-log-shipper", "AKIAC7RN5XQ2LEXAMPLE");
+  const trail = "org-audit-trail";
+  const engineer = "a.kaplan@nexacorp.com";
+  const s = sso("AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35", engineer, "ASIAJ4TW9ZB6MEXAMPLE");
+  const a = { ...tool, srcIp: atk, userAgent: BOTO };
+  const selectors = (readWriteType: string, dataResources: object[]) => [{ readWriteType, includeManagementEvents: true, dataResources, excludeManagementEventSources: [] }];
+  const kept = selectors("All", [{ type: "AWS::S3::Object", values: ["arn:aws:s3:::nexacorp-finance-reports/", "arn:aws:s3:::nexacorp-partner-exports/"] }]);
+  const narrowed = selectors("WriteOnly", []);
+  return withIncident([
+    // The look-alike: a cost change that takes one noisy bucket out of the data events, by a security engineer, under a change.
+    ticket({ id: "r7ta00", ts: T(-4400), table: "change_request", number: "CHG0064133", state: "Closed Complete", caller: "r.avraham@nexacorp.com", severity: "informational",
+      shortDescription: "CloudTrail cost: stop logging S3 data events for the build-artifacts bucket on org-audit-trail", eventType: "policy_modification",
+      description: "ServiceNow change CHG0064133 (Closed Complete): the build-artifacts bucket is taken out of the S3 data events of org-audit-trail to cut logging cost." }),
+    benign(ctp(engineer, {
+      ...s, id: "r7ta01", ts: T(-4390), eventName: "GetEventSelectors", eventSource: "cloudtrail.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, readOnly: true, severity: "low",
+      extra: { ...s.extra, ...req({ trailName: trail }) },
+      description: `CloudTrail GetEventSelectors on ${trail} by the SecurityEngineer Identity Center session of ${engineer} from the office.`,
+    }), "The security engineer reading the trail's selectors before the approved change (CHG0064133), from the office console."),
+    benign(ctp(engineer, {
+      ...s, id: "r7ta02", ts: T(-4388), eventName: "PutEventSelectors", eventSource: "cloudtrail.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "high",
+      extra: { ...s.extra, ...whole({ trailName: trail, eventSelectors: kept }, { eventSelectors: kept }) },
+      description: `CloudTrail PutEventSelectors on ${trail} by the same session from the office: management events kept, read and write, S3 data events for two named buckets.`,
+    }), "The approved cost change (CHG0064133): management events stay on, read and write, and the sensitive buckets keep their data events. Only the build-artifacts bucket is dropped."),
+
+    ct({ ...a, id: "r7ta03", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the svc-log-shipper access key from ${atk}, Boto3.` }),
+    ct({ ...a, id: "r7ta04", ts: T(0.6), eventName: "DescribeTrails", eventSource: "cloudtrail.amazonaws.com", readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      description: `CloudTrail DescribeTrails by svc-log-shipper from ${atk}.` }),
+    ct({ ...a, id: "r7ta05", ts: T(1), eventName: "GetEventSelectors", eventSource: "cloudtrail.amazonaws.com", readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      extra: req({ trailName: trail }),
+      description: `CloudTrail GetEventSelectors on ${trail} by svc-log-shipper from ${atk}.` }),
+    ct({ ...a, id: "r7ta06", ts: T(3), eventName: "PutEventSelectors", eventSource: "cloudtrail.amazonaws.com", severity: "high", mitre: "T1685.002", tactic: "Defense Impairment",
+      extra: whole({ trailName: trail, eventSelectors: narrowed }, { eventSelectors: narrowed }),
+      description: `CloudTrail PutEventSelectors on ${trail} by svc-log-shipper from ${atk}: management events write-only, no data resources.` }),
+    ct({ ...a, id: "r7ta07", ts: T(26), eventName: "StopLogging", eventSource: "cloudtrail.amazonaws.com", severity: "high", mitre: "T1685.002", tactic: "Defense Impairment",
+      extra: req({ name: trail }),
+      description: `CloudTrail StopLogging on ${trail} by svc-log-shipper from ${atk}.` }),
+    gd({
+      id: "r7ta08", ts: T(27.5), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
+      srcIp: atk, api: "StopLogging", serviceName: "cloudtrail.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
+      severity: "low", mitre: "T1685.002", tactic: "Defense Impairment",
+      description: `GuardDuty Stealth:IAMUser/CloudTrailLoggingDisabled: ${trail} was disabled by svc-log-shipper from ${atk}.`,
+    }),
+    gd({
+      id: "r7ta09", ts: T(44), findingType: "Discovery:S3/AnomalousBehavior", gdSeverity: 2, title: GD_S3_DISCOVERY,
+      srcIp: atk, api: "ListObjects", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-finance-reports", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
+      severity: "low", mitre: "T1619", tactic: "Discovery",
+      description: `GuardDuty Discovery:S3/AnomalousBehavior for bucket nexacorp-finance-reports, API ListObjects by svc-log-shipper from ${atk}.`,
+    }),
+    gd({
+      id: "r7ta10", ts: T(52), findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
+      srcIp: atk, api: "GetObject", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-finance-reports", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
+      severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `GuardDuty Exfiltration:S3/AnomalousBehavior for bucket nexacorp-finance-reports, API GetObject by svc-log-shipper from ${atk}.`,
+    }),
+  ], "inc:r7:aws-trail-tamper-team");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-trail-tamper, solo: an operations session deletes the account's own trail
+// ══════════════════════════════════════════════════════════════════════════════
+function trailDeleteSolo(): TelemetryEvent[] {
+  const T = at("2026-11-24T19:40:00Z");
+  const atk = "192.0.2.124";
+  const person = "m.levi@nexacorp.com", admin = "j.chen@nexacorp.com";
+  const role = "AWSReservedSSO_CloudOps_2e7b90d4c6a1f358";
+  const s = sso(role, person, "ASIAX2LD8KR5VEXAMPLE");
+  const own = sso(role, admin, "ASIAQ9HM3TC7WEXAMPLE");
+  const a = { ...s, srcIp: atk, userAgent: CLI("cloudtrail") };
+  const trail = "workload-account-trail";
+  return withIncident([
+    ticket({ id: "r7tb00", ts: T(-5800), table: "change_request", number: "CHG0064098", state: "Closed Complete", caller: admin, severity: "informational",
+      shortDescription: "Delete duplicate trail legacy-dev-trail (the organization trail already covers the account)", eventType: "policy_modification",
+      description: "ServiceNow change CHG0064098 (Closed Complete): the duplicate trail legacy-dev-trail is deleted; the organization trail covers the account." }),
+    benign(ctp(admin, {
+      ...own, id: "r7tb01", ts: T(-5790), eventName: "DeleteTrail", eventSource: "cloudtrail.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "high",
+      extra: { ...own.extra, ...req({ name: "legacy-dev-trail" }) },
+      description: `CloudTrail DeleteTrail legacy-dev-trail by the CloudOps Identity Center session of ${admin} from the office, through the console.`,
+    }), "The approved clean-up (CHG0064098): a duplicate trail, named in the change, deleted from the office console by the engineer who raised the change."),
+
+    ctp(person, { ...a, id: "r7tb02", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the CloudOps Identity Center session of ${person} from ${atk}, AWS CLI.` }),
+    ctp(person, { ...a, id: "r7tb03", ts: T(0.5), eventName: "ListBuckets", eventSource: "s3.amazonaws.com", userAgent: CLI("s3api.list-buckets"), readOnly: true, severity: "low", mitre: "T1619", tactic: "Discovery",
+      description: `CloudTrail ListBuckets by the same session from ${atk}.` }),
+    ctp(person, { ...a, id: "r7tb04", ts: T(1.2), eventName: "DescribeTrails", eventSource: "cloudtrail.amazonaws.com", userAgent: CLI("cloudtrail.describe-trails"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      description: `CloudTrail DescribeTrails by the same session from ${atk}.` }),
+    ctp(person, { ...a, id: "r7tb05", ts: T(1.6), eventName: "GetTrailStatus", eventSource: "cloudtrail.amazonaws.com", userAgent: CLI("cloudtrail.get-trail-status"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      extra: { ...s.extra, ...req({ name: trail }) },
+      description: `CloudTrail GetTrailStatus on ${trail} by the same session from ${atk}.` }),
+    ctp(person, { ...a, id: "r7tb06", ts: T(1.9), eventName: "GetEventSelectors", eventSource: "cloudtrail.amazonaws.com", userAgent: CLI("cloudtrail.get-event-selectors"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      extra: { ...s.extra, ...req({ trailName: trail }) },
+      description: `CloudTrail GetEventSelectors on ${trail} by the same session from ${atk}.` }),
+    ctp(person, { ...a, id: "r7tb07", ts: T(4), eventName: "DeleteTrail", eventSource: "cloudtrail.amazonaws.com", userAgent: CLI("cloudtrail.delete-trail"), severity: "high", mitre: "T1685.002", tactic: "Defense Impairment",
+      extra: { ...s.extra, ...req({ name: trail }) },
+      description: `CloudTrail DeleteTrail ${trail} by the same session from ${atk}.` }),
+    gd({
+      id: "r7tb08", ts: T(5.5), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
+      srcIp: atk, api: "DeleteTrail", serviceName: "cloudtrail.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: s.accessKeyId,
+      severity: "low", mitre: "T1685.002", tactic: "Defense Impairment",
+      description: `GuardDuty Stealth:IAMUser/CloudTrailLoggingDisabled: ${trail} was deleted by the CloudOps session from ${atk}.`,
+    }),
+    gd({
+      id: "r7tb09", ts: T(31), findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
+      srcIp: atk, api: "GetObject", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-hr-archive", userType: "AssumedRole", userName: role, accessKeyId: s.accessKeyId,
+      severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `GuardDuty Exfiltration:S3/AnomalousBehavior for bucket nexacorp-hr-archive, API GetObject by the CloudOps session from ${atk}.`,
+    }),
+  ], "inc:r7:aws-trail-tamper-solo");
+}
+
 export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-iam-privesc-policy-version", title: "Data Job Key Publishes a New Default Version of Its Own Policy, Then Creates an Administrator",
     complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", policyVersionSolo()) },
@@ -382,4 +505,8 @@ export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
     complexity: "core", family: "cloud-aws-s3-public-exposure", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3AclExposureSolo()) },
   { id: "cloud-aws-s3-public-exposure-bucket-policy", title: "Engineer Removes Block Public Access and Opens an Exports Bucket to Everyone, Then Outside Addresses Read It",
     complexity: "foundation", family: "cloud-aws-s3-public-exposure", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3PolicyExposureTeam()) },
+  { id: "cloud-aws-trail-tamper-delete", title: "Operations Session Reads the Trail's Settings from a New Address, Then Deletes the Trail",
+    complexity: "core", family: "cloud-aws-trail-tamper", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailDeleteSolo()) },
+  { id: "cloud-aws-trail-tamper-selectors-stop", title: "Log Shipper Key Narrows the Trail's Event Selectors, Then Stops Logging",
+    complexity: "core", family: "cloud-aws-trail-tamper", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailNarrowStopTeam()) },
 ];
