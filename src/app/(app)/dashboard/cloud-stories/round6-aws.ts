@@ -20,7 +20,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, authoredFor, benign, sentinel, ticket, web, withIncident } from "../ai-stories/wave4-shared";
+import { CX, authoredFor, benign, placeOutsideCallers, sentinel, ticket, web, withIncident } from "../ai-stories/wave4-shared";
 
 const ACCT = "418772153604";
 const OFFICE = "192.0.2.150";
@@ -593,25 +593,28 @@ function sesTeam(): TelemetryEvent[] {
   ], "inc:r6:aws-ses-team");
 }
 
+/** The outside callers of this round: the intruders' addresses (192.0.2.101 to 192.0.2.117). The office egress is the company's own. */
+const outsidePlaced = (events: TelemetryEvent[]) => placeOutsideCallers(events, ip => /^192\.0\.2\.1(0[1-9]|1[0-7])$/.test(ip));
+
 export const CLOUD_R6_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-sso-device-code-analyst", title: "Identity Center Session Opened from the Office, Then Used from Another Address to Read S3",
-    complexity: "core", family: "cloud-aws-sso-device-code", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", ssoDeviceCodeSolo()) },
+    complexity: "core", family: "cloud-aws-sso-device-code", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(ssoDeviceCodeSolo())) },
   { id: "cloud-aws-sso-device-code-admin", title: "Administrator Identity Center Session Creates a Role an Outside Account Assumes",
-    complexity: "advanced", family: "cloud-aws-sso-device-code", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", ssoDeviceCodeTeam()) },
+    complexity: "advanced", family: "cloud-aws-sso-device-code", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(ssoDeviceCodeTeam())) },
   { id: "cloud-aws-lambda-url-new-function", title: "Build Key Creates a Lambda Function with a Public URL, Then the Function Reads Secrets",
-    complexity: "core", family: "cloud-aws-lambda-url-backdoor", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", lambdaUrlSolo()) },
+    complexity: "core", family: "cloud-aws-lambda-url-backdoor", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(lambdaUrlSolo())) },
   { id: "cloud-aws-lambda-url-changed-function", title: "Queue Consumer Function Gets New Code, an Outside Layer and a Public URL, Then Creates a User",
-    complexity: "advanced", family: "cloud-aws-lambda-url-backdoor", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", lambdaUrlTeam()) },
+    complexity: "advanced", family: "cloud-aws-lambda-url-backdoor", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(lambdaUrlTeam())) },
   { id: "cloud-aws-secrets-instance-role", title: "Instance Role Credentials Used Outside AWS Read Secrets and Parameters, Then a Stored Key Appears",
-    complexity: "core", family: "cloud-aws-secrets-harvest", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", secretsSolo()) },
+    complexity: "core", family: "cloud-aws-secrets-harvest", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(secretsSolo())) },
   { id: "cloud-aws-secrets-batch-night", title: "Night-Time BatchGetSecretValue Across Production, Then a Break-Glass User Signs In",
-    complexity: "advanced", family: "cloud-aws-secrets-harvest", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", secretsTeam()) },
+    complexity: "advanced", family: "cloud-aws-secrets-harvest", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(secretsTeam())) },
   { id: "cloud-aws-org-escape-legacy-key", title: "Legacy Administrator Key Changes Account Contacts, Stops a Trail and Calls LeaveOrganization",
-    complexity: "core", family: "cloud-aws-org-escape", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", orgEscapeSolo()) },
+    complexity: "core", family: "cloud-aws-org-escape", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(orgEscapeSolo())) },
   { id: "cloud-aws-org-escape-scp-detach", title: "Service Control Policy Detached from a Member Account, Which Then Leaves the Organization",
-    complexity: "advanced", family: "cloud-aws-org-escape", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", orgEscapeTeam()) },
+    complexity: "advanced", family: "cloud-aws-org-escape", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(orgEscapeTeam())) },
   { id: "cloud-aws-ses-newsletter-key", title: "Newsletter Key Probes SES in Three Regions and Requests Production Sending",
-    complexity: "foundation", family: "cloud-aws-ses-abuse", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", sesSolo()) },
+    complexity: "foundation", family: "cloud-aws-ses-abuse", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(sesSolo())) },
   { id: "cloud-aws-ses-smtp-credentials", title: "SMTP Credentials Created from a Marketing Session While SES Is Enabled in an Unused Region",
-    complexity: "advanced", family: "cloud-aws-ses-abuse", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", sesTeam()) },
+    complexity: "advanced", family: "cloud-aws-ses-abuse", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(sesTeam())) },
 ];

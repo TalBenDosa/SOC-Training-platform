@@ -32,7 +32,7 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, authoredFor, benign, ticket, withIncident } from "../ai-stories/wave4-shared";
+import { CX, authoredFor, benign, placeOutsideCallers, ticket, withIncident } from "../ai-stories/wave4-shared";
 
 const ACCT = "418772153604";
 const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
@@ -674,21 +674,27 @@ function gdInstance(o: { id: string; ts: string; findingType: string; gdSeverity
   return { ...gd({ ...rest, actionType: "NETWORK_CONNECTION", resourceType: "Instance", extra: { "aws.guardduty.resource.instanceDetails.instanceId": instanceId } }), dst_port: port };
 }
 
+/**
+ * The outside callers of this round: the intruders' addresses (192.0.2.118 to 192.0.2.139) and the address that reads
+ * an open bucket. The office egress, the build VPC's NAT gateway and an instance's own public address are the company's.
+ */
+const outsidePlaced = (events: TelemetryEvent[]) => placeOutsideCallers(events, ip => /^192\.0\.2\.1(1[89]|[23]\d)$/.test(ip) || ip === "198.51.100.71");
+
 export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-iam-privesc-policy-version", title: "Data Job Key Publishes a New Default Version of Its Own Policy, Then Creates an Administrator",
-    complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", policyVersionSolo()) },
+    complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(policyVersionSolo())) },
   { id: "cloud-aws-iam-privesc-passrole-instance", title: "Build Key Launches an Instance with an Administrative Profile, Then the Instance Grants Its Launcher Admin",
-    complexity: "advanced", family: "cloud-aws-iam-privesc", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", passRoleInstanceTeam()) },
+    complexity: "advanced", family: "cloud-aws-iam-privesc", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(passRoleInstanceTeam())) },
   { id: "cloud-aws-s3-public-exposure-acl", title: "Upload Job Key Sets a Public-Read ACL on the Originals Bucket, Which Is Then Read Without Credentials",
-    complexity: "core", family: "cloud-aws-s3-public-exposure", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3AclExposureSolo()) },
+    complexity: "core", family: "cloud-aws-s3-public-exposure", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(s3AclExposureSolo())) },
   { id: "cloud-aws-s3-public-exposure-bucket-policy", title: "Engineer Removes Block Public Access and Opens an Exports Bucket to Everyone, Then Outside Addresses Read It",
-    complexity: "foundation", family: "cloud-aws-s3-public-exposure", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3PolicyExposureTeam()) },
+    complexity: "foundation", family: "cloud-aws-s3-public-exposure", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(s3PolicyExposureTeam())) },
   { id: "cloud-aws-trail-tamper-delete", title: "Operations Session Reads the Trail's Settings from a New Address, Then Deletes the Trail",
-    complexity: "core", family: "cloud-aws-trail-tamper", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailDeleteSolo()) },
+    complexity: "core", family: "cloud-aws-trail-tamper", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(trailDeleteSolo())) },
   { id: "cloud-aws-trail-tamper-selectors-stop", title: "Log Shipper Key Narrows the Trail's Event Selectors, Then Stops Logging",
-    complexity: "core", family: "cloud-aws-trail-tamper", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailNarrowStopTeam()) },
+    complexity: "core", family: "cloud-aws-trail-tamper", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(trailNarrowStopTeam())) },
   { id: "cloud-aws-ec2-foothold-instance-connect", title: "Deploy Key Opens SSH to the Internet and Pushes a Key to an Instance, Whose Role Then Reads Secrets",
-    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", instanceConnectFootholdSolo()) },
+    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(instanceConnectFootholdSolo())) },
   { id: "cloud-aws-ec2-foothold-run-command", title: "Runbook Key Runs a Shell Document on a Web Instance, Whose Role Then Reads Secrets",
-    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", runCommandFootholdTeam()) },
+    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(runCommandFootholdTeam())) },
 ];

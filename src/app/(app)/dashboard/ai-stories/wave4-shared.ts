@@ -68,6 +68,26 @@ export function authoredFor(companyId: string, events: TelemetryEvent[]): Teleme
   return events.map(e => swap(e) as TelemetryEvent);
 }
 
+/**
+ * Where an outside caller of a cloud story is: a hosting network abroad, one place per address. A cloud detection
+ * product resolves every public caller address, and an address no row placed used to fall back to the company's
+ * head office and its home carrier, so an intruder read as the office (QA 2026-11-29). The place rides on the row
+ * (geo), so every source that geolocates the address agrees, and it stays with the row when the address is re-drawn.
+ * None of the places is a head-office country of a company that runs AWS, and each has a different carrier
+ * (_identity-common COUNTRIES). Rows of the company's own addresses (office egress, a NAT gateway) are not passed.
+ */
+const OUTSIDE_PLACES: { country: string; city: string }[] = [
+  { country: "Netherlands", city: "Amsterdam" }, { country: "Sweden", city: "Stockholm" }, { country: "Poland", city: "Warsaw" },
+  { country: "France", city: "Paris" }, { country: "United States", city: "New York" },
+];
+export function placeOutsideCallers(events: TelemetryEvent[], outside: (ip: string) => boolean): TelemetryEvent[] {
+  return events.map(e => {
+    if (!e.src_ip || e.geo?.country || !outside(e.src_ip)) return e;
+    const place = OUTSIDE_PLACES[(Number(e.src_ip.split(".")[3]) || 0) % OUTSIDE_PLACES.length];
+    return { ...e, geo: { ...(e.geo ?? {}), ...place } };
+  });
+}
+
 /** Process telemetry on one host. Pins the pid so a tree stays linked across rows. */
 export function proc(on: { host: string; ip: string; user: string }, o: Omit<CsProcessOpts, "companyId" | "host" | "srcIp" | "user">): TelemetryEvent {
   return csProcess({ companyId: CX, host: on.host, srcIp: on.ip, user: on.user, ...o });

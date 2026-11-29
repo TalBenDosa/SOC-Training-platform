@@ -130,7 +130,8 @@ function remoteIpDetailsOf(ev: TelemetryEvent, ctx: NativeCtx, ip: string): Reco
   const lon = ev.geo?.longitude ?? GN(ev, "service.action.awsApiCallAction.remoteIpDetails.geoLocation.lon") ?? known?.lon ?? ci?.lon;
   const asn = R("organization.asn") ?? (hosting ? String(hosting[1]) : !authoredOrg && ci ? String(ci.asn) : undefined);
   const asnOrg = authoredOrg ?? hosting?.[2] ?? ci?.asOrg.toUpperCase();
-  const isp = R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.isp);
+  // A hosting network's provider name is its registry name (the country table keeps the short lower-case form the identity providers print).
+  const isp = R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.hosting ? ci.asOrg.toUpperCase() : ci?.isp);
   const out: Record<string, unknown> = { ipAddressV4: ip };
   // GuardDuty resolves every public caller address (MaxMind), so a finding never carries a bare address. An
   // address no row placed: one of Amazon's own (a NAT gateway's) is where the company's AWS Region is, any
