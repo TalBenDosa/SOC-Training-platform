@@ -86,7 +86,7 @@ Minutes from the install script. Outside address authored `203.0.113.44` (re-dra
 ## 7. The solo twin
 
 `cloud-gcp-oauth-app-cloud-platform-scope`: a user authorizes a third-party OAuth application with the
-`cloud-platform` scope from the office (Workspace token audit log, event `authorize`). Four minutes later the user's
+`cloud-platform` scope from a mobile network address (Workspace token audit log, event `authorize`). Four minutes later the user's
 identity lists service accounts, lists buckets, reads a runtime configuration file and creates a service-account key,
 all from the application's address and all carrying that application's client id in
 `authenticationInfo.oauthInfo.oauthClientId`. Look-alike: another user authorizing a procured cost-reporting tool with

@@ -29,7 +29,7 @@ Minutes from the first call from the hosting address. Outside address authored `
 | # | Min | What happens | ATT&CK | Source | Operation as logged | Actor as printed | Address | What this row alone tells |
 |---|---|---|---|---|---|---|---|---|
 | fp | -20200 | The intended grant: one bucket | none | Cloud Audit Logs, Admin Activity | `storage.setIamPermissions`, delta ADD `roles/storage.objectAdmin` | administrator's email | office | What the agency was meant to have |
-| 0 | -20160 | The too-broad grant | none (the organization's own change; the weakness) | Cloud Audit Logs, Admin Activity | `SetIamPolicy` on the project, delta ADD `roles/editor` for `user:<agency contact>` | administrator's email | office | An outside account can create and delete most resources in the project |
+| ctx | -20160 | The too-broad grant | none (the organization's own change, a baseline row: the root cause, not attacker activity) | Cloud Audit Logs, Admin Activity | `SetIamPolicy` on the project, delta ADD `roles/editor` for `user:<agency contact>` | administrator's email | office | An outside account can create and delete most resources in the project |
 | fp | -1500 | The agency uploads a video | none | Cloud Audit Logs, Data Access | `storage.objects.create` | agency contact | agency office | The account's normal work and address |
 | 1 | 0 | Lists every bucket (alert) | T1078.004 Initial Access | Cloud Audit Logs, Data Access | `storage.buckets.list`, 17 | agency contact | outside | The account is somewhere new and looking beyond its bucket |
 | 2 | 2 | Lists the payroll exports | T1619 Discovery | Cloud Audit Logs, Data Access | `storage.objects.list`, 36 | agency contact | outside | A bucket the agency has no business in |

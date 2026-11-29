@@ -119,6 +119,7 @@ function oauthAppCloudPlatformScope(): TelemetryEvent[] {
   const T = at("2026-11-27T12:25:00Z");
   const user = "r.cohen@rocketstack.io", other = "d.shapira@rocketstack.io";
   const appIp = "203.0.113.45";
+  const mobile = "198.51.100.62";     // the user's own mobile-network address, where the consent was given
   const client = "784120559132-k3v9t0q7m2x8c5b1n6h4j0w2e7r9y3ua.apps.googleusercontent.com";
   const approved = "401877236915-p6d2f8g1s4a9z3x7c0v5b2n8m1q4w6et.apps.googleusercontent.com";
   const SCOPE = "https://www.googleapis.com/auth/";
@@ -129,9 +130,9 @@ function oauthAppCloudPlatformScope(): TelemetryEvent[] {
       params: { app_name: "Spendlens Cost Reports", client_id: approved, client_type: "WEB", scope: [`${SCOPE}cloud-platform.read-only`, `${SCOPE}userinfo.email`, "openid"] }, severity: "medium",
       description: `${other} authorized the OAuth application Spendlens Cost Reports from the office: scopes cloud-platform.read-only, userinfo.email and openid.` }),
       "The cost-reporting tool finance procured (vendor review VR-2026-118): on the admin console's trusted list, read-only scope, authorized from the office by a person whose job is the cloud bill."),
-    gws({ id: "o7s02", ts: T(0), user, ip: OFFICE, app: "token", eventType: "auth", eventName: "authorize",
+    gws({ id: "o7s02", ts: T(0), user, ip: mobile, app: "token", eventType: "auth", eventName: "authorize",
       params: { app_name: "Cloud Quota Assistant", client_id: client, client_type: "WEB", scope: [`${SCOPE}cloud-platform`, `${SCOPE}userinfo.email`, "openid"] }, severity: "high", mitre: "T1528", tactic: "Credential Access",
-      description: `${user} authorized the OAuth application Cloud Quota Assistant from the office: scopes cloud-platform (see, edit, configure and delete Google Cloud data), userinfo.email and openid.` }),
+      description: `${user} authorized the OAuth application Cloud Quota Assistant from ${mobile}, a mobile network address: scopes cloud-platform (see, edit, configure and delete Google Cloud data), userinfo.email and openid.` }),
     listAccounts("o7s03", T(4), app, { items: 14, severity: "high", mitre: "T1550.001", tactic: "Lateral Movement", detect: true,
       description: `${user} listed the project's service accounts from ${appIp} through the OAuth client ${client.slice(0, 12)}... it had just authorized.` }),
     listBuckets("o7s04", T(5), app, { items: 17, severity: "medium", mitre: "T1619", tactic: "Discovery", description: `${user} listed the project's buckets from ${appIp} through the same OAuth client: 17 buckets.` }),
@@ -245,9 +246,10 @@ function editorForAgencyAccount(): TelemetryEvent[] {
       permission: "storage.buckets.setIamPolicy", ua: gcloud("storage.buckets.add-iam-policy-binding", "4b7d19e0", "MACOSX"), severity: "medium", extra: bindingAdd("roles/storage.objectAdmin", `user:${agency}`),
       description: `${admin} set the IAM policy of the bucket rs-campaign-assets from the office: roles/storage.objectAdmin added for user:${agency}.` }),
       "The agency's access as the contract defines it (change CHG0072455): one bucket, the one the agency uploads campaign material to, granted from the office."),
-    g({ id: "d7t02", ts: T(-20160), principal: admin, ip: OFFICE, service: "cloudresourcemanager.googleapis.com", method: "SetIamPolicy", resource: proj, resourceType: "project",
+    // The organization's own change, not attacker activity: context for the case (the root cause), from the office.
+    { ...g({ id: "d7t02", ts: T(-20160), principal: admin, ip: OFFICE, service: "cloudresourcemanager.googleapis.com", method: "SetIamPolicy", resource: proj, resourceType: "project",
       permission: "resourcemanager.projects.setIamPolicy", ua: gcloud("projects.add-iam-policy-binding", "e30c5a87", "MACOSX"), severity: "high", extra: bindingAdd("roles/editor", `user:${agency}`),
-      description: `${admin} set the IAM policy of the production project from the office: roles/editor added for user:${agency}.` }),
+      description: `${admin} set the IAM policy of the production project from the office: roles/editor added for user:${agency}.` }), is_baseline: true },
     benign(g({ id: "d7t03", ts: T(-1500), ...usual, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-campaign-assets")}/objects/2026-q4/winter-launch/hero-video-v3.mp4`, resourceType: "gcs_bucket", log: "data_access",
       permission: "storage.objects.create", severity: "informational", description: `${agency} uploaded 2026-q4/winter-launch/hero-video-v3.mp4 into rs-campaign-assets from ${agencyOffice}, in the Cloud Console.` }),
       "The agency doing its job: an upload of campaign material into its own bucket, from the agency's usual address."),
