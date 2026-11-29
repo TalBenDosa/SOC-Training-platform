@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 const render = () =>
-  act(() => { root.render(React.createElement(Drill, { labs, skip: false, children: React.createElement("p", null, "GRADED TASK") })); });
+  act(() => { root.render(React.createElement(Drill, { labs, skip: false } as React.ComponentProps<typeof Drill>, React.createElement("p", null, "GRADED TASK"))); });
 const startButton = () =>
   [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Start the challenge"));
 const buttonByText = (t: string) => [...container.querySelectorAll("button")].find(b => b.textContent?.trim() === t);
