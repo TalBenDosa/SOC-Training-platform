@@ -8,6 +8,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import type { SourceId } from "./types";
 import { isSentinelSecurityAlert } from "./sources/sentinel_alert";
 import { isAzureOpenAi } from "./sources/azure_openai";
+import { isAzureKeyVault } from "./sources/azure_keyvault";
 import { isGithubAudit, isGithubOther } from "./sources/github_audit";
 import { source as sysmonSource } from "./sources/sysmon";
 import { makeCtx } from "./ctx";
@@ -222,6 +223,8 @@ export function productSourceFor(ev: TelemetryEvent, stack: Stack): SourceId | n
   if (ev.source === "threat_intel") return /virustotal/i.test(ev.vendor ?? "") ? "virustotal" : null;
   // Azure OpenAI resource logs are the AI account's own records (AzureDiagnostics), never the Activity Log.
   if (isAzureOpenAi(ev)) return "azure_openai";
+  // A Key Vault's AuditEvent resource log is the vault's own record of its data plane, never the Activity Log.
+  if (isAzureKeyVault(ev)) return "azure_keyvault";
   // GitHub is the company's source control in every stack: its audit events are its own records. A webhook
   // payload or an Advanced Security alert under a GitHub vendor keeps its own view (never a CloudTrail record).
   if (isGithubAudit(ev)) return "github_audit";
@@ -316,6 +319,7 @@ export const PRODUCT_LABEL: Partial<Record<SourceId, string>> = {
   sentinel_alert: "Microsoft Sentinel",
   vmware_vsphere: "VMware vSphere",
   azure_openai: "Azure OpenAI",
+  azure_keyvault: "Azure Key Vault",
   github_audit: "GitHub audit log",
   mssql_audit: "Microsoft SQL Server Audit", guardium: "IBM Guardium", mysql_audit: "MySQL Enterprise Audit",
   exabeam: "Exabeam Advanced Analytics", securonix: "Securonix SNYPR",

@@ -42,6 +42,8 @@ export type SourceId =
   | "vmware_vsphere"
   // Azure OpenAI resource logs (RequestResponse)
   | "azure_openai"
+  // Azure Key Vault resource logs (AuditEvent)
+  | "azure_keyvault"
   // Source control: GitHub Enterprise audit log (streamed)
   | "github_audit"
   // Database activity monitoring and native database audit
