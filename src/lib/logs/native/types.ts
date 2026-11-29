@@ -44,6 +44,8 @@ export type SourceId =
   | "azure_openai"
   // Azure Key Vault resource logs (AuditEvent)
   | "azure_keyvault"
+  // Azure Blob Storage resource logs (StorageBlobLogs)
+  | "azure_storage"
   // Source control: GitHub Enterprise audit log (streamed)
   | "github_audit"
   // Database activity monitoring and native database audit

@@ -163,6 +163,9 @@ export function fallbackRow(ev: TelemetryEvent, ctx: NativeCtx, record?: Record<
         SourceSystem: "Azure",
       });
     }
+    // Round 7 (Azure): the native record of a blob service request is the StorageBlobLogs row itself, so the table
+    // shows exactly what the feed shows (one object id per person, the rendering company's tenant and addresses).
+    case "azure_storage": return build("StorageBlobLogs", ev, tenantId, { ...((record ?? {}) as KqlRow), SourceSystem: "Azure" });
     default: break;
   }
   switch (ev.source as string) {

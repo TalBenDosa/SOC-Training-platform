@@ -68,6 +68,7 @@ import { source as azure_openai } from "./sources/azure_openai";
 import { source as github_audit } from "./sources/github_audit";
 // Round 7 (Azure): resource logs of a Key Vault.
 import { source as azure_keyvault } from "./sources/azure_keyvault";
+import { source as azure_storage } from "./sources/azure_storage";
 
 export const NATIVE_SOURCES: Partial<Record<SourceId, NativeSource>> = {
   anyconnect, aws_cloudtrail, aws_guardduty, aws_vpcflow, azure_activity, checkpoint, cisco_asa, cisco_ftd,
@@ -78,7 +79,7 @@ export const NATIVE_SOURCES: Partial<Record<SourceId, NativeSource>> = {
   aws_waf, azure_waf, iis, nginx,
   mssql_audit, guardium, mysql_audit, exabeam, securonix,
   // Round 7 (Azure)
-  azure_keyvault,
+  azure_keyvault, azure_storage,
 };
 
 export function stackFor(companyId: string, override?: Stack): Stack {
