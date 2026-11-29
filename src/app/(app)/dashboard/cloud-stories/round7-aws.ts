@@ -8,7 +8,8 @@
  *    team  a build user's long-term key launches an EC2 instance with an administrative instance profile
  *          (iam:PassRole is a permission, never a CloudTrail event: the launch record's request and response are
  *          where the passed profile shows), EC2 assumes the role for the instance, and the instance's role session
- *          attaches AdministratorAccess to the user that launched it, from the VPC's own NAT address.
+ *          attaches AdministratorAccess to the user that launched it, from the VPC's own NAT address. The user then
+ *          makes a second key for the break-glass administrator, and that key lists the secrets and reads two.
  *    solo  a data job's long-term key publishes a new default version of the customer managed policy attached to
  *          itself (CreatePolicyVersion with setAsDefault), then creates an administrator of its own.
  *
@@ -40,6 +41,8 @@ const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
 const CLI = (command: string) => `aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#${command}`;
 /** The AWS CLI on an EC2 instance (Ubuntu image, AWS kernel). */
 const CLI_EC2 = (command: string) => `aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#${command}`;
+/** The AWS CLI on an engineer's Mac (the form of a published CloudTrail record of CLI 2.17.60 on macOS). */
+const CLI_MAC = (command: string) => `aws-cli/2.17.60 md/awscrt#0.21.2 ua/2.0 os/macos#23.6.0 md/arch#arm64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#${command}`;
 /** Other hosts' SDK builds: the same library is not the same client. */
 const BOTO_OTHER = "Boto3/1.34.131 md/Botocore#1.34.131 ua/2.0 os/linux#6.1.0-21-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.34.131";
 const BOTO_JOB = "Boto3/1.35.36 md/Botocore#1.35.36 ua/2.0 os/linux#6.1.109-118.189.amzn2023.x86_64 md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard Botocore/1.35.36";
@@ -49,6 +52,7 @@ const ADMIN_POLICY = "arn:aws:iam::aws:policy/AdministratorAccess";
 /** The finding types' one-line statements, as the GuardDuty IAM finding types page words them. */
 const GD_DISCOVERY = "An API commonly used to discover resources was invoked in an anomalous way.";
 const GD_PRIVESC = "An API commonly used to obtain high-level permissions to an AWS environment was invoked in an anomalous way.";
+const GD_PERSISTENCE = "An API commonly used to maintain unauthorized access to an AWS environment was invoked in an anomalous way.";
 const at = (iso: string) => (min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
 /**
  * The bake's change plan, as its planner wrote it. It is also where the build VPC's one public address is written
@@ -134,11 +138,12 @@ function ec2AssumesRole(o: { id: string; ts: string; role: string; instanceId: s
 function passRoleInstanceTeam(): TelemetryEvent[] {
   const T = at("2026-11-27T02:40:00Z");
   const atk = "192.0.2.118", reuse = "192.0.2.119";
-  const runner = "10.20.4.27", bakeInstanceIp = "10.20.9.31";
+  const runner = "10.20.4.27", bakeInstanceIp = "10.20.9.31", oddInstanceIp = "10.20.9.44";
   /**
    * The build VPC's NAT gateway: its one public address. IAM is a global service with no endpoint in this VPC, so
    * every IAM call a workload of the VPC makes arrives from this address. The inventory job, the pipeline and the
-   * bake instance show it long before the instance launched with the administrative profile does.
+   * bake instance show it long before the instance launched with the administrative profile does, and the bake's
+   * change plan names it.
    */
   const vpcEgress = "198.51.100.61";
   const builder = iamUser("svc-ami-bake", "AKIAV3HN8QT6WEXAMPLE");
@@ -151,29 +156,17 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
   const pipeline = roleSession("platform-pipeline-apply", "pipeline-7733", "ASIAW4GT7PD2QEXAMPLE");
   const sync = "svc-artifact-sync", syncKey = "AKIAQ7MB4XN2SEXAMPLE";
   const glass = "ops-breakglass", glassKey = "AKIAE4WK7ZD9REXAMPLE";
+  const newImage = "ami-0f4a7c2e91d53b680";
+  const secrets = ["prod/billing/ledger-db-admin", "prod/platform/artifact-signing-key"];
   const a = { ...builder, srcIp: atk };
+  const g = { ...iamUser(glass, glassKey), srcIp: reuse, userAgent: BOTO_OTHER };
   const ended = (l: Launch): Extra => ({ ...req({ "instancesSet.items.0.instanceId": l.instanceId }), ...resp({ "instancesSet.items.0.instanceId": l.instanceId, "instancesSet.items.0.currentState.code": 32, "instancesSet.items.0.currentState.name": "shutting-down", "instancesSet.items.0.previousState.code": 16, "instancesSet.items.0.previousState.name": "running" }) });
   return withIncident([
-    // Look-alikes from the days before: a key made for another user, and a listing of instance profiles. Both reach IAM through the VPC's NAT address.
-    benign(ct({
-      ...pipeline, id: "r7pa19", ts: T(-2950), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
-      extra: { ...req({ userName: sync }), ...resp({ "accessKey.accessKeyId": syncKey }) },
-      description: `CloudTrail CreateAccessKey for ${sync} by the platform-pipeline-apply role, session pipeline-7733, Terraform, from ${vpcEgress}.`,
-    }), "A scheduled key rotation: the Terraform pipeline's role makes the new key for the artifact sync user from inside the VPC, and the key is then used from the build runner."),
-    benign(ct({
-      ...iamUser(sync, syncKey), id: "r7pa20", ts: T(-2944), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "high",
-      description: `CloudTrail GetCallerIdentity by ${sync} with its new access key from the build runner ${runner}, Boto3.`,
-    }), "The rotated key's first use: by the user it was made for, from the build runner inside the VPC."),
-    benign(ct({
-      ...inventory, id: "r7pa16", ts: T(-1640), eventName: "ListInstanceProfiles", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: BOTO_JOB, readOnly: true, severity: "medium",
-      description: `CloudTrail ListInstanceProfiles by the iam-inventory-reader role, session nightly-inventory, Boto3, from ${vpcEgress}.`,
-    }), "The nightly IAM inventory: a read-only role's job, from inside the VPC, on its usual schedule."),
-
     // The look-alike: the weekly image bake. The same user, the same key, the same API, and EC2 assuming a role for the new instance.
     benign(ticket({ id: "r7pa00", ts: T(-1570), table: "change_request", number: "CHG0064102", state: "Implement", caller: "j.chen@nexacorp.com", severity: "informational",
       shortDescription: "Weekly golden image bake, platform build", eventType: "policy_modification",
       plan: { group: "Platform Engineering", window: [-10, 180], openedMinAgo: 2880, body: BAKE_PLAN },
-      description: "ServiceNow change CHG0064102 (Implement): the weekly golden image bake, run by svc-ami-bake from the build runner with the ami-bake-instance profile." }), "The change request itself: raised and approved before the work it describes."),
+      description: "ServiceNow change CHG0064102 (Implement): the weekly golden image bake of the platform build." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...builder, id: "r7pa01", ts: T(-1560), eventName: "RunInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: launchParams(bake),
       description: `CloudTrail RunInstances by svc-ami-bake from the build runner ${runner}, Boto3: one ${bake.instanceType}, instance ${bake.instanceId}, instance profile ${bakeRole}.`,
@@ -182,19 +175,46 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
       id: "r7pa02", ts: T(-1559.6), role: bakeRole, instanceId: bake.instanceId, key: bakeSession.accessKeyId, severity: "low",
       description: `CloudTrail AssumeRole by the EC2 service for instance ${bake.instanceId}: role ${bakeRole}, session named after the instance.`,
     }), "EC2 fetching the bake instance's role credentials at boot. Every instance with a profile produces this record; the role is the bake's own."),
+    // The nightly inventory runs while the builder boots: a listing of instance profiles by a read-only role, through the NAT address.
     benign(ct({
-      ...bakeSession, id: "r7pa03", ts: T(-1557), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: bakeInstanceIp, userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low",
+      ...inventory, id: "r7pa16", ts: T(-1558.6), eventName: "ListInstanceProfiles", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: BOTO_JOB, readOnly: true, severity: "medium",
+      description: `CloudTrail ListInstanceProfiles by the iam-inventory-reader role, session nightly-inventory, Boto3, from ${vpcEgress}.`,
+    }), "The nightly IAM inventory: a read-only role's job, from inside the VPC, on its usual schedule."),
+    benign(ct({
+      ...bakeSession, id: "r7pa03", ts: T(-1556), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: bakeInstanceIp, userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low",
       description: `CloudTrail GetCallerIdentity by the ${bakeRole} session of instance ${bake.instanceId} from ${bakeInstanceIp}, a private address of the build subnet.`,
     }), "The bake script's first step on the builder instance, from a private address of the build subnet through the VPC endpoint."),
     benign(ct({
-      ...bakeSession, id: "r7pa17", ts: T(-1556.5), eventName: "GetRole", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: CLI_EC2("iam.get-role"), readOnly: true, severity: "low",
+      ...bakeSession, id: "r7pa17", ts: T(-1555.5), eventName: "GetRole", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: CLI_EC2("iam.get-role"), readOnly: true, severity: "low",
       extra: { ...bakeSession.extra, ...req({ roleName: bakeRole }) },
       description: `CloudTrail GetRole ${bakeRole} by the ${bakeRole} session of instance ${bake.instanceId} from ${vpcEgress}.`,
     }), "The bake script reading its own role. An IAM call from an instance of the build subnet leaves through the VPC's NAT gateway, so it shows the NAT address."),
+    // The image the change is about. CreateImage takes the instance and a name and returns the new image's id.
     benign(ct({
-      ...builder, id: "r7pa18", ts: T(-1531), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: ended(bake),
+      ...builder, id: "r7pa23", ts: T(-1541), eventName: "CreateImage", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium",
+      extra: { ...req({ instanceId: bake.instanceId, name: "golden-base-w48" }), ...resp({ imageId: newImage }) },
+      description: `CloudTrail CreateImage golden-base-w48 from instance ${bake.instanceId} by svc-ami-bake from the build runner ${runner}, Boto3: image ${newImage}.`,
+    }), "The bake registering its image from the builder instance: the step the change exists for, from the build runner."),
+    benign(ct({
+      ...builder, id: "r7pa18", ts: T(-1529), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: ended(bake),
       description: `CloudTrail TerminateInstances ${bake.instanceId} by svc-ami-bake from the build runner ${runner}, Boto3.`,
     }), "The end of the weekly bake: the build runner terminates the builder instance once the image is registered, as the change says."),
+
+    // More look-alikes between the bake and the intrusion: a key made for another user, used by that user from the runner.
+    benign(ct({
+      ...pipeline, id: "r7pa19", ts: T(-700), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
+      extra: { ...req({ userName: sync }), ...resp({ "accessKey.accessKeyId": syncKey }) },
+      description: `CloudTrail CreateAccessKey for ${sync} by the platform-pipeline-apply role, session pipeline-7733, Terraform, from ${vpcEgress}.`,
+    }), "A scheduled key rotation: the Terraform pipeline's role makes the new key for the artifact sync user from inside the VPC, and the key is then used from the build runner."),
+    benign(ct({
+      ...iamUser(sync, syncKey), id: "r7pa20", ts: T(-694), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "low",
+      description: `CloudTrail GetCallerIdentity by ${sync} with its new access key from the build runner ${runner}, Boto3.`,
+    }), "The rotated key's first use: by the user it was made for, from the build runner inside the VPC."),
+    // The one sign of how the key left the build runner: before the intrusion it was already in use from the office, with a laptop's CLI.
+    benign(ct({
+      ...builder, id: "r7pa24", ts: T(-400), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: OFFICE, userAgent: CLI_MAC("sts.get-caller-identity"), readOnly: true, severity: "low",
+      description: `CloudTrail GetCallerIdentity by the svc-ami-bake access key from the office network, AWS CLI on macOS.`,
+    }), "Not the intruder: somebody at the office ran the pipeline's key from a laptop. It shows that a copy of the key existed outside the build runner before the intrusion, which is where a key can be taken from. Worth a question to the platform team, and a finding for the report."),
 
     ct({ ...a, id: "r7pa04", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the svc-ami-bake access key from ${atk}, AWS CLI.` }),
@@ -211,21 +231,31 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
     ct({ ...a, id: "r7pa22", ts: T(2.5), eventName: "ListAttachedRolePolicies", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.list-attached-role-policies"), readOnly: true, severity: "low", mitre: "T1069.003", tactic: "Discovery",
       extra: req({ roleName: adminRole }),
       description: `CloudTrail ListAttachedRolePolicies for ${adminRole} by svc-ami-bake from ${atk}.` }),
-    gd({
-      id: "r7pa08", ts: T(4.5), eventTime: T(1.3), findingType: "Discovery:IAMUser/AnomalousBehavior", gdSeverity: 2, title: GD_DISCOVERY,
-      srcIp: atk, api: "ListInstanceProfiles", serviceName: "iam.amazonaws.com", callerType: "Remote IP", userAgent: CLI("iam.list-instance-profiles"), resourceType: "AccessKey", userType: "IAMUser", userName: builder.actorName, accessKeyId: builder.accessKeyId,
-      severity: "low", mitre: "T1087.004", tactic: "Discovery",
-      description: `GuardDuty Discovery:IAMUser/AnomalousBehavior for IAM user svc-ami-bake, API ListInstanceProfiles from ${atk}.`,
-    }),
     ct({ ...a, id: "r7pa09", ts: T(6), eventName: "RunInstances", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.run-instances"), severity: "medium", mitre: "T1548.005", tactic: "Privilege Escalation", extra: launchParams(odd),
       description: `CloudTrail RunInstances by svc-ami-bake from ${atk}, AWS CLI: one ${odd.instanceType}, instance ${odd.instanceId}, instance profile ${adminRole}.` }),
     ec2AssumesRole({
       id: "r7pa10", ts: T(6.4), role: adminRole, instanceId: odd.instanceId, key: adminSession.accessKeyId, severity: "low", mitre: "T1548.005", tactic: "Privilege Escalation",
       description: `CloudTrail AssumeRole by the EC2 service for instance ${odd.instanceId}: role ${adminRole}, session named after the instance.`,
     }),
+    // The finding on the listing is made minutes after the call it describes: by then the instance is already launched.
+    gd({
+      id: "r7pa08", ts: T(7.2), eventTime: T(1.3), findingType: "Discovery:IAMUser/AnomalousBehavior", gdSeverity: 2, title: GD_DISCOVERY,
+      srcIp: atk, api: "ListInstanceProfiles", serviceName: "iam.amazonaws.com", callerType: "Remote IP", userAgent: CLI("iam.list-instance-profiles"), resourceType: "AccessKey", userType: "IAMUser", userName: builder.actorName, accessKeyId: builder.accessKeyId,
+      severity: "low", mitre: "T1087.004", tactic: "Discovery",
+      description: `GuardDuty Discovery:IAMUser/AnomalousBehavior for IAM user svc-ami-bake, API ListInstanceProfiles from ${atk}.`,
+    }),
+    // While the instance boots, the key asks what is attached to its own user, and is refused. The same call is allowed after the grant.
+    ct({ ...a, id: "r7pa25", ts: T(7.6), eventName: "ListAttachedUserPolicies", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.list-attached-user-policies"), readOnly: true, outcome: "failure", errorCode: "AccessDenied", severity: "low", mitre: "T1069.003", tactic: "Discovery",
+      extra: req({ userName: builder.actorName }),
+      description: `CloudTrail ListAttachedUserPolicies for svc-ami-bake by svc-ami-bake itself from ${atk}, AccessDenied.` }),
+    ct({ ...adminSession, id: "r7pa26", ts: T(8.6), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: oddInstanceIp, userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Privilege Escalation",
+      description: `CloudTrail GetCallerIdentity by the ${adminRole} session of instance ${odd.instanceId} from ${oddInstanceIp}, a private address of the build subnet.` }),
     ct({ ...adminSession, id: "r7pa11", ts: T(9), eventName: "AttachUserPolicy", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: CLI_EC2("iam.attach-user-policy"), severity: "high", mitre: "T1098.003", tactic: "Privilege Escalation",
       extra: { ...adminSession.extra, ...req({ userName: builder.actorName, policyArn: ADMIN_POLICY }) },
       description: `CloudTrail AttachUserPolicy AdministratorAccess to svc-ami-bake by the ${adminRole} session of instance ${odd.instanceId} from ${vpcEgress}.` }),
+    ct({ ...a, id: "r7pa27", ts: T(10), eventName: "ListAttachedUserPolicies", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.list-attached-user-policies"), readOnly: true, severity: "low", mitre: "T1069.003", tactic: "Discovery",
+      extra: req({ userName: builder.actorName }),
+      description: `CloudTrail ListAttachedUserPolicies for svc-ami-bake by svc-ami-bake itself from ${atk}.` }),
     ct({ ...a, id: "r7pa13", ts: T(12), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.terminate-instances"), severity: "medium", mitre: "T1578.003", tactic: "Defense Impairment", extra: ended(odd),
       description: `CloudTrail TerminateInstances ${odd.instanceId} by svc-ami-bake from ${atk}.` }),
     // The finding is made after the call it describes: by then the instance is already ended.
@@ -238,8 +268,20 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
     ct({ ...a, id: "r7pa14", ts: T(14), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.create-access-key"), severity: "high", mitre: "T1098.001", tactic: "Persistence",
       extra: { ...req({ userName: glass }), ...resp({ "accessKey.accessKeyId": glassKey }) },
       description: `CloudTrail CreateAccessKey for ${glass} by svc-ami-bake from ${atk}.` }),
-    ct({ ...iamUser(glass, glassKey), id: "r7pa15", ts: T(31), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: reuse, userAgent: BOTO_OTHER, readOnly: true, severity: "high", mitre: "T1078.004", tactic: "Initial Access",
+    gd({
+      id: "r7pa28", ts: T(17.5), eventTime: T(14), findingType: "Persistence:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_PERSISTENCE,
+      srcIp: atk, api: "CreateAccessKey", serviceName: "iam.amazonaws.com", callerType: "Remote IP", userAgent: CLI("iam.create-access-key"), resourceType: "AccessKey", userType: "IAMUser", userName: builder.actorName, accessKeyId: builder.accessKeyId,
+      severity: "medium", mitre: "T1098.001", tactic: "Persistence",
+      description: `GuardDuty Persistence:IAMUser/AnomalousBehavior for IAM user svc-ami-bake, API CreateAccessKey from ${atk}.`,
+    }),
+    // What the new administrator key is used for: it lists the account's secrets and reads two of them.
+    ct({ ...g, id: "r7pa15", ts: T(31), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Persistence",
       description: `CloudTrail GetCallerIdentity by ${glass} with the new access key from ${reuse}, Boto3.` }),
+    ct({ ...g, id: "r7pa29", ts: T(31.6), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
+      description: `CloudTrail ListSecrets by ${glass} from ${reuse}, Boto3.` }),
+    ...secrets.map((secretId, i) => ct({ ...g, id: `r7pa3${i}`, ts: T(32.4 + i * 0.5), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "high" as const, mitre: "T1555.006", tactic: "Credential Access",
+      extra: req({ secretId }),
+      description: `CloudTrail GetSecretValue ${secretId} by ${glass} from ${reuse}, Boto3.` })),
   ], "inc:r7:aws-iam-privesc-team");
 }
 

@@ -106,7 +106,10 @@ describe("Cloud round 7: AWS families", () => {
       expect(s.events.some(e => e.expected_verdict === "fp" && e.fp_explanation), s.id).toBe(true);
       expect(s.events.length, s.id).toBeGreaterThanOrEqual(10);
       // The pass-role story carries a look-alike for each of its attack operations (QA 2026-11-29): its rows are counted on their own.
-      expect(s.events.length, s.id).toBeLessThanOrEqual(s.id === TEAM ? 24 : 18);
+      // The pass-role team story is the long one of the round: 11 look-alike rows (a whole image bake, a key rotation, the
+      // key seen at the office) and 21 attack rows (QA 2026-11-29 added the bake's image, the wait for the instance, the
+      // Persistence finding and what the planted key reads).
+      expect(s.events.length, s.id).toBeLessThanOrEqual(s.id === TEAM ? 32 : 18);
       expect(new Set(s.events.map(e => e.incident_id)).size, s.id).toBe(1);
       expect(new Set(s.events.map(e => e.id)).size, s.id).toBe(s.events.length);
       expect(JSON.stringify(s).includes(em), s.id).toBe(false);
@@ -207,7 +210,9 @@ describe("Cloud round 7: AWS families", () => {
       expect(last.userIdentity.userName).toBe(mint.requestParameters.userName);
       // Each GuardDuty finding names a key, an address and an API the trail shows together in one row.
       const gds = guardDuty(TEAM, c);
-      expect(gds.map(g => g.type)).toEqual(["Discovery:IAMUser/AnomalousBehavior", "PrivilegeEscalation:IAMUser/AnomalousBehavior"]);
+      expect(gds.map(g => g.type)).toEqual(["Discovery:IAMUser/AnomalousBehavior", "PrivilegeEscalation:IAMUser/AnomalousBehavior", "Persistence:IAMUser/AnomalousBehavior"]);
+      expect(gds[2].service.action.awsApiCallAction.api).toBe("CreateAccessKey");
+      expect(gds[2].severity).toBe(5);
       for (const g of gds) {
         const api = g.service.action.awsApiCallAction;
         const row = ct.find(r => r.eventName === api.api && r.userIdentity.accessKeyId === g.resource.accessKeyDetails.accessKeyId && r.sourceIPAddress === api.remoteIpDetails.ipAddressV4);
@@ -227,6 +232,43 @@ describe("Cloud round 7: AWS families", () => {
       // The second finding is created after the instance is ended, and its caller address is Amazon's (the NAT gateway).
       expect(Date.parse(gds[1].createdAt)).toBeGreaterThan(Date.parse(term.eventTime));
       expect(gds[1].service.action.awsApiCallAction.remoteIpDetails.organization.asnOrg).toBe("AMAZON-02");
+      // QA 2026-11-29. The intruder's address is placed abroad on a hosting network, never on the head office's country
+      // and carrier, and the two findings about it agree.
+      const outside = [gds[0], gds[2]].map(g => g.service.action.awsApiCallAction.remoteIpDetails);
+      const hq = { rocketstack: "Israel", globallogis: "Germany", quantumbank: "Switzerland" }[c];
+      for (const d of outside) expect(d.country.countryName, "intruder's place").not.toBe(hq);
+      expect(outside[1]).toEqual(outside[0]);
+      expect(outside[0].organization.asnOrg).not.toBe("AMAZON-02");
+      // The bake registers its image from the builder instance before it ends it.
+      const image = ct.find(r => r.eventName === "CreateImage")!;
+      const bakeId = launches[0].responseElements.instancesSet.items[0].instanceId;
+      expect(image.requestParameters.instanceId).toBe(bakeId);
+      expect(image.responseElements.imageId).toMatch(/^ami-[0-9a-f]{17}$/);
+      expect(Date.parse(image.eventTime)).toBeGreaterThan(Date.parse(launches[0].eventTime));
+      expect(Date.parse(image.eventTime)).toBeLessThan(Date.parse(ct.filter(r => r.eventName === "TerminateInstances")[0].eventTime));
+      // The launched instance's session speaks from a private address first, and only then reaches IAM through the NAT address.
+      const session = ct.filter(r => r.userIdentity.accessKeyId === attach.userIdentity.accessKeyId);
+      expect(session.map(r => r.eventName)).toEqual(["GetCallerIdentity", "AttachUserPolicy"]);
+      expect(session[0].sourceIPAddress).toMatch(/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/);
+      // The key asks what is attached to its own user: refused before the grant, answered after it.
+      const asks = ct.filter(r => r.eventName === "ListAttachedUserPolicies");
+      expect(asks.map(r => r.errorCode ?? "ok")).toEqual(["AccessDenied", "ok"]);
+      expect(Date.parse(asks[0].eventTime)).toBeLessThan(Date.parse(attach.eventTime));
+      expect(Date.parse(asks[1].eventTime)).toBeGreaterThan(Date.parse(attach.eventTime));
+      // What the planted key does: it lists the secrets and reads two, all from one address that no earlier row shows.
+      const planted = ct.filter(r => r.userIdentity.accessKeyId === mint.responseElements.accessKey.accessKeyId);
+      expect(planted.map(r => r.eventName)).toEqual(["GetCallerIdentity", "ListSecrets", "GetSecretValue", "GetSecretValue"]);
+      expect(new Set(planted.map(r => r.sourceIPAddress)).size).toBe(1);
+      expect(new Set(planted.slice(2).map(r => r.requestParameters.secretId)).size).toBe(2);
+      // The build key is seen once outside the build runner before the intruder has it: from the company's office.
+      const first = ct.find(r => r.sourceIPAddress === launches[1].sourceIPAddress)!;
+      const early = ct.filter(r => r.userIdentity.accessKeyId === launches[0].userIdentity.accessKeyId && Date.parse(r.eventTime) < Date.parse(first.eventTime)
+        && !/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(r.sourceIPAddress));
+      expect(early.map(r => r.eventName)).toEqual(["GetCallerIdentity"]);
+      // One call, one severity, whoever makes it; and a workload's rows name the workload.
+      const out = render(TEAM, c).events;
+      expect(new Set(out.filter(e => (e.raw ?? {})["aws.cloudtrail.eventName"] === "GetCallerIdentity").map(e => e.severity)).size).toBe(1);
+      for (const e of out) if ((e.raw ?? {})["aws.cloudtrail.userIdentity.type"] === "IAMUser") expect(e.user_email, e.id).toMatch(/^[a-z-]+@/);
     });
   }
 
