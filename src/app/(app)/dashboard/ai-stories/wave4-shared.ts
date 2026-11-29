@@ -191,15 +191,33 @@ export function ticket(o: Base & {
   eventType?: EventType; mitre?: string; tactic?: string; extra?: Record<string, string | number>;
   /** The caller is a system (a portal intake), not a person the row is about. */
   systemCaller?: boolean;
+  /**
+   * What a planner fills in on a change request, and what the companies' own change records carry: the type, the
+   * approval, the assignment group, the planned window (minutes before and after this record's time), when it was
+   * opened, and the plan itself in the description. The title stays a title (QA 2026-11-29: a title that listed the
+   * user, the profile and the clean-up read as a checklist of what normal looks like).
+   */
+  plan?: { group: string; type?: "standard" | "normal" | "emergency"; window: [number, number]; openedMinAgo: number; body: string; approval?: string };
 }): TelemetryEvent {
   const e = serviceNowRecord({
     companyId: CX, id: o.id, ts: o.ts, table: o.table ?? "incident", number: o.number, state: o.state, callerId: o.caller,
     shortDescription: o.shortDescription, severity: o.severity, eventType: o.eventType ?? "policy_modification",
-    mitre: o.mitre, tactic: o.tactic, description: o.description, extra: o.extra,
+    mitre: o.mitre, tactic: o.tactic, description: o.description, extra: { ...(o.plan ? planFields(o.ts, o.caller, o.plan) : {}), ...o.extra },
   });
   if (!o.systemCaller) return e;
   const { user_email: _user, ...row } = e;
   return row;
+}
+
+function planFields(ts: string, requester: string, p: { group: string; type?: string; window: [number, number]; openedMinAgo: number; body: string; approval?: string }): Record<string, string> {
+  const t = Date.parse(ts);
+  const iso = (min: number) => new Date(t + min * 60_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  return {
+    "servicenow.type": p.type ?? "standard", "servicenow.approval": p.approval ?? "Approved", "servicenow.assignment_group": p.group,
+    "servicenow.requested_by": requester, "servicenow.description": p.body,
+    "servicenow.start_date": iso(p.window[0]), "servicenow.end_date": iso(p.window[1]),
+    "servicenow.opened_at": iso(-p.openedMinAgo), "servicenow.sys_created_on": iso(-p.openedMinAgo),
+  };
 }
 
 /** One row of ServiceNow's transaction log (syslog_transaction): a transaction has a URL, a type and a user, not a ticket number. */

@@ -50,6 +50,11 @@ const ADMIN_POLICY = "arn:aws:iam::aws:policy/AdministratorAccess";
 const GD_DISCOVERY = "An API commonly used to discover resources was invoked in an anomalous way.";
 const GD_PRIVESC = "An API commonly used to obtain high-level permissions to an AWS environment was invoked in an anomalous way.";
 const at = (iso: string) => (min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
+/**
+ * The bake's change plan, as its planner wrote it. It is also where the build VPC's one public address is written
+ * down: the pipeline, the inventory job and every instance of the build subnet reach IAM from it.
+ */
+const BAKE_PLAN = "Weekly rebuild of the golden machine image. The build runner starts one builder instance in the build subnet with the bake's own instance profile, the bake script hardens and updates it, the runner registers the image and removes the builder. Network: the build subnet is private; EC2 and STS are reached through the VPC endpoints, and services with no endpoint in the VPC (IAM) through the build VPC NAT gateway, Elastic IP 198.51.100.61. Back-out: keep last week's image as the launch default.";
 
 type Extra = Record<string, string | number | boolean>;
 type Ct = Omit<CloudTrailOpts, "companyId">;
@@ -166,7 +171,8 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
 
     // The look-alike: the weekly image bake. The same user, the same key, the same API, and EC2 assuming a role for the new instance.
     benign(ticket({ id: "r7pa00", ts: T(-1570), table: "change_request", number: "CHG0064102", state: "Implement", caller: "j.chen@nexacorp.com", severity: "informational",
-      shortDescription: "Weekly golden image bake: build runner launches one builder instance as svc-ami-bake, instance profile ami-bake-instance, terminated after the image is registered", eventType: "policy_modification",
+      shortDescription: "Weekly golden image bake, platform build", eventType: "policy_modification",
+      plan: { group: "Platform Engineering", window: [-10, 180], openedMinAgo: 2880, body: BAKE_PLAN },
       description: "ServiceNow change CHG0064102 (Implement): the weekly golden image bake, run by svc-ami-bake from the build runner with the ami-bake-instance profile." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...builder, id: "r7pa01", ts: T(-1560), eventName: "RunInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: launchParams(bake),
@@ -252,7 +258,8 @@ function policyVersionSolo(): TelemetryEvent[] {
   const everything = `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}`;
   return withIncident([
     benign(ticket({ id: "r7pv00", ts: T(-2890), table: "change_request", number: "CHG0064087", state: "Closed Complete", caller: "t.harris@nexacorp.com", severity: "informational",
-      shortDescription: "etl-nightly-access: add read on the curated orders bucket (Terraform, new default policy version)", eventType: "policy_modification",
+      shortDescription: "Nightly ETL: read access to the curated orders bucket", eventType: "policy_modification",
+      plan: { group: "Data Platform", type: "normal", window: [-15, 60], openedMinAgo: 4320, body: "Add s3:GetObject and s3:ListBucket on the curated orders bucket to the customer managed policy etl-nightly-access, for the nightly orders job. Applied by the Terraform pipeline as a new default policy version. Back-out: set the previous version as default." },
       description: "ServiceNow change CHG0064087 (Closed Complete): the etl-nightly-access policy gains read on the curated orders bucket, applied by the Terraform pipeline." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...pipeline, id: "r7pv01", ts: T(-2880), eventName: "CreatePolicyVersion", eventSource: "iam.amazonaws.com", srcIp: "10.20.4.12", userAgent: TERRAFORM, severity: "medium",
@@ -352,7 +359,8 @@ function s3PolicyExposureTeam(): TelemetryEvent[] {
   return withIncident([
     // The look-alike: the public website's asset bucket, public by design, changed by the pipeline under a change.
     benign(ticket({ id: "r7sa00", ts: T(-3000), table: "change_request", number: "CHG0064120", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
-      shortDescription: "Website assets bucket nexacorp-web-assets: public read for the new site (Terraform, bucket policy)", eventType: "policy_modification",
+      shortDescription: "New public site: asset bucket goes live", eventType: "policy_modification",
+      plan: { group: "Web Platform", type: "normal", window: [-15, 90], openedMinAgo: 5760, body: "The asset bucket nexacorp-web-assets serves images, scripts and style sheets of the new public site. Block Public Access is removed from this bucket only and a bucket policy grants s3:GetObject to everyone. Applied by the Terraform pipeline. No other bucket is in scope. Back-out: restore Block Public Access and remove the policy." },
       description: "ServiceNow change CHG0064120 (Closed Complete): the website's asset bucket is made publicly readable for the new site, applied by the Terraform pipeline." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...pipeline, id: "r7sa01", ts: T(-2990), eventName: "DeleteBucketPublicAccessBlock", eventSource: "s3.amazonaws.com", srcIp: "10.20.4.13", userAgent: TERRAFORM, severity: "medium",
@@ -463,7 +471,8 @@ function trailNarrowStopTeam(): TelemetryEvent[] {
   return withIncident([
     // The look-alike: a cost change that takes one noisy bucket out of the data events, by a security engineer, under a change.
     benign(ticket({ id: "r7ta00", ts: T(-4400), table: "change_request", number: "CHG0064133", state: "Closed Complete", caller: "r.avraham@nexacorp.com", severity: "informational",
-      shortDescription: "CloudTrail cost: stop logging S3 data events for the build-artifacts bucket on org-audit-trail", eventType: "policy_modification",
+      shortDescription: "CloudTrail cost reduction, build artifacts", eventType: "policy_modification",
+      plan: { group: "Security Engineering", type: "normal", window: [-15, 60], openedMinAgo: 7200, body: "Take the build-artifacts bucket out of the S3 data event selectors of org-audit-trail: it produces most of the trail's volume and holds no customer data. Management events and the data events of the finance and partner buckets stay as they are. Done by a security engineer in the console. Back-out: put the previous event selectors back." },
       description: "ServiceNow change CHG0064133 (Closed Complete): the build-artifacts bucket is taken out of the S3 data events of org-audit-trail to cut logging cost." }), "The change request itself: raised and approved before the work it describes."),
     benign(ctp(engineer, {
       ...s, id: "r7ta01", ts: T(-4390), eventName: "GetEventSelectors", eventSource: "cloudtrail.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, readOnly: true, severity: "low",
@@ -524,7 +533,8 @@ function trailDeleteSolo(): TelemetryEvent[] {
   const trail = "workload-account-trail";
   return withIncident([
     benign(ticket({ id: "r7tb00", ts: T(-5800), table: "change_request", number: "CHG0064098", state: "Closed Complete", caller: admin, severity: "informational",
-      shortDescription: "Delete duplicate trail legacy-dev-trail (the organization trail already covers the account)", eventType: "policy_modification",
+      shortDescription: "Remove duplicate trail legacy-dev-trail", eventType: "policy_modification",
+      plan: { group: "Cloud Operations", type: "normal", window: [-15, 60], openedMinAgo: 7200, body: "legacy-dev-trail duplicates what the organization trail already records for this account and is billed twice. Delete legacy-dev-trail only; the organization trail is not touched. Done by a cloud administrator in the console. Back-out: recreate the trail from the saved configuration." },
       description: "ServiceNow change CHG0064098 (Closed Complete): the duplicate trail legacy-dev-trail is deleted; the organization trail covers the account." }), "The change request itself: raised and approved before the work it describes."),
     benign(ctp(admin, {
       ...own, id: "r7tb01", ts: T(-5790), eventName: "DeleteTrail", eventSource: "cloudtrail.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "high",
@@ -583,7 +593,8 @@ function runCommandFootholdTeam(): TelemetryEvent[] {
   return withIncident([
     // The look-alike: the monthly patch window. The same API on the same instance, a document that patches.
     benign(ticket({ id: "r7ea00", ts: T(-2900), table: "change_request", number: "CHG0064141", state: "Implement", caller: "s.patel@nexacorp.com", severity: "informational",
-      shortDescription: "Monthly patch window: AWS-RunPatchBaseline on the web-orders and batch instances (Systems Manager)", eventType: "policy_modification",
+      shortDescription: "Monthly patch window, web and batch", eventType: "policy_modification",
+      plan: { group: "Cloud Operations", window: [-10, 240], openedMinAgo: 2880, body: "Monthly operating system patching of the web-orders and batch instances with the Systems Manager document AWS-RunPatchBaseline (operation Install), started by the patch automation. Instances reboot one at a time behind the load balancer. Back-out: roll the instance back to the pre-patch image." },
       description: "ServiceNow change CHG0064141 (Implement): the monthly patch window runs AWS-RunPatchBaseline on the web-orders and batch instances through Systems Manager." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...patch, id: "r7ea01", ts: T(-2880), eventName: "SendCommand", eventSource: "ssm.amazonaws.com", srcIp: "10.20.4.40", userAgent: BOTO, severity: "medium",

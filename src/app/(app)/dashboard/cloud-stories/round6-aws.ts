@@ -372,7 +372,8 @@ function secretsTeam(): TelemetryEvent[] {
   const glass = { actorType: "IAMUser" as const, actorName: "kafka-ops-breakglass", arn: `arn:aws:iam::${ACCT}:user/kafka-ops-breakglass`, srcIp: reuse, userAgent: CONSOLE };
   return withIncident([
     benign(ticket({ id: "r6at00", ts: T(-1200), table: "change_request", number: "CHG0063577", state: "Implement", caller: "l.ferreira@nexacorp.com", severity: "informational",
-      shortDescription: "Quarterly secret rotation: list and rotate every prod/payments secret (rotation Lambda + verification)", eventType: "policy_modification",
+      shortDescription: "Quarterly secret rotation, payments", eventType: "policy_modification",
+      plan: { group: "Platform Engineering", window: [-10, 240], openedMinAgo: 4320, body: "Quarterly rotation of the prod/payments secrets. The rotation function rotates each secret; the verification function then lists the prod/payments secrets and reads them back once to confirm the new versions. Runs from the platform subnet. Back-out: restore the previous version stage of a secret that fails verification." },
       description: "ServiceNow change CHG0063577 (Implement): quarterly rotation of the prod/payments secrets." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       id: "r6at01", ts: T(-1180), eventName: "BatchGetSecretValue", eventSource: "secretsmanager.amazonaws.com", srcIp: "10.20.4.40", userAgent: "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#5.10.227 exec-env/AWS_Lambda_python3.12",
