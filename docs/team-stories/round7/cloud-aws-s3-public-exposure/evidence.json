@@ -1,0 +1,647 @@
+{
+  "use_case": "S3 Bucket Exposure",
+  "family": "cloud-aws-s3-public-exposure",
+  "stories": [
+    "cloud-aws-s3-public-exposure-bucket-policy",
+    "cloud-aws-s3-public-exposure-acl"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Amazon S3 CloudTrail events",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.md",
+      "publisher": "AWS (S3 User Guide)",
+      "used_for": "Bucket-level calls (PutBucketPolicy, PutBucketAcl, DeleteBucketPublicAccessBlock) are management events; object-level calls (GetObject, ListObjects ...) are data events, logged only when enabled"
+    },
+    {
+      "id": "S2",
+      "title": "Identifying Amazon S3 requests using CloudTrail",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-request-identification.md",
+      "publisher": "AWS (S3 User Guide)",
+      "used_for": "Requests with no credentials are found with userIdentity.accountId = 'anonymous'"
+    },
+    {
+      "id": "S3",
+      "title": "GuardDuty S3 Protection finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-s3.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "Policy:S3/BucketBlockPublicAccessDisabled (Low), Policy:S3/BucketAnonymousAccessGranted (High): statements, severities, data source CloudTrail management events"
+    },
+    {
+      "id": "S4",
+      "title": "GuardDuty S3 Protection",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "The Policy findings come from management events; S3 data-event findings need S3 Protection, not a trail"
+    },
+    {
+      "id": "S5",
+      "title": "Blocking public access to your Amazon S3 storage",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.md",
+      "publisher": "AWS (S3 User Guide)",
+      "used_for": "Block Public Access overrides policies and ACLs; it must be removed before a public policy or ACL takes effect"
+    },
+    {
+      "id": "S6",
+      "title": "PutBucketAcl (S3 API Reference)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketAcl.md",
+      "publisher": "AWS (S3 API Reference)",
+      "used_for": "x-amz-acl canned values: private | public-read | public-read-write | authenticated-read"
+    },
+    {
+      "id": "S7",
+      "title": "PutBucketPolicy (S3 API Reference)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketPolicy.md",
+      "publisher": "AWS (S3 API Reference)",
+      "used_for": "The operation and its policy sub-resource"
+    },
+    {
+      "id": "S8",
+      "title": "DeletePublicAccessBlock (S3 API Reference)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.md",
+      "publisher": "AWS (S3 API Reference)",
+      "used_for": "The operation removes the bucket's Block Public Access configuration"
+    },
+    {
+      "id": "S9",
+      "title": "AWS.Resource.MadePublic rule fixtures",
+      "url": "https://raw.githubusercontent.com/panther-labs/panther-analysis/develop/rules/aws_cloudtrail_rules/aws_resource_made_public.yml",
+      "publisher": "Panther Labs (panther-analysis)",
+      "used_for": "A PutBucketPolicy record: requestParameters {bucketName, bucketPolicy {Version, Statement[]}, host, policy \"\"}, responseElements null"
+    },
+    {
+      "id": "S10",
+      "title": "AWS.S3.BucketPolicyModified rule fixtures",
+      "url": "https://raw.githubusercontent.com/panther-labs/panther-analysis/develop/rules/aws_cloudtrail_rules/aws_s3_bucket_policy_modified.yml",
+      "publisher": "Panther Labs (panther-analysis)",
+      "used_for": "A PutBucketAcl record: requestParameters {bucketName, host, acl \"\", x-amz-acl}, responseElements null"
+    },
+    {
+      "id": "S11",
+      "title": "AWS.S3.DeletePublicAccessBlock rule fixtures",
+      "url": "https://raw.githubusercontent.com/panther-labs/panther-analysis/develop/rules/aws_cloudtrail_rules/aws_s3_delete_public_access_block.yml",
+      "publisher": "Panther Labs (panther-analysis)",
+      "used_for": "A DeleteBucketPublicAccessBlock record: requestParameters {bucketName, host, publicAccessBlock \"\"}; the CloudTrail event name is DeleteBucketPublicAccessBlock"
+    },
+    {
+      "id": "S12",
+      "title": "CloudTrail sample: GetBucketPolicy",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-get-bucket-policy-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "An S3 management record: Host, the empty sub-resource marker (policy \"\"), additionalEventData for a signed request, resources[]"
+    },
+    {
+      "id": "S13",
+      "title": "CloudTrail sample: PutObject",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-put-object-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "An S3 object-level record: bucketName, Host, additionalEventData byte counters, resources[] with object and bucket"
+    },
+    {
+      "id": "S14",
+      "title": "Backdoor an S3 Bucket via its Bucket Policy",
+      "url": "https://raw.githubusercontent.com/DataDog/stratus-red-team/main/docs/attack-techniques/AWS/aws.exfiltration.s3-backdoor-bucket-policy.md",
+      "publisher": "Datadog Stratus Red Team",
+      "used_for": "A bucket policy change as an exfiltration path; detection through PutBucketPolicy"
+    },
+    {
+      "id": "S15",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name and tactic (Collection)"
+    },
+    {
+      "id": "S16",
+      "title": "CloudTrail log file entries for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-understanding-s3-entries.md",
+      "publisher": "AWS (S3 User Guide)",
+      "used_for": "Shape of S3 entries in CloudTrail"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7sa00",
+      "step": "look-alike: change for the public website bucket",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "repo card docs/log-schemas/itsm-servicenow.md",
+      "locator": "emitter serviceNowRecord",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description"
+      ]
+    },
+    {
+      "event_id": "r7sa01",
+      "step": "look-alike: Block Public Access removed from the website bucket",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteBucketPublicAccessBlock",
+      "doc": "S11, S1",
+      "locator": "S11 requestParameters; S1 management event",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.bucketName",
+        "requestParameters.publicAccessBlock",
+        "requestParameters.Host"
+      ]
+    },
+    {
+      "event_id": "r7sa02",
+      "step": "look-alike: public read policy on the website bucket",
+      "source": "aws_cloudtrail",
+      "operation": "PutBucketPolicy",
+      "doc": "S9",
+      "locator": "requestParameters.bucketPolicy as an object, policy \"\"",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.bucketPolicy",
+        "requestParameters.policy",
+        "responseElements null"
+      ]
+    },
+    {
+      "event_id": "r7sa03",
+      "step": "1 Block Public Access removed from the exports bucket",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteBucketPublicAccessBlock",
+      "doc": "S11",
+      "locator": "requestParameters",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.bucketName",
+        "requestParameters.publicAccessBlock",
+        "sessionCredentialFromConsole"
+      ]
+    },
+    {
+      "event_id": "r7sa04",
+      "step": "2 first alert",
+      "source": "aws_guardduty",
+      "operation": "Policy:S3/BucketBlockPublicAccessDisabled",
+      "doc": "S3",
+      "locator": "statement, default severity Low",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7sa05",
+      "step": "3 policy for principal * on the exports bucket",
+      "source": "aws_cloudtrail",
+      "operation": "PutBucketPolicy",
+      "doc": "S9",
+      "locator": "requestParameters.bucketPolicy.Statement[].Principal",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.bucketPolicy",
+        "requestParameters.policy"
+      ]
+    },
+    {
+      "event_id": "r7sa06",
+      "step": "4 second alert",
+      "source": "aws_guardduty",
+      "operation": "Policy:S3/BucketAnonymousAccessGranted",
+      "doc": "S3",
+      "locator": "statement, default severity High",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action",
+        "resource.s3BucketDetails[].publicAccess.effectivePermission"
+      ]
+    },
+    {
+      "event_id": "r7sa07",
+      "step": "5 the bucket is listed with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "ListObjects (data event)",
+      "doc": "S1, S2",
+      "locator": "S1 object-level data APIs; S2 accountId anonymous",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "managementEvent=false",
+        "eventCategory=Data",
+        "requestParameters.bucketName",
+        "resources[]"
+      ]
+    },
+    {
+      "event_id": "r7sa08",
+      "step": "6 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "S13 byte counters and resources[]",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut",
+        "resources[]",
+        "no signature metadata"
+      ]
+    },
+    {
+      "event_id": "r7sa09",
+      "step": "7 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "S13 byte counters and resources[]",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut",
+        "resources[]",
+        "no signature metadata"
+      ]
+    },
+    {
+      "event_id": "r7sa10",
+      "step": "8 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "S13 byte counters and resources[]",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut",
+        "resources[]",
+        "no signature metadata"
+      ]
+    },
+    {
+      "event_id": "r7sa11",
+      "step": "9 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "S13 byte counters and resources[]",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut",
+        "resources[]",
+        "no signature metadata"
+      ]
+    },
+    {
+      "event_id": "r7sb00",
+      "step": "look-alike: the upload service re-applies the private ACL",
+      "source": "aws_cloudtrail",
+      "operation": "PutBucketAcl",
+      "doc": "S10, S6",
+      "locator": "S10 requestParameters; S6 canned value private",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.acl",
+        "requestParameters.x-amz-acl"
+      ]
+    },
+    {
+      "event_id": "r7sb01",
+      "step": "1 the key is tried from outside",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7sb02",
+      "step": "2 buckets listed",
+      "source": "aws_cloudtrail",
+      "operation": "ListBuckets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A2)",
+      "locator": "management event",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7sb03",
+      "step": "3 Block Public Access removed",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteBucketPublicAccessBlock",
+      "doc": "S11",
+      "locator": "requestParameters",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.publicAccessBlock"
+      ]
+    },
+    {
+      "event_id": "r7sb04",
+      "step": "4 alert",
+      "source": "aws_guardduty",
+      "operation": "Policy:S3/BucketBlockPublicAccessDisabled",
+      "doc": "S3",
+      "locator": "statement, Low",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7sb05",
+      "step": "5 canned ACL public-read",
+      "source": "aws_cloudtrail",
+      "operation": "PutBucketAcl",
+      "doc": "S10, S6",
+      "locator": "x-amz-acl public-read",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.acl",
+        "requestParameters.x-amz-acl"
+      ]
+    },
+    {
+      "event_id": "r7sb06",
+      "step": "6 alert",
+      "source": "aws_guardduty",
+      "operation": "Policy:S3/BucketAnonymousAccessGranted",
+      "doc": "S3",
+      "locator": "statement, High; 'changing bucket policies or ACLs'",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7sb07",
+      "step": "7 listed with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "ListObjects (data event)",
+      "doc": "S1, S2",
+      "locator": "as r7sa07",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "eventCategory=Data"
+      ]
+    },
+    {
+      "event_id": "r7sb08",
+      "step": "8 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "as r7sa08",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut"
+      ]
+    },
+    {
+      "event_id": "r7sb09",
+      "step": "9 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "as r7sa08",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut"
+      ]
+    },
+    {
+      "event_id": "r7sb10",
+      "step": "10 an object is read with no credentials",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "as r7sa08",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1685",
+      "name": "Disable or Modify Tools",
+      "tactic": "Defense Impairment",
+      "row": "r7sa03, r7sa04, r7sb03, r7sb04",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7sa05, r7sa06, r7sa08 to r7sa11, r7sb05, r7sb06, r7sb08 to r7sb10",
+      "source": "S15"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7sa07, r7sb02, r7sb07",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7sb01",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "bucket name (partner-exports): unblocked, opened, named by both findings, listed, read",
+      "rows": [
+        "r7sa03",
+        "r7sa04",
+        "r7sa05",
+        "r7sa06",
+        "r7sa07",
+        "r7sa08",
+        "r7sa09",
+        "r7sa10",
+        "r7sa11"
+      ]
+    },
+    {
+      "value_kind": "session key of the engineer (ASIAD3KX7WM9QEXAMPLE)",
+      "rows": [
+        "r7sa03",
+        "r7sa04",
+        "r7sa05",
+        "r7sa06"
+      ]
+    },
+    {
+      "value_kind": "first outside reader address",
+      "rows": [
+        "r7sa07",
+        "r7sa08",
+        "r7sa09",
+        "r7sa10"
+      ]
+    },
+    {
+      "value_kind": "object key read from two addresses (2026/11/partner-a/customers_full.csv)",
+      "rows": [
+        "r7sa08",
+        "r7sa11"
+      ]
+    },
+    {
+      "value_kind": "look-alike: pipeline session key and website bucket",
+      "rows": [
+        "r7sa01",
+        "r7sa02"
+      ]
+    },
+    {
+      "value_kind": "solo: upload job key (AKIAS8MW4KD6PEXAMPLE)",
+      "rows": [
+        "r7sb00",
+        "r7sb01",
+        "r7sb02",
+        "r7sb03",
+        "r7sb04",
+        "r7sb05",
+        "r7sb06"
+      ]
+    },
+    {
+      "value_kind": "solo: bucket name (media-originals)",
+      "rows": [
+        "r7sb00",
+        "r7sb03",
+        "r7sb05",
+        "r7sb06",
+        "r7sb07",
+        "r7sb08",
+        "r7sb09",
+        "r7sb10"
+      ]
+    },
+    {
+      "value_kind": "solo: outside reader address",
+      "rows": [
+        "r7sb07",
+        "r7sb08",
+        "r7sb09",
+        "r7sb10"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "Object reads (ListObjects, GetObject) when S3 data events are not enabled for the bucket",
+      "why": "By default CloudTrail logs bucket-level calls, not requests made to objects. The story assumes data events are on for the exposed bucket; without them the policy change and the two GuardDuty findings remain and the reads leave no CloudTrail row.",
+      "source": "S1"
+    },
+    {
+      "step": "Who the outside readers are",
+      "why": "A request with no credentials carries no identity: only the address, the client string and the object.",
+      "source": "S2"
+    },
+    {
+      "step": "Reads between the policy change and the first logged read by clients that fetched single known object URLs",
+      "why": "They are logged like any read when data events are on; the story shows four reads, not a claim of completeness.",
+      "source": "S1"
+    },
+    {
+      "step": "solo: how the upload job's key leaked",
+      "why": "No AWS log records a key being copied.",
+      "source": "S1"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "userIdentity.type value of a request with no credentials",
+      "why": "AWS documents userIdentity.accountId = 'anonymous' (S2). The native module also prints type \"Anonymous\" and arn \"anonymous\"; no fetched record shows the type value.",
+      "handled": "left to the native module; flagged for review"
+    },
+    {
+      "item": "Signature metadata on an unsigned request",
+      "why": "The native module added SignatureVersion SigV4 and AuthenticationMethod AuthHeader to every S3 record, including requests with no credentials.",
+      "handled": "module corrected in this change: an anonymous request carries no signature metadata"
+    },
+    {
+      "item": "PutBucketPublicAccessBlock request body in CloudTrail",
+      "why": "S11 shows only bucketName and host for it.",
+      "handled": "not used; the stories use DeleteBucketPublicAccessBlock, whose record S11 shows"
+    },
+    {
+      "item": "PutBucketOwnershipControls (ACLs must be enabled before a canned ACL applies on a new bucket)",
+      "why": "No fetched record of it.",
+      "handled": "left out; the solo bucket is one whose ACLs are already in use (the look-alike row sets its ACL)"
+    },
+    {
+      "item": "Client strings of the outside readers (python-requests, curl, Wget)",
+      "why": "A client-supplied free-text header; real tools send these product tokens but the exact versions were not read in a source.",
+      "handled": "kept as plausible client text; flagged"
+    },
+    {
+      "item": "requestParameters.Host casing",
+      "why": "S9 to S11 print host (some as a list), S12 and S13 print Host.",
+      "handled": "the native module's Host is kept"
+    },
+    {
+      "item": "GuardDuty title field, eventFirstSeen / eventLastSeen, description, principalId of an Identity Center session",
+      "why": "The title is the finding type's one-line statement from the AWS finding-types page; no fetched finding JSON shows the title field. The other fields are filled by the native module (finding time instead of call time, a generic sentence, the role name where the session name belongs).",
+      "handled": "statement used verbatim; module fields not authored, reported as engine limitations"
+    }
+  ]
+}

@@ -12,6 +12,11 @@
  *    solo  a data job's long-term key publishes a new default version of the customer managed policy attached to
  *          itself (CreatePolicyVersion with setAsDefault), then creates an administrator of its own.
  *
+ *  family cloud-aws-s3-public-exposure
+ *    team  an engineer removes Block Public Access from an exports bucket and puts a policy for principal * on it;
+ *          outside addresses then list and read it with no credentials (S3 data events).
+ *    solo  an upload job's key sets the canned ACL public-read on its bucket, which is then read from outside.
+ *
  * Effects only: CloudTrail records, GuardDuty findings and change tickets. No user data, no policy tooling, no
  * commands. Access keys follow the documentation form (ending EXAMPLE). Research and the evidence ledger:
  * docs/team-stories/round7/cloud-aws-iam-privesc/.
@@ -223,9 +228,158 @@ function policyVersionSolo(): TelemetryEvent[] {
   ], "inc:r7:aws-iam-privesc-solo");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// Shared by the families below
+// ══════════════════════════════════════════════════════════════════════════════
+const OFFICE = "192.0.2.150";
+const CONSOLE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+/** A CloudTrail record made by a person: `person` is the human behind an Identity Center session (re-homed per session). */
+const ctp = (person: string, o: Ct): TelemetryEvent => ({ ...ct(o), user_email: person });
+/** An IAM Identity Center session: the reserved SSO role, the person's address as the session name. */
+const sso = (role: string, person: string, key: string) => ({
+  actorType: "AssumedRole" as const, actorName: role, sessionIssuerName: role, accessKeyId: key, arn: `arn:aws:sts::${ACCT}:assumed-role/${role}/${person}`,
+  extra: { "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.arn": `arn:aws:iam::${ACCT}:role/aws-reserved/sso.amazonaws.com/${role}` } as Extra,
+});
+/**
+ * A request (and a response) given whole, for the shapes flattened keys cannot carry: an empty array, an empty
+ * string, a list of objects. The native module reads both as CloudTrail's own nested objects.
+ */
+const whole = (request: object, response?: object): Extra => ({
+  "aws.cloudtrail.request_parameters": JSON.stringify(request),
+  ...(response ? { "aws.cloudtrail.responseElements": JSON.stringify(response) } : {}),
+});
+/** A request to S3 that carries no credentials: CloudTrail records the caller's account as anonymous. */
+const anonymous = { actorType: "Anonymous" as CloudTrailOpts["actorType"], actorName: "" };
+/** A bucket policy as CloudTrail records PutBucketPolicy: the document as an object under bucketPolicy, and the empty `policy` sub-resource marker. */
+const bucketPolicy = (bucket: string, actions: string[], sid: string): Extra => whole({
+  bucketName: bucket,
+  bucketPolicy: { Version: "2012-10-17", Statement: [{ Sid: sid, Effect: "Allow", Principal: "*", Action: actions, Resource: [`arn:aws:s3:::${bucket}`, `arn:aws:s3:::${bucket}/*`] }] },
+  policy: "",
+});
+const GD_BPA_OFF = "An IAM entity invoked an API used to disable S3 Block Public Access on a bucket.";
+const GD_ANON_GRANTED = "An IAM principal has granted access to an S3 bucket to the internet by changing bucket policies or ACLs.";
+const GD_CNC = "An EC2 instance is querying an IP that is associated with a known command and control server.";
+
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-s3-public-exposure, team: an engineer opens an exports bucket to the internet, and it is read
+// ══════════════════════════════════════════════════════════════════════════════
+function s3PolicyExposureTeam(): TelemetryEvent[] {
+  const T = at("2026-11-28T10:15:00Z");
+  const person = "d.cohen@nexacorp.com";
+  const s = sso("AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6", person, "ASIAD3KX7WM9QEXAMPLE");
+  const pipeline = roleSession("terraform-apply", "pipeline-9212", "ASIAL5QT2HN8BEXAMPLE");
+  const site = "nexacorp-web-assets", exports = "nexacorp-partner-exports";
+  const reader = "198.51.100.71", second = "203.0.113.72";
+  const mine = { ...s, srcIp: OFFICE, userAgent: CONSOLE };
+  const read = (id: string, min: number, from: string, key: string, bytes: number, agent: string) => ct({
+    ...anonymous, id, ts: T(min), eventName: "GetObject", eventSource: "s3.amazonaws.com", s3Bucket: exports, s3Key: key, srcIp: from, userAgent: agent, readOnly: true, managementEvent: false, bytes,
+    severity: "high", mitre: "T1530", tactic: "Collection",
+    description: `CloudTrail data event: GetObject ${key} from ${exports} with no credentials, from ${from}.`,
+  });
+  return withIncident([
+    // The look-alike: the public website's asset bucket, public by design, changed by the pipeline under a change.
+    ticket({ id: "r7sa00", ts: T(-3000), table: "change_request", number: "CHG0064120", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
+      shortDescription: "Website assets bucket nexacorp-web-assets: public read for the new site (Terraform, bucket policy)", eventType: "policy_modification",
+      description: "ServiceNow change CHG0064120 (Closed Complete): the website's asset bucket is made publicly readable for the new site, applied by the Terraform pipeline." }),
+    benign(ct({
+      ...pipeline, id: "r7sa01", ts: T(-2990), eventName: "DeleteBucketPublicAccessBlock", eventSource: "s3.amazonaws.com", srcIp: "10.20.4.13", userAgent: TERRAFORM, severity: "medium",
+      extra: whole({ bucketName: site, publicAccessBlock: "" }),
+      description: `CloudTrail DeleteBucketPublicAccessBlock on ${site} by the terraform-apply role from inside the VPC.`,
+    }), "The website's asset bucket (CHG0064120): it serves the public site, so Block Public Access is removed on purpose, by the pipeline role from inside the VPC."),
+    benign(ct({
+      ...pipeline, id: "r7sa02", ts: T(-2989.5), eventName: "PutBucketPolicy", eventSource: "s3.amazonaws.com", srcIp: "10.20.4.13", userAgent: TERRAFORM, severity: "medium",
+      extra: bucketPolicy(site, ["s3:GetObject"], "PublicSiteAssets"),
+      description: `CloudTrail PutBucketPolicy on ${site} by the terraform-apply role from inside the VPC: s3:GetObject for principal *.`,
+    }), "Public read on the website's asset bucket (CHG0064120): images, scripts and style sheets every visitor downloads. The bucket named in the change, the pipeline role, read of objects only."),
+
+    ctp(person, { ...mine, id: "r7sa03", ts: T(0), eventName: "DeleteBucketPublicAccessBlock", eventSource: "s3.amazonaws.com", severity: "medium", mitre: "T1685", tactic: "Defense Impairment",
+      extra: { ...s.extra, ...whole({ bucketName: exports, publicAccessBlock: "" }) },
+      description: `CloudTrail DeleteBucketPublicAccessBlock on ${exports} by the DataEngineer Identity Center session of ${person} from the office, through the console.` }),
+    gd({
+      id: "r7sa04", ts: T(1.5), findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
+      srcIp: OFFICE, api: "DeleteBucketPublicAccessBlock", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: exports, userType: "AssumedRole", userName: s.actorName, accessKeyId: s.accessKeyId,
+      severity: "low", mitre: "T1685", tactic: "Defense Impairment",
+      description: `GuardDuty Policy:S3/BucketBlockPublicAccessDisabled for bucket ${exports}, API DeleteBucketPublicAccessBlock by the DataEngineer session.`,
+    }),
+    ctp(person, { ...mine, id: "r7sa05", ts: T(2), eventName: "PutBucketPolicy", eventSource: "s3.amazonaws.com", severity: "medium", mitre: "T1530", tactic: "Collection",
+      extra: { ...s.extra, ...bucketPolicy(exports, ["s3:GetObject", "s3:ListBucket"], "PartnerPickup") },
+      description: `CloudTrail PutBucketPolicy on ${exports} by the same session from the office: s3:GetObject and s3:ListBucket for principal *.` }),
+    gd({
+      id: "r7sa06", ts: T(3.5), findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
+      srcIp: OFFICE, api: "PutBucketPolicy", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: exports, userType: "AssumedRole", userName: s.actorName, accessKeyId: s.accessKeyId,
+      severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `GuardDuty Policy:S3/BucketAnonymousAccessGranted for bucket ${exports}, API PutBucketPolicy by the DataEngineer session.`,
+    }),
+    ct({ ...anonymous, id: "r7sa07", ts: T(95), eventName: "ListObjects", eventSource: "s3.amazonaws.com", s3Bucket: exports, srcIp: reader, userAgent: "python-requests/2.32.3", readOnly: true, managementEvent: false,
+      severity: "medium", mitre: "T1619", tactic: "Discovery",
+      description: `CloudTrail data event: ListObjects on ${exports} with no credentials, from ${reader}.` }),
+    read("r7sa08", 95.4, reader, "2026/11/partner-a/customers_full.csv", 48_213_770, "python-requests/2.32.3"),
+    read("r7sa09", 95.9, reader, "2026/11/partner-a/invoices_q3.csv", 12_604_118, "python-requests/2.32.3"),
+    read("r7sa10", 96.3, reader, "2026/10/partner-b/contracts_signed.zip", 96_880_402, "python-requests/2.32.3"),
+    read("r7sa11", 171, second, "2026/11/partner-a/customers_full.csv", 48_213_770, "curl/8.5.0"),
+  ], "inc:r7:aws-s3-exposure-team");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-s3-public-exposure, solo: an upload job's key sets a public-read ACL on the originals bucket
+// ══════════════════════════════════════════════════════════════════════════════
+function s3AclExposureSolo(): TelemetryEvent[] {
+  const T = at("2026-11-25T04:05:00Z");
+  const atk = "192.0.2.122", reader = "203.0.113.74";
+  const job = iamUser("svc-media-upload", "AKIAS8MW4KD6PEXAMPLE");
+  const bucket = "nexacorp-media-originals";
+  const a = { ...job, srcIp: atk, userAgent: BOTO };
+  const acl = (canned: string): Extra => whole({ bucketName: bucket, acl: "", "x-amz-acl": canned });
+  const read = (id: string, min: number, key: string, bytes: number) => ct({
+    ...anonymous, id, ts: T(min), eventName: "GetObject", eventSource: "s3.amazonaws.com", s3Bucket: bucket, s3Key: key, srcIp: reader, userAgent: "Wget/1.21.4", readOnly: true, managementEvent: false, bytes,
+    severity: "high", mitre: "T1530", tactic: "Collection",
+    description: `CloudTrail data event: GetObject ${key} from ${bucket} with no credentials, from ${reader}.`,
+  });
+  return withIncident([
+    benign(ct({
+      ...job, id: "r7sb00", ts: T(-700), eventName: "PutBucketAcl", eventSource: "s3.amazonaws.com", srcIp: "10.20.6.21", userAgent: "aws-sdk-java/2.28.16 Linux/5.10.227 OpenJDK_64-Bit_Server_VM/21.0.5", severity: "medium",
+      extra: acl("private"),
+      description: `CloudTrail PutBucketAcl on ${bucket} by svc-media-upload from the media server 10.20.6.21: canned ACL private.`,
+    }), "The upload service re-applying the private ACL at deployment, from its own server: the canned ACL is private."),
+
+    ct({ ...a, id: "r7sb01", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the svc-media-upload access key from ${atk}, Boto3.` }),
+    ct({ ...a, id: "r7sb02", ts: T(0.5), eventName: "ListBuckets", eventSource: "s3.amazonaws.com", readOnly: true, severity: "low", mitre: "T1619", tactic: "Discovery",
+      description: `CloudTrail ListBuckets by svc-media-upload from ${atk}.` }),
+    ct({ ...a, id: "r7sb03", ts: T(2), eventName: "DeleteBucketPublicAccessBlock", eventSource: "s3.amazonaws.com", severity: "medium", mitre: "T1685", tactic: "Defense Impairment",
+      extra: whole({ bucketName: bucket, publicAccessBlock: "" }),
+      description: `CloudTrail DeleteBucketPublicAccessBlock on ${bucket} by svc-media-upload from ${atk}.` }),
+    gd({
+      id: "r7sb04", ts: T(3.5), findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
+      srcIp: atk, api: "DeleteBucketPublicAccessBlock", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: bucket, userType: "IAMUser", userName: job.actorName, accessKeyId: job.accessKeyId,
+      severity: "low", mitre: "T1685", tactic: "Defense Impairment",
+      description: `GuardDuty Policy:S3/BucketBlockPublicAccessDisabled for bucket ${bucket}, API DeleteBucketPublicAccessBlock by svc-media-upload from ${atk}.`,
+    }),
+    ct({ ...a, id: "r7sb05", ts: T(4), eventName: "PutBucketAcl", eventSource: "s3.amazonaws.com", severity: "medium", mitre: "T1530", tactic: "Collection",
+      extra: acl("public-read"),
+      description: `CloudTrail PutBucketAcl on ${bucket} by svc-media-upload from ${atk}: canned ACL public-read.` }),
+    gd({
+      id: "r7sb06", ts: T(5.5), findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
+      srcIp: atk, api: "PutBucketAcl", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: bucket, userType: "IAMUser", userName: job.actorName, accessKeyId: job.accessKeyId,
+      severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `GuardDuty Policy:S3/BucketAnonymousAccessGranted for bucket ${bucket}, API PutBucketAcl by svc-media-upload from ${atk}.`,
+    }),
+    ct({ ...anonymous, id: "r7sb07", ts: T(9), eventName: "ListObjects", eventSource: "s3.amazonaws.com", s3Bucket: bucket, srcIp: reader, userAgent: "Wget/1.21.4", readOnly: true, managementEvent: false,
+      severity: "medium", mitre: "T1619", tactic: "Discovery",
+      description: `CloudTrail data event: ListObjects on ${bucket} with no credentials, from ${reader}.` }),
+    read("r7sb08", 9.5, "masters/2026/launch_film_master.mov", 1_904_338_112),
+    read("r7sb09", 14, "masters/2026/product_shoot_raw.zip", 733_190_644),
+    read("r7sb10", 17, "contracts/talent_releases_2026.pdf", 4_402_917),
+  ], "inc:r7:aws-s3-exposure-solo");
+}
+
 export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-iam-privesc-policy-version", title: "Data Job Key Publishes a New Default Version of Its Own Policy, Then Creates an Administrator",
     complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", policyVersionSolo()) },
   { id: "cloud-aws-iam-privesc-passrole-instance", title: "Build Key Launches an Instance with an Administrative Profile, Then the Instance Grants Its Launcher Admin",
     complexity: "advanced", family: "cloud-aws-iam-privesc", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", passRoleInstanceTeam()) },
+  { id: "cloud-aws-s3-public-exposure-acl", title: "Upload Job Key Sets a Public-Read ACL on the Originals Bucket, Which Is Then Read Without Credentials",
+    complexity: "core", family: "cloud-aws-s3-public-exposure", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3AclExposureSolo()) },
+  { id: "cloud-aws-s3-public-exposure-bucket-policy", title: "Engineer Removes Block Public Access and Opens an Exports Bucket to Everyone, Then Outside Addresses Read It",
+    complexity: "foundation", family: "cloud-aws-s3-public-exposure", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", s3PolicyExposureTeam()) },
 ];

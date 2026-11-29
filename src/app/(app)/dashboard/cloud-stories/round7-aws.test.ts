@@ -15,7 +15,9 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";
 
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const FAMILIES = ["cloud-aws-iam-privesc"];
+const FAMILIES = ["cloud-aws-iam-privesc", "cloud-aws-s3-public-exposure"];
+/** The authored office egress: both variants of a family may show the company's own office. */
+const OFFICE = "192.0.2.150";
 const TEAM = "cloud-aws-iam-privesc-passrole-instance", SOLO = "cloud-aws-iam-privesc-policy-version";
 const story = (id: string) => ATTACK_STORIES.find(s => s.id === id)!;
 const render = (id: string, c: string) => instantiateStory(story(id), companyFeedPool({ BENIGN_EVENTS, COMPANY_EVENTS }, c), feedCompanyProfile(c).architecture?.edr, c, () => 0.3, { seed: `r7-${id}-${c}` });
@@ -88,10 +90,10 @@ describe("Cloud round 7: AWS families", () => {
       const [a, b] = CLOUD_R7_AWS_STORIES.filter(s => s.family === fam);
       const users = (evs: TelemetryEvent[]) => new Set(evs.map(e => e.user_email).filter(Boolean));
       const actors = (evs: TelemetryEvent[]) => new Set(evs.map(e => (e.raw ?? {})["aws.cloudtrail.userIdentity.arn"]).filter(Boolean));
-      const named = (evs: TelemetryEvent[]) => new Set((JSON.stringify(evs).match(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bi-[0-9a-f]{17}\b|\bCHG\d{7}\b|(?:user|role|policy|instance-profile)\/[\w.-]+/g) ?? []).filter(x => !x.startsWith("policy/AdministratorAccess")));
+      const named = (evs: TelemetryEvent[]) => new Set((JSON.stringify(evs).match(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bi-[0-9a-f]{17}\b|\bCHG\d{7}\b|(?:user|role|policy|instance-profile)\/[\w.-]+/g) ?? []).filter(x => !x.startsWith("policy/AdministratorAccess") && x !== "role/aws-reserved"));
       const both = <T,>(x: Set<T>, y: Set<T>) => [...x].filter(v => y.has(v));
       expect(both(users(a.events), users(b.events)), fam).toEqual([]);
-      expect(both(ips(a.events), ips(b.events)), fam).toEqual([]);
+      expect(both(ips(a.events), ips(b.events)).filter(ip => ip !== OFFICE), fam).toEqual([]);
       expect(both(actors(a.events), actors(b.events)), fam).toEqual([]);
       expect(both(named(a.events), named(b.events)), fam).toEqual([]);
     }
@@ -116,18 +118,21 @@ describe("Cloud round 7: AWS families", () => {
         if (e.expected_verdict === "fp") expect(e.mitre_technique, e.id).toBeUndefined();
       }
       for (const k of JSON.stringify(s).match(/\b(AKIA|ASIA)[A-Z0-9]{16}\b/g) ?? []) expect(k.endsWith("EXAMPLE"), `${s.id} ${k}`).toBe(true);
-      // No telling name on a resource, a session or a user.
-      expect(JSON.stringify(s.events.map(e => e.raw)), s.id).not.toMatch(/attacker|evil|backdoor|exfil|malicious|pwn/i);
+      // No telling name on a resource, a session or a user (a GuardDuty finding type is the vendor's own enum and stays verbatim).
+      expect(JSON.stringify(s.events.map(e => e.raw)), s.id).not.toMatch(/attacker|evil|backdoor(?!:ec2)|exfil(?!tration:)|malicious|pwn/i);
     }
   });
 
   it("the look-alike and the attack row of one operation have the same field shape", () => {
-    const keys = (r: R, p = ""): string[] => Object.entries(r).flatMap(([k, v]) => v && typeof v === "object" ? keys(v as R, `${p}${k}.`) : [`${p}${k}`]);
-    const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [SOLO, "CreatePolicyVersion"]];
+    const keys = (r: R, p = ""): string[] => Object.entries(r).flatMap(([k, v]) => v && typeof v === "object" && !(Array.isArray(v) && v.every(x => typeof x !== "object")) ? keys(v as R, `${p}${k}.`) : [`${p}${k}`]);
+    const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [SOLO, "CreatePolicyVersion"],
+      ["cloud-aws-s3-public-exposure-bucket-policy", "DeleteBucketPublicAccessBlock"], ["cloud-aws-s3-public-exposure-bucket-policy", "PutBucketPolicy"],
+      ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"],];
     for (const [id, op] of pairs) {
       const rows = trail(id, "rocketstack").filter(r => r.eventName === op);
       expect(rows.length, `${id} ${op}`).toBe(2);
-      const [x, y] = rows.map(r => new Set(keys({ requestParameters: r.requestParameters, responseElements: r.responseElements })));
+      // A list that is empty on one side (the data resources a selector names) has no members to compare.
+      const [x, y] = rows.map(r => new Set(keys({ requestParameters: r.requestParameters, responseElements: r.responseElements }).filter(k => !k.includes("dataResources"))));
       expect([...x].sort(), `${id} ${op} request and response`).toEqual([...y].sort());
       const [all1, all2] = rows.map(r => keys(r).length);
       expect(Math.abs(all1 - all2) / Math.max(all1, all2), `${id} ${op} whole record`).toBeLessThanOrEqual(0.3);
@@ -218,4 +223,59 @@ describe("Cloud round 7: AWS families", () => {
     expect(g.service.action.awsApiCallAction.api).toBe("CreatePolicyVersion");
     expect(g.resource.accessKeyDetails.accessKeyId).toBe(wide.userIdentity.accessKeyId);
   });
+
+  const AWS = ["rocketstack", "globallogis", "quantumbank"];
+  const HOME: Record<string, string> = { rocketstack: "us-east-1", globallogis: "eu-central-1", quantumbank: "eu-central-2" };
+  const GLOBAL = new Set(["iam.amazonaws.com"]);
+
+  it("every record is in the company's home region, IAM in us-east-1, and GuardDuty findings in the home region", () => {
+    for (const s of CLOUD_R7_AWS_STORIES) for (const c of AWS) {
+      for (const r of trail(s.id, c)) expect(r.awsRegion, `${s.id} ${c} ${r.eventName}`).toBe(GLOBAL.has(r.eventSource) ? "us-east-1" : HOME[c]);
+      for (const g of guardDuty(s.id, c)) expect(g.region, `${s.id} ${c} ${g.type}`).toBe(HOME[c]);
+    }
+  });
+
+  for (const c of AWS) {
+    it(`S3 exposure on ${c}: the bucket that is opened is the bucket that is read, without credentials, after the policy`, () => {
+      for (const [id, grant] of [["cloud-aws-s3-public-exposure-bucket-policy", "PutBucketPolicy"], ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"]] as const) {
+        const ct = trail(id, c);
+        const opened = ct.filter(r => r.eventName === grant).pop()!;
+        const unblocked = ct.filter(r => r.eventName === "DeleteBucketPublicAccessBlock").pop()!;
+        const bucket = opened.requestParameters.bucketName;
+        expect(unblocked.requestParameters).toMatchObject({ bucketName: bucket, publicAccessBlock: "" });
+        expect(unblocked.userIdentity.accessKeyId).toBe(opened.userIdentity.accessKeyId);
+        expect(Date.parse(unblocked.eventTime)).toBeLessThan(Date.parse(opened.eventTime));
+        if (grant === "PutBucketPolicy") {
+          expect(opened.requestParameters.policy).toBe("");
+          expect(opened.requestParameters.bucketPolicy.Statement[0]).toMatchObject({ Effect: "Allow", Principal: "*" });
+          expect(opened.requestParameters.bucketPolicy.Statement[0].Resource).toContain(`arn:aws:s3:::${bucket}/*`);
+        } else expect(opened.requestParameters).toMatchObject({ acl: "", "x-amz-acl": "public-read" });
+        // Reads from outside: data events, no credentials, the opened bucket, after it was opened.
+        const reads = ct.filter(r => r.eventCategory === "Data");
+        expect(reads.length, id).toBeGreaterThanOrEqual(4);
+        for (const r of reads) {
+          expect(r.managementEvent).toBe(false);
+          expect(r.userIdentity.accountId).toBe("anonymous");
+          expect(r.userIdentity.accessKeyId).toBeUndefined();
+          // An unsigned request carries no signature metadata.
+          expect(r.additionalEventData?.SignatureVersion).toBeUndefined();
+          expect(r.additionalEventData?.AuthenticationMethod).toBeUndefined();
+          expect(r.requestParameters.bucketName).toBe(bucket);
+          expect(Date.parse(r.eventTime)).toBeGreaterThan(Date.parse(opened.eventTime));
+          expect(r.sourceIPAddress).not.toBe(opened.sourceIPAddress);
+        }
+        expect(reads.filter(r => r.eventName === "GetObject").every(r => r.additionalEventData.bytesTransferredOut > 0)).toBe(true);
+        // Both findings name the bucket and the key that changed it.
+        const gds = guardDuty(id, c);
+        expect(gds.map(g => g.type)).toEqual(["Policy:S3/BucketBlockPublicAccessDisabled", "Policy:S3/BucketAnonymousAccessGranted"]);
+        for (const g of gds) {
+          expect(g.resource.resourceType).toBe("S3Bucket");
+          expect(g.resource.s3BucketDetails[0].name).toBe(bucket);
+          expect(g.resource.accessKeyDetails.accessKeyId).toBe(opened.userIdentity.accessKeyId);
+        }
+        expect(gds.map(g => g.severity)).toEqual([2, 8]);
+      }
+    });
+
+  }
 });

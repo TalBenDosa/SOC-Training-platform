@@ -423,7 +423,8 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     ?? rn(raw, "s3.bytes_transferred", "storage.object.size", "transfer.bytes", "network.bytes_out")
     ?? (isData && typeof contentLength === "number" ? contentLength : undefined);
   const additionalEventData: Record<string, unknown> = {};
-  if (es === "s3.amazonaws.com") { additionalEventData.SignatureVersion = "SigV4"; additionalEventData.AuthenticationMethod = "AuthHeader"; }
+  // A request with no credentials is not signed: only an authenticated S3 call carries the signature metadata.
+  if (es === "s3.amazonaws.com" && ui.type !== "Anonymous") { additionalEventData.SignatureVersion = "SigV4"; additionalEventData.AuthenticationMethod = "AuthHeader"; }
   // The encryption S3 applied (SSE_C, SSE_KMS ...): AWS logs it here on writes, and it is the row's evidence when authored.
   const sseApplied = rs(raw, "aws.cloudtrail.additionalEventData.SSEApplied");
   if (sseApplied) additionalEventData.SSEApplied = sseApplied;
