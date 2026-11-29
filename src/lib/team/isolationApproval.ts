@@ -48,6 +48,23 @@ export interface ApproverMember {
 
 export type ApproverTier = "mgr" | "t3" | "staff";
 
+/**
+ * Who may isolate a host in this exercise: the exercise admin's choice in the builder (Tal, 2026-11-29).
+ *   senior: an analyst asks and the senior on shift approves (the default, and every older session).
+ *   anyone: every analyst (Tier-1 included) isolates on their own authority; the request is approved at once.
+ * Stored in team_sessions.config.isolation; the database reads the same value (0125).
+ */
+export type IsolationPolicy = "senior" | "anyone";
+export const ISOLATION_POLICIES: { id: IsolationPolicy; label: string; hint: string }[] = [
+  { id: "senior", label: "Only the senior on shift", hint: "An analyst asks to isolate a host with a reason. The SOC Manager approves or denies; with no Manager on shift, the Tier-3 does." },
+  { id: "anyone", label: "Every analyst", hint: "Tier-1, Tier-2 and Tier-3 isolate a host on their own, with a reason and no approval. The SOC Manager sees each isolation after it happened." },
+];
+export const sanitizeIsolationPolicy = (v: unknown): IsolationPolicy => (v === "anyone" ? "anyone" : "senior");
+export const isolationPolicyFromConfig = (config: unknown): IsolationPolicy => sanitizeIsolationPolicy((config as { isolation?: unknown } | null | undefined)?.isolation);
+/** The roles that may ask for (or, under "anyone", perform) an isolation. */
+export const canIsolateRole = (role: string | null | undefined, policy: IsolationPolicy) =>
+  role === "t2" || role === "t3" || role === "instructor" || (policy === "anyone" && role === "t1");
+
 export interface IsolationApprovers {
   /** Which rung of the rule applies right now (the senior role on shift). */
   tier: ApproverTier;
@@ -73,13 +90,13 @@ export function seniorTier(members: ApproverMember[]): ApproverTier {
 
 const markActive = (members: ApproverMember[], id: string | null) => (id ? members.map(m => (m.user_id === id ? { ...m, active: true } : m)) : members);
 
-export function isolationApprovers(members: ApproverMember[], requesterId: string | null): IsolationApprovers {
+export function isolationApprovers(members: ApproverMember[], requesterId: string | null, policy: IsolationPolicy = "senior"): IsolationApprovers {
   const tier = seniorTier(members);
   // The staff seat answers whether or not its heartbeat is fresh (the fallback must not wedge).
   const userIds = members.filter(m => seated(m) && inTier(tier, m.role) && (tier === "staff" || m.active) && m.user_id !== requesterId).map(m => m.user_id);
   // Requesting is acting: the requester counts as active when we ask whether they are the senior.
   const me = requesterId ? members.find(m => m.user_id === requesterId && seated(m)) : undefined;
-  const selfApproves = !!me && (me.role === "instructor" || inTier(seniorTier(markActive(members, requesterId)), me.role));
+  const selfApproves = !!me && (policy === "anyone" || me.role === "instructor" || inTier(seniorTier(markActive(members, requesterId)), me.role));
   const staffIds = members.filter(m => seated(m) && m.role === "instructor" && m.user_id !== requesterId).map(m => m.user_id);
   return { tier, userIds, selfApproves, staffIds };
 }
@@ -106,6 +123,8 @@ export const isNoApprover = (approver: string | null | undefined) => (approver ?
 /** The requester may approve their own request (senior on shift, or the exercise admin): the server isolates at once. */
 export const SELF_APPROVER = "You, as the senior on shift";
 export const SELF_APPROVER_ADMIN = "You, as the exercise admin";
+/** Under the "anyone" policy: no approval, the analyst's own call. */
+export const SELF_APPROVER_POLICY = "You, as every analyst may in this exercise";
 export const isSelfApprover = (approver: string | null | undefined) => (approver ?? "").startsWith("You, as ");
 export const SELF_APPROVER_LINE = "You approve your own request: the host is isolated as soon as you send it.";
 

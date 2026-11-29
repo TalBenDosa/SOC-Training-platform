@@ -64,6 +64,7 @@ import { IsolationApprovals, isolationRequestsForMe, canAnswerFor } from "./_com
 import { useDrafts, saveDraft } from "./_components/drafts";
 import { waitingCounts, titleWithCount } from "@/lib/team/teamWindowCounts";
 import { isolationRequests } from "@/lib/team/isolationApproval";
+import { sanitizeIsolationPolicy } from "@/lib/team/isolationApproval";
 import { latestRequestByHost, requestIsolation, approverNames } from "@/lib/team/useIsolationRequest";
 import { actionInbox } from "@/lib/team/actionInbox";
 import { T1Console } from "./_components/T1Console";
@@ -1779,7 +1780,7 @@ export default function TeamRoomPage() {
                 {me.role === "t3" && <div id="t3-inbox" data-tour="hunt-console"><HuntConsole elevationsOnly events={events} sessionId={id} consoleName={consoleName} platforms={session?.env?.platforms ?? []} canEdr={canEdr} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} elevations={elevations} elevAcked={elevAcked} nameOf={nameOf} act={act} onEdr={openEdr} onPivot={onFeedPivot} /></div>}
                 {me.role === "t3" && <div data-tour="containment-advice" className="empty:hidden"><ContainmentAdvice events={events} meId={me.id} nameOf={nameOf} act={act} /></div>}
                 {(me.role === "t2" || me.role === "t3") && <T3QueueGate readOnly={me.role === "t3" && roster.some(m => m.role === "t2" && m.status !== "left")}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}
-                  pinnedIds={pinnedIds} isolation={isoByHost} isoRequests={isoRequestByHost} approverFor={rid => approverNames(roster, rid, online)}
+                  pinnedIds={pinnedIds} isolation={isoByHost} isoRequests={isoRequestByHost} approverFor={rid => approverNames(roster, rid, online, sanitizeIsolationPolicy((session as { isolation_policy?: unknown } | null)?.isolation_policy))}
                   onRequestIsolation={(host, reason, incident, caseId) => requestIsolation(id, { host, reason, incident, case: caseId })} /></div></T3QueueGate>}
                 {/* SOC Manager now holds the coordinator authority (approve containment,
                     decision log, SITREP) as well as shift management. 'lead'/'de' branches

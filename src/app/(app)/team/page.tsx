@@ -22,6 +22,7 @@ import { teamLoad, SHIFT_CHOICES } from "@/lib/team/load";
 import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
 import { CONSOLE_CHOICES, envForConsole, stackForConsole, type InvestigationConsole } from "@/lib/team/investigationConsole";
+import { ISOLATION_POLICIES, type IsolationPolicy } from "@/lib/team/isolationApproval";
 
 /** What an XDR session fixes in the product picker, and why (the XDR console is a Microsoft Sentinel workspace). */
 const XDR_LOCKS = {
@@ -115,6 +116,8 @@ export default function TeamIndexPage() {
   // Security products the session runs on (spec §3); empty = the company's own.
   const [stack, setStack] = useState<Stack>({});
   const [investigationConsole, setInvestigationConsole] = useState<InvestigationConsole>("edr");
+  // Who may isolate a host: the senior on shift approves each request (default), or every analyst isolates alone.
+  const [isolation, setIsolation] = useState<IsolationPolicy>("senior");
   const chosenStack = stackForConsole(stack, investigationConsole);
   const stackParam = JSON.stringify(stackDelta(company, chosenStack));
   const [env, setEnv] = useState<TeamEnv>({ ...DEFAULT_ENV, platforms: [...DEFAULT_ENV.platforms] });
@@ -241,7 +244,7 @@ export default function TeamIndexPage() {
     setCreating(true); setError(null);
     const res = await fetch("/api/team/sessions", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tenant_name: tenant.name, difficulty, invites, env: chosenEnv, stack: stackDelta(company, chosenStack), console: investigationConsole,
+      body: JSON.stringify({ tenant_name: tenant.name, difficulty, invites, env: chosenEnv, stack: stackDelta(company, chosenStack), console: investigationConsole, isolation,
         // Slots 2–3 untouched → the count stays automatic (sized by whoever is in the lobby at start).
         attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin }),
     }).catch(() => null);
@@ -360,6 +363,17 @@ export default function TeamIndexPage() {
                   ))}
                 </div>
                 {investigationConsole === "sentinel" && <p className="mt-2 text-[11px] text-slate-500">This XDR session runs Defender for Endpoint, Entra ID, Microsoft 365, Defender for Office 365, Windows DNS, the Application Gateway WAF and IIS, and only attacks told in those records are offered. The firewall and remote access stay yours. An organization on other products (AWS, Okta, Google Workspace, CrowdStrike, nginx) investigates in the EDR console.</p>}
+              </fieldset>
+              <fieldset className="rounded-lg border border-border bg-bg p-3">
+                <legend className="px-1 text-sm font-semibold text-white">Who can isolate a host</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {ISOLATION_POLICIES.map(c => (
+                    <label key={c.id} className={`flex cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-xs transition ${isolation === c.id ? "border-cyber-500/60 bg-cyber-500/10" : "border-border hover:border-cyber-500/30"}`}>
+                      <input type="radio" name="team-isolation" value={c.id} checked={isolation === c.id} onChange={() => setIsolation(c.id)} className="mt-0.5 accent-cyber-400" />
+                      <span><span className="block font-semibold text-slate-100">{c.label}</span><span className="text-[11px] text-slate-400">{c.hint}</span></span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
               <StackPicker companyId={company} value={chosenStack} onChange={setStack} idPrefix="team-stack"
                 locked={investigationConsole === "sentinel" ? XDR_LOCKS : {}} />

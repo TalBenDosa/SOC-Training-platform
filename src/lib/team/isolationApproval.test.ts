@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isolationApprovers, canApproveIsolation, seniorTier, isolationRequests, pendingIsolationRequests, type ApproverMember } from "./isolationApproval";
+import { isolationApprovers, canApproveIsolation, seniorTier, isolationRequests, pendingIsolationRequests, canIsolateRole, isolationPolicyFromConfig, sanitizeIsolationPolicy, type ApproverMember } from "./isolationApproval";
 import { sessionClock, openPresenceNotices, scheduledEnd } from "./projections";
 import type { Ev } from "./types";
 
@@ -77,5 +77,31 @@ describe("shift clock and lifecycle projections (0104)", () => {
     expect(openPresenceNotices(log)).toEqual([{ kind: "coverage", detail: null, missing: ["t1"], seq: 2 }]);
     expect(scheduledEnd(log)).toEqual({ endsAt: "2026-11-07T20:32:00Z", by: "ins", seq: 4 });
     expect(scheduledEnd([...log, e(5, "session.end_cancelled", {})])).toBeNull();
+  });
+});
+
+describe("the exercise's isolation policy (0125)", () => {
+  const team: ApproverMember[] = [
+    { user_id: "m", role: "mgr", active: true }, { user_id: "a", role: "t1", active: true },
+    { user_id: "b", role: "t2", active: true }, { user_id: "c", role: "t3", active: true },
+  ];
+  it("senior (the default): an analyst never approves their own request, and Tier-1 cannot isolate", () => {
+    expect(isolationApprovers(team, "b").selfApproves).toBe(false);
+    expect(canApproveIsolation(team, "b", "b")).toBe(false);
+    expect(canApproveIsolation(team, "b", "m")).toBe(true);
+    expect(canIsolateRole("t1", "senior")).toBe(false);
+    expect(canIsolateRole("t2", "senior")).toBe(true);
+  });
+  it("anyone: every analyst isolates on their own authority, Tier-1 included", () => {
+    expect(isolationApprovers(team, "b", "anyone").selfApproves).toBe(true);
+    expect(isolationApprovers(team, "a", "anyone").selfApproves).toBe(true);
+    expect(canIsolateRole("t1", "anyone")).toBe(true);
+    expect(canIsolateRole("mgr", "anyone")).toBe(false);
+  });
+  it("reads the policy from the session config, and anything unknown is the default", () => {
+    expect(isolationPolicyFromConfig({ isolation: "anyone" })).toBe("anyone");
+    expect(isolationPolicyFromConfig({})).toBe("senior");
+    expect(isolationPolicyFromConfig(null)).toBe("senior");
+    expect(sanitizeIsolationPolicy("everyone")).toBe("senior");
   });
 });

@@ -6,8 +6,8 @@ import { EDR_ISOLATION_TYPES } from "@/lib/team/projections";
 import { friendlyActionError } from "@/lib/team/format";
 import { TEAM_ENGLISH_ONLY_MESSAGE, payloadHasNonEnglish } from "@/lib/dashboard/reportLanguage";
 import {
-  ISOLATION_REASON_MAX, ISOLATION_REQUEST_TYPES, NO_APPROVER, SELF_APPROVER, SELF_APPROVER_ADMIN, approverLabel, isolationApprovers, isolationRequests,
-  type ApproverMember, type IsolationRequest,
+  ISOLATION_REASON_MAX, ISOLATION_REQUEST_TYPES, NO_APPROVER, SELF_APPROVER, SELF_APPROVER_ADMIN, SELF_APPROVER_POLICY, approverLabel, isolationApprovers, isolationRequests,
+  sanitizeIsolationPolicy, type ApproverMember, type IsolationRequest, type IsolationPolicy,
 } from "@/lib/team/isolationApproval";
 
 /**
@@ -66,9 +66,11 @@ export function latestRequestByHost(requests: IsolationRequest[]): Map<string, I
 }
 
 /** Who answers a request right now, for "Waiting for approval from ...". `online` is presence when known. */
-export function approverNames(roster: (RosterMember & { active?: boolean })[], requesterId: string | null, online?: Set<string>): string {
+export function approverNames(roster: (RosterMember & { active?: boolean })[], requesterId: string | null, online?: Set<string>, policy: IsolationPolicy = "senior"): string {
+  // Every analyst isolates on their own authority (the builder's choice): nobody to wait for.
+  if (policy === "anyone" && requesterId && roster.find(m => m.user_id === requesterId && m.status !== "left" && m.role !== "instructor")) return SELF_APPROVER_POLICY;
   const members: ApproverMember[] = roster.map(m => ({ user_id: m.user_id, role: m.role, status: m.status, active: online ? online.has(m.user_id) : m.active ?? true }));
-  const a = isolationApprovers(members, requesterId);
+  const a = isolationApprovers(members, requesterId, policy);
   // The requester is the senior on shift (0107): the server approves their request at once.
   if (a.selfApproves) return roster.find(m => m.user_id === requesterId)?.role === "instructor" ? SELF_APPROVER_ADMIN : SELF_APPROVER;
   // Nobody but the requester could answer it: say so, never name the requester (or a seat nobody holds).
@@ -87,6 +89,8 @@ export interface IsolationRequests {
   roster: (RosterMember & { active?: boolean })[];
   /** The signed-in user, from the session API (null until loaded). */
   meId: string | null;
+  /** Who may isolate in this exercise (the builder's choice); "senior" until loaded. */
+  policy: IsolationPolicy;
   request: (input: IsolationRequestInput) => Promise<string | null>;
   answer: (requestSeq: number, approve: boolean, reason?: string) => Promise<string | null>;
   refresh: () => Promise<void>;
@@ -104,6 +108,7 @@ export function useIsolationRequest(sessionId: string | null, events?: Ev[]): Is
   const [polled, setPolled] = useState<Ev[]>([]);
   const [roster, setRoster] = useState<(RosterMember & { active?: boolean })[]>([]);
   const [meId, setMeId] = useState<string | null>(null);
+  const [policy, setPolicy] = useState<IsolationPolicy>("senior");
   const own = !events;
 
   const refresh = useCallback(async () => {
@@ -118,7 +123,7 @@ export function useIsolationRequest(sessionId: string | null, events?: Ev[]): Is
   useEffect(() => {
     if (!sessionId) return;
     let alive = true;
-    fetch(`/api/team/sessions/${sessionId}`).then(r => (r.ok ? r.json() : null)).then(d => { if (!alive) return; if (Array.isArray(d?.roster)) setRoster(d.roster); if (typeof d?.me?.id === "string") setMeId(d.me.id); }).catch(() => {});
+    fetch(`/api/team/sessions/${sessionId}`).then(r => (r.ok ? r.json() : null)).then(d => { if (!alive) return; if (Array.isArray(d?.roster)) setRoster(d.roster); if (typeof d?.me?.id === "string") setMeId(d.me.id); setPolicy(sanitizeIsolationPolicy(d?.session?.isolation_policy)); }).catch(() => {});
     if (!own) return () => { alive = false; };
     void refresh();
     const iv = setInterval(() => { void refresh(); }, ISOLATION_REQUEST_POLL_MS);
@@ -143,5 +148,5 @@ export function useIsolationRequest(sessionId: string | null, events?: Ev[]): Is
     return err;
   }, [sessionId, refresh]);
 
-  return sessionId ? { requests, byHost, roster, meId, request, answer, refresh } : null;
+  return sessionId ? { requests, byHost, roster, meId, policy, request, answer, refresh } : null;
 }

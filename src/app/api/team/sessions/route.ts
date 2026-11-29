@@ -8,6 +8,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 import { resolveTeamStory, teamStoryFilter } from "@/lib/team/buildTimeline";
 import { sanitizeStack } from "@/lib/logs/native";
+import { sanitizeIsolationPolicy } from "@/lib/team/isolationApproval";
 import { envForConsole, sanitizeConsole, stackForConsole } from "@/lib/team/investigationConsole";
 import { COMPANY_STACKS, coherentStack, withFittingRemoteAccess } from "@/lib/logs/native/stack";
 import { sanitizeEnv } from "@/lib/team/environment";
@@ -74,6 +75,8 @@ export async function POST(req: Request) {
   const env = envForConsole(tenant ? sanitizeEnv(body.env) : null, investigationConsole);
   // The shift length the exercise admin picked (20 / 30 / 45 min); the timeline is built to fit it.
   const shift_min = sanitizeShiftMinutes(body.shift_min);
+  // Who may isolate a host: the senior on shift (default) or every analyst (0125 reads the same key).
+  const isolation = sanitizeIsolationPolicy(body.isolation);
   const fits = pinnedIds(plan).length ? teamStoryFilter(company_id, stack, env) : null;
   for (const sid of pinnedIds(plan)) {
     const pinned = resolveTeamStory(company_id, difficulty as "easy" | "medium" | "hard", sid, env, stack);
@@ -124,7 +127,7 @@ export async function POST(req: Request) {
 
   const { data: sess, error } = await admin
     .from("team_sessions")
-    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
+    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), ...(isolation === "anyone" ? { isolation } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
     .select("id").single();
   if (error || !sess) {
     if (error) console.error("[team create] session insert:", error.message);   // no raw DB text to the client (S12)

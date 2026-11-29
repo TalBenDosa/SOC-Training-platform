@@ -5,7 +5,7 @@ import type { Ev } from "@/lib/team/types";
 import { EDR_ISOLATION_TYPES, isolationState, type HostIsolation } from "@/lib/team/projections";
 import { friendlyActionError } from "@/lib/team/format";
 import { TEAM_ENGLISH_ONLY_MESSAGE, payloadHasNonEnglish } from "@/lib/dashboard/reportLanguage";
-import { ISOLATION_REQUEST_TYPES, type IsolationRequest } from "@/lib/team/isolationApproval";
+import { ISOLATION_REQUEST_TYPES, canIsolateRole, type IsolationRequest } from "@/lib/team/isolationApproval";
 import { approverNames, useIsolationRequest } from "@/lib/team/useIsolationRequest";
 
 /** How often the EDR tab re-reads the team's isolations (a teammate may isolate / release too). */
@@ -95,9 +95,10 @@ export function useTeamIsolation(sessionId: string | null, role: string | null =
     return err;
   }, [iso, refresh]);
   const roster = iso?.roster;
-  const approverFor = useCallback((requesterId: string | null) => approverNames(roster ?? [], requesterId), [roster]);
+  const policy = iso?.policy ?? "senior";
+  const approverFor = useCallback((requesterId: string | null) => approverNames(roster ?? [], requesterId, undefined, policy), [roster, policy]);
   const nameOf = useCallback((u: string | null) => (u ? roster?.find(m => m.user_id === u)?.name ?? "a teammate" : "the system"), [roster]);
 
   // Unknown role (an older link without &r=) keeps the button; the server still decides.
-  return sessionId ? { state, set, request, requests: iso?.byHost ?? new Map(), approverFor, nameOf, meId: iso?.meId ?? null, recordRtr, canContain: role === null || role === "t2" || role === "t3" || role === "instructor" } : null;
+  return sessionId ? { state, set, request, requests: iso?.byHost ?? new Map(), approverFor, nameOf, meId: iso?.meId ?? null, recordRtr, canContain: role === null || canIsolateRole(role, policy) } : null;
 }
