@@ -16,7 +16,7 @@ import type { KindSchema, NativeCtx, NativeLog, NativeSource, SourceSchema, UseC
 import {
   arnAccount, awsAccountId, awsLongDate, awsPartition, awsPrincipal, awsRegion, awsRoleId, awsServiceFor, awsSessionKey,
   awsUserId, awsUserKey, entitySeed, isoZ, isPrivateIp, isRealAccount, rb, rehomeArns, rn, rs, rv, sessionCreationDate,
-  underPrefix, userEmail, type AwsPartition, type AwsPrincipal,
+  isHumanLogin, underPrefix, userEmail, type AwsPartition, type AwsPrincipal,
 } from "./cloud-shared";
 
 // ── schema ───────────────────────────────────────────────────────────────────
@@ -328,6 +328,47 @@ function buildResponse(en: string, ev: TelemetryEvent, ctx: NativeCtx, pr: AwsPr
 /** Services whose IAM action prefix is their event source's name, so a denied call's message can name the action. */
 const DENIED_MESSAGE_SOURCES = new Set(["iam.amazonaws.com", "sts.amazonaws.com", "secretsmanager.amazonaws.com", "kms.amazonaws.com", "cloudtrail.amazonaws.com", "ssm.amazonaws.com", "lambda.amazonaws.com"]);
 
+/**
+ * The client of a call whose author named none. One string for every caller (a CI role and five different people all
+ * on one Linux build of the CLI) told background records from a story's, whose clients are written out in full
+ * (QA 2026-11-29). A caller now has one client, drawn from its own name: a person works with the AWS CLI on their
+ * laptop, a workload with the Python SDK on its server.
+ *
+ * The forms are the ones the tools build: the CLI's and botocore's user agent is the SDK name and version, ua/2.0,
+ * os/<system>#<release>, md/arch#<machine>, lang/python#<version>, md/pyimpl#<implementation>, cfg/retry-mode#<mode>
+ * (botocore useragent.py), and the CLI appends md/installer#, on Linux md/distrib#<id>.<major>, md/prompt# and
+ * md/command#<service>.<operation> (awscli clidriver.py). The version sets are the ones the catalog's stories carry.
+ */
+const CLI_BUILDS = [
+  { cli: "2.17.60", crt: "0.21.2", py: "3.11.4" }, { cli: "2.18.4", crt: "0.22.0", py: "3.12.6" }, { cli: "2.18.17", crt: "0.22.0", py: "3.12.6" },
+];
+const LAPTOPS = [
+  { os: "os/macos#23.6.0 md/arch#arm64", distrib: "" }, { os: "os/macos#24.0.0 md/arch#arm64", distrib: "" }, { os: "os/macos#22.6.0 md/arch#x86_64", distrib: "" },
+  { os: "os/linux#6.8.0-45-generic md/arch#x86_64", distrib: " md/distrib#ubuntu.24" }, { os: "os/linux#5.15.0-124-generic md/arch#x86_64", distrib: " md/distrib#ubuntu.22" },
+];
+const SDK_BUILDS = [
+  { boto: "1.34.131", py: "3.11.2", retry: "legacy" }, { boto: "1.35.36", py: "3.12.6", retry: "standard" }, { boto: "1.35.44", py: "3.11.10", retry: "legacy" },
+];
+const SERVER_KERNELS = ["5.15.0-1071-aws", "6.1.109-118.189.amzn2023.x86_64", "6.8.0-1016-aws", "5.10.226-214.880.amzn2.x86_64"];
+/** The CLI's name for a service where it is not the event source's first label. */
+const CLI_SERVICE: Record<string, string> = { monitoring: "cloudwatch", s3: "s3api", elasticloadbalancing: "elbv2", tagging: "resourcegroupstaggingapi" };
+const cliCommand = (es: string, en: string) => {
+  const service = es.split(".")[0];
+  const operation = en.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2").toLowerCase();
+  return `${CLI_SERVICE[service] ?? service}.${operation}`;
+};
+function defaultUserAgent(ev: TelemetryEvent, ctx: NativeCtx, pr: AwsPrincipal, es: string, en: string): string {
+  const email = userEmail(ev);
+  const who = email ?? pr.userName ?? `${pr.roleName ?? "role"}/${pr.session ?? ""}`;
+  const pick = <T,>(kind: string, list: T[]): T => list[ctx.int(entitySeed(ctx, kind, who), 0, list.length - 1)];
+  if (email && isHumanLogin(email.split("@")[0])) {
+    const b = pick("awsua-cli", CLI_BUILDS), l = pick("awsua-laptop", LAPTOPS);
+    return `aws-cli/${b.cli} md/awscrt#${b.crt} ua/2.0 ${l.os} lang/python#${b.py} md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe${l.distrib} md/prompt#off md/command#${cliCommand(es, en)}`;
+  }
+  const b = pick("awsua-sdk", SDK_BUILDS);
+  return `Boto3/${b.boto} md/Botocore#${b.boto} ua/2.0 os/linux#${pick("awsua-kernel", SERVER_KERNELS)} md/arch#x86_64 lang/python#${b.py} md/pyimpl#CPython cfg/retry-mode#${b.retry} Botocore/${b.boto}`;
+}
+
 /** An authored placeholder id (docs `…EXAMPLE` ids, a 4-letter prefix that is not AWS's). */
 const placeholderId = (v: unknown, prefix: string) => typeof v === "string" && (v.includes("EXAMPLE") || !new RegExp(`^${prefix}[A-Z0-9]{12,}$`).test(v));
 
@@ -365,7 +406,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
 
   const isService = pr.type === "AWSService";
   const srcIp = ev.src_ip ?? rs(raw, "aws.cloudtrail.sourceIPAddress", "source.ip");
-  const ua = isService ? String(ui.invokedBy) : rs(raw, "aws.cloudtrail.userAgent", "user_agent.original") ?? "aws-cli/2.17.60 md/awscrt#0.21.2 ua/2.0 os/linux#5.15.0 lang/python#3.11.4";
+  const ua = isService ? String(ui.invokedBy) : rs(raw, "aws.cloudtrail.userAgent", "user_agent.original") ?? defaultUserAgent(ev, ctx, pr, es, en);
   // An IAM user acting in the console runs on the console's temporary session credentials: an ASIA key,
   // the session's creation and MFA in sessionContext, and sessionCredentialFromConsole "true". A long-term
   // AKIA key only ever signs programmatic (CLI / SDK) calls.

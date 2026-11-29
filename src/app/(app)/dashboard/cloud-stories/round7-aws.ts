@@ -30,6 +30,7 @@
  * docs/team-stories/round7/cloud-aws-iam-privesc/.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { isNonHumanAccount } from "@/lib/sim/nonHuman";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import type { AiStoryDef } from "../ai-stories/wave2";
 import { CX, authoredFor, benign, placeOutsideCallers, ticket, withIncident } from "../ai-stories/wave4-shared";
@@ -60,7 +61,17 @@ function homeRegion(e: TelemetryEvent): TelemetryEvent {
   const { "aws.cloudtrail.awsRegion": _r, "cloud.region": _c, ...raw } = e.raw ?? {};
   return { ...e, raw };
 }
-const ct = (o: Ct): TelemetryEvent => homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...o }));
+/**
+ * The emitter leaves the row's user empty, and the companies' own CloudTrail rows are written with one
+ * (ci-pipeline@..., svc-dataops@...): a row with only an address in the console fields was a story row (QA 2026-11-29).
+ * An IAM user that is a workload carries its name there, as the companies' workload rows do. A role session carries
+ * none, like the companies' own Terraform and pipeline-role rows; a person's session names the person (ctp).
+ */
+const ct = (o: Ct): TelemetryEvent => {
+  const e = homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...o }));
+  const workload = (o.actorType ?? "IAMUser") === "IAMUser" && !!o.actorName && isNonHumanAccount(o.actorName);
+  return workload ? { ...e, user_email: `${o.actorName}@nexacorp.com` } : e;
+};
 function gd(o: Omit<Parameters<typeof guardDutyFinding>[0], "companyId" | "accountId">): TelemetryEvent {
   return { ...homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o })), edr_scope: "non_edr" as const };
 }
