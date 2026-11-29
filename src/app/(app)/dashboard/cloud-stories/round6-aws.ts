@@ -35,8 +35,18 @@ type Ct = Omit<CloudTrailOpts, "companyId"> & { person?: string };
 /** A CloudTrail record of the story. `person` names the human behind an Identity Center session (re-homed per session). */
 function ct(o: Ct): TelemetryEvent {
   const { person, ...rest } = o;
-  const e = cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest });
+  const e = homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest }), rest.region);
   return person ? { ...e, user_email: person } : e;
+}
+/**
+ * The emitters stamp us-east-1 on every row. A row that names no region carries none, so it renders in the
+ * company's own home region (regional services) or in us-east-1 (IAM and the other global services). A row that
+ * names a region on purpose (the SES rows in a region the company does not use) keeps it.
+ */
+function homeRegion(e: TelemetryEvent, named?: string): TelemetryEvent {
+  if (named) return e;
+  const { "aws.cloudtrail.awsRegion": _r, "cloud.region": _c, ...raw } = e.raw ?? {};
+  return { ...e, raw };
 }
 /** An IAM Identity Center session: the reserved SSO role, the person's address as the session name. */
 function sso(role: string, person: string, key: string, more: Extra = {}): Pick<Ct, "actorType" | "actorName" | "sessionIssuerName" | "accessKeyId" | "person" | "arn" | "extra"> {
@@ -47,7 +57,7 @@ function sso(role: string, person: string, key: string, more: Extra = {}): Pick<
   };
 }
 function gd(o: Omit<Parameters<typeof guardDutyFinding>[0], "companyId" | "accountId">): TelemetryEvent {
-  return { ...guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }), edr_scope: "non_edr" as const };
+  return { ...homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }), o.region), edr_scope: "non_edr" as const };
 }
 const req = (o: Record<string, string>): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 /** responseElements the API returned: a minted key must be the key the later rows use (the analyst's pivot). */
@@ -241,7 +251,7 @@ function lambdaUrlSolo(): TelemetryEvent[] {
     ct({ ...fnS, id: "r6al09", ts: T(190), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
       description: `CloudTrail ListSecrets by the ${exec}/${fn} session (the new function running) from ${fnS.srcIp}, three hours after the URL was opened.` }),
     ct({ ...fnS, id: "r6al10", ts: T(190.4), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
-      extra: req({ secretId: `arn:aws:secretsmanager:us-east-1:${ACCT}:secret:prod/billing/psp-restricted-key-Qm4v2L` }),
+      extra: req({ secretId: "prod/billing/psp-restricted-key" }),
       description: `CloudTrail GetSecretValue prod/billing/psp-restricted-key by the ${fn} function's session from ${fnS.srcIp}. The billing code that owns the role never reads this secret.` }),
     gd({
       id: "r6al11", ts: T(192), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: "An API used to gain access to an AWS environment was invoked in an anomalous way.",
@@ -425,7 +435,7 @@ function orgEscapeSolo(): TelemetryEvent[] {
       extra: req({ primaryEmail: "root-owner@acct-recovery.example" }),
       description: `CloudTrail StartPrimaryEmailUpdate (the root user's email) to root-owner@acct-recovery.example by ${user} from ${atk}.` }),
     ct({ ...a, id: "r6ao07", ts: T(8), eventName: "StopLogging", eventSource: "cloudtrail.amazonaws.com", severity: "critical", mitre: "T1685.002", tactic: "Defense Impairment",
-      extra: req({ name: `arn:aws:cloudtrail:us-east-1:${ACCT}:trail/account-local-trail` }),
+      extra: req({ name: "account-local-trail" }),
       description: `CloudTrail StopLogging on account-local-trail by ${user} from ${atk}.` }),
     gd({
       id: "r6ao08", ts: T(9), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: "AWS CloudTrail trail account-local-trail was disabled.",
