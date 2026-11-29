@@ -143,7 +143,10 @@ function buildNative(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const permission = rs(raw, "gcp.audit.authorization_info.permission") ?? method;
   const dataPlane = /^(storage\.objects\.|google\.cloud\.secretmanager\.|google\.cloud\.bigquery\.)/.test(method) || /secretmanager\.versions\.access|storage\.objects/.test(permission);
   const writes = /\.(create|insert|delete|update|patch|rewrite|compose)$/.test(method);
-  const permissionType = !dataAccess ? "ADMIN_WRITE" : dataPlane ? (writes ? "DATA_WRITE" : "DATA_READ") : "ADMIN_READ";
+  // Round 7 (2026-11-29): in Secret Manager only AccessSecretVersion reads data; ListSecrets, ListSecretVersions,
+  // GetSecret and GetIamPolicy are ADMIN_READ (docs.cloud.google.com/secret-manager/docs/audit-logging).
+  const secretAdminRead = dataAccess && /^google\.cloud\.secretmanager\./.test(method) && !/AccessSecretVersion$/.test(method);
+  const permissionType = !dataAccess ? "ADMIN_WRITE" : secretAdminRead ? "ADMIN_READ" : dataPlane ? (writes ? "DATA_WRITE" : "DATA_READ") : "ADMIN_READ";
   const ip = ev.src_ip ?? rs(raw, "gcp.audit.request_metadata.caller_ip");
 
   const authenticationInfo: Record<string, unknown> = { principalEmail: principal };

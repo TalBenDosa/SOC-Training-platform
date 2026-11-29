@@ -1,0 +1,74 @@
+{
+  "use_case": "Secret Manager Exposure",
+  "family": "cloud-gcp-secret-manager-exposure",
+  "stories": ["cloud-gcp-portal-account-sweeps-secrets", "cloud-gcp-old-secret-version-enabled"],
+  "sources": [
+    { "id": "S1", "title": "Secret Manager audit logging", "url": "https://docs.cloud.google.com/secret-manager/docs/audit-logging", "publisher": "Google Cloud", "used_for": "Every method name, its log type, permission and permission type" },
+    { "id": "S2", "title": "Secret Manager best practices", "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices", "publisher": "Google Cloud", "used_for": "Secret-level bindings, pinned versions against latest, disable before destroy, enable Data Access logs" },
+    { "id": "S3", "title": "Access control with IAM (Secret Manager)", "url": "https://docs.cloud.google.com/secret-manager/docs/access-control", "publisher": "Google Cloud", "used_for": "roles/secretmanager.secretAccessor; a project grant covers all secrets in the project" },
+    { "id": "S4", "title": "Cloud Audit Logs overview", "url": "https://docs.cloud.google.com/logging/docs/audit", "publisher": "Google Cloud", "used_for": "Caller IP of a VM with an external address; Data Access logs off by default" },
+    { "id": "S5", "title": "AuditLog reference", "url": "https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog", "publisher": "Google Cloud", "used_for": "AuditLog and AuthenticationInfo fields" },
+    { "id": "S6", "title": "Example logs for service accounts", "url": "https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts", "publisher": "Google Cloud", "used_for": "serviceAccountKeyName format and which services log it" },
+    { "id": "S7", "title": "Best practices for managing service account keys", "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys", "publisher": "Google Cloud", "used_for": "Keys do not expire; the key name in audit logs identifies where activity came from" },
+    { "id": "S8", "title": "T1555.006 Credentials from Password Stores: Cloud Secrets Management Stores", "url": "https://attack.mitre.org/techniques/T1555/006/", "publisher": "MITRE ATT&CK", "used_for": "secret read rows; detection guidance (unusual identity, high volume)" },
+    { "id": "S9", "title": "Cloud Audit Logs with Cloud Storage", "url": "https://docs.cloud.google.com/storage/docs/audit-logging", "publisher": "Google Cloud", "used_for": "storage rows' log and permission types" },
+    { "id": "S10", "title": "Event Threat Detection overview", "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview", "publisher": "Google Cloud", "used_for": "No Secret Manager rule in the vendor's list; leaked key rule" },
+    { "id": "S11", "title": "T1078.004 Valid Accounts: Cloud Accounts", "url": "https://attack.mitre.org/techniques/T1078/004/", "publisher": "MITRE ATT&CK", "used_for": "export key used outside; solo sign-in" },
+    { "id": "S12", "title": "T1530 Data from Cloud Storage", "url": "https://attack.mitre.org/techniques/T1530/", "publisher": "MITRE ATT&CK", "used_for": "finance export reads" }
+  ],
+  "rows": [
+    { "event_id": "s7t01", "step": "look-alike: portal start-up read", "source": "gcp_audit", "operation": "google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion", "doc": "S1", "locator": "AccessSecretVersion: Data Access, secretmanager.versions.access (DATA_READ)", "fields_checked": ["methodName", "serviceName", "logName", "permission", "permissionType", "resourceName", "callerIp"] },
+    { "event_id": "s7t02", "step": "look-alike: Terraform lists secrets", "source": "gcp_audit", "operation": "...SecretManagerService.ListSecrets", "doc": "S1", "locator": "ListSecrets: Data Access, secretmanager.secrets.list (ADMIN_READ)", "fields_checked": ["methodName", "permissionType", "numResponseItems"] },
+    { "event_id": "s7t03", "step": "look-alike: Terraform reads a secret", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t04", "step": "look-alike: Terraform reads a secret", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t05", "step": "look-alike alert: Terraform reads a third secret", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t06", "step": "look-alike: nightly ledger export", "source": "gcp_audit", "operation": "storage.objects.create", "doc": "S9", "locator": "creating objects: DATA_WRITE; key name per S6", "fields_checked": ["methodName", "permissionType", "serviceAccountKeyName"] },
+    { "event_id": "s7t07", "step": "1 list every secret", "source": "gcp_audit", "operation": "...ListSecrets", "doc": "S1", "locator": "as s7t02", "fields_checked": ["methodName", "numResponseItems", "principalEmail", "callerIp", "callerSuppliedUserAgent"] },
+    { "event_id": "s7t08", "step": "2 read support-portal-session-key", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t09", "step": "3 read crm-db-password", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t10", "step": "4 read smtp-relay-credentials (alert)", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t11", "step": "5 read partner-sftp-password", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t12", "step": "6 read ledger-export-sa-key", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t13", "step": "7 read jwt-signing-key", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t14", "step": "8 export key used from outside", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S6", "locator": "Authenticating with a service account key", "fields_checked": ["serviceAccountKeyName", "callerIp", "numResponseItems"] },
+    { "event_id": "s7t15", "step": "9 read a finance export", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S9", "locator": "getting object data: DATA_READ", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7t16", "step": "10 read a finance export", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S9", "locator": "getting object data: DATA_READ", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7s01", "step": "solo look-alike alert: rollback of a feature-flag key", "source": "gcp_audit", "operation": "...EnableSecretVersion", "doc": "S1", "locator": "EnableSecretVersion: Admin Activity, secretmanager.versions.enable (ADMIN_WRITE)", "fields_checked": ["methodName", "logName", "permission"] },
+    { "event_id": "s7s02", "step": "solo 1 sign-in from a hosting address", "source": "okta", "operation": "user.session.start", "doc": "S11", "locator": "emitter oktaSignIn", "fields_checked": ["emitter output only"] },
+    { "event_id": "s7s03", "step": "solo 2 list versions", "source": "gcp_audit", "operation": "...ListSecretVersions", "doc": "S1", "locator": "ListSecretVersions: Data Access, secretmanager.versions.list (ADMIN_READ)", "fields_checked": ["methodName", "permissionType", "numResponseItems"] },
+    { "event_id": "s7s04", "step": "solo 3 enable an old version (alert)", "source": "gcp_audit", "operation": "...EnableSecretVersion", "doc": "S1", "locator": "as s7s01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7s05", "step": "solo 4 read the old version", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7s06", "step": "solo 5 read the current version", "source": "gcp_audit", "operation": "...AccessSecretVersion", "doc": "S1", "locator": "as s7t01", "fields_checked": ["methodName", "resourceName"] },
+    { "event_id": "s7s07", "step": "solo 6 disable the old version again", "source": "gcp_audit", "operation": "...DisableSecretVersion", "doc": "S1", "locator": "DisableSecretVersion: Admin Activity, secretmanager.versions.disable (ADMIN_WRITE)", "fields_checked": ["methodName", "logName"] }
+  ],
+  "mitre": [
+    { "id": "T1526", "name": "Cloud Service Discovery", "tactic": "Discovery", "row": "s7t07, s7s03", "source": "repo library src/lib/mitre/attack.ts" },
+    { "id": "T1555.006", "name": "Credentials from Password Stores: Cloud Secrets Management Stores", "tactic": "Credential Access", "row": "s7t08 to s7t13, s7s04, s7s05, s7s06", "source": "S8" },
+    { "id": "T1078.004", "name": "Valid Accounts: Cloud Accounts", "tactic": "Privilege Escalation (team), Initial Access (solo)", "row": "s7t14, s7s02", "source": "S11" },
+    { "id": "T1530", "name": "Data from Cloud Storage", "tactic": "Collection", "row": "s7t15, s7t16", "source": "S12" },
+    { "id": "T1070", "name": "Indicator Removal", "tactic": "Stealth", "row": "s7s07", "source": "repo library src/lib/mitre/attack.ts" }
+  ],
+  "pivots": [
+    { "value_kind": "portal service account at the portal VM address", "rows": ["s7t01", "s7t07", "s7t08", "s7t09", "s7t10", "s7t11", "s7t12", "s7t13"] },
+    { "value_kind": "secret names shared by the Terraform plan and the sweep", "rows": ["s7t03", "s7t04", "s7t05", "s7t09", "s7t10", "s7t13"] },
+    { "value_kind": "service-account key name of svc-ledger-export", "rows": ["s7t06", "s7t14", "s7t15", "s7t16"] },
+    { "value_kind": "object ledger/2026-11-27.csv.gz", "rows": ["s7t06", "s7t15"] },
+    { "value_kind": "outside address", "rows": ["s7t14", "s7t15", "s7t16"] },
+    { "value_kind": "solo: secret orders-db-password version 5", "rows": ["s7s04", "s7s05", "s7s07"] },
+    { "value_kind": "solo: engineer identity and hosting address", "rows": ["s7s02", "s7s03", "s7s04", "s7s05", "s7s06", "s7s07"] }
+  ],
+  "not_logged": [
+    { "step": "takeover of a process on the portal VM and its metadata-server token request", "why": "not Cloud API calls", "source": "S4" },
+    { "step": "secret payloads", "why": "audit entries record the access, never the value", "source": "S1" },
+    { "step": "use of the database, SMTP, SFTP and signing secrets", "why": "used against systems outside Cloud Audit Logs", "source": "none" },
+    { "step": "every Secret Manager read when Data Access logs are off", "why": "disabled by default; enabled in this project", "source": "S4" },
+    { "step": "the project-level secretAccessor binding", "why": "older than the window; its effect is the six successful reads", "source": "S3" }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    { "item": "whether resourceName prints versions/latest or the resolved version number when latest is requested", "why": "not stated in a fetched source", "handled": "kept as requested (latest), the same on the Terraform look-alike and the attack rows, as round 6 does" },
+    { "item": "resource type of Secret Manager entries", "why": "the audit page does not state it", "handled": "audited_resource, the platform's existing convention" },
+    { "item": "user agent strings of the Secret Manager and storage client libraries", "why": "free text set by the caller; not documented", "handled": "modelled on the library strings already in round 6" },
+    { "item": "ATT&CK pages for T1526 and T1070", "why": "not fetched this run", "handled": "id, name and tactic from the repo library" }
+  ]
+}

@@ -11,7 +11,7 @@
  *               cloud-platform scope (Workspace token audit log); the client then acts as the user in Cloud Audit Logs.
  *  2. cloud-gcp-secret-manager-exposure  secrets read by an identity that should read one
  *       - team  cloud-gcp-portal-account-sweeps-secrets     a VM's service account, from its usual address, lists
- *               every secret and reads nine in a minute; one holds a service-account key, used later from outside.
+ *               every secret and reads six of them; one holds a service-account key, used later from outside.
  *       - solo  cloud-gcp-old-secret-version-enabled        a disabled, older version of a database secret is enabled
  *               again, read and disabled.
  *  3. cloud-gcp-broad-binding-used  the organization's own too-broad binding, found and used
@@ -28,6 +28,7 @@
 import type { Severity, TelemetryEvent } from "@/lib/sim/types";
 import type { AiStoryDef } from "../ai-stories/wave2";
 import { csNetwork, csProcess } from "@/lib/sim/emitters/crowdstrike";
+import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import { makeSha256 } from "@/lib/sim/iocs";
 import { makeCtx } from "@/lib/logs/native/ctx";
 import { benign, withIncident } from "../ai-stories/wave4-shared";
@@ -75,9 +76,9 @@ function gcloudCredentialUsedOutside(): TelemetryEvent[] {
       severity: "medium", mitre: "T1041", tactic: "Exfiltration", description: `The install script's node.exe on ${ws} sent about 6 KB to ${atk} (stats.table-fmt-lite.example) over TLS and received 388 bytes.` }),
     listAccounts("o7t06", T(34), out, { items: 14, severity: "high", mitre: "T1550.001", tactic: "Lateral Movement", detect: true,
       description: `${dev} listed the project's service accounts from ${atk} with a Python API client.` }),
-    benign(getObject("o7t07", T(35), own, "rs-billing-tools-dev", "fixtures/invoices-sample.json", { severity: "informational",
+    benign(getObject("o7t07", T(35), { ...own, ua: gcloud("storage.cp", "a52f08d6", "WINDOWS") }, "rs-billing-tools-dev", "fixtures/invoices-sample.json", { severity: "informational",
       description: `${dev} read fixtures/invoices-sample.json from rs-billing-tools-dev from the office address ${OFFICE} with the gcloud CLI on Windows.` }),
-      "The developer at the workstation, one minute after the same identity was used from outside: the office address and the gcloud client, where the outside calls use a Python client."),
+      "The developer at the workstation while the same identity is being used from outside: the office address and the gcloud client, where the outside calls use a Python client."),
     listBuckets("o7t08", T(36), out, { items: 17, severity: "medium", mitre: "T1619", tactic: "Discovery", description: `${dev} listed the project's buckets from ${atk}: 17 buckets.` }),
     listObjects("o7t09", T(38), out, "rs-customer-contracts", { items: 212, severity: "medium", mitre: "T1619", tactic: "Discovery", description: `${dev} listed rs-customer-contracts from ${atk}: 212 objects.` }),
     getObject("o7t10", T(39), out, "rs-customer-contracts", "2026/signed/msa-northwind-2026.pdf", { severity: "high", mitre: "T1530", tactic: "Collection",
@@ -87,7 +88,7 @@ function gcloudCredentialUsedOutside(): TelemetryEvent[] {
     createKey("o7t12", T(44), out, reporting, keyHex, { severity: "critical", mitre: "T1098.001", tactic: "Persistence",
       description: `${dev} created a key for the service account svc-reporting from ${atk}: a JSON key file that keeps working after the user's own sessions are revoked.` }),
     listObjects("o7t13", T(49), { principal: reporting, ip: atk, ua: UA_PY, keyName: keyOf(reporting, keyHex), person: false }, "rs-customer-contracts", { items: 212, severity: "high", mitre: "T1078.004", tactic: "Persistence",
-      description: `svc-reporting, with the key created five minutes earlier, listed rs-customer-contracts from ${atk}.` }),
+      description: `svc-reporting, with the newly created key, listed rs-customer-contracts from ${atk}.` }),
   ], "inc:o7:gcloud-credential");
 }
 
@@ -132,7 +133,7 @@ function oauthAppCloudPlatformScope(): TelemetryEvent[] {
       params: { app_name: "Cloud Quota Assistant", client_id: client, client_type: "WEB", scope: [`${SCOPE}cloud-platform`, `${SCOPE}userinfo.email`, "openid"] }, severity: "high", mitre: "T1528", tactic: "Credential Access",
       description: `${user} authorized the OAuth application Cloud Quota Assistant from the office: scopes cloud-platform (see, edit, configure and delete Google Cloud data), userinfo.email and openid.` }),
     listAccounts("o7s03", T(4), app, { items: 14, severity: "high", mitre: "T1550.001", tactic: "Lateral Movement", detect: true,
-      description: `${user} listed the project's service accounts from ${appIp} through the OAuth client ${client.slice(0, 12)}..., four minutes after authorizing it.` }),
+      description: `${user} listed the project's service accounts from ${appIp} through the OAuth client ${client.slice(0, 12)}... it had just authorized.` }),
     listBuckets("o7s04", T(5), app, { items: 17, severity: "medium", mitre: "T1619", tactic: "Discovery", description: `${user} listed the project's buckets from ${appIp} through the same OAuth client: 17 buckets.` }),
     listObjects("o7s05", T(6), app, "rs-web-release-bundles", { items: 133, severity: "medium", mitre: "T1619", tactic: "Discovery", description: `${user} listed rs-web-release-bundles from ${appIp} through the same OAuth client: 133 objects.` }),
     getObject("o7s06", T(7), app, "rs-web-release-bundles", "config/prod/runtime-env.json", { severity: "high", mitre: "T1552.001", tactic: "Credential Access",
@@ -142,9 +143,93 @@ function oauthAppCloudPlatformScope(): TelemetryEvent[] {
   ], "inc:o7:oauth-app");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// 2. cloud-gcp-secret-manager-exposure
+// ══════════════════════════════════════════════════════════════════════════════
+const SM = "google.cloud.secretmanager.v1.SecretManagerService";
+const UA_SM = "gl-python/3.12.4 grpc/1.66.2 gax/2.21.0 gapic/2.21.1,gzip(gfe)";
+const UA_GO = "gcloud-golang-storage/1.43.0 gl-go/1.22.7 gccl/1.43.0,gzip(gfe)";
+const UA_CURL = "curl/8.5.0,gzip(gfe)";
+const TERRAFORM = "Terraform/1.9.8 (+https://www.terraform.io) Terraform-Plugin-SDK/2.33.0 terraform-provider-google/6.10.0,gzip(gfe)";
+type Tag = { severity: Severity; mitre?: string; tactic?: string; description: string; detect?: boolean };
+const listSecrets = (id: string, ts: string, c: Common, o: Tag & { items: number }) =>
+  g({ id, ts, ...c, service: "secretmanager.googleapis.com", method: `${SM}.ListSecrets`, resource: proj, resourceType: "audited_resource", log: "data_access", permission: "secretmanager.secrets.list", ...o });
+const accessSecret = (id: string, ts: string, c: Common, secret: string, version: string, o: Tag) =>
+  g({ id, ts, ...c, service: "secretmanager.googleapis.com", method: `${SM}.AccessSecretVersion`, resource: `${proj}/secrets/${secret}/versions/${version}`, resourceType: "audited_resource", log: "data_access", permission: "secretmanager.versions.access", ...o });
+const versionOp = (id: string, ts: string, c: Common, op: "Enable" | "Disable", secret: string, version: string, o: Tag) =>
+  g({ id, ts, ...c, service: "secretmanager.googleapis.com", method: `${SM}.${op}SecretVersion`, resource: `${proj}/secrets/${secret}/versions/${version}`, resourceType: "audited_resource", permission: `secretmanager.versions.${op.toLowerCase()}`, ...o });
+
+function portalAccountSweepsSecrets(): TelemetryEvent[] {
+  const T = at("2026-11-28T02:30:00Z");
+  const portalIp = "192.0.2.141";     // the support portal VM's own external address
+  const ciIp = "192.0.2.139";         // the CI runners' NAT address
+  const atk = "203.0.113.46";
+  const portal = sa("support-portal"), ci = sa("ci-pipeline"), exporter = sa("svc-ledger-export");
+  const exportKey = keyOf(exporter, "9d2c5a71e4b08f36c1a7d905e2b84f6a3c0e17d5");
+  const app: Common = { principal: portal, ip: portalIp, ua: UA_SM, person: false };
+  const tf: Common = { principal: ci, ip: ciIp, ua: TERRAFORM, person: false };
+  const sweep: Common = { principal: portal, ip: portalIp, ua: UA_CURL, person: false };
+  const stolen: Common = { principal: exporter, ip: atk, ua: UA_PY, keyName: exportKey, person: false };
+  const swept: [string, string, number, Severity][] = [
+    ["s7t08", "support-portal-session-key", 0.4, "medium"], ["s7t09", "crm-db-password", 0.5, "high"], ["s7t10", "smtp-relay-credentials", 0.6, "high"],
+    ["s7t11", "partner-sftp-password", 0.7, "high"], ["s7t12", "ledger-export-sa-key", 0.8, "high"], ["s7t13", "jwt-signing-key", 0.9, "high"],
+  ];
+  return withIncident([
+    benign(accessSecret("s7t01", T(-400), app, "support-portal-session-key", "4", { severity: "informational",
+      description: `The service account support-portal read version 4 of the secret support-portal-session-key from the portal VM's address ${portalIp}.` }),
+      "The portal reading its own session key when the service starts: its one secret, a pinned version number, the Secret Manager client library, the VM's own address."),
+    benign(listSecrets("s7t02", T(-200), tf, { items: 23, severity: "low", description: `The service account ci-pipeline listed the project's secrets from the CI runners' address ${ciIp} through Terraform: 23 secrets.` }),
+      "The nightly Terraform plan refreshing its state: the CI account, the runners' NAT address, the Terraform provider as the client."),
+    benign(accessSecret("s7t03", T(-199.8), tf, "crm-db-password", "latest", { severity: "low", description: `ci-pipeline read the latest version of crm-db-password from ${ciIp} through Terraform.` }),
+      "Terraform reading a secret its configuration declares as a data source, during the nightly plan."),
+    benign(accessSecret("s7t04", T(-199.7), tf, "smtp-relay-credentials", "latest", { severity: "low", description: `ci-pipeline read the latest version of smtp-relay-credentials from ${ciIp} through Terraform.` }),
+      "Terraform reading a secret its configuration declares as a data source, during the nightly plan."),
+    benign(accessSecret("s7t05", T(-199.6), tf, "jwt-signing-key", "latest", { severity: "medium", detect: true, description: `ci-pipeline read the latest version of jwt-signing-key from ${ciIp} through Terraform, the third secret after listing them.` }),
+      "The rule (a list of secrets followed by three or more different secrets read by one account in a short window) fires on the nightly Terraform plan every time: the CI account, the runners' address, the Terraform client, and exactly the three secrets the infrastructure repository declares."),
+    benign(g({ id: "s7t06", ts: T(-160), ...{ principal: exporter, ip: ciIp, ua: UA_GO, keyName: exportKey, person: false }, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-finance-exports")}/objects/ledger/2026-11-27.csv.gz`, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.create", severity: "informational", description: `The service account svc-ledger-export, with its user-managed key, wrote ledger/2026-11-27.csv.gz into rs-finance-exports from the CI runners' address ${ciIp}.` }),
+      "The nightly ledger export job: the export account with its own key, from the runners' address, writing the day's file."),
+    listSecrets("s7t07", T(0), sweep, { items: 23, severity: "medium", mitre: "T1526", tactic: "Discovery",
+      description: `support-portal listed the project's secrets from the portal VM's address ${portalIp} with curl: 23 secrets.` }),
+    ...swept.map(([id, secret, min, severity], i) => accessSecret(id, T(min), sweep, secret, "latest", { severity, mitre: "T1555.006", tactic: "Credential Access", ...(i === 2 ? { detect: true } : {}),
+      description: `support-portal read the latest version of ${secret} from ${portalIp} with curl.` })),
+    listObjects("s7t14", T(9), stolen, "rs-finance-exports", { items: 331, severity: "high", mitre: "T1078.004", tactic: "Privilege Escalation",
+      description: `svc-ledger-export, with its user-managed key, listed rs-finance-exports from ${atk} with a Python API client: 331 objects.` }),
+    getObject("s7t15", T(10), stolen, "rs-finance-exports", "ledger/2026-11-27.csv.gz", { severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `svc-ledger-export read ledger/2026-11-27.csv.gz from rs-finance-exports from ${atk}.` }),
+    getObject("s7t16", T(10.5), stolen, "rs-finance-exports", "ledger/2026-10-31-month-end.csv.gz", { severity: "high", mitre: "T1530", tactic: "Collection",
+      description: `svc-ledger-export read ledger/2026-10-31-month-end.csv.gz from rs-finance-exports from ${atk}.` }),
+  ], "inc:s7:secret-sweep");
+}
+
+function oldSecretVersionEnabled(): TelemetryEvent[] {
+  const T = at("2026-11-29T21:50:00Z");
+  const ops = "j.lee@rocketstack.io", eng = "m.ben-david@rocketstack.io", atk = "203.0.113.47";
+  const mine: Common = { principal: ops, ip: atk, ua: gcloud("secrets.versions.access", "5e81c0d3") };
+  return withIncident([
+    benign(versionOp("s7s01", T(-520), { principal: eng, ip: OFFICE, ua: gcloud("secrets.versions.enable", "b7a2f416", "MACOSX") }, "Enable", "feature-flags-sdk-key", "3", { severity: "medium", detect: true,
+      description: `${eng} enabled version 3 of the secret feature-flags-sdk-key from the office address ${OFFICE}.` }),
+      "A rollback under change CHG0072611: the new SDK key was rejected by the vendor, so the engineer re-enabled the previous version from the office in working hours. A feature-flag key, not a database credential, and no read from anywhere new follows."),
+    oktaSignIn({ companyId: CO, id: "s7s02", ts: T(0), user: ops, srcIp: atk, mfaUsed: true, factor: "OKTA_VERIFY_PUSH", asn: 14061, asOrg: "DigitalOcean, LLC", os: "Linux", browser: "CHROME",
+      severity: "medium", mitre: "T1078.004", tactic: "Initial Access", description: `Okta sign-in for ${ops} from ${atk} (AS14061, a hosting provider) with an Okta Verify push.` }),
+    g({ id: "s7s03", ts: T(4), ...mine, ua: gcloud("secrets.versions.list", "2f90a6c1"), service: "secretmanager.googleapis.com", method: `${SM}.ListSecretVersions`, resource: `${proj}/secrets/orders-db-password`, resourceType: "audited_resource", log: "data_access",
+      permission: "secretmanager.versions.list", items: 7, severity: "low", mitre: "T1526", tactic: "Discovery", description: `${ops} listed the versions of the secret orders-db-password from ${atk}: 7 versions.` }),
+    versionOp("s7s04", T(5), { ...mine, ua: gcloud("secrets.versions.enable", "c41d7e09") }, "Enable", "orders-db-password", "5", { severity: "high", mitre: "T1555.006", tactic: "Credential Access", detect: true,
+      description: `${ops} enabled version 5 of orders-db-password from ${atk}. The current version is 7.` }),
+    accessSecret("s7s05", T(5.5), mine, "orders-db-password", "5", { severity: "high", mitre: "T1555.006", tactic: "Credential Access", description: `${ops} read version 5 of orders-db-password from ${atk}.` }),
+    accessSecret("s7s06", T(6), mine, "orders-db-password", "7", { severity: "high", mitre: "T1555.006", tactic: "Credential Access", description: `${ops} read version 7 of orders-db-password from ${atk}.` }),
+    versionOp("s7s07", T(7), { ...mine, ua: gcloud("secrets.versions.disable", "08e3b5f2") }, "Disable", "orders-db-password", "5", { severity: "medium", mitre: "T1070", tactic: "Stealth",
+      description: `${ops} disabled version 5 of orders-db-password again from ${atk}.` }),
+  ], "inc:s7:old-version");
+}
+
 export const CLOUD_ROUND7_GCP: AiStoryDef[] = [
   { id: "cloud-gcp-gcloud-credential-used-outside", title: "Developer's Google Identity Calls Cloud APIs from the Address a Package Install Script Contacted",
     complexity: "core", family: "cloud-gcp-oauth-token-abuse", mode: "team", companies: [CO], seat: "developer", events: gcloudCredentialUsedOutside() },
   { id: "cloud-gcp-oauth-app-cloud-platform-scope", title: "Third-Party OAuth Application Granted the cloud-platform Scope, Then Acts as the User in the Project",
     complexity: "core", family: "cloud-gcp-oauth-token-abuse", mode: "solo", companies: [CO], events: oauthAppCloudPlatformScope() },
+  { id: "cloud-gcp-portal-account-sweeps-secrets", title: "Support Portal Service Account Lists Every Secret and Reads Six of Them, Then a Stored Key Is Used from Outside",
+    complexity: "core", family: "cloud-gcp-secret-manager-exposure", mode: "team", companies: [CO], events: portalAccountSweepsSecrets() },
+  { id: "cloud-gcp-old-secret-version-enabled", title: "Disabled Version of a Database Secret Enabled, Read and Disabled Again After a Hosting-Address Sign-In",
+    complexity: "core", family: "cloud-gcp-secret-manager-exposure", mode: "solo", companies: [CO], events: oldSecretVersionEnabled() },
 ];

@@ -163,7 +163,7 @@ function hostpathPodNodeAccount(): TelemetryEvent[] {
       severity: "medium", mitre: "T1070", tactic: "Stealth", reason: admin,
       body: { "kubernetes.audit.requestObject.kind": "DeleteOptions", "kubernetes.audit.requestObject.apiVersion": "v1", "kubernetes.audit.requestObject.gracePeriodSeconds": 0,
         "kubernetes.audit.responseObject.kind": "Pod", "kubernetes.audit.responseObject.apiVersion": "v1", "kubernetes.audit.responseObject.metadata.name": dbgA },
-      description: `${eng} deleted the pod ${dbgA} from ${atk}, fourteen minutes after creating it.` }),
+      description: `${eng} deleted the pod ${dbgA} from ${atk}.` }),
   ], "inc:k7:node-debug-pod");
 }
 
