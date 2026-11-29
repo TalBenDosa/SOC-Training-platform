@@ -420,6 +420,11 @@ export function Primer({ lab }: { lab: BriefingLab }) {
   );
 }
 
+/** What finishes a lab, in plain words ("every marked field is decoded"). */
+export function labDoneText(lab: BriefingLab): string {
+  return HOW_TO[lab.kind].done;
+}
+
 export function HowToPlay({ lab }: { lab: BriefingLab }) {
   // First time with a game: open. After that it folds to one line, so the game is on screen.
   const key = `howto_seen:${lab.kind}`;

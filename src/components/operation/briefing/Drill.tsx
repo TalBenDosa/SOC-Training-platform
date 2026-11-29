@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Crosshair, CheckCircle2, ChevronRight, SkipForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BriefingLab } from "@/lib/rooms/experience";
-import { HowToPlay, Lab, LabHints, LabPurpose, Primer, FieldNote } from "./Labs";
+import { HowToPlay, Lab, LabHints, LabPurpose, Primer, FieldNote, labDoneText } from "./Labs";
 import { LAB_ICON } from "./IntelBriefing";
 
 /**
@@ -19,6 +19,8 @@ export function Drill({ labs, skip, children }: { labs: BriefingLab[]; skip: boo
   if (step >= labs.length) return <>{children}</>;
   const lab = labs[step];
   const isDone = done.has(step);
+  const lockId = `drill-lock-${step}`;
+  const nextLabel = step + 1 < labs.length ? "Next drill" : "Start the challenge";
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -43,17 +45,31 @@ export function Drill({ labs, skip, children }: { labs: BriefingLab[]; skip: boo
         <LabHints key={`hints-${step}`} lab={lab} />
         {isDone && <FieldNote lab={lab} />}
       </motion.div>
-      <button
-        onClick={() => setStep(s => s + 1)}
-        disabled={!isDone}
-        className={cn(
-          "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition",
-          isDone ? "bg-gradient-to-r from-teal-400 to-sky-400 text-bg hover:brightness-110" : "border border-white/10 text-slate-500",
+      {/* A greyed-out button with no reason beside it reads as broken (learner
+          report, "Start the challenge" in Anatomy of a Log Entry): say what
+          unlocks it, and offer the skip right here, not only at the top. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          onClick={() => setStep(s => s + 1)}
+          disabled={!isDone}
+          aria-describedby={isDone ? undefined : lockId}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition",
+            isDone ? "bg-gradient-to-r from-teal-400 to-sky-400 text-bg hover:brightness-110" : "cursor-not-allowed border border-white/10 text-slate-500",
+          )}
+        >
+          {isDone ? <CheckCircle2 className="h-4 w-4" /> : null}
+          {nextLabel} <ChevronRight className="h-4 w-4" />
+        </button>
+        {!isDone && (
+          <p id={lockId} className="text-xs leading-relaxed text-slate-400">
+            Unlocks when {labDoneText(lab)}.{" "}
+            <button onClick={() => setStep(labs.length)} className="font-semibold text-teal-300 underline-offset-2 hover:underline">
+              Skip the drill
+            </button>
+          </p>
         )}
-      >
-        {isDone ? <CheckCircle2 className="h-4 w-4" /> : null}
-        {step + 1 < labs.length ? "Next drill" : "Start the challenge"} <ChevronRight className="h-4 w-4" />
-      </button>
+      </div>
     </div>
   );
 }
