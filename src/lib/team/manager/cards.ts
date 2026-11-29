@@ -117,7 +117,9 @@ export const CARDS: CardDef[] = [
   {
     id: "owner_veto", audience: "external", pillar: "stakeholders", minDifficulty: "medium", priority: 80,
     when: s => {
-      const r = s.containments.find(c => c.status === "pending" && c.critical && c.target);
+      // A host only: the card speaks of a system going offline. A request to disable an account or block an
+      // indicator is not that, however critical it is marked (2026-11-29: it fired on a user account).
+      const r = s.containments.find(c => c.status === "pending" && c.critical && c.target && !/account|indicator|user/i.test(c.type) && !c.target.includes("@"));
       return r ? { target: r.target, owner: r.owner || "VP Operations", process: businessProcessOf(r.target) } : null;
     },
     build: ctx => ({

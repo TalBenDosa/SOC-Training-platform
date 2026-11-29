@@ -81,7 +81,7 @@ import { TIConsole } from "./_components/TIConsole";
 import { MgrConsole } from "./_components/MgrConsole";
 import { worstSeverity } from "@/lib/team/incidentCases";
 import { CommandDesk, openDecisionCards } from "./_components/CommandDesk";
-import { EscalationsPanel, waitingEscalations, pendingApprovals } from "./_components/EscalationsPanel";
+import { EscalationsPanel, waitingEscalations, waitingForTeam, pendingApprovals } from "./_components/EscalationsPanel";
 import { StakeholderWindow, openStakeholderQuestions } from "./_components/StakeholderWindow";
 import { StakeholderReportModal, ReportsSent, type ReportSeed, type ReportDraft } from "./_components/StakeholderReportModal";
 import { ContainmentAdvice } from "./_components/ContainmentAdvice";
@@ -1538,10 +1538,10 @@ export default function TeamRoomPage() {
             <div id="shared-case-panel"><SharedCase sessionId={id} events={events} feed={feed} roster={roster} me={me} act={act} nameOf={nameOf} barless open={caseOpen} onOpenChange={setCaseOpen} /></div>
 
             {(me.role === "lead" || me.role === "mgr") && (() => {
-              const waitingEsc = waitingEscalations(events);
+              const waitingEsc = waitingForTeam(events);   // approvals are answered at the side, and counted there
               const openQs = openStakeholderQuestions(events, nowTick);
               const openCards = openDecisionCards(events, nowTick);
-              const approvals = pendingApprovals(events);
+              const approvals = pendingApprovals(events) + isolationRequestsForMe(events, roster, online, me.id).length;
               const declaredNow = events.some(e => e.type === "incident.declared");
               const lastUpdate = [...events].reverse().find(e => e.type === "sitrep.sent" || e.type === "stakeholder.report_sent");
               const declEv = events.find(e => e.type === "incident.declared");
@@ -1583,7 +1583,7 @@ export default function TeamRoomPage() {
                     {(openCards + openQs + approvals > 0 || updateDue) && <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Needs you</span>}
                     {chip(openCards, openCards === 1 ? "decision" : "decisions", () => document.querySelector("[data-command-desk]")?.scrollIntoView({ behavior: "smooth", block: "start" }), "border-neon-purple/50 bg-neon-purple/15 text-white")}
                     {chip(openQs, openQs === 1 ? "question" : "questions", () => setMgrView("stakeholders"), "border-neon-purple/50 bg-neon-purple/15 text-white")}
-                    {chip(approvals, approvals === 1 ? "approval" : "approvals", () => setMgrView("escalations"), "border-neon-amber/50 bg-neon-amber/10 text-neon-amber")}
+                    {chip(approvals, approvals === 1 ? "approval" : "approvals", () => document.getElementById("mgr-approvals")?.scrollIntoView({ behavior: "smooth", block: "start" }), "border-neon-amber/50 bg-neon-amber/10 text-neon-amber")}
                     {updateDue && chip(sinceUpdateMin, "min since your last update", () => setMgrView("reporting"), "border-neon-amber/50 bg-neon-amber/10 text-neon-amber")}
                     <button data-tour="report-button" type="button" disabled={!declaredNow} onClick={() => setReportSeed({ hosts: [], lines: [] })}
                       className="rounded-md border border-neon-purple/40 px-3 py-1.5 text-xs font-semibold text-neon-purple transition hover:bg-neon-purple/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 disabled:cursor-not-allowed disabled:opacity-60">
@@ -1622,7 +1622,6 @@ export default function TeamRoomPage() {
                   </>
                 ) : (me.role === "lead" || me.role === "mgr") && mgrView === "escalations" ? (
                   <>
-                    <LeadConsole sessionId={id} events={events} nameOf={nameOf} act={act} parts={["approvals"]} />
                     <EscalationsPanel sessionId={id} events={events} nameOf={nameOf} onAddToReport={(host, line) => setReportSeed({ hosts: host ? [host] : [], lines: [line] })} />
                   </>
                 ) : (me.role === "lead" || me.role === "mgr") && mgrView === "stakeholders" ? (
@@ -1763,7 +1762,19 @@ export default function TeamRoomPage() {
               <div className={`min-w-0 space-y-4 pb-14 ${me.role === "lead" || me.role === "mgr" ? "order-first lg:order-none lg:sticky lg:top-[var(--col-top)] lg:max-h-[calc(100vh_-_var(--col-top)_-_0.5rem)] lg:self-start lg:overflow-y-auto lg:pr-1" : ""}`}>
                 {/* Injects waiting for THIS player's answer, above the console (2026-10-18 review: none were handled). */}
                 {/* Isolation requests waiting for THIS viewer's answer: in the page flow at the side, never over the feed. */}
-                <IsolationApprovals sessionId={id} events={events} roster={roster} online={online} me={me} nameOf={nameOf} onError={showError} />
+                {/* Everything waiting for the manager's yes or no, in one place (Tal, 2026-11-29): host isolations and
+                    account / indicator containment used to sit in two places with two looks, and the count missed one. */}
+                {(me.role === "mgr" || me.role === "lead") && phase === "running" ? (() => {
+                  const n = isolationRequestsForMe(events, roster, online, me.id).length + pendingApprovals(events);
+                  return n === 0 ? null : (
+                    <section id="mgr-approvals" aria-label="Approvals waiting for you" className="scroll-mt-24 space-y-2 rounded-lg border border-neon-amber/40 bg-neon-amber/[0.04] p-2">
+                      <h3 className="flex items-center gap-2 px-1 text-sm font-bold text-white">Approvals waiting for you
+                        <span className="rounded-full bg-neon-amber/20 px-1.5 font-mono text-[11px] text-neon-amber">{n}</span></h3>
+                      <IsolationApprovals sessionId={id} events={events} roster={roster} online={online} me={me} nameOf={nameOf} onError={showError} />
+                      <LeadConsole sessionId={id} events={events} nameOf={nameOf} act={act} parts={["approvals"]} hideWhenEmpty compact />
+                    </section>
+                  );
+                })() : <IsolationApprovals sessionId={id} events={events} roster={roster} online={online} me={me} nameOf={nameOf} onError={showError} />}
                 {/* 0108: account containment waiting for THIS viewer, when they are the senior on shift (a Tier-3 with no
                     Manager) or the exercise admin. The Manager / Lead answers in their own Escalations view. */}
                 {(me.role === "t3" || me.role === "instructor") && phase === "running" && (

@@ -15,12 +15,14 @@ import { HandoffDetail } from "./HandoffDetail";
 
 // ── Lead console: containment requests → approve / deny ──────────────────────
 export type LeadPart = "queue" | "approvals" | "log" | "sitrep";
-export function LeadConsole({ events, nameOf, act, parts = ["queue", "approvals", "log", "sitrep"], sessionId, canAnswer, hideWhenEmpty = false }: {
+export function LeadConsole({ events, nameOf, act, parts = ["queue", "approvals", "log", "sitrep"], sessionId, canAnswer, hideWhenEmpty = false, compact = false }: {
   events: Ev[]; nameOf: (u: string | null) => string; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; parts?: LeadPart[]; sessionId?: string;
   /** 0108: only the requests THIS viewer may answer (the senior on shift, or the exercise admin). */
   canAnswer?: (requesterId: string | null) => boolean;
   /** Render nothing when no request waits (a Tier-3 or the exercise admin, outside the Manager's view). */
   hideWhenEmpty?: boolean;
+  /** The side-column form: the reason and the decision first, the full request on demand, no card title. */
+  compact?: boolean;
 }) {
   const show = (p: LeadPart) => parts.includes(p);
   const [busy, setBusy] = useState<string | null>(null);
@@ -64,9 +66,9 @@ export function LeadConsole({ events, nameOf, act, parts = ["queue", "approvals"
         )}
       </Card>}
       {show("approvals") && <Card className="border-neon-amber/30">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-white"><ShieldCheck className="h-4 w-4 text-neon-amber" /> Containment approvals ({pending.length})</h3>
+        {!compact && <h3 className="flex items-center gap-2 text-sm font-bold text-white"><ShieldCheck className="h-4 w-4 text-neon-amber" /> Containment approvals ({pending.length})</h3>}
         {pending.length === 0 ? <p className="mt-2 text-xs text-slate-400">No requests waiting. Tier-2 asks you to approve containment here.</p> : (
-          <div className="mt-2 space-y-2">
+          <div className={compact ? "space-y-2" : "mt-2 space-y-2"}>
             {pending.map(r => {
               const e = r.request;
               const p = e.payload as { event_id?: string; target?: string; reason?: string; asset_criticality?: string; blast_radius?: string; business_owner?: string; containment_type?: string; incident?: string }; const eid = r.eid; const b = busy === e.seq + "";
@@ -88,7 +90,12 @@ export function LeadConsole({ events, nameOf, act, parts = ["queue", "approvals"
                   {prior.length > 0 && <p className="mt-0.5 text-[11px] text-slate-400">request #{prior.length + 1} on this case, before: {prior.map(x => `${asStr((x.request.payload as { target?: string }).target) || "?"} (${x.status}${x.decisionReason ? `: ${x.decisionReason}` : ""})`).join(" · ")}</p>}
                   {/* The full request and the case behind it, open (owner, 2026-11-08): why, the trade-off, teammates'
                       views, the Tier-1 escalation and the Tier-2 report with its scope. */}
-                  <div className="mt-1.5"><HandoffDetail handoff={containmentHandoff(r, events, { nameOf })} sessionId={sessionId} hideSummary openRelated /></div>
+                  {compact ? (
+                    <>
+                      <p className="mt-0.5 text-[11px] text-slate-400">Asked by <bdi className="text-slate-300">{nameOf(e.actor_id)}</bdi></p>
+                      {asStr(p.reason) && <p className="mt-1 break-words text-xs text-slate-200"><span className="text-slate-400">Why: </span><bdi>{asStr(p.reason)}</bdi></p>}
+                    </>
+                  ) : <div className="mt-1.5"><HandoffDetail handoff={containmentHandoff(r, events, { nameOf })} sessionId={sessionId} hideSummary openRelated /></div>}
                   {!reportByEid.get(eid) && <p className="mt-1 text-[11px] text-neon-amber">⚠ No incident report filed for this case yet, ask Tier-2 to file it before you approve.</p>}
                   {/* Decision rationale — optional to Approve (fast confident call), required to Deny */}
                   <input aria-label="Decision rationale" value={note} onChange={ev => setNotes(n => ({ ...n, [e.seq]: ev.target.value }))} placeholder="Decision rationale, business impact / why (required to deny; say what to target instead)" className="mt-2 w-full rounded-lg border border-border bg-bg px-2 py-1.5 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
@@ -96,7 +103,12 @@ export function LeadConsole({ events, nameOf, act, parts = ["queue", "approvals"
                     <Button variant="primary" size="sm" disabled={b} onClick={async () => { setBusy(e.seq + ""); await act("containment.approved", { event_id: eid, request_seq: e.seq, target: asStr(p.target) || undefined, reason: note.trim() || undefined }); setBusy(null); }}><Check className="mr-1 h-3.5 w-3.5" /> Approve</Button>
                     <Button variant="outline" size="sm" disabled={b || !note.trim()} onClick={async () => { setBusy(e.seq + ""); await act("containment.denied", { event_id: eid, request_seq: e.seq, target: asStr(p.target) || undefined, reason: note.trim() }); setBusy(null); }}>Deny</Button>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500">Wrong target? Deny with the reason, Tier-2 can send a new request for the right asset.</p>
+                  {compact ? (
+                    <details className="mt-1.5 rounded border border-border/60 bg-bg/60 px-2 py-1">
+                      <summary className="cursor-pointer text-[11px] font-semibold text-cyber-300">Read the full request and the case behind it</summary>
+                      <div className="mt-1.5"><HandoffDetail handoff={containmentHandoff(r, events, { nameOf })} sessionId={sessionId} hideSummary openRelated /></div>
+                    </details>
+                  ) : <p className="mt-1 text-[11px] text-slate-500">Wrong target? Deny with the reason, Tier-2 can send a new request for the right asset.</p>}
                 </div>
               );
             })}

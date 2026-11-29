@@ -107,7 +107,7 @@ export function EscalationsPanel({ events, nameOf, onAddToReport, sessionId }: {
                       <HandoffDetail handoff={reportHandoff(rep, events, { nameOf })} sessionId={sessionId} />
                     </div>
                   )}
-                  {it.kind === "containment" && it.status.startsWith("waiting") && <p className="text-neon-amber">Approve or deny it in Containment approvals, at the top of this view.</p>}
+                  {it.kind === "containment" && it.status.startsWith("waiting") && <p className="text-neon-amber">Approve or deny it under Approvals waiting for you, at the side of your screen.</p>}
                   <button type="button" onClick={() => {
                     const t1 = verdictByEid.get(eid); const t2 = rep ? (rep.payload as { verdict?: unknown }).verdict : null;
                     const calls = [t1 ? `Tier-1: ${verdictText((t1.payload as { verdict?: unknown }).verdict)}` : "", t2 ? `Tier-2: ${verdictText(t2)}` : ""].filter(Boolean).join("; ");
