@@ -38,7 +38,7 @@ The EC2 Instance Connect path: a deploy key opens TCP 22 to the world and pushes
 
 ## Engine behaviour observed (not story defects)
 
-- GuardDuty `service.eventFirstSeen` and `eventLastSeen` equal the finding's own time, `description` is a generic sentence, and for an Identity Center session `accessKeyDetails.principalId` ends with the role name where the session name belongs.
+- A GuardDuty finding's `description` is the native module's generic sentence. Since 2026-11-29 `service.eventFirstSeen` and `eventLastSeen` are the time of the call the finding describes (`createdAt` is later) and `accessKeyDetails.principalId` of a role session ends with the session name, as in the CloudTrail record. A finding with no single call behind it in the trail (GuardDuty seeing what the stopped trail does not) carries an authored activity time shortly before it.
 - The team feed re-times the story (order kept, distances not) and replaces authored descriptions with neutral ones.
 
 ## Appendix A: where the story is offered, and one line per rendered record on every company
@@ -120,14 +120,18 @@ TIMELINE quantumbank medium pinned: 158 entries, 12 story rows
 
 ## Appendix B: the team story as the trainee reads it (rocketstack, story pinned)
 
-Each block is one feed row: the feed's own description, then the native record the row opens to.
+Refreshed 2026-11-29 after the shared changes of the pass-role QA round: feed lines name the call and its caller,
+GuardDuty findings carry the call's time, the session name and a placed address, access key ids of every row have one form.
+Each block is one feed row: the feed's own line, then the native record the row opens to. Times are the
+session's (the engine re-times the story), outside addresses are the session's draw.
 
 ```
-TIMELINE rocketstack medium pinned: 139 entries, 12 story rows
+TIMELINE rocketstack medium pinned: 120 entries, 12 story rows
+first story row at index 17, last at 49
 
-=== r7ea00__18  +254s  ServiceNow ITSM  severity=informational
+=== r7ea00  index 17  2026-01-01T08:03:50.698Z  vendor=ServiceNow ITSM  severity=informational
 description: Ticket CHG0064141 (Implement): Monthly patch window: AWS-RunPatchBaseline on the web-orders and batch instances (Systems Manager)
-servicenow/change_request
+servicenow
 {
  "result": {
   "sys_id": "86bf33513b1dec31a4bf65b562349cf6",
@@ -144,7 +148,7 @@ servicenow/change_request
    "link": "https://rocketstack.service-now.com/api/now/table/sys_user/a76ae464cd9e0678b8f3a22d3d627c80",
    "value": "a76ae464cd9e0678b8f3a22d3d627c80"
   },
-  "sys_updated_on": "2026-01-01 08:04:13",
+  "sys_updated_on": "2026-01-01 08:03:50",
   "sys_updated_by": "system",
   "sys_mod_count": "5",
   "close_code": "",
@@ -154,9 +158,9 @@ servicenow/change_request
  }
 }
 
-=== r7ea01__22  +307s  AWS CloudTrail  severity=medium
-description: 172.16.10.40 called SendCommand
-aws_cloudtrail/AwsApiCall
+=== r7ea01  index 19  2026-01-01T08:04:18.172Z  vendor=AWS CloudTrail  severity=medium
+description: ssm-patch-automation (patch-window-1129) called SendCommand
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -179,7 +183,7 @@ aws_cloudtrail/AwsApiCall
    }
   }
  },
- "eventTime": "2026-01-01T08:05:06Z",
+ "eventTime": "2026-01-01T08:04:18Z",
  "eventSource": "ssm.amazonaws.com",
  "eventName": "SendCommand",
  "awsRegion": "us-east-1",
@@ -209,8 +213,8 @@ aws_cloudtrail/AwsApiCall
    "interactive": false
   }
  },
- "requestID": "00a6ab0d-cfcb-47aa-8e42-a78428790601",
- "eventID": "5bfe9475-2f35-4f56-ab78-153e575b9adf",
+ "requestID": "9b8cd0b3-6d32-41ea-89c1-d28b7fa66a49",
+ "eventID": "6e6ddaa9-a100-4291-a092-b893fbaa3977",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -225,9 +229,9 @@ aws_cloudtrail/AwsApiCall
  "vpcEndpointAccountId": "677005474693"
 }
 
-=== r7ea02__25  +347s  AWS CloudTrail  severity=low
+=== r7ea02  index 22  2026-01-01T08:05:00.329Z  vendor=AWS CloudTrail  severity=low
 description: svc-ops-runbook called GetCallerIdentity
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -238,16 +242,16 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAG6ZP3WL9TEXAMPLE",
   "userName": "svc-ops-runbook"
  },
- "eventTime": "2026-01-01T08:05:47Z",
+ "eventTime": "2026-01-01T08:05:00Z",
  "eventSource": "sts.amazonaws.com",
  "eventName": "GetCallerIdentity",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.249",
+ "sourceIPAddress": "192.0.2.172",
  "userAgent": "aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#sts.get-caller-identity",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "6ddc47b5-cc11-4d43-93ec-2ea98b31dd4c",
- "eventID": "eceab421-98d8-443b-b23b-8b72e3fe8a4b",
+ "requestID": "0462dd4a-6c04-41b9-b50f-a6c64d40d569",
+ "eventID": "8e93525e-28a2-4996-bf0d-c43ec27f6dff",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -260,9 +264,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea03__28  +389s  AWS CloudTrail  severity=low
+=== r7ea03  index 24  2026-01-01T08:05:27.287Z  vendor=AWS CloudTrail  severity=low
 description: svc-ops-runbook called DescribeInstanceInformation
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -273,16 +277,16 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAG6ZP3WL9TEXAMPLE",
   "userName": "svc-ops-runbook"
  },
- "eventTime": "2026-01-01T08:06:28Z",
+ "eventTime": "2026-01-01T08:05:27Z",
  "eventSource": "ssm.amazonaws.com",
  "eventName": "DescribeInstanceInformation",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.249",
+ "sourceIPAddress": "192.0.2.172",
  "userAgent": "aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#ssm.describe-instance-information",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "b9c51472-bacb-4390-9f18-3ea7d04dc376",
- "eventID": "2cf779f8-a9af-47fa-91f9-4bbecc44edda",
+ "requestID": "ad1af6ec-5ca4-4dcf-9ed8-fec01f46204a",
+ "eventID": "0e3d1daa-f0d1-4c50-8331-7013a2f71a6a",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -295,9 +299,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea04__32  +428s  AWS CloudTrail  severity=medium
+=== r7ea04  index 27  2026-01-01T08:06:08.246Z  vendor=AWS CloudTrail  severity=medium
 description: svc-ops-runbook called SendCommand
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -308,11 +312,11 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAG6ZP3WL9TEXAMPLE",
   "userName": "svc-ops-runbook"
  },
- "eventTime": "2026-01-01T08:07:07Z",
+ "eventTime": "2026-01-01T08:06:08Z",
  "eventSource": "ssm.amazonaws.com",
  "eventName": "SendCommand",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.249",
+ "sourceIPAddress": "192.0.2.172",
  "userAgent": "aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#ssm.send-command",
  "requestParameters": {
   "instanceIds": [
@@ -336,8 +340,8 @@ aws_cloudtrail/AwsApiCall
    "interactive": false
   }
  },
- "requestID": "c4991f32-9abb-4bee-bdc1-a021d6ac43f0",
- "eventID": "d41a32e4-f6f5-47f2-85a0-55322b4592e1",
+ "requestID": "628724c9-8109-409e-a971-ec152bb2f150",
+ "eventID": "7e7835be-819a-4a2c-86e7-6f8597e80fb6",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -350,9 +354,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea05__35  +466s  AWS CloudTrail  severity=low
+=== r7ea05  index 29  2026-01-01T08:06:35.303Z  vendor=AWS CloudTrail  severity=low
 description: svc-ops-runbook called GetCommandInvocation
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -363,19 +367,19 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAG6ZP3WL9TEXAMPLE",
   "userName": "svc-ops-runbook"
  },
- "eventTime": "2026-01-01T08:07:45Z",
+ "eventTime": "2026-01-01T08:06:35Z",
  "eventSource": "ssm.amazonaws.com",
  "eventName": "GetCommandInvocation",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.249",
+ "sourceIPAddress": "192.0.2.172",
  "userAgent": "aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#ssm.get-command-invocation",
  "requestParameters": {
   "commandId": "5d2c8e10-7b41-4f6a-9c3e-a1f0b2d47c95",
   "instanceId": "i-0b82e4d6a9c1f7350"
  },
  "responseElements": null,
- "requestID": "0263e4b2-974f-4a5e-a91c-7e0db8e9a2be",
- "eventID": "bc53be8e-5504-4045-a3b5-6e6f4e186cc5",
+ "requestID": "b8ac7e2f-e72e-4333-83b5-3e51126f10f0",
+ "eventID": "61c40a6b-2b48-402b-968b-82ec04b406c8",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -388,23 +392,23 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea06__42  +549s  AWS GuardDuty  severity=high
+=== r7ea06  index 36  2026-01-01T08:07:45.737Z  vendor=AWS GuardDuty  severity=high  alert
 description: Alert: Backdoor:EC2/C&CActivity.B
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "1fad2c93deec184cbe28d8c68eb6bc82",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/1fad2c93deec184cbe28d8c68eb6bc82",
+ "id": "63ebfe7a0fed3bf58d87222bad86c4ee",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/63ebfe7a0fed3bf58d87222bad86c4ee",
  "type": "Backdoor:EC2/C&CActivity.B",
  "resource": {
   "resourceType": "Instance",
   "instanceDetails": {
    "instanceId": "i-0b82e4d6a9c1f7350",
    "instanceType": "t3.large",
-   "launchTime": "2026-01-01T08:09:08.813Z",
+   "launchTime": "2026-01-01T08:07:45.737Z",
    "iamInstanceProfile": {
     "arn": "arn:aws:iam::677005474693:instance-profile/ec2-profile",
     "id": "AIPA3692C3B257F81BCBC"
@@ -412,7 +416,7 @@ aws_guardduty/Finding
    "networkInterfaces": [
     {
      "privateIpAddress": "10.0.3.47",
-     "publicIp": "203.0.113.150",
+     "publicIp": "203.0.113.191",
      "subnetId": "subnet-5288f9d5d513e8568",
      "vpcId": "vpc-b7039188f74a2b818"
     }
@@ -439,7 +443,7 @@ aws_guardduty/Finding
      "ipAddressV4": "10.0.3.47"
     },
     "remoteIpDetails": {
-     "ipAddressV4": "203.0.113.150",
+     "ipAddressV4": "203.0.113.191",
      "organization": {
       "asn": "9009",
       "asnOrg": "M247 EUROPE SRL",
@@ -461,23 +465,21 @@ aws_guardduty/Finding
    }
   },
   "resourceRole": "ACTOR",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:09:08.813Z",
-  "eventLastSeen": "2026-01-01T08:09:08.813Z",
+  "eventFirstSeen": "2026-01-01T08:07:45.737Z",
+  "eventLastSeen": "2026-01-01T08:07:45.737Z",
   "archived": false,
   "count": 1
  },
  "severity": 8,
- "createdAt": "2026-01-01T08:09:08.813Z",
- "updatedAt": "2026-01-01T08:09:08.813Z",
+ "createdAt": "2026-01-01T08:07:45.737Z",
+ "updatedAt": "2026-01-01T08:07:45.737Z",
  "title": "An EC2 instance is querying an IP that is associated with a known command and control server.",
  "description": "An EC2 instance in your AWS environment is involved in activity GuardDuty classifies as Backdoor (c&cactivity b)."
 }
 
-=== r7ea07__46  +602s  AWS CloudTrail  severity=low
-description: 198.51.100.247 called GetCallerIdentity
-aws_cloudtrail/AwsApiCall
+=== r7ea07  index 38  2026-01-01T08:08:12.251Z  vendor=AWS CloudTrail  severity=low
+description: web-orders-instance (i-0b82e4d6a9c1f7350) called GetCallerIdentity
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -501,16 +503,16 @@ aws_cloudtrail/AwsApiCall
    "ec2RoleDelivery": "2.0"
   }
  },
- "eventTime": "2026-01-01T08:10:01Z",
+ "eventTime": "2026-01-01T08:08:12Z",
  "eventSource": "sts.amazonaws.com",
  "eventName": "GetCallerIdentity",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.247",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#sts.get-caller-identity",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "1d1c5174-3be8-4dbf-b394-65f59d1aea7a",
- "eventID": "1620c7a6-dd7f-4d3d-8a47-3f8806800ab8",
+ "requestID": "d5e2c56e-450f-493c-862e-0676e69817ba",
+ "eventID": "e0eac6e2-3912-4973-88d4-589d54f3e099",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -523,9 +525,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea08__48  +629s  AWS CloudTrail  severity=medium
-description: 198.51.100.247 called ListSecrets
-aws_cloudtrail/AwsApiCall
+=== r7ea08  index 42  2026-01-01T08:09:04.778Z  vendor=AWS CloudTrail  severity=medium
+description: web-orders-instance (i-0b82e4d6a9c1f7350) called ListSecrets
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -549,16 +551,16 @@ aws_cloudtrail/AwsApiCall
    "ec2RoleDelivery": "2.0"
   }
  },
- "eventTime": "2026-01-01T08:10:29Z",
+ "eventTime": "2026-01-01T08:09:04Z",
  "eventSource": "secretsmanager.amazonaws.com",
  "eventName": "ListSecrets",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.247",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#secretsmanager.list-secrets",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "760fbfde-2de3-4fa3-8459-b9867c7bce61",
- "eventID": "8639b829-bdd3-4dee-9d97-15c637751391",
+ "requestID": "e04b3186-6b7a-463c-83c0-861d2ef8f5c3",
+ "eventID": "d2e48ed7-c61d-441c-8959-05cef52aa38d",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -571,9 +573,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea09__51  +671s  AWS CloudTrail  severity=high
-description: 198.51.100.247 called GetSecretValue
-aws_cloudtrail/AwsApiCall
+=== r7ea09  index 45  2026-01-01T08:09:48.418Z  vendor=AWS CloudTrail  severity=high
+description: web-orders-instance (i-0b82e4d6a9c1f7350) called GetSecretValue
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -597,18 +599,18 @@ aws_cloudtrail/AwsApiCall
    "ec2RoleDelivery": "2.0"
   }
  },
- "eventTime": "2026-01-01T08:11:11Z",
+ "eventTime": "2026-01-01T08:09:48Z",
  "eventSource": "secretsmanager.amazonaws.com",
  "eventName": "GetSecretValue",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.247",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#secretsmanager.get-secret-value",
  "requestParameters": {
   "secretId": "prod/orders/db-credentials"
  },
  "responseElements": null,
- "requestID": "a17c69b9-d5b5-47a7-8d09-d87854bfe9cb",
- "eventID": "db52bcf5-1de6-4150-be61-7dc0d59d67aa",
+ "requestID": "98577880-96c7-4080-9b54-1ed97ce0f5d6",
+ "eventID": "ddea4d4c-7cd7-4674-aa91-41e93df60b77",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -621,9 +623,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea10__55  +726s  AWS CloudTrail  severity=high
-description: 198.51.100.247 called GetSecretValue
-aws_cloudtrail/AwsApiCall
+=== r7ea10  index 47  2026-01-01T08:10:14.558Z  vendor=AWS CloudTrail  severity=high
+description: web-orders-instance (i-0b82e4d6a9c1f7350) called GetSecretValue
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -647,18 +649,18 @@ aws_cloudtrail/AwsApiCall
    "ec2RoleDelivery": "2.0"
   }
  },
- "eventTime": "2026-01-01T08:12:06Z",
+ "eventTime": "2026-01-01T08:10:14Z",
  "eventSource": "secretsmanager.amazonaws.com",
  "eventName": "GetSecretValue",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.247",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#secretsmanager.get-secret-value",
  "requestParameters": {
   "secretId": "prod/payments/psp-webhook-signing"
  },
  "responseElements": null,
- "requestID": "3f691e0d-ad3f-4273-b50a-6d91904f17ec",
- "eventID": "16364c78-b323-46a9-a022-9a7f580f4d4b",
+ "requestID": "43e5f330-cd34-480f-b3d0-1ac8c454bc5c",
+ "eventID": "a6d0df76-c03b-4011-b1d3-a5999ef3c560",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -671,22 +673,22 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ea11__57  +755s  AWS GuardDuty  severity=medium
+=== r7ea11  index 49  2026-01-01T08:10:39.937Z  vendor=AWS GuardDuty  severity=medium  alert
 description: Alert: CredentialAccess:IAMUser/AnomalousBehavior
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "6dc2dd2b52291ba5a1434adee2bbe248",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/6dc2dd2b52291ba5a1434adee2bbe248",
+ "id": "35514528b2df8e7fef9f7d68c8151654",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/35514528b2df8e7fef9f7d68c8151654",
  "type": "CredentialAccess:IAMUser/AnomalousBehavior",
  "resource": {
   "resourceType": "AccessKey",
   "accessKeyDetails": {
    "accessKeyId": "ASIAY7CV4MR3HEXAMPLE",
-   "principalId": "AROACA373A3661A381421:web-orders-instance",
+   "principalId": "AROACA373A3661A381421:i-0b82e4d6a9c1f7350",
    "userType": "AssumedRole",
    "userName": "web-orders-instance"
   }
@@ -701,21 +703,36 @@ aws_guardduty/Finding
     "serviceName": "secretsmanager.amazonaws.com",
     "callerType": "Remote IP",
     "remoteIpDetails": {
-     "ipAddressV4": "198.51.100.247"
+     "ipAddressV4": "198.51.100.123",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:12:35.090Z",
-  "eventLastSeen": "2026-01-01T08:12:35.090Z",
+  "eventFirstSeen": "2026-01-01T08:09:48.418Z",
+  "eventLastSeen": "2026-01-01T08:09:48.418Z",
   "archived": false,
   "count": 1
  },
  "severity": 5,
- "createdAt": "2026-01-01T08:12:35.090Z",
- "updatedAt": "2026-01-01T08:12:35.090Z",
+ "createdAt": "2026-01-01T08:10:39.937Z",
+ "updatedAt": "2026-01-01T08:10:39.937Z",
  "title": "An API used to gain access to an AWS environment was invoked in an anomalous way.",
  "description": "An IAM principal in your AWS environment is involved in activity GuardDuty classifies as CredentialAccess (anomalous behavior)."
 }

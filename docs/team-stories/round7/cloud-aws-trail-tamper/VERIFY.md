@@ -34,7 +34,7 @@ A person's Identity Center session from an outside address, the deletion path. T
 
 ## Engine behaviour observed (not story defects)
 
-- GuardDuty `service.eventFirstSeen` and `eventLastSeen` equal the finding's own time, `description` is a generic sentence, and for an Identity Center session `accessKeyDetails.principalId` ends with the role name where the session name belongs.
+- A GuardDuty finding's `description` is the native module's generic sentence. Since 2026-11-29 `service.eventFirstSeen` and `eventLastSeen` are the time of the call the finding describes (`createdAt` is later) and `accessKeyDetails.principalId` of a role session ends with the session name, as in the CloudTrail record. A finding with no single call behind it in the trail (GuardDuty seeing what the stopped trail does not) carries an authored activity time shortly before it.
 - The team feed re-times the story (order kept, distances not) and replaces authored descriptions with neutral ones.
 
 ## Appendix A: where the story is offered, and one line per rendered record on every company
@@ -113,14 +113,18 @@ TIMELINE quantumbank medium pinned: 150 entries, 11 story rows
 
 ## Appendix B: the team story as the trainee reads it (rocketstack, story pinned)
 
-Each block is one feed row: the feed's own description, then the native record the row opens to.
+Refreshed 2026-11-29 after the shared changes of the pass-role QA round: feed lines name the call and its caller,
+GuardDuty findings carry the call's time, the session name and a placed address, access key ids of every row have one form.
+Each block is one feed row: the feed's own line, then the native record the row opens to. Times are the
+session's (the engine re-times the story), outside addresses are the session's draw.
 
 ```
-TIMELINE rocketstack medium pinned: 117 entries, 11 story rows
+TIMELINE rocketstack medium pinned: 108 entries, 11 story rows
+first story row at index 12, last at 37
 
-=== r7ta00__17  +239s  ServiceNow ITSM  severity=informational
+=== r7ta00  index 12  2026-01-01T08:02:43.678Z  vendor=ServiceNow ITSM  severity=informational
 description: Ticket CHG0064133 (Closed Complete): CloudTrail cost: stop logging S3 data events for the build-artifacts bucket on org-audit-trail
-servicenow/change_request
+servicenow
 {
  "result": {
   "sys_id": "bf93864591221cb1c635ca182f487e06",
@@ -137,9 +141,9 @@ servicenow/change_request
    "link": "https://rocketstack.service-now.com/api/now/table/sys_user/3441273c604b4751ac901670106d503f",
    "value": "3441273c604b4751ac901670106d503f"
   },
-  "opened_at": "2026-01-01 08:03:58",
-  "sys_created_on": "2026-01-01 08:03:58",
-  "sys_updated_on": "2026-01-01 08:03:58",
+  "opened_at": "2026-01-01 08:02:43",
+  "sys_created_on": "2026-01-01 08:02:43",
+  "sys_updated_on": "2026-01-01 08:02:43",
   "sys_updated_by": "system",
   "sys_mod_count": "0",
   "close_code": "",
@@ -149,15 +153,15 @@ servicenow/change_request
  }
 }
 
-=== r7ta01__20  +280s  AWS CloudTrail  severity=low
-description: r.cohen called GetEventSelectors
-aws_cloudtrail/AwsApiCall
+=== r7ta01  index 14  2026-01-01T08:03:13.278Z  vendor=AWS CloudTrail  severity=low
+description: d.shapira called GetEventSelectors
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROA7EDCFF278CCF44CB4:r.cohen@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35/r.cohen@rocketstack.io",
+  "principalId": "AROA7EDCFF278CCF44CB4:d.shapira@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35/d.shapira@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAJ4TW9ZB6MEXAMPLE",
   "sessionContext": {
@@ -169,12 +173,12 @@ aws_cloudtrail/AwsApiCall
     "userName": "AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:48:21Z",
+    "creationDate": "2026-01-01T05:21:56Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:04:40Z",
+ "eventTime": "2026-01-01T08:03:13Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "GetEventSelectors",
  "awsRegion": "us-east-1",
@@ -184,8 +188,8 @@ aws_cloudtrail/AwsApiCall
   "trailName": "org-audit-trail"
  },
  "responseElements": null,
- "requestID": "51338dec-d779-4979-a5d4-6beaaa248b51",
- "eventID": "2cc06bb1-5214-48ba-889e-49bd63b3ca11",
+ "requestID": "e9e189e3-898f-486f-be75-c9721523c41a",
+ "eventID": "63bf2154-34af-47e7-8b9e-d18234d7646a",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -198,15 +202,15 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta02__26  +350s  AWS CloudTrail  severity=high
+=== r7ta02  index 16  2026-01-01T08:03:41.136Z  vendor=AWS CloudTrail  severity=high
 description: Security audit log cleared
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROA7EDCFF278CCF44CB4:r.cohen@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35/r.cohen@rocketstack.io",
+  "principalId": "AROA7EDCFF278CCF44CB4:d.shapira@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35/d.shapira@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAJ4TW9ZB6MEXAMPLE",
   "sessionContext": {
@@ -218,12 +222,12 @@ aws_cloudtrail/AwsApiCall
     "userName": "AWSReservedSSO_SecurityEngineer_8c2f6a04e1d97b35"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:48:21Z",
+    "creationDate": "2026-01-01T05:21:56Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:05:50Z",
+ "eventTime": "2026-01-01T08:03:41Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "PutEventSelectors",
  "awsRegion": "us-east-1",
@@ -266,8 +270,8 @@ aws_cloudtrail/AwsApiCall
    }
   ]
  },
- "requestID": "a043b5ed-4dc1-4a5e-b778-df5e095916a7",
- "eventID": "adcfae77-6a38-461f-9942-d7a6e6fbab40",
+ "requestID": "63c8d7fd-bcd5-4535-88ef-05b89afb112d",
+ "eventID": "ff6971c3-3241-4882-aad3-70f3640e9d5c",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -280,9 +284,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta03__30  +408s  AWS CloudTrail  severity=low
+=== r7ta03  index 18  2026-01-01T08:04:11.384Z  vendor=AWS CloudTrail  severity=low
 description: svc-log-shipper called GetCallerIdentity
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -293,16 +297,16 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
   "userName": "svc-log-shipper"
  },
- "eventTime": "2026-01-01T08:06:47Z",
+ "eventTime": "2026-01-01T08:04:11Z",
  "eventSource": "sts.amazonaws.com",
  "eventName": "GetCallerIdentity",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.233",
+ "sourceIPAddress": "192.0.2.212",
  "userAgent": "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "0d96fd21-65a0-4603-a139-5f91ebdc0c4a",
- "eventID": "1bb5e8a9-4d46-4fbe-bd86-47558aaf96e3",
+ "requestID": "581e6d20-b96d-4506-a58f-6ec9da98db16",
+ "eventID": "ae1728b9-8fbe-4482-8e59-b4e1d47f6c3f",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -315,9 +319,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta04__33  +449s  AWS CloudTrail  severity=low
+=== r7ta04  index 20  2026-01-01T08:04:37.458Z  vendor=AWS CloudTrail  severity=low
 description: svc-log-shipper called DescribeTrails
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -328,16 +332,16 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
   "userName": "svc-log-shipper"
  },
- "eventTime": "2026-01-01T08:07:28Z",
+ "eventTime": "2026-01-01T08:04:37Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "DescribeTrails",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.233",
+ "sourceIPAddress": "192.0.2.212",
  "userAgent": "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "6b110615-800b-4303-8569-5c58e009b3b9",
- "eventID": "708bbaeb-7268-4f96-ad85-cb990d8777b3",
+ "requestID": "18d57213-b8ef-409c-a9d9-1386f703d35b",
+ "eventID": "bd18a863-1d72-4ac3-bf64-20bad09edd07",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -350,9 +354,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta05__38  +517s  AWS CloudTrail  severity=low
+=== r7ta05  index 22  2026-01-01T08:05:06.001Z  vendor=AWS CloudTrail  severity=low
 description: svc-log-shipper called GetEventSelectors
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -363,18 +367,18 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
   "userName": "svc-log-shipper"
  },
- "eventTime": "2026-01-01T08:08:37Z",
+ "eventTime": "2026-01-01T08:05:06Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "GetEventSelectors",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.233",
+ "sourceIPAddress": "192.0.2.212",
  "userAgent": "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44",
  "requestParameters": {
   "trailName": "org-audit-trail"
  },
  "responseElements": null,
- "requestID": "7b94d024-12a1-4153-b027-f8c0f94fd6d2",
- "eventID": "244e0fbd-c381-4619-8327-61a072fb4e8a",
+ "requestID": "0462dd4a-6c04-41b9-b50f-a6c64d40d569",
+ "eventID": "8e93525e-28a2-4996-bf0d-c43ec27f6dff",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -387,9 +391,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta06__42  +556s  AWS CloudTrail  severity=high
+=== r7ta06  index 24  2026-01-01T08:05:30.941Z  vendor=AWS CloudTrail  severity=high
 description: Security audit log cleared
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -400,11 +404,11 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
   "userName": "svc-log-shipper"
  },
- "eventTime": "2026-01-01T08:09:16Z",
+ "eventTime": "2026-01-01T08:05:30Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "PutEventSelectors",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.233",
+ "sourceIPAddress": "192.0.2.212",
  "userAgent": "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44",
  "requestParameters": {
   "trailName": "org-audit-trail",
@@ -427,8 +431,8 @@ aws_cloudtrail/AwsApiCall
    }
   ]
  },
- "requestID": "25dc2965-9c61-4051-bd38-1983edb51924",
- "eventID": "6adaad3f-0e8d-48fd-b846-f633f7492330",
+ "requestID": "ad1af6ec-5ca4-4dcf-9ed8-fec01f46204a",
+ "eventID": "0e3d1daa-f0d1-4c50-8331-7013a2f71a6a",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -441,9 +445,9 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta07__45  +595s  AWS CloudTrail  severity=high
+=== r7ta07  index 29  2026-01-01T08:06:09.872Z  vendor=AWS CloudTrail  severity=high
 description: Security audit log cleared
-aws_cloudtrail/AwsApiCall
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -454,18 +458,18 @@ aws_cloudtrail/AwsApiCall
   "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
   "userName": "svc-log-shipper"
  },
- "eventTime": "2026-01-01T08:09:55Z",
+ "eventTime": "2026-01-01T08:06:09Z",
  "eventSource": "cloudtrail.amazonaws.com",
  "eventName": "StopLogging",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "192.0.2.233",
+ "sourceIPAddress": "192.0.2.212",
  "userAgent": "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44",
  "requestParameters": {
   "name": "org-audit-trail"
  },
  "responseElements": null,
- "requestID": "e0e867d7-d752-47ef-8cd1-1309d959b891",
- "eventID": "e2cf76fb-f3ff-4700-bac5-3c3b6c492f63",
+ "requestID": "b8ac7e2f-e72e-4333-83b5-3e51126f10f0",
+ "eventID": "61c40a6b-2b48-402b-968b-82ec04b406c8",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -478,16 +482,16 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7ta08__47  +623s  AWS GuardDuty  severity=low
+=== r7ta08  index 31  2026-01-01T08:06:35.070Z  vendor=AWS GuardDuty  severity=low  alert
 description: Alert: Stealth:IAMUser/CloudTrailLoggingDisabled
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "dd5e496a9006e4a01eaf963763514c72",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/dd5e496a9006e4a01eaf963763514c72",
+ "id": "ecd6ba01c5e2a0303af92be52c1f393c",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/ecd6ba01c5e2a0303af92be52c1f393c",
  "type": "Stealth:IAMUser/CloudTrailLoggingDisabled",
  "resource": {
   "resourceType": "AccessKey",
@@ -508,35 +512,50 @@ aws_guardduty/Finding
     "serviceName": "cloudtrail.amazonaws.com",
     "callerType": "Remote IP",
     "remoteIpDetails": {
-     "ipAddressV4": "192.0.2.233"
+     "ipAddressV4": "192.0.2.212",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:10:22.753Z",
-  "eventLastSeen": "2026-01-01T08:10:22.753Z",
+  "eventFirstSeen": "2026-01-01T08:06:09.872Z",
+  "eventLastSeen": "2026-01-01T08:06:09.872Z",
   "archived": false,
   "count": 1
  },
  "severity": 2,
- "createdAt": "2026-01-01T08:10:22.753Z",
- "updatedAt": "2026-01-01T08:10:22.753Z",
+ "createdAt": "2026-01-01T08:06:35.070Z",
+ "updatedAt": "2026-01-01T08:06:35.070Z",
  "title": "AWS CloudTrail logging was disabled.",
  "description": "An IAM principal in your AWS environment is involved in activity GuardDuty classifies as Stealth (cloud trail logging disabled)."
 }
 
-=== r7ta09__52  +690s  AWS GuardDuty  severity=low
+=== r7ta09  index 33  2026-01-01T08:07:02.435Z  vendor=AWS GuardDuty  severity=low  alert
 description: Alert: Discovery:S3/AnomalousBehavior
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "539a2e14aad16e44595f98c3e0e7ac59",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/539a2e14aad16e44595f98c3e0e7ac59",
+ "id": "b664623c77bfa42a623b2a5539f4051b",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/b664623c77bfa42a623b2a5539f4051b",
  "type": "Discovery:S3/AnomalousBehavior",
  "resource": {
   "resourceType": "S3Bucket",
@@ -573,35 +592,50 @@ aws_guardduty/Finding
      "AWS::S3::Bucket": "rocketstack-finance-reports"
     },
     "remoteIpDetails": {
-     "ipAddressV4": "192.0.2.233"
+     "ipAddressV4": "192.0.2.212",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:11:30.142Z",
-  "eventLastSeen": "2026-01-01T08:11:30.142Z",
+  "eventFirstSeen": "2026-01-01T08:06:59.947Z",
+  "eventLastSeen": "2026-01-01T08:06:59.947Z",
   "archived": false,
   "count": 1
  },
  "severity": 2,
- "createdAt": "2026-01-01T08:11:30.142Z",
- "updatedAt": "2026-01-01T08:11:30.142Z",
+ "createdAt": "2026-01-01T08:07:02.435Z",
+ "updatedAt": "2026-01-01T08:07:02.435Z",
  "title": "An API commonly used to discover S3 objects was invoked in an anomalous way.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Discovery (anomalous behavior)."
 }
 
-=== r7ta10__57  +745s  AWS GuardDuty  severity=high
+=== r7ta10  index 37  2026-01-01T08:08:00.082Z  vendor=AWS GuardDuty  severity=high  alert
 description: Alert: Exfiltration:S3/AnomalousBehavior
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "ecc7f56511d3257de4841f1a3a7e5bd0",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/ecc7f56511d3257de4841f1a3a7e5bd0",
+ "id": "34e1e2e355f38fca19ea9a8db971c5ea",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/34e1e2e355f38fca19ea9a8db971c5ea",
  "type": "Exfiltration:S3/AnomalousBehavior",
  "resource": {
   "resourceType": "S3Bucket",
@@ -638,21 +672,36 @@ aws_guardduty/Finding
      "AWS::S3::Bucket": "rocketstack-finance-reports"
     },
     "remoteIpDetails": {
-     "ipAddressV4": "192.0.2.233"
+     "ipAddressV4": "192.0.2.212",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:12:24.627Z",
-  "eventLastSeen": "2026-01-01T08:12:24.627Z",
+  "eventFirstSeen": "2026-01-01T08:07:49.273Z",
+  "eventLastSeen": "2026-01-01T08:07:49.273Z",
   "archived": false,
   "count": 1
  },
  "severity": 8,
- "createdAt": "2026-01-01T08:12:24.627Z",
- "updatedAt": "2026-01-01T08:12:24.627Z",
+ "createdAt": "2026-01-01T08:08:00.082Z",
+ "updatedAt": "2026-01-01T08:08:00.082Z",
  "title": "An IAM entity invoked an S3 API in a suspicious way.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Exfiltration (anomalous behavior)."
 }

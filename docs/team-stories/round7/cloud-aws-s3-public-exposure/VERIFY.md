@@ -35,7 +35,7 @@ A stolen job key, the ACL path. Look-alike: the same job setting `private` from 
 
 ## Engine behaviour observed (not story defects)
 
-- GuardDuty `service.eventFirstSeen` and `eventLastSeen` equal the finding's own time, `description` is a generic sentence, and for an Identity Center session `accessKeyDetails.principalId` ends with the role name where the session name belongs.
+- A GuardDuty finding's `description` is the native module's generic sentence. Since 2026-11-29 `service.eventFirstSeen` and `eventLastSeen` are the time of the call the finding describes (`createdAt` is later) and `accessKeyDetails.principalId` of a role session ends with the session name, as in the CloudTrail record. A finding with no single call behind it in the trail (GuardDuty seeing what the stopped trail does not) carries an authored activity time shortly before it.
 - The team feed re-times the story (order kept, distances not) and replaces authored descriptions with neutral ones.
 
 ## Appendix A: where the story is offered, and one line per rendered record on every company
@@ -118,14 +118,18 @@ TIMELINE quantumbank easy pinned: 124 entries, 12 story rows
 
 ## Appendix B: the team story as the trainee reads it (rocketstack, story pinned)
 
-Each block is one feed row: the feed's own description, then the native record the row opens to.
+Refreshed 2026-11-29 after the shared changes of the pass-role QA round: feed lines name the call and its caller,
+GuardDuty findings carry the call's time, the session name and a placed address, access key ids of every row have one form.
+Each block is one feed row: the feed's own line, then the native record the row opens to. Times are the
+session's (the engine re-times the story), outside addresses are the session's draw.
 
 ```
-TIMELINE rocketstack easy pinned: 87 entries, 12 story rows
+TIMELINE rocketstack medium pinned: 109 entries, 12 story rows
+first story row at index 12, last at 35
 
-=== r7sa00__10  +161s  ServiceNow ITSM  severity=informational
+=== r7sa00  index 12  2026-01-01T08:02:44.173Z  vendor=ServiceNow ITSM  severity=informational
 description: Ticket CHG0064120 (Closed Complete): Website assets bucket rocketstack-web-assets: public read for the new site (Terraform, bucket policy)
-servicenow/change_request
+servicenow
 {
  "result": {
   "sys_id": "60d047ba971fd9bc7ab65ab3f0315521",
@@ -142,9 +146,9 @@ servicenow/change_request
    "link": "https://rocketstack.service-now.com/api/now/table/sys_user/c2196b6457d267248559b82141ad5e17",
    "value": "c2196b6457d267248559b82141ad5e17"
   },
-  "opened_at": "2026-01-01 08:02:40",
-  "sys_created_on": "2026-01-01 08:02:40",
-  "sys_updated_on": "2026-01-01 08:02:40",
+  "opened_at": "2026-01-01 08:02:44",
+  "sys_created_on": "2026-01-01 08:02:44",
+  "sys_updated_on": "2026-01-01 08:02:44",
   "sys_updated_by": "system",
   "sys_mod_count": "0",
   "close_code": "",
@@ -154,9 +158,9 @@ servicenow/change_request
  }
 }
 
-=== r7sa01__16  +255s  AWS CloudTrail  severity=medium
-description: 172.16.10.13 called DeleteBucketPublicAccessBlock
-aws_cloudtrail/AwsApiCall
+=== r7sa01  index 14  2026-01-01T08:03:10.777Z  vendor=AWS CloudTrail  severity=medium
+description: terraform-apply (pipeline-9212) called DeleteBucketPublicAccessBlock
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -179,7 +183,7 @@ aws_cloudtrail/AwsApiCall
    }
   }
  },
- "eventTime": "2026-01-01T08:04:15Z",
+ "eventTime": "2026-01-01T08:03:10Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "DeleteBucketPublicAccessBlock",
  "awsRegion": "us-east-1",
@@ -191,8 +195,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-web-assets.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "29831399-559f-44c2-bffc-1bbfd0495b49",
- "eventID": "3a6352d7-fa1b-435b-8670-4e5e15cb01f7",
+ "requestID": "e9e189e3-898f-486f-be75-c9721523c41a",
+ "eventID": "63bf2154-34af-47e7-8b9e-d18234d7646a",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -211,9 +215,9 @@ aws_cloudtrail/AwsApiCall
  "vpcEndpointAccountId": "677005474693"
 }
 
-=== r7sa02__19  +304s  AWS CloudTrail  severity=medium
-description: 172.16.10.13 called PutBucketPolicy
-aws_cloudtrail/AwsApiCall
+=== r7sa02  index 16  2026-01-01T08:03:40.377Z  vendor=AWS CloudTrail  severity=medium
+description: terraform-apply (pipeline-9212) called PutBucketPolicy
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -236,7 +240,7 @@ aws_cloudtrail/AwsApiCall
    }
   }
  },
- "eventTime": "2026-01-01T08:05:04Z",
+ "eventTime": "2026-01-01T08:03:40Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "PutBucketPolicy",
  "awsRegion": "us-east-1",
@@ -265,8 +269,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-web-assets.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "daf6b764-9897-4ded-93ea-b8605a9c3c3a",
- "eventID": "7c3d5c8b-d5a3-4d2a-a230-66e06d7fa8a0",
+ "requestID": "63c8d7fd-bcd5-4535-88ef-05b89afb112d",
+ "eventID": "ff6971c3-3241-4882-aad3-70f3640e9d5c",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -285,15 +289,15 @@ aws_cloudtrail/AwsApiCall
  "vpcEndpointAccountId": "677005474693"
 }
 
-=== r7sa03__21  +335s  AWS CloudTrail  severity=medium
-description: s.cohen called DeleteBucketPublicAccessBlock
-aws_cloudtrail/AwsApiCall
+=== r7sa03  index 18  2026-01-01T08:04:08.235Z  vendor=AWS CloudTrail  severity=medium
+description: d.shapira called DeleteBucketPublicAccessBlock
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROAE5BC16529FC21253C:s.cohen@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/s.cohen@rocketstack.io",
+  "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/d.shapira@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
   "sessionContext": {
@@ -305,12 +309,12 @@ aws_cloudtrail/AwsApiCall
     "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:40:44Z",
+    "creationDate": "2026-01-01T05:14:07Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:05:35Z",
+ "eventTime": "2026-01-01T08:04:08Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "DeleteBucketPublicAccessBlock",
  "awsRegion": "us-east-1",
@@ -322,8 +326,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "888c52a1-e74f-4f93-83da-b62d2474190d",
- "eventID": "f74dffb1-15a6-4e08-98ae-cee76ac8a7c3",
+ "requestID": "581e6d20-b96d-4506-a58f-6ec9da98db16",
+ "eventID": "ae1728b9-8fbe-4482-8e59-b4e1d47f6c3f",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -340,16 +344,16 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7sa04__23  +366s  AWS GuardDuty  severity=low
+=== r7sa04  index 19  2026-01-01T08:04:23.190Z  vendor=AWS GuardDuty  severity=low  alert
 description: Alert: Policy:S3/BucketBlockPublicAccessDisabled
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "113f79a4530e399983c2f2a33f71b040",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/113f79a4530e399983c2f2a33f71b040",
+ "id": "21def59ca9501c88e3171ec8003f8151",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/21def59ca9501c88e3171ec8003f8151",
  "type": "Policy:S3/BucketBlockPublicAccessDisabled",
  "resource": {
   "resourceType": "S3Bucket",
@@ -368,7 +372,7 @@ aws_guardduty/Finding
   ],
   "accessKeyDetails": {
    "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
-   "principalId": "AROAE5BC16529FC21253C:AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6",
+   "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
    "userType": "AssumedRole",
    "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
   }
@@ -386,34 +390,49 @@ aws_guardduty/Finding
      "AWS::S3::Bucket": "rocketstack-partner-exports"
     },
     "remoteIpDetails": {
-     "ipAddressV4": "198.51.100.220"
+     "ipAddressV4": "198.51.100.220",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:06:05.805Z",
-  "eventLastSeen": "2026-01-01T08:06:05.805Z",
+  "eventFirstSeen": "2026-01-01T08:04:08.235Z",
+  "eventLastSeen": "2026-01-01T08:04:08.235Z",
   "archived": false,
   "count": 1
  },
  "severity": 2,
- "createdAt": "2026-01-01T08:06:05.805Z",
- "updatedAt": "2026-01-01T08:06:05.805Z",
+ "createdAt": "2026-01-01T08:04:23.190Z",
+ "updatedAt": "2026-01-01T08:04:23.190Z",
  "title": "An IAM entity invoked an API used to disable S3 Block Public Access on a bucket.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Policy (bucket block public access disabled)."
 }
 
-=== r7sa05__27  +429s  AWS CloudTrail  severity=medium
-description: s.cohen called PutBucketPolicy
-aws_cloudtrail/AwsApiCall
+=== r7sa05  index 24  2026-01-01T08:05:33.100Z  vendor=AWS CloudTrail  severity=medium
+description: d.shapira called PutBucketPolicy
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROAE5BC16529FC21253C:s.cohen@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/s.cohen@rocketstack.io",
+  "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/d.shapira@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
   "sessionContext": {
@@ -425,12 +444,12 @@ aws_cloudtrail/AwsApiCall
     "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:40:44Z",
+    "creationDate": "2026-01-01T05:14:07Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:07:09Z",
+ "eventTime": "2026-01-01T08:05:33Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "PutBucketPolicy",
  "awsRegion": "us-east-1",
@@ -460,8 +479,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "ad0438b1-a86d-4840-b620-800c7a8cdcd5",
- "eventID": "8cdded93-a90d-4f84-86ad-1ded3ac9e89b",
+ "requestID": "ad1af6ec-5ca4-4dcf-9ed8-fec01f46204a",
+ "eventID": "0e3d1daa-f0d1-4c50-8331-7013a2f71a6a",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -478,16 +497,16 @@ aws_cloudtrail/AwsApiCall
  }
 }
 
-=== r7sa06__29  +460s  AWS GuardDuty  severity=high
+=== r7sa06  index 25  2026-01-01T08:05:45.349Z  vendor=AWS GuardDuty  severity=high  alert
 description: Alert: Policy:S3/BucketAnonymousAccessGranted
-aws_guardduty/Finding
+aws_guardduty
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "203fff174d3d398598d4ae8280745248",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/203fff174d3d398598d4ae8280745248",
+ "id": "ece4a8aa86f08ea0b0891e0cf098e6b8",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/ece4a8aa86f08ea0b0891e0cf098e6b8",
  "type": "Policy:S3/BucketAnonymousAccessGranted",
  "resource": {
   "resourceType": "S3Bucket",
@@ -506,7 +525,7 @@ aws_guardduty/Finding
   ],
   "accessKeyDetails": {
    "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
-   "principalId": "AROAE5BC16529FC21253C:AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6",
+   "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
    "userType": "AssumedRole",
    "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
   }
@@ -524,28 +543,43 @@ aws_guardduty/Finding
      "AWS::S3::Bucket": "rocketstack-partner-exports"
     },
     "remoteIpDetails": {
-     "ipAddressV4": "198.51.100.220"
+     "ipAddressV4": "198.51.100.220",
+     "organization": {
+      "asn": "12849",
+      "asnOrg": "HOT-NET INTERNET SERVICES LTD.",
+      "isp": "hot-net internet services ltd.",
+      "org": "hot-net internet services ltd."
+     },
+     "country": {
+      "countryName": "Israel",
+      "countryCode": "IL"
+     },
+     "city": {
+      "cityName": "Tel Aviv"
+     },
+     "geoLocation": {
+      "lat": 32.0809,
+      "lon": 34.7806
+     }
     }
    }
   },
   "resourceRole": "TARGET",
-  "additionalInfo": {},
-  "evidence": null,
-  "eventFirstSeen": "2026-01-01T08:07:39.835Z",
-  "eventLastSeen": "2026-01-01T08:07:39.835Z",
+  "eventFirstSeen": "2026-01-01T08:05:33.100Z",
+  "eventLastSeen": "2026-01-01T08:05:33.100Z",
   "archived": false,
   "count": 1
  },
  "severity": 8,
- "createdAt": "2026-01-01T08:07:39.835Z",
- "updatedAt": "2026-01-01T08:07:39.835Z",
+ "createdAt": "2026-01-01T08:05:45.349Z",
+ "updatedAt": "2026-01-01T08:05:45.349Z",
  "title": "An IAM principal has granted access to an S3 bucket to the internet by changing bucket policies or ACLs.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Policy (bucket anonymous access granted)."
 }
 
-=== r7sa07__32  +506s  AWS CloudTrail  severity=medium
-description: 198.51.100.104 called ListObjects on rocketstack-partner-exports
-aws_cloudtrail/AwsApiCall
+=== r7sa07  index 29  2026-01-01T08:06:10.087Z  vendor=AWS CloudTrail  severity=medium
+description: 198.51.100.123 called ListObjects on rocketstack-partner-exports
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -553,19 +587,19 @@ aws_cloudtrail/AwsApiCall
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:08:25Z",
+ "eventTime": "2026-01-01T08:06:10Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "ListObjects",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.104",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "b8813bae-8fd3-4008-95df-49690f712874",
- "eventID": "8a6dff72-4152-46b4-a3eb-5c9577ee0548",
+ "requestID": "b8ac7e2f-e72e-4333-83b5-3e51126f10f0",
+ "eventID": "61c40a6b-2b48-402b-968b-82ec04b406c8",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -580,9 +614,9 @@ aws_cloudtrail/AwsApiCall
  ]
 }
 
-=== r7sa08__34  +538s  AWS CloudTrail  severity=high
-description: 198.51.100.104 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
-aws_cloudtrail/AwsApiCall
+=== r7sa08  index 30  2026-01-01T08:06:23.585Z  vendor=AWS CloudTrail  severity=high
+description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -590,11 +624,11 @@ aws_cloudtrail/AwsApiCall
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:08:57Z",
+ "eventTime": "2026-01-01T08:06:23Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "GetObject",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.104",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
@@ -602,8 +636,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "9bf32e1f-ec3b-4401-9b69-aeed88bc635f",
- "eventID": "e294590d-c946-477f-aa85-2e37ffcc2358",
+ "requestID": "feddb97d-c79f-4e54-975b-f60b9d6203bf",
+ "eventID": "90d5dd83-14ee-4451-af72-3d087e490a0b",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -626,9 +660,9 @@ aws_cloudtrail/AwsApiCall
  ]
 }
 
-=== r7sa09__38  +600s  AWS CloudTrail  severity=high
-description: 198.51.100.104 called GetObject on rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv
-aws_cloudtrail/AwsApiCall
+=== r7sa09  index 32  2026-01-01T08:06:49.524Z  vendor=AWS CloudTrail  severity=high
+description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -636,11 +670,11 @@ aws_cloudtrail/AwsApiCall
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:09:59Z",
+ "eventTime": "2026-01-01T08:06:49Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "GetObject",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.104",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
@@ -648,8 +682,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "8e677376-2f05-4a10-bddb-f2bcfdbeee96",
- "eventID": "153ac6c7-151f-46f6-b843-a14489788b2c",
+ "requestID": "d709d35a-da84-4f23-9256-487c83b23027",
+ "eventID": "65b43f38-f9c3-46cc-843b-2b241f3b0e93",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -672,9 +706,9 @@ aws_cloudtrail/AwsApiCall
  ]
 }
 
-=== r7sa10__41  +646s  AWS CloudTrail  severity=high
-description: 198.51.100.104 called GetObject on rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip
-aws_cloudtrail/AwsApiCall
+=== r7sa10  index 33  2026-01-01T08:07:02.169Z  vendor=AWS CloudTrail  severity=high
+description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -682,11 +716,11 @@ aws_cloudtrail/AwsApiCall
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:10:46Z",
+ "eventTime": "2026-01-01T08:07:02Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "GetObject",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.104",
+ "sourceIPAddress": "198.51.100.123",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
@@ -694,8 +728,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "f77de8f5-796f-48f0-822b-6999b61887d2",
- "eventID": "b0ff7c8c-583b-4485-8144-b9c4bf88cff2",
+ "requestID": "6598fad0-9af3-49c2-94f2-08157d3db2e0",
+ "eventID": "1f4c8a68-6b1f-406e-9dfb-8722da914c8a",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -718,9 +752,9 @@ aws_cloudtrail/AwsApiCall
  ]
 }
 
-=== r7sa11__43  +677s  AWS CloudTrail  severity=high
-description: 203.0.113.218 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
-aws_cloudtrail/AwsApiCall
+=== r7sa11  index 35  2026-01-01T08:07:29.534Z  vendor=AWS CloudTrail  severity=high
+description: 203.0.113.165 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
+aws_cloudtrail
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -728,11 +762,11 @@ aws_cloudtrail/AwsApiCall
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:11:16Z",
+ "eventTime": "2026-01-01T08:07:29Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "GetObject",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "203.0.113.218",
+ "sourceIPAddress": "203.0.113.165",
  "userAgent": "curl/8.5.0",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
@@ -740,8 +774,8 @@ aws_cloudtrail/AwsApiCall
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "3563afd9-49c3-46dc-b958-a4f8034a318c",
- "eventID": "6a43c3c5-9493-45d3-8fba-ab8a3de387fd",
+ "requestID": "c456f26a-96da-4ce8-8ea3-185ffc18ddeb",
+ "eventID": "4b1b1203-946b-4b67-80d8-fb7973e0ed1b",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,

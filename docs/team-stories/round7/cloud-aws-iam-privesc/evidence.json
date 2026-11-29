@@ -187,6 +187,76 @@
       "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_Operations.md",
       "publisher": "AWS (IAM API Reference)",
       "used_for": "The operation names exist and are spelled so: ListUsers, ListRoles, ListInstanceProfiles, ListAttachedUserPolicies, GetPolicy, ListPolicyVersions, CreatePolicyVersion, AttachUserPolicy, CreateUser, CreateAccessKey"
+    },
+    {
+      "id": "S27",
+      "title": "Debugging IAM permissions with CloudTrail (a published CloudTrail RunInstances record)",
+      "url": "https://engineering.remind.com/cloudtrail-debugging/",
+      "publisher": "Remind engineering blog",
+      "used_for": "A real RunInstances record whose requestParameters carry iamInstanceProfile.arn, userData \"<sensitiveDataRemoved>\", groupSet.items[].groupId, instancesSet, instanceType, monitoring, disableApiTermination"
+    },
+    {
+      "id": "S28",
+      "title": "IAM roles for Amazon EC2; Retrieve security credentials from instance metadata",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html",
+      "publisher": "AWS",
+      "used_for": "Checked for the lifetime of instance role credentials: neither page states one (only that new credentials are made available at least five minutes before the old ones expire, and that EC2 role credentials are not subject to the role's maximum session duration)"
+    },
+    {
+      "id": "S29",
+      "title": "CloudTrail record contents for management, data, and network activity events",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html",
+      "publisher": "AWS",
+      "used_for": "errorMessage: \"If the request returns an error, the description of the error. This message includes messages for authorization failures.\""
+    },
+    {
+      "id": "S30",
+      "title": "Troubleshoot access denied error messages",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html",
+      "publisher": "AWS",
+      "used_for": "The form of an access denied message: User: <arn> is not authorized to perform: <action> because no identity-based policy allows the <action> action"
+    },
+    {
+      "id": "S31",
+      "title": "GetRole",
+      "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetRole.html",
+      "publisher": "AWS",
+      "used_for": "The operation and its one parameter RoleName; the response includes the role's trust policy"
+    },
+    {
+      "id": "S32",
+      "title": "ListAttachedRolePolicies",
+      "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedRolePolicies.html",
+      "publisher": "AWS",
+      "used_for": "The operation and its required parameter RoleName"
+    },
+    {
+      "id": "S33",
+      "title": "GetFindings (response syntax)",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/APIReference/API_GetFindings.html",
+      "publisher": "AWS",
+      "used_for": "Field names of a finding: accessKeyDetails.principalId, awsApiCallAction.userAgent / remoteIpDetails {city, country, geoLocation, organization}, service.additionalInfo {type, value}, service.evidence, service.eventFirstSeen / eventLastSeen"
+    },
+    {
+      "id": "S34",
+      "title": "Service (GuardDuty API data type)",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/APIReference/API_Service.html",
+      "publisher": "AWS",
+      "used_for": "eventFirstSeen: \"The first-seen timestamp of the activity that prompted GuardDuty to generate this finding\"; additionalInfo and evidence are not required"
+    },
+    {
+      "id": "S35",
+      "title": "Finding details",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html",
+      "publisher": "AWS",
+      "used_for": "Created at / Updated at; Actor (location, organization); geolocation by a GeoIP database; Evidence belongs to findings based on threat intelligence; AnomalousBehavior details"
+    },
+    {
+      "id": "S36",
+      "title": "Processing GuardDuty findings with Amazon EventBridge",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html",
+      "publisher": "AWS",
+      "used_for": "Notifications for new findings are sent in near real time; no delay figure between the activity and the finding is documented"
     }
   ],
   "rows": [
@@ -209,8 +279,8 @@
       "step": "look-alike: the bake launches its builder instance",
       "source": "aws_cloudtrail",
       "operation": "RunInstances",
-      "doc": "S12, S18",
-      "locator": "S12 whole record; S18 responseElements.instancesSet.items[].iamInstanceProfile.arn",
+      "doc": "S12, S18, S27",
+      "locator": "S12 whole record; S18 responseElements.instancesSet.items[].iamInstanceProfile.arn; request iamInstanceProfile.arn, userData \"<sensitiveDataRemoved>\" and groupSet as in the record of S27",
       "fields_checked": [
         "userIdentity.type",
         "userIdentity.arn",
@@ -231,7 +301,10 @@
         "responseElements.instancesSet.items[].subnetId/vpcId",
         "responseElements.instancesSet.items[].monitoring.state",
         "responseElements.instancesSet.items[].placement.tenancy",
-        "vpcEndpointId (private source)"
+        "vpcEndpointId (private source)",
+        "requestParameters.iamInstanceProfile.arn",
+        "requestParameters.userData",
+        "requestParameters.groupSet.items[].groupId"
       ]
     },
     {
@@ -295,8 +368,8 @@
       "step": "2 a refused IAM read",
       "source": "aws_cloudtrail",
       "operation": "ListUsers",
-      "doc": "S26, repo card docs/log-schemas/cloud-aws-cloudtrail.md",
-      "locator": "operation name S26; errorCode AccessDenied, card section 3",
+      "doc": "S26, repo card docs/log-schemas/cloud-aws-cloudtrail.md, S29, S30",
+      "locator": "operation name S26; errorCode AccessDenied, card section 3; errorMessage form S30, carried by CloudTrail S29",
       "fields_checked": [
         "userIdentity.type",
         "userIdentity.arn",
@@ -307,7 +380,8 @@
         "eventSource",
         "eventName",
         "errorCode",
-        "responseElements null"
+        "responseElements null",
+        "errorMessage"
       ]
     },
     {
@@ -351,15 +425,25 @@
       "step": "5 first alert",
       "source": "aws_guardduty",
       "operation": "Discovery:IAMUser/AnomalousBehavior",
-      "doc": "S3",
-      "locator": "section Discovery:IAMUser/AnomalousBehavior: statement, default severity Low, CloudTrail management event",
+      "doc": "S3, S33, S34, S35",
+      "locator": "section Discovery:IAMUser/AnomalousBehavior: statement, default severity Low, CloudTrail management event; field names S33; eventFirstSeen is the activity's time S34; created at S35",
       "fields_checked": [
         "type",
         "severity",
         "title",
         "resource.resourceType",
         "resource.accessKeyDetails",
-        "service.action.awsApiCallAction.api/serviceName/callerType/remoteIpDetails.ipAddressV4"
+        "service.action.awsApiCallAction.api/serviceName/callerType/remoteIpDetails.ipAddressV4",
+        "resource.accessKeyDetails.principalId",
+        "service.eventFirstSeen",
+        "service.eventLastSeen",
+        "createdAt",
+        "updatedAt",
+        "service.action.awsApiCallAction.remoteIpDetails.country",
+        "service.action.awsApiCallAction.remoteIpDetails.city",
+        "service.action.awsApiCallAction.remoteIpDetails.organization",
+        "no empty additionalInfo, no null evidence",
+        "service.action.awsApiCallAction.userAgent"
       ]
     },
     {
@@ -367,8 +451,8 @@
       "step": "6 the instance is launched with the administrative profile",
       "source": "aws_cloudtrail",
       "operation": "RunInstances",
-      "doc": "S12, S18, S2",
-      "locator": "S18 iamInstanceProfile.arn in the response; S2: review the CloudTrail log that created or modified the resource receiving the role",
+      "doc": "S12, S18, S2, S27",
+      "locator": "S18 iamInstanceProfile.arn in the response; S2: review the CloudTrail log that created or modified the resource receiving the role; request iamInstanceProfile.arn, userData \"<sensitiveDataRemoved>\" and groupSet as in the record of S27",
       "fields_checked": [
         "userIdentity.type",
         "userIdentity.arn",
@@ -388,7 +472,10 @@
         "responseElements.instancesSet.items[].iamInstanceProfile.arn",
         "responseElements.instancesSet.items[].subnetId/vpcId",
         "responseElements.instancesSet.items[].monitoring.state",
-        "responseElements.instancesSet.items[].placement.tenancy"
+        "responseElements.instancesSet.items[].placement.tenancy",
+        "requestParameters.iamInstanceProfile.arn",
+        "requestParameters.userData",
+        "requestParameters.groupSet.items[].groupId"
       ]
     },
     {
@@ -417,7 +504,7 @@
       "source": "aws_cloudtrail",
       "operation": "AttachUserPolicy",
       "doc": "S11",
-      "locator": "whole record: the same operation by an instance role session",
+      "locator": "whole record: the same operation by an instance role session; source address is the VPC's NAT address, the one r7pa19, r7pa16 and r7pa17 show",
       "fields_checked": [
         "userIdentity.type",
         "userIdentity.arn",
@@ -434,17 +521,28 @@
     },
     {
       "event_id": "r7pa12",
-      "step": "9 second alert",
+      "step": "12 detection of the grant (made after the instance is terminated)",
       "source": "aws_guardduty",
       "operation": "PrivilegeEscalation:IAMUser/AnomalousBehavior",
-      "doc": "S3",
-      "locator": "section PrivilegeEscalation:IAMUser/AnomalousBehavior: statement, default severity Medium, operations that change IAM policies, roles, and users",
+      "doc": "S3, S33, S34, S35",
+      "locator": "section PrivilegeEscalation:IAMUser/AnomalousBehavior: statement, default severity Medium, operations that change IAM policies, roles, and users; field names S33; eventFirstSeen is the activity's time S34; created at S35",
       "fields_checked": [
         "type",
         "severity",
         "title",
         "resource.accessKeyDetails.userType=AssumedRole",
-        "service.action.awsApiCallAction"
+        "service.action.awsApiCallAction",
+        "resource.accessKeyDetails.principalId",
+        "service.eventFirstSeen",
+        "service.eventLastSeen",
+        "createdAt",
+        "updatedAt",
+        "service.action.awsApiCallAction.remoteIpDetails.country",
+        "service.action.awsApiCallAction.remoteIpDetails.city",
+        "service.action.awsApiCallAction.remoteIpDetails.organization",
+        "no empty additionalInfo, no null evidence",
+        "service.action.awsApiCallAction.userAgent",
+        "remoteIpDetails.organization.asnOrg AMAZON-02"
       ]
     },
     {
@@ -507,6 +605,155 @@
       ]
     },
     {
+      "event_id": "r7pa19",
+      "step": "look-alike: a key made for another user (scheduled rotation by the pipeline role)",
+      "source": "aws_cloudtrail",
+      "operation": "CreateAccessKey",
+      "doc": "S1, repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "card sample A6; same request and response shape as r7pa14",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "requestParameters.userName",
+        "responseElements.accessKey.accessKeyId",
+        "userIdentity.sessionContext"
+      ]
+    },
+    {
+      "event_id": "r7pa20",
+      "step": "look-alike: the rotated key's first use",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "S15",
+      "locator": "operation S15; key equals the response of r7pa19",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "vpcEndpointId"
+      ]
+    },
+    {
+      "event_id": "r7pa16",
+      "step": "look-alike: the nightly IAM inventory lists instance profiles",
+      "source": "aws_cloudtrail",
+      "operation": "ListInstanceProfiles",
+      "doc": "S26",
+      "locator": "operation name S26; same shape as r7pa07",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "userIdentity.sessionContext",
+        "readOnly"
+      ]
+    },
+    {
+      "event_id": "r7pa17",
+      "step": "look-alike: the bake instance reads its own role, through the NAT address",
+      "source": "aws_cloudtrail",
+      "operation": "GetRole",
+      "doc": "S31, S14",
+      "locator": "operation and RoleName S31; camelCase roleName as S14 prints IAM role parameters",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "requestParameters.roleName",
+        "userIdentity.sessionContext.ec2RoleDelivery",
+        "userIdentity.sessionContext.attributes.creationDate"
+      ]
+    },
+    {
+      "event_id": "r7pa18",
+      "step": "look-alike: the bake ends its instance",
+      "source": "aws_cloudtrail",
+      "operation": "TerminateInstances",
+      "doc": "S16",
+      "locator": "request and response as S16; same shape as r7pa13",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "requestParameters.instancesSet.items[].instanceId",
+        "responseElements.instancesSet.items[].currentState",
+        "vpcEndpointId"
+      ]
+    },
+    {
+      "event_id": "r7pa21",
+      "step": "5 reads the administrative role",
+      "source": "aws_cloudtrail",
+      "operation": "GetRole",
+      "doc": "S31, S14",
+      "locator": "operation and RoleName S31; camelCase roleName as S14",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "requestParameters.roleName",
+        "readOnly"
+      ]
+    },
+    {
+      "event_id": "r7pa22",
+      "step": "6 reads the policies attached to the administrative role",
+      "source": "aws_cloudtrail",
+      "operation": "ListAttachedRolePolicies",
+      "doc": "S32, S14",
+      "locator": "S14 is a real record of this call with requestParameters.roleName",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters",
+        "responseElements",
+        "requestParameters.roleName",
+        "readOnly"
+      ]
+    },
+    {
       "event_id": "r7pv00",
       "step": "look-alike: change request for the policy change",
       "source": "servicenow",
@@ -560,8 +807,8 @@
       "step": "2 a refused CreateUser",
       "source": "aws_cloudtrail",
       "operation": "CreateUser",
-      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A6), S26",
-      "locator": "requestParameters.userName; errorCode AccessDenied; no response on a failed call",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A6), S26, S29, S30",
+      "locator": "requestParameters.userName; errorCode AccessDenied; no response on a failed call; errorMessage form S30, carried by CloudTrail S29",
       "fields_checked": [
         "userIdentity.type",
         "userIdentity.arn",
@@ -573,7 +820,8 @@
         "eventName",
         "requestParameters.userName",
         "errorCode",
-        "responseElements null"
+        "responseElements null",
+        "errorMessage"
       ]
     },
     {
@@ -661,14 +909,23 @@
       "step": "7 alert",
       "source": "aws_guardduty",
       "operation": "PrivilegeEscalation:IAMUser/AnomalousBehavior",
-      "doc": "S3",
-      "locator": "section PrivilegeEscalation:IAMUser/AnomalousBehavior",
+      "doc": "S3, S33, S34, S35",
+      "locator": "section PrivilegeEscalation:IAMUser/AnomalousBehavior; field names S33; eventFirstSeen is the activity's time S34; created at S35",
       "fields_checked": [
         "type",
         "severity",
         "title",
         "resource.accessKeyDetails",
-        "service.action.awsApiCallAction"
+        "service.action.awsApiCallAction",
+        "resource.accessKeyDetails.principalId",
+        "service.eventFirstSeen",
+        "service.eventLastSeen",
+        "createdAt",
+        "updatedAt",
+        "service.action.awsApiCallAction.remoteIpDetails.country",
+        "service.action.awsApiCallAction.remoteIpDetails.city",
+        "service.action.awsApiCallAction.remoteIpDetails.organization",
+        "no empty additionalInfo, no null evidence"
       ]
     },
     {
@@ -815,6 +1072,20 @@
       "tactic": "Discovery",
       "row": "r7pv12",
       "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
+    },
+    {
+      "id": "T1069.003",
+      "name": "Permission Groups Discovery: Cloud Groups",
+      "tactic": "Discovery",
+      "row": "r7pa21",
+      "source": "S25 (library entry added in this change)"
+    },
+    {
+      "id": "T1069.003",
+      "name": "Permission Groups Discovery: Cloud Groups",
+      "tactic": "Discovery",
+      "row": "r7pa22",
+      "source": "S25 (library entry added in this change)"
     }
   ],
   "pivots": [
@@ -822,10 +1093,13 @@
       "value_kind": "access key of the build user (AKIAV3HN8QT6WEXAMPLE)",
       "rows": [
         "r7pa01",
+        "r7pa18",
         "r7pa04",
         "r7pa05",
         "r7pa06",
         "r7pa07",
+        "r7pa21",
+        "r7pa22",
         "r7pa08",
         "r7pa09",
         "r7pa13",
@@ -839,6 +1113,8 @@
         "r7pa05",
         "r7pa06",
         "r7pa07",
+        "r7pa21",
+        "r7pa22",
         "r7pa08",
         "r7pa09",
         "r7pa13",
@@ -846,17 +1122,20 @@
       ]
     },
     {
-      "value_kind": "instance id (i-0a7d3f91c2e84b6d5): RunInstances response, AssumeRole session name, role session ARN, TerminateInstances",
+      "value_kind": "instance id (i-0a7d3f91c2e84b6d5): RunInstances response, AssumeRole session name, role session ARN, GuardDuty principalId, TerminateInstances",
       "rows": [
         "r7pa09",
         "r7pa10",
         "r7pa11",
+        "r7pa12",
         "r7pa13"
       ]
     },
     {
-      "value_kind": "passed role (platform-admin-automation): instance profile ARN, roleArn, sessionIssuer, GuardDuty userName",
+      "value_kind": "passed role (platform-admin-automation): GetRole and ListAttachedRolePolicies roleName, instance profile ARN in the RunInstances request and response, roleArn, sessionIssuer, GuardDuty userName",
       "rows": [
+        "r7pa21",
+        "r7pa22",
         "r7pa09",
         "r7pa10",
         "r7pa11",
@@ -872,21 +1151,49 @@
       ]
     },
     {
-      "value_kind": "session creation time = time of the AssumeRole row",
-      "rows": [
-        "r7pa10",
-        "r7pa11"
-      ]
-    },
-    {
-      "value_kind": "instance public address (198.51.100.61 as authored)",
+      "value_kind": "role session principal id (<role id>:<instance id>), CloudTrail userIdentity.principalId and GuardDuty accessKeyDetails.principalId",
       "rows": [
         "r7pa11",
         "r7pa12"
       ]
     },
     {
-      "value_kind": "escalated principal (svc-ami-bake): launcher, policy target, later caller",
+      "value_kind": "session creation time (AssumeRole eventTime = sessionContext.attributes.creationDate)",
+      "rows": [
+        "r7pa10",
+        "r7pa11"
+      ]
+    },
+    {
+      "value_kind": "time of the described call (CloudTrail eventTime = GuardDuty service.eventFirstSeen)",
+      "rows": [
+        "r7pa07",
+        "r7pa08",
+        "r7pa11",
+        "r7pa12",
+        "r7pv07",
+        "r7pv08"
+      ]
+    },
+    {
+      "value_kind": "the VPC NAT address (198.51.100.61 as authored)",
+      "rows": [
+        "r7pa19",
+        "r7pa16",
+        "r7pa17",
+        "r7pa11",
+        "r7pa12"
+      ]
+    },
+    {
+      "value_kind": "subnet and security group of both launches",
+      "rows": [
+        "r7pa01",
+        "r7pa09"
+      ]
+    },
+    {
+      "value_kind": "escalated user (svc-ami-bake): launcher, AttachUserPolicy target, later caller",
       "rows": [
         "r7pa09",
         "r7pa11",
@@ -894,25 +1201,35 @@
       ]
     },
     {
-      "value_kind": "new administrator key minted by CreateAccessKey (AKIAE4WK7ZD9REXAMPLE)",
+      "value_kind": "new administrator key (AKIAE4WK7ZD9REXAMPLE)",
       "rows": [
         "r7pa14",
         "r7pa15"
       ]
     },
     {
-      "value_kind": "look-alike: bake instance id (i-04c9e2b7a1f63d80e)",
+      "value_kind": "bake instance id (i-04c9e2b7a1f63d80e), look-alike",
       "rows": [
         "r7pa01",
         "r7pa02",
-        "r7pa03"
+        "r7pa03",
+        "r7pa17",
+        "r7pa18"
       ]
     },
     {
-      "value_kind": "look-alike: bake session key (ASIAK8DM3RW7PEXAMPLE)",
+      "value_kind": "bake session key (ASIAK8DM3RW7PEXAMPLE), look-alike",
       "rows": [
         "r7pa02",
-        "r7pa03"
+        "r7pa03",
+        "r7pa17"
+      ]
+    },
+    {
+      "value_kind": "rotated key (AKIAQ7MB4XN2SEXAMPLE), look-alike",
+      "rows": [
+        "r7pa19",
+        "r7pa20"
       ]
     },
     {
@@ -970,32 +1287,27 @@
     },
     {
       "step": "What ran on the launched instance",
-      "why": "CloudTrail management events record API calls, not processes on an instance; the instance has no agent and is terminated.",
-      "source": "S1"
+      "why": "CloudTrail records that user data was supplied as the fixed text <sensitiveDataRemoved>, never its content; management events record API calls, not processes on an instance; the instance has no agent and is terminated.",
+      "source": "S27, S1"
     },
     {
       "step": "Use of the instance role credentials away from the instance",
-      "why": "It does not happen in the story: the session acts from the instance. That is why no InstanceCredentialExfiltration finding exists.",
+      "why": "It does not happen in the story: the session acts from the instance through the VPC NAT gateway, an address earlier rows show. That is why no InstanceCredentialExfiltration finding exists (those types are for a host outside AWS or an address of another account).",
       "source": "S3, S4"
     },
     {
       "step": "solo: the content of the policy and of its earlier versions",
       "why": "GetPolicy and ListPolicyVersions are read-only; CloudTrail logs no response for read-only calls.",
       "source": "S1, S13"
+    },
+    {
+      "step": "The launched instance's private address",
+      "why": "A real RunInstances response carries it; the engine moves only addresses that are a row's source or destination into the company's subnets, so it is left out of both launches.",
+      "source": "S12 (the field), engine behaviour"
     }
   ],
   "registry_additions": [],
   "unverified": [
-    {
-      "item": "RunInstances requestParameters.iamInstanceProfile (name or arn) as CloudTrail prints it",
-      "why": "The EC2 API has the parameter (S21) but no fetched CloudTrail record shows it in the request (S12, S18 and S19 do not carry it).",
-      "handled": "left out of the request; the profile is shown in responseElements, which S18 verifies"
-    },
-    {
-      "item": "RunInstances requestParameters.userData representation",
-      "why": "No fetched record shows it.",
-      "handled": "left out"
-    },
     {
       "item": "responseElements.instancesSet.items[].iamInstanceProfile.id value shape",
       "why": "S18 has the key but the value is redacted (PROFILE_ID).",
@@ -1012,19 +1324,14 @@
       "handled": "left out; versionId and isDefaultVersion are rendered"
     },
     {
-      "item": "errorMessage text of the AccessDenied rows",
-      "why": "The exact sentence was not read in a source in this run.",
-      "handled": "left out; errorCode only"
-    },
-    {
       "item": "Whether a GuardDuty AnomalousBehavior finding's own title field carries the finding type's one-line statement",
       "why": "S3 gives the statement per finding type; no fetched finding JSON shows the title field for these types. The repo's schema card sample G4 uses another wording that was not verified either.",
       "handled": "the S3 statement is used verbatim, as round 6 does"
     },
     {
-      "item": "GuardDuty service.eventFirstSeen / eventLastSeen, description, additionalInfo",
-      "why": "Filled by the native module, not by the story: eventFirstSeen equals the finding time instead of the API call time, the description is the module's generic sentence.",
-      "handled": "not authored; reported as an engine limitation"
+      "item": "GuardDuty description text",
+      "why": "Filled by the native module, not by the story: the description is the module's generic sentence.",
+      "handled": "not authored; reported as an engine limitation (the times and the principal id were fixed in the QA round of 2026-11-29)"
     },
     {
       "item": "AssumeRole readOnly",
@@ -1045,6 +1352,41 @@
       "item": "MITRE pages of T1078.004, T1087.004, T1098.001, T1136.003, T1619",
       "why": "Not re-fetched in this run.",
       "handled": "ids, names and tactics taken from the repo's version-fixed library"
+    },
+    {
+      "item": "Lifetime of EC2 instance role credentials (a tester says about six hours; the feed shows one hour in the AssumeRole response)",
+      "why": "QA 2026-11-29: the page the tester cites (S28) states no lifetime, and no AWS page read in this run states one. A third-party page gives six hours.",
+      "handled": "left as the module derives it (the STS default of one hour); not changed without a vendor source"
+    },
+    {
+      "item": "Content of service.additionalInfo and service.detection.anomaly for an AnomalousBehavior finding",
+      "why": "QA 2026-11-29: the API gives the structure (S33) and the console sections (S35), but no published finding record with real keys and values was found.",
+      "handled": "left out; additionalInfo and evidence are optional and are no longer printed empty"
+    },
+    {
+      "item": "Exact title and description text of an AnomalousBehavior finding",
+      "why": "QA 2026-11-29: src/lib/team/fpAlerts.ts carries a wording (\"APIs commonly used in ... were invoked by user ... under unusual circumstances\") that no fetched source confirms.",
+      "handled": "title stays the finding type statement of S3; description stays the module's generic sentence"
+    },
+    {
+      "item": "Delay between an API call and the GuardDuty finding on it",
+      "why": "QA 2026-11-29: S36 says findings are sent in near real time once made; no figure for detection delay was found.",
+      "handled": "the story orders the finding after the next attack step and claims no duration"
+    },
+    {
+      "item": "CloudTrail requestParameters of DescribeSubnets / DescribeSecurityGroups",
+      "why": "QA 2026-11-29: the API parameters are documented, but no CloudTrail record of these calls was read in this run.",
+      "handled": "the look-up calls were left out; GetRole and ListAttachedRolePolicies were added instead"
+    },
+    {
+      "item": "requestParameters.keyName on RunInstances",
+      "why": "QA 2026-11-29: asked for by a tester; not in S27, S19 or S12.",
+      "handled": "left out"
+    },
+    {
+      "item": "iamInstanceProfile.name form in the request",
+      "why": "S27 shows the arn form only.",
+      "handled": "both launches pass the profile by arn"
     }
   ]
 }
