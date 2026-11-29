@@ -257,6 +257,9 @@ const roleFromArn = (arn: string | undefined): { role?: string; path?: string; s
   return {};
 };
 
+/** A session's creation time as CloudTrail prints it: UTC, to the second. */
+const sessionTime = (v: string | undefined) => (v && Number.isFinite(Date.parse(v)) ? isoZ(v) : v);
+
 /**
  * The calling AWS principal as the event authored it - the type, names, ids and keys it
  * carries (CloudTrail `userIdentity.*`, GuardDuty `resource.accessKeyDetails.*`), with
@@ -290,7 +293,8 @@ export function awsPrincipal(ev: TelemetryEvent, ctx: NativeCtx, acct: string): 
   }
   const base = {
     accountId: acct, principalId, accessKeyId,
-    creationDate: U("sessionContext.attributes.creationDate"), mfaAuthenticated: U("sessionContext.attributes.mfaAuthenticated"),
+    // CloudTrail prints the session's creation time to the second; an authored time re-timed with its story carries milliseconds.
+    creationDate: sessionTime(U("sessionContext.attributes.creationDate")), mfaAuthenticated: U("sessionContext.attributes.mfaAuthenticated"),
     ec2RoleDelivery: U("sessionContext.ec2RoleDelivery"), identityProvider: U("identityProvider"), invokedBy: U("invokedBy"),
   };
   switch (type) {
