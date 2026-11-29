@@ -325,6 +325,9 @@ function buildResponse(en: string, ev: TelemetryEvent, ctx: NativeCtx, pr: AwsPr
   return null;
 }
 
+/** Services whose IAM action prefix is their event source's name, so a denied call's message can name the action. */
+const DENIED_MESSAGE_SOURCES = new Set(["iam.amazonaws.com", "sts.amazonaws.com", "secretsmanager.amazonaws.com", "kms.amazonaws.com", "cloudtrail.amazonaws.com", "ssm.amazonaws.com", "lambda.amazonaws.com"]);
+
 /** An authored placeholder id (docs `…EXAMPLE` ids, a 4-letter prefix that is not AWS's). */
 const placeholderId = (v: unknown, prefix: string) => typeof v === "string" && (v.includes("EXAMPLE") || !new RegExp(`^${prefix}[A-Z0-9]{12,}$`).test(v));
 
@@ -457,7 +460,14 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (Object.keys(additionalEventData).length) record.additionalEventData = additionalEventData;
   if (consoleSession) record.sessionCredentialFromConsole = "true";
   if (errorCode) record.errorCode = errorCode;
+  // CloudTrail carries the service's own message with an authorization failure. IAM's reads: User: <arn> is not
+  // authorized to perform: <action> because no identity-based policy allows the <action> action.
+  const deniedArn = typeof ui.arn === "string" ? ui.arn : undefined;
   if (errorMessage) record.errorMessage = errorMessage;
+  else if (errorCode === "AccessDenied" && deniedArn && DENIED_MESSAGE_SOURCES.has(es)) {
+    const action = `${es.replace(/.amazonaws.com$/, "")}:${en}`;
+    record.errorMessage = `User: ${deniedArn} is not authorized to perform: ${action} because no identity-based policy allows the ${action} action`;
+  }
 
   // resources[] for S3 object access and STS AssumeRole.
   const bucket = rs(raw, "aws.cloudtrail.requestParameters.bucketName", "aws.cloudtrail.s3.bucket_name", "s3.bucket", "aws.s3.bucket.name") ?? (typeof req.bucketName === "string" ? req.bucketName : undefined);
