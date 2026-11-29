@@ -63,7 +63,7 @@ export function keyVaultAudit(o: KeyVaultAuditOpts): TelemetryEvent {
     : `${base}/${kind}?api-version=${api}`;
   const objectId = single ? `${base}/${kind}/${o.object}${o.objectVersion ? `/${o.objectVersion}` : ""}` : `${base}/`;
   return {
-    id: o.id, ts: o.ts, source: "cloud_azure", vendor: "Azure Key Vault", event_type: "cloud_api_call",
+    id: o.id, ts: o.ts, source: "cloud_azure", vendor: "Azure Key Vault logs", event_type: "cloud_api_call",
     severity: o.severity ?? "informational",
     ...(o.upn ? { user_email: o.upn } : {}),
     src_ip: o.callerIp,

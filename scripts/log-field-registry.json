@@ -14359,7 +14359,7 @@
       "label": "Azure Key Vault resource log (AuditEvent)",
       "note": "Key Vault resource log record, category AuditEvent, as a diagnostic setting delivers it: learn.microsoft.com/azure/key-vault/general/logging (sample record, field table and operation names, checked 2026-11-29). identity.claim.* holds the claims of the caller's token (appid, the objectidentifier and upn claim URLs); properties.* holds clientInfo, requestUri, id and httpStatusCode. source.ip / cloud.* are the platform's shared cross-source fields.",
       "aliases": [
-        "Azure Key Vault"
+        "Azure Key Vault logs"
       ],
       "exactFields": [
         "time",

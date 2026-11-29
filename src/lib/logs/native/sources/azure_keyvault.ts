@@ -31,7 +31,11 @@ export function kindOf(r: Rec): string | null {
 }
 
 export function isAzureKeyVault(ev: TelemetryEvent): boolean {
-  return (ev.source as string) === "cloud_azure" && /key vault/i.test(ev.vendor ?? "") && !/defender/i.test(ev.vendor ?? "");
+  // Exactly the emitter's vendor, or a row that already is an AuditEvent record: an older lesson row whose vendor only
+  // mentions Key Vault keeps its own view.
+  if ((ev.source as string) !== "cloud_azure") return false;
+  const r = (ev.raw ?? {}) as Rec;
+  return /^azure key vault logs$/i.test((ev.vendor ?? "").trim()) || (r.category === "AuditEvent" && /MICROSOFT\.KEYVAULT\/VAULTS\//i.test(String(r.resourceId ?? "")));
 }
 
 const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
@@ -127,7 +131,7 @@ export const source: NativeSource = {
     card: "cloud-azure-keyvault.md",
     product: "Azure Key Vault",
     format: "json",
-    vendorMatch: ["azure key vault"],
+    vendorMatch: ["azure key vault logs"],
     telemetrySources: ["cloud_azure"],
     kinds: { AuditEvent: AUDIT_EVENT },
   },

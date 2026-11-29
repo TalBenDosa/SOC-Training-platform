@@ -182,7 +182,7 @@ function keyVaultPolicySweep(): TelemetryEvent[] {
     description: `Key Vault: SecretGet of ${name} in ${vault.name} by the application ${deploy.name} from ${atk}, client python-requests.`,
   });
   return withIncident([
-    ticket({ id: "r7azkv00", ts: T(-2950), table: "change_request", number: "CHG0064120", state: "Implement", caller: it, severity: "informational",
+    context({ id: "r7azkv00", ts: T(-2950), table: "change_request", number: "CHG0064120", state: "Implement", caller: it, severity: "informational",
       shortDescription: `Access policy on ${vault.name} for the certificate renewal job`, eventType: "policy_modification",
       description: `ServiceNow change CHG0064120 (Implement): an access policy on ${vault.name} for the certificate renewal job.`,
       extra: changeFields({ requestedBy: it, group: "Service Desk", ci: vault.name, from: "2026-11-16T22:00:00Z", hours: 4, detail: `Add an access policy on ${vault.name} that lets the certificate renewal job get and list certificates. No change to secret permissions.` }) }),
@@ -196,6 +196,9 @@ function keyVaultPolicySweep(): TelemetryEvent[] {
     benign(kv({ id: "r7azkv03", ts: T(-1439.5), op: "SecretGet", object: "webshop-db-connection", ip: OFFICE_EGRESS, by: deploy, clientInfo: UA_AZCLI, severity: "low", mitre: "T1555.006", tactic: CRED,
       description: `Key Vault: SecretGet of webshop-db-connection in ${vault.name} by the application ${deploy.name} from the office egress, client Azure CLI.` }),
       "The nightly deployment reads the one secret it needs, by name, from the build agent's address, with the Azure CLI. It never lists the vault."),
+    benign(azApp({ provider: "Microsoft.Web", type: "sites", name: "app-webshop-prod", group: vault.group, role: "Contributor", id: "r7azkv03b", ts: T(-1436), op: "MICROSOFT.WEB/SITES/RESTART/ACTION", by: deploy, ip: OFFICE_EGRESS, severity: "low",
+      description: `Azure Activity: app-webshop-prod restarted by the application ${deploy.name} from the office egress.` }),
+      "The last step of the nightly deployment: the pipeline restarts the web app it has just deployed, from the build agent's address."),
     spSignIn({ id: "r7azkv04", ts: T(42), by: deploy, ip: atk, resource: "Windows Azure Service Management API", resourceId: TENANT_APP, keyId: deployKey, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
       description: `Entra ID service principal sign-in of ${deploy.name} to the Azure management API from ${atk}, the same client secret ${deployKey.slice(0, 8)}. Its sign-ins come from the office egress.` }),
     azApp({ ...res, id: "r7azkv05", ts: T(44), op: "MICROSOFT.KEYVAULT/VAULTS/ACCESSPOLICIES/WRITE", by: deploy, ip: atk, role: "Contributor", subResource: "accessPolicies/add", geo: AMS, asOrg: "hosting provider",
@@ -297,7 +300,7 @@ function storageContainerPublic(): TelemetryEvent[] {
     description: `Storage: GetBlob of statements/${name} on ${acct.name} from ${reader} with no authentication (AnonymousSuccess), ${size.toLocaleString("en-US")} bytes returned.`,
   });
   return withIncident([
-    ticket({ id: "r7azst00", ts: T(-1500), table: "change_request", number: "CHG0064377", state: "Implement", caller: it, severity: "informational",
+    context({ id: "r7azst00", ts: T(-1500), table: "change_request", number: "CHG0064377", state: "Implement", caller: it, severity: "informational",
       shortDescription: `Publish the public-assets container of ${acct.name} for the new portal theme`, eventType: "policy_modification",
       description: `ServiceNow change CHG0064377 (Implement): the public-assets container of ${acct.name} published for the new portal theme.`,
       extra: changeFields({ requestedBy: it, group: "Service Desk", ci: acct.name, from: "2026-11-19T23:00:00Z", hours: 4, detail: `Set the access level of the container public-assets on ${acct.name} so the new portal theme's images and style sheets load for visitors. No other container changes.` }) }),
@@ -344,7 +347,7 @@ function storageSasPull(): TelemetryEvent[] {
     description: `Storage: GetBlob of evidence-2026/${name} on ${acct.name} from ${from}, authenticated with a shared access signature (SASSuccess), ${size.toLocaleString("en-US")} bytes returned.`,
   });
   return withIncident([
-    ticket({ id: "r7azss00", ts: T(-4400), table: "change_request", number: "CHG0064291", state: "Implement", caller: u, severity: "informational",
+    context({ id: "r7azss00", ts: T(-4400), table: "change_request", number: "CHG0064291", state: "Implement", caller: u, severity: "informational",
       shortDescription: `Read-only download link on ${acct.name} for the external auditor`, eventType: "policy_modification",
       description: `ServiceNow change CHG0064291 (Implement): a read-only download link on ${acct.name} for the external auditor.`,
       extra: changeFields({ requestedBy: u, group: "Risk and Compliance", ci: acct.name, from: "2026-11-19T16:00:00Z", hours: 6, detail: `Issue a read-only shared access signature on the container evidence-2026 of ${acct.name} for the external auditor, valid for the audit fortnight, restricted to the auditor's address.` }) }),
@@ -378,6 +381,9 @@ function storageSasPull(): TelemetryEvent[] {
   ], "inc:r7az:st-sas-pull");
 }
 
+/** A change record that is context for the rows around it, not a step of the attack. */
+const context = (o: Parameters<typeof ticket>[0]): TelemetryEvent => ({ ...ticket(o), is_baseline: true });
+
 /** A role assignment write. `group` undefined: the assignment is at subscription scope. */
 function roleAssignment(o: {
   id: string; ts: string; ip: string; caller?: string; by?: App; group?: string; principalId: string; principalType: "User" | "ServicePrincipal"; roleId: string; evidenceRole: string;
@@ -407,24 +413,24 @@ function rbacWiderThanTicket(): TelemetryEvent[] {
   const atk = "203.0.113.128";
   const vendor = app("ext-uptime-monitor");
   const earlier = app("ext-backup-reporter");
+  const backup = app("sp-backup-jobs");
   const vendorKey = guid("key:ext-uptime-monitor");
   const unknown = guid("principal:unrecognised");
   const st = { provider: "Microsoft.Storage", type: "storageAccounts", name: "stclaimsdocs", group: "rg-claims-data", role: "Owner" };
   return withIncident([
-    ticket({ id: "r7azrb00", ts: T(-1500), table: "change_request", number: "CHG0064502", state: "Implement", caller: it, severity: "informational",
-      shortDescription: `Reader on rg-portal-web for the vendor application ${earlier.name}`, eventType: "policy_modification",
-      description: `ServiceNow change CHG0064502 (Implement): Reader on rg-portal-web for the vendor application ${earlier.name}.`,
-      extra: changeFields({ requestedBy: it, group: "Service Desk", ci: "rg-portal-web", from: "2026-11-23T10:00:00Z", hours: 4, detail: `Assign the built-in role Reader on the resource group rg-portal-web to the vendor application ${earlier.name}. Read-only, one resource group.` }) }),
     benign(roleAssignment({ id: "r7azrb01", ts: T(-1470), ip: OFFICE_EGRESS, caller: it, group: "rg-portal-web", principalId: earlier.objectId, principalType: "ServicePrincipal", roleId: ROLE.reader, evidenceRole: "User Access Administrator", severity: "medium",
       description: `Azure Activity: role assignment written on rg-portal-web by ${it} from the office egress, role definition ${ROLE.reader} for the application ${earlier.name}.` }),
-      "The approved change CHG0064502, implemented as written: Reader, one resource group, from the office, inside the change window."),
-    ticket({ id: "r7azrb02", ts: T(-200), table: "change_request", number: "CHG0064518", state: "Scheduled", caller: it, severity: "informational",
+      "The previous vendor onboarding, done the day before from the office: the Reader role definition, one resource group, the scope its request named."),
+    benign(azApp({ ...st, role: "Contributor", id: "r7azrb01b", ts: T(-640), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: backup, ip: OFFICE_EGRESS, severity: "low", mitre: "T1552", tactic: CRED,
+      description: `Azure Activity: listKeys on storage account ${st.name} in ${st.group} by the application ${backup.name} from the office egress.` }),
+      "The nightly backup job reads the account key before it copies the claims documents: its own application, the backup server behind the office egress, the same account every night."),
+    context({ id: "r7azrb02", ts: T(-200), table: "change_request", number: "CHG0064518", state: "Scheduled", caller: it, severity: "informational",
       shortDescription: `Reader on rg-claims-app for the vendor application ${vendor.name}`, eventType: "policy_modification",
       description: `ServiceNow change CHG0064518 (Scheduled): Reader on rg-claims-app for the vendor application ${vendor.name}.`,
       extra: changeFields({ requestedBy: it, group: "Service Desk", ci: "rg-claims-app", from: "2026-11-24T12:00:00Z", hours: 6, detail: `Assign the built-in role Reader on the resource group rg-claims-app to the vendor application ${vendor.name}. Read-only, one resource group.` }) }),
     entraSignIn({
       companyId: CX, id: "r7azrb03", ts: T(0), user: it, srcIp: atk, app: "Azure Portal", resource: "Windows Azure Service Management API", isInteractive: true, mfa: true,
-      userAgent: UA_EDGE, os: "Windows 10", browser: "Edge 141.0.0", riskLevel: "medium", riskEventTypes: ["unfamiliarFeatures"], severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
+      userAgent: UA_EDGE, os: "Windows 10", browser: "Edge 141.0.0", riskLevel: "medium", riskEventTypes: ["unfamiliarFeatures"], severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `Entra ID sign-in for ${it} to the Azure Portal from ${atk}, MFA satisfied, risk medium (unfamiliarFeatures).`,
     }),
     roleAssignment({ id: "r7azrb04", ts: T(6), ip: atk, caller: it, principalId: vendor.objectId, principalType: "ServicePrincipal", roleId: ROLE.owner, evidenceRole: "User Access Administrator", severity: "high", geo: AMS,
@@ -433,6 +439,12 @@ function rbacWiderThanTicket(): TelemetryEvent[] {
       description: `Entra ID service principal sign-in of ${vendor.name} to the Azure management API from ${atk}, the address the role assignment was written from.` }),
     azApp({ ...st, id: "r7azrb06", ts: T(15), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: vendor, ip: atk, geo: AMS, asOrg: "hosting provider", severity: "high", mitre: "T1552", tactic: CRED,
       description: `Azure Activity: listKeys on storage account ${st.name} in ${st.group} by the application ${vendor.name} from ${atk}. Reader does not allow listKeys, and the change names another resource group.` }),
+    azApp({ ...st, name: "stclaimsintake", id: "r7azrb06b", ts: T(16), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: vendor, ip: atk, geo: AMS, asOrg: "hosting provider", severity: "high", mitre: "T1552", tactic: CRED,
+      description: `Azure Activity: listKeys on storage account stclaimsintake in ${st.group} by the application ${vendor.name} from ${atk}.` }),
+    azApp({ ...st, name: "sthrdocuments", group: "rg-hr-data", id: "r7azrb06c", ts: T(16.5), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: vendor, ip: atk, geo: AMS, asOrg: "hosting provider", severity: "high", mitre: "T1552", tactic: CRED,
+      description: `Azure Activity: listKeys on storage account sthrdocuments in rg-hr-data by the application ${vendor.name} from ${atk}.` }),
+    azApp({ ...st, name: "stfinanceledger", group: "rg-finance-data", id: "r7azrb06d", ts: T(17), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: vendor, ip: atk, geo: AMS, asOrg: "hosting provider", severity: "high", mitre: "T1552", tactic: CRED,
+      description: `Azure Activity: listKeys on storage account stfinanceledger in rg-finance-data by the application ${vendor.name} from ${atk}.` }),
     roleAssignment({ id: "r7azrb07", ts: T(19), ip: atk, by: vendor, principalId: unknown, principalType: "ServicePrincipal", roleId: ROLE.userAccessAdmin, evidenceRole: "Owner", severity: "critical", geo: AMS,
       description: `Azure Activity: role assignment written at subscription scope by the application ${vendor.name} from ${atk}, role definition ${ROLE.userAccessAdmin} for the principal ${unknown}.` }),
     sentinel({
@@ -466,7 +478,7 @@ function rbacAccessAdmin(): TelemetryEvent[] {
     description: `Storage: GetBlob of curated/${name} on ${acct.name} by the application ${inv.name} from ${appIp} with an Entra token, allowed by role assignment ${selfGrant.slice(0, 8)}.`,
   });
   return withIncident([
-    ticket({ id: "r7azra00", ts: T(-2000), table: "change_request", number: "CHG0064610", state: "Implement", caller: lead, severity: "informational",
+    context({ id: "r7azra00", ts: T(-2000), table: "change_request", number: "CHG0064610", state: "Implement", caller: lead, severity: "informational",
       shortDescription: `Contributor on rg-dev-sandbox for the build application ${build.name}`, eventType: "policy_modification",
       description: `ServiceNow change CHG0064610 (Implement): Contributor on rg-dev-sandbox for the build application ${build.name}.`,
       extra: changeFields({ requestedBy: lead, group: "Platform Engineering", ci: "rg-dev-sandbox", from: "2026-11-24T12:00:00Z", hours: 4, detail: `Assign the built-in role Contributor on the resource group rg-dev-sandbox to the build application ${build.name}, so the new build agents can deploy test environments.` }) }),
@@ -506,20 +518,22 @@ interface Vm { host: string; ip: string; user: string; group: string; mi: App }
 const vmOf = (host: string, ip: string, user: string, group: string): Vm => ({ host, ip, user, group, mi: { name: host, objectId: guid(`mi:${host}`), appId: guid(`miapp:${host}`) } });
 const vmId = (v: Vm) => `/subscriptions/${SUB}/resourceGroups/${v.group}/providers/Microsoft.Compute/virtualMachines/${v.host}`;
 const IMDS = "169.254.169.254";
-const imdsUrl = (resource: string) => `http://${IMDS}/metadata/identity/oauth2/token?api-version=2018-02-01&resource=${resource}`;
+/** The token request to the instance metadata endpoint; the resource is a query value, so it is URL-encoded. */
+const imdsUrl = (resource: string) => `http://${IMDS}/metadata/identity/oauth2/token?api-version=2018-02-01&resource=${encodeURIComponent(resource)}`;
 
 /** A managed identity sign-in (Entra ManagedIdentitySignInLogs). Microsoft records no address for these. */
 function miSignIn(o: { id: string; ts: string; vm: Vm; resource: string; severity: Severity; description: string; mitre?: string; tactic?: string }): TelemetryEvent {
+  const correlation = guid(`misignin:${o.id}`);
   return {
     id: o.id, ts: o.ts, source: "o365", vendor: "Microsoft Entra ID", event_type: "auth_success", severity: o.severity,
     ...(o.mitre ? { mitre_technique: o.mitre } : {}), ...(o.tactic ? { mitre_tactic: o.tactic } : {}),
     authentication: { method: "managedIdentity", result: "success" },
-    description: o.description,
+    description: `${o.description} Correlation id ${correlation}.`,
     raw: {
       "azure.signinlogs.category": "ManagedIdentitySignInLogs",
       "azure.signinlogs.operationName": "Sign-in activity",
       "azure.signinlogs.resultType": "0",
-      "azure.signinlogs.correlation_id": guid(`misignin:${o.id}`),
+      "azure.signinlogs.correlation_id": correlation,
       "azure.signinlogs.service_principal_id": o.vm.mi.objectId,
       "azure.signinlogs.service_principal_name": o.vm.mi.name,
       "azure.signinlogs.app_id": o.vm.mi.appId,
@@ -552,7 +566,7 @@ function identityTokenOffHost(): TelemetryEvent[] {
       description: `On ${vm.host}, the IIS worker process w3wp.exe started curl.exe with a request to the instance metadata endpoint for a managed identity token, resource ${resource}.` }),
     netRow(vm, { id: `${id}n`, ts: T(min + 0.02), remoteIp: IMDS, remotePort: 80, application: "http", processName: "curl.exe", processPath: "C:\\Windows\\System32\\curl.exe", pid, parentName: "w3wp.exe", parentPid: 5128,
       bytesOut: 212, bytesIn: 2_240, severity: "medium", mitre: "T1552.005", tactic: CRED,
-      description: `curl.exe on ${vm.host} connected to ${IMDS} port 80, the instance metadata endpoint.` }),
+      description: `curl.exe (process ${pid}) on ${vm.host} connected to ${IMDS} port 80, the instance metadata endpoint.` }),
   ];
   const get = (id: string, min: number, name: string) => kv({ id, ts: T(min), op: "SecretGet", object: name, ip: atk, by: vm.mi, clientInfo: UA_PY, severity: "high", mitre: "T1555.006", tactic: CRED,
     description: `Key Vault: SecretGet of ${name} in ${vault.name} by the managed identity of ${vm.host} from ${atk}, client python-requests.` });
