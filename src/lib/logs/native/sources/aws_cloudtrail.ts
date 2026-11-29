@@ -337,10 +337,11 @@ const DENIED_MESSAGE_SOURCES = new Set(["iam.amazonaws.com", "sts.amazonaws.com"
  * The forms are the ones the tools build: the CLI's and botocore's user agent is the SDK name and version, ua/2.0,
  * os/<system>#<release>, md/arch#<machine>, lang/python#<version>, md/pyimpl#<implementation>, cfg/retry-mode#<mode>
  * (botocore useragent.py), and the CLI appends md/installer#, on Linux md/distrib#<id>.<major>, md/prompt# and
- * md/command#<service>.<operation> (awscli clidriver.py). The version sets are the ones the catalog's stories carry.
+ * md/command#<service>.<operation> (awscli clidriver.py). The first CLI build is the one of a published CloudTrail
+ * record (the get-secret-value sample of the Elastic AWS integration); the others are the ones the catalog's stories carry.
  */
 const CLI_BUILDS = [
-  { cli: "2.17.60", crt: "0.21.2", py: "3.11.4" }, { cli: "2.18.4", crt: "0.22.0", py: "3.12.6" }, { cli: "2.18.17", crt: "0.22.0", py: "3.12.6" },
+  { cli: "2.17.60", crt: "0.21.2", py: "3.12.6" }, { cli: "2.18.4", crt: "0.22.0", py: "3.12.6" }, { cli: "2.18.17", crt: "0.22.0", py: "3.12.6" },
 ];
 const LAPTOPS = [
   { os: "os/macos#23.6.0 md/arch#arm64", distrib: "" }, { os: "os/macos#24.0.0 md/arch#arm64", distrib: "" }, { os: "os/macos#22.6.0 md/arch#x86_64", distrib: "" },
