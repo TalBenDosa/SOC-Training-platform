@@ -1,0 +1,721 @@
+{
+  "use_case": "AI storyline on Google Cloud (Vertex AI): theft of a tuned model through the Model Registry and Cloud Storage",
+  "family": "ai-vertex-model-export",
+  "stories": [
+    "ai-vertex-impersonated-model-export",
+    "ai-vertex-notebook-key-artifact-read"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Vertex AI audit logging information",
+      "url": "https://cloud.google.com/vertex-ai/docs/general/audit-logging",
+      "publisher": "Google Cloud",
+      "used_for": "models.export is an Admin Activity operation; models.list and models.get are Data Access ADMIN_READ; endpoint predict calls are DATA_READ; service name aiplatform.googleapis.com"
+    },
+    {
+      "id": "S2",
+      "title": "google/cloud/aiplatform/v1/model_service.proto",
+      "url": "https://raw.githubusercontent.com/googleapis/googleapis/master/google/cloud/aiplatform/v1/model_service.proto",
+      "publisher": "Google (googleapis)",
+      "used_for": "package google.cloud.aiplatform.v1, service ModelService, rpc ExportModel / ListModels / GetModel; ExportModelRequest.OutputConfig (export_format_id, artifact_destination); export directory naming"
+    },
+    {
+      "id": "S3",
+      "title": "google/cloud/audit/audit_log.proto",
+      "url": "https://raw.githubusercontent.com/googleapis/googleapis/master/google/cloud/audit/audit_log.proto",
+      "publisher": "Google (googleapis)",
+      "used_for": "method_name is the API method name, in the form google.<package>.<Service>.<Method>"
+    },
+    {
+      "id": "S4",
+      "title": "Example logs for service accounts (IAM audit logging)",
+      "url": "https://cloud.google.com/iam/docs/audit-logging/examples-service-accounts",
+      "publisher": "Google Cloud",
+      "used_for": "GenerateAccessToken entry (iamcredentials.googleapis.com, data_access, resource service_account); serviceAccountDelegationInfo.firstPartyPrincipal on calls made with the token"
+    },
+    {
+      "id": "S5",
+      "title": "Cloud Audit Logs with Cloud Storage",
+      "url": "https://cloud.google.com/storage/docs/audit-logging",
+      "publisher": "Google Cloud",
+      "used_for": "object reads are DATA_READ, object changes DATA_WRITE; Data Access logs must be explicitly enabled"
+    },
+    {
+      "id": "S6",
+      "title": "Cloud Audit Logs overview",
+      "url": "https://cloud.google.com/logging/docs/audit",
+      "publisher": "Google Cloud",
+      "used_for": "Admin Activity logs are always written; Data Access logs are disabled by default except for BigQuery"
+    },
+    {
+      "id": "S7",
+      "title": "Vertex AI IAM permissions",
+      "url": "https://cloud.google.com/vertex-ai/docs/general/iam-permissions",
+      "publisher": "Google Cloud",
+      "used_for": "permission names aiplatform.models.export, aiplatform.models.list, aiplatform.models.get"
+    },
+    {
+      "id": "S8",
+      "title": "Export AutoML tabular models (Vertex AI)",
+      "url": "https://cloud.google.com/vertex-ai/docs/export/export-model-tabular",
+      "publisher": "Google Cloud",
+      "used_for": "request body outputConfig.exportFormatId tf-saved-model and artifactDestination.outputUriPrefix; exported path model-<model-id>/tf-saved-model/<export-timestamp>/ with environment.json"
+    },
+    {
+      "id": "S9",
+      "title": "Using the SavedModel format",
+      "url": "https://www.tensorflow.org/guide/saved_model",
+      "publisher": "TensorFlow",
+      "used_for": "file names saved_model.pb, variables/variables.data-00000-of-00001, variables/variables.index"
+    },
+    {
+      "id": "S10",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique for the object reads"
+    },
+    {
+      "id": "S11",
+      "title": "T1548.005 Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access",
+      "url": "https://attack.mitre.org/techniques/T1548/005/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "account impersonation through the Token Creator role in GCP is the technique's own example"
+    },
+    {
+      "id": "S12",
+      "title": "google/cloud/aiplatform/v1/model.proto",
+      "url": "https://raw.githubusercontent.com/googleapis/googleapis/master/google/cloud/aiplatform/v1/model.proto",
+      "publisher": "Google (googleapis)",
+      "used_for": "Model.artifact_uri: the path to the directory containing the model artifact (why GetModel precedes the bucket reads)"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7vx01",
+      "step": "0a benign look-alike: token from the office",
+      "source": "gcp_audit",
+      "operation": "GenerateAccessToken",
+      "doc": "S4",
+      "locator": "example entry: methodName GenerateAccessToken, serviceName iamcredentials.googleapis.com, logName data_access",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "request.@type",
+        "resource.labels.email_id"
+      ]
+    },
+    {
+      "event_id": "r7vx02",
+      "step": "0b benign look-alike: weekly export",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ExportModel",
+      "doc": "S1",
+      "locator": "Admin Activity: models.export; S2 rpc ExportModel; S3 method_name form; S8 request body",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "request.outputConfig"
+      ]
+    },
+    {
+      "event_id": "r7vx03",
+      "step": "1 sign-in from outside",
+      "source": "okta",
+      "operation": "user.session.start",
+      "doc": "card idp-okta.md",
+      "locator": "Okta System Log sign-in event",
+      "fields_checked": [
+        "actor.alternateId",
+        "client.ipAddress",
+        "outcome",
+        "securityContext.asOrg"
+      ]
+    },
+    {
+      "event_id": "r7vx04",
+      "step": "2 token for the pipeline account",
+      "source": "gcp_audit",
+      "operation": "GenerateAccessToken",
+      "doc": "S4",
+      "locator": "example entry; S11 Token Creator impersonation",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "request.@type",
+        "resource.labels.email_id"
+      ]
+    },
+    {
+      "event_id": "r7vx05",
+      "step": "3 registry listed",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ListModels",
+      "doc": "S1",
+      "locator": "Data Access (ADMIN_READ): models.list; S7 aiplatform.models.list",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "r7vx06",
+      "step": "4 model exported",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ExportModel",
+      "doc": "S1",
+      "locator": "Admin Activity: models.export; S7 aiplatform.models.export; S8 request body",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo",
+        "request.outputConfig"
+      ]
+    },
+    {
+      "event_id": "r7vx07",
+      "step": "5 export directory listed",
+      "source": "gcp_audit",
+      "operation": "storage.objects.list",
+      "doc": "S5",
+      "locator": "Data Access audit logs; card cloud-gcp-audit.md",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo",
+        "numResponseItems",
+        "resource.labels.bucket_name"
+      ]
+    },
+    {
+      "event_id": "r7vx08",
+      "step": "6 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ: operations that read user-provided data; S9 saved_model.pb",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo"
+      ]
+    },
+    {
+      "event_id": "r7vx09",
+      "step": "7 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ; S9 variables.data-00000-of-00001",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo"
+      ]
+    },
+    {
+      "event_id": "r7vx10",
+      "step": "8 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ; S8 environment.json",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo"
+      ]
+    },
+    {
+      "event_id": "r7vx11",
+      "step": "9 file deleted",
+      "source": "gcp_audit",
+      "operation": "storage.objects.delete",
+      "doc": "S5",
+      "locator": "DATA_WRITE: operations that modify user-provided data",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountDelegationInfo"
+      ]
+    },
+    {
+      "event_id": "r7vn01",
+      "step": "0 benign look-alike: evaluation step reads the model",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status"
+      ]
+    },
+    {
+      "event_id": "r7vn02",
+      "step": "1 key used from outside, registry listed",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ListModels",
+      "doc": "S1",
+      "locator": "Data Access (ADMIN_READ): models.list",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "r7vn03",
+      "step": "2 export denied",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ExportModel",
+      "doc": "S1",
+      "locator": "Admin Activity: models.export; card GC6 denied call with status.code 7",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName",
+        "status.code",
+        "status.message",
+        "authorizationInfo.granted"
+      ]
+    },
+    {
+      "event_id": "r7vn04",
+      "step": "3 export denied",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.ExportModel",
+      "doc": "S1",
+      "locator": "as r7vn03",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName",
+        "status.code",
+        "status.message",
+        "authorizationInfo.granted"
+      ]
+    },
+    {
+      "event_id": "r7vn05",
+      "step": "4 model description read",
+      "source": "gcp_audit",
+      "operation": "google.cloud.aiplatform.v1.ModelService.GetModel",
+      "doc": "S1",
+      "locator": "Data Access (ADMIN_READ): models.get; S12 Model.artifact_uri",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName"
+      ]
+    },
+    {
+      "event_id": "r7vn06",
+      "step": "5 artifact bucket listed",
+      "source": "gcp_audit",
+      "operation": "storage.objects.list",
+      "doc": "S5",
+      "locator": "Data Access audit logs",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "r7vn07",
+      "step": "6 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ; S9 saved_model.pb",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName"
+      ]
+    },
+    {
+      "event_id": "r7vn08",
+      "step": "7 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ; S9 variables.data-00000-of-00001",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName"
+      ]
+    },
+    {
+      "event_id": "r7vn09",
+      "step": "8 file read",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "DATA_READ; S9 variables.index",
+      "fields_checked": [
+        "logName",
+        "protoPayload.serviceName",
+        "protoPayload.methodName",
+        "protoPayload.resourceName",
+        "authenticationInfo.principalEmail",
+        "authorizationInfo.permission",
+        "authorizationInfo.permissionType",
+        "requestMetadata.callerIp",
+        "requestMetadata.callerSuppliedUserAgent",
+        "status",
+        "authenticationInfo.serviceAccountKeyName"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7vx03, r7vn02",
+      "source": "S4"
+    },
+    {
+      "id": "T1548.005",
+      "name": "Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access",
+      "tactic": "Privilege Escalation",
+      "row": "r7vx04",
+      "source": "S11"
+    },
+    {
+      "id": "T1526",
+      "name": "Cloud Service Discovery",
+      "tactic": "Discovery",
+      "row": "r7vx05, r7vn05",
+      "source": "S1"
+    },
+    {
+      "id": "T1213",
+      "name": "Data from Information Repositories",
+      "tactic": "Collection",
+      "row": "r7vx06, r7vn03, r7vn04",
+      "source": "S1"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7vx07, r7vn06",
+      "source": "S5"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7vx08, r7vx09, r7vx10, r7vn07, r7vn08, r7vn09",
+      "source": "S10"
+    },
+    {
+      "id": "T1070",
+      "name": "Indicator Removal",
+      "tactic": "Stealth",
+      "row": "r7vx11",
+      "source": "S5"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "delegation info: the engineer behind the pipeline account",
+      "rows": [
+        "r7vx05",
+        "r7vx06",
+        "r7vx07",
+        "r7vx08",
+        "r7vx09",
+        "r7vx10",
+        "r7vx11"
+      ]
+    },
+    {
+      "value_kind": "engineer's address as principal / actor",
+      "rows": [
+        "r7vx01",
+        "r7vx03",
+        "r7vx04"
+      ]
+    },
+    {
+      "value_kind": "outside address (team)",
+      "rows": [
+        "r7vx03",
+        "r7vx04",
+        "r7vx05",
+        "r7vx06",
+        "r7vx07",
+        "r7vx08",
+        "r7vx09",
+        "r7vx10",
+        "r7vx11"
+      ]
+    },
+    {
+      "value_kind": "model resource name 4471829305561022464",
+      "rows": [
+        "r7vx02",
+        "r7vx06",
+        "r7vx08",
+        "r7vx09",
+        "r7vx10",
+        "r7vx11"
+      ]
+    },
+    {
+      "value_kind": "bucket rs-ml-staging (export destination, then object rows)",
+      "rows": [
+        "r7vx06",
+        "r7vx07",
+        "r7vx08",
+        "r7vx09",
+        "r7vx10",
+        "r7vx11"
+      ]
+    },
+    {
+      "value_kind": "service account vertex-pipeline",
+      "rows": [
+        "r7vx01",
+        "r7vx02",
+        "r7vx04",
+        "r7vx05",
+        "r7vx06"
+      ]
+    },
+    {
+      "value_kind": "service account key name (solo)",
+      "rows": [
+        "r7vn02",
+        "r7vn03",
+        "r7vn04",
+        "r7vn05",
+        "r7vn06",
+        "r7vn07",
+        "r7vn08",
+        "r7vn09"
+      ]
+    },
+    {
+      "value_kind": "model 7730164925048119296 (solo)",
+      "rows": [
+        "r7vn03",
+        "r7vn05"
+      ]
+    },
+    {
+      "value_kind": "bucket rs-vertex-pipeline-root (solo)",
+      "rows": [
+        "r7vn01",
+        "r7vn06",
+        "r7vn07",
+        "r7vn08",
+        "r7vn09"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "everything except the export, under default logging",
+      "why": "Data Access audit logs are disabled by default except for BigQuery; the story states IAM, Vertex AI ADMIN_READ and Cloud Storage data access as enabled",
+      "source": "S6"
+    },
+    {
+      "step": "online prediction calls against an endpoint",
+      "why": "DATA_READ on Vertex AI, only with Data Access logging enabled; not part of the story",
+      "source": "S1"
+    },
+    {
+      "step": "content of the files read and the GetModel response (the artifact path)",
+      "why": "audit entries record the call, not the object data or this response",
+      "source": "S5"
+    },
+    {
+      "step": "how the engineer's session or the notebook key was obtained",
+      "why": "no cloud record of a credential being copied",
+      "source": "S4"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "the literal methodName strings google.cloud.aiplatform.v1.ModelService.ExportModel / ListModels / GetModel",
+      "why": "no vendor page read in this run shows a Vertex AI audit entry; Google's Vertex page lists the operations as models.export, models.list, models.get",
+      "handled": "built from two Google sources: the service definition (package, service and rpc names) and the AuditLog definition, which says methodName is the API method name in that form; flagged"
+    },
+    {
+      "item": "casing of the request body inside the audit entry (outputConfig.artifactDestination.outputUriPrefix)",
+      "why": "the REST request body is camelCase; whether the audit entry prints camelCase or the proto's snake_case was not shown in a source",
+      "handled": "authored as the REST body is documented; flagged"
+    },
+    {
+      "item": "a denied ExportModel in the Admin Activity log with status code 7",
+      "why": "the repo's schema card documents this shape (sample GC6) for another service; not read for Vertex AI",
+      "handled": "kept in the solo twin only, following the card"
+    },
+    {
+      "item": "user agent strings of the Vertex AI and Cloud Storage Python clients",
+      "why": "written in the shape of Google client user agents; exact version tokens not read in a source",
+      "handled": "kept as free-form caller-supplied text; no claim rests on them"
+    },
+    {
+      "item": "MITRE ATLAS technique for model theft",
+      "why": "atlas.mitre.org is script-rendered and returned no content",
+      "handled": "not cited; rows carry ATT&CK ids from the repo library only"
+    }
+  ]
+}

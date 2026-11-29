@@ -21,14 +21,22 @@
  *       - solo  ai-aml-datastore-manual-retrain  an engineer who is leaving adds a datastore, registers a data
  *               version from it, runs the training job by hand and registers the model, all from the office.
  *
+ *  family ai-vertex-model-export  a tuned model taken out of Vertex AI on Google Cloud.
+ *       - team  ai-vertex-impersonated-model-export   an engineer's session from outside impersonates the ML pipeline
+ *               service account, exports a model from the Model Registry to a staging bucket, reads the exported
+ *               files and deletes them. The pipeline account is the principal; the person is in the delegation info.
+ *       - solo  ai-vertex-notebook-key-artifact-read  a notebook service account's key, used from outside, is denied
+ *               the export twice, then reads the same model's files from the pipeline's artifact bucket.
+ *
  * Effects only: operation names, callers, addresses, sizes and results. No prompt text and no key value appears.
  * Amazon Bedrock model invocation logs are not used (no native module): InvokeModel and
  * InvokeModelWithResponseStream are CloudTrail management events, which carry every pivot these stories need.
  */
-import type { TelemetryEvent } from "@/lib/sim/types";
+import type { Severity, TelemetryEvent } from "@/lib/sim/types";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import { azureActivity, azureOpenAiRequest, defenderAiAlert, type AzureAiResource, type GeoLite } from "@/lib/sim/emitters/azureAi";
 import { entraSignIn } from "@/lib/sim/emitters/entra";
+import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import type { AiStoryDef } from "./wave2";
 import { CX, DEV, OFFICE_EGRESS, SUB, authoredFor, azureOp, benign, sentinel, ticket, withIncident } from "./wave4-shared";
 
@@ -297,6 +305,151 @@ function amlDatastoreManualRetrain(): TelemetryEvent[] {
   ], "inc:r7:aml-manual-retrain");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// family ai-vertex-model-export (Google Cloud, rocketstack)
+// ══════════════════════════════════════════════════════════════════════════════
+const GCP_CO = "rocketstack";
+const PROJ = "rocketstack-platform-prod";
+const GCP_OFFICE = "198.51.100.220";
+const gsa = (name: string) => `${name}@${PROJ}.iam.gserviceaccount.com`;
+const UA_GCLOUD = (cmd: string, inv: string) =>
+  `google-cloud-sdk gcloud/501.0.0 command/gcloud.${cmd} invocation-id/${inv} environment/None environment-version/None client-os/LINUX interactive/True from-script/False python/3.12.4,gzip(gfe)`;
+const UA_VERTEX_PY = "model-builder/1.71.1 grpc-python/1.66.2 gl-python/3.12.4 gax/2.21.0 gapic/1.71.1,gzip(gfe)";
+const UA_GCS_PY = "gcloud-python/2.18.2 gl-python/3.12.4 gccl/2.18.2,gzip(gfe)";
+
+/**
+ * One Cloud Audit Logs entry, authored through the gcp.audit.* inputs the gcp_audit module renders. A minimal local
+ * copy of the helper in cloud-stories/round6-gcp.ts (file-local there), with the delegation chain added.
+ */
+function g(o: {
+  id: string; ts: string; principal: string; ip: string; service: string; method: string; resource: string; resourceType?: string;
+  permission: string; log?: "activity" | "data_access"; granted?: boolean; ua: string; items?: number; keyName?: string;
+  /** The identity that created the short-lived credentials the call was made with (serviceAccountDelegationInfo). */
+  delegatedBy?: string; /** The bucket location a Cloud Storage entry prints. */ region?: string; extra?: Record<string, string | number>; severity: Severity; mitre?: string; tactic?: string; description: string; detect?: boolean;
+}): TelemetryEvent {
+  return {
+    id: o.id, ts: o.ts, source: "cloud_gcp", vendor: "GCP Cloud Audit Logs", event_type: "cloud_api_call", severity: o.severity,
+    ...(!o.principal.endsWith(".gserviceaccount.com") ? { user_email: o.principal } : {}),
+    src_ip: o.ip, ...(o.mitre ? { mitre_technique: o.mitre } : {}), ...(o.tactic ? { mitre_tactic: o.tactic } : {}),
+    ...(o.detect ? { is_detection: true } : {}),
+    description: o.description,
+    raw: {
+      "gcp.audit.type": "type.googleapis.com/google.cloud.audit.AuditLog",
+      "gcp.audit.log_name": `projects/${PROJ}/logs/cloudaudit.googleapis.com%2F${o.log ?? "activity"}`,
+      "gcp.audit.service_name": o.service,
+      "gcp.audit.method_name": o.method,
+      "gcp.audit.resource_name": o.resource,
+      ...(o.resourceType ? { "gcp.audit.resource_type": o.resourceType } : {}),
+      "gcp.audit.authentication_info.principal_email": o.principal,
+      ...(o.keyName ? { "gcp.audit.authentication_info.service_account_key_name": o.keyName } : {}),
+      ...(o.delegatedBy ? { "gcp.audit.authentication_info.service_account_delegation": o.delegatedBy } : {}),
+      "gcp.audit.request_metadata.caller_ip": o.ip,
+      "gcp.audit.request_metadata.caller_supplied_user_agent": o.ua,
+      "gcp.audit.authorization_info.permission": o.permission,
+      "gcp.audit.authorization_info.granted": o.granted === false ? "false" : "true",
+      ...(o.items !== undefined ? { "gcp.audit.num_response_items": String(o.items) } : {}),
+      "gcp.project.id": PROJ,
+      ...(o.region && o.service === "storage.googleapis.com" ? { "cloud.region": o.region } : {}),
+      ...(o.extra ?? {}),
+    },
+  };
+}
+const AIP = "aiplatform.googleapis.com";
+const MODEL_SVC = "google.cloud.aiplatform.v1.ModelService";
+/** The request body of a model export: the format and the Cloud Storage prefix the files are written under. */
+const exportTo = (prefix: string) => ({
+  "gcp.audit.request.outputConfig.exportFormatId": "tf-saved-model",
+  "gcp.audit.request.outputConfig.artifactDestination.outputUriPrefix": prefix,
+});
+
+function vertexImpersonatedModelExport(): TelemetryEvent[] {
+  const T = at("2026-11-27T21:30:00Z");
+  const eng = "j.lee@rocketstack.io";
+  const pipe = gsa("vertex-pipeline");
+  const atk = "203.0.113.231";
+  const CI = "192.0.2.139";              // the CI runners' NAT address (benign rows only)
+  const model = `projects/${PROJ}/locations/europe-west4/models/4471829305561022464`;
+  const staging = "projects/_/buckets/rs-ml-staging";
+  // Vertex AI names the export directory after the model, the format and the time of the export call.
+  const dir = `exports/model-4471829305561022464/tf-saved-model/${T(9.2).replace(/\.\d{3}Z$/, ".480213Z")}`;
+  const sa = `projects/-/serviceAccounts/${pipe}`;
+  /** A call made as the pipeline account with a token the engineer's session created. */
+  const asPipe = (o: Omit<Parameters<typeof g>[0], "principal" | "ip" | "delegatedBy" | "ua"> & { ua?: string }) => g({ ua: UA_GCS_PY, region: "europe-west4", ...o, principal: pipe, ip: atk, delegatedBy: eng });
+  const read = (id: string, min: number, file: string) => asPipe({ id, ts: T(min), service: "storage.googleapis.com", method: "storage.objects.get", resource: `${staging}/objects/${dir}/${file}`, resourceType: "gcs_bucket", log: "data_access",
+    permission: "storage.objects.get", severity: "high", mitre: "T1530", tactic: "Collection",
+    description: `vertex-pipeline, on a token created by ${eng}, read ${file} of the exported model from rs-ml-staging from ${atk}.` });
+  return withIncident([
+    benign(g({ id: "r7vx01", ts: T(-4_350), principal: eng, ip: GCP_OFFICE, service: "iamcredentials.googleapis.com", method: "GenerateAccessToken", resource: sa, resourceType: "service_account", log: "data_access",
+      permission: "iam.serviceAccounts.getAccessToken", ua: UA_GCLOUD("ai.custom-jobs.describe", "4e19c7a2"), severity: "low",
+      description: `GenerateAccessToken: ${eng} created an access token for the service account vertex-pipeline from the office.` }),
+      "The engineer holds the Token Creator role on the pipeline account to debug pipeline runs, and did so from the office on a working afternoon. Nothing was exported afterwards."),
+    benign(g({ id: "r7vx02", ts: T(-2_815), principal: pipe, ip: CI, service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
+      permission: "aiplatform.models.export", ua: UA_VERTEX_PY, severity: "low", extra: exportTo("gs://rs-ml-release/claims-router/"),
+      description: "vertex-pipeline exported the model 4471829305561022464 to gs://rs-ml-release/claims-router/ from the CI runners' address, with no delegation." }),
+      "The weekly release step: the pipeline account itself, from the CI runners, exporting to the release bucket the edge team deploys from."),
+
+    oktaSignIn({ companyId: GCP_CO, id: "r7vx03", ts: T(0), user: eng, srcIp: atk, mfaUsed: true, factor: "OKTA_VERIFY_PUSH", asn: 9009, asOrg: "M247 Europe SRL", os: "Linux", browser: "CHROME",
+      severity: "medium", mitre: "T1078.004", tactic: "Initial Access", description: `Okta sign-in for ${eng} from ${atk} (AS9009, a hosting provider) with an Okta Verify push approved.` }),
+    g({ id: "r7vx04", ts: T(5), principal: eng, ip: atk, service: "iamcredentials.googleapis.com", method: "GenerateAccessToken", resource: sa, resourceType: "service_account", log: "data_access",
+      permission: "iam.serviceAccounts.getAccessToken", ua: UA_GCLOUD("auth.print-access-token", "b7d02e61"), severity: "medium", mitre: "T1548.005", tactic: "Privilege Escalation",
+      description: `GenerateAccessToken: ${eng} created an access token for the service account vertex-pipeline from ${atk}.` }),
+    asPipe({ id: "r7vx05", ts: T(6), service: AIP, method: `${MODEL_SVC}.ListModels`, resource: `projects/${PROJ}/locations/europe-west4`, resourceType: "audited_resource", log: "data_access",
+      permission: "aiplatform.models.list", ua: UA_VERTEX_PY, items: 9, severity: "low", mitre: "T1526", tactic: "Discovery",
+      description: `vertex-pipeline, on a token created by ${eng}, listed the models of the Vertex AI Model Registry in europe-west4 from ${atk}: 9 models.` }),
+    asPipe({ id: "r7vx06", detect: true, ts: T(9), service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
+      permission: "aiplatform.models.export", ua: UA_VERTEX_PY, severity: "high", mitre: "T1213", tactic: "Collection", extra: exportTo("gs://rs-ml-staging/exports/"),
+      description: `vertex-pipeline, on a token created by ${eng}, exported the model 4471829305561022464 to gs://rs-ml-staging/exports/ from ${atk}. The pipeline's own exports go to rs-ml-release from the CI runners.` }),
+    asPipe({ id: "r7vx07", ts: T(14), service: "storage.googleapis.com", method: "storage.objects.list", resource: staging, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.list", items: 4, severity: "medium", mitre: "T1619", tactic: "Discovery",
+      description: `vertex-pipeline, on a token created by ${eng}, listed rs-ml-staging from ${atk}: 4 objects under the new export directory.` }),
+    read("r7vx08", 14.5, "saved_model.pb"),
+    read("r7vx09", 14.8, "variables/variables.data-00000-of-00001"),
+    read("r7vx10", 15, "environment.json"),
+    asPipe({ id: "r7vx11", ts: T(19), service: "storage.googleapis.com", method: "storage.objects.delete", resource: `${staging}/objects/${dir}/saved_model.pb`, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.delete", severity: "medium", mitre: "T1070", tactic: "Stealth",
+      description: `vertex-pipeline, on a token created by ${eng}, deleted saved_model.pb of the export from rs-ml-staging from ${atk}, after reading it.` }),
+  ], "inc:r7:vertex-export");
+}
+
+function vertexNotebookKeyArtifactRead(): TelemetryEvent[] {
+  const T = at("2026-11-28T03:15:00Z");
+  const nb = gsa("nb-research"), evalSa = gsa("vertex-eval");
+  const atk = "198.51.100.238";
+  const RUNNERS = "198.51.100.221";      // the evaluation runners' NAT address (benign row only)
+  const key = `//iam.googleapis.com/projects/${PROJ}/serviceAccounts/${nb}/keys/6b2f0e91c4a7d358e1f09a26c7d40b53a8e1f6c2`;
+  const loc = `projects/${PROJ}/locations/europe-west1`;
+  const m1 = `${loc}/models/7730164925048119296`, m2 = `${loc}/models/2218506377394302976`;
+  const root = "projects/_/buckets/rs-vertex-pipeline-root";
+  const dir = "runs/fraud-scorer/2026-11-21/model";
+  const out = (o: Omit<Parameters<typeof g>[0], "principal" | "ip" | "keyName" | "ua"> & { ua?: string }) => g({ ua: UA_GCS_PY, region: "europe-west1", ...o, principal: nb, ip: atk, keyName: key });
+  const denied = (id: string, min: number, model: string, name: string, detect = false) => out({ id, ts: T(min), detect, service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
+    permission: "aiplatform.models.export", granted: false, ua: UA_VERTEX_PY, severity: "medium", mitre: "T1213", tactic: "Collection", extra: exportTo("gs://rs-vertex-pipeline-root/tmp/"),
+    description: `nb-research, with its user-managed key, was denied the export of the model ${name} from ${atk}: it lacks aiplatform.models.export.` });
+  const read = (id: string, min: number, file: string) => out({ id, ts: T(min), service: "storage.googleapis.com", method: "storage.objects.get", resource: `${root}/objects/${dir}/${file}`, resourceType: "gcs_bucket", log: "data_access",
+    permission: "storage.objects.get", severity: "high", mitre: "T1530", tactic: "Collection",
+    description: `nb-research read ${dir}/${file} from rs-vertex-pipeline-root from ${atk}: the training pipeline's own copy of the fraud-scorer model.` });
+  return withIncident([
+    benign(g({ id: "r7vn01", ts: T(-9_480), principal: evalSa, ip: RUNNERS, service: "storage.googleapis.com", method: "storage.objects.get", resource: `${root}/objects/${dir}/saved_model.pb`, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.get", ua: UA_GCS_PY, region: "europe-west1", severity: "informational",
+      description: `vertex-eval read ${dir}/saved_model.pb from rs-vertex-pipeline-root from the evaluation runners' address.` }),
+      "The evaluation step of the training pipeline loading the model it has just trained: the pipeline's own account, from its runners, on the day of the run."),
+    out({ id: "r7vn02", ts: T(0), service: AIP, method: `${MODEL_SVC}.ListModels`, resource: loc, resourceType: "audited_resource", log: "data_access",
+      permission: "aiplatform.models.list", ua: UA_VERTEX_PY, items: 9, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
+      description: `nb-research, with its user-managed key, listed the Vertex AI models in europe-west1 from ${atk}. The account runs the research notebooks and has only been used from Google's own addresses.` }),
+    denied("r7vn03", 1, m1, "7730164925048119296", true),
+    denied("r7vn04", 1.3, m2, "2218506377394302976"),
+    out({ id: "r7vn05", ts: T(3), service: AIP, method: `${MODEL_SVC}.GetModel`, resource: m1, resourceType: "audited_resource", log: "data_access",
+      permission: "aiplatform.models.get", ua: UA_VERTEX_PY, severity: "low", mitre: "T1526", tactic: "Discovery",
+      description: `nb-research read the description of the model 7730164925048119296 from ${atk}. A model's description names the Cloud Storage path its files were uploaded from.` }),
+    out({ id: "r7vn06", ts: T(4), service: "storage.googleapis.com", method: "storage.objects.list", resource: root, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.list", items: 4, severity: "medium", mitre: "T1619", tactic: "Discovery",
+      description: `nb-research listed rs-vertex-pipeline-root from ${atk}: 4 objects under ${dir}.` }),
+    read("r7vn07", 4.4, "saved_model.pb"),
+    read("r7vn08", 4.7, "variables/variables.data-00000-of-00001"),
+    read("r7vn09", 5, "variables/variables.index"),
+  ], "inc:r7:vertex-artifact-read");
+}
+
 export const AI_ROUND7_STORIES: AiStoryDef[] = [
   { id: "ai-bedrock-api-key-outside-use", title: "Bedrock API Key of a Proof of Concept Used from Outside Until the Model Quota Throttles",
     complexity: "advanced", family: "ai-model-api-abuse", mode: "team", companies: AWS_SHOPS, seat: "developer", officeEgress: OFFICE_EGRESS, events: authoredFor("rocketstack", bedrockApiKeyOutsideUse()) },
@@ -306,4 +459,8 @@ export const AI_ROUND7_STORIES: AiStoryDef[] = [
     complexity: "advanced", family: "ai-training-data-poisoning-azure", mode: "team", companies: AZURE_SHOPS, seat: "it", officeEgress: OFFICE_EGRESS, events: amlDataVersionOutside() },
   { id: "ai-aml-datastore-manual-retrain", title: "Departing Engineer Adds a Datastore, Registers a Data Version and a Model by Hand, Then Removes the Datastore",
     complexity: "core", family: "ai-training-data-poisoning-azure", mode: "solo", companies: ["nexacorp"], seat: "it", officeEgress: OFFICE_EGRESS, events: amlDatastoreManualRetrain() },
+  { id: "ai-vertex-impersonated-model-export", title: "Pipeline Service Account Impersonated from Outside Exports a Tuned Vertex AI Model and Reads the Files",
+    complexity: "core", family: "ai-vertex-model-export", mode: "team", companies: [GCP_CO], events: vertexImpersonatedModelExport() },
+  { id: "ai-vertex-notebook-key-artifact-read", title: "Notebook Service Account Key Denied a Model Export, Then Reads the Model Files from the Pipeline Bucket",
+    complexity: "core", family: "ai-vertex-model-export", mode: "solo", companies: [GCP_CO], events: vertexNotebookKeyArtifactRead() },
 ];
