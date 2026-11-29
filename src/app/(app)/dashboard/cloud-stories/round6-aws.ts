@@ -154,14 +154,14 @@ function ssoDeviceCodeTeam(): TelemetryEvent[] {
   const backdoor = "ops-metrics-readonly";
   const bd = { actorType: "AssumedRole" as const, actorName: backdoor, sessionIssuerName: backdoor, arn: `arn:aws:sts::${ACCT}:assumed-role/${backdoor}/metrics-sync`, accessKeyId: "ASIAK3NV7TP4MEXAMPLE", srcIp: outsideIp, userAgent: BOTO };
   return withIncident([
-    ticket({ id: "r6ae00", ts: T(-180), table: "change_request", number: "CHG0063118", state: "Implement", caller: admin.user, severity: "informational",
+    benign(ticket({ id: "r6ae00", ts: T(-180), table: "change_request", number: "CHG0063118", state: "Implement", caller: admin.user, severity: "informational",
       shortDescription: "Cross-account audit role for the external assessor (account 391857264013), read-only, 14 days", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063118 (Implement): a read-only role the external assessor's account 391857264013 may assume for 14 days." }),
+      description: "ServiceNow change CHG0063118 (Implement): a read-only role the external assessor's account 391857264013 may assume for 14 days." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...sso(role, admin.user, "ASIAH8RVN3C6TEXAMPLE", req({ roleName: "assessor-readonly", policyDocument: `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::391857264013:root"},"Action":"sts:AssumeRole","Condition":{"StringEquals":{"sts:ExternalId":"chg0063118"}}}]}` })),
       id: "r6ae01", ts: T(-170), eventName: "UpdateAssumeRolePolicy", eventSource: "iam.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "medium",
       description: "CloudTrail UpdateAssumeRolePolicy on assessor-readonly by the AdministratorAccess Identity Center session from the office, trusting account 391857264013 with an external id.",
-    }), "The approved assessor role (CHG0063118): set from the office console, trusting the assessor's account named in the change, with an external id and read-only permissions."),
+    }), "The approved assessor role: set from the office console, trusting the assessor's account named in the change, with an external id and read-only permissions."),
 
     web(admin, {
       id: "r6ae02", ts: T(0), url: `https://${lure}/aws/admin-recertify`, domain: lure, dstIp: "192.0.2.104", category: "newly-registered-domain",
@@ -220,15 +220,15 @@ function lambdaUrlSolo(): TelemetryEvent[] {
   const fnS = { actorType: "AssumedRole" as const, actorName: exec, sessionIssuerName: exec, arn: `arn:aws:sts::${ACCT}:assumed-role/${exec}/${fn}`, accessKeyId: "ASIAD9VL2QW6NEXAMPLE", srcIp: "198.51.100.54",
     userAgent: "Boto3/1.34.145 md/Botocore#1.34.145 ua/2.0 os/linux#5.10.227 md/arch#x86_64 lang/python#3.12.7 exec-env/AWS_Lambda_python3.12" };
   return withIncident([
-    ticket({ id: "r6al00", ts: T(-300), table: "change_request", number: "CHG0063402", state: "Closed Complete", caller: "t.harris@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r6al00", ts: T(-300), table: "change_request", number: "CHG0063402", state: "Closed Complete", caller: "t.harris@nexacorp.com", severity: "informational",
       shortDescription: "Public webhook receiver for the payment provider (Lambda function URL, signature checked in code)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063402 (Closed Complete): payment-webhook-receiver exposed through a Lambda function URL; the code validates the provider's signature." }),
+      description: "ServiceNow change CHG0063402 (Closed Complete): payment-webhook-receiver exposed through a Lambda function URL; the code validates the provider's signature." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       id: "r6al01", ts: T(-290), eventName: "CreateFunctionUrlConfig", eventSource: "lambda.amazonaws.com", srcIp: "10.20.4.11", actorType: "AssumedRole", actorName: "terraform-apply", sessionIssuerName: "terraform-apply",
       arn: `arn:aws:sts::${ACCT}:assumed-role/terraform-apply/pipeline-8812`, accessKeyId: "ASIAF2KM8VR4ZEXAMPLE", userAgent: "APN/1.0 HashiCorp/1.0 Terraform/1.9.8", severity: "low",
       extra: req({ functionName: "payment-webhook-receiver", authType: "NONE" }),
       description: "CloudTrail CreateFunctionUrlConfig for payment-webhook-receiver with AuthType NONE by the terraform-apply role from inside the VPC.",
-    }), "The approved webhook receiver (CHG0063402): deployed by the Terraform pipeline role from inside the VPC; a payment provider cannot sign in to AWS, so the URL is public by design and the code checks the signature."),
+    }), "The approved webhook receiver: deployed by the Terraform pipeline role from inside the VPC; a payment provider cannot sign in to AWS, so the URL is public by design and the code checks the signature."),
 
     ct({ ...a, id: "r6al02", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the ci-deployer access key from ${atk}, Boto3. The key is used only by the build system, from the VPC.` }),
@@ -371,15 +371,15 @@ function secretsTeam(): TelemetryEvent[] {
   const ids = ["prod/payments/psp-api-key", "prod/payments/settlement-sftp", "prod/crm/salesforce-integration", "prod/ledger/db-master", "prod/kafka/sasl-admin", "prod/hr/payroll-export"];
   const glass = { actorType: "IAMUser" as const, actorName: "kafka-ops-breakglass", arn: `arn:aws:iam::${ACCT}:user/kafka-ops-breakglass`, srcIp: reuse, userAgent: CONSOLE };
   return withIncident([
-    ticket({ id: "r6at00", ts: T(-1200), table: "change_request", number: "CHG0063577", state: "Implement", caller: "l.ferreira@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r6at00", ts: T(-1200), table: "change_request", number: "CHG0063577", state: "Implement", caller: "l.ferreira@nexacorp.com", severity: "informational",
       shortDescription: "Quarterly secret rotation: list and rotate every prod/payments secret (rotation Lambda + verification)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063577 (Implement): quarterly rotation of the prod/payments secrets." }),
+      description: "ServiceNow change CHG0063577 (Implement): quarterly rotation of the prod/payments secrets." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       id: "r6at01", ts: T(-1180), eventName: "BatchGetSecretValue", eventSource: "secretsmanager.amazonaws.com", srcIp: "10.20.4.40", userAgent: "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#5.10.227 exec-env/AWS_Lambda_python3.12",
       actorType: "AssumedRole", actorName: "secret-rotation-verify", sessionIssuerName: "secret-rotation-verify", arn: `arn:aws:sts::${ACCT}:assumed-role/secret-rotation-verify/rotation-run-1128`, accessKeyId: "ASIAQ2WN8KT5DEXAMPLE", readOnly: true, severity: "low",
       extra: req({ "filters.key": "name", "filters.values": "prod/payments/" }),
       description: "CloudTrail BatchGetSecretValue for the prod/payments/ secrets by the secret-rotation-verify role from inside the VPC.",
-    }), "The rotation job's verification step (CHG0063577): a role made for it, inside the VPC, limited to the prod/payments/ prefix the change names."),
+    }), "The rotation job's verification step: a role made for it, inside the VPC, limited to the prod/payments/ prefix the change names."),
 
     ct({ ...s(), id: "r6at02", ts: T(0), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `CloudTrail ListSecrets by the SupportEngineer Identity Center session of ${person} from ${atk}, Boto3, at 01:40.` }),
@@ -464,14 +464,14 @@ function orgEscapeTeam(): TelemetryEvent[] {
     arn: `arn:aws:sts::${member}:assumed-role/OrganizationAccountAccessRole/${person}`, accessKeyId: "ASIAN2VD8KR5QEXAMPLE", srcIp: atk, userAgent: BOTO, accountId: member, person };
   const orgAdmin = "AWSReservedSSO_OrgAdmin_3f8d1a26c07e9b54";
   return withIncident([
-    ticket({ id: "r6aq00", ts: T(-2000), table: "change_request", number: "CHG0063699", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r6aq00", ts: T(-2000), table: "change_request", number: "CHG0063699", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
       shortDescription: "Move sandbox account 418772153620 to the Sandbox OU (SCP set changes)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063699 (Closed Complete): sandbox account moved between organizational units." }),
+      description: "ServiceNow change CHG0063699 (Closed Complete): sandbox account moved between organizational units." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...sso(orgAdmin, "l.ferreira@nexacorp.com", "ASIAG7KW2PN4DEXAMPLE", req({ accountId: "418772153620", sourceParentId: "ou-k2p9-7hd4w1qz", destinationParentId: "ou-k2p9-sandbox9x" })),
       id: "r6aq01", ts: T(-1990), eventName: "MoveAccount", eventSource: "organizations.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "low",
       description: "CloudTrail MoveAccount 418772153620 to the Sandbox OU by an OrgAdmin Identity Center session from the office console.",
-    }), "The approved move of the sandbox account (CHG0063699), from the office console, by the organization administrator the change names."),
+    }), "The approved move of the sandbox account, from the office console, by the organization administrator the change names."),
 
     ct({ ...s(req({ filter: "SERVICE_CONTROL_POLICY" })), id: "r6aq02", ts: T(0), eventName: "ListPolicies", eventSource: "organizations.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1580", tactic: "Discovery",
       description: `CloudTrail ListPolicies (service control policies) by the OrgBilling Identity Center session of ${person} from ${atk}, Boto3, at 04:20.` }),

@@ -12,6 +12,7 @@ import { applyStack, nativeView, NATIVE_SOURCES, stackFor } from "@/lib/logs/nat
 import { validateNative } from "@/lib/logs/native/validate";
 import { techniqueById } from "@/lib/mitre/attack";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { buildTeamTimeline } from "@/lib/team/buildTimeline";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";
 
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -347,4 +348,19 @@ describe("Cloud round 7: AWS families", () => {
       }
     });
   }
+
+  it("team feed: one ServiceNow row per change, a change request, and it is part of the look-alike", () => {
+    for (const s of CLOUD_R7_AWS_STORIES.filter(x => x.mode === "team")) {
+      const diff = s.complexity === "foundation" ? "easy" : s.complexity === "core" ? "medium" : "hard";
+      const tl = buildTeamTimeline("rocketstack", diff, `r7-tickets-${s.id}`, s.id);
+      const own = s.events.filter(e => e.vendor === "ServiceNow ITSM");
+      expect(own.length, s.id).toBe(1);
+      const number = String((own[0].raw ?? {})["servicenow.number"]);
+      const rows = tl.filter(e => String(((e.body as R).raw ?? {})["servicenow.number"]) === number);
+      expect(rows.map(e => ((e.body as R).raw ?? {})["servicenow.table"]), `${s.id} ${number}`).toEqual(["change_request"]);
+      expect(own[0].expected_verdict, s.id).toBe("fp");
+      // No look-alike explanation cites a change number: the feed would turn it into a second ticket row.
+      for (const e of s.events) expect(e.fp_explanation ?? "", e.id).not.toMatch(/\bCHG\d+/);
+    }
+  }, 300_000);
 });
