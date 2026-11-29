@@ -22,10 +22,12 @@ import { AI_ROUND7_STORIES } from "./round7-ai";
  */
 const FAMILIES: Record<string, string[]> = {
   "ai-model-api-abuse": ["team", "team"],
+  "ai-training-data-poisoning-azure": ["solo", "team"],
 };
 /** The platform a named organization needs for each Team Training story. */
 const PLATFORM: Record<string, Platform> = {
   "ai-bedrock-api-key-outside-use": "aws", "ai-aoai-pilot-key-night-use": "azure",
+  "ai-aml-data-version-outside": "azure",
 };
 const story = (id: string) => ATTACK_STORIES.find(s => s.id === id)!;
 const render = (id: string, c: string) => instantiateStory(story(id), companyFeedPool({ BENIGN_EVENTS, COMPANY_EVENTS }, c), feedCompanyProfile(c).architecture?.edr, c, () => 0.3, { seed: `r7-${id}-${c}` });

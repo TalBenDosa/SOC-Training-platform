@@ -13,6 +13,14 @@
  *               from outside addresses: calls with no identity, a masked caller in the resource log and the full
  *               address only in the Defender for Cloud alerts.
  *
+ *  family ai-training-data-poisoning-azure  what a model is trained on is changed on the Azure Machine Learning
+ *       control plane. The storage data plane is not logged (Azure's default), so no row shows a file being written.
+ *       - team  ai-aml-data-version-outside      a data scientist's session from an outside address lists a
+ *               datastore's secrets and registers a new version of the training data asset; the weekly pipeline
+ *               runs next, registers a model and deploys it.
+ *       - solo  ai-aml-datastore-manual-retrain  an engineer who is leaving adds a datastore, registers a data
+ *               version from it, runs the training job by hand and registers the model, all from the office.
+ *
  * Effects only: operation names, callers, addresses, sizes and results. No prompt text and no key value appears.
  * Amazon Bedrock model invocation logs are not used (no native module): InvokeModel and
  * InvokeModelWithResponseStream are CloudTrail management events, which carry every pivot these stories need.
@@ -20,8 +28,9 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import { azureActivity, azureOpenAiRequest, defenderAiAlert, type AzureAiResource, type GeoLite } from "@/lib/sim/emitters/azureAi";
+import { entraSignIn } from "@/lib/sim/emitters/entra";
 import type { AiStoryDef } from "./wave2";
-import { CX, DEV, OFFICE_EGRESS, SUB, authoredFor, benign, sentinel, ticket, withIncident } from "./wave4-shared";
+import { CX, DEV, OFFICE_EGRESS, SUB, authoredFor, azureOp, benign, sentinel, ticket, withIncident } from "./wave4-shared";
 
 const ACCT = "418772153604";
 const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
@@ -178,9 +187,123 @@ function aoaiPilotKeyNightUse(): TelemetryEvent[] {
   ], "inc:r7:aoai-pilot-key");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// family ai-training-data-poisoning-azure
+// ══════════════════════════════════════════════════════════════════════════════
+const UA_AZCLI = "python/3.12.7 (Linux-6.8.0-1015-azure-x86_64-with-glibc2.39) AZURECLI/2.67.0 (DEB)";
+const AZ_CLI_APP = "04b07795-8ddb-461a-bbee-02f9e1bf7b46";
+/** The address the ML pipeline's self-hosted agents leave the company network from (benign rows only). */
+const PIPELINE_EGRESS = "203.0.113.94";
+
+/** An Azure Activity Log record on an Azure Machine Learning workspace, or on a resource under it (`sub`). */
+function aml(o: {
+  id: string; ts: string; ws: string; group: string; op: string; sub?: string; caller: string; ip: string; role: string;
+  severity: TelemetryEvent["severity"]; description: string; mitre?: string; tactic?: string; geo?: GeoLite; asOrg?: string;
+}): TelemetryEvent {
+  const e = azureOp({
+    id: o.id, ts: o.ts, operation: `MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/${o.op}`, caller: o.caller, callerIp: o.ip, provider: "Microsoft.MachineLearningServices",
+    type: "workspaces", name: o.ws, group: o.group, role: o.role, severity: o.severity, description: o.description, mitre: o.mitre, tactic: o.tactic, geo: o.geo, asOrg: o.asOrg,
+  });
+  if (!o.sub) return e;
+  const rid = `${String(e.raw!["azure.resource.id"])}/${o.sub.toUpperCase()}`;
+  return { ...e, raw: { ...e.raw, "azure.resource.id": rid, "azure.activitylogs.identity.authorization.scope": rid.toLowerCase() } };
+}
+
+function amlDataVersionOutside(): TelemetryEvent[] {
+  const T = at("2026-11-25T23:40:00Z");
+  const ws = { ws: "mlw-claims-prod", group: "rg-ml-prod" };
+  const sci = DEV.user;
+  const svc = "svc-mlops@nexacorp.com";
+  const atk = "198.51.100.226";
+  const RO: GeoLite = { country: "Romania", iso: "RO", city: "Bucharest", lat: 44.4268, lon: 26.1025 };
+  const asset = "claims-triage-train";
+  const person = { ...ws, caller: sci, role: "AzureML Data Scientist" };
+  const pipe = { ...ws, caller: svc, ip: PIPELINE_EGRESS, role: "Contributor" };
+  return withIncident([
+    benign(aml({ ...person, id: "r7dp01", ts: T(-30_300), ip: OFFICE_EGRESS, op: "DATASTORES/LISTSECRETS/ACTION", sub: "datastores/claimsdata", severity: "low",
+      description: `Azure Activity Log: ${sci} listed the secrets of the datastore claimsdata in ${ws.ws} from the office address.` }),
+      "Three weeks ago, from the office in working hours: mounting the datastore in a notebook reads its secrets. The same operation as tonight's, from where this person works."),
+    benign(aml({ ...pipe, id: "r7dp02", ts: T(-10_085), op: "DATA/VERSIONS/WRITE", sub: `data/${asset}/versions/13`, severity: "informational",
+      description: `Azure Activity Log: ${svc} registered version 13 of the data asset ${asset} in ${ws.ws} from the pipeline agents' address.` }),
+      "Last week's data preparation run: the pipeline's own account registers the week's version from the pipeline agents, minutes before the training job."),
+    benign(aml({ ...pipe, id: "r7dp03", ts: T(-9_940), op: "JOBS/WRITE", sub: "jobs/claims-triage-weekly-2026w47", severity: "informational",
+      description: `Azure Activity Log: ${svc} created the job claims-triage-weekly-2026w47 in ${ws.ws} from the pipeline agents' address.` }),
+      "Last week's scheduled training run by the pipeline account, at its usual hour."),
+
+    entraSignIn({ companyId: CX, id: "r7dp04", ts: T(0), user: sci, srcIp: atk, app: "Microsoft Azure CLI", appId: AZ_CLI_APP, resource: "Windows Azure Service Management API",
+      isInteractive: true, mfa: true, managed: false, compliant: false, os: "Linux", userAgent: UA_AZCLI, riskLevel: "medium", riskEventTypes: ["unfamiliarFeatures"],
+      geo: { country: "Romania", city: "Bucharest", countryCode: "RO" }, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
+      description: `Entra ID sign-in for ${sci} to Microsoft Azure CLI from ${atk} on an unmanaged Linux device, MFA satisfied, risk medium (unfamiliarFeatures).` }),
+    aml({ ...person, id: "r7dp05", ts: T(4), ip: atk, geo: RO, op: "DATASTORES/LISTSECRETS/ACTION", sub: "datastores/claimsdata", severity: "high", mitre: "T1555.006", tactic: "Credential Access",
+      description: `Azure Activity Log: ${sci} listed the secrets of the datastore claimsdata in ${ws.ws} from ${atk}. The secret is the storage credential the datastore reads and writes training files with.` }),
+    aml({ ...person, id: "r7dp06", ts: T(21), ip: atk, geo: RO, op: "DATA/VERSIONS/WRITE", sub: `data/${asset}/versions/14`, severity: "high", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${sci} registered version 14 of the data asset ${asset} in ${ws.ws} from ${atk}. Every earlier version was registered by ${svc}.` }),
+    sentinel({ id: "r7dp07", ts: T(29), user: sci, srcIp: atk, severity: "medium", eventType: "cloud_api_call", mitre: "T1565.001", tactic: "Impact",
+      alertName: "Azure ML training data asset version registered by a user account after a datastore secret listing",
+      detail: "A data asset version was written by an identity other than the pipeline account, within an hour of a datastore listSecrets call by the same caller.",
+      startTime: T(4), endTime: T(21),
+      extendedProperties: { Workspace: ws.ws, DataAsset: asset, Version: "14", Caller: sci, CallerIpAddress: atk, Datastore: "claimsdata" },
+      description: `Microsoft Sentinel: version 14 of ${asset} was registered by ${sci} from ${atk}, after the same caller listed the secrets of the datastore claimsdata.` }),
+    aml({ ...pipe, id: "r7dp08", ts: T(140), op: "JOBS/WRITE", sub: "jobs/claims-triage-weekly-2026w48", severity: "medium", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${svc} created the job claims-triage-weekly-2026w48 in ${ws.ws} from the pipeline agents' address: the weekly training run, the first one since version 14 of ${asset} was registered.` }),
+    aml({ ...pipe, id: "r7dp09", ts: T(236), op: "MODELS/VERSIONS/WRITE", sub: "models/claims-triage/versions/31", severity: "medium", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${svc} registered version 31 of the model claims-triage in ${ws.ws}, the first model version since that training job was created.` }),
+    aml({ ...pipe, id: "r7dp10", ts: T(251), op: "ONLINEENDPOINTS/DEPLOYMENTS/WRITE", sub: "onlineEndpoints/claims-triage-ep/deployments/blue", severity: "high", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${svc} updated the deployment blue of the online endpoint claims-triage-ep in ${ws.ws}: the new model version is serving claims.` }),
+    ticket({ id: "r7dp11", ts: T(1_990), number: "INC0093377", state: "New", caller: "s.patel@nexacorp.com", severity: "medium",
+      shortDescription: "Claims triage: fast-track rate for one repair partner tripled since the new model version",
+      extra: { "servicenow.category": "Application", "servicenow.assignment_group": "ML Platform", "servicenow.priority": "3 - Moderate",
+        "servicenow.work_notes": "Claims operations report that claims from one repair partner are sent to fast-track about three times as often since model version 31 went live. Other partners are unchanged." },
+      description: "ServiceNow incident INC0093377 (New): claims from one repair partner are fast-tracked about three times as often since model version 31 went live; other partners are unchanged." }),
+  ], "inc:r7:aml-data-version");
+}
+
+function amlDatastoreManualRetrain(): TelemetryEvent[] {
+  const T = at("2026-11-26T15:10:00Z");
+  const ws = { ws: "mlw-risk-prod", group: "rg-risk-ml" };
+  const eng = "j.chen@nexacorp.com", peer = "t.harris@nexacorp.com";
+  const svc = "svc-risk-train@nexacorp.com";
+  const asset = "vendor-risk-train";
+  const me = { ...ws, caller: eng, ip: OFFICE_EGRESS, role: "AzureML Data Scientist" };
+  const pipe = { ...ws, caller: svc, ip: "203.0.113.97", role: "Contributor" };
+  return withIncident([
+    benign(aml({ ...ws, caller: peer, ip: OFFICE_EGRESS, role: "AzureML Data Scientist", id: "r7ds01", ts: T(-8_700), op: "DATASTORES/WRITE", sub: "datastores/riskfeatures2027", severity: "low",
+      description: `Azure Activity Log: ${peer} created the datastore riskfeatures2027 in ${ws.ws} from the office address.` }),
+      "A colleague adding next year's feature store as a datastore: announced in the team's change, and no data asset or model was registered from it afterwards."),
+    benign(aml({ ...pipe, id: "r7ds02", ts: T(-5_050), op: "JOBS/WRITE", sub: "jobs/vendor-risk-monthly-2026-11", severity: "informational",
+      description: `Azure Activity Log: ${svc} created the job vendor-risk-monthly-2026-11 in ${ws.ws} from the pipeline agents' address.` }),
+      "The month's scheduled training run by the pipeline account."),
+    ticket({ id: "r7ds03", ts: T(-2_900), table: "sc_req_item", number: "RITM0047731", state: "Work in Progress", caller: "m.levi@nexacorp.com", severity: "informational",
+      shortDescription: "Offboarding: ML engineer, last working day this week; access removal scheduled for the last day",
+      description: `ServiceNow request RITM0047731 (Work in Progress): offboarding of ${eng}, last working day this week, access removal scheduled for the last day.` }),
+    aml({ ...me, id: "r7ds04", ts: T(0), op: "DATASTORES/WRITE", sub: "datastores/tmpeval", severity: "medium", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${eng} created the datastore tmpeval in ${ws.ws} from the office address.` }),
+    aml({ ...me, id: "r7ds05", ts: T(6), op: "DATA/VERSIONS/WRITE", sub: `data/${asset}/versions/22`, severity: "high", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${eng} registered version 22 of the data asset ${asset} in ${ws.ws} from the office address. Versions 1 to 21 were registered by ${svc}.` }),
+    aml({ ...me, id: "r7ds06", ts: T(11), op: "JOBS/WRITE", sub: "jobs/vendor-risk-adhoc-1126", severity: "medium", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${eng} created the job vendor-risk-adhoc-1126 in ${ws.ws} from the office address. Training jobs in this workspace are otherwise created by ${svc} once a month.` }),
+    aml({ ...me, id: "r7ds07", ts: T(93), op: "MODELS/VERSIONS/WRITE", sub: "models/vendor-risk/versions/12", severity: "high", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${eng} registered version 12 of the model vendor-risk in ${ws.ws} from the office address.` }),
+    aml({ ...me, id: "r7ds08", ts: T(97), op: "DATASTORES/DELETE", sub: "datastores/tmpeval", severity: "medium", mitre: "T1070", tactic: "Stealth",
+      description: `Azure Activity Log: ${eng} deleted the datastore tmpeval from ${ws.ws}, the datastore the same account created before registering the data version.` }),
+    sentinel({ id: "r7ds09", ts: T(104), user: eng, srcIp: OFFICE_EGRESS, severity: "medium", eventType: "cloud_api_call", mitre: "T1565.001", tactic: "Impact",
+      alertName: "Azure ML model version registered by a user account outside the release pipeline",
+      detail: "A model version in a production workspace was written by an identity other than the pipeline account.",
+      startTime: T(0), endTime: T(93),
+      extendedProperties: { Workspace: ws.ws, Model: "vendor-risk", Version: "12", Caller: eng, CallerIpAddress: OFFICE_EGRESS },
+      description: `Microsoft Sentinel: version 12 of the model vendor-risk in ${ws.ws} was registered by ${eng}, not by ${svc}.` }),
+    aml({ ...pipe, id: "r7ds10", ts: T(1_010), op: "ONLINEENDPOINTS/DEPLOYMENTS/WRITE", sub: "onlineEndpoints/vendor-risk-ep/deployments/green", severity: "high", mitre: "T1565.001", tactic: "Impact",
+      description: `Azure Activity Log: ${svc} updated the deployment green of the online endpoint vendor-risk-ep in ${ws.ws}: the nightly release, the first one since version 12 of the model was registered.` }),
+  ], "inc:r7:aml-manual-retrain");
+}
+
 export const AI_ROUND7_STORIES: AiStoryDef[] = [
   { id: "ai-bedrock-api-key-outside-use", title: "Bedrock API Key of a Proof of Concept Used from Outside Until the Model Quota Throttles",
     complexity: "advanced", family: "ai-model-api-abuse", mode: "team", companies: AWS_SHOPS, seat: "developer", officeEgress: OFFICE_EGRESS, events: authoredFor("rocketstack", bedrockApiKeyOutsideUse()) },
   { id: "ai-aoai-pilot-key-night-use", title: "Forgotten Pilot Azure OpenAI Account Called at Night from Outside Addresses with Its Key",
     complexity: "foundation", family: "ai-model-api-abuse", mode: "team", companies: AZURE_SHOPS, seat: "it", officeEgress: OFFICE_EGRESS, events: aoaiPilotKeyNightUse() },
+  { id: "ai-aml-data-version-outside", title: "Training Data Asset Version Registered from Outside After a Datastore Secret Listing, Then the Weekly Model Ships",
+    complexity: "advanced", family: "ai-training-data-poisoning-azure", mode: "team", companies: AZURE_SHOPS, seat: "it", officeEgress: OFFICE_EGRESS, events: amlDataVersionOutside() },
+  { id: "ai-aml-datastore-manual-retrain", title: "Departing Engineer Adds a Datastore, Registers a Data Version and a Model by Hand, Then Removes the Datastore",
+    complexity: "core", family: "ai-training-data-poisoning-azure", mode: "solo", companies: ["nexacorp"], seat: "it", officeEgress: OFFICE_EGRESS, events: amlDatastoreManualRetrain() },
 ];
