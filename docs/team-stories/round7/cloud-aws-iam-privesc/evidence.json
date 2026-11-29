@@ -25,7 +25,7 @@
       "title": "GuardDuty IAM finding types",
       "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html",
       "publisher": "AWS (GuardDuty User Guide)",
-      "used_for": "Finding type names, one-line statements, default severities, resource type AccessKey, example APIs; when InstanceCredentialExfiltration fires"
+      "used_for": "Finding type names, one-line statements, default severities, resource type AccessKey, example APIs; when InstanceCredentialExfiltration fires Re-fetched in the re-test round: Persistence:IAMUser/AnomalousBehavior exists, default severity Medium, CreateAccessKey named as an example API."
     },
     {
       "id": "S4",
@@ -257,6 +257,48 @@
       "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html",
       "publisher": "AWS",
       "used_for": "Notifications for new findings are sent in near real time; no delay figure between the activity and the finding is documented"
+    },
+    {
+      "id": "S37",
+      "title": "botocore useragent.py (AWS CLI v2 repository)",
+      "url": "https://raw.githubusercontent.com/aws/aws-cli/v2/awscli/botocore/useragent.py",
+      "publisher": "Amazon Web Services (GitHub)",
+      "used_for": "Order and prefixes of the user agent components the CLI and the Python SDK build: SDK name and version, ua/2.x, os/<system>#<release> (darwin printed as macos), md/arch#, lang/python#, md/pyimpl#, cfg/retry-mode#"
+    },
+    {
+      "id": "S38",
+      "title": "awscli clidriver.py (AWS CLI v2 repository)",
+      "url": "https://raw.githubusercontent.com/aws/aws-cli/v2/awscli/clidriver.py",
+      "publisher": "Amazon Web Services (GitHub)",
+      "used_for": "The components the CLI appends: installer, distrib (Linux only, distribution id and major version), prompt, command"
+    },
+    {
+      "id": "S39",
+      "title": "CloudTrail sample: GetSecretValue",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-get-secret-value-json.log",
+      "publisher": "Elastic (integrations repository)",
+      "used_for": "GetSecretValue record: requestParameters.secretId, responseElements null, readOnly true; and a complete AWS CLI 2.17.60 user agent on macOS (awscrt 0.21.2, Python 3.12.6, md/installer#exe, md/prompt#off, md/command#secretsmanager.get-secret-value)"
+    },
+    {
+      "id": "S40",
+      "title": "CreateImage (EC2 API Reference)",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "CreateImage request parameters (InstanceId and Name required, NoReboot optional with default false) and response elements (imageId, requestId)"
+    },
+    {
+      "id": "S41",
+      "title": "CloudTrail sample: CreateAccessKey",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-create-access-key-json.log",
+      "publisher": "Elastic (integrations repository)",
+      "used_for": "CreateAccessKey record: requestParameters.userName, responseElements.accessKey with accessKeyId, status, userName, createDate in the long date form"
+    },
+    {
+      "id": "S42",
+      "title": "A published look at CreateImage in CloudTrail (console against CLI)",
+      "url": "https://dev.classmethod.jp/articles/ami/",
+      "publisher": "Classmethod (DevelopersIO)",
+      "used_for": "A CreateImage record carries the parameters the caller passed: the console's record has noReboot, the CLI's record has only what was given on the command line"
     }
   ],
   "rows": [
@@ -266,12 +308,19 @@
       "source": "servicenow",
       "operation": "change_request",
       "doc": "repo card docs/log-schemas/itsm-servicenow.md",
-      "locator": "emitter serviceNowRecord, table change_request",
+      "locator": "emitter serviceNowRecord, table change_request; planning fields of the card's change_request kind",
       "fields_checked": [
         "number",
         "state",
         "short_description",
-        "caller_id"
+        "description",
+        "type",
+        "approval",
+        "assignment_group",
+        "requested_by",
+        "start_date",
+        "end_date",
+        "opened_at"
       ]
     },
     {
@@ -588,7 +637,7 @@
     },
     {
       "event_id": "r7pa15",
-      "step": "12 the new key is used",
+      "step": "18 the new key is used",
       "source": "aws_cloudtrail",
       "operation": "GetCallerIdentity",
       "doc": "S15",
@@ -751,6 +800,187 @@
         "responseElements",
         "requestParameters.roleName",
         "readOnly"
+      ]
+    },
+    {
+      "event_id": "r7pa23",
+      "step": "look-alike: the bake registers its image",
+      "source": "aws_cloudtrail",
+      "operation": "CreateImage",
+      "doc": "S40",
+      "locator": "Request Parameters InstanceId, Name; Response Elements imageId. Lower camel case as EC2 records print (S12, S16); only passed parameters are recorded (S42)",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "requestParameters.instanceId",
+        "requestParameters.name",
+        "responseElements.imageId"
+      ]
+    },
+    {
+      "event_id": "r7pa24",
+      "step": "look-alike and entry hint: the build key used from the office",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "S15",
+      "locator": "null request and response; user agent form of S39",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName"
+      ]
+    },
+    {
+      "event_id": "r7pa25",
+      "step": "10 the key asks what is attached to its own user, refused",
+      "source": "aws_cloudtrail",
+      "operation": "ListAttachedUserPolicies",
+      "doc": "S26, S14",
+      "locator": "requestParameters.userName; AccessDenied with IAM's message (S30)",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "requestParameters.userName",
+        "errorCode",
+        "errorMessage"
+      ]
+    },
+    {
+      "event_id": "r7pa26",
+      "step": "11 the launched instance's session checks its identity",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "S15",
+      "locator": "null request and response; AssumedRole identity with ec2RoleDelivery (S20)",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.sessionContext.sessionIssuer.arn",
+        "userIdentity.sessionContext.attributes.creationDate",
+        "userIdentity.sessionContext.ec2RoleDelivery",
+        "vpcEndpointId"
+      ]
+    },
+    {
+      "event_id": "r7pa27",
+      "step": "13 the same question, answered after the grant",
+      "source": "aws_cloudtrail",
+      "operation": "ListAttachedUserPolicies",
+      "doc": "S26, S14",
+      "locator": "requestParameters.userName; read-only, no response",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "requestParameters.userName"
+      ]
+    },
+    {
+      "event_id": "r7pa28",
+      "step": "17 detection of the new key",
+      "source": "aws_guardduty",
+      "operation": "Persistence:IAMUser/AnomalousBehavior",
+      "doc": "S3",
+      "locator": "Persistence:IAMUser/AnomalousBehavior: default severity Medium; \"such as, CreateAccessKey, ImportKeyPair, or ModifyInstanceAttribute\"",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource.accessKeyDetails",
+        "service.action.awsApiCallAction.api",
+        "service.action.awsApiCallAction.remoteIpDetails",
+        "service.eventFirstSeen",
+        "createdAt"
+      ]
+    },
+    {
+      "event_id": "r7pa29",
+      "step": "19 the planted key lists the secrets",
+      "source": "aws_cloudtrail",
+      "operation": "ListSecrets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "Secrets Manager management read event; null request (see unverified)",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName"
+      ]
+    },
+    {
+      "event_id": "r7pa30",
+      "step": "20, 21 the planted key reads a secret",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "S39",
+      "locator": "requestParameters.secretId; responseElements null; readOnly true",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName",
+        "requestParameters.secretId",
+        "responseElements"
+      ]
+    },
+    {
+      "event_id": "r7pa31",
+      "step": "20, 21 the planted key reads a secret",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "S39",
+      "locator": "requestParameters.secretId; responseElements null; readOnly true",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName",
+        "requestParameters.secretId",
+        "responseElements"
       ]
     },
     {
@@ -1014,7 +1244,7 @@
       "id": "T1078.004",
       "name": "Valid Accounts: Cloud Accounts",
       "tactic": "Initial Access",
-      "row": "r7pa04, r7pa15, r7pv02",
+      "row": "r7pa04, r7pv02",
       "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
     },
     {
@@ -1049,7 +1279,7 @@
       "id": "T1098.001",
       "name": "Account Manipulation: Additional Cloud Credentials",
       "tactic": "Persistence",
-      "row": "r7pa14, r7pv11",
+      "row": "r7pa14, r7pv11, r7pa28",
       "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
     },
     {
@@ -1063,7 +1293,7 @@
       "id": "T1069.003",
       "name": "Permission Groups Discovery: Cloud Groups",
       "tactic": "Discovery",
-      "row": "r7pv04, r7pv05, r7pv06",
+      "row": "r7pv04, r7pv05, r7pv06, r7pa25, r7pa27",
       "source": "S25 (library entry added in this change)"
     },
     {
@@ -1077,15 +1307,36 @@
       "id": "T1069.003",
       "name": "Permission Groups Discovery: Cloud Groups",
       "tactic": "Discovery",
-      "row": "r7pa21",
+      "row": "r7pa21, r7pa25, r7pa27",
       "source": "S25 (library entry added in this change)"
     },
     {
       "id": "T1069.003",
       "name": "Permission Groups Discovery: Cloud Groups",
       "tactic": "Discovery",
-      "row": "r7pa22",
+      "row": "r7pa22, r7pa25, r7pa27",
       "source": "S25 (library entry added in this change)"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Privilege Escalation",
+      "row": "r7pa26",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Persistence",
+      "row": "r7pa15",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7pa29, r7pa30, r7pa31",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); the page was not re-fetched in this run"
     }
   ],
   "pivots": [
@@ -1093,17 +1344,22 @@
       "value_kind": "access key of the build user (AKIAV3HN8QT6WEXAMPLE)",
       "rows": [
         "r7pa01",
+        "r7pa23",
         "r7pa18",
+        "r7pa24",
         "r7pa04",
         "r7pa05",
         "r7pa06",
         "r7pa07",
         "r7pa21",
         "r7pa22",
-        "r7pa08",
         "r7pa09",
+        "r7pa08",
+        "r7pa25",
+        "r7pa27",
         "r7pa13",
-        "r7pa14"
+        "r7pa14",
+        "r7pa28"
       ]
     },
     {
@@ -1272,6 +1528,70 @@
         "r7pv11",
         "r7pv12"
       ]
+    },
+    {
+      "value_kind": "instance session key (ASIAT6QX9LB2NEXAMPLE), re-test round",
+      "rows": [
+        "r7pa10",
+        "r7pa26",
+        "r7pa11",
+        "r7pa12"
+      ]
+    },
+    {
+      "value_kind": "new administrator key (AKIAE4WK7ZD9REXAMPLE), re-test round",
+      "rows": [
+        "r7pa14",
+        "r7pa15",
+        "r7pa29",
+        "r7pa30",
+        "r7pa31"
+      ]
+    },
+    {
+      "value_kind": "second outside address (192.0.2.119)",
+      "rows": [
+        "r7pa15",
+        "r7pa29",
+        "r7pa30",
+        "r7pa31"
+      ]
+    },
+    {
+      "value_kind": "the question refused and then answered (ListAttachedUserPolicies, userName svc-ami-bake)",
+      "rows": [
+        "r7pa25",
+        "r7pa27"
+      ]
+    },
+    {
+      "value_kind": "NAT address of the build VPC (198.51.100.61), re-test round",
+      "rows": [
+        "r7pa00",
+        "r7pa16",
+        "r7pa17",
+        "r7pa19",
+        "r7pa11",
+        "r7pa12"
+      ]
+    },
+    {
+      "value_kind": "place and network of the intruder's first address in GuardDuty",
+      "rows": [
+        "r7pa08",
+        "r7pa28"
+      ]
+    },
+    {
+      "value_kind": "bake instance id (i-04c9e2b7a1f63d80e), re-test round",
+      "rows": [
+        "r7pa01",
+        "r7pa02",
+        "r7pa03",
+        "r7pa17",
+        "r7pa23",
+        "r7pa18"
+      ]
     }
   ],
   "not_logged": [
@@ -1304,6 +1624,21 @@
       "step": "The launched instance's private address",
       "why": "A real RunInstances response carries it; the engine moves only addresses that are a row's source or destination into the company's subnets, so it is left out of both launches.",
       "source": "S12 (the field), engine behaviour"
+    },
+    {
+      "step": "The key being copied off the build runner",
+      "why": "Nothing in AWS records a key being read from a file or a pipeline variable, and the three host companies share no source that would show it. One row (r7pa24) shows a copy of the key in use at the office before the intrusion.",
+      "source": "S1"
+    },
+    {
+      "step": "The values of the secrets that were read",
+      "why": "GetSecretValue is read-only: the record carries the secretId and a null response.",
+      "source": "S39"
+    },
+    {
+      "step": "Waiting for the instance (DescribeInstances, DescribeInstanceStatus)",
+      "why": "The CloudTrail request form of these calls was not read in a source, so the rows were not written.",
+      "source": "S29"
     }
   ],
   "registry_additions": [],
@@ -1387,6 +1722,36 @@
       "item": "iamInstanceProfile.name form in the request",
       "why": "S27 shows the arn form only.",
       "handled": "both launches pass the profile by arn"
+    },
+    {
+      "item": "A complete CreateImage record",
+      "why": "Re-test round: S40 gives the parameters and the response elements, S42 that only passed parameters are recorded; no full published record was found (responseElements.requestId, blockDeviceMapping).",
+      "handled": "a verified subset is rendered: requestParameters.instanceId and name, responseElements.imageId"
+    },
+    {
+      "item": "ListSecrets requestParameters when no filter is passed",
+      "why": "Re-test round: rendered as null, the repository card's form; not confirmed by a published record.",
+      "handled": "kept as the module renders it; flagged"
+    },
+    {
+      "item": "Which Python and awscrt versions each AWS CLI release ships",
+      "why": "Re-test round: confirmed for 2.17.60 only (S39: awscrt 0.21.2, Python 3.12.6). The 2.18.4 and 2.18.17 sets are the ones the catalog's stories already carried.",
+      "handled": "the default client table uses the confirmed set first; the others are flagged"
+    },
+    {
+      "item": "md/arch value on Apple silicon, and the Windows form of the CLI's user agent",
+      "why": "Re-test round: S37 says the value is the platform's machine name; S39 shows x86_64 on macOS. arm64 on macOS and any Windows form were not seen in a record.",
+      "handled": "arm64 is used for Macs (the platform's own machine name); no Windows client is generated"
+    },
+    {
+      "item": "A CMDB class for a NAT gateway",
+      "why": "Re-test round: wanted for N6; the ServiceNow module has no such class and none was verified.",
+      "handled": "no CI record written; the bake's change plan names the NAT address instead"
+    },
+    {
+      "item": "That the three host companies would see how a key leaves a build runner",
+      "why": "Re-test round (N10): only rocketstack has a source-control audit log in its feed.",
+      "handled": "one CloudTrail row (the key used from the office) and no claim beyond it"
     }
   ]
 }
