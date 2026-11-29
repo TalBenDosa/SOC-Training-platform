@@ -154,6 +154,11 @@ const MFA_METHOD: Record<MfaMethod, { step: string; used: string; detail: string
 const userId = (ctx: NativeCtx, upn: string) => entraObjectId(ctx, upn);
 const graphId = (ctx: NativeCtx, seed: string) => { const u = ctx.uuid(seed); return `${u.slice(0, -4)}${u.slice(-4, -2)}00`; };
 
+/** The application (client) id a sign-in row states, when it is a GUID. */
+function authoredAppId(ev: TelemetryEvent): string | undefined {
+  const v = rawStr(ev, "azure.signinlogs.properties.appId");
+  return v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : undefined;
+}
 function appOf(ctx: NativeCtx, name?: string): { appId: string; appDisplayName: string } {
   const n = name ? (APPS[name] ? name : APP_ALIASES[name.toLowerCase()] ?? name) : "OfficeHome";
   return { appId: APPS[n] ?? ctx.uuid(`${ctx.companyId}:entra-app:${n}`), appDisplayName: n };
@@ -281,7 +286,9 @@ function renderSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts, upn: strin
     userPrincipalName: upn,
     userId: entraObjectId(ctx, upn),
     userType: upn.includes("#ext#") ? "guest" : "member",
-    appId: app.appId,
+    // Round 7 (Azure): a client application id the story states (the Azure CLI's, an app registration's) is the
+    // id every other record of that client prints (a Key Vault or Storage log's appid claim), so it is kept.
+    appId: authoredAppId(ev) ?? app.appId,
     appDisplayName: app.appDisplayName,
     ipAddress: ip,
     ...(asn.asn !== null ? { autonomousSystemNumber: asn.asn } : {}),

@@ -15,6 +15,7 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { KindSchema, NativeCtx, NativeLog, NativeSource, UseCase } from "../types";
 import { iso7 } from "./cloud-shared";
+import { entraObjectId } from "./_identity-common";
 
 type Rec = Record<string, unknown>;
 
@@ -35,6 +36,8 @@ export function isAzureKeyVault(ev: TelemetryEvent): boolean {
 
 const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
 const CLAIM = "identity.claim.";
+const OID_CLAIM = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+const UPN_CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn";
 
 function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (!isAzureKeyVault(ev)) return null;
@@ -50,6 +53,10 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const resourceId = `/SUBSCRIPTIONS/${ctx.tenant.azureSubscriptionId}/RESOURCEGROUPS/${group}/PROVIDERS/MICROSOFT.KEYVAULT/VAULTS/${vault}`.toUpperCase();
   const claim: Rec = {};
   for (const [k, v] of Object.entries(r)) if (k.startsWith(CLAIM) && v !== undefined && v !== null && v !== "") claim[k.slice(CLAIM.length)] = v;
+  // One person, one object id (R3): a user token's object id is the id Entra prints for that UPN on the
+  // rendering company, whoever the story was authored on.
+  const upn = claim[UPN_CLAIM];
+  if (typeof upn === "string" && upn.includes("@")) claim[OID_CLAIM] = entraObjectId(ctx, upn);
   const status = typeof r["properties.httpStatusCode"] === "number" ? r["properties.httpStatusCode"] as number : Number(r["properties.httpStatusCode"] ?? 200) || 200;
   const record: Rec = {
     // 7 fractional digits, as Azure stamps resource logs.
@@ -62,7 +69,8 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     resultSignature: str(r.resultSignature) ?? "OK",
     resultDescription: typeof r.resultDescription === "string" ? r.resultDescription : "",
     durationMs: String(r.durationMs ?? ctx.int(`${ev.id}:kvdur`, 12, 90)),
-    callerIpAddress: str(r.callerIpAddress) ?? ev.src_ip ?? "",
+    // The row's own address first: the engine re-homes it into the rendering company's networks.
+    callerIpAddress: ev.src_ip ?? str(r.callerIpAddress) ?? "",
     correlationId: str(r.correlationId) ?? "",
     identity: { claim },
     properties: {
