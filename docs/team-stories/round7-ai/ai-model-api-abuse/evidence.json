@@ -1,0 +1,849 @@
+{
+  "use_case": "AI API abuse: unauthorised use of a paid model endpoint with a stolen key",
+  "family": "ai-model-api-abuse",
+  "stories": [
+    "ai-bedrock-api-key-outside-use",
+    "ai-aoai-pilot-key-night-use"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Monitor Amazon Bedrock API calls using CloudTrail",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
+      "publisher": "AWS",
+      "used_for": "InvokeModel and InvokeModelWithResponseStream are management events; eventSource bedrock.amazonaws.com; record shape; tlsDetails host bedrock-runtime.<region>.amazonaws.com; stream-completion AwsServiceEvent (not authored)"
+    },
+    {
+      "id": "S2",
+      "title": "Amazon Bedrock API keys",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html",
+      "publisher": "AWS",
+      "used_for": "long-term key = IAM user + AmazonBedrockLimitedAccess + CreateServiceSpecificCredential (ServiceName bedrock.amazonaws.com, CredentialAgeDays); keys are not logged; deactivate with UpdateServiceSpecificCredential"
+    },
+    {
+      "id": "S3",
+      "title": "LLMjacking: Stolen Cloud Credentials Used in New AI Attack",
+      "url": "https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack",
+      "publisher": "Sysdig Threat Research",
+      "used_for": "attacker reads GetModelInvocationLoggingConfiguration; CloudTrail has no prompt text; quota exhaustion and cost"
+    },
+    {
+      "id": "S4",
+      "title": "When AI Gets Hijacked: Exploiting Hosted Models for Dark Roleplaying",
+      "url": "https://permiso.io/blog/exploiting-hosted-models",
+      "publisher": "Permiso",
+      "used_for": "ListFoundationModels, GetModelInvocationLoggingConfiguration, InvokeModelWithResponseStream preferred; AccessDenied message for a model without access; user agent python-urllib3/2.0.7; model anthropic.claude-3-sonnet-20240229-v1:0"
+    },
+    {
+      "id": "S5",
+      "title": "CreateServiceSpecificCredential",
+      "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateServiceSpecificCredential.html",
+      "publisher": "AWS",
+      "used_for": "request parameters UserName, ServiceName, CredentialAgeDays"
+    },
+    {
+      "id": "S6",
+      "title": "GuardDuty IAM finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html",
+      "publisher": "AWS",
+      "used_for": "resource type AccessKey; DefenseEvasion:IAMUser/BedrockLoggingDisabled exists and needs logging to be disabled (not raised here: the call was denied)"
+    },
+    {
+      "id": "S7",
+      "title": "T1496.004 Resource Hijacking: Cloud Service Hijacking",
+      "url": "https://attack.mitre.org/techniques/T1496/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique for abusing cloud-hosted AI models (LLMJacking)"
+    },
+    {
+      "id": "S8",
+      "title": "A new type of long-lived key on AWS: Bedrock API keys",
+      "url": "https://www.wiz.io/blog/a-new-type-of-long-lived-key-on-aws-bedrock-api-keys",
+      "publisher": "Wiz",
+      "used_for": "IAM user BedrockAPIKey-xxxx (four random characters); additionalEventData.callWithBearerToken true on use; an IAM user principal means a long-term key"
+    },
+    {
+      "id": "S9",
+      "title": "AWS IAM Credentials Added to a Bedrock API Key Phantom User (prebuilt rule)",
+      "url": "https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/integrations/aws/privilege_escalation_bedrock_phantom_user_credentials_added",
+      "publisher": "Elastic",
+      "used_for": "CreateUser and CreateServiceSpecificCredential are the creation events of the BedrockAPIKey- user"
+    },
+    {
+      "id": "S10",
+      "title": "GuardDuty AI Protection finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html",
+      "publisher": "AWS",
+      "used_for": "Impact:IAMUser/AnomalousModelInvocation: exact title, default severity Low, resource.modelDetails[].modelId, triggers (new address, user agent, model)"
+    },
+    {
+      "id": "S11",
+      "title": "AWS Bedrock API Key Used for Destructive or Anti-Recovery Action (prebuilt rule)",
+      "url": "https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/integrations/aws/impact_bedrock_api_key_destructive_action",
+      "publisher": "Elastic",
+      "used_for": "DeleteModelInvocationLoggingConfiguration with callWithBearerToken, matched whatever the outcome"
+    },
+    {
+      "id": "S12",
+      "title": "AmazonBedrockLimitedAccess managed policy",
+      "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonBedrockLimitedAccess.html",
+      "publisher": "AWS",
+      "used_for": "allows bedrock:Get*, List*, InvokeModel, InvokeModelWithResponseStream, CallWithBearerToken; does not allow DeleteModelInvocationLoggingConfiguration (hence AccessDenied)"
+    },
+    {
+      "id": "S13",
+      "title": "Alerts for AI services",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-ai-workloads",
+      "publisher": "Microsoft",
+      "used_for": "AI.Azure_AccessAnomaly and AI.Azure_DOWVolumeAnomaly: names, severity Medium, tactics"
+    },
+    {
+      "id": "S14",
+      "title": "Monitoring data reference for Azure OpenAI",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/monitor-openai-reference",
+      "publisher": "Microsoft",
+      "used_for": "resource log categories (RequestResponse, Audit, Trace) land in AzureDiagnostics; StreamType and ModelDeploymentName dimensions; 429 on throttling"
+    },
+    {
+      "id": "S15",
+      "title": "Azure permissions for AI + machine learning",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/ai-machine-learning",
+      "publisher": "Microsoft",
+      "used_for": "Microsoft.CognitiveServices/accounts/listKeys/action and regenerateKey/action"
+    },
+    {
+      "id": "S16",
+      "title": "Disable local authentication in Foundry Tools",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth",
+      "publisher": "Microsoft",
+      "used_for": "key authentication can be disabled; propagation can take hours (the manager's decision)"
+    },
+    {
+      "id": "S17",
+      "title": "Disrupting a global cybercrime network abusing generative AI",
+      "url": "https://blogs.microsoft.com/on-the-issues/2025/02/27/disrupting-cybercrime-abusing-gen-ai/",
+      "publisher": "Microsoft Digital Crimes Unit",
+      "used_for": "exposed customer credentials used to reach Azure OpenAI and resell access (Storm-2139)"
+    },
+    {
+      "id": "S18",
+      "title": "Azure Activity Log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft",
+      "used_for": "Activity Log record fields (operationName, caller claims, callerIpAddress, correlationId)"
+    },
+    {
+      "id": "S19",
+      "title": "InvokeModelWithResponseStream (Bedrock Runtime API reference)",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
+      "publisher": "AWS",
+      "used_for": "ThrottlingException, HTTP 429, when account quotas are exceeded"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7ap01",
+      "step": "0a benign: keys listed",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.COGNITIVESERVICES/ACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S15",
+      "locator": "Microsoft.CognitiveServices/accounts/listKeys/action: List keys",
+      "fields_checked": [
+        "operationName",
+        "identity.claims upn",
+        "callerIpAddress",
+        "resourceId"
+      ]
+    },
+    {
+      "event_id": "r7ap02",
+      "step": "0b benign: last normal use",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "RequestResponse category; card cloud-azure-ai-storage.md sample",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap02b",
+      "step": "0c benign: load-test change",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request record",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "work_notes"
+      ]
+    },
+    {
+      "event_id": "r7ap03",
+      "step": "0d benign look-alike: 429 on production",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "calls are throttled and error code 429 returned",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap04",
+      "step": "0e benign look-alike: same alert",
+      "source": "azure_activity",
+      "operation": "AI.Azure_DOWVolumeAnomaly",
+      "doc": "S13",
+      "locator": "Suspected wallet attack - volume anomaly (AI.Azure_DOWVolumeAnomaly), Severity Medium",
+      "fields_checked": [
+        "alertDisplayName",
+        "alertType",
+        "severity",
+        "intent",
+        "compromisedEntity",
+        "extendedProperties.Client IP address"
+      ]
+    },
+    {
+      "event_id": "r7ap05",
+      "step": "1 first outside call",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "RequestResponse category; card: objectId empty with an API key, caller last octet masked",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap06",
+      "step": "2 vendor detection",
+      "source": "azure_activity",
+      "operation": "AI.Azure_AccessAnomaly",
+      "doc": "S13",
+      "locator": "Access anomaly in AI resource (AI.Azure_AccessAnomaly), Severity Medium",
+      "fields_checked": [
+        "alertDisplayName",
+        "alertType",
+        "severity",
+        "intent",
+        "extendedProperties.Client IP address"
+      ]
+    },
+    {
+      "event_id": "r7ap07",
+      "step": "3 more calls",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "RequestResponse category; card: objectId empty with an API key, caller last octet masked",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap08",
+      "step": "4 second range",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "RequestResponse category; card: objectId empty with an API key, caller last octet masked",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap09",
+      "step": "5 second range",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "RequestResponse category; card: objectId empty with an API key, caller last octet masked",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap10",
+      "step": "6 rate limit",
+      "source": "azure_openai",
+      "operation": "ChatCompletions_Create",
+      "doc": "S14",
+      "locator": "error code 429 returned",
+      "fields_checked": [
+        "category",
+        "operationName",
+        "resultSignature",
+        "callerIpAddress (masked)",
+        "properties.objectId",
+        "properties.requestLength",
+        "properties.streamType",
+        "properties.modelDeploymentName"
+      ]
+    },
+    {
+      "event_id": "r7ap11",
+      "step": "7 vendor detection",
+      "source": "azure_activity",
+      "operation": "AI.Azure_DOWVolumeAnomaly",
+      "doc": "S13",
+      "locator": "Suspected wallet attack - volume anomaly",
+      "fields_checked": [
+        "alertDisplayName",
+        "alertType",
+        "severity",
+        "intent"
+      ]
+    },
+    {
+      "event_id": "r7ap12",
+      "step": "8 SIEM correlation",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytic (the SOC's own rule)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert of a scheduled rule; the rule name and logic are this SOC's, not a vendor's",
+      "fields_checked": [
+        "AlertName",
+        "Entities",
+        "ExtendedProperties.Custom Details"
+      ]
+    },
+    {
+      "event_id": "r7ba01",
+      "step": "0a benign: key user created",
+      "source": "aws_cloudtrail",
+      "operation": "CreateUser",
+      "doc": "S9",
+      "locator": "key-creation events to correlate: CreateUser, CreateServiceSpecificCredential; S8 user name pattern BedrockAPIKey-xxxx",
+      "fields_checked": [
+        "eventName",
+        "requestParameters.userName",
+        "userIdentity (AssumedRole, sessionContext)"
+      ]
+    },
+    {
+      "event_id": "r7ba02",
+      "step": "0b benign: policy attached",
+      "source": "aws_cloudtrail",
+      "operation": "AttachUserPolicy",
+      "doc": "S2",
+      "locator": "CLI tab: attach-user-policy AmazonBedrockLimitedAccess; S8 policy attached automatically",
+      "fields_checked": [
+        "requestParameters.policyArn",
+        "requestParameters.userName"
+      ]
+    },
+    {
+      "event_id": "r7ba03",
+      "step": "0c benign: key issued",
+      "source": "aws_cloudtrail",
+      "operation": "CreateServiceSpecificCredential",
+      "doc": "S5",
+      "locator": "Request Parameters: UserName, ServiceName, CredentialAgeDays",
+      "fields_checked": [
+        "requestParameters.userName",
+        "requestParameters.serviceName",
+        "requestParameters.credentialAgeDays"
+      ]
+    },
+    {
+      "event_id": "r7ba04",
+      "step": "0d benign: change record",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request record",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "work_notes"
+      ]
+    },
+    {
+      "event_id": "r7ba05",
+      "step": "0e benign look-alike: demo call",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModelWithResponseStream",
+      "doc": "S1",
+      "locator": "Bedrock logs InvokeModel, InvokeModelWithResponseStream as management events; S8 callWithBearerToken",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent"
+      ]
+    },
+    {
+      "event_id": "r7ba06",
+      "step": "1 key used from outside",
+      "source": "aws_cloudtrail",
+      "operation": "ListFoundationModels",
+      "doc": "S4",
+      "locator": "other APIs observed: ListFoundationModels; S12 bedrock:List*",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent"
+      ]
+    },
+    {
+      "event_id": "r7ba07",
+      "step": "2 logging configuration read",
+      "source": "aws_cloudtrail",
+      "operation": "GetModelInvocationLoggingConfiguration",
+      "doc": "S3",
+      "locator": "logging check: GetModelInvocationLoggingConfiguration; S12 bedrock:Get*",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent"
+      ]
+    },
+    {
+      "event_id": "r7ba08",
+      "step": "3 delete of logging configuration denied",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteModelInvocationLoggingConfiguration",
+      "doc": "S11",
+      "locator": "rule covers DeleteModelInvocationLoggingConfiguration regardless of outcome; S12 action not in the policy",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent",
+        "errorCode AccessDenied"
+      ]
+    },
+    {
+      "event_id": "r7ba09",
+      "step": "4 model without access",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModel",
+      "doc": "S4",
+      "locator": "denied event: errorCode AccessDenied, message: You don't have access to the model with the specified model ID.",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent",
+        "errorMessage"
+      ]
+    },
+    {
+      "event_id": "r7ba10",
+      "step": "5 streaming from another model",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModelWithResponseStream",
+      "doc": "S4",
+      "locator": "InvokeModelWithResponseStream used more often than InvokeModel; model id from the article",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent"
+      ]
+    },
+    {
+      "event_id": "r7ba11",
+      "step": "6 second address",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModelWithResponseStream",
+      "doc": "S1",
+      "locator": "management event",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent"
+      ]
+    },
+    {
+      "event_id": "r7ba12",
+      "step": "7 vendor finding",
+      "source": "aws_guardduty",
+      "operation": "Impact:IAMUser/AnomalousModelInvocation",
+      "doc": "S10",
+      "locator": "exact title; Default severity: Low; resource.modelDetails",
+      "fields_checked": [
+        "type",
+        "title",
+        "severity",
+        "resource.resourceType",
+        "resource.accessKeyDetails.userName",
+        "resource.modelDetails[].modelId",
+        "service.action.awsApiCallAction"
+      ]
+    },
+    {
+      "event_id": "r7ba13",
+      "step": "8 quota exhausted",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModelWithResponseStream",
+      "doc": "S19",
+      "locator": "ThrottlingException, HTTP 429",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent",
+        "errorCode ThrottlingException"
+      ]
+    },
+    {
+      "event_id": "r7ba14",
+      "step": "9 demo throttled",
+      "source": "aws_cloudtrail",
+      "operation": "InvokeModelWithResponseStream",
+      "doc": "S19",
+      "locator": "ThrottlingException",
+      "fields_checked": [
+        "eventSource",
+        "eventName",
+        "userIdentity.type",
+        "userIdentity.userName",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters",
+        "errorCode",
+        "additionalEventData.callWithBearerToken",
+        "managementEvent",
+        "errorCode ThrottlingException"
+      ]
+    },
+    {
+      "event_id": "r7ba15",
+      "step": "10 owner's ticket",
+      "source": "servicenow",
+      "operation": "incident",
+      "doc": "card itsm-servicenow.md",
+      "locator": "incident record",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "work_notes"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7ba06",
+      "source": "S8"
+    },
+    {
+      "id": "T1526",
+      "name": "Cloud Service Discovery",
+      "tactic": "Discovery",
+      "row": "r7ba07",
+      "source": "S3"
+    },
+    {
+      "id": "T1526",
+      "name": "Cloud Service Discovery",
+      "tactic": "Discovery",
+      "row": "r7ba09",
+      "source": "S4"
+    },
+    {
+      "id": "T1685.002",
+      "name": "Disable or Modify Tools: Disable or Modify Cloud Log",
+      "tactic": "Defense Impairment",
+      "row": "r7ba08",
+      "source": "S11"
+    },
+    {
+      "id": "T1496.004",
+      "name": "Resource Hijacking: Cloud Service Hijacking",
+      "tactic": "Impact",
+      "row": "r7ba10, r7ba11, r7ba12, r7ba13, r7ba14, r7ba15",
+      "source": "S7"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7ap06",
+      "source": "S17"
+    },
+    {
+      "id": "T1496.004",
+      "name": "Resource Hijacking: Cloud Service Hijacking",
+      "tactic": "Impact",
+      "row": "r7ap05, r7ap07, r7ap08, r7ap09, r7ap10, r7ap11, r7ap12",
+      "source": "S7"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "IAM user name BedrockAPIKey-k7qd",
+      "rows": [
+        "r7ba01",
+        "r7ba02",
+        "r7ba03",
+        "r7ba04",
+        "r7ba05",
+        "r7ba06",
+        "r7ba07",
+        "r7ba08",
+        "r7ba09",
+        "r7ba10",
+        "r7ba11",
+        "r7ba12",
+        "r7ba13",
+        "r7ba14"
+      ]
+    },
+    {
+      "value_kind": "bearer-token marker additionalEventData.callWithBearerToken",
+      "rows": [
+        "r7ba05",
+        "r7ba06",
+        "r7ba07",
+        "r7ba08",
+        "r7ba09",
+        "r7ba10",
+        "r7ba11",
+        "r7ba13",
+        "r7ba14"
+      ]
+    },
+    {
+      "value_kind": "outside address 1 (AWS)",
+      "rows": [
+        "r7ba06",
+        "r7ba07",
+        "r7ba08",
+        "r7ba09",
+        "r7ba10",
+        "r7ba12"
+      ]
+    },
+    {
+      "value_kind": "outside address 2 (AWS)",
+      "rows": [
+        "r7ba11",
+        "r7ba13"
+      ]
+    },
+    {
+      "value_kind": "model id (abused model)",
+      "rows": [
+        "r7ba10",
+        "r7ba11",
+        "r7ba12",
+        "r7ba13"
+      ]
+    },
+    {
+      "value_kind": "model id (the demo's model)",
+      "rows": [
+        "r7ba04",
+        "r7ba05",
+        "r7ba14"
+      ]
+    },
+    {
+      "value_kind": "engineer's Identity Center session (access key id)",
+      "rows": [
+        "r7ba01",
+        "r7ba02",
+        "r7ba03"
+      ]
+    },
+    {
+      "value_kind": "Azure resource aoai-labs-neu / deployment gpt-4o-labs",
+      "rows": [
+        "r7ap01",
+        "r7ap02",
+        "r7ap05",
+        "r7ap06",
+        "r7ap07",
+        "r7ap08",
+        "r7ap09",
+        "r7ap10",
+        "r7ap11",
+        "r7ap12"
+      ]
+    },
+    {
+      "value_kind": "outside address 1 (Azure): masked in the resource log, full in the alert",
+      "rows": [
+        "r7ap05",
+        "r7ap06",
+        "r7ap07",
+        "r7ap12"
+      ]
+    },
+    {
+      "value_kind": "outside address 2 (Azure)",
+      "rows": [
+        "r7ap08",
+        "r7ap09",
+        "r7ap10",
+        "r7ap11",
+        "r7ap12"
+      ]
+    },
+    {
+      "value_kind": "claims app egress and managed identity object id",
+      "rows": [
+        "r7ap03",
+        "r7ap04"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "how the Bedrock API key left the company",
+      "why": "API keys are passed as authorization headers and are not logged; no AWS record of a key being copied",
+      "source": "S2"
+    },
+    {
+      "step": "prompts, completions and token counts on Bedrock",
+      "why": "CloudTrail does not capture prompt input or output; model invocation logging is a separate destination that this organisation does not send to the SIEM (and has no native module here)",
+      "source": "S3"
+    },
+    {
+      "step": "theft of the Azure OpenAI key",
+      "why": "only listKeys is a control-plane operation; a key copied from a config file leaves no Azure record",
+      "source": "S15"
+    },
+    {
+      "step": "prompt text, token counts, end user and which key was used on Azure OpenAI",
+      "why": "not in the RequestResponse resource log (card cloud-azure-ai-storage.md); the caller's last octet is masked",
+      "source": "S14"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "userIdentity.accessKeyId on a CloudTrail record of a call made with a Bedrock API key",
+      "why": "no source read in this run shows whether the field is present; the aws_cloudtrail module prints a derived AKIA id on every IAMUser record and the GuardDuty module prints the same id",
+      "handled": "left as the module renders it (consistent across CloudTrail and GuardDuty); the story text never cites an access key for this user; reported"
+    },
+    {
+      "item": "CloudTrail requestParameters key for the service on CreateServiceSpecificCredential",
+      "why": "the IAM API reference names the parameter ServiceName; one vendor article writes requestParameters.service",
+      "handled": "authored as serviceName, following the API reference and CloudTrail's lower-camel rendering of IAM parameters"
+    },
+    {
+      "item": "responseElements of CreateServiceSpecificCredential (credential id ACCA...)",
+      "why": "no CloudTrail sample read",
+      "handled": "left out; the pivot is the IAM user name"
+    },
+    {
+      "item": "service.count 6204 on the GuardDuty finding",
+      "why": "the finding's own count field; the feed shows a sample of the CloudTrail rows, not 6204 of them",
+      "handled": "kept as the product's field, as the existing catalog does; no other count is stated"
+    },
+    {
+      "item": "free text of the Defender for Cloud alert description and the ASN organisation label",
+      "why": "the alert reference gives names, types, severity and tactics, not the per-alert description text",
+      "handled": "description written in the wording of the reference page; no numeric extended property authored"
+    },
+    {
+      "item": "AWS Security Blog: Securing Amazon Bedrock API keys",
+      "why": "the fetch returned navigation only (page truncated)",
+      "handled": "not used as a source"
+    }
+  ]
+}
