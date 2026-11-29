@@ -6,9 +6,9 @@
  *
  *  family cloud-aws-iam-privesc
  *    team  a build user's long-term key launches an EC2 instance with an administrative instance profile
- *          (iam:PassRole is a permission, never a CloudTrail event: the launch record's response is where the passed
- *          profile shows), EC2 assumes the role for the instance, and the instance's role session attaches
- *          AdministratorAccess to the user that launched it.
+ *          (iam:PassRole is a permission, never a CloudTrail event: the launch record's request and response are
+ *          where the passed profile shows), EC2 assumes the role for the instance, and the instance's role session
+ *          attaches AdministratorAccess to the user that launched it, from the VPC's own NAT address.
  *    solo  a data job's long-term key publishes a new default version of the customer managed policy attached to
  *          itself (CreatePolicyVersion with setAsDefault), then creates an administrator of its own.
  *
@@ -39,6 +39,9 @@ const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
 const CLI = (command: string) => `aws-cli/2.18.4 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-48-generic md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#${command}`;
 /** The AWS CLI on an EC2 instance (Ubuntu image, AWS kernel). */
 const CLI_EC2 = (command: string) => `aws-cli/2.18.17 md/awscrt#0.22.0 ua/2.0 os/linux#6.8.0-1016-aws md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off md/command#${command}`;
+/** Other hosts' SDK builds: the same library is not the same client. */
+const BOTO_OTHER = "Boto3/1.34.131 md/Botocore#1.34.131 ua/2.0 os/linux#6.1.0-21-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.34.131";
+const BOTO_JOB = "Boto3/1.35.36 md/Botocore#1.35.36 ua/2.0 os/linux#6.1.109-118.189.amzn2023.x86_64 md/arch#x86_64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard Botocore/1.35.36";
 const BOTO = "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#6.5.0 md/arch#x86_64 lang/python#3.11.10 cfg/retry-mode#legacy Botocore/1.35.44";
 const TERRAFORM = "APN/1.0 HashiCorp/1.0 Terraform/1.9.6 (+https://www.terraform.io) terraform-provider-aws/5.73.0 (+https://registry.terraform.io/providers/hashicorp/aws) m/C aws-sdk-go-v2/1.32.2 os/linux lang/go#1.23.2 md/GOOS#linux md/GOARCH#amd64 api/iam#1.37.2";
 const ADMIN_POLICY = "arn:aws:iam::aws:policy/AdministratorAccess";
@@ -71,13 +74,20 @@ const roleSession = (role: string, session: string, key: string, since?: string)
   ...(since ? { extra: { "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": since } } : {}),
 });
 
-interface Launch { instanceId: string; imageId: string; instanceType: string; subnetId: string; vpcId: string; profile: string }
+interface Launch { instanceId: string; imageId: string; instanceType: string; subnetId: string; vpcId: string; groupId: string; profile: string }
 /**
- * RunInstances as CloudTrail records it. The request names the image, the type and the subnet; the instance id
- * and the instance profile the instance came up with are in responseElements.instancesSet.items[].
+ * RunInstances as CloudTrail records it. The request names the image, the type, the subnet, the security group and
+ * the instance profile the caller passed (iamInstanceProfile.arn); user data is recorded as the fixed text
+ * <sensitiveDataRemoved>, never its content. The instance id and the profile the instance came up with are in
+ * responseElements.instancesSet.items[]. The instance's private address is left out of the response: an address
+ * inside a response is not moved into the company's subnets with the rest of the story.
  */
 const launchParams = (l: Launch): Extra => ({
-  ...req({ "instancesSet.items.0.imageId": l.imageId, "instancesSet.items.0.minCount": 1, "instancesSet.items.0.maxCount": 1, instanceType: l.instanceType, subnetId: l.subnetId, "monitoring.enabled": false, disableApiTermination: false }),
+  ...req({
+    "instancesSet.items.0.imageId": l.imageId, "instancesSet.items.0.minCount": 1, "instancesSet.items.0.maxCount": 1, "groupSet.items.0.groupId": l.groupId,
+    userData: "<sensitiveDataRemoved>", instanceType: l.instanceType, subnetId: l.subnetId, "monitoring.enabled": false, disableApiTermination: false,
+    "iamInstanceProfile.arn": `arn:aws:iam::${ACCT}:instance-profile/${l.profile}`,
+  }),
   ...resp({
     "instancesSet.items.0.instanceId": l.instanceId, "instancesSet.items.0.imageId": l.imageId, "instancesSet.items.0.instanceType": l.instanceType,
     "instancesSet.items.0.instanceState.code": 0, "instancesSet.items.0.instanceState.name": "pending",
@@ -109,16 +119,40 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
   const T = at("2026-11-27T02:40:00Z");
   const atk = "192.0.2.118", reuse = "192.0.2.119";
   const runner = "10.20.4.27", bakeInstanceIp = "10.20.9.31";
+  /**
+   * The build VPC's NAT gateway: its one public address. IAM is a global service with no endpoint in this VPC, so
+   * every IAM call a workload of the VPC makes arrives from this address. The inventory job, the pipeline and the
+   * bake instance show it long before the instance launched with the administrative profile does.
+   */
+  const vpcEgress = "198.51.100.61";
   const builder = iamUser("svc-ami-bake", "AKIAV3HN8QT6WEXAMPLE");
   const bakeRole = "ami-bake-instance", adminRole = "platform-admin-automation";
-  const bake: Launch = { instanceId: "i-04c9e2b7a1f63d80e", imageId: "ami-0e91b5d7c3a2f4068", instanceType: "t3.medium", subnetId: "subnet-0b61d4e8a27c935f1", vpcId: "vpc-07a2c4e19b63d8f05", profile: bakeRole };
-  const odd: Launch = { instanceId: "i-0a7d3f91c2e84b6d5", imageId: "ami-0c3f6a1d92b47e850", instanceType: "t3.micro", subnetId: bake.subnetId, vpcId: bake.vpcId, profile: adminRole };
+  const bake: Launch = { instanceId: "i-04c9e2b7a1f63d80e", imageId: "ami-0e91b5d7c3a2f4068", instanceType: "t3.medium", subnetId: "subnet-0b61d4e8a27c935f1", vpcId: "vpc-07a2c4e19b63d8f05", groupId: "sg-0d52a7c9e41b6f380", profile: bakeRole };
+  const odd: Launch = { instanceId: "i-0a7d3f91c2e84b6d5", imageId: "ami-0c3f6a1d92b47e850", instanceType: "t3.micro", subnetId: bake.subnetId, vpcId: bake.vpcId, groupId: bake.groupId, profile: adminRole };
   const bakeSession = roleSession(bakeRole, bake.instanceId, "ASIAK8DM3RW7PEXAMPLE", T(-1559.6));
   const adminSession = roleSession(adminRole, odd.instanceId, "ASIAT6QX9LB2NEXAMPLE", T(6.4));
-  const instancePublicIp = "198.51.100.61";
+  const inventory = roleSession("iam-inventory-reader", "nightly-inventory", "ASIAR5JN2VC8YEXAMPLE");
+  const pipeline = roleSession("platform-pipeline-apply", "pipeline-7733", "ASIAW4GT7PD2QEXAMPLE");
+  const sync = "svc-artifact-sync", syncKey = "AKIAQ7MB4XN2SEXAMPLE";
   const glass = "ops-breakglass", glassKey = "AKIAE4WK7ZD9REXAMPLE";
   const a = { ...builder, srcIp: atk };
+  const ended = (l: Launch): Extra => ({ ...req({ "instancesSet.items.0.instanceId": l.instanceId }), ...resp({ "instancesSet.items.0.instanceId": l.instanceId, "instancesSet.items.0.currentState.code": 32, "instancesSet.items.0.currentState.name": "shutting-down", "instancesSet.items.0.previousState.code": 16, "instancesSet.items.0.previousState.name": "running" }) });
   return withIncident([
+    // Look-alikes from the days before: a key made for another user, and a listing of instance profiles. Both reach IAM through the VPC's NAT address.
+    benign(ct({
+      ...pipeline, id: "r7pa19", ts: T(-2950), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
+      extra: { ...req({ userName: sync }), ...resp({ "accessKey.accessKeyId": syncKey }) },
+      description: `CloudTrail CreateAccessKey for ${sync} by the platform-pipeline-apply role, session pipeline-7733, Terraform, from ${vpcEgress}.`,
+    }), "A scheduled key rotation: the Terraform pipeline's role makes the new key for the artifact sync user from inside the VPC, and the key is then used from the build runner."),
+    benign(ct({
+      ...iamUser(sync, syncKey), id: "r7pa20", ts: T(-2944), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "high",
+      description: `CloudTrail GetCallerIdentity by ${sync} with its new access key from the build runner ${runner}, Boto3.`,
+    }), "The rotated key's first use: by the user it was made for, from the build runner inside the VPC."),
+    benign(ct({
+      ...inventory, id: "r7pa16", ts: T(-1640), eventName: "ListInstanceProfiles", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: BOTO_JOB, readOnly: true, severity: "medium",
+      description: `CloudTrail ListInstanceProfiles by the iam-inventory-reader role, session nightly-inventory, Boto3, from ${vpcEgress}.`,
+    }), "The nightly IAM inventory: a read-only role's job, from inside the VPC, on its usual schedule."),
+
     // The look-alike: the weekly image bake. The same user, the same key, the same API, and EC2 assuming a role for the new instance.
     benign(ticket({ id: "r7pa00", ts: T(-1570), table: "change_request", number: "CHG0064102", state: "Implement", caller: "j.chen@nexacorp.com", severity: "informational",
       shortDescription: "Weekly golden image bake: build runner launches one builder instance as svc-ami-bake, instance profile ami-bake-instance, terminated after the image is registered", eventType: "policy_modification",
@@ -135,6 +169,15 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
       ...bakeSession, id: "r7pa03", ts: T(-1557), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: bakeInstanceIp, userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low",
       description: `CloudTrail GetCallerIdentity by the ${bakeRole} session of instance ${bake.instanceId} from ${bakeInstanceIp}, a private address of the build subnet.`,
     }), "The bake script's first step on the builder instance, from a private address of the build subnet through the VPC endpoint."),
+    benign(ct({
+      ...bakeSession, id: "r7pa17", ts: T(-1556.5), eventName: "GetRole", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: CLI_EC2("iam.get-role"), readOnly: true, severity: "low",
+      extra: { ...bakeSession.extra, ...req({ roleName: bakeRole }) },
+      description: `CloudTrail GetRole ${bakeRole} by the ${bakeRole} session of instance ${bake.instanceId} from ${vpcEgress}.`,
+    }), "The bake script reading its own role. An IAM call from an instance of the build subnet leaves through the VPC's NAT gateway, so it shows the NAT address."),
+    benign(ct({
+      ...builder, id: "r7pa18", ts: T(-1531), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: ended(bake),
+      description: `CloudTrail TerminateInstances ${bake.instanceId} by svc-ami-bake from the build runner ${runner}, Boto3.`,
+    }), "The end of the weekly bake: the build runner terminates the builder instance once the image is registered, as the change says."),
 
     ct({ ...a, id: "r7pa04", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the svc-ami-bake access key from ${atk}, AWS CLI.` }),
@@ -144,9 +187,16 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
       description: `CloudTrail ListRoles by svc-ami-bake from ${atk}.` }),
     ct({ ...a, id: "r7pa07", ts: T(1.3), eventName: "ListInstanceProfiles", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.list-instance-profiles"), readOnly: true, severity: "medium", mitre: "T1087.004", tactic: "Discovery",
       description: `CloudTrail ListInstanceProfiles by svc-ami-bake from ${atk}.` }),
+    // Looking before launching: what the administrative role is, and what it is allowed to do.
+    ct({ ...a, id: "r7pa21", ts: T(2.1), eventName: "GetRole", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.get-role"), readOnly: true, severity: "low", mitre: "T1069.003", tactic: "Discovery",
+      extra: req({ roleName: adminRole }),
+      description: `CloudTrail GetRole ${adminRole} by svc-ami-bake from ${atk}.` }),
+    ct({ ...a, id: "r7pa22", ts: T(2.5), eventName: "ListAttachedRolePolicies", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.list-attached-role-policies"), readOnly: true, severity: "low", mitre: "T1069.003", tactic: "Discovery",
+      extra: req({ roleName: adminRole }),
+      description: `CloudTrail ListAttachedRolePolicies for ${adminRole} by svc-ami-bake from ${atk}.` }),
     gd({
-      id: "r7pa08", ts: T(2.5), findingType: "Discovery:IAMUser/AnomalousBehavior", gdSeverity: 2, title: GD_DISCOVERY,
-      srcIp: atk, api: "ListInstanceProfiles", serviceName: "iam.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "IAMUser", userName: builder.actorName, accessKeyId: builder.accessKeyId,
+      id: "r7pa08", ts: T(4.5), eventTime: T(1.3), findingType: "Discovery:IAMUser/AnomalousBehavior", gdSeverity: 2, title: GD_DISCOVERY,
+      srcIp: atk, api: "ListInstanceProfiles", serviceName: "iam.amazonaws.com", callerType: "Remote IP", userAgent: CLI("iam.list-instance-profiles"), resourceType: "AccessKey", userType: "IAMUser", userName: builder.actorName, accessKeyId: builder.accessKeyId,
       severity: "low", mitre: "T1087.004", tactic: "Discovery",
       description: `GuardDuty Discovery:IAMUser/AnomalousBehavior for IAM user svc-ami-bake, API ListInstanceProfiles from ${atk}.`,
     }),
@@ -156,22 +206,22 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
       id: "r7pa10", ts: T(6.4), role: adminRole, instanceId: odd.instanceId, key: adminSession.accessKeyId, severity: "low", mitre: "T1548.005", tactic: "Privilege Escalation",
       description: `CloudTrail AssumeRole by the EC2 service for instance ${odd.instanceId}: role ${adminRole}, session named after the instance.`,
     }),
-    ct({ ...adminSession, id: "r7pa11", ts: T(9), eventName: "AttachUserPolicy", eventSource: "iam.amazonaws.com", srcIp: instancePublicIp, userAgent: CLI_EC2("iam.attach-user-policy"), severity: "high", mitre: "T1098.003", tactic: "Privilege Escalation",
+    ct({ ...adminSession, id: "r7pa11", ts: T(9), eventName: "AttachUserPolicy", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: CLI_EC2("iam.attach-user-policy"), severity: "high", mitre: "T1098.003", tactic: "Privilege Escalation",
       extra: { ...adminSession.extra, ...req({ userName: builder.actorName, policyArn: ADMIN_POLICY }) },
-      description: `CloudTrail AttachUserPolicy AdministratorAccess to svc-ami-bake by the ${adminRole} session of instance ${odd.instanceId} from ${instancePublicIp}.` }),
-    gd({
-      id: "r7pa12", ts: T(11), findingType: "PrivilegeEscalation:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_PRIVESC,
-      srcIp: instancePublicIp, api: "AttachUserPolicy", serviceName: "iam.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: adminRole, accessKeyId: adminSession.accessKeyId,
-      severity: "medium", mitre: "T1098.003", tactic: "Privilege Escalation",
-      description: `GuardDuty PrivilegeEscalation:IAMUser/AnomalousBehavior for role ${adminRole}, API AttachUserPolicy from ${instancePublicIp}.`,
-    }),
-    ct({ ...a, id: "r7pa13", ts: T(12), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.terminate-instances"), severity: "medium", mitre: "T1578.003", tactic: "Defense Impairment",
-      extra: { ...req({ "instancesSet.items.0.instanceId": odd.instanceId }), ...resp({ "instancesSet.items.0.instanceId": odd.instanceId, "instancesSet.items.0.currentState.code": 32, "instancesSet.items.0.currentState.name": "shutting-down", "instancesSet.items.0.previousState.code": 16, "instancesSet.items.0.previousState.name": "running" }) },
+      description: `CloudTrail AttachUserPolicy AdministratorAccess to svc-ami-bake by the ${adminRole} session of instance ${odd.instanceId} from ${vpcEgress}.` }),
+    ct({ ...a, id: "r7pa13", ts: T(12), eventName: "TerminateInstances", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.terminate-instances"), severity: "medium", mitre: "T1578.003", tactic: "Defense Impairment", extra: ended(odd),
       description: `CloudTrail TerminateInstances ${odd.instanceId} by svc-ami-bake from ${atk}.` }),
+    // The finding is made after the call it describes: by then the instance is already ended.
+    gd({
+      id: "r7pa12", ts: T(13), eventTime: T(9), sessionName: odd.instanceId, findingType: "PrivilegeEscalation:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_PRIVESC,
+      srcIp: vpcEgress, asnOrg: "AMAZON-02", api: "AttachUserPolicy", serviceName: "iam.amazonaws.com", callerType: "Remote IP", userAgent: CLI_EC2("iam.attach-user-policy"), resourceType: "AccessKey", userType: "AssumedRole", userName: adminRole, accessKeyId: adminSession.accessKeyId,
+      severity: "medium", mitre: "T1098.003", tactic: "Privilege Escalation",
+      description: `GuardDuty PrivilegeEscalation:IAMUser/AnomalousBehavior for role ${adminRole}, session ${odd.instanceId}, API AttachUserPolicy from ${vpcEgress}.`,
+    }),
     ct({ ...a, id: "r7pa14", ts: T(14), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", userAgent: CLI("iam.create-access-key"), severity: "high", mitre: "T1098.001", tactic: "Persistence",
       extra: { ...req({ userName: glass }), ...resp({ "accessKey.accessKeyId": glassKey }) },
       description: `CloudTrail CreateAccessKey for ${glass} by svc-ami-bake from ${atk}.` }),
-    ct({ ...iamUser(glass, glassKey), id: "r7pa15", ts: T(31), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: reuse, userAgent: BOTO, readOnly: true, severity: "high", mitre: "T1078.004", tactic: "Initial Access",
+    ct({ ...iamUser(glass, glassKey), id: "r7pa15", ts: T(31), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: reuse, userAgent: BOTO_OTHER, readOnly: true, severity: "high", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by ${glass} with the new access key from ${reuse}, Boto3.` }),
   ], "inc:r7:aws-iam-privesc-team");
 }
@@ -217,7 +267,7 @@ function policyVersionSolo(): TelemetryEvent[] {
       extra: { ...req({ policyArn, policyDocument: everything, setAsDefault: true }), ...resp({ "policyVersion.versionId": "v4", "policyVersion.isDefaultVersion": true }) },
       description: `CloudTrail CreatePolicyVersion on etl-nightly-access by svc-etl-nightly from ${atk}, set as default: version v4, Action * on Resource *.` }),
     gd({
-      id: "r7pv08", ts: T(5.5), findingType: "PrivilegeEscalation:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_PRIVESC,
+      id: "r7pv08", ts: T(5.5), eventTime: T(4), findingType: "PrivilegeEscalation:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_PRIVESC,
       srcIp: atk, api: "CreatePolicyVersion", serviceName: "iam.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "IAMUser", userName: etl.actorName, accessKeyId: etl.accessKeyId,
       severity: "medium", mitre: "T1098.003", tactic: "Privilege Escalation",
       description: `GuardDuty PrivilegeEscalation:IAMUser/AnomalousBehavior for IAM user svc-etl-nightly, API CreatePolicyVersion from ${atk}.`,
@@ -308,7 +358,7 @@ function s3PolicyExposureTeam(): TelemetryEvent[] {
       extra: { ...s.extra, ...whole({ bucketName: exports, publicAccessBlock: "" }) },
       description: `CloudTrail DeleteBucketPublicAccessBlock on ${exports} by the DataEngineer Identity Center session of ${person} from the office, through the console.` }),
     gd({
-      id: "r7sa04", ts: T(1.5), findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
+      id: "r7sa04", ts: T(1.5), eventTime: T(0), sessionName: person, findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
       srcIp: OFFICE, api: "DeleteBucketPublicAccessBlock", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: exports, userType: "AssumedRole", userName: s.actorName, accessKeyId: s.accessKeyId,
       severity: "low", mitre: "T1685", tactic: "Defense Impairment",
       description: `GuardDuty Policy:S3/BucketBlockPublicAccessDisabled for bucket ${exports}, API DeleteBucketPublicAccessBlock by the DataEngineer session.`,
@@ -317,7 +367,7 @@ function s3PolicyExposureTeam(): TelemetryEvent[] {
       extra: { ...s.extra, ...bucketPolicy(exports, ["s3:GetObject", "s3:ListBucket"], "PartnerPickup") },
       description: `CloudTrail PutBucketPolicy on ${exports} by the same session from the office: s3:GetObject and s3:ListBucket for principal *.` }),
     gd({
-      id: "r7sa06", ts: T(3.5), findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
+      id: "r7sa06", ts: T(3.5), eventTime: T(2), sessionName: person, findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
       srcIp: OFFICE, api: "PutBucketPolicy", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: exports, userType: "AssumedRole", userName: s.actorName, accessKeyId: s.accessKeyId,
       severity: "high", mitre: "T1530", tactic: "Collection",
       description: `GuardDuty Policy:S3/BucketAnonymousAccessGranted for bucket ${exports}, API PutBucketPolicy by the DataEngineer session.`,
@@ -362,7 +412,7 @@ function s3AclExposureSolo(): TelemetryEvent[] {
       extra: whole({ bucketName: bucket, publicAccessBlock: "" }),
       description: `CloudTrail DeleteBucketPublicAccessBlock on ${bucket} by svc-media-upload from ${atk}.` }),
     gd({
-      id: "r7sb04", ts: T(3.5), findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
+      id: "r7sb04", ts: T(3.5), eventTime: T(2), findingType: "Policy:S3/BucketBlockPublicAccessDisabled", gdSeverity: 2, title: GD_BPA_OFF,
       srcIp: atk, api: "DeleteBucketPublicAccessBlock", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: bucket, userType: "IAMUser", userName: job.actorName, accessKeyId: job.accessKeyId,
       severity: "low", mitre: "T1685", tactic: "Defense Impairment",
       description: `GuardDuty Policy:S3/BucketBlockPublicAccessDisabled for bucket ${bucket}, API DeleteBucketPublicAccessBlock by svc-media-upload from ${atk}.`,
@@ -371,7 +421,7 @@ function s3AclExposureSolo(): TelemetryEvent[] {
       extra: acl("public-read"),
       description: `CloudTrail PutBucketAcl on ${bucket} by svc-media-upload from ${atk}: canned ACL public-read.` }),
     gd({
-      id: "r7sb06", ts: T(5.5), findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
+      id: "r7sb06", ts: T(5.5), eventTime: T(4), findingType: "Policy:S3/BucketAnonymousAccessGranted", gdSeverity: 8, title: GD_ANON_GRANTED,
       srcIp: atk, api: "PutBucketAcl", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: bucket, userType: "IAMUser", userName: job.actorName, accessKeyId: job.accessKeyId,
       severity: "high", mitre: "T1530", tactic: "Collection",
       description: `GuardDuty Policy:S3/BucketAnonymousAccessGranted for bucket ${bucket}, API PutBucketAcl by svc-media-upload from ${atk}.`,
@@ -429,19 +479,19 @@ function trailNarrowStopTeam(): TelemetryEvent[] {
       extra: req({ name: trail }),
       description: `CloudTrail StopLogging on ${trail} by svc-log-shipper from ${atk}.` }),
     gd({
-      id: "r7ta08", ts: T(27.5), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
+      id: "r7ta08", ts: T(27.5), eventTime: T(26), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
       srcIp: atk, api: "StopLogging", serviceName: "cloudtrail.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
       severity: "low", mitre: "T1685.002", tactic: "Defense Impairment",
       description: `GuardDuty Stealth:IAMUser/CloudTrailLoggingDisabled: ${trail} was disabled by svc-log-shipper from ${atk}.`,
     }),
     gd({
-      id: "r7ta09", ts: T(44), findingType: "Discovery:S3/AnomalousBehavior", gdSeverity: 2, title: GD_S3_DISCOVERY,
+      id: "r7ta09", ts: T(44), eventTime: T(42.5), findingType: "Discovery:S3/AnomalousBehavior", gdSeverity: 2, title: GD_S3_DISCOVERY,
       srcIp: atk, api: "ListObjects", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-finance-reports", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
       severity: "low", mitre: "T1619", tactic: "Discovery",
       description: `GuardDuty Discovery:S3/AnomalousBehavior for bucket nexacorp-finance-reports, API ListObjects by svc-log-shipper from ${atk}.`,
     }),
     gd({
-      id: "r7ta10", ts: T(52), findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
+      id: "r7ta10", ts: T(52), eventTime: T(50.5), findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
       srcIp: atk, api: "GetObject", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-finance-reports", userType: "IAMUser", userName: tool.actorName, accessKeyId: tool.accessKeyId,
       severity: "high", mitre: "T1530", tactic: "Collection",
       description: `GuardDuty Exfiltration:S3/AnomalousBehavior for bucket nexacorp-finance-reports, API GetObject by svc-log-shipper from ${atk}.`,
@@ -487,13 +537,13 @@ function trailDeleteSolo(): TelemetryEvent[] {
       extra: { ...s.extra, ...req({ name: trail }) },
       description: `CloudTrail DeleteTrail ${trail} by the same session from ${atk}.` }),
     gd({
-      id: "r7tb08", ts: T(5.5), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
+      id: "r7tb08", ts: T(5.5), eventTime: T(4), sessionName: person, findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: GD_TRAIL_OFF,
       srcIp: atk, api: "DeleteTrail", serviceName: "cloudtrail.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: s.accessKeyId,
       severity: "low", mitre: "T1685.002", tactic: "Defense Impairment",
       description: `GuardDuty Stealth:IAMUser/CloudTrailLoggingDisabled: ${trail} was deleted by the CloudOps session from ${atk}.`,
     }),
     gd({
-      id: "r7tb09", ts: T(31), findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
+      id: "r7tb09", ts: T(31), eventTime: T(29.5), sessionName: person, findingType: "Exfiltration:S3/AnomalousBehavior", gdSeverity: 8, title: GD_S3_EXFIL,
       srcIp: atk, api: "GetObject", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "S3Bucket", bucketName: "nexacorp-hr-archive", userType: "AssumedRole", userName: role, accessKeyId: s.accessKeyId,
       severity: "high", mitre: "T1530", tactic: "Collection",
       description: `GuardDuty Exfiltration:S3/AnomalousBehavior for bucket nexacorp-hr-archive, API GetObject by the CloudOps session from ${atk}.`,
@@ -556,7 +606,7 @@ function runCommandFootholdTeam(): TelemetryEvent[] {
       extra: req({ secretId: "prod/payments/psp-webhook-signing" }),
       description: `CloudTrail GetSecretValue prod/payments/psp-webhook-signing by the ${role} session of instance ${web} from ${instancePublicIp}, AWS CLI.` }),
     gd({
-      id: "r7ea11", ts: T(12), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
+      id: "r7ea11", ts: T(12), eventTime: T(10), sessionName: web, findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
       srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
       severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,
@@ -610,7 +660,7 @@ function instanceConnectFootholdSolo(): TelemetryEvent[] {
       extra: req({ secretId: "prod/reporting/warehouse-reader" }),
       description: `CloudTrail GetSecretValue prod/reporting/warehouse-reader by the ${role} session of instance ${box} from ${instancePublicIp}, AWS CLI.` }),
     gd({
-      id: "r7eb09", ts: T(10), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
+      id: "r7eb09", ts: T(10), eventTime: T(8.5), sessionName: box, findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
       srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
       severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,

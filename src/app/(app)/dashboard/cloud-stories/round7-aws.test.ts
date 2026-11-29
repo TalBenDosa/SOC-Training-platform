@@ -105,7 +105,8 @@ describe("Cloud round 7: AWS families", () => {
     for (const s of CLOUD_R7_AWS_STORIES) {
       expect(s.events.some(e => e.expected_verdict === "fp" && e.fp_explanation), s.id).toBe(true);
       expect(s.events.length, s.id).toBeGreaterThanOrEqual(10);
-      expect(s.events.length, s.id).toBeLessThanOrEqual(18);
+      // The pass-role story carries a look-alike for each of its attack operations (QA 2026-11-29): its rows are counted on their own.
+      expect(s.events.length, s.id).toBeLessThanOrEqual(s.id === TEAM ? 24 : 18);
       expect(new Set(s.events.map(e => e.incident_id)).size, s.id).toBe(1);
       expect(new Set(s.events.map(e => e.id)).size, s.id).toBe(s.events.length);
       expect(JSON.stringify(s).includes(em), s.id).toBe(false);
@@ -126,7 +127,7 @@ describe("Cloud round 7: AWS families", () => {
 
   it("the look-alike and the attack row of one operation have the same field shape", () => {
     const keys = (r: R, p = ""): string[] => Object.entries(r).flatMap(([k, v]) => v && typeof v === "object" && !(Array.isArray(v) && v.every(x => typeof x !== "object")) ? keys(v as R, `${p}${k}.`) : [`${p}${k}`]);
-    const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [SOLO, "CreatePolicyVersion"],
+    const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [TEAM, "TerminateInstances"], [TEAM, "CreateAccessKey"], [TEAM, "GetRole"], [TEAM, "ListInstanceProfiles"], [SOLO, "CreatePolicyVersion"],
       ["cloud-aws-s3-public-exposure-bucket-policy", "DeleteBucketPublicAccessBlock"], ["cloud-aws-s3-public-exposure-bucket-policy", "PutBucketPolicy"],
       ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"], ["cloud-aws-trail-tamper-selectors-stop", "PutEventSelectors"],
       ["cloud-aws-trail-tamper-delete", "DeleteTrail"], ["cloud-aws-ec2-foothold-run-command", "SendCommand"], ["cloud-aws-ec2-foothold-instance-connect", "SendSSHPublicKey"]];
@@ -152,6 +153,9 @@ describe("Cloud round 7: AWS families", () => {
       launches.forEach((run, i) => {
         const item = run.responseElements.instancesSet.items[0];
         const profile = String(item.iamInstanceProfile.arn);
+        // The profile the caller passed is in the request, and it is the one the instance came up with. User data is never recorded.
+        expect(run.requestParameters.iamInstanceProfile).toEqual({ arn: profile });
+        expect(run.requestParameters.userData).toBe("<sensitiveDataRemoved>");
         expect(profile).toMatch(new RegExp(`^arn:aws:iam::${acct}:instance-profile/[\\w-]+$`));
         const role = profile.split("/").pop()!;
         // EC2 assumes the profile's role for exactly that instance, after the launch.
@@ -177,12 +181,24 @@ describe("Cloud round 7: AWS families", () => {
       const odd = launches[1];
       expect(attach.requestParameters).toEqual({ userName: odd.userIdentity.userName, policyArn: "arn:aws:iam::aws:policy/AdministratorAccess" });
       expect(attach.userIdentity.arn.endsWith(`/${odd.responseElements.instancesSet.items[0].instanceId}`)).toBe(true);
-      const term = ct.find(r => r.eventName === "TerminateInstances")!;
+      const term = ct.filter(r => r.eventName === "TerminateInstances")[1];
       expect(term.requestParameters.instancesSet.items[0].instanceId).toBe(odd.responseElements.instancesSet.items[0].instanceId);
       expect(term.userIdentity.accessKeyId).toBe(odd.userIdentity.accessKeyId);
       // The refused call comes before the grant, the call that needs the grant after it.
       const denied = ct.find(r => r.errorCode)!;
-      const mint = ct.find(r => r.eventName === "CreateAccessKey")!;
+      const mint = ct.filter(r => r.eventName === "CreateAccessKey")[1];
+      expect(denied.errorMessage).toBe(`User: ${denied.userIdentity.arn} is not authorized to perform: iam:${denied.eventName} because no identity-based policy allows the iam:${denied.eventName} action`);
+      // The instance's session reaches IAM through the VPC's NAT address: the address earlier rows of the VPC's own workloads show,
+      // the bake instance among them. No private address is printed inside a response.
+      const nat = attach.sourceIPAddress;
+      const before = ct.filter(r => r.sourceIPAddress === nat && Date.parse(r.eventTime) < Date.parse(odd.eventTime));
+      expect(before.length).toBeGreaterThanOrEqual(3);
+      expect(before.some(r => r.userIdentity.arn.endsWith(`/${launches[0].responseElements.instancesSet.items[0].instanceId}`))).toBe(true);
+      expect(nat).toMatch(/^198\.51\.100\./);
+      expect(JSON.stringify(ct.map(r => r.responseElements))).not.toMatch(/privateIpAddress/);
+      // A key made in a look-alike row is used by a later row too.
+      const rotated = ct.filter(r => r.eventName === "CreateAccessKey")[0];
+      expect(ct.some(r => r.userIdentity.accessKeyId === rotated.responseElements.accessKey.accessKeyId && r.userIdentity.userName === rotated.requestParameters.userName)).toBe(true);
       expect(denied.userIdentity.accessKeyId).toBe(mint.userIdentity.accessKeyId);
       expect(Date.parse(denied.eventTime)).toBeLessThan(Date.parse(attach.eventTime));
       expect(Date.parse(mint.eventTime)).toBeGreaterThan(Date.parse(attach.eventTime));
@@ -197,7 +213,20 @@ describe("Cloud round 7: AWS families", () => {
         const row = ct.find(r => r.eventName === api.api && r.userIdentity.accessKeyId === g.resource.accessKeyDetails.accessKeyId && r.sourceIPAddress === api.remoteIpDetails.ipAddressV4);
         expect(row, g.type).toBeTruthy();
         expect(Date.parse(g.createdAt)).toBeGreaterThan(Date.parse(row!.eventTime));
+        // The finding names the principal as the trail does (the session, not only the role), dates the activity at the call,
+        // and is created later. It places the caller's address and repeats the call's user agent.
+        expect(g.resource.accessKeyDetails.principalId).toBe(row!.userIdentity.principalId);
+        expect(Date.parse(g.service.eventFirstSeen)).toBe(Date.parse(row!.eventTime));
+        expect(g.service.eventLastSeen).toBe(g.service.eventFirstSeen);
+        expect(g.updatedAt).toBe(g.createdAt);
+        expect(api.userAgent).toBe(row!.userAgent);
+        expect(api.remoteIpDetails.country.countryName).toBeTruthy();
+        expect(api.remoteIpDetails.organization.asnOrg).toBeTruthy();
+        expect(g.service).not.toHaveProperty("evidence");
       }
+      // The second finding is created after the instance is ended, and its caller address is Amazon's (the NAT gateway).
+      expect(Date.parse(gds[1].createdAt)).toBeGreaterThan(Date.parse(term.eventTime));
+      expect(gds[1].service.action.awsApiCallAction.remoteIpDetails.organization.asnOrg).toBe("AMAZON-02");
     });
   }
 
