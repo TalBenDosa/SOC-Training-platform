@@ -29,7 +29,7 @@ Azure estates).
   address. The analyst has to separate the pipeline's own nightly secret read from the sweep and name every
   secret that must be rotated.
 - **Solo, `cloud-az-keyvault-user-backup`, core.** A finance analyst's account, signed in from outside, reads
-  secrets of a vault the user has a legitimate RBAC role on, one at a time over an evening, with no list call.
+  four secrets of a vault she has a legitimate role on, by name, with no list call.
 - Sources: Key Vault resource log (new native module), Azure Activity Log, Entra sign-in logs, Defender for
   Cloud alert, ServiceNow.
 
@@ -44,15 +44,17 @@ Azure estates).
   Cloud alert, ServiceNow.
 
 ### cloud-azure-managed-identity-host
-- **Team, `cloud-az-identity-new-host`, advanced.** A developer session from outside creates a container group
-  in a sandbox resource group. A user-assigned identity that belongs to the nightly data pipeline then starts
-  signing in from that container group, and reads a vault and a data lake container the pipeline uses.
-  Managed identity sign-ins carry no address, so the analyst has to pivot on the resource the identity
-  signed in from.
-- **Solo, `cloud-az-identity-vm-reach`, advanced.** A VM's system-assigned identity, whose job is one backup
-  container, requests tokens for Key Vault and reads secrets from the VM's own private address.
-- Sources: Entra managed identity sign-in logs (small additive change to the Entra native module), Azure
-  Activity Log, Key Vault resource log, StorageBlobLogs, Sentinel analytic.
+- **Team, `cloud-az-identity-token-offhost`, advanced.** On a web VM the web server's worker process asks the
+  instance metadata endpoint for the VM's managed identity token. The token is then used from a public address
+  on a vault and on a storage account the application never reads. Managed identity sign-ins carry no address,
+  so the address has to be found in the two data-plane logs. (The first premise, a user-assigned identity
+  attached to a newly created container group, was dropped during research: no source shows how that
+  attachment is logged, see the family's evidence ledger.)
+- **Solo, `cloud-az-identity-vm-reach`, advanced.** A person's interactive session on a batch VM asks for the
+  VM's identity token and reads three vault secrets from the VM's own private address: the right place, the
+  wrong resource.
+- Sources: endpoint process and network telemetry, Entra managed identity sign-in logs (small additive change
+  to the Entra native module), Key Vault resource log, StorageBlobLogs, Sentinel analytic. No Activity Log row.
 
 ### cloud-azure-rbac-grant
 - **Team, `cloud-az-rbac-wider-than-ticket`, foundation.** A change ticket asks for Reader on one resource
@@ -63,7 +65,8 @@ Azure estates).
   assigns itself a data role.
 - Sources: Azure Activity Log (`properties.requestbody`), Entra sign-in logs, ServiceNow, Sentinel analytic.
 
-Complexity across the batch (team variants): foundation 2, core 1, advanced 1.
+Complexity across the batch (team variants): foundation 2 (storage, RBAC), core 1 (Key Vault), advanced 1
+(managed identity).
 
 ## 3. Data sources
 

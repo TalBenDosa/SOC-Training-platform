@@ -18,9 +18,9 @@ const XDR = stackForConsole({}, "sentinel");
 const FAMILIES = [...new Set(CLOUD_ROUND7_AZURE.map(s => s.family!))];
 const story = (id: string) => ATTACK_STORIES.find(s => s.id === id)!;
 const render = (id: string, c: string) => instantiateStory(story(id), companyFeedPool({ BENIGN_EVENTS, COMPANY_EVENTS }, c), feedCompanyProfile(c).architecture?.edr, c, () => 0.3, { seed: `r7az-${id}-${c}` });
-const outside = (evs: TelemetryEvent[]) => new Set(evs.flatMap(e => [e.src_ip, e.dst_ip]).filter((x): x is string => !!x && !/^10\.|^192\.168\.|^172\./.test(x)));
+const outside = (evs: TelemetryEvent[]) => new Set(evs.flatMap(e => [e.src_ip, e.dst_ip]).filter((x): x is string => !!x && !/^10\.|^192\.168\.|^172\.|^169\.254\./.test(x)));
 /** Azure resources a story names: vaults, storage accounts, resource groups, application identities. */
-const resources = (evs: TelemetryEvent[]) => new Set(evs.flatMap(e => JSON.stringify(e.raw ?? {}).toLowerCase().match(/\b(?:kv|st|rg|sp|svc|id|ci|vm|app)-[a-z0-9-]{3,}\b|\bst[a-z0-9]{6,22}\b/g) ?? []));
+const resources = (evs: TelemetryEvent[]) => new Set(evs.flatMap(e => JSON.stringify(e.raw ?? {}).toLowerCase().match(/\b(?:kv|rg|sp|svc|ext|ops|app)-[a-z0-9-]{3,}\b|\bst[a-z0-9]{6,22}(?=\.blob\.core\.windows\.net)/g) ?? []));
 const both = <T,>(x: Set<T>, y: Set<T>) => [...x].filter(v => y.has(v));
 
 describe("Cloud round 7: Azure families", () => {

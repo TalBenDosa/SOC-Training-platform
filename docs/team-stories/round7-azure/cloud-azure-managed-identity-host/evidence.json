@@ -1,0 +1,936 @@
+{
+  "use_case": "Managed Identity Abuse",
+  "family": "cloud-azure-managed-identity-host",
+  "stories": [
+    "cloud-az-identity-token-offhost",
+    "cloud-az-identity-vm-reach"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Use managed identities on a virtual machine to acquire an access token",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-to-use-vm-token",
+      "publisher": "Microsoft Learn",
+      "used_for": "the instance metadata token endpoint and its documented sample request (address, path, api-version, Metadata header)"
+    },
+    {
+      "id": "S2",
+      "title": "View managed identity activity",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-to-view-managed-identity-activity",
+      "publisher": "Microsoft Learn",
+      "used_for": "managed identity sign-ins tab; the IP address is excluded from these records"
+    },
+    {
+      "id": "S3",
+      "title": "managedIdentity resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/managedidentity?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "managedServiceIdentity: msiType (systemAssigned), associatedResourceId, federatedTokenId, federatedTokenIssuer"
+    },
+    {
+      "id": "S4",
+      "title": "signIn resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "signInEventTypes (managedIdentity, servicePrincipal), servicePrincipalId, clientCredentialType, managedServiceIdentity"
+    },
+    {
+      "id": "S5",
+      "title": "Microsoft Entra sign-in logs",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins",
+      "publisher": "Microsoft Learn",
+      "used_for": "the four sign-in log types, managed identity sign-ins among them"
+    },
+    {
+      "id": "S6",
+      "title": "Managed identity best practice recommendations",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations",
+      "publisher": "Microsoft Learn",
+      "used_for": "least privilege for an identity; whoever controls the resource holds all its identity's permissions"
+    },
+    {
+      "id": "S7",
+      "title": "Managed identities for Azure resources overview",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "system-assigned identity tied to one resource"
+    },
+    {
+      "id": "S8",
+      "title": "Securing workload identities (ID Protection)",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-workload-identity-risk",
+      "publisher": "Microsoft Learn",
+      "used_for": "managed identities are not in scope of workload identity risk detections"
+    },
+    {
+      "id": "S9",
+      "title": "T1552.005 Unsecured Credentials: Cloud Instance Metadata API",
+      "url": "https://attack.mitre.org/techniques/T1552/005/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique and tactic for the metadata endpoint request; detection strategy"
+    },
+    {
+      "id": "S10",
+      "title": "Azure Key Vault logging",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/logging",
+      "publisher": "Microsoft Learn",
+      "used_for": "SecretList and SecretGet records"
+    },
+    {
+      "id": "S11",
+      "title": "Azure Blob Storage monitoring data reference",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "categories StorageRead/Write/Delete, authentication types, identity / tokenHash format for account key and SAS, AuthorizationDetails fields"
+    },
+    {
+      "id": "S12",
+      "title": "StorageBlobLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/storagebloblogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "every column of the blob service log, types and meanings"
+    },
+    {
+      "id": "S13",
+      "title": "Storage Analytics logged operations and status messages",
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/storage-analytics-logged-operations-and-status-messages",
+      "publisher": "Microsoft Learn",
+      "used_for": "operation names (ListContainers, ListBlobs, GetBlob, SetContainerACL, PutBlob) and status messages (Success, AnonymousSuccess, SASSuccess)"
+    },
+    {
+      "id": "S14",
+      "title": "T1555.006 Credentials from Password Stores: Cloud Secrets Management Stores",
+      "url": "https://attack.mitre.org/techniques/T1555/006/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for the secret reads"
+    },
+    {
+      "id": "S15",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for the downloads; Storm-0501 procedure; detection strategy"
+    },
+    {
+      "id": "S16",
+      "title": "T1619 Cloud Storage Object Discovery",
+      "url": "https://attack.mitre.org/techniques/T1619/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for ListContainers and ListBlobs (List Blobs in Azure is named)"
+    },
+    {
+      "id": "S17",
+      "title": "Azure Activity Log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "Administrative record, claims (appid, objectidentifier, upn), authorization, properties"
+    },
+    {
+      "id": "S18",
+      "title": "Azure built-in roles: Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "role definition ids of Storage Blob Data Reader and Storage Blob Data Contributor, and their data actions"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7azmi01",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "benign look-alike / baseline",
+      "source": "entra",
+      "operation": "Sign-in activity (managedIdentity)",
+      "doc": "S4",
+      "locator": "signInEventTypes managedIdentity; managedServiceIdentity; no ipAddress",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "resourceDisplayName",
+        "managedServiceIdentity",
+        "ipAddress (empty)"
+      ]
+    },
+    {
+      "event_id": "r7azmi02",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmi03",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "process_create",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmi03n",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "net_connection",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmi05",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (managedIdentity)",
+      "doc": "S4",
+      "locator": "signInEventTypes managedIdentity; managedServiceIdentity; no ipAddress",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "resourceDisplayName",
+        "managedServiceIdentity",
+        "ipAddress (empty)"
+      ]
+    },
+    {
+      "event_id": "r7azmi06",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretList",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretList",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmi07",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmi08",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmi09",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmi10",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "process_create",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmi10n",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "net_connection",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmi12",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (managedIdentity)",
+      "doc": "S4",
+      "locator": "signInEventTypes managedIdentity; managedServiceIdentity; no ipAddress",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "resourceDisplayName",
+        "managedServiceIdentity",
+        "ipAddress (empty)"
+      ]
+    },
+    {
+      "event_id": "r7azmi13",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListContainers",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: ListContainers; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmi14",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListBlobs",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: ListBlobs; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmi15",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmi16",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmi17",
+      "story": "cloud-az-identity-token-offhost",
+      "step": "detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own, not a Microsoft rule name)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert columns",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    },
+    {
+      "event_id": "r7azmv01",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "benign look-alike / baseline",
+      "source": "entra",
+      "operation": "Sign-in activity (managedIdentity)",
+      "doc": "S4",
+      "locator": "signInEventTypes managedIdentity; managedServiceIdentity; no ipAddress",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "resourceDisplayName",
+        "managedServiceIdentity",
+        "ipAddress (empty)"
+      ]
+    },
+    {
+      "event_id": "r7azmv02",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "PutBlob",
+      "doc": "S13",
+      "locator": "Logged operations, Blob service: PutBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azmv03",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "process_create",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmv04",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "mde",
+      "operation": "net_connection",
+      "doc": "S1",
+      "locator": "Sample request using the Azure Instance Metadata Service (IMDS) endpoint: GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=... with header Metadata: true (the command line is this documented request)",
+      "fields_checked": [
+        "process name and parent",
+        "command line",
+        "account",
+        "remote address and port"
+      ]
+    },
+    {
+      "event_id": "r7azmv05",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (managedIdentity)",
+      "doc": "S4",
+      "locator": "signInEventTypes managedIdentity; managedServiceIdentity; no ipAddress",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "resourceDisplayName",
+        "managedServiceIdentity",
+        "ipAddress (empty)"
+      ]
+    },
+    {
+      "event_id": "r7azmv06",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmv07",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmv08",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "attack step",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S10",
+      "locator": "Operation names table, Secrets: SecretGet",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.id",
+        "properties.requestUri",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azmv09",
+      "story": "cloud-az-identity-vm-reach",
+      "step": "detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own, not a Microsoft rule name)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert columns",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi03",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi03n",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi05",
+      "source": "S9"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmi06",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmi07",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmi08",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmi09",
+      "source": "S14"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi10",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi10n",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi12",
+      "source": "S9"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azmi13",
+      "source": "S16"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azmi14",
+      "source": "S16"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azmi15",
+      "source": "S15"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azmi16",
+      "source": "S15"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmi17",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmv03",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmv04",
+      "source": "S9"
+    },
+    {
+      "id": "T1552.005",
+      "name": "Unsecured Credentials: Cloud Instance Metadata API",
+      "tactic": "Credential Access",
+      "row": "r7azmv05",
+      "source": "S9"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmv06",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmv07",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmv08",
+      "source": "S14"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azmv09",
+      "source": "S14"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "principal object id",
+      "value_as_authored": "e1acae2f-b743-46a1-824f-b6ef0464e269",
+      "rows": [
+        "r7azmi01",
+        "r7azmi02",
+        "r7azmi05",
+        "r7azmi06",
+        "r7azmi07",
+        "r7azmi08",
+        "r7azmi09",
+        "r7azmi12",
+        "r7azmi13",
+        "r7azmi14",
+        "r7azmi15",
+        "r7azmi16"
+      ]
+    },
+    {
+      "value_kind": "VM resource id",
+      "value_as_authored": "/subscriptions/6520fe69-d6c6...",
+      "rows": [
+        "r7azmi01",
+        "r7azmi05",
+        "r7azmi12"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "10.10.40.51",
+      "rows": [
+        "r7azmi02",
+        "r7azmi03",
+        "r7azmi03n",
+        "r7azmi10",
+        "r7azmi10n"
+      ]
+    },
+    {
+      "value_kind": "host",
+      "value_as_authored": "app-claims-vm01",
+      "rows": [
+        "r7azmi03",
+        "r7azmi03n",
+        "r7azmi10",
+        "r7azmi10n",
+        "r7azmi17"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "203.0.113.131",
+      "rows": [
+        "r7azmi06",
+        "r7azmi07",
+        "r7azmi08",
+        "r7azmi09",
+        "r7azmi13",
+        "r7azmi14",
+        "r7azmi15",
+        "r7azmi16",
+        "r7azmi17"
+      ]
+    },
+    {
+      "value_kind": "role assignment id",
+      "value_as_authored": "4bae0725-b73a-4f5d-a276-3e5778f82402",
+      "rows": [
+        "r7azmi13",
+        "r7azmi14",
+        "r7azmi15",
+        "r7azmi16"
+      ]
+    },
+    {
+      "value_kind": "storage account",
+      "value_as_authored": "stclaimsarchive",
+      "rows": [
+        "r7azmi13",
+        "r7azmi14",
+        "r7azmi15",
+        "r7azmi16"
+      ]
+    },
+    {
+      "value_kind": "principal object id",
+      "value_as_authored": "cbc71993-c448-4512-982f-061a40a5a108",
+      "rows": [
+        "r7azmv01",
+        "r7azmv02",
+        "r7azmv05",
+        "r7azmv06",
+        "r7azmv07",
+        "r7azmv08"
+      ]
+    },
+    {
+      "value_kind": "VM resource id",
+      "value_as_authored": "/subscriptions/6520fe69-d6c6...",
+      "rows": [
+        "r7azmv01",
+        "r7azmv05"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "10.10.40.62",
+      "rows": [
+        "r7azmv02",
+        "r7azmv03",
+        "r7azmv04",
+        "r7azmv06",
+        "r7azmv07",
+        "r7azmv08"
+      ]
+    },
+    {
+      "value_kind": "host",
+      "value_as_authored": "app-batch-vm02",
+      "rows": [
+        "r7azmv03",
+        "r7azmv04",
+        "r7azmv09"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "the address of a managed identity sign-in",
+      "why": "Microsoft excludes the IP address from managed identity sign-in records",
+      "source": "S2"
+    },
+    {
+      "step": "the token leaving the VM",
+      "why": "no log records a token being copied; only the request on the VM and the use elsewhere are visible",
+      "source": "S9"
+    },
+    {
+      "step": "Resource Manager reads made with the token",
+      "why": "the Activity Log records no read operations",
+      "source": "S17"
+    },
+    {
+      "step": "a risk detection on the identity",
+      "why": "managed identities are not in scope of workload identity risk detections",
+      "source": "S8"
+    },
+    {
+      "step": "how the web application was made to run the command",
+      "why": "no web server row is in the story; the entry is stated as unknown",
+      "source": "S9"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "clientCredentialType of a managed identity sign-in",
+      "why": "the enum has the value managedIdentity but no sample of a managed identity sign-in was read",
+      "handled": "left out of managed identity sign-in records"
+    },
+    {
+      "item": "associatedResourceId for a user-assigned identity",
+      "why": "the documentation does not say whether it names the identity or the hosting resource",
+      "handled": "avoided: both variants use a system-assigned identity, where the two are the same resource"
+    },
+    {
+      "item": "the appid claim a managed identity's token carries in a Key Vault record",
+      "why": "the record shape is documented for users and applications; a managed identity is printed the same way",
+      "handled": "kept: object id and appid, no UPN"
+    },
+    {
+      "item": "an existing scenario row (amia_00c_mi_token_issued) that authors an address on a managed identity sign-in",
+      "why": "contradicts Microsoft's statement that these records carry no address",
+      "handled": "left as it is and reported: the Entra module keeps an address only where a row authors one"
+    },
+    {
+      "item": "user agent strings (python-requests, Windows PowerShell, the .NET storage SDK)",
+      "why": "free-form client header; all three are the repo's existing strings",
+      "handled": "kept"
+    },
+    {
+      "item": "the Activity Log record of assigning a user-assigned identity to a resource",
+      "why": "the RBAC action assign/action exists, but no source shows it as an Activity Log event",
+      "handled": "left out: the planned variant on a newly created host was replaced"
+    }
+  ]
+}
