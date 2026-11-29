@@ -55,10 +55,11 @@ export function IsolationApprovals({ sessionId, events, roster, online, me, name
               <MonitorX className="mt-0.5 h-4 w-4 shrink-0 text-neon-amber" aria-hidden />
               <span><b><bdi>{nameOf(r.requestedBy)}</bdi></b>{role ? ` (${role})` : ""} wants to isolate <b className="font-mono"><bdi>{r.host}</bdi></b>.</span>
             </p>
-            {/* The whole request and the case behind it, open (owner, 2026-11-08): the reason, the incident,
-                the Tier-1 escalation with its indicators and log, and the Tier-2 report. */}
-            <div className="mt-1.5"><HandoffDetail handoff={isolationHandoff(r, events, { nameOf })} sessionId={sessionId} hideSummary openRelated /></div>
-            <p className="mt-1 text-[11px] text-slate-400">Isolating cuts the host off the network: it stops the attacker, and the user loses the machine until it is released.</p>
+            {/* The reason, then the decision. The request used to open in full here and filled the whole side
+                column: Approve sat below the fold and the report and decision cards were pushed out of view
+                (Tal, 2026-11-29). The full request and the case behind it are one click away, below the buttons. */}
+            {r.reason && <p className="mt-1.5 break-words text-slate-200"><span className="text-slate-400">Why: </span><bdi>{r.reason}</bdi></p>}
+            {r.incident && <p className="mt-0.5 text-[11px] text-slate-400">Incident <bdi className="font-mono text-slate-300">{r.incident}</bdi></p>}
             {denying === r.seq ? (
               <div className="mt-2 space-y-1.5">
                 <label htmlFor={id} className="block text-[11px] text-slate-300">Why not? The requester sees your reason.</label>
@@ -76,6 +77,11 @@ export function IsolationApprovals({ sessionId, events, roster, online, me, name
                 <Button size="sm" variant="outline" disabled={busy === r.seq} onClick={() => { setDenying(r.seq); setWhy(""); }}>Deny</Button>
               </div>
             )}
+            <p className="mt-1.5 text-[11px] text-slate-400">Isolating cuts the host off the network: it stops the attacker, and the user loses the machine until it is released.</p>
+            <details className="mt-1.5 rounded border border-border/60 bg-bg/60 px-2 py-1">
+              <summary className="cursor-pointer text-[11px] font-semibold text-cyber-300">Read the full request and the case behind it</summary>
+              <div className="mt-1.5"><HandoffDetail handoff={isolationHandoff(r, events, { nameOf })} sessionId={sessionId} hideSummary openRelated /></div>
+            </details>
           </div>
         );
       })}
