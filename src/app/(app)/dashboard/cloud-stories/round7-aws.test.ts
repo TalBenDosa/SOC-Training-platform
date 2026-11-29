@@ -15,7 +15,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";
 
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const FAMILIES = ["cloud-aws-iam-privesc", "cloud-aws-s3-public-exposure", "cloud-aws-trail-tamper"];
+const FAMILIES = ["cloud-aws-iam-privesc", "cloud-aws-s3-public-exposure", "cloud-aws-trail-tamper", "cloud-aws-ec2-foothold"];
 /** The authored office egress: both variants of a family may show the company's own office. */
 const OFFICE = "192.0.2.150";
 const TEAM = "cloud-aws-iam-privesc-passrole-instance", SOLO = "cloud-aws-iam-privesc-policy-version";
@@ -128,7 +128,7 @@ describe("Cloud round 7: AWS families", () => {
     const pairs: [string, string][] = [[TEAM, "RunInstances"], [TEAM, "AssumeRole"], [SOLO, "CreatePolicyVersion"],
       ["cloud-aws-s3-public-exposure-bucket-policy", "DeleteBucketPublicAccessBlock"], ["cloud-aws-s3-public-exposure-bucket-policy", "PutBucketPolicy"],
       ["cloud-aws-s3-public-exposure-acl", "PutBucketAcl"], ["cloud-aws-trail-tamper-selectors-stop", "PutEventSelectors"],
-      ["cloud-aws-trail-tamper-delete", "DeleteTrail"],];
+      ["cloud-aws-trail-tamper-delete", "DeleteTrail"], ["cloud-aws-ec2-foothold-run-command", "SendCommand"], ["cloud-aws-ec2-foothold-instance-connect", "SendSSHPublicKey"]];
     for (const [id, op] of pairs) {
       const rows = trail(id, "rocketstack").filter(r => r.eventName === op);
       expect(rows.length, `${id} ${op}`).toBe(2);
@@ -306,5 +306,45 @@ describe("Cloud round 7: AWS families", () => {
       expect(new Set(ct.filter(r => r.requestParameters?.trailName || r.requestParameters?.name).map(r => r.requestParameters.trailName ?? r.requestParameters.name)).size).toBe(1);
     });
 
+    it(`EC2 foothold on ${c}: the instance that is reached is the instance whose role session then reads secrets`, () => {
+      {
+        const ct = trail("cloud-aws-ec2-foothold-run-command", c);
+        const [patch, shell] = ct.filter(r => r.eventName === "SendCommand");
+        expect(patch.requestParameters.documentName).toBe("AWS-RunPatchBaseline");
+        expect(shell.requestParameters).toMatchObject({ documentName: "AWS-RunShellScript", parameters: "HIDDEN_DUE_TO_SECURITY_REASONS" });
+        const [target] = shell.requestParameters.instanceIds;
+        expect(shell.requestParameters.instanceIds).toHaveLength(1);
+        expect(patch.requestParameters.instanceIds).toContain(target);
+        const poll = ct.find(r => r.eventName === "GetCommandInvocation")!;
+        expect(poll.requestParameters).toEqual({ commandId: shell.responseElements.command.commandId, instanceId: target });
+        const session = ct.filter(r => r.userIdentity.type === "AssumedRole" && String(r.userIdentity.arn).endsWith(`/${target}`));
+        expect(session.length).toBeGreaterThanOrEqual(3);
+        for (const r of session) {
+          expect(Date.parse(r.eventTime)).toBeGreaterThan(Date.parse(shell.eventTime));
+          expect(r.userIdentity.sessionContext.ec2RoleDelivery).toBe("2.0");
+          expect(r.sourceIPAddress).not.toBe(shell.sourceIPAddress);
+        }
+        expect(new Set(session.map(r => r.userIdentity.accessKeyId)).size).toBe(1);
+        const gds = guardDuty("cloud-aws-ec2-foothold-run-command", c);
+        expect(gds.map(g => g.type)).toEqual(["Backdoor:EC2/C&CActivity.B", "CredentialAccess:IAMUser/AnomalousBehavior"]);
+        expect(gds[0].resource.instanceDetails.instanceId).toBe(target);
+        expect(gds[0].service.action.networkConnectionAction.remotePortDetails.port).toBe(443);
+        expect(gds[1].resource.accessKeyDetails.accessKeyId).toBe(session[0].userIdentity.accessKeyId);
+      }
+      {
+        const ct = trail("cloud-aws-ec2-foothold-instance-connect", c);
+        const [own, pushed] = ct.filter(r => r.eventName === "SendSSHPublicKey");
+        expect(own.requestParameters.instanceId).toBe(pushed.requestParameters.instanceId);
+        expect(own.requestParameters.sSHPublicKey).not.toBe(pushed.requestParameters.sSHPublicKey);
+        expect(pushed.responseElements).toMatchObject({ success: true });
+        const open = ct.find(r => r.eventName === "AuthorizeSecurityGroupIngress")!;
+        expect(open.requestParameters.ipPermissions.items[0]).toMatchObject({ fromPort: 22, toPort: 22, ipRanges: { items: [{ cidrIp: "0.0.0.0/0" }] } });
+        expect(open.userIdentity.accessKeyId).toBe(pushed.userIdentity.accessKeyId);
+        expect(Date.parse(open.eventTime)).toBeLessThan(Date.parse(pushed.eventTime));
+        const session = ct.filter(r => r.userIdentity.type === "AssumedRole" && String(r.userIdentity.arn).endsWith(`/${pushed.requestParameters.instanceId}`));
+        expect(session.length).toBeGreaterThanOrEqual(3);
+        for (const r of session) expect(Date.parse(r.eventTime)).toBeGreaterThan(Date.parse(pushed.eventTime));
+      }
+    });
   }
 });

@@ -5,7 +5,9 @@
  * docs/team-stories/round7/<family>/.
  *
  *  - round7-aws.ts : in-account IAM privilege escalation by a low-privilege principal
- *                    (iam:PassRole to an EC2 instance; CreatePolicyVersion set as default)
+ *                    (iam:PassRole to an EC2 instance; CreatePolicyVersion set as default);
+ *                    S3 bucket exposure (bucket policy; canned ACL); CloudTrail tampering (event selectors and
+ *                    StopLogging; DeleteTrail); EC2 instance foothold (Systems Manager Run Command; EC2 Instance Connect)
  */
 import type { AiStoryDef } from "../ai-stories/wave2";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";

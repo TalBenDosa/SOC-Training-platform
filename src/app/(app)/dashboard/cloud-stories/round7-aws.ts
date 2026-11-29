@@ -20,6 +20,10 @@
  *    team  a log shipper's key narrows the trail's event selectors (write-only, no data events), then stops the trail;
  *          what the key does next is seen by GuardDuty only.
  *    solo  an operations session reads the trail's settings from a new address, then deletes the trail.
+ *  family cloud-aws-ec2-foothold
+ *    team  a runbook key runs a shell document on a web instance through Systems Manager; the instance's own role
+ *          then reads secrets it never read.
+ *    solo  a deploy key opens TCP 22 to the world and pushes its own key with EC2 Instance Connect.
  *
  * Effects only: CloudTrail records, GuardDuty findings and change tickets. No user data, no policy tooling, no
  * commands. Access keys follow the documentation form (ending EXAMPLE). Research and the evidence ledger:
@@ -266,6 +270,7 @@ const GD_TRAIL_OFF = "AWS CloudTrail logging was disabled.";
 const GD_S3_EXFIL = "An IAM entity invoked an S3 API in a suspicious way.";
 const GD_S3_DISCOVERY = "An API commonly used to discover S3 objects was invoked in an anomalous way.";
 const GD_CNC = "An EC2 instance is querying an IP that is associated with a known command and control server.";
+const GD_CREDENTIAL = "An API used to gain access to an AWS environment was invoked in an anomalous way.";
 
 // ══════════════════════════════════════════════════════════════════════════════
 // family cloud-aws-s3-public-exposure, team: an engineer opens an exports bucket to the internet, and it is read
@@ -496,6 +501,129 @@ function trailDeleteSolo(): TelemetryEvent[] {
   ], "inc:r7:aws-trail-tamper-solo");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-ec2-foothold, team: a runbook key runs a shell document on a workload instance, which then acts
+// ══════════════════════════════════════════════════════════════════════════════
+function runCommandFootholdTeam(): TelemetryEvent[] {
+  const T = at("2026-11-29T01:10:00Z");
+  const atk = "192.0.2.125", remote = "203.0.113.76";
+  const ops = iamUser("svc-ops-runbook", "AKIAG6ZP3WL9TEXAMPLE");
+  const web = "i-0b82e4d6a9c1f7350", batch = "i-07f3a1c5e9d2b8640";
+  const role = "web-orders-instance";
+  const patch = roleSession("ssm-patch-automation", "patch-window-1129", "ASIAB5KQ8ND2XEXAMPLE");
+  const instancePublicIp = "198.51.100.63";
+  const inst = { ...roleSession(role, web, "ASIAY7CV4MR3HEXAMPLE"), srcIp: instancePublicIp };
+  const a = { ...ops, srcIp: atk };
+  const command = (document: string, ids: string[], commandId: string): Extra => whole(
+    { instanceIds: ids, documentName: document, parameters: "HIDDEN_DUE_TO_SECURITY_REASONS", interactive: false },
+    { command: { commandId, documentName: document, parameters: "HIDDEN_DUE_TO_SECURITY_REASONS", instanceIds: ids, targets: [], status: "Pending", statusDetails: "Pending", interactive: false } },
+  );
+  const shell = "5d2c8e10-7b41-4f6a-9c3e-a1f0b2d47c95";
+  return withIncident([
+    // The look-alike: the monthly patch window. The same API on the same instance, a document that patches.
+    ticket({ id: "r7ea00", ts: T(-2900), table: "change_request", number: "CHG0064141", state: "Implement", caller: "s.patel@nexacorp.com", severity: "informational",
+      shortDescription: "Monthly patch window: AWS-RunPatchBaseline on the web-orders and batch instances (Systems Manager)", eventType: "policy_modification",
+      description: "ServiceNow change CHG0064141 (Implement): the monthly patch window runs AWS-RunPatchBaseline on the web-orders and batch instances through Systems Manager." }),
+    benign(ct({
+      ...patch, id: "r7ea01", ts: T(-2880), eventName: "SendCommand", eventSource: "ssm.amazonaws.com", srcIp: "10.20.4.40", userAgent: BOTO, severity: "medium",
+      extra: command("AWS-RunPatchBaseline", [web, batch], "c81f3a27-0e5d-4b92-8d64-3f7a9e21b0c6"),
+      description: `CloudTrail SendCommand AWS-RunPatchBaseline on ${web} and ${batch} by the ssm-patch-automation role from inside the VPC.`,
+    }), "The monthly patch window (CHG0064141): the patch automation role, from inside the VPC, the AWS patch document, the two instances the change names."),
+
+    ct({ ...a, id: "r7ea02", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the svc-ops-runbook access key from ${atk}, AWS CLI.` }),
+    ct({ ...a, id: "r7ea03", ts: T(0.7), eventName: "DescribeInstanceInformation", eventSource: "ssm.amazonaws.com", userAgent: CLI("ssm.describe-instance-information"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      description: `CloudTrail DescribeInstanceInformation (the instances Systems Manager can reach) by svc-ops-runbook from ${atk}.` }),
+    ct({ ...a, id: "r7ea04", ts: T(3), eventName: "SendCommand", eventSource: "ssm.amazonaws.com", userAgent: CLI("ssm.send-command"), severity: "medium", mitre: "T1651", tactic: "Execution",
+      extra: command("AWS-RunShellScript", [web], shell),
+      description: `CloudTrail SendCommand AWS-RunShellScript on ${web} by svc-ops-runbook from ${atk}.` }),
+    ct({ ...a, id: "r7ea05", ts: T(3.6), eventName: "GetCommandInvocation", eventSource: "ssm.amazonaws.com", userAgent: CLI("ssm.get-command-invocation"), readOnly: true, severity: "low", mitre: "T1651", tactic: "Execution",
+      extra: req({ commandId: shell, instanceId: web }),
+      description: `CloudTrail GetCommandInvocation for the command on ${web} by svc-ops-runbook from ${atk}.` }),
+    gdInstance({
+      id: "r7ea06", ts: T(7), findingType: "Backdoor:EC2/C&CActivity.B", gdSeverity: 8, title: GD_CNC, srcIp: remote, port: 443, instanceId: web,
+      severity: "high", mitre: "T1071.001", tactic: "Command and Control",
+      description: `GuardDuty Backdoor:EC2/C&CActivity.B: instance ${web} is querying ${remote}, an address on a threat list, on port 443.`,
+    }),
+    ct({ ...inst, id: "r7ea07", ts: T(9), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the ${role} session of instance ${web} from ${instancePublicIp}, AWS CLI.` }),
+    ct({ ...inst, id: "r7ea08", ts: T(9.5), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", userAgent: CLI_EC2("secretsmanager.list-secrets"), readOnly: true, severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
+      description: `CloudTrail ListSecrets by the ${role} session of instance ${web} from ${instancePublicIp}.` }),
+    ct({ ...inst, id: "r7ea09", ts: T(10), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", userAgent: CLI_EC2("secretsmanager.get-secret-value"), readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
+      extra: req({ secretId: "prod/orders/db-credentials" }),
+      description: `CloudTrail GetSecretValue prod/orders/db-credentials by the ${role} session of instance ${web} from ${instancePublicIp}, AWS CLI.` }),
+    ct({ ...inst, id: "r7ea10", ts: T(10.4), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", userAgent: CLI_EC2("secretsmanager.get-secret-value"), readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
+      extra: req({ secretId: "prod/payments/psp-webhook-signing" }),
+      description: `CloudTrail GetSecretValue prod/payments/psp-webhook-signing by the ${role} session of instance ${web} from ${instancePublicIp}, AWS CLI.` }),
+    gd({
+      id: "r7ea11", ts: T(12), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
+      srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
+      severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
+      description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,
+    }),
+  ], "inc:r7:aws-ec2-foothold-team");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// family cloud-aws-ec2-foothold, solo: a deploy key opens SSH to the world and pushes its own key to an instance
+// ══════════════════════════════════════════════════════════════════════════════
+function instanceConnectFootholdSolo(): TelemetryEvent[] {
+  const T = at("2026-11-23T16:25:00Z");
+  const atk = "192.0.2.126";
+  const deploy = iamUser("svc-deploy-agent", "AKIAU2XN6QB8DEXAMPLE");
+  const engineer = "t.harris@nexacorp.com";
+  const s = sso("AWSReservedSSO_PlatformSupport_7d03f5b8a2c64e19", engineer, "ASIAF8WK5TL3ZEXAMPLE");
+  const box = "i-0d15c7a3f8e6b2940";
+  const role = "report-worker-instance";
+  const instancePublicIp = "198.51.100.64";
+  const inst = { ...roleSession(role, box, "ASIAM3DR9HQ6KEXAMPLE"), srcIp: instancePublicIp };
+  const group = "sg-0a4e7c91b3d2f6850";
+  const a = { ...deploy, srcIp: atk };
+  const push = (osUser: string, key: string, requestId: string): Extra => whole({ instanceId: box, instanceOSUser: osUser, sSHPublicKey: key }, { requestId, success: true });
+  return withIncident([
+    benign(ctp(engineer, {
+      ...s, id: "r7eb00", ts: T(-1500), eventName: "SendSSHPublicKey", eventSource: "ec2-instance-connect.amazonaws.com", srcIp: OFFICE, userAgent: CLI("ec2-instance-connect.send-ssh-public-key"), severity: "medium",
+      extra: { ...s.extra, ...push("ec2-user", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHq7vN2mXc4LpT9yKd0bWfR3sE8uJ6aZgQ1oY5tBn7Cx support-laptop\n", "0f7b2c4e-91a3-4d58-b6e0-7c2a5d38f914") },
+      description: `CloudTrail SendSSHPublicKey to ${box} (OS user ec2-user) by the PlatformSupport Identity Center session of ${engineer} from the office.`,
+    }), "A support engineer connecting to the report worker with EC2 Instance Connect from the office: a named person's session, during working hours, the instance they support."),
+
+    ct({ ...a, id: "r7eb01", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the svc-deploy-agent access key from ${atk}, AWS CLI.` }),
+    ct({ ...a, id: "r7eb02", ts: T(0.8), eventName: "DescribeInstances", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.describe-instances"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
+      description: `CloudTrail DescribeInstances by svc-deploy-agent from ${atk}.` }),
+    ct({ ...a, id: "r7eb03", ts: T(3), eventName: "AuthorizeSecurityGroupIngress", eventSource: "ec2.amazonaws.com", userAgent: CLI("ec2.authorize-security-group-ingress"), severity: "medium", mitre: "T1685", tactic: "Defense Impairment",
+      extra: whole(
+        { groupId: group, ipPermissions: { items: [{ ipProtocol: "tcp", fromPort: 22, toPort: 22, groups: {}, ipRanges: { items: [{ cidrIp: "0.0.0.0/0" }] }, ipv6Ranges: {}, prefixListIds: {} }] } },
+        { _return: true, securityGroupRuleSet: { items: [{ groupId: group, ipProtocol: "tcp", fromPort: 22, toPort: 22, cidrIpv4: "0.0.0.0/0", isEgress: false }] } },
+      ),
+      description: `CloudTrail AuthorizeSecurityGroupIngress on ${group} by svc-deploy-agent from ${atk}: TCP 22 from 0.0.0.0/0.` }),
+    ct({ ...a, id: "r7eb04", ts: T(4), eventName: "SendSSHPublicKey", eventSource: "ec2-instance-connect.amazonaws.com", userAgent: CLI("ec2-instance-connect.send-ssh-public-key"), severity: "medium", mitre: "T1021.008", tactic: "Lateral Movement",
+      extra: push("ec2-user", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBd4mQ8xVt2ZcN6yLr0pHs9KfW3jE7uGa1oT5bXn4MkP ops\n", "a6d19e73-4c2b-48f0-9b57-e3f81c0a2d46"),
+      description: `CloudTrail SendSSHPublicKey to ${box} (OS user ec2-user) by svc-deploy-agent from ${atk}.` }),
+    ct({ ...inst, id: "r7eb05", ts: T(7), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI_EC2("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
+      description: `CloudTrail GetCallerIdentity by the ${role} session of instance ${box} from ${instancePublicIp}, AWS CLI.` }),
+    ct({ ...inst, id: "r7eb06", ts: T(7.5), eventName: "ListBuckets", eventSource: "s3.amazonaws.com", userAgent: CLI_EC2("s3api.list-buckets"), readOnly: true, severity: "medium", mitre: "T1619", tactic: "Discovery",
+      description: `CloudTrail ListBuckets by the ${role} session of instance ${box} from ${instancePublicIp}.` }),
+    ct({ ...inst, id: "r7eb07", ts: T(8), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", userAgent: CLI_EC2("secretsmanager.list-secrets"), readOnly: true, severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
+      description: `CloudTrail ListSecrets by the ${role} session of instance ${box} from ${instancePublicIp}.` }),
+    ct({ ...inst, id: "r7eb08", ts: T(8.5), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", userAgent: CLI_EC2("secretsmanager.get-secret-value"), readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
+      extra: req({ secretId: "prod/reporting/warehouse-reader" }),
+      description: `CloudTrail GetSecretValue prod/reporting/warehouse-reader by the ${role} session of instance ${box} from ${instancePublicIp}, AWS CLI.` }),
+    gd({
+      id: "r7eb09", ts: T(10), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
+      srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
+      severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
+      description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,
+    }),
+  ], "inc:r7:aws-ec2-foothold-solo");
+}
+
+/** A GuardDuty finding about an instance's network connection: the remote host and port, and the instance it names. */
+function gdInstance(o: { id: string; ts: string; findingType: string; gdSeverity: number; title: string; srcIp: string; port: number; instanceId: string; severity: TelemetryEvent["severity"]; mitre: string; tactic: string; description: string }): TelemetryEvent {
+  const { port, instanceId, ...rest } = o;
+  return { ...gd({ ...rest, actionType: "NETWORK_CONNECTION", resourceType: "Instance", extra: { "aws.guardduty.resource.instanceDetails.instanceId": instanceId } }), dst_port: port };
+}
+
 export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-iam-privesc-policy-version", title: "Data Job Key Publishes a New Default Version of Its Own Policy, Then Creates an Administrator",
     complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", policyVersionSolo()) },
@@ -509,4 +637,8 @@ export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
     complexity: "core", family: "cloud-aws-trail-tamper", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailDeleteSolo()) },
   { id: "cloud-aws-trail-tamper-selectors-stop", title: "Log Shipper Key Narrows the Trail's Event Selectors, Then Stops Logging",
     complexity: "core", family: "cloud-aws-trail-tamper", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", trailNarrowStopTeam()) },
+  { id: "cloud-aws-ec2-foothold-instance-connect", title: "Deploy Key Opens SSH to the Internet and Pushes a Key to an Instance, Whose Role Then Reads Secrets",
+    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", instanceConnectFootholdSolo()) },
+  { id: "cloud-aws-ec2-foothold-run-command", title: "Runbook Key Runs a Shell Document on a Web Instance, Whose Role Then Reads Secrets",
+    complexity: "core", family: "cloud-aws-ec2-foothold", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", runCommandFootholdTeam()) },
 ];

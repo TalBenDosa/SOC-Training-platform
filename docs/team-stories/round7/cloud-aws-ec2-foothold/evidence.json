@@ -1,0 +1,650 @@
+{
+  "use_case": "EC2 Instance Compromise",
+  "family": "cloud-aws-ec2-foothold",
+  "stories": [
+    "cloud-aws-ec2-foothold-run-command",
+    "cloud-aws-ec2-foothold-instance-connect"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Execute Commands on EC2 Instance via SSM",
+      "url": "https://raw.githubusercontent.com/DataDog/stratus-red-team/main/docs/attack-techniques/AWS/aws.execution.ssm-send-command.md",
+      "publisher": "Datadog Stratus Red Team",
+      "used_for": "SendCommand, GetCommandInvocation and DescribeInstanceInformation records: requestParameters {instanceIds[], documentName AWS-RunShellScript, parameters HIDDEN_DUE_TO_SECURITY_REASONS, interactive}; {commandId, instanceId}"
+    },
+    {
+      "id": "S2",
+      "title": "CloudTrail sample: SendCommand (patch baseline)",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-send-command-all-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "A legitimate SendCommand (AWS-RunPatchBaselineAssociation) and the responseElements.command block"
+    },
+    {
+      "id": "S3",
+      "title": "CloudTrail sample: SendCommand (targets)",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-send-command-targets-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "responseElements.command {commandId, documentName, status Pending, instanceIds, targets ...}"
+    },
+    {
+      "id": "S4",
+      "title": "CloudTrail sample: SendSSHPublicKey",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-send-ssh-public-key-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "eventSource ec2-instance-connect.amazonaws.com; requestParameters {instanceId, instanceOSUser, sSHPublicKey, availabilityZone}; responseElements {requestId, success}"
+    },
+    {
+      "id": "S5",
+      "title": "CloudTrail sample: AuthorizeSecurityGroupIngress",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-authorize-security-group-ingress-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "requestParameters {groupId, ipPermissions.items[]{ipProtocol, fromPort, toPort, ipRanges.items[].cidrIp}}; responseElements {_return, securityGroupRuleSet}"
+    },
+    {
+      "id": "S6",
+      "title": "SendCommand (Systems Manager API Reference)",
+      "url": "https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_SendCommand.md",
+      "publisher": "AWS (Systems Manager API Reference)",
+      "used_for": "The operation: runs a document on managed instances"
+    },
+    {
+      "id": "S7",
+      "title": "GuardDuty EC2 finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "Backdoor:EC2/C&CActivity.B: statement, default severity High"
+    },
+    {
+      "id": "S8",
+      "title": "GuardDuty IAM finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "CredentialAccess:IAMUser/AnomalousBehavior: statement, Medium, GetSecretValue named as an API of the category"
+    },
+    {
+      "id": "S9",
+      "title": "GuardDuty foundational data sources",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "GuardDuty analyses VPC flow data through its own stream; no flow log has to be configured"
+    },
+    {
+      "id": "S10",
+      "title": "T1651 Cloud Administration Command",
+      "url": "https://attack.mitre.org/techniques/T1651/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name; Systems Manager Run Command as the AWS form"
+    },
+    {
+      "id": "S11",
+      "title": "T1021.008 Remote Services: Direct Cloud VM Connections",
+      "url": "https://attack.mitre.org/techniques/T1021/008/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name; EC2 Instance Connect as an AWS form (library entry added)"
+    },
+    {
+      "id": "S12",
+      "title": "CloudTrail sample: AttachUserPolicy by an instance role session",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-attach-user-policy-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "Shape of an instance role session: session named after the instance id, ec2RoleDelivery 2.0, AWS CLI client on the instance"
+    },
+    {
+      "id": "S13",
+      "title": "Flow log records",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.md",
+      "publisher": "AWS (VPC User Guide)",
+      "used_for": "What a flow record carries (interface-id, addresses, ports, action): the evidence the story does not have"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7ea00",
+      "step": "look-alike: change for the monthly patch window",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "repo card docs/log-schemas/itsm-servicenow.md",
+      "locator": "emitter serviceNowRecord",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description"
+      ]
+    },
+    {
+      "event_id": "r7ea01",
+      "step": "look-alike: the patch document sent to two instances",
+      "source": "aws_cloudtrail",
+      "operation": "SendCommand",
+      "doc": "S2, S3",
+      "locator": "request and responseElements.command",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.instanceIds",
+        "requestParameters.documentName",
+        "requestParameters.parameters",
+        "responseElements.command.commandId"
+      ]
+    },
+    {
+      "event_id": "r7ea02",
+      "step": "1 the key is tried from outside",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7ea03",
+      "step": "2 managed instances listed",
+      "source": "aws_cloudtrail",
+      "operation": "DescribeInstanceInformation",
+      "doc": "S1",
+      "locator": "operation recorded by ssm.amazonaws.com, read-only",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7ea04",
+      "step": "3 a shell document sent to one instance",
+      "source": "aws_cloudtrail",
+      "operation": "SendCommand",
+      "doc": "S1, S3",
+      "locator": "S1 request with AWS-RunShellScript and hidden parameters; S3 response command block",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.instanceIds",
+        "requestParameters.documentName",
+        "requestParameters.parameters",
+        "responseElements.command"
+      ]
+    },
+    {
+      "event_id": "r7ea05",
+      "step": "4 the result is fetched",
+      "source": "aws_cloudtrail",
+      "operation": "GetCommandInvocation",
+      "doc": "S1",
+      "locator": "requestParameters {commandId, instanceId}",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.commandId",
+        "requestParameters.instanceId"
+      ]
+    },
+    {
+      "event_id": "r7ea06",
+      "step": "5 alert: the instance queries an address on a command and control threat list",
+      "source": "aws_guardduty",
+      "operation": "Backdoor:EC2/C&CActivity.B",
+      "doc": "S7, S9",
+      "locator": "statement, High; from GuardDuty's own flow stream",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource.instanceDetails.instanceId",
+        "service.action.networkConnectionAction"
+      ]
+    },
+    {
+      "event_id": "r7ea07",
+      "step": "6 the instance's role session checks its identity",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "S12",
+      "locator": "instance role session shape",
+      "fields_checked": [
+        "userIdentity.arn",
+        "sessionContext.ec2RoleDelivery",
+        "sourceIPAddress"
+      ]
+    },
+    {
+      "event_id": "r7ea08",
+      "step": "7 secrets listed by the instance's role",
+      "source": "aws_cloudtrail",
+      "operation": "ListSecrets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "secretsmanager.amazonaws.com, read-only",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7ea09",
+      "step": "8 a secret read",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample C1)",
+      "locator": "requestParameters.secretId, responseElements null",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.secretId"
+      ]
+    },
+    {
+      "event_id": "r7ea10",
+      "step": "9 a second secret read",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample C1)",
+      "locator": "as r7ea09",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.secretId"
+      ]
+    },
+    {
+      "event_id": "r7ea11",
+      "step": "10 alert",
+      "source": "aws_guardduty",
+      "operation": "CredentialAccess:IAMUser/AnomalousBehavior",
+      "doc": "S8",
+      "locator": "statement, Medium, GetSecretValue",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7eb00",
+      "step": "look-alike: a support engineer connects with EC2 Instance Connect",
+      "source": "aws_cloudtrail",
+      "operation": "SendSSHPublicKey",
+      "doc": "S4",
+      "locator": "whole record",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.instanceId",
+        "requestParameters.instanceOSUser",
+        "requestParameters.sSHPublicKey",
+        "responseElements.success"
+      ]
+    },
+    {
+      "event_id": "r7eb01",
+      "step": "1 the key is tried from outside",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7eb02",
+      "step": "2 instances listed",
+      "source": "aws_cloudtrail",
+      "operation": "DescribeInstances",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "ec2.amazonaws.com, read-only",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7eb03",
+      "step": "3 TCP 22 opened to 0.0.0.0/0",
+      "source": "aws_cloudtrail",
+      "operation": "AuthorizeSecurityGroupIngress",
+      "doc": "S5",
+      "locator": "request ipPermissions and response securityGroupRuleSet",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.groupId",
+        "requestParameters.ipPermissions.items[]",
+        "responseElements._return",
+        "responseElements.securityGroupRuleSet.items[]"
+      ]
+    },
+    {
+      "event_id": "r7eb04",
+      "step": "4 a key is pushed to the instance",
+      "source": "aws_cloudtrail",
+      "operation": "SendSSHPublicKey",
+      "doc": "S4",
+      "locator": "whole record",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.instanceId",
+        "requestParameters.instanceOSUser",
+        "requestParameters.sSHPublicKey",
+        "responseElements.success"
+      ]
+    },
+    {
+      "event_id": "r7eb05",
+      "step": "5 the instance's role session checks its identity",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "S12",
+      "locator": "instance role session shape",
+      "fields_checked": [
+        "userIdentity.arn",
+        "sessionContext.ec2RoleDelivery"
+      ]
+    },
+    {
+      "event_id": "r7eb06",
+      "step": "6 buckets listed by the instance's role",
+      "source": "aws_cloudtrail",
+      "operation": "ListBuckets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A2)",
+      "locator": "management event",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7eb07",
+      "step": "7 secrets listed",
+      "source": "aws_cloudtrail",
+      "operation": "ListSecrets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "read-only",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7eb08",
+      "step": "8 a secret read",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample C1)",
+      "locator": "requestParameters.secretId",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.secretId"
+      ]
+    },
+    {
+      "event_id": "r7eb09",
+      "step": "9 alert",
+      "source": "aws_guardduty",
+      "operation": "CredentialAccess:IAMUser/AnomalousBehavior",
+      "doc": "S8",
+      "locator": "statement, Medium",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1651",
+      "name": "Cloud Administration Command",
+      "tactic": "Execution",
+      "row": "r7ea04, r7ea05",
+      "source": "S10"
+    },
+    {
+      "id": "T1021.008",
+      "name": "Remote Services: Direct Cloud VM Connections",
+      "tactic": "Lateral Movement",
+      "row": "r7eb04",
+      "source": "S11 (library entry added in this change)"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactic": "Command and Control",
+      "row": "r7ea06",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7ea08 to r7ea11, r7eb07 to r7eb09",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1580",
+      "name": "Cloud Infrastructure Discovery",
+      "tactic": "Discovery",
+      "row": "r7ea03, r7eb02",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1685",
+      "name": "Disable or Modify Tools",
+      "tactic": "Defense Impairment",
+      "row": "r7eb03",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7eb06",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7ea02, r7ea07, r7eb01, r7eb05",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "instance id (i-0b82e4d6a9c1f7350): patched, targeted by the shell document, polled, named by the network finding, session name of the role session",
+      "rows": [
+        "r7ea01",
+        "r7ea04",
+        "r7ea05",
+        "r7ea06",
+        "r7ea07",
+        "r7ea08",
+        "r7ea09",
+        "r7ea10"
+      ]
+    },
+    {
+      "value_kind": "command id returned by SendCommand and polled by GetCommandInvocation",
+      "rows": [
+        "r7ea04",
+        "r7ea05"
+      ]
+    },
+    {
+      "value_kind": "runbook access key (AKIAG6ZP3WL9TEXAMPLE) and attacker address",
+      "rows": [
+        "r7ea02",
+        "r7ea03",
+        "r7ea04",
+        "r7ea05"
+      ]
+    },
+    {
+      "value_kind": "instance role session key (ASIAY7CV4MR3HEXAMPLE)",
+      "rows": [
+        "r7ea07",
+        "r7ea08",
+        "r7ea09",
+        "r7ea10",
+        "r7ea11"
+      ]
+    },
+    {
+      "value_kind": "instance public address",
+      "rows": [
+        "r7ea07",
+        "r7ea08",
+        "r7ea09",
+        "r7ea10",
+        "r7ea11"
+      ]
+    },
+    {
+      "value_kind": "solo: instance id (i-0d15c7a3f8e6b2940)",
+      "rows": [
+        "r7eb00",
+        "r7eb04",
+        "r7eb05",
+        "r7eb06",
+        "r7eb07",
+        "r7eb08"
+      ]
+    },
+    {
+      "value_kind": "solo: deploy key (AKIAU2XN6QB8DEXAMPLE) and attacker address",
+      "rows": [
+        "r7eb01",
+        "r7eb02",
+        "r7eb03",
+        "r7eb04"
+      ]
+    },
+    {
+      "value_kind": "solo: instance role session key (ASIAM3DR9HQ6KEXAMPLE)",
+      "rows": [
+        "r7eb05",
+        "r7eb06",
+        "r7eb07",
+        "r7eb08",
+        "r7eb09"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "What the shell document ran",
+      "why": "CloudTrail records SendCommand with parameters HIDDEN_DUE_TO_SECURITY_REASONS; the command text is not in the trail.",
+      "source": "S1"
+    },
+    {
+      "step": "Anything on the instance (processes, files, the SSH session itself)",
+      "why": "The story has no host telemetry from the instance and no VPC Flow Log rows. The platform has no authored VPC flow telemetry (the native module exists, but there is no emitter, no field registry entry and it renders accepted flows only), so the network side is carried by the GuardDuty finding alone.",
+      "source": "S9, S13"
+    },
+    {
+      "step": "solo: the SSH connection that follows SendSSHPublicKey",
+      "why": "A network connection, not an API call.",
+      "source": "S4"
+    },
+    {
+      "step": "How the access key or session left its owner",
+      "why": "No AWS log records a credential being copied; the first evidence is its use from a new address.",
+      "source": "n/a (no such event exists)"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "A complete responseElements.command of SendCommand",
+      "why": "S3 shows about thirty fields.",
+      "handled": "a verified subset is rendered (commandId, documentName, parameters, instanceIds, targets, status, statusDetails, interactive)"
+    },
+    {
+      "item": "requestParameters.availabilityZone of SendSSHPublicKey",
+      "why": "Real (S4), but a zone names a region and the stories name none.",
+      "handled": "left out"
+    },
+    {
+      "item": "DescribeInstanceInformation and DescribeInstances requestParameters",
+      "why": "S1 shows a filters list for the first; none fetched for the second.",
+      "handled": "rendered with no parameters"
+    },
+    {
+      "item": "The SSH public key strings and their comments",
+      "why": "Client-supplied values.",
+      "handled": "invented key material of the ed25519 form S4 shows; no real key"
+    },
+    {
+      "item": "That GuardDuty raises Backdoor:EC2/C&CActivity.B and CredentialAccess:IAMUser/AnomalousBehavior on this activity",
+      "why": "The first needs the remote address to be on GuardDuty's threat list, which the story assumes; the second is a behavioural model.",
+      "handled": "kept as plausible; flagged"
+    },
+    {
+      "item": "GuardDuty networkConnectionAction and instanceDetails content",
+      "why": "Filled by the native module (direction OUTBOUND, protocol TCP, instance type, image, interfaces).",
+      "handled": "only the instance id, the remote address and the port are authored"
+    },
+    {
+      "item": "GuardDuty title field, eventFirstSeen / eventLastSeen, description, principalId of an Identity Center session",
+      "why": "The title is the finding type's one-line statement from the AWS finding-types page; no fetched finding JSON shows the title field. The other fields are filled by the native module (finding time instead of call time, a generic sentence, the role name where the session name belongs).",
+      "handled": "statement used verbatim; module fields not authored, reported as engine limitations"
+    }
+  ]
+}
