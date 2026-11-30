@@ -67,13 +67,15 @@ describe("incident-report grader with a server training (Stage B1)", () => {
     expect(saved[0].bestScore).toBe(r.score);
   });
 
-  it("before the attack can be on screen there is no incident to report, and nothing is recorded", async () => {
+  it("before the attack can be on screen a report is a normal, neutral fail: no 'no attack yet' oracle, nothing recorded (GRADE-012)", async () => {
     shift = { ...baseShift(), stories: [{ ...truth, opensAt: new Date(Date.now() + 60_000).toISOString() }] };
     const early = await send({ summary: GOOD });
     expect(early.passed).toBe(false);
-    expect(early.noIncident).toBe(true);
+    expect(early.noIncident).toBeUndefined();
+    expect(early.feedback).not.toMatch(/no attack|nothing to report|no incident/i);
     const none = await send({ storyId: undefined, summary: GOOD });
-    expect(none.noIncident).toBe(true);
+    expect(none.passed).toBe(false);
+    expect(none.noIncident).toBeUndefined();
     expect(recordIncident).not.toHaveBeenCalled();
   });
 
@@ -94,7 +96,7 @@ describe("incident-report grader with a server training (Stage B1)", () => {
   it("evidence and a response are not enough: the wrong attack never passes", async () => {
     const r = await send({ summary: "Kerberoasting of a service account from WS-SALES-1876 by a.kaplan@nexacorp.com to 185.222.58.14. Isolate WS-SALES-1876, block the IP, reset passwords. Impact: domain compromise and data risk." });
     expect(r.passed).toBe(false);
-    expect(r.feedback).toMatch(/names the attack|doesn't match/);
+    expect(r.feedback).toMatch(/name the attack|does not match/);
   });
 
   it("a narratively titled story is identified by its kind of attack, not only by its title", async () => {

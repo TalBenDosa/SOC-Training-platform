@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 import type { IncidentReportResponse } from "@/app/api/dashboard/incident-report/route";
 import { ENGLISH_ONLY_MESSAGE, isEnglishOnly } from "@/lib/dashboard/reportLanguage";
+import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 
 type Phase = "form" | "grading" | "result";
 
@@ -454,15 +455,16 @@ export function IncidentReportModal({
                   <AlertTriangle className="h-4 w-4 text-neon-amber mt-0.5 shrink-0" />
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     <span className="font-bold text-neon-amber">Automated check.</span>{" "}
-                    This score comes from an automated structural check: real vs. unverified
-                    indicators, and whether you named a response action. It does <em>not</em> read
-                    your reasoning, so structure, causality and business impact aren&apos;t scored
-                    here.
+                    The score has three parts: whether you named the attack the logs show (40),
+                    whether the values you quote are this attack&apos;s own (30), and whether you
+                    state a response and the business impact (30). It does <em>not</em> read your
+                    reasoning, so how well you explain the chain is not scored here.
                   </p>
                 </div>
               )}
-              {/* Stage B1: a report the server could not match to its own record is graded but not kept. */}
-              {shiftId && result.recorded === false && !result.noIncident && (
+              {/* Stage B1: a passing report the server could not match to its own record is graded but not kept.
+                  Never shown on a failed report: it would tell whether an attack is on screen (GRADE-012). */}
+              {shiftId && passed && result.recorded === false && (
                 <p className="rounded-lg border border-border bg-bg-panel px-4 py-2 text-[11px] text-slate-400">
                   This report was graded but not recorded: it could not be matched to an attack of this training.
                 </p>
@@ -486,7 +488,7 @@ export function IncidentReportModal({
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-400">
-                    {passed ? "Threshold: 60/100 - you met it." : "Threshold: 60/100 - keep monitoring and try again."}
+                    {passed ? "Pass mark: 60/100, you met it." : `Pass mark: 60/100. You can revise and resubmit; an incident accepts up to ${MAX_REPORT_ATTEMPTS} reports.`}
                   </p>
                 </div>
               </div>
@@ -603,7 +605,7 @@ export function IncidentReportModal({
                   <div className="rounded border border-border/50 bg-bg/40 px-4 py-2.5 flex items-center gap-2">
                     <Shield className="h-4 w-4 text-slate-400 shrink-0" />
                     <p className="text-[11px] text-slate-300">
-                      No open incident to close right now, so nothing was credited. Keep monitoring the feed.
+                      This incident is already closed and credited, so this report adds nothing. Keep monitoring the feed.
                     </p>
                   </div>
                 )}
