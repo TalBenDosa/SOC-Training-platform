@@ -16,26 +16,25 @@ import type { Platform, TeamEnv } from "@/lib/team/environment";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { AiStoryDef } from "../ai-stories/wave2";
 import { operationOf } from "../ai-stories/wave4-shared";
+import { RAW_AUDIT_VENDORS } from "@/lib/sim/mitreVisible";
 
-/** Raw audit products: a record of theirs is telemetry, never a detection (the technique of an untagged row is not public). */
-const RAW_AUDIT = new Set(["GCP Cloud Audit Logs", "Kubernetes Audit", "AWS CloudTrail", "Azure Activity Log", "Azure Key Vault logs", "Azure Blob Storage", "Azure OpenAI"]);
 /**
  * The marks a trainee could sort a feed by without reading a record (QA 2026-11-30), on the authored rows:
- * every operation a story shows on both sides, whatever its name, has one severity; and no raw audit record of a
- * Team Training story is authored as a detection.
+ * every operation a story shows on both sides, whatever its name, has one severity. A raw audit row a story's rule
+ * fires on (is_detection) is a raw record too: it is compared like the others, and the timeline shows it untagged
+ * (buildTimeline RAW_AUDIT_VENDORS; the tell check reads the built feed).
  */
 export function expectNoAuthoredTells(stories: AiStoryDef[]) {
   for (const s of stories) {
     const by = new Map<string, { attack: Set<string>; twin: Set<string> }>();
     for (const e of s.events) {
-      const op = e.is_detection ? undefined : operationOf(e);
+      const op = e.is_detection && !RAW_AUDIT_VENDORS.has(String(e.vendor)) ? undefined : operationOf(e);
       if (!op) continue;
       const k = `${e.vendor} ${op}`, g = by.get(k) ?? { attack: new Set<string>(), twin: new Set<string>() };
       (e.expected_verdict === "fp" || e.is_baseline ? g.twin : g.attack).add(String(e.severity));
       by.set(k, g);
     }
     for (const [k, g] of by) if (g.attack.size && g.twin.size) expect([...g.attack].sort(), `${s.id}: severity of ${k}`).toEqual([...g.twin].sort());
-    if (s.mode === "team") expect(s.events.filter(e => e.is_detection && RAW_AUDIT.has(String(e.vendor))).map(e => e.id), `${s.id}: raw audit rows authored as detections`).toEqual([]);
   }
 }
 
@@ -139,7 +138,7 @@ export function round7Suite(label: string, stories: AiStoryDef[], o: {
       }
     });
 
-    it("one severity per operation on both sides, and no raw audit record of a team story is a detection", () => expectNoAuthoredTells(stories));
+    it("one severity per operation on both sides", () => expectNoAuthoredTells(stories));
 
     it("no long dash, no telling names, documentation addresses only, rows in time order, a benign look-alike and a description on every story", () => {
       for (const s of stories) {

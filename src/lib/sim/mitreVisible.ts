@@ -11,6 +11,14 @@
 const DETECTION_SOURCES = new Set(["siem", "ueba", "ids", "waf", "dlp", "threat_intel"]);
 const DETECTION_TYPES = /alert|detection|threat|quarantine|^av_|ids|ips|risk|anomal|malware|ransom/i;
 
+/**
+ * Products whose records are raw audit telemetry. A story may mark one of their rows as the row its SIEM rule fires
+ * on (is_detection, the row a SOC is paged on), but the record itself is no alert: in a Team Training feed it carries
+ * no detection flag and no technique, like every other row of its source (QA 2026-11-30: the tag marked one row of a
+ * story in a source whose ordinary rows never have one).
+ */
+export const RAW_AUDIT_VENDORS: ReadonlySet<string> = new Set(["GCP Cloud Audit Logs", "Kubernetes Audit", "AWS CloudTrail"]);
+
 export function mitreVisible(ev: { source?: string; event_type?: string; is_detection?: boolean }): boolean {
   if (ev.is_detection) return true;
   if (ev.source && DETECTION_SOURCES.has(ev.source)) return true;

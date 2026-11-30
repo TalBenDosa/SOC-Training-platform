@@ -403,7 +403,7 @@ function vertexImpersonatedModelExport(): TelemetryEvent[] {
     asPipe({ id: "r7vx05", ts: T(6), service: AIP, method: `${MODEL_SVC}.ListModels`, resource: `projects/${PROJ}/locations/europe-west4`, resourceType: "audited_resource", log: "data_access",
       permission: "aiplatform.models.list", ua: UA_VERTEX_PY, items: 9, severity: "low", mitre: "T1526", tactic: "Discovery",
       description: `vertex-pipeline, on a token created by ${eng}, listed the models of the Vertex AI Model Registry in europe-west4 from ${atk}: 9 models.` }),
-    asPipe({ id: "r7vx06", ts: T(9), service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
+    asPipe({ id: "r7vx06", detect: true, ts: T(9), service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
       permission: "aiplatform.models.export", ua: UA_VERTEX_PY, severity: "high", mitre: "T1213", tactic: "Collection", extra: exportTo("gs://rs-ml-staging/exports/"),
       description: `vertex-pipeline, on a token created by ${eng}, exported the model 4471829305561022464 to gs://rs-ml-staging/exports/ from ${atk}. The pipeline's own exports go to rs-ml-release from the CI runners.` }),
     asPipe({ id: "r7vx07", ts: T(14), service: "storage.googleapis.com", method: "storage.objects.list", resource: staging, resourceType: "gcs_bucket", log: "data_access",

@@ -31,7 +31,7 @@ import { COMPANY_PROFILES, COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta"
 import { mapTimeString, storyTimeMap, withMappedTime, withRebasedTime, type TimeMap } from "@/lib/sim/rebaseTime";
 import { normalizeAccountSids, normalizeHostIps } from "@/lib/sim/hostIdentity";
 import { applyTenant, type Tenant } from "./tenant";
-import { mitreVisible } from "@/lib/sim/mitreVisible";
+import { mitreVisible, RAW_AUDIT_VENDORS } from "@/lib/sim/mitreVisible";
 import { describeEvent } from "@/lib/sim/describeEvent";
 import { fpAlerts, type FpOut } from "./fpAlerts";
 import { itsmNoise, ticketRecord } from "./itsmNoise";
@@ -1441,8 +1441,11 @@ function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: stri
   // QA H1: a technique on a raw log, and empty structured fields, marked attack rows apart
   // from noise for anyone reading the payload — the technique moves to the answer key
   // (the report joins it back), empty structures are dropped.
-  const tagged = mitreVisible(retimed as { source?: string; event_type?: string; is_detection?: boolean });
-  const { mitre_technique, mitre_tactic, ...untagged } = retimed;
+  // A raw audit record is not an alert, whatever rule a story says fires on it: no technique and no detection flag in public.
+  const rawAudit = RAW_AUDIT_VENDORS.has(String(retimed.vendor ?? ""));
+  const tagged = !rawAudit && mitreVisible(retimed as { source?: string; event_type?: string; is_detection?: boolean });
+  const { mitre_technique, mitre_tactic, ...untagged0 } = retimed;
+  const untagged = rawAudit ? Object.fromEntries(Object.entries(untagged0).filter(([k]) => k !== "is_detection")) : untagged0;
   // is_detection:false exists on authored story rows only, and the raw technique on attack rows only:
   // either one marks a row for anyone reading the payload.
   const rawBlock = retimed.raw as Record<string, unknown> | undefined;

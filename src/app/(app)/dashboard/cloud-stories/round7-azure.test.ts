@@ -111,7 +111,7 @@ describe("Cloud round 7: Azure families", () => {
     }
   });
 
-  it("one severity per operation on both sides, and no raw audit record of a team story is a detection", () => expectNoAuthoredTells(CLOUD_ROUND7_AZURE));
+  it("one severity per operation on both sides", () => expectNoAuthoredTells(CLOUD_ROUND7_AZURE));
 
   it("an alert or a ticket about the activity comes after the rows it describes", () => {
     for (const s of CLOUD_ROUND7_AZURE) {

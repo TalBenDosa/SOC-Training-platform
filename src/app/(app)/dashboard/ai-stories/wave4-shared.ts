@@ -21,6 +21,7 @@ import { azureActivity, type AzureActivityOpts, type AzureAiResource } from "@/l
 import { makeCtx } from "@/lib/logs/native/ctx";
 import { COMPANY_ASSETS, COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 import { makeSha256 } from "@/lib/sim/iocs";
+import { RAW_AUDIT_VENDORS } from "@/lib/sim/mitreVisible";
 
 export const CX = "nexacorp";
 export const DEV = { user: "k.ops@nexacorp.com", bare: "k.ops", host: "WS-ENG-2093", ip: "10.10.20.93" };
@@ -74,7 +75,8 @@ const ORDINARY_LEVEL: Record<string, Severity> = {
  */
 export function sameSeverityPerOperation(events: TelemetryEvent[]): TelemetryEvent[] {
   const RANK: Severity[] = ["informational", "low", "medium", "high", "critical"];
-  const keyOf = (e: TelemetryEvent) => { const op = e.is_detection ? undefined : operationOf(e); return op ? `${e.vendor}|${op}` : undefined; };
+  // (a raw audit row a story's rule fires on is still a raw record: it has its operation's level)
+  const keyOf = (e: TelemetryEvent) => { const op = e.is_detection && !RAW_AUDIT_VENDORS.has(String(e.vendor)) ? undefined : operationOf(e); return op ? `${e.vendor}|${op}` : undefined; };
   const benignLevels = new Map<string, Severity[]>(), attacked = new Set<string>();
   for (const e of events) {
     const k = keyOf(e);

@@ -117,5 +117,5 @@ describe("AI round 7", () => {
     }
   });
 
-  it("one severity per operation on both sides, and no raw audit record of a team story is a detection", () => expectNoAuthoredTells(AI_ROUND7_STORIES));
+  it("one severity per operation on both sides", () => expectNoAuthoredTells(AI_ROUND7_STORIES));
 });

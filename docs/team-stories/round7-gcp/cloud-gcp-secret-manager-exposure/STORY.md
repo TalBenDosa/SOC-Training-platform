@@ -88,6 +88,6 @@ under a change. No shared person, address or secret with the team variant.
 
 The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
 
-- `s7t05` and `s7t10` are no longer authored as detections (a Cloud Audit Logs entry is telemetry). The nightly Terraform plan remains the look-alike of the sweep, as a pattern in the rows, not as an alert.
+- `s7t05` and `s7t10` stay marked as the rows the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`). The nightly Terraform plan remains the look-alike of the sweep.
 - One call, one level: `ListSecrets` and `AccessSecretVersion` show their look-alike's level; `storage.objects.list`, `storage.objects.get` and `storage.objects.create` the ordinary level.
 - No row was added. Team variant rows: 16.

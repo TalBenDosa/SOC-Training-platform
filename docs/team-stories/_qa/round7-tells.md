@@ -21,7 +21,7 @@ Every finding is classified below.
 | Workload sign-in emitters | The service principal and managed identity sign-in records moved out of the story file, so stories and ordinary traffic write one shape. | `src/lib/sim/emitters/entraWorkload.ts` |
 | One call, one level | Where a story shows an operation on both sides, every row of it shows the level of its look-alike rows. | `sameSeverityPerOperation` in `ai-stories/wave4-shared.ts`, applied to every round-7 Azure, Google Cloud, Kubernetes and AI story |
 | Alert description | The engine's benign Sentinel alerts that had no rule description now carry one, as every story alert does. | `src/lib/team/fpAlerts.ts` |
-| Raw records are not detections | `is_detection` removed from Cloud Audit Logs and Kubernetes audit rows of the team stories: the technique then moves to the answer key (`mitreVisible`). | `round7-gcp.ts`, `round7-k8s.ts`, `round7-ai.ts` |
+| Raw records are not detections | A Cloud Audit Logs, Kubernetes audit or CloudTrail row a story marks as the row its rule fires on keeps that mark in the answer key (the investigability gate needs it), and the public body of the feed carries no detection flag and no technique for it. | `RAW_AUDIT_VENDORS` in `src/lib/sim/mitreVisible.ts`, applied in `toPublicEntry` (`src/lib/team/buildTimeline.ts`) |
 
 ## Classification, per story and company
 
@@ -70,7 +70,7 @@ Counts are findings of the baseline run. "cover" = kind cover with ordinary clou
 
 | Source | Field | n | Class | Action |
 | --- | --- | --- | --- | --- |
-| Kubernetes Audit | console `mitre_technique`, `mitre_tactic` | 2 | 1 | The exec rows were authored as detections. A raw audit event is not one: flag removed, the technique is in the answer key. |
+| Kubernetes Audit | console `mitre_technique`, `mitre_tactic` | 2 | 1 | The exec rows are the rows the story's rule fires on. A raw audit event is not an alert: the feed now shows it untagged, the technique is in the answer key. |
 | Kubernetes Audit | native `responseStatus.status`, `.reason`, `.message` | 3 | 3 | Written on a refused request. The story had one refused request, the attacker's. Twin added (`k7c04c`, a developer refused the secrets of the wrong namespace from the office). |
 | Kubernetes Audit | whole source: zero background | 0 | 3 | Ordinary audit events added to the pool (kubelet lease and node status, the CI deployer, an engineer at the office); cover. |
 | GCP Cloud Audit Logs | native `protoPayload.numResponseItems` | 1 | 3 | No benign list call. Twin added (`k7c04b`, the job listing its own bucket). |
@@ -81,7 +81,7 @@ Counts are findings of the baseline run. "cover" = kind cover with ordinary clou
 | --- | --- | --- | --- | --- |
 | CrowdStrike Falcon | console `protocol`, native `ContextBaseFileName` | 2 | 3 | No benign network event of a named process. Twin added (`o7t03b`, npm's own connection to the registry), and emitter-built ordinary network rows in the pool. |
 | GCP Cloud Audit Logs | console `user_email` story only | 1 | 3 | The pool's Cloud Audit Logs rows were all service accounts. Entries of people at the office added; cover. |
-| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | Raw audit entries authored as detections. Flag removed. |
+| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | Raw audit entries marked as the rule's rows. The feed shows them untagged. |
 | GCP Cloud Audit Logs | native `protoPayload.request.private_key_type`, `protoPayload.response.*` (5) | 6 | 3 | No benign key creation. Twin added (`o7t02b`, the pipeline's quarterly key rotation). |
 | GCP Cloud Audit Logs | native `authenticationInfo.serviceAccountKeyName` | 1 | 3 | No benign call made with a user-managed key. Twin added (`o7t02c`, the rotated key in use from the runners). |
 
@@ -89,13 +89,13 @@ Counts are findings of the baseline run. "cover" = kind cover with ordinary clou
 
 | Source | Field | n | Class | Action |
 | --- | --- | --- | --- | --- |
-| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | Flag removed. |
+| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | The feed shows the row untagged. |
 
 ### cloud-gcp-editor-for-agency-account (rocketstack)
 
 | Source | Field | n | Class | Action |
 | --- | --- | --- | --- | --- |
-| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | Flag removed. |
+| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | The feed shows the row untagged. |
 | GCP Cloud Audit Logs | native `protoPayload.numResponseItems`, `protoPayload.request.@type`, `protoPayload.request.name` | 3 | 3 | No benign list call. Twins added (`d7t03b`, the agency listing its own bucket; `d7t03c`, the pipeline listing service accounts). |
 | GCP Cloud Audit Logs | native `protoPayload.request.private_key_type`, `protoPayload.response.*` (5) | 6 | 3 | No benign key creation. Twin added (`d7t03d`, the pipeline's key rotation). |
 
@@ -128,7 +128,7 @@ Counts are findings of the baseline run. "cover" = kind cover with ordinary clou
 | --- | --- | --- | --- | --- |
 | Okta | console `dst_port`, `protocol`, `geo` and its eight keys, `authentication` and its three keys | 15 | 1 | Emitter against pool shape: the pool's Okta rows are hand-written and carry none of these. Emitter-built office sign-ins with their place and carrier added to the pool; cover. |
 | GCP Cloud Audit Logs | console `user_email` story only | 1 | 3 | Entries of people added to the pool; cover. |
-| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | Flag removed. |
+| GCP Cloud Audit Logs | console `mitre_technique`, `mitre_tactic`, `is_detection` | 3 | 1 | The feed shows the row untagged. |
 | GCP Cloud Audit Logs | native `serviceAccountDelegationInfo[]...principalEmail`, `protoPayload.numResponseItems` | 2 | 3 | No benign delegated call and no benign list. Twin added (`r7vx01b`, the engineer's own use of the token from the office). |
 
 ## Totals of the baseline (158 findings)
@@ -166,6 +166,8 @@ Counts are findings of the baseline run. "cover" = kind cover with ordinary clou
 | cloud-az-storage-container-public, medcore | Azure Blob Storage native `Requester*` and `AuthorizationDetails[]` missing on story rows once the feed had ordinary blob rows (all OAuth) | 2 | Allowed: StorageBlobLogs fills these for a request authorized with an Entra token only. The pool also got an anonymous read and an account key listing, so the ordinary rows are not all of one authentication type. |
 | cloud-az-identity-token-offhost | console `_endpoint.logonSeq` on attack rows only, after a look-alike endpoint row was first placed a day earlier (a later day starts a new logon session for the account, and the ordinal marked the attack rows) | 1 | The look-alike (`r7azmi00`) is on the night of the case, with the sign-in its token request produces (`r7azmi00s`). |
 | every Google Cloud story, both Azure storage stories | severity of `storage.objects.get`, `storage.objects.list`, `storage.buckets.list`, `ListBlobs` on attack rows against the feed's ordinary rows of the same call (found when the check's severity rule was extended beyond CloudTrail) | 1 | `ORDINARY_LEVEL` in `wave4-shared.ts`: an everyday data-plane call has one level, the one the ordinary rows show. |
+| ordinary endpoint rows | the first version drew a private address per row, so a workstation had two addresses (validate:feed ASSET_INVENTORY, 11 violations) | 1 | The rows use the machine's own address from the company's pool. |
+| investigability gate | removing the detection mark from the raw audit rows left five stories with no row a SOC is paged on | 1 | The mark stays in the authored story; the timeline untags raw audit vendors in the public body instead. |
 | kind cover | the noise sample keeps off every address a story row uses, the office egress of a look-alike included, so an ordinary sign-in or API call from the office could never stand beside the story | 1 | The cover keeps off the addresses of the stories' malicious rows only. The main noise draw is unchanged. |
 
 ## The check itself
@@ -194,8 +196,8 @@ workload sign-ins in the feed instead (https://learn.microsoft.com/en-us/azure/a
 - **Defender for Cloud alerts have no benign neighbour** in the Key Vault and Storage stories (`r7azkv13`, `r7azst11`):
   the check reports the source as not compared. A benign alert of the same product needs an alert type read in
   Microsoft's alert reference for each resource type; not done in this pass.
-- **Single-player twins** of the Google Cloud, Kubernetes and Vertex families still author one raw audit row as a
-  detection (`detect: true`). The single-player feed is outside the tell check and outside this task.
+- **The single-player feed** still shows the technique on a raw audit row a story marks as its rule's row
+  (`mitreVisible` is unchanged; only the Team Training timeline untags raw audit vendors). Outside this task.
 - **Emitter rows against hand-written pool rows.** The identity and endpoint emitters write console blocks
   (`authentication`, `geo`, `process.hash`, `protocol`) that older hand-written pool rows lack. The kind cover puts
   emitter-built ordinary rows beside a story, which is enough for the check; the older pool rows of nexacorp,

@@ -88,7 +88,7 @@ or account with the team variant.
 
 The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
 
-- `d7t04` is no longer authored as a detection (a Cloud Audit Logs entry is telemetry).
+- `d7t04` stays marked as the row the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`).
 - New look-alike `d7t03b`: the agency lists its own bucket from its usual address (the benign twin of the listing `d7t05`).
 - New look-alikes `d7t03c` and `d7t03d`: the infrastructure pipeline lists the service accounts and rotates the key of svc-web-metrics through Terraform from the CI runners' address (the benign twins of `d7t08` and of the key creation `d7t09`).
 - One call, one level, for every operation the story shows on both sides.

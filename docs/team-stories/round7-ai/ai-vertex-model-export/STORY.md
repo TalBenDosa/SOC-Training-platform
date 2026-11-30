@@ -91,7 +91,7 @@ environment, and the response of `GetModel` (the artifact path it returns).
 
 The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
 
-- `r7vx06` is no longer authored as a detection (a Cloud Audit Logs entry is telemetry).
+- `r7vx06` stays marked as the row the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`).
 - New look-alike `r7vx01b`: the engineer's own use of the token from the office, a listing of the Model Registry as vertex-pipeline with her identity in the delegation info (the benign twin of the delegated calls from outside: the delegation info alone is not the attack).
 - One call, one level, for every operation the story shows on both sides.
 - The company's ordinary traffic now has Okta sign-ins built with the same emitter (a place, a carrier and an MFA factor on every one), and Cloud Audit Logs entries of people.

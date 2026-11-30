@@ -102,7 +102,7 @@ technique only: different people, addresses, namespace, pods, accounts and bucke
 
 The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
 
-- `k7c02` and `k7c08` (the two exec sessions) are no longer authored as detections: a Kubernetes audit event is telemetry, and the technique of an untagged row is in the answer key only.
+- `k7c02` and `k7c08` (the two exec sessions) stay marked as the rows the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`).
 - New look-alike `k7c04b`: the ledger-sync job lists its own bucket from the cluster's NAT address (the benign twin of the outside listing `k7c09`).
 - New look-alike `k7c04c`: a developer is refused the secrets of the namespace payments from the office (the benign twin of the refused request `k7c06`, so a 403 with its status, reason and message is not the attacker's alone).
 - One call, one level: `storage.objects.list`, `storage.objects.get`, `storage.objects.create` and `list pods` show the level the feed's ordinary rows of those calls show (informational); `create pods exec` and `list secrets` show their look-alike's level.

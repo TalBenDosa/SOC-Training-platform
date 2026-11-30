@@ -56,7 +56,7 @@ const UA_AZCLI = "python/3.12.7 (Linux-6.8.0-1015-azure-x86_64-with-glibc2.39) A
 const UA_EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.3537.57";
 const MGMT_API = "797f4846-ba00-4fd7-ba43-dac1f8f63013"; // Windows Azure Service Management API
 
-type Desk = { user: string; host: string };
+type Desk = { user: string; host: string; ip?: string };
 /** People of the company with a machine of their own, as its pool's endpoint rows name them. */
 function desks(pool: TelemetryEvent[], domain: string): Desk[] {
   const seen = new Map<string, Desk>();
@@ -65,7 +65,9 @@ function desks(pool: TelemetryEvent[], domain: string): Desk[] {
     if (/^(svc|adm|admin)[-_.]/i.test(e.user_email) || /^(SRV|DC|FS|APP|DB)[-_]?/i.test(e.hostname)) continue;
     if (!seen.has(e.user_email) && ![...seen.values()].some(d => d.host === e.hostname)) seen.set(e.user_email, { user: e.user_email, host: e.hostname });
   }
-  return [...seen.values()];
+  // The machine's own address, as the pool's rows of that host print it (one host, one address).
+  const PRIVATE = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
+  return [...seen.values()].map(d => ({ ...d, ip: pool.find(e => e.hostname === d.host && e.source === "edr" && !!e.src_ip && PRIVATE.test(e.src_ip))?.src_ip }));
 }
 const clock = (base: string) => { const b = Date.parse(base); return (min: number) => new Date(b + min * 60_000).toISOString(); };
 
@@ -157,14 +159,15 @@ function endpointRows(c: string, people: Desk[]): TelemetryEvent[] {
     ["svchost.exe", "C:\\Windows\\System32\\svchost.exe", "C:\\Windows\\System32\\svchost.exe -k netsvcs -p -s wuauserv", "fe2.update.microsoft.com", 2_208, 9_417_728, "192.0.2.214"],
   ];
   const rows: TelemetryEvent[] = [];
+  people = people.filter(p => !!p.ip);
   people.slice(0, 4).forEach((p, i) => {
     const [name, path, cmdline, domain, out, inn, ip] = apps[i % apps.length];
     const pid = 4200 + i * 388, system = name === "svchost.exe";
-    rows.push(csNetwork({ companyId: c, id: `b_epn_0${i + 1}`, ts: T(i * 53 + 2), host: p.host, user: p.user, remoteIp: ip, remotePort: 443, application: "tls", domain,
+    rows.push(csNetwork({ companyId: c, id: `b_epn_0${i + 1}`, ts: T(i * 53 + 2), host: p.host, user: p.user, srcIp: p.ip, remoteIp: ip, remotePort: 443, application: "tls", domain,
       processName: name, processPath: path, cmdline, pid, parentName: system ? "services.exe" : "explorer.exe", parentPid: system ? 764 : 3980 + i * 12, bytesOut: out, bytesIn: inn, severity: "informational",
       description: `${name} on ${p.host} connected to ${domain} over TLS.` }));
   });
-  people.slice(0, 2).forEach((p, i) => rows.push(csProcess({ companyId: c, id: `b_epp_0${i + 1}`, ts: T(i * 61 + 20), host: p.host, user: p.user, pid: 6100 + i * 212,
+  people.slice(0, 2).forEach((p, i) => rows.push(csProcess({ companyId: c, id: `b_epp_0${i + 1}`, ts: T(i * 61 + 20), host: p.host, user: p.user, srcIp: p.ip, pid: 6100 + i * 212,
     processName: i ? "WINWORD.EXE" : "EXCEL.EXE", processPath: `C:\\Program Files\\Microsoft Office\\root\\Office16\\${i ? "WINWORD.EXE" : "EXCEL.EXE"}`, parentName: "explorer.exe", parentPid: 3980 + i * 12,
     cmdline: `"C:\\Program Files\\Microsoft Office\\root\\Office16\\${i ? "WINWORD.EXE" : "EXCEL.EXE"}"`, signed: true, severity: "informational",
     description: `${i ? "WINWORD.EXE" : "EXCEL.EXE"} started by explorer.exe on ${p.host}.` })));
