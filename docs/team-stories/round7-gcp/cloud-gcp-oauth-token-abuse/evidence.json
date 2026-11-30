@@ -41,7 +41,10 @@
     { "event_id": "o7s04", "step": "solo 3 list buckets", "source": "gcp_audit", "operation": "storage.buckets.list", "doc": "S13", "locator": "listing buckets: ADMIN_READ", "fields_checked": ["methodName", "oauthInfo"] },
     { "event_id": "o7s05", "step": "solo 4 list a bucket", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S13", "locator": "listing objects: DATA_READ", "fields_checked": ["methodName", "numResponseItems"] },
     { "event_id": "o7s06", "step": "solo 5 read a runtime configuration file", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S13", "locator": "card GC4", "fields_checked": ["methodName", "resourceName"] },
-    { "event_id": "o7s07", "step": "solo 6 create a service-account key", "source": "gcp_audit", "operation": "google.iam.admin.v1.CreateServiceAccountKey", "doc": "S12", "locator": "Creating a service account key", "fields_checked": ["methodName", "request", "response.name"] }
+    { "event_id": "o7s07", "step": "solo 6 create a service-account key", "source": "gcp_audit", "operation": "google.iam.admin.v1.CreateServiceAccountKey", "doc": "S12", "locator": "Creating a service account key", "fields_checked": ["methodName", "request", "response.name"] },
+    {"event_id":"o7t02b","step":"look-alike: key rotation by the pipeline","source":"gcp_audit","operation":"google.iam.admin.v1.CreateServiceAccountKey","doc":"S10","locator":"request, response: the operation request and response (same method and fields as o7t12)","fields_checked":["methodName","request.private_key_type","response.name","response.key_type","response.key_algorithm","authenticationInfo.principalEmail"]},
+    {"event_id":"o7t02c","step":"look-alike: the rotated key in use","source":"gcp_audit","operation":"storage.objects.list","doc":"S10","locator":"authenticationInfo.serviceAccountKeyName: The name of the service account key used to create or exchange credentials","fields_checked":["authenticationInfo.serviceAccountKeyName","numResponseItems","requestMetadata.callerIp"]},
+    {"event_id":"o7t03b","step":"look-alike: the package manager's own connection","source":"crowdstrike","operation":"NetworkConnectIP4","doc":"docs/log-schemas/edr-crowdstrike.md","locator":"same emitter and record as o7t05 (docs/log-schemas, CrowdStrike card)","fields_checked":["ContextBaseFileName","RemoteAddressIP4","RemotePort","Protocol"]}
   ],
   "mitre": [
     { "id": "T1195.002", "name": "Supply Chain Compromise: Compromise Software Supply Chain", "tactic": "Initial Access", "row": "o7t04", "source": "repo library src/lib/mitre/attack.ts" },
@@ -78,5 +81,6 @@
     { "item": "file names inside the gcloud configuration directory other than application_default_credentials.json", "why": "not stated in a fetched source", "handled": "left out of every row and text" },
     { "item": "Cloud Storage method strings", "why": "the vendor's audit page describes operations without method strings", "handled": "taken from the repo card and module" },
     { "item": "ATT&CK pages for T1195.002, T1041, T1619, T1552.001", "why": "not fetched this run", "handled": "id, name and tactic from the repo library" }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

@@ -309,7 +309,10 @@
         "serviceAccountKeyName",
         "callerIp"
       ]
-    }
+    },
+    {"event_id":"d7t03b","step":"look-alike: the agency lists its own bucket","source":"gcp_audit","operation":"storage.objects.list","doc":"S9","locator":"numResponseItems","fields_checked":["methodName","numResponseItems","authenticationInfo.principalEmail"]},
+    {"event_id":"d7t03c","step":"look-alike: the pipeline lists service accounts","source":"gcp_audit","operation":"google.iam.admin.v1.ListServiceAccounts","doc":"S9","locator":"numResponseItems; request (same method as d7t08)","fields_checked":["methodName","numResponseItems","request.name"]},
+    {"event_id":"d7t03d","step":"look-alike: key rotation by the pipeline","source":"gcp_audit","operation":"google.iam.admin.v1.CreateServiceAccountKey","doc":"S9","locator":"request, response (same method and fields as d7t09)","fields_checked":["request.private_key_type","response.name","response.key_type","response.key_algorithm"]}
   ],
   "mitre": [
     {
@@ -479,5 +482,6 @@
       "why": "not fetched this run",
       "handled": "id, name and tactic from the repo library"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

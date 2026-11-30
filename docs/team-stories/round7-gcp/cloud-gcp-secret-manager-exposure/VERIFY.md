@@ -73,3 +73,9 @@ Not fixed here: the solo twin's Okta row shows the authored person's display nam
 == e2517e09bf03a 08:09:16 gcp_audit/AuditLog tp det=false host= | 
    {"insertId":"96238f6052b9","logName":"projects/nexacorp-prod-c6eb33/logs/cloudaudit.googleapis.com%2Fdata_access","protoPayload":{"@type":"type.googleapis.com/google.cloud.audit.AuditLog","authenticationInfo":{"principalEmail":"svc-ledger-export@nexacorp-prod-c6eb33.iam.gserviceaccount.com","serviceAccountKeyName":"//iam.googleapis.com/projects/nexacorp-prod-c6eb33/serviceAccounts/svc-ledger-export@nexacorp-prod-c6eb33.iam.gserviceaccount.com/keys/9d2c5a71e4b08f36c1a7d905e2b84f6a3c0e17d5"},"authorizationInfo":[{"granted":true,"permission":"storage.objects.get","resource":"projects/_/buckets/rs-finance-exports/objects/ledger/2026-10-31-month-end.csv.gz","permissionType":"DATA_READ","resourceAttributes":{}}],"methodName":"storage.objects.get","requestMetadata":{"callerIp":"203.0.113.52","callerSuppliedUserAgent":"google-api-python-client/2.149.0 (gzip),gzip(gfe)","requestAttributes":{"time
 ```
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

@@ -83,3 +83,11 @@ from a hosting address lists the versions of a database secret, enables a disabl
 current one, and disables it again. Enable and disable are Admin Activity entries and are always logged; the reads
 are Data Access entries. Look-alike: another engineer re-enabling an old version of a feature-flag key from the office
 under a change. No shared person, address or secret with the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- `s7t05` and `s7t10` are no longer authored as detections (a Cloud Audit Logs entry is telemetry). The nightly Terraform plan remains the look-alike of the sweep, as a pattern in the rows, not as an alert.
+- One call, one level: `ListSecrets` and `AccessSecretVersion` show their look-alike's level; `storage.objects.list`, `storage.objects.get` and `storage.objects.create` the ordinary level.
+- No row was added. Team variant rows: 16.

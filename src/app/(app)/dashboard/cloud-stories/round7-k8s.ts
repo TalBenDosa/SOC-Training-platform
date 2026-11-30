@@ -21,7 +21,7 @@ import type { EventType, Severity, TelemetryEvent } from "@/lib/sim/types";
 import type { AiStoryDef } from "../ai-stories/wave2";
 import { k8sAudit } from "@/lib/sim/emitters/kubernetes";
 import { oktaSignIn } from "@/lib/sim/emitters/okta";
-import { benign, withIncident } from "../ai-stories/wave4-shared";
+import { benign, sameSeverityPerOperation, withIncident } from "../ai-stories/wave4-shared";
 import { at, CI_EGRESS, CO, g, gcloud, OFFICE, PROJ, sa } from "./gcp-shared";
 
 /** The production cluster's Cloud NAT address: what Google APIs see when a pod calls them. */
@@ -63,7 +63,7 @@ function ciTokenPodExec(): TelemetryEvent[] {
   const T = at("2026-11-24T01:20:00Z");
   const atk = "203.0.113.41";
   const deployer = ksa("ci", "deployer");
-  const sre = "n.shapiro@rocketstack.io", platform = "j.lee@rocketstack.io";
+  const sre = "n.shapiro@rocketstack.io", platform = "j.lee@rocketstack.io", dev = "s.amir@rocketstack.io";
   const gsa = sa("ledger-sync");
   const pod = "ledger-sync-5c8d9b7f64-q7v2k", shopPod = "checkout-api-6d9f7c5b8-x2m4q";
   const bucket = "projects/_/buckets/rs-ledger-exports";
@@ -74,11 +74,11 @@ function ciTokenPodExec(): TelemetryEvent[] {
       permission: "iam.serviceAccounts.setIamPolicy", ua: gcloud("iam.service-accounts.add-iam-policy-binding", "2c9e41b7", "MACOSX"), severity: "low",
       extra: { "gcp.audit.request.policy.bindings[0].role": "roles/iam.workloadIdentityUser", "gcp.audit.request.policy.bindings[0].members[0]": `serviceAccount:${PROJ}.svc.id.goog[payments/ledger-sync]` },
       description: `${platform} set the IAM policy of the service account ledger-sync from the office: roles/iam.workloadIdentityUser for the Kubernetes service account ledger-sync in the namespace payments.` }), is_baseline: true },
-    benign(k({ id: "k7c02", detect: true, ts: T(-380), verb: "create", resource: "pods", subresource: "exec", namespace: "shop", name: shopPod, ...person(sre), ip: OFFICE, ua: KUBECTL("darwin/arm64"),
+    benign(k({ id: "k7c02", ts: T(-380), verb: "create", resource: "pods", subresource: "exec", namespace: "shop", name: shopPod, ...person(sre), ip: OFFICE, ua: KUBECTL("darwin/arm64"),
       code: 101, uri: execUri("shop", shopPod, "api"), level: "RequestResponse", eventType: "k8s_exec", severity: "high",
       reason: "RBAC: allowed by ClusterRoleBinding \"sre-cluster-admin\" of ClusterRole \"cluster-admin\" to Group \"sre-oncall@rocketstack.io\"",
       description: `Exec session opened in the pod ${shopPod} (namespace shop, container api) by ${sre} from the office address ${OFFICE}, with kubectl on macOS.` }),
-      "The on-call SRE debugging the checkout latency incident INC0094502: a named engineer's own Google identity, from the office, in a pod of the service the incident is about. The rule fires on any exec from an address outside the cluster, and the office is one."),
+      "The on-call SRE debugging the checkout latency incident INC0094502: a named engineer's own Google identity, from the office, in a pod of the service the incident is about. An exec from an address outside the cluster, as the office is, is what the real case looks like too."),
     benign(k({ id: "k7c03", ts: T(-200), verb: "patch", resource: "deployments", apiGroup: "apps", namespace: "shop", name: "checkout-api", ...deployer, ip: CI_EGRESS, ua: KUBECTL("linux/amd64"),
       code: 200, uri: "/apis/apps/v1/namespaces/shop/deployments/checkout-api?fieldManager=kubectl-client-side-apply&fieldValidation=Strict", level: "RequestResponse", eventType: "cloud_api_call", severity: "low", reason: edit,
       body: { "kubernetes.audit.requestObject.spec.template.spec.containers[0].name": "api", "kubernetes.audit.requestObject.spec.template.spec.containers[0].image": "europe-west1-docker.pkg.dev/build-artifacts-4410/shop/checkout-api:2026.11.23-3",
@@ -89,6 +89,14 @@ function ciTokenPodExec(): TelemetryEvent[] {
       permission: "storage.objects.create", ua: UA_GO_STORAGE, person: false, severity: "informational",
       description: `The service account ledger-sync wrote 2026/11/23/ledger-2026-11-23.parquet into rs-ledger-exports from the cluster's NAT address ${CLUSTER_EGRESS}.` }),
       "The ledger-sync job's own nightly export: the workload's Google identity writing today's file from the cluster's NAT address with the Go storage client it is built on."),
+    benign(g({ id: "k7c04b", ts: T(-89.5), principal: gsa, ip: CLUSTER_EGRESS, service: "storage.googleapis.com", method: "storage.objects.list", resource: bucket, resourceType: "gcs_bucket", log: "data_access",
+      permission: "storage.objects.list", ua: UA_GO_STORAGE, items: 95, person: false, severity: "informational",
+      description: `The service account ledger-sync listed rs-ledger-exports from the cluster's NAT address ${CLUSTER_EGRESS}: 95 objects.` }),
+      "The same nightly job checking its export landed: the workload's own identity, the cluster's NAT address, the Go storage client."),
+    benign(k({ id: "k7c04c", ts: T(-60), verb: "list", resource: "secrets", namespace: "payments", ...person(dev), ip: OFFICE, ua: KUBECTL("darwin/arm64"), code: 403, uri: "/api/v1/namespaces/payments/secrets?limit=500", level: "Metadata", eventType: "cloud_api_call",
+      forbidden: `secrets is forbidden: User "${dev}" cannot list resource "secrets" in API group "" in the namespace "payments"`, severity: "medium",
+      description: `${dev} asked for the secrets of the namespace payments from the office address ${OFFICE} and was refused (403 Forbidden).` }),
+      "A developer running kubectl get secrets against the wrong namespace from the office: his role covers the shop namespace only, the API server refused, and nothing follows it."),
     k({ id: "k7c05", ts: T(0), verb: "list", resource: "pods", ...deployer, ip: atk, ua: KUBECTL("linux/amd64"), code: 200, uri: "/api/v1/pods?limit=500", level: "Metadata", eventType: "cloud_api_call",
       severity: "medium", mitre: "T1613", tactic: "Discovery", reason: edit,
       description: `The CI service account deployer listed the pods of every namespace from ${atk}. Its releases come from the CI runners' address ${CI_EGRESS}.` }),
@@ -99,7 +107,7 @@ function ciTokenPodExec(): TelemetryEvent[] {
     k({ id: "k7c07", ts: T(1), verb: "list", resource: "pods", namespace: "payments", ...deployer, ip: atk, ua: KUBECTL("linux/amd64"), code: 200, uri: "/api/v1/namespaces/payments/pods?limit=500", level: "Metadata", eventType: "cloud_api_call",
       severity: "low", mitre: "T1613", tactic: "Discovery", reason: edit,
       description: `deployer listed the pods of the namespace payments from ${atk}.` }),
-    k({ id: "k7c08", detect: true, ts: T(3), verb: "create", resource: "pods", subresource: "exec", namespace: "payments", name: pod, ...deployer, ip: atk, ua: KUBECTL("linux/amd64"),
+    k({ id: "k7c08", ts: T(3), verb: "create", resource: "pods", subresource: "exec", namespace: "payments", name: pod, ...deployer, ip: atk, ua: KUBECTL("linux/amd64"),
       code: 101, uri: execUri("payments", pod, "sync"), level: "RequestResponse", eventType: "k8s_exec", severity: "high", mitre: "T1609", tactic: "Execution", reason: edit,
       description: `Exec session opened in the pod ${pod} (namespace payments, container sync) by the CI service account deployer from ${atk}, with kubectl on Linux.` }),
     g({ id: "k7c09", ts: T(6), principal: gsa, ip: atk, service: "storage.googleapis.com", method: "storage.objects.list", resource: bucket, resourceType: "gcs_bucket", log: "data_access",
@@ -167,9 +175,9 @@ function hostpathPodNodeAccount(): TelemetryEvent[] {
   ], "inc:k7:node-debug-pod");
 }
 
-export const CLOUD_ROUND7_K8S: AiStoryDef[] = [
+export const CLOUD_ROUND7_K8S: AiStoryDef[] = ([
   { id: "cloud-gke-ci-token-pod-exec", title: "CI Deployer Token Used from Outside Opens a Shell in a GKE Pod, Then the Pod's Google Identity Reads a Bucket",
     complexity: "core", family: "cloud-gke-workload-compromise", mode: "team", companies: [CO], events: ciTokenPodExec() },
   { id: "cloud-gke-hostpath-pod-node-account", title: "Node Debugging Pod Created After a Hosting-Address Sign-In, Then the Node Pool's Service Account Used from Outside",
     complexity: "core", family: "cloud-gke-workload-compromise", mode: "solo", companies: [CO], events: hostpathPodNodeAccount() },
-];
+] as AiStoryDef[]).map(s => ({ ...s, events: sameSeverityPerOperation(s.events) }));

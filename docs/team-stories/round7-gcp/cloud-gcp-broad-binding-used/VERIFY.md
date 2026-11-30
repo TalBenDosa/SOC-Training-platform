@@ -55,3 +55,9 @@ record (the team render is at the end of this file).
 == e1c17d2700770 08:10:34 gcp_audit/AuditLog tp det=false host= | 
    {"insertId":"28b7e7a6e0c5","logName":"projects/nexacorp-prod-c6eb33/logs/cloudaudit.googleapis.com%2Factivity","protoPayload":{"@type":"type.googleapis.com/google.cloud.audit.AuditLog","authenticationInfo":{"principalEmail":"m.ortega@brightlane-media.example"},"authorizationInfo":[{"granted":true,"permission":"iam.serviceAccountKeys.create","permissionType":"ADMIN_WRITE","resourceAttributes":{}}],"methodName":"google.iam.admin.v1.CreateServiceAccountKey","requestMetadata":{"callerIp":"203.0.113.25","callerSuppliedUserAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36,gzip(gfe)","requestAttributes":{"time":"2026-01-01T08:10:34.794210083Z","auth":{}},"destinationAttributes":{}},"resourceName":"projects/-/serviceAccounts/svc-campaign-sync@nexacorp-prod-c6eb33.iam.gserviceaccount.com","serviceName":"iam.googleapis.com","sta
 ```
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

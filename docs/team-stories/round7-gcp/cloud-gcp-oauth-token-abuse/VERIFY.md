@@ -72,3 +72,9 @@ Open points are in `evidence.json` under `unverified`.
 == ea51d2749cd22 08:12:15 gcp_audit/AuditLog tp det=false host= | 
    {"insertId":"ad5f4c0a7b90","logName":"projects/nexacorp-prod-c6eb33/logs/cloudaudit.googleapis.com%2Fdata_access","protoPayload":{"@type":"type.googleapis.com/google.cloud.audit.AuditLog","authenticationInfo":{"principalEmail":"svc-reporting@nexacorp-prod-c6eb33.iam.gserviceaccount.com","serviceAccountKeyName":"//iam.googleapis.com/projects/nexacorp-prod-c6eb33/serviceAccounts/svc-reporting@nexacorp-prod-c6eb33.iam.gserviceaccount.com/keys/3b7e19c4a06d52f8e1c9074b6a2d83f5c0e41a97"},"authorizationInfo":[{"granted":true,"permission":"storage.objects.list","resource":"projects/_/buckets/rs-customer-contracts","permissionType":"DATA_READ","resourceAttributes":{}}],"methodName":"storage.objects.list","requestMetadata":{"callerIp":"203.0.113.36","callerSuppliedUserAgent":"google-api-python-client/2.149.0 (gzip),gzip(gfe)","requestAttributes":{"time":"2026-01-01T08:12:15.404039438Z","auth":{}},
 ```
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.
