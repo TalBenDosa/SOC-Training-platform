@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdminClient: () => ({}) }));
 const recordIncident = vi.fn(async () => true);
 vi.mock("@/lib/progress/record", () => ({ recordIncident: (...a: unknown[]) => recordIncident(...(a as [])), isMissingSchema: () => false }));
 let shift: ShiftRow | null = null;
-const saveStories = vi.fn(async () => {});
+const saveStories = vi.fn(async () => true);
 vi.mock("@/lib/dashboard/shiftStore", () => ({
   loadShift: vi.fn(async () => shift),
   saveStories: (...a: unknown[]) => saveStories(...(a as [])),
@@ -46,6 +46,18 @@ const GOOD = "ClickFix fake CAPTCHA: a.kaplan@nexacorp.com pasted a PowerShell c
 beforeEach(() => { shift = baseShift(); recordIncident.mockClear(); saveStories.mockClear(); });
 
 describe("incident-report grader with a server training (Stage B1)", () => {
+  it("a report for a training that no longer opens (expired, unknown, another learner's) is refused, never graded against nothing", async () => {
+    shift = null;
+    const res = await POST(new Request("https://x/api/dashboard/incident-report", {
+      method: "POST", body: JSON.stringify({ company: "NexaCorp", shiftId: SHIFT_ID, summary: GOOD }),
+    }));
+    expect(res.status).toBe(410);
+    const j = await res.json() as { error?: string; feedback?: string };
+    expect(j.feedback).toBeUndefined();
+    expect(j.error).toMatch(/ended/i);
+    expect(recordIncident).not.toHaveBeenCalled();
+  });
+
   it("grades against the server's answer: a forged answer in the request earns nothing", async () => {
     const forged = await send({
       attackTitle: "Made Up Attack", attackMitreTechniques: ["T1000"], realIndicators: ["6.6.6.6", "evil-host"],
@@ -67,13 +79,32 @@ describe("incident-report grader with a server training (Stage B1)", () => {
     expect(saved[0].bestScore).toBe(r.score);
   });
 
-  it("before the attack can be on screen there is no incident to report, and nothing is recorded", async () => {
+  it("a report that lands after the training ended is refused at save time and records nothing (baseline item 14)", async () => {
+    saveStories.mockResolvedValueOnce(false);
+    const res = await POST(new Request("https://x/api/dashboard/incident-report", {
+      method: "POST", body: JSON.stringify({ company: "NexaCorp", evidenceText, shiftId: SHIFT_ID, storyId: truth.storyId, summary: GOOD }),
+    }));
+    expect(res.status).toBe(410);
+    expect(recordIncident).not.toHaveBeenCalled();
+  });
+
+  it("the incident is recorded under the training's organisation, not the one active now (SEC-011)", async () => {
+    const other = "55555555-5555-4555-8555-555555555555";
+    shift = { ...baseShift(), org_id: other };
+    await send({ summary: GOOD });
+    const rec = (recordIncident.mock.calls[0] as unknown as [unknown, { orgId: string }])[1];
+    expect(rec.orgId).toBe(other);
+  });
+
+  it("before the attack can be on screen a report is a normal, neutral fail: no 'no attack yet' oracle, nothing recorded (GRADE-012)", async () => {
     shift = { ...baseShift(), stories: [{ ...truth, opensAt: new Date(Date.now() + 60_000).toISOString() }] };
     const early = await send({ summary: GOOD });
     expect(early.passed).toBe(false);
-    expect(early.noIncident).toBe(true);
+    expect(early.noIncident).toBeUndefined();
+    expect(early.feedback).not.toMatch(/no attack|nothing to report|no incident/i);
     const none = await send({ storyId: undefined, summary: GOOD });
-    expect(none.noIncident).toBe(true);
+    expect(none.passed).toBe(false);
+    expect(none.noIncident).toBeUndefined();
     expect(recordIncident).not.toHaveBeenCalled();
   });
 
@@ -94,7 +125,7 @@ describe("incident-report grader with a server training (Stage B1)", () => {
   it("evidence and a response are not enough: the wrong attack never passes", async () => {
     const r = await send({ summary: "Kerberoasting of a service account from WS-SALES-1876 by a.kaplan@nexacorp.com to 185.222.58.14. Isolate WS-SALES-1876, block the IP, reset passwords. Impact: domain compromise and data risk." });
     expect(r.passed).toBe(false);
-    expect(r.feedback).toMatch(/names the attack|doesn't match/);
+    expect(r.feedback).toMatch(/name the attack|does not match/);
   });
 
   it("a narratively titled story is identified by its kind of attack, not only by its title", async () => {

@@ -37,14 +37,14 @@ describe("isPermanentWriteError", () => {
 describe("remote writes", () => {
   it("a database refusal is not held for retry", async () => {
     const { backend } = createRemoteBackend(client({ code: "P0001", message: "invalid_session: out of range" }), "u1", "org1");
-    backend.set(LEARNER_KEYS.clearedCompanies, cleared);
+    backend.set(LEARNER_KEYS.streakFreezes, cleared);
     await flush();
     expect(getSyncState()).toEqual({ retrying: 0, needsRetry: 0 });
   });
 
   it("a network failure still is", async () => {
     const { backend } = createRemoteBackend(client({ code: "", message: "TypeError: Failed to fetch" }), "u2", "org1");
-    backend.set(LEARNER_KEYS.clearedCompanies, cleared);
+    backend.set(LEARNER_KEYS.streakFreezes, cleared);
     await flush();
     expect(getSyncState().retrying).toBe(1);
   });

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 import type { IncidentReportResponse } from "@/app/api/dashboard/incident-report/route";
 import { ENGLISH_ONLY_MESSAGE, isEnglishOnly } from "@/lib/dashboard/reportLanguage";
+import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 
 type Phase = "form" | "grading" | "result";
 
@@ -51,25 +52,12 @@ function ScoreRing({ score }: { score: number }) {
 interface Props {
   companyName: string;
   companyId: string;
-  /** The open incident ("none" before the attack starts): the draft belongs to it alone. */
+  /** The incident slot the draft belongs to (the training and its deal). */
   incidentId: string;
-  /** Real indicator values from the actual attack - grader ground truth */
-  realIndicators: string[];
-  /**
-   * Serialized ground-truth attack events (raw included). The grader treats any
-   * IP/email/hash the student cites that appears in this text as REAL - so a
-   * value visible in a log's raw block (an MD5, a private host IP, a vendor-keyed
-   * field) is never mis-flagged as "fabricated" just because it wasn't in the
-   * discrete realIndicators list. Mirrors the scenario grader's eventsBlob.
-   */
-  evidenceText?: string;
-  attackTitle: string | null;
-  /** MITRE technique IDs the real attack used - sent to grader as ground truth */
-  attackMitreTechniques?: string[];
   /**
    * Benign "decoy" events the student saw this session, each with the written
-   * explanation of why it is a false positive. Revealed only in the passed
-   * state as a teaching debrief (never before/on failure - see render).
+   * explanation of why it is a false positive. The grader returns them after a
+   * pass (Stage B2: the page never holds them); shown only in the passed state.
    */
   decoys?: { label: string; source: string; fp_explanation: string }[];
   /** Response time (ms) for this incident - from the attack's first phase to the
@@ -78,17 +66,17 @@ interface Props {
   responseMs?: number | null;
   /** Response-time target in seconds - the coaching benchmark (default 15 min). */
   responseTargetSeconds?: number;
-  /** True when a passing report would close and credit an open incident. False
-   *  when no incident is open (the attack has not started) or it was already
-   *  credited: the result then says so instead of "objective unlocked". */
-  creditsIncident?: boolean;
-  /** The active incident's context for the learner's Progress page (story, severity,
-   *  response timestamps). Sent with the report; it never affects the grade. */
-  incidentContext?: () => Record<string, unknown> | null;
-  /** The server-dealt training (Stage B1): with it the report is graded against the answer the server kept. */
+  /**
+   * Stage B2: what the report names: its training (shift id, or "guest" with its token), the training's
+   * streamed clock and the rows opened. The server finds the incident and its answer itself; the request
+   * carries no title, technique, indicator or story id. Null when no training runs.
+   */
+  submitContext?: () => { shiftId: string; token?: string; elapsed: number; opened: Record<string, number>; clock?: string } | null;
+  /** A recorded training's id (null for a guest's): a pass it could not credit says so. */
   shiftId?: string | null;
   onClose: () => void;
-  onPassed: (score: number) => void;
+  /** A passing report (the grader's response: credited, secured, chain, decoys, the guest token). */
+  onPassed: (result: IncidentReportResponse) => void;
   /** Every graded attempt, passed or not (the end-of-training report collects them). */
   onGraded?: (result: IncidentReportResponse) => void;
   /** Opens the attack-chain board for the incident just caught (F6: on request, never over the grade). */
@@ -106,15 +94,10 @@ export function IncidentReportModal({
   companyName,
   companyId,
   incidentId,
-  realIndicators,
-  evidenceText,
-  attackTitle,
-  attackMitreTechniques,
   decoys = [],
   responseMs = null,
   responseTargetSeconds = 900,
-  creditsIncident = true,
-  incidentContext,
+  submitContext,
   shiftId = null,
   onClose,
   onPassed,
@@ -222,7 +205,8 @@ export function IncidentReportModal({
     setError(null);
     setPhase("grading");
     const submittedSummary = effectiveSummary;
-    const willCredit = creditsIncident;
+    // Stage B2: the training and its clock only. No answer travels with a report: the server has it.
+    const ctx = submitContext?.() ?? null;
 
     try {
       const res = await fetch("/api/dashboard/incident-report", {
@@ -231,17 +215,8 @@ export function IncidentReportModal({
         body: JSON.stringify({
           company: companyName,
           summary: submittedSummary,
-          attackTitle: attackTitle ?? undefined,
-          attackMitreTechniques: attackMitreTechniques ?? [],
-          realIndicators,
-          evidenceText,
-          incident: (() => {
-            const ctx = incidentContext?.();
-            return ctx ? { ...ctx, reportOpenedAt: openedAtRef.current } : undefined;
-          })(),
-          // Stage B1: which training and which of its attacks the report is about.
-          storyId: (incidentContext?.()?.storyId as string | null | undefined) ?? undefined,
-          ...(shiftId ? { shiftId } : {}),
+          reportOpenedAt: openedAtRef.current,
+          ...(ctx ? { shiftId: ctx.shiftId, token: ctx.token, elapsed: ctx.elapsed, opened: ctx.opened, clock: ctx.clock } : {}),
         }),
       });
 
@@ -250,11 +225,11 @@ export function IncidentReportModal({
       setResult(data);
       onGraded?.(data);
       setPassed(data.passed);
-      setCredited(data.passed && willCredit);
+      setCredited(!!data.passed && !!data.credited);
       // Submitted: this report is done, so its text is dropped (the next report opens empty).
       submittedRef.current = true;
       onDraftChange?.(null);
-      if (data.passed) onPassed(data.score);
+      if (data.passed) onPassed(data);
       setPhase("result");
     } catch (e) {
       // NEVER fail-open. A network/grader failure must not award a pass - that
@@ -454,15 +429,16 @@ export function IncidentReportModal({
                   <AlertTriangle className="h-4 w-4 text-neon-amber mt-0.5 shrink-0" />
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     <span className="font-bold text-neon-amber">Automated check.</span>{" "}
-                    This score comes from an automated structural check: real vs. unverified
-                    indicators, and whether you named a response action. It does <em>not</em> read
-                    your reasoning, so structure, causality and business impact aren&apos;t scored
-                    here.
+                    The score has three parts: whether you named the attack the logs show (40),
+                    whether the values you quote are this attack&apos;s own (30), and whether you
+                    state a response and the business impact (30). It does <em>not</em> read your
+                    reasoning, so how well you explain the chain is not scored here.
                   </p>
                 </div>
               )}
-              {/* Stage B1: a report the server could not match to its own record is graded but not kept. */}
-              {shiftId && result.recorded === false && !result.noIncident && (
+              {/* Stage B1: a passing report the server could not match to its own record is graded but not kept.
+                  Never shown on a failed report: it would tell whether an attack is on screen (GRADE-012). */}
+              {shiftId && passed && result.recorded === false && (
                 <p className="rounded-lg border border-border bg-bg-panel px-4 py-2 text-[11px] text-slate-400">
                   This report was graded but not recorded: it could not be matched to an attack of this training.
                 </p>
@@ -486,7 +462,7 @@ export function IncidentReportModal({
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-400">
-                    {passed ? "Threshold: 60/100 - you met it." : "Threshold: 60/100 - keep monitoring and try again."}
+                    {passed ? "Pass mark: 60/100, you met it." : `Pass mark: 60/100. You can revise and resubmit; an incident accepts up to ${MAX_REPORT_ATTEMPTS} reports.`}
                   </p>
                 </div>
               </div>
@@ -603,7 +579,7 @@ export function IncidentReportModal({
                   <div className="rounded border border-border/50 bg-bg/40 px-4 py-2.5 flex items-center gap-2">
                     <Shield className="h-4 w-4 text-slate-400 shrink-0" />
                     <p className="text-[11px] text-slate-300">
-                      No open incident to close right now, so nothing was credited. Keep monitoring the feed.
+                      This incident is already closed and credited, so this report adds nothing. Keep monitoring the feed.
                     </p>
                   </div>
                 )}

@@ -54,7 +54,7 @@ describe("remoteBackend failed-write handling", () => {
     const sb = makeSupabase();
     const { backend } = createRemoteBackend(sb.client, "user-1", "org-1");
 
-    backend.set(LEARNER_KEYS.clearedCompanies, JSON.stringify(["nexacorp"]));
+    backend.set(LEARNER_KEYS.streakFreezes, JSON.stringify(["2026-11-30"]));
     await flushMicrotasks();
 
     expect(sb.countFor("user_progress")).toBe(1);
@@ -66,7 +66,7 @@ describe("remoteBackend failed-write handling", () => {
     const { backend } = createRemoteBackend(sb.client, "user-1", "org-1");
 
     sb.setFailing(true);
-    backend.set(LEARNER_KEYS.clearedCompanies, JSON.stringify(["nexacorp"]));
+    backend.set(LEARNER_KEYS.streakFreezes, JSON.stringify(["2026-11-30"]));
     await flushMicrotasks();
 
     // Surfaced, not swallowed.
@@ -80,6 +80,15 @@ describe("remoteBackend failed-write handling", () => {
 
     expect(sb.countFor("user_progress")).toBe(2);
     expect(getSyncState()).toEqual({ retrying: 0, needsRetry: 0 });
+  });
+
+  it("never writes cleared_companies from the client: the grader secures a company on the server (Stage B2, GRADE-015)", async () => {
+    const sb = makeSupabase();
+    const { backend } = createRemoteBackend(sb.client, "user-1", "org-1");
+    backend.set(LEARNER_KEYS.clearedCompanies, JSON.stringify(["nexacorp"]));
+    await flushMicrotasks();
+    expect(sb.countFor("user_progress")).toBe(0);
+    expect(backend.get(LEARNER_KEYS.clearedCompanies)).toBe(JSON.stringify(["nexacorp"]));
   });
 
   it("never writes dashboard_sessions from the client: the server writes the row when a training ends (Stage B1, 0116)", async () => {

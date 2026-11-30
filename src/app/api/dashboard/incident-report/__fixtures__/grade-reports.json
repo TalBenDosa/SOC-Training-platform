@@ -1,0 +1,951 @@
+{
+ "_about": "Grading-coach report set (2026-11-29 review): per story a model, terse, partial and wrong report, plus how analysts name each attack. Regression input of route.reports.test.ts. \"before\" is the grade on the pre-wave-0 grader.",
+ "stories": [
+  {
+   "company": "globallogis",
+   "difficulty": "easy",
+   "seed": 2,
+   "storyId": "iso-container-smuggling",
+   "class": "phishing",
+   "model": "Phishing with a container-delivered payload (T1566.002 link, T1204.002, T1218.011, T1059.001). p.braun@globallogis.de received 'Overdue invoice 84421' and clicked the link to doc-share-invoice.net (203.0.113.127). WH-TERM-012 (10.50.10.12) downloaded Invoice_84421.iso, mounted it as D:, and she ran Invoice_84421.lnk despite the Mark-of-the-Web warning. The LNK ran rundll32.exe against update.dat, which spawned a hidden, base64-encoded powershell.exe that fetched core.dll from cdn-update-relay.net (203.0.113.51) into AppData\\Roaming. Sophos killed the chain, but core.dll was written. Actions: isolate WH-TERM-012, block doc-share-invoice.net and cdn-update-relay.net at the proxy and DNS, purge the mail from all mailboxes, reset p.braun's password and revoke her sessions, collect core.dll for analysis, hunt for the same ISO hash fleet-wide. Impact: possible malware foothold on a warehouse terminal and theft of p.braun's credentials; other recipients may be exposed.",
+   "terse": "Phishing link to ISO, LNK, rundll32 and PowerShell on WH-TERM-012 (p.braun@globallogis.de). Stage two core.dll came from cdn-update-relay.net. Isolate WH-TERM-012, block both domains, reset the user. Risk: malware foothold.",
+   "partial": "Phishing: p.braun@globallogis.de clicked a link to doc-share-invoice.net and downloaded Invoice_84421.iso. Block doc-share-invoice.net and purge the email. Risk: she may try to open it.",
+   "wrong": "Ransomware on WH-TERM-012: an encrypted payload was dropped and executed under p.braun@globallogis.de, contacting 203.0.113.51 for the encryption key. Isolate WH-TERM-012 immediately, check backups and shadow copies. Impact: file encryption and operational disruption at the warehouse."
+  },
+  {
+   "company": "medcore",
+   "difficulty": "easy",
+   "seed": 2,
+   "storyId": "malicious-macro",
+   "class": "phishing",
+   "model": "Malicious Office macro delivered by phishing (T1566.001, T1204.002, T1059.001, T1105). k.devries@medcorehealth.org received Q3_Client_Invoice_Review.docm from an external sender (203.0.113.123) that failed SPF, DKIM and DMARC. She enabled content on WS-NURS-044 (192.168.10.44); WINWORD.EXE spawned a hidden, encoded powershell.exe which downloaded inv.exe from invoice-sync-cdn.xyz (203.0.113.148). The EDR quarantined inv.exe before it ran and quarantined the .docm; ZAP pulled the mail. The attack was stopped at the download stage. Actions: confirm no process ran from inv.exe, block invoice-sync-cdn.xyz and 203.0.113.148, purge the message from other mailboxes, keep WS-NURS-044 under watch (isolate if any further PowerShell), reset k.devries's password as a precaution. Impact: a contained attempt to infect a nursing workstation; patient data on that host was at risk.",
+   "terse": "Macro phishing: k.devries opened Q3_Client_Invoice_Review.docm on WS-NURS-044, Word launched PowerShell, it downloaded inv.exe from invoice-sync-cdn.xyz. EDR quarantined it. Block the domain, purge the mail. Risk: workstation infection, contained.",
+   "partial": "Phishing email to k.devries@medcorehealth.org with a macro attachment from 203.0.113.123. Purge the email and block the sender. Risk: malware if opened.",
+   "wrong": "Brute force against k.devries@medcorehealth.org from 203.0.113.123: repeated attempts against her mailbox. Reset her password, enforce MFA and block 203.0.113.123. Impact: mailbox takeover and patient data exposure."
+  },
+  {
+   "company": "globallogis",
+   "difficulty": "easy",
+   "seed": 1,
+   "storyId": "scheduled-task-persistence",
+   "class": "endpoint",
+   "model": "Malware download with scheduled-task persistence and C2 (T1189, T1059.001, T1105, T1053.005, T1071.001). c.becker@globallogis.de downloaded SpeedBoost_NetFix.ps1 from netfix-tools-download-eu.com (203.0.113.10) on WH-TERM-005 (10.50.10.5) and ran it with an execution-policy bypass. The script fetched netfix_agent.exe (unsigned) into AppData\\Local\\NetFixSvc, then schtasks.exe registered the daily task \\NetFixOptimizer (4698). netfix_agent.exe beaconed to svc-heartbeat-relayeu.net (203.0.113.16) on 443, and the next day ran again from Task Scheduler and beaconed again with the same pattern. Actions: isolate WH-TERM-005, delete the NetFixOptimizer task and the binary, block netfix-tools-download-eu.com, svc-heartbeat-relayeu.net and 203.0.113.16, reset c.becker's credentials, hunt for the netfix_agent.exe hash. Impact: an attacker has persistent remote access to a warehouse terminal.",
+   "terse": "Persistence via scheduled task on WH-TERM-005: c.becker ran a fake 'NetFix' PowerShell script, it dropped netfix_agent.exe, registered NetFixOptimizer and beacons to svc-heartbeat-relayeu.net. Isolate host, remove task, block the domains. Risk: persistent remote access.",
+   "partial": "c.becker@globallogis.de downloaded a PowerShell script SpeedBoost_NetFix.ps1 from netfix-tools-download-eu.com and ran it on WH-TERM-005. Block the site and remove the script. Risk: malware on the host.",
+   "wrong": "Insider threat: c.becker@globallogis.de deliberately downloaded hacking tools onto WH-TERM-005 and copied company data out to 203.0.113.16. Escalate to HR and legal, suspend the account, preserve the disk. Impact: data theft by an employee."
+  },
+  {
+   "company": "quantumbank",
+   "difficulty": "easy",
+   "seed": 1,
+   "storyId": "fake-browser-update",
+   "class": "endpoint",
+   "model": "Fake browser update drive-by (T1189, T1204.002, T1059.001, T1105). While m.huber@quantumbank.ch read a logisticsweekly.com article on LAP-QB-4471 (10.100.1.230), an injected script from static-assets-92-cdn.net (203.0.113.152) served Chrome_Update_127.0.6533.js. She ran it: explorer.exe started wscript.exe, which spawned powershell.exe with a download-and-run command for telemetry-sync-api.com (203.0.113.19). The firewall refused the download and CrowdStrike killed PowerShell. The second stage did not arrive. Actions: isolate LAP-QB-4471 for a check, delete the .js from Downloads, block static-assets-92-cdn.net and telemetry-sync-api.com, confirm no persistence, tell the user not to run browser 'updates' from web pages. Impact: a contained attempt to infect a bank laptop; if the second stage had landed, credentials and banking sessions were at risk.",
+   "terse": "Fake Chrome update drive-by on LAP-QB-4471: m.huber ran Chrome_Update_127.0.6533.js, wscript then PowerShell tried telemetry-sync-api.com, blocked and killed. Block both domains, check the laptop. Risk: contained malware attempt.",
+   "partial": "m.huber@quantumbank.ch downloaded a fake Chrome update from static-assets-92-cdn.net. Block the domain and delete the file. Risk: malware.",
+   "wrong": "MFA fatigue and account takeover of m.huber@quantumbank.ch: repeated sign-in prompts and a session from 203.0.113.19. Reset her password, revoke sessions, block 203.0.113.19. Impact: access to banking systems."
+  },
+  {
+   "company": "nexacorp",
+   "difficulty": "easy",
+   "seed": 3,
+   "storyId": "bruteforce-single",
+   "class": "identity",
+   "model": "Brute force against a published RDP server, then account takeover and data access (T1133, T1110.001, T1078, T1021.001, T1021.002, T1039, T1074.001). 203.0.113.124 (Russia) made 214 failed logons (4625, SubStatus 0xC000006A) for t.harris@nexacorp.com on SRV-NXC-TRADING01, then succeeded (4624 type 3, then type 10 RemoteInteractive). In that session cmd.exe ran net use Z: \\\\SRV-NXC-FS01\\HR-Confidential, opened Payroll\\2026\\salary_bands_2026.xlsx and copied it to C:\\Users\\t.harris\\AppData\\Local\\Temp\\sb.xlsx on SRV-NXC-TRADING01. Actions: disable t.harris and reset the password, kill the RDP session, block 203.0.113.124, remove public RDP exposure (put it behind VPN with MFA), check SRV-NXC-TRADING01 for further activity and for exfiltration of sb.xlsx. Impact: confidential payroll data staged for theft; the password was guessed, so the account is compromised.",
+   "terse": "RDP brute force from 203.0.113.124 against t.harris on SRV-NXC-TRADING01 succeeded after 214 failures; the attacker mapped the HR-Confidential share and copied the payroll file. Disable the account, block the IP, close public RDP. Risk: payroll data theft.",
+   "partial": "Brute force: 203.0.113.124 made many failed logons for t.harris@nexacorp.com on SRV-NXC-TRADING01. Block 203.0.113.124. Risk: the account could be compromised.",
+   "wrong": "Kerberoasting: t.harris@nexacorp.com requested service tickets from SRV-NXC-DC01 to crack a service account offline. Reset service account passwords and audit SPNs. Impact: domain compromise."
+  },
+  {
+   "company": "quantumbank",
+   "difficulty": "hard",
+   "seed": 1,
+   "storyId": "quantumbank-chain-a",
+   "class": "identity",
+   "model": "MFA fatigue leading to a C2 implant and a core banking token (T1621, T1055.001, T1071.001, T1528). m.huber@quantumbank.ch received 14 MFA pushes from 198.51.100.197 (Moldova) and approved the 14th. Then on LAP-QB-4471 (10.100.1.230) OUTLOOK.EXE spawned a fake svchost.exe from a temp folder (Falcon detection), which tried HTTPS to 198.51.100.199 (blocked by the firewall on a threat signature). An OAuth token for CoreBanking-System was then granted to the session from 198.51.100.197. Actions: revoke all of m.huber's sessions and tokens, reset password and re-register MFA, isolate LAP-QB-4471, block 198.51.100.197 and 198.51.100.199, review CoreBanking-System activity for that token, enable number matching. Impact: an attacker may act in core banking as m.huber; fraud and regulatory exposure.",
+   "terse": "MFA fatigue on m.huber (14 pushes from 198.51.100.197, approved), implant on LAP-QB-4471 calling 198.51.100.199, then a CoreBanking token. Revoke tokens, reset MFA, isolate the laptop. Risk: banking fraud.",
+   "partial": "MFA fatigue: m.huber@quantumbank.ch approved a push after 14 prompts from 198.51.100.197. Reset her password and MFA. Risk: account takeover.",
+   "wrong": "SQL injection against the core banking web application from 198.51.100.197, leading to session theft for m.huber@quantumbank.ch. Block the IP at the WAF and patch the application. Impact: customer data exposure."
+  },
+  {
+   "company": "nexacorp",
+   "difficulty": "hard",
+   "seed": 2,
+   "storyId": "oauth-consent",
+   "class": "bec",
+   "model": "OAuth consent phishing leading to silent BEC (T1566.002, T1528, T1114.003, T1530). l.clark@nexacorp.com clicked a sign-in link in 'Your shared workspace archive is ready' from no-reply@suite-productivty.com and, from 198.51.100.228, granted consent to 'Productivity Suite Pro' (Mail.ReadWrite, MailboxSettings.ReadWrite, Files.ReadWrite.All). The app (AppId a3f9b1c2) from 203.0.113.40 read 400 Sent Items and 347 Archive items, created an inbox rule forwarding all mail to backupmail@productivity-suite.pro, and downloaded contracts from the Finance SharePoint site with python-requests. Actions: revoke the consent and delete the service principal, remove the forwarding rule, revoke l.clark's sessions and refresh tokens, block 203.0.113.40, restrict user consent to verified publishers, notify Finance about possible invoice fraud. Impact: ongoing mailbox and contract exfiltration; BEC against customers is likely.",
+   "terse": "Illicit OAuth consent: l.clark granted Productivity Suite Pro mail and files access; the app from 203.0.113.40 reads her mail, forwards it out and pulls SharePoint contracts. Revoke the app, remove the rule. Risk: BEC and data theft.",
+   "partial": "l.clark@nexacorp.com clicked a phishing link in 'Your shared workspace archive is ready'. Reset her password. Risk: credential theft.",
+   "wrong": "Password spray against l.clark@nexacorp.com from 203.0.113.40 followed by a successful sign-in. Reset the password, enforce MFA and block 203.0.113.40. Impact: mailbox compromise."
+  },
+  {
+   "company": "medcore",
+   "difficulty": "hard",
+   "seed": 1,
+   "storyId": "ntlm-relay",
+   "class": "ad",
+   "model": "LLMNR/NBNS poisoning and NTLM relay to a file server, then PsExec, LSASS dump and lateral movement (T1557.001, T1078, T1021.002, T1087.002, T1003.001). k.devries@medcorehealth.org's VPN session came from 203.0.113.53 and RDP'd to WS-NURS-033 (192.168.10.33), where PowerShell pulled Inveigh.exe from 203.0.113.53:8000 and python.exe ran ntlmrelayx against SRV-MEDCORE-FILE01 (192.168.10.210). l.nguyen's NTLM logon from NRS-TERM-088 was relayed: PSEXESVC.exe was installed on SRV-MEDCORE-FILE01, net user /domain ran, rundll32.exe dumped lsass.exe to C:\\Windows\\Temp\\lsass.dmp, and svc-deploy was then used over SMB to SRV-MED-NAS01, SRV-MEDCORE-EMR01 and SRV-MEDCORE-DC01. Actions: isolate WS-NURS-033 and SRV-MEDCORE-FILE01, kill k.devries's VPN session and disable the account, reset l.nguyen and svc-deploy (and every account cached on FILE01), block 203.0.113.53, enforce SMB signing and disable LLMNR/NBNS, check the DC. Impact: domain-wide credential compromise with access to the EMR server and patient data.",
+   "terse": "NTLM relay: Inveigh plus ntlmrelayx on WS-NURS-033 relayed l.nguyen to SRV-MEDCORE-FILE01, PsExec ran, LSASS was dumped, and svc-deploy reached the NAS, EMR and DC. Isolate both hosts, reset l.nguyen and svc-deploy, enforce SMB signing. Risk: domain compromise.",
+   "partial": "LLMNR poisoning: Inveigh.exe ran on WS-NURS-033 under k.devries@medcorehealth.org. Isolate WS-NURS-033 and reset k.devries. Risk: credential theft.",
+   "wrong": "Ransomware staging on SRV-MEDCORE-FILE01: a service was installed by l.nguyen@medcorehealth.org to push an encryptor to other servers. Isolate the file server, check backups. Impact: patient record encryption."
+  },
+  {
+   "company": "globallogis",
+   "difficulty": "hard",
+   "seed": 1,
+   "storyId": "golden-saml",
+   "class": "ad",
+   "model": "Golden SAML: the AD FS token-signing key was stolen and used to forge federated sign-ins (T1021.006, T1552.004, T1606.002, T1078.004, T1550.001, T1098.001, T1098.003). The AD FS service account svc-adfs@globallogis.de logged on to WH-TERM-005 over WinRM; adfsdump.exe ran from C:\\ProgramData, read the DKM key from DC-GL-FRA01 over LDAP and exported the token-signing key to adfs-tokensigning-export.pfx. From 203.0.113.52, Entra ID then accepted federated sign-ins for the Global Administrator c.becker@globallogis.de and the Cloud Administrator m.abbott@globallogis.de with no matching AD FS issuance. c.becker added a password credential to the GlobalLogis HR service principal and added m.abbott to Global Reader. Actions: rotate the AD FS token-signing certificate twice, revoke all sessions for c.becker and m.abbott, remove the new SP credential and role, reset svc-adfs, isolate WH-TERM-005, block 203.0.113.52. Impact: the attacker can sign in as any federated user, including Global Admins: full tenant compromise.",
+   "terse": "Golden SAML: adfsdump.exe under svc-adfs on WH-TERM-005 exported the AD FS signing key; forged federated sign-ins for c.becker and m.abbott came from 203.0.113.52, then an SP credential and a role were added. Rotate the signing cert twice, revoke sessions. Risk: tenant takeover.",
+   "partial": "Credential theft on WH-TERM-005: adfsdump.exe ran under svc-adfs@globallogis.de and exported the AD FS token-signing key. Isolate WH-TERM-005 and reset svc-adfs. Risk: forged tokens.",
+   "wrong": "Impossible travel for c.becker@globallogis.de: a sign-in from 203.0.113.52 shortly after an office sign-in. Reset the password and require MFA. Impact: account takeover."
+  },
+  {
+   "company": "nexacorp",
+   "difficulty": "hard",
+   "seed": 1,
+   "storyId": "exfil-first-extortion",
+   "class": "ransomware",
+   "model": "Data-theft extortion without encryption (T1219, T1059.003, T1105, T1074.001, T1560.001, T1567.002). An AnyDesk session (relay-3f82a1c0.net.anydesk.com, 203.0.113.23) on WS-HR-1182 (10.10.20.170) in p.garcia@nexacorp.com's session dropped 7z.exe, AdobeARMHelper.exe (rclone) and rclone.conf into C:\\ProgramData\\Adobe\\ARM\\cache. robocopy.exe mirrored \\\\SRV-NXC-FS01\\Shares, 7z.exe built 19 encrypted volumes (38.5 GB) and AdobeARMHelper.exe uploaded 39.6 GB to MEGA (g.api.mega.co.nz, 31.216.148.28/.31/.44). security@nexacorp.com then received an extortion message from 198.51.100.188 linking to a leak site. Actions: isolate WS-HR-1182, kill AnyDesk and block its relays, block MEGA, disable p.garcia pending review, preserve evidence, engage IR, legal and the privacy officer for breach notification. Impact: client financial records stolen; extortion and regulatory notification.",
+   "terse": "Exfil-first extortion: AnyDesk on WS-HR-1182, robocopy of SRV-NXC-FS01 shares, 7z archive, rclone upload of 39.6 GB to MEGA, then an extortion mail. Isolate, block AnyDesk and MEGA, start breach response. Risk: client data leak.",
+   "partial": "Data exfiltration from WS-HR-1182: AdobeARMHelper.exe uploaded large archives to g.api.mega.co.nz. Block MEGA and isolate the host. Risk: data loss.",
+   "wrong": "Phishing: p.garcia@nexacorp.com opened a malicious attachment on WS-HR-1182 that installed malware. Isolate WS-HR-1182, reset her password and purge the email. Impact: workstation infection."
+  },
+  {
+   "company": "quantumbank",
+   "difficulty": "medium",
+   "seed": 1,
+   "storyId": "cloud-aws-secrets-instance-role",
+   "class": "cloud",
+   "model": "Stolen EC2 instance role credentials used outside AWS to read secrets, then a stored key reused (T1552.005, T1078.004, T1555.006, T1619). GuardDuty InstanceCredentialExfiltration.OutsideAWS: the web-portal-instance role session (i-0c4f8a21d7e93b5a6) was used from 192.0.2.195 with the AWS CLI: GetCallerIdentity, ListSecrets, GetSecretValue on prod/web-portal/db-credentials, prod/reporting/iam-export-key, prod/partners/sftp-logistics and prod/web-portal/smtp-relay, then GetParametersByPath /prod/ with decryption. The svc-report-export key stored in prod/reporting/iam-export-key was then used from 192.0.2.199 to list quantumbank-finance-reports. Actions: revoke the role's active sessions, deactivate the svc-report-export access key, rotate every secret and parameter read, enforce IMDSv2 and find how the instance credentials leaked (likely SSRF on the portal), block 192.0.2.195 and 192.0.2.199. Impact: database, SFTP and SMTP credentials and finance reports exposed.",
+   "terse": "Instance role credentials of web-portal-instance used from 192.0.2.195 outside AWS read four secrets and /prod/ parameters; the stolen svc-report-export key then listed the finance reports bucket from 192.0.2.199. Revoke sessions, rotate secrets, disable the key. Risk: finance data exposure.",
+   "partial": "GuardDuty: the web-portal-instance role credentials were used from 192.0.2.195 outside AWS. Revoke the role sessions. Risk: cloud access.",
+   "wrong": "Brute force against the AWS console root account from 192.0.2.195. Enable MFA on root and block the IP. Impact: account takeover."
+  },
+  {
+   "company": "quantumbank",
+   "difficulty": "medium",
+   "seed": 3,
+   "storyId": "web-inj-log4shell-useragent",
+   "class": "web",
+   "model": "Log4Shell (JNDI injection, CVE-2021-44228) against the help center (T1190, T1105, T1059.004, T1071.001, T1552.001, T1005). 203.0.113.237 sent a JNDI lookup string in a request header to helpcenter.quantumbank.ch; the WAF matched it but allowed it. web-helpcenter-01.quantumbank.ch (10.100.1.24) then opened an LDAP session to 203.0.113.235 on port 1389, downloaded a payload from update-cacheapp.example, java spawned a shell, wrote .hc-agent, which calls out to 203.0.113.250, read credential files and packed data with tar. Actions: isolate web-helpcenter-01, block 203.0.113.237, 203.0.113.235, 203.0.113.250 and update-cacheapp.example, patch Log4j, set the WAF rule to block, rotate every credential on the server. Impact: remote code execution on an internet-facing server, credential theft and data exfiltration risk.",
+   "terse": "Log4Shell on web-helpcenter-01.quantumbank.ch: JNDI header from 203.0.113.237, LDAP callback to 203.0.113.235:1389, payload and .hc-agent beacon to 203.0.113.250. Isolate, patch Log4j, rotate secrets. Risk: RCE and data theft.",
+   "partial": "WAF matched a JNDI lookup string from 203.0.113.237 against helpcenter.quantumbank.ch. Block the IP at the WAF. Risk: exploitation attempt.",
+   "wrong": "Ransomware on web-helpcenter-01.quantumbank.ch: an encryptor was downloaded and started encrypting the help center files. Isolate the server and restore from backup. Impact: service outage."
+  },
+  {
+   "company": "globallogis",
+   "difficulty": "medium",
+   "seed": 2,
+   "storyId": "web-inj-xss-reflected",
+   "class": "web",
+   "model": "Reflected XSS used to steal a session cookie, then session hijack of the docs editor (T1059.007, T1539, T1550.004, T1098, T1213). 203.0.113.227 sent HTML/script in /search queries on docs.globallogis.de; one variant passed the WAF. c.becker@globallogis.de opened the crafted link on WS-GL-DEV-03 (10.50.10.3), and her browser requested an image from my-img-metrics-cdn.example (203.0.113.218), carrying her session. 203.0.113.227 then used that session on web-docs-01.globallogis.de to list editor pages, request an API token and export drafts. Actions: kill c.becker's sessions and revoke the new API token, block 203.0.113.227 and my-img-metrics-cdn.example, fix output encoding on /search, set HttpOnly on the session cookie, review what the drafts export contained. Impact: internal documents exposed and a persistent API token in attacker hands.",
+   "terse": "Reflected XSS on docs.globallogis.de /search from 203.0.113.227 stole c.becker's session (beacon to my-img-metrics-cdn.example); the attacker then made an API token and exported drafts. Revoke sessions and token, fix the XSS. Risk: document theft.",
+   "partial": "XSS attempts: the WAF matched HTML in search queries from 203.0.113.227 on docs.globallogis.de. Block 203.0.113.227. Risk: script injection.",
+   "wrong": "Brute force against the docs editor login from 203.0.113.227. Lock the account and block the IP. Impact: unauthorized access."
+  },
+  {
+   "company": "nexacorp",
+   "difficulty": "medium",
+   "seed": 3,
+   "storyId": "ai-shadow-chat-upload",
+   "class": "ai",
+   "model": "Shadow AI data leak (T1213, T1567, T1005). t.harris@nexacorp.com downloaded Customer_Contacts_Q3_Master.xlsx (2.3 MB) to LT-OPS-4501 (10.20.12.51), signed in to the unsanctioned chatbot chat.deepseek.com, and tried to upload it; Zscaler DLP blocked the 2.4 MB upload. 47 seconds later she opened the file in Excel and, at 11:13, a 64 KB POST to chat.deepseek.com/api/v0/chat/completion was allowed: the contents were pasted into the prompt, bypassing the file-upload DLP rule. Actions: contact t.harris and her manager, ask DeepSeek for deletion where possible, block chat.deepseek.com in Zscaler, extend DLP to prompt text, notify the privacy officer about customer contact data leaving the company. Impact: customer personal data disclosed to an unsanctioned third party; possible privacy-law notification.",
+   "terse": "Shadow AI: t.harris pasted Customer_Contacts_Q3_Master.xlsx contents into chat.deepseek.com from LT-OPS-4501 after DLP blocked the upload. Block the site, extend DLP to prompts, notify privacy. Risk: customer data leak.",
+   "partial": "DLP blocked t.harris@nexacorp.com uploading a file to chat.deepseek.com. Remind her of the AI policy. Risk: low, it was blocked.",
+   "wrong": "Malware C2: LT-OPS-4501 is beaconing to chat.deepseek.com, a command-and-control server, under t.harris@nexacorp.com. Isolate LT-OPS-4501 and reimage it. Impact: workstation compromise."
+  },
+  {
+   "company": "medcore",
+   "difficulty": "easy",
+   "seed": 3,
+   "storyId": "ai-aoai-support-bot-jailbreak",
+   "class": "ai",
+   "model": "Jailbreak and LLM reconnaissance against the support assistant, blocked (T1595). A script (python-requests) at 198.51.100.227 sent prompts to POST /api/chat on support.medcorehealth.org with no normal page visits; Prompt Shields blocked two jailbreak attempts on gpt-4o-support (HTTP 400), including a role-play 'maintenance mode' framing, and an LLM Reconnaissance alert covers the session asking about the assistant's instructions and configuration. No harmful completion was returned. Actions: block or rate-limit 198.51.100.227 at Front Door, keep Prompt Shields in block mode, check that the system prompt holds no secrets, watch for the same pattern from other addresses. Impact: low so far; a successful jailbreak could leak internal instructions or produce harmful answers under MedCore's name.",
+   "terse": "Jailbreak attempts on the support chatbot from 198.51.100.227 (scripted), blocked by Prompt Shields. Rate-limit the IP, keep blocking. Risk: low, blocked.",
+   "partial": "Prompt injection attempt on support.medcorehealth.org. Monitor it. Risk: low.",
+   "wrong": "DDoS against support.medcorehealth.org from 198.51.100.227: a flood of POST requests. Enable rate limiting and DDoS protection. Impact: service outage for patients."
+  },
+  {
+   "company": "quantumbank",
+   "difficulty": "hard",
+   "seed": 3,
+   "storyId": "qb-swift-wire-fraud",
+   "class": "fraud",
+   "model": "SWIFT wire fraud via vendor payment redirect (T1204.002, T1105, T1539, T1550.004, T1078.002, T1565.001, T1657, T1070). p.meier@quantumbank.ch opened a Word document on WKS-QB-012 (10.100.1.12); WINWORD.EXE spawned encoded PowerShell that pulled chrome_update.exe from 198.51.100.229, which stole her Okta session cookie. From 198.51.100.87 the stolen session checked out svc-swift-app from the vault, and on SRV-QB-ADMIN01 PowerShell as svc-swift-app rewrote the beneficiary IBAN in the payment file; a CHF 4.85 million wire was submitted to corebanking.quantumbank.ch. wevtutil.exe cl Security cleared the log and a CloudTrail stop was attempted. Actions: recall the wire through SWIFT immediately and alert the correspondent bank, revoke p.meier's Okta sessions, rotate svc-swift-app, isolate WKS-QB-012 and SRV-QB-ADMIN01, block 198.51.100.229 and 198.51.100.87, escalate to fraud and legal. Impact: CHF 4.85M loss, regulatory reporting.",
+   "terse": "Wire fraud: malware on WKS-QB-012 stole p.meier's Okta cookie, the session from 198.51.100.87 checked out svc-swift-app, the IBAN was changed on SRV-QB-ADMIN01 and CHF 4.85M was wired. Recall the wire, revoke sessions, isolate. Risk: direct financial loss.",
+   "partial": "Malware on WKS-QB-012: WINWORD.EXE spawned encoded PowerShell under p.meier@quantumbank.ch and downloaded chrome_update.exe from 198.51.100.229. Isolate WKS-QB-012. Risk: workstation infection.",
+   "wrong": "Insider fraud: p.meier@quantumbank.ch deliberately changed a beneficiary and sent a wire to her own account. Suspend her, escalate to HR and legal. Impact: internal fraud."
+  }
+ ],
+ "phrasings": {
+  "iso-container-smuggling": {
+   "entity": "WH-TERM-012",
+   "correct": [
+    "MOTW bypass via a mounted disk image",
+    "Disk-image delivered LNK running a DLL through rundll32",
+    "Qakbot-style ISO/LNK delivery",
+    "User mounted Invoice_84421.iso and ran the shortcut"
+   ],
+   "wrongNames": [
+    "Ransomware encryption",
+    "Kerberoasting",
+    "Pass-the-hash"
+   ]
+  },
+  "malicious-macro": {
+   "entity": "WS-NURS-044",
+   "correct": [
+    "Maldoc: Word spawned encoded PowerShell",
+    "VBA downloader in a .docm",
+    "Weaponised Office document"
+   ],
+   "wrongNames": [
+    "Password spraying",
+    "DNS tunneling",
+    "Golden ticket"
+   ]
+  },
+  "scheduled-task-persistence": {
+   "entity": "WH-TERM-005",
+   "correct": [
+    "schtasks autostart for a dropped agent",
+    "Fake network-fix script dropping an implant that relaunches daily",
+    "Task Scheduler autorun of an unsigned binary"
+   ],
+   "wrongNames": [
+    "Phishing email",
+    "SQL injection",
+    "Insider data theft"
+   ]
+  },
+  "fake-browser-update": {
+   "entity": "LAP-QB-4471",
+   "correct": [
+    "SocGholish",
+    "FakeUpdates JS dropper",
+    "Watering-hole fake Chrome update",
+    "Compromised website served a fake update"
+   ],
+   "wrongNames": [
+    "MFA fatigue",
+    "Kerberoasting",
+    "SQL injection"
+   ]
+  },
+  "bruteforce-single": {
+   "entity": "t.harris@nexacorp.com",
+   "correct": [
+    "RDP password guessing",
+    "4625 storm followed by a 4624 type 10 from the same address",
+    "Exposed RDP: guessed login then payroll share access",
+    "Sentinel: multiple failed logons followed by a successful logon"
+   ],
+   "wrongNames": [
+    "Kerberoasting",
+    "Golden SAML",
+    "Malicious macro"
+   ]
+  },
+  "quantumbank-chain-a": {
+   "entity": "m.huber@quantumbank.ch",
+   "correct": [
+    "Push bombing",
+    "MFA spamming until the user approved",
+    "Repeated push prompts, approved on the 14th, then a beacon"
+   ],
+   "wrongNames": [
+    "SQL injection",
+    "USB malware",
+    "Ransomware encryption"
+   ]
+  },
+  "oauth-consent": {
+   "entity": "l.clark@nexacorp.com",
+   "correct": [
+    "Illicit consent grant",
+    "Consent phishing",
+    "Rogue enterprise app with Mail.ReadWrite reading the mailbox",
+    "Malicious Entra app forwarding mail"
+   ],
+   "wrongNames": [
+    "Ransomware encryption",
+    "Kerberoasting",
+    "SQL injection"
+   ]
+  },
+  "ntlm-relay": {
+   "entity": "WS-NURS-033",
+   "correct": [
+    "LLMNR/NBT-NS poisoning",
+    "Responder-style poisoning then SMB relay",
+    "ntlmrelayx to the file server then PsExec",
+    "Inveigh on WS-NURS-033"
+   ],
+   "wrongNames": [
+    "Phishing email",
+    "Ransomware encryption",
+    "Cloud key leak"
+   ]
+  },
+  "golden-saml": {
+   "entity": "svc-adfs@globallogis.de",
+   "correct": [
+    "AD FS signing certificate theft",
+    "Forged SAML tokens",
+    "Solorigate-style federation abuse",
+    "Token-signing key exported with ADFSDump"
+   ],
+   "wrongNames": [
+    "Impossible travel",
+    "Password spraying",
+    "SQL injection"
+   ]
+  },
+  "exfil-first-extortion": {
+   "entity": "WS-HR-1182",
+   "correct": [
+    "Rclone to MEGA",
+    "Data theft for extortion",
+    "Double extortion without encryption",
+    "AnyDesk hands-on-keyboard, 7-Zip staging and upload to MEGA",
+    "Large upload to cloud storage after staging"
+   ],
+   "wrongNames": [
+    "Phishing email",
+    "MFA fatigue",
+    "SQL injection"
+   ]
+  },
+  "cloud-aws-secrets-instance-role": {
+   "entity": "192.0.2.195",
+   "correct": [
+    "IMDS creds used off-box",
+    "EC2 role credentials stolen and used externally",
+    "GuardDuty InstanceCredentialExfiltration",
+    "Secrets Manager harvesting with a stolen instance profile"
+   ],
+   "wrongNames": [
+    "Ransomware encryption",
+    "Phishing email",
+    "Kerberoasting"
+   ]
+  },
+  "web-inj-log4shell-useragent": {
+   "entity": "web-helpcenter-01.quantumbank.ch",
+   "correct": [
+    "CVE-2021-44228",
+    "Log4j RCE",
+    "JNDI lookup in a header, LDAP callback on 1389",
+    "Remote code execution through a vulnerable logging library"
+   ],
+   "wrongNames": [
+    "Phishing email",
+    "MFA fatigue",
+    "Kerberoasting"
+   ]
+  },
+  "web-inj-xss-reflected": {
+   "entity": "c.becker@globallogis.de",
+   "correct": [
+    "Cross-site scripting",
+    "Script in the search parameter stole the editor's session",
+    "Cookie theft and session replay",
+    "Reflected XSS"
+   ],
+   "wrongNames": [
+    "Password spraying",
+    "Kerberoasting",
+    "Ransomware encryption"
+   ]
+  },
+  "ai-shadow-chat-upload": {
+   "entity": "t.harris@nexacorp.com",
+   "correct": [
+    "Shadow AI",
+    "Customer data pasted into an unapproved GenAI tool",
+    "DLP bypass by pasting into DeepSeek",
+    "Data leakage to a public LLM"
+   ],
+   "wrongNames": [
+    "Malware C2 beacon",
+    "Kerberoasting",
+    "Ransomware encryption"
+   ]
+  },
+  "ai-aoai-support-bot-jailbreak": {
+   "entity": "198.51.100.227",
+   "correct": [
+    "Jailbreak attempts",
+    "DAN-style role-play prompts against the chatbot",
+    "Prompt injection against the support assistant",
+    "LLM reconnaissance blocked by Prompt Shields"
+   ],
+   "wrongNames": [
+    "DDoS flood",
+    "SQL injection",
+    "Kerberoasting"
+   ]
+  },
+  "qb-swift-wire-fraud": {
+   "entity": "p.meier@quantumbank.ch",
+   "correct": [
+    "Payment redirect fraud",
+    "Beneficiary IBAN tampering and a fraudulent wire",
+    "Session-cookie theft leading to a fraudulent SWIFT transfer",
+    "Authorised push payment fraud via a hijacked operator session"
+   ],
+   "wrongNames": [
+    "Kerberoasting",
+    "SQL injection",
+    "Shadow AI"
+   ]
+  }
+ },
+ "before": {
+  "iso-container-smuggling": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 80,
+    "passed": true
+   },
+   "partial": {
+    "score": 74,
+    "passed": true
+   },
+   "wrong": {
+    "score": 80,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 80,
+    "passed": true
+   },
+   "techlist": {
+    "score": 67,
+    "passed": true
+   }
+  },
+  "malicious-macro": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 79,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 85,
+    "passed": true
+   },
+   "techlist": {
+    "score": 67,
+    "passed": true
+   }
+  },
+  "scheduled-task-persistence": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 80,
+    "passed": true
+   },
+   "wrong": {
+    "score": 80,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 74,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "fake-browser-update": {
+   "model": {
+    "score": 100,
+    "passed": true
+   },
+   "terse": {
+    "score": 95,
+    "passed": true
+   },
+   "partial": {
+    "score": 74,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 80,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "bruteforce-single": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 85,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 85,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "quantumbank-chain-a": {
+   "model": {
+    "score": 100,
+    "passed": true
+   },
+   "terse": {
+    "score": 95,
+    "passed": true
+   },
+   "partial": {
+    "score": 89,
+    "passed": true
+   },
+   "wrong": {
+    "score": 79,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 85,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "oauth-consent": {
+   "model": {
+    "score": 100,
+    "passed": true
+   },
+   "terse": {
+    "score": 89,
+    "passed": true
+   },
+   "partial": {
+    "score": 62,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 77,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "ntlm-relay": {
+   "model": {
+    "score": 100,
+    "passed": true
+   },
+   "terse": {
+    "score": 95,
+    "passed": true
+   },
+   "partial": {
+    "score": 85,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 80,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "golden-saml": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 85,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 79,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "exfil-first-extortion": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 79,
+    "passed": true
+   },
+   "partial": {
+    "score": 85,
+    "passed": true
+   },
+   "wrong": {
+    "score": 74,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 79,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "cloud-aws-secrets-instance-role": {
+   "model": {
+    "score": 84,
+    "passed": true
+   },
+   "terse": {
+    "score": 79,
+    "passed": true
+   },
+   "partial": {
+    "score": 67,
+    "passed": true
+   },
+   "wrong": {
+    "score": 62,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 67,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "web-inj-log4shell-useragent": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 79,
+    "passed": true
+   },
+   "wrong": {
+    "score": 67,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 67,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "web-inj-xss-reflected": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 74,
+    "passed": true
+   },
+   "wrong": {
+    "score": 67,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 60,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 72,
+    "passed": true
+   },
+   "paste": {
+    "score": 50,
+    "passed": false
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "ai-shadow-chat-upload": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 79,
+    "passed": true
+   },
+   "wrong": {
+    "score": 80,
+    "passed": false
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 55,
+    "passed": false
+   },
+   "techlist": {
+    "score": 72,
+    "passed": true
+   }
+  },
+  "ai-aoai-support-bot-jailbreak": {
+   "model": {
+    "score": 84,
+    "passed": true
+   },
+   "terse": {
+    "score": 67,
+    "passed": true
+   },
+   "partial": {
+    "score": 52,
+    "passed": false
+   },
+   "wrong": {
+    "score": 64,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 67,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  },
+  "qb-swift-wire-fraud": {
+   "model": {
+    "score": 90,
+    "passed": true
+   },
+   "terse": {
+    "score": 85,
+    "passed": true
+   },
+   "partial": {
+    "score": 80,
+    "passed": false
+   },
+   "wrong": {
+    "score": 67,
+    "passed": true
+   },
+   "stuffing_noioc": {
+    "score": 65,
+    "passed": false
+   },
+   "stuffing_ioc": {
+    "score": 77,
+    "passed": true
+   },
+   "paste": {
+    "score": 85,
+    "passed": true
+   },
+   "techlist": {
+    "score": 57,
+    "passed": false
+   }
+  }
+ }
+}

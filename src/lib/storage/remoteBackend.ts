@@ -256,11 +256,10 @@ export function createRemoteBackend(
         return;
       }
       case LEARNER_KEYS.clearedCompanies: {
-        const list = safeParse<string[]>(value, []);
-        run("clearedCompanies", true, () => supabase.from("user_progress").upsert(
-          { user_id: userId, ...org, cleared_companies: list },
-          { onConflict: "user_id" },
-        ));
+        // CACHE-ONLY since Stage B2 (GRADE-015): the incident-report grader writes
+        // user_progress.cleared_companies with the service role on a training's second
+        // credited catch (0136 revokes the browser's write). The page only mirrors it here
+        // so the next company unlocks at once.
         return;
       }
       case LEARNER_KEYS.streakFreezes: {

@@ -50,11 +50,21 @@ const SID = "55555555-5555-4555-8555-555555555555";
 beforeEach(() => { authed = user; perHour = 0; writes.length = 0; closedAlready = false; insertShift.mockClear(); });
 
 describe("POST /api/dashboard/shift", () => {
-  it("a guest gets 401 and no shift", async () => {
+  it("a guest gets the same server-run training as a signed token, and nothing is written", async () => {
     authed = null;
-    expect((await start(post({ companyId: "nexacorp", difficulty: "easy" }))).status).toBe(401);
+    const res = await start(post({ companyId: "nexacorp", difficulty: "easy" }));
+    expect(res.status).toBe(200);
+    const body = await res.json() as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(["history", "recorded", "shiftId", "token"]);
+    // PRO-022: the history the page keeps is sealed and is not a token (nothing stored can be replayed).
+    expect(typeof body.history).toBe("string");
+    expect(String(body.history)).not.toContain(".");
+    const again = await start(post({ companyId: "nexacorp", difficulty: "easy", history: body.history }));
+    expect(again.status).toBe(200);
+    expect(body.shiftId).toBe("guest");
+    expect(body.recorded).toBe(false);
     expect(insertShift).not.toHaveBeenCalled();
-  });
+  }, 60_000);
 
   it("rejects a bad level or an unknown company", async () => {
     expect((await start(post({ companyId: "nexacorp", difficulty: "insane" }))).status).toBe(400);
@@ -66,16 +76,19 @@ describe("POST /api/dashboard/shift", () => {
     expect((await start(post({ companyId: "nexacorp", difficulty: "easy" }))).status).toBe(429);
   });
 
-  it("deals the story, keeps its answer, returns the story with the shift id", async () => {
+  it("deals the story and keeps its answer and seeds server-side; the response carries the shift id only (SEC-001)", async () => {
     const res = await start(post({ companyId: "medcore", difficulty: "medium" }));
     expect(res.status).toBe(200);
-    const body = await res.json() as { shiftId: string; story: { id: string; events: unknown[] } };
-    expect(body.shiftId).toBe(SID);
-    expect(body.story.events.length).toBeGreaterThan(0);
-    const row = (insertShift.mock.calls[0] as unknown as [unknown, { stories: { storyId: string; indicators: string[] }[]; user_id: string }])[1];
+    const body = await res.json() as Record<string, unknown>;
+    expect(body).toEqual({ shiftId: SID, recorded: true });
+    const row = (insertShift.mock.calls[0] as unknown as [unknown, { stories: { storyId: string; title: string; indicators: string[]; storySeed?: string; dealAt?: number; startAt?: number }[]; user_id: string }])[1];
     expect(row.user_id).toBe(user.id);
-    expect(row.stories[0].storyId).toBe(body.story.id);
     expect(row.stories[0].indicators.length).toBeGreaterThan(0);
+    expect(row.stories[0].storySeed).toBeTruthy();
+    expect(row.stories[0].dealAt).toBe(0);
+    expect(row.stories[0].startAt).toBeGreaterThanOrEqual(120_000);
+    expect(row.stories[0].startAt).toBeLessThan(180_000);
+    expect(JSON.stringify(body)).not.toContain(row.stories[0].storyId);
   }, 60_000);
 });
 

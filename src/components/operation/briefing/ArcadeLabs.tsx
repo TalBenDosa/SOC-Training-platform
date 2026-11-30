@@ -27,6 +27,16 @@ interface Game {
 }
 
 const shuffled = <T,>(items: readonly T[]) => shuffleWithSeed([...items], newShuffleSeed());
+
+/**
+ * Seconds a learner needs to read a card and decide: about 150 words a minute (most of our
+ * learners read English as a second language, and the cards are dense with product terms)
+ * plus three seconds to choose. A timed card never falls faster than this.
+ */
+export function readingSeconds(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return words / 2.5 + 3;
+}
 const ACCENT = "var(--room-accent, #38bdf8)";
 
 /** Holds a run: restart on a loss, a fresh key for each run, onDone once. */
@@ -35,6 +45,9 @@ function Arena({ onDone, lesson, timed, children }: { onDone: () => void; lesson
   const [lost, setLost] = useState<string | null>(null);
   const [won, setWon] = useState(false);
   const [clock, setClock] = useState(true);
+  // A timed game waits for the learner: the clock never runs while the briefing above is
+  // still being read (learner report: "it starts right away, no time to read the instructions").
+  const [started, setStarted] = useState(!timed);
   const fired = useRef(false);
   const win = useCallback(() => {
     setWon(true);
@@ -65,6 +78,25 @@ function Arena({ onDone, lesson, timed, children }: { onDone: () => void; lesson
           )}
         </div>
       </motion.div>
+    );
+  }
+  if (!started) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-black/30 p-5 text-center">
+        <Timer className="mx-auto h-8 w-8" style={{ color: ACCENT }} />
+        <p className="mt-2 text-base font-extrabold text-white">This round is timed</p>
+        <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-300">
+          Read the briefing above first. The clock starts only when you press Start, and it stops while an explanation is on screen.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button onClick={() => { setClock(true); setStarted(true); }} className="inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold text-[#04121a]" style={{ background: ACCENT }}>
+            <Timer className="h-4 w-4" /> Start
+          </button>
+          <button onClick={() => { setClock(false); setStarted(true); }} className="rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-white/40">
+            Play without the clock
+          </button>
+        </div>
+      </div>
     );
   }
   return <div key={run}>{children({ clock, lose, win, won })}</div>;
@@ -134,8 +166,9 @@ function InterceptRun({ lab, g }: { lab: LabProps<"intercept">["lab"]; g: Game }
   const [fall, setFall] = useState(0);
   const item = items[i];
   const base = lab.seconds ?? 10;
-  // Each item arrives a little faster than the last, down to two thirds of the start.
-  const span = base * (1 - (i / Math.max(1, items.length)) * 0.34);
+  // Each item arrives a little faster than the last, down to two thirds of the start, but
+  // never faster than the card can be read (learner report: "it runs fairly fast").
+  const span = item ? Math.max(base * (1 - (i / Math.max(1, items.length)) * 0.34), readingSeconds(`${item.text} ${item.sub ?? ""}`)) : base;
   const paused = !!note || g.won;
 
   const resolve = useCallback((blocked: boolean) => {

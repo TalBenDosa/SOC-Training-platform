@@ -101,13 +101,17 @@ export const TARGETS = {
   detectSec: 5 * 60,
 } as const;
 
-/** The best report of each incident (a retried report replaces a failed one) and the first attempt of each. */
+/**
+ * The report that stands for each incident and the first attempt of each. GRADE-011: the highest PASSING
+ * report stands (a failed report never raises the incident's quality, whatever its score); an incident with
+ * no passing report is represented by its latest attempt.
+ */
 function perIncident(reports: GradedReport[]) {
   const best = new Map<string, GradedReport>(), first = new Map<string, GradedReport>();
   for (const r of [...reports].sort((a, b) => a.at - b.at)) {
     if (!first.has(r.incidentId)) first.set(r.incidentId, r);
     const b = best.get(r.incidentId);
-    if (!b || r.score > b.score) best.set(r.incidentId, r);
+    if (!b || (r.passed && (!b.passed || r.score > b.score)) || (!r.passed && !b.passed)) best.set(r.incidentId, r);
   }
   return { best: [...best.values()], first: [...first.values()] };
 }

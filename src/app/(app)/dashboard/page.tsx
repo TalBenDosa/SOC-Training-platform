@@ -3,45 +3,43 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { lsGet, lsSet, lsRemove, ssGet, ssSet, ssRemove } from "@/lib/storage/safeStorage";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { parseStoredReport, setDashboardOwner } from "@/lib/dashboard/learnerStorage";
-import { EDR_ACK_KEY, readAckedAlerts, unacknowledged } from "@/lib/edr/alerts";
-import type { AttackStory } from "./attackStories";
+import type { EdrInvestigation } from "@/lib/edr/investigations";
 import { Topbar } from "@/components/nav/Topbar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
-import { loadSimData, type SimData, type Difficulty } from "./simData";
-import { useLiveEvents } from "./useLiveEvents";
+import type { Difficulty } from "./simData";
+import { shiftHeaders, useLiveEvents, type ShiftConn } from "./useLiveEvents";
+import { CLOCK_HEADER } from "@/lib/dashboard/shiftClock";
+import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
+import { visibleMitreOptions, withMitreToken } from "./eventSearch";
 import { DecoderButton } from "@/components/dashboard/Decoder";
-import { getClearedCompanies, addClearedCompany, setLastSession, getRoomProgress } from "@/lib/storage/progress";
+import { getClearedCompanies, addClearedCompany, appendDashboardSession, setLastSession, getRoomProgress } from "@/lib/storage/progress";
 import Link from "next/link";
 import { WorkflowGuide } from "./WorkflowGuide";
-import { HintPanel } from "./HintPanel";
+import { HintPanel, type HintLoader } from "./HintPanel";
 import { SavedSearches, type FilterSnapshot } from "./SavedSearches";
 import { SiemStats } from "./SiemStats";
 import { CompanySelector } from "./CompanySelector";
 import { IncidentReportModal, type ReportDraft } from "./IncidentReportModal";
+import type { IncidentReportResponse } from "@/app/api/dashboard/incident-report/route";
 import { useProgressSnapshot } from "@/lib/storage/useProgressSnapshot";
 import { AttackChainBoard } from "./AttackChainBoard";
 import { CompanyClearedModal } from "./CompanyClearedModal";
 import { SessionReportModal } from "./SessionReportModal";
-import { describeEvent } from "@/lib/sim/describeEvent";
 import { buildSessionReport, SESSION_LIMIT_MS, SESSION_WARN_MS, type GradedReport, type MissedAttack, type SessionEnd, type SessionReport } from "@/lib/dashboard/sessionReport";
 import { startDashboardTour } from "./OnboardingTour";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import { COMPANY_PROFILES, NEXACORP_PROFILE } from "@/lib/sim/companyProfilesMeta";
 import type { CompanyProfile } from "@/lib/sim/companyProfilesMeta";
-import type { TelemetryEvent } from "@/lib/sim/types";
-import { fetchOrgCompanies, type OrgCompanyContent } from "@/lib/content/publicContent";
 import { containedHosts, EDR_CONTAINMENT_EVENT } from "@/lib/edr/containment";
 import { setTrainingActive } from "@/lib/sim/trainingSession";
-import { incidentGroundTruth } from "./groundTruth";
 import { NativeLogProvider, type NativeRenderer } from "@/lib/logs/native/NativeLogContext";
 import { IocTruthContext } from "@/components/threat-intel/iocTruthContext";
-import { storyIocTruth } from "@/lib/sim/storyTruth";
-import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "./feedPool";
-import { mergeRecent } from "./recentStories";
-import { PRODUCT_LABEL, type Stack } from "@/lib/logs/native/stack";
+import type { IocTruth } from "@/lib/edr/iocIntel";
+import { ItVerifyContext } from "./itVerifyContext";
+import { IntelLookupContext, type IntelLookup } from "./intelLookupContext";
 import {
   BookOpen, Building2, Clock, Cpu, FileText, Filter, GraduationCap, Info, Pause, Play,
   RefreshCw, Search, ShieldCheck, Siren, Star, Target, X, Zap,
@@ -57,6 +55,8 @@ const ADVANCE_CATCHES   = 2;
 const MISSION_BONUS_XP  = 250;         // session-XP reward for completing the mission
 /** The last end-of-training report, reopened from the idle header (device-local copy). */
 const LAST_REPORT_KEY   = "soc_last_training_report_v1";
+/** The response-time target of one incident (a coaching benchmark, not a deadline). */
+const RESPONSE_TARGET_SECONDS = 900;
 
 
 // The analyst's ONE deliverable per company: a passing incident report. It
@@ -289,9 +289,15 @@ function StartTrainingModal({
 
 // ─── Dashboard page ───────────────────────────────────────────────────────────
 
-// The company's noise pool lives in ./feedPool (pure, shared with the realism tests).
-function getCompanyEvents(sim: SimData, id: string) { return companyFeedPool(sim, id); }
-function getCompanyProfile(id: string) { return feedCompanyProfile(id); }
+function getCompanyProfile(id: string): CompanyProfile {
+  return (COMPANY_PROFILES.find(c => c.id === id) ?? NEXACORP_PROFILE) as CompanyProfile;
+}
+/** A college-authored company as the browser may see it: its profile only (SEC-008: never its story). */
+interface OrgCompanyProfile { id: string; name: string; industry?: string; hq?: string; size?: number; architecture?: { sources?: string[] } }
+/** The Learning-Moment debrief of an attack that ran uncaught, as the server serves it once it is due. */
+interface DebriefPayload { title: string; techniques: string[]; tell: string; steps: { ts: string; text: string }[] }
+/** A guest's earlier training tokens (they name no story): the server reads them for the draw's anti-repeat. */
+const GUEST_HISTORY_KEY = "soc_dash_guest_history_v1";
 
 /** Returns the source filter options relevant for the given company. */
 function getSourcesForCompany(id: string): { value: string; label: string }[] {
@@ -410,16 +416,9 @@ export default function DashboardPage() {
   const [showWelcome,         setShowWelcome]         = useState(false);
   const [showCompanySelector, setShowCompanySelector] = useState(false);
   const [selectedCompanyId,   setSelectedCompanyId]   = useState("nexacorp");
-  // Session attack story - picked client-side in the mount effect (localStorage
-  // anti-repeat memory is unavailable during SSR). All stories injected this
-  // session are tracked so the incident-report grader gets true ground truth.
-  const [sessionStory,     setSessionStory]     = useState<AttackStory | null>(null);
-
-  const [injectedStories,  setInjectedStories]  = useState<AttackStory[]>([]);
-  // The IOC truth table of every story this shift has run: a hash / IP / domain lookup
-  // answers from the whole story (the dropper reads malicious on its execution row too),
-  // and an IOC looked up after the next story started still reads as it did.
-  const iocTruth = useMemo(() => storyIocTruth(injectedStories.flatMap(s => s.events)), [injectedStories]);
+  // Stage B2: the server runs the training (its story never reaches this page). A threat-intel lookup asks
+  // the server for that one value's entry; the answers collected so far feed the drawer's truth table.
+  const [iocTruth, setIocTruth] = useState<IocTruth | null>(null);
   // Session clock - set when a training session starts, cleared when it ends.
   // Drives the "session active" indicator so the analyst always knows whether
   // a graded session is running and how long they've been on shift.
@@ -473,6 +472,8 @@ export default function DashboardPage() {
     [clearedCompanies],
   );
   const [showClearedModal, setShowClearedModal] = useState(false);
+  const showClearedRef = useRef(false);
+  showClearedRef.current = showClearedModal;
 
   // ─── Session summary modal ────────────────────────────────────────────────
 
@@ -533,10 +534,12 @@ export default function DashboardPage() {
   // Timestamps of attacks caught this run - drives the "2 attacks in 30 minutes →
   // auto-advance" rule. caughtInWindow mirrors the count within the window for UI.
   const caughtTimesRef = useRef<number[]>([]);
-  // Incidents already counted toward the auto-advance rule - dedup so a
-  // re-submitted passing report can't double-count, double-award XP, or re-arm.
-  const countedIncidentIdsRef = useRef<Set<string>>(new Set());
   const [caughtInWindow, setCaughtInWindow] = useState(0);
+  /** Server-measured response times of this training's credited catches (the stats strip's average). */
+  const catchMsRef = useRef<number[]>([]);
+  const [avgCatchMs, setAvgCatchMs] = useState<number | null>(null);
+  /** The training could not be started (the server was unreachable): said with a retry. */
+  const [startFailed, setStartFailed] = useState(false);
   // Time left (ms) to catch the next attack before the oldest catch rolls out of
   // the 30-min window - null when there are no catches in the window yet.
 
@@ -571,256 +574,165 @@ export default function DashboardPage() {
   const trainingIdRef  = useRef(0);
   const reportDraftRef = useRef<{ key: string; draft: ReportDraft } | null>(null);
   /** The page reloaded during a training, which ended it (F4): say so above the feed until the next start. */
-  const [reloadNotice, setReloadNotice] = useState(false);
+  /** PRO-025: "recorded" for a training the server recorded, "unrecorded" for a guest's (or one it could not record). */
+  const [reloadNotice, setReloadNotice] = useState<false | "recorded" | "unrecorded">(false);
   /**
-   * Stage B1: the server-side training (dashboard_shifts). The server dealt its stories and keeps their
-   * answers; reports carry its id and are graded against them, and its end writes the session row.
-   * Null for a guest, or when the server could not be reached (then the training is practice only).
+   * Stage B1/B2: the server-side training. A signed-in learner's is recorded (dashboard_shifts); a guest's,
+   * or one the records could not take, runs on the same server feed through a signed token and is not
+   * recorded (said above the feed). The page never holds the story: it streams rows and asks the server.
    */
-  const serverShiftRef = useRef<string | null>(null);
   const [serverShiftId, setServerShiftId] = useState<string | null>(null);
-  /** A signed-in training (or part of one) the server could not record: said above the feed. */
+  /** A training the server runs but does not record: said above the feed. */
   const [unrecorded, setUnrecorded] = useState(false);
-  // Story completion no longer auto-arms the next attack - that let a second
-  // incident pile on while the student was still working the first. An uncaught
-  // story simply ends (no popup, no halt - the feed keeps streaming); a caught
-  // one arms its successor from the report handler instead.
-  const handleStoryComplete = () => { /* intentionally does nothing - see handleReportPassed */ };
-  // Memoize the pool/profile lookups: getCompanyEvents filters ~8000 benign
-  // events, and without memoization it ran on EVERY render and handed a fresh
-  // array identity to useLiveEvents each pass - which re-triggered the hook's
-  // effects and was the root cause of the "setState during render" warning.
-  // Per-org authored live-feed environments (migration 0044). RLS returns only
-  // this org's published companies; they merge into the selector, benign pool,
-  // source filter and story picker below via the org-aware resolvers.
-  const [orgCompanies, setOrgCompanies] = useState<OrgCompanyContent[]>([]);
-  // Keep the in-flight fetch so "Start Training" can await org content before
-  // resolving the pool - a returning org-user who clicks fast (before this
-  // resolves) would otherwise silently get the generic built-in pool instead of
-  // their org's authored environment.
-  const orgLoadRef = useRef<Promise<OrgCompanyContent[]> | null>(null);
+  /** The deals the learner has credited a passing report for (one incident at a time: the newest deal). */
+  const creditedDealsRef = useRef<Set<number>>(new Set());
+  /** The Learning-Moment debrief the server served (null when none is showing). */
+  const [debrief, setDebrief] = useState<DebriefPayload | null>(null);
+  /** The attack chain board's rows, returned by the grader after a credited pass. */
+  const [attackChain, setAttackChain] = useState<WireRow[] | null>(null);
+  /** The decoys seen this training, returned by the grader after a pass. */
+  const [decoysSeen, setDecoysSeen] = useState<{ label: string; source: string; fp_explanation: string }[]>([]);
+  /** Response-time coaching of the last passing report (server-measured). */
+  const [lastResponseMs, setLastResponseMs] = useState<number | null>(null);
+
+  // Per-org authored live-feed environments (migration 0044): their profiles only, read through the server
+  // (SEC-008: the browser never reads content_companies, whose rows carried the attack story).
+  const [orgCompanies, setOrgCompanies] = useState<OrgCompanyProfile[]>([]);
   useEffect(() => {
-    const p = fetchOrgCompanies();
-    orgLoadRef.current = p;
-    p.then(setOrgCompanies).catch(() => {});
+    let alive = true;
+    fetch("/api/dashboard/org-companies", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then((d: { companies?: OrgCompanyProfile[] } | null) => { if (alive && Array.isArray(d?.companies)) setOrgCompanies(d.companies); })
+      .catch(() => { /* a guest or an offline page keeps the built-in companies */ });
+    return () => { alive = false; };
   }, []);
-  const orgCompanyMap = useMemo(() => new Map(orgCompanies.map(c => [c.profile.id, c])), [orgCompanies]);
+  const orgCompanyMap = useMemo(() => new Map(orgCompanies.map(c => [c.id, c])), [orgCompanies]);
   const orgCompanyProfiles = useMemo(
-    () => orgCompanies.map(c => ({ ...(c.profile as unknown as CompanyProfile), events: c.benignEvents as TelemetryEvent[] })),
+    () => orgCompanies.map(c => ({ ...(c as unknown as CompanyProfile), events: [] })),
     [orgCompanies],
   );
 
-  // Org-aware lookups: an authored company id resolves from the DB content,
-  // everything else falls through to the static built-ins unchanged.
-  // The heavy simulation data (benign + attack event pools, story registry) is
-  // loaded lazily - it's not in the dashboard's first-load bundle. `sim` is null
-  // until the analyst starts a shift (or signals intent to); every event/story
-  // resolver takes it explicitly so the type system enforces "loaded before use".
-  const [sim, setSim] = useState<SimData | null>(null);
-  // True when the lazy sim-data chunk failed to load (offline / chunk-hash swap
-  // after a redeploy). Drives a visible retry banner instead of a silent
-  // dead-end - see loadSimData() in simData.ts, which resets so a retry works.
-  const [simLoadFailed, setSimLoadFailed] = useState(false);
-  const ensureSim = async (): Promise<SimData> => {
-    if (sim) return sim;
-    try {
-      const s = await loadSimData();
-      setSim(s);
-      setSimLoadFailed(false);
-      return s;
-    } catch (e) {
-      setSimLoadFailed(true);
-      throw e;
-    }
-  };
-
-  const resolveEvents = (s: SimData, orgMap: Map<string, OrgCompanyContent>, id: string): TelemetryEvent[] => {
-    const o = orgMap.get(id);
-    if (o) return (o.benignEvents as TelemetryEvent[]);   // E-12: DNS noise is kept
-    return getCompanyEvents(s, id);
-  };
-  // Profiles are light (companyProfilesMeta) and stay in the initial bundle - no
-  // sim needed, so the Topbar/selector/source-filter render immediately.
+  // Profiles are light (companyProfilesMeta) and stay in the initial bundle.
   const resolveProfile = (id: string): CompanyProfile => {
     const o = orgCompanyMap.get(id);
-    if (o) return { ...(o.profile as unknown as CompanyProfile), events: o.benignEvents as TelemetryEvent[] };
-    return getCompanyProfile(id) as CompanyProfile;
+    if (o) return { ...(o as unknown as CompanyProfile), events: [] };
+    return getCompanyProfile(id);
   };
   const resolveSources = (id: string): { value: string; label: string }[] => {
     const o = orgCompanyMap.get(id);
     if (!o) return getSourcesForCompany(id);
-    const active = o.profile.architecture?.sources ?? [];
+    const active = o.architecture?.sources ?? [];
     return [{ value: "all", label: "All Sources" }, ...SOURCES.filter(s => s.value !== "all" && active.includes(s.value))];
   };
-  const resolveStory = (s: SimData, orgMap: Map<string, OrgCompanyContent>, id: string, difficulty?: Difficulty, edrOverride?: string, accept?: (st: AttackStory) => boolean): AttackStory => {
-    const o = orgMap.get(id);
-    // L-03: pass the company's declared EDR so the attack arrives on the product it
-    // actually runs (SentinelOne for MedCore, Sophos for GlobalLogis, …) instead of
-    // always CrowdStrike.
-    // QA phase 7 (info): a malformed college-authored story threw here and took
-    // the whole dashboard down - fall back to a built-in story for the company.
-    if (o) {
-      try { return s.instantiateStory(o.story as unknown as AttackStory, resolveEvents(s, orgMap, id), (o.profile.architecture as { edr?: string } | undefined)?.edr, id); }
-      catch (e) { console.error(`[dashboard] org story for ${id} failed to build - using a built-in one:`, e); }
-    }
-    const edr = edrOverride ?? getCompanyProfile(id).architecture?.edr;
-    return s.instantiateStory(s.pickStoryForCompany(id, difficulty, accept && (st => accept(s.instantiateStory(st, getCompanyEvents(s, id), edr, id)))), getCompanyEvents(s, id), edr, id);
-  };
 
-  // Empty until sim loads; the real pool is handed to the feed via live.reset()
-  // at Start Training, so the feed (idle until then) never needs this early.
-  // Native-format logs (docs/log-schemas): the 32 source modules load lazily once
-  // the simulation has, and render each event as the session's chosen products emit it.
-  const [nativeMod, setNativeMod] = useState<typeof import("@/lib/logs/native") | null>(null);
-  const [sessionStack, setSessionStack] = useState<Stack>({});
-  const stackRef = useRef<Stack>({});
-  const ensureNative = async () => {
-    if (nativeMod) return nativeMod;
-    const m = await import("@/lib/logs/native");
-    setNativeMod(m);
-    return m;
-  };
-  /** The company pool as the chosen products would log it (records they can't produce are dropped). */
-  const stackedPool = (events: TelemetryEvent[], company: string, stack: Stack, nm: typeof nativeMod) =>
-    nm ? events.filter(e => nm.fitsStack(e, company, stack)).map(e => nm.applyStack(e, company, stack)) : events;
-  /** A story every event of which the chosen products can really show (drawn only from those), relabelled for them. */
-  const stackedStory = (s: SimData, orgMap: Map<string, OrgCompanyContent>, company: string, difficulty: Difficulty | undefined, stack: Stack, nm: typeof nativeMod): AttackStory => {
-    const edr = stack.edr ? PRODUCT_LABEL[stack.edr] : undefined;
-    if (!nm) return resolveStory(s, orgMap, company, difficulty, edr);
-    // With the company's own products only the lock rule applies: a story written about
-    // another vendor's artifacts (PRODUCT_LOCKS) is not drawn where it'd be shown as a different product.
-    const chosen = Object.keys(stack).length > 0;
-    const st = resolveStory(s, orgMap, company, difficulty, edr, x => (chosen ? nm.storyFitsStack(x.events, company, stack) : nm.storyHonoursLocks(x.events, company)));
-    return { ...st, events: feedStoryEvents(st.events, company).map(e => nm.applyStack(e, company, stack)) };
-  };
-  const eventPool       = useMemo(() => (sim ? stackedPool(resolveEvents(sim, orgCompanyMap, selectedCompanyId), selectedCompanyId, sessionStack, nativeMod) : []), [sim, selectedCompanyId, orgCompanyMap, sessionStack, nativeMod]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The learner's server-side history (dashboard_incidents): the draw avoids storylines met on any device.
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/me/incidents", { cache: "no-store" })
-      .then(r => (r.ok ? r.json() : null))
-      .then((d: { storyIds?: unknown } | null) => {
-        if (alive && d && Array.isArray(d.storyIds)) mergeRecent(d.storyIds.filter((x): x is string => typeof x === "string"));
-      })
-      .catch(() => { /* a guest or an offline page keeps this browser's own memory */ });
-    return () => { alive = false; };
-  }, []);
-  useEffect(() => {
-    if (!sim || nativeMod) return;
-    let alive = true;
-    import("@/lib/logs/native").then(m => { if (alive) setNativeMod(m); }).catch(() => { /* legacy rendering stays */ });
-    return () => { alive = false; };
-  }, [sim, nativeMod]);
-  const nativeRender = useMemo<NativeRenderer | null>(
-    () => (nativeMod ? ev => nativeMod.nativeView(ev, selectedCompanyId, sessionStack) : null),
-    [nativeMod, selectedCompanyId, sessionStack],
-  );
+  // Native-format logs: the server renders each row's record in its product's own format (wire row `native`).
+  const nativeRender = useMemo<NativeRenderer>(() => ev => (ev as WireRow).native ?? null, []);
   const selectedCompany = useMemo(() => resolveProfile(selectedCompanyId), [selectedCompanyId, orgCompanyMap]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const live = useLiveEvents({
-    eventPool,
-    // Stage B1: a saved shift closes its server training, which writes the session row from its own counts.
-    onSessionEnd: rec => {
-      const id = serverShiftRef.current;
-      if (!id) return;
-      serverShiftRef.current = null;
-      void fetch(`/api/dashboard/shift/${id}/end`, {
-        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fnCount: rec.fnCount, eventsOpenedCount: rec.eventsOpenedCount, avgCatchMs: rec.avgCatchMs, durationMs: rec.durationMs }),
-      }).catch(() => { /* the shift stays open on the server and is never counted */ });
-    },
-    // Ordinary noise per level: Hard's "heavy noise" is a busier feed than Easy's readable pace (QA 2026-11-12:
-    // Hard showed fewer rows than Easy with one interval for all levels).
-    intervalMs: sessionDifficulty === "hard" ? 35_000 : sessionDifficulty === "medium" ? 55_000 : 90_000,
-    story:      sessionStory,
-    onStoryComplete: handleStoryComplete,
-    // Pause the response clock while the analyst is genuinely working the case:
-    // the report modal is open, OR the EDR console is in play. That time is not
-    // held against them (there is no fail - only the coaching metric).
-    isInvestigating: () => showReportModal || investigatingInEdr,
-    autoStart:  false,    // nothing streams until the student presses Start Training
-  });
+  const live = useLiveEvents();
   liveRef.current = live;
 
-  // The story of the ACTIVE incident and its events already in the feed. The EDR
-  // case and the hints key off these, never off `sessionStory`: after a passing
-  // report the next story is armed before any of its logs appear, and the EDR /
-  // hints must not light up for it early (QA-DASH-9).
-  const incidentStory    = live.activeIncident?.story ?? null;
-  const incidentInjected = live.activeIncident?.injected ?? null;
-
-  // Endpoint view of the active incident, built ONLY from its events already
-  // injected into the feed (never a future phase). Null before the incident
-  // opens and for pure identity/cloud attacks (no process tree).
-  const liveEdrInvestigation = useMemo(
-    () => {
-      if (!sim || !incidentStory || !incidentInjected || incidentInjected.length === 0) return null;
-      try { return sim.buildInvestigationFromStory({ ...incidentStory, events: incidentInjected }); }
-      catch (e) { console.error("[dashboard] EDR view build failed - static console instead:", e); return null; }
-    },
-    [sim, incidentStory, incidentInjected],
-  );
-
-  // SIEM + EDR are one product: while a shift runs, the EDR tab follows the feed. Each time a
-  // new log of the active incident reaches the SIEM, the endpoint view is re-stashed (an open
-  // /edr?case=live tab picks it up through the storage event), and it is cleared between
-  // incidents, so the EDR never shows a host before its activity is in the feed.
-  useEffect(() => {
-    if (sessionStartedAt === null) return;
+  /** A request to the running training's server routes (null when the training or the network is gone). */
+  const shiftCall = async <T,>(action: string, init: { method?: "GET" | "POST"; body?: Record<string, unknown>; query?: string } = {}): Promise<T | null> => {
+    const c = live.conn();
+    if (!c) return null;
     try {
-      if (liveEdrInvestigation) lsSet("edr_live_investigation", JSON.stringify(liveEdrInvestigation));
+      const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(c.id)}/${action}${init.query ? `?${init.query}` : ""}`, {
+        method: init.method ?? "GET", cache: "no-store",
+        // PRO-021: the offsets the rows arrived with, so every after-the-fact view shows the feed's own times.
+        headers: { "Content-Type": "application/json", ...shiftHeaders(c), [CLOCK_HEADER]: live.clock() },
+        ...(init.body ? { body: JSON.stringify(init.body) } : {}),
+      });
+      return res.ok ? (await res.json() as T) : null;
+    } catch { return null; }
+  };
+  const elapsedQ = () => `elapsed=${Math.floor(live.elapsed())}`;
+
+  // Verify with IT, a threat-intel lookup and the hint tiers: asked of the server, row by opaque id.
+  const itVerify = useMemo(() => async (rowId: string) => {
+    const r = await shiftCall<{ result: "confirmed" | "unverified"; message: string }>("it-verify", { method: "POST", body: { rowId, elapsed: Math.floor(live.elapsed()) } });
+    if (!r) throw new Error("unavailable");
+    return r;
+  }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const intelLookup = useMemo<IntelLookup>(() => async (q: Parameters<IntelLookup>[0]) => {
+    const r = await shiftCall<{ truth?: IocTruth }>("intel", { method: "POST", body: { type: q.type, value: q.value, elapsed: Math.floor(live.elapsed()) } });
+    const entries = r?.truth?.entries;
+    if (entries && Object.keys(entries).length) setIocTruth(t => ({ version: 1, entries: { ...(t?.entries ?? {}), ...entries } }));
+  }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadHint = useMemo<HintLoader>(() => async () => {
+    const r = await shiftCall<{ tactic: string | null; category: string | null }>("hint", { query: elapsedQ() });
+    return { tactic: r?.tactic ?? null, category: (r?.category ?? null) as Awaited<ReturnType<HintLoader>>["category"] };
+  }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // SIEM + EDR are one product: the EDR tab shows the endpoint view of the incident on screen, which the
+  // server builds from its rows already in the feed and sends WITHOUT its answer (SEC-004). It is fetched
+  // when the analyst opens the console and then followed while that tab is in use; localStorage holds that
+  // answer-free case only.
+  const edrFollowRef = useRef(false);
+  const refreshEdrCase = async (): Promise<EdrInvestigation | null> => {
+    const r = await shiftCall<{ investigation: EdrInvestigation | null }>("edr", { query: elapsedQ() });
+    const inv = r?.investigation ?? null;
+    try {
+      if (inv) lsSet("edr_live_investigation", JSON.stringify(inv));
       else lsRemove("edr_live_investigation");
     } catch { /* storage blocked: the EDR tab stays on what it has */ }
-  }, [liveEdrInvestigation, sessionStartedAt]);
-
-  // Notification count on "Investigate in EDR" (Tal, 2026-10-21): detections of the active
-  // incident that have reached the feed and the analyst hasn't acknowledged in the EDR tab.
-  // Acknowledging there (red cards) writes EDR_ACK_KEY, and the storage event lowers it here.
-  const [edrAcked, setEdrAcked] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    setEdrAcked(readAckedAlerts());
-    const onStorage = (ev: StorageEvent) => { if (ev.key === EDR_ACK_KEY) setEdrAcked(readAckedAlerts()); };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-  // One alert per incident, like a real EDR's detection (lib/edr/alerts.ts newAlerts); its new
-  // behaviors are named in the button's tooltip.
-  const edrNewBehaviors = useMemo(
-    () => (liveEdrInvestigation ? unacknowledged([liveEdrInvestigation], edrAcked).length : 0),
-    [liveEdrInvestigation, edrAcked],
+    return inv;
+  };
+  // The "new EDR detections" count: endpoint detections that reached the feed since the console was last
+  // opened, noise and attack alike (a row's kind is not known here).
+  const [edrSeenAt, setEdrSeenAt] = useState(0);
+  const edrAlertCount = useMemo(
+    () => live.events.filter(e => e.source === "edr" && e.is_detection && Date.parse(e.ts) > edrSeenAt).length,
+    [live.events, edrSeenAt],
   );
-  const edrAlertCount = edrNewBehaviors > 0 ? 1 : 0;
 
-  // E-09: the "contained in EDR" banner must reflect only THIS shift's hosts. A host
-  // contained in a past standalone /edr practice case (FIN-WS-07, RES-SRV-02, …) is
-  // stored in shared containment state and otherwise lingered on the Dashboard before
-  // a shift even started, showing a host that matches no company's naming with 0 XP.
-  // Surface a containment only when its host appears in the current live telemetry.
+  // E-09: the "contained in EDR" banner reflects only THIS shift's hosts (those in the feed).
   const sessionContained = useMemo(() => {
     if (edrContained.length === 0) return [];
     const hosts = new Set<string>();
     for (const e of live.events) if (e.hostname) hosts.add(e.hostname);
-    for (const e of sessionStory?.events ?? []) if (e.hostname) hosts.add(e.hostname);
     return edrContained.filter(h => hosts.has(h));
-  }, [edrContained, live.events, sessionStory]);
+  }, [edrContained, live.events]);
 
-  // When a FRESH incident opens, reset the per-incident state so the student
-  // works it cleanly: report button ready again, EDR reminder cleared, and the
-  // next-attack arming re-enabled. This is what makes each incident a discrete
-  // "handle it, report it, next" unit instead of a running pile.
-  const prevIncidentIdRef = useRef<string | null>(null);
+  // A new attack dealt: the per-incident state resets, so each incident is a discrete "handle it, report it,
+  // next" unit (the deal count is all the page knows of an incident).
+  const prevDealsRef = useRef(0);
   useEffect(() => {
-    const id = live.activeIncident?.id ?? null;
-    if (id && id !== prevIncidentIdRef.current) {
-      prevIncidentIdRef.current = id;
-      setReportPassed(false);
-      armedNextRef.current = false;
-      setInvestigatingInEdr(false); // new incident → the EDR pause resets
-      if (edrPauseCapRef.current) { clearTimeout(edrPauseCapRef.current); edrPauseCapRef.current = null; }
-      try { lsRemove("soc_edr_investigated"); } catch { /* ignore */ }
-      setEdrInvestigated(false);
-    }
-  }, [live.activeIncident]);
+    if (live.deals === prevDealsRef.current) return;
+    prevDealsRef.current = live.deals;
+    setReportPassed(false);
+    armedNextRef.current = false;
+    setInvestigatingInEdr(false);
+    if (edrPauseCapRef.current) { clearTimeout(edrPauseCapRef.current); edrPauseCapRef.current = null; }
+    try { lsRemove("soc_edr_investigated"); } catch { /* ignore */ }
+    setEdrInvestigated(false);
+  }, [live.deals]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The server says an uncaught attack's debrief is due: unless the analyst is working (report or EDR open),
+  // pause the feed and show what it was (fetched now, never earlier).
+  /** The deal whose debrief was shown (one debrief per attack, even while the next deal is on its way). */
+  const debriefDealRef = useRef(0);
+  useEffect(() => {
+    if (!live.debriefDue || debrief || sessionStartedAt === null || showReportModal || investigatingInEdr) return;
+    if (debriefDealRef.current === live.deals) return;
+    let alive = true;
+    const deal = live.deals;
+    void shiftCall<{ debrief: DebriefPayload }>("debrief", { query: elapsedQ() }).then(r => {
+      if (!alive || !r?.debrief || debriefDealRef.current === deal) return;
+      debriefDealRef.current = deal;
+      live.pause();
+      setDebrief(r.debrief);
+      missedRef.current.push({ title: r.debrief.title, techniques: r.debrief.techniques, tell: r.debrief.tell });
+    });
+    return () => { alive = false; };
+  }, [live.debriefDue, debrief, sessionStartedAt, showReportModal, investigatingInEdr]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // While the EDR tab is in use, follow the incident's endpoint view as new rows arrive.
+  useEffect(() => {
+    if (!edrFollowRef.current || sessionStartedAt === null || live.events.length === 0) return;
+    void refreshEdrCase();
+  }, [live.events.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   // ── Mark dashboard activity (for streak + last-session), but do NOT feed the
   //    rank pool ─────────────────────────────────────────────────────────────
@@ -887,7 +799,7 @@ export default function DashboardPage() {
 
   // ── Handlers ─────────────────────────────────────────────────────────────
   /** The one way to set up a training: organisation (when more than one is open) + level, then Start. */
-  const openSetup = () => { loadSimData().catch(() => {}); setShowTrainingModal(true); };
+  const openSetup = () => { setStartFailed(false); setShowTrainingModal(true); };
   const handleCloseWelcome = () => {
     lsSet(WELCOME_KEY, "1");
     setShowWelcome(false);
@@ -904,39 +816,97 @@ export default function DashboardPage() {
   };
 
   /** A shift that ends closes what was open for it: the attack-chain board, the resume prompt,
-   *  and the EDR tab's handoff (that tab locks on the training flag). */
+   *  the debrief, and the EDR tab's handoff (that tab locks on the training flag). */
   const closeShiftWindows = () => {
     setShowChainBoard(false);
     setShowResumePrompt(false);
     setInvestigatingInEdr(false);
+    setDebrief(null);
+    edrFollowRef.current = false;
     try { lsRemove("edr_live_investigation"); } catch { /* ignore */ }
   };
 
+  // ── A guest's training history: sealed by the server (it names no story and cannot be replayed as a
+  //    training), kept only for the next draw's anti-repeat (PRO-022: no old guest tokens in storage) ──
+  const rememberGuestHistory = (sealed: unknown) => {
+    if (typeof sealed !== "string" || !sealed) return;
+    try { lsSet(GUEST_HISTORY_KEY, JSON.stringify(sealed)); } catch { /* storage blocked: the next draw simply has no history */ }
+  };
+  const guestHistory = (): string | undefined => {
+    try {
+      const raw = lsGet(GUEST_HISTORY_KEY);
+      const v = raw ? JSON.parse(raw) as unknown : null;
+      if (typeof v === "string") return v;
+      // An older page kept a list of tokens here: dropped, never sent again.
+      if (raw) lsRemove(GUEST_HISTORY_KEY);
+    } catch { /* ignore */ }
+    return undefined;
+  };
+
+  /**
+   * Close the running training on the server and build its end-of-training report from the server's own facts
+   * (presented, caught, missed, catch time, XP: SEC-012, GRADE-015). Null when no training runs. The page's own
+   * pieces (graded reports, rows opened, EDR investigations) join them.
+   */
+  type ServerFacts = { presented: number; caught: number; missed: MissedAttack[]; xp: number; detectRate: number; avgCatchMs: number | null };
+  const closeTraining = async (endedBy: SessionEnd): Promise<SessionReport | null> => {
+    if (sessionStartedAt === null || !live.conn()) return null;
+    const startedAt = sessionStartedAt, difficulty = sessionDifficulty, company = selectedCompany.name;
+    const opened = live.eventsOpenedCount;
+    const r = await shiftCall<{ facts?: ServerFacts; history?: string }>("end", { method: "POST", body: { elapsed: Math.floor(live.elapsed()), eventsOpenedCount: opened } });
+    live.stop();
+    rememberGuestHistory(r?.history);
+    const f = r?.facts ?? null;
+    const caught = f ? f.caught : creditedDealsRef.current.size;
+    const report = buildSessionReport({
+      company, difficulty, startedAt,
+      endedAt: Math.min(Date.now(), startedAt + SESSION_LIMIT_MS), endedBy,
+      presented: f ? f.presented : caught, caught,
+      missed: f ? f.missed : [...missedRef.current], reports: [...gradedRef.current],
+      eventsOpened: opened, responseTargetSec: RESPONSE_TARGET_SECONDS, edrInvestigations: edrIncidentsRef.current.size,
+      xp: f ? f.xp : live.sessionXp,
+    });
+    // History, stats and the streak (a guest's in this browser; a signed-in learner's row is the server's).
+    appendDashboardSession({
+      type: "dashboard", date: new Date().toISOString(), xpEarned: report.facts.xp,
+      detectRate: report.facts.presented > 0 ? Math.round((report.facts.caught / report.facts.presented) * 100) : 0,
+      fnCount: report.facts.missed.length, avgCatchMs: f?.avgCatchMs ?? null,
+      attacksCaughtCount: report.facts.caught, attacksPresentedCount: report.facts.presented,
+      eventsOpenedCount: opened, durationMs: Math.floor(live.elapsed()),
+    }, Number.MAX_SAFE_INTEGER);
+    return report;
+  };
+  /** Leaving the page mid-training closes it on the server (best effort, no report on screen). */
+  const endBeacon = () => {
+    const c = liveRef.current?.conn();
+    if (!c) return;
+    try {
+      void fetch(`/api/dashboard/shift/${encodeURIComponent(c.id)}/end`, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json", ...shiftHeaders(c) },
+        body: JSON.stringify({ elapsed: Math.floor(liveRef.current?.elapsed() ?? 0), eventsOpenedCount: liveRef.current?.eventsOpenedCount ?? 0 }),
+      }).catch(() => { /* the server closes an abandoned training on its own */ });
+    } catch { /* ignore */ }
+    liveRef.current?.stop();
+  };
+
   const handleSelectCompany = (id: string) => {
-    // Switching company ends the running shift: report it and save it first (QA-DASH-8; once per
-    // shift, so the save already made by an auto-advance is not repeated).
-    const shiftReport = sessionStartedAt !== null ? collectReport("manual") : null;
+    // Switching company ends the running shift: it is closed and reported first.
+    if (sessionStartedAt !== null) void closeTraining("manual").then(showTrainingReport);
     reportDraftRef.current = null;
-    live.endSession();
     setSelectedCompanyId(id);
     lsSet(COMPANY_KEY, id);
     setShowCompanySelector(false);
     setSourceFilter("all");
     setReportPassed(false);
     caughtTimesRef.current = [];
-    countedIncidentIdsRef.current.clear();
+    creditedDealsRef.current.clear();
     setCaughtInWindow(0);
     // Picking a company does NOT start the feed - it waits for Start Training.
-    // If a shift was running, end it so nothing streams for the new company
-    // until the student explicitly starts again.
-    setSessionStory(null);
-    setInjectedStories([]);
     setSessionStartedAt(null);
     setSessionDifficulty(null);
     setTrainingActive(false);
     closeShiftWindows();
-    live.pause();
-    showTrainingReport(shiftReport);
+    if (sessionStartedAt === null) live.stop();
   };
 
   const hasActiveFilters =
@@ -978,17 +948,18 @@ export default function DashboardPage() {
     const users  = Array.from(new Set(live.events.map(e => e.user_email).filter(Boolean))) as string[];
     const hosts  = Array.from(new Set(live.events.map(e => e.hostname).filter(Boolean)))  as string[];
     const ips    = Array.from(new Set(live.events.map(e => e.src_ip).filter(Boolean)))    as string[];
-    const mitres = Array.from(new Set(live.events.map(e => e.mitre_technique).filter(Boolean))) as string[];
+    // Only techniques a row SHOWS (a detection's tag), never a raw log's hidden mapping (TOOL-001).
+    const mitres = visibleMitreOptions(live.events, mitreFilter);
     return { users, hosts, ips, mitres };
-  }, [live.events]);
+  }, [live.events, mitreFilter]);
 
   // ── Company progression helpers ───────────────────────────────────────────
   const nextCompanyId = COMPANY_ORDER[COMPANY_ORDER.indexOf(selectedCompanyId) + 1] ?? null;
   const nextCompany   = nextCompanyId ? COMPANY_PROFILES.find(c => c.id === nextCompanyId) ?? null : null;
 
   const handleClearCompany = () => {
-    // Persist through the facade → DB; unlocked is derived, so clearing the
-    // company automatically opens the next one via the useMemo above.
+    // The server already secured it (GRADE-015: user_progress.cleared_companies is written by the grader for a
+    // signed-in learner); this mirrors it locally so the next company unlocks at once (a guest's stays local).
     addClearedCompany(selectedCompanyId);
     setClearedCompanies(getClearedCompanies());
     setShowClearedModal(true);
@@ -1006,17 +977,6 @@ export default function DashboardPage() {
     if (nextCompanyId) handleSelectCompany(nextCompanyId);
   };
 
-  /** The shift as it stands, as an end-of-training report (null when no training is running). */
-  const collectReport = (endedBy: SessionEnd): SessionReport | null => {
-    if (sessionStartedAt === null) return null;
-    const snap = live.snapshot();
-    return buildSessionReport({
-      company: selectedCompany.name, difficulty: sessionDifficulty, startedAt: sessionStartedAt,
-      endedAt: Math.min(Date.now(), sessionStartedAt + SESSION_LIMIT_MS), endedBy,
-      presented: snap.presented, caught: snap.caught, missed: [...missedRef.current], reports: [...gradedRef.current],
-      eventsOpened: snap.opened, responseTargetSec: live.responseTargetSeconds, edrInvestigations: edrIncidentsRef.current.size, xp: snap.xp,
-    });
-  };
   const showTrainingReport = (r: SessionReport | null) => {
     if (!r) return;
     setTrainingReport(r);
@@ -1027,9 +987,7 @@ export default function DashboardPage() {
   const finishTraining = (endedBy: SessionEnd) => {
     advancePendingRef.current = false;
     reportDraftRef.current = null;     // the training ended: its report text goes with it
-    const r = collectReport(endedBy);
-    live.endSession();
-    live.pause();
+    void closeTraining(endedBy).then(showTrainingReport);
     setSessionStartedAt(null);
     setSessionDifficulty(null);
     setTrainingActive(false);
@@ -1037,12 +995,11 @@ export default function DashboardPage() {
     setShowReportModal(false);
     setPausedForReport(false);
     caughtTimesRef.current = [];
-    countedIncidentIdsRef.current.clear();
+    creditedDealsRef.current.clear();
     setCaughtInWindow(0);
     timeUpRef.current = false;
     setTimeUp(false);
     try { ssRemove("soc_dash_session"); } catch { /* ignore */ }
-    showTrainingReport(r);
   };
   /** Time is up: a report being written can still be filed (the feed stops); otherwise the training ends now. */
   const onTimeUpRef = useRef<() => void>(() => {});
@@ -1067,16 +1024,18 @@ export default function DashboardPage() {
     openSetup();
   };
 
-  /** The student caught ADVANCE_CATCHES attacks in this training - end the
-   *  shift and secure the company AUTOMATICALLY. This is the sole progression path
-   *  now that "End Session" is gone: performance advances you, not a button. */
+  /** The training secured the company (the server said so on its second credited catch): end the shift and
+   *  show Mission Complete, then the training report. */
   const autoAdvanceCompany = () => {
     live.addXp(MISSION_BONUS_XP);  // reward the completed mission (session XP)
-    pendingReportRef.current = collectReport("secured");   // shown after the Company Secured modal
+    // PRO-024: a company secured before needs no Company Secured window again: the training report shows at once.
+    const securedBefore = clearedCompanies.includes(selectedCompanyId);
+    void closeTraining("secured").then(r => {
+      // Mission Complete may already be closed: then the report shows at once.
+      if (showClearedRef.current) pendingReportRef.current = r; else showTrainingReport(r);
+    });
     timeUpRef.current = false;
     setTimeUp(false);
-    live.endSession();          // record the run (history / streak / stats)
-    live.pause();               // freeze the feed
     setSessionStartedAt(null);
     setSessionDifficulty(null);
     setTrainingActive(false);   // lock the EDR console again
@@ -1085,150 +1044,104 @@ export default function DashboardPage() {
     reportDraftRef.current = null;
     setShowReportModal(false);
     setPausedForReport(false);
-    live.clearLastAttackChain();
+    setAttackChain(null);
     caughtTimesRef.current = [];
-    countedIncidentIdsRef.current.clear();
+    creditedDealsRef.current.clear();
     setCaughtInWindow(0);
     try { ssRemove("soc_dash_session"); } catch { /* ignore */ }
-    handleClearCompany();       // secure → Company-Secured modal → unlock next
+    if (!securedBefore) handleClearCompany();       // Company-Secured modal → unlock next
   };
 
   // ── Start training ─────────────────────────────────────────────────────────────
-  /** POST to a /api/dashboard/shift route; null on any failure (the caller falls back to an unrecorded story). */
-  const postShift = async <T,>(url: string, body: Record<string, unknown>): Promise<T | null> => {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 10_000);
-    try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal, cache: "no-store" });
-      return res.ok ? (await res.json() as T) : null;
-    } catch { return null; }
-    finally { clearTimeout(timer); }
+  /** The training's next attack (after a pass, or a debrief): dealt by the server, which never sends it. */
+  const dealNext = async () => {
+    const r = await shiftCall<{ ok?: boolean; token?: string; history?: string }>("next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) } });
+    if (r?.token) live.setToken(r.token);
+    rememberGuestHistory(r?.history);
+    live.pollNow();
   };
 
-  /** The training's next attack: from the server when it runs this training (Stage B1), else dealt here. */
-  const dealNextStory = async (): Promise<AttackStory> => {
-    const id = serverShiftRef.current;
-    if (id) {
-      const r = await postShift<{ story?: AttackStory }>(`/api/dashboard/shift/${id}/next`, {});
-      if (r?.story?.events?.length) return r.story;
-      setUnrecorded(true);
-    }
-    const s = await ensureSim();
-    return stackedStory(s, orgCompanyMap, selectedCompanyId, sessionDifficulty ?? undefined, stackRef.current, await ensureNative().catch(() => null));
-  };
-
-  const handleStartTraining = async (difficulty: Difficulty, companyOverride?: string, stackOverride?: Stack, resumeStartedAt?: number) => {
-    // `companyOverride` is set only by the on-refresh resume (see the mount effect
-    // below); normal starts use the currently-selected company.
+  const handleStartTraining = async (difficulty: Difficulty, companyOverride?: string) => {
     const company = companyOverride ?? selectedCompanyId;
     if (companyOverride && companyOverride !== selectedCompanyId) setSelectedCompanyId(companyOverride);
-    // A new Start (or a Reset) ends the shift that was running: save it before the
-    // hook's reset() zeroes its counters (QA-DASH-8; no-op for an idle / saved shift).
-    live.endSession();
-    // Fresh session for the current company at the chosen difficulty. A new
-    // attack story is picked at RANDOM within the difficulty's complexity
-    // tier and kept hidden - the objective text never reveals the attack
-    // type, so the analyst must find it themselves. Easy is restricted to
-    // single-host "foundation" stories (see attackStories.ts) so a student's
-    // first attacks are never a full lateral-movement/credential-theft chain.
-    // Await the lazy sim data (usually already preloaded when the modal opened).
-    // If it can't load (offline / stale chunk), bail - simLoadFailed drives a
-    // visible retry banner; loadSimData() resets so pressing Start again retries.
-    let s: SimData;
+    // Stage B2: every training is run by the server, a guest's too (a signed token, recorded nowhere).
+    let started: { shiftId?: string; token?: string; history?: string; recorded?: boolean } | null = null;
     try {
-      s = await ensureSim();
-    } catch {
-      return;
-    }
-    // Ensure org content finished loading so an org company resolves to its own
-    // authored environment, not the generic built-in pool (fast-click race).
-    const orgs = orgLoadRef.current ? await orgLoadRef.current.catch(() => orgCompanies) : orgCompanies;
-    const orgMap = new Map(orgs.map(c => [c.profile.id, c]));
-    // The company's own security products: picking the company already fixes them, so the
-    // Live SOC no longer offers a product picker (an older per-browser choice is ignored).
-    const stack = stackOverride ?? {};
-    stackRef.current = stack;
-    setSessionStack(stack);
-    const nm = await ensureNative().catch(() => null);
-    // Stage B1: a signed-in learner's training is dealt by the server, which keeps the answer.
-    serverShiftRef.current = null;
-    setServerShiftId(null);
-    setUnrecorded(false);
-    let story: AttackStory | null = null;
-    if (authUser) {
-      const r = await postShift<{ shiftId?: string; story?: AttackStory }>("/api/dashboard/shift", { companyId: company, difficulty });
-      if (r?.shiftId && r.story?.events?.length) {
-        serverShiftRef.current = r.shiftId;
-        setServerShiftId(r.shiftId);
-        story = r.story;
-      } else {
-        setUnrecorded(true);
-      }
-    }
-    if (!story) story = stackedStory(s, orgMap, company, difficulty, stack, nm);
-    setSessionStory(story);
-    setInjectedStories([story]);
-    const startedAt = resumeStartedAt ?? Date.now();
+      const res = await fetch("/api/dashboard/shift", {
+        method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+        body: JSON.stringify({ companyId: company, difficulty, ...(authUser ? {} : { history: guestHistory() }) }),
+      });
+      started = res.ok ? await res.json() : null;
+    } catch { started = null; }
+    if (!started?.shiftId || (started.shiftId === "guest" && !started.token)) { setStartFailed(true); return; }
+    setStartFailed(false);
+    const conn: ShiftConn = started.shiftId === "guest" ? { id: "guest", token: started.token } : { id: started.shiftId };
+    setServerShiftId(started.recorded ? started.shiftId : null);
+    // A signed-in learner whose training the server could not record is told so above the feed.
+    setUnrecorded(!!authUser && !started.recorded);
+    rememberGuestHistory(started.history);
+    const startedAt = Date.now();
     setReloadNotice(false);
     advancePendingRef.current = false;
     trainingIdRef.current += 1;        // a new training: no report text carries over
     reportDraftRef.current = null;
     setSessionStartedAt(startedAt);
     setSessionDifficulty(difficulty);
-    setSessionElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    setSessionElapsed(0);
     gradedRef.current = [];
     missedRef.current = [];
     edrIncidentsRef.current = new Set();
+    catchMsRef.current = [];
     timeUpRef.current = false;
     setTimeUp(false);
-    // Open the shift: this is the ONLY thing that starts the feed and unlocks
-    // the EDR console. Clear any EDR-report reminder from a previous shift.
+    // Open the shift: this is the ONLY thing that starts the feed and unlocks the EDR console.
     setTrainingActive(true);
     armedNextRef.current = false;   // fresh session - next attack arms only after the first report
-    caughtTimesRef.current = [];    // fresh catch window for the auto-advance rule
-    countedIncidentIdsRef.current.clear();
+    caughtTimesRef.current = [];
+    creditedDealsRef.current.clear();
     setCaughtInWindow(0);
-    // Clean per-shift page state (QA-DASH-5): a Reset mid-shift must not keep the
-    // previous shift's report / chain board / EDR pause around.
+    // Clean per-shift page state (QA-DASH-5).
     setReportPassed(false);
     setShowReportModal(false);
     setShowChainBoard(false);
     setPausedForReport(false);
     setShowResumePrompt(false);
     setInvestigatingInEdr(false);
+    setDebrief(null);
+    debriefDealRef.current = 0;
+    setAttackChain(null);
+    setDecoysSeen([]);
+    setIocTruth(null);
+    setLastResponseMs(null);
+    setEdrSeenAt(Date.now());
+    edrFollowRef.current = false;
     if (edrPauseCapRef.current) { clearTimeout(edrPauseCapRef.current); edrPauseCapRef.current = null; }
-    prevIncidentIdRef.current = null;
+    prevDealsRef.current = 1;
     try {
       lsRemove("soc_edr_investigated");
       lsRemove("edr_live_investigation");
     } catch { /* ignore */ }
     setEdrInvestigated(false);
-    live.reset(stackedPool(resolveEvents(s, orgMap, company), company, stack, nm), story);
-    // L-09: remember the active shift so a page refresh resumes it instead of
-    // dropping the feed back to an idle 0-event dashboard. Session-scoped: it
-    // lives only for this tab and is cleared when the shift is secured.
-    try { ssSet("soc_dash_session", JSON.stringify({ c: company, d: difficulty, st: stack, t: startedAt })); } catch { /* ignore */ }
+    live.start(conn);
+    // F4: a refresh mid-shift ends the training honestly (the marker says one was running).
+    // `r`: whether the server records this training (PRO-025: the reload notice says so truthfully).
+    try { ssSet("soc_dash_session", JSON.stringify({ c: company, d: difficulty, t: startedAt, r: !!started.recorded })); } catch { /* ignore */ }
   };
 
-  // QA-DASH-8: a shift with activity is saved when the tab is hidden for good or
-  // the dashboard unmounts (navigating away). endSession saves each shift once.
+  // QA-DASH-8: leaving the Dashboard (tab hidden for good, or unmount) closes the running training.
   useEffect(() => {
-    // Leaving the Dashboard ends the shift, so the EDR tab it opened closes too (a refresh
-    // mid-shift turns the flag back on when the session resumes, L-09 below).
-    const save = () => { liveRef.current?.endSession(); setTrainingActive(false); };
+    const save = () => { endBeacon(); setTrainingActive(false); };
     window.addEventListener("pagehide", save);
     return () => { window.removeEventListener("pagehide", save); save(); };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // F4 (Stage A, 2026-11-18): a page refresh mid-shift ENDS that training honestly. The old "resume" kept
-  // the 30-minute clock but rolled a new attack and zeroed the catches, reports and counters (and let a
-  // refresh re-roll a hard attack). The interrupted shift was already saved on pagehide; the analyst is
-  // told so and starts a new training in one click. A true resume needs the server-side shift record (Stage B).
+  // F4 (Stage A, 2026-11-18): a page refresh mid-shift ENDS that training honestly (the server closes it). A true
+  // resume can now be built on the server's record (B2), but it is not part of this change.
   const resumedRef = useRef(false);
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    let saved: { c?: string; d?: Difficulty; t?: number } | null = null;
+    let saved: { c?: string; d?: Difficulty; t?: number; r?: boolean } | null = null;
     try {
       const raw = ssGet("soc_dash_session");
       if (raw) saved = JSON.parse(raw);
@@ -1236,26 +1149,20 @@ export default function DashboardPage() {
     try { ssRemove("soc_dash_session"); } catch { /* ignore */ }
     if (saved && typeof saved.c === "string" && (saved.d === "easy" || saved.d === "medium" || saved.d === "hard")) {
       if (saved.c !== selectedCompanyId) setSelectedCompanyId(saved.c);
-      setReloadNotice(true);
+      setReloadNotice(saved.r === true ? "recorded" : "unrecorded");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
-   * Dismiss the positive "Learning Moment" debrief and CONTINUE the shift. This
-   * is never a fail: no XP is clawed back and the session is not halted. We
-   * clear the debrief, resume streaming, and arm the next attack (after a short
-   * breather) so the analyst keeps practising with the pattern fresh in mind.
+   * Dismiss the positive "Learning Moment" debrief and CONTINUE the shift. This is never a fail: no XP is
+   * clawed back. The next attack is dealt (it reaches the feed 2-3 minutes later) and the feed resumes.
    */
   const handleContinueFromDebrief = async () => {
-    live.clearMissedAttack();
-    live.dismissIncident();
+    setDebrief(null);
     if (!armedNextRef.current) {
       armedNextRef.current = true;
-      const nextStory = await dealNextStory();
-      setSessionStory(nextStory);
-      setInjectedStories(prev => [...prev, nextStory]);
-      live.startStory(nextStory, 120_000 + Math.floor(Math.random() * 60_000)); // 2-3 min breather
+      await dealNext();
     }
     live.resume(); // the debrief paused the feed; pick the shift back up
   };
@@ -1284,16 +1191,9 @@ export default function DashboardPage() {
   };
   const stayPaused  = () => { setPausedForReport(false); setShowResumePrompt(false); };
 
-  // The training report's inputs that the hook does not count: each missed attack, and each
-  // incident the analyst took into the EDR console.
+  // Each incident the analyst took into the EDR console (the training report counts them).
   useEffect(() => {
-    const m = live.missedIncident;
-    if (m && sessionStartedAt !== null) missedRef.current.push({ title: m.title, techniques: m.techniques, tell: m.tell });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live.missedIncident]);
-  useEffect(() => {
-    const id = live.activeIncident?.id;
-    if (edrInvestigated && id) edrIncidentsRef.current.add(id);
+    if (edrInvestigated && sessionStartedAt !== null) edrIncidentsRef.current.add(String(live.deals));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edrInvestigated]);
 
@@ -1319,54 +1219,6 @@ export default function DashboardPage() {
     }, 1000);
     return () => clearInterval(id);
   }, [sessionStartedAt]);
-
-  // P5-24: the report's grading evidence - including serializing the WHOLE feed -
-  // is computed only while the report is open and only when the feed changes. It
-  // used to run inline in render, i.e. on every 1-second session-clock tick.
-  const reportEvidence = useMemo(() => {
-    if (!showReportModal) return null;
-    // Ground truth (QA-DASH-2 / QA-DASH-3) = the ACTIVE incident's attack events
-    // that are ALREADY in the feed: no future phase, no earlier story of the shift,
-    // no high-severity background noise, no baseline / decoy rows, and no plain
-    // system / browser / Office process names. Before the attack starts it is empty.
-    const inc = live.activeIncident;
-    const { realIndicators, storyTitle, storyMitre } = incidentGroundTruth(inc
-      ? { title: inc.story?.title ?? inc.title, storyMitre: inc.story?.mitre ?? [], injected: inc.injected }
-      : null);
-    // Full serialized evidence (raw blocks included) so the grader's
-    // fabrication check treats ANY IP/email/hash the student cites that is
-    // visible in a log - including MD5/SHA1, private host IPs, and vendor-keyed
-    // raw fields the discrete extractIndicators list doesn't enumerate - as
-    // real, never "fabricated". Mirrors the scenario grader's eventsBlob.
-    // R-02: serialize the ENTIRE feed the student actually saw on screen, not
-    // just the ground-truth attack subset. The grader's fabrication check treats
-    // any value present in evidenceText as real - so a hash/IP/user quoted from
-    // ANY visible event (a blocked-malware detection, a failed-auth line, a
-    // firewall block - every source, not only EDR) counts as genuine evidence
-    // and is never wrongly flagged "fabricated". Only truly invented values,
-    // absent from the whole feed, are caught.
-    const evidenceText = JSON.stringify(live.events);
-    // Decoys the student saw this session - benign events carrying a written
-    // fp_explanation that, until now, was authored but never surfaced anywhere
-    // in the UI. Shown only AFTER a passing report (see the modal) as a
-    // "why these were false positives" debrief. Deduped by explanation text
-    // (the same decoy type recurs in the feed) and capped so the modal stays
-    // readable.
-    const decoysSeen = (() => {
-      const seen = new Set<string>();
-      const out: { label: string; source: string; fp_explanation: string }[] = [];
-      for (const e of live.events) {
-        if (!e.fp_explanation || seen.has(e.fp_explanation)) continue;
-        seen.add(e.fp_explanation);
-        // The row's own factual line names it (an authored description cut at its first "." became "O365 a").
-        const line = describeEvent(e, { fieldsOnly: true, preferFields: true });
-        const label = (line.length > 90 ? `${line.slice(0, 87)}...` : line) || e.event_type || e.source;
-        out.push({ label, source: e.source, fp_explanation: e.fp_explanation });
-      }
-      return out.slice(0, 6);
-    })();
-    return { realIndicators, evidenceText, storyTitle, storyMitre, decoysSeen };
-  }, [showReportModal, live.events, live.activeIncident]);
 
   // Time left of the 30-minute training (a countdown), amber in its last five minutes.
   const remainingSec = Math.max(0, SESSION_LIMIT_MS / 1000 - sessionElapsed);
@@ -1453,11 +1305,12 @@ export default function DashboardPage() {
               Switch Company
             </button>
             {/* Pivot from the SIEM feed into the EDR console (opens in a new tab,
-                SIEM + EDR side by side). It carries a red notification count of new,
-                unacknowledged EDR detections, like a real console's alert bell (Tal,
-                2026-10-21, replacing QA-DASH-6's "no badge"): a detection only counts
-                once its log is in the feed, never before. When the active incident has
-                endpoint telemetry, the console opens on that host's case. */}
+                SIEM + EDR side by side). It carries a red count of new EDR detections,
+                like a real console's alert bell (Tal, 2026-10-21): since Stage B2 it counts
+                every endpoint detection in the feed since the console was last opened, noise
+                and attack alike (the page no longer knows which is which). When an incident
+                with endpoint telemetry is on screen, the console opens on that host's case,
+                which the server sends without its answer. */}
             {sessionStartedAt !== null && (
               <a
                 href="/edr?case=live"
@@ -1465,17 +1318,17 @@ export default function DashboardPage() {
                 rel="noopener"
                 onClick={() => {
                   if (typeof window === "undefined") return;
-                  if (liveEdrInvestigation) {
-                    lsSet("edr_live_investigation", JSON.stringify(liveEdrInvestigation));
-                    // Pause the response clock (and defer any "missed" verdict)
-                    // while they investigate in EDR. Safety cap resumes it after
-                    // 20 min so an abandoned EDR tab can't freeze it forever.
+                  setEdrSeenAt(Date.now());
+                  edrFollowRef.current = true;
+                  // The case is fetched now and stashed for the new tab, which follows the stash.
+                  void refreshEdrCase().then(inv => {
+                    if (!inv) return;
+                    // Defer any missed-attack debrief while they investigate in EDR. A safety cap
+                    // releases it after 20 min so an abandoned EDR tab can't hold it forever.
                     setInvestigatingInEdr(true);
                     if (edrPauseCapRef.current) clearTimeout(edrPauseCapRef.current);
                     edrPauseCapRef.current = setTimeout(() => setInvestigatingInEdr(false), 1_200_000);
-                  } else {
-                    try { lsRemove("edr_live_investigation"); } catch { /* ignore */ }
-                  }
+                  });
                 }}
                 className={cn(
                   "relative flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-semibold transition",
@@ -1483,8 +1336,8 @@ export default function DashboardPage() {
                     ? "border-severity-critical/60 bg-severity-critical/10 text-white hover:bg-severity-critical/20"
                     : "border-cyber-500/50 bg-cyber-500/10 text-cyber-200 hover:bg-cyber-500/20",
                 )}
-                title={edrAlertCount > 0 ? `New EDR detection (${edrNewBehaviors} new behavior${edrNewBehaviors > 1 ? "s" : ""}): open the EDR console` : "Open the EDR console in a new tab"}
-                aria-label={edrAlertCount > 0 ? `Investigate in EDR, new detection with ${edrNewBehaviors} new behavior${edrNewBehaviors > 1 ? "s" : ""}` : undefined}
+                title={edrAlertCount > 0 ? `${edrAlertCount} new EDR detection${edrAlertCount > 1 ? "s" : ""}: open the EDR console` : "Open the EDR console in a new tab"}
+                aria-label={edrAlertCount > 0 ? `Investigate in EDR, ${edrAlertCount} new detection${edrAlertCount > 1 ? "s" : ""}` : undefined}
               >
                 <Cpu className="h-3.5 w-3.5" />
                 Investigate in EDR
@@ -1633,7 +1486,11 @@ export default function DashboardPage() {
         {reloadNotice && sessionStartedAt === null && (
           <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-cyber-500/40 bg-cyber-500/5 px-5 py-3">
             <RefreshCw className="h-4 w-4 shrink-0 text-cyber-300" aria-hidden="true" />
-            <p className="text-sm text-slate-200">The page reloaded, so your training ended. What you did in it was saved to your progress.</p>
+            <p className="text-sm text-slate-200">
+              {reloadNotice === "recorded"
+                ? "The page reloaded, so your training ended. What you did in it was saved to your progress."
+                : "The page reloaded, so your training ended. It was a practice training, so it was not recorded."}
+            </p>
             <button
               type="button"
               onClick={() => { setReloadNotice(false); openSetup(); }}
@@ -1658,16 +1515,15 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Sim-data load failure - visible retry instead of a silent dead-end.
-            loadSimData() resets its cache on failure, so Retry genuinely re-attempts. */}
-        {simLoadFailed && (
+        {/* The training server could not be reached: a visible retry instead of a silent dead-end. */}
+        {startFailed && sessionStartedAt === null && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-severity-critical/50 bg-severity-critical/10 px-5 py-3">
             <Siren className="h-4 w-4 shrink-0 text-severity-critical" />
             <p className="text-sm text-slate-200">
-              Couldn&apos;t load the training data - check your connection and try again.
+              Couldn&apos;t start the training - check your connection and try again.
             </p>
             <button
-              onClick={() => { setSimLoadFailed(false); loadSimData().then(setSim).catch(() => setSimLoadFailed(true)); }}
+              onClick={openSetup}
               className="ml-auto rounded-md bg-neon-purple px-3 py-1.5 text-xs font-bold text-white transition hover:brightness-110"
             >
               Retry
@@ -1698,16 +1554,9 @@ export default function DashboardPage() {
             reads the pattern; dismissing it resumes the shift and arms the next
             attack. No "failed", no "training stopped", no red alarm - instructive
             blue/cyber tone, one clear "Continue the shift" action. */}
-        {live.missedAttack && live.missedIncident && (() => {
-          const debrief = live.missedIncident;
-          const ids = new Set(live.activeIncident?.eventIds ?? []);
-          // live.events is newest-first; sort chronologically and keep the
-          // EARLIEST six so the opening moves (the ones worth learning to catch)
-          // read top-to-bottom.
-          const teachingEvents = live.events
-            .filter(e => ids.has(e.id))
-            .sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime())
-            .slice(0, 6);
+        {debrief && (() => {
+          // The server sends the attack's earliest rows (up to six), in order: the opening moves worth learning to catch.
+          const teachingEvents = debrief.steps;
           return (
             <TrappedDialog
               className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -1761,13 +1610,13 @@ export default function DashboardPage() {
                       <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">How it unfolded</p>
                       <ol className="mt-3 space-y-3">
                         {teachingEvents.map((e, i) => (
-                          <li key={e.id} className="flex gap-3">
+                          <li key={i} className="flex gap-3">
                             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyber-500/15 font-mono text-[10px] text-cyber-300">
                               {i + 1}
                             </span>
                             <div className="min-w-0">
                               <span className="font-mono text-[11px] text-slate-400">{new Date(e.ts).toLocaleTimeString("en-GB")}</span>
-                              <p className="text-xs leading-relaxed text-slate-300">{e.description ?? e.displayDescription}</p>
+                              <p className="text-xs leading-relaxed text-slate-300">{e.text}</p>
                             </div>
                           </li>
                         ))}
@@ -1793,11 +1642,11 @@ export default function DashboardPage() {
             Methodology only; never reveals the IOC/verdict/technique (HintPanel). */}
         {sessionStartedAt !== null && (
           <HintPanel
-            // Keyed to the ACTIVE incident (QA-DASH-9): before the attack's first
-            // log, and after a pass while the next story is only armed, the nudges
-            // stay story-agnostic instead of describing an attack not yet in the feed.
-            story={incidentStory}
-            resetKey={live.activeIncident?.id ?? null}
+            // Keyed to the current deal (QA-DASH-9): a new attack resets the tiers. The
+            // server answers Tier 2/3 from the attack dealt, the same before and after its
+            // first row reaches the feed, so asking never says an attack started (PRO-023).
+            loadHint={serverShiftId || live.conn() ? loadHint : null}
+            resetKey={sessionStartedAt === null ? null : `${trainingIdRef.current}:${live.deals}`}
           />
         )}
 
@@ -2016,7 +1865,7 @@ export default function DashboardPage() {
                 )}
               >
                 <option value="all">All</option>
-                {filterOptions.mitres.sort().map(t => (
+                {filterOptions.mitres.map(t => (
                   <option key={t} value={t}>{mitreLabel(t)}</option>
                 ))}
               </select>
@@ -2033,7 +1882,7 @@ export default function DashboardPage() {
 
           <SiemStats
             events={live.events}
-            avgCatchMs={live.avgCatchMs}
+            avgCatchMs={avgCatchMs}
           />
 
           {/* The actual feed - pure investigation surface. No alert queue, no
@@ -2041,6 +1890,8 @@ export default function DashboardPage() {
               conclusion, and states it once in the Incident Report, where it's
               actually graded. */}
           <IocTruthContext.Provider value={iocTruth}>
+          <IntelLookupContext.Provider value={sessionStartedAt !== null ? intelLookup : null}>
+          <ItVerifyContext.Provider value={sessionStartedAt !== null ? itVerify : null}>
           <NativeLogProvider value={nativeRender}>
           <EventFeed
             events={live.events}
@@ -2050,8 +1901,9 @@ export default function DashboardPage() {
             userFilter={userFilter}
             hostFilter={hostFilter}
             ipFilter={ipFilter}
-            mitreFilter={mitreFilter}
-            search={search}
+            // The MITRE pick filters as a `mitre:` token, which matches only rows that show the technique.
+            mitreFilter="all"
+            search={withMitreToken(search, mitreFilter)}
             onXp={live.addXp}
             onRowOpened={live.recordEventOpened}
             // The empty-feed line names the control the student actually sees: "Start" before
@@ -2064,6 +1916,8 @@ export default function DashboardPage() {
                 : "The feed is paused. Press Resume to continue your shift."}
           />
           </NativeLogProvider>
+          </ItVerifyContext.Provider>
+          </IntelLookupContext.Provider>
           </IocTruthContext.Provider>
         </Card>
           </div>
@@ -2073,104 +1927,73 @@ export default function DashboardPage() {
 
 
       {/* ── Incident Report Modal ───────────────────────────────────── */}
-      {showReportModal && reportEvidence && (() => {
-        const { realIndicators, evidenceText, storyTitle, storyMitre, decoysSeen } = reportEvidence;
+      {showReportModal && (() => {
+        const draftKey = `${trainingIdRef.current}:${live.deals}`;
         return (
           <IncidentReportModal
             companyName={selectedCompany.name}
             companyId={selectedCompanyId}
-            incidentId={live.activeIncident?.id ?? "none"}
-            realIndicators={realIndicators}
-            evidenceText={evidenceText}
-            attackTitle={storyTitle}
-            attackMitreTechniques={storyMitre}
+            incidentId={draftKey}
             decoys={decoysSeen}
-            // Response-time coaching data. Prefer the recorded response time; if
-            // the report is filed before an explicit catch, fall back to the
-            // current elapsed clock (seconds → ms). Coaching only - not graded.
-            responseMs={live.lastResponseMs ?? (live.attackTimerSeconds != null ? live.attackTimerSeconds * 1000 : null)}
-            responseTargetSeconds={live.responseTargetSeconds}
-            // QA-DASH-15: a pass only closes something when an incident is open and
-            // not yet credited; otherwise the modal says so instead of "unlocked".
-            creditsIncident={!!live.activeIncident && !countedIncidentIdsRef.current.has(live.activeIncident.id)}
-            incidentContext={live.incidentContext}
+            // Response-time coaching, measured by the server from the attack's first row to the passing report.
+            responseMs={lastResponseMs}
+            responseTargetSeconds={RESPONSE_TARGET_SECONDS}
+            // Stage B2: the report names only its training and the clock; the server finds the incident on screen.
+            submitContext={() => {
+              const c = live.conn();
+              return c ? { shiftId: c.id, token: c.token, elapsed: Math.floor(live.elapsed()), opened: live.openedMap(), clock: live.clock() } : null;
+            }}
             shiftId={serverShiftId}
             onClose={closeReport}
-            onReconstructChain={live.lastAttackChain ? () => setShowChainBoard(true) : undefined}
-            draft={reportDraftRef.current?.key === `${trainingIdRef.current}:${live.activeIncident?.id ?? "none"}` ? reportDraftRef.current.draft : null}
-            onDraftChange={(d) => {
-              const key = `${trainingIdRef.current}:${live.activeIncident?.id ?? "none"}`;
-              reportDraftRef.current = d ? { key, draft: d } : null;
-            }}
-            onGraded={(res) => {
-              const ctx = live.incidentContext() as { incidentKey?: string; injectedAt?: number; firstOpenedAt?: number | null } | null;
+            onReconstructChain={attackChain ? () => setShowChainBoard(true) : undefined}
+            draft={reportDraftRef.current?.key === draftKey ? reportDraftRef.current.draft : null}
+            onDraftChange={(d) => { reportDraftRef.current = d ? { key: draftKey, draft: d } : null; }}
+            onGraded={(res: IncidentReportResponse) => {
+              if (res.token) live.setToken(res.token);
               gradedRef.current.push({
-                incidentId: ctx?.incidentKey ?? live.activeIncident?.id ?? `no-incident-${gradedRef.current.length}`,
-                title: ctx ? storyTitle || "Incident" : "Report with no attack in the feed",
+                incidentId: `deal-${live.deals}`,
+                title: `Incident ${live.deals}`,
                 score: res.score, passed: res.passed, subScores: res.subScores,
-                injectedAt: ctx?.injectedAt ?? null, firstOpenedAt: ctx?.firstOpenedAt ?? null, at: Date.now(),
+                injectedAt: res.injectedAt ?? null, firstOpenedAt: res.firstOpenedAt ?? null, at: Date.now(),
               });
+              if (res.passed) {
+                if (res.decoys) setDecoysSeen(res.decoys);
+                if (res.responseMs != null) setLastResponseMs(res.responseMs);
+              }
             }}
-            onPassed={async (score: number) => {
+            onPassed={async (res: IncidentReportResponse) => {
               // Report filed - clear the EDR "don't forget" reminder.
               try { lsRemove("soc_edr_investigated"); } catch { /* ignore */ }
               setEdrInvestigated(false);
-
-              // Dedup: count each incident exactly once. The modal's submit stays
-              // interactive after a pass, so a re-submitted passing report must not
-              // double-count toward auto-advance, re-award XP, or re-arm an attack.
-              const incidentId = live.activeIncident?.id ?? null;
-              // No active incident to attribute the catch to (e.g. the report modal
-              // was left open until this incident rolled out and none is live) -
-              // nothing to reward, count, or re-arm. Guards a stale re-submit from
-              // re-awarding XP when the dedup key (incident.id) is absent.
-              if (!incidentId) return;
-              // Only now is there something the pass actually closes (QA-DASH-15).
               setReportPassed(true);
-              if (countedIncidentIdsRef.current.has(incidentId)) return;
-              countedIncidentIdsRef.current.add(incidentId);
-
-              // A passing report IS the catch - register it for real. Without
-              // this, markCaught() was never called from anywhere: the SLA
-              // never cleared on a correct report, avgCatchMs/attacksCaughtCount
-              // stayed permanently empty, and the miss-timer would still fire
-              // later and count a genuinely-caught attack as missed.
-              const caughtIds = live.activeIncident?.eventIds ?? [];
-              if (caughtIds.length > 0) live.markCaught(caughtIds[0]);
-
-              // Reward the catch with SESSION XP proportional to the report score
-              // so the XP chip moves on every good report (was: 0 until the mission
-              // bonus at advance). Session-scoped via live.addXp - per PM audit F3 /
-              // migration 0035 the dashboard's XP never touches rank/profiles.xp.
-              live.addXp(Math.max(25, Math.round(score * 1.5)));
-
-              // Auto-advance rule: only a real incident counts. Record this catch's
-              // time, keep only those inside the rolling window, and if the student
-              // has now caught ADVANCE_CATCHES in this training, secure the
-              // company automatically and stop.
-              // F8: the rule is simply ADVANCE_CATCHES passing reports in this training (the training is
-              // already capped at 30 minutes; a wall-clock window counted report-writing pauses against it).
-              if (incidentId) {
-                caughtTimesRef.current = [...caughtTimesRef.current, Date.now()];
-                setCaughtInWindow(caughtTimesRef.current.length);
-                if (caughtTimesRef.current.length >= ADVANCE_CATCHES && !clearedCompanies.includes(selectedCompanyId)) {
-                  // F1: the company is secured when the analyst CLOSES this report, so the grade is read first
-                  // and the windows follow one at a time (Mission Complete, then the training report), never stacked.
-                  advancePendingRef.current = true;
-                  return; // advancing - don't arm another attack for this (now secured) company
-                }
+              // GRADE-015: only a catch the server credited counts (a pass that matched no incident on screen, or a
+              // repeat on an incident already closed, adds nothing). One count per deal.
+              const deal = live.deals;
+              if (!res.credited || creditedDealsRef.current.has(deal)) return;
+              creditedDealsRef.current.add(deal);
+              if (Array.isArray(res.chain) && res.chain.length) setAttackChain(res.chain as WireRow[]);
+              if (res.responseMs != null) {
+                catchMsRef.current.push(res.responseMs);
+                setAvgCatchMs(Math.round(catchMsRef.current.reduce((a, b) => a + b, 0) / catchMsRef.current.length));
+              }
+              // Session XP for the catch (the dashboard's rule; the training report's XP is the server's).
+              live.addXp(Math.max(25, Math.round(res.score * 1.5)));
+              caughtTimesRef.current = [...caughtTimesRef.current, Date.now()];
+              setCaughtInWindow(caughtTimesRef.current.length);
+              // The server secured the company on this catch: closing this report secures it here (F1, one window
+              // at a time: the grade first, then Mission Complete, then the training report).
+              // PRO-024: also when the company was secured before: the server counted the mission bonus, so the
+              // training ends here as secured (header XP and the training report agree, no "file your report").
+              if (res.secured) {
+                advancePendingRef.current = true;
+                return;
               }
               // The 30 minutes are up: no next attack, closing the report ends the training.
               if (timeUpRef.current) return;
-              // ONE incident at a time: only now - with the current one reported -
-              // do we arm the NEXT attack, and only once per incident. It lands
-              // after a short breather so the student is never juggling two.
+              // ONE incident at a time: only now, with the current one reported, is the next attack dealt.
               if (!armedNextRef.current) {
                 armedNextRef.current = true;
-                const nextStory = await dealNextStory();
-                setSessionStory(nextStory);
-                setInjectedStories(prev => [...prev, nextStory]);
-                live.startStory(nextStory, 120_000 + Math.floor(Math.random() * 60_000)); // 2-3 min
+                await dealNext();
               }
             }}
           />
@@ -2178,10 +2001,11 @@ export default function DashboardPage() {
       })()}
 
       {/* ── Attack Chain Board (LO-3 / Upgrade 5) ───────────────────── */}
-      {/* F6: opt-in from the passed report ("Reconstruct the attack chain"), never popped over the grade. */}
-      {showChainBoard && live.lastAttackChain && (
+      {/* F6: opt-in from the passed report ("Reconstruct the attack chain"), never popped over the grade.
+          Its rows come from the grader after the pass (the page never knew which rows were the attack). */}
+      {showChainBoard && attackChain && (
         <AttackChainBoard
-          events={live.lastAttackChain}
+          events={attackChain}
           onClose={() => setShowChainBoard(false)}
           onXpAward={handleXpAward}
         />

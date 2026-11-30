@@ -98,10 +98,13 @@ const EMAIL_RE = /([a-z0-9._%+-]+)@([a-z0-9.-]+\.[a-z]{2,})/gi;
   // (b) Regression guard — every ts-stamping site in the feed hook must route
   //     through withRebasedTime, or a pooled event's inner raw timestamps stay
   //     pinned to the May-2026 template date (the ~153-day drift the audit found).
-  const hookSrc = readFileSync(path.join(ROOT, "src/app/(app)/dashboard/useLiveEvents.ts"), "utf8");
-  const naive = hookSrc.match(/\{\s*\.\.\.\w+,\s*ts:\s*new Date\([^)]*\)\.toISOString\(\)/g) || [];
-  if (naive.length) err("TIMESTAMP_COHERENCE",
-    `useLiveEvents.ts stamps ts without withRebasedTime (${naive.length} site(s)) — inner raw timestamps will drift: ${naive[0].slice(0, 56)}…`);
+  // Stage B2: the feed is built on the server (shiftTimeline.ts) and moved to wall time when sent (feedWire.ts).
+  for (const f of ["src/app/(app)/dashboard/useLiveEvents.ts", "src/lib/dashboard/shiftTimeline.ts", "src/lib/dashboard/feedWire.ts"]) {
+    const hookSrc = readFileSync(path.join(ROOT, f), "utf8");
+    const naive = hookSrc.match(/\{\s*\.\.\.\w+,\s*ts:\s*new Date\([^)]*\)\.toISOString\(\)/g) || [];
+    if (naive.length) err("TIMESTAMP_COHERENCE",
+      `${f} stamps ts without withRebasedTime (${naive.length} site(s)) — inner raw timestamps will drift: ${naive[0].slice(0, 56)}…`);
+  }
 
   const withTs = [...BENIGN_EVENTS, ...ATTACK_STORIES.flatMap(s => s.events ?? [])]
     .filter(e => e?.raw && collectStrings(e.raw, []).some(isTimestampString)).length;

@@ -133,14 +133,14 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     id: "rs_gcp_002", ts: "2026-05-10T02:19:00.000Z",
     source: "cloud_gcp", event_type: "cloud_api_call", severity: "informational",
     vendor: "GCP Cloud Audit Logs", user_email: undefined, src_ip: undefined,
-    description: "The data-pipeline-sa service account wrote the nightly aggregate to the rocketstack-prod-datalake bucket from inside Google Cloud",
+    description: "The data-pipeline-sa service account wrote the scheduled aggregate to the rocketstack-prod-datalake bucket from inside Google Cloud",
     raw: { "gcp.project.id": "rocketstack-data-prod", "gcp.audit.log_name": "projects/rocketstack-data-prod/logs/cloudaudit.googleapis.com%2Fdata_access", "gcp.audit.service_name": "storage.googleapis.com", "gcp.audit.method_name": "storage.objects.create", "gcp.audit.resource_name": "projects/_/buckets/rocketstack-prod-datalake/objects/aggregates/2026-05-09/summary.parquet", "gcp.audit.resource_type": "gcs_bucket", "gcp.audit.authentication_info.principal_email": "data-pipeline-sa@rocketstack-data-prod.iam.gserviceaccount.com", "gcp.audit.request_metadata.caller_ip": "gce-internal-ip", "gcp.audit.request_metadata.caller_supplied_user_agent": "Apache_Beam_SDK_for_Java/2.56.0 (gzip),gzip(gfe)", "gcp.audit.authorization_info.permission": "storage.objects.create", "gcp.audit.authorization_info.granted": "true", "gcp.audit.severity": "INFO", "action_result": "allowed" }
   },
   {
     id: "rs_gcp_003", ts: "2026-05-10T02:01:00.000Z",
     source: "cloud_gcp", event_type: "cloud_api_call", severity: "informational",
     vendor: "GCP Cloud Audit Logs", user_email: undefined, src_ip: undefined,
-    description: "The data-pipeline-sa service account read the prod-warehouse-dsn secret at the start of its nightly run, from inside Google Cloud",
+    description: "The data-pipeline-sa service account read the prod-warehouse-dsn secret at the start of its scheduled run, from inside Google Cloud",
     raw: { "gcp.project.id": "rocketstack-data-prod", "gcp.audit.log_name": "projects/rocketstack-data-prod/logs/cloudaudit.googleapis.com%2Fdata_access", "gcp.audit.service_name": "secretmanager.googleapis.com", "gcp.audit.method_name": "google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion", "gcp.audit.resource_name": "projects/rocketstack-data-prod/secrets/prod-warehouse-dsn/versions/latest", "gcp.audit.resource_type": "audited_resource", "gcp.audit.authentication_info.principal_email": "data-pipeline-sa@rocketstack-data-prod.iam.gserviceaccount.com", "gcp.audit.request_metadata.caller_ip": "gce-internal-ip", "gcp.audit.request_metadata.caller_supplied_user_agent": "grpc-java-netty/1.64.0,gzip(gfe)", "gcp.audit.authorization_info.permission": "secretmanager.versions.access", "gcp.audit.authorization_info.granted": "true", "gcp.audit.severity": "INFO", "action_result": "allowed" }
   },
   {
@@ -384,7 +384,7 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     hostname: "macbook-ops-03",
     description: "ops-admin added d.kim to Production-Deployers group in Okta",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: Change ticket CHG-RS-190 opened by Engineering Lead (Tom B.) on 2026-05-09. d.kim was promoted to Senior Engineer and requires Production-Deployers group membership for release pipelines. Approved by CTO and documented in the access review.",
+    it_verify_message: "IT confirmed: Change ticket CHG-RS-190 opened by Engineering Lead (Tom B.) yesterday. d.kim was promoted to Senior Engineer and requires Production-Deployers group membership for release pipelines. Approved by CTO and documented in the access review.",
     raw: {
       "okta.eventType": "group.user_membership.add", "okta.target.displayName": "Production-Deployers",
       "okta.actor.alternateId": "ops-admin@rocketstack.io", "okta.target.alternateId": "d.kim@rocketstack.io",
@@ -395,12 +395,11 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     id: "rs_itv_002", ts: "2026-05-10T13:45:00.000Z",
     source: "okta", event_type: "privilege_escalation", severity: "high",
     vendor: "Okta", user_email: "m.nguyen@rocketstack.io",
-    hostname: "LAP-DEV-12",
     expected_verdict: "fp", is_detection: true,
     description: "it.ops granted m.nguyen the Okta Application Administrator role",
     fp_explanation: "An admin role landing on a developer's account is exactly what a privilege-grant rule should surface. The record and the IT call resolve it: the grant was made by it.ops (not self-assigned), the role is Application Administrator rather than Super Admin, and change CHG-RS-2291 approves it for five days so m.nguyen can move the GitHub and Datadog apps to the new SSO configuration. An approved, scoped, time-boxed grant is benign; a self-grant of Super Admin with no ticket would be escalated.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: change CHG-RS-2291, approved by the Head of IT, gives m.nguyen the Okta Application Administrator role for five days to migrate the GitHub and Datadog apps to the new SSO configuration. it.ops made the grant and removal is scheduled for 15 May.",
+    it_verify_message: "IT confirmed: change CHG-RS-2291, approved by the Head of IT, gives m.nguyen the Okta Application Administrator role for five days to migrate the GitHub and Datadog apps to the new SSO configuration. it.ops made the grant and removal is scheduled for the end of the five days.",
     raw: {
       "okta.eventType": "user.account.privilege.grant", "okta.target.alternateId": "m.nguyen@rocketstack.io",
       "okta.target.type": "User",
@@ -512,7 +511,7 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
     vendor: "AWS CloudTrail", user_email: "svc-dataops@rocketstack.io", src_ip: "10.0.1.90",
     hostname: "svc-dataops",
-    description: "svc-dataops copied 12.3 GB from the prod-data bucket to the backup-rocketstack-dr bucket - scheduled nightly sync",
+    description: "svc-dataops copied 12.3 GB from the prod-data bucket to the backup-rocketstack-dr bucket - scheduled DR sync",
     raw: {
       "aws.cloudtrail.eventSource": "s3.amazonaws.com", "aws.cloudtrail.eventName": "CopyObject",
       "aws.cloudtrail.awsRegion": "us-east-1", "aws.cloudtrail.request_parameters.source_bucket": "prod-data",
@@ -591,14 +590,14 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     source: "gws", event_type: "account_modify", severity: "low",
     vendor: "Google Workspace Audit", user_email: "s.kim@rocketstack.io", src_ip: "198.51.100.220",
     user_title: "Product Manager",
-    description: "s.kim created Gmail rule forwarding to s.kim.personal@gmail.com - parental leave",
+    description: "s.kim created a Gmail filter forwarding customer-escalation mail to the product-team@rocketstack.io group - parental leave cover",
     expected_verdict: "fp",
-    fp_explanation: "HR approved personal forwarding for s.kim's 3-month parental leave (ticket HR-2026-117). Common during leave periods.",
+    fp_explanation: "A new forwarding filter is worth a look, because a forward is how a mailbox takeover quietly collects mail. The record answers it: the filter only matches customer-escalation mail, the destination is product-team@rocketstack.io, RocketStack's own Google group, it was created from the office network, and HR ticket HR-2026-117 covers s.kim's parental leave. An internal, narrow, ticketed forward is benign. A forward to a personal or outside address would not be closed this way: customer data leaving the tenant is a policy violation for compliance even with HR's approval.",
     raw: {
       "gws.eventName": "CREATE_GMAIL_FILTER", "gws.actorEmail": "s.kim@rocketstack.io",
-      "gws.filter.criteria": "to:s.kim@rocketstack.io",
+      "gws.filter.criteria": "to:s.kim@rocketstack.io subject:(escalation)",
       "gws.filter.action": "FORWARD",
-      "gws.filter.forwardTo": "s.kim.personal@gmail.com",
+      "gws.filter.forwardTo": "product-team@rocketstack.io",
       "gws.ipAddress": "198.51.100.220",
       "action_result": "allowed" }
   },
@@ -609,10 +608,10 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     user_title: "Security Engineer",
     mitre_technique: "T1114.003", mitre_tactic: "Collection",
     expected_verdict: "fp", is_detection: true,
-    description: "p.watts created a Gmail filter forwarding matching inbound mail to an external tutanota.com address at 23:52",
-    fp_explanation: "A late-night Gmail filter forwarding mail to an external address from a hosting-provider IP is the shape of mailbox takeover, and the detection is right to fire. The filter itself is narrow, though: it only matches messages tagged [DETECTION-TEST], and p.watts is a Security Engineer. IT confirms ticket SEC-RS-118, the scheduled after-hours test of the mail-forwarding detection, run through the security team's lab VPN exit in Amsterdam (198.51.100.148) to a test mailbox the team owns. Close it against the ticket; an all-mail forward with no ticket would be an incident.",
+    description: "p.watts created a Gmail filter forwarding matching inbound mail to an external tutanota.com address",
+    fp_explanation: "A Gmail filter forwarding mail to an external address from a hosting-provider IP is the shape of mailbox takeover, and the detection is right to fire. The filter itself is narrow, though: it only matches messages tagged [DETECTION-TEST], and p.watts is a Security Engineer. IT confirms ticket SEC-RS-118, the scheduled test of the mail-forwarding detection, run through the security team's lab VPN exit in Amsterdam (198.51.100.148) to a test mailbox the team owns. Close it against the ticket; an all-mail forward with no ticket would be an incident.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: ticket SEC-RS-118 is the security team's scheduled after-hours test of the Gmail forwarding detection. p.watts ran it through the team's lab VPN exit in Amsterdam, the filter only matches [DETECTION-TEST] messages, and rs-detection-canary@tutanota.com is a test mailbox the team owns.",
+    it_verify_message: "IT confirmed: ticket SEC-RS-118 is the security team's scheduled test of the Gmail forwarding detection. p.watts ran it through the team's lab VPN exit in Amsterdam, the filter only matches [DETECTION-TEST] messages, and rs-detection-canary@tutanota.com is a test mailbox the team owns.",
     raw: {
       "gws.eventName": "CREATE_GMAIL_FILTER", "gws.actorEmail": "p.watts@rocketstack.io",
       "gws.filter.criteria": "to:p.watts@rocketstack.io subject:[DETECTION-TEST]",
@@ -1328,11 +1327,13 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "mc_fw_003", ts: "2026-05-10T09:30:00.000Z",
-    source: "firewall", event_type: "net_connection", severity: "medium",
-    vendor: "Check Point NGFW", src_ip: "192.168.10.88", dst_ip: "198.51.100.158", dst_port: 4444,
-    protocol: "tcp",
-    description: "Outbound TCP connection from WS-ICU-088 to 198.51.100.158:4444 - non-standard port, blocked",
-    raw: { "action": "Drop", "layer_name": "Application & URL Filtering", "service_id": "Unknown", "action_result": "blocked", "destination.geo.country_name": "Russia" }
+    // NOISE-003: was a blocked 4444 beacon to a Russian address, an infected-host lead taught as noise. A
+    // workstation with a hard-coded public resolver is dropped by the DNS policy every day for harmless reasons.
+    source: "firewall", event_type: "net_connection", severity: "low",
+    vendor: "Check Point NGFW", src_ip: "192.168.10.88", dst_ip: "8.8.8.8", dst_port: 53,
+    protocol: "udp",
+    description: "WS-ICU-088 sent a DNS query straight to 8.8.8.8 - dropped, only the internal resolvers may query the internet",
+    raw: { "action": "Drop", "layer_name": "Network", "rule_name": "Block external DNS", "service_id": "domain-udp", "action_result": "blocked" }
   },
   {
     id: "mc_fw_004", ts: "2026-05-10T10:00:00.000Z",
@@ -1456,11 +1457,13 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "mc_o365_006", ts: "2026-05-10T12:00:00.000Z",
-    source: "o365", event_type: "sharepoint_access", severity: "medium",
+    source: "o365", event_type: "sharepoint_access", severity: "informational",
     vendor: "Microsoft 365 Unified Audit Log", user_email: "dr.vandijk@medcorehealth.org", src_ip: "192.168.10.22",
     user_title: "Cardiologist",
-    description: "dr.vandijk accessed Salaries_2026.xlsx on SharePoint /sites/admin/HR",
-    raw: { "data.office365.Operation": "FileAccessed", "data.office365.SiteUrl": "/sites/admin/HR", "data.office365.ItemName": "Salaries_2026.xlsx", "data.office365.UserAgent": "Microsoft Office/16.0", "action_result": "allowed" }
+    // NOISE-004: was a cardiologist opening the HR salaries workbook. The noise deck re-issues SharePoint opens for
+    // other staff, so this row holds a document any clinician opens: the hospital-wide hygiene protocol.
+    description: "dr.vandijk opened Hand_Hygiene_Protocol_v4.pdf on SharePoint /sites/Quality",
+    raw: { "data.office365.Operation": "FileAccessed", "data.office365.SiteUrl": "/sites/Quality", "data.office365.ItemName": "Hand_Hygiene_Protocol_v4.pdf", "data.office365.UserAgent": "Microsoft Office/16.0", "action_result": "allowed" }
   },
 
   // ════════════════════════════════════════════════════════════════
@@ -1533,16 +1536,17 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     source: "cloud_azure", event_type: "cloud_api_call", severity: "medium",
     vendor: "Azure Activity Log", user_email: undefined, src_ip: undefined,
     expected_verdict: "fp",
-    fp_explanation: "The MedCore nightly backup job (Azure Backup / Recovery Services vault) copies a full snapshot of patient records to the DR storage account. The 8 GB transfer at 10:30 is the tail end of the overnight backup window. The managed identity (id-medcore-backup) only has blob read + DR-account write. This is scheduled infrastructure, not exfiltration.",
+    fp_explanation: "The MedCore scheduled backup job (Azure Backup / Recovery Services vault) copies a snapshot of patient records to the DR storage account several times a day. The 8 GB transfer is one of those scheduled copies. The managed identity (id-medcore-backup) only has blob read + DR-account write. This is scheduled infrastructure, not exfiltration.",
     description: "id-medcore-backup copied 8GB patient snapshot to the DR storage account",
     raw: { "azure.activitylogs.operationName": "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/WRITE", "azure.activitylogs.event_category": "DataPlane", "azure.activitylogs.resultType": "Success", "azure.activitylogs.identity.claims_initiated_by_user.name": "id-medcore-backup", "azure.resource.group": "rg-medcore-dr", "azure.resource.provider": "MICROSOFT.STORAGE", "azure.resource.name": "stmedcoredreuw", "azure.bytes_transferred": "8589934592", "event.outcome": "success" }
   },
   {
     id: "mc_fp_003", ts: "2026-05-10T14:45:00.000Z",
     source: "edr", event_type: "process_create", severity: "medium",
-    vendor: "SentinelOne", hostname: "WS-MED-045", user_email: "admin.vandenberg@medcorehealth.org",
-    src_ip: "192.168.10.45", expected_verdict: "fp",
-    fp_explanation: "IT admin ran a PowerShell script to bulk-reset passwords for 30 nurse accounts ahead of a compliance audit. The script uses Set-ADAccountPassword in a loop - this matches 'password brute-force preparation' heuristics but is fully authorised (change CHG-MC-441). The admin account is a Tier-1 admin with MFA, running from the IT jump server.",
+    // Ran on a clinician's desk (WS-MED-045, a story victim host) while the explanation named the IT jump server.
+    vendor: "SentinelOne", hostname: "WS-MED-IT-02", user_email: "admin.vandenberg@medcorehealth.org",
+    src_ip: "192.168.10.102", expected_verdict: "fp",
+    fp_explanation: "IT admin ran a PowerShell script to bulk-reset passwords for 30 nurse accounts ahead of a compliance audit. The script uses Set-ADAccountPassword in a loop - this matches 'password brute-force preparation' heuristics but is fully authorised (change CHG-MC-441). The admin account is a Tier-1 admin with MFA, running from IT's own admin workstation WS-MED-IT-02.",
     description: "admin.vandenberg bulk AD password reset (compliance audit prep)",
     process: { name: "powershell.exe", pid: 6700, parent_name: "explorer.exe", parent_pid: 5900, user: "admin.vandenberg", cmdline: "powershell.exe -File C:\\IT\\scripts\\Reset-NursePasswords.ps1 -OU 'OU=Nurses,DC=medcore,DC=nl'" },
     raw: { "s1.eventType": "Process Creation", "s1.detection.classification_source": "Engine", "process.code_signature.exists": true, "process.code_signature.trusted": true, "action_result": "allowed" }
@@ -1572,7 +1576,7 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     expected_verdict: "fp", is_detection: true,
     fp_explanation: "A service account joining Domain Admins is one of the strongest privilege-escalation signals in Active Directory, and it should always be checked. IT confirms change CHG-MC-0412: the laboratory information system upgrade needs svc-labsystem in Domain Admins for the installer's schema and GPO steps during today's maintenance window, approved by the CAB, with removal scheduled when the window closes. An approved, time-boxed change made by the named administrator is benign; the same 4728 with no ticket would be escalated.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: change CHG-MC-0412, approved by the change advisory board, adds svc-labsystem to Domain Admins for the laboratory information system upgrade during today's 11:00 to 15:00 maintenance window. admin.vandenberg is the engineer on the change and removal is scheduled at 15:00.",
+    it_verify_message: "IT confirmed: change CHG-MC-0412, approved by the change advisory board, adds svc-labsystem to Domain Admins for the laboratory information system upgrade during today's maintenance window, which is open now. admin.vandenberg is the engineer on the change and removal is scheduled for when the window closes.",
     raw: {
       "winlog.event_id": "4728",
       "winlog.event_data.SubjectUserName": "admin.vandenberg",
@@ -1701,7 +1705,7 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     source: "edr", event_type: "process_create", severity: "informational",
     vendor: "SentinelOne", hostname: "SRV-MED-NAS01", user_email: "svc-backup@medcorehealth.org",
     src_ip: "10.50.1.10",
-    description: "svc-backup copied 47 GB of clinical records to NAS-BACKUP-01 - scheduled nightly archive",
+    description: "svc-backup copied 47 GB of clinical records to NAS-BACKUP-01 - scheduled incremental archive",
     process: { name: "robocopy.exe", pid: 2200, parent_name: "svchost.exe", parent_pid: 2100,
                user: "svc-backup", cmdline: "robocopy \\\\SRV-MED-EHR01\\records \\\\NAS-BACKUP-01\\ehr-archive /MIR /LOG:backup.log" },
     raw: {
@@ -1773,15 +1777,17 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
   {
     id: "mc_fwd_fp_01", ts: "2026-05-10T06:58:00.000Z",
     source: "o365", event_type: "account_modify", severity: "low",
-    vendor: "Microsoft 365 Unified Audit Log", user_email: "dr.dejong@medcorehealth.org", src_ip: "198.51.100.170",
+    vendor: "Microsoft 365 Unified Audit Log", user_email: "dr.dejong@medcorehealth.org", src_ip: "192.0.2.220",
     user_title: "Cardiologist",
-    description: "dr.dejong set up O365 mail forwarding to a personal Gmail address for maternity leave coverage",
+    // NOISE-009: was a forward of all mail to a personal Gmail address closed as benign. Patient mail leaving the
+    // tenant is a privacy breach (GDPR / NEN 7510) whoever approved it, so the cover forward stays inside MedCore.
+    description: "dr.dejong set her mailbox to forward to dr.vandijk, the cardiologist covering her maternity leave",
     expected_verdict: "fp",
-    fp_explanation: "HR and IT approved this forwarding rule for dr.dejong's 4-month maternity leave (ticket MC-HR-0388). External IP is her home address.",
+    fp_explanation: "A mailbox forward is worth a look, because forwarding is how a mailbox takeover quietly collects mail. The record answers it: the destination is dr.vandijk@medcorehealth.org, a MedCore cardiologist, a copy stays in dr.dejong's own mailbox, the change came from the hospital's own network, and HR ticket MC-HR-0388 names dr.vandijk as the cover for dr.dejong's maternity leave. An internal, ticketed cover forward is benign. A forward to a personal or outside address would not be closed this way: patient mail leaving the tenant is a privacy incident for the DPO even with a manager's approval.",
     raw: {
       "data.office365.Operation": "Set-Mailbox", "data.office365.UserId": "dr.dejong@medcorehealth.org",
-      "data.office365.Parameters": "ForwardingSmtpAddress=smtp:dr.dejong.personal@gmail.com; DeliverToMailboxAndForward=true",
-      "data.office365.ClientIP": "198.51.100.170",
+      "data.office365.Parameters": "ForwardingSmtpAddress=smtp:dr.vandijk@medcorehealth.org; DeliverToMailboxAndForward=true",
+      "data.office365.ClientIP": "192.0.2.220",
       "action_result": "allowed" }
   },
   {
@@ -1992,7 +1998,7 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
   {
     id: "mc_vpn_004", ts: "2026-05-10T16:05:00.000Z",
     source: "vpn", event_type: "vpn_login", severity: "informational",
-    vendor: "Cisco AnyConnect", user_email: "l.jansen@medcorehealth.org", src_ip: "198.51.100.191",
+    vendor: "Cisco AnyConnect", user_email: "l.jansen@medcorehealth.org", src_ip: "198.51.100.153",
     description: "l.jansen disconnected Cisco VPN after 8h 15m session",
     raw: { "cisco.asa.message_id": "113019", "cisco.asa.tunnel_group": "Physicians-Full",
            "cisco.asa.duration": "29700",
@@ -2222,7 +2228,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "firewall", event_type: "net_connection", severity: "informational",
     vendor: "Cisco Firepower", src_ip: "10.20.1.30", dst_ip: "52.28.41.8", dst_port: 443,
     protocol: "tcp",
-    description: "Nightly outbound HTTPS sync from SRV-GL-SAP01 to SAP cloud API - allowed",
+    description: "Scheduled outbound HTTPS sync from SRV-GL-SAP01 to SAP cloud API - allowed",
     raw: { "cisco.ftd.action": "Allow", "cisco.ftd.rule_name": "ERP-outbound", "cisco.ftd.application_protocol": "sap-cloud", "action_result": "allowed" }
   },
   {
@@ -2245,7 +2251,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     id: "gl_aws_101", ts: "2026-05-10T02:10:00.000Z",
     source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
     vendor: "AWS CloudTrail",
-    description: "AWS Backup assumed its service role for the nightly backup plan in eu-central-1",
+    description: "AWS Backup assumed its service role for the scheduled backup plan in eu-central-1",
     raw: { "aws.cloudtrail.eventSource": "sts.amazonaws.com", "aws.cloudtrail.eventName": "AssumeRole", "aws.cloudtrail.awsRegion": "eu-central-1", "aws.cloudtrail.userIdentity.type": "AWSService", "action_result": "allowed" }
   },
   {
@@ -2342,7 +2348,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     id: "gl_sx_006", ts: "2026-05-10T14:30:00.000Z",
     source: "edr", event_type: "process_create", severity: "informational",
     vendor: "Sophos Intercept X", hostname: "SRV-GL-WMS01", src_ip: "10.50.5.10",
-    description: "WMS scheduled nightly backup on SRV-GL-WMS01",
+    description: "WMS scheduled backup on SRV-GL-WMS01",
     process: { name: "robocopy.exe", pid: 6100, parent_name: "svchost.exe", parent_pid: 5900, user: "svc-backup", cmdline: "robocopy E:\\WMS\\data \\\\NAS-GL-01\\wms-backup /MIR /LOG:backup.log" },
     raw: { "sophos.event_type": "Process", "sophos.detection_name": "none", "action_result": "allowed" }
   },
@@ -2424,8 +2430,8 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "firewall", event_type: "net_connection", severity: "medium",
     vendor: "Cisco Firepower", src_ip: "10.50.5.10", dst_ip: "198.51.100.195", dst_port: 21,
     protocol: "tcp", expected_verdict: "fp",
-    fp_explanation: "SRV-GL-WMS01 connects to a logistics partner (DHL DE) via FTP every morning at 06:30 to exchange shipping manifests. The FTP session is to a whitelisted partner IP (DHL's EDI gateway) and was added to the firewall allowlist under change CHG-GL-120. The large upload is daily shipment data - expected for a logistics operator.",
-    description: "FTP connection from SRV-GL-WMS01 to DHL EDI gateway - daily shipping manifest transfer",
+    fp_explanation: "SRV-GL-WMS01 connects to a logistics partner (DHL DE) via FTP several times a day to exchange shipping manifests. The FTP session is to a whitelisted partner IP (DHL's EDI gateway) and was added to the firewall allowlist under change CHG-GL-120. The large upload is shipment data - expected for a logistics operator.",
+    description: "FTP connection from SRV-GL-WMS01 to DHL EDI gateway - scheduled shipping manifest transfer",
     raw: { "cisco.ftd.action": "Allow", "cisco.ftd.rule_name": "WMS-FTP-Partner", "cisco.ftd.application_protocol": "ftp", "cisco.ftd.initiator_bytes": "52428800", "action_result": "allowed" }
   },
   {
@@ -2443,8 +2449,8 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "ad", event_type: "auth_success", severity: "medium",
     vendor: "Windows Security", user_email: "dc-replication@globallogis.de",
     src_ip: "10.50.100.5", hostname: "DC-GL-FRA01", expected_verdict: "fp",
-    fp_explanation: "This is the nightly AD replication sync between GlobalLogis domain controllers in Frankfurt and Warsaw. The 22:00 logon is an automated DC replication account (Event ID 4624, logon type 3) - not a human login. Replication traffic between DCs is expected and should not be flagged as suspicious.",
-    description: "Active Directory replication logon from DC-GL-FRA01 to DC-GL-WAW01 - nightly domain sync",
+    fp_explanation: "This is the scheduled inter-site AD replication between GlobalLogis domain controllers in Frankfurt and Warsaw (the default site-link interval is 180 minutes, so it recurs through the day). The logon is an automated DC replication account (Event ID 4624, logon type 3) - not a human login. Replication traffic between DCs is expected and should not be flagged as suspicious.",
+    description: "Active Directory replication logon from DC-GL-FRA01 to DC-GL-WAW01 - scheduled inter-site sync",
     raw: { "winlog.event_id": "4624", "winlog.event_data.LogonType": "3", "winlog.event_data.ProcessName": "lsass.exe", "winlog.event_data.AuthenticationPackageName": "Kerberos", "action_result": "allowed" }
   },
 
@@ -2470,9 +2476,9 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     user_email: "svc-erp@globallogis.de",
     description: "svc-erp granted local admin rights on SRV-GL-ERP01",
     expected_verdict: "fp", is_detection: true,
-    fp_explanation: "A service account added to a server's local Administrators group is a privilege change that should always be verified. IT confirms change CHG-GL-2026-0331: the SAP kernel upgrade on SRV-GL-ERP01 needs svc-erp in local Administrators during tonight's maintenance window, it.admin.gl made the change, and removal is scheduled after the upgrade. An approved, time-boxed change by the named administrator is benign; the same 4732 with no ticket would be escalated.",
+    fp_explanation: "A service account added to a server's local Administrators group is a privilege change that should always be verified. IT confirms change CHG-GL-2026-0331: the SAP kernel upgrade on SRV-GL-ERP01 needs svc-erp in local Administrators during today's maintenance window, it.admin.gl made the change, and removal is scheduled after the upgrade. An approved, time-boxed change by the named administrator is benign; the same 4732 with no ticket would be escalated.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: change CHG-GL-2026-0331, approved by the change advisory board, adds svc-erp to the local Administrators group on SRV-GL-ERP01 for the SAP kernel upgrade in today's 12:30 to 16:00 maintenance window. it.admin.gl made the change and removes it when the upgrade is signed off.",
+    it_verify_message: "IT confirmed: change CHG-GL-2026-0331, approved by the change advisory board, adds svc-erp to the local Administrators group on SRV-GL-ERP01 for the SAP kernel upgrade in today's maintenance window, which is open now. it.admin.gl made the change and removes it when the upgrade is signed off.",
     // The full Security-log record (4732: TargetUserName is the group, the account added is MemberName /
     // MemberSid), the shape every other group change in the feed has.
     raw: winGroupMemberAdd({
@@ -2489,7 +2495,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     user_email: "it.admin.gl@globallogis.de",
     description: "it.admin.gl created new svc-logistics2 service account",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: Change CHG-GL-558 from the Infrastructure team. New service account required for the WMS 3.2 upgrade scheduled for 2026-05-12. Account creation pre-approved by IT Manager and documented in the software deployment plan.",
+    it_verify_message: "IT confirmed: Change CHG-GL-558 from the Infrastructure team. New service account required for the WMS 3.2 upgrade scheduled for later this week. Account creation pre-approved by IT Manager and documented in the software deployment plan.",
     raw: {
       "winlog.event_id": "4720", "winlog.event_data.TargetUserName": "GL\\svc-logistics2",
       "winlog.event_data.SubjectUserName": "GL\\it.admin.gl", "host.name": "DC-GL-FRA01",
@@ -2599,7 +2605,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "sysmon", event_type: "process_create", severity: "informational",
     vendor: "Microsoft Sysmon", hostname: "SRV-GL-SAP01", user_email: "svc-backup@globallogis.de",
     src_ip: "10.20.1.30",
-    description: "svc-backup copied 31 GB of SAP data to NAS-GL-ARCHIVE - scheduled nightly backup job",
+    description: "svc-backup copied 31 GB of SAP data to NAS-GL-ARCHIVE - scheduled incremental backup job",
     process: { name: "robocopy.exe", pid: 5900, parent_name: "svchost.exe", parent_pid: 5800,
                user: "GL\\svc-backup", cmdline: "robocopy E:\\SAP\\export \\\\NAS-GL-ARCHIVE\\sap-nightly /MIR /LOG:sap-backup.log" },
     raw: {
@@ -2609,14 +2615,16 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
   {
     id: "gl_copy_fp_01", ts: "2026-05-10T10:05:00.000Z",
     source: "sysmon", event_type: "process_create", severity: "low",
-    vendor: "Microsoft Sysmon", hostname: "WS-GL-ACC-07", user_email: "p.brandt@globallogis.de",
-    user_title: "Finance Controller",
-    src_ip: "10.20.2.107",
-    description: "p.brandt exported 41,000 SAP logistics records on WS-GL-ACC-07 for the year-end external audit",
+    // Was p.brandt on WS-GL-ACC-07, the finance seat a story victim lands on: in that shift the decoy export read as
+    // the incident. t.braun (Finance) runs the audit export from their own desk.
+    vendor: "Microsoft Sysmon", hostname: "WS-GL-ACC-04", user_email: "t.braun@globallogis.de",
+    user_title: "Finance",
+    src_ip: "10.20.2.104",
+    description: "t.braun exported 41,000 SAP logistics records on WS-GL-ACC-04 for the external audit",
     expected_verdict: "fp",
     fp_explanation: "CFO and DPO approved this export for the annual EY audit. Reference GL-AUDIT-2026-03. Data stays within the audit firm's secure portal.",
     process: { name: "sapgui.exe", pid: 6610, parent_name: "explorer.exe", parent_pid: 5900,
-               user: "GL\\p.brandt", cmdline: "sapgui /NWBC /B SE16 export=GL_CUSTOMERS_2025" },
+               user: "GL\\t.braun", cmdline: "sapgui /NWBC /B SE16 export=GL_CUSTOMERS_2025" },
     raw: {
       "winlog.event_id": "1",
       "action_result": "allowed" }
@@ -2659,12 +2667,12 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "o365", event_type: "account_modify", severity: "informational",
     vendor: "Microsoft 365 Unified Audit Log", user_email: "m.wagner@globallogis.de", src_ip: "10.20.2.55",
     user_title: "Logistics Coordinator",
-    description: "m.wagner created an Exchange rule forwarding dispatch alerts to a personal Outlook address - IT confirmed",
+    description: "m.wagner created an Exchange rule forwarding dispatch alerts to the dispatch-desk@globallogis.de shared mailbox - IT confirmed",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirms request INC-GL-7740: m.wagner asked to forward dispatch alerts to their personal Outlook address while on the night rota, approved by the logistics manager.",
+    it_verify_message: "IT confirms request INC-GL-7740: m.wagner asked to forward dispatch alerts to the dispatch-desk shared mailbox so the desk sees them while m.wagner is out on the warehouse floor, approved by the logistics manager.",
     raw: {
       "data.office365.Operation": "New-InboxRule", "data.office365.UserId": "m.wagner@globallogis.de",
-      "data.office365.Parameters": "ForwardTo=m.wagner@outlook.com; SubjectContainsWords=dispatch,urgent,delivery",
+      "data.office365.Parameters": "ForwardTo=dispatch-desk@globallogis.de; SubjectContainsWords=dispatch,urgent,delivery",
       "data.office365.ClientIP": "10.20.2.55", "action_result": "allowed" }
   },
   {
@@ -2672,12 +2680,12 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     source: "o365", event_type: "account_modify", severity: "low",
     vendor: "Microsoft 365 Unified Audit Log", user_email: "l.kowalski@globallogis.de", src_ip: "10.20.2.77",
     user_title: "SAP Admin",
-    description: "l.kowalski forwarded O365 mail to a personal Gmail address under an approved remote-work arrangement",
+    description: "l.kowalski set their mailbox to forward to the sap-basis-team@globallogis.de shared mailbox for sabbatical cover",
     expected_verdict: "fp",
-    fp_explanation: "IT and HR approved this forwarding for l.kowalski's approved remote work in Poland (GL-HR-2026-055). Reviewed by manager.",
+    fp_explanation: "A mailbox forward is worth a look, because forwarding is how a mailbox takeover quietly collects mail. The record answers it: the destination is sap-basis-team@globallogis.de, GlobalLogis's own SAP team mailbox, a copy stays in l.kowalski's mailbox, the change came from the office network, and HR ticket GL-HR-2026-055 covers l.kowalski's sabbatical. An internal, ticketed cover forward is benign. A forward to a personal or outside address would not be closed this way: company mail leaving the tenant is a policy violation for compliance even with a manager's approval.",
     raw: {
       "data.office365.Operation": "Set-Mailbox", "data.office365.UserId": "l.kowalski@globallogis.de",
-      "data.office365.Parameters": "ForwardingSmtpAddress=smtp:l.kowalski.pl@gmail.com; DeliverToMailboxAndForward=true",
+      "data.office365.Parameters": "ForwardingSmtpAddress=smtp:sap-basis-team@globallogis.de; DeliverToMailboxAndForward=true",
       "data.office365.ClientIP": "10.20.2.77",
       "action_result": "allowed" }
   },
@@ -2688,10 +2696,10 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
     user_title: "Security canary mailbox",
     mitre_technique: "T1114.003", mitre_tactic: "Collection",
     expected_verdict: "fp", is_detection: true,
-    description: "An inbox rule on the sec-canary.ops mailbox forwards keyword-matched mail to an external protonmail.com address at 23:04",
-    fp_explanation: "A late-night keyword forward to an external address from a foreign IP looks exactly like BEC collection, which is why the alert fires. The mailbox is sec-canary.ops, a security-owned canary account with synthetic mail, and IT confirms ticket SEC-GL-077: h.schneider's scheduled after-hours test of the forwarding detection, run through the test vendor's address in Bucharest. Close it against the ticket; the same rule on a real employee mailbox would be an incident.",
+    description: "An inbox rule on the sec-canary.ops mailbox forwards keyword-matched mail to an external protonmail.com address",
+    fp_explanation: "A keyword forward to an external address from a foreign IP looks exactly like BEC collection, which is why the alert fires. The mailbox is sec-canary.ops, a security-owned canary account with synthetic mail, and IT confirms ticket SEC-GL-077: h.schneider's scheduled test of the forwarding detection, run through the test vendor's address in Bucharest. Close it against the ticket; the same rule on a real employee mailbox would be an incident.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: ticket SEC-GL-077 is the scheduled after-hours test of the mail-forwarding detection, run by h.schneider (IT Engineer) on the canary mailbox sec-canary.ops. The forwarding target gl-canary-sink@protonmail.com and the source 198.51.100.196 are the test vendor's, as listed in the test plan.",
+    it_verify_message: "IT confirmed: ticket SEC-GL-077 is the scheduled test of the mail-forwarding detection, run by h.schneider (IT Engineer) on the canary mailbox sec-canary.ops. The forwarding target gl-canary-sink@protonmail.com and the source 198.51.100.196 are the test vendor's, as listed in the test plan.",
     raw: {
       "data.office365.Operation": "New-InboxRule", "data.office365.UserId": "sec-canary.ops@globallogis.de",
       "data.office365.Parameters": "ForwardTo=gl-canary-sink@protonmail.com; SubjectContainsWords=contract,customer,supplier",
@@ -2738,11 +2746,12 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "qb_okta_004", ts: "2026-05-10T11:00:00.000Z",
-    source: "okta", event_type: "auth_failure", severity: "medium",
-    vendor: "Okta", user_email: "m.huber@quantumbank.ch", src_ip: "198.51.100.197",
+    // Was 198.51.100.197 "unrecognized IP": the attacker address of QuantumBank's MFA-fatigue chain (qb chain-a).
+    source: "okta", event_type: "auth_failure", severity: "low",
+    vendor: "Okta", user_email: "m.huber@quantumbank.ch", src_ip: "198.51.100.240",
     user_title: "Compliance Officer",
-    description: "m.huber Okta MFA timed out (unrecognized IP)",
-    raw: { "okta.eventType": "user.authentication.auth_via_mfa", "okta.outcome.reason": "MFA_PUSH_TIMEOUT", "okta.debugContext.debugData.riskLevel": "MEDIUM", "action_result": "blocked" }
+    description: "m.huber Okta MFA push timed out at the Zurich office - the push went unanswered",
+    raw: { "okta.eventType": "user.authentication.auth_via_mfa", "okta.outcome.reason": "MFA_PUSH_TIMEOUT", "okta.debugContext.debugData.riskLevel": "LOW", "action_result": "blocked" }
   },
   // ── CyberArk PAM ─────────────────────────────────────────────────────────
   {
@@ -3009,8 +3018,8 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "okta", event_type: "auth_success", severity: "medium",
     vendor: "Okta", user_email: "cyberark.svc@quantumbank.ch", src_ip: "10.100.200.5",
     expected_verdict: "fp",
-    fp_explanation: "CyberArk PAM checks out privileged credentials on behalf of an authorised admin every day at 11:30 for routine maintenance. The Okta event is the PAM service authenticating to retrieve the vaulted credential - not a human login. The source IP (10.100.200.5) is the CyberArk appliance and is whitelisted in Okta's IP policy.",
-    description: "CyberArk PAM credential checkout at 11:30 (scheduled admin task)",
+    fp_explanation: "CyberArk PAM checks out privileged credentials on behalf of an authorised admin on a fixed schedule for routine maintenance. The Okta event is the PAM service authenticating to retrieve the vaulted credential - not a human login. The source IP (10.100.200.5) is the CyberArk appliance and is whitelisted in Okta's IP policy.",
+    description: "CyberArk PAM scheduled credential checkout (routine admin task)",
     raw: { "okta.eventType": "user.authentication.auth_via_mfa", "okta.actor.displayName": "CyberArk PAM Service", "okta.debugContext.debugData.factor": "OKTA_VERIFY_PUSH", "okta.debugContext.debugData.riskLevel": "LOW", "okta.client.geographicalContext.country": "Switzerland", "action_result": "allowed" }
   },
   {
@@ -3018,8 +3027,8 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "high",
     vendor: "AWS CloudTrail", user_email: undefined, src_ip: "10.100.200.10",
     expected_verdict: "fp",
-    fp_explanation: "QuantumBank runs end-of-day batch settlement jobs at 03:00 UTC. The job calls multiple high-privilege AWS APIs (IAM AssumeRole, KMS Decrypt, S3 PutObject) in rapid succession - this pattern looks like credential abuse but is a fully authorised settlement pipeline (role: qb-settlement-batch). The job runs every weekday and is catalogued in the Change Advisory Board.",
-    description: "The qb-settlement-batch job decrypted settlement data and wrote results to S3 at 03:15 - scheduled end-of-day process",
+    fp_explanation: "QuantumBank runs an intraday settlement batch after each clearing cycle through the business day. The job calls multiple high-privilege AWS APIs (IAM AssumeRole, KMS Decrypt, S3 PutObject) in rapid succession - this pattern looks like credential abuse but is a fully authorised settlement pipeline (role: qb-settlement-batch). The job runs every business day and is catalogued in the Change Advisory Board.",
+    description: "The qb-settlement-batch job decrypted settlement data and wrote results to S3 - scheduled intraday settlement run",
     raw: { "aws.cloudtrail.eventSource": "kms.amazonaws.com", "aws.cloudtrail.eventName": "Decrypt", "aws.cloudtrail.userIdentity.type": "AssumedRole", "aws.cloudtrail.user_identity.session_issuer.user_name": "qb-settlement-batch", "aws.cloudtrail.requestParameters.keyId": "arn:aws:kms:eu-central-2:208340629191:key/7c1e93a4-2b6f-4d8e-9a51-3f0c6e2d84b7", "aws.cloudtrail.requestParameters.encryptionAlgorithm": "SYMMETRIC_DEFAULT", "aws.cloudtrail.awsRegion": "eu-central-2", "action_result": "allowed" }
   },
 
@@ -3031,9 +3040,9 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     hostname: "WKS-QB-SEC01",
     description: "security-admin assigned Privileged Vault Admin role to h.weber",
     expected_verdict: "fp",
-    fp_explanation: "Access request AR-QB-0302 was approved by the CISO and Head of IT Risk for a time-limited DR rehearsal on 2026-05-10 only; the role is auto-revoked at 18:00 via CyberArk JIT policy. A confirmed, time-boxed, pre-approved privilege grant - not an attack.",
+    fp_explanation: "Access request AR-QB-0302 was approved by the CISO and Head of IT Risk for a time-limited DR rehearsal today only; the role is auto-revoked after eight hours by the CyberArk JIT policy. A confirmed, time-boxed, pre-approved privilege grant - not an attack.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: Access request AR-QB-0302 approved by CISO and Head of IT Risk. h.weber (Senior Security Engineer) promoted to Privileged Vault Admin for a time-limited DR rehearsal (2026-05-10 only). Role will be revoked automatically at 18:00 via CyberArk JIT policy.",
+    it_verify_message: "IT confirmed: Access request AR-QB-0302 approved by CISO and Head of IT Risk. h.weber (Senior Security Engineer) promoted to Privileged Vault Admin for a time-limited DR rehearsal (today only). Role will be revoked automatically after eight hours by the CyberArk JIT policy.",
     raw: {
       "okta.eventType": "user.account.privilege.grant", "okta.target.alternateId": "h.weber@quantumbank.ch",
       "okta.privilege.name": "CyberArk Privileged Vault Admin",
@@ -3081,7 +3090,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "okta", event_type: "auth_failure", severity: "low",
     vendor: "Okta", user_email: "r.keller@quantumbank.ch", src_ip: "10.100.1.33",
     hostname: "WKS-QB-033",
-    description: "r.keller failed Okta login on WKS-QB-012 - FIDO2 key not present on new laptop",
+    description: "r.keller failed Okta login on WKS-QB-033 - FIDO2 security key not presented",
     raw: { "okta.eventType": "user.session.start", "okta.outcome.result": "FAILURE",
            "okta.outcome.reason": "INVALID_CREDENTIALS", "okta.debugContext.debugData.factor": "FIDO2",
            "okta.debugContext.debugData.riskLevel": "LOW", "okta.device.managed": "false",
@@ -3166,7 +3175,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
     vendor: "AWS CloudTrail", user_email: "svc-backup@quantumbank.ch", src_ip: "10.100.1.5",
     hostname: "SRV-QB-BACKUP01",
-    description: "svc-backup copied 18 GB from core-banking-prod to the DR vault - CyberArk-approved nightly backup",
+    description: "svc-backup copied 18 GB from core-banking-prod to the DR vault - CyberArk-approved scheduled backup",
     raw: {
       "aws.cloudtrail.eventSource": "s3.amazonaws.com", "aws.cloudtrail.eventName": "CopyObject",
       "aws.cloudtrail.awsRegion": "eu-central-2",
@@ -3179,16 +3188,18 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
   {
     id: "qb_copy_fp_01", ts: "2026-05-10T10:45:00.000Z",
     source: "cloudtrail", event_type: "cloud_api_call", severity: "medium",
-    vendor: "AWS CloudTrail", user_email: "l.brunner@quantumbank.ch", src_ip: "10.100.1.20",
-    hostname: "WKS-QB-020",
-    description: "l.brunner exported 12 GB PCI audit dataset from S3 - quarterly regulator submission",
+    // Was l.brunner on WKS-QB-020, the IT seat a story victim lands on: in that shift the decoy export read as the
+    // incident. CloudTrail records no workstation, so the row names none.
+    vendor: "AWS CloudTrail", user_email: "m.huber@quantumbank.ch", src_ip: "10.100.1.230",
+    user_title: "Compliance Officer",
+    description: "m.huber exported 12 GB PCI audit dataset from S3 - quarterly regulator submission",
     expected_verdict: "fp",
-    fp_explanation: "CISO and Compliance approved this export for BaFin Q2 PCI-DSS audit (QB-COMPLIANCE-2026-Q2). CyberArk session recorded. Standard quarterly process.",
+    fp_explanation: "CISO and Compliance approved this export for the quarterly FINMA and PCI-DSS audit submission (QB-COMPLIANCE-2026-Q2). m.huber is the Compliance Officer who files it, the bucket is the audit-reports bucket, and the session went through CyberArk. Standard quarterly process.",
     raw: {
       "aws.cloudtrail.eventSource": "s3.amazonaws.com", "aws.cloudtrail.eventName": "GetObject",
       "aws.cloudtrail.awsRegion": "eu-central-2",
       "aws.cloudtrail.requestParameters.bucketName": "pci-audit-reports", "aws.cloudtrail.requestParameters.key": "regulator/2026-q2/pci-audit-dataset.zip",
-      "aws.cloudtrail.userIdentity.userName": "l.brunner",
+      "aws.cloudtrail.userIdentity.userName": "m.huber",
       "aws.cloudtrail.additionalEventData.bytesTransferredOut": "12884901888",
       "action_result": "allowed" }
   },
