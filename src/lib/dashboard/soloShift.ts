@@ -15,7 +15,7 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
-import { instantiateStory, pickSoloStory, storiesForCompany, type AttackStory } from "@/app/(app)/dashboard/attackStories";
+import { ATTACK_STORIES, instantiateStory, pickSoloStory, storiesForCompany, type AttackStory } from "@/app/(app)/dashboard/attackStories";
 import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "@/app/(app)/dashboard/feedPool";
 import { extractIndicators, isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
 import { decoyValues, resourceIndicators } from "./reportEvidence";
@@ -55,6 +55,17 @@ export interface ShiftStory extends StoryTruth {
   caughtAt: string | null;
   /** Reports graded for this story so far (MAX_REPORT_ATTEMPTS in reportRules.ts caps them). */
   attempts?: number;
+  // ── Stage B2: the server runs the feed. Times are elapsed ms of the shift's streamed (pause-aware) time. ──
+  /** The seed the story was instantiated with (never sent to the browser). */
+  storySeed?: string;
+  /** Elapsed ms when the story was dealt. */
+  dealAt?: number;
+  /** Elapsed ms when its first phase is armed. */
+  startAt?: number;
+  /** Elapsed ms of the passing report that caught it (catch time = caughtElapsed - the timeline's openAt). */
+  caughtElapsed?: number;
+  /** When the missed-attack debrief was served (recorded once). */
+  missedAt?: string;
 }
 
 export const isBuiltInCompany = (id: string) => COMPANY_PROFILES.some(c => c.id === id);
@@ -82,28 +93,59 @@ function asFed(story: AttackStory, companyId: string): AttackStory {
 }
 
 /**
- * Deal one story for a built-in company. `recent` is the learner's history, newest first (their recorded
- * incidents, then this shift's stories); `seed` makes the draw and the variation reproducible.
+ * The single-player stories that fit a built-in company at a level: its solo pool minus any story written
+ * about another vendor's artifacts (page.tsx stackedStory's lock rule). Deterministic, so kept per process.
  */
-export function dealBuiltInStory(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string): AttackStory {
-  const rnd = mulberry32(hashSeed(`${companyId}:${difficulty}:${seed}`));
+const fittingMemo = new Map<string, AttackStory[]>();
+export function soloCandidates(companyId: string, difficulty: SoloDifficulty): AttackStory[] {
+  const key = `${companyId}:${difficulty}`;
+  const hit = fittingMemo.get(key);
+  if (hit) return hit;
   const pool = companyFeedPool(SIM, companyId);
   const edr = feedCompanyProfile(companyId).architecture?.edr;
   const all = storiesForCompany(companyId, difficulty, true);
-  // The company rule (page.tsx stackedStory): no story written about another vendor's artifacts.
   const fitting = all.filter(st => {
     try { return storyHonoursLocks(instantiateStory(st, pool, edr, companyId, () => 0.5).events, companyId); }
     catch { return false; }
   });
-  const picked = pickSoloStory(fitting.length ? fitting : all, recent, rnd);
+  const out = fitting.length ? fitting : all;
+  fittingMemo.set(key, out);
+  return out;
+}
+
+/**
+ * Which story a built-in company deals. `recent` is the learner's history, newest first (their recorded
+ * incidents, then this shift's stories); `seed` makes the draw reproducible.
+ */
+export function pickBuiltInStoryId(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string): string {
+  const rnd = mulberry32(hashSeed(`${companyId}:${difficulty}:${seed}`));
+  return pickSoloStory(soloCandidates(companyId, difficulty), recent, rnd).id;
+}
+
+/**
+ * One story instantiated for a built-in company as the feed shows it, from its id and its own seed. The
+ * seed drives the variation layer too (attacker addresses, domains), so the same seed always renders the
+ * same indicators, in any order and any number of times in one process (GRADE-019).
+ */
+export function buildBuiltInStory(companyId: string, storyId: string, seed: string): AttackStory {
+  const picked = ATTACK_STORIES.find(s => s.id === storyId);
+  if (!picked) throw new Error(`unknown story ${storyId}`);
+  const rnd = mulberry32(hashSeed(`${companyId}:${storyId}:${seed}:instance`));
+  const pool = companyFeedPool(SIM, companyId);
+  const edr = feedCompanyProfile(companyId).architecture?.edr;
   return asFed(instantiateStory(picked, pool, edr, companyId, rnd, { seed }), companyId);
 }
 
+/** Deal one story for a built-in company: the pick and its instance, both from the seed. */
+export function dealBuiltInStory(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string): AttackStory {
+  return buildBuiltInStory(companyId, pickBuiltInStoryId(companyId, difficulty, recent, seed), seed);
+}
+
 /** Deal the story of a college-authored company (its own single story, as the page did). */
-export function dealOrgStory(org: OrgCompanyContent): AttackStory {
+export function dealOrgStory(org: OrgCompanyContent, seed = "org"): AttackStory {
   const id = org.profile.id;
   const edr = (org.profile.architecture as { edr?: string } | undefined)?.edr;
-  const story = instantiateStory(org.story as unknown as AttackStory, org.benignEvents as TelemetryEvent[], edr, id);
+  const story = instantiateStory(org.story as unknown as AttackStory, org.benignEvents as TelemetryEvent[], edr, id, mulberry32(hashSeed(`org:${id}:${seed}`)), { seed: `org:${id}:${seed}` });
   return asFed(story, id);
 }
 
@@ -126,8 +168,9 @@ export const CATCH_XP = (score: number) => Math.max(25, Math.round(score * 1.5))
 export const MISSION_BONUS_XP = 250;
 export const ADVANCE_CATCHES = 2;
 
-export function shiftTotals(stories: ShiftStory[], now: number) {
-  const presented = stories.filter(s => s.caughtAt || storyHasOpened(s, now)).length;
+/** `opened(k)`: has story k reached the feed (B2 reads the timeline; B1 the wall-clock opensAt). */
+export function shiftTotals(stories: ShiftStory[], now: number, opened?: (k: number) => boolean) {
+  const presented = stories.filter((s, k) => s.caughtAt || (opened ? opened(k) : storyHasOpened(s, now))).length;
   const caught = stories.filter(s => s.caughtAt).length;
   const xp = stories.reduce((a, s) => a + (s.caughtAt && s.bestScore != null ? CATCH_XP(s.bestScore) : 0), 0)
     + (caught >= ADVANCE_CATCHES ? MISSION_BONUS_XP : 0);

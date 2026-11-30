@@ -6,7 +6,7 @@ import "server-only";
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { OrgCompanyContent } from "@/lib/content/publicContent";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import type { AuthedUser } from "@/lib/auth/apiGuard";
 import { isMissingSchema } from "@/lib/progress/record";
 import type { ShiftStory, SoloDifficulty } from "./soloShift";
 
@@ -85,15 +85,27 @@ export async function recentStoryIds(admin: SupabaseClient, userId: string): Pro
   return out.slice(0, 12);
 }
 
-/** A college-authored company the learner can see (the same published content the dashboard loads, read under their own RLS). */
-export async function orgCompanyFor(companyId: string): Promise<OrgCompanyContent | null> {
-  const supabase = await getSupabaseServerClient();
-  if (!supabase) return null;
-  const { data, error } = await supabase.from("content_companies").select("content").eq("status", "published");
-  if (error || !data) return null;
-  for (const row of data as { content: unknown }[]) {
-    const c = (row.content ?? {}) as OrgCompanyContent;
-    if (c?.profile?.id === companyId && Array.isArray(c.benignEvents) && c.story?.events) return c;
-  }
-  return null;
+/**
+ * A college-authored company the learner may train on: published, and platform-wide or of the learner's own
+ * organization (the read rule 0044 gave the browser). Read with the service role (SEC-008): from 0136 the
+ * attack story lives in content_company_stories, which no browser can read; until 0136 is applied it is
+ * still inside content_companies.content.
+ */
+export async function orgCompanyFor(admin: SupabaseClient, user: Pick<AuthedUser, "orgId">, companyId: string): Promise<OrgCompanyContent | null> {
+  const rows = await orgCompanyRows(admin, user);
+  const hit = rows.find(r => r.content?.profile?.id === companyId && Array.isArray(r.content.benignEvents));
+  if (!hit) return null;
+  let story = hit.content.story;
+  const split = await admin.from("content_company_stories").select("story").eq("company_id", hit.id).maybeSingle();
+  if (!split.error && split.data && (split.data as { story?: unknown }).story) story = (split.data as { story: OrgCompanyContent["story"] }).story;
+  return story?.events ? { ...hit.content, story } : null;
+}
+
+/** The published college-authored companies a learner sees (profile, noise and, before 0136, the story). */
+export async function orgCompanyRows(admin: SupabaseClient, user: Pick<AuthedUser, "orgId">): Promise<{ id: string; content: OrgCompanyContent }[]> {
+  const { data, error } = await admin.from("content_companies").select("id, org_id, content").eq("status", "published");
+  if (error || !data) return [];
+  return (data as { id: string; org_id: string | null; content: OrgCompanyContent | null }[])
+    .filter(r => r.content?.profile?.id && (r.org_id === null || (!!user.orgId && r.org_id === user.orgId)))
+    .map(r => ({ id: r.id, content: r.content as OrgCompanyContent }));
 }

@@ -1,0 +1,300 @@
+/**
+ * Stage B2 (dashboard review 2026-11-29, SEC-001..004): the solo SOC Dashboard's shift, built on the server.
+ *
+ * The browser used to receive the dealt attack story and run the feed itself, so the answer (which rows are
+ * the attack, their verdicts, the story title) lived in the page. Now the server owns the whole shift: given
+ * the company, level, shift seed and the stories dealt so far (each with its own seed, the elapsed time it was
+ * dealt and the elapsed time its first phase is armed) it deterministically builds every row of the shift,
+ * noise and attack mixed, each with the elapsed time at which it may reach the browser. The browser polls
+ * /api/dashboard/shift/[id]/rows and receives only rows that are due, all through one sanitizer (feedWire.ts).
+ *
+ * The engine is the one the page ran (useLiveEvents.ts before B2): the company pool (feedPool.ts), the noise
+ * deck (noiseDeck.ts), the clean start (12 warm-up rows), the per-level noise tick, the story clock and noise
+ * quota (storyFeed.ts), enrichment and the SIEM mirror (liveEventEnrich.ts, feedEngine.ts). Times are "elapsed":
+ * milliseconds of the shift's streamed (pause-aware) time; the rows live in a fixed frame (SHIFT_T0 + elapsed)
+ * and are moved to wall time when they are sent.
+ *
+ * Determinism: every random draw comes from streams seeded by the shift seed and the story seeds, Math.random
+ * and Date.now are pinned to them while the (synchronous) build runs, and the simulation runs in time order, so
+ * dealing a story later never changes a row released before it was dealt (the prefix property the rows
+ * channel relies on). Server only in practice (it imports the whole story catalog and noise pools).
+ */
+import type { TelemetryEvent } from "@/lib/sim/types";
+import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
+import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
+import type { AttackStory } from "@/app/(app)/dashboard/attackStories";
+import { companyFeedPool } from "@/app/(app)/dashboard/feedPool";
+import { enrichEvent, injectAdvancedFidelityNoise, type LiveEvent } from "@/app/(app)/dashboard/liveEventEnrich";
+import { benignTimes, siemMirror, WARMUP_ROWS } from "@/app/(app)/dashboard/feedEngine";
+import { NoiseDeck } from "@/app/(app)/dashboard/noiseDeck";
+import { RELEASE_LAG_MS, isDue, newStoryClock, noiseQuota, noiseTimes, phaseSize, placePhase, type StoryClock } from "@/app/(app)/dashboard/storyFeed";
+import { isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
+import { withRebasedTime } from "@/lib/sim/rebaseTime";
+import { applyStack, fitsStack } from "@/lib/logs/native";
+import { streamOf } from "@/lib/team/variety";
+import { SESSION_LIMIT_MS } from "./sessionReport";
+import type { SoloDifficulty } from "./soloShift";
+import { rowKey } from "./shiftToken";
+
+/** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
+export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
+/** Ordinary noise per level: Hard's heavy noise is a busier feed than Easy's readable pace (page.tsx before B2). */
+export const NOISE_INTERVAL_MS: Record<SoloDifficulty, number> = { easy: 90_000, medium: 55_000, hard: 35_000 };
+/** The training is 30 minutes of streamed time; the timeline runs a little past it. */
+export const HORIZON_MS = SESSION_LIMIT_MS + 60_000;
+/** The Learning-Moment debrief of an uncaught attack: this long after its last row reached the feed. */
+export const MISS_DEBRIEF_GRACE_MS = 540_000;
+/** A story's first phase is armed 2-3 minutes after it is dealt (the first story: after the shift starts). */
+export const firstPhaseDelay = (rnd: () => number) => 120_000 + Math.floor(rnd() * 60_000);
+const phaseGap = (rnd: () => number) => 120_000 + Math.floor(rnd() * 120_000);
+
+export interface PlannedStory {
+  /** Catalog id (or "org:<company>" for a college-authored company). Never sent to the browser. */
+  storyId: string;
+  seed: string;
+  /** Elapsed ms when it was dealt (the previous story stops injecting then: one incident at a time). */
+  dealAt: number;
+  /** Elapsed ms when its first phase is armed. */
+  startAt: number;
+}
+
+export interface ShiftPlan {
+  company: string;
+  difficulty: SoloDifficulty;
+  /** The shift's seed: the noise draws and the opaque row ids derive from it. */
+  seed: string;
+  stories: PlannedStory[];
+}
+
+export interface TimelineRow {
+  /** Opaque id (rowKey): random-looking, no prefix, stable across rebuilds. */
+  key: string;
+  /** Elapsed ms at which the row reaches the browser. */
+  releaseAt: number;
+  /** Index of the story the row belongs to, or null for noise. Never sent. */
+  story: number | null;
+  /** Part of the attack itself (not a baseline / decoy row). Never sent. */
+  attack: boolean;
+  mirror: boolean;
+  /** The enriched row in the SHIFT_T0 frame, with every field (the truth). */
+  event: LiveEvent;
+  /** A story row as placed, before enrichment (what the EDR case is built from). */
+  placed?: TelemetryEvent;
+}
+
+export interface StoryMarks {
+  /** Elapsed ms of its first attack row in the feed (the incident opens), null while it has not. */
+  openAt: number | null;
+  /** Elapsed ms of its last row in the feed, null while rows are still to come. */
+  doneAt: number | null;
+  /** Elapsed ms after which an uncaught attack gets its Learning-Moment debrief. */
+  debriefAt: number | null;
+}
+
+export interface Timeline {
+  plan: ShiftPlan;
+  rows: TimelineRow[];
+  marks: StoryMarks[];
+  stories: AttackStory[];
+}
+
+const SIM = { BENIGN_EVENTS, COMPANY_EVENTS };
+
+/** The company's noise pool as its own products log it (page.tsx stackedPool with the company's stack). */
+export function shiftNoisePool(company: string, orgPool?: TelemetryEvent[]): TelemetryEvent[] {
+  const base = orgPool ?? companyFeedPool(SIM, company);
+  return base.filter(e => fitsStack(e, company, {})).map(e => applyStack(e, company, {}));
+}
+
+/** Run `fn` with Math.random and Date.now pinned (the build is synchronous: nothing else runs meanwhile). */
+function pinned<T>(rnd: () => number, now: () => number, fn: () => T): T {
+  const realRandom = Math.random, realNow = Date.now;
+  Math.random = rnd; Date.now = now;
+  try { return fn(); } finally { Math.random = realRandom; Date.now = realNow; }
+}
+
+interface StoryState {
+  idx: number;
+  story: AttackStory;
+  rnd: () => number;
+  clock: StoryClock;
+  cursor: number;
+  queue: { e: TelemetryEvent; idx: number }[];
+  next: number;          // elapsed ms of its next phase step
+  noiseSince: number;
+  lastPhaseAt: number | null;
+  done: boolean;
+}
+
+/**
+ * Build the shift's timeline up to `horizon` elapsed ms. `storyOf(k)` returns story k as the feed shows it
+ * (instantiated, relabelled for the company's products); `pool` is the company's noise.
+ */
+export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: number) => AttackStory, pool: TelemetryEvent[], horizon = HORIZON_MS): Timeline {
+  const stories = plan.stories.map((p, k) => storyOf(p, k));
+  const marks: StoryMarks[] = stories.map(() => ({ openAt: null, doneAt: null, debriefAt: null }));
+  const rows: TimelineRow[] = [];
+  let clock = 0;
+  const main = streamOf(plan.seed, "main");
+  return pinned(main, () => SHIFT_T0 + clock, () => {
+    const deck = new NoiseDeck(pool, streamOf(plan.seed, "deck"));
+    const tickRnd = streamOf(plan.seed, "tick");
+    const warmRnd = streamOf(plan.seed, "warm");
+    let gi = 0;
+    let n = 0;
+    /** The story whose complexity sets the shift's log fidelity (useLiveEvents enrichWithFidelity). */
+    let fidelityStory: AttackStory | null = null;
+    const push = (e: LiveEvent, story: number | null, attack: boolean, mirror: boolean, placed?: TelemetryEvent) => {
+      rows.push({ key: rowKey(plan.seed, n++), releaseAt: clock, story, attack, mirror, event: e, ...(placed ? { placed } : {}) });
+    };
+    const enrich = (e: TelemetryEvent): LiveEvent => {
+      const le = enrichEvent(e, gi++);
+      if (fidelityStory?.complexity === "advanced" || e.tier === "advanced") injectAdvancedFidelityNoise(le.raw, le);
+      return le;
+    };
+    /** One ordinary row (and its SIEM mirror); returns how many rows landed. */
+    const pushNoise = (e: TelemetryEvent): number => {
+      const le = enrich(e);
+      push(le, null, false, false);
+      const m = siemMirror(le, gi++);
+      if (m) push(m, null, false, true);
+      return m ? 2 : 1;
+    };
+
+    // The clean start: the opening rows arrive one by one, a few seconds apart.
+    const warm = deck.backfill(WARMUP_ROWS);
+    let warmAt = 2_000 + Math.floor(warmRnd() * 2_000);
+    const interval = NOISE_INTERVAL_MS[plan.difficulty];
+    // The tick is jittered around the level's interval, so a row's arrival time says nothing about its kind.
+    let nextTick = Math.round(interval * (0.75 + tickRnd() * 0.5));
+
+    const states: StoryState[] = stories.map((story, idx) => ({
+      idx, story, rnd: streamOf(plan.stories[idx].seed, "phases"), clock: newStoryClock(), cursor: 0, queue: [],
+      next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false,
+    }));
+    /** The story injecting at `t`: the newest one dealt by then (an older one stops when the next is dealt). */
+    const activeAt = (t: number): StoryState | null => {
+      for (let k = states.length - 1; k >= 0; k--) if (plan.stories[k].dealAt <= t) return states[k];
+      return null;
+    };
+    const dealtNext = (s: StoryState) => (s.idx + 1 < plan.stories.length ? plan.stories[s.idx + 1].dealAt : Infinity);
+
+    for (let guard = 0; guard < 20_000; guard++) {
+      // The next thing that happens: a warm-up row, a noise tick, or a step of the active story.
+      const candidates: number[] = [nextTick];
+      if (warm.length) candidates.push(warmAt);
+      // A story's next step, or the next story's own clock once it is dealt.
+      for (const s of states) if (!s.done && s.next < dealtNext(s)) candidates.push(Math.max(s.next, plan.stories[s.idx].dealAt));
+      const t = Math.min(...candidates);
+      if (t > horizon) break;
+      clock = t;
+      const cur = activeAt(clock);
+      // Fidelity follows the newest story dealt until its last row lands (the hook's storyRef).
+      fidelityStory = cur && !cur.done ? cur.story : null;
+
+      if (warm.length && clock === warmAt) {
+        const nx = warm.shift()!;
+        const [ts] = benignTimes([nx.source], SHIFT_T0 + clock);
+        const k = pushNoise({ ...withRebasedTime(nx, new Date(ts).toISOString()), id: `${nx.id}_w${clock}` });
+        if (cur?.lastPhaseAt != null) cur.noiseSince += k;
+        warmAt = clock + 4_000 + Math.floor(warmRnd() * 5_000);
+        continue;
+      }
+      if (clock === nextTick) {
+        nextTick = clock + Math.round(interval * (0.75 + tickRnd() * 0.5));
+        const size = Math.floor(tickRnd() * 2) + 1;
+        for (let i = 0; i < size; i++) {
+          const ch = deck.next() ?? (pool.length ? pool[Math.floor(tickRnd() * pool.length)] : null);
+          if (!ch) continue;
+          const [ts] = benignTimes([ch.source], SHIFT_T0 + clock);
+          const k = pushNoise({ ...withRebasedTime(ch, new Date(ts).toISOString()), id: `${ch.id}_${clock}_${i}` });
+          if (cur?.lastPhaseAt != null) cur.noiseSince += k;
+        }
+        continue;
+      }
+      // A story step.
+      const s = states.find(x => !x.done && x.next < dealtNext(x) && Math.max(x.next, plan.stories[x.idx].dealAt) === clock);
+      if (!s) continue;
+      if (s !== cur) { s.next = Infinity; continue; }     // superseded by a newer deal
+      const evs = s.story.events;
+      const now = SHIFT_T0 + clock;
+      if (s.queue.length === 0) {
+        if (s.cursor >= evs.length) { s.done = true; continue; }
+        const size = phaseSize(evs, s.cursor, s.rnd);
+        const cursor = s.cursor;
+        s.queue = placePhase(s.clock, evs.slice(cursor, cursor + size), now, s.rnd, { live: true }).rows
+          .map((e, i) => ({ e: { ...e, id: `${evs[cursor + i].id}_${clock}_${i}` }, idx: cursor + i }));
+        s.cursor = cursor + size;
+      }
+      const due = s.queue.filter(q => isDue(q.e, now));
+      s.queue = s.queue.filter(q => !isDue(q.e, now));
+      const nextDueIn = () => Math.max(500, Math.min(...s.queue.map(q => Date.parse(q.e.ts ?? "") + RELEASE_LAG_MS - now).filter(Number.isFinite)) || 1_000);
+      if (due.length === 0) { s.next = clock + nextDueIn(); continue; }
+      const storyDone = s.cursor >= evs.length && s.queue.length === 0;
+      let attackRows = 0;
+      for (const { e } of due) {
+        const attack = isAttackEvent(e);
+        const le = enrich(e);
+        push(le, s.idx, attack, false, e);
+        const m = siemMirror(le, gi++);
+        if (m) push(m, s.idx, attack, true);
+        if (attack) attackRows += m ? 2 : 1;
+      }
+      // R8: ordinary traffic keeps flowing around the attack, at least twice its rows.
+      const owed = noiseQuota(attackRows, s.noiseSince);
+      if (owed > 0) {
+        const placed = due.map(q => q.e);
+        const lead = placed.some(isAttackEvent) ? placed.filter(isAttackEvent) : placed;
+        const leadTimes = lead.map(e => Date.parse(e.ts ?? "")).filter(Number.isFinite);
+        const firstShown = leadTimes.length ? Math.min(...leadTimes) : now - 60_000;
+        const from = Math.max(s.lastPhaseAt != null ? SHIFT_T0 + s.lastPhaseAt : firstShown, now - 240_000);
+        const nt = noiseTimes(owed, from, now - 500, s.rnd);
+        for (let k = 0; k < owed; k++) {
+          const ch = deck.next();
+          if (!ch) break;
+          pushNoise({ ...withRebasedTime(ch, new Date(nt[k]).toISOString()), id: `${ch.id}_${clock}_q${k}` });
+        }
+      }
+      if (attackRows > 0 || s.lastPhaseAt !== null) { s.noiseSince = 0; s.lastPhaseAt = clock; }
+      const mk = marks[s.idx];
+      // The incident opens on the first attack row (a story of context rows only, on its last phase).
+      if (mk.openAt === null && (attackRows > 0 || storyDone)) mk.openAt = clock;
+      if (storyDone) {
+        s.done = true;
+        mk.doneAt = clock;
+        mk.debriefAt = clock + MISS_DEBRIEF_GRACE_MS;
+      } else {
+        s.next = clock + (s.queue.length > 0 ? nextDueIn() : phaseGap(s.rnd));
+      }
+    }
+    return { plan, rows, marks, stories };
+  });
+}
+
+/** Rows due by `elapsed`, in release order, from index `after`. */
+export function dueRows(tl: Timeline, after: number, elapsed: number): { rows: TimelineRow[]; cursor: number } {
+  let i = Math.max(0, Math.floor(after));
+  const out: TimelineRow[] = [];
+  for (; i < tl.rows.length && tl.rows[i].releaseAt <= elapsed; i++) out.push(tl.rows[i]);
+  return { rows: out, cursor: i };
+}
+
+/** Has story k's attack reached the feed by `elapsed`? */
+export const storyOpened = (tl: Timeline, k: number, elapsed: number) => {
+  const at = tl.marks[k]?.openAt;
+  return at != null && at <= elapsed;
+};
+
+// ── Cache: one build per plan per process (a poll every few seconds must not rebuild the shift) ──
+
+const CACHE_MAX = 64;
+const cache = new Map<string, Timeline>();
+export function cachedTimeline(plan: ShiftPlan, build: () => Timeline): Timeline {
+  const key = JSON.stringify(plan);
+  const hit = cache.get(key);
+  if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
+  const tl = build();
+  cache.set(key, tl);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  return tl;
+}

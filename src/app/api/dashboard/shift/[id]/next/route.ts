@@ -1,44 +1,55 @@
 /**
- * POST /api/dashboard/shift/[id]/next: deal the next attack story of a running solo training
- * (after a passing report, or after the debrief of a missed attack). Its answer joins the shift's
- * record; the story goes to the browser. Never a story this shift already dealt.
+ * POST /api/dashboard/shift/[id]/next: deal the next attack of a running solo training (after a passing
+ * report, or after the debrief of a missed attack). Body: { elapsed }.
+ *
+ * Stage B2: the response is { ok } (a guest also gets its new token): the story never leaves the server, and
+ * its rows reach the browser through the rows channel when they are due, 2-3 minutes after the deal
+ * (SEC-001). SEC-009: a deal is refused while the newest attack is neither caught nor past its debrief, so a
+ * script cannot stack attacks; never more than MAX_STORIES_PER_SHIFT, never a story this shift already dealt.
  */
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getAuthedUser } from "@/lib/auth/apiGuard";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { dealBuiltInStory, dealOrgStory, isBuiltInCompany, MAX_STORIES_PER_SHIFT, shiftStoryOf } from "@/lib/dashboard/soloShift";
-import { loadShift, orgCompanyFor, recentStoryIds, saveStories, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
+import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, MAX_STORIES_PER_SHIFT, pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
+import { recentStoryIds, saveStories, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
+import { shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { bodyOf, debriefDue, guestTokenOf, NO_STORE, openShift, storyCaught } from "@/lib/dashboard/shiftAccess";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getAuthedUser();
-  if (!user) return NextResponse.json({ error: "Sign in to record your training.", guest: true }, { status: 401 });
-  const admin = getSupabaseAdminClient();
-  if (!admin) return NextResponse.json({ error: "Training records are not available." }, { status: 503 });
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
+  const h = await openShift(req, id);
+  if (h instanceof NextResponse) return h;
+  if (h.ended) return NextResponse.json({ error: "This training is not running." }, { status: 404, headers: NO_STORE });
+  const body = await bodyOf(req);
+  const elapsed = h.bound(body.elapsed);
+  const k = h.plan.stories.length - 1;
+  if (h.plan.stories.length >= MAX_STORIES_PER_SHIFT) {
+    return NextResponse.json({ error: "This training has no more attacks." }, { status: 409, headers: NO_STORE });
+  }
+  if (k >= 0 && !storyCaught(h, k) && !debriefDue(h, elapsed)) {
+    return NextResponse.json({ error: "Finish the current incident first." }, { status: 409, headers: NO_STORE });
+  }
   try {
-    const shift = await loadShift(admin, id, user.id);
-    if (!shift || shift.ended_at) return NextResponse.json({ error: "This training is not running." }, { status: 404 });
-    if (shift.stories.length >= MAX_STORIES_PER_SHIFT) {
-      return NextResponse.json({ error: "This training has no more attacks." }, { status: 409 });
+    if (h.ref.kind === "guest") {
+      const g = h.ref.guest;
+      const token = guestTokenOf({ ...g, deals: [...g.deals, { at: elapsed }] });
+      return NextResponse.json({ ok: true, token }, { headers: NO_STORE });
     }
-    // This shift's stories first (newest first), then the learner's history.
-    const own = shift.stories.map(s => s.storyId).reverse();
+    const { admin, user, row } = h.ref;
+    const own = row.stories.map(s => s.storyId).reverse();
+    const seed = randomUUID();
     let story;
-    if (isBuiltInCompany(shift.company_id)) {
+    if (isBuiltInCompany(row.company_id)) {
       const recent = [...own, ...(await recentStoryIds(admin, user.id)).filter(x => !own.includes(x))];
-      story = dealBuiltInStory(shift.company_id, shift.difficulty, recent, randomUUID());
+      story = buildBuiltInStory(row.company_id, pickBuiltInStoryId(row.company_id, row.difficulty, recent, seed), seed);
     } else {
-      const org = await orgCompanyFor(shift.company_id);
-      if (!org) return NextResponse.json({ error: "Unknown company." }, { status: 404 });
-      story = dealOrgStory(org);
+      if (!h.org) return NextResponse.json({ error: "Unknown company." }, { status: 404, headers: NO_STORE });
+      story = dealOrgStory(h.org, seed);
     }
-    await saveStories(admin, shift.id, [...shift.stories, shiftStoryOf(story, Date.now())]);
-    return NextResponse.json({ story }, { headers: { "Cache-Control": "no-store" } });
+    await saveStories(admin, row.id, [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())]);
+    return NextResponse.json({ ok: true }, { headers: NO_STORE });
   } catch (e) {
     if (e instanceof ShiftSchemaMissing) return NextResponse.json({ error: "Training records are not set up yet." }, { status: 503 });
     console.error("[dashboard/shift/next] failed:", e instanceof Error ? e.message : e);
