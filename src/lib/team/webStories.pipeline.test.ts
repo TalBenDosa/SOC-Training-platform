@@ -288,7 +288,9 @@ describe("one incident agrees across products", () => {
     for (const c of COMPANIES.filter(x => stackFor(x).cloud === "aws_cloudtrail")) {
       const rows = buildTeamTimeline(c, "hard", `acct-${c}`, def.id).filter(e => new Set(def.events.map(x => x.id)).has(authoredId(e)));
       const text = rows.map(e => JSON.stringify(nativeView(e.body as unknown as TelemetryEvent, c)?.log.record ?? {})).join(" ");
-      const accounts = new Set([...text.matchAll(/\b\d{12}\b/g)].map(m => m[0]));
+      // A GUID whose last group happens to be all digits (a derived eventID) is not an account number: GUIDs are taken out first.
+      const noGuids = text.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "");
+      const accounts = new Set([...noGuids.matchAll(/\b\d{12}\b/g)].map(m => m[0]));
       expect(accounts, c).toEqual(new Set([makeCtx(c).tenant.awsAccountId]));
     }
   });
