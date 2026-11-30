@@ -502,20 +502,52 @@ function sessionFit(companyId: string, stack: Stack, env: TeamEnv | null): (evs:
  * use THIS predicate — they used to check the raw authored events, which could disagree.
  */
 export function teamStoryFilter(companyId: string, stack: Stack = {}, env: TeamEnv | null = null): (story: AttackStory) => boolean {
-  const { companyPool, edr } = storyBase(companyId, stack, env);
-  const fits = sessionFit(companyId, stack, env);
-  // A named organization: every log of the attack comes from a product or platform the admin
-  // chose (the same rule its noise follows), so what the admin entered is what the feed shows.
-  const chosen = (e: TelemetryEvent) => !env || storyEventChosen(e, env, stack, companyId);
-  // An XDR session stands for Microsoft Sentinel only (owner, 2026-11-12): a story told in another vendor's records
-  // (an nginx-bound site, AWS, Okta, a MySQL audit) is an EDR-console story.
-  const sentinelData = sentinelRow(companyId, stack);
-  return story => {
-    try {
-      const evs = instantiateStory(story, companyPool, edr, companyId).events ?? [];
-      return evs.length > 0 && evs.every(chosen) && evs.every(sentinelData) && fits(evs);
-    } catch { return false; }
+  const verdicts = fitVerdicts(companyId, stack, env);
+  // Built on the first story this session has no verdict for: the pool behind it is the costly part.
+  let judge: ((story: AttackStory) => boolean) | null = null;
+  const judgeOf = () => {
+    const { companyPool, edr } = storyBase(companyId, stack, env);
+    const fits = sessionFit(companyId, stack, env);
+    // A named organization: every log of the attack comes from a product or platform the admin
+    // chose (the same rule its noise follows), so what the admin entered is what the feed shows.
+    const chosen = (e: TelemetryEvent) => !env || storyEventChosen(e, env, stack, companyId);
+    // An XDR session stands for Microsoft Sentinel only (owner, 2026-11-12): a story told in another vendor's records
+    // (an nginx-bound site, AWS, Okta, a MySQL audit) is an EDR-console story.
+    const sentinelData = sentinelRow(companyId, stack);
+    return (story: AttackStory) => {
+      try {
+        const evs = instantiateStory(story, companyPool, edr, companyId).events ?? [];
+        return evs.length > 0 && evs.every(chosen) && evs.every(sentinelData) && fits(evs);
+      } catch { return false; }
+    };
   };
+  return story => {
+    const known = verdicts.get(story);
+    if (known !== undefined) return known;
+    const verdict = (judge ??= judgeOf())(story);
+    verdicts.set(story, verdict);
+    return verdict;
+  };
+}
+
+/**
+ * The verdicts teamStoryFilter has reached, per session shape (company, products, environment) and story.
+ * A verdict is a fact about the story and the products: the people and addresses a render draws do not
+ * change which products its steps are told in, so it is judged once and then remembered. Without this
+ * every timeline re-instantiated the whole pool (once to size the hard tier, once for the storyline
+ * list, once per random slot attempt), and the cost of N sessions grew with N times the pool.
+ * Keyed on the story object, so a story built for a test is never mistaken for a registered one.
+ */
+const FIT_VERDICTS = new Map<string, WeakMap<AttackStory, boolean>>();
+const FIT_VERDICT_SHAPES = 64;
+function fitVerdicts(companyId: string, stack: Stack, env: TeamEnv | null): WeakMap<AttackStory, boolean> {
+  const key = JSON.stringify([companyId, stack, env]);
+  let v = FIT_VERDICTS.get(key);
+  if (v) { FIT_VERDICTS.delete(key); FIT_VERDICTS.set(key, v); return v; }
+  v = new WeakMap();
+  FIT_VERDICTS.set(key, v);
+  if (FIT_VERDICTS.size > FIT_VERDICT_SHAPES) FIT_VERDICTS.delete(FIT_VERDICTS.keys().next().value as string);
+  return v;
 }
 
 /**
