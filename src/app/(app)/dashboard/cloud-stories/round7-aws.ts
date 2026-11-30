@@ -574,6 +574,10 @@ function trailNarrowStopTeam(): TelemetryEvent[] {
       extra: { ...s.extra, ...whole({ trailName: trail, eventSelectors: kept }, { eventSelectors: kept }) },
       description: `CloudTrail PutEventSelectors on ${trail} by the same session from the office: management events kept, read and write, S3 data events for two named buckets.`,
     }), "The approved cost change: management events stay on, read and write, and the sensitive buckets keep their data events. Only the build-artifacts bucket is dropped."),
+    // The key at its ordinary work: the log shipper runs on the SIEM collector behind the office egress and checks its own key when it starts.
+    benign(ct({ ...tool, srcIp: OFFICE, userAgent: BOTO_OTHER, id: "r7ta02b", ts: T(-1440), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low",
+      description: "CloudTrail GetCallerIdentity by the svc-log-shipper access key from the office egress, Boto3.",
+    }), "The log shipper itself: the collector that uses this key sits behind the office egress and checks the key when its service starts. Same key and same call as the later use from outside; the address and the client are the collector's own."),
 
     ct({ ...a, id: "r7ta03", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the svc-log-shipper access key from ${atk}, Boto3.` }),

@@ -168,6 +168,21 @@
       ]
     },
     {
+      "event_id": "r7ta02b",
+      "step": "look-alike: the log shipper checks its own key from the office egress",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response; same record shape as r7ta03",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
       "event_id": "r7ta03",
       "step": "1 the key is tried from outside",
       "source": "aws_cloudtrail",
@@ -485,8 +500,9 @@
   ],
   "pivots": [
     {
-      "value_kind": "access key of the log shipper (AKIAC7RN5XQ2LEXAMPLE): every CloudTrail row of the attack and all three findings",
+      "value_kind": "access key of the log shipper (AKIAC7RN5XQ2LEXAMPLE): its ordinary use from the office egress, every CloudTrail row of the attack and all three findings",
       "rows": [
+        "r7ta02b",
         "r7ta03",
         "r7ta04",
         "r7ta05",

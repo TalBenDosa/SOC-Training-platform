@@ -28,6 +28,48 @@ Every row has an entry in `evidence.json` (`rows[]`) naming the document that sh
 
 **Would the product raise these alerts?** The Stealth finding: the AWS page describes it as informing that a trail was disabled and says it can be triggered by a deletion or update; for `StopLogging` this is the natural reading but it is flagged. The two S3 findings are behavioural (a log shipper that never reads finance objects); plausible, not certain. Titles are the types' statements from the AWS pages.
 
+**The key's ordinary use (added 2026-12-01, release merge).** On QuantumBank the tell check found the attack rows the
+only CloudTrail rows without `sessionContext`: the look-alike is an Identity Center session and that seed's background
+held role sessions only, so an IAM user record marked the attack by shape. Row r7ta02b is the log shipper itself: the
+same key calling `GetCallerIdentity` from the office egress, where the SIEM collector runs, with the collector's own
+Boto3 build. Same key, same call and the same IAM user record as r7ta03; the address and the client separate them. The
+row renders on all three companies with the company's own office egress, account and home Region. QuantumBank, team
+feed, story pinned (feed row 18, benign, low; r7ta03 follows as row 19 from an outside address):
+
+```json
+{
+ "eventVersion": "1.11",
+ "userIdentity": {
+  "type": "IAMUser",
+  "principalId": "AIDA70D1358FE14AB5055",
+  "arn": "arn:aws:iam::208340629191:user/svc-log-shipper",
+  "accountId": "208340629191",
+  "accessKeyId": "AKIAC7RN5XQ2LEXAMPLE",
+  "userName": "svc-log-shipper"
+ },
+ "eventTime": "2026-01-01T08:04:05Z",
+ "eventSource": "sts.amazonaws.com",
+ "eventName": "GetCallerIdentity",
+ "awsRegion": "eu-central-2",
+ "sourceIPAddress": "198.51.100.240",
+ "userAgent": "Boto3/1.34.131 md/Botocore#1.34.131 ua/2.0 os/linux#6.1.0-21-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.34.131",
+ "requestParameters": null,
+ "responseElements": null,
+ "requestID": "6d2b758b-8b5f-4c9e-9601-6c602f4bf06c",
+ "eventID": "8aa01564-c1ea-4e47-b883-1cf521c80509",
+ "readOnly": true,
+ "eventType": "AwsApiCall",
+ "managementEvent": true,
+ "recipientAccountId": "208340629191",
+ "eventCategory": "Management",
+ "tlsDetails": {
+  "tlsVersion": "TLSv1.3",
+  "cipherSuite": "TLS_AES_128_GCM_SHA256",
+  "clientProvidedHostHeader": "sts.eu-central-2.amazonaws.com"
+ }
+}
+```
+
 ## Level 2: the solo twin
 
 A person's Identity Center session from an outside address, the deletion path. The trail's last record is `DeleteTrail`; the look-alike is an approved deletion of a duplicate trail from the office. The same assertions hold. The existing solo story with `StopLogging` (organization escape) is a different plot: there the trail is one step on the way out of the organization.

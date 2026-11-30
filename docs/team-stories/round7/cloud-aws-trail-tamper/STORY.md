@@ -36,7 +36,7 @@ trail, and then two S3 findings for the same key on a bucket whose data events h
 | 7 | r7ta09 | (seen by GuardDuty only) | T1619 (Discovery) | GuardDuty | `Discovery:S3/AnomalousBehavior`, Low, api `ListObjects`, bucket `finance-reports` | same key | same | The key is working in S3. There is no CloudTrail row for it |
 | 8 | r7ta10 | (seen by GuardDuty only) | T1530 (Collection) | GuardDuty | `Exfiltration:S3/AnomalousBehavior`, High, api `GetObject` | same key | same | Objects are being read from a bucket that had data events until row 4 |
 
-Rows per data source (team, 11): CloudTrail 7 (5 attack, 2 look-alike), GuardDuty 3, ServiceNow 1.
+Rows per data source (team, 12): CloudTrail 8 (5 attack, 3 look-alike), GuardDuty 3, ServiceNow 1.
 
 ## 3. What is deliberately not logged
 
@@ -54,11 +54,17 @@ An approved cost change (CHG0064133, r7ta00): a security engineer reads the sele
 the values: `readWriteType` `All` with two sensitive buckets still named, against `WriteOnly` with none; a person's
 Identity Center session from the office against a service key from outside; a change ticket against nothing.
 
+The key at its ordinary work (r7ta02b): the log shipper runs on the SIEM collector behind the office egress and calls
+`GetCallerIdentity` with this same key when its service starts. Same key, same call and same IAM user record as the
+first attack row (r7ta03); what separates them is the address (the office egress against an outside address) and the
+client build. Without it, an IAM user record in a feed whose other CloudTrail rows are all role sessions would mark the
+attack by its shape alone.
+
 ## 5. The pivots
 
 | Pivot | Rows |
 |---|---|
-| Access key `AKIAC7RN5XQ2LEXAMPLE` | r7ta03 to r7ta07 (CloudTrail), r7ta08 to r7ta10 (GuardDuty) |
+| Access key `AKIAC7RN5XQ2LEXAMPLE` | r7ta02b (its ordinary use from the office egress), r7ta03 to r7ta07 (CloudTrail), r7ta08 to r7ta10 (GuardDuty) |
 | Attacker address | r7ta03 to r7ta10 |
 | Trail name `org-audit-trail` | r7ta01, r7ta02, r7ta05, r7ta06, r7ta07 |
 | Bucket `finance-reports`: kept in the data events by the approved change, named by the findings after the trail stopped | r7ta02, r7ta09, r7ta10 |
