@@ -1,59 +1,84 @@
 /**
- * POST /api/dashboard/shift: open a solo SOC Dashboard training (Stage B1).
+ * POST /api/dashboard/shift: open a solo SOC Dashboard training (Stage B1, run by the server since B2).
  *
- * The server deals the training's first attack story, keeps its answer in dashboard_shifts and
- * returns the story for the browser to run. Reports are later graded only against the answer kept
- * here (/api/dashboard/incident-report with the shiftId). Signed-in learners only: a guest's
- * training stays in the browser and is never recorded.
+ * The server deals the training's first attack story and from then on runs the whole feed: the browser polls
+ * /api/dashboard/shift/[id]/rows for the rows that are due and never receives the story (SEC-001). A signed-in
+ * learner's training is recorded in dashboard_shifts and the response carries its id. A guest (or a signed-in
+ * learner whose records are unavailable) gets the same server-run training as a signed, short-lived token
+ * that names no story; nothing of it is written anywhere (SEC-002: no browser-side deal any more).
  *
- * Body: { companyId, difficulty }. 401 guest, 404 unknown company, 429 too many trainings,
- * 503 storage not ready (the browser then runs an unrecorded practice training).
+ * Body: { companyId, difficulty, history?: string[] } (history: a guest's earlier tokens, read only for the
+ * draw's anti-repeat). Response: { shiftId, recorded: true } or { shiftId: "guest", token, recorded: false }.
+ * 404 unknown company, 429 too many trainings.
  */
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { asObject } from "@/lib/http/body";
 import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { dealBuiltInStory, dealOrgStory, isBuiltInCompany, shiftStoryOf, type SoloDifficulty } from "@/lib/dashboard/soloShift";
+import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, pickBuiltInStoryId, type SoloDifficulty } from "@/lib/dashboard/soloShift";
 import { insertShift, orgCompanyFor, recentStoryIds, ShiftSchemaMissing, shiftsInLastHour, SHIFTS_PER_HOUR } from "@/lib/dashboard/shiftStore";
+import { guestHistory, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { decodeGuestToken, encodeGuestToken, newSeed, sealIds, type GuestShift } from "@/lib/dashboard/shiftToken";
+import { GUEST_ID, NO_STORE } from "@/lib/dashboard/shiftAccess";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const LEVELS: SoloDifficulty[] = ["easy", "medium", "hard"];
+/** A guest's earlier tokens count for the anti-repeat for this long. */
+const HISTORY_MS = 30 * 24 * 3600 * 1000;
+
+/** A guest training: the same server-run feed, carried by a token, recorded nowhere. */
+function guestStart(companyId: string, difficulty: SoloDifficulty, history: unknown, unrecorded: boolean) {
+  if (!isBuiltInCompany(companyId)) return NextResponse.json({ error: "Unknown company." }, { status: 404, headers: NO_STORE });
+  const now = Date.now();
+  const past = (Array.isArray(history) ? history : []).slice(0, 6)
+    .map(t => decodeGuestToken(t, now, HISTORY_MS))
+    .filter((g): g is GuestShift => !!g);
+  const s = newSeed();
+  const recent = guestHistory(past);
+  const g: GuestShift = {
+    v: 1, c: companyId, d: difficulty, s, t: now,
+    deals: [{ at: 0 }],
+    ...(recent.length ? { h: sealIds(recent) } : {}),
+  };
+  return NextResponse.json({ shiftId: GUEST_ID, token: encodeGuestToken(g), recorded: false, ...(unrecorded ? { unrecorded: true } : {}) }, { headers: NO_STORE });
+}
 
 export async function POST(req: Request) {
-  const user = await getAuthedUser();
-  if (!user) return NextResponse.json({ error: "Sign in to record your training.", guest: true }, { status: 401 });
-  const admin = getSupabaseAdminClient();
-  if (!admin) return NextResponse.json({ error: "Training records are not available." }, { status: 503 });
-
   let body: Record<string, unknown>;
   try { body = asObject(await req.json()); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
   const companyId = typeof body.companyId === "string" ? body.companyId.slice(0, 120) : "";
   const difficulty = LEVELS.find(l => l === body.difficulty);
   if (!companyId || !difficulty) return NextResponse.json({ error: "companyId and difficulty are required." }, { status: 400 });
 
+  const user = await getAuthedUser();
+  if (!user) return guestStart(companyId, difficulty, body.history, false);
+  const admin = getSupabaseAdminClient();
+  if (!admin) return guestStart(companyId, difficulty, body.history, true);
+
   try {
     if ((await shiftsInLastHour(admin, user.id)) >= SHIFTS_PER_HOUR) {
       return NextResponse.json({ error: "Too many trainings started in the last hour. Try again later." }, { status: 429 });
     }
+    const storySeed = randomUUID();
     let story;
     if (isBuiltInCompany(companyId)) {
-      story = dealBuiltInStory(companyId, difficulty, await recentStoryIds(admin, user.id), randomUUID());
+      story = buildBuiltInStory(companyId, pickBuiltInStoryId(companyId, difficulty, await recentStoryIds(admin, user.id), storySeed), storySeed);
     } else {
-      const org = await orgCompanyFor(companyId);
+      const org = await orgCompanyFor(admin, user, companyId);
       if (!org) return NextResponse.json({ error: "Unknown company." }, { status: 404 });
-      story = dealOrgStory(org);
+      story = dealOrgStory(org, storySeed);
     }
     const shiftId = await insertShift(admin, {
       user_id: user.id, org_id: user.orgId, company_id: companyId, difficulty,
-      stories: [shiftStoryOf(story, Date.now())],
+      stories: [shiftStoryEntry(story, storySeed, 0, Date.now())],
     });
-    return NextResponse.json({ shiftId, story }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ shiftId, recorded: true }, { headers: NO_STORE });
   } catch (e) {
-    if (e instanceof ShiftSchemaMissing) return NextResponse.json({ error: "Training records are not set up yet." }, { status: 503 });
-    console.error("[dashboard/shift] start failed:", e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: "Could not start the training." }, { status: 500 });
+    // Records unavailable: the learner still trains, on the same server-run feed, unrecorded (said on screen).
+    if (!(e instanceof ShiftSchemaMissing)) console.error("[dashboard/shift] start failed:", e instanceof Error ? e.message : e);
+    return guestStart(companyId, difficulty, body.history, true);
   }
 }

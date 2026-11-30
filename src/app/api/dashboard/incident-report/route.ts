@@ -2,9 +2,11 @@
  * POST /api/dashboard/incident-report
  *
  * Grades a student's free-text incident report against WHAT ACTUALLY HAPPENED.
- * A signed-in report of a server-dealt training is graded against the answer the
- * server kept (Stage B1); a guest's practice report against what the browser sent,
- * never recorded. The grader:
+ * Stage B2: every report names only its training (a recorded shift id, or "guest" with the
+ * guest token) and the browser's elapsed time. The server finds the incident on screen in
+ * its own timeline, grades against that story's answer and the rows the learner could see,
+ * and never reads an answer from the request (the browser no longer has one). A guest's
+ * report is graded the same way and never recorded. The grader:
  *   - rewards citing genuine evidence of THIS attack, and takes points for values
  *     that are not part of it (precision, GRADE-010),
  *   - catches FABRICATED data (values the student invented that appear nowhere in
@@ -35,7 +37,13 @@ import {
 import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dashboard/reportFeedback";
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 import { loadShift, saveStories, type ShiftRow } from "@/lib/dashboard/shiftStore";
-import { storyHasOpened } from "@/lib/dashboard/soloShift";
+import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
+import { guestTokenOf, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
+import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
+import { toWire } from "@/lib/dashboard/feedWire";
+import { describeEvent } from "@/lib/sim/describeEvent";
+import type { TelemetryEvent } from "@/lib/sim/types";
 import { storyThemes } from "@/lib/team/storyCategory";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AuthedUser } from "@/lib/auth/apiGuard";
@@ -46,28 +54,27 @@ export const maxDuration = 60;
 export interface IncidentReportRequest {
   company: string;
   summary: string;
-  attackTitle?: string;
-  /** MITRE technique IDs the real attack used (ground truth; ignored for a server training) */
-  attackMitreTechniques?: string[];
-  /** Real indicator values from the actual attack events (ground truth; ignored for a server training) */
-  realIndicators?: string[];
-  /**
-   * The serialized feed the student saw. A value the report quotes that appears here is not
-   * "fabricated". It never makes a value count as evidence of the attack: for a server training
-   * only the server's answer does (GRADE-009).
-   */
-  evidenceText?: string;
-  /** Live-feed context of the incident (story, severity, the response timestamps). Stored
-   *  with the graded report for the learner's own Progress page; never affects the grade. */
-  incident?: Record<string, unknown>;
-  /**
-   * Stage B1: the server-dealt training (POST /api/dashboard/shift) and the story the report is about.
-   * With both, a signed-in report is graded against the answer the server kept, and the title,
-   * techniques and indicators above are ignored. Without them the report is graded on what the
-   * browser sent but never recorded or credited.
-   */
+  /** The training: a recorded shift's id, or "guest" (the token then rides in `token` or the x-shift-token header). */
   shiftId?: string;
+  token?: string;
+  /** The browser's streamed elapsed time (bounded by the server). */
+  elapsed?: number;
+  /** Rows the learner opened: opaque row id -> wall ms first opened (the time-to-detect metric). */
+  opened?: Record<string, number>;
+  /** When the report form opened (wall ms), for the learner's Progress page. */
+  reportOpenedAt?: number;
+  /**
+   * B1 compatibility only (a shift dealt before the server ran the feed): the story the report is about and
+   * the serialized feed, used only to tell a quoted value from an invented one. Ignored for a B2 training,
+   * whose "seen" text is the rows the server released.
+   */
   storyId?: string;
+  evidenceText?: string;
+  /** Never trusted (the truth is the server's alone); kept so an old client's request still parses. */
+  attackTitle?: string;
+  attackMitreTechniques?: string[];
+  realIndicators?: string[];
+  incident?: Record<string, unknown>;
 }
 
 /** The grader's input: the request, plus what only the server knows. */
@@ -95,6 +102,21 @@ export interface IncidentReportResponse {
   /** True when a PASSING report was graded against the server's answer and credited (Stage B1).
    *  A failed report always reads false, so the field says nothing about whether an attack is on screen. */
   recorded?: boolean;
+  /** Stage B2: a passing report that credited its incident (signed-in: recorded; guest: kept in its token). */
+  credited?: boolean;
+  /** A guest's training after this report (its credit lives in the token). */
+  token?: string;
+  /** This catch secured the company (the training's second credited catch; written by the server, GRADE-015). */
+  secured?: boolean;
+  /** Coaching: streamed time from the attack's first row to this report (ms). Passing reports only. */
+  responseMs?: number | null;
+  /** When the incident's attack reached the feed, and when the learner first opened one of its rows (wall ms). Passing reports only. */
+  injectedAt?: number | null;
+  firstOpenedAt?: number | null;
+  /** After a pass: the approved look-alikes seen this shift and why they were benign. */
+  decoys?: { label: string; source: string; fp_explanation: string }[];
+  /** After a credited pass: the incident's attack rows in the feed (opaque ids) with their techniques, for the chain board. */
+  chain?: unknown[];
 }
 
 // ── Heuristic grade ───────────────────────────────────────────────────────────
@@ -223,13 +245,19 @@ function publicGrade(g: ReturnType<typeof heuristicGrade>): IncidentReportRespon
 // ── Handler ───────────────────────────────────────────────────────────────────
 
 /** A report graded against the server's own answer: the training and the story it is about. */
-interface Verified { admin: SupabaseClient; user: AuthedUser; shift: ShiftRow; storyId: string }
+interface Verified {
+  storyId: string;
+  /** A recorded training (B1 or B2). */
+  db?: { admin: SupabaseClient; user: AuthedUser; shift: ShiftRow };
+  /** B2: the training's handle, the index of the incident on screen and the bounded elapsed time. */
+  b2?: { h: ShiftHandle; k: number; elapsed: number };
+}
 
 /**
- * Grades, then, for a report graded against the server's own answer (Stage B1), keeps it:
- * the story's attempts, best passed score and catch in dashboard_shifts, and the graded report in
- * the learner's history (dashboard_incidents, 0101) under the server's title and techniques. A report
- * the server could not verify (a guest, no server training) is graded and shown but never recorded.
+ * Grades, then keeps what the server's answer allows: the story's attempts, best passed score and catch (in
+ * dashboard_shifts, or in a guest's token), the graded report in the learner's history (dashboard_incidents,
+ * 0101) under the server's title and techniques, and, on the training's second catch, the company secured
+ * (user_progress.cleared_companies, GRADE-015). A report the server could not verify is graded, never kept.
  */
 export async function POST(req: Request) {
   const captured: { body?: GradeInput; verified?: Verified } = {};
@@ -239,30 +267,108 @@ export async function POST(req: Request) {
   let data: IncidentReportResponse;
   try { data = await res.clone().json() as IncidentReportResponse; } catch { return res; }
   const v = captured.verified;
-  if (!v || typeof data.score !== "number") return NextResponse.json({ ...data, recorded: false });
+  if (!v || typeof data.score !== "number") return NextResponse.json({ ...data, recorded: false, credited: false });
+  const extra: Partial<IncidentReportResponse> = {};
   let recorded = false;
+  let credited = false;
   try {
     const now = new Date().toISOString();
-    const stories = v.shift.stories.map(s => s.storyId !== v.storyId ? s : {
-      ...s,
-      attempts: (s.attempts ?? 0) + 1,
-      // GRADE-011: a failed report never raises the best score (and so never the XP).
-      bestScore: data.passed ? Math.max(s.bestScore ?? 0, data.score) : s.bestScore,
-      caughtAt: s.caughtAt ?? (data.passed ? now : null),
-    });
-    await saveStories(v.admin, v.shift.id, stories);
-    const ctx = { ...(body.incident ?? {}), storyId: v.storyId };
-    const kept = await recordIncident(v.admin, {
-      userId: v.user.id, orgId: v.user.orgId, outcome: data.passed ? "passed" : "failed",
-      incident: ctx, company: body.company, title: body.attackTitle, mitre: body.attackMitreTechniques,
-      summary: body.summary, score: data.score, subScores: data.subScores ?? null, gradedBy: data.graded_by,
-      feedback: data.feedback, strengths: data.strengths, gaps: data.gaps,
-    });
-    recorded = kept && data.passed;
+    const b2 = v.b2;
+    const tl = b2?.h.timeline();
+    // The incident's timing, from the server's timeline (B2).
+    if (b2 && tl) {
+      const openAt = tl.marks[b2.k]?.openAt ?? null;
+      extra.injectedAt = openAt != null ? Date.now() - (b2.elapsed - openAt) : null;
+      const ids = new Set(tl.rows.filter(r => r.story === b2.k && r.attack && r.releaseAt <= b2.elapsed).map(r => r.key));
+      const opened = Object.entries(body.opened ?? {}).filter(([id, at]) => ids.has(id) && typeof at === "number").map(([, at]) => at);
+      extra.firstOpenedAt = opened.length ? Math.min(...opened) : null;
+      extra.responseMs = openAt != null ? Math.max(0, b2.elapsed - openAt) : null;
+    }
+    if (v.db) {
+      const { admin, user, shift } = v.db;
+      const target = (s: ShiftStory, i: number) => (b2 ? i === b2.k : s.storyId === v.storyId);
+      const firstCatch = data.passed && !shift.stories.find(target)?.caughtAt;
+      const stories = shift.stories.map((s, i) => !target(s, i) ? s : {
+        ...s,
+        attempts: (s.attempts ?? 0) + 1,
+        // GRADE-011: a failed report never raises the best score (and so never the XP).
+        bestScore: data.passed ? Math.max(s.bestScore ?? 0, data.score) : s.bestScore,
+        caughtAt: s.caughtAt ?? (data.passed ? now : null),
+        ...(data.passed && s.caughtElapsed == null && b2 ? { caughtElapsed: b2.elapsed } : {}),
+      });
+      await saveStories(admin, shift.id, stories);
+      const ctx = {
+        shiftKey: shift.id, incidentKey: `${shift.id}:${b2 ? b2.k : v.storyId}`, storyId: v.storyId,
+        injectedAt: extra.injectedAt ?? null, firstOpenedAt: extra.firstOpenedAt ?? null,
+        reportOpenedAt: typeof body.reportOpenedAt === "number" ? body.reportOpenedAt : null,
+      };
+      const kept = await recordIncident(admin, {
+        userId: user.id, orgId: user.orgId, outcome: data.passed ? "passed" : "failed",
+        incident: ctx, company: body.company, title: body.attackTitle, mitre: body.attackMitreTechniques,
+        summary: body.summary, score: data.score, subScores: data.subScores ?? null, gradedBy: data.graded_by,
+        feedback: data.feedback, strengths: data.strengths, gaps: data.gaps,
+      });
+      recorded = kept && data.passed;
+      credited = firstCatch && (b2 ? true : recorded);
+      // GRADE-015: the company is secured by the server, on the training's second credited catch.
+      if (b2 && credited && stories.filter(s => s.caughtAt).length >= ADVANCE_CATCHES) {
+        extra.secured = true;
+        await secureCompany(admin, user, shift.company_id);
+      }
+    } else if (b2 && b2.h.ref.kind === "guest") {
+      const g = b2.h.ref.guest;
+      const firstCatch = data.passed && g.deals[b2.k]?.ce == null;
+      const deals = g.deals.map((x, i) => i !== b2.k ? x : {
+        ...x, n: (x.n ?? 0) + 1,
+        ...(data.passed ? { b: Math.max(x.b ?? 0, data.score) } : {}),
+        ...(data.passed && x.ce == null ? { ce: b2.elapsed } : {}),
+      });
+      extra.token = guestTokenOf({ ...g, deals });
+      credited = firstCatch;
+      if (credited && deals.filter(x => x.ce != null).length >= ADVANCE_CATCHES) extra.secured = true;
+    }
+    if (data.passed && b2 && tl) {
+      extra.decoys = decoyDebrief(decoysSeenOf(tl, b2.elapsed));
+      if (credited) {
+        const delta = b2.h.delta(b2.elapsed);
+        extra.chain = chainRowsOf(tl, b2.k, b2.elapsed).map(r => chainRow(r, b2.h.plan.company, delta));
+      }
+    }
   } catch (e) {
     console.error("[incident-report] record failed:", e instanceof Error ? e.message : e);
   }
-  return NextResponse.json({ ...data, recorded });
+  // A failed report carries none of the timing or after-the-fact material (it would say an attack is on screen).
+  const after: Partial<IncidentReportResponse> = data.passed ? extra : (extra.token ? { token: extra.token } : {});
+  return NextResponse.json({ ...data, ...after, recorded, credited });
+}
+
+/** The approved look-alikes the learner saw, once each, and why they were benign (after a pass only). */
+function decoyDebrief(events: TelemetryEvent[]) {
+  const seen = new Set<string>();
+  const out: { label: string; source: string; fp_explanation: string }[] = [];
+  for (const e of events) {
+    if (!e.fp_explanation || seen.has(e.fp_explanation)) continue;
+    seen.add(e.fp_explanation);
+    const line = describeEvent(e, { fieldsOnly: true, preferFields: true });
+    out.push({ label: (line.length > 90 ? `${line.slice(0, 87)}...` : line) || e.event_type || e.source, source: e.source, fp_explanation: e.fp_explanation });
+  }
+  return out.slice(0, 6);
+}
+
+/** A chain-board row: the wire row plus its technique (the attack is caught, so it may be named). */
+function chainRow(r: TimelineRow, company: string, delta: number) {
+  return { ...toWire(r, company, delta), mitre_technique: r.event.mitre_technique ?? null, mitre_tactic: r.event.mitre_tactic ?? null };
+}
+
+/** Add the company to the learner's secured companies (service role; from 0136 the browser cannot write it). */
+async function secureCompany(admin: SupabaseClient, user: AuthedUser, companyId: string) {
+  const { data } = await admin.from("user_progress").select("cleared_companies").eq("user_id", user.id).maybeSingle();
+  const cur = (data as { cleared_companies?: unknown } | null)?.cleared_companies;
+  const list = Array.isArray(cur) ? cur.filter((x): x is string => typeof x === "string") : [];
+  if (list.includes(companyId)) return;
+  const next = [...list, companyId];
+  if (data) await admin.from("user_progress").update({ cleared_companies: next }).eq("user_id", user.id);
+  else if (user.orgId) await admin.from("user_progress").insert({ user_id: user.id, org_id: user.orgId, cleared_companies: next });
 }
 
 /** The incident has had all the reports it accepts: nothing is graded or kept. */
@@ -278,27 +384,59 @@ const ATTEMPTS_USED: IncidentReportResponse = {
 type Truth = { verified: Verified; body: GradeInput } | { neutral: GradeInput } | "attempts-used" | null;
 
 /**
- * Stage B1: the answer for a signed-in learner's report. With a running server training and a story
- * of it whose attack can be on screen, the server's title, techniques and indicators replace whatever
- * the browser sent. A report about no attack of the training (none open yet, no incident, a story it
- * never dealt) is graded against nothing: a normal, neutral fail, never "there is no attack yet"
- * (GRADE-012, CASE-001).
+ * The answer a report is graded against. B2: the training's incident on screen in the server's own timeline
+ * (the newest story, once its first attack row reached the feed by the bounded elapsed time), and as "seen"
+ * text the rows the learner could see. B1 (a shift dealt before B2): the story the request names, once its
+ * wall-clock opensAt passed. A report about no attack (none on screen, no training) is graded against
+ * nothing: a normal, neutral fail, never "there is no attack yet" (GRADE-012, CASE-001).
  */
-async function serverTruth(body: GradeInput): Promise<Truth> {
+async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
   if (!body.shiftId) return null;
+  const neutral: GradeInput = { ...body, attackTitle: undefined, attackMitreTechniques: [], realIndicators: [], themes: [], decoys: [], texts: [] };
+  const h = await openShift(req, body.shiftId, body.token);
+  if (h instanceof NextResponse) {
+    if (h.status === 409) return legacyTruth(body, neutral);
+    return null;
+  }
+  if (h.ended) return null;
+  const elapsed = h.bound(body.elapsed);
+  const tl = h.timeline();
+  const k = openStoryIndex(tl, elapsed);
+  // What the learner could see: the rows released so far, as the browser received them (native records included).
+  const delta = h.delta(elapsed);
+  const seen = JSON.stringify(tl.rows.filter(r => r.releaseAt <= elapsed).map(r => toWire(r, h.plan.company, delta)));
+  if (k < 0) return { neutral: { ...neutral, evidenceText: seen } };
+  const attempts = h.ref.kind === "db" ? h.ref.row.stories[k]?.attempts ?? 0 : h.ref.guest.deals[k]?.n ?? 0;
+  if (attempts >= MAX_REPORT_ATTEMPTS) return "attempts-used";
+  const t: StoryTruth = h.ref.kind === "db" && h.ref.row.stories[k] ? h.ref.row.stories[k] : truthOf(tl, k);
+  return {
+    verified: {
+      storyId: t.storyId,
+      ...(h.ref.kind === "db" ? { db: { admin: h.ref.admin, user: h.ref.user, shift: h.ref.row } } : {}),
+      b2: { h, k, elapsed },
+    },
+    body: {
+      ...body, attackTitle: t.title, attackMitreTechniques: t.mitre, realIndicators: t.indicators,
+      themes: storyThemes(t.storyId), decoys: t.decoys ?? [], texts: t.texts ?? [], evidenceText: seen,
+      finalAttempt: attempts + 1 >= MAX_REPORT_ATTEMPTS,
+    },
+  };
+}
+
+/** B1: a shift dealt before the server ran the feed, graded as B1 did against the story the request names. */
+async function legacyTruth(body: GradeInput, neutral: GradeInput): Promise<Truth> {
   const user = await getAuthedUser();
   const admin = user ? getSupabaseAdminClient() : null;
   if (!user || !admin) return null;
   let shift: ShiftRow | null;
   try { shift = await loadShift(admin, body.shiftId, user.id); } catch { return null; }
   if (!shift || shift.ended_at) return null;
-  const neutral: GradeInput = { ...body, attackTitle: undefined, attackMitreTechniques: [], realIndicators: [], themes: [], decoys: [], texts: [] };
   const st = body.storyId ? shift.stories.find(s => s.storyId === body.storyId) : undefined;
   if (!st || !storyHasOpened(st, Date.now())) return { neutral };
   const attempts = st.attempts ?? 0;
   if (attempts >= MAX_REPORT_ATTEMPTS) return "attempts-used";
   return {
-    verified: { admin, user, shift, storyId: st.storyId },
+    verified: { storyId: st.storyId, db: { admin, user, shift } },
     body: {
       ...body, attackTitle: st.title, attackMitreTechniques: st.mitre, realIndicators: st.indicators,
       themes: storyThemes(st.storyId), decoys: st.decoys ?? [], texts: st.texts ?? [],
@@ -317,26 +455,23 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  // Bound every client field: summary/company/title/MITRE/indicators all go into
-  // a PAID model prompt, and wrong types (a non-array, a number) must not throw.
-  const strList = (v: unknown, max: number, len: number) =>
-    Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, max).map(x => (x as string).slice(0, len)) : [];
+  // Bound every client field (the summary goes into a PAID model prompt; wrong types must not throw).
+  // Stage B2: the answer never comes from the request, whatever it carries.
+  const rawOpened = body?.opened && typeof body.opened === "object" && !Array.isArray(body.opened) ? body.opened as Record<string, unknown> : null;
   body = {
-    ...body,
     company: String(body?.company ?? "").slice(0, 120),
     summary: String(body?.summary ?? "").slice(0, 8000),
-    attackTitle: body?.attackTitle == null ? undefined : String(body.attackTitle).slice(0, 300),
-    attackMitreTechniques: strList(body?.attackMitreTechniques, 30, 40),
-    realIndicators: strList(body?.realIndicators, 100, 300),
+    attackTitle: undefined, attackMitreTechniques: [], realIndicators: [],
+    // B1 compatibility only: the feed the browser saw, to tell a quoted value from an invented one.
     evidenceText: String(body?.evidenceText ?? "").slice(0, 500_000),
-    incident: body?.incident && typeof body.incident === "object" && !Array.isArray(body.incident) ? body.incident : undefined,
     shiftId: typeof body?.shiftId === "string" ? body.shiftId.slice(0, 64) : undefined,
+    token: typeof body?.token === "string" ? body.token.slice(0, 4000) : undefined,
     storyId: typeof body?.storyId === "string" ? body.storyId.slice(0, 120) : undefined,
-    // never from the browser
+    elapsed: typeof body?.elapsed === "number" && Number.isFinite(body.elapsed) ? body.elapsed : undefined,
+    opened: rawOpened ? Object.fromEntries(Object.entries(rawOpened).slice(0, 2000).filter(([k, v]) => typeof v === "number" && k.length <= 64)) as Record<string, number> : undefined,
+    reportOpenedAt: typeof body?.reportOpenedAt === "number" ? body.reportOpenedAt : undefined,
     themes: undefined, decoys: undefined, texts: undefined, finalAttempt: undefined,
   };
-  // A guest's practice report: the story's kinds of attack name it as the analyst would (reportIdentification.ts).
-  if (body.storyId && (body.realIndicators?.length || body.attackMitreTechniques?.length)) body.themes = storyThemes(body.storyId);
   captured.body = body;
 
   if (!body.summary?.trim()) {
@@ -356,8 +491,8 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
     return NextResponse.json({ error: ENGLISH_ONLY_MESSAGE }, { status: 422 });
   }
 
-  // Stage B1: a signed-in report of a server-dealt training is graded against the server's answer only.
-  const truth = await serverTruth(body);
+  // The server's answer only: the training's incident on screen (B2), or a B1 shift's named story.
+  const truth = await serverTruth(req, body);
   if (truth === "attempts-used") return NextResponse.json(ATTEMPTS_USED);
   if (truth && "neutral" in truth) {
     body = truth.neutral;
@@ -367,6 +502,7 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
     captured.body = body;
     captured.verified = truth.verified;
   }
+  // No training the server can read: graded against nothing (never against a truth the browser sends).
 
   // score/passed are ALWAYS the deterministic rubric result. The AI path, when it runs,
   // only replaces feedback/strengths/gaps with better-written prose about this same result,

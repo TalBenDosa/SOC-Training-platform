@@ -1,19 +1,36 @@
 // QA 2026-10-17 (QA-DASH-1/2/3): the deterministic incident-report grader (the only
 // grader in production, which has no AI key) passed keyword-stuffed, wrong-attack,
 // evidence-free reports, and its failure feedback named the attack and the victim.
+// Stage B2: the browser no longer holds (or sends) an answer, so the grader is exercised through a server
+// training: a B1-format shift row (its story and answer kept server-side) and the feed as "seen" text.
 import { describe, it, expect, vi } from "vitest";
+import type { ShiftRow } from "@/lib/dashboard/shiftStore";
 
-vi.mock("@/lib/auth/apiGuard", () => ({ getAuthedUser: vi.fn(async () => null) }));
+const user = { id: "11111111-1111-4111-8111-111111111111", orgId: "22222222-2222-4222-8222-222222222222", email: null, role: "analyst" };
+vi.mock("@/lib/auth/apiGuard", () => ({ getAuthedUser: vi.fn(async () => user) }));
 vi.mock("@/lib/ai/usage", () => ({ checkAiBudget: vi.fn(), recordAiUsage: vi.fn() }));
+vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdminClient: () => ({}) }));
+vi.mock("@/lib/progress/record", () => ({ recordIncident: vi.fn(async () => true), isMissingSchema: () => false }));
+const SHIFT_ID = "33333333-3333-4333-8333-333333333333";
+const past = new Date(Date.now() - 5 * 60_000).toISOString();
+const row = (): ShiftRow => ({
+  id: SHIFT_ID, user_id: user.id, org_id: user.orgId, company_id: "nexacorp", difficulty: "easy", started_at: past, ended_at: null, session_id: null,
+  stories: [{
+    storyId: "clickfix-fake-captcha", title: "Fake CAPTCHA (ClickFix) to PowerShell Infostealer",
+    mitre: ["T1204.004", "T1059.001", "T1555.003"],
+    indicators: ["WS-SALES-1876", "a.kaplan@nexacorp.com", "185.222.58.14", "explorer.exe"],
+    dealtAt: past, opensAt: past, bestScore: null, caughtAt: null,
+  }],
+});
+vi.mock("@/lib/dashboard/shiftStore", () => ({ loadShift: vi.fn(async () => row()), saveStories: vi.fn(async () => {}) }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 
 const { POST } = await import("./route");
 
 const story = {
   company: "NexaCorp",
-  attackTitle: "Fake CAPTCHA (ClickFix) to PowerShell Infostealer",
-  attackMitreTechniques: ["T1204.004", "T1059.001", "T1555.003"],
-  realIndicators: ["WS-SALES-1876", "a.kaplan@nexacorp.com", "185.222.58.14", "explorer.exe"],
+  shiftId: SHIFT_ID,
+  storyId: "clickfix-fake-captcha",
   evidenceText: JSON.stringify([
     { hostname: "WS-SALES-1876", user_email: "a.kaplan@nexacorp.com", raw: { "process.parent.name": "explorer.exe", "destination.ip": "185.222.58.14" } },
     { hostname: "WS-SALES-1876", src_ip: "10.0.0.15" },
@@ -71,6 +88,14 @@ describe("incident-report grader", () => {
     expect(text).not.toContain("ClickFix");
     expect(text).not.toContain("WS-SALES-1876");
     expect(text).not.toContain("a.kaplan");
+  });
+
+  it("a forged answer in the request is ignored: with no training the server can read, nothing passes", async () => {
+    const res = await POST(new Request("https://x/api/dashboard/incident-report", { method: "POST", body: JSON.stringify({
+      company: "NexaCorp", attackTitle: "Made Up", attackMitreTechniques: ["T1000"], realIndicators: ["6.6.6.6"],
+      evidenceText: "6.6.6.6", summary: "Made Up attack from 6.6.6.6 (T1000). Block 6.6.6.6, isolate the host. Impact: data at risk.",
+    }) }));
+    expect((await res.json()).passed).toBe(false);
   });
 
   it("a real investigation still passes", async () => {

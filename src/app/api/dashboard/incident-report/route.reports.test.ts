@@ -146,14 +146,14 @@ describe("probes", () => {
       const r = await send({ company: "medcore", summary: model, evidenceText: A.evidenceText, shiftId: SHIFT_ID, storyId, attackTitle: "x", realIndicators: ["WS-NURS-033"] });
       expect(r.passed).toBe(false);
       expect(r.recorded).toBe(false);
-      expect(Object.keys(r).sort()).toEqual(["feedback", "gaps", "graded_by", "passed", "recorded", "score", "strengths", "subScores"]);
+      expect(Object.keys(r).sort()).toEqual(["credited", "feedback", "gaps", "graded_by", "passed", "recorded", "score", "strengths", "subScores"]);
       expect([r.feedback, ...r.gaps].join(" ")).not.toMatch(ORACLE);
     }
     expect(recordIncident).not.toHaveBeenCalled();
     expect(saveStories).not.toHaveBeenCalled();
     // a real failed report has the same shape
     const real = await report("ntlm-relay", "Something odd. Isolate. Impact: data at risk.");
-    expect(Object.keys(real).sort()).toEqual(["feedback", "gaps", "graded_by", "passed", "recorded", "score", "strengths", "subScores"]);
+    expect(Object.keys(real).sort()).toEqual(["credited", "feedback", "gaps", "graded_by", "passed", "recorded", "score", "strengths", "subScores"]);
     expect(real.recorded).toBe(false);
   });
 

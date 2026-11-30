@@ -126,19 +126,9 @@ export interface OrgCompanyContent {
   story: { id: string; title: string; mitre: string[]; events: unknown[]; complexity: string };
 }
 
-export async function fetchOrgCompanies(): Promise<OrgCompanyContent[]> {
-  const supabase = getSupabaseBrowserClient();
-  if (!supabase) return [];
-  const data = await readOnce(() => supabase
-    .from("content_companies")
-    .select("content")
-    .eq("status", "published")
-    .order("created_at", { ascending: false }));
-  if (!data) return [];
-  return (data as { content: unknown }[])
-    .map(row => (row.content ?? {}) as OrgCompanyContent)
-    .filter(c => c?.profile?.id && Array.isArray(c.benignEvents) && c.story?.events);
-}
+// fetchOrgCompanies (a browser read of content_companies) was removed in Stage B2 (SEC-008): the dashboard
+// reads the authored companies' profiles through GET /api/dashboard/org-companies, and from 0136 their
+// attack stories live in a table only the service role can read.
 
 export async function fetchOrgRoomMetas(): Promise<OrgRoomMeta[]> {
   const supabase = getSupabaseBrowserClient();

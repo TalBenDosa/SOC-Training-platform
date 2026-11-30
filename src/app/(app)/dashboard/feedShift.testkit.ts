@@ -12,7 +12,7 @@ import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "./feedPool
 import { ATTACK_STORIES, instantiateStory, pickStoryForCompany, type AttackStory } from "./attackStories";
 import { applyStack, fitsStack, nativeView, storyHonoursLocks } from "@/lib/logs/native";
 import { enrichEvent, injectAdvancedFidelityNoise, type LiveEvent } from "./liveEventEnrich";
-import { backfillTimes, benignTimes, siemMirror } from "./useLiveEvents";
+import { backfillTimes, benignTimes, siemMirror } from "./feedEngine";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { NoiseDeck } from "./noiseDeck";
 import { RELEASE_LAG_MS, isDue, newStoryClock, noiseQuota, noiseTimes, phaseSize, placePhase } from "./storyFeed";

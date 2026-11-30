@@ -42,6 +42,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ type: s
     .order("updated_at", { ascending: false });
   if (error) { console.error("[org content]", error.message); return NextResponse.json({ error: "Something went wrong on our side — please try again." }, { status: 500 }); }
 
+  // 0136 (SEC-008): an authored company's attack story lives in content_company_stories (service role only).
+  // The org's own staff edit it, so the editor gets it back here.
+  if (type === "companies" && data?.length) {
+    const ids = (data as { id: string }[]).map(r => r.id);
+    const { data: stories, error: sErr } = await admin.from("content_company_stories").select("company_id, story").in("company_id", ids);
+    if (!sErr && stories) {
+      const byId = new Map((stories as { company_id: string; story: unknown }[]).map(r => [r.company_id, r.story]));
+      return NextResponse.json({ items: (data as { id: string; content: Record<string, unknown> }[]).map(r => (byId.has(r.id) ? { ...r, content: { ...r.content, story: byId.get(r.id) } } : r)) });
+    }
+  }
   return NextResponse.json({ items: data ?? [] });
 }
 
@@ -149,7 +159,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ type: s
       .select("id, status, content, created_at, updated_at")
       .single();
     if (error) { console.error("[org content]", error.message); return NextResponse.json({ error: "Something went wrong on our side — please try again." }, { status: 500 }); }
-    return NextResponse.json({ item: data });
+    // From 0136 a trigger moves the story to content_company_stories; the editor still gets the whole document.
+    const saved = data as { content?: Record<string, unknown> } | null;
+    return NextResponse.json({ item: saved ? { ...saved, content: { ...(saved.content ?? {}), story: (cn.content as { story?: unknown }).story } } : saved });
   }
 
   const norm = normalizeOrgContent(type, orgId, body);
