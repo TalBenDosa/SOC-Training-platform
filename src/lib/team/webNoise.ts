@@ -39,16 +39,21 @@ const ACCESS: ((c: Ctx) => TelemetryEvent)[] = [
 const onSite = (w: WebSite): "block" | "count" => (w.wafMode === "Detection" ? "count" : "block");
 const fp = (o: WafDecision, why: string): WafDecision => ({ ...o, severity: "medium", isDetection: true, verdict: "fp", fpExplanation: why });
 
-/** Rows a WAF writes on traffic nobody attacked with. */
-const WAF: ((c: Ctx) => TelemetryEvent)[] = [
-  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 18000, 42000), isBaseline: true, description: "WAF passed a request" }),
-  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/account/profile", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 4000, 9000), isBaseline: true, description: "WAF passed a request" }),
+/** Managed rules matching traffic nobody attacked with: the alerts an analyst closes by reading them. */
+const WAF_HITS: ((c: Ctx) => TelemetryEvent)[] = [
   c => wafRequest(c.w, fp({ id: c.id, ts: c.ts, srcIp: c.ip, path: "/search", query: "q=O%27Brien+OR+Sons+Ltd", action: onSite(c.w), rule: "sqli_query", matched: "O'Brien OR", location: "ARGS:q", ua: pick(UAS, c.rnd), mitre: "T1190", tactic: "Initial Access", description: "WAF rule matched SQL syntax in the q parameter of /search" },
     "A customer searching for a company name with an apostrophe in it: one request, a plain word search, nothing else from the address.")),
   c => wafRequest(c.w, fp({ id: c.id, ts: c.ts, srcIp: c.ip, method: "POST", path: "/contact", action: onSite(c.w), rule: "xss_body", matched: "<b>", location: "ARGS:message", ua: pick(UAS, c.rnd), mitre: "T1059.007", tactic: "Execution", description: "WAF rule matched HTML in a form body" },
     "A customer pasting formatted text into the contact form: bold tags and no script, and one request.")),
   c => wafRequest(c.w, fp({ id: c.id, ts: c.ts, srcIp: c.ip, path: "/download", query: "file=..%2Fimages%2Flogo.png", action: onSite(c.w), rule: "lfi_query", matched: "../", location: "ARGS:file", ua: BOT, mitre: "T1190", tactic: "Initial Access", description: "WAF rule matched a path sequence in the file parameter of /download" },
     "A link checker following an old relative link to a logo in the site's own images folder: its declared user agent, and one request.")),
+];
+
+/** Rows a WAF writes on traffic nobody attacked with. */
+const WAF: ((c: Ctx) => TelemetryEvent)[] = [
+  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 18000, 42000), isBaseline: true, description: "WAF passed a request" }),
+  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/account/profile", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 4000, 9000), isBaseline: true, description: "WAF passed a request" }),
+  ...WAF_HITS,
   c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, method: "POST", path: "/account/documents", action: "count", rule: "size_body", ua: pick(UAS, c.rnd), sent: size(c.rnd, 24000, 96000), bytes: 244, severity: "low", isBaseline: true, description: "WAF rule evaluated a large request body" }),
 ];
 
@@ -78,12 +83,23 @@ export function webNoise(o: { assets: CompanyAssets; storyEvents: TelemetryEvent
   const sites = [...own, ...estate.filter(w => !own.some(s => s.site === w.site))];
   const clients = Array.from({ length: 30 }, (_, i) => `${i % 2 ? "198.51.100" : "203.0.113"}.${221 + (i >> 1)}`).filter(ip => !o.avoidIps.has(ip));
   const rows: TelemetryEvent[] = [];
+  const wafAt: { n: number; w: WebSite }[] = [];
   for (let n = 0; n < o.count; n++) {
     // The sites a story of this session runs on get half the traffic: their rows must not stand alone. Every
     // one of them gets a row in the first pass, so a session with two web stories never leaves one site bare.
     const w = n < own.length * 2 && n % 2 === 0 ? own[n / 2] : own.length && n % 2 === 0 ? pick(own, rnd) : pick(sites, rnd);
     const make = n % 3 === 2 ? pick(WAF, rnd) : pick(ACCESS, rnd);
+    if (n % 3 === 2) wafAt.push({ n, w });
     rows.push(make({ w, id: `wn_${n}`, ts, ip: pick(clients, rnd), rnd }));
+  }
+  // A WAF in front of a public site matches ordinary traffic all day (a name with an apostrophe, pasted
+  // markup, a link checker): a shift's worth of its rows always holds such a match. With two or three WAF
+  // rows in a session and half the makers a match, the draw alone left a session in four with none, and
+  // there a rule match existed only inside a web story. One WAF row then becomes a match; a session that
+  // drew one keeps every row it had.
+  if (wafAt.length && !rows.some(e => e.source === "waf" && e.is_detection)) {
+    const { n, w } = pick(wafAt, rnd);
+    rows[n] = pick(WAF_HITS, rnd)({ w, id: `wn_${n}`, ts, ip: rows[n].src_ip ?? pick(clients, rnd), rnd });
   }
   return rows;
 }
