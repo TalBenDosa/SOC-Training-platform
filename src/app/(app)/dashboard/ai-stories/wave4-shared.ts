@@ -69,12 +69,17 @@ export function authoredFor(companyId: string, events: TelemetryEvent[]): Teleme
 }
 
 /**
- * Where an outside caller of a cloud story is: a hosting network abroad, one place per address. A cloud detection
- * product resolves every public caller address, and an address no row placed used to fall back to the company's
- * head office and its home carrier, so an intruder read as the office (QA 2026-11-29). The place rides on the row
- * (geo), so every source that geolocates the address agrees, and it stays with the row when the address is re-drawn.
- * None of the places is a head-office country of a company that runs AWS, and each has a different carrier
- * (_identity-common COUNTRIES). Rows of the company's own addresses (office egress, a NAT gateway) are not passed.
+ * Where an outside caller of a cloud story is: a hosting network abroad, one place per address. GuardDuty resolves
+ * every public caller address, and an address no row placed used to fall back to the company's head office and its
+ * home carrier, so an intruder read as the office (QA 2026-11-29).
+ *
+ * The place is written where the product writes it and nowhere else: in the finding's own remoteIpDetails (country
+ * and city). A CloudTrail record carries an address and no place, so a CloudTrail row gets none. The first version
+ * put the place on every row as the console's location block, and that block then existed on rows with an outside
+ * address only: 17 of 21 attack rows, no look-alike row, one background row in 89 (QA 2026-11-30). The finding keeps
+ * its place when the address is re-drawn. None of the places is a head-office country of a company that runs AWS,
+ * and each has a different carrier (_identity-common COUNTRIES). Rows of the company's own addresses (office egress,
+ * a NAT gateway) are not passed.
  */
 const OUTSIDE_PLACES: { country: string; city: string }[] = [
   { country: "Netherlands", city: "Amsterdam" }, { country: "Sweden", city: "Stockholm" }, { country: "Poland", city: "Warsaw" },
@@ -82,9 +87,13 @@ const OUTSIDE_PLACES: { country: string; city: string }[] = [
 ];
 export function placeOutsideCallers(events: TelemetryEvent[], outside: (ip: string) => boolean): TelemetryEvent[] {
   return events.map(e => {
-    if (!e.src_ip || e.geo?.country || !outside(e.src_ip)) return e;
+    if (!e.src_ip || !outside(e.src_ip) || e.vendor !== "AWS GuardDuty") return e;
+    const raw = e.raw ?? {};
+    const action = raw["aws.guardduty.service.action.actionType"] === "NETWORK_CONNECTION" ? "networkConnectionAction" : "awsApiCallAction";
+    const at = `aws.guardduty.service.action.${action}.remoteIpDetails`;
+    if (raw[`${at}.country.countryName`]) return e;
     const place = OUTSIDE_PLACES[(Number(e.src_ip.split(".")[3]) || 0) % OUTSIDE_PLACES.length];
-    return { ...e, geo: { ...(e.geo ?? {}), ...place } };
+    return { ...e, raw: { ...raw, [`${at}.country.countryName`]: place.country, [`${at}.city.cityName`]: place.city } };
   });
 }
 
