@@ -419,11 +419,13 @@ async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
   const h = await openShift(req, body.shiftId, body.token);
   if (h instanceof NextResponse) {
     if (h.status === 409) return legacyTruth(body, neutral);
-    // PRO-022: an ended guest training grades nothing more.
-    if (h.status === GUEST_ENDED) return "ended";
+    // PRO-022: an ended guest training grades nothing more. A training that no longer opens (unknown, another
+    // learner's, or past SHIFT_MAX_AGE_MS) is refused the same way, never graded against nothing: that grading
+    // told the learner their real values "do not appear anywhere in the logs".
+    if (h.status === GUEST_ENDED || h.status === 404) return "ended";
     return null;
   }
-  if (h.ended) return null;
+  if (h.ended) return "ended";
   const elapsed = h.bound(body.elapsed);
   const tl = h.timeline();
   const k = openStoryIndex(tl, elapsed);

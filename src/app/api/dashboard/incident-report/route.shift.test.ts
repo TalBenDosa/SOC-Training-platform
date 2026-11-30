@@ -46,6 +46,18 @@ const GOOD = "ClickFix fake CAPTCHA: a.kaplan@nexacorp.com pasted a PowerShell c
 beforeEach(() => { shift = baseShift(); recordIncident.mockClear(); saveStories.mockClear(); });
 
 describe("incident-report grader with a server training (Stage B1)", () => {
+  it("a report for a training that no longer opens (expired, unknown, another learner's) is refused, never graded against nothing", async () => {
+    shift = null;
+    const res = await POST(new Request("https://x/api/dashboard/incident-report", {
+      method: "POST", body: JSON.stringify({ company: "NexaCorp", shiftId: SHIFT_ID, summary: GOOD }),
+    }));
+    expect(res.status).toBe(410);
+    const j = await res.json() as { error?: string; feedback?: string };
+    expect(j.feedback).toBeUndefined();
+    expect(j.error).toMatch(/ended/i);
+    expect(recordIncident).not.toHaveBeenCalled();
+  });
+
   it("grades against the server's answer: a forged answer in the request earns nothing", async () => {
     const forged = await send({
       attackTitle: "Made Up Attack", attackMitreTechniques: ["T1000"], realIndicators: ["6.6.6.6", "evil-host"],
