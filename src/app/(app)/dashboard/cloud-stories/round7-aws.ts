@@ -10,6 +10,8 @@
  *          where the passed profile shows), EC2 assumes the role for the instance, and the instance's role session
  *          attaches AdministratorAccess to the user that launched it, from the VPC's own NAT address. The user then
  *          makes a second key for the break-glass administrator, and that key lists the secrets and reads two.
+ *          Look-alikes: the weekly bake under its change, and a pipeline run under another change that makes a key
+ *          for a user, attaches a managed policy to it and reads a secret.
  *    solo  a data job's long-term key publishes a new default version of the customer managed policy attached to
  *          itself (CreatePolicyVersion with setAsDefault), then creates an administrator of its own.
  *
@@ -34,7 +36,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { isNonHumanAccount } from "@/lib/sim/nonHuman";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, authoredFor, benign, placeOutsideCallers, ticket, withIncident } from "../ai-stories/wave4-shared";
+import { CX, authoredFor, benign, placeOutsideCallers, ticket, web, withIncident } from "../ai-stories/wave4-shared";
 
 const ACCT = "418772153604";
 const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
@@ -55,10 +57,14 @@ const GD_PRIVESC = "An API commonly used to obtain high-level permissions to an 
 const GD_PERSISTENCE = "An API commonly used to maintain unauthorized access to an AWS environment was invoked in an anomalous way.";
 const at = (iso: string) => (min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
 /**
- * The bake's change plan, as its planner wrote it. It is also where the build VPC's one public address is written
- * down: the pipeline, the inventory job and every instance of the build subnet reach IAM from it.
+ * The bake's change plan, as its planner wrote it. It says nothing of the network: that the build VPC reaches IAM
+ * from one public address is for the trainee to work out from the rows of the VPC's own workloads (QA 2026-11-30:
+ * the plan used to name the NAT gateway's address, and the ticket that clears the bake then explained the grant too).
  */
-const BAKE_PLAN = "Weekly rebuild of the golden machine image. The build runner starts one builder instance in the build subnet with the bake's own instance profile, the bake script hardens and updates it, the runner registers the image and removes the builder. Network: the build subnet is private; EC2 and STS are reached through the VPC endpoints, and services with no endpoint in the VPC (IAM) through the build VPC NAT gateway, Elastic IP 198.51.100.61. Back-out: keep last week's image as the launch default.";
+const BAKE_PLAN = "Weekly rebuild of the golden machine image. The build runner starts one builder instance in the build subnet with the bake's own instance profile, the bake script hardens and updates it, the runner registers the image and removes the builder. Back-out: keep last week's image as the launch default.";
+/** The key rotation's change plan. The change stays open until the old key is deactivated, two days after the new one is made. */
+const ROTATION_PLAN = "Quarterly rotation of the access key of the artifact sync user svc-artifact-sync, and read access to the container registry for the same user. The platform pipeline creates the new access key and stores it in the pipeline's secret store, and attaches the AWS managed policy AmazonEC2ContainerRegistryReadOnly so the sync job can mirror base images. The sync job on the build runner switches to the new key on its next run. The old key is deactivated after two days of clean sync runs, which closes the change. Back-out: keep the old key active and detach the policy.";
+const ECR_READ_POLICY = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly";
 
 type Extra = Record<string, string | number | boolean>;
 type Ct = Omit<CloudTrailOpts, "companyId">;
@@ -77,12 +83,16 @@ function homeRegion(e: TelemetryEvent): TelemetryEvent {
  * none, like the companies' own Terraform and pipeline-role rows; a person's session names the person (ctp).
  */
 const ct = (o: Ct): TelemetryEvent => {
-  const e = homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...o }));
+  // A CloudTrail record carries an address and no place: the emitter's console location (set for an address the
+  // platform's map knows) would exist on those rows only (QA 2026-11-30).
+  const { geo: _geo, ...e } = homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...o }));
   const workload = (o.actorType ?? "IAMUser") === "IAMUser" && !!o.actorName && isNonHumanAccount(o.actorName);
   return workload ? { ...e, user_email: `${o.actorName}@nexacorp.com` } : e;
 };
 function gd(o: Omit<Parameters<typeof guardDutyFinding>[0], "companyId" | "accountId">): TelemetryEvent {
-  return { ...homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o })), edr_scope: "non_edr" as const };
+  // The finding's place is in its own remoteIpDetails (placeOutsideCallers, or the module's map), never a console block.
+  const { geo: _geo, ...e } = homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }));
+  return { ...e, edr_scope: "non_edr" as const };
 }
 const req = (o: Extra): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 /** responseElements the API returned: an id or a key minted here is the one the later rows carry (the analyst's pivot). */
@@ -141,9 +151,10 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
   const runner = "10.20.4.27", bakeInstanceIp = "10.20.9.31", oddInstanceIp = "10.20.9.44";
   /**
    * The build VPC's NAT gateway: its one public address. IAM is a global service with no endpoint in this VPC, so
-   * every IAM call a workload of the VPC makes arrives from this address. The inventory job, the pipeline and the
-   * bake instance show it long before the instance launched with the administrative profile does, and the bake's
-   * change plan names it.
+   * every IAM call a workload of the VPC makes arrives from this address. The inventory job, the pipeline (twice) and
+   * the bake instance show it long before the instance launched with the administrative profile does. No row says
+   * what the address is: an instance session that speaks from a private address of the subnet and, in its next call,
+   * from this one is the evidence.
    */
   const vpcEgress = "198.51.100.61";
   const builder = iamUser("svc-ami-bake", "AKIAV3HN8QT6WEXAMPLE");
@@ -158,14 +169,17 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
   const glass = "ops-breakglass", glassKey = "AKIAE4WK7ZD9REXAMPLE";
   const newImage = "ami-0f4a7c2e91d53b680";
   const secrets = ["prod/billing/ledger-db-admin", "prod/platform/artifact-signing-key"];
+  /** The platform engineer who plans both changes, at the desk the office firewall names. Re-homed to the company's IT seat. */
+  const planner = "j.chen@nexacorp.com";
+  const desk = { host: "WS-OPS-2214", ip: "10.10.20.14", user: planner };
   const a = { ...builder, srcIp: atk };
   const g = { ...iamUser(glass, glassKey), srcIp: reuse, userAgent: BOTO_OTHER };
   const ended = (l: Launch): Extra => ({ ...req({ "instancesSet.items.0.instanceId": l.instanceId }), ...resp({ "instancesSet.items.0.instanceId": l.instanceId, "instancesSet.items.0.currentState.code": 32, "instancesSet.items.0.currentState.name": "shutting-down", "instancesSet.items.0.previousState.code": 16, "instancesSet.items.0.previousState.name": "running" }) });
   return withIncident([
     // The look-alike: the weekly image bake. The same user, the same key, the same API, and EC2 assuming a role for the new instance.
-    benign(ticket({ id: "r7pa00", ts: T(-1570), table: "change_request", number: "CHG0064102", state: "Implement", caller: "j.chen@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r7pa00", ts: T(-1570), table: "change_request", number: "CHG0064102", state: "Implement", caller: planner, severity: "informational",
       shortDescription: "Weekly golden image bake, platform build", eventType: "policy_modification",
-      plan: { group: "Platform Engineering", window: [-10, 180], openedMinAgo: 2880, body: BAKE_PLAN },
+      plan: { group: "Platform Engineering", window: [-10, 111], openedMinAgo: 2880, body: BAKE_PLAN },
       description: "ServiceNow change CHG0064102 (Implement): the weekly golden image bake of the platform build." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...builder, id: "r7pa01", ts: T(-1560), eventName: "RunInstances", eventSource: "ec2.amazonaws.com", srcIp: runner, userAgent: BOTO, severity: "medium", extra: launchParams(bake),
@@ -200,19 +214,46 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
       description: `CloudTrail TerminateInstances ${bake.instanceId} by svc-ami-bake from the build runner ${runner}, Boto3.`,
     }), "The end of the weekly bake: the build runner terminates the builder instance once the image is registered, as the change says."),
 
-    // More look-alikes between the bake and the intrusion: a key made for another user, used by that user from the runner.
+    // The second approved change of the day: a pipeline run rotates a user's key and gives the user a managed policy. Its
+    // window stays open until the old key is deactivated two days later, so it is still open during the intrusion.
+    benign(ticket({ id: "r7pa32", ts: T(-1515), table: "change_request", number: "CHG0064109", state: "Implement", caller: planner, severity: "informational",
+      shortDescription: "Artifact sync user: key rotation and registry read access", eventType: "policy_modification",
+      plan: { group: "Platform Engineering", type: "normal", window: [-10, 2880], openedMinAgo: 4320, body: ROTATION_PLAN },
+      description: "ServiceNow change CHG0064109 (Implement): key rotation and container registry read access for the artifact sync user." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
-      ...pipeline, id: "r7pa19", ts: T(-700), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
+      ...pipeline, id: "r7pa19", ts: T(-1505), eventName: "CreateAccessKey", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
       extra: { ...req({ userName: sync }), ...resp({ "accessKey.accessKeyId": syncKey }) },
       description: `CloudTrail CreateAccessKey for ${sync} by the platform-pipeline-apply role, session pipeline-7733, Terraform, from ${vpcEgress}.`,
-    }), "A scheduled key rotation: the Terraform pipeline's role makes the new key for the artifact sync user from inside the VPC, and the key is then used from the build runner."),
+    }), "A planned key rotation: the Terraform pipeline's role makes the new key for the artifact sync user from inside the VPC, the user the open change request names, and the key is then used from the build runner."),
+    // The look-alike of the grant: a role session, from the same address, attaching an AWS managed policy to a workload's user.
     benign(ct({
-      ...iamUser(sync, syncKey), id: "r7pa20", ts: T(-694), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "low",
+      ...pipeline, id: "r7pa35", ts: T(-1504.6), eventName: "AttachUserPolicy", eventSource: "iam.amazonaws.com", srcIp: vpcEgress, userAgent: TERRAFORM, severity: "high",
+      extra: req({ userName: sync, policyArn: ECR_READ_POLICY }),
+      description: `CloudTrail AttachUserPolicy AmazonEC2ContainerRegistryReadOnly to ${sync} by the platform-pipeline-apply role, session pipeline-7733, Terraform, from ${vpcEgress}.`,
+    }), "The same pipeline run attaching a read-only AWS managed policy to the artifact sync user: the user and the policy the open change request names, by the pipeline's role."),
+    benign(ct({
+      ...iamUser(sync, syncKey), id: "r7pa20", ts: T(-1499), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "low",
       description: `CloudTrail GetCallerIdentity by ${sync} with its new access key from the build runner ${runner}, Boto3.`,
     }), "The rotated key's first use: by the user it was made for, from the build runner inside the VPC."),
-    // The one sign of how the key left the build runner: before the intrusion it was already in use from the office, with a laptop's CLI.
+    // The look-alikes of what the planted key does: a listing of the secrets and a read of one, by a workload that needs it.
     benign(ct({
-      ...builder, id: "r7pa24", ts: T(-400), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: OFFICE, userAgent: CLI_MAC("sts.get-caller-identity"), readOnly: true, severity: "low",
+      ...iamUser(sync, syncKey), id: "r7pa33", ts: T(-1498.5), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "medium",
+      description: `CloudTrail ListSecrets by ${sync} from the build runner ${runner}, Boto3.`,
+    }), "The sync job finding its secrets at the start of a run, with the user's own new key, from the build runner inside the VPC."),
+    benign(ct({
+      ...iamUser(sync, syncKey), id: "r7pa34", ts: T(-1498), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", srcIp: runner, userAgent: BOTO, readOnly: true, severity: "high",
+      extra: req({ secretId: secrets[1] }),
+      description: `CloudTrail GetSecretValue ${secrets[1]} by ${sync} from the build runner ${runner}, Boto3.`,
+    }), "The sync job reading the key it signs artifacts with: the job this secret exists for, from the build runner inside the VPC. The same secret is read again later by another principal from outside, which is not this."),
+    // The one sign of how the key left the build runner: the day before the intrusion it was already in use from the office,
+    // with a laptop's CLI. The office firewall has the session that carried the call: which desk, whose, and the office egress it left from.
+    benign(web(desk, {
+      id: "r7pa36", ts: T(-1420.03), url: "https://sts.us-east-1.amazonaws.com/", domain: "sts.us-east-1.amazonaws.com", dstIp: "198.51.100.90",
+      category: "computer-and-internet-info", method: "POST", action: "allow", status: 200, bytesIn: 4_912, bytesOut: 1_736, severity: "informational",
+      description: `Firewall URL log: ${desk.host} opened a TLS session to the AWS STS endpoint, allowed.`,
+    }), "An engineer's laptop at the office talking to AWS STS: ordinary for a platform engineer. It is worth reading next to the CloudTrail record of the same moment, which shows the build pipeline's key calling STS from the office address this session left from."),
+    benign(ct({
+      ...builder, id: "r7pa24", ts: T(-1420), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", srcIp: OFFICE, userAgent: CLI_MAC("sts.get-caller-identity"), readOnly: true, severity: "low",
       description: `CloudTrail GetCallerIdentity by the svc-ami-bake access key from the office network, AWS CLI on macOS.`,
     }), "Not the intruder: somebody at the office ran the pipeline's key from a laptop. It shows that a copy of the key existed outside the build runner before the intrusion, which is where a key can be taken from. Worth a question to the platform team, and a finding for the report."),
 
@@ -414,6 +455,13 @@ function s3PolicyExposureTeam(): TelemetryEvent[] {
       extra: bucketPolicy(site, ["s3:GetObject"], "PublicSiteAssets"),
       description: `CloudTrail PutBucketPolicy on ${site} by the terraform-apply role from inside the VPC: s3:GetObject for principal *.`,
     }), "Public read on the website's asset bucket: images, scripts and style sheets every visitor downloads. The bucket named in the change, the pipeline role, read of objects only."),
+
+    // What a public bucket looks like when it is meant to be public: a visitor's browser reads a script of the site, with no credentials.
+    benign(ct({
+      ...anonymous, id: "r7sa12", ts: T(-1500), eventName: "GetObject", eventSource: "s3.amazonaws.com", s3Bucket: site, s3Key: "assets/app.4c1f7e2a.js", srcIp: "203.0.113.77", userAgent: CONSOLE, readOnly: true, managementEvent: false, bytes: 412_866,
+      severity: "high",
+      description: `CloudTrail data event: GetObject assets/app.4c1f7e2a.js from ${site} with no credentials, from 203.0.113.77.`,
+    }), "A visitor's browser loading a script of the public site: the bucket the change made public on purpose, an object of the site, a browser's user agent."),
 
     ctp(person, { ...mine, id: "r7sa03", ts: T(0), eventName: "DeleteBucketPublicAccessBlock", eventSource: "s3.amazonaws.com", severity: "medium", mitre: "T1685", tactic: "Defense Impairment",
       extra: { ...s.extra, ...whole({ bucketName: exports, publicAccessBlock: "" }) },
@@ -644,6 +692,13 @@ function runCommandFootholdTeam(): TelemetryEvent[] {
       description: `CloudTrail SendCommand AWS-RunPatchBaseline on ${web} and ${batch} by the ssm-patch-automation role from inside the VPC.`,
     }), "The monthly patch window: the patch automation role, from inside the VPC, the AWS patch document, the two instances the change names."),
 
+    // The one secret this role reads in the ordinary way: the orders service fetches its database credentials when it starts after the patch reboot.
+    benign(ct({
+      ...roleSession(role, web, "ASIAN4XD7PK2JEXAMPLE"), srcIp: instancePublicIp, id: "r7ea12", ts: T(-2861), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", userAgent: BOTO_JOB, readOnly: true, severity: "high",
+      extra: req({ secretId: "prod/orders/db-credentials" }),
+      description: `CloudTrail GetSecretValue prod/orders/db-credentials by the ${role} session of instance ${web} from ${instancePublicIp}, Boto3.`,
+    }), "The orders service reading its own database secret when it starts after the patch reboot: the application's SDK, the one secret this role reads at every start, and nothing listed first."),
+
     ct({ ...a, id: "r7ea02", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: CLI("sts.get-caller-identity"), readOnly: true, severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the svc-ops-runbook access key from ${atk}, AWS CLI.` }),
     ct({ ...a, id: "r7ea03", ts: T(0.7), eventName: "DescribeInstanceInformation", eventSource: "ssm.amazonaws.com", userAgent: CLI("ssm.describe-instance-information"), readOnly: true, severity: "low", mitre: "T1580", tactic: "Discovery",
@@ -671,7 +726,7 @@ function runCommandFootholdTeam(): TelemetryEvent[] {
       description: `CloudTrail GetSecretValue prod/payments/psp-webhook-signing by the ${role} session of instance ${web} from ${instancePublicIp}, AWS CLI.` }),
     gd({
       id: "r7ea11", ts: T(12), eventTime: T(10), sessionName: web, findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
-      srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
+      srcIp: instancePublicIp, asnOrg: "AMAZON-02", api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
       severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,
     }),
@@ -725,7 +780,7 @@ function instanceConnectFootholdSolo(): TelemetryEvent[] {
       description: `CloudTrail GetSecretValue prod/reporting/warehouse-reader by the ${role} session of instance ${box} from ${instancePublicIp}, AWS CLI.` }),
     gd({
       id: "r7eb09", ts: T(10), eventTime: T(8.5), sessionName: box, findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: GD_CREDENTIAL,
-      srcIp: instancePublicIp, api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
+      srcIp: instancePublicIp, asnOrg: "AMAZON-02", api: "GetSecretValue", serviceName: "secretsmanager.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: inst.accessKeyId,
       severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `GuardDuty CredentialAccess:IAMUser/AnomalousBehavior for role ${role}, API GetSecretValue from ${instancePublicIp}.`,
     }),
@@ -748,7 +803,7 @@ export const CLOUD_R7_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-iam-privesc-policy-version", title: "Data Job Key Publishes a New Default Version of Its Own Policy, Then Creates an Administrator",
     complexity: "core", family: "cloud-aws-iam-privesc", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(policyVersionSolo())) },
   { id: "cloud-aws-iam-privesc-passrole-instance", title: "Build Key Launches an Instance with an Administrative Profile, Then the Instance Grants Its Launcher Admin",
-    complexity: "advanced", family: "cloud-aws-iam-privesc", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(passRoleInstanceTeam())) },
+    complexity: "advanced", family: "cloud-aws-iam-privesc", mode: "team", companies: AWS_SHOPS, seat: "it", awsHomeRegionHosts: true, events: authoredFor("rocketstack", outsidePlaced(passRoleInstanceTeam())) },
   { id: "cloud-aws-s3-public-exposure-acl", title: "Upload Job Key Sets a Public-Read ACL on the Originals Bucket, Which Is Then Read Without Credentials",
     complexity: "core", family: "cloud-aws-s3-public-exposure", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(s3AclExposureSolo())) },
   { id: "cloud-aws-s3-public-exposure-bucket-policy", title: "Engineer Removes Block Public Access and Opens an Exports Bucket to Everyone, Then Outside Addresses Read It",
