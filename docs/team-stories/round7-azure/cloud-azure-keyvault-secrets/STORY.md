@@ -111,3 +111,12 @@ Azure CLI application id (sign-in `appId`, Key Vault `appid` claim), the outside
 
 The twin shares no person (team: service desk and DevOps lead; solo: a finance analyst and the operations
 lead), no outside address and no resource with the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- No row was added to the story. The findings were all about its service principal sign-ins and its Key Vault rows being the only ones of their kind in the feed: the company's ordinary traffic now has service principal and managed identity sign-ins and Key Vault reads of its own applications (`src/lib/sim/benignCloud.ts`), and the timeline carries at least two ordinary rows of every kind of record the story shows.
+- One call, one level: `SecretGet` is low on every row; the access policy write shows its look-alike's level.
+- Open: the Defender for Cloud alert `r7azkv13` has no benign alert of the same product beside it (not compared by the check).
+- Team variant rows: 16.

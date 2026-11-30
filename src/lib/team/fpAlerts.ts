@@ -512,6 +512,7 @@ const MAKERS: Maker[] = [
     const product = pickOf([["Veeam Agent", "VeeamAgent.exe"], ["Commvault", "CVD.exe"], ["Veritas NetBackup", "bpbkar32.exe"], ["Azure Backup (MARS)", "cbengine.exe"]] as const, c.rnd);
     const files = intIn(9000, 64000, c.rnd), mins = pickOf([30, 60, 120], c.rnd), t = num("CHG", c);
     const ev = sentinelAlert(c, { id: `fpa_backup_${c.n}`, name: pickOf(["Mass file access by a single account", "Unusual volume of file reads"], c.rnd), severity: "high", host: c.assets.fileServer, user: mail(c.assets, svc),
+      detail: "One account read an unusually large number of files on one file server inside the query period.",
       props: { "Files Accessed": String(files), "Window": `${mins} minutes`, "Account": svc, "Process": product[1] },
       fp: `${product[0]} job of ${c.assets.fileServer} by ${svc}, the standing change ${t}; the volume matches the share's size.` });
     return { makerId: "backup_read", kind: "backup", verdict: "fp", rows: [ev], host: c.assets.fileServer,
@@ -584,6 +585,7 @@ const MAKERS: Maker[] = [
     const role = pickOf(["Reader", "Storage Blob Data Reader", "Contributor", "Monitoring Reader"], c.rnd);
     const otherRg = c.miss ? pickOf(["rg-finance-prod", "rg-identity", "rg-keyvault-prod"], c.rnd) : null;
     const ev = sentinelAlert(c, { id: `fpa_azperm_${c.n}`, name: "Mass Azure RBAC role assignments by one user", severity: "medium", user: p.email, eventType: "cloud_api_call",
+      detail: "One caller wrote many role assignments inside the query period.",
       props: { "Role assignments": String(n), "Role": role, "Scope": rg, "Operation": "Microsoft.Authorization/roleAssignments/write" },
       fp: `${p.name} is moving the ${rg} team to group-based access under change ${t}; ${n} ${role} assignments, all inside the approved scope.`, mitre: "T1098", tactic: "Persistence" });
     if (otherRg) asMiss(ev, `Change ${t} approves role changes in ${otherRg}. Nothing approves ${role} grants in ${rg}.`);
@@ -617,6 +619,7 @@ const MAKERS: Maker[] = [
     const p = c.person(), d = c.person();
     if (!p || !d) return null;
     const ev = sentinelAlert(c, { id: `fpa_fwd_${c.n}`, name: pickOf(["New inbox rule forwarding mail", "Mail forwarding rule created"], c.rnd), severity: "medium", user: p.email,
+      detail: "A mailbox rule that forwards or redirects mail was created.",
       props: { "Operation": "New-InboxRule", "ForwardTo": d.email, "Rule name": pickOf(["Leave cover", "OOO to delegate", "Holiday cover"], c.rnd), "Client": "Outlook" },
       fp: `${p.name} is on leave and forwards to their internal delegate ${d.name}, in the company's own domain, set from Outlook on the managed laptop.`, mitre: "T1114.003", tactic: "Collection" });
     return { makerId: "delegate_forward", kind: "mail_rule", verdict: "fp", rows: [ev], person: p.email };
@@ -628,6 +631,7 @@ const MAKERS: Maker[] = [
     const n = intIn(60, 420, c.rnd), site = pickOf(["Projects-Archive", "Operations", "Legacy-Finance", "Policies"], c.rnd), t = num("CHG", c);
     const siteUrl = `https://${c.assets.domain.split(".")[0]}.sharepoint.com/sites/${site}`;
     const ev = sentinelAlert(c, { id: `fpa_massdl_${c.n}`, name: "Mass download by a single user", severity: "medium", user: p.email, mcas: true,
+      detail: "A user downloaded an unusually large number of files in a short period.",
       props: { "Downloads": String(n), "Site": siteUrl, "Window": "1 minute", "Client": "SharePoint Migration Tool" },
       fp: `${p.name} is moving the ${site} site with the SharePoint Migration Tool under change ${t}; the burst is the tool's sync.`, mitre: "T1530", tactic: "Collection" });
     // Defender for Cloud Apps counts the SharePoint audit rows; the latest of them reach the feed with its alert.
@@ -652,6 +656,7 @@ const MAKERS: Maker[] = [
     const svcPool = c.assets.serviceAccounts.filter(s => !/backup|scan/.test(s) && !c.attackUser(s));
     const svc = pickOf(svcPool.length ? svcPool : ["svc-report"], c.rnd), fails = intIn(40, 300, c.rnd), t = num("CHG", c);
     const ev = sentinelAlert(c, { id: `fpa_svccred_${c.n}`, name: "Repeated failed logons for one account on one host", severity: "medium", host: server, user: mail(c.assets, svc),
+      detail: "One account failed to log on many times on one host inside the query period.",
       props: { "Failed logons": String(fails), "Event ID": "4625", "Status": "0xC000006A", "Logon type": "4", "Query Period": "01:00:00" },
       fp: `${svc}'s password was rotated under change ${t}; a scheduled task on ${server} still runs with the old one (logon type 4, batch). One host, one account.`, mitre: "T1110", tactic: "CredentialAccess" });
     // The 4625 events the analytic counts: the latest of them reach the feed with it.

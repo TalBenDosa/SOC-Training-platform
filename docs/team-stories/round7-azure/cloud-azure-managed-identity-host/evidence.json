@@ -131,7 +131,9 @@
       "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage",
       "publisher": "Microsoft Learn",
       "used_for": "role definition ids of Storage Blob Data Reader and Storage Blob Data Contributor, and their data actions"
-    }
+    },
+    {"id":"S19","title":"AADManagedIdentitySignInLogs table reference","url":"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadmanagedidentitysigninlogs","publisher":"Microsoft Learn","used_for":"columns of a managed identity sign-in: ManagedServiceIdentity, ServicePrincipalId, ResourceDisplayName"},
+    {"id":"S20","title":"Microsoft Sentinel security alert schema reference","url":"https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema","publisher":"Microsoft Learn","used_for":"SecurityAlert columns: Description, Entities, Tactics, Techniques"}
   ],
   "rows": [
     {
@@ -588,7 +590,11 @@
         "Tactics",
         "Techniques"
       ]
-    }
+    },
+    {"event_id":"r7azmi00","step":"look-alike: the worker process's own token request","source":"mde","operation":"DeviceNetworkEvents ConnectionSuccess","doc":"docs/log-schemas/edr-defender-endpoint.md","locator":"same emitter and record as r7azmi03n","fields_checked":["RemoteIP","RemotePort","InitiatingProcessFileName","InitiatingProcessId"]},
+    {"event_id":"r7azmi00s","step":"look-alike: the sign-in that token request produces","source":"entra","operation":"Sign-in activity (ManagedIdentitySignInLogs)","doc":"S19","locator":"ManagedServiceIdentity, ServicePrincipalId, ResourceDisplayName","fields_checked":["servicePrincipalId","resourceDisplayName","managedServiceIdentity"]},
+    {"event_id":"r7azmi02a","step":"look-alike: the application's vault token","source":"entra","operation":"Sign-in activity (ManagedIdentitySignInLogs)","doc":"S19","locator":"ManagedServiceIdentity, ServicePrincipalId, ResourceDisplayName","fields_checked":["servicePrincipalId","resourceDisplayName","managedServiceIdentity"]},
+    {"event_id":"r7azmi02b","step":"look-alike: the application reads its one secret","source":"azure_keyvault","operation":"SecretGet","doc":"S10","locator":"same emitter and record as r7azmi07","fields_checked":["operationName","callerIpAddress","identity.claim.oid","properties.clientInfo","properties.id"]}
   ],
   "mitre": [
     {
@@ -932,5 +938,6 @@
       "why": "the RBAC action assign/action exists, but no source shows it as an Activity Log event",
       "handled": "left out: the planned variant on a newly created host was replaced"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

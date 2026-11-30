@@ -89,3 +89,9 @@ round-6 Google Cloud solo stories.
 == e291a257e9254 08:11:12 k8s_audit/Event tp det=false host= | 
    {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"ea6221ce-5136-40f3-8ffa-a37471bad8cf","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/payments/serviceaccounts/ledger-sync/token","verb":"create","user":{"username":"system:serviceaccount:ci:deployer","groups":["system:serviceaccounts","system:serviceaccounts:ci","system:authenticated"]},"objectRef":{"resource":"serviceaccounts","namespace":"payments","name":"ledger-sync","subresource":"token","apiGroup":"","apiVersion":"v1"},"responseStatus":{"metadata":{},"code":201},"requestReceivedTimestamp":"2026-01-01T08:11:12.218616Z","stageTimestamp":"2026-01-01T08:11:12.218254Z","userAgent":"kubectl/v1.30.5 (linux/amd64) kubernetes/74e84a9","sourceIPs":["203.0.113.52"],"annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"ci-deployer\" of
 ```
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

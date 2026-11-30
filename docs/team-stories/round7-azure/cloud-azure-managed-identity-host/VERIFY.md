@@ -96,3 +96,9 @@ the identity is the endpoint row's account (`k.ops`). The alert's `SecretsRead` 
 - The first plan for this family (a user-assigned identity attached to a newly created container group) was
   dropped: no source shows the attachment as an Activity Log record, nor what `associatedResourceId` names for a
   user-assigned identity.
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

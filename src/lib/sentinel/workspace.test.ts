@@ -70,7 +70,8 @@ describe("rows", () => {
     for (const r of signins) {
       expect(typeof r.ResultType).toBe("string");
       expect(String((r.Status as { errorCode?: unknown }).errorCode)).toBe(r.ResultType);
-      expect(r.Location).toBe((r.LocationDetails as { countryOrRegion?: unknown }).countryOrRegion);
+      // A managed identity's sign-in is issued inside Azure and has no place: its country is empty, and an empty column is absent from the row.
+      expect(r.Location ?? "").toBe((r.LocationDetails as { countryOrRegion?: unknown }).countryOrRegion);
     }
   });
 });

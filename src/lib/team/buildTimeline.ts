@@ -31,7 +31,7 @@ import { COMPANY_PROFILES, COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta"
 import { mapTimeString, storyTimeMap, withMappedTime, withRebasedTime, type TimeMap } from "@/lib/sim/rebaseTime";
 import { normalizeAccountSids, normalizeHostIps } from "@/lib/sim/hostIdentity";
 import { applyTenant, type Tenant } from "./tenant";
-import { mitreVisible } from "@/lib/sim/mitreVisible";
+import { mitreVisible, RAW_AUDIT_VENDORS } from "@/lib/sim/mitreVisible";
 import { describeEvent } from "@/lib/sim/describeEvent";
 import { fpAlerts, type FpOut } from "./fpAlerts";
 import { itsmNoise, ticketRecord } from "./itsmNoise";
@@ -65,6 +65,13 @@ const WARMUP_MIN = 0.10;
 const MSEL_SUPPORT_ROWS = 8;
 /** Ordinary telemetry (benign pool rows) per attack row in the feed: the floor no load trims below. */
 export const ORDINARY_PER_ATTACK_ROW = 2;
+/** Ordinary rows of each kind of record a planned story shows that the feed carries at least (when the pool has them). */
+const KIND_COVER = 2;
+/** Console fields an ordinary row may show beyond the story row's and still count as the same kind of record. */
+const KIND_COVER_EXTRA = 2;
+/** Not part of what a console shows of a row: identity, text, level, the answer key and the technique. */
+const KIND_COVER_SKIP = new Set(["id", "ts", "tier", "description", "severity", "source", "vendor", "event_type", "raw", "mitre_technique", "mitre_tactic", "is_detection",
+  "incident_id", "is_baseline", "expected_verdict", "fp_explanation", "it_verify_result", "it_verify_message", "it_context", "edr_scope", "supports_inject", "feed_origin", "user_title"]);
 /** Share of the feed ServiceNow records may take (approvals that prove a decoy first, unrelated tickets after). */
 export const ITSM_SHARE = 0.08;
 
@@ -825,6 +832,53 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
       }
     }
   }
+  // A story's kind of record never stands alone (QA 2026-11-30: filtering a feed on Key Vault, on the Kubernetes audit
+  // log or on an endpoint's network events returned the story's rows and nothing else, and a field only those rows
+  // carried marked them). For every kind the planned stories show (the product and the event type) the feed carries
+  // ordinary pool rows of that kind, the ones that look most like the story's in the fields a console shows. Where the
+  // company's pool has no such row nothing is added. Own stream, and rows are added, never swapped: no other draw moves.
+  {
+    const crnd = mulberry32(hashSeed(`${companyId}:${difficulty}:${seed}:kind-cover`));
+    const stackedOf = new Map<TelemetryEvent, TelemetryEvent>();
+    const shown = (e: TelemetryEvent) => stackedOf.get(e) ?? stackedOf.set(e, applyStack(e, companyId, stack)).get(e)!;
+    const kindOf = (e: TelemetryEvent) => `${e.vendor ?? e.source}|${e.event_type}`;
+    const shapeOf = (e: TelemetryEvent) => {
+      const out = new Set<string>();
+      for (const [k, v] of Object.entries(e as unknown as Record<string, unknown>)) {
+        if (KIND_COVER_SKIP.has(k) || v === undefined || v === null) continue;
+        out.add(k);
+        if (typeof v === "object" && !Array.isArray(v)) for (const [k2, v2] of Object.entries(v as Record<string, unknown>)) if (v2 !== undefined && v2 !== null) out.add(`${k}.${k2}`);
+      }
+      return out;
+    };
+    const wanted = new Map<string, { kind: string; shape: Set<string> }>();
+    for (const e of planned) { const kind = kindOf(e), shape = shapeOf(e); wanted.set(`${kind}#${[...shape].sort().join(",")}`, { kind, shape }); }
+    const inFeed = new Set(noise.map(n => n.ev));
+    const have = noise.filter(n => n.verdict === "benign").map(n => { const s = shown(n.ev); return { kind: kindOf(s), shape: shapeOf(s) }; });
+    const kinds = new Set([...wanted.values()].map(w => w.kind));
+    // The noise sample keeps off every address a story row uses, the office egress of a look-alike row included. An
+    // ordinary sign-in or API call from the office is exactly the row a story needs beside it: here only the addresses
+    // of the stories' malicious rows are kept off.
+    const hostileIps = new Set([...attack1, ...attack2, ...attack3, ...bonusAttack].filter(p => isMalicious(p.verdict)).flatMap(p => [p.ev.src_ip, p.ev.dst_ip]).filter((ip): ip is string => !!ip && !PRIVATE_IP.test(ip)));
+    const coverPool = pool.filter(e => classifyPoolEvent(e) === "benign" && !looksLikeAttack(e, hostileIps) && !(!ownIds.has(String(e.id ?? "")) && e.it_verify_result)
+      && !(e.user_email && compromised.has(e.user_email) && (e.source === "vpn" || /^(auth_|vpn_|mfa_)/.test(e.event_type))));
+    const spare = coverPool.filter(e => !inFeed.has(e)).map(e => { const s = shown(e); return { e, kind: kindOf(s), shape: shapeOf(s), r: crnd() }; }).filter(x => kinds.has(x.kind));
+    const fit = (want: Set<string>, got: Set<string>) => (want.size ? [...want].filter(k => got.has(k)).length / want.size : 1);
+    // A row that shows far more than the story's row is another kind of record (a person's sign-in beside a managed
+    // identity's): it does not stand in for it.
+    const extra = (want: Set<string>, got: Set<string>) => [...got].filter(k => !want.has(k)).length;
+    const alike = (want: Set<string>, got: Set<string>) => fit(want, got) === 1 && extra(want, got) <= KIND_COVER_EXTRA;
+    for (const w of [...wanted.values()].sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : b.shape.size - a.shape.size))) {
+      const full = () => have.filter(h => h.kind === w.kind && alike(w.shape, h.shape)).length;
+      const any = () => have.filter(h => h.kind === w.kind).length;
+      const ranked = spare.filter(x => x.kind === w.kind && !inFeed.has(x.e)).sort((a, b) => fit(w.shape, b.shape) - fit(w.shape, a.shape) || extra(w.shape, a.shape) - extra(w.shape, b.shape) || a.r - b.r);
+      for (const x of ranked) {
+        const whole = alike(w.shape, x.shape);
+        if (whole ? full() >= KIND_COVER : any() >= KIND_COVER) break;
+        noise.push({ ev: x.e, origin: "noise", verdict: "benign" }); inFeed.add(x.e); have.push({ kind: x.kind, shape: x.shape });
+      }
+    }
+  }
   // Each maker's rows land together (a lockout right after its VPN failures) at a seeded point of the
   // WHOLE feed (placed after the attack bands; spliced into the noise they all fell into the warm-up
   // whenever long storylines left little noise). A ticket that does not cover its alert makes that
@@ -1419,8 +1473,11 @@ function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: stri
   // QA H1: a technique on a raw log, and empty structured fields, marked attack rows apart
   // from noise for anyone reading the payload — the technique moves to the answer key
   // (the report joins it back), empty structures are dropped.
-  const tagged = mitreVisible(retimed as { source?: string; event_type?: string; is_detection?: boolean });
-  const { mitre_technique, mitre_tactic, ...untagged } = retimed;
+  // A raw audit record is not an alert, whatever rule a story says fires on it: no technique and no detection flag in public.
+  const rawAudit = RAW_AUDIT_VENDORS.has(String(retimed.vendor ?? ""));
+  const tagged = !rawAudit && mitreVisible(retimed as { source?: string; event_type?: string; is_detection?: boolean });
+  const { mitre_technique, mitre_tactic, ...untagged0 } = retimed;
+  const untagged = rawAudit ? Object.fromEntries(Object.entries(untagged0).filter(([k]) => k !== "is_detection")) : untagged0;
   // is_detection:false exists on authored story rows only, and the raw technique on attack rows only:
   // either one marks a row for anyone reading the payload.
   const rawBlock = retimed.raw as Record<string, unknown> | undefined;

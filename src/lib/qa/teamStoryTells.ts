@@ -20,7 +20,8 @@
  * request and response is not compared here: the round tests compare that between two rows of one operation.
  *
  * Value shapes, for the tells already met: the suffix class of access key ids, the length class of a user agent of a
- * family both sides use, and the console severity of one operation on the attack side and on the benign side.
+ * family both sides use, and the console severity of one operation on the attack side and on the benign side (every
+ * product whose record names its operation: CloudTrail, GuardDuty, Cloud Audit Logs, Kubernetes audit, Azure logs).
  *
  * Blind spots: one seed per story and company (a background field the seed did not draw reads as absent); values are
  * compared only for the shapes listed; a story with no twin and no background row of a source cannot be compared and
@@ -44,7 +45,7 @@ export interface TellFinding {
  * product's own shape. "owed": a real mark that this check found and that is not the story's to fix (a pool row, an
  * engine generator); it stays listed until its owner fixes it, and the test prints it.
  */
-export interface TellAllow { source: string; layer: TellLayer; field: string | RegExp; kind: "by design" | "owed"; reason: string }
+export interface TellAllow { source: string; layer: TellLayer; field: string | RegExp; kind: "by design" | "owed"; reason: string; /** The vendor's own page that states it (a product claim), or the engine file (an engine rule). */ url: string }
 
 type R = Record<string, unknown>;
 const ALWAYS = new Set(["id", "ts", "tier", "description", "severity", "source", "vendor", "event_type", "raw"]);
@@ -63,10 +64,19 @@ const collapse = (ps: string[], payload: RegExp) => [...new Set(ps.map(x => { co
 
 interface Row { group: TellGroup; source: string; console: string[]; native: string[]; raw: string[]; record: R | null; body: R; op?: string; ua?: string }
 
-/** The operation a record is about: the call a CloudTrail record names, the type of a finding. */
+/**
+ * The operation a record is about: the call a CloudTrail record names, the type of a finding, the method of a Cloud
+ * Audit Logs entry, the verb and resource of a Kubernetes audit event, the operation of an Azure Activity Log or
+ * resource log record.
+ */
 function opOf(record: R | null): string | undefined {
   const r = (isObj(record?.detail) ? record!.detail : record) as R | null;
-  const v = r?.eventName ?? r?.type;
+  const proto = isObj(r?.protoPayload) ? (r!.protoPayload as R) : null;
+  const ref = isObj(r?.objectRef) ? (r!.objectRef as R) : null;
+  const k8s = typeof r?.verb === "string" && ref ? [r.verb, ref.resource, ref.subresource].filter(x => typeof x === "string" && x).join(" ") : undefined;
+  // An endpoint product's streamed record names its delivery ("Publish"), not what the machine did.
+  const azure = typeof r?.category === "string" && r.category.startsWith("AdvancedHunting-") ? undefined : r?.operationName ?? r?.OperationName;
+  const v = r?.eventName ?? r?.type ?? proto?.methodName ?? k8s ?? azure;
   return typeof v === "string" ? v : undefined;
 }
 

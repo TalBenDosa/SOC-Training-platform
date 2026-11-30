@@ -44,7 +44,9 @@
     { "event_id": "k7h05", "step": "solo 4 bucket list denied", "source": "gcp_audit", "operation": "storage.buckets.list", "doc": "S7", "locator": "status; card GC6 for PERMISSION_DENIED", "fields_checked": ["status.code", "authorizationInfo.granted", "severity"] },
     { "event_id": "k7h06", "step": "solo 5 list a bucket", "source": "gcp_audit", "operation": "storage.objects.list", "doc": "S7", "locator": "numResponseItems", "fields_checked": ["methodName", "numResponseItems", "callerIp"] },
     { "event_id": "k7h07", "step": "solo 6 read a values file", "source": "gcp_audit", "operation": "storage.objects.get", "doc": "S7", "locator": "card GC4", "fields_checked": ["methodName", "resourceName"] },
-    { "event_id": "k7h08", "step": "solo 7 delete the pod", "source": "k8s_audit", "operation": "delete pods", "doc": "S11", "locator": "delete the debugging pod when finished", "fields_checked": ["verb", "objectRef.name", "level"] }
+    { "event_id": "k7h08", "step": "solo 7 delete the pod", "source": "k8s_audit", "operation": "delete pods", "doc": "S11", "locator": "delete the debugging pod when finished", "fields_checked": ["verb", "objectRef.name", "level"] },
+    {"event_id":"k7c04b","step":"look-alike: the job lists its own bucket","source":"gcp_audit","operation":"storage.objects.list","doc":"S7","locator":"numResponseItems: The number of items returned from a List or Query API method, if applicable","fields_checked":["methodName","numResponseItems","authenticationInfo.principalEmail","requestMetadata.callerIp"]},
+    {"event_id":"k7c04c","step":"look-alike: a refused listing of secrets from the office","source":"k8s_audit","operation":"list secrets","doc":"S3","locator":"responseStatus: For successful responses, this will only include the Code and StatusSuccess","fields_checked":["verb","objectRef.resource","responseStatus.code","responseStatus.status","responseStatus.reason","responseStatus.message","user.username","sourceIPs"]}
   ],
   "mitre": [
     { "id": "T1613", "name": "Container and Resource Discovery", "tactic": "Discovery", "row": "k7c05, k7c07, k7h03", "source": "S16" },
@@ -85,5 +87,6 @@
     { "item": "the GKE Cloud Audit Logs wrapper (serviceName k8s.io, labels) around Kubernetes events", "why": "the platform's k8s_audit module shows the inner audit.k8s.io/v1 event for every distribution", "handled": "stated in STORY.md; reported as an open platform question" },
     { "item": "Cloud Storage method strings storage.objects.list, storage.buckets.list, storage.objects.create", "why": "the vendor's audit page describes operations without the method strings", "handled": "taken from the repo's card and module, where storage.objects.get is sampled and the others are mapped" },
     { "item": "ATT&CK pages for T1619, T1610, T1552.001, T1070", "why": "not fetched this run", "handled": "id, name and tactic taken from the repo library, which the gate checks" }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

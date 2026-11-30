@@ -31,8 +31,8 @@ import { csNetwork, csProcess } from "@/lib/sim/emitters/crowdstrike";
 import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import { makeSha256 } from "@/lib/sim/iocs";
 import { makeCtx } from "@/lib/logs/native/ctx";
-import { benign, withIncident } from "../ai-stories/wave4-shared";
-import { at, CO, g, gcloud, keyOf, newKey, OFFICE, PROJ, sa, UA_PY } from "./gcp-shared";
+import { benign, sameSeverityPerOperation, withIncident } from "../ai-stories/wave4-shared";
+import { at, CI_EGRESS, CO, g, gcloud, keyOf, newKey, OFFICE, PROJ, sa, UA_PY } from "./gcp-shared";
 
 const proj = `projects/${PROJ}`;
 const bucketOf = (name: string) => `projects/_/buckets/${name}`;
@@ -60,14 +60,26 @@ function gcloudCredentialUsedOutside(): TelemetryEvent[] {
   const own: Common = { principal: dev, ip: OFFICE, ua: gcloud("storage.ls", "71c0e3a9", "WINDOWS") };
   const out: Common = { principal: dev, ip: atk, ua: UA_PY };
   const reporting = sa("svc-reporting"), keyHex = "3b7e19c4a06d52f8e1c9074b6a2d83f5c0e41a97";
+  const metrics = sa("svc-metrics-export"), rotatedHex = "8c41f7a2d905b36e1f0a74c2b9d5e803a6c17f4d";
+  const ci: Common = { principal: sa("ci-pipeline"), ip: CI_EGRESS, ua: TERRAFORM, person: false };
   const script = "C:\\Users\\t.levy\\src\\billing-tools\\node_modules\\table-fmt-lite\\scripts\\postinstall.js";
   return withIncident([
     benign(listAccounts("o7t02", T(-140), { principal: remote, ip: home, ua: gcloud("iam.service-accounts.list", "0d4a7be2", "MACOSX") }, { items: 14, severity: "medium", detect: true,
       description: `${remote} listed the project's service accounts from ${home} with the gcloud CLI on macOS.` }),
-      "The same rule as the real case (a user calling Cloud APIs from outside the office), on an engineer's registered work-from-home day: a residential address in her own city, her interactive gcloud CLI on her Mac, and one routine listing with nothing read or created after it."),
+      "The same pattern as the real case (a user calling Cloud APIs from outside the office), on an engineer's registered work-from-home day: a residential address in her own city, her interactive gcloud CLI on her Mac, and one routine listing with nothing read or created after it."),
+    benign(createKey("o7t02b", T(-95), ci, metrics, rotatedHex, { severity: "low",
+      description: `The service account ci-pipeline created a key for the service account svc-metrics-export from the CI runners' address ${CI_EGRESS} through Terraform.` }),
+      "The quarterly key rotation of the metrics exporter, applied by the infrastructure pipeline: the CI account, the runners' NAT address, the Terraform provider as the client, and the new key is used from the same address a minute later."),
+    benign(listObjects("o7t02c", T(-94), { principal: metrics, ip: CI_EGRESS, ua: UA_GO, keyName: keyOf(metrics, rotatedHex), person: false }, "rs-metrics-exports", { items: 27, severity: "informational",
+      description: `svc-metrics-export, with the newly created key, listed rs-metrics-exports from the CI runners' address ${CI_EGRESS}: 27 objects.` }),
+      "The pipeline's check that the rotated key works: the exporter's own bucket, from the runners' address, with the storage client the exporter is built on."),
     benign(listObjects("o7t03", T(-30), own, "rs-billing-tools-dev", { items: 48, severity: "informational",
       description: `${dev} listed rs-billing-tools-dev from the office address ${OFFICE} with the gcloud CLI on Windows.` }),
       "The developer's own work: the gcloud CLI on the workstation, from the office, on the team's development bucket."),
+    benign(csNetwork({ companyId: CO, id: "o7t03b", ts: T(-0.4), host: ws, user: dev, remoteIp: "192.0.2.201", remotePort: 443, application: "tls", domain: "registry.npmjs.org",
+      processName: "node.exe", processPath: "C:\\Program Files\\nodejs\\node.exe", cmdline: `"C:\\Program Files\\nodejs\\node.exe" "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" install`, pid: 7296, parentName: "cmd.exe", parentPid: 6820, bytesOut: 3_904, bytesIn: 1_482_260,
+      severity: "medium", description: `node.exe (npm) on ${ws} connected to registry.npmjs.org over TLS during a package install in the billing-tools repository and received about 1.4 MB.` }),
+      "The package manager itself: npm downloading the packages of the install from the public registry, a destination every developer workstation reaches daily. It receives far more than it sends."),
     csProcess({ companyId: CO, id: "o7t04", ts: T(0), host: ws, user: dev, pid: 7412, processName: "node.exe", processPath: "C:\\Program Files\\nodejs\\node.exe", parentName: "cmd.exe", parentPid: 7388,
       cmdline: `node "${script}"`, signed: true, severity: "low", mitre: "T1195.002", tactic: "Initial Access",
       description: `node.exe ran the install script of the npm package table-fmt-lite on ${ws}, started by cmd.exe during a package install in the billing-tools repository.` }),
@@ -187,7 +199,7 @@ function portalAccountSweepsSecrets(): TelemetryEvent[] {
     benign(accessSecret("s7t04", T(-199.7), tf, "smtp-relay-credentials", "latest", { severity: "low", description: `ci-pipeline read the latest version of smtp-relay-credentials from ${ciIp} through Terraform.` }),
       "Terraform reading a secret its configuration declares as a data source, during the nightly plan."),
     benign(accessSecret("s7t05", T(-199.6), tf, "jwt-signing-key", "latest", { severity: "medium", detect: true, description: `ci-pipeline read the latest version of jwt-signing-key from ${ciIp} through Terraform, the third secret after listing them.` }),
-      "The rule (a list of secrets followed by three or more different secrets read by one account in a short window) fires on the nightly Terraform plan every time: the CI account, the runners' address, the Terraform client, and exactly the three secrets the infrastructure repository declares."),
+      "The same pattern as the real case (a list of secrets followed by three or more different secrets read by one account in a short window), made by the nightly Terraform plan every night: the CI account, the runners' address, the Terraform client, and exactly the three secrets the infrastructure repository declares."),
     benign(g({ id: "s7t06", ts: T(-160), ...{ principal: exporter, ip: ciIp, ua: UA_GO, keyName: exportKey, person: false }, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-finance-exports")}/objects/ledger/2026-11-27.csv.gz`, resourceType: "gcs_bucket", log: "data_access",
       permission: "storage.objects.create", severity: "informational", description: `The service account svc-ledger-export, with its user-managed key, wrote ledger/2026-11-27.csv.gz into rs-finance-exports from the CI runners' address ${ciIp}.` }),
       "The nightly ledger export job: the export account with its own key, from the runners' address, writing the day's file."),
@@ -241,6 +253,7 @@ function editorForAgencyAccount(): TelemetryEvent[] {
   const usual: Common = { principal: agency, ip: agencyOffice, ua: UA_CONSOLE, person: false };
   const out: Common = { principal: agency, ip: atk, ua: UA_CONSOLE, person: false };
   const sync = sa("svc-campaign-sync"), keyHex = "6a0f3d92c7e41b58a2d9064f1c7e83b5d0a29c46";
+  const ciTf: Common = { principal: sa("ci-pipeline"), ip: CI_EGRESS, ua: TERRAFORM, person: false };
   return withIncident([
     benign(g({ id: "d7t01", ts: T(-20200), principal: admin, ip: OFFICE, service: "storage.googleapis.com", method: "storage.setIamPermissions", resource: bucketOf("rs-campaign-assets"), resourceType: "gcs_bucket",
       permission: "storage.buckets.setIamPolicy", ua: gcloud("storage.buckets.add-iam-policy-binding", "4b7d19e0", "MACOSX"), severity: "medium", extra: bindingAdd("roles/storage.objectAdmin", `user:${agency}`),
@@ -253,6 +266,15 @@ function editorForAgencyAccount(): TelemetryEvent[] {
     benign(g({ id: "d7t03", ts: T(-1500), ...usual, service: "storage.googleapis.com", method: "storage.objects.create", resource: `${bucketOf("rs-campaign-assets")}/objects/2026-q4/winter-launch/hero-video-v3.mp4`, resourceType: "gcs_bucket", log: "data_access",
       permission: "storage.objects.create", severity: "informational", description: `${agency} uploaded 2026-q4/winter-launch/hero-video-v3.mp4 into rs-campaign-assets from ${agencyOffice}, in the Cloud Console.` }),
       "The agency doing its job: an upload of campaign material into its own bucket, from the agency's usual address."),
+    benign(listObjects("d7t03b", T(-1499), usual, "rs-campaign-assets", { items: 64, severity: "informational",
+      description: `${agency} listed rs-campaign-assets from ${agencyOffice}, in the Cloud Console: 64 objects.` }),
+      "The Cloud Console listing the agency's own bucket after the upload, from the agency's usual address."),
+    benign(listAccounts("d7t03c", T(-820), ciTf, { items: 14, severity: "low",
+      description: `The service account ci-pipeline listed the project's service accounts from the CI runners' address ${CI_EGRESS} through Terraform: 14 accounts.` }),
+      "The infrastructure pipeline refreshing its state before the quarterly key rotation: the CI account, the runners' NAT address, the Terraform provider."),
+    benign(createKey("d7t03d", T(-819), ciTf, sa("svc-web-metrics"), "2e9b04c7f1a3d586b0c92e7f4a1d6c35e8b07f19", { severity: "low",
+      description: `ci-pipeline created a key for the service account svc-web-metrics from the CI runners' address ${CI_EGRESS} through Terraform.` }),
+      "The quarterly key rotation the infrastructure repository schedules: the CI account, the runners' NAT address, the Terraform provider as the client."),
     listBuckets("d7t04", T(0), out, { items: 17, severity: "medium", mitre: "T1078.004", tactic: "Initial Access", detect: true,
       description: `${agency} listed the project's buckets from ${atk}, in the Cloud Console: 17 buckets. The account's uploads come from ${agencyOffice}.` }),
     listObjects("d7t05", T(2), out, "rs-payroll-exports", { items: 36, severity: "high", mitre: "T1619", tactic: "Discovery", description: `${agency} listed rs-payroll-exports from ${atk}: 36 objects.` }),
@@ -288,7 +310,7 @@ function defaultComputeAccountEditor(): TelemetryEvent[] {
   ], "inc:d7:default-compute");
 }
 
-export const CLOUD_ROUND7_GCP: AiStoryDef[] = [
+export const CLOUD_ROUND7_GCP: AiStoryDef[] = ([
   { id: "cloud-gcp-gcloud-credential-used-outside", title: "Developer's Google Identity Calls Cloud APIs from the Address a Package Install Script Contacted",
     complexity: "core", family: "cloud-gcp-oauth-token-abuse", mode: "team", companies: [CO], seat: "developer", events: gcloudCredentialUsedOutside() },
   { id: "cloud-gcp-oauth-app-cloud-platform-scope", title: "Third-Party OAuth Application Granted the cloud-platform Scope, Then Acts as the User in the Project",
@@ -301,4 +323,4 @@ export const CLOUD_ROUND7_GCP: AiStoryDef[] = [
     complexity: "foundation", family: "cloud-gcp-broad-binding-used", mode: "team", companies: [CO], events: editorForAgencyAccount() },
   { id: "cloud-gcp-default-compute-account-editor", title: "Compute Engine Default Service Account Used from Outside Lists the Project and Creates a Key",
     complexity: "foundation", family: "cloud-gcp-broad-binding-used", mode: "solo", companies: [CO], events: defaultComputeAccountEditor() },
-];
+] as AiStoryDef[]).map(s => ({ ...s, events: sameSeverityPerOperation(s.events) }));

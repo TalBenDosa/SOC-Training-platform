@@ -110,3 +110,12 @@ Activity object id claim, `RequesterObjectId` and `AuthorizationDetails[].princi
 the role assignment id written in step 4 and printed as `roleAssignmentId` in the blob rows; address E and F.
 
 The twin shares no person, no outside address and no resource with the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- New look-alike `r7azrb01a`: the nightly backup application signs in to the Azure management API from the office egress before it reads the account key (the benign twin of the vendor application's sign-in `r7azrb05`).
+- One call, one level: `listKeys` and the role assignment write show their look-alike's level.
+- The engine's benign Sentinel alerts now carry a rule description, as the story's alert does.
+- Team variant rows: 12 before, 13 now.

@@ -29,18 +29,20 @@
  */
 import type { TelemetryEvent, Severity } from "@/lib/sim/types";
 import { entraSignIn } from "@/lib/sim/emitters/entra";
+import { managedIdentitySignIn, servicePrincipalSignIn } from "@/lib/sim/emitters/entraWorkload";
 import { keyVaultAudit, type KeyVaultOperation } from "@/lib/sim/emitters/azureKeyVault";
 import { storageBlobLog, type StorageBlobLogOpts } from "@/lib/sim/emitters/azureStorage";
 import { makeCtx } from "@/lib/logs/native/ctx";
 import type { GeoLite } from "@/lib/sim/emitters/azureAi";
 import { makeSha256 } from "@/lib/sim/iocs";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, DEV, OFFICE_EGRESS, SUB, azureOp, benign, netRow, proc, sentinel, ticket, withIncident } from "../ai-stories/wave4-shared";
+import { CX, DEV, OFFICE_EGRESS, SUB, azureOp, benign, netRow, proc, sameSeverityPerOperation, sentinel, ticket, withIncident } from "../ai-stories/wave4-shared";
 import { changeFields, clock } from "../web-stories/entry";
 
 const UA_PY = "python-requests/2.32.3";
 const UA_EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.3537.57";
 const UA_NET_BLOBS = "azsdk-net-Storage.Blobs/12.22.2 (.NET 8.0.11; Microsoft Windows 10.0.20348)";
+const UA_NET_SECRETS = "azsdk-net-Security.KeyVault.Secrets/4.7.0 (.NET 8.0.11; Microsoft Windows 10.0.20348)";
 const UA_PSH = "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.22621.4391";
 /** The authoring tenant: the native modules print the rendering company's. */
 const TENANT = makeCtx(CX).tenant.azureTenantId;
@@ -100,30 +102,7 @@ function azApp(o: AzOpts & { by: App }): TelemetryEvent {
 function spSignIn(o: {
   id: string; ts: string; by: App; ip: string; resource: string; resourceId?: string; keyId: string; severity: Severity; description: string; mitre?: string; tactic?: string;
 }): TelemetryEvent {
-  return {
-    id: o.id, ts: o.ts, source: "o365", vendor: "Microsoft Entra ID", event_type: "auth_success", src_ip: o.ip, severity: o.severity,
-    ...(o.mitre ? { mitre_technique: o.mitre } : {}), ...(o.tactic ? { mitre_tactic: o.tactic } : {}),
-    authentication: { method: "clientSecret", result: "success" },
-    description: o.description,
-    raw: {
-      "azure.signinlogs.category": "ServicePrincipalSignInLogs",
-      "azure.signinlogs.operationName": "Sign-in activity",
-      "azure.signinlogs.resultType": "0",
-      "azure.signinlogs.correlation_id": guid(`spsignin:${o.id}`),
-      "azure.signinlogs.service_principal_id": o.by.objectId,
-      "azure.signinlogs.service_principal_name": o.by.name,
-      "azure.signinlogs.app_id": o.by.appId,
-      "azure.signinlogs.resource_display_name": o.resource,
-      ...(o.resourceId ? { "azure.signinlogs.resource_identity": o.resourceId } : {}),
-      "azure.signinlogs.token_issuer_type": "AzureAD",
-      "azure.signinlogs.credential_type": "ClientSecret",
-      "azure.signinlogs.service_principal_credential_key_id": o.keyId,
-      "azure.signinlogs.is_interactive": "false",
-      "azure.signinlogs.conditional_access_status": "notApplied",
-      "azure.signinlogs.ip_address": o.ip,
-      "source.ip": o.ip,
-    },
-  };
+  return servicePrincipalSignIn({ ...o, correlationId: guid(`spsignin:${o.id}`) });
 }
 
 /** A Microsoft Defender for Cloud alert on one resource. Name, type, severity and intent are Microsoft's own. */
@@ -421,6 +400,9 @@ function rbacWiderThanTicket(): TelemetryEvent[] {
     benign(roleAssignment({ id: "r7azrb01", ts: T(-1470), ip: OFFICE_EGRESS, caller: it, group: "rg-portal-web", principalId: earlier.objectId, principalType: "ServicePrincipal", roleId: ROLE.reader, evidenceRole: "User Access Administrator", severity: "medium",
       description: `Azure Activity: role assignment written on rg-portal-web by ${it} from the office egress, role definition ${ROLE.reader} for the application ${earlier.name}.` }),
       "The previous vendor onboarding, done the day before from the office: the Reader role definition, one resource group, the scope its request named."),
+    benign(spSignIn({ id: "r7azrb01a", ts: T(-641), by: backup, ip: OFFICE_EGRESS, resource: "Windows Azure Service Management API", resourceId: TENANT_APP, keyId: guid("key:sp-backup-jobs"), severity: "informational",
+      description: `Entra ID service principal sign-in of ${backup.name} to the Azure management API from the office egress, client secret ${guid("key:sp-backup-jobs").slice(0, 8)}.` }),
+      "The nightly backup job signing in before it reads the account key: its own application and client secret, the backup server behind the office egress, the same hour every night."),
     benign(azApp({ ...st, role: "Contributor", id: "r7azrb01b", ts: T(-640), op: "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", by: backup, ip: OFFICE_EGRESS, severity: "low", mitre: "T1552", tactic: CRED,
       description: `Azure Activity: listKeys on storage account ${st.name} in ${st.group} by the application ${backup.name} from the office egress.` }),
       "The nightly backup job reads the account key before it copies the claims documents: its own application, the backup server behind the office egress, the same account every night."),
@@ -524,27 +506,10 @@ const imdsUrl = (resource: string) => `http://${IMDS}/metadata/identity/oauth2/t
 /** A managed identity sign-in (Entra ManagedIdentitySignInLogs). Microsoft records no address for these. */
 function miSignIn(o: { id: string; ts: string; vm: Vm; resource: string; severity: Severity; description: string; mitre?: string; tactic?: string }): TelemetryEvent {
   const correlation = guid(`misignin:${o.id}`);
-  return {
-    id: o.id, ts: o.ts, source: "o365", vendor: "Microsoft Entra ID", event_type: "auth_success", severity: o.severity,
-    ...(o.mitre ? { mitre_technique: o.mitre } : {}), ...(o.tactic ? { mitre_tactic: o.tactic } : {}),
-    authentication: { method: "managedIdentity", result: "success" },
-    description: `${o.description} Correlation id ${correlation}.`,
-    raw: {
-      "azure.signinlogs.category": "ManagedIdentitySignInLogs",
-      "azure.signinlogs.operationName": "Sign-in activity",
-      "azure.signinlogs.resultType": "0",
-      "azure.signinlogs.correlation_id": correlation,
-      "azure.signinlogs.service_principal_id": o.vm.mi.objectId,
-      "azure.signinlogs.service_principal_name": o.vm.mi.name,
-      "azure.signinlogs.app_id": o.vm.mi.appId,
-      "azure.signinlogs.resource_display_name": o.resource,
-      "azure.signinlogs.token_issuer_type": "AzureAD",
-      "azure.signinlogs.is_interactive": "false",
-      "azure.signinlogs.conditional_access_status": "notApplied",
-      "azure.signinlogs.properties.managedServiceIdentity.msiType": "systemAssigned",
-      "azure.signinlogs.properties.managedServiceIdentity.associatedResourceId": vmId(o.vm),
-    },
-  };
+  return managedIdentitySignIn({
+    id: o.id, ts: o.ts, identity: o.vm.mi, correlationId: correlation, associatedResourceId: vmId(o.vm), resource: o.resource,
+    severity: o.severity, mitre: o.mitre, tactic: o.tactic, description: `${o.description} Correlation id ${correlation}.`,
+  });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -581,6 +546,19 @@ function identityTokenOffHost(): TelemetryEvent[] {
       userAgent: UA_NET_BLOBS, responseBytes: 184_320, severity: "low", mitre: "T1530", tactic: COLLECT,
       description: `Storage: GetBlob of templates/letters/decision-letter-v7.docx on ${templates.name} by the managed identity of ${vm.host} from the VM's own address with an Entra token.` }),
       "The application's nightly template load: its own storage account, its own container, from the VM's private address."),
+    benign(miSignIn({ id: "r7azmi02a", ts: T(-1439.4), vm, resource: "Azure Key Vault", severity: "informational",
+      description: `Entra ID managed identity sign-in of ${vm.host} to Azure Key Vault. The record carries no address.` }),
+      "The claims application asks for a vault token when it starts its nightly run, to read its database connection string."),
+    benign(kv({ id: "r7azmi02b", ts: T(-1439.2), op: "SecretGet", object: "claims-db-connection", ip: vm.ip, by: vm.mi, clientInfo: UA_NET_SECRETS, severity: "low", mitre: "T1555.006", tactic: CRED,
+      description: `Key Vault: SecretGet of claims-db-connection in ${vault.name} by the managed identity of ${vm.host} from the VM's own address, client Azure SDK for .NET.` }),
+      "The application reading the one secret it needs, by name, from the VM's private address with the Azure SDK it is built on. It never lists the vault."),
+    benign(netRow(vm, { id: "r7azmi00", ts: T(-58), remoteIp: IMDS, remotePort: 80, application: "http", processName: "w3wp.exe", processPath: "C:\\Windows\\System32\\inetsrv\\w3wp.exe", pid: 5128, parentName: "svchost.exe", parentPid: 1120,
+      bytesOut: 196, bytesIn: 2_240, severity: "informational",
+      description: `w3wp.exe (process 5128) on ${vm.host} connected to ${IMDS} port 80, the instance metadata endpoint.` }),
+      "The claims application's own token request: the Azure SDK inside the IIS worker process asks the instance metadata endpoint itself whenever its cached token runs out. No other program is started for it."),
+    benign(miSignIn({ id: "r7azmi00s", ts: T(-57.95), vm, resource: "Azure Storage", severity: "informational",
+      description: `Entra ID managed identity sign-in of ${vm.host} to Azure Storage. The record carries no address.` }),
+      "The sign-in that the worker process's own token request produces: the application renewing its storage token."),
     ...curl("r7azmi03", 0, 7412, "https://vault.azure.net"),
     miSignIn({ id: "r7azmi05", ts: T(0.05), vm, resource: "Azure Key Vault", severity: "medium", mitre: "T1552.005", tactic: CRED,
       description: `Entra ID managed identity sign-in of ${vm.host} to Azure Key Vault. The record carries no address.` }),
@@ -652,7 +630,7 @@ function identityVmReach(): TelemetryEvent[] {
 }
 
 const AZ = ["nexacorp", "medcore"];
-export const CLOUD_ROUND7_AZURE: AiStoryDef[] = [
+export const CLOUD_ROUND7_AZURE: AiStoryDef[] = ([
   { id: "cloud-az-keyvault-policy-sweep", title: "Deployment Application Writes a Key Vault Access Policy at Night, Then Lists and Reads Every Secret",
     complexity: "core", family: "cloud-azure-keyvault-secrets", mode: "team", companies: AZ, officeEgress: OFFICE_EGRESS, events: keyVaultPolicySweep() },
   { id: "cloud-az-keyvault-user-backup", title: "Finance Analyst's Evening Session from a New Address Reads Four Key Vault Secrets",
@@ -669,4 +647,4 @@ export const CLOUD_ROUND7_AZURE: AiStoryDef[] = [
     complexity: "advanced", family: "cloud-azure-managed-identity-host", mode: "team", companies: AZ, ownServers: true, events: identityTokenOffHost() },
   { id: "cloud-az-identity-vm-reach", title: "Interactive Session on a Batch VM Requests Its Managed Identity Token and Reads Three Key Vault Secrets",
     complexity: "advanced", family: "cloud-azure-managed-identity-host", mode: "solo", companies: AZ, ownServers: true, events: identityVmReach() },
-];
+] as AiStoryDef[]).map(s => ({ ...s, events: sameSeverityPerOperation(s.events) }));

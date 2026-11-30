@@ -91,3 +91,14 @@ identity lists service accounts, lists buckets, reads a runtime configuration fi
 all from the application's address and all carrying that application's client id in
 `authenticationInfo.oauthInfo.oauthClientId`. Look-alike: another user authorizing a procured cost-reporting tool with
 the read-only scope. Different people, addresses, buckets and accounts from the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- `o7t02` and `o7t06` stay marked as the rows the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`).
+- New look-alikes `o7t02b` and `o7t02c`: the infrastructure pipeline rotates the key of svc-metrics-export through Terraform from the CI runners' address, and the new key is used from the same address a minute later (the benign twin of the key creation `o7t12` and of the new key in use `o7t13`).
+- New look-alike `o7t03b`: npm's own node.exe connects to the package registry during the install (the benign twin of the install script's connection `o7t05`: same process image, another destination, far more received than sent).
+- One call, one level, for every operation the story shows on both sides.
+- The feed now carries Cloud Audit Logs entries of people at the office and emitter-built endpoint network events.
+- Team variant rows: 12 before, 15 now.

@@ -97,3 +97,14 @@ from a second outside address: the bucket list is denied, a known bucket is list
 The pod is deleted fourteen minutes after it was created. Look-alike: another engineer's node debugging pod from the
 office for a disk-pressure ticket, identical in shape and raising the same alert. Shares with the team variant the
 technique only: different people, addresses, namespace, pods, accounts and bucket.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- `k7c02` and `k7c08` (the two exec sessions) stay marked as the rows the story's SIEM rule fires on (the answer key and the investigability gate read that), but the Team Training feed shows a raw audit record with no detection flag and no technique (`RAW_AUDIT_VENDORS` in `mitreVisible.ts`, applied in `buildTimeline`).
+- New look-alike `k7c04b`: the ledger-sync job lists its own bucket from the cluster's NAT address (the benign twin of the outside listing `k7c09`).
+- New look-alike `k7c04c`: a developer is refused the secrets of the namespace payments from the office (the benign twin of the refused request `k7c06`, so a 403 with its status, reason and message is not the attacker's alone).
+- One call, one level: `storage.objects.list`, `storage.objects.get`, `storage.objects.create` and `list pods` show the level the feed's ordinary rows of those calls show (informational); `create pods exec` and `list secrets` show their look-alike's level.
+- The feed now carries ordinary Kubernetes audit events (kubelet leases and node status, the CI deployer, an engineer at the office): the story's Kubernetes rows are no longer the only ones.
+- Team variant rows: 12 before, 14 now.

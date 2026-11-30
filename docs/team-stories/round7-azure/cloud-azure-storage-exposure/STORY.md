@@ -111,3 +111,12 @@ Pivots: the `SasSignature(...)` hash (rows 06 to 10, and the alert), which diffe
 and UPN (sign-in, Activity); address C (rows 04, 05) and address D (rows 06 to 11).
 
 The twin shares no person, no outside address and no resource with the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- No row was added to the story. The company's ordinary traffic now has blob reads, listings and a nightly backup write on its own storage accounts, with OAuth, anonymous and account key authentication.
+- One call, one level: `GetBlob`, `ListBlobs` and `ListContainers` are informational on every row, `SetContainerACL` shows its look-alike's level. What separates the rows is the container, the address and the authentication type.
+- Open: the Defender for Cloud alert `r7azst11` has no benign alert of the same product beside it (not compared by the check).
+- Team variant rows: 12.

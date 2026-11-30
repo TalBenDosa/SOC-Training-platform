@@ -70,5 +70,6 @@
     { "item": "resource type of Secret Manager entries", "why": "the audit page does not state it", "handled": "audited_resource, the platform's existing convention" },
     { "item": "user agent strings of the Secret Manager and storage client libraries", "why": "free text set by the caller; not documented", "handled": "modelled on the library strings already in round 6" },
     { "item": "ATT&CK pages for T1526 and T1070", "why": "not fetched this run", "handled": "id, name and tactic from the repo library" }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }
