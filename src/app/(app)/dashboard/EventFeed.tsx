@@ -14,7 +14,8 @@ import type { LiveEvent } from "./useLiveEvents";
 import { LOG_SOURCE_GUIDE } from "./logSourceGuide";
 import { eventMatchesSearch } from "./eventSearch";
 import { toRawLog } from "./rawLogFormat";
-import { isPublicIp } from "@/lib/edr/iocIntel";
+import { isNativeIpCheckField, isPublicIp } from "@/lib/edr/iocIntel";
+import { IntelLookupContext } from "./intelLookupContext";
 import { useNativeLog, useNativeRenderer, nativeRows, type NativeView, type NativeRenderer } from "@/lib/logs/native/NativeLogContext";
 import { rawBlockRows, rowValues } from "@/lib/logs/native/fieldPaths";
 import { windowsEventSections, windowsValueMeaning } from "@/lib/logs/windowsEventView";
@@ -631,7 +632,8 @@ export function DetailPanelBody({
     targetId: String(event.id),
     where: `Live SOC feed › ${event.vendor ?? event.source} log`,
     step: `${event.hostname ? `${event.hostname} · ` : ""}${new Date(event.ts).toISOString().slice(11, 19)} UTC`,
-    shown: event.description,
+    // LOG-027: the factual line the learner sees, never the authored description (it states the verdict).
+    shown: event.displayDescription,
   });
   const [showRawJson, setShowRawJson] = useState(false);
   const [itVerifyState, setItVerifyState] = useState<"idle" | "verifying" | "done" | "failed">("idle");
@@ -936,7 +938,8 @@ export function DetailPanelBody({
                   const leaf       = k.split(".").pop() ?? k;
                   const meaning    = winRecord ? windowsValueMeaning(k, v, winRecord) : undefined;
                   const showHash   = isSha256Field(nativeView ? leaf.replace(/\[\d+\]$/, "") : k, v) || (!!nativeView && /^[a-f0-9]{64}$/i.test(v) && /sha|hash|digest/i.test(k));
-                  const showIp     = nativeView ? isPublicIp(v) : isIpCheckField(k, v);
+                  // TOOL-007: a version field ("agentVersion") is not an address, even when it reads like one.
+                  const showIp     = nativeView ? isNativeIpCheckField(leaf.replace(/\[\d+\]$/, ""), v) : isIpCheckField(k, v);
                   const showDomain = nativeView
                     ? NATIVE_DOMAIN_KEY.test(leaf.replace(/\[\d+\]$/, "")) && !NOT_AN_INDICATOR.test(leaf) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v.replace(/^https?:\/\//, "").split("/")[0]) && !isPublicIp(v)
                     : isDomainCheckField(k, v);
@@ -1534,7 +1537,14 @@ export function EventFeed({
   const [order, setOrder] = useState<FeedOrder>("newest");
   useEffect(() => { try { const v = localStorage.getItem(ORDER_KEY); if (v === "newest" || v === "oldest") setOrder(v); } catch { /* storage blocked */ } }, []);
   const pickOrder = (o: FeedOrder) => { setOrder(o); try { localStorage.setItem(ORDER_KEY, o); } catch { /* storage blocked */ } };
-  const [threatQuery, setThreatQuery] = useState<ThreatQuery | null>(null);
+  const [threatQuery, setThreatQueryNow] = useState<ThreatQuery | null>(null);
+  // Stage B2: on the solo dashboard a lookup first asks the server for that value's verdict (the page holds no
+  // truth table of the story); the drawer opens once the answer is in.
+  const intelLookup = useContext(IntelLookupContext);
+  const setThreatQuery = useCallback((q: ThreatQuery | null) => {
+    if (!q || !intelLookup) { setThreatQueryNow(q); return; }
+    void intelLookup({ type: q.type, value: q.value }).catch(() => {}).finally(() => setThreatQueryNow(q));
+  }, [intelLookup]);
   const [fieldFilters, setFieldFilters] = useState<FieldFilter[]>([]);
   const addFieldFilter = useCallback((f: FieldFilter) => setFieldFilters(cur => [...cur.filter(x => !(x.field === f.field && x.value === f.value)), f]), []);
   const renderNative = useNativeRenderer();
@@ -1558,10 +1568,12 @@ export function EventFeed({
       if (userFilter  !== "all"  && ev.user_email     !== userFilter)     return false;
       if (hostFilter  !== "all"  && ev.hostname       !== hostFilter)     return false;
       if (ipFilter    !== "all"  && ev.src_ip         !== ipFilter)       return false;
-      if (mitreFilter !== "all"  && ev.mitre_technique !== mitreFilter)   return false;
+      // TOOL-001: a technique filters only where a product shows it (a detection), never a hidden mapping.
+      if (mitreFilter !== "all"  && (!mitreVisible(ev) || ev.mitre_technique !== mitreFilter)) return false;
       // Free-text search: substring across a flattened event (incl. stringified
       // `raw`) plus optional `field:value` tokens - see eventSearch.ts.
-      if (search && !eventMatchesSearch(ev, search)) return false;
+      // TOOL-008: search reads the native record the learner sees, too.
+      if (search && !eventMatchesSearch(ev, search, renderNative)) return false;
       if (fieldFilters.length) {
         let rows: [string, string][] | null = null;
         const rowsOf = () => (rows ??= fieldRowsOf(ev, renderNative));

@@ -163,12 +163,16 @@ function IncidentsList({ investigations, onOpen, embedded }: {
   );
 }
 
-function CaseConsole({ inv, onBack, embedded = false, teamIsolation = null, newKeys = null, onSeen }: {
+function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = null, newKeys = null, onSeen }: {
   inv: EdrInvestigation; onBack?: () => void; embedded?: boolean; teamIsolation?: TeamIsolation | null;
   /** Live shift: alert keys not opened yet (NEW in the Detections list). */
   newKeys?: Set<string> | null;
   onSeen?: (key: string) => void;
 }) {
+  // A solo-dashboard live case arrives without its answer (SEC-004): after the decision the server's graded
+  // case (verdicts, notes, the payload and its explanation) replaces it for the reveal.
+  const [revealed, setRevealed] = useState<EdrInvestigation | null>(null);
+  const inv = revealed ?? caseInv;
   const { roots, childrenOf } = useMemo(() => buildProcessTree(inv.processes), [inv]);
   const detByPid = useMemo(() => {
     const m = new Map<number, typeof inv.detections>();
@@ -328,10 +332,30 @@ function CaseConsole({ inv, onBack, embedded = false, teamIsolation = null, newK
   }
 
   function decide(choice: number /* pid, -1 benign, -2 contain the host */) {
+    if (caseInv.decide) { void decideOnServer(choice, caseInv.decide); return; }
     // The verdict rule lives in lib/edr/grade (shared with the server, which re-grades
     // before storing the result on the learner's Progress page).
     const { correct, exact } = gradeEdrDecision(inv, choice);
     setDecided({ correct, exact, choice });
+    afterDecision(choice);
+  }
+
+  /** Stage B2: the live dashboard case is graded by the shift's server, which returns the revealed case. */
+  async function decideOnServer(choice: number, d: NonNullable<EdrInvestigation["decide"]>) {
+    try {
+      const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/edr`, {
+        method: "POST", headers: { "Content-Type": "application/json", ...(d.token ? { "x-shift-token": d.token } : {}) },
+        body: JSON.stringify({ choice, elapsed: d.elapsed }),
+      });
+      if (!res.ok) return;
+      const r = await res.json() as { correct: boolean; exact: boolean; investigation: EdrInvestigation };
+      setRevealed(r.investigation);
+      setDecided({ correct: r.correct, exact: r.exact, choice });
+      afterDecision(choice);
+    } catch { /* the shift is over or unreachable: the decision buttons stay */ }
+  }
+
+  function afterDecision(choice: number) {
     // Standalone practice cases go to the learner's own record (0101). Team sessions are
     // judged by the after-action report; a scenario's embedded console by its own grader.
     if (!embedded && !teamIsolation) {
@@ -910,7 +934,7 @@ function CaseConsole({ inv, onBack, embedded = false, teamIsolation = null, newK
                 >
                   <FileWarning className="h-4 w-4" /> Done: return to the Dashboard and file your report
                 </button>
-                <Button variant="outline" size="sm" onClick={() => { setDecided(null); }}>Investigate again</Button>
+                <Button variant="outline" size="sm" onClick={() => { setDecided(null); setRevealed(null); }}>Investigate again</Button>
               </div>
               <p className={`mt-2 text-[11px] ${closeBlocked ? "font-semibold text-neon-amber" : "text-neon-amber"}`}>
                 {closeBlocked

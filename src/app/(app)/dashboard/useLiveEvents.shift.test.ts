@@ -1,154 +1,112 @@
-// Shift lifecycle of the REAL hook under fake timers:
-//  - QA-DASH-10: the incident opens on the first ATTACK row, not on warm-up baseline rows;
-//  - QA-DASH-2/9: the incident only carries events already injected (no future phase);
-//  - QA-DASH-5: reset() mid-shift (even after the story fully injected) re-arms a
-//    catchable attack from phase 0;
-//  - QA-DASH-8: endSession() reads live counters, saves once per shift, counts a
-//    missed attack in fnCount, and skips an idle shift.
+// Stage B2: the browser feed is a poll of the server's due rows. The REAL hook under fake timers with a stubbed
+// fetch: it starts empty, asks with its streamed elapsed time (which stops while the feed is paused), keeps
+// every row (no 100-row drop, EXP-002 / PACE-003), follows the server's cursor, and a new training discards
+// the previous one's answers. The engine rules it used to run (clean start, the incident opening on its first
+// attack row, the debrief after the grace, nothing injected while paused) are the server's now and are tested
+// in src/lib/dashboard/shiftTimeline.test.ts and shiftTimeline.leak.test.ts.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
-import type { AttackStory } from "./attackStories";
-import type { TelemetryEvent } from "@/lib/sim/types";
-
-const saved: unknown[] = [];
-vi.mock("@/lib/storage/progress", () => ({
-  appendDashboardSession: (r: unknown) => { saved.push(r); },
-}));
-
 import { useLiveEvents, type LiveEventsApi } from "./useLiveEvents";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-let authored = 0;
-const ev = (id: string, baseline = false): TelemetryEvent => ({
-  // Authored five minutes apart, as a story is: rows authored together are one burst (storyFeed.ts).
-  id, ts: new Date(Date.UTC(2026, 4, 10, 9, 0) + (authored++) * 300_000).toISOString(), source: "edr", event_type: "process_create",
-  severity: baseline ? "low" : "high", mitre_technique: baseline ? undefined : "T1059.001", hostname: "WKS-01",
-  description: `${baseline ? "context" : "malicious"} activity ${id}`,
-  ...(baseline ? { is_baseline: true, expected_verdict: "informational" } : {}),
-  process: { name: "powershell.exe", pid: 1000, parent_name: "winword.exe", parent_pid: 500, cmdline: `powershell ${id}` },
-} as unknown as TelemetryEvent);
+const row = (id: string, ms: number) => ({ id, ts: new Date(Date.UTC(2026, 4, 10, 9, 0) + ms).toISOString(), source: "dns", event_type: "dns_query", raw: {}, ruleLevel: 3, ruleId: "HTS-1.3", displayDescription: id, native: null, it_check: false });
 
-// With Math.random = 0.5 every phase is 2 events: [b1,b2] [s1,s2] [s3,s4].
-const STORY: AttackStory = {
-  id: "shift-story", title: "Shift Story", complexity: "core", mitre: ["T1059.001"],
-  events: [ev("b1", true), ev("b2", true), ev("s1"), ev("s2"), ev("s3"), ev("s4")],
-} as unknown as AttackStory;
-const POOL: TelemetryEvent[] = [ev("noise1"), ev("noise2"), ev("noise3")];
+let calls: { url: string; headers: Record<string, string> }[] = [];
+let serve: (url: URL) => unknown = () => ({ rows: [], cursor: 0, deals: 1, debrief: false });
+const fetchStub = (async (input: string, init?: RequestInit) => {
+  const url = new URL(input, "https://x");
+  calls.push({ url: input, headers: (init?.headers ?? {}) as Record<string, string> });
+  return { ok: true, json: async () => serve(url) } as Response;
+}) as unknown as typeof fetch;
 
 let latest: LiveEventsApi | null = null;
-function Harness() {
-  latest = useLiveEvents({ eventPool: POOL, intervalMs: 3_600_000, autoStart: false, isInvestigating: () => false });
-  return null;
-}
-const PHASE1 = 151_000;   // first phase due at 150 s (random = 0.5)
-const GAP    = 181_000;   // later phases 180 s apart
-// Live cadence (storyFeed.ts): a phase's rows land in real time; these 2-row phases (authored 5 min
-// apart, compressed to 100 s) finish about 98.5 s after they start.
-const TRICKLE = 100_000;
+function Harness() { latest = useLiveEvents({ pollMs: 3_000, fetchImpl: fetchStub }); return null; }
+const elapsedOf = (u: string) => Number(new URL(u, "https://x").searchParams.get("elapsed"));
+const flush = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
 
-describe("live shift lifecycle", () => {
+describe("live feed client (server-run shift)", () => {
   let container: HTMLDivElement;
   let root: Root;
-
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
-    saved.length = 0;
-    latest = null;
+    calls = [];
+    serve = () => ({ rows: [], cursor: 0, deals: 1, debrief: false });
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
     act(() => { root.render(React.createElement(Harness)); });
-    act(() => { latest!.reset(POOL, STORY); });
   });
   afterEach(() => {
     act(() => { root.unmount(); });
     container.remove();
-    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
-  it("a fresh shift starts with an EMPTY feed and the opening rows arrive one at a time (clean start)", () => {
-    // Source rows only (an EDR row may bring its SIEM mirror, id `…__siem`, along with it).
-    const rows = () => latest!.events.filter(e => !e.id.endsWith("__siem") && !e.id.startsWith("atk_"));
-    expect(latest!.events).toHaveLength(0);              // nothing back-dated on screen at start
-    act(() => { vi.advanceTimersByTime(3_100); });        // first row within seconds (2-4 s)
-    expect(rows()).toHaveLength(1);
-    act(() => { vi.advanceTimersByTime(6_600); });        // then one more every 4-9 s
-    expect(rows()).toHaveLength(2);
+  it("is idle until a training starts, then starts with an empty feed and polls with its token", async () => {
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(calls).toHaveLength(0);
+    act(() => { latest!.start({ id: "guest", token: "tok" }); });
+    await flush();
+    expect(latest!.events).toHaveLength(0);
+    expect(calls[0].url).toMatch(/^\/api\/dashboard\/shift\/guest\/rows\?after=0&elapsed=\d+$/);
+    expect(calls[0].headers["x-shift-token"]).toBe("tok");
+  });
+
+  it("sends its streamed elapsed time: the clock stops while paused and goes on after resume", async () => {
+    act(() => { latest!.start({ id: "11111111-1111-4111-8111-111111111111" }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(9_000); });
+    const before = elapsedOf(calls[calls.length - 1].url);
+    expect(before).toBeGreaterThanOrEqual(8_900);
     act(() => { latest!.pause(); });
-    act(() => { vi.advanceTimersByTime(60_000); });
-    expect(rows()).toHaveLength(2);                      // paused feed: the opening waits too
+    const n = calls.length;
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(calls.length).toBe(n);                       // no poll while paused
+    expect(latest!.elapsed()).toBeLessThan(before + 1_000);
     act(() => { latest!.resume(); });
-    act(() => { vi.advanceTimersByTime(PHASE1); });
-    expect(rows().length).toBeGreaterThanOrEqual(3);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    expect(elapsedOf(calls[calls.length - 1].url)).toBeLessThan(before + 4_500);
   });
 
-  it("opens the incident on the first attack row, never on warm-up baseline rows", () => {
-    act(() => { vi.advanceTimersByTime(PHASE1); });
-    expect(latest!.activeIncident).toBeNull();          // baseline-only phase: no incident, no clock
-    expect(latest!.attackTimerSeconds).toBeNull();
-    act(() => { vi.advanceTimersByTime(TRICKLE + GAP + TRICKLE); });
-    const inc = latest!.activeIncident!;
-    expect(inc).not.toBeNull();
-    // Already-injected events only: the 2 baseline rows + the 2 attack rows, not s3/s4.
-    expect(inc.injected.map(e => e.description)).toEqual([
-      "context activity b1", "context activity b2", "malicious activity s1", "malicious activity s2",
-    ]);
-    expect(inc.story).toBe(STORY);
-    // The incident's ids are attack rows only (baseline rows are not part of it).
-    const byId = new Map(latest!.events.map(e => [e.id, e]));
-    expect(inc.eventIds.every(id => !byId.get(id)?.is_baseline)).toBe(true);
+  it("keeps every row of the training, follows the cursor and the server's deal count", async () => {
+    let cursor = 0;
+    serve = u => {
+      const after = Number(u.searchParams.get("after"));
+      const rows = Array.from({ length: 60 }, (_, i) => row(`r${after + i}`, (after + i) * 1_000));
+      cursor = after + 60;
+      return { rows, cursor, deals: after >= 120 ? 2 : 1, debrief: false };
+    };
+    act(() => { latest!.start({ id: "guest", token: "t" }); });
+    for (let i = 0; i < 4; i++) await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+    expect(latest!.events.length).toBeGreaterThan(200);  // nothing dropped at 100 rows
+    expect(new Set(latest!.events.map(e => e.id)).size).toBe(latest!.events.length);
+    expect(calls.map(c => Number(new URL(c.url, "https://x").searchParams.get("after")))).toEqual([0, 60, 120, 180, 240].slice(0, calls.length));
+    expect(latest!.deals).toBe(2);
   });
 
-  it("reset() after the story fully injected re-arms a catchable attack from phase 0", () => {
-    act(() => { vi.advanceTimersByTime(PHASE1 + TRICKLE + (GAP + TRICKLE) * 2); });
-    expect(latest!.activeIncident?.injected.length).toBe(6);
-    act(() => { latest!.reset(); });
-    expect(latest!.activeIncident).toBeNull();
-    act(() => { vi.advanceTimersByTime(PHASE1 + TRICKLE + GAP + TRICKLE); });
-    const inc = latest!.activeIncident!;
-    expect(inc).not.toBeNull();
-    expect(inc.injected).toHaveLength(4);               // restarted from phase 0
-    act(() => { latest!.markCaught(inc.eventIds[0]); });
-    expect(latest!.attacksCaughtCount).toBe(1);
+  it("a new training discards the previous one's rows and starts from cursor 0", async () => {
+    serve = () => ({ rows: [row("a", 0)], cursor: 1, deals: 1, debrief: false });
+    act(() => { latest!.start({ id: "guest", token: "one" }); });
+    await flush();
+    expect(latest!.events).toHaveLength(1);
+    act(() => { latest!.start({ id: "guest", token: "two" }); });
+    expect(latest!.events).toHaveLength(0);
+    await flush();
+    expect(calls[calls.length - 1].url).toContain("after=0");
+    expect(calls[calls.length - 1].headers["x-shift-token"]).toBe("two");
   });
 
-  it("endSession reads same-tick counters, saves once per shift, and skips idle shifts", () => {
-    expect(latest!.endSession()).toBeNull();            // nothing happened yet
-    act(() => { vi.advanceTimersByTime(PHASE1 + TRICKLE + GAP); });
-    const inc = latest!.activeIncident!;
-    let rec: ReturnType<LiveEventsApi["endSession"]> = null;
-    act(() => {
-      latest!.markCaught(inc.eventIds[0]);
-      latest!.addXp(120);
-      latest!.addXp(250);                                // mission bonus in the same tick
-      rec = latest!.endSession();
-    });
-    expect(rec).not.toBeNull();
-    expect(rec!.xpEarned).toBe(370);
-    expect(rec!.attacksCaughtCount).toBe(1);
-    expect(rec!.attacksPresentedCount).toBe(1);
-    expect(saved).toHaveLength(1);
-    expect(latest!.endSession()).toBeNull();            // same shift: not saved twice
-    expect(saved).toHaveLength(1);
-    act(() => { latest!.reset(POOL, STORY); });
-    act(() => { latest!.recordEventOpened(); });
-    expect(latest!.endSession()).not.toBeNull();        // a new shift saves again
-    expect(saved).toHaveLength(2);
-  });
-
-  it("counts a missed attack in fnCount when the debrief fires", () => {
-    act(() => { vi.advanceTimersByTime(PHASE1 + TRICKLE + (GAP + TRICKLE) * 2); });  // whole story in, uncaught
-    act(() => { vi.advanceTimersByTime(600_000); });           // past the 9-min grace
-    expect(latest!.missedAttack).toBe(true);
-    expect(latest!.fnCount).toBe(1);
-    const rec = latest!.endSession();
-    expect(rec!.fnCount).toBe(1);
-    expect(rec!.detectRate).toBe(0);
+  it("records rows opened with their first time (time to detect), and stops polling when stopped", async () => {
+    act(() => { latest!.start({ id: "guest", token: "t" }); });
+    act(() => { latest!.recordEventOpened("abc"); latest!.recordEventOpened("abc"); });
+    expect(latest!.eventsOpenedCount).toBe(2);
+    expect(Object.keys(latest!.openedMap())).toEqual(["abc"]);
+    act(() => { latest!.stop(); });
+    const n = calls.length;
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    expect(calls.length).toBe(n);
   });
 });
