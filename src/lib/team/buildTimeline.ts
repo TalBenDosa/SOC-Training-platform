@@ -75,6 +75,9 @@ const KIND_COVER_SKIP = new Set(["id", "ts", "tier", "description", "severity", 
 /** Share of the feed ServiceNow records may take (approvals that prove a decoy first, unrelated tickets after). */
 export const ITSM_SHARE = 0.08;
 
+/** An Azure OpenAI RequestResponse resource-log record (emitters/azureAi.ts), a story's or the pool's. */
+const isModelRequestLog = (e: TelemetryEvent) => e.source === "cloud_azure" && (e.raw as Record<string, unknown> | undefined)?.["azure.open_ai.category"] !== undefined;
+
 export type TeamVerdict = "tp" | "escalate" | "benign" | "fp";
 /** Where a feed log came from — lets the report / instructor tell story steps from noise. */
 export type FeedOrigin = "story" | "pool_attack" | "noise" | "itsm" | "inject_support";
@@ -762,7 +765,18 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   // (An alert outside its approval is an incident too: it counts as an attack row.)
   const ordinaryFloor = ORDINARY_PER_ATTACK_ROW * (attackRowsReal + fpOut.filter(f => f.verdict === "escalate").length);
   const benignN = Math.max(0, load.noiseCount - fpRows.length - Math.max(0, attackRowsReal - attackRowsEst));
-  const shuffled = sampleN(noiseCandidates, noiseCandidates.length, rnd);   // the same draws sampleN(…, benignN) made
+  // A model account's request log (Azure OpenAI, category RequestResponse) is ordinary traffic only of a shift in
+  // which that account is in play. Resource logs reach a workspace per resource, through a diagnostic setting
+  // (learn.microsoft.com/azure/azure-monitor/platform/diagnostic-settings), and Cognitive Services accounts write
+  // to AzureDiagnostics alone, in columns no other resource type fills (event_s, location_s, Tenant_s, properties_s:
+  // learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-cognitiveservices-accounts-logs).
+  // Drawn into a shift whose incident is on another resource type of that table (a vault), one such row and the
+  // week of history the workspace gives its deployment outnumbered the vault's records and left the table's
+  // attack rows the ones without those columns. With a story on a model account the rows are drawn as before and
+  // the kind cover below tops them up. The shuffle is the same: a skipped row gives its place to the next one.
+  const modelLogInPlay = [...planned, ...poolAttacks.flatMap(g => g.map(p => p.ev))].some(isModelRequestLog);
+  const drawable = (e: TelemetryEvent) => modelLogInPlay || !isModelRequestLog(e);
+  const shuffled = sampleN(noiseCandidates, noiseCandidates.length, rnd).filter(drawable);   // the same draws sampleN(…, benignN) made
   const noise: Placed[] = shuffled.slice(0, benignN).map(ev => ({ ev, origin: "noise" as const, verdict: classifyPoolEvent(ev) }));
   // Ordinary web traffic: web logs that exist only inside a web story name the story. Its own stream,
   // and it takes the place of pool rows, so the shift's length and every other draw stay as they were.
@@ -777,7 +791,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   // organization runs always shows ordinary traffic: its attack rows must not be the only ones it has.
   for (const p of env?.platforms ?? []) {
     if (noise.some(n => platformsOfEvent(n.ev).includes(p))) continue;
-    for (const ev of sampleN(noiseCandidates.filter(e => platformsOfEvent(e).includes(p)), 3, rnd)) {
+    for (const ev of sampleN(noiseCandidates.filter(e => platformsOfEvent(e).includes(p) && drawable(e)), 3, rnd)) {
       noise[Math.floor(rnd() * noise.length) % Math.max(noise.length, 1)] = { ev, origin: "noise", verdict: classifyPoolEvent(ev) };
     }
   }
@@ -819,6 +833,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
       for (let tries = 0; ordinary < floor && tries < floor * 12; tries++) {
         const ev = deck.next();
         if (!ev) break;
+        if (!drawable(ev)) continue;
         // An endpoint's own telemetry stays with its records (the EDR console, the workbench and the XDR
         // tables build one process from them): a person moved onto a server's process row is not.
         const vm = /^(.*)_v\d+$/.exec(String(ev.id ?? ""));
