@@ -77,3 +77,9 @@ ai-aml-data-version-outside on nexacorp (hard): 11 story rows of 11 authored, 21
 
 Also rendered: ai-aml-data-version-outside on medcore (hard): 11 story rows of 11 authored, 129 rows in the session. Same rows, operations and pivots; the people, tenant ids and outside
 addresses are that company's own.
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

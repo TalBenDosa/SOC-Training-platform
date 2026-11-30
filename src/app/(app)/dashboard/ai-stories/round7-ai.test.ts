@@ -15,6 +15,7 @@ import { storyCategory } from "@/lib/team/storyCategory";
 import type { Platform, TeamEnv } from "@/lib/team/environment";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { AI_ROUND7_STORIES } from "./round7-ai";
+import { expectNoAuthoredTells } from "../cloud-stories/round7-shared.testkit";
 
 /**
  * family → the modes of its variants. ai-model-api-abuse has two Team Training variants (AWS and Azure) and no new
@@ -115,4 +116,6 @@ describe("AI round 7", () => {
       expect(/attacker|evil|backdoor|exfil/i.test(JSON.stringify(s.events.map(e => e.raw))), s.id).toBe(false);
     }
   });
+
+  it("one severity per operation on both sides, and no raw audit record of a team story is a detection", () => expectNoAuthoredTells(AI_ROUND7_STORIES));
 });

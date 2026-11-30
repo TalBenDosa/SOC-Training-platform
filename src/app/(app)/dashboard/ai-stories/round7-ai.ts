@@ -38,7 +38,7 @@ import { azureActivity, azureOpenAiRequest, defenderAiAlert, type AzureAiResourc
 import { entraSignIn } from "@/lib/sim/emitters/entra";
 import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import type { AiStoryDef } from "./wave2";
-import { CX, DEV, OFFICE_EGRESS, SUB, authoredFor, azureOp, benign, sentinel, ticket, withIncident } from "./wave4-shared";
+import { CX, DEV, OFFICE_EGRESS, SUB, authoredFor, azureOp, benign, placeOutsideCallers, sameSeverityPerOperation, sentinel, ticket, withIncident } from "./wave4-shared";
 
 const ACCT = "418772153604";
 const AWS_SHOPS = ["rocketstack", "globallogis", "quantumbank"];
@@ -50,9 +50,12 @@ type Extra = Record<string, string | number | boolean>;
 /** A CloudTrail record of the story. `person` names the human behind an Identity Center session (re-homed per session). */
 function ct(o: Omit<CloudTrailOpts, "companyId"> & { person?: string }): TelemetryEvent {
   const { person, ...rest } = o;
-  const e = cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest });
+  // A CloudTrail record carries an address and no place: no console location block (it marked the outside rows).
+  const { geo: _geo, ...e } = cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest });
   return person ? { ...e, user_email: person } : e;
 }
+/** A finding's place is written in its own remoteIpDetails (placeOutsideCallers), never as a console block. */
+const placed = (finding: TelemetryEvent): TelemetryEvent => { const { geo: _geo, ...e } = finding; return placeOutsideCallers([e as TelemetryEvent], () => true)[0]; };
 const req = (o: Record<string, string | number>): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -116,11 +119,11 @@ function bedrockApiKeyOutsideUse(): TelemetryEvent[] {
       description: `CloudTrail InvokeModelWithResponseStream on ${SONNET} by ${keyUser} from ${atk}: a model the demo service has never called.` }),
     key({ id: "r7ba11", ts: T(47), eventName: "InvokeModelWithResponseStream", srcIp: atk2, model: SONNET, severity: "medium", mitre: "T1496.004", tactic: "Impact",
       description: `CloudTrail InvokeModelWithResponseStream on ${SONNET} by ${keyUser} from a second outside address, ${atk2}, same user agent.` }),
-    { ...guardDutyFinding({ companyId: CX, accountId: ACCT, id: "r7ba12", ts: T(58), findingType: "Impact:IAMUser/AnomalousModelInvocation", gdSeverity: 2,
+    { ...placed(guardDutyFinding({ companyId: CX, accountId: ACCT, id: "r7ba12", ts: T(58), findingType: "Impact:IAMUser/AnomalousModelInvocation", gdSeverity: 2,
       title: "An IAM identity invoked an Amazon Bedrock or Amazon SageMaker AI model in a way that deviates from the established baseline for the identity or account.",
       api: "InvokeModelWithResponseStream", serviceName: "bedrock.amazonaws.com", callerType: "Remote IP", srcIp: atk, resourceType: "AccessKey", userType: "IAMUser", userName: keyUser, count: 6_204,
       extra: { "aws.guardduty.resource.modelDetails": JSON.stringify([{ modelId: SONNET }]) }, severity: "low", mitre: "T1496.004", tactic: "Impact",
-      description: `GuardDuty Impact:IAMUser/AnomalousModelInvocation for ${keyUser}: a new address, a new user agent and a model this identity never invoked, 6204 invocations from ${atk}.` }), edr_scope: "non_edr" as const },
+      description: `GuardDuty Impact:IAMUser/AnomalousModelInvocation for ${keyUser}: a new address, a new user agent and a model this identity never invoked, 6204 invocations from ${atk}.` })), edr_scope: "non_edr" as const },
     key({ id: "r7ba13", ts: T(96), eventName: "InvokeModelWithResponseStream", srcIp: atk2, model: SONNET, outcome: "failure", errorCode: "ThrottlingException", severity: "low", mitre: "T1496.004", tactic: "Impact",
       description: `CloudTrail InvokeModelWithResponseStream on ${SONNET} by ${keyUser} from ${atk2} failed with ThrottlingException: the account's quota for the model is used up.` }),
     key({ id: "r7ba14", ts: T(412), eventName: "InvokeModelWithResponseStream", srcIp: OFFICE_EGRESS, userAgent: UA_POC, model: HAIKU, outcome: "failure", errorCode: "ThrottlingException", severity: "low", mitre: "T1496.004", tactic: "Impact",
@@ -170,7 +173,7 @@ function aoaiPilotKeyNightUse(): TelemetryEvent[] {
     benign(azureOpenAiRequest({ ...prod, id: "r7ap03", ts: T(-312), callerIp: APP_EGRESS, objectId: APP_MI, status: 429, durationMs: 31, requestLength: 3_120, responseLength: 296, severity: "low",
       description: `Azure OpenAI RequestResponse log on ${PROD.account}: ChatCompletions_Create on ${prod.deployment}, HTTP 429, caller in the claims app's range, caller object id ${APP_MI}.` }),
       "The load test on the production deployment: the claims app's own address and its managed identity, in the evening window its change record announces."),
-    benign(defenderAiAlert({ ...prod, id: "r7ap04", ts: T(-296), startTs: T(-340), alert: "walletVolume", clientIp: APP_EGRESS,
+    benign(defenderAiAlert({ ...prod, id: "r7ap04", ts: T(-296), startTs: T(-340), alert: "walletVolume", clientIp: APP_EGRESS, severity: "medium", mitre: "T1496.004", tactic: "Impact",
       alertDescription: `Requests and responses on deployment ${prod.deployment} are inconsistent with the resource's historical usage.`,
       description: `Defender for Cloud raised Suspected wallet attack - volume anomaly on ${PROD.account}: client IP ${APP_EGRESS}, the claims app's own address.` }),
       "Same alert, innocent cause: the load test, from the claims app's address with its managed identity, inside the window its change record announces."),
@@ -240,7 +243,7 @@ function amlDataVersionOutside(): TelemetryEvent[] {
 
     entraSignIn({ companyId: CX, id: "r7dp04", ts: T(0), user: sci, srcIp: atk, app: "Microsoft Azure CLI", appId: AZ_CLI_APP, resource: "Windows Azure Service Management API",
       isInteractive: true, mfa: true, managed: false, compliant: false, os: "Linux", userAgent: UA_AZCLI, riskLevel: "medium", riskEventTypes: ["unfamiliarFeatures"],
-      geo: { country: "Romania", city: "Bucharest", countryCode: "RO" }, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
+      geo: { country: "Romania", city: "Bucharest" }, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
       description: `Entra ID sign-in for ${sci} to Microsoft Azure CLI from ${atk} on an unmanaged Linux device, MFA satisfied, risk medium (unfamiliarFeatures).` }),
     aml({ ...person, id: "r7dp05", ts: T(4), ip: atk, geo: RO, op: "DATASTORES/LISTSECRETS/ACTION", sub: "datastores/claimsdata", severity: "high", mitre: "T1555.006", tactic: "Credential Access",
       description: `Azure Activity Log: ${sci} listed the secrets of the datastore claimsdata in ${ws.ws} from ${atk}. The secret is the storage credential the datastore reads and writes training files with.` }),
@@ -383,6 +386,10 @@ function vertexImpersonatedModelExport(): TelemetryEvent[] {
       permission: "iam.serviceAccounts.getAccessToken", ua: UA_GCLOUD("ai.custom-jobs.describe", "4e19c7a2"), severity: "low",
       description: `GenerateAccessToken: ${eng} created an access token for the service account vertex-pipeline from the office.` }),
       "The engineer holds the Token Creator role on the pipeline account to debug pipeline runs, and did so from the office on a working afternoon. Nothing was exported afterwards."),
+    benign(g({ id: "r7vx01b", ts: T(-4_349), principal: pipe, ip: GCP_OFFICE, delegatedBy: eng, service: AIP, method: `${MODEL_SVC}.ListModels`, resource: `projects/${PROJ}/locations/europe-west4`, resourceType: "audited_resource", log: "data_access",
+      permission: "aiplatform.models.list", ua: UA_VERTEX_PY, items: 9, severity: "low",
+      description: `vertex-pipeline, on a token created by ${eng}, listed the models of the Vertex AI Model Registry in europe-west4 from the office: 9 models.` }),
+      "The same debugging session: the token the engineer had just created, used from the office to look at the registry the failing pipeline run writes to. A listing only."),
     benign(g({ id: "r7vx02", ts: T(-2_815), principal: pipe, ip: CI, service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
       permission: "aiplatform.models.export", ua: UA_VERTEX_PY, severity: "low", extra: exportTo("gs://rs-ml-release/claims-router/"),
       description: "vertex-pipeline exported the model 4471829305561022464 to gs://rs-ml-release/claims-router/ from the CI runners' address, with no delegation." }),
@@ -396,7 +403,7 @@ function vertexImpersonatedModelExport(): TelemetryEvent[] {
     asPipe({ id: "r7vx05", ts: T(6), service: AIP, method: `${MODEL_SVC}.ListModels`, resource: `projects/${PROJ}/locations/europe-west4`, resourceType: "audited_resource", log: "data_access",
       permission: "aiplatform.models.list", ua: UA_VERTEX_PY, items: 9, severity: "low", mitre: "T1526", tactic: "Discovery",
       description: `vertex-pipeline, on a token created by ${eng}, listed the models of the Vertex AI Model Registry in europe-west4 from ${atk}: 9 models.` }),
-    asPipe({ id: "r7vx06", detect: true, ts: T(9), service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
+    asPipe({ id: "r7vx06", ts: T(9), service: AIP, method: `${MODEL_SVC}.ExportModel`, resource: model, resourceType: "audited_resource",
       permission: "aiplatform.models.export", ua: UA_VERTEX_PY, severity: "high", mitre: "T1213", tactic: "Collection", extra: exportTo("gs://rs-ml-staging/exports/"),
       description: `vertex-pipeline, on a token created by ${eng}, exported the model 4471829305561022464 to gs://rs-ml-staging/exports/ from ${atk}. The pipeline's own exports go to rs-ml-release from the CI runners.` }),
     asPipe({ id: "r7vx07", ts: T(14), service: "storage.googleapis.com", method: "storage.objects.list", resource: staging, resourceType: "gcs_bucket", log: "data_access",
@@ -450,7 +457,7 @@ function vertexNotebookKeyArtifactRead(): TelemetryEvent[] {
   ], "inc:r7:vertex-artifact-read");
 }
 
-export const AI_ROUND7_STORIES: AiStoryDef[] = [
+export const AI_ROUND7_STORIES: AiStoryDef[] = ([
   { id: "ai-bedrock-api-key-outside-use", title: "Bedrock API Key of a Proof of Concept Used from Outside Until the Model Quota Throttles",
     complexity: "advanced", family: "ai-model-api-abuse", mode: "team", companies: AWS_SHOPS, seat: "developer", officeEgress: OFFICE_EGRESS, events: authoredFor("rocketstack", bedrockApiKeyOutsideUse()) },
   { id: "ai-aoai-pilot-key-night-use", title: "Forgotten Pilot Azure OpenAI Account Called at Night from Outside Addresses with Its Key",
@@ -463,4 +470,4 @@ export const AI_ROUND7_STORIES: AiStoryDef[] = [
     complexity: "core", family: "ai-vertex-model-export", mode: "team", companies: [GCP_CO], events: vertexImpersonatedModelExport() },
   { id: "ai-vertex-notebook-key-artifact-read", title: "Notebook Service Account Key Denied a Model Export, Then Reads the Model Files from the Pipeline Bucket",
     complexity: "core", family: "ai-vertex-model-export", mode: "solo", companies: [GCP_CO], events: vertexNotebookKeyArtifactRead() },
-];
+] as AiStoryDef[]).map(s => ({ ...s, events: sameSeverityPerOperation(s.events) }));

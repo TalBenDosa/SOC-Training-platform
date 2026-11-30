@@ -141,3 +141,13 @@ have an empty `objectId` and addresses the account never saw.
 ### 7. Solo twin
 
 None built (see the top of this file).
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- Bedrock (`ai-bedrock-api-key-outside-use`): a CloudTrail record carries an address and no place, so the console location block that two outside rows had is gone; the GuardDuty finding carries the place in its own `remoteIpDetails` (`placeOutsideCallers`), as in the AWS round. `InvokeModelWithResponseStream` shows one level on every row (the look-alike's).
+- Azure OpenAI (`ai-aoai-pilot-key-night-use`): the look-alike Defender for Cloud alert `r7ap04` now carries the technique and tactic its alert type carries (an alert product tags its alerts whatever their cause). `ChatCompletions_Create` is informational on every row. The feed now carries ordinary Azure OpenAI calls of the company's own assistant, with a caller object id.
+- The address a Sentinel alert shows follows its rule's entity mapping: allowed in the check as the product's own behaviour.
+- The incident ticket `r7ba15` stays an attack row on purpose: it is a user's report of the effect, not an approval.
+- No row was added. Team variant rows: 15 and 13.

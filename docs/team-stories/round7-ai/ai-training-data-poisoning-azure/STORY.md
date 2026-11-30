@@ -97,3 +97,13 @@ the datastore lived for the length of one training run.
 
 Pivots: the engineer's UPN on rows 2 to 7; datastore `tmpeval` on rows 2 and 6; model `vendor-risk` version 12 on
 rows 5 and 7. Not logged: where the new datastore pointed and what the data version contained.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- The sign-in `r7dp04` no longer authors a country code key no other sign-in has; the emitter derives the code from the country.
+- One call, one level: the datastore secret listing, the data version write and the job write show their look-alike's level.
+- The company's ordinary traffic now has portal sign-ins built with the same emitter (with a place and an MFA method), so the story's sign-in is not the only one in that shape.
+- The incident ticket `r7dp11` stays an attack row on purpose: it is a user's report of the effect, not an approval.
+- No row was added. Team variant rows: 11.

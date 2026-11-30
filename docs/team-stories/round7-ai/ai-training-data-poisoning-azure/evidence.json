@@ -96,7 +96,8 @@
       "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-data?view=azureml-api-2",
       "publisher": "Microsoft",
       "used_for": "datastore and data asset definitions"
-    }
+    },
+    {"id":"S14","title":"Microsoft Sentinel security alert schema reference","url":"https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema","publisher":"Microsoft Learn","used_for":"SecurityAlert columns: Description, Entities, Tactics, Techniques"}
   ],
   "rows": [
     {
@@ -638,5 +639,6 @@
       "why": "the entra module derives appId and prints clientAppUsed 'Browser' for an interactive sign-in",
       "handled": "left as the module renders it; reported"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

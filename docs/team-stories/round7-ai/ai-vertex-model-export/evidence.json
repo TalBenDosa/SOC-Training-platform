@@ -89,7 +89,8 @@
       "url": "https://raw.githubusercontent.com/googleapis/googleapis/master/google/cloud/aiplatform/v1/model.proto",
       "publisher": "Google (googleapis)",
       "used_for": "Model.artifact_uri: the path to the directory containing the model artifact (why GetModel precedes the bucket reads)"
-    }
+    },
+    {"id":"S13","title":"AuditLog (Cloud Audit Logs reference)","url":"https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog","publisher":"Google Cloud","used_for":"numResponseItems (list and query methods), request and response, authenticationInfo.serviceAccountKeyName and serviceAccountDelegationInfo"}
   ],
   "rows": [
     {
@@ -517,7 +518,8 @@
         "status",
         "authenticationInfo.serviceAccountKeyName"
       ]
-    }
+    },
+    {"event_id":"r7vx01b","step":"look-alike: the engineer's own delegated call from the office","source":"gcp_audit","operation":"google.cloud.aiplatform.v1.ModelService.ListModels","doc":"S13","locator":"authenticationInfo.serviceAccountDelegationInfo: Identity delegation history of an authenticated service account that makes the request; numResponseItems","fields_checked":["authenticationInfo.serviceAccountDelegationInfo","numResponseItems","authenticationInfo.principalEmail","requestMetadata.callerIp"]}
   ],
   "mitre": [
     {
@@ -717,5 +719,6 @@
       "why": "atlas.mitre.org is script-rendered and returned no content",
       "handled": "not cited; rows carry ATT&CK ids from the repo library only"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }
