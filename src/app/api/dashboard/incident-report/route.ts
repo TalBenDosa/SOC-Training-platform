@@ -38,7 +38,7 @@ import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dash
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 import { loadShift, saveStories, type ShiftRow } from "@/lib/dashboard/shiftStore";
 import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
-import { guestTokenOf, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { GUEST_ENDED, guestTokenOf, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
 import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
 import { toWire } from "@/lib/dashboard/feedWire";
@@ -59,6 +59,8 @@ export interface IncidentReportRequest {
   token?: string;
   /** The browser's streamed elapsed time (bounded by the server). */
   elapsed?: number;
+  /** PRO-021: the offsets the rows reached the browser with (shiftClock.ts), so the chain shows the feed's times. */
+  clock?: string;
   /** Rows the learner opened: opaque row id -> wall ms first opened (the time-to-detect metric). */
   opened?: Record<string, number>;
   /** When the report form opened (wall ms), for the learner's Progress page. */
@@ -184,13 +186,13 @@ function heuristicGrade(req: GradeInput): IncidentReportResponse & { _cited: str
   const passed = hasTruth && score >= 60 && evidenced && !hasFabrication && identified;
 
   // ── Feedback (GRADE-018): what was right, what is missing, where to look. Never the answer. ──
+  // PRO-026 / GRADE-010 / SEC-007: a failed report names only KINDS of gaps (identification, evidence not tied to
+  // the attack, action, impact), never how many or which of the quoted values belong to the attack: a count told
+  // a trainee which of their values was a decoy, and a replayed report could read it value by value.
   const strengths: string[] = [];
   const gaps: string[] = [];
-  if (cited.length > 0) {
-    // GRADE-010: on a failed report, a count only: naming which values were real hands over the answer.
-    strengths.push(passed
-      ? `Cited ${cited.length} value${cited.length > 1 ? "s" : ""} of the attack itself (${cited.slice(0, 3).join(", ")}).`
-      : `${cited.length} of the values you quote ${cited.length > 1 ? "are" : "is"} part of the attack.`);
+  if (passed && cited.length > 0) {
+    strengths.push(`Cited ${cited.length} value${cited.length > 1 ? "s" : ""} of the attack itself (${cited.slice(0, 3).join(", ")}).`);
   }
   if (passed && id.strong) strengths.push("Named the attack precisely, in your own words.");
   // A response verb either appears or it does not; impact words are not read for sense, so not praised.
@@ -212,14 +214,31 @@ function heuristicGrade(req: GradeInput): IncidentReportResponse & { _cited: str
   } else if (passed && !id.strong) {
     gaps.push("You named the kind of attack. Name the technique itself (what exactly the attacker did) for full identification points.");
   }
-  if (!hasFabrication && cited.length === 0) {
-    gaps.push("Evidence: quote at least one value from the attack's own rows (a host, account, address, file, hash or cloud resource you can see). A report needs evidence to pass; \"a suspicious IP\" does not count.");
-  } else if (dumping || unrelated.length > 3) {
-    gaps.push("Your report lists values that are not part of this attack. Quote only what ties to it.");
-  } else if (passed && cited.length < 3 && real.length > cited.length) {
-    gaps.push("Evidence partial: the attack touched more hosts, accounts or addresses than your report names. Follow the rows that share the user, host or address.");
+  if (!passed) {
+    // One kind-level line, the same whether no value or too many values fail to tie to the attack.
+    if (!hasFabrication && !evidenced) {
+      gaps.push("Evidence: tie your evidence to the attack. Quote the values from the attack's own rows (a host, account, address, file, hash or cloud resource you can see) and leave out values from routine activity. A report needs evidence to pass; \"a suspicious IP\" does not count.");
+    }
+  } else {
+    // GRADE-018: on a pass, every lost point is explained (the attack is caught, so its evidence may be discussed).
+    if (attackScore < 40 && id.strong) {
+      const miss: string[] = [];
+      if (id.ownNames.length < 2) miss.push("describe the attack in a second way too (what the attacker did and what it achieved)");
+      if (!hasMitre) miss.push("map it to its MITRE ATT&CK technique ID (a T-number)");
+      if (miss.length) gaps.push(`Identification ${attackScore}/40: for the full 40, ${miss.join(" and ")}.`);
+    } else if (attackScore < 40 && !hasMitre) {
+      gaps.push(`Identification ${attackScore}/40: also map the attack to its MITRE ATT&CK technique ID (a T-number).`);
+    }
+    if (dumping || unrelated.length > 0) {
+      gaps.push(`Evidence ${iocScore}/30: your report also quotes values that are not part of this attack, and each one costs points. Quote only what ties to it.`);
+    } else if (cited.length < 3 && real.length > cited.length) {
+      gaps.push(`Evidence ${iocScore}/30: the attack touched more hosts, accounts or addresses than your report names. Follow the rows that share the user, host or address.`);
+    } else if (iocScore < 30 && blamed.length === 0) {
+      gaps.push(`Evidence ${iocScore}/30: each value of the attack you quote adds points; quote three or more of its own values for the full 30.`);
+    }
   }
-  if (blamed.length > 0) {
+  // PRO-002 on a pass only: on a failed report it would mark one of the quoted values as a decoy (PRO-026).
+  if (passed && blamed.length > 0) {
     gaps.push("A value you treat as part of the attack belongs to routine, approved activity in the logs. Separate the approved actions from the malicious ones.");
   }
   if (!hasAction) gaps.push("Missing: state what to do (isolate the host, block the address, reset or revoke credentials, escalate).");
@@ -330,8 +349,9 @@ export async function POST(req: Request) {
     if (data.passed && b2 && tl) {
       extra.decoys = decoyDebrief(decoysSeenOf(tl, b2.elapsed));
       if (credited) {
-        const delta = b2.h.delta(b2.elapsed);
-        extra.chain = chainRowsOf(tl, b2.k, b2.elapsed).map(r => chainRow(r, b2.h.plan.company, delta));
+        // PRO-021: each row at the time the feed showed it, however long the feed was paused since.
+        const deltaOf = b2.h.rowDelta(body.clock, b2.elapsed);
+        extra.chain = chainRowsOf(tl, b2.k, b2.elapsed).map(r => chainRow(r, b2.h.plan.company, deltaOf(r)));
       }
     }
   } catch (e) {
@@ -381,7 +401,7 @@ const ATTEMPTS_USED: IncidentReportResponse = {
   graded_by: "deterministic",
 };
 
-type Truth = { verified: Verified; body: GradeInput } | { neutral: GradeInput } | "attempts-used" | null;
+type Truth = { verified: Verified; body: GradeInput } | { neutral: GradeInput } | "attempts-used" | "ended" | null;
 
 /**
  * The answer a report is graded against. B2: the training's incident on screen in the server's own timeline
@@ -396,6 +416,8 @@ async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
   const h = await openShift(req, body.shiftId, body.token);
   if (h instanceof NextResponse) {
     if (h.status === 409) return legacyTruth(body, neutral);
+    // PRO-022: an ended guest training grades nothing more.
+    if (h.status === GUEST_ENDED) return "ended";
     return null;
   }
   if (h.ended) return null;
@@ -403,8 +425,8 @@ async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
   const tl = h.timeline();
   const k = openStoryIndex(tl, elapsed);
   // What the learner could see: the rows released so far, as the browser received them (native records included).
-  const delta = h.delta(elapsed);
-  const seen = JSON.stringify(tl.rows.filter(r => r.releaseAt <= elapsed).map(r => toWire(r, h.plan.company, delta)));
+  const deltaOf = h.rowDelta(body.clock, elapsed);
+  const seen = JSON.stringify(tl.rows.filter(r => r.releaseAt <= elapsed).map(r => toWire(r, h.plan.company, deltaOf(r))));
   if (k < 0) return { neutral: { ...neutral, evidenceText: seen } };
   const attempts = h.ref.kind === "db" ? h.ref.row.stories[k]?.attempts ?? 0 : h.ref.guest.deals[k]?.n ?? 0;
   if (attempts >= MAX_REPORT_ATTEMPTS) return "attempts-used";
@@ -468,6 +490,7 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
     token: typeof body?.token === "string" ? body.token.slice(0, 4000) : undefined,
     storyId: typeof body?.storyId === "string" ? body.storyId.slice(0, 120) : undefined,
     elapsed: typeof body?.elapsed === "number" && Number.isFinite(body.elapsed) ? body.elapsed : undefined,
+    clock: typeof body?.clock === "string" ? body.clock.slice(0, 8_000) : undefined,
     opened: rawOpened ? Object.fromEntries(Object.entries(rawOpened).slice(0, 2000).filter(([k, v]) => typeof v === "number" && k.length <= 64)) as Record<string, number> : undefined,
     reportOpenedAt: typeof body?.reportOpenedAt === "number" ? body.reportOpenedAt : undefined,
     themes: undefined, decoys: undefined, texts: undefined, finalAttempt: undefined,
@@ -494,6 +517,7 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
   // The server's answer only: the training's incident on screen (B2), or a B1 shift's named story.
   const truth = await serverTruth(req, body);
   if (truth === "attempts-used") return NextResponse.json(ATTEMPTS_USED);
+  if (truth === "ended") return NextResponse.json({ error: "This training has ended. Start a new training to file reports." }, { status: GUEST_ENDED });
   if (truth && "neutral" in truth) {
     body = truth.neutral;
     captured.body = body;

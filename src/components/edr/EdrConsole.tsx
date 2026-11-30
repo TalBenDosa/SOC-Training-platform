@@ -345,7 +345,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
     try {
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/edr`, {
         method: "POST", headers: { "Content-Type": "application/json", ...(d.token ? { "x-shift-token": d.token } : {}) },
-        body: JSON.stringify({ choice, elapsed: d.elapsed }),
+        body: JSON.stringify({ choice, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}) }),
       });
       if (!res.ok) return;
       const r = await res.json() as { correct: boolean; exact: boolean; investigation: EdrInvestigation };

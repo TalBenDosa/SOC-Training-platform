@@ -1,6 +1,7 @@
 /**
  * POST /api/dashboard/shift/[id]/end: close a solo training, and return the facts of its end-of-training
- * report. Body: { elapsed, eventsOpenedCount?, durationMs? }.
+ * report. Body: { elapsed, eventsOpenedCount?, durationMs? }. A guest's training is closed by an ended token
+ * (PRO-022): the response carries it, and every other guest route refuses it.
  *
  * Every number that matters comes from the server's own record (Stage B2, SEC-012, GRADE-015): an attack
  * is presented once its first row reached the feed (the timeline's openAt by the browser's bounded elapsed
@@ -15,8 +16,8 @@ import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { shiftTotals, type ShiftStory } from "@/lib/dashboard/soloShift";
 import { loadShift, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
-import { bodyOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
-import { missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
+import { bodyOf, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { guestHistorySeal, missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
 import { storyOpened } from "@/lib/dashboard/shiftTimeline";
 
 export const runtime = "nodejs";
@@ -58,16 +59,25 @@ function factsOf(h: ShiftHandle, elapsed: number) {
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const h = await openShift(req, id);
+  // An ended guest training may ask again (its facts are repeated); every other route refuses it (PRO-022).
+  const h = await openShift(req, id, undefined, { allowEnded: true });
   if (h instanceof NextResponse) {
     // A training started before B2 (no seeds kept): close it the B1 way so it is never left open.
     if (h.status === 409) return legacyEnd(req, id);
     return h.status === 401 ? NextResponse.json({ saved: false, guest: true }, { status: 401 }) : h;
   }
   const body = await bodyOf(req);
-  const elapsed = h.bound(body.elapsed);
+  // A guest training ended once stays ended where it ended.
+  const endedAt = h.ref.kind === "guest" ? h.ref.guest.e : undefined;
+  const elapsed = endedAt ?? h.bound(body.elapsed);
   const facts = factsOf(h, elapsed);
-  if (h.ref.kind === "guest") return NextResponse.json({ saved: false, guest: true, facts }, { headers: NO_STORE });
+  if (h.ref.kind === "guest") {
+    // PRO-022: the training is closed: the token returned is marked ended (refused by every other guest route)
+    // and noted in the in-process ledger (best effort), so the token the page held stops serving rows and
+    // grading on this process too. `history` is the sealed anti-repeat history the page keeps instead of tokens.
+    const g = endedAt != null ? h.ref.guest : { ...h.ref.guest, e: elapsed };
+    return NextResponse.json({ saved: false, guest: true, facts, token: guestTokenOf(g), history: guestHistorySeal(g) }, { headers: NO_STORE });
+  }
 
   const { admin, user, row } = h.ref;
   try {

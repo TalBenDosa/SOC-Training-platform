@@ -69,6 +69,8 @@ export interface ShiftPlan {
 export interface TimelineRow {
   /** Opaque id (rowKey): random-looking, no prefix, stable across rebuilds. */
   key: string;
+  /** Place in the timeline (the rows channel's cursor counts these): never sent. */
+  n: number;
   /** Elapsed ms at which the row reaches the browser. */
   releaseAt: number;
   /** Index of the story the row belongs to, or null for noise. Never sent. */
@@ -145,7 +147,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
     /** The story whose complexity sets the shift's log fidelity (useLiveEvents enrichWithFidelity). */
     let fidelityStory: AttackStory | null = null;
     const push = (e: LiveEvent, story: number | null, attack: boolean, mirror: boolean, placed?: TelemetryEvent) => {
-      rows.push({ key: rowKey(plan.seed, n++), releaseAt: clock, story, attack, mirror, event: e, ...(placed ? { placed } : {}) });
+      rows.push({ key: rowKey(plan.seed, n), n: n++, releaseAt: clock, story, attack, mirror, event: e, ...(placed ? { placed } : {}) });
     };
     const enrich = (e: TelemetryEvent): LiveEvent => {
       const le = enrichEvent(e, gi++);

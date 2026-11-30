@@ -252,6 +252,27 @@ describe("probes", () => {
     expect(r.strengths.join(" ")).not.toMatch(/10\.50\.10\.5|203\.0\.113\.10/);
   });
 
+  it("a pass below 100 explains every lost point; a failed report never counts or marks the quoted values (GRADE-018, PRO-026)", async () => {
+    const unexplained: string[] = [], counted: string[] = [];
+    for (const st of SET.stories) {
+      for (const kind of ["model", "terse", "partial", "wrong"] as const) {
+        const r = await report(st.storyId, st[kind]);
+        const sub = r.subScores!;
+        const gaps = r.gaps.join(" ");
+        if (r.passed) {
+          if (sub.attack < 40 && !/Identification|Name the technique/.test(gaps)) unexplained.push(`${st.storyId}:${kind} identification ${sub.attack}`);
+          if (sub.ioc < 30 && !/Evidence|approved activity/.test(gaps)) unexplained.push(`${st.storyId}:${kind} evidence ${sub.ioc}`);
+          if (sub.action < 30 && !/Missing/.test(gaps)) unexplained.push(`${st.storyId}:${kind} action ${sub.action}`);
+        } else {
+          const text = [r.feedback, ...r.strengths, ...r.gaps].join(" ");
+          if (/part of the attack|of the values you quote|\d+ of the values|approved activity|Cited \d/i.test(text)) counted.push(`${st.storyId}:${kind}: ${text.slice(0, 120)}`);
+        }
+      }
+    }
+    expect(unexplained).toEqual([]);
+    expect(counted).toEqual([]);
+  });
+
   it("a decoy actor named only to clear it is not evidence; blaming it costs points (PRO-002)", async () => {
     const truth = { storyId: "cloud-az-runcommand-sp-localadmin", title: "Deployment Service Principal Runs a Command on a Payroll VM from a Hosting Address",
       mitre: ["T1651", "T1136.001"], indicators: ["7a4d2e19-6b8c-4f31-9e05-c2d81a6f4b37", "203.0.113.135", "app-payroll-vm01", "l.clark@nexacorp.com", "svc_payrep"], decoys: ["l.clark@nexacorp.com", "198.51.100.10"] };
@@ -261,7 +282,22 @@ describe("probes", () => {
     const blamed = await go("Malicious Run Command (T1651): l.clark@nexacorp.com ran a malicious script on app-payroll-vm01 and created svc_payrep. Disable l.clark. Impact: payroll data.");
     expect(cleared.strengths.join(" ")).not.toContain("l.clark");
     expect(blamed.subScores!.ioc).toBeLessThan(cleared.subScores!.ioc);
-    expect(blamed.gaps.join(" ")).toMatch(/approved activity/);
+    // PRO-026: a failed report never marks a quoted value as the approved look-alike (that names the decoy) ...
+    expect(blamed.passed).toBe(false);
+    expect(blamed.gaps.join(" ")).not.toMatch(/approved activity/);
+    // ... a passing one does: the attack is caught, so the lost points are explained (GRADE-018).
+    let checked = 0;
+    for (const st of SET.stories) {
+      const d = (setup(st.storyId).truth.decoys ?? []).find(v => v.length > 4 && !st.model.toLowerCase().includes(v.toLowerCase()));
+      if (!d) continue;
+      const base = await report(st.storyId, st.model);
+      const withDecoy = await report(st.storyId, `${st.model} The attacker also used ${d}.`);
+      if (!base.passed || !withDecoy.passed) continue;
+      expect(withDecoy.subScores!.ioc, st.storyId).toBeLessThanOrEqual(base.subScores!.ioc);
+      expect(withDecoy.gaps.join(" "), st.storyId).toMatch(/approved activity/);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 
   it("the AI prompt never carries the answer on a failed report, and leaking prose is stripped (GRADE-017, SEC-005)", () => {
@@ -272,6 +308,12 @@ describe("probes", () => {
     const t = { title: "Golden SAML: AD FS Token-Signing Key Stolen", mitre: ["T1606.002"], indicators: ["svc-adfs@globallogis.de", "203.0.113.52"], themes: ["ad"] };
     const failed = buildUserPrompt("GlobalLogis", "Phishing on a laptop. Isolate.", t, { score: 30, passed: false, cited: [], fabricated: [], gaps: ["x"] });
     for (const v of [t.title, "T1606.002", "svc-adfs", "203.0.113.52"]) expect(failed).not.toContain(v);
+    // PRO-026: no count of real values, no evidence part, and prose that counts or marks values is dropped.
+    expect(failed).not.toMatch(/REAL VALUES THE TRAINEE CITED|evidence \d+\/30/);
+    const counting = filterModelProse({ feedback: "ok", strengths: ["2 of the values you quote are part of the attack."], gaps: ["One address you name is routine activity."] },
+      "Phishing on a laptop. Isolate.", t, false, { feedback: "computed", strengths: [], gaps: ["computed gap"] });
+    expect(counting.strengths).toEqual([]);
+    expect(counting.gaps).toEqual(["computed gap"]);
     const out = filterModelProse({
       feedback: "This was actually a golden SAML attack from 203.0.113.52.",
       strengths: ["You proposed isolation.", "You missed svc-adfs@globallogis.de."],

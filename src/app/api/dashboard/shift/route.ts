@@ -7,8 +7,10 @@
  * learner whose records are unavailable) gets the same server-run training as a signed, short-lived token
  * that names no story; nothing of it is written anywhere (SEC-002: no browser-side deal any more).
  *
- * Body: { companyId, difficulty, history?: string[] } (history: a guest's earlier tokens, read only for the
- * draw's anti-repeat). Response: { shiftId, recorded: true } or { shiftId: "guest", token, recorded: false }.
+ * Body: { companyId, difficulty, history?: string } (history: a guest's sealed history from its last training,
+ * read only for the draw's anti-repeat; an older page's list of earlier tokens is still read). Response:
+ * { shiftId, recorded: true } or { shiftId: "guest", token, history, recorded: false } (history: the sealed
+ * history to keep instead of tokens, PRO-022).
  * 404 unknown company, 429 too many trainings.
  */
 import { NextResponse } from "next/server";
@@ -18,8 +20,8 @@ import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, pickBuiltInStoryId, type SoloDifficulty } from "@/lib/dashboard/soloShift";
 import { insertShift, orgCompanyFor, recentStoryIds, ShiftSchemaMissing, shiftsInLastHour, SHIFTS_PER_HOUR } from "@/lib/dashboard/shiftStore";
-import { guestHistory, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
-import { decodeGuestToken, encodeGuestToken, newSeed, sealIds, type GuestShift } from "@/lib/dashboard/shiftToken";
+import { guestHistory, guestHistorySeal, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { decodeGuestToken, encodeGuestToken, newSeed, openIds, sealIds, type GuestShift } from "@/lib/dashboard/shiftToken";
 import { GUEST_ID, NO_STORE } from "@/lib/dashboard/shiftAccess";
 
 export const runtime = "nodejs";
@@ -37,13 +39,13 @@ function guestStart(companyId: string, difficulty: SoloDifficulty, history: unkn
     .map(t => decodeGuestToken(t, now, HISTORY_MS))
     .filter((g): g is GuestShift => !!g);
   const s = newSeed();
-  const recent = guestHistory(past);
+  const recent = typeof history === "string" ? openIds(history.slice(0, 2_000)) : guestHistory(past);
   const g: GuestShift = {
     v: 1, c: companyId, d: difficulty, s, t: now,
     deals: [{ at: 0 }],
     ...(recent.length ? { h: sealIds(recent) } : {}),
   };
-  return NextResponse.json({ shiftId: GUEST_ID, token: encodeGuestToken(g), recorded: false, ...(unrecorded ? { unrecorded: true } : {}) }, { headers: NO_STORE });
+  return NextResponse.json({ shiftId: GUEST_ID, token: encodeGuestToken(g), history: guestHistorySeal(g), recorded: false, ...(unrecorded ? { unrecorded: true } : {}) }, { headers: NO_STORE });
 }
 
 export async function POST(req: Request) {

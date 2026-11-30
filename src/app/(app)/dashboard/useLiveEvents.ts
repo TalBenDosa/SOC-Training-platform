@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { mergeByTime } from "./feedEngine";
 import type { WireRow } from "./wireRow";
 import type { LiveEvent } from "./liveEventEnrich";
+import { encodeClock, noteClock, type ShiftClock } from "@/lib/dashboard/shiftClock";
 
 export { phaseTimes, mergeByTime, benignTimes, backfillTimes, siemMirror, WARMUP_ROWS, warmupFirst, warmupGap } from "./feedEngine";
 export { enrichEvent } from "./liveEventEnrich";
@@ -70,6 +71,11 @@ export interface LiveEventsApi {
   recordEventOpened: (eventId?: string) => void;
   /** Rows opened this training: row id -> wall ms first opened (sent with a report for time-to-detect). */
   openedMap: () => Record<string, number>;
+  /**
+   * PRO-021: the offsets this training's rows arrived with (shiftClock.ts), sent with every after-the-fact
+   * request so the chain, the EDR case, IT and the debrief show each row at the time the feed showed it.
+   */
+  clock: () => string;
 }
 
 interface Options {
@@ -105,6 +111,8 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
   const openedRef = useRef<Map<string, number>>(new Map());
   const openedCountRef = useRef(0);
   const highlightRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** PRO-021: [first row index, offset] per offset the rows channel used; the last offset is sent back as `d`. */
+  const clockRef = useRef<ShiftClock>([]);
 
   const elapsed = useCallback(() => baseRef.current + (sinceRef.current !== null ? Date.now() - sinceRef.current : 0), []);
 
@@ -115,12 +123,15 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     const gen = genRef.current;
     try {
       const f = fetchImpl ?? fetch;
-      const res = await f(`/api/dashboard/shift/${encodeURIComponent(c.id)}/rows?after=${cursorRef.current}&elapsed=${Math.floor(elapsed())}`, {
+      const from = cursorRef.current;
+      const held = clockRef.current[clockRef.current.length - 1]?.[1];
+      const res = await f(`/api/dashboard/shift/${encodeURIComponent(c.id)}/rows?after=${from}&elapsed=${Math.floor(elapsed())}${held != null ? `&d=${held}` : ""}`, {
         cache: "no-store", headers: shiftHeaders(c),
       });
       if (!res.ok || gen !== genRef.current) return;
-      const d = await res.json() as { rows?: WireRow[]; cursor?: number; deals?: number; debrief?: boolean; ended?: boolean };
+      const d = await res.json() as { rows?: WireRow[]; cursor?: number; delta?: number; deals?: number; debrief?: boolean; ended?: boolean };
       if (gen !== genRef.current) return;
+      if (typeof d.delta === "number") clockRef.current = noteClock(clockRef.current, from, d.delta);
       if (typeof d.cursor === "number" && d.cursor >= cursorRef.current) cursorRef.current = d.cursor;
       if (typeof d.deals === "number") setDeals(d.deals);
       setDebriefDue(!!d.debrief);
@@ -159,6 +170,7 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     genRef.current += 1;
     connRef.current = conn;
     cursorRef.current = 0;
+    clockRef.current = [];
     baseRef.current = 0;
     sinceRef.current = Date.now();
     xpRef.current = 0;
@@ -205,5 +217,6 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     conn: () => connRef.current, setToken, elapsed, pollNow: () => { void poll(); },
     sessionXp, addXp, eventsOpenedCount, recordEventOpened,
     openedMap: () => Object.fromEntries(openedRef.current),
+    clock: () => encodeClock(clockRef.current),
   };
 }

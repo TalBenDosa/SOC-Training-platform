@@ -73,6 +73,8 @@ export interface GuestShift {
   deals: GuestDeal[];
   /** The guest's recent story ids from earlier trainings (sealed: the browser cannot read them). */
   h?: string;
+  /** Elapsed ms at which the training ended (/end): every guest route refuses an ended training (PRO-022). */
+  e?: number;
 }
 
 const b64 = (b: Buffer) => b.toString("base64url");

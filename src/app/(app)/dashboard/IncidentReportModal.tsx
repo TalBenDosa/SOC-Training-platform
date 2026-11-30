@@ -71,7 +71,7 @@ interface Props {
    * streamed clock and the rows opened. The server finds the incident and its answer itself; the request
    * carries no title, technique, indicator or story id. Null when no training runs.
    */
-  submitContext?: () => { shiftId: string; token?: string; elapsed: number; opened: Record<string, number> } | null;
+  submitContext?: () => { shiftId: string; token?: string; elapsed: number; opened: Record<string, number>; clock?: string } | null;
   /** A recorded training's id (null for a guest's): a pass it could not credit says so. */
   shiftId?: string | null;
   onClose: () => void;
@@ -216,7 +216,7 @@ export function IncidentReportModal({
           company: companyName,
           summary: submittedSummary,
           reportOpenedAt: openedAtRef.current,
-          ...(ctx ? { shiftId: ctx.shiftId, token: ctx.token, elapsed: ctx.elapsed, opened: ctx.opened } : {}),
+          ...(ctx ? { shiftId: ctx.shiftId, token: ctx.token, elapsed: ctx.elapsed, opened: ctx.opened, clock: ctx.clock } : {}),
         }),
       });
 

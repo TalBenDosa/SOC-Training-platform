@@ -2,7 +2,7 @@
  * POST /api/dashboard/shift/[id]/next: deal the next attack of a running solo training (after a passing
  * report, or after the debrief of a missed attack). Body: { elapsed }.
  *
- * Stage B2: the response is { ok } (a guest also gets its new token): the story never leaves the server, and
+ * Stage B2: the response is { ok } (a guest also gets its new token and its sealed history): the story never leaves the server, and
  * its rows reach the browser through the rows channel when they are due, 2-3 minutes after the deal
  * (SEC-001). SEC-009: a deal is refused while the newest attack is neither caught nor past its debrief, so a
  * script cannot stack attacks; never more than MAX_STORIES_PER_SHIFT, never a story this shift already dealt.
@@ -11,7 +11,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, MAX_STORIES_PER_SHIFT, pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
 import { recentStoryIds, saveStories, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
-import { shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { guestHistorySeal, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
 import { bodyOf, debriefDue, guestTokenOf, NO_STORE, openShift, storyCaught } from "@/lib/dashboard/shiftAccess";
 
 export const runtime = "nodejs";
@@ -33,9 +33,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   try {
     if (h.ref.kind === "guest") {
-      const g = h.ref.guest;
-      const token = guestTokenOf({ ...g, deals: [...g.deals, { at: elapsed }] });
-      return NextResponse.json({ ok: true, token }, { headers: NO_STORE });
+      const g = { ...h.ref.guest, deals: [...h.ref.guest.deals, { at: elapsed }] };
+      // `history`: the sealed anti-repeat history the page keeps in place of tokens (PRO-022).
+      return NextResponse.json({ ok: true, token: guestTokenOf(g), history: guestHistorySeal(g) }, { headers: NO_STORE });
     }
     const { admin, user, row } = h.ref;
     const own = row.stories.map(s => s.storyId).reverse();

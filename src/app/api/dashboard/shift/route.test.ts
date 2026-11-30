@@ -55,7 +55,12 @@ describe("POST /api/dashboard/shift", () => {
     const res = await start(post({ companyId: "nexacorp", difficulty: "easy" }));
     expect(res.status).toBe(200);
     const body = await res.json() as Record<string, unknown>;
-    expect(Object.keys(body).sort()).toEqual(["recorded", "shiftId", "token"]);
+    expect(Object.keys(body).sort()).toEqual(["history", "recorded", "shiftId", "token"]);
+    // PRO-022: the history the page keeps is sealed and is not a token (nothing stored can be replayed).
+    expect(typeof body.history).toBe("string");
+    expect(String(body.history)).not.toContain(".");
+    const again = await start(post({ companyId: "nexacorp", difficulty: "easy", history: body.history }));
+    expect(again.status).toBe(200);
     expect(body.shiftId).toBe("guest");
     expect(body.recorded).toBe(false);
     expect(insertShift).not.toHaveBeenCalled();

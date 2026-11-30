@@ -176,3 +176,168 @@ describe("B2 answers served only when allowed", () => {
     expect(f.xp).toBe(0);
   }, 120_000);
 });
+
+// ── Wave 0 acceptance follow-ups (PRO-021, PRO-022, PRO-023, PRO-026) ────────────────────────────────────
+
+const rows = (await import("./[id]/rows/route")).GET;
+const hint = (await import("./[id]/hint/route")).GET;
+const { encodeClock, noteClock } = await import("@/lib/dashboard/shiftClock");
+const { encodeGuestToken, decodeGuestToken } = await import("@/lib/dashboard/shiftToken");
+const { ledgerClear } = await import("@/lib/dashboard/guestLedger");
+const { guestPlan } = await import("@/lib/dashboard/shiftRuntime");
+type Clock = import("@/lib/dashboard/shiftClock").ShiftClock;
+type Wire = { id: string; ts: string; it_check?: boolean };
+const hhmmss = (ts: string) => new Date(Date.parse(ts)).toLocaleTimeString("en-GB", { hour12: false });
+
+/**
+ * Play a training the way the page does: poll /rows every 3 s of streamed time (with a little network
+ * jitter), keep the clock the page keeps, and pause the feed for `pauseMs` of wall time once `pauseAt` is
+ * passed. Returns what the feed showed (row id -> row), the clock, and the wall time of an elapsed time.
+ */
+async function playWithPause(until: number, pauseAt: number, pauseMs: number, onRow?: (w: Wire, el: number, clock: Clock) => Promise<void>) {
+  let clock: Clock = [];
+  let cursor = 0, offset = 0, paused = false;
+  const shown = new Map<string, Wire>();
+  for (let el = 3_000, i = 0; el <= until; el += 3_000, i++) {
+    if (!paused && el > pauseAt) { paused = true; offset += pauseMs; }
+    vi.setSystemTime(T0 + el + offset + 40 + [0, 35, -25][i % 3]);   // latency jitter both ways
+    const held = clock[clock.length - 1]?.[1];
+    const d = await json(await rows(new Request(`https://x?after=${cursor}&elapsed=${el}${held != null ? `&d=${held}` : ""}`), p));
+    clock = noteClock(clock, cursor, d.delta as number);
+    cursor = d.cursor as number;
+    for (const w of d.rows as Wire[]) { shown.set(w.id, w); if (onRow) await onRow(w, el, clock); }
+  }
+  return { clock, shown, wall: (el: number) => T0 + el + offset + 40 };
+}
+
+describe("PRO-021: every after-the-fact view shows a row at the time the feed showed it, across a pause", () => {
+  it("the chain returned with a pass carries the /rows times of the same ids", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const m = tl().marks[0];
+    const until = m.doneAt! + 3_000;
+    const { clock, shown, wall } = await playWithPause(until, m.openAt! + 1_000, 300_000);
+    expect(clock.length).toBeGreaterThanOrEqual(2);       // one offset before the pause, one after
+    expect(clock.length).toBeLessThanOrEqual(3);          // network jitter adds no epochs
+    const E = Math.floor(until / 3_000) * 3_000;
+    vi.setSystemTime(wall(E) + 90_000);                   // the report took a while to write (feed paused)
+    const ok = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: E, summary: goodReport(), clock: encodeClock(clock) })));
+    expect(ok.passed, String(ok.feedback)).toBe(true);
+    const chain = ok.chain as Wire[];
+    expect(chain.length).toBeGreaterThan(0);
+    for (const c of chain) expect(c.ts, c.id).toBe(shown.get(c.id)!.ts);
+  }, 180_000);
+
+  it("the EDR case, the debrief and Verify with IT agree with /rows to the second", async () => {
+    shift = newShift("malicious-macro", "medcore");
+    const m = tl().marks[0];
+    const it0 = new Map<string, unknown>();
+    const { clock, shown, wall } = await playWithPause(m.debriefAt! + 3_000, m.openAt! + 1_000, 300_000, async (w, el, c) => {
+      // IT is asked once when the row arrives (before the pause for the early rows).
+      if (w.it_check && it0.size < 6) it0.set(w.id, await json(await itVerify(post({ rowId: w.id, elapsed: el, clock: encodeClock(c) }), p)));
+    });
+    const E = Math.floor((m.debriefAt! + 3_000) / 3_000) * 3_000;     // the last poll, past the debrief's time
+    vi.setSystemTime(wall(E) + 120_000);
+    const times = new Set([...shown.values()].map(w => hhmmss(w.ts)));
+    const g = await json(await edr.GET(new Request(`https://x?elapsed=${E}`, { headers: { "x-shift-clock": encodeClock(clock) } }), p));
+    const inv = g.investigation as { timeline: { at: string }[]; decide?: { clock?: string } };
+    expect(inv.timeline.length).toBeGreaterThan(0);
+    for (const t of inv.timeline) expect(times.has(t.at), t.at).toBe(true);
+    expect(inv.decide?.clock).toBe(encodeClock(clock));
+    // The same request without the page's clock (an old page) re-times rows by the pause: the check discriminates.
+    const old = await json(await edr.GET(new Request(`https://x?elapsed=${E}`), p));
+    expect((old.investigation as { timeline: { at: string }[] }).timeline.some(t => !times.has(t.at))).toBe(true);
+    // The decision, graded from the /edr page with the clock the case carried: the revealed case has the same times.
+    const dec = await json(await edr.POST(post({ choice: -2, elapsed: E, clock: inv.decide?.clock }), p));
+    for (const t of (dec.investigation as { timeline: { at: string }[] }).timeline) expect(times.has(t.at), t.at).toBe(true);
+    // The debrief's steps.
+    const d = await json(await debrief(new Request(`https://x?elapsed=${E}`, { headers: { "x-shift-clock": encodeClock(clock) } }), p));
+    const steps = (d.debrief as { steps: { ts: string }[] }).steps;
+    const isoShown = new Set([...shown.values()].map(w => new Date(Date.parse(w.ts)).toISOString()));
+    expect(steps.length).toBeGreaterThan(0);
+    for (const st of steps) expect(isoShown.has(st.ts), st.ts).toBe(true);
+    // Verify with IT, asked again after the pause: the same answer as when the row arrived.
+    expect(it0.size).toBeGreaterThan(0);
+    for (const [id, a] of it0) {
+      const again = await json(await itVerify(post({ rowId: id, elapsed: E, clock: encodeClock(clock) }), p));
+      expect(again, id).toEqual(a);
+    }
+  }, 180_000);
+
+  it("a forged clock moves no row outside what the rows channel could have sent", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const m = tl().marks[0];
+    at(m.doneAt!);
+    const forged = encodeClock([[0, -9_000_000_000_000]]);
+    const ok = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: m.doneAt, summary: goodReport(), clock: forged })));
+    expect(ok.passed).toBe(true);
+    for (const c of ok.chain as Wire[]) expect(Date.parse(c.ts)).toBeGreaterThan(T0 - 86_400_000);
+  }, 120_000);
+});
+
+describe("PRO-023: the hint tiers do not depend on whether the attack is on screen", () => {
+  it("before the first attack row and after it: the same tactic and category, never null", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const open = tl().marks[0].openAt!;
+    at(5_000);
+    const early = await json(await hint(new Request("https://x?elapsed=5000"), p));
+    at(open + 5_000);
+    const late = await json(await hint(new Request(`https://x?elapsed=${open + 5_000}`), p));
+    expect(Object.keys(early).sort()).toEqual(["category", "tactic"]);
+    expect(early.tactic).not.toBeNull();
+    expect(early).toEqual(late);
+  }, 120_000);
+});
+
+describe("PRO-022: a guest training's token cannot be replayed past its state", () => {
+  const gp = { params: Promise.resolve({ id: "guest" }) };
+  const mint = (s: string) => encodeGuestToken({ v: 1, c: "medcore", d: "medium", s, t: T0, deals: [{ at: 0 }] });
+  const gReport = (token: string, elapsed: number, summary = "Something odd happened on a host. Isolate it. Impact: data at risk.") =>
+    report(post({ company: "MedCore", shiftId: "guest", token, elapsed, summary }));
+  const gRows = (token: string, elapsed: number) => rows(new Request(`https://x?after=0&elapsed=${elapsed}`, { headers: { "x-shift-token": token } }), gp);
+  beforeEach(() => ledgerClear());
+
+  it("an older token does not reset the report cap, and an ended training serves and grades nothing", async () => {
+    const first = mint("pro022-seed-a");
+    const done = timelineOf(guestPlan(decodeGuestToken(first, T0)!), null).marks[0].doneAt!;
+    at(done);
+    let token = first;
+    for (let i = 0; i < 3; i++) {
+      const r = await json(await gReport(token, done));
+      expect(r.passed).toBe(false);
+      token = String(r.token);
+    }
+    expect(String((await json(await gReport(token, done))).feedback)).toMatch(/has had its 3 reports/);
+    // The token from the start: still capped (the ledger lifts it to the newest state).
+    expect(String((await json(await gReport(first, done))).feedback)).toMatch(/has had its 3 reports/);
+    // /end: an ended token comes back; it and every older token are refused by the other routes.
+    const e = await json(await end(new Request("https://x", { method: "POST", headers: { "x-shift-token": token }, body: JSON.stringify({ elapsed: done + 1_000 }) }), gp));
+    const ended = String(e.token);
+    expect(decodeGuestToken(ended, Date.now())!.e).toBe(done + 1_000);
+    expect(typeof e.history).toBe("string");
+    for (const t of [ended, token, first]) {
+      expect((await gRows(t, done)).status).toBe(410);
+      expect((await gReport(t, done)).status).toBe(410);
+      expect((await hint(new Request("https://x?elapsed=1", { headers: { "x-shift-token": t } }), gp)).status).toBe(410);
+    }
+    // /end itself repeats the facts for the ended token.
+    expect((await end(new Request("https://x", { method: "POST", headers: { "x-shift-token": ended }, body: "{}" }), gp)).status).toBe(200);
+    // Without the ledger (another serverless instance): the ended token is still refused by its own marker.
+    ledgerClear();
+    expect((await gRows(ended, done)).status).toBe(410);
+  }, 180_000);
+
+  it("a failed report never counts or marks the quoted values (PRO-026, SEC-007)", async () => {
+    const token = mint("pro022-seed-b");
+    const t = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null);
+    const truth = truthOf(t, 0);
+    const done = t.marks[0].doneAt!;
+    at(done);
+    const ind = truth.indicators.filter(v => v.length > 4).slice(0, 3);
+    expect(ind.length).toBeGreaterThan(0);
+    const r = await json(await gReport(token, done, `Something odd involving ${ind.join(", ")}. Isolate it. Impact: data at risk.`));
+    expect(r.passed).toBe(false);
+    const text = [r.feedback, ...(r.strengths as string[]), ...(r.gaps as string[])].join(" ");
+    expect(text).not.toMatch(/part of the attack|of the values you quote|approved activity/i);
+    for (const v of ind) expect(text).not.toContain(v);
+  }, 120_000);
+});

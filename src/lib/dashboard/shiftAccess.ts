@@ -14,8 +14,10 @@ import { getAuthedUser, type AuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { loadShift, orgCompanyFor, ShiftSchemaMissing, type ShiftRow } from "./shiftStore";
 import { dbPlan, guestPlan, timelineOf } from "./shiftRuntime";
-import { HORIZON_MS, SHIFT_T0, type ShiftPlan, type Timeline } from "./shiftTimeline";
+import { HORIZON_MS, SHIFT_T0, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
 import { decodeGuestToken, encodeGuestToken, type GuestShift } from "./shiftToken";
+import { ledgerNote, ledgerRead } from "./guestLedger";
+import { CLOCK_HEADER, CLOCK_SNAP_MS, clockDelta, parseClock } from "./shiftClock";
 import { isBuiltInCompany } from "./soloShift";
 
 export const NO_STORE = { "Cache-Control": "no-store" } as const;
@@ -37,6 +39,14 @@ export interface ShiftHandle {
   bound: (claimed: unknown) => number;
   /** Frame-to-wall offset for rows sent at `elapsed` now (the feed's clock stops while it is paused). */
   delta: (elapsed: number) => number;
+  /**
+   * PRO-021: the offset of each row as the rows channel sent it, from the clock the browser sends back
+   * (shiftClock.ts), clamped to what the channel could have sent for that row. Without a clock (an old
+   * client), the offset at `elapsed` now.
+   */
+  rowDelta: (clock: unknown, elapsed: number) => (row: TimelineRow) => number;
+  /** PRO-021: the offset for a rows response: the one the browser holds (`held`) while it is still current. */
+  pollDelta: (held: unknown, elapsed: number) => number;
 }
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: NO_STORE });
@@ -48,20 +58,35 @@ export function boundElapsed(claimed: unknown, startedAt: number, now = Date.now
   return Math.max(0, Math.min(c, now - startedAt, HORIZON_MS));
 }
 
-/** Open the training `id` for this request, or the response to send instead. */
-export async function openShift(req: Request, id: string, token?: unknown): Promise<ShiftHandle | NextResponse> {
+/** The clock a request carries: the x-shift-clock header, else the body's or the query's `clock`. */
+export function clockOf(req: Request, body?: Record<string, unknown>): unknown {
+  return req.headers.get(CLOCK_HEADER) ?? body?.clock ?? new URL(req.url).searchParams.get("clock");
+}
+
+/** An ended guest training: refused by every guest route but /end (PRO-022). */
+export const GUEST_ENDED = 410;
+
+/**
+ * Open the training `id` for this request, or the response to send instead. A guest's token is read through
+ * the in-process ledger (guestLedger.ts, best effort), and an ended guest training is refused (410) unless
+ * `allowEnded` (only /end, which repeats its facts).
+ */
+export async function openShift(req: Request, id: string, token?: unknown, opts: { allowEnded?: boolean } = {}): Promise<ShiftHandle | NextResponse> {
   let ref: DbShift | GuestShiftRef;
   let plan: ShiftPlan | null;
   let startedAt: number;
   let ended = false;
   let org: OrgCompanyContent | null = null;
   if (id === GUEST_ID) {
-    const guest = decodeGuestToken(token ?? req.headers.get(TOKEN_HEADER));
-    if (!guest) return fail(404, "This training is not running.");
-    if (!isBuiltInCompany(guest.c)) return fail(404, "Unknown company.");
+    const decoded = decodeGuestToken(token ?? req.headers.get(TOKEN_HEADER));
+    if (!decoded) return fail(404, "This training is not running.");
+    if (!isBuiltInCompany(decoded.c)) return fail(404, "Unknown company.");
+    const guest = ledgerRead(decoded);
+    if (guest.e != null && !opts.allowEnded) return fail(GUEST_ENDED, "This training has ended.");
     ref = { kind: "guest", guest };
     plan = guestPlan(guest);
     startedAt = guest.t;
+    ended = guest.e != null;
   } else {
     const user = await getAuthedUser();
     if (!user) return NextResponse.json({ error: "Sign in to record your training.", guest: true }, { status: 401, headers: NO_STORE });
@@ -83,16 +108,34 @@ export async function openShift(req: Request, id: string, token?: unknown): Prom
     ended = !!row.ended_at;
   }
   const p = plan;
+  const delta = (elapsed: number) => Date.now() - elapsed - SHIFT_T0;
   return {
     ref, plan: p, org, startedAt, ended,
     timeline: () => timelineOf(p, org),
     bound: claimed => boundElapsed(claimed, startedAt),
-    delta: elapsed => Date.now() - elapsed - SHIFT_T0,
+    delta,
+    rowDelta: (clock, elapsed) => {
+      const now = Date.now();
+      const epochs = parseClock(clock);
+      const fallback = now - elapsed - SHIFT_T0;
+      return row => {
+        // The rows channel sent this row at some poll with elapsed >= its release and wall time <= now, after
+        // the start: its offset lies in [start - T0, now - release - T0].
+        const d = clockDelta(epochs, row.n) ?? fallback;
+        return Math.max(startedAt - SHIFT_T0, Math.min(d, now - row.releaseAt - SHIFT_T0));
+      };
+    },
+    pollDelta: (held, elapsed) => {
+      const cur = delta(elapsed);
+      const n = typeof held === "string" && /^-?\d{1,15}$/.test(held) ? Number(held) : typeof held === "number" ? held : NaN;
+      // Network latency moves `cur` a little either way between polls: within the snap the held offset stays.
+      return Number.isSafeInteger(n) && n >= startedAt - SHIFT_T0 && Math.abs(cur - n) <= CLOCK_SNAP_MS ? n : cur;
+    },
   };
 }
 
-/** The guest token after a change (a deal, a credited report). */
-export const guestTokenOf = (g: GuestShift) => encodeGuestToken(g);
+/** The guest token after a change (a deal, a credited report, the end), noted in the ledger (PRO-022). */
+export const guestTokenOf = (g: GuestShift) => { ledgerNote(g); return encodeGuestToken(g); };
 
 /** Read a JSON body as an object (an empty or malformed body is {}). */
 export async function bodyOf(req: Request): Promise<Record<string, unknown>> {

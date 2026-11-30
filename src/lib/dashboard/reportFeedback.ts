@@ -28,6 +28,7 @@ NEVER GIVE AWAY THE ANSWER. This is a training exercise and the trainee may revi
 - If the trainee invented a value, quote the value THEY wrote and say it cannot be found in the logs. Never say what the real value is.
 - If the identification is wrong or missing, say only that the report does not identify the attack the logs show. Never say what the attack was.
 - Point to the KIND of evidence that is missing instead: a stage of the attack they did not follow, a type of entity (a host, an account, an address, a file), a type of log to open.
+- On a report that did not pass, never say how many or which of the trainee's values belong to the attack, and never say that one of them is routine or approved activity. Speak only of the kind of gap: the attack not identified, evidence not tied to the attack, no action, no impact.
 Do not soften a low score: a score under 40 must read as clearly falling short. Do not use em dashes.
 
 Return ONLY valid JSON, no markdown, no "score" or "passed" fields:
@@ -40,14 +41,18 @@ Return ONLY valid JSON, no markdown, no "score" or "passed" fields:
 
 /** The user turn. On a failed report it carries no title, technique or indicator of the attack at all. */
 export function buildUserPrompt(company: string, summary: string, truth: FeedbackTruth, c: ComputedGrade): string {
-  const parts = c.subScores ? `identification ${c.subScores.attack}/40, evidence ${c.subScores.ioc}/30, action and impact ${c.subScores.action}/30` : "(not available)";
+  // PRO-026: on a failed report the evidence part and the count of real values are not given (they would let
+  // the prose say how many of the quoted values belong to the attack).
+  const parts = !c.subScores ? "(not available)" : c.passed
+    ? `identification ${c.subScores.attack}/40, evidence ${c.subScores.ioc}/30, action and impact ${c.subScores.action}/30`
+    : `identification ${c.subScores.attack}/40, action and impact ${c.subScores.action}/30 (evidence: not given)`;
   const context = c.passed
     ? `=== WHAT THE TRAINEE GOT RIGHT (the report passed) ===
 ATTACK: ${truth.title ?? "(not available)"}
 REAL VALUES THE TRAINEE CITED: ${c.cited.length ? c.cited.join(", ") : "(none)"}
 VALUES OF THE ATTACK THE TRAINEE DID NOT CITE: ${Math.max(0, truth.indicators.length - c.cited.length)} (a count only; never name them)`
     : `=== CONTEXT (the report failed; you are not told the answer, and must not guess it) ===
-REAL VALUES THE TRAINEE CITED: ${c.cited.length} (a count only)`;
+Whether any of the trainee's values belong to the attack is NOT given, and must not be guessed or stated.`;
   return `COMPANY: ${company}
 
 === ALREADY-COMPUTED RESULT (write feedback that matches this, do not contradict it) ===
@@ -74,6 +79,9 @@ const PROSE_WORDS = new Set(["about", "access", "account", "accounts", "address"
   "report", "reports", "review", "second", "server", "servers", "service", "session", "shared", "short", "since", "start", "store",
   "their", "there", "these", "third", "those", "three", "through", "under", "until", "while", "where", "which", "within", "without", "would"]);
 
+/** A sentence that counts the trainee's values against the attack, or marks one as part of it or as routine. */
+const VALUE_VERDICT = /\b(part of|belongs? to|tied to|related to) (the|this) attack\b|\b(\d+|one|two|three|four|five|none|all|some|most|several) of (the |your )?(\w+ )?(values|indicators|iocs|addresses|hosts|accounts)\b|\b(routine|approved|benign|legitimate) (activity|value|admin)/i;
+
 /** Does this model sentence say something of the answer that the trainee's report did not? */
 export function leaksTruth(text: string, summary: string, truth: FeedbackTruth, passed: boolean): boolean {
   const t = text.toLowerCase(), s = summary.toLowerCase();
@@ -85,6 +93,8 @@ export function leaksTruth(text: string, summary: string, truth: FeedbackTruth, 
   }
   for (const m of text.toUpperCase().matchAll(/\bT1\d{3}(?:\.\d{3})?\b/g)) if (!summary.toUpperCase().includes(m[0])) return true;
   if (!passed) {
+    // PRO-026: a failed report's prose never counts or marks the quoted values against the attack.
+    if (VALUE_VERDICT.test(text)) return true;
     const said = new Set(identifyAttack(summary, truth).ownNames);
     if (identifyAttack(text, truth).ownNames.some(n => !said.has(n))) return true;
     for (const w of (truth.title ?? "").toLowerCase().split(/[^a-z0-9]+/)) {

@@ -15,7 +15,7 @@ import {
   type ShiftStory, type SoloDifficulty, type StoryTruth,
 } from "./soloShift";
 import { buildTimeline, cachedTimeline, firstPhaseDelay, shiftNoisePool, storyOpened, type PlannedStory, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
-import { openIds, secretHex, type GuestShift } from "./shiftToken";
+import { openIds, sealIds, secretHex, type GuestShift } from "./shiftToken";
 import type { ShiftRow } from "./shiftStore";
 
 /** Story k as the feed shows it. */
@@ -83,6 +83,18 @@ export function guestHistory(tokens: GuestShift[]): string[] {
   return out.slice(0, 12);
 }
 
+/**
+ * PRO-022: a guest's history for the next training's anti-repeat, sealed (AES-GCM under the shift secret):
+ * this training's stories, newest first, then the history it started with. The browser keeps this instead of
+ * old tokens, so nothing it stores can be replayed against a training.
+ */
+export function guestHistorySeal(g: GuestShift): string {
+  const own = guestPlan(g).stories.map(s => s.storyId).reverse();
+  const ids: string[] = [];
+  for (const id of [...own, ...openIds(g.h)]) if (!ids.includes(id)) ids.push(id);
+  return sealIds(ids.slice(0, 12));
+}
+
 // ── Answers, used only by server routes ────────────────────────────────────────
 
 /** The newest story whose attack is on screen by `elapsed`, or -1. One incident at a time: the newest dealt. */
@@ -105,16 +117,18 @@ export interface MissedDebrief {
   tell: string;
   steps: { ts: string; text: string }[];
 }
-export function missedDebriefOf(tl: Timeline, k: number, elapsed: number, delta: number): MissedDebrief {
+/** `delta`: the frame-to-wall offset, or each row's own (PRO-021: the time the feed showed it at). */
+export function missedDebriefOf(tl: Timeline, k: number, elapsed: number, delta: number | ((r: TimelineRow) => number)): MissedDebrief {
+  const offset = typeof delta === "function" ? delta : () => delta;
   const story = tl.stories[k];
   const rows = releasedStoryRows(tl, k, elapsed).filter(r => r.attack && !r.mirror);
   const key = story.events.find(e => e.severity === "critical") ?? story.events.find(e => e.severity === "high") ?? story.events[0];
   const desc = key?.description?.trim();
   const steps = rows
-    .map(r => ({ at: Date.parse(r.event.ts ?? ""), e: r.event }))
+    .map(r => ({ at: Date.parse(r.event.ts ?? ""), e: r.event, d: offset(r) }))
     .sort((a, b) => a.at - b.at)
     .slice(0, 6)
-    .map(({ at, e }) => ({ ts: new Date(at + delta).toISOString(), text: e.description ?? e.displayDescription ?? describeEvent(e) }));
+    .map(({ at, e, d }) => ({ ts: new Date(at + d).toISOString(), text: e.description ?? e.displayDescription ?? describeEvent(e) }));
   return {
     title: story.title || "A multi-stage attack",
     techniques: [...new Set((story.mitre ?? []).filter(Boolean))],

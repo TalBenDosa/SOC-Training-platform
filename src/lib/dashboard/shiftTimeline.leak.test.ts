@@ -53,11 +53,12 @@ describe("B2 payload gate: the rows channel never carries the answer", () => {
       const res = await start(new Request("https://x/api/dashboard/shift", { method: "POST", body: JSON.stringify({ companyId: company, difficulty }) }));
       const body = await res.json() as Record<string, unknown>;
       const token = String(body.token);
-      expect(Object.keys(body).sort(), tag).toEqual(["recorded", "shiftId", "token"]);
+      // `history`: the guest's sealed anti-repeat history (PRO-022), checked below like the token.
+      expect(Object.keys(body).sort(), tag).toEqual(["history", "recorded", "shiftId", "token"]);
       const g = decodeGuestToken(token, t0)!;
       const tl = timelineOf(guestPlan(g), null);
       const story = tl.stories[0];
-      const startJson = JSON.stringify(body) + Buffer.from(token.split(".")[0], "base64url").toString("utf8");
+      const startJson = JSON.stringify(body) + Buffer.from(token.split(".")[0], "base64url").toString("utf8") + Buffer.from(String(body.history), "base64url").toString("latin1");
       if (startJson.includes(story.id) || startJson.includes(story.title)) problems.push(`${tag}: start names the story`);
 
       // The authored text a row must never carry: the story's id, title and its authored descriptions.
@@ -69,7 +70,9 @@ describe("B2 payload gate: the rows channel never carries the answer", () => {
         vi.setSystemTime(t0 + el + 500);
         const r = await rowsRoute(new Request(`https://x/api/dashboard/shift/guest/rows?after=${cursor}&elapsed=${el}`, { headers: { "x-shift-token": token } }), params("guest"));
         const d = await r.json() as { rows: Record<string, unknown>[]; cursor: number; deals: number; debrief: boolean };
-        expect(Object.keys(d).sort(), tag).toEqual(["cursor", "deals", "debrief", "elapsed", "rows"]);
+        // `delta`: the frame-to-wall offset of this batch (PRO-021), a number that says nothing of the rows.
+        expect(Object.keys(d).sort(), tag).toEqual(["cursor", "deals", "debrief", "delta", "elapsed", "rows"]);
+        expect(typeof (d as unknown as { delta: unknown }).delta, tag).toBe("number");
         cursor = d.cursor;
         for (const w of d.rows) {
           rowsSeen++;
@@ -97,7 +100,7 @@ describe("B2 payload gate: the rows channel never carries the answer", () => {
       const nx = await nextRoute(new Request("https://x/api/dashboard/shift/guest/next", { method: "POST", headers: { "x-shift-token": token }, body: JSON.stringify({ elapsed: SESSION_LIMIT_MS - 1_000 }) }), params("guest"));
       const nj = await nx.json() as Record<string, unknown>;
       const debriefAt = tl.marks[0].debriefAt;
-      if (debriefAt != null && debriefAt <= SESSION_LIMIT_MS - 1_000) expect(Object.keys(nj).sort(), tag).toEqual(["ok", "token"]);
+      if (debriefAt != null && debriefAt <= SESSION_LIMIT_MS - 1_000) expect(Object.keys(nj).sort(), tag).toEqual(["history", "ok", "token"]);
       else expect(nx.status, tag).toBe(409);
       if (JSON.stringify(nj).includes(story.id)) problems.push(`${tag}: /next names a story`);
     }

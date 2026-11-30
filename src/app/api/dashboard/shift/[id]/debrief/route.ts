@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 import { recordIncident } from "@/lib/progress/record";
 import { saveStories } from "@/lib/dashboard/shiftStore";
-import { debriefDue, NO_STORE, openShift } from "@/lib/dashboard/shiftAccess";
+import { clockOf, debriefDue, NO_STORE, openShift } from "@/lib/dashboard/shiftAccess";
 import { missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!debriefDue(h, elapsed)) return NextResponse.json({ error: "No debrief is due." }, { status: 409, headers: NO_STORE });
   const tl = h.timeline();
   const k = tl.plan.stories.length - 1;
-  const debrief = missedDebriefOf(tl, k, elapsed, h.delta(elapsed));
+  const debrief = missedDebriefOf(tl, k, elapsed, h.rowDelta(clockOf(req), elapsed));
   if (h.ref.kind === "db" && !h.ref.row.stories[k]?.missedAt) {
     const { admin, user, row } = h.ref;
     try {

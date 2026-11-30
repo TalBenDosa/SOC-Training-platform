@@ -1,8 +1,8 @@
 /**
  * The hint tiers of the solo dashboard's "Stuck?" panel (HintPanel.tsx), as pure data and derivations.
  * Stage B2: the story never reaches the browser, so the Tier 2 tactic and Tier 3 source category are
- * derived on the server (GET /api/dashboard/shift/[id]/hint) from the open incident, and only when the
- * learner asks for that tier. Pure, so the route and the panel share it.
+ * derived on the server (GET /api/dashboard/shift/[id]/hint) from the training's current (newest dealt)
+ * attack, whether or not its rows are on screen yet (PRO-023), and only when the learner asks for that tier. Pure, so the route and the panel share it.
  */
 import { techniqueById } from "@/lib/mitre/attack";
 import type { LogSource, Severity, TelemetryEvent } from "@/lib/sim/types";

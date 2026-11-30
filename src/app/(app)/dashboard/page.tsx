@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { Difficulty } from "./simData";
 import { shiftHeaders, useLiveEvents, type ShiftConn } from "./useLiveEvents";
+import { CLOCK_HEADER } from "@/lib/dashboard/shiftClock";
 import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
 import { visibleMitreOptions, withMitreToken } from "./eventSearch";
@@ -573,7 +574,8 @@ export default function DashboardPage() {
   const trainingIdRef  = useRef(0);
   const reportDraftRef = useRef<{ key: string; draft: ReportDraft } | null>(null);
   /** The page reloaded during a training, which ended it (F4): say so above the feed until the next start. */
-  const [reloadNotice, setReloadNotice] = useState(false);
+  /** PRO-025: "recorded" for a training the server recorded, "unrecorded" for a guest's (or one it could not record). */
+  const [reloadNotice, setReloadNotice] = useState<false | "recorded" | "unrecorded">(false);
   /**
    * Stage B1/B2: the server-side training. A signed-in learner's is recorded (dashboard_shifts); a guest's,
    * or one the records could not take, runs on the same server feed through a signed token and is not
@@ -637,7 +639,8 @@ export default function DashboardPage() {
     try {
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(c.id)}/${action}${init.query ? `?${init.query}` : ""}`, {
         method: init.method ?? "GET", cache: "no-store",
-        headers: { "Content-Type": "application/json", ...shiftHeaders(c) },
+        // PRO-021: the offsets the rows arrived with, so every after-the-fact view shows the feed's own times.
+        headers: { "Content-Type": "application/json", ...shiftHeaders(c), [CLOCK_HEADER]: live.clock() },
         ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       });
       return res.ok ? (await res.json() as T) : null;
@@ -823,21 +826,21 @@ export default function DashboardPage() {
     try { lsRemove("edr_live_investigation"); } catch { /* ignore */ }
   };
 
-  // ── A guest's training history (its tokens name no story; the server reads them for the anti-repeat) ──
-  const guestTokenSlotRef = useRef(false);
-  const rememberGuestToken = (token: string) => {
+  // ── A guest's training history: sealed by the server (it names no story and cannot be replayed as a
+  //    training), kept only for the next draw's anti-repeat (PRO-022: no old guest tokens in storage) ──
+  const rememberGuestHistory = (sealed: unknown) => {
+    if (typeof sealed !== "string" || !sealed) return;
+    try { lsSet(GUEST_HISTORY_KEY, JSON.stringify(sealed)); } catch { /* storage blocked: the next draw simply has no history */ }
+  };
+  const guestHistory = (): string | undefined => {
     try {
       const raw = lsGet(GUEST_HISTORY_KEY);
-      const list = raw ? (JSON.parse(raw) as unknown[]).filter((x): x is string => typeof x === "string") : [];
-      // The running training's token replaces its own older copy (the first one, pushed at its start).
-      const next = guestTokenSlotRef.current ? [token, ...list.slice(1)] : [token, ...list];
-      guestTokenSlotRef.current = true;
-      lsSet(GUEST_HISTORY_KEY, JSON.stringify(next.slice(0, 6)));
-    } catch { /* storage blocked: the next draw simply has no history */ }
-  };
-  const guestHistory = (): string[] => {
-    try { const raw = lsGet(GUEST_HISTORY_KEY); return raw ? (JSON.parse(raw) as unknown[]).filter((x): x is string => typeof x === "string") : []; }
-    catch { return []; }
+      const v = raw ? JSON.parse(raw) as unknown : null;
+      if (typeof v === "string") return v;
+      // An older page kept a list of tokens here: dropped, never sent again.
+      if (raw) lsRemove(GUEST_HISTORY_KEY);
+    } catch { /* ignore */ }
+    return undefined;
   };
 
   /**
@@ -850,8 +853,9 @@ export default function DashboardPage() {
     if (sessionStartedAt === null || !live.conn()) return null;
     const startedAt = sessionStartedAt, difficulty = sessionDifficulty, company = selectedCompany.name;
     const opened = live.eventsOpenedCount;
-    const r = await shiftCall<{ facts?: ServerFacts }>("end", { method: "POST", body: { elapsed: Math.floor(live.elapsed()), eventsOpenedCount: opened } });
+    const r = await shiftCall<{ facts?: ServerFacts; history?: string }>("end", { method: "POST", body: { elapsed: Math.floor(live.elapsed()), eventsOpenedCount: opened } });
     live.stop();
+    rememberGuestHistory(r?.history);
     const f = r?.facts ?? null;
     const caught = f ? f.caught : creditedDealsRef.current.size;
     const report = buildSessionReport({
@@ -1024,6 +1028,8 @@ export default function DashboardPage() {
    *  show Mission Complete, then the training report. */
   const autoAdvanceCompany = () => {
     live.addXp(MISSION_BONUS_XP);  // reward the completed mission (session XP)
+    // PRO-024: a company secured before needs no Company Secured window again: the training report shows at once.
+    const securedBefore = clearedCompanies.includes(selectedCompanyId);
     void closeTraining("secured").then(r => {
       // Mission Complete may already be closed: then the report shows at once.
       if (showClearedRef.current) pendingReportRef.current = r; else showTrainingReport(r);
@@ -1043,14 +1049,15 @@ export default function DashboardPage() {
     creditedDealsRef.current.clear();
     setCaughtInWindow(0);
     try { ssRemove("soc_dash_session"); } catch { /* ignore */ }
-    handleClearCompany();       // Company-Secured modal → unlock next
+    if (!securedBefore) handleClearCompany();       // Company-Secured modal → unlock next
   };
 
   // ── Start training ─────────────────────────────────────────────────────────────
   /** The training's next attack (after a pass, or a debrief): dealt by the server, which never sends it. */
   const dealNext = async () => {
-    const r = await shiftCall<{ ok?: boolean; token?: string }>("next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) } });
-    if (r?.token) { live.setToken(r.token); rememberGuestToken(r.token); }
+    const r = await shiftCall<{ ok?: boolean; token?: string; history?: string }>("next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) } });
+    if (r?.token) live.setToken(r.token);
+    rememberGuestHistory(r?.history);
     live.pollNow();
   };
 
@@ -1058,11 +1065,11 @@ export default function DashboardPage() {
     const company = companyOverride ?? selectedCompanyId;
     if (companyOverride && companyOverride !== selectedCompanyId) setSelectedCompanyId(companyOverride);
     // Stage B2: every training is run by the server, a guest's too (a signed token, recorded nowhere).
-    let started: { shiftId?: string; token?: string; recorded?: boolean } | null = null;
+    let started: { shiftId?: string; token?: string; history?: string; recorded?: boolean } | null = null;
     try {
       const res = await fetch("/api/dashboard/shift", {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ companyId: company, difficulty, history: authUser ? [] : guestHistory() }),
+        body: JSON.stringify({ companyId: company, difficulty, ...(authUser ? {} : { history: guestHistory() }) }),
       });
       started = res.ok ? await res.json() : null;
     } catch { started = null; }
@@ -1072,8 +1079,7 @@ export default function DashboardPage() {
     setServerShiftId(started.recorded ? started.shiftId : null);
     // A signed-in learner whose training the server could not record is told so above the feed.
     setUnrecorded(!!authUser && !started.recorded);
-    guestTokenSlotRef.current = false;
-    if (conn.token) rememberGuestToken(conn.token);
+    rememberGuestHistory(started.history);
     const startedAt = Date.now();
     setReloadNotice(false);
     advancePendingRef.current = false;
@@ -1118,7 +1124,8 @@ export default function DashboardPage() {
     setEdrInvestigated(false);
     live.start(conn);
     // F4: a refresh mid-shift ends the training honestly (the marker says one was running).
-    try { ssSet("soc_dash_session", JSON.stringify({ c: company, d: difficulty, t: startedAt })); } catch { /* ignore */ }
+    // `r`: whether the server records this training (PRO-025: the reload notice says so truthfully).
+    try { ssSet("soc_dash_session", JSON.stringify({ c: company, d: difficulty, t: startedAt, r: !!started.recorded })); } catch { /* ignore */ }
   };
 
   // QA-DASH-8: leaving the Dashboard (tab hidden for good, or unmount) closes the running training.
@@ -1134,7 +1141,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
-    let saved: { c?: string; d?: Difficulty; t?: number } | null = null;
+    let saved: { c?: string; d?: Difficulty; t?: number; r?: boolean } | null = null;
     try {
       const raw = ssGet("soc_dash_session");
       if (raw) saved = JSON.parse(raw);
@@ -1142,7 +1149,7 @@ export default function DashboardPage() {
     try { ssRemove("soc_dash_session"); } catch { /* ignore */ }
     if (saved && typeof saved.c === "string" && (saved.d === "easy" || saved.d === "medium" || saved.d === "hard")) {
       if (saved.c !== selectedCompanyId) setSelectedCompanyId(saved.c);
-      setReloadNotice(true);
+      setReloadNotice(saved.r === true ? "recorded" : "unrecorded");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1479,7 +1486,11 @@ export default function DashboardPage() {
         {reloadNotice && sessionStartedAt === null && (
           <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-cyber-500/40 bg-cyber-500/5 px-5 py-3">
             <RefreshCw className="h-4 w-4 shrink-0 text-cyber-300" aria-hidden="true" />
-            <p className="text-sm text-slate-200">The page reloaded, so your training ended. What you did in it was saved to your progress.</p>
+            <p className="text-sm text-slate-200">
+              {reloadNotice === "recorded"
+                ? "The page reloaded, so your training ended. What you did in it was saved to your progress."
+                : "The page reloaded, so your training ended. It was a practice training, so it was not recorded."}
+            </p>
             <button
               type="button"
               onClick={() => { setReloadNotice(false); openSetup(); }}
@@ -1631,9 +1642,9 @@ export default function DashboardPage() {
             Methodology only; never reveals the IOC/verdict/technique (HintPanel). */}
         {sessionStartedAt !== null && (
           <HintPanel
-            // Keyed to the ACTIVE incident (QA-DASH-9): before the attack's first
-            // log, and after a pass while the next story is only armed, the nudges
-            // stay story-agnostic instead of describing an attack not yet in the feed.
+            // Keyed to the current deal (QA-DASH-9): a new attack resets the tiers. The
+            // server answers Tier 2/3 from the attack dealt, the same before and after its
+            // first row reaches the feed, so asking never says an attack started (PRO-023).
             loadHint={serverShiftId || live.conn() ? loadHint : null}
             resetKey={sessionStartedAt === null ? null : `${trainingIdRef.current}:${live.deals}`}
           />
@@ -1930,7 +1941,7 @@ export default function DashboardPage() {
             // Stage B2: the report names only its training and the clock; the server finds the incident on screen.
             submitContext={() => {
               const c = live.conn();
-              return c ? { shiftId: c.id, token: c.token, elapsed: Math.floor(live.elapsed()), opened: live.openedMap() } : null;
+              return c ? { shiftId: c.id, token: c.token, elapsed: Math.floor(live.elapsed()), opened: live.openedMap(), clock: live.clock() } : null;
             }}
             shiftId={serverShiftId}
             onClose={closeReport}
@@ -1954,7 +1965,6 @@ export default function DashboardPage() {
               // Report filed - clear the EDR "don't forget" reminder.
               try { lsRemove("soc_edr_investigated"); } catch { /* ignore */ }
               setEdrInvestigated(false);
-              if (res.token) rememberGuestToken(res.token);
               setReportPassed(true);
               // GRADE-015: only a catch the server credited counts (a pass that matched no incident on screen, or a
               // repeat on an incident already closed, adds nothing). One count per deal.
@@ -1972,7 +1982,9 @@ export default function DashboardPage() {
               setCaughtInWindow(caughtTimesRef.current.length);
               // The server secured the company on this catch: closing this report secures it here (F1, one window
               // at a time: the grade first, then Mission Complete, then the training report).
-              if (res.secured && !clearedCompanies.includes(selectedCompanyId)) {
+              // PRO-024: also when the company was secured before: the server counted the mission bonus, so the
+              // training ends here as secured (header XP and the training report agree, no "file your report").
+              if (res.secured) {
                 advancePendingRef.current = true;
                 return;
               }
