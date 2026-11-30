@@ -2851,10 +2851,12 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
   {
     id: "qb_fp_001", ts: "2026-05-10T09:05:00.000Z",
     source: "edr", event_type: "process_create", severity: "high",
-    vendor: "CrowdStrike Falcon", hostname: "WKS-QB-033", user_email: "r.keller@quantumbank.ch",
-    src_ip: "10.100.1.33", expected_verdict: "fp",
-    fp_explanation: "The QuantumBank Automated Testing team runs daily smoke tests against the core banking sandbox using a test script that calls net.exe commands to verify connectivity. net.exe from a user session looks like lateral movement recon, but this is a scheduled test job running under the test-runner service account. CHG-QB-218 covers this activity.",
-    description: "The automated test-runner account queried shared resources on SRV-QB-CORE01 from WKS-QB-033",
+    // Was on r.keller's desk (WKS-QB-033) while the process ran as the test-runner service account: a story victim drawn
+    // onto r.keller found this decoy on their own desk in the same shift. The scheduled job runs on the test automation server.
+    vendor: "CrowdStrike Falcon", hostname: "SRV-QB-TEST01", user_email: "svc-test-runner@quantumbank.ch",
+    src_ip: "10.100.1.61", expected_verdict: "fp",
+    fp_explanation: "The QuantumBank Automated Testing team runs daily smoke tests against the core banking sandbox from the test automation server, using a test script that calls net.exe commands to verify connectivity. net.exe listing another server's shares looks like discovery, but this is the scheduled test job running under the test-runner service account. CHG-QB-218 covers this activity.",
+    description: "The automated test-runner account queried shared resources on SRV-QB-CORE01 from SRV-QB-TEST01",
     process: { name: "net.exe", pid: 7700, parent_name: "python.exe", parent_pid: 7600, user: "svc-test-runner", cmdline: "net view \\\\SRV-QB-CORE01 /all" },
     raw: { "crowdstrike.event_simpleName": "ProcessRollup2", "threat.technique.id": "T1016", "action_result": "allowed" }
   },
