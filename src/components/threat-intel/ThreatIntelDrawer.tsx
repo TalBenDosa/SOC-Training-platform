@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import {
   hashIntel, ipIntel, domainIntel,
-  type HashIntel, type IpIntel, type DomainIntel, type IocTruth, type IocVerdict,
+  type HashIntel, type IpIntel, type DomainIntel, type IocTruth, type IocVerdict, type IntelConfidence,
 } from "@/lib/edr/iocIntel";
 
 // The field predicates the log viewers use to decide where a "Check …" button goes.
@@ -58,11 +58,25 @@ const COUNTRY_FLAGS: Record<string, string> = {
 };
 
 /** Verdict → headline + colour classes, shared by the three panels. */
-function verdictStyle(v: IocVerdict, badWord = "MALICIOUS") {
+function verdictStyle(v: IocVerdict | "unknown", badWord = "MALICIOUS") {
+  // No reputation data: the feed has not seen it (fresh infrastructure, or a quiet site). Not a verdict.
+  if (v === "unknown") return { label: "? NO REPUTATION DATA", text: "text-slate-300", box: "border-border/60 bg-black/20", bar: "bg-slate-500" };
   if (v === "malicious") return { label: `⚠ ${badWord}`, text: "text-severity-critical", box: "border-severity-critical/40 bg-severity-critical/10", bar: "bg-severity-critical" };
   if (v === "suspicious") return { label: "⚠ SUSPICIOUS", text: "text-neon-amber", box: "border-neon-amber/40 bg-neon-amber/10", bar: "bg-neon-amber" };
   if (v === "internal") return { label: "INTERNAL", text: "text-slate-300", box: "border-border/60 bg-black/20", bar: "bg-slate-500" };
   return { label: "✓ CLEAN", text: "text-neon-green", box: "border-neon-green/40 bg-neon-green/10", bar: "bg-neon-green" };
+}
+
+/** "Confidence: medium" line under a verdict (TOOL-005): a lookup is evidence with uncertainty, not a verdict. */
+const CONFIDENCE_TEXT: Record<IntelConfidence, string> = {
+  high: "High: a named family, a vendor verdict or many independent reports",
+  medium: "Medium: a few reports, no vendor verdict",
+  low: "Low: a weak or single signal",
+  none: "",
+};
+function ConfidenceLine({ c }: { c: IntelConfidence }) {
+  if (c === "none") return null;
+  return <p className="text-[10px] text-slate-400 mt-1">Confidence: <span className="text-slate-300">{CONFIDENCE_TEXT[c]}</span></p>;
 }
 
 // ─── Hash Intel Panel ──────────────────────────────────────────────────────────
@@ -110,6 +124,7 @@ function HashPanel({ data, onClose }: { data: HashIntelData; onClose: () => void
               ? `${detected} of ${total} security vendors flagged this file`
               : "No security vendor flagged this file"}
           </p>
+          <ConfidenceLine c={data.confidence} />
         </div>
 
         {/* Malware details */}
@@ -206,7 +221,12 @@ function HashPanel({ data, onClose }: { data: HashIntelData; onClose: () => void
 
 function IpPanel({ data, onClose }: { data: IpIntelData; onClose: () => void }) {
   const pct = data.confidence;
-  const vs = verdictStyle(data.verdict, "ABUSIVE");
+  const vs = data.owned
+    ? { label: "YOUR ORGANISATION", text: "text-slate-300", box: "border-border/60 bg-black/20", bar: "bg-slate-500" }
+    // An abuse database has one answer for an address nobody reported, clean or fresh: no reports.
+    : data.verdict === "clean" || data.verdict === "unknown"
+      ? { label: "NO ABUSE REPORTS", text: "text-slate-300", box: "border-border/60 bg-black/20", bar: "bg-slate-500" }
+      : verdictStyle(data.verdict, "ABUSIVE");
   const flag = (data.country && COUNTRY_FLAGS[data.country]) || "🌐";
 
   return (
@@ -234,7 +254,7 @@ function IpPanel({ data, onClose }: { data: IpIntelData; onClose: () => void }) 
           <div className="flex items-center justify-between mb-2">
             <span className={cn("text-base font-black tracking-wider", vs.text)}>{vs.label}</span>
             <span className={cn("font-mono text-sm font-bold", vs.text)}>
-              {data.verdict === "internal" ? "private range" : `${pct}% confidence`}
+              {data.verdict === "internal" ? "private range" : data.owned ? "owned address" : `${pct}% abuse score`}
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-slate-700/60 overflow-hidden">
@@ -243,10 +263,13 @@ function IpPanel({ data, onClose }: { data: IpIntelData; onClose: () => void }) 
           <p className="text-[10px] text-slate-400 mt-1.5">
             {data.verdict === "internal"
               ? "Internal address — no public reputation; investigate it through your own asset inventory"
-              : data.abusive
-                ? `${data.totalReports.toLocaleString()} abuse reports on record`
-                : "No abuse reports on record"}
+              : data.owned
+                ? "This is your organisation's own public address: traffic from the office and its users leaves through it"
+                : data.abusive
+                  ? `${data.totalReports.toLocaleString()} abuse reports on record`
+                  : "No abuse reports on record"}
           </p>
+          <ConfidenceLine c={data.confidenceLabel} />
         </div>
 
         {/* IP info */}
@@ -355,8 +378,11 @@ function DomainPanel({ data, onClose }: { data: DomainIntelData; onClose: () => 
           <p className="text-[10px] text-slate-400 mt-1.5">
             {data.malicious
               ? `${data.detectionCount} security vendors flagged this domain`
-              : "No security vendor flagged this domain"}
+              : data.verdict === "unknown"
+                ? "No vendor has scored this domain yet. Check its registration date and what the logs show it doing"
+                : "No security vendor flagged this domain"}
           </p>
+          <ConfidenceLine c={data.confidence} />
         </div>
 
         {/* WHOIS-style info */}
