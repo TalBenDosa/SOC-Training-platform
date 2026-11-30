@@ -54,4 +54,11 @@ describe("end-of-training report", () => {
     expect(m.value).toBe("15m 00s");
     expect(m.status).toBe("below");
   });
+
+  it("a failed report never raises an incident's report quality (GRADE-011): the passing one stands", () => {
+    const passed = { ...report("a", 62, 30), passed: true, at: 1 };
+    const failedHigher = { ...report("a", 95, 31), passed: false, at: 2 };
+    const r = buildSessionReport({ ...base, presented: 1, caught: 1, reports: [passed, failedHigher] });
+    expect(r.metrics.find(x => x.id === "report_quality")!.value).toBe("62/100");
+  });
 });
