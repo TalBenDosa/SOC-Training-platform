@@ -1,5 +1,5 @@
 /**
- * Post-build gate: no scenario answer key in any public client chunk.
+ * Post-build gate: no scenario answer key, and no solo dashboard story (Stage B2), in any public client chunk.
  *
  * Everything under .next/static is served to anyone, signed in or not. A
  * scenario's answer key (question explanations, killchain, narrative) must only
@@ -16,7 +16,13 @@
  * runs survive minification unchanged, whatever the bundler does to quotes,
  * newlines or non-ASCII characters around them.
  *
+ * Stage B2 (dashboard review 2026-11-29, SEC-002): the solo dashboard's story catalog (ATTACK_STORIES:
+ * titles, ids, FP explanations, IT answers) and the noise pools' FP explanations are server-only too. The
+ * catalog once shipped as an 11.8 MB lazily-loaded chunk for the browser-side guest deal; its needles are
+ * checked here as well.
+ *
  * Run after `npm run build`:  npm run check:client-answers
+ * (`--needles` builds and counts the needles only, without a build: a smoke test of the extraction.)
  */
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -26,7 +32,8 @@ const ROOT = process.cwd();
 const imp = p => import(pathToFileURL(path.join(ROOT, p)).href);
 const STATIC = path.join(ROOT, ".next", "static");
 
-if (!fs.existsSync(STATIC)) {
+const NEEDLES_ONLY = process.argv.includes("--needles");
+if (!NEEDLES_ONLY && !fs.existsSync(STATIC)) {
   console.error("check-client-answer-leak: .next/static not found — run `npm run build` first.");
   process.exit(2);
 }
@@ -64,6 +71,22 @@ for (const { slug } of SCENARIOS) {
   for (const [i, k] of (b.killchain ?? []).entries()) push(k.action, `${slug} killchain[${i}]`);
 }
 
+// ── Stage B2: the solo dashboard's stories and the noise pools' answers ──
+const { ATTACK_STORIES } = await imp("src/app/(app)/dashboard/attackStories.ts");
+const { BENIGN_EVENTS } = await imp("src/app/(app)/dashboard/benignEvents.ts");
+const { COMPANY_EVENTS } = await imp("src/lib/sim/companyProfiles.ts");
+const pushExact = (text, where) => { if (typeof text === "string" && !seen.has(text)) { seen.add(text); needles.push({ needle: text, where }); } };
+for (const st of ATTACK_STORIES) {
+  if (typeof st.title === "string" && st.title.length >= 16) pushExact(st.title, `story ${st.id} title`);
+  if (typeof st.id === "string" && st.id.length >= 12) pushExact(`"${st.id}"`, `story ${st.id} id`);
+  for (const e of st.events ?? []) {
+    push(e.fp_explanation, `story ${st.id} fp_explanation`);
+    push(e.it_verify_message, `story ${st.id} it_verify_message`);
+    push(e.it_context?.message, `story ${st.id} it_context`);
+  }
+}
+for (const e of [...BENIGN_EVENTS, ...Object.values(COMPANY_EVENTS).flat()]) push(e.fp_explanation, `noise ${e.id} fp_explanation`);
+
 function walk(dir, re, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -80,7 +103,12 @@ function walk(dir, re, out = []) {
 const isAnswerKeySource = f => {
   const r = path.relative(ROOT, f).replace(/\\/g, "/");
   return r === "src/lib/sim/scenarios.ts" ||
-    (/^src\/lib\/sim\/scenario-packs\/[^/]+\.ts$/.test(r) && !/\.(events|test)\.ts$/.test(r));
+    (/^src\/lib\/sim\/scenario-packs\/[^/]+\.ts$/.test(r) && !/\.(events|test)\.ts$/.test(r)) ||
+    // Stage B2: the solo story catalog and the noise pools are server-only answer sources too.
+    r === "src/app/(app)/dashboard/attackStories.ts" || /^src\/app\/\(app\)\/dashboard\/(core|ai|cloud|web)-stories\//.test(r) ||
+    r === "src/app/(app)/dashboard/benignEvents.ts" || r === "src/lib/sim/companyProfiles.ts" ||
+    // Tests and fixtures quote stories on purpose.
+    /\.test\.tsx?$/.test(r) || /__fixtures__/.test(r);
 };
 const publicSource = walk(path.join(ROOT, "src"), /\.(ts|tsx|md|json)$/)
   .filter(f => !isAnswerKeySource(f))
@@ -91,6 +119,15 @@ const specific = needles.filter(({ needle }) => !publicSource.includes(needle));
 if (specific.length < SCENARIOS.length * 3) {
   console.error(`check-client-answer-leak: only ${specific.length} usable needles from ${SCENARIOS.length} scenarios — needle extraction is broken.`);
   process.exit(2);
+}
+const specificStory = specific.filter(n => /^(story|noise) /.test(n.where)).length;
+if (specificStory < ATTACK_STORIES.length) {
+  console.error(`check-client-answer-leak: only ${specificStory} usable story needles from ${ATTACK_STORIES.length} stories — extraction is broken.`);
+  process.exit(2);
+}
+if (NEEDLES_ONLY) {
+  console.log(`needles: ${specific.length} usable, ${specificStory} of them from ${ATTACK_STORIES.length} solo stories and the noise pools`);
+  process.exit(0);
 }
 
 const files = walk(STATIC, /\.(js|mjs|json|html|txt)$/);
@@ -109,9 +146,9 @@ for (const f of files) {
   }
 }
 
-const scanned = `${files.length} files, ${(bytes / 1e6).toFixed(1)} MB, ${specific.length} answer-key needles (${needles.length - specific.length} also public elsewhere, skipped) from ${SCENARIOS.length} scenarios`;
+const scanned = `${files.length} files, ${(bytes / 1e6).toFixed(1)} MB, ${specific.length} answer-key needles (${needles.length - specific.length} also public elsewhere, skipped) from ${SCENARIOS.length} scenarios and ${ATTACK_STORIES.length} solo stories`;
 if (hits.size) {
-  console.error(`\x1b[31mFAIL — scenario answer key found in public client chunks\x1b[0m (${scanned})\n`);
+  console.error(`\x1b[31mFAIL — scenario answer key or solo dashboard story found in public client chunks\x1b[0m (${scanned})\n`);
   for (const [chunk, list] of hits) {
     console.error(`  ${chunk}  (${list.length} hits)`);
     for (const h of list.slice(0, 5)) console.error(`    ${h}`);
@@ -119,8 +156,10 @@ if (hits.size) {
   }
   console.error(`\nSome client module imports a scenario builder (src/lib/sim/scenarios.ts or a
 scenario-packs/<pack>.ts). Import the events-only module instead (scenarioEvents.ts,
-<pack>.events.ts) or fetch through an authenticated API. \`npx vitest run
+<pack>.events.ts) or fetch through an authenticated API. A "story" or "noise" hit means a client module
+reaches attackStories.ts, a story folder, benignEvents.ts or companyProfiles.ts (Stage B2: the server
+runs the solo feed). \`npx vitest run
 src/lib/sim/clientAnswerKeyGuard.test.ts\` names the import chain.`);
   process.exit(1);
 }
-console.log(`\x1b[32mPASS — no scenario answer key in client chunks\x1b[0m (${scanned})`);
+console.log(`\x1b[32mPASS — no scenario answer key or solo story in client chunks\x1b[0m (${scanned})`);

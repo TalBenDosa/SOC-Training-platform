@@ -135,3 +135,53 @@ describe("client bundles cannot reach the scenario answer key", () => {
     }
   });
 });
+
+/**
+ * Stage B2 (dashboard review 2026-11-29, SEC-002): the solo dashboard's story catalog (every story, its
+ * verdicts, baselines, decoys and FP explanations), the noise pools with their answers, and the server's
+ * shift engine are server-only. The dashboard used to lazy-load the catalog for a guest's browser-side deal
+ * (simData.ts), which shipped it as a public 11.8 MB chunk. No client module may reach any of them.
+ */
+function isServerOnlyFeedModule(file: string): boolean {
+  const r = rel(file);
+  return r === "src/app/(app)/dashboard/attackStories.ts"
+    || /^src\/app\/\(app\)\/dashboard\/(core|ai|cloud|web)-stories\//.test(r)
+    || r === "src/app/(app)/dashboard/benignEvents.ts"
+    || r === "src/app/(app)/dashboard/feedShift.testkit.ts"
+    || r === "src/lib/sim/companyProfiles.ts"
+    || /^src\/lib\/dashboard\/(shiftTimeline|shiftRuntime|shiftToken|shiftAccess|feedWire|soloShift|shiftStore)\.ts$/.test(r);
+}
+
+describe("client bundles cannot reach the solo story catalog or the shift engine (Stage B2)", () => {
+  it("no \"use client\" module imports them, directly or transitively", () => {
+    const entries = walk(SRC).filter(f => USE_CLIENT.test(fs.readFileSync(f, "utf8")));
+    const violations: string[] = [];
+    const seen = new Set<string>();
+    const queue: string[][] = entries.map(e => [e]);
+    while (queue.length) {
+      const chain = queue.shift()!;
+      const file = chain[chain.length - 1];
+      if (seen.has(file)) continue;
+      seen.add(file);
+      for (const dep of runtimeImports(file)) {
+        if (isServerOnlyFeedModule(dep)) { violations.push([...chain, dep].map(rel).join(" -> ")); continue; }
+        if (!seen.has(dep)) queue.push([...chain, dep]);
+      }
+    }
+    expect(violations, `server-only feed modules reachable from client code: ${violations.join(" | ")}`).toEqual([]);
+  });
+
+  it("the dashboard page reaches neither the catalog nor the noise pools", () => {
+    const page = path.join(SRC, "app/(app)/dashboard/page.tsx");
+    const seen = new Set<string>();
+    const stack = [page];
+    while (stack.length) {
+      const f = stack.pop()!;
+      if (seen.has(f)) continue;
+      seen.add(f);
+      for (const d of runtimeImports(f)) stack.push(d);
+    }
+    const reached = [...seen].map(rel);
+    expect(reached.filter(r => /attackStories|-stories\/|benignEvents|companyProfiles\.ts$|shiftTimeline|soloShift/.test(r))).toEqual([]);
+  });
+});
