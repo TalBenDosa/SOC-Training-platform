@@ -801,9 +801,9 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     id: "b_o365_04", ts: T(14), source: "o365", vendor: "Microsoft 365 Unified Audit Log",
     event_type: "sharepoint_access", severity: "informational",
     user_email: "d.brown@nexacorp.com", user_title: "HR Manager", src_ip: "10.10.30.55",
-    description: "d.brown accessed SalaryBands.xlsx on SharePoint /sites/HR",
+    description: "d.brown opened Employee_Handbook_2026.pdf on SharePoint /sites/HR",
     raw: { "data.office365.Operation": "FileAccessed", "data.office365.UserId": "d.brown@nexacorp.com",
-           "file.name": "SalaryBands.xlsx", "cloud.resource.name": "/sites/HR",
+           "file.name": "Employee_Handbook_2026.pdf", "cloud.resource.name": "/sites/HR",
            "source.ip": "10.10.30.55", "data.office365.ResultStatus": "Succeeded" },
   },
   {
@@ -825,7 +825,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     ...aadSignInFailure({
       id: "b_o365_az_fail_02", ts: T(77), user: "k.taylor@nexacorp.com", errorCode: "53003", app: "Office 365 Exchange Online",
-      ip: "198.51.100.173", geo: { country: "Germany", city: "Berlin", latitude: 52.52, longitude: 13.405, countryCode: "DE" },
+      ip: "198.51.100.108", geo: { country: "Germany", city: "Berlin", latitude: 52.52, longitude: 13.405, countryCode: "DE" },
       passwordOk: true, ua: CHROME_UA, device: { name: "", os: "Windows 11", browser: "Chrome 141.0.0", managed: false, compliant: false },
       caPolicy: { name: "Block sign-ins from outside approved countries", grant: "Block" },
       description: "k.taylor sign-in from Germany blocked by a Conditional Access policy",
@@ -962,7 +962,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     id: "b_mdo_phish_blocked", ts: T(33), source: "o365", vendor: "Microsoft Defender for Office 365",
     event_type: "email_received", severity: "medium",
     hostname: undefined, user_email: "r.williams@nexacorp.com", user_title: "Compliance Officer",
-    src_ip: "198.51.100.103",
+    src_ip: "198.51.100.123",
     description: "Phishing email blocked before delivery - quarantined by Microsoft Defender for Office 365",
     raw: {
       // ── Defender for O365 Threat Intelligence fields ──
@@ -986,7 +986,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
       // ── Sender and recipient ──
       "data.office365.P1Sender":                    "noreply@microsoftsupport-verify.com",
       "data.office365.P2Sender":                    "Microsoft Support <noreply@microsoftsupport-verify.com>",
-      "data.office365.SenderIp":                    "198.51.100.103",
+      "data.office365.SenderIp":                    "198.51.100.123",
       "data.office365.Recipients":                  "r.williams@nexacorp.com",
       "data.office365.Subject":                     "Action Required: Verify Your Microsoft Account Within 24 Hours",
       "data.office365.Directionality":              "Inbound",
@@ -1034,7 +1034,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
       "email.dkim": "none",
       "email.dmarc": "fail",
       "action_result":  "blocked",
-      "source.ip":      "198.51.100.103",
+      "source.ip":      "198.51.100.123",
     },
   },
 
@@ -1287,10 +1287,10 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     id: "b_edr_09", ts: T(46), source: "edr", vendor: "Microsoft Defender for Endpoint",
     event_type: "process_create", severity: "informational",
     hostname: "WS-FIN-2847",
-    process: { name: "powershell.exe", pid: 8801, parent_name: "services.exe", parent_pid: 700,
+    process: { name: "powershell.exe", pid: 8801, parent_name: "CcmExec.exe", parent_pid: 3120,
                cmdline: "powershell.exe -NoProfile -NonInteractive -Command \"Get-WinEvent -LogName System -MaxEvents 10\"",
                user: "NT AUTHORITY\\SYSTEM", integrity: "system" },
-    description: "A background Windows service ran a PowerShell script to check system logs on WS-FIN-2847",
+    description: "The SCCM client (CcmExec) ran a PowerShell check of the System event log on WS-FIN-2847",
     raw: {
       "event.provider": "Microsoft Defender ATP",
       "ActionType": "ProcessCreated",
@@ -1298,8 +1298,8 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
       "FileName": "powershell.exe",
       "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
       "ProcessCommandLine": "powershell.exe -NoProfile -NonInteractive -Command \"Get-WinEvent -LogName System -MaxEvents 10\"",
-      "InitiatingProcessFileName": "services.exe",
-      "InitiatingProcessFolderPath": "C:\\Windows\\System32\\services.exe",
+      "InitiatingProcessFileName": "CcmExec.exe",
+      "InitiatingProcessFolderPath": "C:\\Windows\\CCM\\CcmExec.exe",
       "AccountName": "SYSTEM",
       "AccountDomain": "NT AUTHORITY",
       "ReportId": "1029384709",
@@ -1307,27 +1307,23 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "b_edr_10", ts: T(51), source: "edr", vendor: "Microsoft Defender for Endpoint",
-    event_type: "process_create", severity: "low",
+    event_type: "process_create", severity: "informational",
     hostname: "WS-HR-1142",
-    process: { name: "cmd.exe", pid: 6612, parent_name: "OUTLOOK.EXE", parent_pid: 5531,
-               cmdline: "cmd.exe /c whoami",
+    process: { name: "Acrobat.exe", pid: 6612, parent_name: "OUTLOOK.EXE", parent_pid: 5531,
+               cmdline: "\"C:\\Program Files\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe\" \"C:\\Users\\s.patel\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\4K7QZ2NB\\Leave_Policy_2026.pdf\"",
                user: "NEXACORP\\s.patel", integrity: "medium" },
-    description: "Outlook launched cmd.exe on WS-HR-1142 - Defender killed it automatically as a precaution",
+    description: "s.patel opened a PDF attachment from Outlook in Adobe Acrobat on WS-HR-1142",
     raw: {
       "event.provider": "Microsoft Defender ATP",
-      "ActionType": "AntivirusDetection",
+      "ActionType": "ProcessCreated",
       "DeviceName": "WS-HR-1142",
-      "FileName": "cmd.exe",
-      "FolderPath": "C:\\Windows\\System32\\cmd.exe",
-      "ProcessCommandLine": "cmd.exe /c whoami",
+      "FileName": "Acrobat.exe",
+      "FolderPath": "C:\\Program Files\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe",
+      "ProcessCommandLine": "\"C:\\Program Files\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe\" \"C:\\Users\\s.patel\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\4K7QZ2NB\\Leave_Policy_2026.pdf\"",
       "InitiatingProcessFileName": "OUTLOOK.EXE",
       "InitiatingProcessFolderPath": "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",
       "AccountName": "s.patel",
       "AccountDomain": "NEXACORP",
-      "threat.name": "SuspiciousChildProcessOfEmailClient",
-      "DetectionSource": "WindowsDefenderAtp",
-      "Category": "SuspiciousActivity",
-      "action_result": "terminated",
       "ReportId": "1029384710",
     },
   },
@@ -1480,15 +1476,15 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "b_fw_block_02", ts: T(22), source: "firewall", vendor: "Palo Alto Networks PAN-OS",
-    event_type: "net_blocked", severity: "medium",
-    hostname: "WS-ENG-3417", src_ip: "10.10.40.88", dst_ip: "198.51.100.109",
-    dst_port: 4444, protocol: "tcp",
-    description: "Outbound TCP connection from WS-ENG-3417 to 198.51.100.109:4444 - unknown destination, blocked",
-    raw: { "event.action": "block", "source.ip": "10.10.40.88",
-           "destination.ip": "198.51.100.109", "destination.port": "4444",
-           "pan.rule": "BLOCK-UNKNOWN-OUTBOUND", "pan.action": "deny",
-           "pan.app": "unknown",
-           "threat.category": "unknown-tcp", "host.name": "WS-ENG-3417" },
+    event_type: "net_blocked", severity: "low",
+    hostname: "LT-ENG-4405", src_ip: "10.100.50.35", dst_ip: "1.1.1.1",
+    dst_port: 443, protocol: "tcp",
+    description: "LT-ENG-4405 tried to reach cloudflare-dns.com with DNS over HTTPS - denied by the no-DoH policy",
+    network: { domain: "cloudflare-dns.com" },
+    raw: { "event.action": "block", "source.ip": "10.100.50.35",
+           "destination.ip": "1.1.1.1", "destination.port": "443",
+           "pan.rule": "BLOCK-DNS-OVER-HTTPS", "pan.action": "deny",
+           "pan.app": "dns-over-https", "host.name": "LT-ENG-4405" },
   },
 
   // ── VPN - normal connections ───────────────────────────────────────────────
@@ -2116,10 +2112,10 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     id: "b_fp_010", ts: "2026-05-10T22:15:00.000Z",
     source: "o365", event_type: "auth_success", severity: "medium",
     vendor: "Microsoft Entra ID",
-    hostname: "WS-FIN-2847", user_email: "t.brooks@nexacorp.com", src_ip: "198.51.100.116",
+    user_email: "t.brooks@nexacorp.com", src_ip: "198.51.100.116",
     expected_verdict: "fp",
-    fp_explanation: "t.brooks (Senior Analyst) regularly works late before quarterly reporting deadlines. The 22:15 login from a residential IP (broadband, UK) matches their WFH address recorded in HR. MFA was approved on their registered phone. Out-of-hours logins from known home IPs are expected for senior finance staff during quarter-end.",
-    description: "t.brooks signed in at 22:15 from home IP (quarter-end crunch)",
+    fp_explanation: "t.brooks (Senior Analyst) works from home in the run-up to quarterly reporting deadlines. The sign-in from a residential IP (broadband, UK) matches their WFH address recorded in HR, and MFA was approved on their registered phone. Sign-ins from known home IPs are expected for finance staff during quarter-end.",
+    description: "t.brooks signed in from a home broadband IP (working from home for quarter-end)",
     raw: { "azure.sign_in_event_types": "interactiveUser", "azure.appDisplayName": "Excel Online", "azure.conditional_access.status": "success", "azure.authenticationDetails.authenticationMethod": "Password + MFA push", "azure.riskLevelAggregated": "low", "azure.location.city": "London", "azure.location.country": "GB", "action_result": "allowed" },
   },
 
@@ -2132,7 +2128,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     hostname: "SRV-NXC-DC01", user_email: "it.admin@nexacorp.com",
     description: "it.admin reset password for j.chen via ADUC",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: Ticket INC-20483 raised by j.chen at 09:40 - 'Forgot password, locked out'. Password reset performed by tier-1 agent Dave H. This is authorised helpdesk activity.",
+    it_verify_message: "IT confirmed: Ticket INC-20483 raised by j.chen shortly before the reset - 'Forgot password, locked out'. The service desk verified j.chen by call-back and it.admin performed the reset. This is authorised helpdesk activity.",
     raw: {
       "event.code": "4724", "user.name": "NEXACORP\\j.chen", "winlog.event_data.TargetUserName": "j.chen",
       "winlog.event_data.SubjectUserName": "it.admin", "host.name": "SRV-NXC-DC01",
@@ -2174,9 +2170,9 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     hostname: "SRV-ERP-02", user_email: "svc-reporting@nexacorp.com",
     expected_verdict: "fp",
     description: "svc-reporting granted SeDebugPrivilege on SRV-ERP-02",
-    fp_explanation: "SeDebugPrivilege lets a process open any other process, including LSASS, so a service account receiving it is worth a call to IT. Here the call settles it: change CHG-00731 approved granting it to svc-reporting on SRV-ERP-02 for the ERP vendor's performance-profiling agent during today's maintenance window, with removal scheduled at 18:00. An approved, time-boxed change on the named host and account is benign; the same grant with no ticket would be escalated.",
+    fp_explanation: "SeDebugPrivilege lets a process open any other process, including LSASS, so a service account receiving it is worth a call to IT. Here the call settles it: change CHG-00731 approved granting it to svc-reporting on SRV-ERP-02 for the ERP vendor's performance-profiling agent during today's maintenance window, with removal scheduled for when the window closes. An approved, time-boxed change on the named host and account is benign; the same grant with no ticket would be escalated.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: change CHG-00731, approved by the change advisory board, grants SeDebugPrivilege to svc-reporting on SRV-ERP-02 for the ERP vendor's performance-profiling agent during today's 13:30 to 18:00 maintenance window. The privilege is removed when the window closes.",
+    it_verify_message: "IT confirmed: change CHG-00731, approved by the change advisory board, grants SeDebugPrivilege to svc-reporting on SRV-ERP-02 for the ERP vendor's performance-profiling agent during today's maintenance window, which is open now. The privilege is removed when the window closes.",
     // The full Security-log record (4672), the shape every other 4672 in the feed has.
     raw: winSpecialPrivileges({
       companyId: CX, id: "b_itv_03", ts: "2026-05-10T14:05:00.000Z", host: "SRV-ERP-02", targetUser: "svc-reporting", userEmail: "svc-reporting@nexacorp.com",
@@ -2191,7 +2187,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     hostname: "SRV-NXC-DC01", user_email: "t.harris@nexacorp.com", user_title: "DevOps Lead",
     description: "t.harris created new AD account for vendor contractor",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: Onboarding request ONB-0388 submitted by Procurement (Sarah Li) on 2026-05-08. New account 'contractor_mbajwa' for 3-month engagement with NexaCorp engineering team. Account creation by IT Ops aligns with standard onboarding SLA.",
+    it_verify_message: "IT confirmed: Onboarding request ONB-0388 submitted by Procurement (Sarah Li) two days ago. New account 'contractor_mbajwa' for 3-month engagement with NexaCorp engineering team. t.harris, the engagement's sponsor, holds delegated account-creation rights on the Contractors OU and created it within the standard onboarding SLA.",
     raw: {
       "event.code": "4720", "user.name": "NEXACORP\\contractor_mbajwa",
       "winlog.event_data.SubjectUserName": "t.harris", "host.name": "SRV-NXC-DC01",
@@ -2354,7 +2350,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     id: "b_copy_01", ts: T(105), source: "edr", vendor: "Microsoft Defender for Endpoint",
     event_type: "process_create", severity: "informational",
     hostname: "SRV-NXC-FS01", user_email: "svc-backup@nexacorp.com", src_ip: "10.10.40.91",
-    description: "svc-backup launched robocopy on SRV-NXC-FS01 - scheduled nightly backup to NAS (47 GB)",
+    description: "svc-backup launched robocopy on SRV-NXC-FS01 - scheduled incremental backup to NAS (47 GB)",
     process: { name: "robocopy.exe", pid: 4201, parent_name: "svchost.exe", parent_pid: 1040,
                user: "svc-backup", cmdline: "robocopy.exe D:\\Shares \\\\SRV-NXC-NAS01\\backup /MIR /LOG:C:\\Logs\\backup.log" },
     raw: { "ActionType": "ProcessCreated", "DeviceName": "SRV-NXC-FS01", "FileName": "robocopy.exe", "FolderPath": "C:\\Windows\\System32\\Robocopy.exe",
@@ -2444,13 +2440,13 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     ...inboxRule({
       id: "b_fwd_fp_01", ts: T(188), user: "s.patel@nexacorp.com", op: "New-InboxRule",
-      params: [["ForwardTo", "s.patel@outlook.com"], ["StopProcessingRules", "False"], ["Name", "AutoForward-Leave"]],
-      description: "s.patel created inbox forwarding rule that forwards all mail to s.patel@outlook.com",
+      params: [["SubjectContainsWords", "Leave request;Absence notice"], ["ForwardTo", "hr-team@nexacorp.com"], ["StopProcessingRules", "False"], ["Name", "Leave cover - HR team"]],
+      description: "s.patel created an inbox rule forwarding leave and absence requests to the hr-team@nexacorp.com shared mailbox",
     }),
-    severity: "high",
+    severity: "medium",
     expected_verdict: "fp",
-    it_context: { result: "confirmed", message: "IT confirms ticket INC-90123: s.patel is on parental leave and asked to forward mail to their personal address for the leave period, approved by their manager and HR." },
-    fp_explanation: "An auto-forward of ALL mail to an external personal address is one of the strongest BEC signals, so it fires a HIGH alert, and that is correct: the level reflects the signal, not the outcome. Triage resolves it to benign: s.patel is on parental leave and requested the forward via IT ticket INC-90123, approved by manager and HR. The lesson is to triage on content (the HR ticket, the destination), not to assume a high alert is the attack. The same record with no ticket, no HR approval and a sign-in from an unfamiliar address would be a BEC incident.",
+    it_context: { result: "confirmed", message: "IT confirms ticket INC-90123: s.patel starts parental leave and set up the rule so the HR team's shared mailbox picks up leave and absence requests while they are away. Their manager approved it; the destination is NexaCorp's own hr-team mailbox." },
+    fp_explanation: "A new forwarding rule on an HR mailbox is worth a look, because a forward is how a mailbox takeover quietly collects mail. The record answers it: the rule only matches leave and absence requests, the destination is hr-team@nexacorp.com, NexaCorp's own shared HR mailbox, it was created from the office network, and IT confirms ticket INC-90123 for s.patel's parental-leave cover. An internal, narrow, ticketed forward is benign. A forward of all mail to a personal or outside address is different: even with a manager's OK it moves company and employee data off the tenant, so it is raised as a policy violation for compliance, not closed as routine.",
   },
 
   // ── Email forwarding: look like attacks, resolved benign by IT verification ──
@@ -2459,7 +2455,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   // they are now authorised tests / approved changes the student closes with IT.)
   {
     ...inboxRule({
-      id: "b_fwd_atk_01", ts: T(201), user: "sec-canary.finance@nexacorp.com", op: "New-InboxRule", ip: "203.0.113.141",
+      id: "b_fwd_atk_01", ts: T(201), user: "sec-canary.finance@nexacorp.com", op: "New-InboxRule", ip: "198.51.100.113",
       params: [["ForwardTo", "canary-sink@purpleteam-lab.example"], ["ForwardAsAttachment", "False"], ["DeleteMessage", "False"], ["StopProcessingRules", "False"], ["Name", "SEC-4488 detection test"]],
       description: "Inbox rule created on the sec-canary.finance mailbox, forwarding all mail to an external address",
     }),
@@ -2468,7 +2464,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     mitre_technique: "T1114.003", mitre_tactic: "Collection",
     fp_explanation: "An all-mail forward to an external address created from an outside IP is the textbook BEC persistence step, and the alert is right to fire. Here the mailbox is sec-canary.finance, a Security-owned canary account that holds no real mail, the rule is named for the test, and IT confirms ticket SEC-4488: the scheduled purple-team test of the mail-forwarding detection, run from the test vendor's egress address. Close it against the test ticket. The same rule on a real employee's mailbox with no ticket would be an incident.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: ticket SEC-4488 is the Security team's scheduled purple-team test of the mail-forwarding detection. sec-canary.finance is a Security-owned canary mailbox with no real mail, and 203.0.113.141 is the test vendor's egress address listed in the test plan.",
+    it_verify_message: "IT confirmed: ticket SEC-4488 is the Security team's scheduled purple-team test of the mail-forwarding detection. sec-canary.finance is a Security-owned canary mailbox with no real mail, and 198.51.100.113 is the test vendor's egress address listed in the test plan.",
   },
   {
     ...inboxRule({
@@ -2481,7 +2477,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     mitre_technique: "T1114.003", mitre_tactic: "Collection",
     fp_explanation: "A Set-InboxRule that forwards all mail is the kind of mailbox change a forwarding detection should flag. Everything else in the record points the other way: the destination is k.levy@nexacorp.com, an internal NexaCorp mailbox, the change came from the corporate office address, and IT confirms ticket RITM0090217, in which p.wright asked for their mail to go to their delegate k.levy during two weeks of leave, approved by their manager. An approved forward to an internal delegate is benign; a forward to an outside or lookalike domain with no ticket would not be.",
     it_verify_result: "confirmed",
-    it_verify_message: "IT confirmed: ticket RITM0090217, approved by p.wright's manager, asks for p.wright's mail to be forwarded to their delegate k.levy while p.wright is on leave until 24 May. The rule was changed from p.wright's corporate laptop.",
+    it_verify_message: "IT confirmed: ticket RITM0090217, approved by p.wright's manager, asks for p.wright's mail to be forwarded to their delegate k.levy during p.wright's two weeks of leave. The rule was changed from p.wright's corporate laptop.",
   },
 
   // ── BATCH-2 - expanded benign event pool (80+ events) ─────────────────────
@@ -5698,7 +5694,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
     event_type: "scheduled_task",
     hostname: "NEXACORP-SQL01",
     severity: "informational",
-    description: "SQL Agent nightly backup job ran on NEXACORP-SQL01",
+    description: "SQL Agent scheduled backup job ran on NEXACORP-SQL01",
     raw: {
       "event_time": sqlAuditTime(T(2 * 60)),
       "sequence_number": "1",
