@@ -8,6 +8,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { benignMeetings, meetingPeople } from "@/lib/sim/benignMeetings";
+import { benignCloud } from "./benignCloud";
 import { winGroupMemberAdd, domainSidFor } from "@/lib/sim/emitters/windowsSecurity";
 
 // The LIGHT half - interfaces, NEXACORP_PROFILE, COMPANY_PROFILES - moved to
@@ -4389,9 +4390,10 @@ const QUANTUMBANK_ATTACKS: TelemetryEvent[] = [
 
 // Event pools keyed by company id (NexaCorp events come from benignEvents.ts)
 export const COMPANY_EVENTS: Record<string, TelemetryEvent[]> = {
-  rocketstack:  ROCKETSTACK_EVENTS,
+  // Ordinary cloud traffic (benignCloud.ts): a story's row on a vault, a cluster or a workload identity is never the only one of its kind.
+  rocketstack:  [...ROCKETSTACK_EVENTS, ...benignCloud("rocketstack", ROCKETSTACK_EVENTS)],
   // The Microsoft 365 companies hold Teams meetings: their audit records are ordinary noise (benignMeetings.ts).
-  medcore:      [...MEDCORE_EVENTS, ...benignMeetings("medcore", "2026-05-11", meetingPeople(MEDCORE_EVENTS, "medcorehealth.org"), ["Cardiology morning handover", "Ward capacity review"])],
+  medcore:      [...MEDCORE_EVENTS, ...benignCloud("medcore", MEDCORE_EVENTS), ...benignMeetings("medcore", "2026-05-11", meetingPeople(MEDCORE_EVENTS, "medcorehealth.org"), ["Cardiology morning handover", "Ward capacity review"])],
   globallogis:  [...GLOBALLOGIS_EVENTS, ...benignMeetings("globallogis", "2026-05-11", meetingPeople(GLOBALLOGIS_EVENTS, "globallogis.de"), ["Hub Frankfurt daily stand-up", "Carrier rates review"])],
   quantumbank:  [...QUANTUMBANK_EVENTS, ...benignMeetings("quantumbank", "2026-05-11", meetingPeople(QUANTUMBANK_EVENTS, "quantumbank.ch"), ["Private banking desk sync", "Quarterly risk committee prep"])],
 };

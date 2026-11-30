@@ -17,6 +17,7 @@ import { entraSignIn, entraAudit } from "@/lib/sim/emitters/entra";
 import { m365Operation } from "@/lib/sim/emitters/m365";
 import { auditdRaw } from "@/lib/sim/emitters/auditd";
 import { benignMeetings, meetingPeople } from "@/lib/sim/benignMeetings";
+import { benignCloud } from "@/lib/sim/benignCloud";
 
 const BASE = new Date("2026-05-10T08:00:00Z").getTime();
 const T = (offsetMin: number) => new Date(BASE + offsetMin * 60_000).toISOString();
@@ -8532,4 +8533,8 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
 
 // NexaCorp's ordinary Teams meetings (benignMeetings.ts), so a meeting record is not the attack's alone.
 BENIGN_EVENTS.push(...benignMeetings("nexacorp", "2026-05-11", meetingPeople(BENIGN_EVENTS, "nexacorp.com"), ["Trading desk morning briefing", "Q3 budget review"]));
+
+// NexaCorp's ordinary cloud traffic (benignCloud.ts): its vault, storage, AI account and workload identities at work,
+// so a story's row on one of them is never the only row of its kind.
+BENIGN_EVENTS.push(...benignCloud("nexacorp", BENIGN_EVENTS));
 
