@@ -214,6 +214,39 @@ every one; severity of `GetSecretValue` on two stories and of `GetObject` on one
 stand is listed in the test with a reason each; one item is marked as owed elsewhere (the engine's own
 false-positive GuardDuty finding has no user agent, the stories' findings do).
 
+## QA run 4 of 2026-11-30: every finding and its outcome
+
+Fourth blind run: no structural tell, three story fixes owed (F1 to F3), one request (F6). F4 and F5 stay as they
+were, for the reasons of the earlier rounds. No row was added or removed: the story has 37 rows.
+
+| # | Finding | Outcome |
+|---|---|---|
+| F1 | The firewall row names j.lee on LAP-003, the EDR rows of the same shift name s.amir there | Cause: RocketStack's IT seat (`companyProfilesMeta.ts`) sat j.lee at LAP-003, a laptop the company's own endpoint rows give to s.amir. The story draws person and machine from the seat together, so the seat was wrong, not the draw. The seat is now j.lee at LAP-015, a MacBook no other row names. A second cause, found while checking the other seeds: when a story's rows name a seat's machine, the engine's benign-positive alerts and the false lead still drew that seat's person and sat them at a free laptop (j.lee running a scanner on LAP-007, LAP-012, LAP-DEV-12 or WS-ENG-3301; c.becker on WS-LOG-045; l.brunner on LAP-QB-4471). Both now pass over a person whose own machine is already in the shift (`fpAlerts.ts`, `msel.ts`). A new test (`src/lib/sim/companySeats.test.ts`) fails when a seat's machine has another main user in the company's own rows; globallogis and quantumbank had no such conflict |
+| F2 | The firewall row is 22 seconds before the call it should match | The pair is kept at its authored distance in the team timeline (STORY.md section 3). In 18 rendered timelines (three companies, six seeds each) the call is the row after the firewall record and 1.8 seconds later. The verdict of both rows is unchanged (look-alike, a hint). No process record on the laptop was added: the reason of run 3 (R4) holds |
+| F3 | The key rotation's change does not cover the signing-key read | The plan (`description` of CHG0064109) now has a verification step: one sync run on the build runner with the new key, which confirms the caller identity, lists the secrets and reads `prod/platform/artifact-signing-key` to sign a test artifact. It states what is planned and nothing about what it means. The intruder's read of the same secret is by another user, another key and from outside, so the plan does not cover it |
+| F4 | No private address in the `RunInstances` response | Not changed (engine re-homing limit, STORY.md section 3) |
+| F5 | No Describe calls before the launch, no paired KMS Decrypt | Not changed: still no primary-source record to copy (`unverified`) |
+| F6 | No team message forces a containment or notification decision | Not built: a Team Training story cannot carry its own inject (STORY.md section 6). Reported as an engine feature to decide on |
+
+### Level 2 again, for the three changed points
+
+- **The laptop.** rocketstack, hard, the run 4 seed: LAP-015 appears on one row (the firewall record, user j.lee,
+  172.16.10.15). LAP-003 appears on three rows, none of them the story's: the endpoint alert with s.amir and two DNS
+  rows with no user. j.lee is on no other workstation in any of the six rocketstack seeds, c.becker and l.brunner on
+  none in theirs (l.brunner's sign-in to the privileged access server and c.becker's rows on the domain controller
+  are an administrator's own work on servers).
+- **The pair.** Firewall record 08:05:06, user j.lee, host `sts.us-east-1.amazonaws.com`; CloudTrail
+  `GetCallerIdentity` `eventTime` 08:05:08, from the office egress, `clientProvidedHostHeader`
+  `sts.us-east-1.amazonaws.com`, the build user's key, a macOS client. The order is physically possible (the session
+  opens, then the call is recorded) and the distance is what a request takes. What it still does not prove is in
+  STORY.md section 3: any STS call from that desk leaves the same firewall record.
+- **The change.** A Tier-1 can now clear r7pa20, r7pa33 and r7pa34 from the ticket: the user is the one the plan
+  names, the key is the one r7pa19 minted under the same change, the address is the build runner, the secret is the
+  one the plan names, and the rows fall inside the window. The plan does not name `ops-breakglass`, the second
+  secret, or an outside address.
+- **Still open on the other two companies.** The call's client string says macOS on every company (one authored
+  row); on globallogis and quantumbank the IT seat's desk is a Windows machine. Known since run 3 (R4), not changed.
+
 ## Appendix A: where the story is offered
 
 `teamStoryPool` per company and difficulty, and for a named organisation per Environment:
@@ -731,7 +764,7 @@ Console fields: `{"user_email":"j.lee@rocketstack.io"}`
   "state": "-1",
   "active": "true",
   "short_description": "Artifact sync user: key rotation and registry read access",
-  "description": "Quarterly rotation of the access key of the artifact sync user svc-artifact-sync, and read access to the container registry for the same user. The platform pipeline creates the new access key and stores it in the pipeline's secret store, and attaches the AWS managed policy AmazonEC2ContainerRegistryReadOnly so the sync job can mirror base images. The sync job on the build runner switches to the new key on its next run. The old key is deactivated after two days of clean sync runs, which closes the change. Back-out: keep the old key active and detach the policy.",
+  "description": "Quarterly rotation of the access key of the artifact sync user svc-artifact-sync, and read access to the container registry for the same user. The platform pipeline creates the new access key and stores it in the pipeline's secret store, and attaches the AWS managed policy AmazonEC2ContainerRegistryReadOnly so the sync job can mirror base images. The sync job on the build runner switches to the new key on its next run. Verification after the pipeline run: one sync run on the build runner with the new key, which confirms the caller identity, lists the secrets and reads the artifact signing key prod/platform/artifact-signing-key to sign a test artifact. The old key is deactivated after two days of clean sync runs, which closes the change. Back-out: keep the old key active and detach the policy.",
   "priority": "5",
   "impact": "3",
   "urgency": "3",
@@ -1014,7 +1047,7 @@ Console fields: `{"src_ip":"172.16.10.27","user_email":"svc-artifact-sync@rocket
 
 Feed line: j.lee browsed to sts.us-east-1.amazonaws.com
 
-Console fields: `{"hostname":"LAP-003","src_ip":"172.16.10.3","dst_ip":"198.51.100.90","dst_port":443,"protocol":"tcp","user_email":"j.lee@rocketstack.io","network":{"url":"https://sts.us-east-1.amazonaws.com/","domain":"sts.us-east-1.amazonaws.com","method":"POST","status":200,"bytes_in":4912,"bytes_out":1736},"_authored_source":"firewall","_authored_vendor":"Palo Alto Networks PAN-OS"}`
+Console fields: `{"hostname":"LAP-015","src_ip":"172.16.10.15","dst_ip":"198.51.100.90","dst_port":443,"protocol":"tcp","user_email":"j.lee@rocketstack.io","network":{"url":"https://sts.us-east-1.amazonaws.com/","domain":"sts.us-east-1.amazonaws.com","method":"POST","status":200,"bytes_in":4912,"bytes_out":1736},"_authored_source":"firewall","_authored_vendor":"Palo Alto Networks PAN-OS"}`
 
 ```json
 {
@@ -1036,7 +1069,7 @@ Console fields: `{"hostname":"LAP-003","src_ip":"172.16.10.3","dst_ip":"198.51.1
  "sessionid": 771495103,
  "user": "j.lee",
  "authserver": "ROCKETSTACK-FSSO",
- "srcip": "172.16.10.3",
+ "srcip": "172.16.10.15",
  "srcport": 58293,
  "srccountry": "Reserved",
  "srcintf": "port2",
@@ -1063,7 +1096,7 @@ Console fields: `{"hostname":"LAP-003","src_ip":"172.16.10.3","dst_ip":"198.51.1
 }
 ```
 
-### r7pa24 · row 33 · T+5:42 · AWS CloudTrail · low · benign 
+### r7pa24 · row 32 · T+5:25 · AWS CloudTrail · low · benign 
 
 Feed line: svc-ami-bake called GetCallerIdentity
 
@@ -1080,7 +1113,7 @@ Console fields: `{"src_ip":"198.51.100.220","user_email":"svc-ami-bake@rocketsta
   "accessKeyId": "AKIAV3HN8QT6WEXAMPLE",
   "userName": "svc-ami-bake"
  },
- "eventTime": "2026-01-01T08:05:42Z",
+ "eventTime": "2026-01-01T08:05:24Z",
  "eventSource": "sts.amazonaws.com",
  "eventName": "GetCallerIdentity",
  "awsRegion": "us-east-1",
@@ -1088,8 +1121,8 @@ Console fields: `{"src_ip":"198.51.100.220","user_email":"svc-ami-bake@rocketsta
  "userAgent": "aws-cli/2.17.60 md/awscrt#0.21.2 ua/2.0 os/macos#23.6.0 md/arch#arm64 lang/python#3.12.6 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#sts.get-caller-identity",
  "requestParameters": null,
  "responseElements": null,
- "requestID": "7a65b6f0-8317-43ad-8580-da838fab2de0",
- "eventID": "84b61894-2188-4122-90ce-78c30aa26063",
+ "requestID": "cb8d96ba-d76d-4a1f-8ebf-bb0ef3354d48",
+ "eventID": "509b12fe-3319-44e0-a82a-edb14fea80a1",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -2180,7 +2213,6 @@ Console fields: `{"src_ip":"192.0.2.215","user_email":"ops-breakglass@rocketstac
 }
 ```
 
-
 ## Appendix C: one line per rendered record, the team story on every company and the solo twin
 
 T+minutes:seconds from the start of the shift for the team story; authored times for the solo twin (the
@@ -2205,8 +2237,8 @@ TIMELINE rocketstack hard pinned: 133 feed rows, 37 story rows
 | r7pa20 | T+4:49 | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 172.16.10.27 |
 | r7pa33 | T+5:01 | CloudTrail us-east-1 | ListSecrets | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 172.16.10.27 |
 | r7pa34 | T+5:13 | CloudTrail us-east-1 | GetSecretValue prod/platform/artifact-signing-key | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 172.16.10.27 |
-| r7pa36 | T+5:23 | fortigate | j.lee browsed to sts.us-east-1.amazonaws.com | j.lee@rocketstack.io LAP-003 | 172.16.10.3 to 198.51.100.90 |
-| r7pa24 | T+5:42 | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 198.51.100.220 |
+| r7pa36 | T+5:23 | fortigate | j.lee browsed to sts.us-east-1.amazonaws.com | j.lee@rocketstack.io LAP-015 | 172.16.10.15 to 198.51.100.90 |
+| r7pa24 | T+5:25 | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 198.51.100.220 |
 | r7pa04 | T+5:52 | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.192 |
 | r7pa05 | T+6:04 | CloudTrail us-east-1 | ListUsers (AccessDenied) | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.192 |
 | r7pa06 | T+6:13 | CloudTrail us-east-1 | ListRoles | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.192 |
@@ -2248,7 +2280,7 @@ TIMELINE globallogis hard pinned: 201 feed rows, 37 story rows
 | r7pa33 | T+6:07 | CloudTrail eu-central-1 | ListSecrets | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 10.50.10.27 |
 | r7pa34 | T+6:15 | CloudTrail eu-central-1 | GetSecretValue prod/platform/artifact-signing-key | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 10.50.10.27 |
 | r7pa36 | T+6:35 | cisco_ftd | c.becker browsed to sts.eu-central-1.amazonaws.com | c.becker@globallogis.de WS-GL-DEV-03 | 10.50.10.3 to 198.51.100.90 |
-| r7pa24 | T+6:44 | CloudTrail eu-central-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.240 |
+| r7pa24 | T+6:37 | CloudTrail eu-central-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.240 |
 | r7pa04 | T+6:54 | CloudTrail eu-central-1 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.206 |
 | r7pa05 | T+7:04 | CloudTrail us-east-1 | ListUsers (AccessDenied) | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.206 |
 | r7pa06 | T+7:15 | CloudTrail us-east-1 | ListRoles | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.206 |
@@ -2283,14 +2315,14 @@ TIMELINE quantumbank hard pinned: 183 feed rows, 37 story rows
 | r7pa17 | T+4:50 | CloudTrail us-east-1 | GetRole ami-bake-instance | AssumedRole assumed-role/ami-bake-instance/i-04c9e2b7a1f63d80e ASIAK8DM3RW7PEXAMPLE | 198.51.100.61 |
 | r7pa23 | T+5:01 | CloudTrail eu-central-2 | CreateImage | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 10.100.1.27 |
 | r7pa18 | T+5:11 | CloudTrail eu-central-2 | TerminateInstances | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 10.100.1.27 |
-| r7pa32 | T+5:22 | ServiceNow | change_request CHG0064109: Artifact sync user: key rotation and registry read access; window 2026-01-01 08:05:14 to 2026-01-02 06:23:49 |  | |
+| r7pa32 | T+5:22 | ServiceNow | change_request CHG0064109: Artifact sync user: key rotation and registry read access; window 2026-01-01 08:05:14 to 2026-01-02 06:24:00 |  | |
 | r7pa19 | T+5:34 | CloudTrail us-east-1 | CreateAccessKey | AssumedRole assumed-role/platform-pipeline-apply/pipeline-7733 ASIAW4GT7PD2QEXAMPLE | 198.51.100.61 |
 | r7pa35 | T+5:47 | CloudTrail us-east-1 | AttachUserPolicy arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly | AssumedRole assumed-role/platform-pipeline-apply/pipeline-7733 ASIAW4GT7PD2QEXAMPLE | 198.51.100.61 |
 | r7pa20 | T+5:59 | CloudTrail eu-central-2 | GetCallerIdentity | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 10.100.1.27 |
 | r7pa33 | T+6:10 | CloudTrail eu-central-2 | ListSecrets | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 10.100.1.27 |
 | r7pa34 | T+6:22 | CloudTrail eu-central-2 | GetSecretValue prod/platform/artifact-signing-key | IAMUser user/svc-artifact-sync AKIAQ7MB4XN2SEXAMPLE | 10.100.1.27 |
 | r7pa36 | T+6:32 | paloalto | l.brunner browsed to sts.eu-central-2.amazonaws.com | l.brunner@quantumbank.ch WKS-QB-020 | 10.100.1.20 to 198.51.100.90 |
-| r7pa24 | T+6:53 | CloudTrail eu-central-2 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 198.51.100.240 |
+| r7pa24 | T+6:33 | CloudTrail eu-central-2 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 198.51.100.240 |
 | r7pa04 | T+7:02 | CloudTrail eu-central-2 | GetCallerIdentity | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa05 | T+7:13 | CloudTrail us-east-1 | ListUsers (AccessDenied) | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa06 | T+7:23 | CloudTrail us-east-1 | ListRoles | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
@@ -2298,7 +2330,7 @@ TIMELINE quantumbank hard pinned: 183 feed rows, 37 story rows
 | r7pa21 | T+7:43 | CloudTrail us-east-1 | GetRole platform-admin-automation | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa22 | T+7:55 | CloudTrail us-east-1 | ListAttachedRolePolicies platform-admin-automation | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa09 | T+8:17 | CloudTrail eu-central-2 | RunInstances | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
-| r7pa10 | T+8:40 | CloudTrail eu-central-2 | AssumeRole | AWSService ec2.amazonaws.com | ec2.amazonaws.com |
+| r7pa10 | T+8:50 | CloudTrail eu-central-2 | AssumeRole | AWSService ec2.amazonaws.com | ec2.amazonaws.com |
 | r7pa08 | T+9:01 | GuardDuty eu-central-2 sev 2 | Discovery:IAMUser/AnomalousBehavior (ListInstanceProfiles) | IAMUser svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 (OVH SAS, Paris, France) |
 | r7pa25 | T+9:24 | CloudTrail us-east-1 | ListAttachedUserPolicies (AccessDenied) | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa26 | T+9:34 | CloudTrail eu-central-2 | GetCallerIdentity | AssumedRole assumed-role/platform-admin-automation/i-0a7d3f91c2e84b6d5 ASIAT6QX9LB2NEXAMPLE | 10.100.1.44 |
@@ -2309,9 +2341,9 @@ TIMELINE quantumbank hard pinned: 183 feed rows, 37 story rows
 | r7pa14 | T+10:30 | CloudTrail us-east-1 | CreateAccessKey | IAMUser user/svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 |
 | r7pa28 | T+10:41 | GuardDuty eu-central-2 sev 5 | Persistence:IAMUser/AnomalousBehavior (CreateAccessKey) | IAMUser svc-ami-bake AKIAV3HN8QT6WEXAMPLE | 192.0.2.215 (OVH SAS, Paris, France) |
 | r7pa15 | T+10:52 | CloudTrail eu-central-2 | GetCallerIdentity | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
-| r7pa29 | T+11:03 | CloudTrail eu-central-2 | ListSecrets | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
-| r7pa30 | T+11:12 | CloudTrail eu-central-2 | GetSecretValue prod/billing/ledger-db-admin | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
-| r7pa31 | T+11:43 | CloudTrail eu-central-2 | GetSecretValue prod/platform/artifact-signing-key | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
+| r7pa29 | T+11:12 | CloudTrail eu-central-2 | ListSecrets | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
+| r7pa30 | T+11:33 | CloudTrail eu-central-2 | GetSecretValue prod/billing/ledger-db-admin | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
+| r7pa31 | T+11:54 | CloudTrail eu-central-2 | GetSecretValue prod/platform/artifact-signing-key | IAMUser user/ops-breakglass AKIAE4WK7ZD9REXAMPLE | 192.0.2.152 |
 
 SOLO cloud-aws-iam-privesc-policy-version on rocketstack
 

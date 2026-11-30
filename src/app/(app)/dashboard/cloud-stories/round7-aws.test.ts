@@ -11,6 +11,8 @@ import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { applyStack, nativeView, NATIVE_SOURCES, stackFor } from "@/lib/logs/native";
 import { validateNative } from "@/lib/logs/native/validate";
 import { techniqueById } from "@/lib/mitre/attack";
+import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
+import { isNonHumanAccount } from "@/lib/sim/nonHuman";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { buildTeamTimeline } from "@/lib/team/buildTimeline";
 import { CLOUD_R7_AWS_STORIES } from "./round7-aws";
@@ -498,4 +500,44 @@ describe("Cloud round 7: AWS families", () => {
       for (const e of s.events) expect(e.fp_explanation ?? "", e.id).not.toMatch(/\bCHG\d+/);
     }
   }, 300_000);
+  it("team feed: the office session and the call it carried are one moment, on a laptop with one owner", () => {
+    for (const c of CLOUD_R7_AWS_STORIES.find(x => x.id === TEAM)!.companies) for (const seed of ["r7-leak-a", "r7-leak-b", "r7-leak-c"]) {
+      const feed = buildTeamTimeline(c, "hard", seed, TEAM).filter(e => e.channel === "feed");
+      const at = (id: string) => feed.findIndex(e => String((e.answer as R)?.original_id ?? "").replace(/__\d+$/, "") === id);
+      const s = at("r7pa36"), k = at("r7pa24");
+      const session = feed[s].body as R, call = feed[k].body as R;
+      // Adjacent, the session first, and the call within seconds of it (the feed's own gap is about ten).
+      expect(k, `${c} ${seed}`).toBe(s + 1);
+      const gap = Date.parse(call.ts) - Date.parse(session.ts);
+      expect(gap > 0 && gap <= 3_000, `${c} ${seed}: ${gap} ms`).toBe(true);
+      // What ties them: the endpoint the session went to is the host header of the call, and the times agree inside the records.
+      const record = nativeView(call as TelemetryEvent, c, stackFor(c))!.log.record as R;
+      expect(record.tlsDetails.clientProvidedHostHeader, `${c} ${seed}`).toBe(session.network.domain);
+      expect(Date.parse(record.eventTime), `${c} ${seed}`).toBe(Math.floor(Date.parse(call.ts) / 1000) * 1000);
+      // The laptop is the IT seat's own, and nobody else is on it in this shift; its owner is at no colleague's desk.
+      const seat = COMPANY_ASSETS[c].seats!.it![0], owner = `${seat.user}@${COMPANY_ASSETS[c].domain}`;
+      expect([session.hostname, session.user_email], `${c} ${seed}`).toEqual([seat.host, owner]);
+      const people = new Map<string, Set<string>>();
+      for (const e of feed) {
+        const b = e.body as R;
+        if (b.hostname && b.user_email && !isNonHumanAccount(b.user_email)) (people.get(b.hostname) ?? people.set(b.hostname, new Set()).get(b.hostname)!).add(b.user_email);
+      }
+      expect([...(people.get(seat.host) ?? [])], `${c} ${seed}`).toEqual([owner]);
+      const elsewhere = [...people].filter(([h, u]) => h !== seat.host && u.has(owner) && !/^(SRV|DC|prod)/i.test(h)).map(([h]) => h);
+      expect(elsewhere, `${c} ${seed}: ${owner} is also at`).toEqual([]);
+    }
+  }, 600_000);
+
+  it("the key rotation's change covers what the new key is then seen doing", () => {
+    const events = story(TEAM).events;
+    const plan = String(events.find(e => e.id === "r7pa32")!.raw!["servicenow.description"]);
+    const twins = events.filter(e => ["r7pa20", "r7pa33", "r7pa34"].includes(e.id));
+    expect(twins.map(e => e.raw!["aws.cloudtrail.eventName"])).toEqual(["GetCallerIdentity", "ListSecrets", "GetSecretValue"]);
+    // The user, where it runs, and the secret the read names, in the planner's own words.
+    expect(plan).toContain(String(twins[0].raw!["aws.cloudtrail.userIdentity.userName"]));
+    expect(plan).toContain("on the build runner with the new key");
+    expect(plan).toContain(String(twins[2].raw!["aws.cloudtrail.requestParameters.secretId"]));
+    // A plan, not a verdict.
+    expect(plan).not.toMatch(/benign|legitimate|expected|normal|safe|not an? (attack|incident)|false positive/i);
+  });
 });

@@ -117,7 +117,7 @@ look-alike), the office firewall 1 (look-alike). The round test caps the story a
 
 | Step | Why there is no row | How the story stays investigable |
 |---|---|---|
-| The key being copied off the build runner | Nothing in AWS records a key being read from a file or a pipeline variable. The companies that host the story have no source that would show it (two of the three have no source-control audit log) | Two look-alike rows. r7pa24: the same key calls `GetCallerIdentity` from the office egress with the AWS CLI on macOS, the day before the intrusion. r7pa36: the office firewall's record of a desk's session to the STS endpoint of the same Region a moment earlier, with the desk's address and its user (QA run 3, R4). Neither is the intruder. Together they say where to ask; they do not say that this desk held the key (any STS call from that desk would leave the same firewall record), and nothing shows how the key left the office |
+| The key being copied off the build runner | Nothing in AWS records a key being read from a file or a pipeline variable. The companies that host the story have no source that would show it (two of the three have no source-control audit log) | Two look-alike rows. r7pa24: the same key calls `GetCallerIdentity` from the office egress with the AWS CLI on macOS, the day before the intrusion. r7pa36: the office firewall's record of a desk's session to the STS endpoint of the same Region a moment earlier, with the desk's address and its user (QA run 3, R4). In the team feed the two rows are adjacent, the firewall record first, 1.8 seconds apart (QA run 4, F2). Neither is the intruder. Together they say where to ask; they do not say that this desk held the key (any STS call from that desk would leave the same firewall record), and nothing shows how the key left the office |
 | `iam:PassRole` itself | A permission check inside `RunInstances`, not an API call (S2) | The passed profile is in the `RunInstances` request and response, and EC2's `AssumeRole` names the role and the instance |
 | What the instance was told to run | CloudTrail records that user data was supplied, as `<sensitiveDataRemoved>` (S27) | The instance's actions are visible as API calls of its role session |
 | Anything on the instance | A fresh image with no agent; terminated in row 14 | The role session's two CloudTrail rows |
@@ -136,6 +136,17 @@ launch, a finding about 40 seconds after its call. The fix of this round is in t
 between two events (three rows now stand between the launch and the instance's first call; the inventory job runs
 while the builder boots), which is all a story can set. Real durations cannot be shown in a compressed shift, and the
 story claims none.
+
+**One pair is kept together (QA run 4, F2).** r7pa36 and r7pa24 are authored 1.8 seconds apart, and at the feed's
+pace they were two positions and 22 seconds apart with a ticket between them, so the hint did not close. The team
+timeline now keeps an office firewall record of a session to an AWS API endpoint and the CloudTrail record of the
+call it carried at their authored distance, when a story authors the call as its next row, on the service the
+endpoint names, at most five seconds later (`buildTimeline.ts`, next to the rule that keeps one web request's WAF,
+server and application rows together). Positions do not change; the call's time moves back to the session's time
+plus 1.8 seconds, and a supporting row of a team message that would fall between the two lands after them. This
+story is the only one in the catalog with such a pair. On every company the firewall's host name is the call's
+`tlsDetails.clientProvidedHostHeader`, the firewall's second is two seconds before the call's `eventTime`, and the
+firewall's user is the owner of the laptop.
 
 **Change windows (QA run 3, R6).** A time inside a record is mapped like every other time of the story: between two
 story rows it lands between their feed times, before the first row and after the last it keeps its authored distance.
@@ -163,7 +174,7 @@ flag on its name alone has a legitimate twin of the same shape and the same seve
 | r7pa17 | CloudTrail | `GetRole` (`roleName` `ami-bake-instance`) by the bake instance's session, from the NAT address | r7pa21 | The bake script reading its own role |
 | r7pa23 | CloudTrail | `CreateImage` (`instanceId` the builder, `name` `golden-base-w48`), response `imageId` | | The image the change exists for, registered from the build runner |
 | r7pa18 | CloudTrail | `TerminateInstances` of the builder by `svc-ami-bake`, from the build runner | r7pa13 | The end of the bake, after the image |
-| r7pa32 | ServiceNow | change request CHG0064109, Implement, normal, approved, "Artifact sync user: key rotation and registry read access" | | The plan names the user, the new key and the managed policy. Its window stays open for two days (the old key is deactivated then), so it is open during the intrusion: the trainee has to read which user and which caller it covers (R5) |
+| r7pa32 | ServiceNow | change request CHG0064109, Implement, normal, approved, "Artifact sync user: key rotation and registry read access" | | The plan names the user, the new key, the managed policy, and a verification run of the sync job on the build runner with the new key that confirms the caller identity, lists the secrets and reads the artifact signing key (QA run 4, F3): r7pa20, r7pa33 and r7pa34 are that run, and can be checked against the plan by user, key, place and secret. Its window stays open for two days (the old key is deactivated then), so it is open during the intrusion: the trainee has to read which user and which caller it covers (R5) |
 | r7pa19 | CloudTrail | `CreateAccessKey` for `svc-artifact-sync` by role session `platform-pipeline-apply/pipeline-7733`, Terraform, from the NAT address | r7pa14 | The key rotation of CHG0064109, by the pipeline's role |
 | r7pa35 | CloudTrail | `AttachUserPolicy` (`userName` `svc-artifact-sync`, `policyArn` `arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly`, S45) by the same pipeline session, from the NAT address | r7pa11 | A role session, from the same address, attaching an AWS managed policy to a workload's user: the shape of the grant. Read-only, named in the change, by the pipeline (R8) |
 | r7pa20 | CloudTrail | `GetCallerIdentity` by `svc-artifact-sync` with the new key, from the build runner | r7pa15 | The rotated key's first use, by its own user, from inside the VPC |
@@ -198,7 +209,7 @@ companies' own workload rows do; a role session carries none, like the companies
 | Pipeline session | `ASIAW4GT7PD2QEXAMPLE`, session `pipeline-7733` | r7pa19, r7pa35 |
 | The signing secret | `prod/platform/artifact-signing-key` | r7pa34 (its own job), r7pa31 (the planted key) |
 | STS endpoint of the home Region | `sts.<Region>.amazonaws.com` | r7pa36 (the firewall's URL), r7pa24 (`tlsDetails.clientProvidedHostHeader`) |
-| The engineer behind both changes | the company's IT seat | r7pa00 and r7pa32 (`requested_by`), r7pa36 (the desk's user) |
+| The engineer behind both changes | the company's IT seat, on that seat's own machine (rocketstack `LAP-015`, globallogis `WS-GL-DEV-03`, quantumbank `WKS-QB-020`); no row of the shift puts another person on it (QA run 4, F1) | r7pa00 and r7pa32 (`requested_by`), r7pa36 (the desk's user and host) |
 | Subnet and security group | `subnet-0b61d4e8a27c935f1`, `sg-0d52a7c9e41b6f380` | r7pa01, r7pa09 |
 | Escalated user | `svc-ami-bake` | caller of r7pa09, subject of r7pa25 and r7pa27, target of r7pa11, caller of r7pa14 |
 | The refused and answered question | `ListAttachedUserPolicies`, `userName` `svc-ami-bake` | r7pa25 (`AccessDenied`), r7pa27 |
@@ -231,6 +242,14 @@ companies' own workload rows do; a role session carries none, like the companies
   another user and by another caller; `ops-breakglass` is the break-glass administrator, so only the planted
   key may go, not the account; rotating the ledger database secret and the artifact signing key interrupts billing
   and releases; and whether to rotate every secret the listing showed or only the two that were read.
+
+**No team message of its own (QA run 4, F6).** A Team Training story cannot carry an authored inject. The story
+format (`AiStoryDef`, `AttackStory`) has rows only, and the session's team messages are drawn by the engine from
+its own lists (`src/lib/team/msel.ts`: a help-desk ticket, an announcement, a false lead and a twist built from the
+session's hosts), not from the story. A message that forces the containment and notification call for this
+incident (release engineering asking whether the signed release can ship after the signing key was read) needs a
+per-story inject slot in the engine, its expected response in the scoring, and a place in the variety history. That
+is an engine feature, not a story edit, and it was not built here.
 
 ## 7. The solo twin
 

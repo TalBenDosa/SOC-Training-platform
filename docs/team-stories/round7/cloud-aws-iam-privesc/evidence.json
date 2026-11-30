@@ -860,7 +860,7 @@
     },
     {
       "event_id": "r7pa24",
-      "step": "look-alike and entry hint: the build key used from the office",
+      "step": "look-alike and entry hint: the build key used from the office; QA run 4, F2: the row after the office firewall's record (r7pa36) in the team feed",
       "source": "aws_cloudtrail",
       "operation": "GetCallerIdentity",
       "doc": "S15",
@@ -1275,7 +1275,7 @@
     },
     {
       "event_id": "r7pa32",
-      "step": "look-alike: change request for the key rotation and the registry read access of the artifact sync user (QA run 3, R5 and R8)",
+      "step": "look-alike: change request for the key rotation and the registry read access of the artifact sync user (QA run 3, R5 and R8); QA run 4, F3: the plan's verification step covers the sync user's first run with the new key (r7pa20, r7pa33, r7pa34)",
       "source": "servicenow",
       "operation": "change_request",
       "doc": "repo card docs/log-schemas/itsm-servicenow.md",
@@ -1357,7 +1357,7 @@
     },
     {
       "event_id": "r7pa36",
-      "step": "look-alike and hint: the office firewall's record of a desk's session to the STS endpoint, a moment before the build key's call from the office (QA run 3, R4)",
+      "step": "look-alike and hint: the office firewall's record of a desk's session to the STS endpoint, a moment before the build key's call from the office (QA run 3, R4); QA run 4, F1 and F2: the desk is the IT seat's own machine, and the row is adjacent to r7pa24 and 1.8 seconds before it in the team feed",
       "source": "firewall of the company's stack: fortigate (rocketstack), cisco_ftd (globallogis), paloalto (quantumbank); authored with the PAN-OS emitter",
       "operation": "URL filtering record (outbound, allowed)",
       "doc": "repo cards docs/log-schemas (firewall), S46",
@@ -1368,7 +1368,10 @@
         "destination host name (sts.<home Region>.amazonaws.com)",
         "destination port 443",
         "action allow",
-        "NAT source = office egress (cisco_ftd NAT_InitiatorIP, paloalto natsrc; not in the FortiGate web filter record)"
+        "NAT source = office egress (cisco_ftd NAT_InitiatorIP, paloalto natsrc; not in the FortiGate web filter record)",
+        "time: the firewall's second is two seconds before eventTime of r7pa24",
+        "host name = tlsDetails.clientProvidedHostHeader of r7pa24",
+        "user = the owner of the source host in every row of the shift"
       ]
     }
   ],
@@ -1729,6 +1732,29 @@
         "r7pa23",
         "r7pa18"
       ]
+    },
+    {
+      "value_kind": "STS endpoint of the home Region (firewall URL host = CloudTrail tlsDetails.clientProvidedHostHeader) and the moment (1.8 seconds apart, adjacent rows), QA run 4",
+      "rows": [
+        "r7pa36",
+        "r7pa24"
+      ]
+    },
+    {
+      "value_kind": "the engineer at the IT seat: requested_by of both changes, user of the firewall record, on the seat's own machine",
+      "rows": [
+        "r7pa00",
+        "r7pa32",
+        "r7pa36"
+      ]
+    },
+    {
+      "value_kind": "the signing secret (prod/platform/artifact-signing-key): named in the plan of CHG0064109, read by the sync job, read by the planted key",
+      "rows": [
+        "r7pa32",
+        "r7pa34",
+        "r7pa31"
+      ]
     }
   ],
   "not_logged": [
@@ -1914,6 +1940,16 @@
       "item": "AssumeRole readOnly (QA run 3, R7)",
       "why": "The tester cites the IAM CloudTrail page for true; the gate awsChecks.ts expects false.",
       "handled": "not changed: an open decision for the owner"
+    },
+    {
+      "item": "A team message that forces the containment and notification decision (QA run 4, F6)",
+      "why": "A Team Training story cannot carry an authored inject: the story format has rows only, and the session's messages come from the engine's own lists (src/lib/team/msel.ts).",
+      "handled": "left out; reported as an engine feature"
+    },
+    {
+      "item": "The client's operating system on globallogis and quantumbank",
+      "why": "The call from the office carries a macOS client string on every company; the IT seat's desk there is a Windows machine.",
+      "handled": "left as rendered (known since run 3, R4)"
     }
   ]
 }
