@@ -1753,6 +1753,8 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // (mostly NexaCorp), and its brand in a lure, its look-alike domain (nexacorp-portal.ru),
   // its SharePoint tenant, its realm in a VPN group all leaked into another tenant's feed.
   // A look-alike domain must impersonate the company actually under attack.
+  /** A second person of the story renamed to one of this company's people: their machine is that person's desk. */
+  const renamedTo = new Map<string, string>();
   if (companyId && COMPANY_ASSETS[companyId]) {
     pairs.push(...otherTenantPairs(companyId), [AUTHORED_AWS_ACCOUNT, makeCtx(companyId).tenant.awsAccountId]);
     const homeRegion = s.awsHomeRegionHosts ? makeCtx(companyId).tenant.awsRegion : undefined;
@@ -1775,6 +1777,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       const name = free[Math.abs(local.length * 31 + local.charCodeAt(0)) % free.length];
       taken.add(name);
       pairs.push([mail, `${name}@${COMPANY_ASSETS[companyId].domain}`], [local, name]);
+      renamedTo.set(mail, `${name}@${COMPANY_ASSETS[companyId].domain}`);
     }
   }
 
@@ -1876,7 +1879,10 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     } else {
       const users = storyHostUsers.get(h);
       const victimHost = !!(victim && users?.has(victim));
-      const newUser = victimHost ? replacement : undefined;
+      // The story's second person, renamed to one of this company's people, sits at that person's own desk too
+      // (QA: core-dll-sideload put m.huber at l.brunner's WKS-QB-020 while her own rows name LAP-QB-4471).
+      const renamed = !victimHost && users?.size === 1 ? renamedTo.get([...users][0]) : undefined;
+      const newUser = victimHost ? replacement : renamed;
       // Same OS as the story shows (a company with an OS registry): a Windows desk never becomes a MacBook.
       const deskOs = assets?.hostOs ? storyHostOs(h, s.events) : undefined;
       const sameOs = deskOs ? workstationTargets.filter(w => companyHostOs(companyId, w) === deskOs) : [];
