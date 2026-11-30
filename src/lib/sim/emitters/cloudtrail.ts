@@ -144,6 +144,12 @@ export interface GuardDutyFindingOpts extends Ctx {
   userType?: string;                // accessKeyDetails.userType
   userName?: string;                // accessKeyDetails.userName
   accessKeyId?: string;
+  /** The role session's name (an instance id, a person): accessKeyDetails.principalId is "<role id>:<session name>", as in the CloudTrail record. */
+  sessionName?: string;
+  /** When the API call the finding describes was made (service.eventFirstSeen / eventLastSeen); the row's own time is when the finding was created. */
+  eventTime?: string;
+  /** awsApiCallAction.userAgent: the user agent of the call the finding describes. */
+  userAgent?: string;
   count?: number;                   // service.count
   region?: string;
   accountId?: string;
@@ -181,6 +187,10 @@ export function guardDutyFinding(o: GuardDutyFindingOpts): TelemetryEvent {
       ...(o.userType ? { "aws.guardduty.resource.accessKeyDetails.userType": o.userType } : {}),
       ...(o.userName ? { "aws.guardduty.resource.accessKeyDetails.userName": o.userName } : {}),
       ...(o.accessKeyId ? { "aws.guardduty.resource.accessKeyDetails.accessKeyId": o.accessKeyId } : {}),
+      // The role id is the company's own (derived at render): the authored part is the session name after the colon.
+      ...(o.sessionName ? { "aws.guardduty.resource.accessKeyDetails.principalId": `AROAEXAMPLE:${o.sessionName}` } : {}),
+      ...(o.eventTime ? { "aws.guardduty.service.eventFirstSeen": o.eventTime, "aws.guardduty.service.eventLastSeen": o.eventTime } : {}),
+      ...(o.userAgent ? { "aws.guardduty.service.action.awsApiCallAction.userAgent": o.userAgent } : {}),
       ...(o.count !== undefined ? { "aws.guardduty.service.count": String(o.count) } : {}),
       "cloud.account.id": account,
       "cloud.region": region,

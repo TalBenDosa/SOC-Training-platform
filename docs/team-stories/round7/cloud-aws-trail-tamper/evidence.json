@@ -1,0 +1,613 @@
+{
+  "use_case": "CloudTrail Evasion",
+  "family": "cloud-aws-trail-tamper",
+  "stories": [
+    "cloud-aws-trail-tamper-selectors-stop",
+    "cloud-aws-trail-tamper-delete"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "How CloudTrail works",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/how-cloudtrail-works.md",
+      "publisher": "AWS (CloudTrail User Guide)",
+      "used_for": "Event history is not connected to any trail and is not affected by trail changes: a trail is what delivers events onward"
+    },
+    {
+      "id": "S2",
+      "title": "StopLogging (CloudTrail API Reference)",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_StopLogging.md",
+      "publisher": "AWS (CloudTrail API Reference)",
+      "used_for": "Suspends recording and log file delivery for the trail; parameter Name"
+    },
+    {
+      "id": "S3",
+      "title": "PutEventSelectors (CloudTrail API Reference)",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_PutEventSelectors.md",
+      "publisher": "AWS (CloudTrail API Reference)",
+      "used_for": "Event selectors decide which events a trail logs; the write-only example (a read call no longer matches)"
+    },
+    {
+      "id": "S4",
+      "title": "DeleteTrail (CloudTrail API Reference)",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_DeleteTrail.md",
+      "publisher": "AWS (CloudTrail API Reference)",
+      "used_for": "The operation and its Name parameter"
+    },
+    {
+      "id": "S5",
+      "title": "CloudTrail API Reference: Actions",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_Operations.md",
+      "publisher": "AWS (CloudTrail API Reference)",
+      "used_for": "DescribeTrails, GetTrailStatus, GetEventSelectors exist and are spelled so"
+    },
+    {
+      "id": "S6",
+      "title": "GuardDuty foundational data sources",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "GuardDuty consumes CloudTrail management events through an independent and duplicated stream"
+    },
+    {
+      "id": "S7",
+      "title": "GuardDuty IAM finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "Stealth:IAMUser/CloudTrailLoggingDisabled: statement, default severity Low, triggered by a trail being disabled, deleted or updated"
+    },
+    {
+      "id": "S8",
+      "title": "GuardDuty S3 Protection finding types",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-s3.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "Discovery:S3/AnomalousBehavior (Low), Exfiltration:S3/AnomalousBehavior (High): statements and severities"
+    },
+    {
+      "id": "S9",
+      "title": "GuardDuty S3 Protection",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.md",
+      "publisher": "AWS (GuardDuty User Guide)",
+      "used_for": "S3 Protection does not need S3 data-event logging configured in CloudTrail"
+    },
+    {
+      "id": "S10",
+      "title": "Disable CloudTrail Logging Through Event Selectors",
+      "url": "https://raw.githubusercontent.com/DataDog/stratus-red-team/main/docs/attack-techniques/AWS/aws.defense-evasion.cloudtrail-event-selectors.md",
+      "publisher": "Datadog Stratus Red Team",
+      "used_for": "A PutEventSelectors record: requestParameters {trailName, eventSelectors[{readWriteType, includeManagementEvents, dataResources[], excludeManagementEventSources[]}]}, responseElements.eventSelectors"
+    },
+    {
+      "id": "S11",
+      "title": "Stop CloudTrail Trail",
+      "url": "https://raw.githubusercontent.com/DataDog/stratus-red-team/main/docs/attack-techniques/AWS/aws.defense-evasion.cloudtrail-stop.md",
+      "publisher": "Datadog Stratus Red Team",
+      "used_for": "StopLogging as the detection point"
+    },
+    {
+      "id": "S12",
+      "title": "Delete CloudTrail Trail",
+      "url": "https://raw.githubusercontent.com/DataDog/stratus-red-team/main/docs/attack-techniques/AWS/aws.defense-evasion.cloudtrail-delete.md",
+      "publisher": "Datadog Stratus Red Team",
+      "used_for": "DeleteTrail as the detection point"
+    },
+    {
+      "id": "S13",
+      "title": "CloudTrail sample: StopLogging",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-stop-logging-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "requestParameters {name}, responseElements null"
+    },
+    {
+      "id": "S14",
+      "title": "CloudTrail sample: DeleteTrail",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/aws/data_stream/cloudtrail/_dev/test/pipeline/test-delete-trail-json.log",
+      "publisher": "Elastic integrations (AWS CloudTrail test corpus)",
+      "used_for": "requestParameters {name}, responseElements null"
+    },
+    {
+      "id": "S15",
+      "title": "AWS.CloudTrail.EventSelectorsDisabled rule fixtures",
+      "url": "https://raw.githubusercontent.com/panther-labs/panther-analysis/develop/rules/aws_cloudtrail_rules/aws_cloudtrail_event_selectors_disabled.yml",
+      "publisher": "Panther Labs (panther-analysis)",
+      "used_for": "PutEventSelectors and GetEventSelectors records"
+    },
+    {
+      "id": "S16",
+      "title": "T1685.002 Disable or Modify Tools: Disable or Modify Cloud Log",
+      "url": "https://attack.mitre.org/techniques/T1685/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique id and name in ATT&CK v19"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7ta00",
+      "step": "look-alike: cost change for the trail's data events",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "repo card docs/log-schemas/itsm-servicenow.md",
+      "locator": "emitter serviceNowRecord",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description"
+      ]
+    },
+    {
+      "event_id": "r7ta01",
+      "step": "look-alike: the engineer reads the selectors",
+      "source": "aws_cloudtrail",
+      "operation": "GetEventSelectors",
+      "doc": "S5, S15",
+      "locator": "operation; trailName parameter",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.trailName"
+      ]
+    },
+    {
+      "event_id": "r7ta02",
+      "step": "look-alike: the approved selector change",
+      "source": "aws_cloudtrail",
+      "operation": "PutEventSelectors",
+      "doc": "S10",
+      "locator": "whole requestParameters and responseElements.eventSelectors",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.trailName",
+        "requestParameters.eventSelectors[]",
+        "responseElements.eventSelectors[]"
+      ]
+    },
+    {
+      "event_id": "r7ta03",
+      "step": "1 the key is tried from outside",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7ta04",
+      "step": "2 trails listed",
+      "source": "aws_cloudtrail",
+      "operation": "DescribeTrails",
+      "doc": "S5",
+      "locator": "operation name",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7ta05",
+      "step": "3 selectors read",
+      "source": "aws_cloudtrail",
+      "operation": "GetEventSelectors",
+      "doc": "S5, S15",
+      "locator": "operation; trailName",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.trailName"
+      ]
+    },
+    {
+      "event_id": "r7ta06",
+      "step": "4 selectors narrowed to write-only, no data resources",
+      "source": "aws_cloudtrail",
+      "operation": "PutEventSelectors",
+      "doc": "S10, S3",
+      "locator": "S10 record with readWriteType and empty dataResources values; S3 write-only semantics",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.eventSelectors[].readWriteType",
+        "includeManagementEvents",
+        "dataResources",
+        "responseElements.eventSelectors"
+      ]
+    },
+    {
+      "event_id": "r7ta07",
+      "step": "5 the trail is stopped: the last record it delivers",
+      "source": "aws_cloudtrail",
+      "operation": "StopLogging",
+      "doc": "S13, S2",
+      "locator": "requestParameters.name, responseElements null",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.name"
+      ]
+    },
+    {
+      "event_id": "r7ta08",
+      "step": "6 alert",
+      "source": "aws_guardduty",
+      "operation": "Stealth:IAMUser/CloudTrailLoggingDisabled",
+      "doc": "S7",
+      "locator": "statement, default severity Low",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7ta09",
+      "step": "7 after the trail: bucket listing seen by GuardDuty only",
+      "source": "aws_guardduty",
+      "operation": "Discovery:S3/AnomalousBehavior",
+      "doc": "S8, S9",
+      "locator": "statement, Low; S3 Protection needs no trail",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7ta10",
+      "step": "8 after the trail: object reads seen by GuardDuty only",
+      "source": "aws_guardduty",
+      "operation": "Exfiltration:S3/AnomalousBehavior",
+      "doc": "S8, S9",
+      "locator": "statement, High",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7tb00",
+      "step": "look-alike: change to delete a duplicate trail",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "repo card docs/log-schemas/itsm-servicenow.md",
+      "locator": "emitter serviceNowRecord",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description"
+      ]
+    },
+    {
+      "event_id": "r7tb01",
+      "step": "look-alike: the duplicate trail is deleted",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteTrail",
+      "doc": "S14",
+      "locator": "requestParameters.name",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.name"
+      ]
+    },
+    {
+      "event_id": "r7tb02",
+      "step": "1 the session is tried from outside",
+      "source": "aws_cloudtrail",
+      "operation": "GetCallerIdentity",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A1)",
+      "locator": "null request and response",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7tb03",
+      "step": "2 buckets listed",
+      "source": "aws_cloudtrail",
+      "operation": "ListBuckets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample A2)",
+      "locator": "management event",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7tb04",
+      "step": "3 trails listed",
+      "source": "aws_cloudtrail",
+      "operation": "DescribeTrails",
+      "doc": "S5",
+      "locator": "operation name",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName"
+      ]
+    },
+    {
+      "event_id": "r7tb05",
+      "step": "4 trail status read",
+      "source": "aws_cloudtrail",
+      "operation": "GetTrailStatus",
+      "doc": "S5",
+      "locator": "operation name; name parameter as in S13",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.name"
+      ]
+    },
+    {
+      "event_id": "r7tb06",
+      "step": "5 selectors read",
+      "source": "aws_cloudtrail",
+      "operation": "GetEventSelectors",
+      "doc": "S5, S15",
+      "locator": "operation; trailName",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.trailName"
+      ]
+    },
+    {
+      "event_id": "r7tb07",
+      "step": "6 the trail is deleted: the last record it delivers",
+      "source": "aws_cloudtrail",
+      "operation": "DeleteTrail",
+      "doc": "S14, S4",
+      "locator": "requestParameters.name, responseElements null",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.name"
+      ]
+    },
+    {
+      "event_id": "r7tb08",
+      "step": "7 alert",
+      "source": "aws_guardduty",
+      "operation": "Stealth:IAMUser/CloudTrailLoggingDisabled",
+      "doc": "S7",
+      "locator": "statement; triggered by a deletion",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    },
+    {
+      "event_id": "r7tb09",
+      "step": "8 after the trail: object reads seen by GuardDuty only",
+      "source": "aws_guardduty",
+      "operation": "Exfiltration:S3/AnomalousBehavior",
+      "doc": "S8, S9",
+      "locator": "statement, High",
+      "fields_checked": [
+        "type",
+        "severity",
+        "title",
+        "resource",
+        "service.action"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1685.002",
+      "name": "Disable or Modify Tools: Disable or Modify Cloud Log",
+      "tactic": "Defense Impairment",
+      "row": "r7ta06, r7ta07, r7ta08, r7tb07, r7tb08",
+      "source": "S16"
+    },
+    {
+      "id": "T1580",
+      "name": "Cloud Infrastructure Discovery",
+      "tactic": "Discovery",
+      "row": "r7ta04, r7ta05, r7tb04, r7tb05, r7tb06",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7ta03, r7tb02",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7ta09, r7tb03",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7ta10, r7tb09",
+      "source": "repo library src/lib/mitre/attack.ts (ATT&CK v19, version fixed); page not re-fetched in this run"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "access key of the log shipper (AKIAC7RN5XQ2LEXAMPLE): every CloudTrail row of the attack and all three findings",
+      "rows": [
+        "r7ta03",
+        "r7ta04",
+        "r7ta05",
+        "r7ta06",
+        "r7ta07",
+        "r7ta08",
+        "r7ta09",
+        "r7ta10"
+      ]
+    },
+    {
+      "value_kind": "attacker address",
+      "rows": [
+        "r7ta03",
+        "r7ta04",
+        "r7ta05",
+        "r7ta06",
+        "r7ta07",
+        "r7ta08",
+        "r7ta09",
+        "r7ta10"
+      ]
+    },
+    {
+      "value_kind": "trail name (org-audit-trail)",
+      "rows": [
+        "r7ta01",
+        "r7ta02",
+        "r7ta05",
+        "r7ta06",
+        "r7ta07"
+      ]
+    },
+    {
+      "value_kind": "bucket named by the findings after the trail stopped (finance-reports), one of the two buckets whose data events the approved change kept",
+      "rows": [
+        "r7ta02",
+        "r7ta09",
+        "r7ta10"
+      ]
+    },
+    {
+      "value_kind": "solo: session key (ASIAX2LD8KR5VEXAMPLE)",
+      "rows": [
+        "r7tb02",
+        "r7tb03",
+        "r7tb04",
+        "r7tb05",
+        "r7tb06",
+        "r7tb07",
+        "r7tb08",
+        "r7tb09"
+      ]
+    },
+    {
+      "value_kind": "solo: trail name (workload-account-trail)",
+      "rows": [
+        "r7tb05",
+        "r7tb06",
+        "r7tb07"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "Read-only management calls after the selectors became write-only",
+      "why": "A read call no longer matches a write-only selector, so the trail does not log it.",
+      "source": "S3"
+    },
+    {
+      "step": "S3 object reads after the data resources were removed",
+      "why": "Data events are logged only for the resources a selector names.",
+      "source": "S3"
+    },
+    {
+      "step": "Everything after StopLogging (team) or DeleteTrail (solo), in the trail",
+      "why": "The trail no longer records or delivers. The tampering call is the last record it carries. Event history in the account still has management events for 90 days, but it is not what the SIEM receives.",
+      "source": "S1, S2"
+    },
+    {
+      "step": "What GuardDuty saw the key do",
+      "why": "GuardDuty reads its own stream, independent of trails, and reports findings, not events: the analyst gets the API name, the bucket and the address, not each call.",
+      "source": "S6, S9"
+    },
+    {
+      "step": "How the access key or session left its owner",
+      "why": "No AWS log records a credential being copied; the first evidence is its use from a new address.",
+      "source": "n/a (no such event exists)"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "UpdateTrail with a changed S3BucketName as a tampering step",
+      "why": "The request and response casing in CloudTrail was not seen in a record (the fetched sample carries only name).",
+      "handled": "left out of both stories"
+    },
+    {
+      "item": "responseElements.trailARN of PutEventSelectors",
+      "why": "The record in S10 has it, but a trail ARN names the trail's home region and the stories name no region.",
+      "handled": "left out; eventSelectors is rendered"
+    },
+    {
+      "item": "requestParameters.name of GetTrailStatus",
+      "why": "Inferred from StopLogging and DeleteTrail (same Name parameter); no record of GetTrailStatus was fetched.",
+      "handled": "kept; flagged"
+    },
+    {
+      "item": "DescribeTrails requestParameters",
+      "why": "No record fetched.",
+      "handled": "rendered with no parameters"
+    },
+    {
+      "item": "Whether GuardDuty raises Stealth:IAMUser/CloudTrailLoggingDisabled for StopLogging as well as for deletion and update",
+      "why": "S7 says the finding informs that a trail was disabled and can be triggered by a deletion or update.",
+      "handled": "kept for StopLogging (disabling is the finding's subject); flagged"
+    },
+    {
+      "item": "GuardDuty title field, eventFirstSeen / eventLastSeen, description, principalId of an Identity Center session",
+      "why": "The title is the finding type's one-line statement from the AWS finding-types page; no fetched finding JSON shows the title field. The other fields are filled by the native module (finding time instead of call time, a generic sentence, the role name where the session name belongs).",
+      "handled": "statement used verbatim; module fields not authored, reported as engine limitations"
+    }
+  ]
+}

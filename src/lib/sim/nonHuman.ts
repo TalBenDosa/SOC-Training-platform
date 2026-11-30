@@ -8,7 +8,8 @@
  * Non-human: service and pipeline principals (svc-*, ci-*, *.svc, sql, dc, backup, sync, deploy,
  * monitor, scanner, krbtgt), role and shared mailboxes (admin@, it.admin, helpdesk, servicedesk,
  * security@, soc.t2, dba, finance-team, accounts-payable, notifications), decoys (canary,
- * honeytoken), devices and rooms (printer, kiosk, badge, boardroom). A person's own tiered admin
+ * honeytoken), devices and rooms (printer, kiosk, badge, boardroom), an emergency account kept for a locked-out
+ * tenant (breakglass). A person's own tiered admin
  * account (admin.vandenberg) is still that person.
  */
 const NON_HUMAN_RE = new RegExp([
@@ -18,7 +19,7 @@ const NON_HUMAN_RE = new RegExp([
   String.raw`^(?:soc|security|secops|system)[-._]`,
   String.raw`^it[-._](?:admin|ops|helpdesk|support|deploy)(?:[-._@]|$)`,
   String.raw`(?:^|[-._])admin(?:@|$)`,
-  String.raw`(?:^|[-._])(?:service|svc|device|badge|printer|scanner|kiosk|backup|bkp|sync|bot|replication|repl|deploy|monitor|monitoring|daemon|automation|scan|sql|mssql|dc|krbtgt|healthcheck|canary|honeytoken|dba|helpdesk|servicedesk|desk\d*|shift|team|payable|operations|notifications|boardroom\d*|mtr)(?:[-._@\d]|$)`,
+  String.raw`(?:^|[-._])(?:service|svc|device|badge|printer|scanner|kiosk|backup|bkp|sync|bot|replication|repl|deploy|monitor|monitoring|daemon|automation|scan|sql|mssql|dc|krbtgt|healthcheck|canary|honeytoken|dba|helpdesk|servicedesk|desk\d*|shift|team|payable|operations|notifications|boardroom\d*|mtr|breakglass)(?:[-._@\d]|$)`,
 ].join("|"), "i");
 
 /** True when an account (mail address, UPN or bare local part) is not a person. */

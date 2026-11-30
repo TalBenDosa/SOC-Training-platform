@@ -50,7 +50,7 @@ JSON object AWS delivers, nested exactly as documented. Do **not** flatten into 
 | `sourceIPAddress` | string | Caller IP. For AWS-service callers it is the service DNS name (e.g. `config.amazonaws.com`) or `AWS Internal`. |
 | `userAgent` | string | e.g. `aws-cli/2.17.60 md/awscrt#0.21.2 ...`, `Boto3/1.35.50 ...`, `console.amazonaws.com`, `signin.amazonaws.com`, a browser UA for console actions. |
 | `errorCode` | string (opt) | Only on failures. Examples: `AccessDenied`, `Client.UnauthorizedOperation`, `UnauthorizedOperation`, `AccessDeniedException`, `NoSuchBucket`, `InvalidUserID.NotFound`, `Client.RequestLimitExceeded`, `VpceAccessDenied` (network events). |
-| `errorMessage` | string (opt) | Human-readable failure reason. |
+| `errorMessage` | string (opt) | Human-readable failure reason. For an authorization failure it is the service's message: `User: <arn> is not authorized to perform: <action> because no identity-based policy allows the <action> action` (IAM User Guide, troubleshoot access denied). The native module prints it on `AccessDenied` rows of IAM, STS, Secrets Manager, KMS, CloudTrail, Systems Manager and Lambda when the row authored none. |
 | `requestParameters` | object/null | API-specific. `null` for ConsoleLogin. |
 | `responseElements` | object/null | `null` for read-only APIs. |
 | `additionalEventData` | object (opt) | Non-request/response data. S3 keys, ConsoleLogin keys — see §3b. |

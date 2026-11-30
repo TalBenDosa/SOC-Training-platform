@@ -19,7 +19,7 @@ import {
   awsAccountId, awsPartition, awsPrincipal, awsRegion, awsRoleId, awsServiceFor, awsSessionKey, awsUserId, awsUserKey,
   entitySeed, isoMs, isPrivateIp, rehomeArns, rn, rs,
 } from "./cloud-shared";
-import { countryInfo } from "./_identity-common";
+import { asnOf, countryInfo, geoOf } from "./_identity-common";
 
 const findingKind: KindSchema = {
   required: ["schemaVersion", "accountId", "region", "partition", "id", "arn", "type", "resource", "service", "severity", "createdAt", "updatedAt", "title", "description"],
@@ -102,8 +102,19 @@ const HOSTING_ASN: [RegExp, number, string][] = [
   [/M247/i, 9009, "M247 Europe SRL"], [/Scaleway/i, 12876, "SCALEWAY S.A.S."], [/Serverius/i, 50673, "Serverius Holding B.V."], [/Selectel/i, 49505, "Selectel Ltd."],
 ];
 
+/** Where an AWS Region is (the Region's own name: "Europe (Frankfurt)", "US East (N. Virginia)" ...). */
+const AWS_REGION_PLACE: Record<string, { country: string; iso: string; city: string; lat: number; lon: number }> = {
+  "us-east-1": { country: "United States", iso: "US", city: "Ashburn", lat: 39.04, lon: -77.49 },
+  "us-west-2": { country: "United States", iso: "US", city: "Boardman", lat: 45.84, lon: -119.7 },
+  "eu-west-1": { country: "Ireland", iso: "IE", city: "Dublin", lat: 53.35, lon: -6.26 },
+  "eu-west-2": { country: "United Kingdom", iso: "GB", city: "London", lat: 51.51, lon: -0.13 },
+  "eu-central-1": { country: "Germany", iso: "DE", city: "Frankfurt am Main", lat: 50.11, lon: 8.68 },
+  "eu-central-2": { country: "Switzerland", iso: "CH", city: "Zurich", lat: 47.37, lon: 8.54 },
+  "il-central-1": { country: "Israel", iso: "IL", city: "Tel Aviv", lat: 32.08, lon: 34.78 },
+};
+
 /** GuardDuty `remoteIpDetails` - the authored address with ITS geo (event geo → authored finding geo → the platform's per-IP map). */
-function remoteIpDetailsOf(ev: TelemetryEvent, ip: string): Record<string, unknown> {
+function remoteIpDetailsOf(ev: TelemetryEvent, ctx: NativeCtx, ip: string): Record<string, unknown> {
   const R = (k: string) => G(ev, `service.action.awsApiCallAction.remoteIpDetails.${k}`) ?? G(ev, `service.action.networkConnectionAction.remoteIpDetails.${k}`);
   if (isPrivateIp(ip)) return { ipAddressV4: ip };
   const known = knownGeoForIp(ip);
@@ -119,8 +130,29 @@ function remoteIpDetailsOf(ev: TelemetryEvent, ip: string): Record<string, unkno
   const lon = ev.geo?.longitude ?? GN(ev, "service.action.awsApiCallAction.remoteIpDetails.geoLocation.lon") ?? known?.lon ?? ci?.lon;
   const asn = R("organization.asn") ?? (hosting ? String(hosting[1]) : !authoredOrg && ci ? String(ci.asn) : undefined);
   const asnOrg = authoredOrg ?? hosting?.[2] ?? ci?.asOrg.toUpperCase();
-  const isp = R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.isp);
+  // A hosting network's provider name is its registry name (the country table keeps the short lower-case form the identity providers print).
+  const isp = R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.hosting ? ci.asOrg.toUpperCase() : ci?.isp);
   const out: Record<string, unknown> = { ipAddressV4: ip };
+  // GuardDuty resolves every public caller address (MaxMind), so a finding never carries a bare address. An
+  // address no row placed: one of Amazon's own (a NAT gateway's) is where the company's AWS Region is, any
+  // other gets the place and the network the identity-provider records give the same address (geoOf / asnOf).
+  if (!countryRaw && !ci) {
+    const amazon = hosting?.[1] === 16509 ? AWS_REGION_PLACE[ctx.tenant.awsRegion ?? "us-east-1"] : undefined;
+    const g = geoOf(ev, ctx, ip);
+    const n = asnOf(ev, g, ip);
+    if (asn || asnOrg) out.organization = { ...(asn ? { asn } : {}), asnOrg: asnOrg ?? "", isp: isp ?? asnOrg ?? "", org: isp ?? asnOrg ?? "" };
+    else if (n.asOrg) {
+      // asnOf lower-cases names for the identity providers; GuardDuty prints the carrier as the registry spells it.
+      const home = countryInfo(g.iso);
+      const ispName = home && n.isp === home.isp.toLowerCase() ? home.isp : n.isp ?? n.asOrg;
+      out.organization = { ...(n.asn ? { asn: String(n.asn) } : {}), asnOrg: n.asOrg.toUpperCase(), isp: ispName, org: ispName };
+    }
+    const place = amazon ?? { country: g.country, iso: g.iso, city: g.city, lat: g.lat, lon: g.lon };
+    out.country = { countryName: place.country, countryCode: place.iso };
+    out.city = { cityName: place.city };
+    out.geoLocation = { lat: place.lat, lon: place.lon };
+    return out;
+  }
   if (asn || asnOrg) out.organization = { ...(asn ? { asn } : {}), asnOrg: asnOrg ?? "", isp: isp ?? asnOrg ?? "", org: isp ?? asnOrg ?? "" };
   if (countryRaw || ci) out.country = { countryName: ci?.name ?? countryRaw, ...(ci ? { countryCode: ci.iso } : {}) };
   if (city) out.city = { cityName: city };
@@ -136,9 +168,13 @@ function accessKeyDetailsOf(ev: TelemetryEvent, ctx: NativeCtx, acct: string, ty
   if (pr.type === "AssumedRole") {
     const role = pr.roleName ?? "unknown-role";
     const session = pr.session ?? (pr.principalId?.includes(":") ? pr.principalId.split(":").slice(1).join(":") : role);
+    // The role id before the colon is the one the CloudTrail records of this role carry: an authored
+    // placeholder (AROAEXAMPLE:<session>) only names the session.
+    const authoredRoleId = pr.principalId?.split(":")[0];
+    const roleId = authoredRoleId && /^AROA[A-Z0-9]{17}$/.test(authoredRoleId) && !authoredRoleId.includes("EXAMPLE") ? authoredRoleId : awsRoleId(ctx, role);
     return {
       accessKeyId: pr.accessKeyId ?? awsSessionKey(ctx, role, session),
-      principalId: pr.principalId ?? `${awsRoleId(ctx, role)}:${session}`,
+      principalId: `${roleId}:${session}`,
       userType: "AssumedRole",
       userName: role,
     };
@@ -205,7 +241,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   }
 
   // ── service.action ──
-  const remoteIpDetails = ip ? remoteIpDetailsOf(ev, ip) : undefined;
+  const remoteIpDetails = ip ? remoteIpDetailsOf(ev, ctx, ip) : undefined;
   const action: Record<string, unknown> = { actionType };
   if (actionType === "DNS_REQUEST") {
     action.dnsRequestAction = { domain: G(ev, "service.action.dnsRequestAction.domain") ?? rs(ev.raw, "network.domain", "dns.query", "dns.question.name") ?? ev.network?.domain ?? "unknown", protocol: G(ev, "service.action.dnsRequestAction.protocol") ?? "UDP", blocked: false };
@@ -220,6 +256,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
       serviceName: G(ev, "service.action.awsApiCallAction.serviceName") ?? awsServiceFor(api),
       callerType: G(ev, "service.action.awsApiCallAction.callerType") ?? "Remote IP",
       ...(bucket && resourceType === "S3Bucket" ? { affectedResources: { "AWS::S3::Bucket": bucket } } : {}),
+      ...(G(ev, "service.action.awsApiCallAction.userAgent") ? { userAgent: G(ev, "service.action.awsApiCallAction.userAgent") } : {}),
       ...(remoteIpDetails ? { remoteIpDetails } : {}),
     };
   }
@@ -229,10 +266,12 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     detectorId,
     action,
     resourceRole: resourceType === "Instance" && actionType !== "PORT_PROBE" ? "ACTOR" : "TARGET",
-    additionalInfo: {},
-    evidence: null,
-    eventFirstSeen: G(ev, "service.eventFirstSeen") ?? isoMs(ev.ts),
-    eventLastSeen: G(ev, "service.eventLastSeen") ?? isoMs(ev.ts),
+    // additionalInfo and evidence are optional in the Service object (GetFindings). Evidence belongs to findings
+    // based on threat intelligence; neither is printed empty.
+    // eventFirstSeen / eventLastSeen are when the activity happened (the API call), createdAt / updatedAt when
+    // GuardDuty made the finding: an authored activity time is earlier than the row's own time.
+    eventFirstSeen: isoMs(G(ev, "service.eventFirstSeen") ?? ev.ts),
+    eventLastSeen: isoMs(G(ev, "service.eventLastSeen") ?? ev.ts),
     archived: false,
     count: GN(ev, "service.count") ?? 1,
   };

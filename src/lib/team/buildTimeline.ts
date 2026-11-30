@@ -148,6 +148,10 @@ const isTicketRow = (e: TelemetryEvent) => (e.source as string) === "servicenow"
 
 /** Failed sign-in rows a burst is made of (R7 counts the same kinds). */
 const AUTH_FAIL = new Set(["auth_failure", "ssh_failed", "vpn_failed", "db_failed", "mfa_denied"]);
+/** An AWS API endpoint as a firewall names it (sts.eu-central-1.amazonaws.com, iam.amazonaws.com): the service is the first label. */
+const AWS_ENDPOINT = /^([a-z0-9-]+)\.(?:[a-z0-9-]+\.)?amazonaws\.com$/;
+/** A firewall session and the cloud API call it carried are authored at most this far apart. */
+const CARRIED_CALL_MS = 5_000;
 /** Story rows authored at most this far apart belong to one run. */
 const BURST_GAP_MS = 45_000;
 /** A run is a burst when it holds this many failed sign-ins. */
@@ -1016,6 +1020,22 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     if (e.source === "waf") waf.set(key, { at: timed[k].at, n: k });
     if (e.source === "web_server") origin.set(key, { at: timed[k].at, n: k });
   }
+  // The same for an office firewall's record of a session to an AWS API endpoint and the CloudTrail record of the
+  // call that session carried: a story that authors the two within CARRIED_CALL_MS of each other, the call as the
+  // story's next row and on the service the endpoint names, means one moment. A feed gap between them (and a
+  // ticket spliced in) left the pair unmatched for the analyst (QA 2026-11-30). The call keeps its authored distance
+  // from the session; positions do not change, the feed is sorted by time afterwards.
+  const carried: [{ at: number }, { at: number }][] = [];
+  for (let k = 0; k < timed.length; k++) {
+    const { p } = timed[k];
+    const service = p.origin === "story" && p.incident && p.ev.source === "firewall" ? AWS_ENDPOINT.exec(p.ev.network?.domain ?? "")?.[1] : undefined;
+    if (!service) continue;
+    const next = timed.slice(k + 1).find(x => x.p.origin === "story" && x.p.incident === p.incident && !!x.p.held === !!p.held);
+    const gap = next ? Date.parse(next.p.ev.ts) - Date.parse(p.ev.ts) : NaN;
+    if (!next || next.p.ev.source !== "cloudtrail" || next.p.ev.raw?.["aws.cloudtrail.eventSource"] !== `${service}.amazonaws.com` || !(gap >= 0 && gap <= CARRIED_CALL_MS)) continue;
+    next.at = Math.min(next.at, timed[k].at + Math.max(1, gap));
+    carried.push([timed[k], next]);
+  }
   keepAuthBursts(timed);
   const span = timed.length ? timed[timed.length - 1].at : 0;
   // A change ticket's window, now that times are final: minutes around the alert it covers (or around
@@ -1178,6 +1198,8 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
 
   // Merge the supporting logs into the feed by time. Feed entries come first in the
   // id index space, so ids stay a pure function of (seed, position).
+  // A supporting log that falls inside a session-and-call pair (see `carried`) lands right after it.
+  for (const [session, call] of carried) for (const x of support) if (x.at >= session.at && x.at <= call.at) x.at = call.at + 1;
   const merged = [...timed, ...support, ...bonusTimed].sort((a, b) => a.at - b.at);
   // One host, one IP across the WHOLE session — stories, noise, the twist, inject support
   // logs each chose an address their own way; the analyst pivots across all of them.

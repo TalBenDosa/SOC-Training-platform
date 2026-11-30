@@ -98,6 +98,21 @@ geoLocation{lat, lon}, organization{asn, asnOrg, isp, org}}`.
 `additionalInfo` is variable; sample/demo data carries `{"sample": true}` (and `value`, `type:"default"`).
 Real findings carry threat/anomaly keys, e.g. `threatListName`, `threatName`, `unusualBehavior`, `recentApiCalls`.
 
+What the native module prints (QA 2026-11-29, checked against the GetFindings response syntax and the Finding details page):
+
+- `additionalInfo` and `evidence` are optional in the `Service` object. Evidence belongs to findings based on threat
+  intelligence. The module prints neither when it has nothing to put in them (it used to print `{}` and `null`). The exact
+  keys an AnomalousBehavior finding carries in `additionalInfo` / `detection.anomaly` were not verified from a published
+  record, so the module does not make them up.
+- `eventFirstSeen` / `eventLastSeen` are when the activity happened (the API call's time); `createdAt` / `updatedAt` are
+  when GuardDuty made the finding, which is later. A story gives the call's time with the emitter's `eventTime`.
+- `accessKeyDetails.principalId` of a role session is `<role id>:<session name>`, the same value as the CloudTrail
+  record's `userIdentity.principalId`. A story gives the session name with the emitter's `sessionName`.
+- `awsApiCallAction.userAgent` is the user agent of the call (emitter `userAgent`).
+- `remoteIpDetails` always places a public address (country, city, organization): GuardDuty resolves addresses with a
+  GeoIP database. An address no row placed gets the place the identity-provider modules give it; an address whose
+  organization is Amazon (a NAT gateway) is placed where the company's AWS Region is.
+
 ### 3c. Finding type taxonomy (exact strings; default severity)
 Format: `ThreatPurpose:ResourceType/ThreatFamilyName.Variant`. Key SOC-relevant types:
 

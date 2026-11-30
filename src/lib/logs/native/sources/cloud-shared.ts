@@ -204,14 +204,24 @@ export function awsServiceFor(en: string): string {
 // ── AWS principals (shared by CloudTrail userIdentity and GuardDuty accessKeyDetails) ──
 
 const hx = (ctx: NativeCtx, kind: string, value: string, len: number) => ctx.hex(entitySeed(ctx, kind, value), len).toUpperCase();
+/**
+ * The 16 characters after an access key's prefix. Authored keys follow the documentation form (nine letters and
+ * digits, then EXAMPLE: the repository's push protection depends on it), so a derived key takes the same form and the
+ * same character mix. A key the module mints for background traffic must not be told from a story's key by its shape.
+ */
+const KEY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const keyBody = (ctx: NativeCtx, kind: string, value: string) => {
+  const h = ctx.hex(entitySeed(ctx, kind, value), 18);
+  return Array.from({ length: 9 }, (_, i) => KEY_CHARS[parseInt(h.slice(i * 2, i * 2 + 2), 16) % KEY_CHARS.length]).join("") + "EXAMPLE";
+};
 /** IAM user id (AIDA…, 21 chars) - one per user name. */
 export const awsUserId = (ctx: NativeCtx, user: string) => "AIDA" + hx(ctx, "awsuser", user, 17);
 /** Long-term access key of an IAM user (AKIA…, 20 chars). `n` > 1 = a second key of the same user. */
-export const awsUserKey = (ctx: NativeCtx, user: string, n = 1) => "AKIA" + hx(ctx, "awsak", n > 1 ? `${user}#${n}` : user, 16);
+export const awsUserKey = (ctx: NativeCtx, user: string, n = 1) => "AKIA" + keyBody(ctx, "awsak", n > 1 ? `${user}#${n}` : user);
 /** Role id (AROA…, 21 chars) - one per role name. */
 export const awsRoleId = (ctx: NativeCtx, role: string) => "AROA" + hx(ctx, "awsrole", role, 17);
 /** Temporary key of a role session (ASIA…) - the same key for every call of one role/session. */
-export const awsSessionKey = (ctx: NativeCtx, role: string, session: string) => "ASIA" + hx(ctx, "awssess", `${role}/${session}`, 16);
+export const awsSessionKey = (ctx: NativeCtx, role: string, session: string) => "ASIA" + keyBody(ctx, "awssess", `${role}/${session}`);
 
 /** IAM Identity Center permission-set role of a human user (the company's SSO landing role). */
 export const ssoRoleName = (ctx: NativeCtx, acct: string) => `AWSReservedSSO_PlatformAdmin_${ctx.hex(entitySeed(ctx, "ssoperm", acct), 16)}`;
@@ -257,6 +267,9 @@ const roleFromArn = (arn: string | undefined): { role?: string; path?: string; s
   return {};
 };
 
+/** A session's creation time as CloudTrail prints it: UTC, to the second. */
+const sessionTime = (v: string | undefined) => (v && Number.isFinite(Date.parse(v)) ? isoZ(v) : v);
+
 /**
  * The calling AWS principal as the event authored it - the type, names, ids and keys it
  * carries (CloudTrail `userIdentity.*`, GuardDuty `resource.accessKeyDetails.*`), with
@@ -290,7 +303,8 @@ export function awsPrincipal(ev: TelemetryEvent, ctx: NativeCtx, acct: string): 
   }
   const base = {
     accountId: acct, principalId, accessKeyId,
-    creationDate: U("sessionContext.attributes.creationDate"), mfaAuthenticated: U("sessionContext.attributes.mfaAuthenticated"),
+    // CloudTrail prints the session's creation time to the second; an authored time re-timed with its story carries milliseconds.
+    creationDate: sessionTime(U("sessionContext.attributes.creationDate")), mfaAuthenticated: U("sessionContext.attributes.mfaAuthenticated"),
     ec2RoleDelivery: U("sessionContext.ec2RoleDelivery"), identityProvider: U("identityProvider"), invokedBy: U("invokedBy"),
   };
   switch (type) {

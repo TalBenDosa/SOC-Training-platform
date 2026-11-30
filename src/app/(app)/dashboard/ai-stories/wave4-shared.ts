@@ -68,6 +68,35 @@ export function authoredFor(companyId: string, events: TelemetryEvent[]): Teleme
   return events.map(e => swap(e) as TelemetryEvent);
 }
 
+/**
+ * Where an outside caller of a cloud story is: a hosting network abroad, one place per address. GuardDuty resolves
+ * every public caller address, and an address no row placed used to fall back to the company's head office and its
+ * home carrier, so an intruder read as the office (QA 2026-11-29).
+ *
+ * The place is written where the product writes it and nowhere else: in the finding's own remoteIpDetails (country
+ * and city). A CloudTrail record carries an address and no place, so a CloudTrail row gets none. The first version
+ * put the place on every row as the console's location block, and that block then existed on rows with an outside
+ * address only: 17 of 21 attack rows, no look-alike row, one background row in 89 (QA 2026-11-30). The finding keeps
+ * its place when the address is re-drawn. None of the places is a head-office country of a company that runs AWS,
+ * and each has a different carrier (_identity-common COUNTRIES). Rows of the company's own addresses (office egress,
+ * a NAT gateway) are not passed.
+ */
+const OUTSIDE_PLACES: { country: string; city: string }[] = [
+  { country: "Netherlands", city: "Amsterdam" }, { country: "Sweden", city: "Stockholm" }, { country: "Poland", city: "Warsaw" },
+  { country: "France", city: "Paris" }, { country: "United States", city: "New York" },
+];
+export function placeOutsideCallers(events: TelemetryEvent[], outside: (ip: string) => boolean): TelemetryEvent[] {
+  return events.map(e => {
+    if (!e.src_ip || !outside(e.src_ip) || e.vendor !== "AWS GuardDuty") return e;
+    const raw = e.raw ?? {};
+    const action = raw["aws.guardduty.service.action.actionType"] === "NETWORK_CONNECTION" ? "networkConnectionAction" : "awsApiCallAction";
+    const at = `aws.guardduty.service.action.${action}.remoteIpDetails`;
+    if (raw[`${at}.country.countryName`]) return e;
+    const place = OUTSIDE_PLACES[(Number(e.src_ip.split(".")[3]) || 0) % OUTSIDE_PLACES.length];
+    return { ...e, raw: { ...raw, [`${at}.country.countryName`]: place.country, [`${at}.city.cityName`]: place.city } };
+  });
+}
+
 /** Process telemetry on one host. Pins the pid so a tree stays linked across rows. */
 export function proc(on: { host: string; ip: string; user: string }, o: Omit<CsProcessOpts, "companyId" | "host" | "srcIp" | "user">): TelemetryEvent {
   return csProcess({ companyId: CX, host: on.host, srcIp: on.ip, user: on.user, ...o });
@@ -171,15 +200,33 @@ export function ticket(o: Base & {
   eventType?: EventType; mitre?: string; tactic?: string; extra?: Record<string, string | number>;
   /** The caller is a system (a portal intake), not a person the row is about. */
   systemCaller?: boolean;
+  /**
+   * What a planner fills in on a change request, and what the companies' own change records carry: the type, the
+   * approval, the assignment group, the planned window (minutes before and after this record's time), when it was
+   * opened, and the plan itself in the description. The title stays a title (QA 2026-11-29: a title that listed the
+   * user, the profile and the clean-up read as a checklist of what normal looks like).
+   */
+  plan?: { group: string; type?: "standard" | "normal" | "emergency"; window: [number, number]; openedMinAgo: number; body: string; approval?: string };
 }): TelemetryEvent {
   const e = serviceNowRecord({
     companyId: CX, id: o.id, ts: o.ts, table: o.table ?? "incident", number: o.number, state: o.state, callerId: o.caller,
     shortDescription: o.shortDescription, severity: o.severity, eventType: o.eventType ?? "policy_modification",
-    mitre: o.mitre, tactic: o.tactic, description: o.description, extra: o.extra,
+    mitre: o.mitre, tactic: o.tactic, description: o.description, extra: { ...(o.plan ? planFields(o.ts, o.caller, o.plan) : {}), ...o.extra },
   });
   if (!o.systemCaller) return e;
   const { user_email: _user, ...row } = e;
   return row;
+}
+
+function planFields(ts: string, requester: string, p: { group: string; type?: string; window: [number, number]; openedMinAgo: number; body: string; approval?: string }): Record<string, string> {
+  const t = Date.parse(ts);
+  const iso = (min: number) => new Date(t + min * 60_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  return {
+    "servicenow.type": p.type ?? "standard", "servicenow.approval": p.approval ?? "Approved", "servicenow.assignment_group": p.group,
+    "servicenow.requested_by": requester, "servicenow.description": p.body,
+    "servicenow.start_date": iso(p.window[0]), "servicenow.end_date": iso(p.window[1]),
+    "servicenow.opened_at": iso(-p.openedMinAgo), "servicenow.sys_created_on": iso(-p.openedMinAgo),
+  };
 }
 
 /** One row of ServiceNow's transaction log (syslog_transaction): a transaction has a URL, a type and a user, not a ticket number. */

@@ -112,6 +112,7 @@ import { CLOUD_ROUND7_AZURE } from "./cloud-stories/round7-azure";
 import { CLOUD_ROUND7_K8S } from "./cloud-stories/round7-k8s";
 import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
+import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -167,6 +168,12 @@ export interface AttackStory {
   ownServers?: boolean;
   /** The authored office egress: it and its place become the company's own, so a cloud record and the EDR's external address agree. */
   officeEgress?: string;
+  /**
+   * A host name of an AWS regional endpoint that a row of another product names (a firewall's URL record of
+   * sts.us-east-1.amazonaws.com) is written for us-east-1 and becomes the endpoint of the company's home Region,
+   * the Region its CloudTrail records of the same call carry.
+   */
+  awsHomeRegionHosts?: boolean;
   /**
    * Variants of one parametric template (a different app, entry point, pretext and look-alike for the same attack):
    * the picker draws the family first, then one variant, so a template with three variants is dealt as often as a
@@ -972,6 +979,7 @@ const aiStory = (d: AiStoryDef): AttackStory => ({
   ...(d.seat ? { seat: d.seat } : {}),
   ...(d.ownServers ? { ownServers: true } : {}),
   ...(d.officeEgress ? { officeEgress: d.officeEgress } : {}),
+  ...(d.awsHomeRegionHosts ? { awsHomeRegionHosts: true } : {}),
 });
 const AI_STORIES: AttackStory[] = [
   ...AI_FOUNDATION_STORIES.map(aiStory),
@@ -995,6 +1003,8 @@ const AI_STORIES: AttackStory[] = [
   ...CLOUD_ROUND7_GCP.map(aiStory),
   // AI round 7 (2026-11-29): AI-service attacks on AWS, Azure and Google Cloud for Team Training.
   ...AI_ROUND7_STORIES.map(aiStory),
+  // Cloud round 7 (2026-11-29): Team Training cloud use cases, one family each with a single-player twin. First family: in-account IAM privilege escalation on AWS.
+  ...CLOUD_ROUND7_STORIES.map(aiStory),
   story("ai-llmjacking-bedrock", { title: "Stolen CI Key Used for Bedrock Inference (LLMjacking)", events: aiLlmJackingScenarioEvents().events }, "advanced", ["quantumbank"]),
 ];
 
@@ -1745,6 +1755,8 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // A look-alike domain must impersonate the company actually under attack.
   if (companyId && COMPANY_ASSETS[companyId]) {
     pairs.push(...otherTenantPairs(companyId), [AUTHORED_AWS_ACCOUNT, makeCtx(companyId).tenant.awsAccountId]);
+    const homeRegion = s.awsHomeRegionHosts ? makeCtx(companyId).tenant.awsRegion : undefined;
+    if (homeRegion && homeRegion !== "us-east-1") pairs.push([".us-east-1.amazonaws.com", `.${homeRegion}.amazonaws.com`]);
     // A person from another company's roster (a second identity in a story written for that
     // company) becomes a person of this company: only the victim swap above used to rename anyone.
     const own = new Set(COMPANY_ASSETS[companyId].roster.map(r => r.name));

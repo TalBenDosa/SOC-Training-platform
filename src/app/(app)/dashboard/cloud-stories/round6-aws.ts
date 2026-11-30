@@ -20,7 +20,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { cloudTrailEvent, guardDutyFinding, type CloudTrailOpts } from "@/lib/sim/emitters/cloudtrail";
 import { oktaSignIn } from "@/lib/sim/emitters/okta";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, authoredFor, benign, sentinel, ticket, web, withIncident } from "../ai-stories/wave4-shared";
+import { CX, authoredFor, benign, placeOutsideCallers, sentinel, ticket, web, withIncident } from "../ai-stories/wave4-shared";
 
 const ACCT = "418772153604";
 const OFFICE = "192.0.2.150";
@@ -35,8 +35,18 @@ type Ct = Omit<CloudTrailOpts, "companyId"> & { person?: string };
 /** A CloudTrail record of the story. `person` names the human behind an Identity Center session (re-homed per session). */
 function ct(o: Ct): TelemetryEvent {
   const { person, ...rest } = o;
-  const e = cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest });
+  const e = homeRegion(cloudTrailEvent({ companyId: CX, accountId: ACCT, ...rest }), rest.region);
   return person ? { ...e, user_email: person } : e;
+}
+/**
+ * The emitters stamp us-east-1 on every row. A row that names no region carries none, so it renders in the
+ * company's own home region (regional services) or in us-east-1 (IAM and the other global services). A row that
+ * names a region on purpose (the SES rows in a region the company does not use) keeps it.
+ */
+function homeRegion(e: TelemetryEvent, named?: string): TelemetryEvent {
+  if (named) return e;
+  const { "aws.cloudtrail.awsRegion": _r, "cloud.region": _c, ...raw } = e.raw ?? {};
+  return { ...e, raw };
 }
 /** An IAM Identity Center session: the reserved SSO role, the person's address as the session name. */
 function sso(role: string, person: string, key: string, more: Extra = {}): Pick<Ct, "actorType" | "actorName" | "sessionIssuerName" | "accessKeyId" | "person" | "arn" | "extra"> {
@@ -47,7 +57,7 @@ function sso(role: string, person: string, key: string, more: Extra = {}): Pick<
   };
 }
 function gd(o: Omit<Parameters<typeof guardDutyFinding>[0], "companyId" | "accountId">): TelemetryEvent {
-  return { ...guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }), edr_scope: "non_edr" as const };
+  return { ...homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }), o.region), edr_scope: "non_edr" as const };
 }
 const req = (o: Record<string, string>): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 /** responseElements the API returned: a minted key must be the key the later rows use (the analyst's pivot). */
@@ -144,14 +154,14 @@ function ssoDeviceCodeTeam(): TelemetryEvent[] {
   const backdoor = "ops-metrics-readonly";
   const bd = { actorType: "AssumedRole" as const, actorName: backdoor, sessionIssuerName: backdoor, arn: `arn:aws:sts::${ACCT}:assumed-role/${backdoor}/metrics-sync`, accessKeyId: "ASIAK3NV7TP4MEXAMPLE", srcIp: outsideIp, userAgent: BOTO };
   return withIncident([
-    ticket({ id: "r6ae00", ts: T(-180), table: "change_request", number: "CHG0063118", state: "Implement", caller: admin.user, severity: "informational",
+    benign(ticket({ id: "r6ae00", ts: T(-180), table: "change_request", number: "CHG0063118", state: "Implement", caller: admin.user, severity: "informational",
       shortDescription: "Cross-account audit role for the external assessor (account 391857264013), read-only, 14 days", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063118 (Implement): a read-only role the external assessor's account 391857264013 may assume for 14 days." }),
+      description: "ServiceNow change CHG0063118 (Implement): a read-only role the external assessor's account 391857264013 may assume for 14 days." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...sso(role, admin.user, "ASIAH8RVN3C6TEXAMPLE", req({ roleName: "assessor-readonly", policyDocument: `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::391857264013:root"},"Action":"sts:AssumeRole","Condition":{"StringEquals":{"sts:ExternalId":"chg0063118"}}}]}` })),
       id: "r6ae01", ts: T(-170), eventName: "UpdateAssumeRolePolicy", eventSource: "iam.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "medium",
       description: "CloudTrail UpdateAssumeRolePolicy on assessor-readonly by the AdministratorAccess Identity Center session from the office, trusting account 391857264013 with an external id.",
-    }), "The approved assessor role (CHG0063118): set from the office console, trusting the assessor's account named in the change, with an external id and read-only permissions."),
+    }), "The approved assessor role: set from the office console, trusting the assessor's account named in the change, with an external id and read-only permissions."),
 
     web(admin, {
       id: "r6ae02", ts: T(0), url: `https://${lure}/aws/admin-recertify`, domain: lure, dstIp: "192.0.2.104", category: "newly-registered-domain",
@@ -210,15 +220,15 @@ function lambdaUrlSolo(): TelemetryEvent[] {
   const fnS = { actorType: "AssumedRole" as const, actorName: exec, sessionIssuerName: exec, arn: `arn:aws:sts::${ACCT}:assumed-role/${exec}/${fn}`, accessKeyId: "ASIAD9VL2QW6NEXAMPLE", srcIp: "198.51.100.54",
     userAgent: "Boto3/1.34.145 md/Botocore#1.34.145 ua/2.0 os/linux#5.10.227 md/arch#x86_64 lang/python#3.12.7 exec-env/AWS_Lambda_python3.12" };
   return withIncident([
-    ticket({ id: "r6al00", ts: T(-300), table: "change_request", number: "CHG0063402", state: "Closed Complete", caller: "t.harris@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r6al00", ts: T(-300), table: "change_request", number: "CHG0063402", state: "Closed Complete", caller: "t.harris@nexacorp.com", severity: "informational",
       shortDescription: "Public webhook receiver for the payment provider (Lambda function URL, signature checked in code)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063402 (Closed Complete): payment-webhook-receiver exposed through a Lambda function URL; the code validates the provider's signature." }),
+      description: "ServiceNow change CHG0063402 (Closed Complete): payment-webhook-receiver exposed through a Lambda function URL; the code validates the provider's signature." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       id: "r6al01", ts: T(-290), eventName: "CreateFunctionUrlConfig", eventSource: "lambda.amazonaws.com", srcIp: "10.20.4.11", actorType: "AssumedRole", actorName: "terraform-apply", sessionIssuerName: "terraform-apply",
       arn: `arn:aws:sts::${ACCT}:assumed-role/terraform-apply/pipeline-8812`, accessKeyId: "ASIAF2KM8VR4ZEXAMPLE", userAgent: "APN/1.0 HashiCorp/1.0 Terraform/1.9.8", severity: "low",
       extra: req({ functionName: "payment-webhook-receiver", authType: "NONE" }),
       description: "CloudTrail CreateFunctionUrlConfig for payment-webhook-receiver with AuthType NONE by the terraform-apply role from inside the VPC.",
-    }), "The approved webhook receiver (CHG0063402): deployed by the Terraform pipeline role from inside the VPC; a payment provider cannot sign in to AWS, so the URL is public by design and the code checks the signature."),
+    }), "The approved webhook receiver: deployed by the Terraform pipeline role from inside the VPC; a payment provider cannot sign in to AWS, so the URL is public by design and the code checks the signature."),
 
     ct({ ...a, id: "r6al02", ts: T(0), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
       description: `CloudTrail GetCallerIdentity by the ci-deployer access key from ${atk}, Boto3. The key is used only by the build system, from the VPC.` }),
@@ -241,7 +251,7 @@ function lambdaUrlSolo(): TelemetryEvent[] {
     ct({ ...fnS, id: "r6al09", ts: T(190), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
       description: `CloudTrail ListSecrets by the ${exec}/${fn} session (the new function running) from ${fnS.srcIp}, three hours after the URL was opened.` }),
     ct({ ...fnS, id: "r6al10", ts: T(190.4), eventName: "GetSecretValue", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "high", mitre: "T1555.006", tactic: "Credential Access",
-      extra: req({ secretId: `arn:aws:secretsmanager:us-east-1:${ACCT}:secret:prod/billing/psp-restricted-key-Qm4v2L` }),
+      extra: req({ secretId: "prod/billing/psp-restricted-key" }),
       description: `CloudTrail GetSecretValue prod/billing/psp-restricted-key by the ${fn} function's session from ${fnS.srcIp}. The billing code that owns the role never reads this secret.` }),
     gd({
       id: "r6al11", ts: T(192), findingType: "CredentialAccess:IAMUser/AnomalousBehavior", gdSeverity: 5, title: "An API used to gain access to an AWS environment was invoked in an anomalous way.",
@@ -361,15 +371,16 @@ function secretsTeam(): TelemetryEvent[] {
   const ids = ["prod/payments/psp-api-key", "prod/payments/settlement-sftp", "prod/crm/salesforce-integration", "prod/ledger/db-master", "prod/kafka/sasl-admin", "prod/hr/payroll-export"];
   const glass = { actorType: "IAMUser" as const, actorName: "kafka-ops-breakglass", arn: `arn:aws:iam::${ACCT}:user/kafka-ops-breakglass`, srcIp: reuse, userAgent: CONSOLE };
   return withIncident([
-    ticket({ id: "r6at00", ts: T(-1200), table: "change_request", number: "CHG0063577", state: "Implement", caller: "l.ferreira@nexacorp.com", severity: "informational",
-      shortDescription: "Quarterly secret rotation: list and rotate every prod/payments secret (rotation Lambda + verification)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063577 (Implement): quarterly rotation of the prod/payments secrets." }),
+    benign(ticket({ id: "r6at00", ts: T(-1200), table: "change_request", number: "CHG0063577", state: "Implement", caller: "l.ferreira@nexacorp.com", severity: "informational",
+      shortDescription: "Quarterly secret rotation, payments", eventType: "policy_modification",
+      plan: { group: "Platform Engineering", window: [-10, 240], openedMinAgo: 4320, body: "Quarterly rotation of the prod/payments secrets. The rotation function rotates each secret; the verification function then lists the prod/payments secrets and reads them back once to confirm the new versions. Runs from the platform subnet. Back-out: restore the previous version stage of a secret that fails verification." },
+      description: "ServiceNow change CHG0063577 (Implement): quarterly rotation of the prod/payments secrets." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       id: "r6at01", ts: T(-1180), eventName: "BatchGetSecretValue", eventSource: "secretsmanager.amazonaws.com", srcIp: "10.20.4.40", userAgent: "Boto3/1.35.44 md/Botocore#1.35.44 ua/2.0 os/linux#5.10.227 exec-env/AWS_Lambda_python3.12",
       actorType: "AssumedRole", actorName: "secret-rotation-verify", sessionIssuerName: "secret-rotation-verify", arn: `arn:aws:sts::${ACCT}:assumed-role/secret-rotation-verify/rotation-run-1128`, accessKeyId: "ASIAQ2WN8KT5DEXAMPLE", readOnly: true, severity: "low",
       extra: req({ "filters.key": "name", "filters.values": "prod/payments/" }),
       description: "CloudTrail BatchGetSecretValue for the prod/payments/ secrets by the secret-rotation-verify role from inside the VPC.",
-    }), "The rotation job's verification step (CHG0063577): a role made for it, inside the VPC, limited to the prod/payments/ prefix the change names."),
+    }), "The rotation job's verification step: a role made for it, inside the VPC, limited to the prod/payments/ prefix the change names."),
 
     ct({ ...s(), id: "r6at02", ts: T(0), eventName: "ListSecrets", eventSource: "secretsmanager.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1555.006", tactic: "Credential Access",
       description: `CloudTrail ListSecrets by the SupportEngineer Identity Center session of ${person} from ${atk}, Boto3, at 01:40.` }),
@@ -425,7 +436,7 @@ function orgEscapeSolo(): TelemetryEvent[] {
       extra: req({ primaryEmail: "root-owner@acct-recovery.example" }),
       description: `CloudTrail StartPrimaryEmailUpdate (the root user's email) to root-owner@acct-recovery.example by ${user} from ${atk}.` }),
     ct({ ...a, id: "r6ao07", ts: T(8), eventName: "StopLogging", eventSource: "cloudtrail.amazonaws.com", severity: "critical", mitre: "T1685.002", tactic: "Defense Impairment",
-      extra: req({ name: `arn:aws:cloudtrail:us-east-1:${ACCT}:trail/account-local-trail` }),
+      extra: req({ name: "account-local-trail" }),
       description: `CloudTrail StopLogging on account-local-trail by ${user} from ${atk}.` }),
     gd({
       id: "r6ao08", ts: T(9), findingType: "Stealth:IAMUser/CloudTrailLoggingDisabled", gdSeverity: 2, title: "AWS CloudTrail trail account-local-trail was disabled.",
@@ -454,14 +465,14 @@ function orgEscapeTeam(): TelemetryEvent[] {
     arn: `arn:aws:sts::${member}:assumed-role/OrganizationAccountAccessRole/${person}`, accessKeyId: "ASIAN2VD8KR5QEXAMPLE", srcIp: atk, userAgent: BOTO, accountId: member, person };
   const orgAdmin = "AWSReservedSSO_OrgAdmin_3f8d1a26c07e9b54";
   return withIncident([
-    ticket({ id: "r6aq00", ts: T(-2000), table: "change_request", number: "CHG0063699", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
+    benign(ticket({ id: "r6aq00", ts: T(-2000), table: "change_request", number: "CHG0063699", state: "Closed Complete", caller: "l.ferreira@nexacorp.com", severity: "informational",
       shortDescription: "Move sandbox account 418772153620 to the Sandbox OU (SCP set changes)", eventType: "policy_modification",
-      description: "ServiceNow change CHG0063699 (Closed Complete): sandbox account moved between organizational units." }),
+      description: "ServiceNow change CHG0063699 (Closed Complete): sandbox account moved between organizational units." }), "The change request itself: raised and approved before the work it describes."),
     benign(ct({
       ...sso(orgAdmin, "l.ferreira@nexacorp.com", "ASIAG7KW2PN4DEXAMPLE", req({ accountId: "418772153620", sourceParentId: "ou-k2p9-7hd4w1qz", destinationParentId: "ou-k2p9-sandbox9x" })),
       id: "r6aq01", ts: T(-1990), eventName: "MoveAccount", eventSource: "organizations.amazonaws.com", srcIp: OFFICE, userAgent: CONSOLE, severity: "low",
       description: "CloudTrail MoveAccount 418772153620 to the Sandbox OU by an OrgAdmin Identity Center session from the office console.",
-    }), "The approved move of the sandbox account (CHG0063699), from the office console, by the organization administrator the change names."),
+    }), "The approved move of the sandbox account, from the office console, by the organization administrator the change names."),
 
     ct({ ...s(req({ filter: "SERVICE_CONTROL_POLICY" })), id: "r6aq02", ts: T(0), eventName: "ListPolicies", eventSource: "organizations.amazonaws.com", readOnly: true, severity: "medium", mitre: "T1580", tactic: "Discovery",
       description: `CloudTrail ListPolicies (service control policies) by the OrgBilling Identity Center session of ${person} from ${atk}, Boto3, at 04:20.` }),
@@ -583,25 +594,28 @@ function sesTeam(): TelemetryEvent[] {
   ], "inc:r6:aws-ses-team");
 }
 
+/** The outside callers of this round: the intruders' addresses (192.0.2.101 to 192.0.2.117). The office egress is the company's own. */
+const outsidePlaced = (events: TelemetryEvent[]) => placeOutsideCallers(events, ip => /^192\.0\.2\.1(0[1-9]|1[0-7])$/.test(ip));
+
 export const CLOUD_R6_AWS_STORIES: AiStoryDef[] = [
   { id: "cloud-aws-sso-device-code-analyst", title: "Identity Center Session Opened from the Office, Then Used from Another Address to Read S3",
-    complexity: "core", family: "cloud-aws-sso-device-code", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", ssoDeviceCodeSolo()) },
+    complexity: "core", family: "cloud-aws-sso-device-code", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(ssoDeviceCodeSolo())) },
   { id: "cloud-aws-sso-device-code-admin", title: "Administrator Identity Center Session Creates a Role an Outside Account Assumes",
-    complexity: "advanced", family: "cloud-aws-sso-device-code", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", ssoDeviceCodeTeam()) },
+    complexity: "advanced", family: "cloud-aws-sso-device-code", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(ssoDeviceCodeTeam())) },
   { id: "cloud-aws-lambda-url-new-function", title: "Build Key Creates a Lambda Function with a Public URL, Then the Function Reads Secrets",
-    complexity: "core", family: "cloud-aws-lambda-url-backdoor", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", lambdaUrlSolo()) },
+    complexity: "core", family: "cloud-aws-lambda-url-backdoor", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(lambdaUrlSolo())) },
   { id: "cloud-aws-lambda-url-changed-function", title: "Queue Consumer Function Gets New Code, an Outside Layer and a Public URL, Then Creates a User",
-    complexity: "advanced", family: "cloud-aws-lambda-url-backdoor", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", lambdaUrlTeam()) },
+    complexity: "advanced", family: "cloud-aws-lambda-url-backdoor", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(lambdaUrlTeam())) },
   { id: "cloud-aws-secrets-instance-role", title: "Instance Role Credentials Used Outside AWS Read Secrets and Parameters, Then a Stored Key Appears",
-    complexity: "core", family: "cloud-aws-secrets-harvest", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", secretsSolo()) },
+    complexity: "core", family: "cloud-aws-secrets-harvest", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(secretsSolo())) },
   { id: "cloud-aws-secrets-batch-night", title: "Night-Time BatchGetSecretValue Across Production, Then a Break-Glass User Signs In",
-    complexity: "advanced", family: "cloud-aws-secrets-harvest", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", secretsTeam()) },
+    complexity: "advanced", family: "cloud-aws-secrets-harvest", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(secretsTeam())) },
   { id: "cloud-aws-org-escape-legacy-key", title: "Legacy Administrator Key Changes Account Contacts, Stops a Trail and Calls LeaveOrganization",
-    complexity: "core", family: "cloud-aws-org-escape", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", orgEscapeSolo()) },
+    complexity: "core", family: "cloud-aws-org-escape", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(orgEscapeSolo())) },
   { id: "cloud-aws-org-escape-scp-detach", title: "Service Control Policy Detached from a Member Account, Which Then Leaves the Organization",
-    complexity: "advanced", family: "cloud-aws-org-escape", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", orgEscapeTeam()) },
+    complexity: "advanced", family: "cloud-aws-org-escape", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(orgEscapeTeam())) },
   { id: "cloud-aws-ses-newsletter-key", title: "Newsletter Key Probes SES in Three Regions and Requests Production Sending",
-    complexity: "foundation", family: "cloud-aws-ses-abuse", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", sesSolo()) },
+    complexity: "foundation", family: "cloud-aws-ses-abuse", mode: "solo", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(sesSolo())) },
   { id: "cloud-aws-ses-smtp-credentials", title: "SMTP Credentials Created from a Marketing Session While SES Is Enabled in an Unused Region",
-    complexity: "advanced", family: "cloud-aws-ses-abuse", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", sesTeam()) },
+    complexity: "advanced", family: "cloud-aws-ses-abuse", mode: "team", companies: AWS_SHOPS, events: authoredFor("rocketstack", outsidePlaced(sesTeam())) },
 ];

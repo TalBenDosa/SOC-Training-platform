@@ -51,6 +51,21 @@ function safe(line: string, plain: string): string {
 const shortUser = (u: string) => u.split("\\").pop()!.split("@")[0];
 
 /**
+ * The caller of a CloudTrail record whose userIdentity has no userName: an assumed role is "role (session)",
+ * a call an AWS service makes is the service ("ec2.amazonaws.com"), the account root is "Root".
+ */
+function awsCaller(raw: Record<string, unknown> | undefined): string {
+  const type = rawStr(raw, "aws.cloudtrail.userIdentity.type", "aws.cloudtrail.user_identity.type");
+  if (!type) return "";
+  if (type === "AWSService") return rawStr(raw, "aws.cloudtrail.userIdentity.invokedBy");
+  if (type === "Root") return "Root";
+  if (type !== "AssumedRole") return "";
+  const m = /:assumed-role\/(.+)\/([^/]+)$/.exec(rawStr(raw, "aws.cloudtrail.userIdentity.arn", "aws.cloudtrail.user_identity.arn"));
+  if (m) return `${m[1].split("/").pop()} (${m[2]})`;
+  return rawStr(raw, "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.userName", "aws.cloudtrail.user_identity.session_issuer.user_name");
+}
+
+/**
  * An Azure API Management gateway row (ApiManagementGatewayLogs): the operation the gateway proxied
  * for which subscription, and its status. A Content Safety Prompt Shields call (text:shieldPrompt) is
  * read from the logged backend response: each analysis and its attackDetected value, as the service
@@ -216,12 +231,15 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
     "azure.activitylogs.identity.claims_initiated_by_user.name", "azure.caller", "okta.actor.alternateId", "github.actor");
   // The account a host or app log names (auditd / sshd / sudo user, an AI gateway's end user).
   const rawUser = rawStr(event.raw, "sudo.user", "sshd.user", "user.name", "gateway.user_id");
+  // A CloudTrail caller that is not an IAM user: the role and its session, or the AWS service that made the call.
+  const awsWho = awsCaller(event.raw);
   const who  = email ? email.split("@")[0]
                : event.process?.user ? event.process.user.split("\\").pop()!
+               : awsWho ? awsWho
                : cloudActor ? cloudActor.split("/").pop()!.split("@")[0]
                : rawUser ? shortUser(rawUser)
                : event.hostname ?? event.src_ip ?? "System";
-  const namedActor = !!(email || event.process?.user || cloudActor || rawUser);
+  const namedActor = !!(email || event.process?.user || awsWho || cloudActor || rawUser);
   const fileName = event.file?.name || baseName(event.file?.path)
     || baseName(rawStr(event.raw, "file.name", "crowdstrike.FileName", "data.office365.SourceFileName", "file.path"));
   const op = operationOf(event);
@@ -339,7 +357,8 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
       return `${who} changed a role assignment${role ? ` (${role})` : op ? ` (${op})` : ""}`;
     }
     case "cloud_role_change":
-      return `${who} changed a cloud role`;
+      // The record names the call (AttachUserPolicy, CreateAccessKey, CreateLoginProfile ...): most of them touch no role.
+      return op ? `${who} called ${op}` : `${who} changed a cloud role`;
     case "av_detection":
     case "av_quarantine":
     case "av_blocked":

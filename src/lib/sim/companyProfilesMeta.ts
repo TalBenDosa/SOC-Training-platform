@@ -289,7 +289,9 @@ export const COMPANY_ASSETS: Record<string, CompanyAssets> = {
     dc: "prod-srv-01", fileServer: "SRV-PROD-001",
     seats: {
       developer: [{ user: "t.levy", host: "WS-ENG-3301" }, { user: "m.nguyen", host: "LAP-DEV-12" }, { user: "t.niv", host: "LAP-DEV-07" }],
-      it: [{ user: "j.lee", host: "LAP-003" }],
+      // j.lee's own MacBook. LAP-003 is s.amir's in the company's own endpoint rows (QA 2026-11-30: a story at the
+      // IT seat put j.lee on it while the EDR rows of the same shift showed s.amir there).
+      it: [{ user: "j.lee", host: "LAP-015" }],
     },
     serverPrefix: "SRV-PROD",
     office: { ip: "198.51.100.220", country: "Israel", city: "Tel Aviv" },
@@ -299,7 +301,7 @@ export const COMPANY_ASSETS: Record<string, CompanyAssets> = {
     // production. The Windows desks are the three engineering workstations that build and test the
     // Windows desktop client.
     hostOs: {
-      "LAP-007": "mac", "LAP-012": "mac", "LAP-003": "mac", "macbook-ops-03": "mac",
+      "LAP-007": "mac", "LAP-012": "mac", "LAP-003": "mac", "LAP-015": "mac", "macbook-ops-03": "mac",
       "LAP-DEV-12": "linux", "LAP-DEV-07": "linux",
       "WS-ENG-3301": "windows", "WS-ENG-3302": "windows", "WS-ENG-3303": "windows",
       "SRV-PROD-001": "linux", "prod-srv-01": "linux",

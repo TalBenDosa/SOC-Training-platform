@@ -243,12 +243,14 @@ export function buildDecoy(c: DecoyCtx, seen: { decoys: Record<string, number>; 
     if (d.server) {
       host = [a.fileServer, ...a.hosts.filter(isServer)].find(h => h !== a.dc && !c.usedHosts.has(h));
     } else {
-      const people = a.roster.filter(r => !c.usedUsers.has(`${r.name}@${a.domain}`));
+      // One person, one desk: somebody whose own machine is already in this shift is not sat at a colleague's.
+      const seatOf = (name: string) => Object.values(a.seats ?? {}).flat().find(s => s.user === name)?.host;
+      const people = a.roster.filter(r => !c.usedUsers.has(`${r.name}@${a.domain}`) && !c.usedHosts.has(seatOf(r.name) ?? ""));
       const p = people.find(r => d.person!.test(r.title ?? "")) ?? (force ? people[0] : undefined);
       if (!p) continue;
       user = `${p.name}@${a.domain}`;
-      const seat = Object.values(a.seats ?? {}).flat().find(s => s.user === p.name)?.host;
-      host = seat && !c.usedHosts.has(seat) ? seat : a.hosts.find(h => !isServer(h) && h !== a.dc && h !== a.fileServer && !c.usedHosts.has(h));
+      const seat = seatOf(p.name);
+      host = seat ?? a.hosts.find(h => !isServer(h) && h !== a.dc && h !== a.fileServer && !c.usedHosts.has(h));
     }
     if (!host) continue;
     const dest = d.dest(c);
