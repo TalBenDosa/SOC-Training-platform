@@ -269,7 +269,12 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
       }
       return render(ev, ctx, f, { eventType: "user.session.start", result: "FAILURE", reason: signinFailReason(f.failure), actor: me(), target: null, preSession: true,
         legacy: "core.user_auth.login_failed", requestUri: uaOf(ev).scripted ? "/api/v1/authn" : "/idp/idx/identify",
-        debug: { threatSuspected: f.threatSuspected ? "true" : "false" } });
+        // A rejected password is written by the same sign-in request as an accepted one: the browser's device
+        // hashes are on it (Splunk attack_data okta_multiple_users_from_ip: deviceFingerprint + dtHash on every
+        // FAILURE / INVALID_CREDENTIALS row), and for a named account so is the risk and behaviour evaluation
+        // ("Okta assigns a risk level to each sign-in attempt", help.okta.com security_risk_scoring). An attempt
+        // on a login the org does not know has no profile to evaluate against: ThreatInsight's verdict only.
+        debug: f.email ? { ...riskDebug(ev, ctx, f, true), ...deviceHashes(ctx, f, ev) } : { threatSuspected: f.threatSuspected ? "true" : "false", ...deviceHashes(ctx, f, ev) } });
     }
     case "mfa": {
       const method = f.mfaMethod ?? "push";

@@ -177,6 +177,8 @@ Shared values for the storyline (2026-09-30, UTC):
 ```
 *Spray pattern: one `client.ipAddress` / `securityContext.asNumber`, dozens of different `actor.alternateId` values, `INVALID_CREDENTIALS`, a non-browser `rawUserAgent`, `threatSuspected: "true"`. `externalSessionId: "unknown"` because no session exists yet (pre-session value — UNVERIFIED but commonly observed).*
 
+*What a failed sign-in's `debugData` holds beyond this minimal sample (checked 2026-11-30): the real FAILURE / INVALID_CREDENTIALS rows of Splunk's `okta_multiple_users_from_ip` dataset (https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1110.003/okta_multiple_users_from_ip) all carry `deviceFingerprint` and `dtHash` (with `authnRequestId`, `oktaUserAgentExtended`, `requestId`, `requestUri`, `threatSuspected`, `url`), and a Panther fixture taken from a real VERIFICATION_ERROR row carries `dtHash` and `loginResult` (https://github.com/panther-labs/panther-analysis/blob/main/rules/okta_rules/okta_potentially_stolen_session.yml). Okta states that it "assigns a risk level to each sign-in attempt" and that the result is added to DebugContext / DebugData (https://help.okta.com/en-us/content/topics/security/security_risk_scoring.htm). The native module therefore writes the device hashes on every failed sign-in, and `risk` / `behaviors` on a failed sign-in for a named account under the same conditions as on a successful one. No raw FAILURE sample that carries `risk` or `behaviors` was found: their presence on a failed row rests on Okta's statement, not on a sample (UNVERIFIED in a raw record).*
+
 ### 4.2 `security.threat.detected` — ThreatInsight flags the spray source (log-only mode)
 
 ```json

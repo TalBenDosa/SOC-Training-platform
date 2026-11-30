@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { source, kindOf } from "./okta";
 import { standardChecks } from "../testing/standardChecks";
+import { makeCtx } from "../ctx";
+import { oktaAuthFailure, oktaSignIn } from "@/lib/sim/emitters/okta";
 
 // Okta is SaaS: a corporate user's private address never reaches it - the record carries the
 // company egress (and client.zone "Corporate HQ") instead, so a private src_ip is not evidence here.
@@ -35,5 +37,39 @@ describe("okta - native System Log LogEvent", () => {
       if (!uc.threshold && !["okta.admin_privilege_granted", "okta.admin_group_membership"].includes(id)) expect(h.attack, id).toBeGreaterThan(0);
       if (h.severity === "high" || h.severity === "critical") expect(h.noise, id).toBeLessThanOrEqual(Math.max(1, Math.floor(rep.noiseCount * 0.02)));
     }
+  });
+});
+
+// A rejected password and an accepted one are written by the same sign-in request: the failed row is not a
+// thinner record (Splunk attack_data okta_multiple_users_from_ip: deviceFingerprint and dtHash on every
+// FAILURE / INVALID_CREDENTIALS row; help.okta.com security_risk_scoring: a risk level for each sign-in attempt).
+describe("okta - a failed sign-in carries what a successful one does", () => {
+  const ctx = makeCtx("rocketstack");
+  const base = { companyId: "rocketstack", ts: "2026-11-09T02:14:07.000Z", user: "m.ben-david@rocketstack.io", srcIp: "203.0.113.81", geo: { country: "IS", city: "Reykjavik" } };
+  const debugOf = (ev: Parameters<typeof source.fromTelemetry>[0]) => (source.fromTelemetry(ev, ctx)!.record.debugContext as { debugData: Record<string, string> }).debugData;
+
+  it("the same debugData keys on FAILURE and on SUCCESS for one account from one address", () => {
+    const fail = debugOf(oktaAuthFailure({ ...base, id: "t_fail" })), ok = debugOf(oktaSignIn({ ...base, id: "t_ok" }));
+    expect(Object.keys(fail).sort()).toEqual(Object.keys(ok).sort());
+    for (const k of ["behaviors", "deviceFingerprint", "dtHash", "risk", "threatSuspected"]) expect(fail[k], k).toBeTruthy();
+    expect(fail.deviceFingerprint).toMatch(/^[0-9a-f]{32}$/);
+    expect(fail.dtHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(fail.risk).toMatch(/^{(reasons=[A-Za-z, ]+, )?level=(LOW|MEDIUM|HIGH)}$/);
+    // One browser on one account: the failed attempts and the sign-in that follows them are one device.
+    expect(fail.dtHash).toBe(ok.dtHash);
+    expect(fail.deviceFingerprint).toBe(ok.deviceFingerprint);
+    for (const v of Object.values(fail)) expect(typeof v).toBe("string");
+  });
+
+  it("an attempt on a login the org does not know has no risk or behaviour evaluation", () => {
+    const named = oktaAuthFailure({ ...base, id: "t_unknown" });
+    // The same request with no account behind it: no user on the event and no actor in its authored record.
+    const ev = { ...named, user_email: undefined, user: undefined, raw: Object.fromEntries(Object.entries(named.raw ?? {}).filter(([k]) => !/actor|user.(email|name)|user_email/i.test(k))) };
+    const rec = source.fromTelemetry(ev, ctx)!;
+    expect((rec.record.actor as { alternateId: string }).alternateId).toBe("unknown");
+    const d = (rec.record.debugContext as { debugData: Record<string, string> }).debugData;
+    expect(d.behaviors).toBeUndefined();
+    expect(d.risk).toBeUndefined();
+    expect(d.threatSuspected).toBeDefined();
   });
 });
