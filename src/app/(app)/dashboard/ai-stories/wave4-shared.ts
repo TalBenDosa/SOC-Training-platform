@@ -40,6 +40,63 @@ export function benign(e: TelemetryEvent, why: string): TelemetryEvent {
   return { ...e, ...(e.is_detection ? {} : { is_baseline: true }), expected_verdict: "fp", fp_explanation: why };
 }
 
+/**
+ * The operation a raw record is about, per product: the call a cloud audit record names, the verb and resource of a
+ * Kubernetes audit event. Undefined for a row with no operation of its own (a sign-in, an endpoint event, a ticket).
+ */
+export function operationOf(e: TelemetryEvent): string | undefined {
+  const r = (e.raw ?? {}) as Record<string, unknown>;
+  const s = (k: string) => (typeof r[k] === "string" && r[k] ? String(r[k]) : undefined);
+  const k8s = s("kubernetes.audit.verb");
+  if (k8s) return [k8s, s("kubernetes.audit.objectRef.resource"), s("kubernetes.audit.objectRef.subresource")].filter(Boolean).join(" ");
+  return s("aws.cloudtrail.eventName") ?? s("gcp.audit.method_name") ?? s("azure.activitylogs.operationName") ?? s("azure.open_ai.operation_name")
+    ?? s("OperationName") ?? s("operationName");
+}
+
+/**
+ * The level of the everyday data-plane calls the companies' ordinary traffic also shows (benignCloud.ts and the pools
+ * write the same): a read, a listing or a model call is logged at one level whoever makes it.
+ */
+const ORDINARY_LEVEL: Record<string, Severity> = {
+  "storage.objects.get": "informational", "storage.objects.list": "informational", "storage.objects.create": "informational", "storage.buckets.list": "informational",
+  "google.iam.admin.v1.ListServiceAccounts": "informational",
+  GetBlob: "informational", ListBlobs: "informational", PutBlob: "informational", ListContainers: "informational", SecretGet: "low", ChatCompletions_Create: "informational",
+  "list pods": "informational", "get pods": "informational",
+};
+
+/**
+ * One call, one level, whoever makes it (QA 2026-11-30: a trainee sorted a feed by the severity of one operation, the
+ * look-alike informational and the attack row medium). Where a story has an operation on both sides, every row of
+ * that operation shows the level of its look-alike rows: what the row means is in who called, from where and what
+ * followed, never in the badge. An everyday call the feed's ordinary rows show too (ORDINARY_LEVEL) has their level.
+ * Alert rows keep the product's own severity, and any other operation the story shows on one side only keeps what its
+ * author wrote.
+ */
+export function sameSeverityPerOperation(events: TelemetryEvent[]): TelemetryEvent[] {
+  const RANK: Severity[] = ["informational", "low", "medium", "high", "critical"];
+  const keyOf = (e: TelemetryEvent) => { const op = e.is_detection ? undefined : operationOf(e); return op ? `${e.vendor}|${op}` : undefined; };
+  const benignLevels = new Map<string, Severity[]>(), attacked = new Set<string>();
+  for (const e of events) {
+    const k = keyOf(e);
+    if (!k) continue;
+    if (e.expected_verdict === "fp" || e.is_baseline) { if (e.severity) benignLevels.set(k, [...(benignLevels.get(k) ?? []), e.severity]); }
+    else attacked.add(k);
+  }
+  const level = new Map<string, Severity>();
+  for (const [k, levels] of benignLevels) {
+    if (!attacked.has(k)) continue;
+    const count = (s: Severity) => levels.filter(x => x === s).length;
+    level.set(k, [...new Set(levels)].sort((a, b) => count(b) - count(a) || RANK.indexOf(a) - RANK.indexOf(b))[0]);
+  }
+  for (const e of events) {
+    const k = keyOf(e);
+    if (!k) continue;
+    const ordinary = ORDINARY_LEVEL[k.slice(k.indexOf("|") + 1)];
+    if (ordinary) e.severity = ordinary; else if (level.has(k)) e.severity = level.get(k)!;
+  }
+  return events;
+}
+
 export function withIncident(events: TelemetryEvent[], incident: string): TelemetryEvent[] {
   for (const e of events) e.incident_id = incident;
   return events;
