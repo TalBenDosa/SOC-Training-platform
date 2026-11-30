@@ -17,14 +17,25 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SoloDifficulty } from "./soloShift";
 
-let processKey: Buffer | null = null;
+/**
+ * The fallback key lives on globalThis: route handlers can be loaded as separate module instances (Next dev
+ * compiles each route on its own), and a module-level key would make a token minted by /shift fail in /rows.
+ * Production must set DASHBOARD_SHIFT_SECRET or SUPABASE_SERVICE_ROLE_KEY: separate serverless instances never
+ * share a random key, so without one every guest training would break after its first request.
+ */
+const KEY_SLOT = Symbol.for("hts.dashboardShiftKey");
+type KeyHolder = { [KEY_SLOT]?: Buffer };
 
 export function shiftSecret(): Buffer {
   const env = process.env.DASHBOARD_SHIFT_SECRET;
   if (env && env.length >= 16) return Buffer.from(env, "utf8");
   const sr = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (sr) return createHmac("sha256", sr).update("hts:dashboard-shift:v1").digest();
-  return (processKey ??= randomBytes(32));
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("DASHBOARD_SHIFT_SECRET (or SUPABASE_SERVICE_ROLE_KEY) must be set in production");
+  }
+  const g = globalThis as KeyHolder;
+  return (g[KEY_SLOT] ??= randomBytes(32));
 }
 
 /** HMAC-SHA256 of a label under the shift secret, as hex. */
