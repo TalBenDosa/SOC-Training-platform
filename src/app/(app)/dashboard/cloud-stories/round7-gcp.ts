@@ -131,7 +131,7 @@ function oauthAppCloudPlatformScope(): TelemetryEvent[] {
   const T = at("2026-11-27T12:25:00Z");
   const user = "r.cohen@rocketstack.io", other = "d.shapira@rocketstack.io";
   const appIp = "203.0.113.45";
-  const mobile = "198.51.100.62";     // the user's own mobile-network address, where the consent was given
+  const mobile = "198.51.100.68";     // the user's own mobile-network address, where the consent was given
   const client = "784120559132-k3v9t0q7m2x8c5b1n6h4j0w2e7r9y3ua.apps.googleusercontent.com";
   const approved = "401877236915-p6d2f8g1s4a9z3x7c0v5b2n8m1q4w6et.apps.googleusercontent.com";
   const SCOPE = "https://www.googleapis.com/auth/";
