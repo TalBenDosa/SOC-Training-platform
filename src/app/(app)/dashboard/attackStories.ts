@@ -165,6 +165,12 @@ export interface AttackStory {
   /** The authored office egress: it and its place become the company's own, so a cloud record and the EDR's external address agree. */
   officeEgress?: string;
   /**
+   * A host name of an AWS regional endpoint that a row of another product names (a firewall's URL record of
+   * sts.us-east-1.amazonaws.com) is written for us-east-1 and becomes the endpoint of the company's home Region,
+   * the Region its CloudTrail records of the same call carry.
+   */
+  awsHomeRegionHosts?: boolean;
+  /**
    * Variants of one parametric template (a different app, entry point, pretext and look-alike for the same attack):
    * the picker draws the family first, then one variant, so a template with three variants is dealt as often as a
    * single story, and a variant counts as "seen" once any of its family was.
@@ -969,6 +975,7 @@ const aiStory = (d: AiStoryDef): AttackStory => ({
   ...(d.seat ? { seat: d.seat } : {}),
   ...(d.ownServers ? { ownServers: true } : {}),
   ...(d.officeEgress ? { officeEgress: d.officeEgress } : {}),
+  ...(d.awsHomeRegionHosts ? { awsHomeRegionHosts: true } : {}),
 });
 const AI_STORIES: AttackStory[] = [
   ...AI_FOUNDATION_STORIES.map(aiStory),
@@ -1738,6 +1745,8 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // A look-alike domain must impersonate the company actually under attack.
   if (companyId && COMPANY_ASSETS[companyId]) {
     pairs.push(...otherTenantPairs(companyId), [AUTHORED_AWS_ACCOUNT, makeCtx(companyId).tenant.awsAccountId]);
+    const homeRegion = s.awsHomeRegionHosts ? makeCtx(companyId).tenant.awsRegion : undefined;
+    if (homeRegion && homeRegion !== "us-east-1") pairs.push([".us-east-1.amazonaws.com", `.${homeRegion}.amazonaws.com`]);
     // A person from another company's roster (a second identity in a story written for that
     // company) becomes a person of this company: only the victim swap above used to rename anyone.
     const own = new Set(COMPANY_ASSETS[companyId].roster.map(r => r.name));

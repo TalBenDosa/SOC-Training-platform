@@ -48,6 +48,8 @@ export interface AiStoryDef {
   ownServers?: boolean;
   /** The authored office egress, re-homed per company (AttackStory.officeEgress). */
   officeEgress?: string;
+  /** Host names of AWS regional endpoints on rows of other products follow the company's home Region (AttackStory.awsHomeRegionHosts). */
+  awsHomeRegionHosts?: boolean;
   events: TelemetryEvent[];
 }
 
