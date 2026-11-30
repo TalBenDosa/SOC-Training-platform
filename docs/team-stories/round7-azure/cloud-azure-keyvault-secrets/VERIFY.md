@@ -86,3 +86,9 @@ documentation; either would be defensible.
   story's own, two of them benign). A trainee who filters on the source finds the story. Background noise for
   this source belongs in the shared benign pools, which this batch did not touch.
 - The team feed shows neutral one-line descriptions; the authored descriptions are in the answer key only.
+
+## Tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+Result for this family's Team Training variant: no open finding on any company it lists (seed `tells-<story id>`). What the check compares and what it cannot see is in its file header. The two things it cannot see were read on the built timelines: no look-alike's explanation cites a ticket in the form the engine turns into a second ticket, and each of the story's ticket rows appears once.

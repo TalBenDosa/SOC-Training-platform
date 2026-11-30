@@ -131,7 +131,9 @@
       "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage",
       "publisher": "Microsoft Learn",
       "used_for": "role definition ids of Storage Blob Data Reader and Storage Blob Data Contributor, and their data actions"
-    }
+    },
+    {"id":"S19","title":"AADServicePrincipalSignInLogs table reference","url":"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs","publisher":"Microsoft Learn","used_for":"columns of a service principal sign-in: ServicePrincipalName, ServicePrincipalCredentialKeyId, ClientCredentialType, IPAddress; no user columns"},
+    {"id":"S20","title":"Microsoft Sentinel security alert schema reference","url":"https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema","publisher":"Microsoft Learn","used_for":"SecurityAlert columns: Description, Entities, Tactics, Techniques"}
   ],
   "rows": [
     {
@@ -555,7 +557,8 @@
         "Tactics",
         "Techniques"
       ]
-    }
+    },
+    {"event_id":"r7azrb01a","step":"look-alike: the backup application's nightly sign-in","source":"entra","operation":"Sign-in activity (ServicePrincipalSignInLogs)","doc":"S19","locator":"ServicePrincipalName, ServicePrincipalCredentialKeyId, ClientCredentialType, IPAddress, ResourceDisplayName","fields_checked":["servicePrincipalName","servicePrincipalCredentialKeyId","clientCredentialType","ipAddress","resourceDisplayName"]}
   ],
   "mitre": [
     {
@@ -865,5 +868,6 @@
       "why": "built from the documented scope form /subscriptions/{id}/providers/Microsoft.Authorization/roleAssignments/{id}",
       "handled": "kept"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

@@ -110,7 +110,9 @@
       "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
       "publisher": "Microsoft Learn",
       "used_for": "servicePrincipalId, servicePrincipalCredentialKeyId, clientCredentialType, signInEventTypes"
-    }
+    },
+    {"id":"S16","title":"Microsoft Sentinel security alert schema reference","url":"https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema","publisher":"Microsoft Learn","used_for":"SecurityAlert columns: Description, Entities, Tactics, Techniques"},
+    {"id":"S17","title":"AADServicePrincipalSignInLogs table reference","url":"https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs","publisher":"Microsoft Learn","used_for":"columns of a service principal sign-in: ServicePrincipalName, ServicePrincipalCredentialKeyId, ClientCredentialType, IPAddress; no user columns"}
   ],
   "rows": [
     {
@@ -699,5 +701,6 @@
       "why": "taken from the repo's existing round 6 rows, not fetched this run",
       "handled": "kept, on a benign context row"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

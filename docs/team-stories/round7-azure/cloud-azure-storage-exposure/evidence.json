@@ -110,7 +110,8 @@
       "url": "https://attack.mitre.org/techniques/T1078/004/",
       "publisher": "MITRE ATT&CK",
       "used_for": "sign-ins with a compromised user or service principal"
-    }
+    },
+    {"id":"S16","title":"Microsoft Sentinel security alert schema reference","url":"https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema","publisher":"Microsoft Learn","used_for":"SecurityAlert columns: Description, Entities, Tactics, Techniques"}
   ],
   "rows": [
     {
@@ -901,5 +902,6 @@
       "why": "no technique fits the row precisely",
       "handled": "left untagged"
     }
-  ]
+  ],
+  "tell_check": {"date":"2026-11-30","classification":"docs/team-stories/_qa/round7-tells.md","result":"no open finding"}
 }

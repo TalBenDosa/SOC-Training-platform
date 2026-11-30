@@ -110,3 +110,13 @@ Pivots: the identity's object id (sign-ins, Key Vault claim, `RequesterObjectId`
 rows, `associatedResourceId`, and the private caller address of the Key Vault rows).
 
 The twin shares no person, no outside address and no resource with the team variant.
+
+## Changes after the tell check (2026-11-30)
+
+The tell check (`src/lib/qa/teamStoryTells.ts`) was run on this family's Team Training variant on 2026-11-30. Classification of every finding: `docs/team-stories/_qa/round7-tells.md`.
+
+- New look-alikes `r7azmi00` and `r7azmi00s`: the IIS worker process itself (w3wp.exe, process 5128, the parent of the two curl.exe processes) connects to the instance metadata endpoint, and the managed identity signs in to Azure Storage. This is how the application normally gets its token: the Azure SDK asks from inside the worker process, and no other program is started.
+- New look-alikes `r7azmi02a` and `r7azmi02b`: the application's own vault token and its read of claims-db-connection from the VM's private address with the Azure SDK for .NET (the benign twin of the outside reads `r7azmi07` to `r7azmi09`).
+- One call, one level: `SecretGet` low, `GetBlob`, `ListBlobs` and `ListContainers` informational.
+- The Sentinel alert is about the virtual machine and names no account: allowed in the check as the product's own behaviour (entities follow the rule's mapping).
+- Team variant rows: 17 before, 21 now.

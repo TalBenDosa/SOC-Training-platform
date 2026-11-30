@@ -13,6 +13,7 @@ import { NOT_SENTINEL, stackForConsole } from "@/lib/team/investigationConsole";
 import { DEFAULT_ENV, envAllowsStory } from "@/lib/team/environment";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { CLOUD_ROUND7_AZURE } from "./round7-azure";
+import { expectNoAuthoredTells } from "./round7-shared.testkit";
 
 const XDR = stackForConsole({}, "sentinel");
 const FAMILIES = [...new Set(CLOUD_ROUND7_AZURE.map(s => s.family!))];
@@ -109,6 +110,8 @@ describe("Cloud round 7: Azure families", () => {
       }
     }
   });
+
+  it("one severity per operation on both sides, and no raw audit record of a team story is a detection", () => expectNoAuthoredTells(CLOUD_ROUND7_AZURE));
 
   it("an alert or a ticket about the activity comes after the rows it describes", () => {
     for (const s of CLOUD_ROUND7_AZURE) {
