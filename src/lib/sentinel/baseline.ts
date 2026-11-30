@@ -426,13 +426,17 @@ const JOIN_ONE_IN = 12;
 /** The registration client of a current Windows 11 build (Elastic's Entra device registration rules: a native join reads Dsreg/*). */
 const DSREG_AGENT = "Dsreg/10.0 (Windows 10.0.22631.4317)";
 
-/** The people whose laptop joined the directory this week: drawn from the inventory alone, so a poll never moves them. */
+/**
+ * The people whose laptop joined the directory this week: drawn from the inventory alone, so a poll never moves them.
+ * The laptop is the person's own desk as the company's rows give it (Person.desk), not where the feed has shown them so
+ * far: early in a shift the feed may not have shown them yet, and a desk outside the inventory is no inventory laptop.
+ */
 function deviceJoiners(s: Session, dir: Directory): { p: Person; host: Host }[] {
   if (s.eff.idp === "okta") return [];
   const eligible: { p: Person; host: Host }[] = [];
   for (const upn of dir.roster ?? []) {
     const p = dir.people.get(upn);
-    const host = p ? dir.hosts.get(p.host.toLowerCase().split(".")[0]) : undefined;
+    const host = p?.desk ? dir.hosts.get(p.desk.toLowerCase().split(".")[0]) : undefined;
     if (p && host && !p.service && !p.noHistory && host.os === "Windows" && !host.server) eligible.push({ p, host });
   }
   eligible.sort((a, b) => fnv(`${s.companyId}|device-join|${a.p.upn}`) - fnv(`${s.companyId}|device-join|${b.p.upn}`));

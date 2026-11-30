@@ -11,6 +11,7 @@ import { nameFromLogin } from "@/lib/logs/native/sources/_identity-common";
 import { accountSid, hostIpFor } from "@/lib/logs/native/sources/_proc-identity";
 import type { NativeCtx } from "@/lib/logs/native/types";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
+import { POOL_DESKS } from "@/lib/sim/poolDesks";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { deptOf, tenantRoster, type Dept, type Tenant } from "@/lib/team/tenant";
 import { isServerHost } from "@/lib/edr/hostBaseline";
@@ -29,8 +30,13 @@ export interface Person {
   department: string;
   /** Automation account: no person behind it. */
   service: boolean;
-  /** Usual workstation: where the feed puts them, else assigned from the inventory. */
+  /** Usual workstation: where the feed puts them, else their desk, else assigned from the inventory. */
   host: string;
+  /**
+   * The inventory machine the company's own rows give this person (poolDesks.ts), whatever the feed has shown so far:
+   * a poll never moves it. Absent for a person the company's rows seat at no machine of the inventory.
+   */
+  desk?: string;
   /** No baseline history: the account does not exist before the session (created in it, or never resolved). */
   noHistory: boolean;
 }
@@ -102,10 +108,12 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 /** The inventory the session starts from: the company's, or, in a named organization, its own people. */
 function seedDirectory(companyId: string, ctx: NativeCtx, identity?: NativeIdentity) {
   const a = COMPANY_ASSETS[companyId];
-  if (!a) return { people: [] as { upn: string; title: string; display?: string; service: boolean }[], hosts: [] as string[] };
+  if (!a) return { people: [] as { upn: string; title: string; display?: string; service: boolean; desk?: string }[], hosts: [] as string[] };
   const hosts = [...new Set([...a.hosts, a.dc, a.fileServer])];
+  // A person's desk counts only when it is a machine of the inventory.
+  const deskOf = (name: string) => { const d = POOL_DESKS[companyId]?.[name]; return d && hosts.includes(d) ? d : undefined; };
   const svc = a.serviceAccounts.map(s => ({ upn: `${s}@${ctx.domain}`.toLowerCase(), title: "Service Account", service: true }));
-  if (!identity) return { people: [...a.roster.map(r => ({ upn: `${r.name}@${ctx.domain}`.toLowerCase(), title: r.title, service: false })), ...svc], hosts };
+  if (!identity) return { people: [...a.roster.map(r => ({ upn: `${r.name}@${ctx.domain}`.toLowerCase(), title: r.title, service: false, desk: deskOf(r.name) })), ...svc], hosts };
   // A named organization never shows the template's people or host codes.
   const stem = a.domain.split(".")[0];
   const tenant = { domain: identity.domain } as Tenant;
@@ -114,7 +122,7 @@ function seedDirectory(companyId: string, ctx: NativeCtx, identity?: NativeIdent
   const tcode = identity.netbios.replace(/[^A-Z]/g, "").padEnd(3, "X").slice(0, 3);
   const swap = (h: string) => (code ? h.replace(`-${code}-`, `-${tcode}-`) : h).replace(new RegExp(stem, "gi"), identity.domain.split(".")[0]);
   return {
-    people: [...[...roster.values()].map(p => ({ upn: p.email.toLowerCase(), title: p.title, display: p.name, service: false })), ...svc],
+    people: [...[...roster.entries()].map(([from, p]) => { const d = deskOf(from.split("@")[0]); return { upn: p.email.toLowerCase(), title: p.title, display: p.name, service: false, ...(d ? { desk: swap(d) } : {}) }; }), ...svc],
     hosts: hosts.map(swap),
   };
 }
@@ -124,7 +132,7 @@ export function buildDirectory(events: TelemetryEvent[], rowsOf: (id: string) =>
   const domain = ctx.domain.toLowerCase();
   const companyDomain = (COMPANY_ASSETS[companyId]?.domain ?? domain).toLowerCase();
   const seed = seedDirectory(companyId, ctx, identity);
-  const roster = new Map<string, { title: string; display?: string; service: boolean }>(seed.people.map(p => [p.upn, p]));
+  const roster = new Map<string, { title: string; display?: string; service: boolean; desk?: string }>(seed.people.map(p => [p.upn, p]));
 
   interface Seen { sid?: string; title?: string; display?: string; department?: string; workstation?: string; firstHost?: string; ok: boolean; created: boolean; missing: boolean }
   const seen = new Map<string, Seen>();
@@ -218,7 +226,8 @@ export function buildDirectory(events: TelemetryEvent[], rowsOf: (id: string) =>
     const assigned = pool.length ? pool[hash(upn) % pool.length] : "";
     people.set(upn, {
       upn, sid: s?.sid ?? accountSid(ctx, local), name: local, display: s?.display ?? d?.display ?? nameFromLogin(upn), title, department: s?.department ?? (service ? "IT" : DEPT_LABEL[deptOf(title)]), service,
-      host: s?.workstation ?? (service ? s?.firstHost : undefined) ?? assigned,
+      host: s?.workstation ?? (service ? s?.firstHost : undefined) ?? d?.desk ?? assigned,
+      ...(d?.desk ? { desk: d.desk } : {}),
       noHistory: !!s && !d && (s.created || (s.missing && !s.ok)),
     });
   }
