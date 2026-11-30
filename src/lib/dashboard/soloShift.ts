@@ -18,6 +18,7 @@ import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { instantiateStory, pickSoloStory, storiesForCompany, type AttackStory } from "@/app/(app)/dashboard/attackStories";
 import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "@/app/(app)/dashboard/feedPool";
 import { extractIndicators, isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
+import { decoyValues, resourceIndicators } from "./reportEvidence";
 import { applyStack, storyHonoursLocks } from "@/lib/logs/native";
 import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 import { hashSeed, mulberry32 } from "@/lib/team/variety";
@@ -38,6 +39,10 @@ export interface StoryTruth {
   title: string;
   mitre: string[];
   indicators: string[];
+  /** Values of the approved look-alike activity only (reportEvidence.decoyValues): never evidence, and blaming one costs points. */
+  decoys?: string[];
+  /** The attack rows' alert text, so a report that pastes it back is recognised without the browser's copy. */
+  texts?: string[];
 }
 
 /** One dealt story as dashboard_shifts keeps it. */
@@ -45,8 +50,11 @@ export interface ShiftStory extends StoryTruth {
   dealtAt: string;
   /** Before this instant no row of the attack can be on screen, so no report can describe it. */
   opensAt: string;
+  /** Highest score of a PASSED report (a failed report never raises it, GRADE-011). */
   bestScore: number | null;
   caughtAt: string | null;
+  /** Reports graded for this story so far (MAX_REPORT_ATTEMPTS in reportRules.ts caps them). */
+  attempts?: number;
 }
 
 export const isBuiltInCompany = (id: string) => COMPANY_PROFILES.some(c => c.id === id);
@@ -61,7 +69,10 @@ export function storyTruth(story: AttackStory): StoryTruth {
     storyId: story.id,
     title: story.title,
     mitre: seen.length ? seen : [...new Set(story.mitre ?? [])],
-    indicators: extractIndicators(attack),
+    // Cloud and SaaS incidents are evidenced by principals and resources too (GRADE-006).
+    indicators: [...new Set([...extractIndicators(attack), ...resourceIndicators(attack)])],
+    decoys: decoyValues(story.events),
+    texts: [...new Set(attack.map(e => e.description).filter((d): d is string => typeof d === "string" && d.length > 0))].slice(0, 80),
   };
 }
 
