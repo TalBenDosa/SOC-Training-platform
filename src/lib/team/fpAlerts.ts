@@ -761,7 +761,10 @@ export function fpAlerts(assets: CompanyAssets | undefined, companyId: string, c
     for (const r of roster) {
       if (usedPeople.has(r.name) || avoidUsers.has(mail(assets, r.name)) || (re && !re.test(r.title ?? ""))) continue;
       const own = seatHost.get(r.name);
-      const host = own && !usedHosts.has(own) && !avoidHosts.has(own) ? own : freeHost(wsPool);
+      // One person, one desk: somebody whose own machine is already in this shift (an attack's rows name it) is
+      // not sat at a colleague's (QA 2026-11-30: the IT seat's person, whose laptop a story named, ran a tool on a colleague's laptop).
+      if (own && (usedHosts.has(own) || avoidHosts.has(own))) continue;
+      const host = own ?? freeHost(wsPool);
       if (!host) continue;
       usedPeople.add(r.name); usedHosts.add(host);
       return { name: r.name, email: mail(assets, r.name), host, title: r.title ?? "" };
