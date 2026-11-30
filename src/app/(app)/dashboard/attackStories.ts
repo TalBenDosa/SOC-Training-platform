@@ -111,6 +111,7 @@ import { CLOUD_ROUND6_STORIES } from "./cloud-stories/round6";
 import { CLOUD_ROUND7_AZURE } from "./cloud-stories/round7-azure";
 import { CLOUD_ROUND7_K8S } from "./cloud-stories/round7-k8s";
 import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
+import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -992,6 +993,8 @@ const AI_STORIES: AttackStory[] = [
   // Cloud round 7, Google Cloud and Kubernetes (2026-11-29): GKE, OAuth credentials, Secret Manager and broad IAM bindings.
   ...CLOUD_ROUND7_K8S.map(aiStory),
   ...CLOUD_ROUND7_GCP.map(aiStory),
+  // AI round 7 (2026-11-29): AI-service attacks on AWS, Azure and Google Cloud for Team Training.
+  ...AI_ROUND7_STORIES.map(aiStory),
   story("ai-llmjacking-bedrock", { title: "Stolen CI Key Used for Bedrock Inference (LLMjacking)", events: aiLlmJackingScenarioEvents().events }, "advanced", ["quantumbank"]),
 ];
 

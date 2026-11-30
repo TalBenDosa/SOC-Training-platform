@@ -427,6 +427,8 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   // The encryption S3 applied (SSE_C, SSE_KMS ...): AWS logs it here on writes, and it is the row's evidence when authored.
   const sseApplied = rs(raw, "aws.cloudtrail.additionalEventData.SSEApplied");
   if (sseApplied) additionalEventData.SSEApplied = sseApplied;
+  // A call made with an Amazon Bedrock API key (a bearer token, not a SigV4 signature) is marked by Bedrock itself.
+  if (/^true$/i.test(String(rv(raw, "aws.cloudtrail.additionalEventData.callWithBearerToken") ?? ""))) additionalEventData.callWithBearerToken = true;
   if (bytesOut !== undefined) { additionalEventData.bytesTransferredIn = ev.network?.bytes_in ?? 0; additionalEventData.bytesTransferredOut = bytesOut; }
   if (isSignIn) {
     additionalEventData.LoginTo = part === "aws-us-gov" ? "https://console.amazonaws-us-gov.com/console/home" : "https://console.aws.amazon.com/console/home";

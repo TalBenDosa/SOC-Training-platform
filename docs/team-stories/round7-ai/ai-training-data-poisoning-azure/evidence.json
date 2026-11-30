@@ -1,0 +1,642 @@
+{
+  "use_case": "Training data poisoning on Azure",
+  "family": "ai-training-data-poisoning-azure",
+  "stories": [
+    "ai-aml-data-version-outside",
+    "ai-aml-datastore-manual-retrain"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Azure permissions for AI + machine learning",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/ai-machine-learning",
+      "publisher": "Microsoft",
+      "used_for": "exact Microsoft.MachineLearningServices operation names: workspaces/datastores/listsecrets/action, datastores/write, datastores/delete, data/versions/write, jobs/write, models/versions/write, onlineEndpoints/deployments/write"
+    },
+    {
+      "id": "S2",
+      "title": "Monitoring data reference for Azure Machine Learning",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/monitor-azure-machine-learning-reference",
+      "publisher": "Microsoft",
+      "used_for": "Activity Log is where workspace operations are recorded; the Aml* resource log tables exist only with diagnostic settings"
+    },
+    {
+      "id": "S3",
+      "title": "Azure Activity Log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft",
+      "used_for": "Administrative category: create, update, delete and action operations processed through Resource Manager; record fields"
+    },
+    {
+      "id": "S4",
+      "title": "Data Versions - Create Or Update (Azure ML REST API)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/azureml/data-versions/create-or-update?view=rest-azureml-2025-09-01",
+      "publisher": "Microsoft",
+      "used_for": "PUT on management.azure.com .../workspaces/{ws}/data/{name}/versions/{version}: a Resource Manager write, so an Activity Log record"
+    },
+    {
+      "id": "S5",
+      "title": "Datastores - List Secrets (Azure ML REST API)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/azureml/datastores/list-secrets?view=rest-azureml-2025-09-01",
+      "publisher": "Microsoft",
+      "used_for": "POST on management.azure.com .../datastores/{name}/listSecrets: a Resource Manager action"
+    },
+    {
+      "id": "S6",
+      "title": "Jobs - Create Or Update (Azure ML REST API)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/azureml/jobs/create-or-update?view=rest-azureml-2025-09-01",
+      "publisher": "Microsoft",
+      "used_for": "PUT on management.azure.com .../workspaces/{ws}/jobs/{id}"
+    },
+    {
+      "id": "S7",
+      "title": "Create and manage data assets (Azure ML)",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-create-data-assets?view=azureml-api-2",
+      "publisher": "Microsoft",
+      "used_for": "data assets are versioned and a version is immutable; who created a version and when is tracked"
+    },
+    {
+      "id": "S8",
+      "title": "Use datastores (Azure ML)",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-datastore?view=azureml-api-2",
+      "publisher": "Microsoft",
+      "used_for": "a datastore holds an account key or SAS credential for the storage it points to"
+    },
+    {
+      "id": "S9",
+      "title": "Monitor Azure Blob Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage",
+      "publisher": "Microsoft",
+      "used_for": "resource logs are not collected and stored until a diagnostic setting is created (why no blob write is in the story)"
+    },
+    {
+      "id": "S10",
+      "title": "What are risk detections? (Microsoft Entra ID Protection)",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks",
+      "publisher": "Microsoft",
+      "used_for": "riskEventType unfamiliarFeatures (Unfamiliar sign-in properties)"
+    },
+    {
+      "id": "S11",
+      "title": "T1565.001 Data Manipulation: Stored Data Manipulation",
+      "url": "https://attack.mitre.org/techniques/T1565/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique for changing stored data to affect a business process or decision"
+    },
+    {
+      "id": "S12",
+      "title": "LLM04:2025 Data and Model Poisoning",
+      "url": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/",
+      "publisher": "OWASP GenAI Security Project",
+      "used_for": "the use case: manipulation of training or fine-tuning data"
+    },
+    {
+      "id": "S13",
+      "title": "Azure Machine Learning data concepts",
+      "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-data?view=azureml-api-2",
+      "publisher": "Microsoft",
+      "used_for": "datastore and data asset definitions"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7dp01",
+      "step": "0a benign look-alike: secrets listed from the office",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/LISTSECRETS/ACTION",
+      "doc": "S1",
+      "locator": "Microsoft.MachineLearningServices/workspaces/datastores/listsecrets/action: Lists datastore secrets; S5 POST listSecrets",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp02",
+      "step": "0b benign look-alike: version 13 by the pipeline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATA/VERSIONS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/data/versions/write: Create or Update Data Versions; S4 PUT",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp03",
+      "step": "0c benign: last week's job",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/jobs/write: Create or Update Jobs; S6 PUT",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp04",
+      "step": "1 sign-in from outside",
+      "source": "entra",
+      "operation": "sign-in (Microsoft Azure CLI)",
+      "doc": "S10",
+      "locator": "Unfamiliar sign-in properties: unfamiliarFeatures; card idp-entra-id.md signIn",
+      "fields_checked": [
+        "userPrincipalName",
+        "ipAddress",
+        "appDisplayName",
+        "resourceDisplayName",
+        "deviceDetail",
+        "riskLevelDuringSignIn",
+        "riskEventTypes_v2",
+        "location",
+        "status"
+      ]
+    },
+    {
+      "event_id": "r7dp05",
+      "step": "2 datastore secrets listed",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/LISTSECRETS/ACTION",
+      "doc": "S1",
+      "locator": "workspaces/datastores/listsecrets/action; S8 the secret is an account key or SAS",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp06",
+      "step": "3 data version 14 registered",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATA/VERSIONS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/data/versions/write; S7 versions are immutable and tracked",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp07",
+      "step": "4 SIEM detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytic (the SOC's own rule)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert of a scheduled rule",
+      "fields_checked": [
+        "AlertName",
+        "Entities",
+        "ExtendedProperties.Custom Details",
+        "StartTime",
+        "EndTime"
+      ]
+    },
+    {
+      "event_id": "r7dp08",
+      "step": "5 weekly training run",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/jobs/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp09",
+      "step": "6 model version 31 registered",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/MODELS/VERSIONS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/models/versions/write: Create or Update Model Versions",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp10",
+      "step": "7 deployment updated",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/ONLINEENDPOINTS/DEPLOYMENTS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/onlineEndpoints/deployments/write: Creates or updates deployment in an online inference endpoint",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7dp11",
+      "step": "8 business report",
+      "source": "servicenow",
+      "operation": "incident",
+      "doc": "card itsm-servicenow.md",
+      "locator": "incident record",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "work_notes"
+      ]
+    },
+    {
+      "event_id": "r7ds01",
+      "step": "0a benign look-alike: colleague adds a datastore",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/datastores/write: Creates or updates datastores",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds02",
+      "step": "0b benign: monthly job",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/jobs/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds03",
+      "step": "1 offboarding request",
+      "source": "servicenow",
+      "operation": "sc_req_item",
+      "doc": "card itsm-servicenow.md",
+      "locator": "request item record",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "work_notes"
+      ]
+    },
+    {
+      "event_id": "r7ds04",
+      "step": "2 datastore added",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/datastores/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds05",
+      "step": "3 data version 22 registered",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATA/VERSIONS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/data/versions/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds06",
+      "step": "4 job created by hand",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/JOBS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/jobs/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds07",
+      "step": "5 model version 12 registered",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/MODELS/VERSIONS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/models/versions/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds08",
+      "step": "6 datastore deleted",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/DATASTORES/DELETE",
+      "doc": "S1",
+      "locator": "workspaces/datastores/delete: Deletes datastores",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    },
+    {
+      "event_id": "r7ds09",
+      "step": "7 SIEM detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytic (the SOC's own rule)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert of a scheduled rule",
+      "fields_checked": [
+        "AlertName",
+        "Entities",
+        "ExtendedProperties.Custom Details"
+      ]
+    },
+    {
+      "event_id": "r7ds10",
+      "step": "8 nightly release",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.MACHINELEARNINGSERVICES/WORKSPACES/ONLINEENDPOINTS/DEPLOYMENTS/WRITE",
+      "doc": "S1",
+      "locator": "workspaces/onlineEndpoints/deployments/write",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "category",
+        "resultType",
+        "identity.claims upn",
+        "identity.authorization.action",
+        "identity.authorization.evidence.role",
+        "callerIpAddress",
+        "correlationId"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7dp04",
+      "source": "S10"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7dp05",
+      "source": "S8"
+    },
+    {
+      "id": "T1565.001",
+      "name": "Data Manipulation: Stored Data Manipulation",
+      "tactic": "Impact",
+      "row": "r7dp06, r7dp07, r7dp08, r7dp09, r7dp10, r7dp11, r7ds04, r7ds05, r7ds06, r7ds07, r7ds09, r7ds10",
+      "source": "S11"
+    },
+    {
+      "id": "T1070",
+      "name": "Indicator Removal",
+      "tactic": "Stealth",
+      "row": "r7ds08",
+      "source": "S1"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "caller UPN (team, the data scientist)",
+      "rows": [
+        "r7dp01",
+        "r7dp04",
+        "r7dp05",
+        "r7dp06",
+        "r7dp07"
+      ]
+    },
+    {
+      "value_kind": "outside address (team)",
+      "rows": [
+        "r7dp04",
+        "r7dp05",
+        "r7dp06",
+        "r7dp07"
+      ]
+    },
+    {
+      "value_kind": "workspace resource id mlw-claims-prod",
+      "rows": [
+        "r7dp01",
+        "r7dp02",
+        "r7dp03",
+        "r7dp05",
+        "r7dp06",
+        "r7dp08",
+        "r7dp09",
+        "r7dp10"
+      ]
+    },
+    {
+      "value_kind": "data asset claims-triage-train (versions 13 and 14)",
+      "rows": [
+        "r7dp02",
+        "r7dp06",
+        "r7dp07"
+      ]
+    },
+    {
+      "value_kind": "pipeline account svc-mlops and its address",
+      "rows": [
+        "r7dp02",
+        "r7dp03",
+        "r7dp08",
+        "r7dp09",
+        "r7dp10"
+      ]
+    },
+    {
+      "value_kind": "model claims-triage version 31",
+      "rows": [
+        "r7dp09",
+        "r7dp11"
+      ]
+    },
+    {
+      "value_kind": "caller UPN (solo, the engineer)",
+      "rows": [
+        "r7ds03",
+        "r7ds04",
+        "r7ds05",
+        "r7ds06",
+        "r7ds07",
+        "r7ds08",
+        "r7ds09"
+      ]
+    },
+    {
+      "value_kind": "datastore tmpeval",
+      "rows": [
+        "r7ds04",
+        "r7ds08"
+      ]
+    },
+    {
+      "value_kind": "model vendor-risk version 12",
+      "rows": [
+        "r7ds07",
+        "r7ds09"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "upload of training files with the datastore credential",
+      "why": "blob operations are storage resource logs, not collected until a diagnostic setting exists; none on this storage account, and no native module for them on the platform",
+      "source": "S9"
+    },
+    {
+      "step": "what data version 14 (or 22) points to, and which version a job read",
+      "why": "the Activity Log records the Resource Manager write, the caller and the address, not the request body",
+      "source": "S3"
+    },
+    {
+      "step": "listing of data assets, models and jobs before the change",
+      "why": "the Administrative category holds create, update, delete and action operations; reads are not recorded",
+      "source": "S3"
+    },
+    {
+      "step": "how the outside session was obtained",
+      "why": "the sign-in record shows the result (MFA satisfied, risk medium), not the cause",
+      "source": "S10"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "MITRE ATLAS AML.T0020 (Poison Training Data)",
+      "why": "atlas.mitre.org is a script-rendered site; the fetch returned no content",
+      "handled": "not cited in any row; the rows carry ATT&CK ids from the repo library only"
+    },
+    {
+      "item": "evidence.role value 'AzureML Data Scientist' and the pipeline account's 'Contributor' in identity.authorization.evidence",
+      "why": "the built-in role names are real, but no Activity Log sample for these operations was read",
+      "handled": "kept as role display names in the field the card documents"
+    },
+    {
+      "item": "a service principal as the pipeline identity",
+      "why": "a real pipeline would usually run as a service principal or managed identity (claims appid and object id, no UPN); the helper authors a user-style service account",
+      "handled": "authored as the service account svc-mlops / svc-risk-train with a UPN, as the existing Azure stories do; reported"
+    },
+    {
+      "item": "Entra sign-in record: appId and clientAppUsed for the Azure CLI",
+      "why": "the entra module derives appId and prints clientAppUsed 'Browser' for an interactive sign-in",
+      "handled": "left as the module renders it; reported"
+    }
+  ]
+}
