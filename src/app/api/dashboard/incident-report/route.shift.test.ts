@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdminClient: () => ({}) }));
 const recordIncident = vi.fn(async () => true);
 vi.mock("@/lib/progress/record", () => ({ recordIncident: (...a: unknown[]) => recordIncident(...(a as [])), isMissingSchema: () => false }));
 let shift: ShiftRow | null = null;
-const saveStories = vi.fn(async () => {});
+const saveStories = vi.fn(async () => true);
 vi.mock("@/lib/dashboard/shiftStore", () => ({
   loadShift: vi.fn(async () => shift),
   saveStories: (...a: unknown[]) => saveStories(...(a as [])),
@@ -65,6 +65,23 @@ describe("incident-report grader with a server training (Stage B1)", () => {
     const saved = (saveStories.mock.calls[0] as unknown as [unknown, string, { caughtAt: string | null; bestScore: number }[]])[2];
     expect(saved[0].caughtAt).not.toBeNull();
     expect(saved[0].bestScore).toBe(r.score);
+  });
+
+  it("a report that lands after the training ended is refused at save time and records nothing (baseline item 14)", async () => {
+    saveStories.mockResolvedValueOnce(false);
+    const res = await POST(new Request("https://x/api/dashboard/incident-report", {
+      method: "POST", body: JSON.stringify({ company: "NexaCorp", evidenceText, shiftId: SHIFT_ID, storyId: truth.storyId, summary: GOOD }),
+    }));
+    expect(res.status).toBe(410);
+    expect(recordIncident).not.toHaveBeenCalled();
+  });
+
+  it("the incident is recorded under the training's organisation, not the one active now (SEC-011)", async () => {
+    const other = "55555555-5555-4555-8555-555555555555";
+    shift = { ...baseShift(), org_id: other };
+    await send({ summary: GOOD });
+    const rec = (recordIncident.mock.calls[0] as unknown as [unknown, { orgId: string }])[1];
+    expect(rec.orgId).toBe(other);
   });
 
   it("before the attack can be on screen a report is a normal, neutral fail: no 'no attack yet' oracle, nothing recorded (GRADE-012)", async () => {

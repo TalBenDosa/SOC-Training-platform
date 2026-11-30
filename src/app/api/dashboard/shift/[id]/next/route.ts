@@ -48,7 +48,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!h.org) return NextResponse.json({ error: "Unknown company." }, { status: 404, headers: NO_STORE });
       story = dealOrgStory(h.org, seed);
     }
-    await saveStories(admin, row.id, [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())]);
+    if (!(await saveStories(admin, row.id, [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())]))) {
+      return NextResponse.json({ error: "This training has ended." }, { status: 410, headers: NO_STORE });
+    }
     return NextResponse.json({ ok: true }, { headers: NO_STORE });
   } catch (e) {
     if (e instanceof ShiftSchemaMissing) return NextResponse.json({ error: "Training records are not set up yet." }, { status: 503 });

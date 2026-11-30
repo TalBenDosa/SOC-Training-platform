@@ -56,9 +56,17 @@ export async function insertShift(admin: SupabaseClient, row: Omit<ShiftRow, "id
   return (data as { id: string }).id;
 }
 
-export async function saveStories(admin: SupabaseClient, id: string, stories: ShiftStory[]): Promise<void> {
-  const { error } = await admin.from("dashboard_shifts").update({ stories }).eq("id", id);
+/**
+ * Writes a shift's stories only while the training is still open (security baseline item 14: the state is
+ * re-checked at save time, not only when the request started). Returns false when the shift ended in the
+ * meantime, so the caller records nothing. Two reports racing on one open shift is still last-write-wins;
+ * closing that needs a jsonb_set RPC (a migration), see SEC-010.
+ */
+export async function saveStories(admin: SupabaseClient, id: string, stories: ShiftStory[]): Promise<boolean> {
+  const { data, error } = await admin.from("dashboard_shifts").update({ stories })
+    .eq("id", id).is("ended_at", null).select("id");
   if (error) throw new Error(error.message);
+  return Array.isArray(data) && data.length > 0;
 }
 
 /**

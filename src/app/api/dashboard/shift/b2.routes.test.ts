@@ -32,7 +32,7 @@ let shift: ShiftRow;
 vi.mock("@/lib/dashboard/shiftStore", async orig => ({
   ...(await orig<typeof import("@/lib/dashboard/shiftStore")>()),
   loadShift: vi.fn(async () => shift),
-  saveStories: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"]) => { shift = { ...shift, stories: st }; }),
+  saveStories: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"]) => { shift = { ...shift, stories: st }; return true; }),
   recentStoryIds: vi.fn(async () => []),
 }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");

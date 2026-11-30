@@ -315,14 +315,17 @@ export async function POST(req: Request) {
         caughtAt: s.caughtAt ?? (data.passed ? now : null),
         ...(data.passed && s.caughtElapsed == null && b2 ? { caughtElapsed: b2.elapsed } : {}),
       });
-      await saveStories(admin, shift.id, stories);
+      if (!(await saveStories(admin, shift.id, stories))) {
+        return NextResponse.json({ error: "This training has ended." }, { status: 410 });
+      }
       const ctx = {
         shiftKey: shift.id, incidentKey: `${shift.id}:${b2 ? b2.k : v.storyId}`, storyId: v.storyId,
         injectedAt: extra.injectedAt ?? null, firstOpenedAt: extra.firstOpenedAt ?? null,
         reportOpenedAt: typeof body.reportOpenedAt === "number" ? body.reportOpenedAt : null,
       };
       const kept = await recordIncident(admin, {
-        userId: user.id, orgId: user.orgId, outcome: data.passed ? "passed" : "failed",
+        // SEC-011: the incident belongs to the organisation the training ran in, not the one active now.
+        userId: user.id, orgId: shift.org_id ?? user.orgId, outcome: data.passed ? "passed" : "failed",
         incident: ctx, company: body.company, title: body.attackTitle, mitre: body.attackMitreTechniques,
         summary: body.summary, score: data.score, subScores: data.subScores ?? null, gradedBy: data.graded_by,
         feedback: data.feedback, strengths: data.strengths, gaps: data.gaps,
