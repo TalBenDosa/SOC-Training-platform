@@ -40,6 +40,8 @@ const SIGNIN_OPTIONAL = [
   "authenticationRequirement", "authenticationMethodsUsed", "tokenIssuerName", "tokenIssuerType", "processingTimeInMilliseconds",
   "riskEventTypes_v2", "resourceTenantId", "homeTenantId", "homeTenantName", "signInIdentifier", "signInIdentifierType",
   "servicePrincipalId", "servicePrincipalName", "servicePrincipalCredentialKeyId", "clientCredentialType", "sessionId", "uniqueTokenIdentifier",
+  // Round 7 (Azure): a managed identity sign-in names the Azure resource behind the identity (Graph beta managedIdentity).
+  "managedServiceIdentity", "managedServiceIdentity.msiType", "managedServiceIdentity.associatedResourceId", "managedServiceIdentity.federatedTokenId", "managedServiceIdentity.federatedTokenIssuer",
   "crossTenantAccessType", "flaggedForReview", "isTenantRestricted",
   "location.geoCoordinates", "location.geoCoordinates.altitude", "location.geoCoordinates.latitude", "location.geoCoordinates.longitude",
   // Arrays: the bare path is needed for the (common) empty array; element keys listed for documentation.
@@ -154,6 +156,11 @@ const MFA_METHOD: Record<MfaMethod, { step: string; used: string; detail: string
 const userId = (ctx: NativeCtx, upn: string) => entraObjectId(ctx, upn);
 const graphId = (ctx: NativeCtx, seed: string) => { const u = ctx.uuid(seed); return `${u.slice(0, -4)}${u.slice(-4, -2)}00`; };
 
+/** The application (client) id a sign-in row states, when it is a GUID. */
+function authoredAppId(ev: TelemetryEvent): string | undefined {
+  const v = rawStr(ev, "azure.signinlogs.properties.appId");
+  return v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : undefined;
+}
 function appOf(ctx: NativeCtx, name?: string): { appId: string; appDisplayName: string } {
   const n = name ? (APPS[name] ? name : APP_ALIASES[name.toLowerCase()] ?? name) : "OfficeHome";
   return { appId: APPS[n] ?? ctx.uuid(`${ctx.companyId}:entra-app:${n}`), appDisplayName: n };
@@ -281,7 +288,9 @@ function renderSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts, upn: strin
     userPrincipalName: upn,
     userId: entraObjectId(ctx, upn),
     userType: upn.includes("#ext#") ? "guest" : "member",
-    appId: app.appId,
+    // Round 7 (Azure): a client application id the story states (the Azure CLI's, an app registration's) is the
+    // id every other record of that client prints (a Key Vault or Storage log's appid claim), so it is kept.
+    appId: authoredAppId(ev) ?? app.appId,
     appDisplayName: app.appDisplayName,
     ipAddress: ip,
     ...(asn.asn !== null ? { autonomousSystemNumber: asn.asn } : {}),
@@ -351,6 +360,14 @@ function renderSpSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): NativeL
   const rawCa = rawStr(ev, "azure.signinlogs.conditional_access_status");
   const keyId = rawStr(ev, "azure.signinlogs.service_principal_credential_key_id");
   const id = rawStr(ev, "azure.signinlogs.properties.id") ?? graphId(ctx, `${ev.id}:signin`);
+  // Round 7 (Azure): a managed identity sign-in (ManagedIdentitySignInLogs). Microsoft leaves the address out of
+  // these records (the request originates inside Azure), so there is no IP, no network and no place; the record
+  // names the Azure resource behind the identity instead.
+  const managed = rawStr(ev, "azure.signinlogs.category") === "ManagedIdentitySignInLogs";
+  const msiResource = rawStr(ev, "azure.signinlogs.properties.managedServiceIdentity.associatedResourceId")
+    ?.replace(/^\/subscriptions\/[0-9a-f-]{36}\//i, `/subscriptions/${ctx.tenant.azureSubscriptionId}/`);
+  // A row that states no address gets none (the documented shape); an older row that authored one keeps it.
+  const placeless = managed && !ip;
   const record: Record<string, unknown> = {
     id,
     createdDateTime: isoFrac(ev.ts, 0),
@@ -360,13 +377,13 @@ function renderSpSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): NativeL
     appId: rawStr(ev, "azure.signinlogs.app_id") ?? ctx.uuid(`${ctx.companyId}:entra-app:${spName}`),
     appDisplayName: spName,
     ipAddress: ip,
-    ...(asn.asn !== null ? { autonomousSystemNumber: asn.asn } : {}),
+    ...(!placeless && asn.asn !== null ? { autonomousSystemNumber: asn.asn } : {}),
     clientAppUsed: "",
     correlationId: rawStr(ev, "azure.signinlogs.correlation_id") ?? ctx.uuid(`${ev.id}:corr`),
     originalRequestId: id,
     conditionalAccessStatus: rawCa && ["success", "failure", "notApplied"].includes(rawCa) ? rawCa : "notApplied",
     isInteractive: false,
-    signInEventTypes: ["servicePrincipal"],
+    signInEventTypes: [managed ? "managedIdentity" : "servicePrincipal"],
     authenticationProtocol: "none",
     incomingTokenType: "none",
     authenticationRequirement: "singleFactorAuthentication",
@@ -389,7 +406,9 @@ function renderSpSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): NativeL
     servicePrincipalId: spId,
     servicePrincipalName: spName,
     ...(keyId ? { servicePrincipalCredentialKeyId: keyId } : {}),
-    clientCredentialType: rawStr(ev, "azure.signinlogs.credential_type")?.replace(/^ClientSecret$/i, "clientSecret") ?? "clientSecret",
+    ...(managed
+      ? { managedServiceIdentity: { msiType: rawStr(ev, "azure.signinlogs.properties.managedServiceIdentity.msiType") ?? "systemAssigned", associatedResourceId: msiResource ?? "", federatedTokenId: "", federatedTokenIssuer: "" } }
+      : { clientCredentialType: rawStr(ev, "azure.signinlogs.credential_type")?.replace(/^ClientSecret$/i, "clientSecret") ?? "clientSecret" }),
     sessionId: "",
     uniqueTokenIdentifier: `${b62(ctx, `${ev.id}:uti`, 20)}AA`,
     crossTenantAccessType: "none",
@@ -397,7 +416,8 @@ function renderSpSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): NativeL
     isTenantRestricted: false,
     status: { errorCode: code, failureReason, additionalDetails: defaultDetails },
     deviceDetail: { deviceId: "", displayName: "", operatingSystem: "", browser: "", isCompliant: false, isManaged: false, trustType: "" },
-    location: { city: geo.city, state: geo.state, countryOrRegion: geo.iso, geoCoordinates: { altitude: null, latitude: geo.lat, longitude: geo.lon } },
+    location: placeless ? { city: "", state: "", countryOrRegion: "", geoCoordinates: { altitude: null, latitude: null, longitude: null } }
+      : { city: geo.city, state: geo.state, countryOrRegion: geo.iso, geoCoordinates: { altitude: null, latitude: geo.lat, longitude: geo.lon } },
     appliedConditionalAccessPolicies: [],
     authenticationProcessingDetails: [],
     networkLocationDetails: [],

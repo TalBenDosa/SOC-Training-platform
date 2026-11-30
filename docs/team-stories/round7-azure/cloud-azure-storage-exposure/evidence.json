@@ -1,0 +1,905 @@
+{
+  "use_case": "Azure Storage Exposure",
+  "family": "cloud-azure-storage-exposure",
+  "stories": [
+    "cloud-az-storage-container-public",
+    "cloud-az-storage-sas-pull"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "StorageBlobLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/storagebloblogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "every column of the blob service log, types and meanings"
+    },
+    {
+      "id": "S2",
+      "title": "Azure Blob Storage monitoring data reference",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "categories StorageRead/Write/Delete, authentication types, identity / tokenHash format for account key and SAS, AuthorizationDetails fields"
+    },
+    {
+      "id": "S3",
+      "title": "Storage Analytics logged operations and status messages",
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/storage-analytics-logged-operations-and-status-messages",
+      "publisher": "Microsoft Learn",
+      "used_for": "operation names (ListContainers, ListBlobs, GetBlob, SetContainerACL, PutBlob) and status messages (Success, AnonymousSuccess, SASSuccess)"
+    },
+    {
+      "id": "S4",
+      "title": "Configure anonymous read access for containers and blobs",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure",
+      "publisher": "Microsoft Learn",
+      "used_for": "AllowBlobPublicAccess, container levels Private / Blob / Container, what an anonymous client can do at each"
+    },
+    {
+      "id": "S5",
+      "title": "Set Container ACL (REST)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/set-container-acl",
+      "publisher": "Microsoft Learn",
+      "used_for": "request URI ?restype=container&comp=acl; the level travels in the x-ms-blob-public-access header"
+    },
+    {
+      "id": "S6",
+      "title": "Grant limited access with shared access signatures",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "user delegation, service and account SAS; a service or account SAS is secured with the account key"
+    },
+    {
+      "id": "S7",
+      "title": "Alerts for Azure Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-azure-storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "Storage.Blob_AnonymousAccessAnomaly name, description, Informational severity, Initial Access; the SAS and OpenACL alerts and why they were not used"
+    },
+    {
+      "id": "S8",
+      "title": "Azure permissions for Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "exact action strings listkeys/action, listAccountSas/action, listServiceSas/action, blob data actions"
+    },
+    {
+      "id": "S9",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for the downloads; Storm-0501 procedure; detection strategy"
+    },
+    {
+      "id": "S10",
+      "title": "T1619 Cloud Storage Object Discovery",
+      "url": "https://attack.mitre.org/techniques/T1619/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for ListContainers and ListBlobs (List Blobs in Azure is named)"
+    },
+    {
+      "id": "S11",
+      "title": "Inside the attack chain: Threat activity targeting Azure Blob Storage",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/10/20/inside-the-attack-chain-threat-activity-targeting-azure-blob-storage/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "real attack chain: leaked keys and SAS tokens, anonymous read through container access policies as persistence, Defender alerts per stage"
+    },
+    {
+      "id": "S12",
+      "title": "Storm-0501's evolving techniques lead to cloud-based ransomware",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/27/storm-0501s-evolving-techniques-lead-to-cloud-based-ransomware/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "incident analysis: elevateAccess, Owner assigned through roleAssignments/write, listkeys, exposure through storageAccounts/write"
+    },
+    {
+      "id": "S13",
+      "title": "Azure Activity Log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "Administrative record, claims (appid, objectidentifier, upn), authorization, properties"
+    },
+    {
+      "id": "S14",
+      "title": "signIn resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "signInEventTypes (managedIdentity, servicePrincipal), servicePrincipalId, clientCredentialType, managedServiceIdentity"
+    },
+    {
+      "id": "S15",
+      "title": "T1078.004 Valid Accounts: Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "sign-ins with a compromised user or service principal"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7azst00",
+      "story": "cloud-az-storage-container-public",
+      "step": "context: change record",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request fields",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "start_date",
+        "end_date",
+        "cmdb_ci"
+      ]
+    },
+    {
+      "event_id": "r7azst01",
+      "story": "cloud-az-storage-container-public",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "SetContainerACL",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: SetContainerACL; status Success; authentication AccountKey",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azst02",
+      "story": "cloud-az-storage-container-public",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst03",
+      "story": "cloud-az-storage-container-public",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst04",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListContainers",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: ListContainers; status Success; authentication AccountKey",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azst05",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListBlobs",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: ListBlobs; status Success; authentication AccountKey",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azst06",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "SetContainerACL",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: SetContainerACL; status Success; authentication AccountKey",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azst07",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListBlobs",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: ListBlobs; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst08",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst09",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst10",
+      "story": "cloud-az-storage-container-public",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status AnonymousSuccess; authentication Anonymous",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize"
+      ]
+    },
+    {
+      "event_id": "r7azst11",
+      "story": "cloud-az-storage-container-public",
+      "step": "detection",
+      "source": "azure_activity",
+      "operation": "Storage.Blob_AnonymousAccessAnomaly",
+      "doc": "S7",
+      "locator": "Unusual unauthenticated access to a storage container (Storage.Blob_AnonymousAccessAnomaly), severity Informational",
+      "fields_checked": [
+        "alertDisplayName",
+        "alertType",
+        "severity",
+        "intent",
+        "description",
+        "compromisedEntity",
+        "entities"
+      ]
+    },
+    {
+      "event_id": "r7azss00",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "context: change record",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request fields",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "start_date",
+        "end_date",
+        "cmdb_ci"
+      ]
+    },
+    {
+      "event_id": "r7azss01",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "benign look-alike / baseline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION",
+      "doc": "S8",
+      "locator": "action Microsoft.Storage/storageAccounts/listservicesas/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azss02",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss03",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "benign look-alike / baseline",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss04",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (interactiveUser)",
+      "doc": "S14",
+      "locator": "signInEventTypes; riskLevelDuringSignIn; riskEventTypes_v2",
+      "fields_checked": [
+        "userPrincipalName",
+        "userId",
+        "appDisplayName",
+        "ipAddress",
+        "riskLevelDuringSignIn",
+        "riskEventTypes_v2",
+        "status.errorCode"
+      ]
+    },
+    {
+      "event_id": "r7azss05",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION",
+      "doc": "S8",
+      "locator": "action Microsoft.Storage/storageAccounts/listaccountsas/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azss06",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListBlobs",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: ListBlobs; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss07",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss08",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss09",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss10",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S3",
+      "locator": "Logged operations, Blob service: GetBlob; status SASSuccess; authentication SAS",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "AuthenticationHash"
+      ]
+    },
+    {
+      "event_id": "r7azss11",
+      "story": "cloud-az-storage-sas-pull",
+      "step": "detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own, not a Microsoft rule name)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert columns",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azst04",
+      "source": "S10"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azst05",
+      "source": "S10"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azst07",
+      "source": "S10"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azst08",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azst09",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azst10",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azst11",
+      "source": "S9"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7azss04",
+      "source": "S15"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azss06",
+      "source": "S10"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azss07",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azss08",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azss09",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azss10",
+      "source": "S9"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azss11",
+      "source": "S9"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "source address",
+      "value_as_authored": "192.0.2.150",
+      "rows": [
+        "r7azst01",
+        "r7azss01"
+      ]
+    },
+    {
+      "value_kind": "authentication hash (key or SAS)",
+      "value_as_authored": "key1(2D29BA388DF608D4B430B1E...",
+      "rows": [
+        "r7azst01",
+        "r7azst04",
+        "r7azst05",
+        "r7azst06"
+      ]
+    },
+    {
+      "value_kind": "account key hash",
+      "value_as_authored": "key1(2D29BA388DF608D4B430B1E...",
+      "rows": [
+        "r7azst01",
+        "r7azst04",
+        "r7azst05",
+        "r7azst06"
+      ]
+    },
+    {
+      "value_kind": "storage account",
+      "value_as_authored": "stportalfiles",
+      "rows": [
+        "r7azst01",
+        "r7azst02",
+        "r7azst03",
+        "r7azst04",
+        "r7azst05",
+        "r7azst06",
+        "r7azst07",
+        "r7azst08",
+        "r7azst09",
+        "r7azst10"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "203.0.113.123",
+      "rows": [
+        "r7azst04",
+        "r7azst05",
+        "r7azst06"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "198.51.100.41",
+      "rows": [
+        "r7azst07",
+        "r7azst08",
+        "r7azst09",
+        "r7azst10",
+        "r7azst11"
+      ]
+    },
+    {
+      "value_kind": "user principal name",
+      "value_as_authored": "s.patel@nexacorp.com",
+      "rows": [
+        "r7azss01",
+        "r7azss04",
+        "r7azss05"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "192.0.2.32",
+      "rows": [
+        "r7azss02",
+        "r7azss03"
+      ]
+    },
+    {
+      "value_kind": "authentication hash (key or SAS)",
+      "value_as_authored": "key1(B9AE463034D679392A1D397...",
+      "rows": [
+        "r7azss02",
+        "r7azss03"
+      ]
+    },
+    {
+      "value_kind": "account key hash",
+      "value_as_authored": "key1(B9AE463034D679392A1D397...",
+      "rows": [
+        "r7azss02",
+        "r7azss03",
+        "r7azss06",
+        "r7azss07",
+        "r7azss08",
+        "r7azss09",
+        "r7azss10"
+      ]
+    },
+    {
+      "value_kind": "storage account",
+      "value_as_authored": "stauditevidence",
+      "rows": [
+        "r7azss02",
+        "r7azss03",
+        "r7azss06",
+        "r7azss07",
+        "r7azss08",
+        "r7azss09",
+        "r7azss10"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "203.0.113.127",
+      "rows": [
+        "r7azss04",
+        "r7azss05"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "198.51.100.42",
+      "rows": [
+        "r7azss06",
+        "r7azss07",
+        "r7azss08",
+        "r7azss09",
+        "r7azss10",
+        "r7azss11"
+      ]
+    },
+    {
+      "value_kind": "authentication hash (key or SAS)",
+      "value_as_authored": "key1(B9AE463034D679392A1D397...",
+      "rows": [
+        "r7azss06",
+        "r7azss07",
+        "r7azss08",
+        "r7azss09",
+        "r7azss10"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "how the account key left the company",
+      "why": "a key names nobody and copying it leaves no record; no listKeys is in the Activity Log",
+      "source": "S2"
+    },
+    {
+      "step": "the access level SetContainerACL set",
+      "why": "the level is a request header (x-ms-blob-public-access) that the log does not carry",
+      "source": "S5"
+    },
+    {
+      "step": "who the anonymous reader is",
+      "why": "an anonymous request has no identity and no token hash",
+      "source": "S2"
+    },
+    {
+      "step": "a SAS signed locally with the account key",
+      "why": "only a SAS asked from Resource Manager (listAccountSas / listServiceSas) leaves an issuance record",
+      "source": "S6"
+    },
+    {
+      "step": "the permissions and expiry of the SAS",
+      "why": "not in the Activity Log record and not in StorageBlobLogs",
+      "source": "S1"
+    },
+    {
+      "step": "every read, on an account whose StorageRead category is not collected",
+      "why": "resource logs exist only where a diagnostic setting sends them",
+      "source": "S2"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "how a SAS query string is printed in Uri",
+      "why": "not read in a source",
+      "handled": "left out: SAS rows print the URI without its query"
+    },
+    {
+      "item": "StatusText and StatusCode of a denied anonymous request",
+      "why": "not read in a source",
+      "handled": "left out: no failed request is in the stories"
+    },
+    {
+      "item": "OperationVersion value 2022-11-02",
+      "why": "taken from the repo's existing blob rows, not fetched this run",
+      "handled": "kept as the repo's value"
+    },
+    {
+      "item": "user agent strings",
+      "why": "free-form client header; python-requests, the Edge string and the .NET SDK string are the repo's existing ones",
+      "handled": "kept"
+    },
+    {
+      "item": "whether the Azure portal writes a container's level through SetContainerACL with the account key",
+      "why": "the Defender OpenACL alert says the change is made through the portal; the benign row assumes key authentication from a browser",
+      "handled": "kept, stated in VERIFY.md"
+    },
+    {
+      "item": "a request body on listAccountSas / listServiceSas in the Activity Log",
+      "why": "not documented",
+      "handled": "left out"
+    },
+    {
+      "item": "ATT&CK technique for SetContainerACL and for issuing a SAS",
+      "why": "no technique fits the row precisely",
+      "handled": "left untagged"
+    }
+  ]
+}

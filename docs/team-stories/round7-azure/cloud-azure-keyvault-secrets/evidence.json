@@ -1,0 +1,703 @@
+{
+  "use_case": "Azure Key Vault Secret Theft",
+  "family": "cloud-azure-keyvault-secrets",
+  "stories": [
+    "cloud-az-keyvault-policy-sweep",
+    "cloud-az-keyvault-user-backup"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Azure Key Vault logging",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/logging",
+      "publisher": "Microsoft Learn",
+      "used_for": "AuditEvent record shape, field table, operation names (SecretGet, SecretList, VaultGet), 10 minute availability"
+    },
+    {
+      "id": "S2",
+      "title": "Monitoring data reference for Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "category AuditEvent, tables AzureDiagnostics and AZKVAuditLogs, AzureDiagnostics columns"
+    },
+    {
+      "id": "S3",
+      "title": "Alerts for Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-azure-key-vault",
+      "publisher": "Microsoft Learn",
+      "used_for": "KV_PutGetAnomaly display name, description, severity and tactic; the other KV_ alert types on the card"
+    },
+    {
+      "id": "S4",
+      "title": "T1555.006 Credentials from Password Stores: Cloud Secrets Management Stores",
+      "url": "https://attack.mitre.org/techniques/T1555/006/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit, HAFNIUM procedure, detection guidance (unusual identities, regions, volume)"
+    },
+    {
+      "id": "S5",
+      "title": "Azure RBAC vs. access policies",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-access-policy",
+      "publisher": "Microsoft Learn",
+      "used_for": "Contributor or any role with Microsoft.KeyVault/vaults/write can grant itself data plane access under the access policy model"
+    },
+    {
+      "id": "S6",
+      "title": "Azure permissions for Security (Microsoft.KeyVault)",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/security",
+      "publisher": "Microsoft Learn",
+      "used_for": "exact action string Microsoft.KeyVault/vaults/accessPolicies/write and the secrets data actions"
+    },
+    {
+      "id": "S7",
+      "title": "Mass secret retrieval from Azure Key Vault (analytic rule)",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Azure%20Key%20Vault/Analytic%20Rules/KeyvaultMassSecretRetrieval.yaml",
+      "publisher": "Microsoft (Azure-Sentinel repository)",
+      "used_for": "AzureDiagnostics identity columns, requestUri_s, id_s, clientInfo_s; detection logic and its known noise"
+    },
+    {
+      "id": "S8",
+      "title": "Monitor Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault",
+      "publisher": "Microsoft Learn",
+      "used_for": "sample KQL: httpStatusCode_d, Authentication with 401, VaultPut and VaultPatch"
+    },
+    {
+      "id": "S9",
+      "title": "Get Secret (REST)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/keyvault/secrets/get-secret/get-secret?view=rest-keyvault-secrets-7.4",
+      "publisher": "Microsoft Learn",
+      "used_for": "request URI and the id of a secret with its version; api-version 2025-07-01"
+    },
+    {
+      "id": "S10",
+      "title": "Get Secrets (REST)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/keyvault/secrets/get-secrets/get-secrets?view=rest-keyvault-secrets-7.4",
+      "publisher": "Microsoft Learn",
+      "used_for": "request URI of a list call"
+    },
+    {
+      "id": "S11",
+      "title": "T1098.003 Account Manipulation: Additional Cloud Roles",
+      "url": "https://attack.mitre.org/techniques/T1098/003/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "tactics Persistence and Privilege Escalation for the access policy write"
+    },
+    {
+      "id": "S12",
+      "title": "T1078.004 Valid Accounts: Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "service principal credential use (APT29, HAFNIUM procedures)"
+    },
+    {
+      "id": "S13",
+      "title": "Storm-0501's evolving techniques lead to cloud-based ransomware",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/27/storm-0501s-evolving-techniques-lead-to-cloud-based-ransomware/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "incident analysis: Key Vault operations in a real intrusion, recommendation to enable and retain Key Vault logs"
+    },
+    {
+      "id": "S14",
+      "title": "Secure your Azure Key Vault",
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault",
+      "publisher": "Microsoft Learn",
+      "used_for": "least privilege and network restriction guidance behind the containment options"
+    },
+    {
+      "id": "S15",
+      "title": "signIn resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "servicePrincipalId, servicePrincipalCredentialKeyId, clientCredentialType, signInEventTypes"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7azkv00",
+      "step": "context: approved change",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request fields",
+      "fields_checked": [
+        "number",
+        "state",
+        "start_date",
+        "end_date",
+        "cmdb_ci"
+      ]
+    },
+    {
+      "event_id": "r7azkv01",
+      "step": "benign look-alike: approved access policy write",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.KEYVAULT/VAULTS/ACCESSPOLICIES/WRITE",
+      "doc": "S6",
+      "locator": "Microsoft.KeyVault/vaults/accessPolicies/write: Updates an existing access policy by merging or replacing, or adds a new access policy",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization.evidence.role",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv02",
+      "step": "benign: nightly pipeline sign-in",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S15",
+      "locator": "servicePrincipalCredentialKeyId; signInEventTypes servicePrincipal",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "servicePrincipalCredentialKeyId",
+        "clientCredentialType",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azkv03",
+      "step": "benign: pipeline reads its secret",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "Operation names table, Secrets: SecretGet = Get a secret",
+      "fields_checked": [
+        "operationName",
+        "callerIpAddress",
+        "identity.claim",
+        "properties.clientInfo",
+        "properties.requestUri",
+        "properties.id",
+        "properties.httpStatusCode"
+      ]
+    },
+    {
+      "event_id": "r7azkv03b",
+      "step": "benign: the pipeline restarts the web app it deployed",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.WEB/SITES/RESTART/ACTION",
+      "doc": "card cloud-azure-activity.md",
+      "locator": "Administrative record of an application caller: appid and object id claims, evidence.principalType ServicePrincipal (operation string as the repo's round 6 rows print it)",
+      "fields_checked": [
+        "operationName",
+        "identity.claims.appid",
+        "objectidentifier claim",
+        "evidence.principalType",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv04",
+      "step": "1 sign in with the pipeline's secret from outside",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S15",
+      "locator": "servicePrincipalCredentialKeyId",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalCredentialKeyId",
+        "ipAddress",
+        "resourceDisplayName",
+        "resourceId"
+      ]
+    },
+    {
+      "event_id": "r7azkv05",
+      "step": "2 write an access policy",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.KEYVAULT/VAULTS/ACCESSPOLICIES/WRITE",
+      "doc": "S5",
+      "locator": "users with the Contributor ... role ... can grant themselves data plane access by configuring a Key Vault access policy",
+      "fields_checked": [
+        "operationName",
+        "identity.claims.appid",
+        "objectidentifier claim",
+        "evidence.principalType",
+        "evidence.role",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv06",
+      "step": "3 sign in to Key Vault",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S15",
+      "locator": "resourceDisplayName",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalCredentialKeyId",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azkv07",
+      "step": "4 list the secrets",
+      "source": "azure_keyvault",
+      "operation": "SecretList",
+      "doc": "S1",
+      "locator": "Operation names table, Secrets: SecretList = List secrets in a vault",
+      "fields_checked": [
+        "operationName",
+        "properties.requestUri",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv08",
+      "step": "5 read webshop-db-connection",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azkv09",
+      "step": "5 read payment-gateway-api-key",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv10",
+      "step": "5 read orders-api-client-secret",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv11",
+      "step": "5 read storage-webshop-connection",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv12",
+      "step": "5 read smtp-relay-password",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "identity.claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azkv13",
+      "step": "6 Defender for Key Vault alert",
+      "source": "azure_activity (DefenderAlert)",
+      "operation": "KV_PutGetAnomaly",
+      "doc": "S3",
+      "locator": "Suspicious policy change and secret query in a key vault (KV_PutGetAnomaly), Credential Access, Medium",
+      "fields_checked": [
+        "alertDisplayName",
+        "alertType",
+        "severity",
+        "intent",
+        "description",
+        "compromisedEntity",
+        "resourceIdentifiers",
+        "entities"
+      ]
+    },
+    {
+      "event_id": "r7azkv14",
+      "step": "7 sign in as the second application",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S15",
+      "locator": "servicePrincipalName",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azku01",
+      "step": "benign: the analyst's morning read",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "identity: Usually a user, a service principal, or the combination user+appId",
+      "fields_checked": [
+        "operationName",
+        "upn claim",
+        "objectidentifier claim",
+        "appid",
+        "callerIpAddress",
+        "properties.clientInfo"
+      ]
+    },
+    {
+      "event_id": "r7azku02",
+      "step": "benign: a colleague's read",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "upn claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azku03",
+      "step": "1 non-interactive sign-in from outside",
+      "source": "entra",
+      "operation": "Sign-in activity (nonInteractiveUser)",
+      "doc": "S15",
+      "locator": "signInEventTypes; riskEventTypes_v2",
+      "fields_checked": [
+        "userPrincipalName",
+        "userId",
+        "appId",
+        "ipAddress",
+        "riskLevelDuringSignIn",
+        "riskEventTypes_v2",
+        "userAgent"
+      ]
+    },
+    {
+      "event_id": "r7azku04",
+      "step": "2 read sftp-bank-upload",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "upn claim",
+        "objectidentifier claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azku05",
+      "step": "2 read erp-readonly-password",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "upn claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azku06",
+      "step": "2 read bank-api-token",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "upn claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azku07",
+      "step": "2 read reports-storage-key",
+      "source": "azure_keyvault",
+      "operation": "SecretGet",
+      "doc": "S1",
+      "locator": "SecretGet",
+      "fields_checked": [
+        "operationName",
+        "properties.id",
+        "upn claim",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azku08",
+      "step": "3 analytic",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own)",
+      "doc": "S7",
+      "locator": "logic modelled on Microsoft's mass secret retrieval rule; the rule name is this organisation's, not Microsoft's",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    },
+    {
+      "event_id": "r7azku09",
+      "step": "4 sign-in blocked",
+      "source": "entra",
+      "operation": "Sign-in activity, errorCode 53003",
+      "doc": "card idp-entra-id.md",
+      "locator": "status.errorCode",
+      "fields_checked": [
+        "status.errorCode",
+        "userPrincipalName",
+        "ipAddress"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7azkv04",
+      "source": "S12"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azkv05",
+      "source": "S11"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azkv07",
+      "source": "S4"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azkv08",
+      "source": "S4"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Privilege Escalation",
+      "row": "r7azkv14",
+      "source": "S12"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7azku03",
+      "source": "S12"
+    },
+    {
+      "id": "T1555.006",
+      "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+      "tactic": "Credential Access",
+      "row": "r7azku04",
+      "source": "S4"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "service principal object id (sp-webshop-deploy)",
+      "rows": [
+        "r7azkv02",
+        "r7azkv03",
+        "r7azkv03b",
+        "r7azkv04",
+        "r7azkv05",
+        "r7azkv06",
+        "r7azkv07",
+        "r7azkv08",
+        "r7azkv09",
+        "r7azkv10",
+        "r7azkv11",
+        "r7azkv12"
+      ]
+    },
+    {
+      "value_kind": "application id (sp-webshop-deploy)",
+      "rows": [
+        "r7azkv02",
+        "r7azkv03",
+        "r7azkv03b",
+        "r7azkv04",
+        "r7azkv05",
+        "r7azkv06",
+        "r7azkv07",
+        "r7azkv13"
+      ]
+    },
+    {
+      "value_kind": "credential key id",
+      "rows": [
+        "r7azkv02",
+        "r7azkv04",
+        "r7azkv06"
+      ]
+    },
+    {
+      "value_kind": "outside source address (team)",
+      "rows": [
+        "r7azkv04",
+        "r7azkv05",
+        "r7azkv06",
+        "r7azkv07",
+        "r7azkv08",
+        "r7azkv09",
+        "r7azkv10",
+        "r7azkv11",
+        "r7azkv12",
+        "r7azkv13",
+        "r7azkv14"
+      ]
+    },
+    {
+      "value_kind": "vault resource id (kv-webshop-prod)",
+      "rows": [
+        "r7azkv01",
+        "r7azkv03",
+        "r7azkv05",
+        "r7azkv07",
+        "r7azkv13"
+      ]
+    },
+    {
+      "value_kind": "user object id (solo)",
+      "rows": [
+        "r7azku01",
+        "r7azku03",
+        "r7azku04",
+        "r7azku05",
+        "r7azku06",
+        "r7azku07",
+        "r7azku08",
+        "r7azku09"
+      ]
+    },
+    {
+      "value_kind": "outside source address (solo)",
+      "rows": [
+        "r7azku03",
+        "r7azku04",
+        "r7azku05",
+        "r7azku06",
+        "r7azku07",
+        "r7azku08",
+        "r7azku09"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "how the client secret or the user's token left the company",
+      "why": "no Azure log records a credential being copied; only its later use is visible",
+      "source": "S12"
+    },
+    {
+      "step": "the value of any secret read",
+      "why": "the Key Vault log names the object (properties.id), never the value",
+      "source": "S1"
+    },
+    {
+      "step": "the permissions the access policy granted",
+      "why": "no documented request body for this Activity Log operation was found, so none is printed; the list and get calls that follow prove what the policy allowed",
+      "source": "S5"
+    },
+    {
+      "step": "every data-plane step, on a vault with no diagnostic setting",
+      "why": "AuditEvent is written only where a diagnostic setting sends it; the story assumes one",
+      "source": "S2"
+    }
+  ],
+  "registry_additions": [
+    {
+      "vendor": "azure-key-vault (alias Azure Key Vault)",
+      "field": "time, resourceId, operationName, operationVersion, category, resultType, resultSignature, resultDescription, durationMs, callerIpAddress, correlationId, identity.claim.*, properties.*",
+      "source": "S1"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "properties.isAccessPolicyMatch, properties.tlsVersion, properties.sku in the JSON record",
+      "why": "the AzureDiagnostics columns exist (S2, S8) but the JSON spelling was not read in a source",
+      "handled": "left out"
+    },
+    {
+      "item": "resultType string of a denied Key Vault request",
+      "why": "Microsoft's sample shows Success only",
+      "handled": "left out: the stories contain no failed Key Vault call"
+    },
+    {
+      "item": "record shape of VaultAccessPolicyChangedEventGridNotification, VaultPut, VaultPatch",
+      "why": "only the operation names are documented",
+      "handled": "left out: the policy change is told through the Activity Log"
+    },
+    {
+      "item": "request body of accessPolicies/write in the Activity Log",
+      "why": "Microsoft documents requestbody for role assignments only",
+      "handled": "left out"
+    },
+    {
+      "item": "exact user agent strings in properties.clientInfo",
+      "why": "free-form client string; the Azure CLI and python-requests strings are the repo's existing ones, not fetched this run",
+      "handled": "kept, as a free-form field"
+    },
+    {
+      "item": "first-party resource application ids of Azure Key Vault and Azure Storage in a sign-in's resourceId",
+      "why": "not read in a source this run",
+      "handled": "left out: the Entra module derives the id"
+    },
+    {
+      "item": "whether Defender would raise KV_PutGetAnomaly or KV_ListGetAnomaly for this exact activity",
+      "why": "both descriptions fit; the choice is the product's",
+      "handled": "KV_PutGetAnomaly used, stated in VERIFY.md"
+    },
+    {
+      "item": "Microsoft.Web/sites/restart/action as the operation of the benign pipeline row",
+      "why": "taken from the repo's existing round 6 rows, not fetched this run",
+      "handled": "kept, on a benign context row"
+    }
+  ]
+}

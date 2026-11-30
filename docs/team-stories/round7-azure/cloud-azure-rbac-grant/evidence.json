@@ -1,0 +1,869 @@
+{
+  "use_case": "Azure RBAC Abuse",
+  "family": "cloud-azure-rbac-grant",
+  "stories": [
+    "cloud-az-rbac-wider-than-ticket",
+    "cloud-az-rbac-access-admin"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "View activity logs for Azure RBAC changes",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/change-history-report",
+      "publisher": "Microsoft Learn",
+      "used_for": "roleAssignments/write in the Activity Log and the exact properties.requestbody (Id, PrincipalId, PrincipalType, RoleDefinitionId, Scope)"
+    },
+    {
+      "id": "S2",
+      "title": "Azure built-in roles: Privileged",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged",
+      "publisher": "Microsoft Learn",
+      "used_for": "role definition ids and permissions of Owner, Contributor, User Access Administrator, Role Based Access Control Administrator"
+    },
+    {
+      "id": "S3",
+      "title": "Azure built-in roles: General",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/general",
+      "publisher": "Microsoft Learn",
+      "used_for": "role definition id of Reader"
+    },
+    {
+      "id": "S4",
+      "title": "Best practices for Azure RBAC",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices",
+      "publisher": "Microsoft Learn",
+      "used_for": "limit subscription owners, least privilege, PIM: what a legitimate assignment looks like"
+    },
+    {
+      "id": "S5",
+      "title": "Azure custom roles",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles",
+      "publisher": "Microsoft Learn",
+      "used_for": "role definition structure; read while deciding against a custom role variant (no documented request body for roleDefinitions/write)"
+    },
+    {
+      "id": "S6",
+      "title": "T1098.003 Account Manipulation: Additional Cloud Roles",
+      "url": "https://attack.mitre.org/techniques/T1098/003/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique and tactics (Persistence, Privilege Escalation) for the role assignments"
+    },
+    {
+      "id": "S7",
+      "title": "Storm-0501's evolving techniques lead to cloud-based ransomware",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/27/storm-0501s-evolving-techniques-lead-to-cloud-based-ransomware/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "incident analysis: elevateAccess, Owner assigned through roleAssignments/write, listkeys, exposure through storageAccounts/write"
+    },
+    {
+      "id": "S8",
+      "title": "Azure Activity Log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "Administrative record, claims (appid, objectidentifier, upn), authorization, properties"
+    },
+    {
+      "id": "S9",
+      "title": "Alerts for Resource Manager",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-resource-manager",
+      "publisher": "Microsoft Learn",
+      "used_for": "checked for an RBAC alert name: the page no longer lists individual alert ids, so no Defender for Resource Manager alert is used"
+    },
+    {
+      "id": "S10",
+      "title": "signIn resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "signInEventTypes (managedIdentity, servicePrincipal), servicePrincipalId, clientCredentialType, managedServiceIdentity"
+    },
+    {
+      "id": "S11",
+      "title": "T1078.004 Valid Accounts: Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "sign-ins with a compromised user or service principal"
+    },
+    {
+      "id": "S12",
+      "title": "Azure permissions for Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "exact action strings listkeys/action, listAccountSas/action, listServiceSas/action, blob data actions"
+    },
+    {
+      "id": "S13",
+      "title": "Azure Blob Storage monitoring data reference",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "categories StorageRead/Write/Delete, authentication types, identity / tokenHash format for account key and SAS, AuthorizationDetails fields"
+    },
+    {
+      "id": "S14",
+      "title": "StorageBlobLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/storagebloblogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "every column of the blob service log, types and meanings"
+    },
+    {
+      "id": "S15",
+      "title": "Storage Analytics logged operations and status messages",
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/storage-analytics-logged-operations-and-status-messages",
+      "publisher": "Microsoft Learn",
+      "used_for": "operation names (ListContainers, ListBlobs, GetBlob, SetContainerACL, PutBlob) and status messages (Success, AnonymousSuccess, SASSuccess)"
+    },
+    {
+      "id": "S16",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for the downloads; Storm-0501 procedure; detection strategy"
+    },
+    {
+      "id": "S17",
+      "title": "T1619 Cloud Storage Object Discovery",
+      "url": "https://attack.mitre.org/techniques/T1619/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique fit for ListContainers and ListBlobs (List Blobs in Azure is named)"
+    },
+    {
+      "id": "S18",
+      "title": "Azure built-in roles: Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "role definition ids of Storage Blob Data Reader and Storage Blob Data Contributor, and their data actions"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r7azrb01",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "benign look-alike / baseline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azrb01b",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "benign look-alike / baseline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb02",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "context: change record",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request fields",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "start_date",
+        "end_date",
+        "cmdb_ci"
+      ]
+    },
+    {
+      "event_id": "r7azrb03",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (interactiveUser)",
+      "doc": "S10",
+      "locator": "signInEventTypes; riskLevelDuringSignIn; riskEventTypes_v2",
+      "fields_checked": [
+        "userPrincipalName",
+        "userId",
+        "appDisplayName",
+        "ipAddress",
+        "riskLevelDuringSignIn",
+        "riskEventTypes_v2",
+        "status.errorCode"
+      ]
+    },
+    {
+      "event_id": "r7azrb04",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azrb05",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S10",
+      "locator": "signInEventTypes servicePrincipal; servicePrincipalCredentialKeyId",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "servicePrincipalCredentialKeyId",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azrb06",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06b",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06c",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb06d",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+      "doc": "S12",
+      "locator": "action Microsoft.Storage/storageAccounts/listkeys/action",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress"
+      ]
+    },
+    {
+      "event_id": "r7azrb07",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azrb08",
+      "story": "cloud-az-rbac-wider-than-ticket",
+      "step": "detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own, not a Microsoft rule name)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert columns",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    },
+    {
+      "event_id": "r7azra00",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "context: change record",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "card itsm-servicenow.md",
+      "locator": "change_request fields",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "start_date",
+        "end_date",
+        "cmdb_ci"
+      ]
+    },
+    {
+      "event_id": "r7azra01",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "benign look-alike / baseline",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azra02",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (nonInteractiveUser)",
+      "doc": "S10",
+      "locator": "signInEventTypes; riskLevelDuringSignIn; riskEventTypes_v2",
+      "fields_checked": [
+        "userPrincipalName",
+        "userId",
+        "appDisplayName",
+        "ipAddress",
+        "riskLevelDuringSignIn",
+        "riskEventTypes_v2",
+        "status.errorCode"
+      ]
+    },
+    {
+      "event_id": "r7azra03",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azra04",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S10",
+      "locator": "signInEventTypes servicePrincipal; servicePrincipalCredentialKeyId",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "servicePrincipalCredentialKeyId",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azra05",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_activity",
+      "operation": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+      "doc": "S1",
+      "locator": "authorization:action Microsoft.Authorization/roleAssignments/write; properties.requestbody with PrincipalId, PrincipalType, RoleDefinitionId, Scope",
+      "fields_checked": [
+        "operationName",
+        "resourceId",
+        "identity.claims",
+        "identity.authorization",
+        "callerIpAddress",
+        "properties.requestbody"
+      ]
+    },
+    {
+      "event_id": "r7azra06",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "entra",
+      "operation": "Sign-in activity (servicePrincipal)",
+      "doc": "S10",
+      "locator": "signInEventTypes servicePrincipal; servicePrincipalCredentialKeyId",
+      "fields_checked": [
+        "servicePrincipalId",
+        "servicePrincipalName",
+        "servicePrincipalCredentialKeyId",
+        "ipAddress",
+        "resourceDisplayName"
+      ]
+    },
+    {
+      "event_id": "r7azra07",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "ListBlobs",
+      "doc": "S15",
+      "locator": "Logged operations, Blob service: ListBlobs; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azra08",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S15",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azra09",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S15",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azra10",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "attack step",
+      "source": "azure_storage",
+      "operation": "GetBlob",
+      "doc": "S15",
+      "locator": "Logged operations, Blob service: GetBlob; status Success; authentication OAuth",
+      "fields_checked": [
+        "OperationName",
+        "Category",
+        "StatusCode",
+        "StatusText",
+        "AuthenticationType",
+        "CallerIpAddress",
+        "ObjectKey",
+        "Uri",
+        "ResponseBodySize",
+        "RequesterObjectId",
+        "AuthorizationDetails"
+      ]
+    },
+    {
+      "event_id": "r7azra11",
+      "story": "cloud-az-rbac-access-admin",
+      "step": "detection",
+      "source": "sentinel_alert",
+      "operation": "scheduled analytics rule (the organisation's own, not a Microsoft rule name)",
+      "doc": "card siem-sentinel-securityalert.md",
+      "locator": "SecurityAlert columns",
+      "fields_checked": [
+        "AlertName",
+        "AlertSeverity",
+        "Entities",
+        "ExtendedProperties",
+        "Tactics",
+        "Techniques"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7azrb03",
+      "source": "S11"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azrb04",
+      "source": "S6"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Privilege Escalation",
+      "row": "r7azrb05",
+      "source": "S11"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06",
+      "source": "S7"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06b",
+      "source": "S7"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06c",
+      "source": "S7"
+    },
+    {
+      "id": "T1552",
+      "name": "Unsecured Credentials",
+      "tactic": "Credential Access",
+      "row": "r7azrb06d",
+      "source": "S7"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azrb07",
+      "source": "S6"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azrb08",
+      "source": "S6"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "r7azra02",
+      "source": "S11"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azra03",
+      "source": "S6"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Privilege Escalation",
+      "row": "r7azra04",
+      "source": "S11"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azra05",
+      "source": "S6"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Privilege Escalation",
+      "row": "r7azra06",
+      "source": "S11"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "r7azra07",
+      "source": "S17"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azra08",
+      "source": "S16"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azra09",
+      "source": "S16"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "r7azra10",
+      "source": "S16"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactic": "Privilege Escalation",
+      "row": "r7azra11",
+      "source": "S6"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "source address",
+      "value_as_authored": "192.0.2.150",
+      "rows": [
+        "r7azrb01",
+        "r7azra01"
+      ]
+    },
+    {
+      "value_kind": "user principal name",
+      "value_as_authored": "l.ferreira@nexacorp.com",
+      "rows": [
+        "r7azrb01",
+        "r7azrb03",
+        "r7azrb04"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "203.0.113.128",
+      "rows": [
+        "r7azrb03",
+        "r7azrb04",
+        "r7azrb05",
+        "r7azrb06",
+        "r7azrb06b",
+        "r7azrb06c",
+        "r7azrb06d",
+        "r7azrb07",
+        "r7azrb08"
+      ]
+    },
+    {
+      "value_kind": "principal object id",
+      "value_as_authored": "2432b558-d7cf-4ea1-8aa3-fa2d52e81129",
+      "rows": [
+        "r7azrb04",
+        "r7azrb05",
+        "r7azrb06",
+        "r7azrb06b",
+        "r7azrb06c",
+        "r7azrb06d",
+        "r7azrb07"
+      ]
+    },
+    {
+      "value_kind": "user principal name",
+      "value_as_authored": "t.harris@nexacorp.com",
+      "rows": [
+        "r7azra01",
+        "r7azra02",
+        "r7azra03"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "198.51.100.45",
+      "rows": [
+        "r7azra02",
+        "r7azra03"
+      ]
+    },
+    {
+      "value_kind": "principal object id",
+      "value_as_authored": "8ef70fd8-dc87-4621-9c50-9bb7f0504ba4",
+      "rows": [
+        "r7azra03",
+        "r7azra04",
+        "r7azra05",
+        "r7azra06",
+        "r7azra07",
+        "r7azra08",
+        "r7azra09",
+        "r7azra10"
+      ]
+    },
+    {
+      "value_kind": "source address",
+      "value_as_authored": "203.0.113.130",
+      "rows": [
+        "r7azra04",
+        "r7azra05",
+        "r7azra06",
+        "r7azra07",
+        "r7azra08",
+        "r7azra09",
+        "r7azra10",
+        "r7azra11"
+      ]
+    },
+    {
+      "value_kind": "credential key id",
+      "value_as_authored": "9fdf05b3-89cb-4a2f-a342-cd7a17fc6653",
+      "rows": [
+        "r7azra04",
+        "r7azra06"
+      ]
+    },
+    {
+      "value_kind": "role assignment id",
+      "value_as_authored": "4e036d7a-8bdd-4df5-b769-007b3795eed8",
+      "rows": [
+        "r7azra05",
+        "r7azra07",
+        "r7azra08",
+        "r7azra09",
+        "r7azra10"
+      ]
+    },
+    {
+      "value_kind": "storage account",
+      "value_as_authored": "stdatalakecurated",
+      "rows": [
+        "r7azra07",
+        "r7azra08",
+        "r7azra09",
+        "r7azra10"
+      ]
+    },
+    {
+      "value_kind": "storage account whose keys are listed by two applications (stclaimsdocs)",
+      "value_as_authored": "stclaimsdocs",
+      "rows": [
+        "r7azrb01b",
+        "r7azrb06"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "anything the principal read through Resource Manager with its new role",
+      "why": "the Activity Log records write, delete and action operations, not reads",
+      "source": "S8"
+    },
+    {
+      "step": "the role's display name",
+      "why": "the request body carries the role definition GUID only",
+      "source": "S1"
+    },
+    {
+      "step": "what the listed storage keys were used for",
+      "why": "key use is a data-plane record; none is in the team story on purpose",
+      "source": "S13"
+    },
+    {
+      "step": "how the user's session was obtained",
+      "why": "no Azure log records it",
+      "source": "S11"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "a custom role definition variant (roleDefinitions/write with its permissions)",
+      "why": "Microsoft documents properties.requestbody for role assignments only; the content of a role definition write in the Activity Log was not found",
+      "handled": "left out: both variants are role assignments"
+    },
+    {
+      "item": "a Defender for Resource Manager alert for the role assignment",
+      "why": "the alert catalogue page no longer lists individual alert names and ids",
+      "handled": "left out: the detection is the organisation's own Sentinel analytic"
+    },
+    {
+      "item": "identity.authorization.evidence.role values on the rows",
+      "why": "evidence.role is documented as a field; the role named is the story's premise",
+      "handled": "kept"
+    },
+    {
+      "item": "resourceId of a subscription-scope role assignment",
+      "why": "built from the documented scope form /subscriptions/{id}/providers/Microsoft.Authorization/roleAssignments/{id}",
+      "handled": "kept"
+    }
+  ]
+}

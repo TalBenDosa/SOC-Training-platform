@@ -143,6 +143,29 @@ export function fallbackRow(ev: TelemetryEvent, ctx: NativeCtx, record?: Record<
       const rec = (record ?? {}) as { verb?: string; stage?: string; userAgent?: string; responseStatus?: { code?: number }; objectRef?: unknown; user?: { username?: string } };
       return build("AWSEKSLogs_CL", ev, tenantId, { Verb: rec.verb, User: rec.user?.username ?? user, SourceIPs: ev.src_ip ? [ev.src_ip] : [], UserAgent: rec.userAgent, ObjectRef: JSON.stringify(rec.objectRef ?? {}), ResponseCode: rec.responseStatus?.code, Stage: rec.stage, RawEvent: { ...rec, hostname: ev.hostname } });
     }
+    // Round 7 (Azure): a Key Vault AuditEvent record as AzureDiagnostics holds it. Nested fields become suffixed
+    // columns (learn.microsoft.com azure/key-vault/general/monitor-key-vault-reference; the identity columns are
+    // the ones Microsoft Sentinel's "Mass secret retrieval from Azure Key Vault" rule reads).
+    case "azure_keyvault": {
+      const rec = (record ?? {}) as { resourceId?: string; identity?: { claim?: Record<string, unknown> }; properties?: Record<string, unknown> } & Record<string, unknown>;
+      const rid = String(rec.resourceId ?? "");
+      const seg = rid.split("/");
+      const claim = rec.identity?.claim ?? {};
+      const text = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
+      return build("AzureDiagnostics", ev, tenantId, {
+        Category: "AuditEvent", OperationName: text(rec.operationName), OperationVersion: text(rec.operationVersion), ResultType: text(rec.resultType), ResultSignature: text(rec.resultSignature),
+        ResultDescription: text(rec.resultDescription), DurationMs: num(rec.durationMs), CallerIPAddress: text(rec.callerIpAddress), CorrelationId: text(rec.correlationId),
+        Resource: seg[8], ResourceGroup: seg[4], SubscriptionId: seg[2]?.toLowerCase(), ResourceId: rid, ResourceProvider: "MICROSOFT.KEYVAULT", ResourceType: "VAULTS",
+        clientInfo_s: text(rec.properties?.clientInfo), requestUri_s: text(rec.properties?.requestUri), id_s: text(rec.properties?.id), httpStatusCode_d: num(rec.properties?.httpStatusCode),
+        identity_claim_appid_g: text(claim.appid),
+        identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g: text(claim["http://schemas.microsoft.com/identity/claims/objectidentifier"]),
+        identity_claim_http_schemas_xmlsoap_org_ws_2005_05_identity_claims_upn_s: text(claim["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]),
+        SourceSystem: "Azure",
+      });
+    }
+    // Round 7 (Azure): the native record of a blob service request is the StorageBlobLogs row itself, so the table
+    // shows exactly what the feed shows (one object id per person, the rendering company's tenant and addresses).
+    case "azure_storage": return build("StorageBlobLogs", ev, tenantId, { ...((record ?? {}) as KqlRow), SourceSystem: "Azure" });
     default: break;
   }
   switch (ev.source as string) {
