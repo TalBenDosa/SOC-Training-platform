@@ -21,6 +21,7 @@ import { accountSid } from "@/lib/logs/native/sources/_proc-identity";
 import { egressIp } from "@/lib/logs/native/sources/firewall-shared";
 import type { NativeCtx } from "@/lib/logs/native/types";
 import type { KqlRow, KqlTable } from "@/lib/kql/types";
+import { entraAudit } from "@/lib/sim/emitters/entra";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { Directory, Host, HostOs, Person } from "./directory";
 import { reconcileRow } from "./fallback";
@@ -418,6 +419,68 @@ function cached(s: Session, key: string, signature: string, make: () => [string,
   return rows;
 }
 
+// ── Device registrations ────────────────────────────────────────────────────
+
+/** One company laptop in this many of the inventory's people joined the directory during the week (never fewer than one). */
+const JOIN_ONE_IN = 12;
+/** The registration client of a current Windows 11 build (Elastic's Entra device registration rules: a native join reads Dsreg/*). */
+const DSREG_AGENT = "Dsreg/10.0 (Windows 10.0.22631.4317)";
+
+/** The people whose laptop joined the directory this week: drawn from the inventory alone, so a poll never moves them. */
+function deviceJoiners(s: Session, dir: Directory): { p: Person; host: Host }[] {
+  if (s.eff.idp === "okta") return [];
+  const eligible: { p: Person; host: Host }[] = [];
+  for (const upn of dir.roster ?? []) {
+    const p = dir.people.get(upn);
+    const host = p ? dir.hosts.get(p.host.toLowerCase().split(".")[0]) : undefined;
+    if (p && host && !p.service && !p.noHistory && host.os === "Windows" && !host.server) eligible.push({ p, host });
+  }
+  eligible.sort((a, b) => fnv(`${s.companyId}|device-join|${a.p.upn}`) - fnv(`${s.companyId}|device-join|${b.p.upn}`));
+  // One laptop, one registration: two people who share a workstation do not both join it.
+  const seen = new Set<string>();
+  const once = eligible.filter(e => !seen.has(e.host.key) && !!seen.add(e.host.key));
+  return once.slice(0, Math.max(1, Math.round(once.length / JOIN_ONE_IN)));
+}
+
+/**
+ * A company laptop joining Microsoft Entra ID, as the directory audits it: Register device (Device Registration
+ * Service), then Add registered owner to device (Core Directory), one correlation id across the two, made by the
+ * laptop's user from the office (Microsoft Learn, audit log activity reference: both are Device category
+ * activities; Elastic's Entra device registration rules: the device name is the target's display name, the join
+ * type and the registration client are in the additional details). The directory has such rows every week,
+ * so a device registration is not something only an attack leaves in the table.
+ */
+function deviceJoinRows(s: Session, p: Person, host: Host): [string, KqlRow, number][] {
+  const tag = `${s.companyId}|p:${p.upn}|device-join|${host.key}`;
+  const row = (op: "Register device" | "Add registered owner to device") => {
+    const { id: _id, ts: _ts, ...ev } = entraAudit({
+      id: "", ts: iso(s.t0), operationName: op, category: "Device", loggedByService: op === "Register device" ? "Device Registration Service" : "Core Directory",
+      operationType: op === "Register device" ? "Add" : "Assign", initiatedByUpn: p.upn, initiatedByIp: s.egress, targetUpn: p.upn, geo: s.geo, severity: "informational",
+      extra: {
+        ...(op === "Register device" ? {
+          "azure.auditlogs.properties.additionalDetails.Device Id": s.ctx.uuid(`${s.companyId}:entra-device-id:${host.key}`), "azure.auditlogs.properties.additionalDetails.Device OS": "Windows",
+          "azure.auditlogs.properties.additionalDetails.Device Trust Type": "Azure AD join", "azure.auditlogs.properties.additionalDetails.User-Agent": DSREG_AGENT,
+        } : {}),
+        "azure.auditlogs.properties.targetResources[1].displayName": host.name,
+      },
+    });
+    return renderOne(s, `${tag}:${op}`, { ...ev, hostname: host.name, user: { email: p.upn, full_name: p.display, title: p.title || undefined, department: p.department } }, p);
+  };
+  const register = row("Register device"), owner = row("Add registered owner to device");
+  if (!register || !owner || register.table !== "AuditLogs") return [];
+  // A working day of the week before the shift, at an office hour.
+  let ms = 0;
+  for (let k = 0; k < 6 && !ms; k++) {
+    const at = s.recent - (1 + (fnv(`${tag}:d`) + k) % 6) * DAY - fnv(`${tag}:m`) % HOUR;
+    const day = Math.floor((at + s.tz) / DAY);
+    if ((((day + 4) % 7) + 7) % 7 < 5 && at >= s.anchor - HISTORY_DAYS * DAY) ms = at;   // day 0 was a Thursday
+  }
+  if (!ms) return [];
+  const first = stamp(register, ms, `${tag}:register`), second = stamp(owner, ms + 2_000, `${tag}:owner`);
+  second.CorrelationId = first.CorrelationId;
+  return [["AuditLogs", first, ms], ["AuditLogs", second, ms + 2_000]];
+}
+
 // ── Inventory ───────────────────────────────────────────────────────────────
 
 const DEVICE_OS: Record<HostOs, { platform: string; version: string; type: string }> = {
@@ -501,6 +564,9 @@ export function addBaseline(tables: Record<string, KqlTable>, input: BaselineInp
     const host = dir.hosts.get(p.host.toLowerCase().split(".")[0]);
     const sig = JSON.stringify([p.sid, p.display, p.title, p.department, p.service, host?.name, host?.ip, host?.os]);
     addAll(cached(s, `p:${p.upn}`, sig, () => occurrences(s, `p:${p.upn}`, personPlans(s, p, host))));
+  }
+  for (const { p, host } of deviceJoiners(s, dir)) {
+    addAll(cached(s, `join:${p.upn}`, JSON.stringify([p.sid, p.display, host.name]), () => deviceJoinRows(s, p, host)));
   }
   for (const h of dir.hosts.values()) {
     for (const [t, row] of deviceRows(s, h, at, input.hostLastSeen.get(h.key), u => dir.people.get(u)?.sid)) {

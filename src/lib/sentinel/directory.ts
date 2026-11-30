@@ -52,6 +52,8 @@ export interface Directory {
   people: Map<string, Person>;
   hosts: Map<string, Host>;
   domain: string;
+  /** The inventory's own people (lower-case UPN), whatever the feed has shown so far: a poll never changes it. */
+  roster?: string[];
 }
 
 const DEPT_LABEL: Record<Dept, string> = {
@@ -225,7 +227,7 @@ export function buildDirectory(events: TelemetryEvent[], rowsOf: (id: string) =>
     if (h && !p.noHistory) h.users.push(p.upn);
   }
   for (const h of hosts.values()) h.users.sort();
-  return { people, hosts, domain };
+  return { people, hosts, domain, roster: [...roster.keys()].sort() };
 }
 
 const low = (v: unknown) => String(v ?? "").toLowerCase();
