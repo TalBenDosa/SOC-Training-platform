@@ -470,6 +470,21 @@
         "requestParameters.key",
         "additionalEventData.bytesTransferredOut"
       ]
+    },
+    {
+      "event_id": "r7sa12",
+      "step": "look-alike: a visitor's browser reads a script of the public site from the bucket that is public on purpose (tell check 2026-11-30: one operation, one severity)",
+      "source": "aws_cloudtrail",
+      "operation": "GetObject (data event)",
+      "doc": "S1, S2, S13",
+      "locator": "S13 byte counters and resources[]",
+      "fields_checked": [
+        "userIdentity.accountId=anonymous",
+        "requestParameters.key",
+        "additionalEventData.bytesTransferredOut",
+        "resources[]",
+        "no signature metadata"
+      ]
     }
   ],
   "mitre": [

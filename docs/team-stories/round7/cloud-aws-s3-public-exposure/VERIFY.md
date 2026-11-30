@@ -38,98 +38,125 @@ A stolen job key, the ACL path. Look-alike: the same job setting `private` from 
 - A GuardDuty finding's `description` is the native module's generic sentence. Since 2026-11-29 `service.eventFirstSeen` and `eventLastSeen` are the time of the call the finding describes (`createdAt` is later) and `accessKeyDetails.principalId` of a role session ends with the session name, as in the CloudTrail record. A finding with no single call behind it in the trail (GuardDuty seeing what the stopped trail does not) carries an authored activity time shortly before it.
 - The team feed re-times the story (order kept, distances not) and replaces authored descriptions with neutral ones.
 
+## Row added 2026-11-30 (tell check)
+
+The tell check (src/lib/qa/teamStoryTells.test.ts) found the outside `GetObject` rows at high with no benign row of
+the same call at that level in the story (the companies' own feeds show it as informational and medium). Added
+r7sa12, level 1: an S3 data event in the same form as the story's other reads (S1, S2, S13): `GetObject`, account
+id anonymous, no signature metadata, `bytesTransferredOut`, `resources[]`, on the asset bucket. Level 2: the
+bucket is the one the approved change made public, the object is a script of the site, the client is a browser; it
+comes after the change and before the engineer opens the exports bucket. The round test asserts that the only data
+event outside the exports bucket is this one.
+
 ## Appendix A: where the story is offered, and one line per rendered record on every company
 
-`teamStoryPool` per demo company and difficulty and per Environment of a named organisation, then the team timeline with the story pinned on each company, then the solo twin.
+Refreshed 2026-11-30. `teamStoryPool` per demo company and difficulty and per Environment of a named organisation;
+then the team timeline with the story pinned on each company (seed `verify-cloud-aws-s3-public-exposure-bucket-policy`), one line per story row as the
+native record reads; then the solo twin on rocketstack with its authored times. Times are the session's (T+minutes:seconds from the start of the shift).
 
-POOL rocketstack: easy=true medium=true hard=false | solo twin in any team pool=false
-POOL globallogis: easy=true medium=true hard=false | solo twin in any team pool=false
-POOL quantumbank: easy=true medium=true hard=false | solo twin in any team pool=false
-NAMED ORG env aws: easy=true medium=true hard=false
-NAMED ORG env azure+aws: easy=true medium=true hard=false
-NAMED ORG env azure+linux: easy=false medium=false hard=false
+```
+POOL rocketstack easy: in pool = true; solo in pool = false
+POOL rocketstack medium: in pool = true; solo in pool = false
+POOL rocketstack hard: in pool = false; solo in pool = false
+POOL globallogis easy: in pool = true; solo in pool = false
+POOL globallogis medium: in pool = true; solo in pool = false
+POOL globallogis hard: in pool = false; solo in pool = false
+POOL quantumbank easy: in pool = true; solo in pool = false
+POOL quantumbank medium: in pool = true; solo in pool = false
+POOL quantumbank hard: in pool = false; solo in pool = false
+NAMED ORG env aws medium: in pool = true
+NAMED ORG env aws hard: in pool = false
+NAMED ORG env azure+aws medium: in pool = true
+NAMED ORG env azure+aws hard: in pool = false
+NAMED ORG env azure+linux medium: in pool = false
+NAMED ORG env azure+linux hard: in pool = false
+```
 
-TIMELINE rocketstack easy pinned: 87 entries, 12 story rows
-
-| Row | Time | Source | Operation | Caller or subject | Address |
-|---|---|---|---|---|---|
-| r7sa00__10 | 2026-01-01 08:02:40 | ServiceNow | change_request CHG0064120 | | |
-| r7sa01__16 | 2026-01-01T08:04:15Z | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 172.16.10.13 |
-| r7sa02__19 | 2026-01-01T08:05:04Z | CloudTrail us-east-1 | PutBucketPolicy rocketstack-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 172.16.10.13 |
-| r7sa03__21 | 2026-01-01T08:05:35Z | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/s.cohen@rocketstack.io ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 |
-| r7sa04__23 | 2026-01-01T08:06:05.805Z | GuardDuty us-east-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket rocketstack-partner-exports | 198.51.100.220 |
-| r7sa05__27 | 2026-01-01T08:07:09Z | CloudTrail us-east-1 | PutBucketPolicy rocketstack-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/s.cohen@rocketstack.io ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 |
-| r7sa06__29 | 2026-01-01T08:07:39.835Z | GuardDuty us-east-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket rocketstack-partner-exports | 198.51.100.220 |
-| r7sa07__32 | 2026-01-01T08:08:25Z | CloudTrail us-east-1 data | ListObjects rocketstack-partner-exports | anonymous | 198.51.100.104 |
-| r7sa08__34 | 2026-01-01T08:08:57Z | CloudTrail us-east-1 data | GetObject rocketstack-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 198.51.100.104 |
-| r7sa09__38 | 2026-01-01T08:09:59Z | CloudTrail us-east-1 data | GetObject rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv | anonymous | 198.51.100.104 |
-| r7sa10__41 | 2026-01-01T08:10:46Z | CloudTrail us-east-1 data | GetObject rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip | anonymous | 198.51.100.104 |
-| r7sa11__43 | 2026-01-01T08:11:16Z | CloudTrail us-east-1 data | GetObject rocketstack-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 203.0.113.218 |
-
-TIMELINE globallogis easy pinned: 112 entries, 12 story rows
+TIMELINE rocketstack easy pinned: 75 feed rows, 13 story rows
 
 | Row | Time | Source | Operation | Caller or subject | Address |
 |---|---|---|---|---|---|
-| r7sa00__16 | 2026-01-01 08:04:15 | ServiceNow | change_request CHG0064120 | | |
-| r7sa01__19 | 2026-01-01T08:05:03Z | CloudTrail eu-central-1 | DeleteBucketPublicAccessBlock globallogis-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.50.10.13 |
-| r7sa02__22 | 2026-01-01T08:05:49Z | CloudTrail eu-central-1 | PutBucketPolicy globallogis-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.50.10.13 |
-| r7sa03__24 | 2026-01-01T08:06:21Z | CloudTrail eu-central-1 | DeleteBucketPublicAccessBlock globallogis-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/t.braun@globallogis.de ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 |
-| r7sa04__27 | 2026-01-01T08:07:09.376Z | GuardDuty eu-central-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket globallogis-partner-exports | 192.0.2.240 |
-| r7sa05__29 | 2026-01-01T08:07:39Z | CloudTrail eu-central-1 | PutBucketPolicy globallogis-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/t.braun@globallogis.de ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 |
-| r7sa06__32 | 2026-01-01T08:08:25.494Z | GuardDuty eu-central-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket globallogis-partner-exports | 192.0.2.240 |
-| r7sa07__34 | 2026-01-01T08:08:57Z | CloudTrail eu-central-1 data | ListObjects globallogis-partner-exports | anonymous | 198.51.100.247 |
-| r7sa08__38 | 2026-01-01T08:10:01Z | CloudTrail eu-central-1 data | GetObject globallogis-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 198.51.100.247 |
-| r7sa09__41 | 2026-01-01T08:10:49Z | CloudTrail eu-central-1 data | GetObject globallogis-partner-exports/2026/11/partner-a/invoices_q3.csv | anonymous | 198.51.100.247 |
-| r7sa10__45 | 2026-01-01T08:11:58Z | CloudTrail eu-central-1 data | GetObject globallogis-partner-exports/2026/10/partner-b/contracts_signed.zip | anonymous | 198.51.100.247 |
-| r7sa11__47 | 2026-01-01T08:12:28Z | CloudTrail eu-central-1 data | GetObject globallogis-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 203.0.113.152 |
+| r7sa00 | T+2:08 | ServiceNow | change_request CHG0064120: New public site: asset bucket goes live; window 2026-01-01 07:47:08 to 2026-01-01 08:02:40 |  | |
+| r7sa01 | T+2:23 | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 172.16.10.13 |
+| r7sa02 | T+2:39 | CloudTrail us-east-1 | PutBucketPolicy rocketstack-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 172.16.10.13 |
+| r7sa12 | T+3:24 | CloudTrail us-east-1 | GetObject assets/app.4c1f7e2a.js | Anonymous anonymous | 203.0.113.77 |
+| r7sa03 | T+3:41 | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/b.cohen@rocketstack.io ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 |
+| r7sa04 | T+3:56 | GuardDuty us-east-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 (HOT-NET INTERNET SERVICES LTD., Tel Aviv, Israel) |
+| r7sa05 | T+4:12 | CloudTrail us-east-1 | PutBucketPolicy rocketstack-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/b.cohen@rocketstack.io ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 |
+| r7sa06 | T+4:27 | GuardDuty us-east-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 198.51.100.220 (HOT-NET INTERNET SERVICES LTD., Tel Aviv, Israel) |
+| r7sa07 | T+4:43 | CloudTrail us-east-1 | ListObjects rocketstack-partner-exports | Anonymous anonymous | 198.51.100.160 |
+| r7sa08 | T+5:14 | CloudTrail us-east-1 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 198.51.100.160 |
+| r7sa09 | T+5:31 | CloudTrail us-east-1 | GetObject 2026/11/partner-a/invoices_q3.csv | Anonymous anonymous | 198.51.100.160 |
+| r7sa10 | T+5:48 | CloudTrail us-east-1 | GetObject 2026/10/partner-b/contracts_signed.zip | Anonymous anonymous | 198.51.100.160 |
+| r7sa11 | T+6:03 | CloudTrail us-east-1 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 203.0.113.122 |
 
-TIMELINE quantumbank easy pinned: 124 entries, 12 story rows
-
-| Row | Time | Source | Operation | Caller or subject | Address |
-|---|---|---|---|---|---|
-| r7sa00__16 | 2026-01-01 08:04:11 | ServiceNow | change_request CHG0064120 | | |
-| r7sa01__20 | 2026-01-01T08:05:16Z | CloudTrail eu-central-2 | DeleteBucketPublicAccessBlock quantumbank-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.100.1.13 |
-| r7sa02__27 | 2026-01-01T08:07:04Z | CloudTrail eu-central-2 | PutBucketPolicy quantumbank-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.100.1.13 |
-| r7sa03__30 | 2026-01-01T08:07:51Z | CloudTrail eu-central-2 | DeleteBucketPublicAccessBlock quantumbank-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/a.keller@quantumbank.ch ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 |
-| r7sa04__34 | 2026-01-01T08:08:55.613Z | GuardDuty eu-central-2 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket quantumbank-partner-exports | 198.51.100.240 |
-| r7sa05__38 | 2026-01-01T08:09:57Z | CloudTrail eu-central-2 | PutBucketPolicy quantumbank-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/a.keller@quantumbank.ch ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 |
-| r7sa06__43 | 2026-01-01T08:11:21.321Z | GuardDuty eu-central-2 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE; bucket quantumbank-partner-exports | 198.51.100.240 |
-| r7sa07__48 | 2026-01-01T08:12:35Z | CloudTrail eu-central-2 data | ListObjects quantumbank-partner-exports | anonymous | 198.51.100.162 |
-| r7sa08__51 | 2026-01-01T08:13:23Z | CloudTrail eu-central-2 data | GetObject quantumbank-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 198.51.100.162 |
-| r7sa09__54 | 2026-01-01T08:14:11Z | CloudTrail eu-central-2 data | GetObject quantumbank-partner-exports/2026/11/partner-a/invoices_q3.csv | anonymous | 198.51.100.162 |
-| r7sa10__60 | 2026-01-01T08:15:48Z | CloudTrail eu-central-2 data | GetObject quantumbank-partner-exports/2026/10/partner-b/contracts_signed.zip | anonymous | 198.51.100.162 |
-| r7sa11__63 | 2026-01-01T08:16:38Z | CloudTrail eu-central-2 data | GetObject quantumbank-partner-exports/2026/11/partner-a/customers_full.csv | anonymous | 203.0.113.200 |
-
-######## SOLO cloud-aws-s3-public-exposure-acl on rocketstack
+TIMELINE globallogis easy pinned: 99 feed rows, 13 story rows
 
 | Row | Time | Source | Operation | Caller or subject | Address |
 |---|---|---|---|---|---|
-| r7sb00 | 2026-11-24T16:25:00Z | CloudTrail us-east-1 | PutBucketAcl rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 172.16.10.21 |
-| r7sb01 | 2026-11-25T04:05:00Z | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.244 |
-| r7sb02 | 2026-11-25T04:05:30Z | CloudTrail us-east-1 | ListBuckets | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.244 |
-| r7sb03 | 2026-11-25T04:07:00Z | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.244 |
-| r7sb04 | 2026-11-25T04:08:30.000Z | GuardDuty us-east-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | IAMUser svc-media-upload AKIAS8MW4KD6PEXAMPLE; bucket rocketstack-media-originals | 192.0.2.244 |
-| r7sb05 | 2026-11-25T04:09:00Z | CloudTrail us-east-1 | PutBucketAcl rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.244 |
-| r7sb06 | 2026-11-25T04:10:30.000Z | GuardDuty us-east-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketAcl) | IAMUser svc-media-upload AKIAS8MW4KD6PEXAMPLE; bucket rocketstack-media-originals | 192.0.2.244 |
-| r7sb07 | 2026-11-25T04:14:00Z | CloudTrail us-east-1 data | ListObjects rocketstack-media-originals | anonymous | 203.0.113.250 |
-| r7sb08 | 2026-11-25T04:14:30Z | CloudTrail us-east-1 data | GetObject rocketstack-media-originals/masters/2026/launch_film_master.mov | anonymous | 203.0.113.250 |
-| r7sb09 | 2026-11-25T04:19:00Z | CloudTrail us-east-1 data | GetObject rocketstack-media-originals/masters/2026/product_shoot_raw.zip | anonymous | 203.0.113.250 |
-| r7sb10 | 2026-11-25T04:22:00Z | CloudTrail us-east-1 data | GetObject rocketstack-media-originals/contracts/talent_releases_2026.pdf | anonymous | 203.0.113.250 |
+| r7sa00 | T+2:40 | ServiceNow | change_request CHG0064120: New public site: asset bucket goes live; window 2026-01-01 07:47:39 to 2026-01-01 08:03:42 |  | |
+| r7sa01 | T+3:10 | CloudTrail eu-central-1 | DeleteBucketPublicAccessBlock globallogis-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.50.10.13 |
+| r7sa02 | T+3:42 | CloudTrail eu-central-1 | PutBucketPolicy globallogis-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.50.10.13 |
+| r7sa12 | T+3:59 | CloudTrail eu-central-1 | GetObject assets/app.4c1f7e2a.js | Anonymous anonymous | 203.0.113.77 |
+| r7sa03 | T+4:49 | CloudTrail eu-central-1 | DeleteBucketPublicAccessBlock globallogis-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/k.bauer@globallogis.de ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 |
+| r7sa04 | T+5:22 | GuardDuty eu-central-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 (HETZNER ONLINE GMBH, Frankfurt am Main, Germany) |
+| r7sa05 | T+5:53 | CloudTrail eu-central-1 | PutBucketPolicy globallogis-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/k.bauer@globallogis.de ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 |
+| r7sa06 | T+6:07 | GuardDuty eu-central-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 192.0.2.240 (HETZNER ONLINE GMBH, Frankfurt am Main, Germany) |
+| r7sa07 | T+6:41 | CloudTrail eu-central-1 | ListObjects globallogis-partner-exports | Anonymous anonymous | 198.51.100.131 |
+| r7sa08 | T+7:29 | CloudTrail eu-central-1 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 198.51.100.131 |
+| r7sa09 | T+8:16 | CloudTrail eu-central-1 | GetObject 2026/11/partner-a/invoices_q3.csv | Anonymous anonymous | 198.51.100.131 |
+| r7sa10 | T+8:33 | CloudTrail eu-central-1 | GetObject 2026/10/partner-b/contracts_signed.zip | Anonymous anonymous | 198.51.100.131 |
+| r7sa11 | T+9:06 | CloudTrail eu-central-1 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 203.0.113.124 |
+
+TIMELINE quantumbank easy pinned: 99 feed rows, 13 story rows
+
+| Row | Time | Source | Operation | Caller or subject | Address |
+|---|---|---|---|---|---|
+| r7sa00 | T+3:07 | ServiceNow | change_request CHG0064120: New public site: asset bucket goes live; window 2026-01-01 07:48:07 to 2026-01-01 08:03:59 |  | |
+| r7sa01 | T+3:39 | CloudTrail eu-central-2 | DeleteBucketPublicAccessBlock quantumbank-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.100.1.13 |
+| r7sa02 | T+3:56 | CloudTrail eu-central-2 | PutBucketPolicy quantumbank-web-assets | AssumedRole assumed-role/terraform-apply/pipeline-9212 ASIAL5QT2HN8BEXAMPLE | 10.100.1.13 |
+| r7sa12 | T+4:46 | CloudTrail eu-central-2 | GetObject assets/app.4c1f7e2a.js | Anonymous anonymous | 203.0.113.77 |
+| r7sa03 | T+5:17 | CloudTrail eu-central-2 | DeleteBucketPublicAccessBlock quantumbank-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/r.keller@quantumbank.ch ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 |
+| r7sa04 | T+5:35 | GuardDuty eu-central-2 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 (SWISSCOM (SCHWEIZ) AG, Zurich, Switzerland) |
+| r7sa05 | T+6:05 | CloudTrail eu-central-2 | PutBucketPolicy quantumbank-partner-exports | AssumedRole assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/r.keller@quantumbank.ch ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 |
+| r7sa06 | T+6:38 | GuardDuty eu-central-2 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketPolicy) | AssumedRole AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6 ASIAD3KX7WM9QEXAMPLE | 198.51.100.240 (SWISSCOM (SCHWEIZ) AG, Zurich, Switzerland) |
+| r7sa07 | T+6:55 | CloudTrail eu-central-2 | ListObjects quantumbank-partner-exports | Anonymous anonymous | 198.51.100.189 |
+| r7sa08 | T+7:28 | CloudTrail eu-central-2 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 198.51.100.189 |
+| r7sa09 | T+8:00 | CloudTrail eu-central-2 | GetObject 2026/11/partner-a/invoices_q3.csv | Anonymous anonymous | 198.51.100.189 |
+| r7sa10 | T+8:17 | CloudTrail eu-central-2 | GetObject 2026/10/partner-b/contracts_signed.zip | Anonymous anonymous | 198.51.100.189 |
+| r7sa11 | T+9:05 | CloudTrail eu-central-2 | GetObject 2026/11/partner-a/customers_full.csv | Anonymous anonymous | 203.0.113.122 |
+
+SOLO cloud-aws-s3-public-exposure-acl on rocketstack
+
+| Row | Time | Source | Operation | Caller or subject | Address |
+|---|---|---|---|---|---|
+| r7sb00 | 2026-11-24 16:25:00 | CloudTrail us-east-1 | PutBucketAcl rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 172.16.10.21 |
+| r7sb01 | 2026-11-25 04:05:00 | CloudTrail us-east-1 | GetCallerIdentity | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 |
+| r7sb02 | 2026-11-25 04:05:30 | CloudTrail us-east-1 | ListBuckets | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 |
+| r7sb03 | 2026-11-25 04:07:00 | CloudTrail us-east-1 | DeleteBucketPublicAccessBlock rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 |
+| r7sb04 | 2026-11-25 04:08:30 | GuardDuty us-east-1 sev 2 | Policy:S3/BucketBlockPublicAccessDisabled (DeleteBucketPublicAccessBlock) | IAMUser svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 (DATACAMP LIMITED, Warsaw, Poland) |
+| r7sb05 | 2026-11-25 04:09:00 | CloudTrail us-east-1 | PutBucketAcl rocketstack-media-originals | IAMUser user/svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 |
+| r7sb06 | 2026-11-25 04:10:30 | GuardDuty us-east-1 sev 8 | Policy:S3/BucketAnonymousAccessGranted (PutBucketAcl) | IAMUser svc-media-upload AKIAS8MW4KD6PEXAMPLE | 192.0.2.176 (DATACAMP LIMITED, Warsaw, Poland) |
+| r7sb07 | 2026-11-25 04:14:00 | CloudTrail us-east-1 | ListObjects rocketstack-media-originals | Anonymous anonymous | 203.0.113.123 |
+| r7sb08 | 2026-11-25 04:14:30 | CloudTrail us-east-1 | GetObject masters/2026/launch_film_master.mov | Anonymous anonymous | 203.0.113.123 |
+| r7sb09 | 2026-11-25 04:19:00 | CloudTrail us-east-1 | GetObject masters/2026/product_shoot_raw.zip | Anonymous anonymous | 203.0.113.123 |
+| r7sb10 | 2026-11-25 04:22:00 | CloudTrail us-east-1 | GetObject contracts/talent_releases_2026.pdf | Anonymous anonymous | 203.0.113.123 |
 
 ## Appendix B: the team story as the trainee reads it (rocketstack, story pinned)
 
-Refreshed 2026-11-29 after the shared changes of the pass-role QA round: feed lines name the call and its caller,
-GuardDuty findings carry the call's time, the session name and a placed address, access key ids of every row have one form.
-Each block is one feed row: the feed's own line, then the native record the row opens to. Times are the
-session's (the engine re-times the story), outside addresses are the session's draw.
+Refreshed 2026-11-30 after the third QA round of the pass-role story: no row carries a console location block (the
+place of an outside address is in the GuardDuty finding only), and a look-alike row was added where an operation had
+an attack row and no benign row of the same severity. Each block is one feed row of the story: its id, its place and
+time in the feed, the product, the severity shown, the expected verdict and technique, the feed's own line, the
+console fields, then the native record the row opens to.
 
-```
-TIMELINE rocketstack medium pinned: 109 entries, 12 story rows
-first story row at index 12, last at 35
+### r7sa00 · row 9 · T+2:08 · ServiceNow ITSM · informational · benign 
 
-=== r7sa00  index 12  2026-01-01T08:02:44.173Z  vendor=ServiceNow ITSM  severity=informational
-description: Ticket CHG0064120 (Closed Complete): Website assets bucket rocketstack-web-assets: public read for the new site (Terraform, bucket policy)
-servicenow
+Feed line: Ticket CHG0064120 (Closed Complete): New public site: asset bucket goes live
+
+Console fields: `{"user_email":"n.shapiro@rocketstack.io"}`
+
+```json
 {
  "result": {
   "sys_id": "60d047ba971fd9bc7ab65ab3f0315521",
@@ -137,19 +164,33 @@ servicenow
   "sys_class_name": "change_request",
   "state": "-5",
   "active": "true",
-  "short_description": "Website assets bucket rocketstack-web-assets: public read for the new site (Terraform, bucket policy)",
+  "short_description": "New public site: asset bucket goes live",
+  "description": "The asset bucket rocketstack-web-assets serves images, scripts and style sheets of the new public site. Block Public Access is removed from this bucket only and a bucket policy grants s3:GetObject to everyone. Applied by the Terraform pipeline. No other bucket is in scope. Back-out: restore Block Public Access and remove the policy.",
   "priority": "5",
   "impact": "3",
   "urgency": "3",
+  "approval": "approved",
+  "assignment_group": {
+   "link": "https://rocketstack.service-now.com/api/now/table/sys_user_group/eebcf90624836abe4488fa0178930aa8",
+   "value": "eebcf90624836abe4488fa0178930aa8"
+  },
+  "type": "normal",
   "risk": "4",
   "requested_by": {
    "link": "https://rocketstack.service-now.com/api/now/table/sys_user/c2196b6457d267248559b82141ad5e17",
    "value": "c2196b6457d267248559b82141ad5e17"
   },
-  "opened_at": "2026-01-01 08:02:44",
-  "sys_created_on": "2026-01-01 08:02:44",
-  "sys_updated_on": "2026-01-01 08:02:44",
-  "sys_updated_by": "system",
+  "start_date": "2026-01-01 07:47:08",
+  "end_date": "2026-01-01 08:02:40",
+  "opened_by": {
+   "link": "https://rocketstack.service-now.com/api/now/table/sys_user/c2196b6457d267248559b82141ad5e17",
+   "value": "c2196b6457d267248559b82141ad5e17"
+  },
+  "opened_at": "2025-12-28 08:02:08",
+  "sys_created_on": "2025-12-28 08:02:08",
+  "sys_created_by": "n.shapiro",
+  "sys_updated_on": "2026-01-01 08:02:08",
+  "sys_updated_by": "n.shapiro",
   "sys_mod_count": "0",
   "close_code": "",
   "close_notes": "",
@@ -157,10 +198,15 @@ servicenow
   "comments": ""
  }
 }
+```
 
-=== r7sa01  index 14  2026-01-01T08:03:10.777Z  vendor=AWS CloudTrail  severity=medium
-description: terraform-apply (pipeline-9212) called DeleteBucketPublicAccessBlock
-aws_cloudtrail
+### r7sa01 · row 10 · T+2:23 · AWS CloudTrail · medium · benign 
+
+Feed line: terraform-apply (pipeline-9212) called DeleteBucketPublicAccessBlock
+
+Console fields: `{"src_ip":"172.16.10.13"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -183,7 +229,7 @@ aws_cloudtrail
    }
   }
  },
- "eventTime": "2026-01-01T08:03:10Z",
+ "eventTime": "2026-01-01T08:02:22Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "DeleteBucketPublicAccessBlock",
  "awsRegion": "us-east-1",
@@ -195,8 +241,8 @@ aws_cloudtrail
   "Host": "rocketstack-web-assets.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "e9e189e3-898f-486f-be75-c9721523c41a",
- "eventID": "63bf2154-34af-47e7-8b9e-d18234d7646a",
+ "requestID": "51bc47b0-d5c4-44a5-b373-7965bd2a5493",
+ "eventID": "bdfb4db4-410f-4ec1-87fa-d7a34b9a09b0",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -214,10 +260,15 @@ aws_cloudtrail
  "vpcEndpointId": "vpce-ccc5982709a21904c",
  "vpcEndpointAccountId": "677005474693"
 }
+```
 
-=== r7sa02  index 16  2026-01-01T08:03:40.377Z  vendor=AWS CloudTrail  severity=medium
-description: terraform-apply (pipeline-9212) called PutBucketPolicy
-aws_cloudtrail
+### r7sa02 · row 11 · T+2:39 · AWS CloudTrail · medium · benign 
+
+Feed line: terraform-apply (pipeline-9212) called PutBucketPolicy
+
+Console fields: `{"src_ip":"172.16.10.13"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -240,7 +291,7 @@ aws_cloudtrail
    }
   }
  },
- "eventTime": "2026-01-01T08:03:40Z",
+ "eventTime": "2026-01-01T08:02:38Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "PutBucketPolicy",
  "awsRegion": "us-east-1",
@@ -269,8 +320,8 @@ aws_cloudtrail
   "Host": "rocketstack-web-assets.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "63c8d7fd-bcd5-4535-88ef-05b89afb112d",
- "eventID": "ff6971c3-3241-4882-aad3-70f3640e9d5c",
+ "requestID": "a9034f6f-4b03-4a01-9121-265e237c2b17",
+ "eventID": "ee21e427-c538-4da8-9b15-76888d7dd8de",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -288,16 +339,72 @@ aws_cloudtrail
  "vpcEndpointId": "vpce-ccc5982709a21904c",
  "vpcEndpointAccountId": "677005474693"
 }
+```
 
-=== r7sa03  index 18  2026-01-01T08:04:08.235Z  vendor=AWS CloudTrail  severity=medium
-description: d.shapira called DeleteBucketPublicAccessBlock
-aws_cloudtrail
+### r7sa12 · row 14 · T+3:24 · AWS CloudTrail · high · benign 
+
+Feed line: 203.0.113.77 called GetObject on rocketstack-web-assets/assets/app.4c1f7e2a.js
+
+Console fields: `{"src_ip":"203.0.113.77"}`
+
+```json
+{
+ "eventVersion": "1.11",
+ "userIdentity": {
+  "type": "Anonymous",
+  "accountId": "anonymous",
+  "arn": "anonymous"
+ },
+ "eventTime": "2026-01-01T08:03:23Z",
+ "eventSource": "s3.amazonaws.com",
+ "eventName": "GetObject",
+ "awsRegion": "us-east-1",
+ "sourceIPAddress": "203.0.113.77",
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+ "requestParameters": {
+  "bucketName": "rocketstack-web-assets",
+  "key": "assets/app.4c1f7e2a.js",
+  "Host": "rocketstack-web-assets.s3.us-east-1.amazonaws.com"
+ },
+ "responseElements": null,
+ "requestID": "7cc8f51a-f286-42bf-8392-fe5a8902719e",
+ "eventID": "5ab7f33c-fdaa-4835-9bc8-8ddafcb40477",
+ "readOnly": true,
+ "eventType": "AwsApiCall",
+ "managementEvent": false,
+ "recipientAccountId": "677005474693",
+ "eventCategory": "Data",
+ "additionalEventData": {
+  "bytesTransferredIn": 0,
+  "bytesTransferredOut": 412866
+ },
+ "resources": [
+  {
+   "type": "AWS::S3::Object",
+   "ARN": "arn:aws:s3:::rocketstack-web-assets/assets/app.4c1f7e2a.js"
+  },
+  {
+   "accountId": "677005474693",
+   "type": "AWS::S3::Bucket",
+   "ARN": "arn:aws:s3:::rocketstack-web-assets"
+  }
+ ]
+}
+```
+
+### r7sa03 · row 15 · T+3:41 · AWS CloudTrail · medium · tp T1685
+
+Feed line: b.cohen called DeleteBucketPublicAccessBlock
+
+Console fields: `{"src_ip":"198.51.100.220","user_email":"b.cohen@rocketstack.io"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/d.shapira@rocketstack.io",
+  "principalId": "AROAE5BC16529FC21253C:b.cohen@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/b.cohen@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
   "sessionContext": {
@@ -309,12 +416,12 @@ aws_cloudtrail
     "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:14:07Z",
+    "creationDate": "2026-01-01T05:34:42Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:04:08Z",
+ "eventTime": "2026-01-01T08:03:40Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "DeleteBucketPublicAccessBlock",
  "awsRegion": "us-east-1",
@@ -326,8 +433,8 @@ aws_cloudtrail
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "581e6d20-b96d-4506-a58f-6ec9da98db16",
- "eventID": "ae1728b9-8fbe-4482-8e59-b4e1d47f6c3f",
+ "requestID": "a7653776-9592-4c5d-af2f-c52d973cdc42",
+ "eventID": "4d94b9d3-3c48-46bd-b31b-e579e402c3a0",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -343,17 +450,22 @@ aws_cloudtrail
   "clientProvidedHostHeader": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  }
 }
+```
 
-=== r7sa04  index 19  2026-01-01T08:04:23.190Z  vendor=AWS GuardDuty  severity=low  alert
-description: Alert: Policy:S3/BucketBlockPublicAccessDisabled
-aws_guardduty
+### r7sa04 · row 16 · T+3:56 · AWS GuardDuty · low · tp T1685
+
+Feed line: Alert: Policy:S3/BucketBlockPublicAccessDisabled
+
+Console fields: `{"src_ip":"198.51.100.220","mitre_technique":"T1685","mitre_tactic":"Defense Impairment","is_detection":true}`
+
+```json
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "21def59ca9501c88e3171ec8003f8151",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/21def59ca9501c88e3171ec8003f8151",
+ "id": "2654f4dc1942ef6861bdd6704aef3746",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/2654f4dc1942ef6861bdd6704aef3746",
  "type": "Policy:S3/BucketBlockPublicAccessDisabled",
  "resource": {
   "resourceType": "S3Bucket",
@@ -372,7 +484,7 @@ aws_guardduty
   ],
   "accessKeyDetails": {
    "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
-   "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
+   "principalId": "AROAE5BC16529FC21253C:b.cohen@rocketstack.io",
    "userType": "AssumedRole",
    "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
   }
@@ -412,27 +524,32 @@ aws_guardduty
    }
   },
   "resourceRole": "TARGET",
-  "eventFirstSeen": "2026-01-01T08:04:08.235Z",
-  "eventLastSeen": "2026-01-01T08:04:08.235Z",
+  "eventFirstSeen": "2026-01-01T08:03:40.818Z",
+  "eventLastSeen": "2026-01-01T08:03:40.818Z",
   "archived": false,
   "count": 1
  },
  "severity": 2,
- "createdAt": "2026-01-01T08:04:23.190Z",
- "updatedAt": "2026-01-01T08:04:23.190Z",
+ "createdAt": "2026-01-01T08:03:56.486Z",
+ "updatedAt": "2026-01-01T08:03:56.486Z",
  "title": "An IAM entity invoked an API used to disable S3 Block Public Access on a bucket.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Policy (bucket block public access disabled)."
 }
+```
 
-=== r7sa05  index 24  2026-01-01T08:05:33.100Z  vendor=AWS CloudTrail  severity=medium
-description: d.shapira called PutBucketPolicy
-aws_cloudtrail
+### r7sa05 · row 17 · T+4:12 · AWS CloudTrail · medium · tp T1530
+
+Feed line: b.cohen called PutBucketPolicy
+
+Console fields: `{"src_ip":"198.51.100.220","user_email":"b.cohen@rocketstack.io"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
   "type": "AssumedRole",
-  "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
-  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/d.shapira@rocketstack.io",
+  "principalId": "AROAE5BC16529FC21253C:b.cohen@rocketstack.io",
+  "arn": "arn:aws:sts::677005474693:assumed-role/AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6/b.cohen@rocketstack.io",
   "accountId": "677005474693",
   "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
   "sessionContext": {
@@ -444,12 +561,12 @@ aws_cloudtrail
     "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
    },
    "attributes": {
-    "creationDate": "2026-01-01T05:14:07Z",
+    "creationDate": "2026-01-01T05:34:42Z",
     "mfaAuthenticated": "false"
    }
   }
  },
- "eventTime": "2026-01-01T08:05:33Z",
+ "eventTime": "2026-01-01T08:04:11Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "PutBucketPolicy",
  "awsRegion": "us-east-1",
@@ -479,8 +596,8 @@ aws_cloudtrail
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "ad1af6ec-5ca4-4dcf-9ed8-fec01f46204a",
- "eventID": "0e3d1daa-f0d1-4c50-8331-7013a2f71a6a",
+ "requestID": "93266585-c0cc-4d42-9a93-e1ed6319fe54",
+ "eventID": "79bfc72d-fddd-4c77-b5f6-db9f434f2922",
  "readOnly": false,
  "eventType": "AwsApiCall",
  "managementEvent": true,
@@ -496,17 +613,22 @@ aws_cloudtrail
   "clientProvidedHostHeader": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  }
 }
+```
 
-=== r7sa06  index 25  2026-01-01T08:05:45.349Z  vendor=AWS GuardDuty  severity=high  alert
-description: Alert: Policy:S3/BucketAnonymousAccessGranted
-aws_guardduty
+### r7sa06 · row 18 · T+4:27 · AWS GuardDuty · high · tp T1530
+
+Feed line: Alert: Policy:S3/BucketAnonymousAccessGranted
+
+Console fields: `{"src_ip":"198.51.100.220","mitre_technique":"T1530","mitre_tactic":"Collection","is_detection":true}`
+
+```json
 {
  "schemaVersion": "2.0",
  "accountId": "677005474693",
  "region": "us-east-1",
  "partition": "aws",
- "id": "ece4a8aa86f08ea0b0891e0cf098e6b8",
- "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/ece4a8aa86f08ea0b0891e0cf098e6b8",
+ "id": "132a51f3155e97a7dec0e3baae0e2a26",
+ "arn": "arn:aws:guardduty:us-east-1:677005474693:detector/a8b307f88684ee50e081851f4fcb4fa3/finding/132a51f3155e97a7dec0e3baae0e2a26",
  "type": "Policy:S3/BucketAnonymousAccessGranted",
  "resource": {
   "resourceType": "S3Bucket",
@@ -525,7 +647,7 @@ aws_guardduty
   ],
   "accessKeyDetails": {
    "accessKeyId": "ASIAD3KX7WM9QEXAMPLE",
-   "principalId": "AROAE5BC16529FC21253C:d.shapira@rocketstack.io",
+   "principalId": "AROAE5BC16529FC21253C:b.cohen@rocketstack.io",
    "userType": "AssumedRole",
    "userName": "AWSReservedSSO_DataEngineer_5a91c3e7d0b248f6"
   }
@@ -565,21 +687,26 @@ aws_guardduty
    }
   },
   "resourceRole": "TARGET",
-  "eventFirstSeen": "2026-01-01T08:05:33.100Z",
-  "eventLastSeen": "2026-01-01T08:05:33.100Z",
+  "eventFirstSeen": "2026-01-01T08:04:11.517Z",
+  "eventLastSeen": "2026-01-01T08:04:11.517Z",
   "archived": false,
   "count": 1
  },
  "severity": 8,
- "createdAt": "2026-01-01T08:05:45.349Z",
- "updatedAt": "2026-01-01T08:05:45.349Z",
+ "createdAt": "2026-01-01T08:04:27.239Z",
+ "updatedAt": "2026-01-01T08:04:27.239Z",
  "title": "An IAM principal has granted access to an S3 bucket to the internet by changing bucket policies or ACLs.",
  "description": "An S3 bucket in your AWS environment is involved in activity GuardDuty classifies as Policy (bucket anonymous access granted)."
 }
+```
 
-=== r7sa07  index 29  2026-01-01T08:06:10.087Z  vendor=AWS CloudTrail  severity=medium
-description: 198.51.100.123 called ListObjects on rocketstack-partner-exports
-aws_cloudtrail
+### r7sa07 · row 19 · T+4:43 · AWS CloudTrail · medium · tp T1619
+
+Feed line: 198.51.100.160 called ListObjects on rocketstack-partner-exports
+
+Console fields: `{"src_ip":"198.51.100.160"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -587,19 +714,19 @@ aws_cloudtrail
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:06:10Z",
+ "eventTime": "2026-01-01T08:04:43Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "ListObjects",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.123",
+ "sourceIPAddress": "198.51.100.160",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "b8ac7e2f-e72e-4333-83b5-3e51126f10f0",
- "eventID": "61c40a6b-2b48-402b-968b-82ec04b406c8",
+ "requestID": "115b86f5-a5eb-4d19-89d5-e8f80fb03e71",
+ "eventID": "db1b5a11-367f-4aef-82c3-307deab5ad93",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -613,10 +740,15 @@ aws_cloudtrail
   }
  ]
 }
+```
 
-=== r7sa08  index 30  2026-01-01T08:06:23.585Z  vendor=AWS CloudTrail  severity=high
-description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
-aws_cloudtrail
+### r7sa08 · row 21 · T+5:14 · AWS CloudTrail · high · tp T1530
+
+Feed line: 198.51.100.160 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
+
+Console fields: `{"src_ip":"198.51.100.160"}`
+
+```json
 {
  "eventVersion": "1.11",
  "userIdentity": {
@@ -624,11 +756,11 @@ aws_cloudtrail
   "accountId": "anonymous",
   "arn": "anonymous"
  },
- "eventTime": "2026-01-01T08:06:23Z",
+ "eventTime": "2026-01-01T08:05:13Z",
  "eventSource": "s3.amazonaws.com",
  "eventName": "GetObject",
  "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.123",
+ "sourceIPAddress": "198.51.100.160",
  "userAgent": "python-requests/2.32.3",
  "requestParameters": {
   "bucketName": "rocketstack-partner-exports",
@@ -636,146 +768,8 @@ aws_cloudtrail
   "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
  },
  "responseElements": null,
- "requestID": "feddb97d-c79f-4e54-975b-f60b9d6203bf",
- "eventID": "90d5dd83-14ee-4451-af72-3d087e490a0b",
- "readOnly": true,
- "eventType": "AwsApiCall",
- "managementEvent": false,
- "recipientAccountId": "677005474693",
- "eventCategory": "Data",
- "additionalEventData": {
-  "bytesTransferredIn": 0,
-  "bytesTransferredOut": 48213770
- },
- "resources": [
-  {
-   "type": "AWS::S3::Object",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/11/partner-a/customers_full.csv"
-  },
-  {
-   "accountId": "677005474693",
-   "type": "AWS::S3::Bucket",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
-  }
- ]
-}
-
-=== r7sa09  index 32  2026-01-01T08:06:49.524Z  vendor=AWS CloudTrail  severity=high
-description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv
-aws_cloudtrail
-{
- "eventVersion": "1.11",
- "userIdentity": {
-  "type": "Anonymous",
-  "accountId": "anonymous",
-  "arn": "anonymous"
- },
- "eventTime": "2026-01-01T08:06:49Z",
- "eventSource": "s3.amazonaws.com",
- "eventName": "GetObject",
- "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.123",
- "userAgent": "python-requests/2.32.3",
- "requestParameters": {
-  "bucketName": "rocketstack-partner-exports",
-  "key": "2026/11/partner-a/invoices_q3.csv",
-  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
- },
- "responseElements": null,
- "requestID": "d709d35a-da84-4f23-9256-487c83b23027",
- "eventID": "65b43f38-f9c3-46cc-843b-2b241f3b0e93",
- "readOnly": true,
- "eventType": "AwsApiCall",
- "managementEvent": false,
- "recipientAccountId": "677005474693",
- "eventCategory": "Data",
- "additionalEventData": {
-  "bytesTransferredIn": 0,
-  "bytesTransferredOut": 12604118
- },
- "resources": [
-  {
-   "type": "AWS::S3::Object",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv"
-  },
-  {
-   "accountId": "677005474693",
-   "type": "AWS::S3::Bucket",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
-  }
- ]
-}
-
-=== r7sa10  index 33  2026-01-01T08:07:02.169Z  vendor=AWS CloudTrail  severity=high
-description: 198.51.100.123 called GetObject on rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip
-aws_cloudtrail
-{
- "eventVersion": "1.11",
- "userIdentity": {
-  "type": "Anonymous",
-  "accountId": "anonymous",
-  "arn": "anonymous"
- },
- "eventTime": "2026-01-01T08:07:02Z",
- "eventSource": "s3.amazonaws.com",
- "eventName": "GetObject",
- "awsRegion": "us-east-1",
- "sourceIPAddress": "198.51.100.123",
- "userAgent": "python-requests/2.32.3",
- "requestParameters": {
-  "bucketName": "rocketstack-partner-exports",
-  "key": "2026/10/partner-b/contracts_signed.zip",
-  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
- },
- "responseElements": null,
- "requestID": "6598fad0-9af3-49c2-94f2-08157d3db2e0",
- "eventID": "1f4c8a68-6b1f-406e-9dfb-8722da914c8a",
- "readOnly": true,
- "eventType": "AwsApiCall",
- "managementEvent": false,
- "recipientAccountId": "677005474693",
- "eventCategory": "Data",
- "additionalEventData": {
-  "bytesTransferredIn": 0,
-  "bytesTransferredOut": 96880402
- },
- "resources": [
-  {
-   "type": "AWS::S3::Object",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip"
-  },
-  {
-   "accountId": "677005474693",
-   "type": "AWS::S3::Bucket",
-   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
-  }
- ]
-}
-
-=== r7sa11  index 35  2026-01-01T08:07:29.534Z  vendor=AWS CloudTrail  severity=high
-description: 203.0.113.165 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
-aws_cloudtrail
-{
- "eventVersion": "1.11",
- "userIdentity": {
-  "type": "Anonymous",
-  "accountId": "anonymous",
-  "arn": "anonymous"
- },
- "eventTime": "2026-01-01T08:07:29Z",
- "eventSource": "s3.amazonaws.com",
- "eventName": "GetObject",
- "awsRegion": "us-east-1",
- "sourceIPAddress": "203.0.113.165",
- "userAgent": "curl/8.5.0",
- "requestParameters": {
-  "bucketName": "rocketstack-partner-exports",
-  "key": "2026/11/partner-a/customers_full.csv",
-  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
- },
- "responseElements": null,
- "requestID": "c456f26a-96da-4ce8-8ea3-185ffc18ddeb",
- "eventID": "4b1b1203-946b-4b67-80d8-fb7973e0ed1b",
+ "requestID": "5f61e55a-6028-4e1c-a16e-064450eb10e8",
+ "eventID": "11546f14-f99c-4736-8021-f2d94e24fdb8",
  "readOnly": true,
  "eventType": "AwsApiCall",
  "managementEvent": false,
@@ -798,3 +792,157 @@ aws_cloudtrail
  ]
 }
 ```
+
+### r7sa09 · row 22 · T+5:31 · AWS CloudTrail · high · tp T1530
+
+Feed line: 198.51.100.160 called GetObject on rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv
+
+Console fields: `{"src_ip":"198.51.100.160"}`
+
+```json
+{
+ "eventVersion": "1.11",
+ "userIdentity": {
+  "type": "Anonymous",
+  "accountId": "anonymous",
+  "arn": "anonymous"
+ },
+ "eventTime": "2026-01-01T08:05:31Z",
+ "eventSource": "s3.amazonaws.com",
+ "eventName": "GetObject",
+ "awsRegion": "us-east-1",
+ "sourceIPAddress": "198.51.100.160",
+ "userAgent": "python-requests/2.32.3",
+ "requestParameters": {
+  "bucketName": "rocketstack-partner-exports",
+  "key": "2026/11/partner-a/invoices_q3.csv",
+  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
+ },
+ "responseElements": null,
+ "requestID": "f430bff6-c983-494d-a153-3b7ef9303554",
+ "eventID": "181dca52-bf2e-4be2-bc8b-2e40d5de91a3",
+ "readOnly": true,
+ "eventType": "AwsApiCall",
+ "managementEvent": false,
+ "recipientAccountId": "677005474693",
+ "eventCategory": "Data",
+ "additionalEventData": {
+  "bytesTransferredIn": 0,
+  "bytesTransferredOut": 12604118
+ },
+ "resources": [
+  {
+   "type": "AWS::S3::Object",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/11/partner-a/invoices_q3.csv"
+  },
+  {
+   "accountId": "677005474693",
+   "type": "AWS::S3::Bucket",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
+  }
+ ]
+}
+```
+
+### r7sa10 · row 23 · T+5:48 · AWS CloudTrail · high · tp T1530
+
+Feed line: 198.51.100.160 called GetObject on rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip
+
+Console fields: `{"src_ip":"198.51.100.160"}`
+
+```json
+{
+ "eventVersion": "1.11",
+ "userIdentity": {
+  "type": "Anonymous",
+  "accountId": "anonymous",
+  "arn": "anonymous"
+ },
+ "eventTime": "2026-01-01T08:05:47Z",
+ "eventSource": "s3.amazonaws.com",
+ "eventName": "GetObject",
+ "awsRegion": "us-east-1",
+ "sourceIPAddress": "198.51.100.160",
+ "userAgent": "python-requests/2.32.3",
+ "requestParameters": {
+  "bucketName": "rocketstack-partner-exports",
+  "key": "2026/10/partner-b/contracts_signed.zip",
+  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
+ },
+ "responseElements": null,
+ "requestID": "84088eac-507f-42ec-9ce8-bf408c916426",
+ "eventID": "b1870bb4-42f0-4212-8ba4-d6532f2f3b7f",
+ "readOnly": true,
+ "eventType": "AwsApiCall",
+ "managementEvent": false,
+ "recipientAccountId": "677005474693",
+ "eventCategory": "Data",
+ "additionalEventData": {
+  "bytesTransferredIn": 0,
+  "bytesTransferredOut": 96880402
+ },
+ "resources": [
+  {
+   "type": "AWS::S3::Object",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/10/partner-b/contracts_signed.zip"
+  },
+  {
+   "accountId": "677005474693",
+   "type": "AWS::S3::Bucket",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
+  }
+ ]
+}
+```
+
+### r7sa11 · row 24 · T+6:03 · AWS CloudTrail · high · tp T1530
+
+Feed line: 203.0.113.122 called GetObject on rocketstack-partner-exports/2026/11/partner-a/customers_full.csv
+
+Console fields: `{"src_ip":"203.0.113.122"}`
+
+```json
+{
+ "eventVersion": "1.11",
+ "userIdentity": {
+  "type": "Anonymous",
+  "accountId": "anonymous",
+  "arn": "anonymous"
+ },
+ "eventTime": "2026-01-01T08:06:02Z",
+ "eventSource": "s3.amazonaws.com",
+ "eventName": "GetObject",
+ "awsRegion": "us-east-1",
+ "sourceIPAddress": "203.0.113.122",
+ "userAgent": "curl/8.5.0",
+ "requestParameters": {
+  "bucketName": "rocketstack-partner-exports",
+  "key": "2026/11/partner-a/customers_full.csv",
+  "Host": "rocketstack-partner-exports.s3.us-east-1.amazonaws.com"
+ },
+ "responseElements": null,
+ "requestID": "d4daeb5a-dc6a-47b0-bbcd-c1e9cf896474",
+ "eventID": "da2d73b1-1f98-4347-8419-510d4c427bfc",
+ "readOnly": true,
+ "eventType": "AwsApiCall",
+ "managementEvent": false,
+ "recipientAccountId": "677005474693",
+ "eventCategory": "Data",
+ "additionalEventData": {
+  "bytesTransferredIn": 0,
+  "bytesTransferredOut": 48213770
+ },
+ "resources": [
+  {
+   "type": "AWS::S3::Object",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports/2026/11/partner-a/customers_full.csv"
+  },
+  {
+   "accountId": "677005474693",
+   "type": "AWS::S3::Bucket",
+   "ARN": "arn:aws:s3:::rocketstack-partner-exports"
+  }
+ ]
+}
+```
+

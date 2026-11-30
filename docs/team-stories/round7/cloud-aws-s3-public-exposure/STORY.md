@@ -35,7 +35,12 @@ who read the data never authenticate.
 | 6-8 | r7sa08, r7sa09, r7sa10 | Three files are downloaded | T1530 (Collection) | CloudTrail, S3, data event | `GetObject` | anonymous | 198.51.100.71 | Object key and `bytesTransferredOut` for each |
 | 9 | r7sa11 | One file is read again from elsewhere | T1530 | CloudTrail, S3, data event | `GetObject` | anonymous | 203.0.113.72 | More than one outside party has the data |
 
-Rows per data source (team, 12): CloudTrail 9 (4 management, 5 data; 7 story rows and 2 look-alike), GuardDuty 2, ServiceNow 1.
+Rows per data source (team, 13): CloudTrail 10 (4 management, 6 data; 7 story rows and 3 look-alike), GuardDuty 2, ServiceNow 1.
+
+Added 2026-11-30 (tell check, one operation one severity): r7sa12, a third look-alike. A visitor's browser reads a
+script of the public site, `assets/app.4c1f7e2a.js`, from the asset bucket that the change made public, with no
+credentials: the same data event as the reads of the exports bucket (`GetObject`, account id anonymous), on the
+bucket that is meant to be read by everyone.
 
 ## 3. What is deliberately not logged, and what is logged only with data events on
 

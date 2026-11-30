@@ -446,6 +446,22 @@
         "resource",
         "service.action"
       ]
+    },
+    {
+      "event_id": "r7ea12",
+      "step": "look-alike: the orders service reads its own database secret at start, with the application's SDK (tell check 2026-11-30: one operation, one severity)",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md (sample C1)",
+      "locator": "requestParameters.secretId, responseElements null",
+      "fields_checked": [
+        "userIdentity",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "requestParameters.secretId"
+      ]
     }
   ],
   "mitre": [

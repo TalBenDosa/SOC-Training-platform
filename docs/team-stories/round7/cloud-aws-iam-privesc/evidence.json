@@ -299,6 +299,41 @@
       "url": "https://dev.classmethod.jp/articles/ami/",
       "publisher": "Classmethod (DevelopersIO)",
       "used_for": "A CreateImage record carries the parameters the caller passed: the console's record has noReboot, the CLI's record has only what was given on the command line"
+    },
+    {
+      "id": "S43",
+      "title": "CloudTrail record contents for management, data, and network activity events",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html",
+      "publisher": "AWS",
+      "used_for": "A CloudTrail record has sourceIPAddress and no field for a country, a city, coordinates or a network of that address (QA run 3, R1). responseElements is null for read-only APIs"
+    },
+    {
+      "id": "S44",
+      "title": "RemoteIpDetails (GuardDuty API Reference)",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/APIReference/API_RemoteIpDetails.html",
+      "publisher": "AWS",
+      "used_for": "Where AWS writes the place of a caller address: city, country, geoLocation, ipAddressV4, organization of a GuardDuty finding"
+    },
+    {
+      "id": "S45",
+      "title": "AmazonEC2ContainerRegistryReadOnly (AWS managed policy reference)",
+      "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonEC2ContainerRegistryReadOnly.html",
+      "publisher": "AWS",
+      "used_for": "The managed policy of the look-alike grant: its exact name, its ARN arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly, and that it can be attached to users"
+    },
+    {
+      "id": "S46",
+      "title": "AWS STS Regions and endpoints",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_region-endpoints.html",
+      "publisher": "AWS",
+      "used_for": "The STS endpoint host names of the three home Regions (sts.us-east-1, sts.eu-central-1, sts.eu-central-2 .amazonaws.com); calls to a Regional endpoint are logged in that Region, with the endpoint in tlsDetails. Also states that STS records carry endpointType and awsServingRegion (not rendered by the module: listed under unverified)"
+    },
+    {
+      "id": "S47",
+      "title": "Manage AWS STS in an AWS Region",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_enable-regions.html",
+      "publisher": "AWS",
+      "used_for": "AWS recommends the Regional STS endpoints over the global one: the laptop's call goes to the Regional endpoint of the company's home Region"
     }
   ],
   "rows": [
@@ -1237,6 +1272,104 @@
         "requestParameters.Host",
         "additionalEventData"
       ]
+    },
+    {
+      "event_id": "r7pa32",
+      "step": "look-alike: change request for the key rotation and the registry read access of the artifact sync user (QA run 3, R5 and R8)",
+      "source": "servicenow",
+      "operation": "change_request",
+      "doc": "repo card docs/log-schemas/itsm-servicenow.md",
+      "locator": "emitter serviceNowRecord, table change_request; planning fields of the card's change_request kind",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "description",
+        "type",
+        "approval",
+        "assignment_group",
+        "requested_by",
+        "start_date",
+        "end_date",
+        "opened_at"
+      ]
+    },
+    {
+      "event_id": "r7pa35",
+      "step": "look-alike of the grant: the pipeline's role attaches a read-only AWS managed policy to the user whose key it has just made (QA run 3, R8)",
+      "source": "aws_cloudtrail",
+      "operation": "AttachUserPolicy",
+      "doc": "S11, S45",
+      "locator": "S11: requestParameters {userName, policyArn}, response null; S45: the policy's name and ARN",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "userIdentity.sessionContext.sessionIssuer",
+        "userIdentity.sessionContext.attributes.creationDate",
+        "userIdentity.sessionContext.ec2RoleDelivery",
+        "sourceIPAddress",
+        "userAgent",
+        "requestParameters.userName",
+        "requestParameters.policyArn",
+        "responseElements null"
+      ]
+    },
+    {
+      "event_id": "r7pa33",
+      "step": "look-alike: the sync job lists the secrets with its own new key from the build runner (QA run 3, R2)",
+      "source": "aws_cloudtrail",
+      "operation": "ListSecrets",
+      "doc": "repo card docs/log-schemas/cloud-aws-cloudtrail.md",
+      "locator": "Secrets Manager management read event; null request (see unverified)",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName"
+      ]
+    },
+    {
+      "event_id": "r7pa34",
+      "step": "look-alike: the sync job reads the artifact signing key, the secret the planted key reads later (QA run 3, R2)",
+      "source": "aws_cloudtrail",
+      "operation": "GetSecretValue",
+      "doc": "S39",
+      "locator": "requestParameters.secretId; responseElements null; readOnly true",
+      "fields_checked": [
+        "userIdentity.type",
+        "userIdentity.arn",
+        "userIdentity.accessKeyId",
+        "sourceIPAddress",
+        "userAgent",
+        "eventSource",
+        "eventName",
+        "readOnly",
+        "userIdentity.userName",
+        "requestParameters.secretId",
+        "responseElements"
+      ]
+    },
+    {
+      "event_id": "r7pa36",
+      "step": "look-alike and hint: the office firewall's record of a desk's session to the STS endpoint, a moment before the build key's call from the office (QA run 3, R4)",
+      "source": "firewall of the company's stack: fortigate (rocketstack), cisco_ftd (globallogis), paloalto (quantumbank); authored with the PAN-OS emitter",
+      "operation": "URL filtering record (outbound, allowed)",
+      "doc": "repo cards docs/log-schemas (firewall), S46",
+      "locator": "S46: the Regional STS endpoint host name; the record's fields are the native modules' own",
+      "fields_checked": [
+        "source address (the desk)",
+        "user",
+        "destination host name (sts.<home Region>.amazonaws.com)",
+        "destination port 443",
+        "action allow",
+        "NAT source = office egress (cisco_ftd NAT_InitiatorIP, paloalto natsrc; not in the FortiGate web filter record)"
+      ]
     }
   ],
   "mitre": [
@@ -1384,7 +1517,8 @@
         "r7pa10",
         "r7pa11",
         "r7pa12",
-        "r7pa13"
+        "r7pa13",
+        "r7pa35"
       ]
     },
     {
@@ -1438,7 +1572,8 @@
         "r7pa16",
         "r7pa17",
         "r7pa11",
-        "r7pa12"
+        "r7pa12",
+        "r7pa35"
       ]
     },
     {
@@ -1485,7 +1620,9 @@
       "value_kind": "rotated key (AKIAQ7MB4XN2SEXAMPLE), look-alike",
       "rows": [
         "r7pa19",
-        "r7pa20"
+        "r7pa20",
+        "r7pa33",
+        "r7pa34"
       ]
     },
     {
@@ -1567,12 +1704,12 @@
     {
       "value_kind": "NAT address of the build VPC (198.51.100.61), re-test round",
       "rows": [
-        "r7pa00",
         "r7pa16",
         "r7pa17",
         "r7pa19",
         "r7pa11",
-        "r7pa12"
+        "r7pa12",
+        "r7pa35"
       ]
     },
     {
@@ -1746,12 +1883,37 @@
     {
       "item": "A CMDB class for a NAT gateway",
       "why": "Re-test round: wanted for N6; the ServiceNow module has no such class and none was verified.",
-      "handled": "no CI record written; the bake's change plan names the NAT address instead"
+      "handled": "no CI record written. In QA run 3 the address was taken out of the bake's change plan again (R3): the rows of the VPC's own workloads are the evidence"
     },
     {
       "item": "That the three host companies would see how a key leaves a build runner",
       "why": "Re-test round (N10): only rocketstack has a source-control audit log in its feed.",
-      "handled": "one CloudTrail row (the key used from the office) and no claim beyond it"
+      "handled": "one CloudTrail row (the key used from the office) and, since QA run 3, the office firewall's record of the same moment; no claim beyond them"
+    },
+    {
+      "item": "The firewall URL record's form for a session to an AWS endpoint",
+      "why": "QA run 3 (R4): the record prints a URL and a method, which implies the office firewall inspects TLS. Round 6 rows use the same form; no vendor record of this exact session was read.",
+      "handled": "kept the form the three firewall modules render; the row claims only a desk, a user, a host name and a time"
+    },
+    {
+      "item": "endpointType and awsServingRegion on STS records",
+      "why": "S46 states that CloudTrail records of STS operations carry them. The CloudTrail module does not print them and no example record was read in this run.",
+      "handled": "left out; a module-level gap for every STS row of the platform, reported"
+    },
+    {
+      "item": "A Mac at the office of globallogis and quantumbank",
+      "why": "The office row's client string says macOS; only rocketstack's host registry lists Macs.",
+      "handled": "unchanged. The firewall row names the desk of the company's IT seat (a MacBook on rocketstack) and states no operating system"
+    },
+    {
+      "item": "Where the STS endpoint's address is",
+      "why": "The destination is a documentation address (198.51.100.90); the firewall modules print a country for it (United States) on every company, whatever the Region.",
+      "handled": "left as rendered; the host name carries the Region"
+    },
+    {
+      "item": "AssumeRole readOnly (QA run 3, R7)",
+      "why": "The tester cites the IAM CloudTrail page for true; the gate awsChecks.ts expects false.",
+      "handled": "not changed: an open decision for the owner"
     }
   ]
 }

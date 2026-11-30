@@ -36,7 +36,14 @@ command and control threat list, and the instance's own role session lists the a
 | 8-9 | r7ea09, r7ea10 | Reads two secrets | T1555.006 | CloudTrail, Secrets Manager | `GetSecretValue` (`secretId`) | same session | same | The orders database credentials, then a payments secret the web tier does not own |
 | 10 | r7ea11 | (detection) | T1555.006 | GuardDuty | `CredentialAccess:IAMUser/AnomalousBehavior`, Medium, api `GetSecretValue` | key of the role session | the instance's public address | Names the session key of rows 6 to 9 |
 
-Rows per data source (team, 12): CloudTrail 9 (8 attack, 1 look-alike), GuardDuty 2, ServiceNow 1.
+Rows per data source (team, 13): CloudTrail 10 (8 attack, 2 look-alike), GuardDuty 2, ServiceNow 1.
+
+Added 2026-11-30 (tell check, one operation one severity): r7ea12, a second look-alike. After the patch reboot the
+orders service reads its own database secret, `prod/orders/db-credentials`, with the application's SDK (Boto3), from
+the instance's address, under an earlier session key of the same role. It is the one `GetSecretValue` this role makes
+in the ordinary way. The intruder's session reads the same secret with the AWS CLI, after listing every secret, and
+then a payments secret the role never read. Both findings' addresses about the instance now name Amazon as the
+network: the instance's public address is the company's own, in its Region.
 
 ## 3. What is deliberately not logged
 
