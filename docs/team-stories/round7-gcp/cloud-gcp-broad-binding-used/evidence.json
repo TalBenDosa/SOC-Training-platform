@@ -1,0 +1,483 @@
+{
+  "use_case": "GCP IAM Misconfiguration",
+  "family": "cloud-gcp-broad-binding-used",
+  "stories": [
+    "cloud-gcp-editor-for-agency-account",
+    "cloud-gcp-default-compute-account-editor"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Roles and permissions (basic roles)",
+      "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+      "publisher": "Google Cloud",
+      "used_for": "roles/editor is a legacy basic role; do not grant basic roles in production; what Editor allows"
+    },
+    {
+      "id": "S2",
+      "title": "Types of service accounts (default service accounts)",
+      "url": "https://docs.cloud.google.com/iam/docs/service-account-types",
+      "publisher": "Google Cloud",
+      "used_for": "Compute Engine default service account, its address format, the automatic Editor grant and the constraint that disables it"
+    },
+    {
+      "id": "S3",
+      "title": "Resource Manager audit logging",
+      "url": "https://docs.cloud.google.com/resource-manager/docs/audit-logging",
+      "publisher": "Google Cloud",
+      "used_for": "Project setIamPolicy is Admin Activity; getIamPolicy is Data Access"
+    },
+    {
+      "id": "S4",
+      "title": "Example logs for service accounts",
+      "url": "https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts",
+      "publisher": "Google Cloud",
+      "used_for": "Entry for granting a role on a project (methodName SetIamPolicy); key creation and key use entries"
+    },
+    {
+      "id": "S5",
+      "title": "Cloud Audit Logs with Cloud Storage",
+      "url": "https://docs.cloud.google.com/storage/docs/audit-logging",
+      "publisher": "Google Cloud",
+      "used_for": "Log and permission type of each storage operation; public access is not tracked"
+    },
+    {
+      "id": "S6",
+      "title": "Cloud Audit Logs overview",
+      "url": "https://docs.cloud.google.com/logging/docs/audit",
+      "publisher": "Google Cloud",
+      "used_for": "No audit logs for allUsers / allAuthenticatedUsers access; principal not redacted on success; Data Access off by default"
+    },
+    {
+      "id": "S7",
+      "title": "IAM audit logging",
+      "url": "https://docs.cloud.google.com/iam/docs/audit-logging",
+      "publisher": "Google Cloud",
+      "used_for": "ListServiceAccounts and CreateServiceAccountKey log types and permissions"
+    },
+    {
+      "id": "S8",
+      "title": "Event Threat Detection overview",
+      "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+      "publisher": "Google Cloud",
+      "used_for": "Vendor detections on grants (IAM Anomalous Grant, Unmanaged Account Granted Sensitive Role, Service Account Key Created)"
+    },
+    {
+      "id": "S9",
+      "title": "AuditLog reference",
+      "url": "https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog",
+      "publisher": "Google Cloud",
+      "used_for": "AuditLog fields; serviceData is the legacy home of the policy delta"
+    },
+    {
+      "id": "S10",
+      "title": "T1078.004 Valid Accounts: Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "first outside use; escalation through misconfigured roles"
+    },
+    {
+      "id": "S11",
+      "title": "T1530 Data from Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1530/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "payroll reads; overly permissive storage"
+    },
+    {
+      "id": "S12",
+      "title": "T1098.001 Account Manipulation: Additional Cloud Credentials",
+      "url": "https://attack.mitre.org/techniques/T1098/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "service-account key creation in GCP"
+    },
+    {
+      "id": "S13",
+      "title": "Best practices for managing service account keys",
+      "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+      "publisher": "Google Cloud",
+      "used_for": "Keys do not expire and stay valid until deleted"
+    },
+    {
+      "id": "S14",
+      "title": "CIS Google Cloud Platform benchmark 2.10, log metric filter for Cloud Storage IAM permission changes",
+      "url": "https://www.tenable.com/audits/items/CIS_Google_Cloud_Platform_v2.0.0_L2.audit:9554477045f04465f420e8ee19fc691d",
+      "publisher": "CIS benchmark as published by Tenable",
+      "used_for": "resource.type gcs_bucket with protoPayload.methodName storage.setIamPermissions"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "d7t01",
+      "step": "look-alike: the intended bucket grant",
+      "source": "gcp_audit",
+      "operation": "storage.setIamPermissions",
+      "doc": "S14",
+      "locator": "resource.type=\"gcs_bucket\" AND protoPayload.methodName=\"storage.setIamPermissions\"; Admin Activity per S5",
+      "fields_checked": [
+        "methodName",
+        "logName",
+        "permission",
+        "serviceData.policyDelta.bindingDeltas"
+      ]
+    },
+    {
+      "event_id": "d7t02",
+      "step": "0 the too-broad project grant",
+      "source": "gcp_audit",
+      "operation": "SetIamPolicy",
+      "doc": "S4",
+      "locator": "Granting a role to a service account on a project: methodName SetIamPolicy, serviceName cloudresourcemanager.googleapis.com, resource type project",
+      "fields_checked": [
+        "methodName",
+        "serviceName",
+        "resource.type",
+        "serviceData.policyDelta.bindingDeltas",
+        "authorizationInfo.permission"
+      ]
+    },
+    {
+      "event_id": "d7t03",
+      "step": "look-alike: the agency's upload",
+      "source": "gcp_audit",
+      "operation": "storage.objects.create",
+      "doc": "S5",
+      "locator": "creating objects: DATA_WRITE",
+      "fields_checked": [
+        "methodName",
+        "permissionType",
+        "principalEmail"
+      ]
+    },
+    {
+      "event_id": "d7t04",
+      "step": "1 list buckets (alert)",
+      "source": "gcp_audit",
+      "operation": "storage.buckets.list",
+      "doc": "S5",
+      "locator": "listing buckets: ADMIN_READ",
+      "fields_checked": [
+        "methodName",
+        "permissionType",
+        "numResponseItems",
+        "callerIp"
+      ]
+    },
+    {
+      "event_id": "d7t05",
+      "step": "2 list payroll exports",
+      "source": "gcp_audit",
+      "operation": "storage.objects.list",
+      "doc": "S5",
+      "locator": "listing objects: DATA_READ",
+      "fields_checked": [
+        "methodName",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "d7t06",
+      "step": "3 read a payroll file",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "getting object data: DATA_READ",
+      "fields_checked": [
+        "methodName",
+        "resourceName"
+      ]
+    },
+    {
+      "event_id": "d7t07",
+      "step": "4 read a payroll file",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "getting object data: DATA_READ",
+      "fields_checked": [
+        "methodName",
+        "resourceName"
+      ]
+    },
+    {
+      "event_id": "d7t08",
+      "step": "5 list service accounts",
+      "source": "gcp_audit",
+      "operation": "google.iam.admin.v1.ListServiceAccounts",
+      "doc": "S7",
+      "locator": "ListServiceAccounts: Data Access, ADMIN_READ",
+      "fields_checked": [
+        "methodName",
+        "permissionType",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "d7t09",
+      "step": "6 create a service-account key",
+      "source": "gcp_audit",
+      "operation": "google.iam.admin.v1.CreateServiceAccountKey",
+      "doc": "S4",
+      "locator": "Creating a service account key",
+      "fields_checked": [
+        "methodName",
+        "request",
+        "response.name",
+        "resource.type"
+      ]
+    },
+    {
+      "event_id": "d7s01",
+      "step": "solo look-alike: batch job writes output",
+      "source": "gcp_audit",
+      "operation": "storage.objects.create",
+      "doc": "S5",
+      "locator": "creating objects: DATA_WRITE",
+      "fields_checked": [
+        "methodName",
+        "principalEmail"
+      ]
+    },
+    {
+      "event_id": "d7s02",
+      "step": "solo look-alike: batch job lists its bucket",
+      "source": "gcp_audit",
+      "operation": "storage.objects.list",
+      "doc": "S5",
+      "locator": "listing objects: DATA_READ",
+      "fields_checked": [
+        "methodName",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "d7s03",
+      "step": "solo 1 list buckets from outside (alert)",
+      "source": "gcp_audit",
+      "operation": "storage.buckets.list",
+      "doc": "S5",
+      "locator": "listing buckets: ADMIN_READ",
+      "fields_checked": [
+        "methodName",
+        "callerIp",
+        "principalEmail"
+      ]
+    },
+    {
+      "event_id": "d7s04",
+      "step": "solo 2 list service accounts",
+      "source": "gcp_audit",
+      "operation": "google.iam.admin.v1.ListServiceAccounts",
+      "doc": "S7",
+      "locator": "ListServiceAccounts",
+      "fields_checked": [
+        "methodName",
+        "numResponseItems"
+      ]
+    },
+    {
+      "event_id": "d7s05",
+      "step": "solo 3 read the Terraform state",
+      "source": "gcp_audit",
+      "operation": "storage.objects.get",
+      "doc": "S5",
+      "locator": "getting object data: DATA_READ",
+      "fields_checked": [
+        "methodName",
+        "resourceName"
+      ]
+    },
+    {
+      "event_id": "d7s06",
+      "step": "solo 4 create a key for the deployment account",
+      "source": "gcp_audit",
+      "operation": "google.iam.admin.v1.CreateServiceAccountKey",
+      "doc": "S4",
+      "locator": "Creating a service account key",
+      "fields_checked": [
+        "methodName",
+        "response.name"
+      ]
+    },
+    {
+      "event_id": "d7s07",
+      "step": "solo 5 the key is used",
+      "source": "gcp_audit",
+      "operation": "storage.objects.list",
+      "doc": "S4",
+      "locator": "Authenticating with a service account key",
+      "fields_checked": [
+        "serviceAccountKeyName",
+        "callerIp"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactic": "Initial Access",
+      "row": "d7t04, d7s03",
+      "source": "S10"
+    },
+    {
+      "id": "T1619",
+      "name": "Cloud Storage Object Discovery",
+      "tactic": "Discovery",
+      "row": "d7t05, d7s07",
+      "source": "repo library src/lib/mitre/attack.ts"
+    },
+    {
+      "id": "T1530",
+      "name": "Data from Cloud Storage",
+      "tactic": "Collection",
+      "row": "d7t06, d7t07",
+      "source": "S11"
+    },
+    {
+      "id": "T1087.004",
+      "name": "Account Discovery: Cloud Account",
+      "tactic": "Discovery",
+      "row": "d7t08, d7s04",
+      "source": "repo library src/lib/mitre/attack.ts"
+    },
+    {
+      "id": "T1098.001",
+      "name": "Account Manipulation: Additional Cloud Credentials",
+      "tactic": "Persistence",
+      "row": "d7t09, d7s06",
+      "source": "S12"
+    },
+    {
+      "id": "T1552.001",
+      "name": "Unsecured Credentials: Credentials In Files",
+      "tactic": "Credential Access",
+      "row": "d7s05",
+      "source": "repo library src/lib/mitre/attack.ts"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "agency contact's account (member of both grants, principal of the use)",
+      "rows": [
+        "d7t01",
+        "d7t02",
+        "d7t03",
+        "d7t04",
+        "d7t05",
+        "d7t06",
+        "d7t07",
+        "d7t08",
+        "d7t09"
+      ]
+    },
+    {
+      "value_kind": "administrator's account and office address",
+      "rows": [
+        "d7t01",
+        "d7t02"
+      ]
+    },
+    {
+      "value_kind": "outside address",
+      "rows": [
+        "d7t04",
+        "d7t05",
+        "d7t06",
+        "d7t07",
+        "d7t08",
+        "d7t09"
+      ]
+    },
+    {
+      "value_kind": "bucket rs-payroll-exports",
+      "rows": [
+        "d7t05",
+        "d7t06",
+        "d7t07"
+      ]
+    },
+    {
+      "value_kind": "solo: default compute account",
+      "rows": [
+        "d7s01",
+        "d7s02",
+        "d7s03",
+        "d7s04",
+        "d7s05",
+        "d7s06"
+      ]
+    },
+    {
+      "value_kind": "solo: service-account key name",
+      "rows": [
+        "d7s06",
+        "d7s07"
+      ]
+    },
+    {
+      "value_kind": "solo: outside address",
+      "rows": [
+        "d7s03",
+        "d7s04",
+        "d7s05",
+        "d7s06",
+        "d7s07"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "sign-ins of the agency contact",
+      "why": "an account of another organization; its sign-ins are in that organization's logs",
+      "source": "none"
+    },
+    {
+      "step": "access through allUsers or allAuthenticatedUsers (the path not taken)",
+      "why": "Google writes no audit entry for it",
+      "source": "S6"
+    },
+    {
+      "step": "Cloud Storage and IAM reads when Data Access logs are off",
+      "why": "disabled by default; enabled in this project",
+      "source": "S6"
+    },
+    {
+      "step": "the automatic Editor grant of the default compute account (solo)",
+      "why": "made when the project was created, older than the window",
+      "source": "S2"
+    },
+    {
+      "step": "how the default compute account's token left the VM (solo)",
+      "why": "a metadata-server request on the VM, not a Cloud API call",
+      "source": "none"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "bare GetIamPolicy method name on project entries",
+      "why": "the Resource Manager page lists only the versioned form and no example entry was found",
+      "handled": "left out: no story row reads the project policy"
+    },
+    {
+      "item": "Cloud Storage method strings other than storage.setIamPermissions and storage.objects.get",
+      "why": "the vendor's audit page describes operations without method strings",
+      "handled": "taken from the repo card, module and round 6"
+    },
+    {
+      "item": "whether a bucket IAM change carries serviceData.policyDelta",
+      "why": "confirmed for project entries (card GC1), not found for bucket entries in a fetched source",
+      "handled": "kept the round-6 convention so the bucket grant and the project grant have the same shape; listed here"
+    },
+    {
+      "item": "CISA and NSA cloud identity guidance",
+      "why": "the page returned 404",
+      "handled": "not cited; vendor guidance and ATT&CK used instead"
+    },
+    {
+      "item": "ATT&CK pages for T1619, T1087.004, T1552.001",
+      "why": "not fetched this run",
+      "handled": "id, name and tactic from the repo library"
+    }
+  ]
+}

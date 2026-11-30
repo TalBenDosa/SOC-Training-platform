@@ -143,7 +143,10 @@ function buildNative(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const permission = rs(raw, "gcp.audit.authorization_info.permission") ?? method;
   const dataPlane = /^(storage\.objects\.|google\.cloud\.secretmanager\.|google\.cloud\.bigquery\.)/.test(method) || /secretmanager\.versions\.access|storage\.objects/.test(permission);
   const writes = /\.(create|insert|delete|update|patch|rewrite|compose)$/.test(method);
-  const permissionType = !dataAccess ? "ADMIN_WRITE" : dataPlane ? (writes ? "DATA_WRITE" : "DATA_READ") : "ADMIN_READ";
+  // Round 7 (2026-11-29): in Secret Manager only AccessSecretVersion reads data; ListSecrets, ListSecretVersions,
+  // GetSecret and GetIamPolicy are ADMIN_READ (docs.cloud.google.com/secret-manager/docs/audit-logging).
+  const secretAdminRead = dataAccess && /^google\.cloud\.secretmanager\./.test(method) && !/AccessSecretVersion$/.test(method);
+  const permissionType = !dataAccess ? "ADMIN_WRITE" : secretAdminRead ? "ADMIN_READ" : dataPlane ? (writes ? "DATA_WRITE" : "DATA_READ") : "ADMIN_READ";
   const ip = ev.src_ip ?? rs(raw, "gcp.audit.request_metadata.caller_ip");
 
   const authenticationInfo: Record<string, unknown> = { principalEmail: principal };
@@ -151,6 +154,9 @@ function buildNative(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (keyName) authenticationInfo.serviceAccountKeyName = keyName;
   const delegate = sw(rs(raw, "gcp.audit.authentication_info.service_account_delegation"));
   if (delegate) authenticationInfo.serviceAccountDelegationInfo = [{ firstPartyPrincipal: { principalEmail: delegate } }];
+  // Round 7 (2026-11-29): the OAuth client that acted for the user (AuthenticationInfo.oauthInfo.oauthClientId).
+  const oauthClient = rs(raw, "gcp.audit.authentication_info.oauth_client_id");
+  if (oauthClient) authenticationInfo.oauthInfo = { oauthClientId: oauthClient };
 
   const saEmail = /serviceAccounts\/([^/]+@[^/]+)/.exec(resourceName)?.[1];
   const bucket = /buckets\/([^/]+)/.exec(resourceName)?.[1];
@@ -207,9 +213,12 @@ function buildNative(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     if (role || member) deltas.push({ action: rs(raw, `${k}action`) ?? "ADD", role, member });
   }
   if (deltas.length) protoPayload.serviceData = { "@type": "type.googleapis.com/google.iam.v1.logging.AuditData", policyDelta: { bindingDeltas: deltas } };
-  const req = nestedFrom(raw, "gcp.audit.request.", ["private_key_type", "scope"]);
+  // Round 7 (2026-11-29): the authored project id inside a request or metadata value (a Workload Identity member,
+  // a runtime service account, a table or image path) is the tenant's project too, as it is in every other field.
+  const swDeep = (v: unknown): unknown => typeof v === "string" ? sw(v) : Array.isArray(v) ? v.map(swDeep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swDeep(x)])) : v;
+  const req = swDeep(nestedFrom(raw, "gcp.audit.request.", ["private_key_type", "scope"])) as Record<string, unknown> | null;
   if (req) protoPayload.request = { ...((protoPayload.request as Record<string, unknown> | undefined) ?? {}), ...req };
-  const meta = nestedFrom(raw, "gcp.audit.metadata.");
+  const meta = swDeep(nestedFrom(raw, "gcp.audit.metadata.")) as Record<string, unknown> | null;
   if (meta) protoPayload.metadata = { ...((protoPayload.metadata as Record<string, unknown> | undefined) ?? {}), ...meta };
 
   const record: Record<string, unknown> = {
