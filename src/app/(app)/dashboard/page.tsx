@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { loadSimData, type SimData, type Difficulty } from "./simData";
 import { useLiveEvents } from "./useLiveEvents";
 import { EventFeed, mitreLabel } from "./EventFeed";
+import { visibleMitreOptions, withMitreToken } from "./eventSearch";
 import { DecoderButton } from "@/components/dashboard/Decoder";
 import { getClearedCompanies, addClearedCompany, setLastSession, getRoomProgress } from "@/lib/storage/progress";
 import Link from "next/link";
@@ -978,9 +979,10 @@ export default function DashboardPage() {
     const users  = Array.from(new Set(live.events.map(e => e.user_email).filter(Boolean))) as string[];
     const hosts  = Array.from(new Set(live.events.map(e => e.hostname).filter(Boolean)))  as string[];
     const ips    = Array.from(new Set(live.events.map(e => e.src_ip).filter(Boolean)))    as string[];
-    const mitres = Array.from(new Set(live.events.map(e => e.mitre_technique).filter(Boolean))) as string[];
+    // Only techniques a row SHOWS (a detection's tag), never a raw log's hidden mapping (TOOL-001).
+    const mitres = visibleMitreOptions(live.events, mitreFilter);
     return { users, hosts, ips, mitres };
-  }, [live.events]);
+  }, [live.events, mitreFilter]);
 
   // ── Company progression helpers ───────────────────────────────────────────
   const nextCompanyId = COMPANY_ORDER[COMPANY_ORDER.indexOf(selectedCompanyId) + 1] ?? null;
@@ -2016,7 +2018,7 @@ export default function DashboardPage() {
                 )}
               >
                 <option value="all">All</option>
-                {filterOptions.mitres.sort().map(t => (
+                {filterOptions.mitres.map(t => (
                   <option key={t} value={t}>{mitreLabel(t)}</option>
                 ))}
               </select>
@@ -2050,8 +2052,9 @@ export default function DashboardPage() {
             userFilter={userFilter}
             hostFilter={hostFilter}
             ipFilter={ipFilter}
-            mitreFilter={mitreFilter}
-            search={search}
+            // The MITRE pick filters as a `mitre:` token, which matches only rows that show the technique.
+            mitreFilter="all"
+            search={withMitreToken(search, mitreFilter)}
             onXp={live.addXp}
             onRowOpened={live.recordEventOpened}
             // The empty-feed line names the control the student actually sees: "Start" before

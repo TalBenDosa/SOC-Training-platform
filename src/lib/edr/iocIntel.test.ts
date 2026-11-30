@@ -176,9 +176,13 @@ describe("fallbacks without a truth table", () => {
   it("a live-feed true-positive event's IOCs are malicious (the feed carries expected_verdict)", () => {
     const ev = { id: "x", ts: "2026-09-01T10:00:00Z", source: "firewall", event_type: "net_connection",
       src_ip: "10.1.1.5", dst_ip: "203.0.113.77", expected_verdict: "tp", mitre_tactic: "Command and Control", raw: {} } as TelemetryEvent;
+    expect(assessIoc("ip", "203.0.113.77", { event: ev }).verdict).toBe("malicious");
+    // What the lookup shows: no label from the event's ATT&CK tactic (TOOL-005), and an address bad
+    // only by association reads as few reports or none at all.
     const ip = ipIntel("203.0.113.77", { event: ev });
-    expect(ip.verdict).toBe("malicious");
-    expect(ip.categories).toContain("Malware C2");
+    expect(["malicious", "unknown"]).toContain(ip.verdict);
+    expect(ip.categories).not.toContain("Malware C2");
+    if (ip.verdict === "malicious") expect(ip.confidenceLabel).toBe("medium");
   });
 
   it("an unsigned binary the incident flagged, with no TI record, reads suspicious (not malicious) in the EDR console AND the drawer", () => {

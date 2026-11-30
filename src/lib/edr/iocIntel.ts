@@ -34,6 +34,7 @@ import type { IOC, TelemetryEvent } from "@/lib/sim/types";
 import { lookupHash } from "@/lib/sim/hashDatabase";
 import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 import { ecsTechniqueId, signState, type SignState } from "@/lib/logs/ecsFields";
+import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 
 export type IocType = "ip" | "domain" | "hash";
 export type IocVerdict = "malicious" | "suspicious" | "clean" | "internal";
@@ -50,6 +51,9 @@ export interface IocTruthEntry {
   a?: number;   // authored domain age in days (domain.registration_age_days)
   o?: string;   // PE OriginalFileName of a hash, when any log carried it (the rename tell)
   n?: string;   // on-disk file name of a hash, from the first log that named it
+  /** Bad only by association with the incident (no authored reputation, no vendor verdict on any
+   *  log): a real feed often has nothing on such infrastructure yet (TOOL-005). */
+  s?: 1;
 }
 export interface IocTruth {
   version: 1;
@@ -110,12 +114,39 @@ function between(value: string, i: number, lo: number, hi: number): number {
 
 // ─── Field helpers (shared with the log viewers' "Check …" buttons) ────────────
 
-const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+// Four octets, each 0-255 (TOOL-007: "25.1.3.334", an agent version, read as an address).
+const OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+const IPV4 = new RegExp(`^${OCTET}(?:\\.${OCTET}){3}$`);
 export function isInternalIp(ip: string): boolean {
   return /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|0\.|255\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip);
 }
 export function isPublicIp(val: string): boolean {
   return IPV4.test(val) && !isInternalIp(val);
+}
+/** Field names that hold a version or build number, never an address ("agentVersion": "1.31.2.4"). */
+const VERSION_KEY = /version|build|(?:^|[._])ver$|release/i;
+/**
+ * Does a native field hold a public IP the analyst can look up? A dotted quad in a version
+ * field ("agentVersion", "meta_query_pack_version") is a version, not an address (TOOL-007).
+ */
+export function isNativeIpCheckField(key: string, val: string): boolean {
+  return isPublicIp(val) && !VERSION_KEY.test(key);
+}
+
+// ─── Addresses the company owns (TOOL-006) ───────────────────────────────────────
+
+/** A domain of one of the built-in companies (or a subdomain of one). */
+export function isOwnedDomain(domain: string): boolean {
+  const d = domain.toLowerCase();
+  return Object.values(COMPANY_ASSETS).some(a => !!a.domain && (d === a.domain || d.endsWith(`.${a.domain}`)));
+}
+
+/** The company that owns a public address (its office egress / NAT address), or null. */
+export function ownedIpOf(ip: string): { companyId: string; domain: string; country: string; city: string } | null {
+  for (const [companyId, a] of Object.entries(COMPANY_ASSETS)) {
+    if (a.office?.ip === ip) return { companyId, domain: a.domain, country: a.office.country, city: a.office.city };
+  }
+  return null;
 }
 
 const IP_FIELD_KEYS = new Set([
@@ -236,7 +267,12 @@ function authoredHashes(e: TelemetryEvent): Set<string> {
   return out;
 }
 
-/** The attack role an event plays, from its MITRE tactic/technique (typed or raw). */
+/**
+ * The attack role an event plays, from its MITRE tactic/technique (typed or raw). Not used for
+ * threat-intel labels any more: a feed never knows the role an IOC plays in your incident, and
+ * on a raw log the mapping is hidden (TOOL-005). Labels come from authored IOC tags or the
+ * vendor's own category on the record.
+ */
 export function roleFromEvent(e: TelemetryEvent): IocRole | undefined {
   const tactic = `${e.mitre_tactic ?? ""} ${rawStr(e.raw, "crowdstrike.Tactic", "threat.tactic.name")}`.toLowerCase();
   const tech = e.mitre_technique ?? ecsTechniqueId(e.raw) ?? "";
@@ -272,24 +308,31 @@ export function eventHeuristic(
   // false when the surface holds no attack at all (a pure false-positive case): an unsigned
   // in-house binary on an alert-grade event is exactly what such a case teaches to clear.
   opts: { signatureConvicts?: boolean } = {},
-): { v: IocVerdict; r?: IocRole } {
+): { v: IocVerdict; r?: IocRole; weak?: boolean } {
   const raw = e.raw ?? {};
-  let res: { v: IocVerdict; r?: IocRole } = { v: "clean" };
+  // `weak`: convicted without a vendor verdict on the record (the authored description, the hidden
+  // ATT&CK mapping, the surface's answer key, a young registration alone). A feed has little or
+  // nothing on such an IOC, and its label never comes from those sources (TOOL-005).
+  let res: { v: IocVerdict; r?: IocRole; weak?: boolean } = { v: "clean" };
   if (type === "ip") {
     if (isInternalIp(value)) return { v: "internal" };
-    const text = [raw["threat.category"], raw["threat.indicator"], raw["cisco.threat_category"], raw["cp.threat_category"],
-      raw["fortinet.threat_category"], raw["pan.threat_category"], raw["ids.category"], raw["okta.risk.reasons"], e.description]
+    if (ownedIpOf(value)) return { v: "clean" };
+    const vendorText = [raw["threat.category"], raw["threat.indicator"], raw["cisco.threat_category"], raw["cp.threat_category"],
+      raw["fortinet.threat_category"], raw["pan.threat_category"], raw["ids.category"], raw["okta.risk.reasons"]]
       .filter(Boolean).join(" ").toLowerCase();
+    const desc = (e.description ?? "").toLowerCase();
     const waf = String(raw["waf.attack.type"] ?? "").toLowerCase();
     const ids = String(raw["ids.category"] ?? "").toLowerCase();
     const act = String(raw["event.action"] ?? "").toLowerCase();
     const blocked = String(raw["session.blocked"] ?? "").toLowerCase() === "true" || act === "block" || act === "deny" ||
       e.event_type === "net_blocked" || e.event_type === "ids_signature";
-    if (/\btor\b/.test(text) || String(raw["threat.category"] ?? "").toLowerCase() === "tor") res = { v: "malicious", r: "tor" };
-    else if (waf.includes("sql") || /sql|injection/.test(text)) res = { v: "malicious", r: "web-attack" };
-    else if (/scan|nmap/.test(ids) || /\bscan|scanner/.test(text)) res = { v: "malicious", r: "scan" };
-    else if (/botnet|\bc2\b|malware|cobalt/.test(text)) res = { v: "malicious", r: "c2" };
+    const bad = (t: string) => /\btor\b/.test(t) || /sql|injection/.test(t) || /\bscan|scanner/.test(t) || /botnet|\bc2\b|malware|cobalt/.test(t);
+    if (/\btor\b/.test(vendorText) || String(raw["threat.category"] ?? "").toLowerCase() === "tor") res = { v: "malicious", r: "tor" };
+    else if (waf.includes("sql") || /sql|injection/.test(vendorText)) res = { v: "malicious", r: "web-attack" };
+    else if (/scan|nmap/.test(ids) || /\bscan|scanner/.test(vendorText)) res = { v: "malicious", r: "scan" };
+    else if (/botnet|\bc2\b|malware|cobalt/.test(vendorText)) res = { v: "malicious", r: "c2" };
     else if (blocked) res = { v: "malicious", r: "blocked" };
+    else if (bad(desc)) res = { v: "malicious", weak: true };
   } else if (type === "domain") {
     const mitre = e.mitre_technique ?? ecsTechniqueId(raw) ?? "";
     const desc = (e.description ?? "").toLowerCase();
@@ -298,9 +341,11 @@ export function eventHeuristic(
     const c2Tech = ["T1071.001", "T1071.004", "T1568.002", "T1041", "T1048.003"].includes(mitre);
     if (c2Tech || /c2|phish|malware/.test(cat) || /command server|command-and-control|\bc2\b/.test(desc) ||
         (!Number.isNaN(age) && age <= 30) || /registered\s+\d+\s+days?\s+ago/.test(desc)) {
-      const r: IocRole = mitre === "T1071.004" || mitre === "T1048.003" ? "dns-tunnel"
-        : mitre === "T1568.002" ? "dga" : /phish/.test(cat) ? "delivery" : "c2";
-      res = { v: "malicious", r };
+      // The role (what TI calls it) only from the vendor's own category on the record, never from
+      // the story's ATT&CK mapping or the authored description (TOOL-005).
+      const vendor = /c2|phish|malware/.test(cat);
+      const r: IocRole | undefined = /phish/.test(cat) ? "delivery" : /c2/.test(cat) ? "c2" : undefined;
+      res = vendor ? { v: "malicious", r } : { v: "malicious", weak: true };
     }
   } else {
     // A hash only carries the event's verdict if it is the event's OWN payload: authored
@@ -342,7 +387,7 @@ export function eventHeuristic(
   // image): the record also shows the parent's / the host's other images (explorer.exe,
   // a signed LOLBin), and those must keep reading clean.
   if (res.v !== "internal" && TP(e) && (type !== "hash" || ownPayloadHashOf(e, value)) && RANK[res.v] < RANK.malicious) {
-    res = { v: "malicious", r: res.r ?? roleFromEvent(e) ?? (type === "hash" ? "payload" : undefined) };
+    res = { v: "malicious", r: res.r ?? (type === "hash" ? "payload" : undefined), weak: true };
   }
   return res;
 }
@@ -405,8 +450,11 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
   const merge = (key: string, cand: IocTruthEntry) => {
     const cur = derived.get(key);
     if (!cur) { derived.set(key, cand); return; }
-    if (RANK[cand.v] > RANK[cur.v]) { cur.v = cand.v; cur.r = cand.r ?? cur.r; }
-    else if (!cur.r && cand.r && cand.v === cur.v) cur.r = cand.r;
+    if (RANK[cand.v] > RANK[cur.v]) { cur.v = cand.v; cur.r = cand.r ?? cur.r; if (cand.s) cur.s = 1; else delete cur.s; }
+    else if (cand.v === cur.v) {
+      if (!cur.r && cand.r) cur.r = cand.r;
+      if (!cand.s) delete cur.s;   // one log with its own verdict is enough
+    }
     cur.g = cur.g ?? cand.g;
     cur.a = cur.a ?? cand.a;
     cur.o = cur.o ?? cand.o;
@@ -422,11 +470,14 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
       const key = iocDigest(type, value);
       let cand: IocTruthEntry;
       if (type === "ip" && isInternalIp(value)) cand = { v: "internal" };
+      // The company's own egress is on the attack's rows too (the victim signs in from the office):
+      // it is the company's, never an IOC (TOOL-006).
+      else if (type === "ip" && ownedIpOf(value)) cand = { v: "clean" };
       else if (type === "domain" && isCompanyDomain(value)) cand = { v: "internal" };
       else if (type === "domain" && BENIGN_DOMAIN.test(value)) cand = { v: "clean" };
       else {
         const h = eventHeuristic(type, value, e, { signatureConvicts: attackScenario });
-        cand = { v: h.v, r: h.r };
+        cand = { v: h.v, r: h.r, ...(h.weak && RANK[h.v] >= RANK.suspicious ? { s: 1 as const } : {}) };
         const shared = type === "ip" && isSharedProviderIp(value);
         // A file hash only inherits the incident's guilt from an attack-grade event —
         // a benign signed binary that merely appears in low telemetry keeps its own read.
@@ -436,7 +487,8 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
           // A host a file was downloaded from, in an attack incident, is the delivery point.
           const delivered = type !== "hash" && (e.event_type === "http_request" || !!e.network?.url) &&
             (!!e.file || /\.(docm?|xlsm?|pptm|exe|dll|msi|iso|img|zip|rar|7z|js|hta|vbs|lnk|scr)(\?|$)/i.test(e.network?.url ?? "")) ? "delivery" : undefined;
-          if (RANK[v] > RANK[cand.v]) cand = { v, r: roleFromEvent(e) ?? h.r ?? delivered ?? (type === "hash" ? "payload" : undefined) };
+          // No role from the event's ATT&CK mapping (TOOL-005): only what the record shows.
+          if (RANK[v] > RANK[cand.v]) cand = { v, r: h.r ?? delivered ?? (type === "hash" ? "payload" : undefined), s: 1 };
         }
       }
       if (type === "ip" && value === e.src_ip) {
@@ -464,7 +516,7 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
 
   const entries: Record<string, IocTruthEntry> = {};
   for (const [k, d] of derived) entries[k] = { ...d };
-  for (const [k, x] of explicit) entries[k] = { ...(entries[k] ?? {}), v: x.v, r: x.r ?? entries[k]?.r };
+  for (const [k, x] of explicit) { const { s: _assoc, ...rest } = entries[k] ?? {}; void _assoc; entries[k] = { ...rest, v: x.v, r: x.r ?? rest.r }; }
   return { version: 1, entries };
 }
 
@@ -479,8 +531,14 @@ export interface IocAssessment {
   ageDays?: number;
   originalFileName?: string;
   fileName?: string;
+  /** Bad only by association with the incident (truth entry `s`): no feed has scored it. */
+  byAssociation?: boolean;
   source: "hashdb" | "scenario" | "event" | "none";
 }
+
+/** How sure the feed is: high = a named family / vendor verdict / authored reputation, medium = reports
+ *  without a vendor verdict, low = a weak or single signal, none = no data (TOOL-005). */
+export type IntelConfidence = "high" | "medium" | "low" | "none";
 
 /** Signals the EDR console has for a hash when there is no log event at hand. */
 export interface ProcessHint { signed?: boolean; flagged?: boolean }
@@ -494,16 +552,18 @@ export function assessIoc(
   const n = normalizeIoc(type, value);
   const evDay = opts.event?.ts?.slice(0, 10);
   if (type === "ip" && isInternalIp(n)) return { verdict: "internal", refDate: evDay || DEFAULT_REF, source: "none" };
+  // The company's own egress: clean on every surface, whatever the row around it (TOOL-006).
+  if (type === "ip" && ownedIpOf(n)) return { verdict: "clean", refDate: evDay || DEFAULT_REF, source: "none" };
   if (type === "hash") {
     const db = lookupHash(n);
     if (db) return { verdict: db.malicious ? "malicious" : "clean", role: db.malicious ? "payload" : undefined, refDate: evDay || DEFAULT_REF, source: "hashdb" };
   }
   const t = opts.truth?.entries[iocDigest(type, n)];
-  if (t) return { verdict: t.v, role: t.r, refDate: t.t || evDay || DEFAULT_REF, country: t.g, ageDays: t.a, originalFileName: t.o, fileName: t.n, source: "scenario" };
+  if (t) return { verdict: t.v, role: t.r, refDate: t.t || evDay || DEFAULT_REF, country: t.g, ageDays: t.a, originalFileName: t.o, fileName: t.n, byAssociation: t.s === 1, source: "scenario" };
   if (opts.event) {
     const h = eventHeuristic(type, n, opts.event);
     const age = Number(opts.event.raw?.["domain.registration_age_days"] ?? NaN);
-    return { verdict: h.v, role: h.r, refDate: evDay || DEFAULT_REF, ageDays: Number.isNaN(age) ? undefined : age, source: "event" };
+    return { verdict: h.v, role: h.r, refDate: evDay || DEFAULT_REF, ageDays: Number.isNaN(age) ? undefined : age, byAssociation: !!h.weak, source: "event" };
   }
   if (type === "hash" && opts.process) {
     // Same rule as the event heuristic: an unsigned binary the console flagged, with no
@@ -539,6 +599,7 @@ export interface HashIntel {
   lastSeen: string;
   tags: string[];
   engines: EngineResult[];
+  confidence: IntelConfidence;
   source: IocAssessment["source"];
 }
 
@@ -639,15 +700,25 @@ export function hashIntel(
     fileType: /\.dll$/i.test(fileName) ? "Win32 DLL" : /\.(docm|doc|xlsm|xls)$/i.test(fileName) ? "MS Office document" : "Win32 EXE",
     fileName: fileName || undefined,
     originalFileName: ofn || undefined,
-    firstSeen, lastSeen: a.refDate, tags, engines, source: a.source,
+    firstSeen, lastSeen: a.refDate, tags, engines,
+    confidence: !isBad ? "none"
+      : a.verdict === "suspicious" ? "low"
+      : db?.malicious || family || name || !a.byAssociation ? "high" : "medium",
+    source: a.source,
   };
 }
 
 export interface IpIntel {
   ip: string;
-  verdict: IocVerdict;
+  /** "unknown": the feed has no reports on it yet (fresh infrastructure; the clue is elsewhere). */
+  verdict: IocVerdict | "unknown";
   abusive: boolean;             // malicious or suspicious
+  /** Abuse confidence score, 0-100. */
   confidence: number;
+  /** How sure the feed is overall (TOOL-005). */
+  confidenceLabel: IntelConfidence;
+  /** The company's own address (its office egress), TOOL-006. */
+  owned?: boolean;
   country?: string;
   asn?: string;
   isp?: string;
@@ -680,8 +751,14 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
   const ip = normalizeIoc("ip", value);
   const a = assessIoc("ip", ip, opts);
   if (a.verdict === "internal") {
-    return { ip, verdict: "internal", abusive: false, confidence: 0, country: "-", isp: "Internal network (RFC 1918)",
+    return { ip, verdict: "internal", abusive: false, confidence: 0, confidenceLabel: "none", country: "-", isp: "Internal network (RFC 1918)",
       usageType: "Private address space: corporate LAN", totalReports: 0, categories: [], source: a.source };
+  }
+  const own = ownedIpOf(ip);
+  if (own) {
+    return { ip, verdict: "clean", owned: true, abusive: false, confidence: 0, confidenceLabel: "none", country: own.country,
+      isp: `${own.domain} (your organisation)`, usageType: `Your organisation's office egress (NAT) address, ${own.city}`,
+      totalReports: 0, categories: [], source: a.source };
   }
   const ev = opts.event;
   const geoCountry = a.country
@@ -692,17 +769,32 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
   if (!bad) {
     const pool = geoCountry ? ACCESS.filter(x => x.country === geoCountry) : [];
     const net = pickOf(pool.length ? pool : ACCESS, ip, 1);
-    return { ip, verdict: "clean", abusive: false, confidence: 0, country: geoCountry || net.country,
+    return { ip, verdict: "clean", abusive: false, confidence: 0, confidenceLabel: "none", country: geoCountry || net.country,
       asn: net.asn, isp: net.isp, usageType: net.usage, totalReports: 0, categories: [], source: a.source };
   }
   if (a.role === "tor") {
-    return { ip, verdict: a.verdict, abusive: true, confidence: 100, country: geoCountry || "Germany", isp: "Tor exit relay",
+    return { ip, verdict: a.verdict, abusive: true, confidence: 100, confidenceLabel: "high", country: geoCountry || "Germany", isp: "Tor exit relay",
       usageType: "Anonymous Proxy / TOR Exit Node", totalReports: between(ip, 2, 1500, 2400), lastReported: a.refDate,
       categories: ["Anonymous Proxy", "TOR Exit Node", "Hacking"], source: a.source };
   }
   const pool = geoCountry ? HOSTING.filter(h => h.country === geoCountry) : [];
   const net = pickOf(pool.length ? pool : HOSTING, ip, 3);
   const malicious = a.verdict === "malicious";
+  if (a.byAssociation) {
+    // Bad only because the incident used it: a fresh VPS address often has no reports at all, and
+    // when it has some they are few. The clue is the hosting network and what the logs show it did.
+    if (rnd(ip, 51) < 0.45) {
+      return { ip, verdict: "unknown", abusive: false, confidence: 0, confidenceLabel: "none", country: geoCountry || net.country,
+        asn: net.asn, isp: net.isp, usageType: "Data Center / Web Hosting / Transit", totalReports: 0, categories: [], source: a.source };
+    }
+    return {
+      ip, verdict: a.verdict, abusive: true,
+      confidence: malicious ? between(ip, 4, 20, 70) : between(ip, 4, 5, 25), confidenceLabel: malicious ? "medium" : "low",
+      country: geoCountry || net.country, asn: net.asn, isp: net.isp, usageType: "Data Center / Web Hosting / Transit",
+      totalReports: malicious ? between(ip, 5, 3, 60) : between(ip, 5, 1, 6), lastReported: a.refDate,
+      categories: a.role === "blocked" ? ["Brute-Force"] : malicious ? ["Hacking"] : ["Suspicious Activity"], source: a.source,
+    };
+  }
   const categories: string[] =
     a.role === "c2" ? ["Malware C2", "Hacking"]
     : a.role === "exfil" ? ["Data Exfiltration", "Hosting / VPS abuse"]
@@ -714,6 +806,7 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
   return {
     ip, verdict: a.verdict, abusive: true,
     confidence: malicious ? between(ip, 4, 78, 100) : between(ip, 4, 25, 55),
+    confidenceLabel: malicious ? "high" : "low",
     country: geoCountry || net.country, asn: net.asn, isp: net.isp,
     usageType: "Data Center / Web Hosting / Transit",
     totalReports: malicious ? between(ip, 5, 45, 1400) : between(ip, 5, 2, 30),
@@ -725,7 +818,8 @@ export interface DomainIntel {
   domain: string;
   /** The value the lookup was opened on, when it was a URL rather than a bare host. */
   lookedUp?: string;
-  verdict: IocVerdict;
+  /** "unknown": no vendor has scored it yet (first seen recently, or a quiet long-tail site). */
+  verdict: IocVerdict | "unknown";
   malicious: boolean;           // malicious or suspicious
   detectionCount: number;
   total: number;
@@ -734,6 +828,7 @@ export interface DomainIntel {
   ageDays: number;
   categories: string[];
   tags: string[];
+  confidence: IntelConfidence;
   source: IocAssessment["source"];
 }
 
@@ -745,10 +840,24 @@ export function domainIntel(value: string, opts: { event?: TelemetryEvent; truth
   const a = assessIoc("domain", domain, opts);
   const lookedUp = value.trim().toLowerCase() !== domain ? value.trim() : undefined;
   const bad = a.verdict === "malicious" || a.verdict === "suspicious";
+  // A quiet long-tail site no vendor has an opinion on: noise has them too, so "no data" is
+  // never the attack's own word (TOOL-005).
+  const quietSite = a.verdict === "clean" && !BENIGN_DOMAIN.test(domain) && !INTERNAL_DOMAIN.test(domain) &&
+    !isOwnedDomain(domain) && rnd(domain, 52) < 0.08;
   const ageDays = a.ageDays
     ?? (a.verdict === "malicious" ? between(domain, 1, 3, 40)
       : a.verdict === "suspicious" ? between(domain, 1, 20, 120)
+      : quietSite ? between(domain, 1, 30, 900)
       : between(domain, 1, 1500, 6500));
+  // Infrastructure first seen days ago, bad only by association with the incident: no vendor has
+  // scored it yet. The registration date is the clue, as on a real lookup.
+  if ((bad && a.byAssociation && ageDays <= 7) || quietSite) {
+    return {
+      domain, lookedUp, verdict: "unknown", malicious: false, detectionCount: 0, total: 90,
+      registrar: pickOf([...BAD_REGISTRARS, ...GOOD_REGISTRARS], domain, 3),
+      creationDate: isoMinusDays(a.refDate, ageDays), ageDays, categories: [], tags: [], confidence: "none", source: a.source,
+    };
+  }
   const categories: string[] = !bad ? []
     : a.role === "c2" ? ["Command & Control", "Malware C2"]
     : a.role === "exfil" ? ["Data Exfiltration", "Online Storage (unsanctioned)"]
@@ -757,7 +866,8 @@ export function domainIntel(value: string, opts: { event?: TelemetryEvent; truth
     : a.role === "dga" ? ["Domain Generation Algorithm", "Malware C2"]
     : a.verdict === "malicious" ? ["Malicious", "Suspicious Activity"] : ["Suspicious", "Uncategorized"];
   if (bad && ageDays <= 45) categories.push("Newly Registered Domain"); // same window the truth uses for attacker domains
-  const detectionCount = a.verdict === "malicious" ? between(domain, 2, 9, 21) : a.verdict === "suspicious" ? between(domain, 2, 1, 4) : 0;
+  const detectionCount = a.verdict === "malicious" ? (a.byAssociation ? between(domain, 2, 2, 8) : between(domain, 2, 9, 21))
+    : a.verdict === "suspicious" ? between(domain, 2, 1, 4) : 0;
   const tags = !bad ? [] : [
     ...(a.role === "c2" ? ["c2"] : a.role === "exfil" ? ["exfil"] : a.role === "delivery" ? ["phishing"] : []),
     ...(ageDays <= 30 ? ["recently-registered"] : []),
@@ -766,7 +876,9 @@ export function domainIntel(value: string, opts: { event?: TelemetryEvent; truth
   return {
     domain, lookedUp, verdict: a.verdict, malicious: bad, detectionCount, total: 90,
     registrar: a.verdict === "internal" ? "Corporate (internal zone)" : bad ? pickOf(BAD_REGISTRARS, domain, 3) : pickOf(GOOD_REGISTRARS, domain, 3),
-    creationDate: isoMinusDays(a.refDate, ageDays), ageDays, categories, tags, source: a.source,
+    creationDate: isoMinusDays(a.refDate, ageDays), ageDays, categories, tags,
+    confidence: !bad ? "none" : a.verdict === "suspicious" ? "low" : a.byAssociation ? "medium" : "high",
+    source: a.source,
   };
 }
 
