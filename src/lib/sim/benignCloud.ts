@@ -100,7 +100,7 @@ function azureRows(c: string, people: Desk[]): TelemetryEvent[] {
     kv("b_kv_03", 121, reports, jobIp, "warehouse-readonly-password", UA_PY_SECRETS, `the application ${reports.name} from the job server's address, client Azure SDK for Python`),
     kv("b_kv_04", 184, vmIdentity, appIp, "intranet-db-connection", UA_NET_SECRETS, `the managed identity of ${appVm.name} from its own address, client Azure SDK for .NET`),
     kv("b_kv_05", 301, pipeline, office, "intranet-db-connection", UA_AZCLI, `the application ${pipeline.name} from the office egress, client Azure CLI`),
-    // The same application serves documents from its storage account; the backup job writes its nightly file.
+    // The same application serves documents from its storage account; the backup job writes its database file.
     storageBlobLog({ id: "b_blob_01", ts: T(9), subscriptionId: sub, ...docs, operation: "GetBlob", container: "documents", blob: "handbook/employee-handbook-2026.pdf", callerIp: appIp, auth: "OAuth",
       requester: sp(vmIdentity), grant: { action: BLOB_READ, roleDefinitionId: BLOB_DATA_READER, roleAssignmentId: guid(`${c}:ra:intranet-docs`) }, userAgent: UA_NET_BLOBS, responseBytes: 2_418_112, severity: "informational",
       description: `Storage: GetBlob of documents/handbook/employee-handbook-2026.pdf on ${docs.account} by the managed identity of ${appVm.name} from its own address with an Entra token.` }),
@@ -110,14 +110,14 @@ function azureRows(c: string, people: Desk[]): TelemetryEvent[] {
     storageBlobLog({ id: "b_blob_03", ts: T(141), subscriptionId: sub, ...docs, operation: "ListBlobs", container: "documents", callerIp: appIp, auth: "OAuth",
       requester: sp(vmIdentity), grant: { action: BLOB_READ, roleDefinitionId: BLOB_DATA_READER, roleAssignmentId: guid(`${c}:ra:intranet-docs`) }, userAgent: UA_NET_BLOBS, responseBytes: 7_904, severity: "informational",
       description: `Storage: ListBlobs on the container documents of ${docs.account} by the managed identity of ${appVm.name} from its own address with an Entra token.` }),
-    storageBlobLog({ id: "b_blob_04", ts: T(-240), subscriptionId: sub, ...backups, operation: "PutBlob", container: "nightly", blob: "intranet-db-2026-05-11.bak", callerIp: jobIp, auth: "OAuth",
+    storageBlobLog({ id: "b_blob_04", ts: T(-240), subscriptionId: sub, ...backups, operation: "PutBlob", container: "db-backups", blob: "intranet-db-full.bak", callerIp: jobIp, auth: "OAuth",
       requester: sp(reports), grant: { action: BLOB_WRITE, roleDefinitionId: BLOB_DATA_CONTRIBUTOR, roleAssignmentId: guid(`${c}:ra:backups`) }, userAgent: UA_NET_BLOBS, requestBytes: 1_288_490_188, severity: "informational",
-      description: `Storage: PutBlob of nightly/intranet-db-2026-05-11.bak on ${backups.account} by the application ${reports.name} from the job server's address with an Entra token.` }),
+      description: `Storage: PutBlob of db-backups/intranet-db-full.bak on ${backups.account} by the application ${reports.name} from the job server's address with an Entra token.` }),
     // The website's logo is served to visitors from a container published on purpose; the backup tool lists with the account key.
     storageBlobLog({ id: "b_blob_05", ts: T(52), subscriptionId: sub, ...docs, operation: "GetBlob", container: "public-site", blob: "img/logo.svg", callerIp: "192.0.2.33", auth: "Anonymous", userAgent: UA_EDGE, responseBytes: 6_412, severity: "informational",
       description: `Storage: GetBlob of public-site/img/logo.svg on ${docs.account} from 192.0.2.33 with no authentication (AnonymousSuccess).` }),
-    storageBlobLog({ id: "b_blob_06", ts: T(-236), subscriptionId: sub, ...backups, operation: "ListBlobs", container: "nightly", callerIp: jobIp, auth: "AccountKey", key: "key1", userAgent: UA_NET_BLOBS, responseBytes: 3_180, severity: "informational",
-      description: `Storage: ListBlobs on the container nightly of ${backups.account} from the job server's address, authenticated with the account key key1.` }),
+    storageBlobLog({ id: "b_blob_06", ts: T(-236), subscriptionId: sub, ...backups, operation: "ListBlobs", container: "db-backups", callerIp: jobIp, auth: "AccountKey", key: "key1", userAgent: UA_NET_BLOBS, responseBytes: 3_180, severity: "informational",
+      description: `Storage: ListBlobs on the container db-backups of ${backups.account} from the job server's address, authenticated with the account key key1.` }),
     // The help desk assistant answers the service desk's questions with its managed identity.
     ...[[18, 3_204, 1_870], [96, 2_611, 1_422], [203, 4_090, 2_236]].map(([min, reqLen, respLen], i) => azureOpenAiRequest({
       id: `b_aoai_0${i + 1}`, ts: T(min), resource: ai, deployment: "gpt-4o-helpdesk", callerIp: appIp, objectId: vmIdentity.objectId, status: 200, durationMs: 1_480 + i * 310, requestLength: reqLen, responseLength: respLen,
