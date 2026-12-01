@@ -15,7 +15,7 @@ import type { EdrInvestigation } from "@/lib/edr/investigations";
 import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
 import { gradeEdrDecision } from "@/lib/edr/grade";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
-import { bodyOf, clockOf, GUEST_ID, NO_STORE, openShift, TOKEN_HEADER, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { bodyOf, clockOf, GUEST_ID, NO_STORE, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { openStoryIndex, releasedStoryRows } from "@/lib/dashboard/shiftRuntime";
 
 export const runtime = "nodejs";
@@ -59,9 +59,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const h = await openShift(req, id);
   if (h instanceof NextResponse) return h;
   const elapsed = h.bound(new URL(req.url).searchParams.get("elapsed"));
+  // CODE-013: the case carries no token (the page stores it for the EDR tab); a guest's EDR tab asks the
+  // dashboard tab for the token it holds in memory (shiftTokenChannel.ts) when it grades the decision.
   const inv = liveCase(h, elapsed, false, clockOf(req));
-  // A guest's EDR tab grades with the same token the page holds.
-  if (inv?.decide && h.ref.kind === "guest") inv.decide.token = req.headers.get(TOKEN_HEADER) ?? undefined;
   return NextResponse.json({ investigation: inv }, { headers: NO_STORE });
 }
 

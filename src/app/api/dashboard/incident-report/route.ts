@@ -38,7 +38,7 @@ import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dash
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 import { loadShift, saveStories, type ShiftRow } from "@/lib/dashboard/shiftStore";
 import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
-import { GUEST_ENDED, guestTokenOf, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { GUEST_ENDED, guestTokenOf, injectedWallAt, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
 import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
 import { toWire } from "@/lib/dashboard/feedWire";
@@ -106,6 +106,8 @@ export interface IncidentReportResponse {
   recorded?: boolean;
   /** Stage B2: a passing report that credited its incident (signed-in: recorded; guest: kept in its token). */
   credited?: boolean;
+  /** A passing report on an incident an earlier report already credited (CODE-003: the only case the form says so). */
+  alreadyCredited?: boolean;
   /** A guest's training after this report (its credit lives in the token). */
   token?: string;
   /** This catch secured the company (the training's second credited catch; written by the server, GRADE-015). */
@@ -229,13 +231,23 @@ function heuristicGrade(req: GradeInput): IncidentReportResponse & { _cited: str
     } else if (attackScore < 40 && !hasMitre) {
       gaps.push(`Identification ${attackScore}/40: also map the attack to its MITRE ATT&CK technique ID (a T-number).`);
     }
-    if (dumping || unrelated.length > 0) {
-      gaps.push(`Evidence ${iocScore}/30: your report also quotes values that are not part of this attack, and each one costs points. Quote only what ties to it.`);
-    } else if (cited.length < 3 && real.length > cited.length) {
-      gaps.push(`Evidence ${iocScore}/30: the attack touched more hosts, accounts or addresses than your report names. Follow the rows that share the user, host or address.`);
-    } else if (iocScore < 30 && blamed.length === 0) {
-      gaps.push(`Evidence ${iocScore}/30: each value of the attack you quote adds points; quote three or more of its own values for the full 30.`);
+    // PRO-107: every kind of evidence point lost is named, and only a deduction that cost points is mentioned
+    // (a full 30/30 never says "each one costs points"). On a pass the off-attack values may be named.
+    const earned = Math.min(30, cited.length * 12);
+    const deducted = earned - iocScore;
+    const why: string[] = [];
+    if (earned < 30) {
+      why.push(real.length > cited.length
+        ? `each value of the attack you quote adds 12 points and your report names ${cited.length}; the attack touched more hosts, accounts or addresses, so follow the rows that share the user, host or address`
+        : "each value of the attack you quote adds 12 points; quote three or more of its own values for the full 30");
     }
+    if (deducted > 0 && unrelated.length > 0) {
+      why.push(`values that are not part of this attack cost points (${unrelated.slice(0, 3).join(", ")}${unrelated.length > 3 ? ", ..." : ""}); quote only what ties to it`);
+    }
+    if (deducted > 0 && blamed.length > 0) {
+      why.push("a value you treat as part of the attack belongs to routine, approved activity, and that cost points");
+    }
+    if (why.length) gaps.push(`Evidence ${iocScore}/30: ${why.join("; ")}.`);
   }
   // PRO-002 on a pass only: on a failed report it would mark one of the quoted values as a decoy (PRO-026).
   if (passed && blamed.length > 0) {
@@ -290,6 +302,7 @@ export async function POST(req: Request) {
   const extra: Partial<IncidentReportResponse> = {};
   let recorded = false;
   let credited = false;
+  let alreadyCredited = false;
   try {
     const now = new Date().toISOString();
     const b2 = v.b2;
@@ -297,7 +310,8 @@ export async function POST(req: Request) {
     // The incident's timing, from the server's timeline (B2).
     if (b2 && tl) {
       const openAt = tl.marks[b2.k]?.openAt ?? null;
-      extra.injectedAt = openAt != null ? Date.now() - (b2.elapsed - openAt) : null;
+      // CODE-005: the wall time its first attack row reached the feed (never streamed time taken from wall time).
+      extra.injectedAt = injectedWallAt(b2.h, tl, b2.k, body.clock, b2.elapsed);
       const ids = new Set(tl.rows.filter(r => r.story === b2.k && r.attack && r.releaseAt <= b2.elapsed).map(r => r.key));
       const opened = Object.entries(body.opened ?? {}).filter(([id, at]) => ids.has(id) && typeof at === "number").map(([, at]) => at);
       extra.firstOpenedAt = opened.length ? Math.min(...opened) : null;
@@ -307,6 +321,7 @@ export async function POST(req: Request) {
       const { admin, user, shift } = v.db;
       const target = (s: ShiftStory, i: number) => (b2 ? i === b2.k : s.storyId === v.storyId);
       const firstCatch = data.passed && !shift.stories.find(target)?.caughtAt;
+      alreadyCredited = data.passed && !firstCatch;
       const stories = shift.stories.map((s, i) => !target(s, i) ? s : {
         ...s,
         attempts: (s.attempts ?? 0) + 1,
@@ -315,7 +330,18 @@ export async function POST(req: Request) {
         caughtAt: s.caughtAt ?? (data.passed ? now : null),
         ...(data.passed && s.caughtElapsed == null && b2 ? { caughtElapsed: b2.elapsed } : {}),
       });
-      if (!(await saveStories(admin, shift.id, stories))) {
+      // CODE-007 (open, needs a migration): the whole array read at request start is written back, so a
+      // concurrent /next or debrief write can be lost. Fix: a per-story jsonb_set RPC.
+      let saved: boolean;
+      try { saved = await saveStories(admin, shift.id, stories); }
+      catch (e) {
+        // CODE-003: the report could not be kept. Never answer "passed, not credited" (the form would say the
+        // incident was already credited and the attack would later be debriefed as missed): the attempt was not
+        // counted, so the learner submits again.
+        console.error("[incident-report] save failed:", e instanceof Error ? e.message : e);
+        return NextResponse.json({ error: data.passed ? REPORT_NOT_SAVED_PASSED : REPORT_NOT_SAVED }, { status: 503 });
+      }
+      if (!saved) {
         return NextResponse.json({ error: "This training has ended." }, { status: 410 });
       }
       const ctx = {
@@ -323,23 +349,31 @@ export async function POST(req: Request) {
         injectedAt: extra.injectedAt ?? null, firstOpenedAt: extra.firstOpenedAt ?? null,
         reportOpenedAt: typeof body.reportOpenedAt === "number" ? body.reportOpenedAt : null,
       };
-      const kept = await recordIncident(admin, {
-        // SEC-011: the incident belongs to the organisation the training ran in, not the one active now.
-        userId: user.id, orgId: shift.org_id ?? user.orgId, outcome: data.passed ? "passed" : "failed",
-        incident: ctx, company: body.company, title: body.attackTitle, mitre: body.attackMitreTechniques,
-        summary: body.summary, score: data.score, subScores: data.subScores ?? null, gradedBy: data.graded_by,
-        feedback: data.feedback, strengths: data.strengths, gaps: data.gaps,
-      });
+      let kept = false;
+      try {
+        kept = await recordIncident(admin, {
+          // SEC-011: the incident belongs to the organisation the training ran in, not the one active now.
+          userId: user.id, orgId: shift.org_id ?? user.orgId, outcome: data.passed ? "passed" : "failed",
+          incident: ctx, company: body.company, title: body.attackTitle, mitre: body.attackMitreTechniques,
+          summary: body.summary, score: data.score, subScores: data.subScores ?? null, gradedBy: data.graded_by,
+          feedback: data.feedback, strengths: data.strengths, gaps: data.gaps,
+        });
+      } catch (e) { console.error("[incident-report] history record failed:", e instanceof Error ? e.message : e); }
       recorded = kept && data.passed;
+      // B2: the catch is the shift row just saved; the history row above is the learner's Progress copy.
       credited = firstCatch && (b2 ? true : recorded);
-      // GRADE-015: the company is secured by the server, on the training's second credited catch.
+      // GRADE-015: the company is secured by the server, on the training's second credited catch. CODE-012:
+      // `secured` is said only once the write succeeded (CODE-008: under the training's organisation).
       if (b2 && credited && stories.filter(s => s.caughtAt).length >= ADVANCE_CATCHES) {
-        extra.secured = true;
-        await secureCompany(admin, user, shift.company_id);
+        try {
+          await secureCompany(admin, user, shift.company_id, shift.org_id ?? user.orgId);
+          extra.secured = true;
+        } catch (e) { console.error("[incident-report] secure company failed:", e instanceof Error ? e.message : e); }
       }
     } else if (b2 && b2.h.ref.kind === "guest") {
       const g = b2.h.ref.guest;
       const firstCatch = data.passed && g.deals[b2.k]?.ce == null;
+      alreadyCredited = data.passed && !firstCatch;
       const deals = g.deals.map((x, i) => i !== b2.k ? x : {
         ...x, n: (x.n ?? 0) + 1,
         ...(data.passed ? { b: Math.max(x.b ?? 0, data.score) } : {}),
@@ -361,9 +395,13 @@ export async function POST(req: Request) {
     console.error("[incident-report] record failed:", e instanceof Error ? e.message : e);
   }
   // A failed report carries none of the timing or after-the-fact material (it would say an attack is on screen).
-  const after: Partial<IncidentReportResponse> = data.passed ? extra : (extra.token ? { token: extra.token } : {});
+  const after: Partial<IncidentReportResponse> = data.passed ? { ...extra, alreadyCredited } : (extra.token ? { token: extra.token } : {});
   return NextResponse.json({ ...data, ...after, recorded, credited });
 }
+
+/** CODE-003: the shift write failed; the report was graded but not kept, and the learner submits again. */
+const REPORT_NOT_SAVED_PASSED = "Your report passed but could not be saved. Submit it again (your report is kept below).";
+const REPORT_NOT_SAVED = "Your report could not be saved. Submit it again (your report is kept below).";
 
 /** The approved look-alikes the learner saw, once each, and why they were benign (after a pass only). */
 function decoyDebrief(events: TelemetryEvent[]) {
@@ -383,15 +421,27 @@ function chainRow(r: TimelineRow, company: string, delta: number) {
   return { ...toWire(r, company, delta), mitre_technique: r.event.mitre_technique ?? null, mitre_tactic: r.event.mitre_tactic ?? null };
 }
 
-/** Add the company to the learner's secured companies (service role; from 0136 the browser cannot write it). */
-async function secureCompany(admin: SupabaseClient, user: AuthedUser, companyId: string) {
-  const { data } = await admin.from("user_progress").select("cleared_companies").eq("user_id", user.id).maybeSingle();
+/**
+ * Add the company to the learner's secured companies (service role; from 0136 the browser cannot write it).
+ * Throws when it could not be written (CODE-012), so the caller never says "secured" for a company it did not
+ * record. A new row is created under the training's organisation (CODE-008).
+ */
+async function secureCompany(admin: SupabaseClient, user: AuthedUser, companyId: string, orgId: string | null) {
+  const { data, error } = await admin.from("user_progress").select("cleared_companies").eq("user_id", user.id).maybeSingle();
+  if (error) throw new Error(error.message);
   const cur = (data as { cleared_companies?: unknown } | null)?.cleared_companies;
   const list = Array.isArray(cur) ? cur.filter((x): x is string => typeof x === "string") : [];
   if (list.includes(companyId)) return;
   const next = [...list, companyId];
-  if (data) await admin.from("user_progress").update({ cleared_companies: next }).eq("user_id", user.id);
-  else if (user.orgId) await admin.from("user_progress").insert({ user_id: user.id, org_id: user.orgId, cleared_companies: next });
+  if (data) {
+    const { error: upErr } = await admin.from("user_progress").update({ cleared_companies: next }).eq("user_id", user.id);
+    if (upErr) throw new Error(upErr.message);
+  } else if (orgId) {
+    const { error: insErr } = await admin.from("user_progress").insert({ user_id: user.id, org_id: orgId, cleared_companies: next });
+    if (insErr) throw new Error(insErr.message);
+  } else {
+    throw new Error("no organisation to record the secured company under");
+  }
 }
 
 /** The incident has had all the reports it accepts: nothing is graded or kept. */
@@ -404,7 +454,12 @@ const ATTEMPTS_USED: IncidentReportResponse = {
   graded_by: "deterministic",
 };
 
-type Truth = { verified: Verified; body: GradeInput } | { neutral: GradeInput } | "attempts-used" | "ended" | null;
+/**
+ * "signin": the learner's session lapsed; "unavailable": the training could not be read (a database or setup
+ * error). Both are answered with an error and never graded against nothing (CODE-002: that grading told the
+ * learner the values they copied from the logs "do not appear anywhere in the logs").
+ */
+type Truth = { verified: Verified; body: GradeInput } | { neutral: GradeInput } | "attempts-used" | "ended" | "signin" | "unavailable" | null;
 
 /**
  * The answer a report is graded against. B2: the training's incident on screen in the server's own timeline
@@ -419,11 +474,13 @@ async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
   const h = await openShift(req, body.shiftId, body.token);
   if (h instanceof NextResponse) {
     if (h.status === 409) return legacyTruth(body, neutral);
-    // PRO-022: an ended guest training grades nothing more. A training that no longer opens (unknown, another
-    // learner's, or past SHIFT_MAX_AGE_MS) is refused the same way, never graded against nothing: that grading
-    // told the learner their real values "do not appear anywhere in the logs".
-    if (h.status === GUEST_ENDED || h.status === 404) return "ended";
-    return null;
+    // PRO-022: an ended training grades nothing more. A training that no longer opens (unknown, another
+    // learner's, or past SHIFT_MAX_AGE_MS) is refused the same way, and so is one that cannot be read right now
+    // (CODE-002: a lapsed session, a database error): never graded against nothing, which told the learner
+    // their real values "do not appear anywhere in the logs".
+    if (h.status === 401) return "signin";
+    if (h.status >= 500) return "unavailable";
+    return "ended";
   }
   if (h.ended) return "ended";
   const elapsed = h.bound(body.elapsed);
@@ -452,12 +509,14 @@ async function serverTruth(req: Request, body: GradeInput): Promise<Truth> {
 
 /** B1: a shift dealt before the server ran the feed, graded as B1 did against the story the request names. */
 async function legacyTruth(body: GradeInput, neutral: GradeInput): Promise<Truth> {
+  // CODE-002: a training the server cannot read is refused, never graded against nothing.
   const user = await getAuthedUser();
-  const admin = user ? getSupabaseAdminClient() : null;
-  if (!user || !admin) return null;
+  if (!user) return "signin";
+  const admin = getSupabaseAdminClient();
+  if (!admin) return "unavailable";
   let shift: ShiftRow | null;
-  try { shift = await loadShift(admin, body.shiftId, user.id); } catch { return null; }
-  if (!shift || shift.ended_at) return null;
+  try { shift = await loadShift(admin, body.shiftId, user.id); } catch { return "unavailable"; }
+  if (!shift || shift.ended_at) return "ended";
   const st = body.storyId ? shift.stories.find(s => s.storyId === body.storyId) : undefined;
   if (!st || !storyHasOpened(st, Date.now())) return { neutral };
   const attempts = st.attempts ?? 0;
@@ -523,6 +582,8 @@ async function grade(req: Request, captured: { body?: GradeInput; verified?: Ver
   const truth = await serverTruth(req, body);
   if (truth === "attempts-used") return NextResponse.json(ATTEMPTS_USED);
   if (truth === "ended") return NextResponse.json({ error: "This training has ended. Start a new training to file reports." }, { status: GUEST_ENDED });
+  if (truth === "signin") return NextResponse.json({ error: "Your sign-in expired. Sign in again to file this report (your report is kept below)." }, { status: 401 });
+  if (truth === "unavailable") return NextResponse.json({ error: "Could not reach your training. Try again in a moment (your report is kept below)." }, { status: 503 });
   if (truth && "neutral" in truth) {
     body = truth.neutral;
     captured.body = body;

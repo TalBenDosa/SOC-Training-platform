@@ -48,6 +48,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!h.org) return NextResponse.json({ error: "Unknown company." }, { status: 404, headers: NO_STORE });
       story = dealOrgStory(h.org, seed);
     }
+    // CODE-007 (open, needs a migration): appends to the array read at request start, so a report credited
+    // meanwhile can lose its caughtAt. Fix: a per-story jsonb_set RPC.
     if (!(await saveStories(admin, row.id, [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())]))) {
       return NextResponse.json({ error: "This training has ended." }, { status: 410, headers: NO_STORE });
     }

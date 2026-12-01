@@ -29,6 +29,8 @@ import type { TeamIsolation } from "@/lib/team/useTeamIsolation";
 import { NO_APPROVER, NO_APPROVER_HELP, SELF_APPROVER_LINE, isNoApprover, isSelfApprover, waitingForApproval } from "@/lib/team/isolationApproval";
 import { alertKey, newAlerts, readAckedAlerts, unacknowledged, writeAckedAlerts } from "@/lib/edr/alerts";
 import type { EdrDetection } from "@/lib/edr/investigations";
+import { requestShiftToken } from "@/lib/dashboard/shiftTokenChannel";
+import { edrDecisionFailureMessage } from "@/lib/dashboard/shiftClient";
 
 const SEV_STYLE: Record<string, string> = {
   critical: "border-severity-critical/40 bg-severity-critical/10 text-severity-critical",
@@ -340,19 +342,30 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
     afterDecision(choice);
   }
 
-  /** Stage B2: the live dashboard case is graded by the shift's server, which returns the revealed case. */
+  /**
+   * Stage B2: the live dashboard case is graded by the shift's server, which returns the revealed case. A guest's
+   * token is asked of the dashboard tab (CODE-013: it is never stored). CODE-012: a decision the server did not
+   * grade says why instead of leaving a dead button.
+   */
+  const [decideErr, setDecideErr] = useState<string | null>(null);
   async function decideOnServer(choice: number, d: NonNullable<EdrInvestigation["decide"]>) {
+    setDecideErr(null);
     try {
+      let token: string | null = null;
+      if (d.shift === "guest") {
+        token = await requestShiftToken();
+        if (!token) { setDecideErr(edrDecisionFailureMessage(-1)); return; }
+      }
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/edr`, {
-        method: "POST", headers: { "Content-Type": "application/json", ...(d.token ? { "x-shift-token": d.token } : {}) },
+        method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "x-shift-token": token } : {}) },
         body: JSON.stringify({ choice, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}) }),
       });
-      if (!res.ok) return;
+      if (!res.ok) { setDecideErr(edrDecisionFailureMessage(res.status)); return; }
       const r = await res.json() as { correct: boolean; exact: boolean; investigation: EdrInvestigation };
       setRevealed(r.investigation);
       setDecided({ correct: r.correct, exact: r.exact, choice });
       afterDecision(choice);
-    } catch { /* the shift is over or unreachable: the decision buttons stay */ }
+    } catch { setDecideErr(edrDecisionFailureMessage(0)); }
   }
 
   function afterDecision(choice: number) {
@@ -903,6 +916,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                   <ShieldCheck className="mr-1.5 h-4 w-4" /> Resolve as benign / false positive
                 </Button>
               </div>
+              {decideErr && <p role="alert" className="mt-2 text-[12px] text-severity-high">{decideErr}</p>}
             </>
           ) : (
             <>

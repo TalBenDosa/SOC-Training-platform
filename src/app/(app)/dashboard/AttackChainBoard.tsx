@@ -85,8 +85,9 @@ interface AttackChainBoardProps {
  * A chip names its event by the time the feed stamped it and its factual line: two rows of one process
  * ("powershell.exe" three times) stay apart, and nothing is cut to the same truncated text (QA 2026-11-12).
  */
-function chipText(e: { ts?: string; displayDescription?: string; description?: string }): string {
-  const t = e.ts ? new Date(e.ts).toISOString().slice(11, 19) : "";
+export function chipText(e: { ts?: string; displayDescription?: string; description?: string }): string {
+  // PRO-111: the same local clock as the feed row (EventFeed), never UTC beside a local feed.
+  const t = e.ts ? new Date(e.ts).toLocaleTimeString("en-GB", { hour12: false }) : "";
   return `${t ? `${t} ` : ""}${e.displayDescription ?? e.description ?? ""}`;
 }
 

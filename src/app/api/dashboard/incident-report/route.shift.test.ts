@@ -115,10 +115,11 @@ describe("incident-report grader with a server training (Stage B1)", () => {
     expect(saveStories).not.toHaveBeenCalled();
   });
 
-  it("an ended training records nothing", async () => {
+  it("an ended training records nothing (and is refused, never graded against nothing: CODE-002)", async () => {
     shift = { ...baseShift(), ended_at: new Date().toISOString() };
-    const r = await send({ summary: GOOD });
-    expect(r.recorded).toBe(false);
+    const r = await send({ summary: GOOD }) as unknown as { recorded?: boolean; error?: string };
+    expect(r.recorded).not.toBe(true);
+    expect(r.error).toMatch(/ended/i);
     expect(recordIncident).not.toHaveBeenCalled();
   });
 

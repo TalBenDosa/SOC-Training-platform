@@ -11,17 +11,30 @@ import type { ShiftRow } from "@/lib/dashboard/shiftStore";
 const user = { id: "11111111-1111-4111-8111-111111111111", orgId: "22222222-2222-4222-8222-222222222222", email: null, role: "analyst" };
 vi.mock("@/lib/auth/apiGuard", () => ({ getAuthedUser: vi.fn(async () => user) }));
 vi.mock("@/lib/ai/usage", () => ({ checkAiBudget: vi.fn(), recordAiUsage: vi.fn() }));
-const progress: { cleared: string[] | null; writes: string[] } = { cleared: [], writes: [] };
+const progress: { cleared: string[] | null; writes: string[]; inserts: Record<string, unknown>[]; noRow: boolean; failOn: null | "select" | "update" } =
+  { cleared: [], writes: [], inserts: [], noRow: false, failOn: null };
+const boom = { message: "connection reset" };
 const admin = {
   from(table: string) {
     const q = {
       _op: "", _row: {} as Record<string, unknown>,
       select() { return q; }, eq() { return q; }, is() { return q; },
-      update(row: Record<string, unknown>) { q._op = "update"; q._row = row; progress.writes.push(`${table}:update`); if (table === "user_progress") progress.cleared = row.cleared_companies as string[]; return q; },
-      insert(row: Record<string, unknown>) { q._op = "insert"; q._row = row; progress.writes.push(`${table}:insert`); return q; },
-      maybeSingle: async () => ({ data: table === "user_progress" ? { cleared_companies: progress.cleared } : null, error: null }),
+      update(row: Record<string, unknown>) {
+        q._op = "update"; q._row = row; progress.writes.push(`${table}:update`);
+        if (table === "user_progress" && progress.failOn !== "update") progress.cleared = row.cleared_companies as string[];
+        return q;
+      },
+      insert(row: Record<string, unknown>) { q._op = "insert"; q._row = row; progress.writes.push(`${table}:insert`); if (table === "user_progress") progress.inserts.push(row); return q; },
+      maybeSingle: async () => {
+        if (table !== "user_progress") return { data: null, error: null };
+        if (progress.failOn === "select") return { data: null, error: boom };
+        return { data: progress.noRow ? null : { cleared_companies: progress.cleared }, error: null };
+      },
       single: async () => ({ data: { id: "44444444-4444-4444-8444-444444444444" }, error: null }),
-      then(res: (v: unknown) => void) { res({ data: q._op === "update" ? [{ id: "x" }] : null, error: null }); },
+      then(res: (v: unknown) => void) {
+        if (table === "user_progress" && q._op === "update" && progress.failOn === "update") { res({ data: null, error: boom }); return; }
+        res({ data: q._op === "update" ? [{ id: "x" }] : null, error: null });
+      },
     };
     return q;
   },
@@ -29,10 +42,21 @@ const admin = {
 vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdminClient: () => admin }));
 vi.mock("@/lib/progress/record", () => ({ recordIncident: vi.fn(async () => true), isMissingSchema: () => false }));
 let shift: ShiftRow;
+/** How the shift write behaves: as the database does, throwing (CODE-003), or finding the training ended (410). */
+let saveMode: "ok" | "throw" | "ended" = "ok";
 vi.mock("@/lib/dashboard/shiftStore", async orig => ({
   ...(await orig<typeof import("@/lib/dashboard/shiftStore")>()),
   loadShift: vi.fn(async () => shift),
-  saveStories: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"]) => { shift = { ...shift, stories: st }; return true; }),
+  saveStories: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"]) => {
+    if (saveMode === "throw") throw new Error("connection reset");
+    if (saveMode === "ended") return false;
+    shift = { ...shift, stories: st }; return true;
+  }),
+  // The conditional write as the database runs it (CODE-009): only while story k's field is still unset.
+  saveStoriesIfUnset: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"], k: number, field: "missedAt" | "caughtAt") => {
+    if (shift.ended_at || shift.stories[k]?.[field]) return false;
+    shift = { ...shift, stories: st }; return true;
+  }),
   recentStoryIds: vi.fn(async () => []),
 }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");
@@ -47,8 +71,12 @@ const { buildBuiltInStory } = await import("@/lib/dashboard/soloShift");
 const { shiftStoryEntry, timelineOf, dbPlan, truthOf } = await import("@/lib/dashboard/shiftRuntime");
 const { itVerifyApplies } = await import("@/lib/sim/itVerify");
 const PHRASES = (await import("@/app/api/dashboard/incident-report/__fixtures__/grade-reports.json")).default.phrasings as Record<string, { correct: string[] }>;
+const { getAuthedUser } = await import("@/lib/auth/apiGuard");
+const { recordIncident } = await import("@/lib/progress/record");
+const { loadShift } = await import("@/lib/dashboard/shiftStore");
 
 const SID = "55555555-5555-4555-8555-555555555555";
+const OTHER_ORG = "66666666-6666-4666-8666-666666666666";
 const T0 = Date.parse("2026-11-30T08:00:00Z");
 const p = { params: Promise.resolve({ id: SID }) };
 const json = (r: Response) => r.json() as Promise<Record<string, unknown>>;
@@ -64,13 +92,30 @@ function newShift(storyId: string, company: string): ShiftRow {
 }
 const tl = () => timelineOf(dbPlan(shift)!, null);
 const at = (elapsed: number) => vi.setSystemTime(T0 + elapsed + 1_000);
+/** A training whose first attack (malicious-macro) is caught and whose second (ntlm-relay) is on screen; returns when its rows are all in. */
+function twoCatchShift(): number {
+  shift = newShift("malicious-macro", "medcore");
+  const d0 = tl().marks[0].doneAt!;
+  const s1 = buildBuiltInStory("medcore", "ntlm-relay", "b2-seed-2");
+  shift = { ...shift, stories: [
+    { ...shift.stories[0], caughtAt: new Date(T0 + d0).toISOString(), caughtElapsed: d0, bestScore: 90, attempts: 1 },
+    shiftStoryEntry(s1, "b2-seed-2", d0, T0 + d0),
+  ] };
+  // A second attack dealt this late may not finish inside the training (doneAt null): report once its last row is in.
+  return Math.max(...tl().rows.filter(r => r.story === 1).map(r => r.releaseAt));
+}
 const goodReport = (k = 0) => {
   const t = truthOf(tl(), k);
   const ind = t.indicators.filter(v => v.length > 4).slice(0, 2);
   return `${PHRASES[t.storyId]?.correct[0] ?? t.title} seen on ${ind.join(" and ")}. Isolate ${ind[0]}, block the address and reset the credentials. Impact: data breach and customer data at risk.`;
 };
 
-beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); progress.cleared = []; progress.writes = []; });
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  progress.cleared = []; progress.writes = []; progress.inserts = []; progress.noRow = false; progress.failOn = null;
+  saveMode = "ok";
+  vi.mocked(recordIncident).mockClear();
+});
 afterEach(() => { vi.useRealTimers(); });
 
 describe("B2 grader: the incident on screen, from the server's own timeline", () => {
@@ -99,21 +144,49 @@ describe("B2 grader: the incident on screen, from the server's own timeline", ()
     expect(again.credited).toBe(false);
   }, 120_000);
 
-  it("the training's second credited catch secures the company on the server (GRADE-015)", async () => {
+  it("/next after a catch answers { ok } only", async () => {
     shift = newShift("ntlm-relay", "medcore");
     const done0 = tl().marks[0].doneAt!;
     at(done0);
     expect((await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done0, summary: goodReport() })))).credited).toBe(true);
-    // /next after a catch: { ok } only.
     const nx = await json(await next(post({ elapsed: done0 }), p));
     expect(nx).toEqual({ ok: true });
-    const done1 = tl().marks[1].doneAt!;
+    expect(shift.stories).toHaveLength(2);
+  }, 120_000);
+
+  it("the training's second credited catch secures the company on the server (GRADE-015, CODE-014: no if-guard)", async () => {
+    const done1 = twoCatchShift();
     at(done1);
     const r2 = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done1, summary: goodReport(1) })));
-    if (r2.passed) {
-      expect(r2.secured).toBe(true);
-      expect(progress.cleared).toContain("medcore");
+    expect(r2.passed, String(r2.feedback)).toBe(true);
+    expect(r2.credited).toBe(true);
+    expect(r2.secured).toBe(true);
+    expect(progress.cleared).toContain("medcore");
+  }, 120_000);
+
+  it("CODE-012: a company the server could not record as secured is never said to be secured", async () => {
+    for (const fail of ["update", "select"] as const) {
+      const done1 = twoCatchShift();
+      at(done1);
+      progress.cleared = []; progress.failOn = fail;
+      const r2 = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done1, summary: goodReport(1) })));
+      expect(r2.passed, String(r2.feedback)).toBe(true);
+      expect(r2.credited).toBe(true);                    // the catch itself is kept
+      expect(r2.secured, fail).toBeUndefined();
+      expect(progress.cleared).not.toContain("medcore");
     }
+  }, 180_000);
+
+  it("CODE-008: a secured company with no progress row is created under the training's organisation", async () => {
+    const done1 = twoCatchShift();
+    shift = { ...shift, org_id: OTHER_ORG };
+    progress.noRow = true;
+    at(done1);
+    const r2 = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done1, summary: goodReport(1) })));
+    expect(r2.secured).toBe(true);
+    expect(progress.inserts).toHaveLength(1);
+    expect(progress.inserts[0].org_id).toBe(OTHER_ORG);
+    expect(vi.mocked(recordIncident).mock.calls.at(-1)![1]).toMatchObject({ orgId: OTHER_ORG });
   }, 120_000);
 });
 
@@ -341,3 +414,186 @@ describe("PRO-022: a guest training's token cannot be replayed past its state", 
     for (const v of ind) expect(text).not.toContain(v);
   }, 120_000);
 });
+
+// ── Code review 2026-12-01 (CODE-002, 003, 005, 008, 009, 011, 013, 014; PRO-107) ─────────────────────────
+
+describe("CODE-002: a training the server cannot read is refused, never graded against nothing", () => {
+  it("a lapsed sign-in answers 401 and a database error 503, with no grade", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const done = tl().marks[0].doneAt!;
+    at(done);
+    vi.mocked(getAuthedUser).mockResolvedValueOnce(null);
+    const a = await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() }));
+    expect(a.status).toBe(401);
+    const ja = await json(a);
+    expect(ja.passed).toBeUndefined();
+    expect(String(ja.error)).toMatch(/Sign in again/);
+    vi.mocked(loadShift).mockRejectedValueOnce(new Error("connection reset"));
+    const b = await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() }));
+    expect(b.status).toBe(503);
+    expect((await json(b)).gaps).toBeUndefined();
+    expect(vi.mocked(recordIncident)).not.toHaveBeenCalled();
+  }, 120_000);
+});
+
+describe("CODE-003 / CODE-014: the shift write at save time", () => {
+  it("a passing report whose write failed answers 503 (not 'passed, not credited'); the resubmit is credited once", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const done = tl().marks[0].doneAt!;
+    at(done);
+    saveMode = "throw";
+    const a = await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() }));
+    expect(a.status).toBe(503);
+    expect(String((await json(a)).error)).toMatch(/passed but could not be saved/);
+    expect(shift.stories[0].attempts ?? 0).toBe(0);          // the attempt was not used
+    expect(shift.stories[0].caughtAt ?? null).toBeNull();
+    saveMode = "ok";
+    const b = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() })));
+    expect(b.passed).toBe(true);
+    expect(b.credited).toBe(true);
+    expect(b.alreadyCredited).toBe(false);
+    const c = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() })));
+    expect(c.credited).toBe(false);
+    expect(c.alreadyCredited).toBe(true);                   // the only case the form says "already credited"
+  }, 120_000);
+
+  it("a training that ended between the check and the save answers 410 and records nothing", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const done = tl().marks[0].doneAt!;
+    at(done);
+    saveMode = "ended";
+    const r = await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() }));
+    expect(r.status).toBe(410);
+    expect(vi.mocked(recordIncident)).not.toHaveBeenCalled();
+  }, 120_000);
+});
+
+describe("CODE-009 / CODE-008: the missed-attack record", () => {
+  it("overlapping debrief requests record one miss, under the training's organisation", async () => {
+    shift = { ...newShift("malicious-macro", "medcore"), org_id: OTHER_ORG };
+    const m = tl().marks[0];
+    at(m.debriefAt!);
+    const q = () => debrief(new Request(`https://x?elapsed=${m.debriefAt}`), p);
+    const all = await Promise.all([q(), q(), q()]);
+    for (const r of all) expect(r.status).toBe(200);
+    const missed = vi.mocked(recordIncident).mock.calls.filter(c => (c[1] as { outcome: string }).outcome === "missed");
+    expect(missed).toHaveLength(1);
+    expect(missed[0][1]).toMatchObject({ orgId: OTHER_ORG });
+  }, 120_000);
+});
+
+describe("CODE-011: an ended recorded training serves nothing but /end", () => {
+  it("debrief, EDR, IT, hint, next and rows refuse it (410) and nothing is recorded", async () => {
+    shift = newShift("malicious-macro", "medcore");
+    const m = tl().marks[0];
+    const row = tl().rows.find(r => itVerifyApplies(r.event) && r.releaseAt <= m.debriefAt!)!;
+    shift = { ...shift, ended_at: new Date(T0 + m.debriefAt!).toISOString() };
+    at(m.debriefAt!);
+    const E = m.debriefAt!;
+    expect((await debrief(new Request(`https://x?elapsed=${E}`), p)).status).toBe(410);
+    expect((await edr.GET(new Request(`https://x?elapsed=${E}`), p)).status).toBe(410);
+    expect((await edr.POST(post({ choice: -2, elapsed: E }), p)).status).toBe(410);
+    expect((await itVerify(post({ rowId: row.key, elapsed: E }), p)).status).toBe(410);
+    expect((await hint(new Request(`https://x?elapsed=${E}`), p)).status).toBe(410);
+    expect((await next(post({ elapsed: E }), p)).status).toBe(410);
+    expect((await rows(new Request(`https://x?after=0&elapsed=${E}`), p)).status).toBe(410);
+    expect(vi.mocked(recordIncident)).not.toHaveBeenCalled();
+    expect(shift.stories[0].missedAt ?? null).toBeNull();
+    expect((await end(post({ elapsed: E }), p)).status).toBe(200);
+  }, 120_000);
+});
+
+describe("CODE-005 / PRO-107: incident timing is the attack's own, across a pause", () => {
+  const firstAttackRow = (k: number) => tl().rows.filter(r => r.story === k && r.attack).sort((a, b) => a.releaseAt - b.releaseAt)[0];
+
+  it("injectedAt is the wall time the first attack row reached the feed; time to detect is never negative", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const m = tl().marks[0];
+    const first = firstAttackRow(0);
+    let shownWall = NaN;
+    const until = m.doneAt! + 3_000;
+    const { clock, wall } = await playWithPause(until, m.openAt! + 1_000, 300_000, async w => { if (w.id === first.key) shownWall = Date.now(); });
+    expect(Number.isFinite(shownWall)).toBe(true);
+    const E = Math.floor(until / 3_000) * 3_000;
+    vi.setSystemTime(wall(E) + 240_000);                 // the report took four minutes to write (feed paused)
+    const opened = { [first.key]: shownWall + 20_000 };
+    const ok = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: E, summary: goodReport(), clock: encodeClock(clock), opened })));
+    expect(ok.passed, String(ok.feedback)).toBe(true);
+    const inj = ok.injectedAt as number;
+    expect(inj).toBeLessThanOrEqual(shownWall);
+    expect(inj).toBeGreaterThan(shownWall - 3_100);       // within one poll of when the row was shown
+    expect((ok.firstOpenedAt as number) - inj).toBeGreaterThanOrEqual(20_000);
+    // PRO-107: the response time runs from the attack's first row, not from the start of the training.
+    expect(ok.responseMs).toBe(E - first.releaseAt);
+    expect(first.releaseAt).toBeGreaterThan(0);
+    const kept = vi.mocked(recordIncident).mock.calls.at(-1)![1] as unknown as { incident: { injectedAt: number } };
+    expect(kept.incident.injectedAt).toBe(inj);
+  }, 180_000);
+
+  it("the debrief records the miss with the same wall time", async () => {
+    shift = newShift("malicious-macro", "medcore");
+    const m = tl().marks[0];
+    const first = firstAttackRow(0);
+    let shownWall = NaN;
+    const { clock, wall } = await playWithPause(m.debriefAt! + 3_000, m.openAt! + 1_000, 300_000, async w => { if (w.id === first.key) shownWall = Date.now(); });
+    const E = Math.floor((m.debriefAt! + 3_000) / 3_000) * 3_000;
+    vi.setSystemTime(wall(E) + 60_000);
+    expect((await debrief(new Request(`https://x?elapsed=${E}`, { headers: { "x-shift-clock": encodeClock(clock) } }), p)).status).toBe(200);
+    const kept = vi.mocked(recordIncident).mock.calls.at(-1)![1] as unknown as { outcome: string; incident: { injectedAt: number } };
+    expect(kept.outcome).toBe("missed");
+    expect(kept.incident.injectedAt).toBeLessThanOrEqual(shownWall);
+    expect(kept.incident.injectedAt).toBeGreaterThan(shownWall - 3_100);
+  }, 180_000);
+});
+
+describe("PRO-107: evidence feedback never contradicts the score", () => {
+  it("a full 30/30 never says that off-attack values cost points; a deduction names the values", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const t = tl();
+    const done = t.marks[0].doneAt!;
+    at(done);
+    const truth = truthOf(t, 0);
+    const ind = truth.indicators.filter(v => v.length > 4);
+    const noiseIp = t.rows.map(r => r.event.src_ip).find((v): v is string => !!v && /^\d+\.\d+\.\d+\.\d+$/.test(v) && !truth.indicators.includes(v) && !(truth.decoys ?? []).includes(v) && !v.startsWith("10.") && !v.startsWith("192.168."));
+    expect(noiseIp).toBeTruthy();
+    const base = goodReport();
+    // Many of the attack's own values plus one off-attack value: still the full 30.
+    const full = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: `${base} Also seen: ${ind.slice(0, 4).join(", ")} and ${noiseIp}.` })));
+    expect(full.passed, String(full.feedback)).toBe(true);
+    const sub = full.subScores as { ioc: number };
+    const text = (full.gaps as string[]).join(" ");
+    if (sub.ioc === 30) expect(text).not.toMatch(/cost(s)? points/);
+    else expect(text).toMatch(new RegExp(`Evidence ${sub.ioc}/30: `));
+    // Fewer own values plus the off-attack one: the deduction is named, with the value.
+    shift = newShift("ntlm-relay", "medcore");
+    const less = await json(await report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: `${base} Also seen: ${noiseIp}.` })));
+    expect(less.passed, String(less.feedback)).toBe(true);
+    const lsub = less.subScores as { ioc: number };
+    expect(lsub.ioc).toBeLessThan(30);
+    expect((less.gaps as string[]).join(" ")).toMatch(new RegExp(`Evidence ${lsub.ioc}/30: `));
+    expect((less.gaps as string[]).join(" ")).toContain(noiseIp!);
+  }, 120_000);
+});
+
+describe("CODE-013: the EDR case never carries the guest token (the page stores the case)", () => {
+  it("a guest's case has its decide block without any token", async () => {
+    const gp = { params: Promise.resolve({ id: "guest" }) };
+    ledgerClear();
+    let found = false;
+    for (let i = 0; i < 8 && !found; i++) {
+      const token = encodeGuestToken({ v: 1, c: "medcore", d: "medium", s: `code013-${i}`, t: T0, deals: [{ at: 0 }] });
+      const done = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null).marks[0].doneAt!;
+      at(done);
+      const r = await edr.GET(new Request(`https://x?elapsed=${done}`, { headers: { "x-shift-token": token } }), gp);
+      const raw = await r.text();
+      const inv = (JSON.parse(raw) as { investigation: { decide?: Record<string, unknown> } | null }).investigation;
+      if (!inv) continue;
+      found = true;
+      expect(inv.decide).toBeTruthy();
+      expect(Object.keys(inv.decide!)).not.toContain("token");
+      expect(raw).not.toContain(token);
+    }
+    expect(found).toBe(true);
+  }, 180_000);
+});
+

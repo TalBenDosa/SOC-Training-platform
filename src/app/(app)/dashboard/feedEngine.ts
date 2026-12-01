@@ -23,9 +23,20 @@ export function phaseTimes(n: number, now: number, rnd: () => number = Math.rand
   return out;
 }
 
-/** Newest first by event time (stable): a log that arrives late slots into its place, as in a SIEM. */
-export function mergeByTime<T extends { ts?: string }>(batch: T[], prev: T[], max: number): T[] {
-  return [...batch, ...prev]
+/**
+ * Newest first by event time (stable): a log that arrives late slots into its place, as in a SIEM. A row whose
+ * id is already in the feed is not added twice (CODE-010: two answers to polls from the same cursor).
+ */
+export function mergeByTime<T extends { ts?: string; id?: string }>(batch: T[], prev: T[], max: number): T[] {
+  const have = new Set<string>();
+  for (const e of prev) if (e.id) have.add(e.id);
+  const fresh = batch.filter(e => {
+    if (!e.id) return true;
+    if (have.has(e.id)) return false;
+    have.add(e.id);
+    return true;
+  });
+  return [...fresh, ...prev]
     .map((e, i) => { const t = Date.parse(e.ts ?? ""); return { e, i, t: Number.isFinite(t) ? t : Infinity }; })
     .sort((a, b) => b.t - a.t || a.i - b.i)
     .slice(0, max)

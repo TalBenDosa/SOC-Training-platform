@@ -146,7 +146,8 @@ export interface EdrInvestigation {
    * Stage B2 (SEC-004): a solo-dashboard live case carries no answer. Its process verdicts, notes and
    * answer are blanked, and the decision is graded by the server, which returns them for the reveal.
    */
-  decide?: { shift: string; token?: string; elapsed: number; clock?: string };
+  /** The live dashboard case: graded by the shift's server. No token rides here (CODE-013: it would be stored). */
+  decide?: { shift: string; elapsed: number; clock?: string };
 }
 
 /**

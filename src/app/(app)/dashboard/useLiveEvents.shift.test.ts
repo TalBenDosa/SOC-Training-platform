@@ -17,10 +17,22 @@ const row = (id: string, ms: number) => ({ id, ts: new Date(Date.UTC(2026, 4, 10
 
 let calls: { url: string; headers: Record<string, string> }[] = [];
 let serve: (url: URL) => unknown = () => ({ rows: [], cursor: 0, deals: 1, debrief: false });
+/** The HTTP status the rows route answers (CODE-001). */
+let statusOf: (url: URL) => number = () => 200;
+/** Answer after this many ms (null: never, until the poll's own timeout aborts it: CODE-010). */
+let delayOf: (url: URL, headers: Record<string, string>) => number | null = () => 0;
 const fetchStub = (async (input: string, init?: RequestInit) => {
   const url = new URL(input, "https://x");
-  calls.push({ url: input, headers: (init?.headers ?? {}) as Record<string, string> });
-  return { ok: true, json: async () => serve(url) } as Response;
+  const headers = (init?.headers ?? {}) as Record<string, string>;
+  calls.push({ url: input, headers });
+  const status = statusOf(url);
+  const answer = { ok: status >= 200 && status < 300, status, json: async () => serve(url) } as Response;
+  const delay = delayOf(url, headers);
+  if (delay === 0) return answer;
+  return new Promise<Response>((resolve, reject) => {
+    if (delay != null) setTimeout(() => resolve(answer), delay);
+    init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+  });
 }) as unknown as typeof fetch;
 
 let latest: LiveEventsApi | null = null;
@@ -35,6 +47,8 @@ describe("live feed client (server-run shift)", () => {
     vi.useFakeTimers();
     calls = [];
     serve = () => ({ rows: [], cursor: 0, deals: 1, debrief: false });
+    statusOf = () => 200;
+    delayOf = () => 0;
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -108,5 +122,77 @@ describe("live feed client (server-run shift)", () => {
     const n = calls.length;
     await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
     expect(calls.length).toBe(n);
+  });
+
+  // CODE-001: the server's end of the training is terminal: no poll after it, and the page is told why.
+  for (const [label, status, body, why] of [
+    ["an ended recorded training ({ended:true})", 200, { rows: [], cursor: 0, ended: true }, "ended"],
+    ["an ended guest training (410)", 410, { error: "This training has ended." }, "ended"],
+    ["a training that no longer opens (404)", 404, { error: "This training is not running." }, "ended"],
+    ["a lapsed sign-in (401)", 401, { error: "Sign in to record your training.", guest: true }, "signed-out"],
+  ] as const) {
+    it(`stops polling on ${label} and reports it`, async () => {
+      act(() => { latest!.start({ id: "11111111-1111-4111-8111-111111111111" }); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
+      const n = calls.length;
+      expect(n).toBeGreaterThan(0);
+      statusOf = () => status;
+      serve = () => body;
+      await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+      expect(latest!.serverEnd).toBe(why);
+      expect(latest!.isStreaming).toBe(false);
+      const frozen = latest!.elapsed();
+      const m = calls.length;
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+      expect(calls.length).toBe(m);                       // nothing more is asked
+      expect(latest!.elapsed()).toBe(frozen);             // the training's clock stopped with it
+      act(() => { latest!.resume(); latest!.pollNow(); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
+      expect(calls.length).toBe(m);                       // a resume cannot restart an ended training
+      expect(latest!.conn()).not.toBeNull();              // the page can still ask /end for its facts
+      // A new training starts clean.
+      statusOf = () => 200;
+      serve = () => ({ rows: [], cursor: 0, deals: 1, debrief: false });
+      act(() => { latest!.start({ id: "guest", token: "next" }); });
+      await flush();
+      expect(latest!.serverEnd).toBeNull();
+      expect(calls.length).toBeGreaterThan(m);
+    });
+  }
+
+  it("CODE-010: a poll that hangs is abandoned after its timeout, and the feed goes on", async () => {
+    let first = true;
+    delayOf = () => { if (first) { first = false; return null; } return 0; };
+    serve = () => ({ rows: [row("late", 0)], cursor: 1, deals: 1, debrief: false });
+    act(() => { latest!.start({ id: "guest", token: "t" }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(9_000); });
+    expect(calls).toHaveLength(1);                        // one hung request, nothing else yet
+    await act(async () => { await vi.advanceTimersByTimeAsync(4_000); });
+    expect(calls.length).toBeGreaterThan(1);              // abandoned at 10 s, polled again
+    expect(latest!.events.map(e => e.id)).toEqual(["late"]);
+  });
+
+  it("CODE-010: an older training's late answer does not unlock a second poll of the new one", async () => {
+    // Training "one" answers after 1 s; training "two"'s first poll takes 7 s.
+    delayOf = (_u, h) => (h["x-shift-token"] === "one" ? 1_000 : 7_000);
+    serve = () => ({ rows: [row("x", 0)], cursor: 1, deals: 1, debrief: false });
+    act(() => { latest!.start({ id: "guest", token: "one" }); });
+    act(() => { latest!.start({ id: "guest", token: "two" }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_500); });
+    const two = calls.filter(c => c.headers["x-shift-token"] === "two");
+    expect(two).toHaveLength(1);                          // still the one poll in flight
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(latest!.events.map(e => e.id)).toEqual(["x"]); // and never a duplicated row
+  });
+
+  it("PRO-111: the feed can be emptied once no training runs, never under a running one", async () => {
+    serve = () => ({ rows: [row("a", 0)], cursor: 1, deals: 1, debrief: false });
+    act(() => { latest!.start({ id: "guest", token: "t" }); });
+    await flush();
+    expect(latest!.events).toHaveLength(1);
+    act(() => { latest!.clearFeed(); });
+    expect(latest!.events).toHaveLength(1);
+    act(() => { latest!.stop(); latest!.clearFeed(); });
+    expect(latest!.events).toHaveLength(0);
   });
 });

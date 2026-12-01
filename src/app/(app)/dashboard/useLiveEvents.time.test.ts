@@ -21,6 +21,12 @@ describe("attack phase timing", () => {
     expect(mergeByTime(batch, prev, 10).map(e => e.id)).toEqual(["b3", "a2", "b2", "a1", "a1-siem", "b1"]);
     expect(mergeByTime(batch, prev, 2).map(e => e.id)).toEqual(["b3", "a2"]);
   });
+  it("CODE-010: a row already in the feed (two answers from one cursor) is not added twice", () => {
+    const at = (id: string, s: number) => ({ id, ts: new Date(1_790_000_000_000 + s * 1000).toISOString() });
+    const prev = [at("r2", 20), at("r1", 10)];
+    const merged = mergeByTime([at("r2", 20), at("r3", 30), at("r3", 30)], prev, 10).map(e => e.id);
+    expect(merged).toEqual(["r3", "r2", "r1"]);
+  });
 
   // QA-DASH-7: benign rows got the same back-dating as attack phases, and the
   // reset backfill is no longer an exact 60 s grid.

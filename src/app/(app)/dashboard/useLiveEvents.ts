@@ -26,6 +26,22 @@ export type { LiveEvent };
 export const POLL_MS = 3_000;
 /** The most rows a training keeps (a 30-minute Hard shift is under 300). */
 export const MAX_ROWS = 2_000;
+/** A poll that has not answered by then is abandoned, so one hung request never freezes the feed (CODE-010). */
+export const POLL_TIMEOUT_MS = 10_000;
+
+/**
+ * Why the server stopped the feed (CODE-001): "ended" when the training is over (closed by /end, the pagehide
+ * beacon or another tab: {ended:true}, 410), gone (404) or can no longer be streamed (409); "signed-out" when
+ * the learner's session lapsed (401). Either way no further poll is sent.
+ */
+export type ServerEnd = "ended" | "signed-out";
+/** The end a rows response means, or null while the training runs. */
+export function serverEndOf(status: number, body?: { ended?: unknown } | null): ServerEnd | null {
+  if (status === 401) return "signed-out";
+  if (status === 404 || status === 409 || status === 410) return "ended";
+  if (status >= 200 && status < 300 && body?.ended === true) return "ended";
+  return null;
+}
 
 /** The training the feed streams: a recorded shift's id, or "guest" with its token. */
 export interface ShiftConn { id: string; token?: string }
@@ -51,12 +67,16 @@ export interface LiveEventsApi {
   deals: number;
   /** The server says an uncaught attack's Learning-Moment debrief may now be fetched. */
   debriefDue: boolean;
+  /** The server ended the feed (CODE-001): no more polls; the page closes the training and says why. */
+  serverEnd: ServerEnd | null;
   pause: () => void;
   resume: () => void;
   /** Start streaming a new training from an empty feed. */
   start: (conn: ShiftConn) => void;
   /** Stop the training: no more polls. */
   stop: () => void;
+  /** Empty the feed when no training runs (PRO-111: a company switch shows none of the previous company's rows). */
+  clearFeed: () => void;
   /** The training being streamed (null when idle). */
   conn: () => ShiftConn | null;
   /** A guest's token after a server change (a deal, a credited report). */
@@ -93,6 +113,7 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const [deals, setDeals] = useState(0);
   const [debriefDue, setDebriefDue] = useState(false);
+  const [serverEnd, setServerEnd] = useState<ServerEnd | null>(null);
   const [sessionXp, setSessionXp] = useState(0);
   const [eventsOpenedCount, setEventsOpenedCount] = useState(0);
   /** Bumped by start(): a new training polls at once. */
@@ -103,6 +124,8 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
   const genRef = useRef(0);              // a new training discards answers to the previous one's polls
   const inflightRef = useRef(false);
   const streamingRef = useRef(false);
+  /** The server ended this training: nothing polls or resumes until the next start(). */
+  const endedRef = useRef(false);
   streamingRef.current = isStreaming;
   // The training's clock: streamed time only.
   const baseRef = useRef(0);
@@ -116,21 +139,37 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
 
   const elapsed = useCallback(() => baseRef.current + (sinceRef.current !== null ? Date.now() - sinceRef.current : 0), []);
 
+  /** The server ended the training: freeze the clock, stop polling, and tell the page why. */
+  const halt = useCallback((why: ServerEnd) => {
+    if (sinceRef.current !== null) { baseRef.current += Date.now() - sinceRef.current; sinceRef.current = null; }
+    endedRef.current = true;
+    setIsStreaming(false);
+    setDebriefDue(false);
+    setServerEnd(why);
+  }, []);
+
   const poll = useCallback(async () => {
     const c = connRef.current;
-    if (!c || inflightRef.current) return;
+    if (!c || inflightRef.current || endedRef.current) return;
     inflightRef.current = true;
     const gen = genRef.current;
+    // CODE-010: a request that hangs is abandoned after POLL_TIMEOUT_MS; the next poll asks again.
+    const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ac ? setTimeout(() => ac.abort(), POLL_TIMEOUT_MS) : null;
     try {
       const f = fetchImpl ?? fetch;
       const from = cursorRef.current;
       const held = clockRef.current[clockRef.current.length - 1]?.[1];
       const res = await f(`/api/dashboard/shift/${encodeURIComponent(c.id)}/rows?after=${from}&elapsed=${Math.floor(elapsed())}${held != null ? `&d=${held}` : ""}`, {
-        cache: "no-store", headers: shiftHeaders(c),
+        cache: "no-store", headers: shiftHeaders(c), ...(ac ? { signal: ac.signal } : {}),
       });
-      if (!res.ok || gen !== genRef.current) return;
+      if (gen !== genRef.current) return;
+      const endedBy = serverEndOf(res.status);
+      if (endedBy) { halt(endedBy); return; }
+      if (!res.ok) return;
       const d = await res.json() as { rows?: WireRow[]; cursor?: number; delta?: number; deals?: number; debrief?: boolean; ended?: boolean };
       if (gen !== genRef.current) return;
+      if (serverEndOf(res.status, d)) { halt("ended"); return; }
       if (typeof d.delta === "number") clockRef.current = noteClock(clockRef.current, from, d.delta);
       if (typeof d.cursor === "number" && d.cursor >= cursorRef.current) cursorRef.current = d.cursor;
       if (typeof d.deals === "number") setDeals(d.deals);
@@ -142,9 +181,13 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
         if (highlightRef.current) clearTimeout(highlightRef.current);
         highlightRef.current = setTimeout(() => setNewIds(new Set()), 1_800);
       }
-    } catch { /* offline for a moment: the next poll asks again from the same cursor */ }
-    finally { inflightRef.current = false; }
-  }, [elapsed, fetchImpl]);
+    } catch { /* offline for a moment, or timed out: the next poll asks again from the same cursor */ }
+    finally {
+      if (timer) clearTimeout(timer);
+      // CODE-010: an older training's late answer must not unlock the polls of the one running now.
+      if (gen === genRef.current) inflightRef.current = false;
+    }
+  }, [elapsed, fetchImpl, halt]);
 
   // Poll while streaming.
   useEffect(() => {
@@ -161,7 +204,7 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     setIsStreaming(false);
   }, []);
   const resume = useCallback(() => {
-    if (!connRef.current) return;
+    if (!connRef.current || endedRef.current) return;
     if (sinceRef.current === null) sinceRef.current = Date.now();
     setIsStreaming(true);
   }, []);
@@ -177,6 +220,8 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     openedRef.current = new Map();
     openedCountRef.current = 0;
     inflightRef.current = false;
+    endedRef.current = false;
+    setServerEnd(null);
     setEvents([]);
     setNewIds(new Set());
     setDeals(1);
@@ -193,6 +238,12 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
     connRef.current = null;
     setIsStreaming(false);
     setDebriefDue(false);
+  }, []);
+
+  const clearFeed = useCallback(() => {
+    if (connRef.current && !endedRef.current) return;     // never under a running training
+    setEvents([]);
+    setNewIds(new Set());
   }, []);
 
   const setToken = useCallback((token: string) => {
@@ -212,8 +263,8 @@ export function useLiveEvents({ pollMs = POLL_MS, fetchImpl }: Options = {}): Li
   }, []);
 
   return {
-    events, isStreaming, newIds, deals, debriefDue,
-    pause, resume, start, stop,
+    events, isStreaming, newIds, deals, debriefDue, serverEnd,
+    pause, resume, start, stop, clearFeed,
     conn: () => connRef.current, setToken, elapsed, pollNow: () => { void poll(); },
     sessionXp, addXp, eventsOpenedCount, recordEventOpened,
     openedMap: () => Object.fromEntries(openedRef.current),

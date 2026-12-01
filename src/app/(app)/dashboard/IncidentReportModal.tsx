@@ -579,7 +579,9 @@ export function IncidentReportModal({
                   <div className="rounded border border-border/50 bg-bg/40 px-4 py-2.5 flex items-center gap-2">
                     <Shield className="h-4 w-4 text-slate-400 shrink-0" />
                     <p className="text-[11px] text-slate-300">
-                      This incident is already closed and credited, so this report adds nothing. Keep monitoring the feed.
+                      {result?.alreadyCredited
+                        ? "This incident is already closed and credited, so this report adds nothing. Keep monitoring the feed."
+                        : "This report passed but did not count toward your training. Keep monitoring the feed."}
                     </p>
                   </div>
                 )}

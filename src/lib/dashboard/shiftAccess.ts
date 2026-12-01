@@ -63,13 +63,14 @@ export function clockOf(req: Request, body?: Record<string, unknown>): unknown {
   return req.headers.get(CLOCK_HEADER) ?? body?.clock ?? new URL(req.url).searchParams.get("clock");
 }
 
-/** An ended guest training: refused by every guest route but /end (PRO-022). */
+/** An ended training: refused by every route but /end and /rows (PRO-022, CODE-011). */
 export const GUEST_ENDED = 410;
 
 /**
  * Open the training `id` for this request, or the response to send instead. A guest's token is read through
- * the in-process ledger (guestLedger.ts, best effort), and an ended guest training is refused (410) unless
- * `allowEnded` (only /end, which repeats its facts).
+ * the in-process ledger (guestLedger.ts, best effort). An ended training, a guest's or a recorded one, is
+ * refused (410) unless `allowEnded` (/end, which repeats its facts, and /rows, which answers {ended:true}):
+ * CODE-011, so a closed training gains no debrief, miss, EDR case or IT answer.
  */
 export async function openShift(req: Request, id: string, token?: unknown, opts: { allowEnded?: boolean } = {}): Promise<ShiftHandle | NextResponse> {
   let ref: DbShift | GuestShiftRef;
@@ -99,6 +100,7 @@ export async function openShift(req: Request, id: string, token?: unknown, opts:
     plan = dbPlan(row);
     // A training started before the server ran the feed cannot be streamed: start a new one.
     if (!plan) return fail(409, "This training was started by an older version. Start a new training.");
+    if (row.ended_at && !opts.allowEnded) return fail(GUEST_ENDED, "This training has ended.");
     if (!isBuiltInCompany(row.company_id)) {
       org = await orgCompanyFor(admin, user, row.company_id);
       if (!org) return fail(404, "Unknown company.");
@@ -146,6 +148,19 @@ export async function bodyOf(req: Request): Promise<Record<string, unknown>> {
 /** Has story k been caught (a passing report credited it)? */
 export function storyCaught(h: ShiftHandle, k: number): boolean {
   return h.ref.kind === "db" ? !!h.ref.row.stories[k]?.caughtAt : h.ref.guest.deals[k]?.ce != null;
+}
+
+/**
+ * CODE-005: the wall time (ms) the first attack row of story k reached the feed, from the offset the rows
+ * channel sent it with (PRO-021 clock): streamed time and wall time are never mixed, so a pause between the
+ * row and the report (the report form pauses the feed) does not move it. Null before the attack is on screen.
+ */
+export function injectedWallAt(h: ShiftHandle, tl: Timeline, k: number, clock: unknown, elapsed: number): number | null {
+  let first: TimelineRow | null = null;
+  for (const r of tl.rows) {
+    if (r.story === k && r.attack && r.releaseAt <= elapsed && (!first || r.releaseAt < first.releaseAt)) first = r;
+  }
+  return first ? SHIFT_T0 + first.releaseAt + h.rowDelta(clock, elapsed)(first) : null;
 }
 
 /** Is the newest story's missed-attack debrief due (uncaught, and the grace after its last row passed)? */

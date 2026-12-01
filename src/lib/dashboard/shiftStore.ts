@@ -70,6 +70,20 @@ export async function saveStories(admin: SupabaseClient, id: string, stories: Sh
 }
 
 /**
+ * saveStories, but only while story k's `field` is still unset in the stored row (CODE-009): the condition is
+ * part of the UPDATE (a PostgREST JSON-path filter), so of two requests racing to set it exactly one writes and
+ * the other gets false. Note: it still writes the whole array read at request start (CODE-007, needs a
+ * per-story jsonb_set RPC and a migration; Tal decides).
+ */
+export async function saveStoriesIfUnset(admin: SupabaseClient, id: string, stories: ShiftStory[], k: number, field: "missedAt" | "caughtAt"): Promise<boolean> {
+  if (!Number.isInteger(k) || k < 0) return false;
+  const { data, error } = await admin.from("dashboard_shifts").update({ stories })
+    .eq("id", id).is("ended_at", null).is(`stories->${k}->>${field}`, null).select("id");
+  if (error) throw new Error(error.message);
+  return Array.isArray(data) && data.length > 0;
+}
+
+/**
  * The story ids this learner met most recently, newest first: their recorded incidents (reported or
  * missed, any device) and the stories of their last trainings (a story dealt and abandoned still counts).
  */

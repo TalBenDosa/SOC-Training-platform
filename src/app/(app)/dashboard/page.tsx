@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { Difficulty } from "./simData";
 import { shiftHeaders, useLiveEvents, type ShiftConn } from "./useLiveEvents";
-import { CLOCK_HEADER } from "@/lib/dashboard/shiftClock";
+import { useTrainingCountdown } from "./useTrainingCountdown";
+import { closeTrainingFlow, dealWithRetry, shiftRequest, startFailureMessage, type RunningTraining } from "@/lib/dashboard/shiftClient";
+import { answerShiftTokenRequests } from "@/lib/dashboard/shiftTokenChannel";
 import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
 import { visibleMitreOptions, withMitreToken } from "./eventSearch";
@@ -463,7 +465,9 @@ export default function DashboardPage() {
   // this read/wrote raw localStorage, which for a signed-in user NEVER reached
   // the DB (silent progress loss across devices) - QA finding, same class as the
   // scenario/room/dashboard persistence migration.
-  const [clearedCompanies, setClearedCompanies] = useState<string[]>(() => getClearedCompanies());
+  // PRO-111: read after mount (and again when progress loads, below), never during the first render: the
+  // server renders with no storage, so reading it here made the Companies counter a hydration mismatch.
+  const [clearedCompanies, setClearedCompanies] = useState<string[]>([]);
   // Unlocked is DERIVED, not separately stored: a company is open iff it is the
   // first one or its predecessor in COMPANY_ORDER has been cleared. (The old
   // UNLOCKED_KEY was never in the facade/DB at all.)
@@ -539,7 +543,14 @@ export default function DashboardPage() {
   const catchMsRef = useRef<number[]>([]);
   const [avgCatchMs, setAvgCatchMs] = useState<number | null>(null);
   /** The training could not be started (the server was unreachable): said with a retry. */
-  const [startFailed, setStartFailed] = useState(false);
+  /** CODE-012: why the training could not start (the server's own words for a refusal), false when it did. */
+  const [startFailed, setStartFailed] = useState<string | false>(false);
+  /** CODE-003: the next attack could not be dealt after its retries (a Retry is offered). */
+  const [dealFailed, setDealFailed] = useState(false);
+  /** CODE-001: the server ended the training (closed elsewhere, or the sign-in lapsed): said above the feed. */
+  const [serverEndNotice, setServerEndNotice] = useState<null | "ended" | "signed-out">(null);
+  /** PRO-104: the running training, from Start until its report is built (a ref: no stale closure can lose it). */
+  const trainingRef = useRef<RunningTraining<Difficulty | null> | null>(null);
   // Time left (ms) to catch the next attack before the oldest catch rolls out of
   // the 30-min window - null when there are no catches in the window yet.
 
@@ -636,15 +647,9 @@ export default function DashboardPage() {
   const shiftCall = async <T,>(action: string, init: { method?: "GET" | "POST"; body?: Record<string, unknown>; query?: string } = {}): Promise<T | null> => {
     const c = live.conn();
     if (!c) return null;
-    try {
-      const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(c.id)}/${action}${init.query ? `?${init.query}` : ""}`, {
-        method: init.method ?? "GET", cache: "no-store",
-        // PRO-021: the offsets the rows arrived with, so every after-the-fact view shows the feed's own times.
-        headers: { "Content-Type": "application/json", ...shiftHeaders(c), [CLOCK_HEADER]: live.clock() },
-        ...(init.body ? { body: JSON.stringify(init.body) } : {}),
-      });
-      return res.ok ? (await res.json() as T) : null;
-    } catch { return null; }
+    // PRO-021: the offsets the rows arrived with, so every after-the-fact view shows the feed's own times.
+    const r = await shiftRequest<T>(c, action, { ...init, clock: live.clock() });
+    return r.ok ? r.data : null;
   };
   const elapsedQ = () => `elapsed=${Math.floor(live.elapsed())}`;
 
@@ -712,8 +717,11 @@ export default function DashboardPage() {
   // pause the feed and show what it was (fetched now, never earlier).
   /** The deal whose debrief was shown (one debrief per attack, even while the next deal is on its way). */
   const debriefDealRef = useRef(0);
+  // CODE-009: keyed on whether a training runs, not on its start time (which used to move every paused second
+  // and re-sent the request each second).
+  const sessionRunning = sessionStartedAt !== null;
   useEffect(() => {
-    if (!live.debriefDue || debrief || sessionStartedAt === null || showReportModal || investigatingInEdr) return;
+    if (!live.debriefDue || debrief || !sessionRunning || showReportModal || investigatingInEdr) return;
     if (debriefDealRef.current === live.deals) return;
     let alive = true;
     const deal = live.deals;
@@ -725,7 +733,7 @@ export default function DashboardPage() {
       missedRef.current.push({ title: r.debrief.title, techniques: r.debrief.techniques, tell: r.debrief.tell });
     });
     return () => { alive = false; };
-  }, [live.debriefDue, debrief, sessionStartedAt, showReportModal, investigatingInEdr]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live.debriefDue, debrief, sessionRunning, showReportModal, investigatingInEdr]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // While the EDR tab is in use, follow the incident's endpoint view as new rows arrive.
   useEffect(() => {
@@ -757,6 +765,7 @@ export default function DashboardPage() {
   // greeted with "New here? Start with the fundamentals".
   const progressSnap = useProgressSnapshot();
   useEffect(() => {
+    setClearedCompanies(getClearedCompanies());
     try {
       const rp = getRoomProgress() as Record<string, { completedAt?: string }>;
       const anyDone = Object.values(rp).some(r => !!r.completedAt);
@@ -848,31 +857,33 @@ export default function DashboardPage() {
    * (presented, caught, missed, catch time, XP: SEC-012, GRADE-015). Null when no training runs. The page's own
    * pieces (graded reports, rows opened, EDR investigations) join them.
    */
-  type ServerFacts = { presented: number; caught: number; missed: MissedAttack[]; xp: number; detectRate: number; avgCatchMs: number | null };
   const closeTraining = async (endedBy: SessionEnd): Promise<SessionReport | null> => {
-    if (sessionStartedAt === null || !live.conn()) return null;
-    const startedAt = sessionStartedAt, difficulty = sessionDifficulty, company = selectedCompany.name;
-    const opened = live.eventsOpenedCount;
-    const r = await shiftCall<{ facts?: ServerFacts; history?: string }>("end", { method: "POST", body: { elapsed: Math.floor(live.elapsed()), eventsOpenedCount: opened } });
-    live.stop();
-    rememberGuestHistory(r?.history);
-    const f = r?.facts ?? null;
-    const caught = f ? f.caught : creditedDealsRef.current.size;
+    // PRO-104 / CODE-001 / CODE-004: the training comes from a ref (never this render's state), the feed stops
+    // before /end, and the page's counts are copied before the caller clears them (shiftClient.ts).
+    const closed = await closeTrainingFlow<MissedAttack, GradedReport, Difficulty | null>(trainingRef, live, {
+      credited: creditedDealsRef.current, missed: missedRef.current, graded: gradedRef.current,
+    });
+    if (!closed) return null;
+    const { training, elapsed, opened, numbers } = closed;
+    rememberGuestHistory(closed.history);
+    const endedAt = Date.now();
     const report = buildSessionReport({
-      company, difficulty, startedAt,
-      endedAt: Math.min(Date.now(), startedAt + SESSION_LIMIT_MS), endedBy,
-      presented: f ? f.presented : caught, caught,
-      missed: f ? f.missed : [...missedRef.current], reports: [...gradedRef.current],
+      company: training.company, difficulty: training.difficulty,
+      // The report's duration is the training's own (streamed) time, as the countdown showed it (CODE-006).
+      startedAt: endedAt - Math.min(elapsed, SESSION_LIMIT_MS),
+      endedAt, endedBy,
+      presented: numbers.presented, caught: numbers.caught,
+      missed: numbers.missed, reports: numbers.graded,
       eventsOpened: opened, responseTargetSec: RESPONSE_TARGET_SECONDS, edrInvestigations: edrIncidentsRef.current.size,
-      xp: f ? f.xp : live.sessionXp,
+      xp: numbers.xp,
     });
     // History, stats and the streak (a guest's in this browser; a signed-in learner's row is the server's).
     appendDashboardSession({
       type: "dashboard", date: new Date().toISOString(), xpEarned: report.facts.xp,
       detectRate: report.facts.presented > 0 ? Math.round((report.facts.caught / report.facts.presented) * 100) : 0,
-      fnCount: report.facts.missed.length, avgCatchMs: f?.avgCatchMs ?? null,
+      fnCount: report.facts.missed.length, avgCatchMs: numbers.avgCatchMs,
       attacksCaughtCount: report.facts.caught, attacksPresentedCount: report.facts.presented,
-      eventsOpenedCount: opened, durationMs: Math.floor(live.elapsed()),
+      eventsOpenedCount: opened, durationMs: elapsed,
     }, Number.MAX_SAFE_INTEGER);
     return report;
   };
@@ -891,7 +902,7 @@ export default function DashboardPage() {
 
   const handleSelectCompany = (id: string) => {
     // Switching company ends the running shift: it is closed and reported first.
-    if (sessionStartedAt !== null) void closeTraining("manual").then(showTrainingReport);
+    if (trainingRef.current) void closeTraining("manual").then(showTrainingReport);
     reportDraftRef.current = null;
     setSelectedCompanyId(id);
     lsSet(COMPANY_KEY, id);
@@ -907,6 +918,11 @@ export default function DashboardPage() {
     setTrainingActive(false);
     closeShiftWindows();
     if (sessionStartedAt === null) live.stop();
+    // PRO-111: nothing of the previous company's training stays on screen (its rows, an open record, banners).
+    live.clearFeed();
+    setEdrInvestigated(false);
+    setAttackChain(null);
+    setDealFailed(false);
   };
 
   const hasActiveFilters =
@@ -994,6 +1010,8 @@ export default function DashboardPage() {
     closeShiftWindows();
     setShowReportModal(false);
     setPausedForReport(false);
+    setReportPassed(false);      // PRO-111: "Report Submitted" belongs to the training that ended
+    setDealFailed(false);
     caughtTimesRef.current = [];
     creditedDealsRef.current.clear();
     setCaughtInWindow(0);
@@ -1044,6 +1062,8 @@ export default function DashboardPage() {
     reportDraftRef.current = null;
     setShowReportModal(false);
     setPausedForReport(false);
+    setReportPassed(false);      // PRO-111
+    setDealFailed(false);
     setAttackChain(null);
     caughtTimesRef.current = [];
     creditedDealsRef.current.clear();
@@ -1054,11 +1074,31 @@ export default function DashboardPage() {
 
   // ── Start training ─────────────────────────────────────────────────────────────
   /** The training's next attack (after a pass, or a debrief): dealt by the server, which never sends it. */
-  const dealNext = async () => {
-    const r = await shiftCall<{ ok?: boolean; token?: string; history?: string }>("next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) } });
-    if (r?.token) live.setToken(r.token);
-    rememberGuestHistory(r?.history);
-    live.pollNow();
+  const dealNext = async (): Promise<boolean> => {
+    const c = live.conn();
+    if (!c) return false;
+    setDealFailed(false);
+    // CODE-003: a network blip or a cold start must not end the training's attacks: retried, then a Retry.
+    const { outcome, last } = await dealWithRetry(() => {
+      const now = live.conn();
+      return now ? shiftRequest(now, "next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) }, clock: live.clock() }) : Promise.resolve({ ok: false, status: 410, data: null });
+    });
+    const r = last.data as { ok?: boolean; token?: string; history?: string } | null;
+    if (outcome === "dealt") {
+      if (r?.token) live.setToken(r.token);
+      rememberGuestHistory(r?.history);
+      live.pollNow();
+      return true;
+    }
+    // The next deal may be asked again (a Retry, or the next passing report / debrief).
+    armedNextRef.current = false;
+    if (outcome === "failed" && live.conn()) setDealFailed(true);
+    return false;
+  };
+  const retryDeal = () => {
+    if (armedNextRef.current) return;
+    armedNextRef.current = true;
+    void dealNext();
   };
 
   const handleStartTraining = async (difficulty: Difficulty, companyOverride?: string) => {
@@ -1066,16 +1106,23 @@ export default function DashboardPage() {
     if (companyOverride && companyOverride !== selectedCompanyId) setSelectedCompanyId(companyOverride);
     // Stage B2: every training is run by the server, a guest's too (a signed token, recorded nowhere).
     let started: { shiftId?: string; token?: string; history?: string; recorded?: boolean } | null = null;
+    let failStatus = 0;
+    let failBody: unknown = null;
     try {
       const res = await fetch("/api/dashboard/shift", {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
         body: JSON.stringify({ companyId: company, difficulty, ...(authUser ? {} : { history: guestHistory() }) }),
       });
-      started = res.ok ? await res.json() : null;
+      if (res.ok) started = await res.json();
+      else { failStatus = res.status; failBody = await res.json().catch(() => null); }
     } catch { started = null; }
-    if (!started?.shiftId || (started.shiftId === "guest" && !started.token)) { setStartFailed(true); return; }
+    // CODE-012: a refusal says why (too many trainings, unknown company, sign-in), not "check your connection".
+    if (!started?.shiftId || (started.shiftId === "guest" && !started.token)) { setStartFailed(startFailureMessage(failStatus, failBody)); return; }
     setStartFailed(false);
     const conn: ShiftConn = started.shiftId === "guest" ? { id: "guest", token: started.token } : { id: started.shiftId };
+    trainingRef.current = { startedAt: Date.now(), difficulty, company: resolveProfile(company).name, conn };
+    setDealFailed(false);
+    setServerEndNotice(null);
     setServerShiftId(started.recorded ? started.shiftId : null);
     // A signed-in learner whose training the server could not record is told so above the feed.
     setUnrecorded(!!authUser && !started.recorded);
@@ -1197,28 +1244,23 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edrInvestigated]);
 
-  // Tick the session clock once a second while a session is running.
+  // The 30-minute countdown reads the feed's own clock (CODE-006): it stops while the feed is paused, also in a
+  // background tab whose timers the browser throttles, and it is the clock the server bounds.
+  const countedSec = useTrainingCountdown(sessionRunning, () => live.elapsed(), SESSION_LIMIT_MS, () => {
+    if (!timeUpRef.current) { timeUpRef.current = true; onTimeUpRef.current(); }
+  });
+  useEffect(() => { setSessionElapsed(countedSec); }, [countedSec]);
+
+  // CODE-001: the server ended the training (closed in another tab or by the page's own beacon, gone, or the
+  // sign-in lapsed): close it here too, with its report, and say why.
   useEffect(() => {
-    if (sessionStartedAt === null) return;
-    const id = setInterval(() => {
-      const now = Date.now();
-      // The training clock stops while the feed is paused (a report being written, a debrief, the analyst's own
-      // pause): only streaming time counts toward the 30 minutes (QA 2026-11-12: four minutes were lost while
-      // writing the report). The start moves forward by the paused second, and the refresh marker with it.
-      if (liveRef.current && !liveRef.current.isStreaming && !timeUpRef.current) {
-        setSessionStartedAt(s => (s === null ? s : s + 1000));
-        try {
-          const raw = ssGet("soc_dash_session");
-          const m = raw ? JSON.parse(raw) as { t?: number } : null;
-          if (m && typeof m.t === "number") ssSet("soc_dash_session", JSON.stringify({ ...m, t: m.t + 1000 }));
-        } catch { /* ignore */ }
-        return;
-      }
-      setSessionElapsed(Math.min(Math.floor((now - sessionStartedAt) / 1000), SESSION_LIMIT_MS / 1000));
-      if (now - sessionStartedAt >= SESSION_LIMIT_MS && !timeUpRef.current) { timeUpRef.current = true; onTimeUpRef.current(); }
-    }, 1000);
-    return () => clearInterval(id);
-  }, [sessionStartedAt]);
+    if (!live.serverEnd) return;
+    setServerEndNotice(live.serverEnd);
+    if (trainingRef.current) finishTraining("manual");
+  }, [live.serverEnd]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // CODE-013: a guest's EDR tab asks this tab for the training's token (never stored).
+  useEffect(() => answerShiftTokenRequests(() => liveRef.current?.conn()?.token ?? null), []);
 
   // Time left of the 30-minute training (a countdown), amber in its last five minutes.
   const remainingSec = Math.max(0, SESSION_LIMIT_MS / 1000 - sessionElapsed);
@@ -1508,6 +1550,38 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {serverEndNotice && sessionStartedAt === null && (
+          <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-neon-amber/50 bg-neon-amber/10 px-5 py-3">
+            <Info className="h-4 w-4 shrink-0 text-neon-amber" aria-hidden="true" />
+            <p className="text-sm text-slate-200">
+              {serverEndNotice === "signed-out"
+                ? "Your sign-in expired, so the training stopped. Sign in again, then start a new training."
+                : "This training was closed on the server (for example in another tab), so the feed stopped."}
+            </p>
+            <button
+              type="button"
+              onClick={() => { setServerEndNotice(null); openSetup(); }}
+              className="ml-auto rounded-md bg-cyber-500 px-3 py-1.5 text-xs font-bold text-on-accent transition hover:bg-cyber-400"
+            >
+              Start a new training
+            </button>
+          </div>
+        )}
+
+        {dealFailed && sessionStartedAt !== null && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-severity-critical/50 bg-severity-critical/10 px-5 py-3">
+            <Siren className="h-4 w-4 shrink-0 text-severity-critical" aria-hidden="true" />
+            <p className="text-sm text-slate-200">The next attack could not be dealt: the training server did not answer. The feed goes on; retry to get the next incident.</p>
+            <button
+              type="button"
+              onClick={retryDeal}
+              className="ml-auto rounded-md bg-neon-purple px-3 py-1.5 text-xs font-bold text-white transition hover:brightness-110"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {timeUp && (
           <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-neon-amber/50 bg-neon-amber/10 px-5 py-3">
             <Clock className="h-4 w-4 shrink-0 text-neon-amber" />
@@ -1519,9 +1593,7 @@ export default function DashboardPage() {
         {startFailed && sessionStartedAt === null && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-severity-critical/50 bg-severity-critical/10 px-5 py-3">
             <Siren className="h-4 w-4 shrink-0 text-severity-critical" />
-            <p className="text-sm text-slate-200">
-              Couldn&apos;t start the training - check your connection and try again.
-            </p>
+            <p className="text-sm text-slate-200">{startFailed}</p>
             <button
               onClick={openSetup}
               className="ml-auto rounded-md bg-neon-purple px-3 py-1.5 text-xs font-bold text-white transition hover:brightness-110"
