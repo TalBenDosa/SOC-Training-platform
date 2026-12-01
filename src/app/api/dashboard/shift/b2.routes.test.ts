@@ -63,6 +63,8 @@ vi.stubEnv("ANTHROPIC_API_KEY", "");
 
 const report = (await import("@/app/api/dashboard/incident-report/route")).POST;
 const itVerify = (await import("./[id]/it-verify/route")).POST;
+const intel = (await import("./[id]/intel/route")).POST;
+const { extractIocs } = await import("@/lib/edr/iocIntel");
 const debrief = (await import("./[id]/debrief/route")).GET;
 const edr = await import("./[id]/edr/route");
 const next = (await import("./[id]/next/route")).POST;
@@ -597,3 +599,31 @@ describe("CODE-013: the EDR case never carries the guest token (the page stores 
   }, 180_000);
 });
 
+describe("threat-intel lookup (2026-12-01): a report without a verdict, only for what is in the feed", () => {
+  it("a value from a released row gets a report with a scan and relations; one not yet in the feed gets nothing", async () => {
+    shift = newShift("malicious-macro", "medcore");
+    const t = tl();
+    const row = t.rows.find(r => r.story === 0 && r.attack && extractIocs(r.event).some(i => i.type === "ip" || i.type === "domain"));
+    expect(row).toBeTruthy();
+    const ioc = extractIocs(row!.event).find(i => i.type === "ip" || i.type === "domain")!;
+    at(row!.releaseAt - 5_000);
+    const early = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt + 60_000 }), p));
+    // The browser's claimed time is bounded by the wall clock: the row is not out yet.
+    if (!t.rows.some(r => r.releaseAt <= row!.releaseAt - 5_000 && JSON.stringify(r.event).toLowerCase().includes(ioc.value))) expect(early.report).toBeNull();
+    at(row!.releaseAt);
+    const res = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt }), p));
+    const rep = res.report as Record<string, unknown>;
+    expect(rep).toBeTruthy();
+    expect(rep.relations).toBeTruthy();
+    const text = JSON.stringify(res);
+    // No verdict, no role, no truth table, nothing that names the story.
+    expect(Object.keys(res)).toEqual(["report"]);
+    expect(text).not.toMatch(/"(verdict|role|truth|entries|source|byAssociation|confidenceLabel)"/);
+    expect(text).not.toContain(t.stories[0].id);
+    expect(text).not.toContain(t.stories[0].title);
+    for (const m of t.stories[0].mitre) expect(text).not.toContain(m);
+    // A value the shift never showed: no answer.
+    const none = await json(await intel(post({ type: "domain", value: "never-in-this-shift.example", elapsed: row!.releaseAt }), p));
+    expect(none.report).toBeNull();
+  }, 120_000);
+});

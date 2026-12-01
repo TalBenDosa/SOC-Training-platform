@@ -35,6 +35,12 @@ import { lookupHash } from "@/lib/sim/hashDatabase";
 import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 import { ecsTechniqueId, signState, type SignState } from "@/lib/logs/ecsFields";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
+import { docOwnerOfIp } from "@/lib/sim/docAddresses";
+import {
+  urlReputation, extraAvResult, EXTRA_AV_ENGINES, FILE_TOTAL, URL_TOTAL, rrnd, seededOrder, isoMinus,
+  type Reputation, type RepTier, type VendorResult,
+} from "./iocReputation";
+export type { Reputation, VendorResult, VendorCategory } from "./iocReputation";
 
 export type IocType = "ip" | "domain" | "hash";
 export type IocVerdict = "malicious" | "suspicious" | "clean" | "internal";
@@ -54,6 +60,11 @@ export interface IocTruthEntry {
   /** Bad only by association with the incident (no authored reputation, no vendor verdict on any
    *  log): a real feed often has nothing on such infrastructure yet (TOOL-005). */
   s?: 1;
+  /** An address that served a well-known SaaS / cloud host name on the rows (its owner's address space):
+   *  clean whatever the incident did with the service (PRO-101). */
+  w?: string;
+  /** A hash's Authenticode state and subject, from the first log that carried its signature (same answer on every row). */
+  k?: { s: SignState; n?: string; i?: 1 };
 }
 export interface IocTruth {
   version: 1;
@@ -405,6 +416,27 @@ function isSharedProviderIp(ip: string): boolean {
   return /\((Cloudflare|GitHub|Fastly|AWS|AWS S3|GCP)\)|Redmond|Seattle/.test(city);
 }
 
+/** The signature a row carries for `hash`: its process image's, or the written file's on a file event. */
+function signOfHash(e: TelemetryEvent, hash: string): { s: SignState; n?: string; i?: 1 } | undefined {
+  const own = normalizeIoc("hash", e.process?.hash?.sha256 ?? "") === hash;
+  const file = !own && normalizeIoc("hash", e.file?.sha256 ?? "") === hash;
+  if (!own && !file) return undefined;
+  const st = signState(e.raw, own ? "process" : "file");
+  const n = own ? rawStr(e.raw, "process.code_signature.subject_name", "mde.Signer") : rawStr(e.raw, "file.code_signature.subject_name");
+  if (st) return n ? { s: st, n } : { s: st };
+  // No signature fields on the row: a Windows binary in the system directories is signed by Microsoft Windows.
+  // (`i`: inferred from the path, not read off a signature field.)
+  return own && isTrustedSystemImage(e, hash) ? { s: "trusted", n: "Microsoft Windows", i: 1 } : undefined;
+}
+
+/** The well-known SaaS / cloud host name this row says `ip` served (the row's destination), if any. */
+export function saasServedBy(e: TelemetryEvent, ip: string): string | undefined {
+  const dst = [e.dst_ip, rawStr(e.raw, "destination.ip")].filter(Boolean);
+  if (!dst.includes(ip) || isInternalIp(ip) || ownedIpOf(ip)) return undefined;
+  if (e.event_type === "dns_query" || e.dns?.query) return undefined;   // a DNS row's destination is the resolver
+  return extractIocs(e).find(i => i.type === "domain" && BENIGN_DOMAIN.test(i.value))?.value;
+}
+
 /**
  * The scenario's IOC truth table. Precedence:
  *  1. the authored `iocs` reputation (malicious / suspicious / clean) — the answer key;
@@ -450,6 +482,8 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
   const merge = (key: string, cand: IocTruthEntry) => {
     const cur = derived.get(key);
     if (!cur) { derived.set(key, cand); return; }
+    // The address of a well-known service stays that service's, whatever else rode on it (PRO-101).
+    if (cand.w || cur.w) { cur.w = cur.w ?? cand.w; cur.v = "clean"; delete cur.r; delete cur.s; return; }
     if (RANK[cand.v] > RANK[cur.v]) { cur.v = cand.v; cur.r = cand.r ?? cur.r; if (cand.s) cur.s = 1; else delete cur.s; }
     else if (cand.v === cur.v) {
       if (!cur.r && cand.r) cur.r = cand.r;
@@ -459,6 +493,7 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
     cur.a = cur.a ?? cand.a;
     cur.o = cur.o ?? cand.o;
     cur.n = cur.n ?? cand.n;
+    cur.k = cur.k ?? cand.k;
   };
 
   for (const e of events) {
@@ -475,6 +510,8 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
       else if (type === "ip" && ownedIpOf(value)) cand = { v: "clean" };
       else if (type === "domain" && isCompanyDomain(value)) cand = { v: "internal" };
       else if (type === "domain" && BENIGN_DOMAIN.test(value)) cand = { v: "clean" };
+      // The server a well-known SaaS host name was served from on this row: its owner's address (PRO-101).
+      else if (type === "ip" && saasServedBy(e, value)) cand = { v: "clean", w: saasServedBy(e, value) };
       else {
         const h = eventHeuristic(type, value, e, { signatureConvicts: attackScenario });
         cand = { v: h.v, r: h.r, ...(h.weak && RANK[h.v] >= RANK.suspicious ? { s: 1 as const } : {}) };
@@ -508,6 +545,8 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
         const fname = value === normalizeIoc("hash", e.process?.hash?.sha256 ?? "") ? e.process?.name
           : value === normalizeIoc("hash", e.file?.sha256 ?? "") ? (e.file?.name ?? e.file?.path.split(/[\\/]/).pop()) : undefined;
         if (fname) cand.n = fname;
+        const sig = signOfHash(e, value);
+        if (sig) cand.k = sig;
       }
       if (!derived.has(key) && day) cand.t = day;
       merge(key, cand);
@@ -533,6 +572,10 @@ export interface IocAssessment {
   fileName?: string;
   /** Bad only by association with the incident (truth entry `s`): no feed has scored it. */
   byAssociation?: boolean;
+  /** The well-known service host name this address served (truth entry `w`). */
+  saas?: string;
+  /** A hash's signature as the case's logs carried it (truth entry `k`). */
+  sign?: { s: SignState; n?: string; i?: 1 };
   source: "hashdb" | "scenario" | "event" | "none";
 }
 
@@ -559,7 +602,7 @@ export function assessIoc(
     if (db) return { verdict: db.malicious ? "malicious" : "clean", role: db.malicious ? "payload" : undefined, refDate: evDay || DEFAULT_REF, source: "hashdb" };
   }
   const t = opts.truth?.entries[iocDigest(type, n)];
-  if (t) return { verdict: t.v, role: t.r, refDate: t.t || evDay || DEFAULT_REF, country: t.g, ageDays: t.a, originalFileName: t.o, fileName: t.n, byAssociation: t.s === 1, source: "scenario" };
+  if (t) return { verdict: t.v, role: t.r, refDate: t.t || evDay || DEFAULT_REF, country: t.g, ageDays: t.a, originalFileName: t.o, fileName: t.n, byAssociation: t.s === 1, saas: t.w, sign: t.k, source: "scenario" };
   if (opts.event) {
     const h = eventHeuristic(type, n, opts.event);
     const age = Number(opts.event.raw?.["domain.registration_age_days"] ?? NaN);
@@ -598,7 +641,16 @@ export interface HashIntel {
   firstSeen: string;
   lastSeen: string;
   tags: string[];
+  /** The twelve engines every file lookup names (the EDR console's short list). */
   engines: EngineResult[];
+  /** The multi-engine scan: counts over FILE_TOTAL engines, of which `engines` is a part. */
+  reputation: Reputation;
+  /** Authenticode signature of the file, when known (PRO-103). */
+  signer?: { name: string; status: "Valid" | "Not signed" | "Not trusted" | "Revoked" };
+  /** Names the file has been seen under. */
+  names: string[];
+  /** How common the file is: submissions to the scanning service and a word for it. */
+  prevalence: { label: "very high" | "high" | "medium" | "low"; submissions: number };
   confidence: IntelConfidence;
   source: IocAssessment["source"];
 }
@@ -620,6 +672,22 @@ const FAMILY_DETECTIONS: Record<string, Partial<Record<(typeof AV_ENGINES)[numbe
     "Kaspersky": "HackTool.Win64.Mimikatz.gen", "Sophos": "HPmal/Mimikatz-A", "ESET-NOD32": "Win64/HackTool.Mimikatz.E",
     "Symantec": "Hacktool.Mimikatz", "Malwarebytes": "HackTool.Mimikatz",
   },
+};
+
+// Dual-use admin tools that stay clean on a clean verdict but carry RemoteAdmin / PUA labels on some engines.
+const DUAL_USE = new Set(["psexec.exe", "psexesvc.exe", "anydesk.exe", "rclone.exe"]);
+const DUAL_NAMES: Partial<Record<(typeof AV_ENGINES)[number], (label: string) => string>> = {
+  "Kaspersky": l => `not-a-virus:HEUR:RemoteAdmin.Win32.${l}.gen`,
+  "ESET-NOD32": l => `a variant of Win32/${l}.A potentially unsafe`,
+  "Malwarebytes": l => `RiskWare.${l}`,
+  "Sophos": l => `${l} (PUA)`,
+};
+// Real publishers of the dual-use tools (Authenticode subject).
+const TOOL_SIGNERS: Record<string, string> = {
+  "psexec.exe": "Microsoft Corporation", "psexesvc.exe": "Microsoft Corporation", "anydesk.exe": "AnyDesk Software GmbH",
+};
+const TOOL_NAMES: Record<string, string[]> = {
+  "psexec.exe": ["PsExec.exe", "PsExec64.exe"], "psexesvc.exe": ["PSEXESVC.exe"], "anydesk.exe": ["AnyDesk.exe"], "rclone.exe": ["rclone.exe"],
 };
 
 // Dual-use tools an operator renames — identified by the PE OriginalFileName.
@@ -669,7 +737,15 @@ export function hashIntel(
   const famKey = Object.keys(FAMILY_DETECTIONS).find(f => family.toLowerCase().includes(f.toLowerCase()));
   const kind: "malware" | "tool" | "grayware" = a.verdict === "suspicious" ? "grayware" : tool ? "tool" : "malware";
   const label = tool?.label ?? (famKey || (family ? family.replace(/[^A-Za-z0-9]/g, "").slice(0, 14) : "Agent")) ?? "Agent";
+  // A legitimate admin tool (PsExec, AnyDesk, Rclone) on a clean verdict: a few engines still label it
+  // RemoteAdmin / PUA, and the analyst clears it by context (the change ticket), not by "0 detections" (PRO-103).
+  const dual = !isBad && !!tool && DUAL_USE.has((ofn || fileName).toLowerCase());
   const engines: EngineResult[] = AV_ENGINES.map((eng, i) => {
+    if (!isBad && dual) {
+      const r = DUAL_NAMES[eng]?.(label);
+      if (!r || (eng !== "Kaspersky" && eng !== "ESET-NOD32" && rnd(hash, 130 + i) >= 0.6)) return { name: eng, detected: false };
+      return { name: eng, detected: true, result: r };
+    }
     if (!isBad) return { name: eng, detected: false };
     // The EDR on the host and the platform AV always agree with a malicious verdict —
     // a lookup never says "Falcon: no detection" for the binary Falcon just flagged.
@@ -679,7 +755,28 @@ export function hashIntel(
     const specific = famKey && a.verdict === "malicious" ? FAMILY_DETECTIONS[famKey][eng] : undefined;
     return { name: eng, detected: true, result: specific ?? engineName(eng, label, kind, hash, i) };
   });
-  const detected = engines.filter(e => e.detected).length;
+  const named = engines.filter(e => e.detected).length;
+
+  // The full scan: the twelve named engines are part of FILE_TOTAL. A known family is caught by most
+  // engines; a file bad only by association with the incident (custom or freshly packed) by fewer; a
+  // suspicious one (unsigned, no family) by a handful, as "suspicious" unless it is grayware.
+  const known = !!(db?.malicious || family || name || !a.byAssociation);
+  const target = a.verdict === "malicious" ? (known ? between(hash, 90, 38, 62) : between(hash, 91, 9, 26))
+    : a.verdict === "suspicious" ? named + between(hash, 92, 0, 3)
+    : dual ? named + between(hash, 99, 1, 5) : 0;
+  const extraN = Math.max(0, Math.min(EXTRA_AV_ENGINES.length, target - named));
+  const extras = seededOrder(EXTRA_AV_ENGINES, hash, 700).slice(0, extraN);
+  const flagCat = a.verdict === "suspicious" && a.role !== "pup" ? "suspicious" as const : "malicious" as const;
+  const vendors: VendorResult[] = [
+    ...engines.filter(e => e.detected).map(e => ({ engine: e.name, category: flagCat, result: e.result })),
+    ...extras.map((eng, i) => ({ engine: eng, category: flagCat, result: dual ? `PUA.RemoteAdmin.${label}` : extraAvResult(eng, label, kind, hash, i) })),
+    ...engines.filter(e => !e.detected).map(e => ({ engine: e.name, category: "unrated" as const })),
+  ];
+  const flaggedN = named + extraN;
+  const mal = flagCat === "malicious" ? flaggedN : 0;
+  const sus = flagCat === "suspicious" ? flaggedN : 0;
+  const unsupported = between(hash, 93, 3, 6);
+  const detected = mal + sus;
 
   const tags = !isBad ? []
     : db?.malicious ? db.tags
@@ -693,8 +790,39 @@ export function hashIntel(
   const firstSeen = db?.malicious ? `${db.first_seen}`.slice(0, 10)
     : isBad ? isoMinusDays(a.refDate, between(hash, 7, 1, 21))
     : isoMinusDays(a.refDate, between(hash, 8, 400, 2400));
+  const reputation: Reputation = {
+    malicious: mal, suspicious: sus, harmless: 0, undetected: FILE_TOTAL - detected - unsupported, total: FILE_TOTAL,
+    communityScore: dual ? between(hash, 89, 5, 40) : !isBad ? (rrnd(hash, 94) < 0.8 ? 0 : between(hash, 95, 1, 12)) : a.verdict === "suspicious" ? 0 : known ? -between(hash, 96, 5, 80) : -between(hash, 97, 0, 3),
+    firstSeen, lastAnalysis: isBad ? a.refDate : isoMinus(a.refDate, between(hash, 98, 1, 90)),
+    vendors, tags: [], categories: [],
+  };
+  // Signature, names and prevalence: what clears (or condemns) a file at work.
+  const ev = opts.event;
+  const ownImage = !!ev && normalizeIoc("hash", ev.process?.hash?.sha256 ?? "") === hash;
+  const path = (ownImage ? ev?.process?.path : ev?.file?.path) ?? "";
+  const lower = (ofn || fileName).toLowerCase();
+  // A file the case convicts is never "a Windows file" because of where it sits (masquerading in System32).
+  const systemFile = isBad ? !!a.sign && !a.sign.i && /^Microsoft Windows/.test(a.sign.n ?? "") : a.sign ? /^Microsoft Windows/.test(a.sign.n ?? "") : (!!ev && ownImage && isTrustedSystemImage(ev, hash)) || (SYSTEM_IMAGE.test(path) && LOLBIN.test(fileName));
+  const evSig0 = ev ? signOfHash(ev, hash) : undefined;
+  const evSig = isBad && evSig0?.i ? undefined : evSig0;
+  const sign = isBad && a.sign?.i ? undefined : a.sign;
+  const st = sign?.s ?? evSig?.s;
+  const subject = (sign ? sign.n : evSig?.n) ?? "";
+  const signer: HashIntel["signer"] = TOOL_SIGNERS[lower] ? { name: TOOL_SIGNERS[lower], status: "Valid" }
+    : systemFile ? { name: "Microsoft Windows", status: "Valid" }
+    : st === "unsigned" ? { name: "File is not signed", status: "Not signed" }
+    : st === "revoked" ? { name: subject || "Unknown publisher", status: "Revoked" }
+    : st === "untrusted" ? { name: subject || "Unknown publisher", status: "Not trusted" }
+    : st === "trusted" && subject ? { name: subject, status: "Valid" }
+    : undefined;
+  const names = [...new Set([fileName, ofn, ...(TOOL_NAMES[lower] ?? [])].filter(Boolean))].slice(0, 4);
+  const prevalence: HashIntel["prevalence"] = systemFile && !isBad ? { label: "very high", submissions: between(hash, 120, 20_000, 400_000) }
+    : dual ? { label: "high", submissions: between(hash, 121, 2_000, 40_000) }
+    : db?.malicious || (a.verdict === "malicious" && known) ? { label: "medium", submissions: between(hash, 122, 40, 900) }
+    : isBad ? { label: "low", submissions: between(hash, 123, 1, 6) }
+    : { label: "medium", submissions: between(hash, 124, 20, 3_000) };
   return {
-    hash, verdict: a.verdict, malicious: isBad, detected, total: engines.length,
+    hash, verdict: a.verdict, malicious: isBad, detected, total: FILE_TOTAL, reputation, signer, names, prevalence,
     malwareName: isBad ? (name || undefined) : undefined,
     malwareFamily: isBad ? (family || (a.role === "pup" ? "PUP.Generic" : undefined)) : undefined,
     fileType: /\.dll$/i.test(fileName) ? "Win32 DLL" : /\.(docm|doc|xlsm|xls)$/i.test(fileName) ? "MS Office document" : "Win32 EXE",
@@ -710,9 +838,9 @@ export function hashIntel(
 
 export interface IpIntel {
   ip: string;
-  /** "unknown": the feed has no reports on it yet (fresh infrastructure; the clue is elsewhere). */
+  /** "unknown": nothing on it anywhere yet (rare: fresh infrastructure no engine has scored). */
   verdict: IocVerdict | "unknown";
-  abusive: boolean;             // malicious or suspicious
+  abusive: boolean;             // malicious or suspicious, with abuse reports
   /** Abuse confidence score, 0-100. */
   confidence: number;
   /** How sure the feed is overall (TOOL-005). */
@@ -723,9 +851,17 @@ export interface IpIntel {
   asn?: string;
   isp?: string;
   usageType?: string;
+  /** The routed network the address sits in (CIDR). */
+  network?: string;
+  /** Reverse DNS (PTR) name, when the network publishes one. */
+  hostname?: string;
   totalReports: number;
+  /** Distinct reporters behind totalReports. */
+  distinctReporters?: number;
   lastReported?: string;
   categories: string[];
+  /** The multi-engine scan (absent for internal and owned addresses). */
+  reputation?: Reputation;
   source: IocAssessment["source"];
 }
 
@@ -739,6 +875,7 @@ const HOSTING = [
   { asn: "AS60068",  isp: "Datacamp Limited",              country: "United Kingdom" },
   { asn: "AS49981",  isp: "WorldStream B.V.",              country: "Netherlands" },
   { asn: "AS200019", isp: "AlexHost SRL",                  country: "Moldova" },
+  { asn: "AS45102",  isp: "Alibaba (US) Technology Co., Ltd.", country: "Singapore" },
 ] as const;
 const ACCESS = [
   { asn: "AS7922",  isp: "Comcast Cable Communications, LLC", usage: "Residential / ISP", country: "United States" },
@@ -746,10 +883,108 @@ const ACCESS = [
   { asn: "AS2856",  isp: "British Telecommunications PLC",   usage: "Business / ISP",    country: "United Kingdom" },
   { asn: "AS3215",  isp: "Orange S.A.",                      usage: "Business / ISP",    country: "France" },
 ] as const;
+// The big shared providers the geo map names: their address space is clean on every engine.
+const PROVIDERS = [
+  { re: /\(Cloudflare\)/,      asn: "AS13335", isp: "Cloudflare, Inc.",      usage: "Content Delivery Network" },
+  { re: /\(GitHub\)/,          asn: "AS36459", isp: "GitHub, Inc.",          usage: "Data Center / Web Hosting / Transit" },
+  { re: /\(Fastly\)/,          asn: "AS54113", isp: "Fastly, Inc.",          usage: "Content Delivery Network" },
+  { re: /\(AWS( S3)?\)/,       asn: "AS16509", isp: "Amazon.com, Inc.",      usage: "Data Center / Web Hosting / Transit" },
+  { re: /\(GCP\)/,             asn: "AS396982", isp: "Google LLC",           usage: "Data Center / Web Hosting / Transit" },
+  { re: /\(DigitalOcean\)/,    asn: "AS14061", isp: "DigitalOcean, LLC",     usage: "Data Center / Web Hosting / Transit" },
+  { re: /^(Redmond|Seattle)$/, asn: "AS8075",  isp: "Microsoft Corporation", usage: "Data Center / Web Hosting / Transit" },
+] as const;
+/** Published ranges of the real networks the geo map names (the network an address sits in). */
+const REAL_RANGES: [string, string][] = [
+  ["104.16.", "104.16.0.0/13"], ["140.82.", "140.82.112.0/20"], ["151.101.", "151.101.0.0/16"], ["52.216.", "52.216.0.0/15"],
+  ["3.120.", "3.120.0.0/14"], ["20.190.", "20.190.128.0/18"],
+];
+/** Providers whose shared address space a reputation service whitelists (DigitalOcean is a VPS host, not one). */
+const MAJOR_PROVIDER = /Cloudflare|GitHub|Fastly|Amazon|Google|Microsoft/;
+const titleCase = (s: string) => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+
+/** The PTR name a network really publishes for its addresses (only where the pattern is well known). */
+function reverseDns(ip: string, isp: string): string | undefined {
+  const [a, b, c, d] = ip.split(".");
+  if (/GitHub/.test(isp)) return `lb-${a}-${b}-${c}-${d}-iad.github.com`;
+  if (/Hetzner/.test(isp)) return `static.${d}.${c}.${b}.${a}.clients.your-server.de`;
+  if (/OVH/.test(isp)) return `ip${d}.ip-${a}-${b}-${c}.eu`;
+  if (/Comcast/.test(isp)) return `c-${a}-${b}-${c}-${d}.hsd1.ca.comcast.net`;
+  if (/Deutsche Telekom/.test(isp)) return `p${[a, b, c, d].map(x => Number(x).toString(16).padStart(2, "0")).join("").toUpperCase()}.dip0.t-ipconnect.de`;
+  return undefined;
+}
+
+/** The scan tier of a public value (never shipped): from the verdict, how it was reached, and who runs it. */
+function scanTier(a: IocAssessment, benignKind: "major" | "benign" | "quiet", tor = false): RepTier {
+  if (a.verdict === "malicious") return tor ? "tor" : a.byAssociation ? "fresh-mal" : "bad";
+  if (a.verdict === "suspicious") return a.byAssociation ? "fresh-sus" : "sus";
+  return benignKind;
+}
+
+// The owners of the well-known services whose host names the rows name (real ASNs, for a real lesson).
+const SAAS_OWNERS = [
+  { re: /(^|\.)(github\.com|githubusercontent\.com)$/, asn: "AS36459", isp: "GitHub, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com)$/, asn: "AS8075", isp: "Microsoft Corporation", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)(google\.com|googleapis\.com|gstatic\.com)$/, asn: "AS15169", isp: "Google LLC", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)(apple\.com|icloud\.com)$/, asn: "AS714", isp: "Apple Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)(amazonaws\.com|cloudfront\.net|okta\.com|slack\.com)$/, asn: "AS16509", isp: "Amazon.com, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)zoom\.us$/, asn: "AS30103", isp: "Zoom Video Communications, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)salesforce\.com$/, asn: "AS14340", isp: "Salesforce.com, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)dropbox\.com$/, asn: "AS19679", isp: "Dropbox, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)akamaihd\.net$/, asn: "AS20940", isp: "Akamai International B.V.", usage: "Content Delivery Network" },
+] as const;
+
+// Services an internet-wide scanner probes, and how an abuse database files its reports.
+const PROBE_PORTS: Record<number, string[]> = {
+  3389: ["Port Scan", "Brute-Force", "Hacking"], 22: ["Port Scan", "Brute-Force", "SSH"], 23: ["Port Scan", "Brute-Force", "IoT Targeted"],
+  445: ["Port Scan", "Hacking"], 1433: ["Port Scan", "Brute-Force"], 3306: ["Port Scan", "Brute-Force"], 5900: ["Port Scan", "Brute-Force"],
+  21: ["Port Scan", "FTP Brute-Force"], 25: ["Port Scan", "Email Spam"], 5432: ["Port Scan", "Brute-Force"], 8080: ["Port Scan", "Web App Attack"],
+};
+/**
+ * Is `ip` an internet scanner / brute-forcer on this row (PRO-102)? An outside source probing the company,
+ * blocked at the edge or named by the IDS. Such an address is known bad on the internet, irrelevant to
+ * the company: the lesson is "bad reputation, blocked, no follow-up = noise".
+ */
+function scannerOf(e: TelemetryEvent | undefined, ip: string): string[] | undefined {
+  if (!e || ip !== e.src_ip || isInternalIp(ip) || ownedIpOf(ip)) return undefined;
+  const dst = e.dst_ip ?? "";
+  if (dst && !isInternalIp(dst) && !ownedIpOf(dst)) return undefined;
+  const raw = e.raw ?? {};
+  const action = ["event.action", "action", "fortinet.action", "pan.action", "Action", "cp.action", "data.action", "DeviceAction"]
+    .map(k => String(raw[k] ?? "")).join(" ").toLowerCase();
+  const blocked = /\b(deny|denied|drop|dropped|block|blocked|reset|reject|rejected)\b/.test(action) || e.event_type === "net_blocked" ||
+    String(raw["session.blocked"] ?? "").toLowerCase() === "true";
+  const ids = e.event_type === "ids_signature" || /scan|nmap/.test(String(raw["ids.category"] ?? "").toLowerCase());
+  const port = e.dst_port ?? Number(raw["destination.port"] ?? raw["dstport"] ?? NaN);
+  if (ids) return ["Port Scan", "Hacking"];
+  if (blocked && PROBE_PORTS[port]) return PROBE_PORTS[port];
+  if (blocked && port !== 443 && port !== 80) return ["Port Scan"];
+  return undefined;
+}
+
+/**
+ * The row a lookup is read against when the caller has none (the solo route): the one that says most about
+ * what the value IS (a well-known service's address, an internet scanner), else the first row carrying it.
+ */
+export function bestEventFor(type: IocType, value: string, events: TelemetryEvent[]): TelemetryEvent | undefined {
+  const n = normalizeIoc(type, value);
+  const carrying = events.filter(e => extractIocs(e).some(i => i.type === type && i.value === n));
+  if (type === "ip") {
+    const saas = carrying.find(e => saasServedBy(e, n));
+    if (saas) return saas;
+    const scan = carrying.find(e => scannerOf(e, n));
+    if (scan) return scan;
+  }
+  return carrying[0] ?? events.find(e => JSON.stringify(e).toLowerCase().includes(n.toLowerCase()));
+}
 
 export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: IocTruth | null } = {}): IpIntel {
   const ip = normalizeIoc("ip", value);
-  const a = assessIoc("ip", ip, opts);
+  const a0 = assessIoc("ip", ip, opts);
+  // What the address IS decides first (PRO-101): the address of a well-known service the row names stays
+  // that service's, clean, whatever the incident did with the service.
+  const saasHost = a0.saas || (opts.event ? saasServedBy(opts.event, ip) : undefined);
+  const saas = saasHost ? SAAS_OWNERS.find(o => o.re.test(saasHost)) : undefined;
+  const a: IocAssessment = saas ? { ...a0, verdict: "clean", role: undefined, byAssociation: false } : a0;
   if (a.verdict === "internal") {
     return { ip, verdict: "internal", abusive: false, confidence: 0, confidenceLabel: "none", country: "-", isp: "Internal network (RFC 1918)",
       usageType: "Private address space: corporate LAN", totalReports: 0, categories: [], source: a.source };
@@ -761,56 +996,83 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
       totalReports: 0, categories: [], source: a.source };
   }
   const ev = opts.event;
+  const geo = knownGeoForIp(ip);
   const geoCountry = a.country
     || (ev && ip === ev.src_ip ? (ev.geo?.country?.trim() || rawStr(ev.raw, "source.geo.country_name", "GeoLocation.country_name", "data.srccountry")) : "")
     || (ev && ip === ev.dst_ip ? rawStr(ev.raw, "destination.geo.country_name") : "")
-    || knownGeoForIp(ip)?.country || "";
+    || geo?.country || "";
   const bad = a.verdict === "malicious" || a.verdict === "suspicious";
-  if (!bad) {
-    const pool = geoCountry ? ACCESS.filter(x => x.country === geoCountry) : [];
-    const net = pickOf(pool.length ? pool : ACCESS, ip, 1);
-    return { ip, verdict: "clean", abusive: false, confidence: 0, confidenceLabel: "none", country: geoCountry || net.country,
-      asn: net.asn, isp: net.isp, usageType: net.usage, totalReports: 0, categories: [], source: a.source };
-  }
-  if (a.role === "tor") {
-    return { ip, verdict: a.verdict, abusive: true, confidence: 100, confidenceLabel: "high", country: geoCountry || "Germany", isp: "Tor exit relay",
-      usageType: "Anonymous Proxy / TOR Exit Node", totalReports: between(ip, 2, 1500, 2400), lastReported: a.refDate,
-      categories: ["Anonymous Proxy", "TOR Exit Node", "Hacking"], source: a.source };
-  }
-  const pool = geoCountry ? HOSTING.filter(h => h.country === geoCountry) : [];
-  const net = pickOf(pool.length ? pool : HOSTING, ip, 3);
-  const malicious = a.verdict === "malicious";
-  if (a.byAssociation) {
-    // Bad only because the incident used it: a fresh VPS address often has no reports at all, and
-    // when it has some they are few. The clue is the hosting network and what the logs show it did.
-    if (rnd(ip, 51) < 0.45) {
-      return { ip, verdict: "unknown", abusive: false, confidence: 0, confidenceLabel: "none", country: geoCountry || net.country,
-        asn: net.asn, isp: net.isp, usageType: "Data Center / Web Hosting / Transit", totalReports: 0, categories: [], source: a.source };
+  const owner = docOwnerOfIp(ip);
+  const provider = saas ? { asn: saas.asn, isp: saas.isp, usage: saas.usage } : PROVIDERS.find(p => p.re.test(geo?.city ?? ""));
+  // A scanner the case never named (the truth table decides the incident's own addresses).
+  const scanner = a.source === "scenario" && bad ? undefined : scannerOf(opts.event, ip);
+  const torOwner = !!owner && /tor/i.test(owner.isp);
+  // Who runs the network: the documented owner, a named provider, else a hosting network for an
+  // address the incident used (or a documentation hosting address) and an access ISP for an ordinary one.
+  const hostingPool = geoCountry ? HOSTING.filter(h => h.country === geoCountry) : [];
+  const accessPool = geoCountry ? ACCESS.filter(x => x.country === geoCountry) : [];
+  const net: { asn: string; isp: string; usage: string; country?: string } = owner
+    ? { asn: `AS${owner.asn}`, isp: torOwner ? "Tor exit relay" : titleCase(owner.isp), usage: torOwner ? "Anonymous Proxy / TOR Exit Node" : owner.anonymous ? "Data Center / Web Hosting / Transit (VPN)" : "Data Center / Web Hosting / Transit" }
+    : provider ? { asn: provider.asn, isp: provider.isp, usage: provider.usage }
+    : a.role === "tor" ? { asn: "AS60729", isp: "Tor exit relay", usage: "Anonymous Proxy / TOR Exit Node" }
+    : bad || scanner || ip.startsWith("203.0.113.") ? (() => { const h = pickOf(hostingPool.length ? hostingPool : HOSTING, ip, 3); return { asn: h.asn, isp: h.isp, usage: "Data Center / Web Hosting / Transit", country: h.country }; })()
+    : (() => { const x = pickOf(accessPool.length ? accessPool : ACCESS, ip, 1); return { asn: x.asn, isp: x.isp, usage: x.usage, country: x.country }; })();
+  const country = saas ? "United States" : geoCountry || net.country || (a.role === "tor" ? "Germany" : "United States");
+  const [o1, o2, o3] = ip.split(".");
+  const network = REAL_RANGES.find(([pre]) => ip.startsWith(pre))?.[1] ?? `${o1}.${o2}.${o3}.0/24`;
+  const tor = a.role === "tor" || torOwner;
+  const hostname = tor ? undefined : reverseDns(ip, net.isp);
+
+  const major = !!provider && MAJOR_PROVIDER.test(provider.isp);
+  // A major provider's address condemned only by association is still the provider's (PRO-101).
+  const providerOnly = major && bad && a.byAssociation;
+  const tier: RepTier = saas || providerOnly ? "major"
+    : scanner ? "scanner"
+    : scanTier(a, major && !bad ? "major" : "benign", tor && a.verdict === "malicious");
+  const reputation = urlReputation("ip", ip, tier, { role: a.role, refDate: a.refDate });
+  const flags = reputation.malicious + reputation.suspicious;
+
+  // The abuse database reads the same activity the engines do: no flags, no recent reports.
+  let confidence = 0, totalReports = 0, lastReported: string | undefined, cats: string[] = [];
+  let confidenceLabel: IntelConfidence = "none";
+  if (tier === "scanner") {
+    confidence = between(ip, 4, 70, 100); totalReports = between(ip, 5, 150, 3200); lastReported = a.refDate; confidenceLabel = "high";
+    cats = scanner ?? ["Port Scan"];
+  } else if (tier === "tor") {
+    confidence = 100; totalReports = between(ip, 2, 1500, 2400); lastReported = a.refDate;
+    cats = ["Anonymous Proxy", "TOR Exit Node", "Hacking"]; confidenceLabel = "high";
+  } else if (tier === "bad") {
+    confidence = between(ip, 4, 78, 100); totalReports = between(ip, 5, 45, 1400); lastReported = a.refDate; confidenceLabel = "high";
+    cats = a.role === "c2" ? ["Malware C2", "Hacking"]
+      : a.role === "exfil" ? ["Data Exfiltration", "Hosting / VPS abuse"]
+      : a.role === "delivery" ? ["Phishing", "Malware Distribution"]
+      : a.role === "web-attack" ? ["SQL Injection", "Web App Attack", "Hacking"]
+      : a.role === "scan" ? ["Port Scan", "Hacking"]
+      : a.role === "blocked" ? ["Brute-Force", "Hacking"]
+      : ["Malicious Activity", "Hacking"];
+  } else if (tier === "sus") {
+    confidence = between(ip, 4, 25, 55); totalReports = between(ip, 5, 2, 30); lastReported = a.refDate; confidenceLabel = "low";
+    cats = ["Suspicious Activity"];
+  } else if (tier === "fresh-mal" || tier === "fresh-sus") {
+    // Bad only because the incident used it: new infrastructure has few reports, and none when no engine has it yet.
+    if (flags > 0) {
+      confidence = Math.min(60, 6 * reputation.malicious + 3 * reputation.suspicious + between(ip, 4, 0, 12));
+      totalReports = between(ip, 5, 1, 2 + 3 * flags); lastReported = isoMinusDays(a.refDate, between(ip, 6, 0, 1));
+      cats = a.role === "blocked" ? ["Brute-Force"] : reputation.malicious > 0 ? ["Hacking"] : ["Suspicious Activity"];
+      confidenceLabel = tier === "fresh-mal" ? "medium" : "low";
     }
-    return {
-      ip, verdict: a.verdict, abusive: true,
-      confidence: malicious ? between(ip, 4, 20, 70) : between(ip, 4, 5, 25), confidenceLabel: malicious ? "medium" : "low",
-      country: geoCountry || net.country, asn: net.asn, isp: net.isp, usageType: "Data Center / Web Hosting / Transit",
-      totalReports: malicious ? between(ip, 5, 3, 60) : between(ip, 5, 1, 6), lastReported: a.refDate,
-      categories: a.role === "blocked" ? ["Brute-Force"] : malicious ? ["Hacking"] : ["Suspicious Activity"], source: a.source,
-    };
+  } else if (flags > 0) {
+    // A benign address with a noisy flag or two: old, isolated reports that have aged out of the score.
+    confidence = between(ip, 4, 0, 4); totalReports = between(ip, 5, 1, 3);
+    lastReported = isoMinusDays(a.refDate, between(ip, 6, 90, 700)); cats = [pickOf(["Port Scan", "Web Spam", "Brute-Force"], ip, 7)];
   }
-  const categories: string[] =
-    a.role === "c2" ? ["Malware C2", "Hacking"]
-    : a.role === "exfil" ? ["Data Exfiltration", "Hosting / VPS abuse"]
-    : a.role === "delivery" ? ["Phishing", "Malware Distribution"]
-    : a.role === "web-attack" ? ["SQL Injection", "Web App Attack", "Hacking"]
-    : a.role === "scan" ? ["Port Scan", "Hacking"]
-    : a.role === "blocked" ? ["Brute-Force", "Hacking"]
-    : malicious ? ["Malicious Activity", "Hacking"] : ["Suspicious Activity"];
+  const distinctReporters = totalReports ? Math.max(1, Math.min(totalReports, Math.round(totalReports * (0.2 + 0.5 * rnd(ip, 8))))) : undefined;
+  const verdict: IpIntel["verdict"] = tier === "major" ? "clean" : tier === "scanner" ? "malicious" : bad && flags === 0 && totalReports === 0 ? "unknown" : a.verdict;
   return {
-    ip, verdict: a.verdict, abusive: true,
-    confidence: malicious ? between(ip, 4, 78, 100) : between(ip, 4, 25, 55),
-    confidenceLabel: malicious ? "high" : "low",
-    country: geoCountry || net.country, asn: net.asn, isp: net.isp,
-    usageType: "Data Center / Web Hosting / Transit",
-    totalReports: malicious ? between(ip, 5, 45, 1400) : between(ip, 5, 2, 30),
-    lastReported: a.refDate, categories, source: a.source,
+    ip, verdict, abusive: tier !== "major" && (bad || tier === "scanner") && totalReports > 0, confidence, confidenceLabel,
+    country, asn: net.asn, isp: net.isp, usageType: net.usage, network, hostname,
+    totalReports, distinctReporters, lastReported, categories: cats,
+    reputation, source: a.source,
   };
 }
 
@@ -818,72 +1080,140 @@ export interface DomainIntel {
   domain: string;
   /** The value the lookup was opened on, when it was a URL rather than a bare host. */
   lookedUp?: string;
-  /** "unknown": no vendor has scored it yet (first seen recently, or a quiet long-tail site). */
+  /** "unknown": no engine has an opinion on it (a quiet long-tail site, or, rarely, brand-new infrastructure). */
   verdict: IocVerdict | "unknown";
-  malicious: boolean;           // malicious or suspicious
+  malicious: boolean;           // malicious or suspicious, and flagged
+  /** Engines that flagged it (malicious + suspicious) of `total`. */
   detectionCount: number;
   total: number;
   registrar?: string;
   creationDate?: string;
   ageDays: number;
+  /** WHOIS details beyond the registrar and the creation date. */
+  whois?: { updatedDate: string; expiryDate: string; registrant: string; nameServers: string[] };
+  /** The TLS certificate the site served when it was last scanned. */
+  tls?: { issuer: string; subject: string; validFrom: string; validTo: string };
+  /** The company's own domain. */
+  owned?: boolean;
   categories: string[];
   tags: string[];
+  /** The multi-engine scan (absent for an internal zone). */
+  reputation?: Reputation;
   confidence: IntelConfidence;
   source: IocAssessment["source"];
 }
 
 const BAD_REGISTRARS = ["NameCheap, Inc.", "PDR Ltd. d/b/a PublicDomainRegistry.com", "NICENIC INTERNATIONAL GROUP CO., LIMITED", "Porkbun LLC", "Hostinger Operations, UAB"];
 const GOOD_REGISTRARS = ["MarkMonitor Inc.", "CSC Corporate Domains, Inc.", "GoDaddy.com, LLC", "Network Solutions, LLC"];
+const NAME_SERVERS: Record<string, string[]> = {
+  "NameCheap, Inc.": ["dns1.registrar-servers.com", "dns2.registrar-servers.com"],
+  "Porkbun LLC": ["curitiba.ns.porkbun.com", "fortaleza.ns.porkbun.com"],
+  "Hostinger Operations, UAB": ["ns1.dns-parking.com", "ns2.dns-parking.com"],
+  "GoDaddy.com, LLC": ["ns51.domaincontrol.com", "ns52.domaincontrol.com"],
+};
+/** The CA a well-known service's certificates come from (its own CA, or the one it is known to use). */
+const MAJOR_CA: [RegExp, string][] = [
+  [/(^|\.)(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|azure\.com)$/, "Microsoft Azure RSA TLS Issuing CA 03"],
+  [/(^|\.)(google\.com|googleapis\.com|gstatic\.com)$/, "Google Trust Services WR2"],
+  [/(^|\.)(amazonaws\.com|cloudfront\.net)$/, "Amazon RSA 2048 M02"],
+  [/(^|\.)(github\.com|githubusercontent\.com)$/, "Sectigo ECC Domain Validation Secure Server CA"],
+  [/(^|\.)(apple\.com|icloud\.com)$/, "Apple Public EV Server RSA CA 2 - G1"],
+];
+/** Registration facts of well-known domains, as their public WHOIS shows them. */
+const DOMAIN_FACTS: Record<string, { registrar: string; created: string; registrant: string; ns: string[] }> = {
+  "github.com": { registrar: "MarkMonitor Inc.", created: "2007-10-09", registrant: "GitHub, Inc.", ns: ["dns1.p08.nsone.net", "dns2.p08.nsone.net"] },
+  "google.com": { registrar: "MarkMonitor Inc.", created: "1997-09-15", registrant: "Google LLC", ns: ["ns1.google.com", "ns2.google.com"] },
+  "microsoft.com": { registrar: "MarkMonitor Inc.", created: "1991-05-02", registrant: "Microsoft Corporation", ns: ["ns1-39.azure-dns.com", "ns2-39.azure-dns.net"] },
+  "apple.com": { registrar: "CSC Corporate Domains, Inc.", created: "1987-02-19", registrant: "Apple Inc.", ns: ["a.ns.apple.com", "b.ns.apple.com"] },
+};
+const CF_NS = ["anna", "bob", "carl", "dana", "elle", "fred", "gina", "hank", "ivy", "jack", "kira", "liam"];
+const REGISTRANT: [RegExp, string][] = [
+  [/microsoft|office|outlook|live\.com|windows|azure/, "Microsoft Corporation"], [/google|gstatic/, "Google LLC"],
+  [/apple|icloud/, "Apple Inc."], [/github/, "GitHub, Inc."], [/amazonaws|cloudfront/, "Amazon Technologies, Inc."],
+  [/okta/, "Okta, Inc."], [/zoom/, "Zoom Video Communications, Inc."], [/slack/, "Slack Technologies, LLC"],
+  [/salesforce/, "Salesforce, Inc."], [/dropbox/, "Dropbox, Inc."], [/akamai/, "Akamai Technologies, Inc."],
+];
 
 export function domainIntel(value: string, opts: { event?: TelemetryEvent; truth?: IocTruth | null } = {}): DomainIntel {
   const domain = normalizeIoc("domain", value);
   const a = assessIoc("domain", domain, opts);
   const lookedUp = value.trim().toLowerCase() !== domain ? value.trim() : undefined;
   const bad = a.verdict === "malicious" || a.verdict === "suspicious";
+  const owned = isOwnedDomain(domain);
+  const major = BENIGN_DOMAIN.test(domain);
   // A quiet long-tail site no vendor has an opinion on: noise has them too, so "no data" is
   // never the attack's own word (TOOL-005).
-  const quietSite = a.verdict === "clean" && !BENIGN_DOMAIN.test(domain) && !INTERNAL_DOMAIN.test(domain) &&
-    !isOwnedDomain(domain) && rnd(domain, 52) < 0.08;
-  const ageDays = a.ageDays
+  const quietSite = a.verdict === "clean" && !major && !INTERNAL_DOMAIN.test(domain) && !owned && rnd(domain, 52) < 0.08;
+  // Real registration facts for the well-known services (PRO-103): a wrong registrar or date teaches a wrong fact.
+  const facts = DOMAIN_FACTS[domain.split(".").slice(-2).join(".")];
+  const factAge = facts ? Math.max(0, Math.round((Date.parse(`${a.refDate}T00:00:00Z`) - Date.parse(`${facts.created}T00:00:00Z`)) / 86_400_000)) : undefined;
+  const ageDays = factAge ?? a.ageDays
     ?? (a.verdict === "malicious" ? between(domain, 1, 3, 40)
       : a.verdict === "suspicious" ? between(domain, 1, 20, 120)
       : quietSite ? between(domain, 1, 30, 900)
       : between(domain, 1, 1500, 6500));
-  // Infrastructure first seen days ago, bad only by association with the incident: no vendor has
-  // scored it yet. The registration date is the clue, as on a real lookup.
-  if ((bad && a.byAssociation && ageDays <= 7) || quietSite) {
-    return {
-      domain, lookedUp, verdict: "unknown", malicious: false, detectionCount: 0, total: 90,
-      registrar: pickOf([...BAD_REGISTRARS, ...GOOD_REGISTRARS], domain, 3),
-      creationDate: isoMinusDays(a.refDate, ageDays), ageDays, categories: [], tags: [], confidence: "none", source: a.source,
-    };
+  const creationDate = facts?.created ?? isoMinusDays(a.refDate, ageDays);
+  if (a.verdict === "internal" || INTERNAL_DOMAIN.test(domain)) {
+    return { domain, lookedUp, verdict: "internal", malicious: false, detectionCount: 0, total: URL_TOTAL, registrar: "Corporate (internal zone)",
+      creationDate, ageDays, owned: owned || undefined, categories: [], tags: [], confidence: "none", source: a.source };
   }
-  const categories: string[] = !bad ? []
+  const tier = scanTier(a, major || owned ? "major" : quietSite ? "quiet" : "benign");
+  const reputation = urlReputation("domain", domain, tier, { role: a.role, refDate: a.refDate, ageDays });
+  const flags = reputation.malicious + reputation.suspicious;
+  const young = ageDays <= 45;
+
+  const categories: string[] = !bad || flags === 0 ? []
     : a.role === "c2" ? ["Command & Control", "Malware C2"]
     : a.role === "exfil" ? ["Data Exfiltration", "Online Storage (unsanctioned)"]
     : a.role === "delivery" ? ["Phishing", "Malware Distribution", "Lookalike Domain"]
     : a.role === "dns-tunnel" ? ["DNS Tunneling", "Data Exfiltration"]
     : a.role === "dga" ? ["Domain Generation Algorithm", "Malware C2"]
     : a.verdict === "malicious" ? ["Malicious", "Suspicious Activity"] : ["Suspicious", "Uncategorized"];
-  if (bad && ageDays <= 45) categories.push("Newly Registered Domain"); // same window the truth uses for attacker domains
-  const detectionCount = a.verdict === "malicious" ? (a.byAssociation ? between(domain, 2, 2, 8) : between(domain, 2, 9, 21))
-    : a.verdict === "suspicious" ? between(domain, 2, 1, 4) : 0;
+  if (bad && young) categories.push("Newly Registered Domain"); // same window the truth uses for attacker domains
   const tags = !bad ? [] : [
-    ...(a.role === "c2" ? ["c2"] : a.role === "exfil" ? ["exfil"] : a.role === "delivery" ? ["phishing"] : []),
+    ...(flags > 0 ? (a.role === "c2" ? ["c2"] : a.role === "exfil" ? ["exfil"] : a.role === "delivery" ? ["phishing"] : []) : []),
     ...(ageDays <= 30 ? ["recently-registered"] : []),
     "privacy-protected-whois",
   ];
+  const registrar = facts ? facts.registrar : bad ? pickOf(BAD_REGISTRARS, domain, 3)
+    : major || owned ? pickOf(GOOD_REGISTRARS.slice(0, 2), domain, 3)
+    : quietSite ? pickOf([...BAD_REGISTRARS, ...GOOD_REGISTRARS], domain, 3)
+    : pickOf(GOOD_REGISTRARS, domain, 3);
+  const privacy = bad || quietSite || (!major && !owned && rnd(domain, 53) < 0.5);
+  const cloudflareNs = bad ? rnd(domain, 54) < 0.45 : !major && !owned && rnd(domain, 54) < 0.3;
+  const ns1 = pickOf(CF_NS, domain, 55);
+  const nameServers = facts ? facts.ns : cloudflareNs
+    ? [ns1, pickOf(CF_NS.filter(n => n !== ns1), domain, 56)].map(n => `${n}.ns.cloudflare.com`)
+    : NAME_SERVERS[registrar] ?? [`ns1.${domain.split(".").slice(-2).join(".")}`, `ns2.${domain.split(".").slice(-2).join(".")}`];
+  const registrant = facts ? facts.registrant : privacy ? (registrar === "NameCheap, Inc." ? "Withheld for Privacy ehf" : "REDACTED FOR PRIVACY")
+    : REGISTRANT.find(([re]) => re.test(domain))?.[1] ?? "REDACTED FOR PRIVACY";
+  const years = bad || quietSite ? 1 : Math.max(between(domain, 57, 2, 10), Math.ceil((ageDays + 30) / 365));
+  // The next anniversary after the lookup for a well-known domain (they renew years ahead; the day is what is stable).
+  const expiryDate = facts ? `${Number(a.refDate.slice(0, 4)) + 1 + between(domain, 62, 0, 2)}${facts.created.slice(4)}`
+    : isoMinusDays(creationDate, -365 * Math.max(years, Math.ceil((ageDays + 1) / 365)));
+  const updatedDate = isoMinusDays(a.refDate, Math.min(ageDays, between(domain, 58, 0, bad ? 2 : 300)));
+  // The certificate: a free 90-day certificate on fresh and long-tail sites, an organisation CA on the big ones.
+  const freeCa = bad || quietSite || (!major && !owned && rnd(domain, 59) < 0.55);
+  const issuer = freeCa ? pickOf(["Let's Encrypt R10", "Let's Encrypt R11", "Let's Encrypt E5", "ZeroSSL RSA Domain Secure Site CA", "Google Trust Services WE1"], domain, 60)
+    : (MAJOR_CA.find(([re]) => re.test(domain))?.[1] ?? pickOf(["DigiCert Global G2 TLS RSA SHA256 2020 CA1", "GlobalSign Atlas R3 DV TLS CA 2025 Q1", "Sectigo RSA Domain Validation Secure Server CA"], domain, 60));
+  const validFrom = isoMinusDays(a.refDate, Math.min(ageDays, freeCa ? between(domain, 61, 0, 60) : between(domain, 61, 20, 300)));
+  const validTo = isoMinusDays(validFrom, freeCa ? -90 : -397);
+  const verdict: DomainIntel["verdict"] = quietSite || (bad && flags === 0) ? "unknown" : a.verdict;
   return {
-    domain, lookedUp, verdict: a.verdict, malicious: bad, detectionCount, total: 90,
-    registrar: a.verdict === "internal" ? "Corporate (internal zone)" : bad ? pickOf(BAD_REGISTRARS, domain, 3) : pickOf(GOOD_REGISTRARS, domain, 3),
-    creationDate: isoMinusDays(a.refDate, ageDays), ageDays, categories, tags,
-    confidence: !bad ? "none" : a.verdict === "suspicious" ? "low" : a.byAssociation ? "medium" : "high",
+    domain, lookedUp, verdict, malicious: bad && flags > 0, detectionCount: flags, total: URL_TOTAL,
+    registrar, creationDate, ageDays,
+    whois: { updatedDate, expiryDate, registrant, nameServers },
+    tls: { issuer, subject: `CN=${domain}`, validFrom, validTo },
+    owned: owned || undefined,
+    categories, tags, reputation,
+    confidence: !bad || flags === 0 ? "none" : a.verdict === "suspicious" ? "low" : a.byAssociation ? "medium" : "high",
     source: a.source,
   };
 }
 
 /** One-line summary for compact surfaces (the EDR console's "Look up hash"). */
 export function hashVerdictLabel(h: HashIntel): string {
+  if (h.verdict === "clean" && h.detected > 0) return `Dual-use tool: ${h.detected} / ${h.total} engines label it RemoteAdmin / PUA${h.signer ? ` · signed ${h.signer.name}` : ""}`;
   if (h.verdict === "malicious") {
     const falcon = h.engines.find(e => e.name === "CrowdStrike Falcon" && e.detected)?.result;
     return `Malicious: ${h.detected} / ${h.total} engines${h.malwareFamily ? ` · ${h.malwareFamily}` : ""}${falcon ? ` · Falcon: ${falcon}` : ""}`;
