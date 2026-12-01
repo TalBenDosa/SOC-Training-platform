@@ -22,7 +22,7 @@ const row = (): ShiftRow => ({
     dealtAt: past, opensAt: past, bestScore: null, caughtAt: null,
   }],
 });
-vi.mock("@/lib/dashboard/shiftStore", () => ({ loadShift: vi.fn(async () => row()), saveStories: vi.fn(async () => true) }));
+vi.mock("@/lib/dashboard/shiftStore", () => ({ loadShift: vi.fn(async () => row()), saveStories: vi.fn(async () => true), saveStoriesIfUnset: vi.fn(async () => true) }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 
 const { POST } = await import("./route");

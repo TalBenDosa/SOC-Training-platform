@@ -36,7 +36,7 @@ import {
 } from "@/lib/dashboard/reportEvidence";
 import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dashboard/reportFeedback";
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
-import { loadShift, saveStories, type ShiftRow } from "@/lib/dashboard/shiftStore";
+import { loadShift, saveStories, saveStoriesIfUnset, type ShiftRow } from "@/lib/dashboard/shiftStore";
 import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
 import { GUEST_ENDED, guestTokenOf, injectedWallAt, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
@@ -320,7 +320,7 @@ export async function POST(req: Request) {
     if (v.db) {
       const { admin, user, shift } = v.db;
       const target = (s: ShiftStory, i: number) => (b2 ? i === b2.k : s.storyId === v.storyId);
-      const firstCatch = data.passed && !shift.stories.find(target)?.caughtAt;
+      let firstCatch = data.passed && !shift.stories.find(target)?.caughtAt;
       alreadyCredited = data.passed && !firstCatch;
       const stories = shift.stories.map((s, i) => !target(s, i) ? s : {
         ...s,
@@ -332,14 +332,23 @@ export async function POST(req: Request) {
       });
       // CODE-007 (open, needs a migration): the whole array read at request start is written back, so a
       // concurrent /next or debrief write can be lost. Fix: a per-story jsonb_set RPC.
+      // CODE-109: a first catch is written only while the story is still uncaught in the stored row, so of two
+      // passing reports racing on one incident exactly one credits it.
+      const ki = shift.stories.findIndex(target);
       let saved: boolean;
-      try { saved = await saveStories(admin, shift.id, stories); }
+      try { saved = firstCatch && ki >= 0 ? await saveStoriesIfUnset(admin, shift.id, stories, ki, "caughtAt") : await saveStories(admin, shift.id, stories); }
       catch (e) {
         // CODE-003: the report could not be kept. Never answer "passed, not credited" (the form would say the
         // incident was already credited and the attack would later be debriefed as missed): the attempt was not
         // counted, so the learner submits again.
         console.error("[incident-report] save failed:", e instanceof Error ? e.message : e);
         return NextResponse.json({ error: data.passed ? REPORT_NOT_SAVED_PASSED : REPORT_NOT_SAVED }, { status: 503 });
+      }
+      if (!saved && firstCatch) {
+        // Lost the race to another passing report, or the training ended meanwhile: the stored row tells which.
+        let cur: ShiftRow | null = null;
+        try { cur = await loadShift(admin, shift.id, user.id); } catch { cur = null; }
+        if (cur && !cur.ended_at && cur.stories[ki]?.caughtAt) { firstCatch = false; alreadyCredited = true; saved = true; }
       }
       if (!saved) {
         return NextResponse.json({ error: "This training has ended." }, { status: 410 });

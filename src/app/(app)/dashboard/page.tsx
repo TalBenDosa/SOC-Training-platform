@@ -9,9 +9,9 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { Difficulty } from "./simData";
-import { shiftHeaders, useLiveEvents, type ShiftConn } from "./useLiveEvents";
+import { shiftHeaders, useLiveEvents, type ServerEnd, type ShiftConn } from "./useLiveEvents";
 import { useTrainingCountdown } from "./useTrainingCountdown";
-import { closeTrainingFlow, dealWithRetry, shiftRequest, startFailureMessage, type RunningTraining } from "@/lib/dashboard/shiftClient";
+import { closeTrainingFlow, dealWithRetry, lookupIntel, shiftRequest, startFailureMessage, type RunningTraining } from "@/lib/dashboard/shiftClient";
 import { answerShiftTokenRequests } from "@/lib/dashboard/shiftTokenChannel";
 import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
@@ -549,7 +549,14 @@ export default function DashboardPage() {
   /** CODE-003: the next attack could not be dealt after its retries (a Retry is offered). */
   const [dealFailed, setDealFailed] = useState(false);
   /** CODE-001: the server ended the training (closed elsewhere, or the sign-in lapsed): said above the feed. */
-  const [serverEndNotice, setServerEndNotice] = useState<null | "ended" | "signed-out">(null);
+  const [serverEndNotice, setServerEndNotice] = useState<null | ServerEnd>(null);
+  /**
+   * CODE-102: the training whose rows are on screen, kept after it ends so its rows can still be looked up in
+   * threat intel (cleared when the feed is cleared or a new training starts).
+   */
+  const lastConnRef = useRef<ShiftConn | null>(null);
+  /** CODE-107: the fingerprint of this tab's guest training, from its EDR case (the EDR tab asks with it). */
+  const edrTrainingRef = useRef<string | null>(null);
   /** PRO-104: the running training, from Start until its report is built (a ref: no stale closure can lose it). */
   const trainingRef = useRef<RunningTraining<Difficulty | null> | null>(null);
   // Time left (ms) to catch the next attack before the oldest catch rolls out of
@@ -661,9 +668,12 @@ export default function DashboardPage() {
     return r;
   }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
   const intelLookup = useMemo<IntelLookup>(() => async (q: Parameters<IntelLookup>[0]) => {
-    const r = await shiftCall<{ report?: IntelReport | null }>("intel", { method: "POST", body: { type: q.type, value: q.value, elapsed: Math.floor(live.elapsed()) } });
-    const report = r?.report;
+    // CODE-102: also after the end (the rows stay on screen), with a timeout; a failure is reported, never hidden.
+    const running = live.conn();
+    if (running) lastConnRef.current = running;
+    const { result, report } = await lookupIntel<IntelReport>(running ?? lastConnRef.current, q, live.elapsed(), live.clock());
     if (report) setIntelReports(m => ({ ...(m ?? {}), [intelReportKey(report.type, report.value)]: report }));
+    return result;
   }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadHint = useMemo<HintLoader>(() => async () => {
     const r = await shiftCall<{ tactic: string | null; category: string | null }>("hint", { query: elapsedQ() });
@@ -678,6 +688,7 @@ export default function DashboardPage() {
   const refreshEdrCase = async (): Promise<EdrInvestigation | null> => {
     const r = await shiftCall<{ investigation: EdrInvestigation | null }>("edr", { query: elapsedQ() });
     const inv = r?.investigation ?? null;
+    if (inv?.decide?.training) edrTrainingRef.current = inv.decide.training;
     try {
       if (inv) lsSet("edr_live_investigation", JSON.stringify(inv));
       else lsRemove("edr_live_investigation");
@@ -861,6 +872,7 @@ export default function DashboardPage() {
   const closeTraining = async (endedBy: SessionEnd): Promise<SessionReport | null> => {
     // PRO-104 / CODE-001 / CODE-004: the training comes from a ref (never this render's state), the feed stops
     // before /end, and the page's counts are copied before the caller clears them (shiftClient.ts).
+    lastConnRef.current = live.conn() ?? trainingRef.current?.conn ?? lastConnRef.current;
     const closed = await closeTrainingFlow<MissedAttack, GradedReport, Difficulty | null>(trainingRef, live, {
       credited: creditedDealsRef.current, missed: missedRef.current, graded: gradedRef.current,
     });
@@ -921,6 +933,7 @@ export default function DashboardPage() {
     if (sessionStartedAt === null) live.stop();
     // PRO-111: nothing of the previous company's training stays on screen (its rows, an open record, banners).
     live.clearFeed();
+    lastConnRef.current = null;
     setEdrInvestigated(false);
     setAttackChain(null);
     setDealFailed(false);
@@ -1122,6 +1135,8 @@ export default function DashboardPage() {
     setStartFailed(false);
     const conn: ShiftConn = started.shiftId === "guest" ? { id: "guest", token: started.token } : { id: started.shiftId };
     trainingRef.current = { startedAt: Date.now(), difficulty, company: resolveProfile(company).name, conn };
+    lastConnRef.current = conn;
+    edrTrainingRef.current = null;
     setDealFailed(false);
     setServerEndNotice(null);
     setServerShiftId(started.recorded ? started.shiftId : null);
@@ -1257,11 +1272,16 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!live.serverEnd) return;
     setServerEndNotice(live.serverEnd);
-    if (trainingRef.current) finishTraining("manual");
+    // CODE-108: the report says the server ended it (or the sign-in lapsed), never "You ended the training".
+    if (trainingRef.current) finishTraining(live.serverEnd === "signed-out" ? "signed-out" : "server");
   }, [live.serverEnd]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // CODE-013: a guest's EDR tab asks this tab for the training's token (never stored).
-  useEffect(() => answerShiftTokenRequests(() => liveRef.current?.conn()?.token ?? null), []);
+  // CODE-107: only for an ask about this tab's own training.
+  useEffect(() => answerShiftTokenRequests(() => {
+    const token = liveRef.current?.conn()?.token;
+    return token && edrTrainingRef.current ? { token, training: edrTrainingRef.current } : null;
+  }), []);
 
   // Time left of the 30-minute training (a countdown), amber in its last five minutes.
   const remainingSec = Math.max(0, SESSION_LIMIT_MS / 1000 - sessionElapsed);
@@ -1557,7 +1577,9 @@ export default function DashboardPage() {
             <p className="text-sm text-slate-200">
               {serverEndNotice === "signed-out"
                 ? "Your sign-in expired, so the training stopped. Sign in again, then start a new training."
-                : "This training was closed on the server (for example in another tab), so the feed stopped."}
+                : serverEndNotice === "outdated"
+                  ? "This training was started by an older version of the dashboard and can no longer run. Start a new training."
+                  : "This training was closed on the server (for example in another tab), so the feed stopped."}
             </p>
             <button
               type="button"
@@ -1963,7 +1985,8 @@ export default function DashboardPage() {
               conclusion, and states it once in the Incident Report, where it's
               actually graded. */}
           <IntelReportContext.Provider value={intelReports}>
-          <IntelLookupContext.Provider value={sessionStartedAt !== null ? intelLookup : null}>
+          {/* CODE-102: lookups stay open while the training's rows are on screen, also after it ended. */}
+          <IntelLookupContext.Provider value={live.events.length > 0 ? intelLookup : null}>
           <ItVerifyContext.Provider value={sessionStartedAt !== null ? itVerify : null}>
           <NativeLogProvider value={nativeRender}>
           <EventFeed

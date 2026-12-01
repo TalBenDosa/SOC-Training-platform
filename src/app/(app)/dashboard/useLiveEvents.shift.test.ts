@@ -130,6 +130,8 @@ describe("live feed client (server-run shift)", () => {
     ["an ended guest training (410)", 410, { error: "This training has ended." }, "ended"],
     ["a training that no longer opens (404)", 404, { error: "This training is not running." }, "ended"],
     ["a lapsed sign-in (401)", 401, { error: "Sign in to record your training.", guest: true }, "signed-out"],
+    // CODE-108: a training started by an older version is its own case, not "closed in another tab".
+    ["a training started by an older version (409)", 409, { error: "This training was started by an older version." }, "outdated"],
   ] as const) {
     it(`stops polling on ${label} and reports it`, async () => {
       act(() => { latest!.start({ id: "11111111-1111-4111-8111-111111111111" }); });

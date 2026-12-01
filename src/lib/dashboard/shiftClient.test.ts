@@ -6,7 +6,7 @@
 //  - CODE-012: a refused start and an ungraded EDR decision say what happened.
 import { describe, it, expect, vi } from "vitest";
 import {
-  closeTrainingFlow, dealWithRetry, edrDecisionFailureMessage, shiftRequest, startFailureMessage,
+  closeTrainingFlow, dealWithRetry, edrDecisionFailureMessage, INTEL_TIMEOUT_MS, lookupIntel, shiftRequest, startFailureMessage,
   type RunningTraining, type ShiftCallResult,
 } from "./shiftClient";
 
@@ -137,5 +137,24 @@ describe("CODE-012: failures say what failed", () => {
     expect(edrDecisionFailureMessage(404)).toMatch(/case is closed/);
     expect(edrDecisionFailureMessage(410)).toMatch(/ended/);
     expect(edrDecisionFailureMessage(-1)).toMatch(/Dashboard tab/);
+  });
+});
+
+describe("CODE-102: a threat-intel lookup reports failure instead of hiding it", () => {
+  const conn = { id: "guest", token: "t" };
+  it("ok with the server's report (or none for a value not in the feed)", async () => {
+    const seen: unknown[] = [];
+    const request = (async (_c: unknown, action: string, init: unknown) => { seen.push([action, init]); return res(200, { report: { type: "ip", value: "1.2.3.4" } }); }) as unknown as typeof shiftRequest;
+    expect(await lookupIntel(conn, { type: "ip", value: "1.2.3.4" }, 1234.9, "c", request)).toEqual({ result: "ok", report: { type: "ip", value: "1.2.3.4" } });
+    expect((seen[0] as [string, { timeoutMs?: number; body: { elapsed: number } }])[1]).toMatchObject({ timeoutMs: INTEL_TIMEOUT_MS, body: { elapsed: 1234 } });
+    const none = (async () => res(200, { report: null })) as unknown as typeof shiftRequest;
+    expect(await lookupIntel(conn, { type: "ip", value: "9.9.9.9" }, 1, "c", none)).toEqual({ result: "ok", report: null });
+  });
+  it("failed for no training, an error status, a timeout or a body without a report", async () => {
+    expect((await lookupIntel(null, { type: "ip", value: "1.2.3.4" }, 1, "c")).result).toBe("failed");
+    for (const r of [res(410, { error: "ended" }), res(503, { error: "x" }), res(0), res(200, { error: "?" })]) {
+      const request = (async () => r) as unknown as typeof shiftRequest;
+      expect((await lookupIntel(conn, { type: "ip", value: "1.2.3.4" }, 1, "c", request)).result).toBe("failed");
+    }
   });
 });

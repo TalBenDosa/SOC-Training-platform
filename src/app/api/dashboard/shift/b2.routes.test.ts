@@ -54,7 +54,8 @@ vi.mock("@/lib/dashboard/shiftStore", async orig => ({
   }),
   // The conditional write as the database runs it (CODE-009): only while story k's field is still unset.
   saveStoriesIfUnset: vi.fn(async (_a: unknown, _id: string, st: ShiftRow["stories"], k: number, field: "missedAt" | "caughtAt") => {
-    if (shift.ended_at || shift.stories[k]?.[field]) return false;
+    if (saveMode === "throw") throw new Error("connection reset");
+    if (saveMode === "ended" || shift.ended_at || shift.stories[k]?.[field]) return false;
     shift = { ...shift, stories: st }; return true;
   }),
   recentStoryIds: vi.fn(async () => []),
@@ -603,15 +604,22 @@ describe("threat-intel lookup (2026-12-01): a report without a verdict, only for
   it("a value from a released row gets a report with a scan and relations; one not yet in the feed gets nothing", async () => {
     shift = newShift("malicious-macro", "medcore");
     const t = tl();
-    const row = t.rows.find(r => r.story === 0 && r.attack && extractIocs(r.event).some(i => i.type === "ip" || i.type === "domain"));
+    // CODE-110: an attack value that NO row released before it carries, so the early ask must get nothing.
+    const shownBefore = (value: string, by: number) => t.rows.some(r => r.releaseAt <= by && JSON.stringify(r.event).toLowerCase().includes(value.toLowerCase()));
+    let row: (typeof t.rows)[number] | undefined;
+    let ioc: { type: string; value: string } | undefined;
+    for (const r of t.rows) {
+      if (r.story !== 0 || !r.attack) continue;
+      const hit = extractIocs(r.event).find(i => (i.type === "ip" || i.type === "domain") && !shownBefore(i.value, r.releaseAt - 5_000));
+      if (hit) { row = r; ioc = hit; break; }
+    }
     expect(row).toBeTruthy();
-    const ioc = extractIocs(row!.event).find(i => i.type === "ip" || i.type === "domain")!;
     at(row!.releaseAt - 5_000);
-    const early = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt + 60_000 }), p));
+    const early = await json(await intel(post({ type: ioc!.type, value: ioc!.value, elapsed: row!.releaseAt + 60_000 }), p));
     // The browser's claimed time is bounded by the wall clock: the row is not out yet.
-    if (!t.rows.some(r => r.releaseAt <= row!.releaseAt - 5_000 && JSON.stringify(r.event).toLowerCase().includes(ioc.value))) expect(early.report).toBeNull();
+    expect(early.report).toBeNull();
     at(row!.releaseAt);
-    const res = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt }), p));
+    const res = await json(await intel(post({ type: ioc!.type, value: ioc!.value, elapsed: row!.releaseAt }), p));
     const rep = res.report as Record<string, unknown>;
     expect(rep).toBeTruthy();
     expect(rep.relations).toBeTruthy();
@@ -627,3 +635,70 @@ describe("threat-intel lookup (2026-12-01): a report without a verdict, only for
     expect(none.report).toBeNull();
   }, 120_000);
 });
+
+// ── Code review round 2 (CODE-102, CODE-107, CODE-109) ─────────────────────────────────────────────────────
+
+describe("CODE-109: two passing reports racing on one incident credit it once", () => {
+  it("one is credited, the other is told it was already credited", async () => {
+    shift = newShift("ntlm-relay", "medcore");
+    const done = tl().marks[0].doneAt!;
+    at(done);
+    const send = () => report(post({ company: "MedCore", shiftId: SID, elapsed: done, summary: goodReport() })).then(json);
+    const [a, b] = await Promise.all([send(), send()]);
+    expect(a.passed && b.passed).toBe(true);
+    expect([a.credited, b.credited].filter(Boolean)).toHaveLength(1);
+    expect([a.alreadyCredited, b.alreadyCredited].filter(Boolean)).toHaveLength(1);
+    expect(shift.stories[0].caughtAt).toBeTruthy();
+  }, 120_000);
+});
+
+describe("CODE-102: threat intel stays readable after the end while the rows are on screen", () => {
+  it("an ended training answers for rows released by its end, and nothing released later", async () => {
+    shift = newShift("malicious-macro", "medcore");
+    const t = tl();
+    const E = t.marks[0].doneAt!;
+    const shownBy = (value: string) => t.rows.some(o => o.releaseAt <= E && JSON.stringify(o.event).toLowerCase().includes(value.toLowerCase()));
+    const netIocs = (r: (typeof t.rows)[number]) => extractIocs(r.event).filter(x => x.type === "ip" || x.type === "domain");
+    const before = t.rows.filter(r => r.releaseAt <= E && r.story === 0).flatMap(netIocs)[0];
+    const after = t.rows.filter(r => r.releaseAt > E).flatMap(netIocs).find(x => !shownBy(x.value));
+    expect(before).toBeTruthy();
+    expect(after).toBeTruthy();
+    shift = { ...shift, ended_at: new Date(T0 + E).toISOString() };
+    vi.setSystemTime(T0 + E + 10 * 60_000);
+    // The real route path (openShift serves an ended training to the intel lookup only).
+    const intelReq = (body: unknown) => new Request(`https://x/api/dashboard/shift/${SID}/intel`, { method: "POST", body: JSON.stringify(body) });
+    const ok = await json(await intel(intelReq({ type: before!.type, value: before!.value, elapsed: E }), p));
+    expect(ok.report).toBeTruthy();
+    // A claim past the end is capped at the end: the later value is not in the feed.
+    const late = await json(await intel(intelReq({ type: after!.type, value: after!.value, elapsed: E + 9 * 60_000 }), p));
+    expect(late.report).toBeNull();
+    // Every other route still refuses the ended training (CODE-011).
+    expect((await hint(new Request(`https://x?elapsed=${E}`), p)).status).toBe(410);
+  }, 120_000);
+});
+
+describe("CODE-107: a guest EDR case names its training (a fingerprint), so the right tab answers", () => {
+  it("the same training always gives the same fingerprint; another training another; it reveals no seed", async () => {
+    const gp = { params: Promise.resolve({ id: "guest" }) };
+    ledgerClear();
+    const fps: string[] = [];
+    for (let i = 0; i < 10 && fps.length < 2; i++) {
+      const seed = `code107-${i}`;
+      const token = encodeGuestToken({ v: 1, c: "medcore", d: "medium", s: seed, t: T0, deals: [{ at: 0 }] });
+      const done = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null).marks[0].doneAt!;
+      at(done);
+      const get = async (el: number) => (await json(await edr.GET(new Request(`https://x?elapsed=${el}`, { headers: { "x-shift-token": token } }), gp))).investigation as { decide?: { training?: string } } | null;
+      const inv = await get(done);
+      if (!inv) continue;
+      const fp = inv.decide?.training;
+      expect(typeof fp).toBe("string");
+      expect(fp!.length).toBeGreaterThanOrEqual(16);
+      expect(fp).not.toContain(seed);
+      expect((await get(done - 1_000))?.decide?.training ?? fp).toBe(fp);
+      fps.push(fp!);
+    }
+    expect(fps).toHaveLength(2);
+    expect(fps[0]).not.toBe(fps[1]);
+  }, 180_000);
+});
+

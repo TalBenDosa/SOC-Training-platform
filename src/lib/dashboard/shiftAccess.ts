@@ -8,6 +8,7 @@ import "server-only";
  * slow its feed down but never pull a row before its time.
  */
 import { NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { OrgCompanyContent } from "@/lib/content/publicContent";
 import { getAuthedUser, type AuthedUser } from "@/lib/auth/apiGuard";
@@ -71,12 +72,23 @@ export const GUEST_ENDED = 410;
  * the in-process ledger (guestLedger.ts, best effort). An ended training, a guest's or a recorded one, is
  * refused (410) unless `allowEnded` (/end, which repeats its facts, and /rows, which answers {ended:true}):
  * CODE-011, so a closed training gains no debrief, miss, EDR case or IT answer.
+ *
+ * CODE-102: a threat-intel lookup (POST .../intel) is also served after the end, while the training's rows are
+ * still on the analyst's screen: it is read-only and answers only for rows released by then. Once ended, the
+ * elapsed time a request may claim is capped at the end, so nothing released later can be asked about.
  */
+export const READABLE_AFTER_END = new RegExp("^/api/dashboard/shift/[^/]+/intel/?$");
+
 export async function openShift(req: Request, id: string, token?: unknown, opts: { allowEnded?: boolean } = {}): Promise<ShiftHandle | NextResponse> {
   let ref: DbShift | GuestShiftRef;
   let plan: ShiftPlan | null;
   let startedAt: number;
   let ended = false;
+  /** Elapsed ms at the end of an ended training (the cap on what a request may claim). */
+  let endCap = Infinity;
+  let pathname = "";
+  try { pathname = new URL(req.url).pathname; } catch { /* a relative URL: no path rule */ }
+  opts = { ...opts, allowEnded: opts.allowEnded || READABLE_AFTER_END.test(pathname) };
   let org: OrgCompanyContent | null = null;
   if (id === GUEST_ID) {
     const decoded = decodeGuestToken(token ?? req.headers.get(TOKEN_HEADER));
@@ -88,6 +100,7 @@ export async function openShift(req: Request, id: string, token?: unknown, opts:
     plan = guestPlan(guest);
     startedAt = guest.t;
     ended = guest.e != null;
+    if (guest.e != null) endCap = guest.e;
   } else {
     const user = await getAuthedUser();
     if (!user) return NextResponse.json({ error: "Sign in to record your training.", guest: true }, { status: 401, headers: NO_STORE });
@@ -108,13 +121,14 @@ export async function openShift(req: Request, id: string, token?: unknown, opts:
     ref = { kind: "db", admin, user, row };
     startedAt = Date.parse(row.started_at);
     ended = !!row.ended_at;
+    if (row.ended_at) endCap = Math.max(0, Date.parse(row.ended_at) - startedAt);
   }
   const p = plan;
   const delta = (elapsed: number) => Date.now() - elapsed - SHIFT_T0;
   return {
     ref, plan: p, org, startedAt, ended,
     timeline: () => timelineOf(p, org),
-    bound: claimed => boundElapsed(claimed, startedAt),
+    bound: claimed => Math.min(boundElapsed(claimed, startedAt), endCap),
     delta,
     rowDelta: (clock, elapsed) => {
       const now = Date.now();
@@ -134,6 +148,14 @@ export async function openShift(req: Request, id: string, token?: unknown, opts:
       return Number.isSafeInteger(n) && n >= startedAt - SHIFT_T0 && Math.abs(cur - n) <= CLOCK_SNAP_MS ? n : cur;
     },
   };
+}
+
+/**
+ * CODE-107: a guest training's fingerprint for the EDR tab's token request: a one-way digest of its seed and
+ * start, the same for every case of the training, telling nothing of its story or its token.
+ */
+export function trainingFingerprint(seed: string, startedAt: number): string {
+  return createHash("sha256").update(`hts-edr-training:${seed}:${startedAt}`).digest("hex").slice(0, 20);
 }
 
 /** The guest token after a change (a deal, a credited report, the end), noted in the ledger (PRO-022). */

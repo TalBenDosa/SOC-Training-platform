@@ -12,7 +12,23 @@ export const SESSION_LIMIT_MS = 30 * 60_000;
 /** When the countdown turns to a warning. */
 export const SESSION_WARN_MS = 5 * 60_000;
 
-export type SessionEnd = "time" | "secured" | "manual";
+/**
+ * Why a training ended. CODE-108: "server" (the server closed or no longer serves it: another tab, the page's
+ * own close beacon, an outdated training) and "signed-out" (the sign-in lapsed) are not the learner's choice.
+ */
+export type SessionEnd = "time" | "secured" | "manual" | "server" | "signed-out";
+
+/** The training report's line for how the training ended (an unknown stored value reads as a plain end). */
+export function endedByText(e: string): string {
+  switch (e) {
+    case "time": return "The 30-minute training time ended.";
+    case "secured": return "You secured the company.";
+    case "manual": return "You ended the training.";
+    case "server": return "The training was closed by the server (for example from another tab).";
+    case "signed-out": return "Your sign-in expired, so the training stopped.";
+    default: return "The training ended.";
+  }
+}
 
 /** One graded incident report (the grader's rubric: identification /40, evidence /30, action and impact /30). */
 export interface GradedReport {

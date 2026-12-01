@@ -15,7 +15,7 @@ import type { EdrInvestigation } from "@/lib/edr/investigations";
 import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
 import { gradeEdrDecision } from "@/lib/edr/grade";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
-import { bodyOf, clockOf, GUEST_ID, NO_STORE, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { bodyOf, clockOf, GUEST_ID, NO_STORE, openShift, trainingFingerprint, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { openStoryIndex, releasedStoryRows } from "@/lib/dashboard/shiftRuntime";
 
 export const runtime = "nodejs";
@@ -50,7 +50,10 @@ function liveCase(h: ShiftHandle, elapsed: number, withAnswer: boolean, clock: u
     ...inv, title, summary,
     processes: inv.processes.map(p => ({ ...p, verdict: "benign" as const, note: undefined })),
     answer: { pid: -1, explanation: "" },
-    decide: { shift: h.ref.kind === "db" ? h.ref.row.id : GUEST_ID, elapsed, ...(typeof clock === "string" && clock ? { clock } : {}) },
+    decide: {
+      shift: h.ref.kind === "db" ? h.ref.row.id : GUEST_ID, elapsed, ...(typeof clock === "string" && clock ? { clock } : {}),
+      ...(h.ref.kind === "guest" ? { training: trainingFingerprint(h.ref.guest.s, h.ref.guest.t) } : {}),
+    },
   };
 }
 

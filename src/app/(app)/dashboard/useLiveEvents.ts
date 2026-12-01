@@ -31,14 +31,17 @@ export const POLL_TIMEOUT_MS = 10_000;
 
 /**
  * Why the server stopped the feed (CODE-001): "ended" when the training is over (closed by /end, the pagehide
- * beacon or another tab: {ended:true}, 410), gone (404) or can no longer be streamed (409); "signed-out" when
- * the learner's session lapsed (401). Either way no further poll is sent.
+ * beacon or another tab: {ended:true}, 410) or gone (404); "outdated" when it was started by an older version
+ * and can no longer be streamed (409); "signed-out" when the learner's session lapsed (401). Either way no
+ * further poll is sent.
  */
-export type ServerEnd = "ended" | "signed-out";
+export type ServerEnd = "ended" | "signed-out" | "outdated";
 /** The end a rows response means, or null while the training runs. */
 export function serverEndOf(status: number, body?: { ended?: unknown } | null): ServerEnd | null {
   if (status === 401) return "signed-out";
-  if (status === 404 || status === 409 || status === 410) return "ended";
+  // CODE-108: a training started by an older version (409) is its own case, not "closed elsewhere".
+  if (status === 409) return "outdated";
+  if (status === 404 || status === 410) return "ended";
   if (status >= 200 && status < 300 && body?.ended === true) return "ended";
   return null;
 }

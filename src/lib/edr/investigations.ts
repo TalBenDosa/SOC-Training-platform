@@ -146,8 +146,12 @@ export interface EdrInvestigation {
    * Stage B2 (SEC-004): a solo-dashboard live case carries no answer. Its process verdicts, notes and
    * answer are blanked, and the decision is graded by the server, which returns them for the reveal.
    */
-  /** The live dashboard case: graded by the shift's server. No token rides here (CODE-013: it would be stored). */
-  decide?: { shift: string; elapsed: number; clock?: string };
+  /**
+   * The live dashboard case: graded by the shift's server. No token rides here (CODE-013: it would be stored).
+   * `training` (a guest's only): a non-secret fingerprint of the training, so the EDR tab asks the right
+   * dashboard tab for the token (CODE-107).
+   */
+  decide?: { shift: string; elapsed: number; clock?: string; training?: string };
 }
 
 /**
