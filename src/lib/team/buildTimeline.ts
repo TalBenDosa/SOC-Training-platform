@@ -25,7 +25,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { instantiateStory, storiesForCompany, storiesForTier, rehomeEvents, pickInFamilies, familyOf, familyOfId, type AttackStory } from "@/app/(app)/dashboard/attackStories";
-import { DEFAULT_ENV, envAllowsStory, envHasPlatforms, platformsOfEvent, type Industry, type TeamEnv } from "./environment";
+import { DEFAULT_ENV, envAllowsStory, envHasPlatforms, missingPlatforms, PLATFORM_CHOICES, platformsOfEvent, withPlatforms, type Industry, type Platform, type TeamEnv } from "./environment";
 import { legacyLoad, LOAD_RULES, type TeamLoad } from "./load";
 import { COMPANY_PROFILES, COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import { mapTimeString, storyTimeMap, withMappedTime, withRebasedTime, type TimeMap } from "@/lib/sim/rebaseTime";
@@ -376,6 +376,42 @@ export function teamStoryPool(companyId: string, difficulty: "easy" | "medium" |
   const pool = inEnv(false);
   if (difficulty === "hard" && pool.filter(teamStoryFilter(companyId, stack, env)).length < 8) return inEnv(true);
   return pool;
+}
+
+/**
+ * The Session Builder's storyline list (GET /api/team/storylines): every storyline the admin can
+ * choose at this difficulty on these products, each with the platforms it needs beyond `env`
+ * (owner, 2026-12-01: AWS / Google Cloud / Kubernetes storylines were hidden behind the default
+ * Environment; "the admin chooses which attacks he wants"). `needs` is empty for a storyline that
+ * fits `env` as it is (exactly the pool Random draws from). A storyline with `needs` is listed only
+ * when it passes the very checks POST /sessions and /start apply (resolveTeamStory + teamStoryFilter)
+ * on `env` plus those platforms, so adding them is all the builder has to do. The industry stays
+ * as chosen: another industry's storylines are not offered. A Live-SOC company (no env): the pool as before.
+ */
+export function teamStoryCatalog(companyId: string, difficulty: "easy" | "medium" | "hard", env: TeamEnv | null, stack: Stack = {}): { story: AttackStory; needs: Platform[] }[] {
+  const own = teamStoryPool(companyId, difficulty, env, stack).filter(teamStoryFilter(companyId, stack, env));
+  const out = own.map(story => ({ story, needs: [] as Platform[] }));
+  if (!env) return out;
+  const listed = new Set(own.map(s => s.id));
+  // An XDR session never runs AWS or Google Cloud (envForConsole), so no storyline may ask for them.
+  const every: TeamEnv = { ...env, platforms: PLATFORM_CHOICES.map(c => c.id).filter(p => !isXdrStack(stack) || (p !== "aws" && p !== "gcp")) };
+  const fitsEvery = teamStoryFilter(companyId, stack, every);
+  // One check per distinct set of added platforms (a handful): the pool and the instantiated fit on env + needs.
+  const wider = new Map<string, { ids: Set<string>; fits: (s: AttackStory) => boolean }>();
+  for (const story of teamStoryPool(companyId, difficulty, every, stack)) {
+    if (listed.has(story.id) || !fitsEvery(story)) continue;
+    const needs = missingPlatforms(env, story.events);
+    if (!needs.length) continue;   // left out of env's pool for another reason (industry, tier broadening, products)
+    const key = needs.join();
+    let w = wider.get(key);
+    if (!w) {
+      const e = withPlatforms(env, needs).env;
+      w = { ids: new Set(teamStoryPool(companyId, difficulty, e, stack).map(s => s.id)), fits: teamStoryFilter(companyId, stack, e) };
+      wider.set(key, w);
+    }
+    if (w.ids.has(story.id) && w.fits(story)) { out.push({ story, needs }); listed.add(story.id); }
+  }
+  return out;
 }
 
 /**

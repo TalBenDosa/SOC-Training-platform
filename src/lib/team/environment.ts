@@ -106,3 +106,26 @@ export function envAllowsStory(env: TeamEnv, story: { id: string; events: Teleme
   const ind = storyIndustry(story.id);
   return (ind === "general" || ind === env.industry) && envHasPlatforms(env, story.events);
 }
+
+/**
+ * The platforms these events need that the organization does not run yet, in PLATFORM_CHOICES
+ * order. The Session Builder lists every storyline and marks the ones that need more (owner,
+ * 2026-12-01: "the admin chooses which attacks he wants"); choosing one adds these to the Environment.
+ */
+export function missingPlatforms(env: TeamEnv, events: TelemetryEvent[]): Platform[] {
+  const need = new Set<Platform>(events.flatMap(platformsOfEvent));
+  return PLATFORM_CHOICES.map(c => c.id).filter(p => need.has(p) && !env.platforms.includes(p));
+}
+
+/** The environment with these platforms added (PLATFORM_CHOICES order), and which of them were new. */
+export function withPlatforms(env: TeamEnv, platforms: readonly Platform[]): { env: TeamEnv; added: Platform[] } {
+  const added = PLATFORM_CHOICES.map(c => c.id).filter(p => platforms.includes(p) && !env.platforms.includes(p));
+  if (!added.length) return { env, added };
+  return { env: { ...env, platforms: PLATFORM_CHOICES.map(c => c.id).filter(p => env.platforms.includes(p) || added.includes(p)) }, added };
+}
+
+/** "AWS", "AWS and Kubernetes", "AWS, Google Cloud and Kubernetes" (PLATFORM_CHOICES labels). */
+export function platformLabels(platforms: readonly Platform[]): string {
+  const l = PLATFORM_CHOICES.filter(c => platforms.includes(c.id)).map(c => c.label);
+  return l.length <= 1 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`;
+}
