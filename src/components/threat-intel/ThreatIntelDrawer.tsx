@@ -408,7 +408,7 @@ export function ThreatIntelDrawer({ query, onClose, truth }: {
             </div>
             <div className="p-5 space-y-3" role="alert">
               <p className="font-mono text-sm text-slate-200 break-all">{query.value}</p>
-              <p className="text-[12px] text-slate-300">{servedReport === null ? "No record for this value in the lookup service." : "Lookup failed. The intelligence service did not answer."}</p>
+              <p className="text-[12px] text-slate-300">{servedReport === null ? "No record for this value in the threat-intel service." : "Lookup failed. The threat-intel service did not answer."}</p>
               {servedReport !== null && serverOnly && (
                 <button type="button" disabled={retrying} onClick={() => { setRetrying(true); void serverOnly.retry({ type: query.type, value: query.value }).catch(() => {}).finally(() => setRetrying(false)); }}
                   className="rounded border border-border/60 bg-black/30 px-3 py-1 text-[11px] font-semibold text-slate-200 hover:bg-black/50 disabled:opacity-50">

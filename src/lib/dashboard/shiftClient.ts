@@ -161,3 +161,26 @@ export async function closeTrainingFlow<M, G, D>(
     numbers: endOfTrainingNumbers(facts, snap),
   };
 }
+
+/** CODE-102: a threat-intel lookup that has not answered by then has failed (the panel offers a retry). */
+export const INTEL_TIMEOUT_MS = 20_000;
+
+/**
+ * CODE-102: ask the training's server for a value's threat-intel report. "failed" for no connection, an error
+ * status, a timeout or an answer without a `report` field: the caller never opens the drawer on a failure
+ * (which would otherwise build a report in the browser that knows nothing of the story).
+ */
+export async function lookupIntel<R>(
+  conn: ShiftConnLike | null,
+  q: { type: string; value: string },
+  elapsed: number,
+  clock: string,
+  request: typeof shiftRequest = shiftRequest,
+): Promise<{ result: "ok" | "failed"; report: R | null }> {
+  if (!conn) return { result: "failed", report: null };
+  const r = await request<{ report?: R | null }>(conn, "intel", {
+    method: "POST", body: { type: q.type, value: q.value, elapsed: Math.floor(elapsed) }, clock, timeoutMs: INTEL_TIMEOUT_MS,
+  });
+  if (!r.ok || !r.data || typeof r.data !== "object" || !("report" in r.data)) return { result: "failed", report: null };
+  return { result: "ok", report: r.data.report ?? null };
+}

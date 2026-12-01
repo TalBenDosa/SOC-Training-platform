@@ -1542,7 +1542,7 @@ export function EventFeed({
   // truth table of the story); the drawer opens once the answer is in, a loading panel until then, and only
   // for the latest click (PRO-106, useIntelQuery.ts).
   const intelLookup = useContext(IntelLookupContext);
-  const { query: threatQuery, pending: threatPending, set: setThreatQuery } = useIntelQuery(intelLookup);
+  const { query: threatQuery, pending: threatPending, failed: threatFailed, set: setThreatQuery, retry: retryThreatQuery } = useIntelQuery(intelLookup);
   const [fieldFilters, setFieldFilters] = useState<FieldFilter[]>([]);
   const addFieldFilter = useCallback((f: FieldFilter) => setFieldFilters(cur => [...cur.filter(x => !(x.field === f.field && x.value === f.value)), f]), []);
   const renderNative = useNativeRenderer();
@@ -1713,9 +1713,18 @@ export function EventFeed({
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed right-4 top-20 z-50 flex max-w-sm items-center gap-3 rounded-lg border border-border bg-bg-panel px-4 py-3 shadow-xl"
           >
-            <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-cyber-400 border-t-transparent" aria-hidden="true" />
-            <p className="text-xs text-slate-200">Looking up <bdi className="font-mono">{threatPending.value}</bdi> in threat intel...</p>
-            <button type="button" onClick={() => setThreatQuery(null)} className="ml-auto text-xs text-slate-400 hover:text-white">Cancel</button>
+            {threatFailed ? (
+              <>
+                <p className="text-xs text-slate-200">Lookup failed for <bdi className="font-mono">{threatPending.value}</bdi>. The threat-intel service did not answer.</p>
+                <button type="button" onClick={retryThreatQuery} className="ml-auto text-xs font-bold text-cyber-300 hover:text-white">Retry</button>
+              </>
+            ) : (
+              <>
+                <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-cyber-400 border-t-transparent" aria-hidden="true" />
+                <p className="text-xs text-slate-200">Looking up <bdi className="font-mono">{threatPending.value}</bdi> in threat intel...</p>
+              </>
+            )}
+            <button type="button" onClick={() => setThreatQuery(null)} className={`${threatFailed ? "" : "ml-auto "}text-xs text-slate-400 hover:text-white`}>{threatFailed ? "Close" : "Cancel"}</button>
           </motion.div>
         )}
       </AnimatePresence>

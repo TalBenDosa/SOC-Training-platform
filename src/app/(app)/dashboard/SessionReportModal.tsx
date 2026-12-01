@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import { CheckCircle2, ClipboardList, Clock, Printer, RefreshCw, Target, TrendingUp, X } from "lucide-react";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
-import { formatDuration, SESSION_LIMIT_MS, type Metric, type SessionReport } from "@/lib/dashboard/sessionReport";
+import { endedByText, formatDuration, SESSION_LIMIT_MS, type Metric, type SessionReport } from "@/lib/dashboard/sessionReport";
 
 interface Props {
   report: SessionReport;
@@ -25,11 +25,6 @@ const STATUS: Record<Metric["status"], { label: string; tone: string; bar: strin
   below: { label: "Below target", tone: "text-neon-amber", bar: "bg-neon-amber" },
   na: { label: "Not measured", tone: "text-slate-400", bar: "bg-slate-600" },
 };
-const ENDED: Record<SessionReport["facts"]["endedBy"], string> = {
-  time: "The 30-minute training time ended.",
-  secured: "You secured the company.",
-  manual: "You ended the training.",
-};
 
 /** The end-of-training report: success metrics against their targets and where to improve. */
 export function SessionReportModal({ report, companyName, onClose, onNewTraining }: Props) {
@@ -49,7 +44,7 @@ export function SessionReportModal({ report, companyName, onClose, onNewTraining
             </p>
             <h2 id="session-report-title" className="mt-1 text-xl font-bold text-white">{companyName} · {f.difficulty ?? "training"} shift</h2>
             <p className="mt-1 text-xs text-slate-400">
-              {date} · {formatDuration(report.durationMs)} of {formatDuration(SESSION_LIMIT_MS)} · {ENDED[f.endedBy]}
+              {date} · {formatDuration(report.durationMs)} of {formatDuration(SESSION_LIMIT_MS)} · {endedByText(f.endedBy)}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close the training report" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white print:hidden">

@@ -62,3 +62,16 @@ describe("end-of-training report", () => {
     expect(r.metrics.find(x => x.id === "report_quality")!.value).toBe("62/100");
   });
 });
+
+describe("CODE-108: how a training ended", () => {
+  it("a server-ended or signed-out training never reads as the learner's own end", async () => {
+    const { endedByText } = await import("./sessionReport");
+    expect(endedByText("manual")).toBe("You ended the training.");
+    for (const e of ["server", "signed-out"]) {
+      expect(endedByText(e)).not.toMatch(/You ended/);
+      expect(endedByText(e)).not.toBe(endedByText("manual"));
+    }
+    expect(endedByText("server")).toMatch(/server/);
+    expect(endedByText("signed-out")).toMatch(/sign-in/);
+  });
+});

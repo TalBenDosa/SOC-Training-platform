@@ -11,7 +11,12 @@ import type { ThreatQuery } from "@/components/threat-intel/ThreatIntelDrawer";
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 const delays: Record<string, number> = {};
-const lookup: IntelLookup = q => new Promise(r => setTimeout(r, delays[q.value] ?? 0));
+/** Values whose lookup fails (CODE-102): "failed" answers, or a rejected promise. */
+const fails: Record<string, "failed" | "throw" | undefined> = {};
+const lookup: IntelLookup = q => new Promise((resolve, reject) => setTimeout(() => {
+  if (fails[q.value] === "throw") reject(new Error("offline"));
+  else resolve(fails[q.value] === "failed" ? "failed" : "ok");
+}, delays[q.value] ?? 0));
 let api: ReturnType<typeof useIntelQuery> | null = null;
 function Harness() { api = useIntelQuery(lookup); return null; }
 const ip = (value: string) => ({ type: "ip", value } as unknown as ThreatQuery);
@@ -49,5 +54,23 @@ describe("intel drawer query (PRO-106)", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(6_000); });
     expect(api!.query).toBeNull();
     expect(api!.pending).toBeNull();
+  });
+
+  it("CODE-102: a failed lookup never opens the drawer; the panel says so and Retry asks again", async () => {
+    for (const how of ["failed", "throw"] as const) {
+      const v = `203.0.113.${how === "failed" ? 7 : 8}`;
+      fails[v] = how;
+      act(() => api!.set(ip(v)));
+      await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+      expect(api!.query).toBeNull();
+      expect(api!.pending?.value).toBe(v);
+      expect(api!.failed).toBe(true);
+      fails[v] = undefined;                       // the service is back
+      act(() => api!.retry());
+      expect(api!.failed).toBe(false);
+      await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+      expect(api!.query?.value).toBe(v);
+      act(() => api!.set(null));
+    }
   });
 });

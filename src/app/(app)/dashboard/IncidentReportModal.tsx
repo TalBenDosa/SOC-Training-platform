@@ -1,5 +1,5 @@
 "use client";
-import { ApiError, messageFromResponse, userMessageFor } from "@/lib/http/apiError";
+import { reportErrorFrom, reportErrorText } from "./reportErrors";
 import { lsGet, lsSet } from "@/lib/storage/safeStorage";
 import { useState, useEffect, useRef } from "react";
 import { X, FileText, Shield, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
@@ -220,7 +220,7 @@ export function IncidentReportModal({
         }),
       });
 
-      if (!res.ok) throw new ApiError(await messageFromResponse(res), res.status);
+      if (!res.ok) throw await reportErrorFrom(res);
       const data: IncidentReportResponse = await res.json();
       setResult(data);
       onGraded?.(data);
@@ -237,7 +237,7 @@ export function IncidentReportModal({
       // server always returns a deterministic heuristic grade even when the LLM
       // is down, so reaching here means the request itself failed. Send the
       // analyst back to the form with a retry prompt; their draft is preserved.
-      setError(`Couldn't grade the report - ${userMessageFor(e)} Your report is saved below.`);   // E-09
+      setError(reportErrorText(e));   // E-09, CODE-111: the server's own words alone when it gave them
       setPhase("form");
     }
   };

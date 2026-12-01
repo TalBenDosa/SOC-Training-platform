@@ -25,7 +25,9 @@ const recordIncident = vi.fn(async () => true);
 vi.mock("@/lib/progress/record", () => ({ recordIncident: (...a: unknown[]) => recordIncident(...(a as [])), isMissingSchema: () => false }));
 let shift: ShiftRow | null = null;
 const saveStories = vi.fn(async (_a: unknown, _id: string, st: unknown) => { if (shift) shift = { ...shift, stories: st as ShiftRow["stories"] }; return true; });
-vi.mock("@/lib/dashboard/shiftStore", () => ({ loadShift: vi.fn(async () => shift), saveStories: (...a: unknown[]) => saveStories(...(a as [unknown, string, unknown])) }));
+vi.mock("@/lib/dashboard/shiftStore", () => ({ loadShift: vi.fn(async () => shift), saveStories: (...a: unknown[]) => saveStories(...(a as [unknown, string, unknown])),
+  // The first-catch write (CODE-109) is the same write here: these suites have no concurrent reports.
+  saveStoriesIfUnset: (...a: unknown[]) => saveStories(...(a.slice(0, 3) as [unknown, string, unknown])) }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 
 const { POST } = await import("./route");

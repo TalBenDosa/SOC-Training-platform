@@ -26,7 +26,8 @@ const TYPES: IocType[] = ["hash", "ip", "domain"];
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const h = await openShift(req, id);
+  // CODE-102: readable after the end while the rows are on screen (capped at the end by `bound`).
+  const h = await openShift(req, id, undefined, { allowEnded: true });
   if (h instanceof NextResponse) return h;
   const body = await bodyOf(req);
   const type = TYPES.find(t => t === body.type);

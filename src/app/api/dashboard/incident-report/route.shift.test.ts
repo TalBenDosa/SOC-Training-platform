@@ -15,6 +15,8 @@ const saveStories = vi.fn(async () => true);
 vi.mock("@/lib/dashboard/shiftStore", () => ({
   loadShift: vi.fn(async () => shift),
   saveStories: (...a: unknown[]) => saveStories(...(a as [])),
+  // The first-catch write (CODE-109) is the same write here: this suite has no concurrent reports.
+  saveStoriesIfUnset: (...a: unknown[]) => saveStories(...(a.slice(0, 3) as [])),
 }));
 vi.stubEnv("ANTHROPIC_API_KEY", "");
 

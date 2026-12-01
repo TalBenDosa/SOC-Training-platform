@@ -354,7 +354,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
     const fail = () => setHashResult(m => ({ ...m, [pid]: { label: "Lookup failed. Try again.", bad: false } }));
     try {
       let token: string | null = null;
-      if (d.shift === "guest") { token = await requestShiftToken(); if (!token) { fail(); return; } }
+      if (d.shift === "guest") { token = await requestShiftToken({ training: d.training }); if (!token) { fail(); return; } }
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/intel`, {
         method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "x-shift-token": token } : {}) },
         body: JSON.stringify({ type: "hash", value: sha, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}) }),
@@ -369,7 +369,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
     try {
       let token: string | null = null;
       if (d.shift === "guest") {
-        token = await requestShiftToken();
+        token = await requestShiftToken({ training: d.training });
         if (!token) { setDecideErr(edrDecisionFailureMessage(-1)); return; }
       }
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/edr`, {
