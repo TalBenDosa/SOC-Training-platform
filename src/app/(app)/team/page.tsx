@@ -49,7 +49,7 @@ import { Users, Plus, Loader2, AlertTriangle, ChevronRight, Radio, Search, Build
 import { groupByCategory, type StoryCategory } from "@/lib/team/storyCategory";
 import { builderStatus, filterCandidates, looksLikeEmail, MAX_INVITES, type Candidate } from "./_lib/builder";
 import { teamIndexGate } from "./_lib/gating";
-import { envForChoice, fittingCount, reconcileSlots, storyOptionText } from "./_lib/storyPlatforms";
+import { reconcileSlots } from "./_lib/storyPlatforms";
 
 type Diff = "easy" | "medium" | "hard";
 // Team role set: T1, T2 and T3 take MANY players; the SOC Manager is single-seat.
@@ -103,7 +103,9 @@ export default function TeamIndexPage() {
   const [difficulty, setDifficulty] = useState<Diff>("medium");
   const [storylines, setStorylines] = useState<Storyline[] | null>(null);
   // picker options grouped by attack category (Phishing, Identity, AI, ...) instead of one long list
-  const storyGroups = useMemo(() => groupByCategory(storylines ?? []), [storylines]);
+  // The list shows only the storylines this Environment runs: changing the Environment changes the list.
+  const fitting = useMemo(() => (storylines ?? []).filter(s => !s.needs?.length), [storylines]);
+  const storyGroups = useMemo(() => groupByCategory(fitting), [fitting]);
   // The attack plan: three attack slots, each a chosen storyline, "" = a random pick at start,
   // or OFF = no attack. A slot the instructor hasn't touched follows the team size (load.ts).
   const [slots, setSlots] = useState<string[]>(["", "", ""]);
@@ -115,8 +117,6 @@ export default function TeamIndexPage() {
   // QA L3: a chosen storyline that stops fitting (environment / difficulty / products changed)
   // falls back to Random — and the builder SAYS so instead of clearing it silently.
   const [storyNote, setStoryNote] = useState<string | null>(null);
-  // Choosing a storyline that needs a platform the Environment lacks adds it, and says so under the list.
-  const [envNote, setEnvNote] = useState<string | null>(null);
   // Security products the session runs on (spec §3); empty = the company's own.
   const [stack, setStack] = useState<Stack>({});
   const [investigationConsole, setInvestigationConsole] = useState<InvestigationConsole>("edr");
@@ -175,7 +175,6 @@ export default function TeamIndexPage() {
           const r = reconcileSlots(cur, list, OFF);
           if (!r.note) return cur;
           setStoryNote(r.note);
-          setEnvNote(null);
           return r.slots;
         });
       })
@@ -240,10 +239,6 @@ export default function TeamIndexPage() {
   const chosenCount = active.filter(Boolean).length;
   const setSlot = (i: number, id: string) => {
     setStoryNote(null);
-    // A storyline that needs AWS (say) brings AWS into the Environment; the server re-checks it on create.
-    const added = envForChoice(env, storylines?.find(s => s.id === id));
-    if (added.note) setEnv(added.env);
-    setEnvNote(added.note);
     setSlots(cur => cur.map((v, k) => (k === i ? id : v)));
     setTouched(cur => cur.map((v, k) => (k === i ? true : v)));
   };
@@ -326,6 +321,9 @@ export default function TeamIndexPage() {
                 </p>
               </div>
             </div>
+            <div className="mt-3">
+              <EnvironmentPicker value={chosenEnv} onChange={setEnv} storyCount={storylines ? fitting.length : null} defaultOpen idPrefix="team-env" />
+            </div>
             <fieldset className="mt-3 rounded-lg border border-border bg-bg px-3 py-2.5">
               <legend className="px-1 text-xs uppercase tracking-wider text-slate-400">Attack storylines</legend>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -342,7 +340,7 @@ export default function TeamIndexPage() {
                         <option value="">{storylines === null ? "Loading storylines…" : "Random — picked at start"}</option>
                         {storyGroups.map(g => (
                           <optgroup key={g.id} label={`${g.label} (${g.items.length})`}>
-                            {g.items.map(s => <option key={s.id} value={s.id} disabled={takenElsewhere.has(s.id)}>{storyOptionText(s)}{takenElsewhere.has(s.id) ? " (another attack)" : ""}</option>)}
+                            {g.items.map(s => <option key={s.id} value={s.id} disabled={takenElsewhere.has(s.id)}>{s.title}{takenElsewhere.has(s.id) ? " (another attack)" : ""}</option>)}
                           </optgroup>
                         ))}
                       </select>
@@ -350,7 +348,6 @@ export default function TeamIndexPage() {
                   );
                 })}
               </div>
-              <p aria-live="polite" className={envNote ? "mt-1.5 text-[11px] text-cyber-200" : "sr-only"}>{envNote}</p>
               <label htmlFor="team-bonus-attack" className="mt-2 flex cursor-pointer items-start gap-2 rounded-md border border-border bg-bg-elevated px-2.5 py-2 text-xs text-slate-300">
                 <input id="team-bonus-attack" type="checkbox" checked={bonusAttack} onChange={e => setBonusAttack(e.target.checked)} className="mt-0.5 accent-cyber-400" />
                 <span>
@@ -359,11 +356,10 @@ export default function TeamIndexPage() {
                 </span>
               </label>
               <p className="mt-1.5 text-[11px] text-slate-500">
-                Pick a storyline for each attack, leave it Random (drawn from storylines that fit the Environment), or switch attacks 2–3 off. The logs, hosts and people for each attack are generated for your organization when the exercise starts.
+                The list shows the storylines of the Environment above. Pick a storyline for each attack, leave it Random, or switch attacks 2–3 off. The logs, hosts and people for each attack are generated for your organization when the exercise starts.
               </p>
             </fieldset>
             <div className="mt-3 space-y-2">
-              <EnvironmentPicker value={chosenEnv} onChange={setEnv} storyCount={storylines?.length ?? null} fitCount={storylines ? fittingCount(storylines) : null} idPrefix="team-env" />
               <fieldset className="rounded-lg border border-border bg-bg p-3">
                 <legend className="px-1 text-sm font-semibold text-white">Investigate in</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
