@@ -194,7 +194,7 @@ describe("fallbacks without a truth table", () => {
     expect(flagged.verdict).toBe("suspicious");
     expect(flagged.malwareFamily).toBeUndefined();
     expect(flagged.tags).toEqual([]);
-    expect(hashVerdictLabel(flagged)).toMatch(/^Suspicious: \d+ \/ 12 engines \(no known family\)$/);
+    expect(hashVerdictLabel(flagged)).toMatch(/^Suspicious: \d+ \/ 72 engines \(no known family\)$/);
     // The TI data convicts: a named family on the event, or the case's ground truth.
     expect(hashIntel(sha, { event: { ...ev, raw: { ...ev.raw, "malware.family": "CobaltStrike" } } as TelemetryEvent }).verdict).toBe("malicious");
     expect(hashIntel(sha, { event: { ...ev, expected_verdict: "tp" } as TelemetryEvent }).verdict).toBe("malicious");
@@ -203,5 +203,87 @@ describe("fallbacks without a truth table", () => {
   it("Check-Hash button recognises the vendor hash fields (incl. Falcon SHA256String)", () => {
     const h = "e".repeat(64);
     for (const k of ["file.hash.sha256", "crowdstrike.SHA256HashData", "crowdstrike.SHA256String", "SHA256", "Hashes"]) expect(isSha256Field(k, h)).toBe(true);
+  });
+});
+
+describe("the multi-engine scan agrees with the rest of the lookup (2026-12-01)", () => {
+  it("authored attacker addresses and domains are flagged by many engines, and their abuse record agrees", () => {
+    for (const i of maliciousIocs.filter(x => x.type === "ip")) {
+      const ip = ipIntel(i.value, { event: eventsWith("ip", i.value)[0], truth });
+      expect(ip.reputation!.malicious).toBeGreaterThanOrEqual(8);
+      expect(ip.reputation!.malicious).toBeLessThanOrEqual(25);
+      expect(ip.reputation!.communityScore).toBeLessThan(0);
+      expect(ip.network).toMatch(/\/\d+$/);
+    }
+    for (const i of maliciousIocs.filter(x => x.type === "domain")) {
+      const d = domainIntel(i.value, { event: eventsWith("domain", i.value)[0], truth });
+      expect(d.reputation!.malicious).toBeGreaterThanOrEqual(8);
+      expect(d.whois!.registrant).toMatch(/PRIVACY|Privacy/);
+      expect(d.tls!.validFrom >= d.creationDate!).toBe(true);
+    }
+  });
+
+  it("a file's scan contains the twelve named engines, and the EDR's own engine flags a malicious file", () => {
+    for (const i of maliciousIocs.filter(x => x.type === "sha256")) {
+      const h = hashIntel(i.value, { event: eventsWith("hash", i.value)[0], truth });
+      const rep = h.reputation;
+      expect(rep.total).toBe(72);
+      expect(h.detected).toBe(rep.malicious + rep.suspicious);
+      expect(rep.malicious + rep.suspicious + rep.harmless + rep.undetected).toBeLessThanOrEqual(rep.total);
+      for (const e of h.engines.filter(x => x.detected)) expect(rep.vendors.find(v => v.engine === e.name)?.result).toBe(e.result);
+      expect(rep.vendors.find(v => v.engine === "CrowdStrike Falcon")?.category).toBe("malicious");
+    }
+    const clean = hashIntel("a".repeat(64));
+    expect(clean.reputation.malicious + clean.reputation.suspicious).toBe(0);
+    expect(hashVerdictLabel(clean)).toBe("Clean: 0 / 72 engines");
+  });
+});
+
+describe("what a value IS decides its reputation (PRO-101, PRO-102, PRO-103)", () => {
+  it("an address that served api.github.com on an attack row is GitHub's, clean; 140.82.112.5 is GitHub AS36459", () => {
+    const ev = { id: "g1", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "http_request", severity: "high", expected_verdict: "tp",
+      incident_id: "inc:x:1", src_ip: "10.1.2.3", dst_ip: "192.0.2.171", mitre_technique: "T1567", network: { url: "https://api.github.com/repos/x/y/contents/z.md", domain: "api.github.com" }, raw: {} } as unknown as TelemetryEvent;
+    const t = buildIocTruth({ events: [ev] });
+    expect(t.entries[iocDigest("ip", "192.0.2.171")]?.v).toBe("clean");
+    for (const [ip, opts] of [["192.0.2.171", { event: ev, truth: t }], ["140.82.112.5", {}]] as const) {
+      const i = ipIntel(ip, opts);
+      expect(i.asn).toBe("AS36459");
+      expect(i.isp).toBe("GitHub, Inc.");
+      expect(i.reputation!.malicious + i.reputation!.suspicious).toBe(0);
+      expect(i.totalReports).toBe(0);
+    }
+    expect(ipIntel("140.82.112.5").network).toBe("140.82.112.0/20");
+  });
+
+  it("a blocked inbound RDP probe is an internet scanner: reports, Brute-Force, several engines", () => {
+    const ev = { id: "s1", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "net_connection", src_ip: "198.51.100.112",
+      dst_ip: "198.51.100.220", dst_port: 3389, raw: { action: "deny" } } as unknown as TelemetryEvent;
+    const i = ipIntel("198.51.100.112", { event: ev });
+    expect(i.confidence).toBeGreaterThanOrEqual(70);
+    expect(i.totalReports).toBeGreaterThan(100);
+    expect(i.categories).toContain("Brute-Force");
+    expect(i.reputation!.malicious).toBeGreaterThanOrEqual(3);
+    expect(i.usageType).toMatch(/Data Center|Hosting/);
+  });
+
+  it("github.com carries its real registration; PsExec is signed and labelled RemoteAdmin by some engines; msiexec is a Windows file", () => {
+    const g = domainIntel("github.com");
+    expect(g.registrar).toBe("MarkMonitor Inc.");
+    expect(g.creationDate).toBe("2007-10-09");
+    expect(domainIntel("https://github.com/nexacorp-oss/sdk-js/pull/219").creationDate).toBe("2007-10-09");
+    const ps = { id: "p1", ts: "2026-11-09T10:00:00Z", source: "edr", event_type: "process_create", expected_verdict: "fp",
+      process: { pid: 1, name: "psexec.exe", path: "C:\\Tools\\SysinternalsSuite\\psexec.exe", hash: { sha256: "7".repeat(64) } }, raw: {} } as unknown as TelemetryEvent;
+    const h = hashIntel("7".repeat(64), { event: ps });
+    expect(h.verdict).toBe("clean");
+    expect(h.signer).toEqual({ name: "Microsoft Corporation", status: "Valid" });
+    expect(h.detected).toBeGreaterThanOrEqual(2);
+    expect(h.reputation.vendors.some(v => /RemoteAdmin/.test(v.result ?? ""))).toBe(true);
+    expect(hashVerdictLabel(h)).toMatch(/^Dual-use tool: \d+ \/ 72 engines/);
+    const msi = { id: "m1", ts: "2026-11-09T10:00:00Z", source: "edr", event_type: "process_create",
+      process: { pid: 2, name: "msiexec.exe", path: "C:\\Windows\\System32\\msiexec.exe", hash: { sha256: "6".repeat(64) } }, raw: {} } as unknown as TelemetryEvent;
+    const m = hashIntel("6".repeat(64), { event: msi });
+    expect(m.signer?.name).toBe("Microsoft Windows");
+    expect(m.prevalence.label).toBe("very high");
+    expect(m.detected).toBe(0);
   });
 });

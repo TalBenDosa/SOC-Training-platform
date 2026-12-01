@@ -36,8 +36,8 @@ import type { CompanyProfile } from "@/lib/sim/companyProfilesMeta";
 import { containedHosts, EDR_CONTAINMENT_EVENT } from "@/lib/edr/containment";
 import { setTrainingActive } from "@/lib/sim/trainingSession";
 import { NativeLogProvider, type NativeRenderer } from "@/lib/logs/native/NativeLogContext";
-import { IocTruthContext } from "@/components/threat-intel/iocTruthContext";
-import type { IocTruth } from "@/lib/edr/iocIntel";
+import { IntelReportContext, intelReportKey } from "@/components/threat-intel/intelReportContext";
+import type { IntelReport } from "@/lib/edr/intelReport";
 import { ItVerifyContext } from "./itVerifyContext";
 import { IntelLookupContext, type IntelLookup } from "./intelLookupContext";
 import {
@@ -417,8 +417,9 @@ export default function DashboardPage() {
   const [showCompanySelector, setShowCompanySelector] = useState(false);
   const [selectedCompanyId,   setSelectedCompanyId]   = useState("nexacorp");
   // Stage B2: the server runs the training (its story never reaches this page). A threat-intel lookup asks
-  // the server for that one value's entry; the answers collected so far feed the drawer's truth table.
-  const [iocTruth, setIocTruth] = useState<IocTruth | null>(null);
+  // the server for that one value's report (counts, labels, dates; no verdict); the answers collected so far
+  // are what the drawer shows.
+  const [intelReports, setIntelReports] = useState<Record<string, IntelReport> | null>(null);
   // Session clock - set when a training session starts, cleared when it ends.
   // Drives the "session active" indicator so the analyst always knows whether
   // a graded session is running and how long they've been on shift.
@@ -655,9 +656,9 @@ export default function DashboardPage() {
     return r;
   }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
   const intelLookup = useMemo<IntelLookup>(() => async (q: Parameters<IntelLookup>[0]) => {
-    const r = await shiftCall<{ truth?: IocTruth }>("intel", { method: "POST", body: { type: q.type, value: q.value, elapsed: Math.floor(live.elapsed()) } });
-    const entries = r?.truth?.entries;
-    if (entries && Object.keys(entries).length) setIocTruth(t => ({ version: 1, entries: { ...(t?.entries ?? {}), ...entries } }));
+    const r = await shiftCall<{ report?: IntelReport | null }>("intel", { method: "POST", body: { type: q.type, value: q.value, elapsed: Math.floor(live.elapsed()) } });
+    const report = r?.report;
+    if (report) setIntelReports(m => ({ ...(m ?? {}), [intelReportKey(report.type, report.value)]: report }));
   }, [serverShiftId]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadHint = useMemo<HintLoader>(() => async () => {
     const r = await shiftCall<{ tactic: string | null; category: string | null }>("hint", { query: elapsedQ() });
@@ -1111,7 +1112,7 @@ export default function DashboardPage() {
     debriefDealRef.current = 0;
     setAttackChain(null);
     setDecoysSeen([]);
-    setIocTruth(null);
+    setIntelReports(null);
     setLastResponseMs(null);
     setEdrSeenAt(Date.now());
     edrFollowRef.current = false;
@@ -1889,7 +1890,7 @@ export default function DashboardPage() {
               per-row grading - the analyst reads the logs, forms their own
               conclusion, and states it once in the Incident Report, where it's
               actually graded. */}
-          <IocTruthContext.Provider value={iocTruth}>
+          <IntelReportContext.Provider value={intelReports}>
           <IntelLookupContext.Provider value={sessionStartedAt !== null ? intelLookup : null}>
           <ItVerifyContext.Provider value={sessionStartedAt !== null ? itVerify : null}>
           <NativeLogProvider value={nativeRender}>
@@ -1918,7 +1919,7 @@ export default function DashboardPage() {
           </NativeLogProvider>
           </ItVerifyContext.Provider>
           </IntelLookupContext.Provider>
-          </IocTruthContext.Provider>
+          </IntelReportContext.Provider>
         </Card>
           </div>
         </div>
