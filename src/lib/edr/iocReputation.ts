@@ -211,7 +211,9 @@ export function urlReputation(kind: "ip" | "domain", value: string, tier: RepTie
     : tier === "scanner" ? rbetween(value, 258, 30, 900)
     : rbetween(value, 255, 14, 400);
   const firstSeen = isoMinus(opts.refDate, opts.ageDays !== undefined && kind === "domain" ? Math.min(firstSeenDays, opts.ageDays) : firstSeenDays);
-  const lastAnalysis = isoMinus(opts.refDate, tier === "major" || tier === "benign" ? rbetween(value, 256, 0, 20) : rbetween(value, 257, 0, 2));
+  // Never analysed before it was first seen (CODE-105).
+  const analysed = isoMinus(opts.refDate, tier === "major" || tier === "benign" ? rbetween(value, 256, 0, 20) : rbetween(value, 257, 0, 2));
+  const lastAnalysis = analysed < firstSeen ? firstSeen : analysed;
   // A scanner's flags are plain "malicious" (no phishing / malware label: it is a prober, not a host of content).
 
   const tags: string[] = tier === "tor" ? ["tor", "anonymizer"] : tier === "scanner" ? ["scanner"] : [];

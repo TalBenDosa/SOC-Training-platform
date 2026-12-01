@@ -8,6 +8,8 @@ import type { IOC, TelemetryEvent } from "@/lib/sim/types";
 import { buildMultiHostIntrusionScenario } from "@/lib/sim/scenario-packs/multiHostIntrusion";
 import { buildBackupFalsePositiveScenario } from "@/lib/sim/scenario-packs/backupFalsePositive";
 import { isConclusionRawKey } from "@/lib/scenarios/withheld";
+import { realOwnerOf } from "./ipOwners";
+import { urlReputation } from "./iocReputation";
 
 // What the scenario page actually ships to the browser (F-02 projection): no analyst
 // description, no MITRE mapping, no expected verdict. The drawer must still be right.
@@ -285,5 +287,77 @@ describe("what a value IS decides its reputation (PRO-101, PRO-102, PRO-103)", (
     expect(m.signer?.name).toBe("Microsoft Windows");
     expect(m.prevalence.label).toBe("very high");
     expect(m.detected).toBe(0);
+  });
+});
+
+describe("owners: published ranges and what the row states (lead's live check, 2026-12-01)", () => {
+  it("real provider addresses map to their real owner", () => {
+    const cases: [string, RegExp, string][] = [
+      ["34.72.140.19", /Google LLC \(Google Cloud\)/, "AS396982"], ["35.190.1.1", /Google/, "AS396982"], ["140.82.112.5", /GitHub/, "AS36459"],
+      ["20.60.40.4", /Microsoft/, "AS8075"], ["52.96.10.10", /Microsoft/, "AS8075"], ["40.100.1.1", /Microsoft/, "AS8075"],
+      ["3.5.140.2", /Amazon/, "AS16509"], ["13.33.4.5", /CloudFront/, "AS16509"], ["104.16.5.5", /Cloudflare/, "AS13335"],
+      ["172.67.1.1", /Cloudflare/, "AS13335"], ["151.101.1.69", /Fastly/, "AS54113"],
+    ];
+    for (const [ip, isp, asn] of cases) {
+      const i = ipIntel(ip);
+      expect(i.isp, ip).toMatch(isp);
+      expect(i.asn, ip).toBe(asn);
+      expect(i.country, ip).toBe("United States");
+      expect(i.usageType, ip).not.toMatch(/ISP/);
+    }
+  });
+
+  it("no real routable address gets a residential ISP by a seeded pick", () => {
+    for (let k = 0; k < 400; k++) {
+      const ip = `${11 + (k * 37) % 180}.${(k * 53) % 256}.${(k * 97) % 256}.${(k * 13) % 254 + 1}`;
+      if (/^(10|127|169\.254|172\.(1[6-9]|2\d|3[01])|192\.168|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\./.test(ip)) continue;
+      const i = ipIntel(ip);
+      const real = realOwnerOf(ip);
+      if (real) expect(i.isp, ip).toBe(real.isp);
+      else expect(i.isp, ip).toMatch(/^Unknown/);
+    }
+  });
+
+  it("the row's own network facts win: an Okta client in Kyivstar reads Kyivstar, Ukraine", () => {
+    const ev = { id: "o1", ts: "2026-11-09T10:00:00Z", source: "okta", event_type: "auth_success", src_ip: "198.51.100.145", raw: {
+      "okta.client.ipAddress": "198.51.100.145", "okta.client.geographicalContext.country": "Ukraine", "okta.securityContext.asNumber": "15895",
+      "okta.securityContext.asOrg": "kyivstar pjsc", "okta.securityContext.isp": "kyivstar", "okta.securityContext.domain": "kyivstar.net" } } as unknown as TelemetryEvent;
+    const i = ipIntel("198.51.100.145", { event: ev });
+    expect(i.country).toBe("Ukraine");
+    expect(i.asn).toBe("AS15895");
+    expect(i.isp).toBe("Kyivstar");
+    expect(i.usageType).toBe("Mobile ISP");
+    expect(i.hostname).toMatch(/\.kyivstar\.net$/);
+  });
+
+  it("a FortiGate row's srccountry decides the country of a documentation address", () => {
+    const ev = { id: "f1", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "net_connection", src_ip: "198.51.100.77", dst_ip: "10.1.1.1",
+      raw: { srcip: "198.51.100.77", srccountry: "Brazil" } } as unknown as TelemetryEvent;
+    expect(ipIntel("198.51.100.77", { event: ev }).country).toBe("Brazil");
+  });
+
+  it("last analysis is never before first seen, on any tier (CODE-105)", () => {
+    for (const tier of ["major", "benign", "quiet", "fresh-mal", "fresh-sus", "sus", "bad", "scanner", "tor"] as const) {
+      for (let k = 0; k < 300; k++) {
+        const r = urlReputation(k % 2 ? "ip" : "domain", `v${k}.example`, tier, { refDate: "2026-11-30", ageDays: k % 3 ? 4 : undefined });
+        expect(r.lastAnalysis >= r.firstSeen, `${tier} ${k}`).toBe(true);
+        expect(r.lastAnalysis <= "2026-11-30").toBe(true);
+      }
+    }
+  });
+
+  it("the story's role drives the labels: a beaconing C2 reads Malware C2 with report comments", () => {
+    const ev = { id: "c1", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "net_connection", severity: "high", expected_verdict: "tp",
+      incident_id: "inc:1", src_ip: "10.1.1.5", dst_ip: "203.0.113.66", description: "WS-12 beacons to its C2 every 60 seconds", raw: {} } as unknown as TelemetryEvent;
+    const t = buildIocTruth({ events: [ev] });
+    expect(t.entries[iocDigest("ip", "203.0.113.66")]?.r).toBe("c2");
+    const i = ipIntel("203.0.113.66", { truth: t, refDay: "2026-11-30" });
+    if (i.totalReports > 0) {
+      expect(i.categories).toContain("Malware C2");
+      expect(i.comments!.length).toBeGreaterThan(0);
+    }
+    expect(i.reputation!.firstSeen <= "2026-11-30").toBe(true);
+    const known = { ...ev, id: "c2", dst_ip: "203.0.113.67", description: "beacon to a known C2 on public blocklists" } as unknown as TelemetryEvent;
+    expect(ipIntel("203.0.113.67", { truth: buildIocTruth({ events: [known] }) }).reputation!.malicious).toBeGreaterThanOrEqual(8);
   });
 });

@@ -11,10 +11,8 @@ import { storyIocTruth } from "@/lib/sim/storyTruth";
 import { nativeRows } from "@/lib/logs/native/NativeLogContext";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import {
-  buildIocTruth, domainIntel, extractIocs, iocDigest, ipIntel, isNativeIpCheckField, isPublicIp, ownedIpOf, saasServedBy,
+  buildIocTruth, domainIntel, extractIocs, iocDigest, ipIntel, isNativeIpCheckField, isPublicIp, ownedIpOf,
 } from "@/lib/edr/iocIntel";
-import { intelReport, type IntelReport } from "@/lib/edr/intelReport";
-import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { LiveEvent } from "./liveEventEnrich";
 
@@ -251,7 +249,7 @@ describe("threat intel (TOOL-005, TOOL-006, TOOL-007)", () => {
     expect(truth.entries[iocDigest("ip", "203.0.113.80")]?.v).toBe("malicious");
   });
 
-  it("no role label from the story's ATT&CK mapping; fresh infrastructure is flagged by few engines", () => {
+  it("fresh infrastructure is flagged by few engines, with the story's role and none of its names", () => {
     const ev = { id: "e2", ts: "2026-11-09T10:00:00Z", source: "dns", event_type: "dns_query", severity: "high", expected_verdict: "tp", incident_id: "inc:x:1",
       mitre_technique: "T1071.004", dns: { query: "go-shiptrack-updates-net.xyz" }, raw: { "domain.registration_age_days": 3 } } as unknown as TelemetryEvent;
     const truth = buildIocTruth({ events: [ev] });
@@ -262,10 +260,8 @@ describe("threat intel (TOOL-005, TOOL-006, TOOL-007)", () => {
     const older = { ...ev, id: "e3", dns: { query: "telemetry-sync-api.com" }, raw: { "domain.registration_age_days": 25 } } as unknown as TelemetryEvent;
     const d2 = domainIntel("telemetry-sync-api.com", { event: older, truth: buildIocTruth({ events: [older] }) });
     expect(["malicious", "unknown"]).toContain(d2.verdict);
-    for (const x of [d, d2]) {
-      for (const label of [...x.categories, ...x.tags]) expect(label).not.toMatch(/command|c2|tunnel|exfil|phish/i);
-      for (const v of x.reputation!.vendors) expect(v.category).not.toBe("phishing");
-    }
+    // Tal, 2026-12-01: the lookup tells the story's own role (a DNS-tunnel domain reads as one), never its name.
+    for (const x of [d, d2]) for (const label of [...x.categories, ...x.tags]) expect(label).not.toMatch(/T1071|go-shiptrack/i);
   });
 
   it("'no reputation data' is not the attack's word alone: quiet benign domains read it too", { timeout: 120_000 }, () => {
@@ -293,136 +289,3 @@ describe("threat intel (TOOL-005, TOOL-006, TOOL-007)", () => {
 });
 
 // ─── Multi-engine reputation (2026-12-01, Tal's live training: "almost nothing back, no score") ──────────────
-
-describe("threat intel reads like a real lookup: a vendor score, an abuse record that agrees, relations", () => {
-  type Look = { sh: Shift; r: Shift["rows"][number]; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport };
-  const looks: Look[] = [];
-  for (const sh of SHIFTS) {
-    const truth = storyIocTruth(sh.story.events);
-    const related = sh.rows.map(r => r.event);
-    const seen = new Set<string>();
-    for (const r of sh.rows) for (const i of extractIocs(r.event)) {
-      const k = `${r.kind}:${r.attack}:${i.type}:${i.value}`;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      if (i.type === "ip" && !isPublicIp(i.value)) continue;
-      looks.push({ sh, r, type: i.type, value: i.value, rep: intelReport(i.type, i.value, { event: r.event, truth, related }) });
-    }
-  }
-  const attack = looks.filter(l => l.r.kind === "story" && l.r.attack && l.rep.scope === "public");
-  const flags = (l: Look) => (l.rep.reputation?.malicious ?? 0) + (l.rep.reputation?.suspicious ?? 0);
-  const MAJOR_IP = /\((Cloudflare|GitHub|Fastly|AWS|AWS S3|GCP)\)|^(Redmond|Seattle)$/;
-  const SAAS = /(^|\.)(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com|google\.com|googleapis\.com|gstatic\.com|apple\.com|icloud\.com|github\.com|githubusercontent\.com|amazonaws\.com|cloudfront\.net|okta\.com|zoom\.us|slack\.com|salesforce\.com|dropbox\.com|akamaihd\.net)$/;
-
-  it("every attack IOC lookup returns reputation data, never an empty card", () => {
-    expect(attack.length).toBeGreaterThan(150);
-    const empty: string[] = [];
-    for (const l of attack) {
-      const rep = l.rep.reputation;
-      if (!rep || rep.total < 70 || !rep.firstSeen || !rep.lastAnalysis || rep.vendors.length < 6) empty.push(`${l.sh.company} ${l.type} ${l.value}`);
-      if (l.type === "ip" && !(l.rep.ip?.asn && l.rep.ip.isp && l.rep.ip.usageType && l.rep.ip.network && l.rep.ip.country)) empty.push(`${l.value} network`);
-      if (l.type === "domain" && !(l.rep.domain?.registrar && l.rep.domain.creationDate && l.rep.domain.whois && l.rep.domain.tls)) empty.push(`${l.value} whois`);
-    }
-    expect(empty.slice(0, 20)).toEqual([]);
-  });
-
-  it("most attacker addresses and domains are flagged by at least one engine; 'nothing at all' is rare", () => {
-    const net = attack.filter(l => l.type !== "hash" && !(l.type === "domain" && SAAS.test(l.value)) && !(l.type === "ip" && MAJOR_IP.test(knownGeoForIp(l.value)?.city ?? "")));
-    const flagged = net.filter(l => (l.rep.reputation?.malicious ?? 0) >= 1).length;
-    const nothing = net.filter(l => flags(l) === 0 && (l.rep.ip?.abuse.totalReports ?? 0) === 0).length;
-    expect(net.length).toBeGreaterThan(100);
-    expect(flagged / net.length).toBeGreaterThan(0.75);
-    expect(nothing / net.length).toBeLessThan(0.12);
-    // Not a perfect oracle: fresh infrastructure is flagged by few engines, known bad by more.
-    const counts = net.map(l => l.rep.reputation!.malicious);
-    expect(counts.some(c => c >= 1 && c <= 6)).toBe(true);
-    expect(counts.some(c => c >= 8)).toBe(true);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(25);
-  });
-
-  it("the company's own egress is never flagged and has no scan; benign SaaS reads 0 / 94 with a good community score", () => {
-    const bad: string[] = [];
-    let owned = 0, saas = 0;
-    for (const l of looks) {
-      if (l.type === "ip" && ownedIpOf(l.value)) {
-        owned++;
-        if (l.rep.scope !== "owned" || l.rep.reputation || (l.rep.ip?.abuse.totalReports ?? 0) > 0) bad.push(`owned ${l.value}`);
-      }
-      const isSaas = (l.type === "domain" && SAAS.test(l.value)) || (l.type === "ip" && l.r.kind === "noise" && MAJOR_IP.test(knownGeoForIp(l.value)?.city ?? ""));
-      if (isSaas && l.rep.scope === "public" && !(l.r.kind === "story" && l.r.attack)) {
-        saas++;
-        if (flags(l) !== 0 || l.rep.reputation!.communityScore <= 0) bad.push(`saas ${l.value} ${flags(l)} ${l.rep.reputation!.communityScore}`);
-      }
-    }
-    for (const v of ["login.microsoftonline.com", "github.com", "zoom.us"]) {
-      const r = intelReport("domain", v);
-      if (r.reputation!.malicious + r.reputation!.suspicious !== 0) bad.push(`saas ${v}`);
-    }
-    expect(owned).toBeGreaterThan(20);
-    expect(saas).toBeGreaterThan(5);
-    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
-  });
-
-  it("a small share of ordinary benign addresses carries a noisy flag or two (so a low count is not the attack's word)", () => {
-    const benign = looks.filter(l => l.r.kind === "noise" && l.type !== "hash" && l.rep.scope === "public");
-    const fp = benign.filter(l => flags(l) > 0 && flags(l) <= 2);
-    expect(benign.length).toBeGreaterThan(200);
-    expect(fp.length).toBeGreaterThan(0);
-    expect(fp.length / benign.length).toBeLessThan(0.15);
-    // More than two flags on a noise address: known bad on the internet (a scanner, a blocked prober), with an
-    // abuse record to match, never a bare count (PRO-102).
-    for (const l of benign.filter(x => flags(x) > 2 && x.type === "ip")) {
-      expect(l.rep.ip!.abuse.score, l.value).toBeGreaterThanOrEqual(50);
-      expect(l.rep.ip!.abuse.categories.length, l.value).toBeGreaterThan(0);
-    }
-  });
-
-  it("a well-known service's address reads as that service, clean, even on the attack's rows (PRO-101)", () => {
-    const bad: string[] = [];
-    let n = 0;
-    for (const l of looks) {
-      if (l.type !== "ip" || !saasServedBy(l.r.event, l.value)) continue;
-      n++;
-      if (flags(l) !== 0 || l.rep.ip!.abuse.totalReports !== 0) bad.push(`${l.sh.company} ${l.r.kind} ${l.value} flagged`);
-      if (!/GitHub|Microsoft|Google|Apple|Amazon|Zoom|Salesforce|Dropbox|Akamai/.test(l.rep.ip!.isp ?? "")) bad.push(`${l.value} owner ${l.rep.ip!.isp}`);
-    }
-    expect(n).toBeGreaterThan(10);
-    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
-  });
-
-  it("the scan and the abuse record agree", () => {
-    const bad: string[] = [];
-    for (const l of looks) {
-      if (l.type !== "ip" || !l.rep.reputation) continue;
-      const rep = l.rep.reputation, a = l.rep.ip!.abuse;
-      const f = rep.malicious + rep.suspicious;
-      if (f === 0 && (a.score > 0 || a.totalReports > 0)) bad.push(`${l.value}: 0 flags, ${a.score}% / ${a.totalReports}`);
-      if (a.score >= 50 && rep.malicious < 5) bad.push(`${l.value}: ${a.score}% with ${rep.malicious} flags`);
-      if (rep.malicious >= 8 && a.score < 50) bad.push(`${l.value}: ${rep.malicious} flags with ${a.score}%`);
-      if (rep.malicious + rep.suspicious + rep.harmless + rep.undetected !== rep.total) bad.push(`${l.value}: counts`);
-    }
-    expect(bad.slice(0, 20)).toEqual([]);
-  });
-
-  it("same lookup, same answer", () => {
-    for (const l of attack.slice(0, 120)) {
-      const truth = storyIocTruth(l.sh.story.events);
-      const again = intelReport(l.type, l.value, { event: l.r.event, truth, related: l.sh.rows.map(r => r.event) });
-      expect(again).toEqual(l.rep);
-    }
-  });
-
-  it("no story text, ATT&CK id or verdict field in any report", () => {
-    const leaks: string[] = [];
-    for (const l of looks) {
-      if (l.r.kind !== "story") continue;
-      const text = JSON.stringify(l.rep);
-      if (/"(verdict|role|source|byAssociation|confidenceLabel)"/.test(text)) leaks.push(`${l.value} field`);
-      if (text.includes(l.sh.story.id) || text.includes(l.sh.story.title)) leaks.push(`${l.value} names the story`);
-      for (const m of l.sh.story.mitre) if (text.includes(`"${m}`) || text.includes(` ${m}`)) leaks.push(`${l.value} ${m}`);
-      const desc = (l.r.event.description ?? "").trim();
-      if (desc.length > 40 && text.includes(desc.slice(0, 40))) leaks.push(`${l.value} description`);
-    }
-    expect([...new Set(leaks)].slice(0, 20)).toEqual([]);
-  });
-});

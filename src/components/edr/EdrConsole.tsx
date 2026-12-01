@@ -18,7 +18,8 @@ import {
   XCircle, Clock, Network, FileWarning, Fingerprint, MonitorX, Terminal, AlertTriangle,
 } from "lucide-react";
 import { buildProcessTree, incidentScore, type EdrInvestigation, type EdrProcess } from "@/lib/edr/investigations";
-import { hashIntel, hashVerdictLabel } from "@/lib/edr/iocIntel";
+import { hashIntel } from "@/lib/edr/iocIntel";
+import { hashScanLine, type IntelReport } from "@/lib/edr/intelReport";
 import { CONTAIN_CHOICE, gradeEdrDecision } from "@/lib/edr/grade";
 import { runRtrCommand } from "@/lib/edr/rtr";
 import { processModules } from "@/lib/edr/modules";
@@ -348,6 +349,21 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
    * grade says why instead of leaving a dead button.
    */
   const [decideErr, setDecideErr] = useState<string | null>(null);
+  /** CODE-104: a live case's hash lookup goes through the shift's intel route (the drawer's own answer). */
+  async function lookUpHashOnServer(pid: number, sha: string, d: NonNullable<EdrInvestigation["decide"]>) {
+    const fail = () => setHashResult(m => ({ ...m, [pid]: { label: "Lookup failed. Try again.", bad: false } }));
+    try {
+      let token: string | null = null;
+      if (d.shift === "guest") { token = await requestShiftToken(); if (!token) { fail(); return; } }
+      const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/intel`, {
+        method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "x-shift-token": token } : {}) },
+        body: JSON.stringify({ type: "hash", value: sha, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}) }),
+      });
+      if (!res.ok) { fail(); return; }
+      const r = (await res.json() as { report: IntelReport | null }).report;
+      setHashResult(m => ({ ...m, [pid]: r ? { label: hashScanLine(r), bad: (r.reputation?.malicious ?? 0) >= 3 } : { label: "No record for this hash.", bad: false } }));
+    } catch { fail(); }
+  }
   async function decideOnServer(choice: number, d: NonNullable<EdrInvestigation["decide"]>) {
     setDecideErr(null);
     try {
@@ -618,15 +634,14 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                         </div>
                         <div className="mt-2 flex items-center gap-2">
                           <Button variant="outline" size="sm" onClick={() => {
-                            // The same resolver as the threat-intel drawer: a real sample
-                            // in hashDatabase first, then the scenario's IOC truth table,
-                            // then the process's own signals (unsigned + flagged by this
-                            // incident => malicious — E-05, never a reassuring "unknown"
-                            // for a binary the console itself flagged). One hash, one
-                            // verdict, on every surface.
+                            const pid = sel.pid, sha = sel.sha256!;
+                            // CODE-104: the live dashboard case asks the shift's intel route, the same report the
+                            // drawer shows; elsewhere the case's own truth table answers. Counts, never a verdict word.
+                            if (caseInv.decide) { void lookUpHashOnServer(pid, sha, caseInv.decide); return; }
                             const flagged = sel.verdict === "malicious" || sel.verdict === "suspicious" || !!detByPid.get(sel.pid)?.length;
-                            const intel = hashIntel(sel.sha256!, { truth: inv.iocTruth, process: { signed: sel.signed, flagged } });
-                            setHashResult(r => ({ ...r, [sel.pid]: { label: hashVerdictLabel(intel), bad: intel.verdict === "malicious" || intel.verdict === "suspicious" } }));
+                            const h = hashIntel(sha, { truth: inv.iocTruth, process: { signed: sel.signed, flagged } });
+                            const r = { reputation: h.reputation, file: { signer: h.signer, prevalence: h.prevalence } };
+                            setHashResult(m => ({ ...m, [pid]: { label: hashScanLine(r), bad: h.reputation.malicious >= 3 } }));
                           }}><FileSearch className="mr-1.5 h-3.5 w-3.5" /> Look up hash</Button>
                           <span role="status">
                             {hashResult[sel.pid] && (

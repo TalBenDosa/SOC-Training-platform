@@ -9,12 +9,13 @@
  * (scenario log, team consoles) build it in the browser from their truth table and the one event at hand.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { serviceAddressesOf, statedNetFacts } from "./ipOwners";
 import {
   bestEventFor, domainIntel, extractIocs, hashIntel, ipIntel, isPublicIp, normalizeIoc,
   type EngineResult, type IocTruth, type IocType, type Reputation,
 } from "./iocIntel";
 
-export interface IntelResolution { value: string; date: string; via: "your logs" | "reverse DNS" }
+export interface IntelResolution { value: string; date: string; via: "your logs" | "reverse DNS" | "passive DNS" }
 export interface IntelFile { sha256: string; name?: string; relation: "communicating" | "downloaded" | "contacted" }
 export interface IntelRelations {
   /** IP: host names seen on it. Domain: addresses it resolved to. */
@@ -34,7 +35,7 @@ export interface IntelReport {
   reputation?: Reputation;
   ip?: {
     country?: string; asn?: string; isp?: string; usageType?: string; network?: string; hostname?: string;
-    abuse: { score: number; totalReports: number; distinctReporters?: number; lastReported?: string; categories: string[] };
+    abuse: { score: number; totalReports: number; distinctReporters?: number; lastReported?: string; categories: string[]; comments: { date: string; text: string }[] };
   };
   domain?: {
     registrar?: string; creationDate?: string; ageDays: number;
@@ -50,7 +51,6 @@ export interface IntelReport {
   relations: IntelRelations;
 }
 
-const CLIENT_APP = /^(chrome|msedge|firefox|iexplore|outlook|teams|ms-teams|onedrive|slack|zoom|winword|excel|powerpnt|acrord32|svchost|explorer|lsass|system)\.exe$/i;
 const day = (ts: string | undefined, shift: number) => {
   const ms = Date.parse(ts ?? "");
   return Number.isFinite(ms) ? new Date(ms + shift).toISOString().slice(0, 10) : "";
@@ -113,7 +113,8 @@ export function iocRelations(type: IocType, value: string, events: TelemetryEven
     }
     // Files: the process that made the connection (communicating), the file the request brought (downloaded).
     const proc = normalizeIoc("hash", e.process?.hash?.sha256 ?? "");
-    if (/^[a-f0-9]{64}$/.test(proc) && !CLIENT_APP.test(e.process?.name ?? "")) files.set(proc, { sha256: proc, name: e.process?.name, relation: "communicating" });
+    // Every process the rows show reaching it, browser or payload alike (the relation is not the attack's alone).
+    if (/^[a-f0-9]{64}$/.test(proc)) files.set(proc, { sha256: proc, name: e.process?.name, relation: "communicating" });
     const f = normalizeIoc("hash", e.file?.sha256 ?? "");
     if (/^[a-f0-9]{64}$/.test(f) && (e.network?.url || e.event_type === "http_request" || /download/i.test(e.event_type ?? ""))) {
       files.set(f, { sha256: f, name: e.file?.name ?? e.file?.path?.split(/[\\/]/).pop(), relation: "downloaded" });
@@ -129,11 +130,16 @@ export function iocRelations(type: IocType, value: string, events: TelemetryEven
 /** The report for one lookup. `related`: the rows the relations are read from (default: the event at hand). */
 export function intelReport(
   type: IocType, value: string,
-  opts: { event?: TelemetryEvent; truth?: IocTruth | null; related?: TelemetryEvent[]; shiftOf?: (e: TelemetryEvent) => number } = {},
+  opts: { event?: TelemetryEvent; truth?: IocTruth | null; related?: TelemetryEvent[]; shiftOf?: (e: TelemetryEvent) => number; refDay?: string } = {},
 ): IntelReport {
   const related = opts.related ?? (opts.event ? [opts.event] : []);
-  // Without a row at hand (the solo route), read the value against the row that says most about it.
-  const base = { event: opts.event ?? bestEventFor(type, value, related), truth: opts.truth ?? null };
+  // Without a row at hand (the solo route), read the value against the row that says most about it, and agree
+  // with what the rows carrying an address state about its country and network.
+  const n = normalizeIoc(type, value);
+  const base = {
+    event: opts.event ?? bestEventFor(type, value, related), truth: opts.truth ?? null, refDay: opts.refDay,
+    ...(type === "ip" ? { stated: statedNetFacts(n, related) } : {}),
+  };
   if (type === "hash") {
     const h = hashIntel(value, base);
     return {
@@ -153,7 +159,7 @@ export function intelReport(
     return {
       type, value: i.ip, scope: i.verdict === "internal" ? "internal" : i.owned ? "owned" : "public", reputation: i.reputation,
       ip: { country: i.country, asn: i.asn, isp: i.isp, usageType: i.usageType, network: i.network, hostname: i.hostname,
-        abuse: { score: i.confidence, totalReports: i.totalReports, distinctReporters: i.distinctReporters, lastReported: i.lastReported, categories: i.categories } },
+        abuse: { score: i.confidence, totalReports: i.totalReports, distinctReporters: i.distinctReporters, lastReported: i.lastReported, categories: i.categories, comments: i.comments ?? [] } },
       relations,
     };
   }
@@ -162,7 +168,14 @@ export function intelReport(
     type, value: d.domain, lookedUp: d.lookedUp,
     scope: d.owned ? "owned" : d.verdict === "internal" ? "internal" : "public", reputation: d.reputation,
     domain: { registrar: d.registrar, creationDate: d.creationDate, ageDays: d.ageDays, whois: d.whois, tls: d.tls, categories: d.categories, tags: d.tags },
-    relations: iocRelations("domain", d.domain, related, opts.shiftOf),
+    relations: (() => {
+      const rel = iocRelations("domain", d.domain, related, opts.shiftOf);
+      // A well-known service resolves into its owner's published range, as a passive-DNS service shows it.
+      if (!rel.resolutions.length && d.reputation) {
+        for (const ip of serviceAddressesOf(d.domain)) rel.resolutions.push({ value: ip, date: d.reputation.lastAnalysis, via: "passive DNS" });
+      }
+      return rel;
+    })(),
   };
 }
 
@@ -171,4 +184,23 @@ export function valueInRows(type: IocType, value: string, events: TelemetryEvent
   const n = normalizeIoc(type, value);
   if (!n) return false;
   return events.some(e => extractIocs(e).some(i => i.type === type && i.value === n) || JSON.stringify(e).toLowerCase().includes(n.toLowerCase()));
+}
+
+/** The day (YYYY-MM-DD) of the first row carrying the value: the analyst's frame for every date of its lookup (CODE-101). */
+export function firstSeenDay(type: IocType, value: string, events: TelemetryEvent[]): string | undefined {
+  const n = normalizeIoc(type, value);
+  const days = events.filter(e => extractIocs(e).some(i => i.type === type && i.value === n) || JSON.stringify(e).toLowerCase().includes(n.toLowerCase()))
+    .map(e => (e.ts ?? "").slice(0, 10)).filter(Boolean).sort();
+  return days[0];
+}
+
+/** One line for a compact surface (the EDR console's "Look up hash"): counts and facts, no verdict word (CODE-104). */
+export function hashScanLine(r: { reputation?: Reputation; file?: { signer?: { name: string; status: string }; prevalence: { label: string } } }): string {
+  const rep = r.reputation;
+  const parts = [rep ? `${rep.malicious} / ${rep.total} engines flag it malicious${rep.suspicious ? `, ${rep.suspicious} suspicious` : ""}` : "No scan"];
+  const lab = rep?.vendors.find(v => v.result)?.result;
+  if (lab) parts.push(lab);
+  if (r.file?.signer) parts.push(r.file.signer.status === "Valid" ? `signed ${r.file.signer.name}` : r.file.signer.status === "Not signed" ? "not signed" : `${r.file.signer.name} (${r.file.signer.status.toLowerCase()})`);
+  if (r.file) parts.push(`prevalence ${r.file.prevalence.label}`);
+  return parts.join(" · ");
 }

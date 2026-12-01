@@ -18,7 +18,7 @@ import { useEffect, useContext, useRef, useState } from "react";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import { createPortal } from "react-dom";
 import { IocTruthContext } from "./iocTruthContext";
-import { IntelReportContext, intelReportKey } from "./intelReportContext";
+import { IntelReportContext, IntelServedContext, intelReportKey } from "./intelReportContext";
 import { motion } from "framer-motion";
 import { Shield, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -183,6 +183,13 @@ function IpFacts({ r }: { r: IntelReport }) {
             : "No abuse reports on record"}
         </p>
         {a.lastReported && <Row k="Last reported">{a.lastReported}</Row>}
+        {a.comments.length > 0 && (
+          <div className="space-y-1 pt-1">
+            {a.comments.map(c => (
+              <p key={c.date + c.text} className="text-[10px] text-slate-300"><span className="font-mono text-slate-500">{c.date}</span> {c.text}</p>
+            ))}
+          </div>
+        )}
         {a.categories.length > 0 && <Pills items={a.categories} warn={a.score >= 25} />}
       </Section>
       <Section title="Network">
@@ -256,7 +263,7 @@ function Relations({ r }: { r: IntelReport }) {
           {rel.resolutions.length ? rel.resolutions.map(x => (
             <div key={x.value} className="flex justify-between gap-3 text-[10px]">
               <span className="font-mono text-slate-200 break-all">{x.value}</span>
-              <span className="shrink-0 text-slate-500">{x.date}{x.via === "reverse DNS" ? " · PTR" : ""}</span>
+              <span className="shrink-0 text-slate-500">{x.date}{x.via === "reverse DNS" ? " · PTR" : x.via === "passive DNS" ? " · pDNS" : ""}</span>
             </div>
           )) : <p className="text-[10px] text-slate-500">No resolutions recorded in your logs.</p>}
         </div>
@@ -367,9 +374,15 @@ export function ThreatIntelDrawer({ query, onClose, truth }: {
   // The solo dashboard: the server's report for this value. A team room provides the server-built truth
   // through context (its feed has no answer key); a scenario passes its own on the query.
   const served = useContext(IntelReportContext);
+  // The solo dashboard answers only from the server: a failed lookup says so, it is never rebuilt here without
+  // the case's truth (CODE-102: attack values then read clean).
+  const serverOnly = useContext(IntelServedContext);
+  const [retrying, setRetrying] = useState(false);
   const ctxTruth = useContext(IocTruthContext);
-  const report = served?.[intelReportKey(query.type, normalizeIoc(query.type, query.value))]
-    ?? intelReport(query.type, query.value, { event: query.event, truth: query.truth ?? truth ?? ctxTruth ?? null });
+  const key = intelReportKey(query.type, normalizeIoc(query.type, query.value));
+  const servedReport = served?.[key];
+  const report = servedReport ?? (serverOnly ? null
+    : intelReport(query.type, query.value, { event: query.event, truth: query.truth ?? truth ?? ctxTruth ?? null }));
 
   if (!mounted) return null;
   return createPortal(
@@ -387,7 +400,24 @@ export function ThreatIntelDrawer({ query, onClose, truth }: {
         transition={{ type: "spring", damping: 28, stiffness: 260 }}
         className="fixed right-0 top-0 h-screen w-full sm:w-[460px] bg-bg-elevated border-l border-border/80 z-[70] shadow-2xl"
       >
-        <IntelPanel r={report} onClose={onClose} />
+        {report ? <IntelPanel r={report} onClose={onClose} /> : (
+          <div className="flex flex-col h-full">
+            <div className="flex items-center justify-between border-b border-border/60 px-5 py-4 shrink-0">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Threat Intelligence</span>
+              <button onClick={onClose} aria-label="Close threat intelligence" className="text-slate-400 hover:text-white transition rounded p-0.5"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="p-5 space-y-3" role="alert">
+              <p className="font-mono text-sm text-slate-200 break-all">{query.value}</p>
+              <p className="text-[12px] text-slate-300">{servedReport === null ? "No record for this value in the lookup service." : "Lookup failed. The intelligence service did not answer."}</p>
+              {servedReport !== null && serverOnly && (
+                <button type="button" disabled={retrying} onClick={() => { setRetrying(true); void serverOnly.retry({ type: query.type, value: query.value }).catch(() => {}).finally(() => setRetrying(false)); }}
+                  className="rounded border border-border/60 bg-black/30 px-3 py-1 text-[11px] font-semibold text-slate-200 hover:bg-black/50 disabled:opacity-50">
+                  {retrying ? "Retrying..." : "Retry"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </motion.div>
     </>,
     document.body,

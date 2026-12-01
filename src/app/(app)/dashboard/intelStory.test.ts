@@ -1,0 +1,182 @@
+// Threat intel over the solo engine's own shifts (feedShift.testkit: five companies, three levels, seeds 1-3), read
+// the way the intel route reads it: the wire rows the browser holds (CODE-106), every date anchored to the day
+// the value first reached the feed (CODE-101), the story's own truth deciding the numbers and the role-driven
+// labels (Tal, 2026-12-01: "alignment between the story of the scenario and the malicious addresses and how they
+// are shown in the lookup"), the owner of an address from published ranges or from what the rows state.
+import { describe, expect, it } from "vitest";
+import { playShift, COMPANIES, DIFFICULTIES, type Shift } from "./feedShift.testkit";
+import { storyIocTruth } from "@/lib/sim/storyTruth";
+import { toWire } from "@/lib/dashboard/feedWire";
+import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
+import { extractIocs, iocDigest, isPublicIp, ownedIpOf, saasServedBy, type IocRole, type IocTruth } from "@/lib/edr/iocIntel";
+import { firstSeenDay, intelReport, type IntelReport } from "@/lib/edr/intelReport";
+import { isDocumentationIp, realOwnerOf, statedNetFacts } from "@/lib/edr/ipOwners";
+import type { TelemetryEvent } from "@/lib/sim/types";
+
+interface Look { sh: Shift; story: boolean; attack: boolean; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport; refDay: string; role?: IocRole; rows: TelemetryEvent[] }
+const LOOKS: Look[] = [];
+const WIRE = new Map<Shift, TelemetryEvent[]>();
+for (const c of COMPANIES) for (const d of DIFFICULTIES) for (const seed of [1, 2, 3]) {
+  const sh = playShift(c, d, seed);
+  const truth: IocTruth | null = storyIocTruth(sh.story.events);
+  const wire = sh.rows.map((r, i) => toWire({ key: `k${i}`, event: r.event } as unknown as TimelineRow, c, 0) as unknown as TelemetryEvent);
+  WIRE.set(sh, wire);
+  const seen = new Set<string>();
+  sh.rows.forEach((r, i) => {
+    for (const ioc of extractIocs(r.event)) {
+      const k = `${ioc.type}:${ioc.value}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (ioc.type === "ip" && !isPublicIp(ioc.value)) continue;
+      const refDay = firstSeenDay(ioc.type, ioc.value, wire) ?? (r.event.ts ?? "").slice(0, 10);
+      const rep = intelReport(ioc.type, ioc.value, { truth, related: wire, refDay });
+      const carrying = wire.filter(w => extractIocs(w).some(x => x.type === ioc.type && x.value === ioc.value));
+      LOOKS.push({ sh, story: r.kind === "story", attack: r.kind === "story" && r.attack, type: ioc.type, value: ioc.value, rep, refDay,
+        role: truth?.entries[iocDigest(ioc.type, ioc.value)]?.r, rows: carrying.length ? carrying : [wire[i]] });
+    }
+  });
+}
+const flags = (l: Look) => (l.rep.reputation?.malicious ?? 0) + (l.rep.reputation?.suspicious ?? 0);
+const pub = (l: Look) => l.rep.scope === "public";
+
+describe("dates live in the analyst's frame (CODE-101, CODE-105)", () => {
+  it("every date is on or before the day the value reached the feed, and attack and noise share one frame", () => {
+    const bad: string[] = [];
+    const lag = { attack: [] as number[], noise: [] as number[] };
+    for (const l of LOOKS) {
+      const rep = l.rep.reputation;
+      if (!rep) continue;
+      for (const [k, v] of [["firstSeen", rep.firstSeen], ["lastAnalysis", rep.lastAnalysis], ["lastReported", l.rep.ip?.abuse.lastReported],
+        ["created", l.rep.domain?.creationDate], ["tlsFrom", l.rep.domain?.tls?.validFrom]] as const) {
+        if (v && v > l.refDay) bad.push(`${l.value} ${k} ${v} after ${l.refDay}`);
+      }
+      if (rep.lastAnalysis < rep.firstSeen) bad.push(`${l.value} analysed ${rep.lastAnalysis} before first seen ${rep.firstSeen}`);
+      const d = (Date.parse(l.refDay) - Date.parse(rep.lastAnalysis)) / 86_400_000;
+      (l.attack ? lag.attack : lag.noise).push(d);
+    }
+    expect(bad.slice(0, 20)).toEqual([]);
+    // The month of "last analysis" never marks the attack: both within weeks of the shift day.
+    expect(Math.max(...lag.attack, ...lag.noise)).toBeLessThanOrEqual(31);
+  });
+});
+
+describe("who owns an address: published ranges, then what the rows state (lead's live check)", () => {
+  it("a real routable address gets its published owner or 'unknown', never a seeded residential ISP", () => {
+    const bad: string[] = [];
+    for (const l of LOOKS) {
+      if (l.type !== "ip" || !pub(l) || isDocumentationIp(l.value)) continue;
+      const real = realOwnerOf(l.value);
+      const isp = l.rep.ip?.isp ?? "";
+      if (real && !saasServedBy(l.rows[0], l.value) && isp !== real.isp) bad.push(`${l.value} ${isp} vs ${real.isp}`);
+      if (!real && !/^Unknown/.test(isp) && !statedNetFacts(l.value, l.rows).isp && !statedNetFacts(l.value, l.rows).asOrg) bad.push(`${l.value} guessed ${isp}`);
+    }
+    expect(bad.slice(0, 20)).toEqual([]);
+  });
+
+  it("an address whose released row states a country or network reads the same in the lookup", () => {
+    const bad: string[] = [];
+    let checked = 0;
+    for (const l of LOOKS) {
+      if (l.type !== "ip" || !pub(l)) continue;
+      const per = l.rows.map(r => statedNetFacts(l.value, [r]));
+      const countries = new Set(per.map(f => f.country).filter(Boolean));
+      const nets = new Set(per.flatMap(f => [f.isp, f.asOrg]).map(x => x?.toLowerCase()).filter(Boolean));
+      if (!countries.size && !nets.size) continue;
+      checked++;
+      if (countries.size && !countries.has(l.rep.ip!.country)) bad.push(`${l.sh.company} ${l.value}: ${l.rep.ip!.country} vs rows ${[...countries].join("/")}`);
+      const owned = realOwnerOf(l.value) || saasServedBy(l.rows[0], l.value);
+      if (nets.size && !owned && !nets.has((l.rep.ip!.isp ?? "").toLowerCase())) bad.push(`${l.sh.company} ${l.value}: ${l.rep.ip!.isp} vs rows ${[...nets].join("/")}`);
+    }
+    expect(checked).toBeGreaterThan(50);
+    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
+  });
+});
+
+describe("the lookup tells the story's own story (Tal, 2026-12-01)", () => {
+  const atk = LOOKS.filter(l => l.attack && pub(l) && l.type !== "hash" && l.role);
+  const VENDOR_WORD: Partial<Record<IocRole, RegExp>> = { delivery: /phishing|malicious|malware/, c2: /malicious|malware/, exfil: /malicious|malware/ };
+  const ABUSE: Partial<Record<IocRole, string>> = { c2: "Malware C2", exfil: "Data Exfiltration", delivery: "Phishing", scan: "Port Scan", signin: "Hacking", blocked: "Brute-Force", "web-attack": "Web App Attack" };
+
+  it("an attacker IOC's labels match its role in the story", () => {
+    expect(atk.length).toBeGreaterThan(60);
+    const bad: string[] = [];
+    for (const l of atk) {
+      const rep = l.rep.reputation!;
+      const re = VENDOR_WORD[l.role!];
+      for (const v of rep.vendors.filter(x => x.category !== "clean" && x.category !== "unrated" && x.category !== "suspicious")) if (re && !re.test(v.category)) bad.push(`${l.value} ${l.role} labelled ${v.category}`);
+      if (l.role !== "delivery") for (const v of rep.vendors) if (v.category === "phishing") bad.push(`${l.value} ${l.role} labelled phishing`);
+      const want = ABUSE[l.role!];
+      if (l.type === "ip" && want && l.rep.ip!.abuse.totalReports > 0 && !l.rep.ip!.abuse.categories.includes(want)) bad.push(`${l.value} ${l.role}: ${l.rep.ip!.abuse.categories}`);
+      if (l.type === "ip" && l.rep.ip!.abuse.totalReports > 0 && !l.rep.ip!.abuse.comments.length) bad.push(`${l.value}: reports without comments`);
+    }
+    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
+  });
+
+  it("fresh attacker domains are young, with a recent certificate and a first sighting days before the attack", () => {
+    const bad: string[] = [];
+    for (const l of atk.filter(x => x.type === "domain" && x.rep.reputation!.malicious < 8)) {
+      const d = l.rep.domain!;
+      if (d.ageDays > 120) bad.push(`${l.value} ${d.ageDays} days old`);
+      const lag = (Date.parse(l.refDay) - Date.parse(l.rep.reputation!.firstSeen)) / 86_400_000;
+      if (lag < 0 || lag > 30) bad.push(`${l.value} first seen ${lag} days before`);
+      if (d.tls && d.tls.validFrom < d.creationDate!) bad.push(`${l.value} certificate before the domain`);
+    }
+    expect(bad.slice(0, 20)).toEqual([]);
+  });
+
+  it("relations connect the story's own IOCs both ways, and lookups of one story agree", () => {
+    const bad: string[] = [];
+    let links = 0;
+    for (const l of LOOKS.filter(x => x.story && x.type === "domain")) {
+      for (const r of l.rep.relations.resolutions) {
+        const ipLook = LOOKS.find(x => x.sh === l.sh && x.type === "ip" && x.value === r.value);
+        if (!ipLook) continue;
+        links++;
+        if (!ipLook.rep.relations.resolutions.some(x => x.value === l.value)) bad.push(`${l.value} -> ${r.value} not reciprocal`);
+      }
+    }
+    expect(links).toBeGreaterThan(10);
+    expect(bad.slice(0, 20)).toEqual([]);
+  });
+
+  it("legitimate services the attack used stay clean, with their owner", () => {
+    const bad: string[] = [];
+    for (const l of LOOKS.filter(x => x.attack && x.type === "ip" && pub(x))) {
+      if (!l.rows.some(r => saasServedBy(r, l.value))) continue;
+      if (flags(l) !== 0) bad.push(`${l.value} ${flags(l)} flags`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("no story id, title, ATT&CK id, authored text or verdict field in any report", () => {
+    const leaks: string[] = [];
+    for (const l of LOOKS.filter(x => x.story)) {
+      const text = JSON.stringify(l.rep);
+      if (/"(verdict|role|source|byAssociation|confidenceLabel)"/.test(text)) leaks.push(`${l.value} field`);
+      if (text.includes(l.sh.story.id) || text.includes(l.sh.story.title)) leaks.push(`${l.value} names the story`);
+      for (const m of l.sh.story.mitre) if (text.includes(`"${m}`) || text.includes(` ${m}`)) leaks.push(`${l.value} ${m}`);
+      for (const e of l.sh.story.events) {
+        const desc = (e.description ?? "").trim();
+        if (desc.length > 40 && text.includes(desc.slice(0, 40))) leaks.push(`${l.value} description`);
+      }
+    }
+    expect([...new Set(leaks)].slice(0, 20)).toEqual([]);
+  });
+});
+
+describe("relations are not the attack's alone (CODE-103)", () => {
+  it("passive DNS shows up on noise and attack values at comparable rates", () => {
+    const share = (xs: Look[]) => xs.filter(l => l.rep.relations.resolutions.length > 0).length / Math.max(1, xs.length);
+    for (const t of ["ip", "domain"] as const) {
+      const noise = LOOKS.filter(l => !l.story && l.type === t && pub(l));
+      const attack = LOOKS.filter(l => l.attack && l.type === t && pub(l));
+      expect(Math.abs(share(noise) - share(attack)), t).toBeLessThan(0.45);
+    }
+  });
+});
+
+describe("the lookup still answers from the wire only (CODE-106)", () => {
+  it("own egress never scanned", () => {
+    for (const l of LOOKS) if (l.type === "ip" && ownedIpOf(l.value)) expect(l.rep.reputation).toBeUndefined();
+  });
+});

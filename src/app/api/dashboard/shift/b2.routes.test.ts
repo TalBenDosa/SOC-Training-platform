@@ -603,13 +603,15 @@ describe("threat-intel lookup (2026-12-01): a report without a verdict, only for
   it("a value from a released row gets a report with a scan and relations; one not yet in the feed gets nothing", async () => {
     shift = newShift("malicious-macro", "medcore");
     const t = tl();
-    const row = t.rows.find(r => r.story === 0 && r.attack && extractIocs(r.event).some(i => i.type === "ip" || i.type === "domain"));
+    // An attack value no earlier row carries (CODE-110: the "not yet" case is asserted, never skipped).
+    const firstAt = (v: string) => Math.min(...t.rows.filter(r => JSON.stringify(r.event).toLowerCase().includes(v)).map(r => r.releaseAt));
+    const row = t.rows.find(r => r.story === 0 && r.attack && extractIocs(r.event).some(i => (i.type === "ip" || i.type === "domain") && firstAt(i.value) === r.releaseAt));
     expect(row).toBeTruthy();
-    const ioc = extractIocs(row!.event).find(i => i.type === "ip" || i.type === "domain")!;
+    const ioc = extractIocs(row!.event).find(i => (i.type === "ip" || i.type === "domain") && firstAt(i.value) === row!.releaseAt)!;
     at(row!.releaseAt - 5_000);
     const early = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt + 60_000 }), p));
     // The browser's claimed time is bounded by the wall clock: the row is not out yet.
-    if (!t.rows.some(r => r.releaseAt <= row!.releaseAt - 5_000 && JSON.stringify(r.event).toLowerCase().includes(ioc.value))) expect(early.report).toBeNull();
+    expect(early.report).toBeNull();
     at(row!.releaseAt);
     const res = await json(await intel(post({ type: ioc.type, value: ioc.value, elapsed: row!.releaseAt }), p));
     const rep = res.report as Record<string, unknown>;
@@ -622,6 +624,12 @@ describe("threat-intel lookup (2026-12-01): a report without a verdict, only for
     expect(text).not.toContain(t.stories[0].id);
     expect(text).not.toContain(t.stories[0].title);
     for (const m of t.stories[0].mitre) expect(text).not.toContain(m);
+    // CODE-101: every date in the analyst's frame (the wall day of the row), never the story's authored month.
+    const today = new Date(T0 + row!.releaseAt).toISOString().slice(0, 10);
+    const scan = rep.reputation as { firstSeen: string; lastAnalysis: string };
+    expect(scan.firstSeen <= today).toBe(true);
+    expect(scan.lastAnalysis <= today && scan.lastAnalysis >= scan.firstSeen).toBe(true);
+    expect((Date.parse(today) - Date.parse(scan.lastAnalysis)) / 86_400_000).toBeLessThanOrEqual(31);
     // A value the shift never showed: no answer.
     const none = await json(await intel(post({ type: "domain", value: "never-in-this-shift.example", elapsed: row!.releaseAt }), p));
     expect(none.report).toBeNull();

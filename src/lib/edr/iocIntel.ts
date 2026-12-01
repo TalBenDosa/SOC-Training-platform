@@ -36,6 +36,8 @@ import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 import { ecsTechniqueId, signState, type SignState } from "@/lib/logs/ecsFields";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import { docOwnerOfIp } from "@/lib/sim/docAddresses";
+import { countryInfo } from "@/lib/logs/native/sources/_identity-common";
+import { isDocumentationIp, realOwnerOf, statedNetFacts, type StatedNet } from "./ipOwners";
 import {
   urlReputation, extraAvResult, EXTRA_AV_ENGINES, FILE_TOTAL, URL_TOTAL, rrnd, seededOrder, isoMinus,
   type Reputation, type RepTier, type VendorResult,
@@ -46,7 +48,11 @@ export type IocType = "ip" | "domain" | "hash";
 export type IocVerdict = "malicious" | "suspicious" | "clean" | "internal";
 export type IocRole =
   | "c2" | "exfil" | "delivery" | "payload" | "tool" | "tor" | "scan"
-  | "web-attack" | "blocked" | "dns-tunnel" | "dga" | "pup";
+  | "web-attack" | "blocked" | "dns-tunnel" | "dga" | "pup"
+  /** An address the actor signs in from (a VPS / proxy with stolen credentials). */
+  | "signin"
+  /** A relay the actor's traffic rides (reverse proxy, LLMjacking proxy, anonymising VPN). */
+  | "proxy";
 
 /** One IOC's truth — short keys, it ships to the client. */
 export interface IocTruthEntry {
@@ -294,6 +300,37 @@ export function roleFromEvent(e: TelemetryEvent): IocRole | undefined {
   return undefined;
 }
 
+/**
+ * The role an IOC plays in the story, from what its row does and the story's own context (Tal, 2026-12-01:
+ * "alignment between the story of the scenario and the malicious addresses and how they are shown in the
+ * lookup"). Runs on the server over the full story; only the role's real-world vocabulary leaves it (feed
+ * categories, engine labels, abuse categories): never the story's title, family, ATT&CK id or text.
+ */
+export function storyRole(e: TelemetryEvent, type: IocType, value: string): IocRole | undefined {
+  const text = `${e.description ?? ""} ${(e as { attack_name?: string }).attack_name ?? ""} ${e.event_type ?? ""}`.toLowerCase();
+  const tech = e.mitre_technique ?? ecsTechniqueId(e.raw) ?? "";
+  const tactic = (e.mitre_tactic ?? "").toLowerCase();
+  if (type === "hash") return "payload";
+  if (/\btor\b/.test(text)) return "tor";
+  if (/llmjack|reverse proxy|proxy|anonymi[sz]|vpn exit/.test(text)) return "proxy";
+  if (/dns tunnel|tunnell?ing/.test(text) || tech.startsWith("T1071.004")) return "dns-tunnel";
+  if (/\bdga\b|generated domain/.test(text) || tech === "T1568.002") return "dga";
+  if (/exfil|upload|drop site|paste|staging bucket/.test(text) || /exfiltration/.test(tactic) || /^T(1567|1041|1048|1537)/.test(tech)) return "exfil";
+  if (/beacon|\bc2\b|command[- ]and[- ]control|callback|implant/.test(text) || /command and control/.test(tactic) || /^T(1071|1573|1090|1095|1102|1219|1572)/.test(tech)) return "c2";
+  if (/phish|lure|typosquat|look-?alike|fake (update|login|sign-in|portal)|credential harvest|invoice|download/.test(text) || /^T(1566|1189|1204)/.test(tech) || /initial access/.test(tactic) && type === "domain") return "delivery";
+  if (/sql|injection|xss|web shell|webshell|exploit/.test(text) || tech === "T1190") return "web-attack";
+  if (/scan|probe|recon|enumerat/.test(text) || /^T1595/.test(tech)) return "scan";
+  if (/brute|spray|stuffing/.test(text) || /^T1110/.test(tech)) return "blocked";
+  if (type === "ip" && /sign[- ]?in|signin|logon|login|authenticat|session|token/.test(text)) return "signin";
+  return undefined;
+}
+
+/** The story says its infrastructure is already known (a commodity C2, a listed scanner): detections run high. */
+function storySaysKnown(e: TelemetryEvent): boolean {
+  return /known (c2|malware|botnet|actor|scanner|bad)|commodity|threat (feed|intel)|previously (seen|reported)|blocklist|on (the )?(abuse|block) ?list|reputation (feed|list)/i
+    .test(`${e.description ?? ""} ${e.fp_explanation ?? ""}`);
+}
+
 function roleFromTags(tags?: string[]): IocRole | undefined {
   const t = (tags ?? []).join(" ").toLowerCase();
   if (/exfil|outbound-post|cloud-storage/.test(t)) return "exfil";
@@ -525,7 +562,13 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
           const delivered = type !== "hash" && (e.event_type === "http_request" || !!e.network?.url) &&
             (!!e.file || /\.(docm?|xlsm?|pptm|exe|dll|msi|iso|img|zip|rar|7z|js|hta|vbs|lnk|scr)(\?|$)/i.test(e.network?.url ?? "")) ? "delivery" : undefined;
           // No role from the event's ATT&CK mapping (TOOL-005): only what the record shows.
-          if (RANK[v] > RANK[cand.v]) cand = { v, r: h.r ?? delivered ?? (type === "hash" ? "payload" : undefined), s: 1 };
+          // The role the IOC plays in the story drives what the lookup calls it (Tal, 2026-12-01).
+          if (RANK[v] > RANK[cand.v]) cand = { v, r: h.r ?? delivered ?? storyRole(e, type, value), ...(storySaysKnown(e) ? {} : { s: 1 as const }) };
+        }
+        // Convicted by the row itself (its answer key, a vendor field): still the story's role, and its freshness.
+        if (inAttack && RANK[cand.v] >= RANK.suspicious) {
+          cand.r = cand.r ?? storyRole(e, type, value);
+          if (storySaysKnown(e)) delete cand.s;
         }
       }
       if (type === "ip" && value === e.src_ip) {
@@ -588,9 +631,17 @@ export interface ProcessHint { signed?: boolean; flagged?: boolean }
 
 const DEFAULT_REF = "2026-09-01";
 
-export function assessIoc(
+/** Options every lookup takes. `refDay`: the analyst's day the value was first seen in the feed (CODE-101): every
+ *  date of the lookup anchors to it, so attack and noise values read in one frame. */
+export interface IntelOpts { event?: TelemetryEvent; truth?: IocTruth | null; process?: ProcessHint; refDay?: string; stated?: StatedNet }
+
+export function assessIoc(type: IocType, value: string, opts: IntelOpts = {}): IocAssessment {
+  const r = assessIocAt(type, value, opts);
+  return opts.refDay ? { ...r, refDate: opts.refDay } : r;
+}
+function assessIocAt(
   type: IocType, value: string,
-  opts: { event?: TelemetryEvent; truth?: IocTruth | null; process?: ProcessHint } = {},
+  opts: IntelOpts,
 ): IocAssessment {
   const n = normalizeIoc(type, value);
   const evDay = opts.event?.ts?.slice(0, 10);
@@ -720,7 +771,7 @@ function engineName(engine: string, label: string, kind: "malware" | "tool" | "g
 
 export function hashIntel(
   value: string,
-  opts: { event?: TelemetryEvent; truth?: IocTruth | null; process?: ProcessHint } = {},
+  opts: IntelOpts = {},
 ): HashIntel {
   const hash = normalizeIoc("hash", value);
   const a = assessIoc("hash", hash, opts);
@@ -793,7 +844,7 @@ export function hashIntel(
   const reputation: Reputation = {
     malicious: mal, suspicious: sus, harmless: 0, undetected: FILE_TOTAL - detected - unsupported, total: FILE_TOTAL,
     communityScore: dual ? between(hash, 89, 5, 40) : !isBad ? (rrnd(hash, 94) < 0.8 ? 0 : between(hash, 95, 1, 12)) : a.verdict === "suspicious" ? 0 : known ? -between(hash, 96, 5, 80) : -between(hash, 97, 0, 3),
-    firstSeen, lastAnalysis: isBad ? a.refDate : isoMinus(a.refDate, between(hash, 98, 1, 90)),
+    firstSeen, lastAnalysis: isBad ? a.refDate : isoMinus(a.refDate, between(hash, 98, 0, 20)),
     vendors, tags: [], categories: [],
   };
   // Signature, names and prevalence: what clears (or condemns) a file at work.
@@ -858,6 +909,8 @@ export interface IpIntel {
   totalReports: number;
   /** Distinct reporters behind totalReports. */
   distinctReporters?: number;
+  /** Report comments, newest first. */
+  comments?: { date: string; text: string }[];
   lastReported?: string;
   categories: string[];
   /** The multi-engine scan (absent for internal and owned addresses). */
@@ -901,6 +954,41 @@ const REAL_RANGES: [string, string][] = [
 /** Providers whose shared address space a reputation service whitelists (DigitalOcean is a VPS host, not one). */
 const MAJOR_PROVIDER = /Cloudflare|GitHub|Fastly|Amazon|Google|Microsoft/;
 const titleCase = (s: string) => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+/** Abuse-database categories for what an address did. */
+const ROLE_ABUSE: Record<string, string[]> = {
+  c2: ["Malware C2", "Hacking"], exfil: ["Data Exfiltration", "Hacking"], delivery: ["Phishing", "Malware Distribution"],
+  "web-attack": ["Web App Attack", "SQL Injection", "Hacking"], scan: ["Port Scan", "Hacking"], blocked: ["Brute-Force", "Hacking"],
+  signin: ["Hacking", "Brute-Force"], proxy: ["VPN IP", "Open Proxy", "Hacking"], tor: ["Anonymous Proxy", "TOR Exit Node", "Hacking"],
+  "dns-tunnel": ["Malware C2", "Hacking"], dga: ["Malware C2"], payload: ["Malware Distribution", "Hacking"],
+};
+/** What reporters write about such an address (real-world wording, no story names). */
+const ROLE_COMMENTS: Record<string, string[]> = {
+  c2: ["Outbound beacon from an infected workstation to this address at a fixed interval over HTTPS.",
+    "Implant callback traffic, blocked at our proxy.", "C2 heartbeat seen from two endpoints, small requests every minute."],
+  exfil: ["Large outbound HTTPS uploads from a corporate host to this VPS outside business hours.",
+    "Data staged and uploaded to this address, archive files over TLS.", "Unexpected bulk transfer to unknown cloud storage on this host."],
+  delivery: ["Hosts a credential phishing page sent in mass mail to our users.", "Serves a malicious document download linked from a phishing email.",
+    "Lookalike login page harvesting credentials."],
+  "web-attack": ["SQL injection attempts against /login and /api.", "Web application attack: injection payloads in query parameters.", "Exploit attempts against a public web app."],
+  scan: ["Port scan across 22, 3389 and 445.", "Mass scanning of our public range.", "Repeated probes of exposed services."],
+  blocked: ["RDP brute-force against our edge.", "Credential stuffing against our SSO.", "SSH brute-force, hundreds of attempts."],
+  signin: ["Logins to our SSO with leaked credentials from this VPS.", "Impossible-travel sign-in from this address, account later reset.",
+    "Password spray followed by one successful login from this IP."],
+  proxy: ["Anonymising proxy used for account takeover attempts.", "Commercial VPN exit seen in fraudulent logins.", "Reverse proxy relaying abuse of a stolen API key."],
+  tor: ["Tor exit node.", "Tor exit relay, automated login attempts.", "Anonymous traffic from a Tor exit."],
+  "dns-tunnel": ["DNS tunnelling to a domain hosted here.", "High-entropy DNS queries resolving here."],
+  dga: ["Algorithmically generated domains resolving to this address."],
+  payload: ["Serves malware payloads.", "Hosts a second-stage download."],
+  noise: ["Port scan, single event.", "Web spam submission.", "One failed SSH login."],
+  "": ["Malicious activity from this address.", "Suspicious traffic reported by our IDS.", "Abuse reported by our SOC."],
+};
+
+/** AbuseIPDB-style usage type of a named network. */
+function usageOf(name: string, hosting?: boolean): string {
+  if (hosting || /hosting|cloud|data ?cent|digitalocean|ovh|hetzner|m247|datacamp|vultr|linode|colocrossing|selectel|glesys|flokinet|alibaba|amazon|google|microsoft/i.test(name)) return "Data Center / Web Hosting / Transit";
+  if (/mobile|cellular|wireless|kyivstar|vodafone|lte/i.test(name)) return "Mobile ISP";
+  return "Fixed Line ISP";
+}
 
 /** The PTR name a network really publishes for its addresses (only where the pattern is well known). */
 function reverseDns(ip: string, isp: string): string | undefined {
@@ -977,7 +1065,7 @@ export function bestEventFor(type: IocType, value: string, events: TelemetryEven
   return carrying[0] ?? events.find(e => JSON.stringify(e).toLowerCase().includes(n.toLowerCase()));
 }
 
-export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: IocTruth | null } = {}): IpIntel {
+export function ipIntel(value: string, opts: IntelOpts = {}): IpIntel {
   const ip = normalizeIoc("ip", value);
   const a0 = assessIoc("ip", ip, opts);
   // What the address IS decides first (PRO-101): the address of a well-known service the row names stays
@@ -997,13 +1085,18 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
   }
   const ev = opts.event;
   const geo = knownGeoForIp(ip);
-  const geoCountry = a.country
+  // What the analyst's own rows state about the address wins: the lookup agrees with the record beside it.
+  const stated = opts.stated ?? (ev ? statedNetFacts(ip, [ev]) : {});
+  const real = realOwnerOf(ip);
+  const geoCountry = stated.country || a.country
     || (ev && ip === ev.src_ip ? (ev.geo?.country?.trim() || rawStr(ev.raw, "source.geo.country_name", "GeoLocation.country_name", "data.srccountry")) : "")
     || (ev && ip === ev.dst_ip ? rawStr(ev.raw, "destination.geo.country_name") : "")
-    || geo?.country || "";
+    || real?.country || geo?.country || "";
   const bad = a.verdict === "malicious" || a.verdict === "suspicious";
   const owner = docOwnerOfIp(ip);
-  const provider = saas ? { asn: saas.asn, isp: saas.isp, usage: saas.usage } : PROVIDERS.find(p => p.re.test(geo?.city ?? ""));
+  const provider = real?.major ? { asn: real.asn, isp: real.isp, usage: real.usage }
+    : saas ? { asn: saas.asn, isp: saas.isp, usage: saas.usage }
+    : real ? undefined : PROVIDERS.find(p => p.re.test(geo?.city ?? ""));
   // A scanner the case never named (the truth table decides the incident's own addresses).
   const scanner = a.source === "scenario" && bad ? undefined : scannerOf(opts.event, ip);
   const torOwner = !!owner && /tor/i.test(owner.isp);
@@ -1011,19 +1104,39 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
   // address the incident used (or a documentation hosting address) and an access ISP for an ordinary one.
   const hostingPool = geoCountry ? HOSTING.filter(h => h.country === geoCountry) : [];
   const accessPool = geoCountry ? ACCESS.filter(x => x.country === geoCountry) : [];
-  const net: { asn: string; isp: string; usage: string; country?: string } = owner
-    ? { asn: `AS${owner.asn}`, isp: torOwner ? "Tor exit relay" : titleCase(owner.isp), usage: torOwner ? "Anonymous Proxy / TOR Exit Node" : owner.anonymous ? "Data Center / Web Hosting / Transit (VPN)" : "Data Center / Web Hosting / Transit" }
+  // Who runs the network, most authoritative first: a real address's published owner (never a guess), the
+  // documented owner of a documentation address, the well-known service it served, what the rows state, the
+  // country's carrier as the identity records print it, and only then a seeded documentation owner.
+  const statedName = stated.isp ?? stated.asOrg;
+  const carrier = countryInfo(geoCountry);
+  let domain: string | undefined;
+  const net: { asn?: string; isp: string; usage: string; country?: string } = real && !real.major
+    ? { asn: real.asn, isp: real.isp, usage: real.usage, country: real.country }
+    : owner
+    ? { asn: `AS${owner.asn}`, isp: torOwner ? "Tor exit relay" : titleCase(statedName ?? owner.isp), usage: torOwner ? "Anonymous Proxy / TOR Exit Node" : owner.anonymous ? "Data Center / Web Hosting / Transit (VPN)" : "Data Center / Web Hosting / Transit" }
     : provider ? { asn: provider.asn, isp: provider.isp, usage: provider.usage }
+    : statedName || stated.asn ? (() => {
+      const name = statedName ?? (carrier && String(carrier.asn) === stated.asn ? carrier.isp : "");
+      const sameCarrier = !!carrier && (String(carrier.asn) === stated.asn || carrier.isp === name?.toLowerCase() || carrier.asOrg === name?.toLowerCase());
+      domain = stated.domain ?? (sameCarrier ? carrier!.asDomain : undefined);
+      return { asn: stated.asn ? `AS${stated.asn}` : sameCarrier ? `AS${carrier!.asn}` : undefined,
+        isp: name ? titleCase(name) : "Unknown", usage: usageOf(name ?? "", sameCarrier && carrier!.hosting) };
+    })()
     : a.role === "tor" ? { asn: "AS60729", isp: "Tor exit relay", usage: "Anonymous Proxy / TOR Exit Node" }
+    : !isDocumentationIp(ip) ? { isp: "Unknown (no registry data for this address)", usage: "Unknown" }
+    : carrier && (stated.country || !ip.startsWith("203.0.113.")) ? (() => {
+      domain = carrier.asDomain;
+      return { asn: `AS${carrier.asn}`, isp: titleCase(carrier.isp), usage: usageOf(carrier.isp, carrier.hosting) };
+    })()
     : bad || scanner || ip.startsWith("203.0.113.") ? (() => { const h = pickOf(hostingPool.length ? hostingPool : HOSTING, ip, 3); return { asn: h.asn, isp: h.isp, usage: "Data Center / Web Hosting / Transit", country: h.country }; })()
     : (() => { const x = pickOf(accessPool.length ? accessPool : ACCESS, ip, 1); return { asn: x.asn, isp: x.isp, usage: x.usage, country: x.country }; })();
-  const country = saas ? "United States" : geoCountry || net.country || (a.role === "tor" ? "Germany" : "United States");
+  const country = stated.country || (saas && !real ? "United States" : real?.country) || geoCountry || net.country || (a.role === "tor" ? "Germany" : "Unknown");
   const [o1, o2, o3] = ip.split(".");
-  const network = REAL_RANGES.find(([pre]) => ip.startsWith(pre))?.[1] ?? `${o1}.${o2}.${o3}.0/24`;
-  const tor = a.role === "tor" || torOwner;
-  const hostname = tor ? undefined : reverseDns(ip, net.isp);
+  const network = real?.cidr ?? REAL_RANGES.find(([pre]) => ip.startsWith(pre))?.[1] ?? `${o1}.${o2}.${o3}.0/24`;
+  const tor = a.role === "tor" || torOwner || /Tor exit/.test(real?.isp ?? "");
+  const hostname = tor ? undefined : reverseDns(ip, net.isp) ?? (domain ? `${ip.split(".").join("-")}.${domain}` : undefined);
 
-  const major = !!provider && MAJOR_PROVIDER.test(provider.isp);
+  const major = !!real?.major || (!!provider && MAJOR_PROVIDER.test(provider.isp));
   // A major provider's address condemned only by association is still the provider's (PRO-101).
   const providerOnly = major && bad && a.byAssociation;
   const tier: RepTier = saas || providerOnly ? "major"
@@ -1043,22 +1156,16 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
     cats = ["Anonymous Proxy", "TOR Exit Node", "Hacking"]; confidenceLabel = "high";
   } else if (tier === "bad") {
     confidence = between(ip, 4, 78, 100); totalReports = between(ip, 5, 45, 1400); lastReported = a.refDate; confidenceLabel = "high";
-    cats = a.role === "c2" ? ["Malware C2", "Hacking"]
-      : a.role === "exfil" ? ["Data Exfiltration", "Hosting / VPS abuse"]
-      : a.role === "delivery" ? ["Phishing", "Malware Distribution"]
-      : a.role === "web-attack" ? ["SQL Injection", "Web App Attack", "Hacking"]
-      : a.role === "scan" ? ["Port Scan", "Hacking"]
-      : a.role === "blocked" ? ["Brute-Force", "Hacking"]
-      : ["Malicious Activity", "Hacking"];
+    cats = ROLE_ABUSE[a.role ?? ""] ?? ["Malicious Activity", "Hacking"];
   } else if (tier === "sus") {
     confidence = between(ip, 4, 25, 55); totalReports = between(ip, 5, 2, 30); lastReported = a.refDate; confidenceLabel = "low";
-    cats = ["Suspicious Activity"];
+    cats = ROLE_ABUSE[a.role ?? ""]?.slice(0, 1) ?? ["Suspicious Activity"];
   } else if (tier === "fresh-mal" || tier === "fresh-sus") {
-    // Bad only because the incident used it: new infrastructure has few reports, and none when no engine has it yet.
+    // Fresh infrastructure: few reports, and none when no engine has it yet. What reporters saw is what it did.
     if (flags > 0) {
       confidence = Math.min(60, 6 * reputation.malicious + 3 * reputation.suspicious + between(ip, 4, 0, 12));
       totalReports = between(ip, 5, 1, 2 + 3 * flags); lastReported = isoMinusDays(a.refDate, between(ip, 6, 0, 1));
-      cats = a.role === "blocked" ? ["Brute-Force"] : reputation.malicious > 0 ? ["Hacking"] : ["Suspicious Activity"];
+      cats = ROLE_ABUSE[a.role ?? ""]?.slice(0, 2) ?? (reputation.malicious > 0 ? ["Hacking"] : ["Suspicious Activity"]);
       confidenceLabel = tier === "fresh-mal" ? "medium" : "low";
     }
   } else if (flags > 0) {
@@ -1067,11 +1174,18 @@ export function ipIntel(value: string, opts: { event?: TelemetryEvent; truth?: I
     lastReported = isoMinusDays(a.refDate, between(ip, 6, 90, 700)); cats = [pickOf(["Port Scan", "Web Spam", "Brute-Force"], ip, 7)];
   }
   const distinctReporters = totalReports ? Math.max(1, Math.min(totalReports, Math.round(totalReports * (0.2 + 0.5 * rnd(ip, 8))))) : undefined;
+  // What the reporters wrote: the activity they saw, in their words (role vocabulary, never the story's).
+  const commentRole = tier === "scanner" ? (scanner?.includes("Brute-Force") ? "blocked" : "scan") : tier === "tor" ? "tor" : a.role ?? "";
+  const pool = totalReports ? (ROLE_COMMENTS[commentRole] ?? (flags > 0 && !bad ? ROLE_COMMENTS.noise : ROLE_COMMENTS[""])) : [];
+  const comments = pool.length ? Array.from({ length: Math.min(3, totalReports, pool.length) }, (_, i) => ({
+    date: i === 0 && lastReported ? lastReported : isoMinusDays(lastReported ?? a.refDate, between(ip, 70 + i, i, i * 9 + 3)),
+    text: pool[(between(ip, 80, 0, pool.length - 1) + i) % pool.length],
+  })) : [];
   const verdict: IpIntel["verdict"] = tier === "major" ? "clean" : tier === "scanner" ? "malicious" : bad && flags === 0 && totalReports === 0 ? "unknown" : a.verdict;
   return {
     ip, verdict, abusive: tier !== "major" && (bad || tier === "scanner") && totalReports > 0, confidence, confidenceLabel,
     country, asn: net.asn, isp: net.isp, usageType: net.usage, network, hostname,
-    totalReports, distinctReporters, lastReported, categories: cats,
+    totalReports, distinctReporters, lastReported, categories: cats, comments,
     reputation, source: a.source,
   };
 }
@@ -1134,7 +1248,7 @@ const REGISTRANT: [RegExp, string][] = [
   [/salesforce/, "Salesforce, Inc."], [/dropbox/, "Dropbox, Inc."], [/akamai/, "Akamai Technologies, Inc."],
 ];
 
-export function domainIntel(value: string, opts: { event?: TelemetryEvent; truth?: IocTruth | null } = {}): DomainIntel {
+export function domainIntel(value: string, opts: IntelOpts = {}): DomainIntel {
   const domain = normalizeIoc("domain", value);
   const a = assessIoc("domain", domain, opts);
   const lookedUp = value.trim().toLowerCase() !== domain ? value.trim() : undefined;
