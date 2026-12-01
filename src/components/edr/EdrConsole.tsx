@@ -85,7 +85,8 @@ export function EdrConsole({ investigations, initialCaseId, embedded = false, te
   // More than one incident and none opened yet (or none at all yet, or the opened one is
   // gone) → the Incidents management page.
   if (caseId === null || investigations.length === 0 || !investigations.some(i => i.id === caseId)) {
-    return <IncidentsList investigations={investigations} onOpen={setCaseId} embedded={embedded} />;
+    // A solo shift's live EDR lists every host with endpoint telemetry (its fleet), not incidents.
+    return <IncidentsList investigations={investigations} onOpen={setCaseId} embedded={embedded} fleet={investigations.some(i => !!i.decide)} />;
   }
   const inv = investigations.find(i => i.id === caseId) ?? investigations[0];
   return (
@@ -109,19 +110,21 @@ export function EdrConsole({ investigations, initialCaseId, embedded = false, te
  * count are derived from the incident's own detections. Clicking one opens its
  * full investigation.
  */
-function IncidentsList({ investigations, onOpen, embedded }: {
+function IncidentsList({ investigations, onOpen, embedded, fleet = false }: {
   investigations: EdrInvestigation[];
   onOpen: (id: string) => void;
   embedded?: boolean;
+  /** The hosts reporting in a live shift (newest activity first) rather than a set of incidents. */
+  fleet?: boolean;
 }) {
   return (
     <div>
-      {!embedded && <Topbar title="EDR Console" subtitle="Incidents: pick one to investigate" />}
+      {!embedded && <Topbar title="EDR Console" subtitle={fleet ? "Endpoints: pick a host to investigate" : "Incidents: pick one to investigate"} />}
       <div className={embedded ? "space-y-3" : "container mx-auto max-w-[1000px] px-6 py-6 space-y-3"}>
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-cyber-300" />
-          <h2 className="text-sm font-bold text-white">Incidents</h2>
-          <span className="rounded-full border border-border bg-bg-elevated px-2 py-0.5 text-[10px] text-slate-400">{investigations.length} open</span>
+          <h2 className="text-sm font-bold text-white">{fleet ? "Endpoints" : "Incidents"}</h2>
+          <span className="rounded-full border border-border bg-bg-elevated px-2 py-0.5 text-[10px] text-slate-400">{investigations.length} {fleet ? "reporting" : "open"}</span>
         </div>
         {investigations.length === 0 && (
           // A live shift whose attack has not touched an endpoint yet: like a real console,
@@ -374,7 +377,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
       }
       const res = await fetch(`/api/dashboard/shift/${encodeURIComponent(d.shift)}/edr`, {
         method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "x-shift-token": token } : {}) },
-        body: JSON.stringify({ choice, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}) }),
+        body: JSON.stringify({ choice, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}), ...(d.host ? { host: d.host } : {}), ...(d.tz ? { tz: d.tz } : {}) }),
       });
       if (!res.ok) { setDecideErr(edrDecisionFailureMessage(res.status)); return; }
       const r = await res.json() as { correct: boolean; exact: boolean; investigation: EdrInvestigation };

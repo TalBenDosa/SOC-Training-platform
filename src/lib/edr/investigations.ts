@@ -151,7 +151,13 @@ export interface EdrInvestigation {
    * `training` (a guest's only): a non-secret fingerprint of the training, so the EDR tab asks the right
    * dashboard tab for the token (CODE-107).
    */
-  decide?: { shift: string; elapsed: number; clock?: string; training?: string };
+  decide?: {
+    shift: string; elapsed: number; clock?: string; training?: string;
+    /** The host the decision is on (a solo shift's EDR has one case per host). */
+    host?: string;
+    /** The trainee's time zone, so the revealed case prints the feed's clock. */
+    tz?: string;
+  };
 }
 
 /**

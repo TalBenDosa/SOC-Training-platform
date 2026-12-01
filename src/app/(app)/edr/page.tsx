@@ -16,6 +16,11 @@ import { teamEndedKey, teamSessionClosed, teamSessionMarkedEnded } from "@/lib/t
 import { EdrConsole } from "@/components/edr/EdrConsole";
 import { useTeamHeartbeat } from "@/lib/team/useTeamHeartbeat";
 import { useTeamIsolation } from "@/lib/team/useTeamIsolation";
+import { EDR_CASE_KEY, EDR_FOCUS_KEY } from "@/lib/dashboard/shiftTokenChannel";
+import { hostCaseIdOf, readEdrFocus } from "@/lib/edr/liveFocus";
+
+/** How long the tab waits for the dashboard's answer before showing what it has. */
+const FOCUS_WAIT_MS = 20_000;
 
 export default function EdrConsolePage() {
   usePageTitle("EDR Console");
@@ -29,6 +34,10 @@ export default function EdrConsolePage() {
   // A team room may stash several hosts (one case per escalated endpoint) → the Incidents list.
   const [liveInvs, setLiveInvs] = useState<EdrInvestigation[] | null>(null);
   const [invId, setInvId] = useState<string | null>(null); // set from ?case; null → Incidents list
+  /** Solo shift: waiting for the dashboard to store the fleet for the host asked for (no tab race). */
+  const [waiting, setWaiting] = useState<null | "loading" | "failed">(null);
+  /** A new "open in EDR" request: the console reopens on its host. */
+  const [focusNonce, setFocusNonce] = useState("");
   // Opened from a live Team-SOC room (?team=<id>): keep the analyst "present" for
   // the server-side lifecycle while they investigate here — T2/T3 can spend
   // minutes in this tab, and the room's own tab is then hidden/throttled.
@@ -101,7 +110,7 @@ export default function EdrConsolePage() {
       // and stashes under a PER-USER key so two analysts don't clobber each other
       // (B8); the dashboard's single-player key is the fallback.
       const u = params.get("u");
-      const keys = [...(u ? [`edr_live_investigation_${u}`] : []), "edr_live_investigation"];
+      const keys = [...(u ? [`edr_live_investigation_${u}`] : []), EDR_CASE_KEY];
       const read = (): EdrInvestigation[] => {
         try {
           const raw = keys.map(k => localStorage.getItem(k)).find(Boolean) ?? "null";
@@ -109,16 +118,38 @@ export default function EdrConsolePage() {
           return (Array.isArray(stashed) ? stashed : [stashed]).filter((x: EdrInvestigation | null) => x?.id);
         } catch { return []; }
       };
-      // A live shift shows ONLY the shift's own hosts, built from logs already in the SIEM
-      // feed. Before the attack reaches an endpoint that is an empty list, never the
-      // built-in practice cases (their hosts belong to no company and no SIEM log backs them).
-      const first = read();
-      setLiveInvs(first);
-      setInvId(first.length === 1 ? first[0].id : null);
+      // A live shift shows ONLY the shift's own hosts, built from logs already in the SIEM feed (noise and
+      // attack alike). Before any endpoint log reached the feed that is an empty list, never the built-in
+      // practice cases (their hosts belong to no company and no SIEM log backs them).
+      // Solo shift: the dashboard writes the host asked for (EDR_FOCUS_KEY) before this tab opens and marks it
+      // done once the fleet is stored, so the tab waits for that instead of racing the dashboard's request.
+      const urlHost = params.get("host");
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const apply = () => {
+        const list = read();
+        setLiveInvs(list);
+        const focus = u || teamCtx ? null : readEdrFocus(localStorage.getItem(EDR_FOCUS_KEY));
+        if (focus?.pending) {
+          setWaiting("loading");
+          if (!timer) timer = setTimeout(() => setWaiting(w => (w === "loading" ? "failed" : w)), FOCUS_WAIT_MS);
+          return;
+        }
+        if (timer) { clearTimeout(timer); timer = null; }
+        setWaiting(focus?.failed ? "failed" : null);
+        const host = focus?.host ?? urlHost;
+        const wanted = host ? list.find(i => i.id === hostCaseIdOf(host)) : undefined;
+        setInvId(wanted?.id ?? (list.length === 1 ? list[0].id : null));
+        if (focus?.nonce) setFocusNonce(focus.nonce);
+      };
+      apply();
       // The Dashboard re-stashes as each new endpoint log reaches the feed: follow it live.
-      const onStorage = (ev: StorageEvent) => { if (ev.key && keys.includes(ev.key)) setLiveInvs(read()); };
+      const onStorage = (ev: StorageEvent) => {
+        if (!ev.key || !(keys.includes(ev.key) || ev.key === EDR_FOCUS_KEY)) return;
+        if (ev.key === EDR_FOCUS_KEY) apply();
+        else setLiveInvs(read());
+      };
       window.addEventListener("storage", onStorage);
-      return () => window.removeEventListener("storage", onStorage);
+      return () => { window.removeEventListener("storage", onStorage); if (timer) clearTimeout(timer); };
     }
     if (requested && EDR_INVESTIGATIONS.some(i => i.id === requested)) setInvId(requested);
   }, [router]);
@@ -138,7 +169,28 @@ export default function EdrConsolePage() {
   // A live shift stashed one investigation → open it directly; otherwise (no
   // ?case) fall to the Incidents management page over the built-in practice set.
   // A live shift (or team room) pops a red alert for every new detection; the practice cases don't.
-  return <EdrConsole investigations={investigations} initialCaseId={invId ?? undefined} teamIsolation={teamIsolation} liveAlerts={liveInvs !== null} />;
+  if (waiting === "loading") return <EdrLoading />;
+  return (
+    <>
+      {waiting === "failed" && (
+        <p role="status" className="mx-auto mt-4 max-w-[1000px] rounded-lg border border-severity-high/40 bg-severity-high/10 px-4 py-2 text-xs text-slate-200">
+          The SOC Dashboard did not send this host&apos;s endpoint view. Keep the Dashboard tab open with the shift running, then open the host again from its row.
+        </p>
+      )}
+      <EdrConsole key={focusNonce} investigations={investigations} initialCaseId={invId ?? undefined} teamIsolation={teamIsolation} liveAlerts={liveInvs !== null} />
+    </>
+  );
+}
+
+function EdrLoading() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center p-6">
+      <div role="status" aria-live="polite" className="max-w-md rounded-xl border border-border bg-bg-panel p-6 text-center">
+        <h1 className="text-lg font-bold text-white">Loading the endpoint view</h1>
+        <p className="mt-2 text-sm text-slate-400">Fetching this host&apos;s telemetry from your SOC Dashboard feed.</p>
+      </div>
+    </div>
+  );
 }
 
 function EdrClosed({ reason, teamSession }: { reason: "shift" | "team"; teamSession: string | null }) {

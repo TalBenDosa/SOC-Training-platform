@@ -26,6 +26,7 @@ import { itVerifyAnswer, itVerifyApplies, remoteToolOf, type ItVerifyAnswer } fr
 import { ItVerifyContext } from "./itVerifyContext";
 import { EscalateCopyContext } from "./escalateCopyContext";
 import { EdrPivotContext } from "./edrPivotContext";
+import { ENDPOINT_FEED_SOURCES as ENDPOINT_PIVOT_SOURCES } from "@/lib/edr/endpointRows";
 
 // L-01: the internal event id (b_… baseline, atk_evt_…<phase> attack) named the
 // answer - and it was shown verbatim in the Analysis detail panel's event.id row,
@@ -648,7 +649,7 @@ export function DetailPanelBody({
   const teamVerify = useContext(ItVerifyContext);
   const escalateCopy = useContext(EscalateCopyContext);
   const edrPivot = useContext(EdrPivotContext);
-  const canEdrPivot = !!edrPivot && (!!edrPivot.consoleName || event.source === "edr" || event.source === "sysmon") && edrPivot.canOpen(event);
+  const canEdrPivot = !!edrPivot && (!!edrPivot.consoleName || ENDPOINT_PIVOT_SOURCES.has(event.source)) && edrPivot.canOpen(event);
   const hasItVerify = teamVerify ? !!event.it_check : itVerifyApplies(event);
   const tool = hasItVerify ? remoteToolOf(event) : null;
   const [itAnswer, setItAnswer] = useState<ItVerifyAnswer | null>(null);

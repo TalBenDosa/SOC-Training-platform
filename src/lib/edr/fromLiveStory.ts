@@ -37,10 +37,28 @@ const USER_WRITABLE =/\\(AppData|Temp|Users\\[^\\]+\\Downloads|ProgramData)\\|\/
  */
 function hhmmss(ts?: string): string {
   const ms = ts ? Date.parse(ts) : NaN;
-  if (Number.isFinite(ms)) return new Date(ms).toLocaleTimeString("en-GB", { hour12: false });
+  if (Number.isFinite(ms)) return new Date(ms).toLocaleTimeString("en-GB", { hour12: false, ...(clockZone ? { timeZone: clockZone } : {}) });
   const m = ts?.match(/T(\d{2}:\d{2}:\d{2})/);
   return m ? m[1] : (ts ?? "").slice(11, 19) || "00:00:00";
 }
+/**
+ * The viewer's time zone while a case is built on the server (Stage B2): the server's own zone (UTC on the host)
+ * is not the clock the trainee's feed prints. Set only for the synchronous build (withClockZone).
+ */
+let clockZone: string | undefined;
+/** A browser-reported IANA time zone the runtime knows, else undefined. */
+export function validClockZone(tz: unknown): string | undefined {
+  if (typeof tz !== "string" || !tz || tz.length > 64 || !/^[A-Za-z0-9_+\-/]+$/.test(tz)) return undefined;
+  try { new Intl.DateTimeFormat("en-GB", { timeZone: tz }); return tz; } catch { return undefined; }
+}
+/** Run a (synchronous) case build printing clock times in `tz` (the feed's clock in the trainee's browser). */
+export function withClockZone<T>(tz: string | undefined, build: () => T): T {
+  const prev = clockZone;
+  clockZone = validClockZone(tz);
+  try { return build(); } finally { clockZone = prev; }
+}
+/** A time as the case prints it (the feed's clock, in the build's zone). */
+export const caseClock = (ts?: string) => hhmmss(ts);
 /** Epoch ms of an instant, when it is one (for consoles that order or gate by time). */
 function epochOf(ts?: string): number | undefined {
   const ms = ts ? Date.parse(ts) : NaN;
@@ -590,6 +608,10 @@ export function buildInvestigationFromStory(
     if (/^(nt authority|builtin|nt service|nt virtual|window manager|font driver)/i.test(v)) return v;
     const bare = v.includes("@") ? v.split("@")[0] : v;
     if (isLinux) return bare;
+    // The machine's own accounts are NT AUTHORITY's, never the domain's (a record's bare "SYSTEM").
+    if (/^system$/i.test(bare)) return "NT AUTHORITY\\SYSTEM";
+    if (/^local ?service$/i.test(bare)) return "NT AUTHORITY\\LOCAL SERVICE";
+    if (/^network ?service$/i.test(bare)) return "NT AUTHORITY\\NETWORK SERVICE";
     return netbios ? `${netbios}\\${bare}` : bare;
   };
 

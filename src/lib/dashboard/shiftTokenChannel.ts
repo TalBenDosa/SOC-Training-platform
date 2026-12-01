@@ -13,6 +13,11 @@ export const SHIFT_TOKEN_CHANNEL = "hts-shift-token";
 export const TOKEN_ASK_MS = 1_500;
 /** Where the dashboard keeps the answer-free EDR case for the EDR tab (page.tsx refreshEdrCase). */
 export const EDR_CASE_KEY = "edr_live_investigation";
+/**
+ * The host the EDR tab opens on, written by the dashboard when the analyst opens it: `{ host, nonce, pending }`.
+ * `pending` until the fleet for that request is stored under EDR_CASE_KEY (the tab shows a loading state).
+ */
+export const EDR_FOCUS_KEY = "edr_live_focus";
 
 type Ask = { type: "ask"; nonce: string; training: string };
 type Answer = { type: "answer"; nonce: string; training: string; token: string };

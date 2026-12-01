@@ -1,59 +1,59 @@
 /**
- * The solo dashboard's live EDR case (Stage B2, SEC-004).
+ * The solo dashboard's EDR (Stage B2, SEC-004; one product with the feed, Tal 2026-12-01).
  *
- * GET /api/dashboard/shift/[id]/edr?elapsed=<ms>: the endpoint view of the incident on screen, built from its
- * rows already in the feed, WITHOUT its answer: no process verdicts or notes, no payload, no explanation, and
- * a title made of the host and its first detection, never the story's title. Null before an attack with
- * endpoint telemetry is in the feed. The page stashes this for the EDR tab; localStorage never holds an answer.
+ * GET /api/dashboard/shift/[id]/edr?elapsed=<ms>[&host=<name>][&tz=<IANA zone>]: the endpoint view of every host
+ * that has endpoint rows in the feed so far, attack and noise alike (a real EDR covers the whole fleet), each
+ * built from that host's feed rows exactly as the rows channel sent them (feedWire.ts: same values, same times),
+ * WITHOUT any answer: no process verdicts or notes, no payload, no story, a title made of the host and its first
+ * detection. `investigation` is the host the console opens on: `host` when asked (the row's "Open in EDR"),
+ * else the host of the newest endpoint detection, else of the newest endpoint row; null before any endpoint row.
+ * `tz` is the trainee's time zone, so the console prints the clock the feed prints. The page stashes this for
+ * the EDR tab; localStorage never holds an answer.
  *
- * POST /api/dashboard/shift/[id]/edr: { choice, elapsed, clock? } grades the decision (lib/edr/grade) on the server and
- * returns the case with its answer for the reveal.
+ * POST /api/dashboard/shift/[id]/edr: { choice, elapsed, host?, clock?, tz? } grades the decision on that host on
+ * the server (lib/edr/grade) and returns its case with the answer for the reveal: a host an attack ran on is
+ * graded against that attack; any other host is benign (resolving it is the right call).
  */
 import { NextResponse } from "next/server";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { EdrInvestigation } from "@/lib/edr/investigations";
-import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
+import { buildInvestigationFromStory, validClockZone, withClockZone } from "@/lib/edr/fromLiveStory";
 import { gradeEdrDecision } from "@/lib/edr/grade";
+import { buildHostCase, endpointHosts, focusHost, hostKey, isEndpointRow, type EdrHostSummary } from "@/lib/edr/hostView";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
+import { toWire } from "@/lib/dashboard/feedWire";
+import type { WireRow } from "@/app/(app)/dashboard/wireRow";
 import { bodyOf, clockOf, GUEST_ID, NO_STORE, openShift, trainingFingerprint, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
-import { openStoryIndex, releasedStoryRows } from "@/lib/dashboard/shiftRuntime";
+import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
+/** At most this many hosts are built per request (the newest first): a shift's fleet is far smaller. */
+const MAX_HOSTS = 40;
+
+interface Fleet { rows: TimelineRow[]; wire: WireRow[]; hosts: EdrHostSummary[]; focus: string | null }
+
 /**
- * The open incident's case at `elapsed`: full (with its answer) or as the browser may hold it. Each row keeps
- * the time the feed showed it at (PRO-021: the browser's clock, shiftClock.ts), so the endpoint timeline and
- * the SIEM rows agree to the second however long the feed was paused since.
+ * The feed as the trainee has it at `elapsed`, for the hosts with endpoint rows: every released row that names
+ * such a host, through the feed's own sanitizer with the offset the rows channel sent it at (PRO-021).
  */
-function liveCase(h: ShiftHandle, elapsed: number, withAnswer: boolean, clock: unknown): EdrInvestigation | null {
+function fleetAt(h: ShiftHandle, elapsed: number, clock: unknown): Fleet {
   const tl = h.timeline();
-  const k = openStoryIndex(tl, elapsed);
-  if (k < 0) return null;
+  const released = tl.rows.filter(r => r.releaseAt <= elapsed);
+  const endpoint = new Set(released.filter(r => isEndpointRow(r.event)).map(r => hostKey(r.event.hostname)));
+  const rows = released.filter(r => endpoint.has(hostKey(r.event.hostname)));
   const deltaOf = h.rowDelta(clock, elapsed);
-  const events: TelemetryEvent[] = releasedStoryRows(tl, k, elapsed).filter(r => r.placed).map(r => {
-    const e = r.placed!;
-    const at = Date.parse(e.ts ?? "");
-    const moved = Number.isFinite(at) ? withRebasedTime(e, new Date(at + deltaOf(r)).toISOString()) : e;
-    // Before the decision the case's timeline must not read the authored description, which states the conclusion.
-    return withAnswer ? moved : { ...moved, description: undefined };
-  });
-  if (!events.length) return null;
-  let inv: EdrInvestigation | null;
-  try { inv = buildInvestigationFromStory({ ...tl.stories[k], events }); } catch { inv = null; }
-  if (!inv) return null;
-  const first = inv.detections[0];
-  const title = `${inv.host.name}: ${first?.name ?? "endpoint activity"}`;
-  const summary = `The endpoint view of ${inv.host.name}, from its telemetry already in your SOC Dashboard feed. Walk the process tree, decide what it is, and act.`;
-  if (withAnswer) return { ...inv, title, summary };
+  const wire = rows.map(r => toWire(r, h.plan.company, deltaOf(r)));
+  return { rows, wire, hosts: endpointHosts(wire).slice(0, MAX_HOSTS), focus: focusHost(wire) };
+}
+
+function decideOf(h: ShiftHandle, elapsed: number, clock: unknown, host: string, tz: string | undefined): NonNullable<EdrInvestigation["decide"]> {
   return {
-    ...inv, title, summary,
-    processes: inv.processes.map(p => ({ ...p, verdict: "benign" as const, note: undefined })),
-    answer: { pid: -1, explanation: "" },
-    decide: {
-      shift: h.ref.kind === "db" ? h.ref.row.id : GUEST_ID, elapsed, ...(typeof clock === "string" && clock ? { clock } : {}),
-      ...(h.ref.kind === "guest" ? { training: trainingFingerprint(h.ref.guest.s, h.ref.guest.t) } : {}),
-    },
+    shift: h.ref.kind === "db" ? h.ref.row.id : GUEST_ID, elapsed, host,
+    ...(typeof clock === "string" && clock ? { clock } : {}),
+    ...(tz ? { tz } : {}),
+    ...(h.ref.kind === "guest" ? { training: trainingFingerprint(h.ref.guest.s, h.ref.guest.t) } : {}),
   };
 }
 
@@ -61,11 +61,58 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const h = await openShift(req, id);
   if (h instanceof NextResponse) return h;
-  const elapsed = h.bound(new URL(req.url).searchParams.get("elapsed"));
+  const url = new URL(req.url);
+  const elapsed = h.bound(url.searchParams.get("elapsed"));
+  const tz = validClockZone(url.searchParams.get("tz"));
+  const clock = clockOf(req);
   // CODE-013: the case carries no token (the page stores it for the EDR tab); a guest's EDR tab asks the
   // dashboard tab for the token it holds in memory (shiftTokenChannel.ts) when it grades the decision.
-  const inv = liveCase(h, elapsed, false, clockOf(req));
-  return NextResponse.json({ investigation: inv }, { headers: NO_STORE });
+  const fleet = fleetAt(h, elapsed, clock);
+  const asked = url.searchParams.get("host");
+  const focus = (asked && fleet.hosts.find(x => hostKey(x.name) === hostKey(asked))?.name) || fleet.focus;
+  const investigations = withClockZone(tz, () => fleet.hosts
+    .map(s => buildHostCase(fleet.wire, s.name))
+    .filter((x): x is EdrInvestigation => !!x)
+    .map(inv => ({ ...inv, decide: decideOf(h, elapsed, clock, inv.host.name, tz) })));
+  const investigation = (focus && investigations.find(i => hostKey(i.host.name) === hostKey(focus))) || investigations[0] || null;
+  return NextResponse.json({ investigation, investigations, hosts: fleet.hosts, focus: investigation?.host.name ?? null }, { headers: NO_STORE });
+}
+
+/** The benign reveal of a host no attack ran on. */
+const BENIGN_EXPLANATION = "Nothing on this host is a payload. Its activity is the host's ordinary work: correlate it with the change records, the account's normal behaviour and the other sources, and resolve it as benign rather than containing the host.";
+
+/**
+ * The graded case of `host`: the processes the trainee saw (built from the feed's rows), with the verdicts, notes
+ * and payload of the attack that ran on it (the newest story with attack rows on the host), or benign.
+ */
+function revealedHostCase(h: ShiftHandle, elapsed: number, clock: unknown, host: string): EdrInvestigation | null {
+  const fleet = fleetAt(h, elapsed, clock);
+  const seen = buildHostCase(fleet.wire, host);
+  if (!seen) return null;
+  const k = hostKey(host);
+  const onHost = fleet.rows.filter(r => hostKey(r.event.hostname) === k);
+  const attackStories = [...new Set(onHost.filter(r => r.story !== null && r.attack && !r.mirror).map(r => r.story as number))];
+  const story = attackStories.length ? Math.max(...attackStories) : null;
+  const benign = { ...seen, answer: { pid: -1, explanation: BENIGN_EXPLANATION } };
+  if (story === null) return benign;
+  const deltaOf = h.rowDelta(clock, elapsed);
+  const truthEvents: TelemetryEvent[] = onHost.map(r => {
+    const at = Date.parse(r.event.ts ?? "");
+    return Number.isFinite(at) ? withRebasedTime(r.event, new Date(at + deltaOf(r)).toISOString()) : r.event;
+  });
+  let truth: EdrInvestigation | null;
+  try { truth = buildInvestigationFromStory({ ...h.timeline().stories[story], events: truthEvents }); } catch { truth = null; }
+  if (!truth) return benign;
+  const byPid = new Map(truth.processes.map(p => [p.pid, p]));
+  return {
+    ...seen,
+    processes: seen.processes.map(p => {
+      const t = byPid.get(p.pid);
+      return t ? { ...p, verdict: t.verdict, note: t.note } : p;
+    }),
+    ...(truth.iocTruth ? { iocTruth: truth.iocTruth } : {}),
+    answer: truth.answer,
+  };
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -76,7 +123,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const elapsed = h.bound(body.elapsed);
   const choice = typeof body.choice === "number" && Number.isInteger(body.choice) ? body.choice : NaN;
   if (!Number.isFinite(choice)) return NextResponse.json({ error: "choice is required." }, { status: 400, headers: NO_STORE });
-  const inv = liveCase(h, elapsed, true, clockOf(req, body));
+  const clock = clockOf(req, body);
+  const tz = validClockZone(body.tz);
+  // An older page names no host: the host the console opened on (the newest endpoint detection's).
+  const host = typeof body.host === "string" && body.host && body.host.length <= 128 ? body.host : fleetAt(h, elapsed, clock).focus;
+  const inv = host ? withClockZone(tz, () => revealedHostCase(h, elapsed, clock, host)) : null;
   if (!inv) return NextResponse.json({ error: "No endpoint case is open." }, { status: 404, headers: NO_STORE });
   const { correct, exact } = gradeEdrDecision(inv, choice);
   return NextResponse.json({ correct, exact, investigation: inv }, { headers: NO_STORE });

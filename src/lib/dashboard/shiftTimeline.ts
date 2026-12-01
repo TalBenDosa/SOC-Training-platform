@@ -35,6 +35,8 @@ import { streamOf } from "@/lib/team/variety";
 import { SESSION_LIMIT_MS } from "./sessionReport";
 import type { SoloDifficulty } from "./soloShift";
 import { rowKey } from "./shiftToken";
+import { mitreVisible } from "@/lib/sim/mitreVisible";
+import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessStart, processStartOf, startKey } from "@/lib/edr/processStart";
 
 /** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
 export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
@@ -126,6 +128,8 @@ interface StoryState {
   noiseSince: number;
   lastPhaseAt: number | null;
   done: boolean;
+  /** The company's EDR has alerted on this attack (an authored alert or its first malicious step). */
+  edrAlerted: boolean;
 }
 
 /**
@@ -146,7 +150,11 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
     let n = 0;
     /** The story whose complexity sets the shift's log fidelity (useLiveEvents enrichWithFidelity). */
     let fidelityStory: AttackStory | null = null;
+    /** `host|pid` of every process start already in the feed (an endpoint detection's start must precede it). */
+    const started = new Set<string>();
     const push = (e: LiveEvent, story: number | null, attack: boolean, mirror: boolean, placed?: TelemetryEvent) => {
+      const sk = startKey(e);
+      if (sk) started.add(sk);
       rows.push({ key: rowKey(plan.seed, n), n: n++, releaseAt: clock, story, attack, mirror, event: e, ...(placed ? { placed } : {}) });
     };
     const enrich = (e: TelemetryEvent): LiveEvent => {
@@ -154,13 +162,30 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       if (fidelityStory?.complexity === "advanced" || e.tier === "advanced") injectAdvancedFidelityNoise(le.raw, le);
       return le;
     };
+    /** The company's EDR product as its own rows name it (the sensor that alerts on an endpoint attack). */
+    const edrVendor = (() => {
+      const n = new Map<string, number>();
+      for (const e of pool) if (e.source === "edr" && e.vendor) n.set(e.vendor, (n.get(e.vendor) ?? 0) + 1);
+      return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    })();
     /** One ordinary row (and its SIEM mirror); returns how many rows landed. */
-    const pushNoise = (e: TelemetryEvent): number => {
+    const pushOne = (e: TelemetryEvent): number => {
       const le = enrich(e);
       push(le, null, false, false);
       const m = siemMirror(le, gi++);
       if (m) push(m, null, false, true);
       return m ? 2 : 1;
+    };
+    /**
+     * An ordinary row, and the low/medium alert the company's EDR raises on it when it is a dual-use tool started
+     * by staff (processStart.ts benignAlertOf), right after the process start that backs it. Not during the
+     * clean start (`alerts` false).
+     */
+    const pushNoise = (e: TelemetryEvent, alerts = true): number => {
+      let k = pushOne(e);
+      const as = alerts && edrVendor ? benignAlertOf(e) : null;
+      if (as) k += pushOne(edrAlertFor(e, edrVendor!, SHIFT_T0 + clock, as));
+      return k;
     };
 
     // The clean start: the opening rows arrive one by one, a few seconds apart.
@@ -172,7 +197,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
 
     const states: StoryState[] = stories.map((story, idx) => ({
       idx, story, rnd: streamOf(plan.stories[idx].seed, "phases"), clock: newStoryClock(), cursor: 0, queue: [],
-      next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false,
+      next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false, edrAlerted: false,
     }));
     /** The story injecting at `t`: the newest one dealt by then (an older one stops when the next is dealt). */
     const activeAt = (t: number): StoryState | null => {
@@ -197,7 +222,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       if (warm.length && clock === warmAt) {
         const nx = warm.shift()!;
         const [ts] = benignTimes([nx.source], SHIFT_T0 + clock);
-        const k = pushNoise({ ...withRebasedTime(nx, new Date(ts).toISOString()), id: `${nx.id}_w${clock}` });
+        const k = pushNoise({ ...withRebasedTime(nx, new Date(ts).toISOString()), id: `${nx.id}_w${clock}` }, false);
         if (cur?.lastPhaseAt != null) cur.noiseSince += k;
         warmAt = clock + 4_000 + Math.floor(warmRnd() * 5_000);
         continue;
@@ -234,13 +259,33 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       if (due.length === 0) { s.next = clock + nextDueIn(); continue; }
       const storyDone = s.cursor >= evs.length && s.queue.length === 0;
       let attackRows = 0;
-      for (const { e } of due) {
+      // An endpoint detection naming a process whose start the feed never carried: the sensor's own start row
+      // goes first (processStart.ts), so the EDR alert is backed by the SIEM (Tal, 2026-12-01).
+      const withStarts: { e: TelemetryEvent; idx: number }[] = [];
+      for (const q of due) {
+        const sk = needsProcessStart(q.e) && mitreVisible(q.e) ? `${q.e.hostname!.toLowerCase()}|${q.e.process!.pid}` : null;
+        if (sk && !started.has(sk) && !due.some(o => startKey(o.e) === sk)) { withStarts.push({ e: processStartOf(q.e), idx: q.idx }); started.add(sk); }
+        withStarts.push(q);
+      }
+      const pushStoryRow = (e: TelemetryEvent) => {
         const attack = isAttackEvent(e);
         const le = enrich(e);
         push(le, s.idx, attack, false, e);
         const m = siemMirror(le, gi++);
         if (m) push(m, s.idx, attack, true);
         if (attack) attackRows += m ? 2 : 1;
+      };
+      for (const { e, idx } of withStarts) {
+        pushStoryRow(e);
+        if (isEdrAlertRow(e) && mitreVisible(e)) { s.edrAlerted = true; continue; }
+        // A real EDR alerts at the attack's first malicious execution or persistence step on a host it covers,
+        // not at the end of the chain: when the story itself has no EDR alert by then (none on this process in
+        // the next steps either), the company's EDR raises one now (processStart.ts edrAlertFor).
+        if (s.edrAlerted || !edrVendor || !isAttackEvent(e) || !isEdrTrigger(e)) continue;
+        const soon = evs.slice(idx + 1, idx + 4).some(x => isEdrAlertRow(x) && mitreVisible(x) && x.hostname === e.hostname);
+        s.edrAlerted = true;
+        if (soon) continue;
+        pushStoryRow(edrAlertFor(e, edrVendor, now - 500));
       }
       // R8: ordinary traffic keeps flowing around the attack, at least twice its rows.
       const owed = noiseQuota(attackRows, s.noiseSince);
