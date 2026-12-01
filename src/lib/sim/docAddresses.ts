@@ -40,6 +40,11 @@ export const DOC_ADDRESS_PLACES: Record<string, DocPlace> = {
   "198.51.100.231": { country: "France", city: "Paris", lat: 48.8, lon: 2.3 },
   // Own attacker addresses given to storylines that shared one (investigability "reuse"); they keep the
   // Amsterdam hosting hub their old 203.0.113.0-63 address had.
+  // linux-ssh-persistence: its firewall rows place the SSH guessers and the successful login (CODE-206: one
+  // address, one country on every row, auditd's geo enrichment included).
+  "203.0.113.26": { country: "Russia", city: "Moscow", lat: 55.7, lon: 37.6 },
+  "203.0.113.101": { country: "Netherlands", city: "Amsterdam", lat: 52.37, lon: 4.9 },
+  "203.0.113.119": { country: "Russia", city: "Moscow", lat: 55.7, lon: 37.6 },
   "203.0.113.108": { country: "Netherlands", city: "Amsterdam", lat: 52.37, lon: 4.9 },
   "203.0.113.109": { country: "Netherlands", city: "Amsterdam", lat: 52.37, lon: 4.9 },
   "203.0.113.111": { country: "Netherlands", city: "Amsterdam", lat: 52.37, lon: 4.9 },

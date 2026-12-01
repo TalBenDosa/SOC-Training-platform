@@ -636,6 +636,13 @@ describe("threat-intel lookup (2026-12-01): a report without a verdict, only for
     expect(scan.firstSeen <= today).toBe(true);
     expect(scan.lastAnalysis <= today && scan.lastAnalysis >= scan.firstSeen).toBe(true);
     expect((Date.parse(today) - Date.parse(scan.lastAnalysis)) / 86_400_000).toBeLessThanOrEqual(31);
+    // CODE-207: a word only a released row's hidden description holds is not in the feed: no answer.
+    const { toWire } = await import("@/lib/dashboard/feedWire");
+    const released = t.rows.filter(r => r.releaseAt <= row!.releaseAt);
+    const wireText = released.map(r => JSON.stringify(toWire(r, "medcore", 0))).join(" ").toLowerCase();
+    const hidden = released.flatMap(r => (r.event.description ?? "").toLowerCase().split(/[^a-z0-9-]+/)).find(w => w.length >= 7 && !wireText.includes(w));
+    expect(hidden).toBeTruthy();
+    expect((await json(await intel(post({ type: "domain", value: hidden!, elapsed: row!.releaseAt }), p))).report).toBeNull();
     // A value the shift never showed: no answer.
     const none = await json(await intel(post({ type: "domain", value: "never-in-this-shift.example", elapsed: row!.releaseAt }), p));
     expect(none.report).toBeNull();

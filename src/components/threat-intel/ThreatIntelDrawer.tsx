@@ -263,7 +263,7 @@ function Relations({ r }: { r: IntelReport }) {
           {rel.resolutions.length ? rel.resolutions.map(x => (
             <div key={x.value} className="flex justify-between gap-3 text-[10px]">
               <span className="font-mono text-slate-200 break-all">{x.value}</span>
-              <span className="shrink-0 text-slate-500">{x.date}{x.via === "reverse DNS" ? " · PTR" : x.via === "passive DNS" ? " · pDNS" : ""}</span>
+              <span className="shrink-0 text-slate-500">{x.date}{x.via === "reverse DNS" ? " · PTR" : ""}</span>
             </div>
           )) : <p className="text-[10px] text-slate-500">No resolutions recorded in your logs.</p>}
         </div>
@@ -277,13 +277,13 @@ function Relations({ r }: { r: IntelReport }) {
       )}
       {r.type !== "hash" && (
         <div className="pt-1">
-          <p className="text-[10px] text-slate-400 mb-1">Files in your logs that talked to it</p>
+          <p className="text-[10px] text-slate-400 mb-1">Files seen communicating with it</p>
           {rel.files.length ? rel.files.map(f => (
             <div key={f.sha256} className="flex justify-between gap-3 text-[10px]">
               <span className="font-mono text-slate-200 truncate" title={f.sha256}>{f.name ? `${f.name} ` : ""}<span className="text-slate-500">{short(f.sha256)}</span></span>
               <span className="shrink-0 text-slate-500">{f.relation}</span>
             </div>
-          )) : <p className="text-[10px] text-slate-500">None in your logs.</p>}
+          )) : <p className="text-[10px] text-slate-500">None on record.</p>}
         </div>
       )}
     </Section>

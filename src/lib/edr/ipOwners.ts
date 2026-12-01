@@ -52,6 +52,8 @@ const T: Row[] = [
     "149.202.0.0/16", "151.80.0.0/16", "164.132.0.0/16", "176.31.0.0/16", "178.32.0.0/15", "188.165.0.0/16", "37.59.0.0/16", "46.105.0.0/16",
     "91.121.0.0/16", "92.222.0.0/16", "94.23.0.0/16", "5.39.0.0/17", "5.135.0.0/16", "5.196.0.0/16"].map((c): Row => [c, "AS16276", "OVH SAS", DC, "France"]),
   ["62.210.0.0/16", "AS12876", "Scaleway S.A.S.", DC, "France"],
+  // Vulnerability-scanning services' published scanner ranges
+  ["64.39.96.0/20", "", "Qualys, Inc. (scanner)", DC, "United States"],
   ["146.70.0.0/16", "AS9009", "M247 Europe SRL", DC, "Romania"],
   ["138.199.0.0/16", "AS212238", "Datacamp Limited", DC, "United Kingdom"],
   // Tor exit operators
@@ -99,6 +101,8 @@ const RULES: Rule[] = [
   { ip: "dstip", country: "dstcountry" },
   { ip: "src", country: "srcloc" },
   { ip: "dst", country: "dstloc" },
+  { ip: "src", country: "src_country" },
+  { ip: "dst", country: "dst_country" },
   { ip: "remoteIpDetails.ipAddressV4", country: "remoteIpDetails.country.countryName", asn: "remoteIpDetails.organization.asn", asOrg: "remoteIpDetails.organization.asnOrg", isp: "remoteIpDetails.organization.isp" },
   { ip: "httpRequest.clientIp", country: "httpRequest.country" },
   { ip: "source.ip", country: "source.geo.country_name", asn: "source.as.number", asOrg: "source.as.organization.name" },
@@ -145,6 +149,7 @@ const score = (f: StatedNet) => (f.isp || f.asOrg ? 4 : 0) + (f.asn ? 2 : 0) + (
  */
 export function statedNetFacts(ip: string, rows: TelemetryEvent[]): StatedNet {
   let best: StatedNet = {};
+  const countries = new Map<string, number>();
   for (const e of rows) {
     const native = (e as { native?: { log?: { record?: Record<string, unknown> } } | null }).native?.log?.record;
     const pairs = new Map<string, string>(native ? documentRows(native) : []);
@@ -156,9 +161,49 @@ export function statedNetFacts(ip: string, rows: TelemetryEvent[]): StatedNet {
       f.asOrg ??= clean(e.geo.as_org);
       f.isp ??= clean(e.geo.isp);
     }
+    if (f.country) countries.set(f.country, (countries.get(f.country) ?? 0) + 1);
     if (score(f) > score(best)) best = f;
   }
-  return best;
+  // Rows that disagree on the country (CODE-206): the one most rows state, then the network row's, then by name.
+  const ranked = [...countries].sort((a, b) => b[1] - a[1] || (a[0] === best.country ? -1 : b[0] === best.country ? 1 : a[0].localeCompare(b[0])));
+  return ranked.length ? { ...best, country: ranked[0][0] } : best;
+}
+
+// ─── Known networks by ASN (a row that states only the number, CODE-206) ─────────
+
+export interface AsnInfo { name: string; usage: string; country?: string }
+const HOST = "Data Center / Web Hosting / Transit";
+const ASN_NAMES: Record<string, AsnInfo> = {
+  "13335": { name: "Cloudflare, Inc.", usage: "Content Delivery Network" }, "15169": { name: "Google LLC", usage: HOST },
+  "396982": { name: "Google LLC (Google Cloud)", usage: HOST }, "16509": { name: "Amazon.com, Inc.", usage: HOST },
+  "8075": { name: "Microsoft Corporation", usage: HOST }, "36459": { name: "GitHub, Inc.", usage: HOST },
+  "54113": { name: "Fastly, Inc.", usage: "Content Delivery Network" }, "20940": { name: "Akamai International B.V.", usage: "Content Delivery Network" },
+  "14061": { name: "DigitalOcean, LLC", usage: HOST }, "24940": { name: "Hetzner Online GmbH", usage: HOST, country: "Germany" },
+  "16276": { name: "OVH SAS", usage: HOST, country: "France" }, "12876": { name: "Scaleway S.A.S.", usage: HOST, country: "France" },
+  "9009": { name: "M247 Europe SRL", usage: HOST }, "60068": { name: "Datacamp Limited", usage: HOST, country: "United Kingdom" },
+  "212238": { name: "Datacamp Limited", usage: HOST }, "51167": { name: "Contabo GmbH", usage: HOST, country: "Germany" },
+  "197695": { name: "Domain names registrar REG.RU, Ltd", usage: HOST, country: "Russia" }, "49505": { name: "Selectel Ltd.", usage: HOST, country: "Russia" },
+  "20473": { name: "The Constant Company, LLC (Vultr)", usage: HOST }, "63949": { name: "Akamai Connected Cloud (Linode)", usage: HOST },
+  "45102": { name: "Alibaba (US) Technology Co., Ltd.", usage: HOST }, "49981": { name: "WorldStream B.V.", usage: HOST, country: "Netherlands" },
+  "200019": { name: "AlexHost SRL", usage: HOST, country: "Moldova" }, "42708": { name: "GleSYS AB", usage: HOST, country: "Sweden" },
+  "200651": { name: "FlokiNET ehf", usage: HOST, country: "Iceland" }, "60729": { name: "Stiftung Erneuerbare Freiheit", usage: "Anonymous Proxy / TOR Exit Node" },
+  "7922": { name: "Comcast Cable Communications, LLC", usage: "Fixed Line ISP" }, "3320": { name: "Deutsche Telekom AG", usage: "Fixed Line ISP" },
+  "2856": { name: "British Telecommunications PLC", usage: "Fixed Line ISP" }, "3215": { name: "Orange S.A.", usage: "Fixed Line ISP" },
+  "15895": { name: "Kyivstar PJSC", usage: "Mobile ISP" }, "12849": { name: "Hot-Net Internet Services Ltd.", usage: "Fixed Line ISP" },
+  "3303": { name: "Swisscom (Schweiz) AG", usage: "Fixed Line ISP" }, "5432": { name: "Proximus NV", usage: "Fixed Line ISP" },
+  "4134": { name: "Chinanet", usage: "Fixed Line ISP" }, "37148": { name: "Globacom Limited", usage: "Mobile ISP" },
+  "8926": { name: "Moldtelecom SA", usage: "Fixed Line ISP" }, "4773": { name: "Singtel Mobile", usage: "Mobile ISP" },
+  "9829": { name: "BSNL", usage: "Fixed Line ISP" }, "28573": { name: "Claro NXT Telecomunicacoes Ltda", usage: "Mobile ISP" },
+  "58224": { name: "Iran Telecommunication Company PJS", usage: "Fixed Line ISP" }, "9121": { name: "Turk Telekom", usage: "Fixed Line ISP" },
+  "3352": { name: "Telefonica de Espana", usage: "Fixed Line ISP" }, "3269": { name: "Telecom Italia", usage: "Fixed Line ISP" },
+  "812": { name: "Rogers Communications Canada Inc.", usage: "Fixed Line ISP" }, "5384": { name: "Emirates Telecommunications Corporation", usage: "Fixed Line ISP" },
+  "2516": { name: "KDDI Corporation", usage: "Fixed Line ISP" }, "8447": { name: "A1 Telekom Austria AG", usage: "Fixed Line ISP" },
+  "5610": { name: "O2 Czech Republic", usage: "Fixed Line ISP" }, "8764": { name: "Telia Lietuva, AB", usage: "Fixed Line ISP" },
+  "8866": { name: "Vivacom", usage: "Fixed Line ISP" }, "4760": { name: "HKT Limited", usage: "Fixed Line ISP" },
+};
+/** A known network by its ASN ("AS60068" or "60068"). */
+export function asnInfo(asn?: string): AsnInfo | undefined {
+  return asn ? ASN_NAMES[asn.replace(/^AS/i, "")] : undefined;
 }
 
 // ─── Where a well-known service resolves (passive DNS a real service shows) ──────

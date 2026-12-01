@@ -8,18 +8,20 @@ import { playShift, COMPANIES, DIFFICULTIES, type Shift } from "./feedShift.test
 import { storyIocTruth } from "@/lib/sim/storyTruth";
 import { toWire } from "@/lib/dashboard/feedWire";
 import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
-import { extractIocs, iocDigest, isPublicIp, ownedIpOf, saasServedBy, type IocRole, type IocTruth } from "@/lib/edr/iocIntel";
+import { companyPublicOf, extractIocs, iocDigest, isPublicIp, ownedIpOf, saasServedBy, type IocRole, type IocTruth } from "@/lib/edr/iocIntel";
 import { firstSeenDay, intelReport, type IntelReport } from "@/lib/edr/intelReport";
 import { isDocumentationIp, realOwnerOf, registeredDomain, statedNetFacts, statedVerdicts } from "@/lib/edr/ipOwners";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 interface Look { sh: Shift; story: boolean; attack: boolean; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport; refDay: string; role?: IocRole; rows: TelemetryEvent[] }
 const LOOKS: Look[] = [];
+const DELTA = 17 * 86_400_000 + 5 * 3_600_000;
 const WIRE = new Map<Shift, TelemetryEvent[]>();
 for (const c of COMPANIES) for (const d of DIFFICULTIES) for (const seed of [1, 2, 3]) {
   const sh = playShift(c, d, seed);
   const truth: IocTruth | null = storyIocTruth(sh.story.events);
-  const wire = sh.rows.map((r, i) => toWire({ key: `k${i}`, event: r.event } as unknown as TimelineRow, c, 0) as unknown as TelemetryEvent);
+  // The rows channel moves every row to the browser's clock (CODE-207: a non-zero delta, as the route sees them).
+  const wire = sh.rows.map((r, i) => toWire({ key: `k${i}`, event: r.event } as unknown as TimelineRow, c, DELTA) as unknown as TelemetryEvent);
   WIRE.set(sh, wire);
   const seen = new Set<string>();
   sh.rows.forEach((r, i) => {
@@ -101,6 +103,8 @@ describe("the lookup tells the story's own story (Tal, 2026-12-01)", () => {
     expect(atk.length).toBeGreaterThan(60);
     const bad: string[] = [];
     for (const l of atk) {
+      // A row's own vendor verdict (a phish block) speaks over the structural guess: covered by its own test below.
+      if (statedVerdicts(l.value, WIRE.get(l.sh)!).kinds.length) continue;
       const rep = l.rep.reputation!;
       const re = VENDOR_WORD[l.role!];
       for (const v of rep.vendors.filter(x => x.category !== "clean" && x.category !== "unrated" && x.category !== "suspicious")) if (re && !re.test(v.category)) bad.push(`${l.value} ${l.role} labelled ${v.category}`);
@@ -114,11 +118,11 @@ describe("the lookup tells the story's own story (Tal, 2026-12-01)", () => {
 
   it("fresh attacker domains are young, with a recent certificate and a first sighting days before the attack", () => {
     const bad: string[] = [];
-    for (const l of atk.filter(x => x.type === "domain" && x.rep.reputation!.malicious < 8)) {
+    for (const l of atk.filter(x => x.type === "domain")) {
       const d = l.rep.domain!;
-      if (d.ageDays > 120) bad.push(`${l.value} ${d.ageDays} days old`);
-      const lag = (Date.parse(l.refDay) - Date.parse(l.rep.reputation!.firstSeen)) / 86_400_000;
-      if (lag < 0 || lag > 30) bad.push(`${l.value} first seen ${lag} days before`);
+      // A lookalike lure is young; any domain is seen and certified only after it was registered, before the attack.
+      if (d.tags.includes("lookalike") && d.ageDays > 120) bad.push(`${l.value} lookalike ${d.ageDays} days old`);
+      if (l.rep.reputation!.firstSeen < d.creationDate! || l.rep.reputation!.firstSeen > l.refDay) bad.push(`${l.value} first seen ${l.rep.reputation!.firstSeen} outside ${d.creationDate}..${l.refDay}`);
       if (d.tls && d.tls.validFrom < d.creationDate!) bad.push(`${l.value} certificate before the domain`);
     }
     expect(bad.slice(0, 20)).toEqual([]);
@@ -130,7 +134,7 @@ describe("the lookup tells the story's own story (Tal, 2026-12-01)", () => {
     for (const l of LOOKS.filter(x => x.story && x.type === "domain")) {
       for (const r of l.rep.relations.resolutions) {
         const ipLook = LOOKS.find(x => x.sh === l.sh && x.type === "ip" && x.value === r.value);
-        if (!ipLook) continue;
+        if (!ipLook || ipLook.rep.relations.resolutions.length >= 8) continue;   // the address's list is capped
         links++;
         if (!ipLook.rep.relations.resolutions.some(x => x.value === l.value)) bad.push(`${l.value} -> ${r.value} not reciprocal`);
       }
@@ -165,19 +169,89 @@ describe("the lookup tells the story's own story (Tal, 2026-12-01)", () => {
 });
 
 describe("relations are not the attack's alone (CODE-103)", () => {
-  it("passive DNS shows up on noise and attack values at comparable rates", () => {
-    const share = (xs: Look[]) => xs.filter(l => l.rep.relations.resolutions.length > 0).length / Math.max(1, xs.length);
+  it("resolutions and files show up on noise and attack values at comparable rates (CODE-203)", () => {
+    const share = (xs: Look[], f: (l: Look) => boolean) => xs.filter(f).length / Math.max(1, xs.length);
     for (const t of ["ip", "domain"] as const) {
       const noise = LOOKS.filter(l => !l.story && l.type === t && pub(l));
       const attack = LOOKS.filter(l => l.attack && l.type === t && pub(l));
-      expect(Math.abs(share(noise) - share(attack)), t).toBeLessThan(0.45);
+      const res = (l: Look) => l.rep.relations.resolutions.length > 0;
+      const files = (l: Look) => l.rep.relations.files.length > 0;
+      expect(Math.abs(share(noise, res) - share(attack, res)), `${t} resolutions`).toBeLessThan(0.2);
+      expect(Math.abs(share(noise, files) - share(attack, files)), `${t} files`).toBeLessThan(0.2);
     }
   });
 });
 
-describe("the lookup still answers from the wire only (CODE-106)", () => {
-  it("own egress never scanned", () => {
-    for (const l of LOOKS) if (l.type === "ip" && ownedIpOf(l.value)) expect(l.rep.reputation).toBeUndefined();
+describe("the company's own addresses (CODE-201)", () => {
+  it("own egress and the published NAT / VIP of a company server are owned, never scanned or reported", () => {
+    const bad: string[] = [];
+    let published = 0;
+    for (const l of LOOKS) {
+      if (l.type !== "ip") continue;
+      const pubNat = l.sh.story.events.some(e => companyPublicOf(e) === l.value);
+      if (pubNat) published++;
+      if ((ownedIpOf(l.value) || pubNat) && (l.rep.scope !== "owned" || l.rep.reputation || (l.rep.ip?.abuse.totalReports ?? 0) > 0)) bad.push(`${l.sh.company} ${l.value} ${l.rep.scope}`);
+    }
+    expect(published).toBeGreaterThan(0);
+    expect([...new Set(bad)]).toEqual([]);
+  });
+});
+
+/** Probability that a random attack value scores above a random noise value (ties half). */
+function auc(attack: number[], noise: number[]): number {
+  let wins = 0;
+  for (const a of attack) for (const n of noise) wins += a > n ? 1 : a === n ? 0.5 : 0;
+  return wins / Math.max(1, attack.length * noise.length);
+}
+const lagDays = (refDay: string, d?: string) => (d ? (Date.parse(refDay) - Date.parse(d)) / 86_400_000 : NaN);
+
+describe("dates do not separate attack from noise (CODE-202)", () => {
+  it("first seen, last analysis and domain age overlap: per-feature AUC below 0.8", () => {
+    const out: string[] = [];
+    for (const t of ["ip", "domain", "hash"] as const) {
+      const attack = LOOKS.filter(l => l.attack && l.type === t && pub(l) && l.rep.reputation);
+      const noise = LOOKS.filter(l => !l.story && l.type === t && pub(l) && l.rep.reputation);
+      const feats: [string, (l: Look) => number][] = [
+        ["first seen recency", l => -lagDays(l.refDay, l.rep.reputation!.firstSeen)],
+        ["analysed on the feed day", l => (lagDays(l.refDay, l.rep.reputation!.lastAnalysis) === 0 ? 1 : 0)],
+      ];
+      // A domain's age and first sighting follow what the story says about its freshness (Tal, 2026-12-01: "if the
+      // story says the infrastructure is fresh, keep the age clues strong"): youth stays a taught clue, so the
+      // domain recency feature is held to a looser bound below.
+      if (t === "domain") feats.splice(0, 1);
+      for (const [name, f] of feats) {
+        const a = auc(attack.map(f).filter(Number.isFinite), noise.map(f).filter(Number.isFinite));
+        const sep = Math.max(a, 1 - a);
+        if (sep >= 0.8) out.push(`${t} ${name}: AUC ${sep.toFixed(2)}`);
+      }
+    }
+    expect(out).toEqual([]);
+    // Domains: youth overlaps but stays a clue (a share of legitimate sites is new, a share of attack domains aged).
+    const young = (xs: Look[]) => xs.filter(l => (l.rep.domain?.ageDays ?? 9999) <= 120).length / Math.max(1, xs.length);
+    const dn = LOOKS.filter(l => !l.story && l.type === "domain" && pub(l)), da = LOOKS.filter(l => l.attack && l.type === "domain" && pub(l));
+    expect(young(dn)).toBeGreaterThan(0.12);
+    expect(young(da)).toBeLessThan(1);
+  });
+});
+
+describe("owners and rows (CODE-205, CODE-206)", () => {
+  it("every real (non-documentation) address a story uses resolves to a named owner", () => {
+    const bad: string[] = [];
+    for (const l of LOOKS) {
+      if (!l.story || l.type !== "ip" || !pub(l) || isDocumentationIp(l.value)) continue;
+      if (/^Unknown/.test(l.rep.ip!.isp ?? "")) bad.push(`${l.sh.story.id} ${l.value}`);
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it("every address has one country across the rows that state one", () => {
+    const bad: string[] = [];
+    for (const l of LOOKS) {
+      if (l.type !== "ip" || !pub(l)) continue;
+      const countries = new Set(l.rows.map(r => statedNetFacts(l.value, [r]).country).filter(Boolean));
+      if (countries.size > 1) bad.push(`${l.sh.story.id} ${l.value}: ${[...countries].join(" / ")}`);
+    }
+    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
   });
 });
 

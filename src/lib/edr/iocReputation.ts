@@ -203,16 +203,20 @@ export function urlReputation(kind: "ip" | "domain", value: string, tier: RepTie
     : tier === "scanner" ? -rbetween(value, 248, 2, 30)
     : -rbetween(value, 247, 8, 60);
 
-  const firstSeenDays = tier === "major" ? rbetween(value, 250, 2500, 4200)
-    : tier === "benign" ? rbetween(value, 251, 300, 2400)
-    : tier === "quiet" ? Math.max(1, Math.min(opts.ageDays ?? 400, rbetween(value, 252, 20, 600)))
-    : fresh ? rbetween(value, 253, 0, 3)
-    : tier === "sus" ? rbetween(value, 254, 10, 120)
-    : tier === "scanner" ? rbetween(value, 258, 30, 900)
-    : rbetween(value, 255, 14, 400);
+  // CODE-202: first sightings overlap. Benign values are often new to the service too (a new CDN edge, a new
+  // SaaS host, a re-assigned cloud address); some attacker infrastructure is older (a reused VPS, a kit
+  // seen before). Youth stays a clue, never a perfect one.
+  const recent = rrnd(value, 259);
+  const firstSeenDays = tier === "major" ? (kind === "ip" && recent < 0.3 ? rbetween(value, 260, 0, 6) : rbetween(value, 250, 30, 4200))
+    : tier === "benign" ? (recent < 0.3 ? rbetween(value, 261, 0, 6) : rbetween(value, 251, 7, 2400))
+    : tier === "quiet" ? Math.max(0, Math.min(opts.ageDays ?? 400, recent < 0.4 ? rbetween(value, 262, 0, 6) : rbetween(value, 252, 7, 600)))
+    : fresh ? (recent < 0.4 ? rbetween(value, 263, 4, 400) : rbetween(value, 253, 0, 3))
+    : tier === "sus" ? rbetween(value, 254, 0, 120)
+    : tier === "scanner" ? (recent < 0.3 ? rbetween(value, 264, 0, 6) : rbetween(value, 258, 7, 900))
+    : rbetween(value, 255, 0, 400);
   const firstSeen = isoMinus(opts.refDate, opts.ageDays !== undefined && kind === "domain" ? Math.min(firstSeenDays, opts.ageDays) : firstSeenDays);
   // Never analysed before it was first seen (CODE-105).
-  const analysed = isoMinus(opts.refDate, tier === "major" || tier === "benign" ? rbetween(value, 256, 0, 20) : rbetween(value, 257, 0, 2));
+  const analysed = isoMinus(opts.refDate, rrnd(value, 265) < 0.35 ? 0 : rbetween(value, 256, 0, 20));
   const lastAnalysis = analysed < firstSeen ? firstSeen : analysed;
   // A scanner's flags are plain "malicious" (no phishing / malware label: it is a prober, not a host of content).
 

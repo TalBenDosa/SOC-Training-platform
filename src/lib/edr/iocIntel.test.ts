@@ -62,8 +62,9 @@ describe("IOC truth — attacker IOCs enrich from the scenario's truth (#2)", ()
     for (const i of maliciousIocs.filter(x => x.type === "domain")) {
       const d = domainIntel(i.value, { event: eventsWith("domain", i.value)[0], truth });
       expect(d.detectionCount).toBeGreaterThan(0);
-      expect(d.ageDays).toBeLessThanOrEqual(45);
-      expect(d.categories).toContain("Newly Registered Domain");
+      // Young (newly registered), or an aged domain bought for the operation (CODE-202): never in between.
+      if (d.ageDays <= 45) expect(d.categories).toContain("Newly Registered Domain");
+      else expect(d.ageDays).toBeGreaterThanOrEqual(200);
       // registered BEFORE the scenario used it
       expect(d.creationDate! < mhi.events[mhi.events.length - 1].ts.slice(0, 10)).toBe(true);
     }
@@ -395,5 +396,60 @@ describe("lookalikes and the row's own vendor verdict (lead's live check 2, 2026
     expect(d.reputation!.vendors.some(v => v.category === "phishing")).toBe(true);
     expect(d.whois!.registrant).not.toMatch(/Microsoft/);
     expect(d.ageDays).toBeLessThanOrEqual(45);
+  });
+});
+
+describe("code review 3 (CODE-201, 204, 206, 208)", () => {
+  it("the published NAT of a company server, attacked from the internet, is the company's (CODE-201)", () => {
+    const ev = { id: "n1", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "net_connection", severity: "high", expected_verdict: "tp",
+      incident_id: "inc:1", src_ip: "203.0.113.79", dst_ip: "192.0.2.205", dst_port: 3389, mitre_technique: "T1133",
+      raw: { "pan.from_zone": "untrust", "pan.to_zone": "dmz", "pan.natdst": "10.30.9.20" } } as unknown as TelemetryEvent;
+    const t = buildIocTruth({ events: [ev] });
+    const own = ipIntel("192.0.2.205", { truth: t });
+    expect(own.owned).toBe(true);
+    expect(own.reputation).toBeUndefined();
+    expect(ipIntel("203.0.113.79", { truth: t }).verdict).not.toBe("clean");
+  });
+
+  it("roles come from what the row does: RDP failures are brute force, a big upload is exfil, a download is delivery (CODE-204)", () => {
+    const base = { ts: "2026-11-09T10:00:00Z", severity: "high", expected_verdict: "tp", incident_id: "inc:1", raw: {} };
+    const rdp = { ...base, id: "r1", source: "windows", event_type: "auth_failure", src_ip: "203.0.113.79", dst_ip: "10.30.9.20", authentication: { result: "failure" } } as unknown as TelemetryEvent;
+    const up = { ...base, id: "r2", source: "firewall", event_type: "net_connection", src_ip: "10.1.1.5", dst_ip: "203.0.113.70", network: { bytes_out: 900_000_000, bytes_in: 2_000_000 },
+      description: "svc-media-upload session" } as unknown as TelemetryEvent;
+    const dl = { ...base, id: "r3", source: "proxy", event_type: "http_request", src_ip: "10.1.1.5", dst_ip: "203.0.113.120", network: { url: "http://203.0.113.120/pv.ps1" },
+      description: "TLS session to the host" } as unknown as TelemetryEvent;
+    const t = buildIocTruth({ events: [rdp, up, dl] });
+    expect(t.entries[iocDigest("ip", "203.0.113.79")]?.r).toBe("blocked");
+    expect(t.entries[iocDigest("ip", "203.0.113.70")]?.r).toBe("exfil");
+    expect(t.entries[iocDigest("ip", "203.0.113.120")]?.r).toBe("delivery");
+  });
+
+  it("a stated ASN names its network; a short carrier is an acronym; Check Point dst_country counts (CODE-206)", () => {
+    const entra = { id: "e1", ts: "2026-11-09T10:00:00Z", source: "entra", event_type: "auth_success", src_ip: "203.0.113.126",
+      raw: { ipAddress: "203.0.113.126", autonomousSystemNumber: "60068" } } as unknown as TelemetryEvent;
+    const i = ipIntel("203.0.113.126", { event: entra });
+    expect(i.isp).toBe("Datacamp Limited");
+    expect(i.usageType).toBe("Data Center / Web Hosting / Transit");
+    const bt = { id: "e2", ts: "2026-11-09T10:00:00Z", source: "okta", event_type: "auth_success", src_ip: "198.51.100.77",
+      raw: { "okta.client.ipAddress": "198.51.100.77", "okta.securityContext.isp": "bt", "okta.client.geographicalContext.country": "United Kingdom" } } as unknown as TelemetryEvent;
+    expect(ipIntel("198.51.100.77", { event: bt }).isp).toBe("BT");
+    const cp = { id: "e3", ts: "2026-11-09T10:00:00Z", source: "firewall", event_type: "net_connection", src_ip: "10.1.1.5", dst_ip: "198.51.100.88",
+      raw: { dst: "198.51.100.88", dst_country: "France" } } as unknown as TelemetryEvent;
+    expect(ipIntel("198.51.100.88", { event: cp }).country).toBe("France");
+  });
+
+  it("brand domains carry their brand registrar, never a coin flip (CODE-208)", () => {
+    for (const d of ["www.office.com", "windowsupdate.com", "update.googleapis.com", "outlook.office365.com"]) expect(domainIntel(d).registrar, d).toBe("MarkMonitor Inc.");
+    expect(domainIntel("icloud.com").registrar).toBe("CSC Corporate Domains, Inc.");
+  });
+
+  it("legitimate storage services used for exfil stay clean with their owner (CODE-205)", () => {
+    const ev = { id: "x1", ts: "2026-11-09T10:00:00Z", source: "proxy", event_type: "http_request", severity: "high", expected_verdict: "tp", incident_id: "inc:1",
+      src_ip: "10.1.1.5", dst_ip: "31.216.148.31", network: { domain: "gfs302n108.userstorage.mega.co.nz", bytes_out: 900_000_000 }, raw: {} } as unknown as TelemetryEvent;
+    const t = buildIocTruth({ events: [ev] });
+    const i = ipIntel("31.216.148.31", { truth: t });
+    expect(i.isp).toBe("Mega Limited");
+    expect(i.reputation!.malicious + i.reputation!.suspicious).toBe(0);
+    expect(domainIntel("gfs302n108.userstorage.mega.co.nz", { truth: t }).reputation!.malicious).toBe(0);
   });
 });

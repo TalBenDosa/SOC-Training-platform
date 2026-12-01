@@ -11,7 +11,7 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { serviceAddressesOf, statedNetFacts, statedVerdicts } from "./ipOwners";
 import {
-  bestEventFor, domainIntel, extractIocs, hashIntel, ipIntel, isPublicIp, normalizeIoc,
+  bestEventFor, domainIntel, iocDigest, extractIocs, hashIntel, ipIntel, isPublicIp, normalizeIoc,
   type EngineResult, type IocTruth, type IocType, type Reputation,
 } from "./iocIntel";
 
@@ -154,6 +154,7 @@ export function intelReport(
   if (type === "ip") {
     const i = ipIntel(value, base);
     const relations = iocRelations("ip", i.ip, related, opts.shiftOf);
+    if (i.reputation && !i.owned) seedClientFiles(relations, i.ip);
     if (i.hostname && !relations.resolutions.some(r => r.value === i.hostname)) {
       relations.resolutions.push({ value: i.hostname, date: i.reputation?.firstSeen ?? "", via: "reverse DNS" });
     }
@@ -171,10 +172,14 @@ export function intelReport(
     domain: { registrar: d.registrar, creationDate: d.creationDate, ageDays: d.ageDays, whois: d.whois, tls: d.tls, categories: d.categories, tags: d.tags },
     relations: (() => {
       const rel = iocRelations("domain", d.domain, related, opts.shiftOf);
-      // A well-known service resolves into its owner's published range, as a passive-DNS service shows it.
+      // A well-known service resolves into its owner's published range, as a passive-DNS service shows it; any
+      // other public domain to a documentation address no row and no story of the shift uses (CODE-203).
       if (!rel.resolutions.length && d.reputation) {
-        for (const ip of serviceAddressesOf(d.domain)) rel.resolutions.push({ value: ip, date: d.reputation.lastAnalysis, via: "passive DNS" });
+        const ips = serviceAddressesOf(d.domain);
+        if (!ips.length && !d.owned) { const ip = spareDocAddress(d.domain, related, opts.truth ?? null); if (ip) ips.push(ip); }
+        for (const ip of ips) rel.resolutions.push({ value: ip, date: d.reputation.lastAnalysis, via: "passive DNS" });
       }
+      if (d.reputation && !d.owned) seedClientFiles(rel, d.domain);
       return rel;
     })(),
   };
@@ -204,4 +209,47 @@ export function hashScanLine(r: { reputation?: Reputation; file?: { signer?: { n
   if (r.file?.signer) parts.push(r.file.signer.status === "Valid" ? `signed ${r.file.signer.name}` : r.file.signer.status === "Not signed" ? "not signed" : `${r.file.signer.name} (${r.file.signer.status.toLowerCase()})`);
   if (r.file) parts.push(`prevalence ${r.file.prevalence.label}`);
   return parts.join(" · ");
+}
+
+// ─── What the service itself knows, the same for every value (CODE-203) ───────────
+
+function fnvHex(s: string): string {
+  let out = "";
+  for (let k = 0; out.length < 64; k++) {
+    let h = 2166136261 ^ k;
+    for (const c of `${s}#${k}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    out += (h >>> 0).toString(16).padStart(8, "0");
+  }
+  return out.slice(0, 64);
+}
+/** Everyday client software a scanning service sees reaching almost any address (one build each, one hash each). */
+const CLIENT_FILES = ["chrome.exe", "msedge.exe", "ms-teams.exe", "OneDrive.exe", "OUTLOOK.EXE", "firefox.exe", "Slack.exe", "Zoom.exe"]
+  .map(name => ({ name, sha256: fnvHex(`client-build:${name}`) }));
+/**
+ * Files a scanning service saw communicating with the value: everyday clients, on noise and attack values alike, so
+ * the relation is never the attack's word (the story's own payload, from the rows, stays listed first).
+ */
+function seedClientFiles(rel: IntelRelations, value: string) {
+  let h = 2166136261;
+  for (const c of value) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  if ((h >>> 0) % 100 >= 80) return;
+  const n = 1 + ((h >>> 8) % 2);
+  for (let k = 0; k < n; k++) {
+    const f = CLIENT_FILES[((h >>> (4 * k)) + k * 3) % CLIENT_FILES.length];
+    if (!rel.files.some(x => x.sha256 === f.sha256)) rel.files.push({ sha256: f.sha256, name: f.name, relation: "communicating" });
+  }
+}
+const ROWS_TEXT = new WeakMap<TelemetryEvent[], string>();
+/** A documentation address for a long-tail domain's passive DNS that no row and no dealt story uses. */
+function spareDocAddress(domain: string, rows: TelemetryEvent[], truth: IocTruth | null): string | undefined {
+  let text = ROWS_TEXT.get(rows);
+  if (text === undefined) { text = rows.map(r => JSON.stringify(r)).join(" "); ROWS_TEXT.set(rows, text); }
+  for (let k = 0; k < 12; k++) {
+    let h = 2166136261 ^ k;
+    for (const c of domain) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const ip = `${(h & 1) ? "198.51.100" : "203.0.113"}.${10 + ((h >>> 3) % 240)}`;
+    if (text.includes(`"${ip}"`) || text.includes(`${ip} `) || truth?.entries[iocDigest("ip", ip)]) continue;
+    return ip;
+  }
+  return undefined;
 }
