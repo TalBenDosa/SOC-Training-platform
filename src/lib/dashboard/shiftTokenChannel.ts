@@ -18,18 +18,39 @@ export const EDR_CASE_KEY = "edr_live_investigation";
  * `pending` until the fleet for that request is stored under EDR_CASE_KEY (the tab shows a loading state).
  */
 export const EDR_FOCUS_KEY = "edr_live_focus";
+/** The solo EDR tab's heartbeat (epoch ms), written while it is open: the dashboard stops following without it. */
+export const EDR_ALIVE_KEY = "edr_tab_alive";
+/** How often the EDR tab writes its heartbeat, and how stale one may be. */
+export const EDR_ALIVE_MS = 10_000;
+/** Is a solo EDR tab open (a heartbeat within three beats)? */
+export function edrTabAlive(now = Date.now()): boolean {
+  try {
+    const at = Number(typeof localStorage !== "undefined" ? localStorage.getItem(EDR_ALIVE_KEY) : NaN);
+    return Number.isFinite(at) && now - at < 3 * EDR_ALIVE_MS;
+  } catch { return false; }
+}
 
 type Ask = { type: "ask"; nonce: string; training: string };
 type Answer = { type: "answer"; nonce: string; training: string; token: string };
+/** CODE-301: the EDR tab recorded a guest's call; the server returned the training's new token. */
+type Update = { type: "update"; training: string; token: string };
 
 const channel = (): BroadcastChannel | null =>
   typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(SHIFT_TOKEN_CHANNEL);
 
-/** The dashboard tab: answer token requests for its own running guest training. Returns the cleanup. */
-export function answerShiftTokenRequests(current: () => { token: string; training: string } | null | undefined): () => void {
+/**
+ * The dashboard tab: answer token requests for its own running guest training, and take the newer token the EDR
+ * tab got back when it recorded a call (`onUpdate`, for this tab's own training only). Returns the cleanup.
+ */
+export function answerShiftTokenRequests(current: () => { token: string; training: string } | null | undefined, onUpdate?: (token: string) => void): () => void {
   const ch = channel();
   if (!ch) return () => {};
   ch.onmessage = (e: MessageEvent) => {
+    const u = e.data as Partial<Update> | null;
+    if (u && u.type === "update" && typeof u.token === "string" && u.token && typeof u.training === "string") {
+      if (current()?.training === u.training) onUpdate?.(u.token);
+      return;
+    }
     const m = e.data as Partial<Ask> | null;
     if (!m || m.type !== "ask" || typeof m.nonce !== "string" || typeof m.training !== "string" || !m.training) return;
     const cur = current();
@@ -48,6 +69,14 @@ export function storedCaseTraining(): string | null {
     const inv = (Array.isArray(v) ? v[0] : v) as { decide?: { training?: unknown } } | null;
     return typeof inv?.decide?.training === "string" && inv.decide.training ? inv.decide.training : null;
   } catch { return null; }
+}
+
+/** The EDR tab: hand the dashboard tab running `training` the token the server returned after a call. */
+export function publishShiftToken(training: string, token: string): void {
+  const ch = channel();
+  if (!ch) return;
+  ch.postMessage({ type: "update", training, token } satisfies Update);
+  ch.close();
 }
 
 /**

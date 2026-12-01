@@ -6,6 +6,7 @@
  * missed attack) and this module turns it into metrics with targets, an overall score and the three areas to
  * work on first. No I/O, no clock: the caller passes the times.
  */
+import type { EdrReviewItem } from "@/lib/edr/edrReview";
 
 /** The longest a single Dashboard training runs. */
 export const SESSION_LIMIT_MS = 30 * 60_000;
@@ -92,6 +93,8 @@ export interface SessionReport {
   metrics: Metric[];
   strengths: string[];
   improvements: Improvement[];
+  /** CODE-301: the EDR calls of the training, reviewed by the server at its end. */
+  edrReview?: EdrReviewItem[];
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;

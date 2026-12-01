@@ -15,7 +15,7 @@ import { getAuthedUser, type AuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { loadShift, orgCompanyFor, ShiftSchemaMissing, type ShiftRow } from "./shiftStore";
 import { dbPlan, guestPlan, timelineOf } from "./shiftRuntime";
-import { HORIZON_MS, SHIFT_T0, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
+import { HORIZON_MS, SHIFT_ENGINE, SHIFT_T0, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
 import { decodeGuestToken, encodeGuestToken, type GuestShift } from "./shiftToken";
 import { ledgerNote, ledgerRead } from "./guestLedger";
 import { CLOCK_HEADER, CLOCK_SNAP_MS, clockDelta, parseClock } from "./shiftClock";
@@ -90,6 +90,8 @@ export async function openShift(req: Request, id: string, token?: unknown, opts:
     const decoded = decodeGuestToken(token ?? req.headers.get(TOKEN_HEADER));
     if (!decoded) return fail(404, "This training is not running.");
     if (!isBuiltInCompany(decoded.c)) return fail(404, "Unknown company.");
+    // CODE-306: a training started on another feed engine cannot be continued (its row ids name other rows).
+    if ((decoded.ev ?? 1) !== SHIFT_ENGINE) return fail(409, "This training was started by an older version. Start a new training.");
     const guest = ledgerRead(decoded);
     if (guest.e != null && !opts.allowEnded) return fail(GUEST_ENDED, "This training has ended.");
     ref = { kind: "guest", guest };

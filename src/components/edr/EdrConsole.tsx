@@ -30,7 +30,7 @@ import type { TeamIsolation } from "@/lib/team/useTeamIsolation";
 import { NO_APPROVER, NO_APPROVER_HELP, SELF_APPROVER_LINE, isNoApprover, isSelfApprover, waitingForApproval } from "@/lib/team/isolationApproval";
 import { alertKey, newAlerts, readAckedAlerts, unacknowledged, writeAckedAlerts } from "@/lib/edr/alerts";
 import type { EdrDetection } from "@/lib/edr/investigations";
-import { requestShiftToken } from "@/lib/dashboard/shiftTokenChannel";
+import { publishShiftToken, requestShiftToken } from "@/lib/dashboard/shiftTokenChannel";
 import { edrDecisionFailureMessage } from "@/lib/dashboard/shiftClient";
 
 const SEV_STYLE: Record<string, string> = {
@@ -235,7 +235,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
     setLocalIsolated(next); setContained(inv.host.name, next);
     // Isolating the host IS the analyst's call on it (Tal, 2026-11-23): it does not depend on the
     // process selected in the tree. Releasing the host later does not undo the call.
-    if (next && !decided) decide(CONTAIN_CHOICE);
+    if (next && !decided && !recorded) decide(CONTAIN_CHOICE);
   };
   const sendIsolationRequest = () => {
     if (!teamIsolation || isoBusy || !askReason.trim()) return;
@@ -247,12 +247,18 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
   };
   const [hashResult, setHashResult] = useState<Record<number, { label: string; bad: boolean }>>({});
   const [decided, setDecided] = useState<null | { correct: boolean; exact: boolean; choice: number }>(null);
+  /**
+   * CODE-301: a solo shift's live case records the call on the server, once per host, and says nothing about
+   * whether it was right: the review comes with the next credited incident report or the end of the training.
+   * `choice` is null when the call was made earlier (in another tab or before a reload).
+   */
+  const [recorded, setRecorded] = useState<null | { choice: number | null }>(() => (caseInv.decide?.decided ? { choice: null } : null));
   // When this case was opened: the time to a verdict on the learner's Progress page.
   const openedAtRef = useRef(Date.now());
   // a11y: the decision buttons unmount when the verdict shows, so move focus to
   // the result heading (otherwise focus drops to <body> and nothing is announced).
   const resultRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (decided) resultRef.current?.focus(); }, [decided]);
+  useEffect(() => { if (decided || recorded) resultRef.current?.focus(); }, [decided, recorded]);
   const [tab, setTab] = useState<"overview" | "network" | "files" | "registry" | "modules">("overview");
   const [rtr, setRtr] = useState<{ cmd: string; out: string }[]>([]);
   const [rtrIn, setRtrIn] = useState("");
@@ -379,10 +385,12 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
         method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "x-shift-token": token } : {}) },
         body: JSON.stringify({ choice, elapsed: d.elapsed, ...(d.clock ? { clock: d.clock } : {}), ...(d.host ? { host: d.host } : {}), ...(d.tz ? { tz: d.tz } : {}) }),
       });
+      if (res.status === 409) { setRecorded({ choice: null }); return; }
       if (!res.ok) { setDecideErr(edrDecisionFailureMessage(res.status)); return; }
-      const r = await res.json() as { correct: boolean; exact: boolean; investigation: EdrInvestigation };
-      setRevealed(r.investigation);
-      setDecided({ correct: r.correct, exact: r.exact, choice });
+      const r = await res.json() as { recorded?: boolean; token?: string };
+      // A guest's calls ride in its token: hand the new one to the dashboard tab that holds the training.
+      if (r.token && d.training) publishShiftToken(d.training, r.token);
+      setRecorded({ choice });
       afterDecision(choice);
     } catch { setDecideErr(edrDecisionFailureMessage(0)); }
   }
@@ -916,10 +924,31 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
 
         {/* decision */}
         <Card className={decided ? (decided.correct ? "border-neon-green/40" : "border-severity-high/40") : "border-cyber-500/30"}>
-          {!decided ? (
+          {caseInv.decide && recorded ? (
+            <>
+              <h2 ref={resultRef} tabIndex={-1} className="flex items-center gap-2 text-sm font-bold text-white"><ShieldCheck className="h-4 w-4 text-cyber-300" /> Call recorded</h2>
+              <p className="mt-1 text-[13px] text-slate-300">
+                {recorded.choice === null ? <>You already made the call on <bdi className="font-mono">{inv.host.name}</bdi>.</>
+                  : recorded.choice === CONTAIN_CHOICE ? <>You contained <bdi className="font-mono">{inv.host.name}</bdi>.</>
+                  : recorded.choice === -1 ? <>You resolved <bdi className="font-mono">{inv.host.name}</bdi> as benign.</>
+                  : <>You flagged pid {recorded.choice} on <bdi className="font-mono">{inv.host.name}</bdi> as the payload.</>}
+                {" "}Like on the job, nothing tells you here whether it was right: your calls are reviewed with your next accepted incident report, and all of them at the end of the training.
+              </p>
+              <div className="mt-3">
+                <button
+                  onClick={() => { try { window.close(); } catch { /* ignore */ } setTimeout(() => setCloseBlocked(true), 250); }}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-neon-purple px-3.5 py-2 text-xs font-bold text-white shadow transition hover:brightness-110"
+                >
+                  <FileWarning className="h-4 w-4" /> Done: return to the Dashboard and file your report
+                </button>
+              </div>
+              {closeBlocked && <p className="mt-2 text-[11px] font-semibold text-neon-amber">This tab couldn&apos;t close automatically: switch back to your SOC Dashboard tab to write the incident report.</p>}
+            </>
+          ) : !decided ? (
             <>
               <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ShieldAlert className="h-4 w-4 text-cyber-300" /> Your call</h2>
               <p className="mt-1 text-[13px] text-slate-400">If this is an attack, <strong>contain the host</strong> or flag the process you judge to be the <strong>payload</strong>. If it is benign activity, resolve it as a false positive.</p>
+              {caseInv.decide && <p className="mt-1 text-[12px] text-slate-500">One call per host, and it is final: it is reviewed with your incident report.</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {!teamIsolation && (
                   <Button variant="primary" size="sm" onClick={() => isolate(true)}>
@@ -966,7 +995,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                 >
                   <FileWarning className="h-4 w-4" /> Done: return to the Dashboard and file your report
                 </button>
-                <Button variant="outline" size="sm" onClick={() => { setDecided(null); setRevealed(null); }}>Investigate again</Button>
+                {!caseInv.decide && <Button variant="outline" size="sm" onClick={() => { setDecided(null); setRevealed(null); }}>Investigate again</Button>}
               </div>
               <p className={`mt-2 text-[11px] ${closeBlocked ? "font-semibold text-neon-amber" : "text-neon-amber"}`}>
                 {closeBlocked

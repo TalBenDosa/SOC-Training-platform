@@ -38,6 +38,14 @@ import { rowKey } from "./shiftToken";
 import { mitreVisible } from "@/lib/sim/mitreVisible";
 import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessStart, processStartOf, startKey } from "@/lib/edr/processStart";
 
+/**
+ * CODE-306: the version of the rules this file builds a shift with. Row ids are positions in the timeline, so a
+ * training started on one engine cannot be continued on another (its ids would name other rows): the plan and
+ * the guest token carry it, and a training of another engine is refused with "started by an older version".
+ * Raise it whenever a change adds, removes or reorders rows.
+ */
+export const SHIFT_ENGINE = 2;
+
 /** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
 export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
 /** Ordinary noise per level: Hard's heavy noise is a busier feed than Easy's readable pace (page.tsx before B2). */

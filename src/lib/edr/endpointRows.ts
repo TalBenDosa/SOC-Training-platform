@@ -23,15 +23,17 @@ export const hostKey = (h: string | null | undefined): string => (h ?? "").trim(
 
 
 /**
- * The dashboard's "new EDR detections" count: endpoint detections that ARRIVED since the console was last opened
- * (`seen`: the ids of those in the feed then), noise and attack alike. Counted by row, never by event time: a row's
- * time is when it happened, earlier than when the feed received it, so a time cut-off misses rows that arrive late.
+ * The dashboard's "new EDR detections" count (CODE-305): the EDR product's own alerts (isEdrAlert: an alert from
+ * the EDR / its antivirus, not a SIEM rule on Windows Security, Sysmon or auditd) that ARRIVED since the console
+ * was last opened (`seen`: the ids of those in the feed then), noise and attack alike. Counted by row, never by
+ * event time: a row's time is when it happened, earlier than when the feed received it, so a time cut-off misses
+ * rows that arrive late.
  */
 export function newEndpointDetections(rows: readonly (FeedRow & { id: string })[], seen: ReadonlySet<string>): number {
   let n = 0;
-  for (const r of rows) if (isEndpointDetection(r) && !seen.has(r.id)) n++;
+  for (const r of rows) if (isEdrAlert(r) && !seen.has(r.id)) n++;
   return n;
 }
 /** The ids `newEndpointDetections` counts from when the console is opened now. */
 export const seenEndpointDetections = (rows: readonly (FeedRow & { id: string })[]): Set<string> =>
-  new Set(rows.filter(isEndpointDetection).map(r => r.id));
+  new Set(rows.filter(isEdrAlert).map(r => r.id));

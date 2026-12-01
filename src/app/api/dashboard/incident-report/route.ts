@@ -38,6 +38,7 @@ import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dash
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 import { loadShift, saveStories, saveStoriesIfUnset, type ShiftRow } from "@/lib/dashboard/shiftStore";
 import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
+import { edrReviewOf, type EdrReviewItem } from "@/lib/dashboard/edrDecisions";
 import { GUEST_ENDED, guestTokenOf, injectedWallAt, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
 import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
@@ -110,6 +111,8 @@ export interface IncidentReportResponse {
   alreadyCredited?: boolean;
   /** A guest's training after this report (its credit lives in the token). */
   token?: string;
+  /** CODE-301: the review of the EDR calls made so far, with a credited report only. */
+  edrReview?: EdrReviewItem[];
   /** This catch secured the company (the training's second credited catch; written by the server, GRADE-015). */
   secured?: boolean;
   /** Coaching: streamed time from the attack's first row to this report (ms). Passing reports only. */
@@ -394,6 +397,8 @@ export async function POST(req: Request) {
     }
     if (data.passed && b2 && tl) {
       extra.decoys = decoyDebrief(decoysSeenOf(tl, b2.elapsed));
+      // CODE-301: the EDR calls made so far are reviewed with a credited report (never before one).
+      if (credited) extra.edrReview = edrReviewOf(b2.h, body.clock);
       if (credited) {
         // PRO-021: each row at the time the feed showed it, however long the feed was paused since.
         const deltaOf = b2.h.rowDelta(body.clock, b2.elapsed);

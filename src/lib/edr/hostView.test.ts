@@ -70,7 +70,7 @@ describe("backing rows a sensor writes", () => {
     expect(Date.parse(edrAlertFor(start, "X", Date.parse(start.ts) + 500).ts)).toBeLessThanOrEqual(Date.parse(start.ts) + 500);
   });
   it("benign alerts only on dual-use tools", () => {
-    expect(benignAlertOf({ ...det, event_type: "process_create", process: { name: "PsExec.exe", pid: 5 } })?.severity).toBe("medium");
+    expect(benignAlertOf({ ...det, event_type: "process_create", process: { name: "PsExec.exe", pid: 5 } })?.technique).toBe("T1569.002");
     expect(benignAlertOf({ ...det, event_type: "process_create", process: { name: "powershell.exe", pid: 5, cmdline: "powershell.exe -File a.ps1" } })).toBeNull();
     expect(benignAlertOf({ ...det, event_type: "process_create", process: { name: "powershell.exe", pid: 5, cmdline: "powershell.exe -ExecutionPolicy Bypass -File a.ps1" } })?.technique).toBe("T1059.001");
     expect(benignAlertOf({ ...det, event_type: "process_create", process: { name: "notepad.exe", pid: 5 } })).toBeNull();

@@ -157,6 +157,8 @@ export interface EdrInvestigation {
     host?: string;
     /** The trainee's time zone, so the revealed case prints the feed's clock. */
     tz?: string;
+    /** A call was already made on this host in this training (CODE-301: one per host, reviewed with the report). */
+    decided?: boolean;
   };
 }
 

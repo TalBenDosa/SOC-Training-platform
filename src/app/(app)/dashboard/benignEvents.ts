@@ -2085,12 +2085,14 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "b_fp_008", ts: "2026-05-10T14:00:00.000Z",
-    source: "edr", event_type: "service_install", severity: "high",
+    // The record is Defender's ProcessCreated for the msiexec install (no ServiceInstalled event): the row is that
+    // process start, so its title says what the record shows (review 2026-12-01).
+    source: "edr", event_type: "process_create", severity: "high",
     vendor: "Microsoft Defender for Endpoint",
     hostname: "WS-HR-1142", user_email: "it.admin@nexacorp.com", src_ip: "10.10.30.55",
     expected_verdict: "fp",
     fp_explanation: "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
-    description: "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
+    description: "it.admin ran msiexec.exe on WS-HR-1142 to install the Tenable Nessus agent (vuln scan rollout)",
     process: { name: "msiexec.exe", pid: 9100, parent_name: "svchost.exe", parent_pid: 820, user: "it.admin", cmdline: "msiexec.exe /i NessusAgent-10.5.1-x64.msi /qn NESSUS_SERVER=nessus.nexacorp.com:8834" },
     raw: { "ActionType": "ProcessCreated", "DeviceName": "WS-HR-1142", "FileName": "msiexec.exe", "FolderPath": "C:\\Windows\\System32\\msiexec.exe",
       "ProcessCommandLine": "msiexec.exe /i NessusAgent-10.5.1-x64.msi /qn NESSUS_SERVER=nessus.nexacorp.com:8834", "InitiatingProcessFileName": "svchost.exe", "InitiatingProcessFolderPath": "C:\\Windows\\System32\\svchost.exe",

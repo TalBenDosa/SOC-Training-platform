@@ -34,7 +34,10 @@ export function mergeGuest(a: GuestShift, b: GuestShift): GuestShift {
     const x = a.deals[i], y = b.deals[i];
     if (!x || !y) { deals.push({ ...(x ?? y)! }); continue; }
     const n = maxOf(x.n, y.n), best = maxOf(x.b, y.b), ce = minOf(x.ce, y.ce);
-    deals.push({ at: x.at, ...(ce != null ? { ce } : {}), ...(n != null ? { n } : {}), ...(best != null ? { b: best } : {}) });
+    // EDR calls (CODE-301): the union, the first call on a host kept.
+    const calls: [string, number, number][] = [];
+    for (const c of [...(x.x ?? []), ...(y.x ?? [])]) if (!calls.some(d => d[0].toLowerCase() === c[0].toLowerCase())) calls.push(c);
+    deals.push({ at: x.at, ...(ce != null ? { ce } : {}), ...(n != null ? { n } : {}), ...(best != null ? { b: best } : {}), ...(calls.length ? { x: calls } : {}) });
   }
   const e = minOf(a.e, b.e);
   return { ...a, deals, ...(e != null ? { e } : {}), ...(a.h ?? b.h ? { h: a.h ?? b.h } : {}) };

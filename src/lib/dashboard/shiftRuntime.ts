@@ -14,7 +14,7 @@ import {
   buildBuiltInStory, dealOrgStory, isBuiltInCompany, pickBuiltInStoryId, storyTruth,
   type ShiftStory, type SoloDifficulty, type StoryTruth,
 } from "./soloShift";
-import { buildTimeline, cachedTimeline, firstPhaseDelay, shiftNoisePool, storyOpened, type PlannedStory, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
+import { SHIFT_ENGINE, buildTimeline, cachedTimeline, firstPhaseDelay, shiftNoisePool, storyOpened, type PlannedStory, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
 import { openIds, sealIds, secretHex, type GuestShift } from "./shiftToken";
 import type { ShiftRow } from "./shiftStore";
 
@@ -38,6 +38,8 @@ export const startAfterDeal = (storySeed: string, dealAt: number) => dealAt + fi
 /** The plan of a recorded shift, or null for a shift started before B2 (no seeds kept). */
 export function dbPlan(row: Pick<ShiftRow, "id" | "company_id" | "difficulty" | "stories">): ShiftPlan | null {
   if (!row.stories.length || row.stories.some(s => !s.storySeed || s.dealAt == null || s.startAt == null)) return null;
+  // CODE-306: a training dealt on another feed engine cannot be rebuilt row for row.
+  if (row.stories.some(s => (s.engine ?? 1) !== SHIFT_ENGINE)) return null;
   return {
     company: row.company_id, difficulty: row.difficulty, seed: row.id,
     stories: row.stories.map(s => ({ storyId: s.storyId, seed: s.storySeed!, dealAt: s.dealAt!, startAt: s.startAt! })),
@@ -54,7 +56,7 @@ export function shiftStoryEntry(story: AttackStory, storySeed: string, dealAt: n
     opensAt: new Date(now + (startAt - dealAt) - 10_000).toISOString(),
     bestScore: null,
     caughtAt: null,
-    storySeed, dealAt, startAt,
+    storySeed, dealAt, startAt, engine: SHIFT_ENGINE,
   };
 }
 

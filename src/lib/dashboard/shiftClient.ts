@@ -82,7 +82,7 @@ export function snapshotTraining<M, G>(src: { credited: ReadonlySet<unknown>; mi
   return { caught: src.credited.size, missed: [...src.missed], graded: [...src.graded], xp: src.xp };
 }
 
-export interface ServerFactsLike<M> { presented: number; caught: number; missed: M[]; xp: number; detectRate: number; avgCatchMs: number | null }
+export interface ServerFactsLike<M> { presented: number; caught: number; missed: M[]; xp: number; detectRate: number; avgCatchMs: number | null; edrReview?: unknown }
 
 /** The server's facts from an /end answer, whatever its status (a 500/503 still carries them). */
 export function factsOfEnd<M>(r: ShiftCallResult<{ facts?: ServerFactsLike<M> }> | null): ServerFactsLike<M> | null {
@@ -115,11 +115,11 @@ export function startFailureMessage(status: number, body: unknown): string {
 /** CODE-012: why a live EDR decision was not graded. */
 export function edrDecisionFailureMessage(status: number): string {
   if (status === 404) return "This case is closed: the incident it belonged to is over. Open the EDR console again from the SOC Dashboard.";
-  if (status === 410) return "This training has ended, so the decision is not graded. Start a new training on the SOC Dashboard.";
+  if (status === 410) return "This training has ended, so the call is not recorded. Start a new training on the SOC Dashboard.";
   if (status === 401) return "Your sign-in expired. Sign in again, then open the EDR console from the SOC Dashboard.";
-  if (status === -1) return "Keep the SOC Dashboard tab with your training open: the decision is graded through it.";
+  if (status === -1) return "Keep the SOC Dashboard tab with your training open: the call is recorded through it.";
   if (status === 0) return "Couldn't reach the training server. Check your connection and decide again.";
-  return "The decision could not be graded. Try again in a moment.";
+  return "The call could not be recorded. Try again in a moment.";
 }
 
 /** The running training, kept in a ref from Start until its report is built (PRO-104). */

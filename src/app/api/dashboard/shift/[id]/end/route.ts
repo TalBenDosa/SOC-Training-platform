@@ -16,7 +16,8 @@ import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { shiftTotals, type ShiftStory } from "@/lib/dashboard/soloShift";
 import { loadShift, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
-import { bodyOf, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { edrReviewOf } from "@/lib/dashboard/edrDecisions";
+import { bodyOf, clockOf, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { guestHistorySeal, missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
 import { storyOpened } from "@/lib/dashboard/shiftTimeline";
 
@@ -70,7 +71,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // A guest training ended once stays ended where it ended.
   const endedAt = h.ref.kind === "guest" ? h.ref.guest.e : undefined;
   const elapsed = endedAt ?? h.bound(body.elapsed);
-  const facts = factsOf(h, elapsed);
+  // CODE-301: the end of the training reviews every EDR call made in it.
+  const facts = { ...factsOf(h, elapsed), edrReview: edrReviewOf(h, clockOf(req, body)) };
   if (h.ref.kind === "guest") {
     // PRO-022: the training is closed: the token returned is marked ended (refused by every other guest route)
     // and noted in the in-process ledger (best effort), so the token the page held stops serving rows and

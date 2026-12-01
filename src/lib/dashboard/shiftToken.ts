@@ -59,6 +59,8 @@ export interface GuestDeal {
   n?: number;
   /** Best passing score. */
   b?: number;
+  /** EDR calls made while this deal was the newest (CODE-301): [host, choice, elapsed]. One per host per training. */
+  x?: [string, number, number][];
 }
 
 export interface GuestShift {
@@ -75,6 +77,8 @@ export interface GuestShift {
   h?: string;
   /** Elapsed ms at which the training ended (/end): every guest route refuses an ended training (PRO-022). */
   e?: number;
+  /** The feed engine the training was started on (CODE-306, shiftTimeline.ts SHIFT_ENGINE). */
+  ev?: number;
 }
 
 const b64 = (b: Buffer) => b.toString("base64url");

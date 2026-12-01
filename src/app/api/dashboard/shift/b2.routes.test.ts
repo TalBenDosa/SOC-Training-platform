@@ -222,7 +222,7 @@ describe("B2 answers served only when allowed", () => {
     expect(await json(await next(post({ elapsed: m.debriefAt }), p))).toEqual({ ok: true });
   }, 120_000);
 
-  it("the EDR case comes without its answer and a title made of host and detection; the decision is graded by the server", async () => {
+  it("the EDR case comes without its answer and a title made of host and detection; the call is recorded once and reviewed at the end (CODE-301)", async () => {
     shift = newShift("malicious-macro", "medcore");
     const done = tl().marks[0].doneAt!;
     at(done);
@@ -234,8 +234,22 @@ describe("B2 answers served only when allowed", () => {
     expect(inv!.processes.every(x => x.verdict === "benign" && !x.note)).toBe(true);
     expect(inv!.decide).toBeTruthy();
     const d = await json(await edr.POST(post({ choice: -2, elapsed: done }), p));
-    expect(d.correct).toBe(true);
-    expect((d.investigation as { answer: { pid: number } }).answer.pid).toBeGreaterThanOrEqual(0);
+    // Recorded, and nothing else: no right or wrong, no case, no payload before the report or the end.
+    expect(d).toEqual({ recorded: true });
+    expect(shift.stories[0].edr).toHaveLength(1);
+    // A second call on the same host is refused.
+    const again = await edr.POST(post({ choice: -1, elapsed: done }), p);
+    expect(again.status).toBe(409);
+    expect(Object.keys(await json(again))).not.toContain("correct");
+    const g2 = await json(await edr.GET(new Request(`https://x?elapsed=${done}`), p));
+    expect((g2.investigation as { decide?: { decided?: boolean } }).decide?.decided).toBe(true);
+    // The end of the training reviews it: containing the attacked host was right, and the payload is named.
+    const e = await json(await end(post({ elapsed: done + 1_000 }), p));
+    const review = (e.facts as { edrReview: { correct: boolean; payload: { pid: number } | null; call: string }[] }).edrReview;
+    expect(review).toHaveLength(1);
+    expect(review[0].call).toBe("Isolated the host");
+    expect(review[0].correct).toBe(true);
+    expect(review[0].payload?.pid).toBeGreaterThan(0);
   }, 120_000);
 
   it("/end reports the server's facts: presented, caught, missed and catch time; a failed report raises nothing", async () => {
@@ -259,6 +273,7 @@ const rows = (await import("./[id]/rows/route")).GET;
 const hint = (await import("./[id]/hint/route")).GET;
 const { encodeClock, noteClock } = await import("@/lib/dashboard/shiftClock");
 const { encodeGuestToken, decodeGuestToken } = await import("@/lib/dashboard/shiftToken");
+const { SHIFT_ENGINE } = await import("@/lib/dashboard/shiftTimeline");
 const { ledgerClear } = await import("@/lib/dashboard/guestLedger");
 const { guestPlan } = await import("@/lib/dashboard/shiftRuntime");
 type Clock = import("@/lib/dashboard/shiftClock").ShiftClock;
@@ -322,9 +337,9 @@ describe("PRO-021: every after-the-fact view shows a row at the time the feed sh
     // The same request without the page's clock (an old page) re-times rows by the pause: the check discriminates.
     const old = await json(await edr.GET(new Request(`https://x?elapsed=${E}`), p));
     expect((old.investigation as { timeline: { at: string }[] }).timeline.some(t => !times.has(t.at))).toBe(true);
-    // The decision, graded from the /edr page with the clock the case carried: the revealed case has the same times.
+    // The call, recorded from the /edr page with the clock the case carried (CODE-301: nothing is revealed now).
     const dec = await json(await edr.POST(post({ choice: -2, elapsed: E, clock: inv.decide?.clock }), p));
-    for (const t of (dec.investigation as { timeline: { at: string }[] }).timeline) expect(times.has(t.at), t.at).toBe(true);
+    expect(dec).toEqual({ recorded: true });
     // The debrief's steps.
     const d = await json(await debrief(new Request(`https://x?elapsed=${E}`, { headers: { "x-shift-clock": encodeClock(clock) } }), p));
     const steps = (d.debrief as { steps: { ts: string }[] }).steps;
@@ -366,7 +381,7 @@ describe("PRO-023: the hint tiers do not depend on whether the attack is on scre
 
 describe("PRO-022: a guest training's token cannot be replayed past its state", () => {
   const gp = { params: Promise.resolve({ id: "guest" }) };
-  const mint = (s: string) => encodeGuestToken({ v: 1, c: "medcore", d: "medium", s, t: T0, deals: [{ at: 0 }] });
+  const mint = (s: string) => encodeGuestToken({ v: 1, ev: SHIFT_ENGINE, c: "medcore", d: "medium", s, t: T0, deals: [{ at: 0 }] });
   const gReport = (token: string, elapsed: number, summary = "Something odd happened on a host. Isolate it. Impact: data at risk.") =>
     report(post({ company: "MedCore", shiftId: "guest", token, elapsed, summary }));
   const gRows = (token: string, elapsed: number) => rows(new Request(`https://x?after=0&elapsed=${elapsed}`, { headers: { "x-shift-token": token } }), gp);
@@ -584,7 +599,7 @@ describe("CODE-013: the EDR case never carries the guest token (the page stores 
     ledgerClear();
     let found = false;
     for (let i = 0; i < 8 && !found; i++) {
-      const token = encodeGuestToken({ v: 1, c: "medcore", d: "medium", s: `code013-${i}`, t: T0, deals: [{ at: 0 }] });
+      const token = encodeGuestToken({ v: 1, ev: SHIFT_ENGINE, c: "medcore", d: "medium", s: `code013-${i}`, t: T0, deals: [{ at: 0 }] });
       const done = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null).marks[0].doneAt!;
       at(done);
       const r = await edr.GET(new Request(`https://x?elapsed=${done}`, { headers: { "x-shift-token": token } }), gp);
@@ -697,7 +712,7 @@ describe("CODE-107: a guest EDR case names its training (a fingerprint), so the 
     const fps: string[] = [];
     for (let i = 0; i < 10 && fps.length < 2; i++) {
       const seed = `code107-${i}`;
-      const token = encodeGuestToken({ v: 1, c: "medcore", d: "medium", s: seed, t: T0, deals: [{ at: 0 }] });
+      const token = encodeGuestToken({ v: 1, ev: SHIFT_ENGINE, c: "medcore", d: "medium", s: seed, t: T0, deals: [{ at: 0 }] });
       const done = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null).marks[0].doneAt!;
       at(done);
       const get = async (el: number) => (await json(await edr.GET(new Request(`https://x?elapsed=${el}`, { headers: { "x-shift-token": token } }), gp))).investigation as { decide?: { training?: string } } | null;

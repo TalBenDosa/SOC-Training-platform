@@ -21,6 +21,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, pickBuiltInStoryId, type SoloDifficulty } from "@/lib/dashboard/soloShift";
 import { insertShift, orgCompanyFor, recentStoryIds, ShiftSchemaMissing, shiftsInLastHour, SHIFTS_PER_HOUR } from "@/lib/dashboard/shiftStore";
 import { guestHistory, guestHistorySeal, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { SHIFT_ENGINE } from "@/lib/dashboard/shiftTimeline";
 import { decodeGuestToken, encodeGuestToken, newSeed, openIds, sealIds, type GuestShift } from "@/lib/dashboard/shiftToken";
 import { GUEST_ID, NO_STORE } from "@/lib/dashboard/shiftAccess";
 
@@ -41,7 +42,7 @@ function guestStart(companyId: string, difficulty: SoloDifficulty, history: unkn
   const s = newSeed();
   const recent = typeof history === "string" ? openIds(history.slice(0, 2_000)) : guestHistory(past);
   const g: GuestShift = {
-    v: 1, c: companyId, d: difficulty, s, t: now,
+    v: 1, c: companyId, d: difficulty, s, t: now, ev: SHIFT_ENGINE,
     deals: [{ at: 0 }],
     ...(recent.length ? { h: sealIds(recent) } : {}),
   };

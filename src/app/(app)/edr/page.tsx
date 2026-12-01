@@ -16,7 +16,7 @@ import { teamEndedKey, teamSessionClosed, teamSessionMarkedEnded } from "@/lib/t
 import { EdrConsole } from "@/components/edr/EdrConsole";
 import { useTeamHeartbeat } from "@/lib/team/useTeamHeartbeat";
 import { useTeamIsolation } from "@/lib/team/useTeamIsolation";
-import { EDR_CASE_KEY, EDR_FOCUS_KEY } from "@/lib/dashboard/shiftTokenChannel";
+import { EDR_ALIVE_KEY, EDR_ALIVE_MS, EDR_CASE_KEY, EDR_FOCUS_KEY } from "@/lib/dashboard/shiftTokenChannel";
 import { hostCaseIdOf, readEdrFocus } from "@/lib/edr/liveFocus";
 
 /** How long the tab waits for the dashboard's answer before showing what it has. */
@@ -124,19 +124,30 @@ export default function EdrConsolePage() {
       // Solo shift: the dashboard writes the host asked for (EDR_FOCUS_KEY) before this tab opens and marks it
       // done once the fleet is stored, so the tab waits for that instead of racing the dashboard's request.
       const urlHost = params.get("host");
+      // CODE-303: the host in this tab's URL is what the analyst asked for when it opened; the marker's host wins
+      // only for a newer request (another "open in EDR" while this tab stays open).
+      const solo = !(u || teamCtx);
+      const loadNonce = solo ? readEdrFocus(localStorage.getItem(EDR_FOCUS_KEY))?.nonce ?? null : null;
       let timer: ReturnType<typeof setTimeout> | null = null;
+      let timerNonce: string | null = null;
       const apply = () => {
         const list = read();
         setLiveInvs(list);
-        const focus = u || teamCtx ? null : readEdrFocus(localStorage.getItem(EDR_FOCUS_KEY));
+        const focus = solo ? readEdrFocus(localStorage.getItem(EDR_FOCUS_KEY)) : null;
         if (focus?.pending) {
           setWaiting("loading");
-          if (!timer) timer = setTimeout(() => setWaiting(w => (w === "loading" ? "failed" : w)), FOCUS_WAIT_MS);
+          // CODE-304: one timer per request, re-armed for a new one, so the tab never waits forever.
+          if (timerNonce !== focus.nonce) {
+            if (timer) clearTimeout(timer);
+            timerNonce = focus.nonce;
+            timer = setTimeout(() => { timer = null; setWaiting(w => (w === "loading" ? "failed" : w)); }, FOCUS_WAIT_MS);
+          }
           return;
         }
         if (timer) { clearTimeout(timer); timer = null; }
+        timerNonce = null;
         setWaiting(focus?.failed ? "failed" : null);
-        const host = focus?.host ?? urlHost;
+        const host = (urlHost && (!focus || focus.nonce === loadNonce) ? urlHost : null) ?? focus?.host ?? urlHost;
         const wanted = host ? list.find(i => i.id === hostCaseIdOf(host)) : undefined;
         setInvId(wanted?.id ?? (list.length === 1 ? list[0].id : null));
         if (focus?.nonce) setFocusNonce(focus.nonce);
@@ -149,7 +160,18 @@ export default function EdrConsolePage() {
         else setLiveInvs(read());
       };
       window.addEventListener("storage", onStorage);
-      return () => { window.removeEventListener("storage", onStorage); if (timer) clearTimeout(timer); };
+      // CODE-303: a heartbeat while this tab is open, so the dashboard follows the fleet only while it is.
+      const beat = () => { try { localStorage.setItem(EDR_ALIVE_KEY, String(Date.now())); } catch { /* storage blocked */ } };
+      const gone = () => { try { localStorage.removeItem(EDR_ALIVE_KEY); } catch { /* ignore */ } };
+      if (solo) { beat(); }
+      const hb = solo ? setInterval(beat, EDR_ALIVE_MS) : null;
+      if (solo) window.addEventListener("pagehide", gone);
+      return () => {
+        window.removeEventListener("storage", onStorage);
+        if (timer) clearTimeout(timer);
+        if (hb) clearInterval(hb);
+        window.removeEventListener("pagehide", gone);
+      };
     }
     if (requested && EDR_INVESTIGATIONS.some(i => i.id === requested)) setInvId(requested);
   }, [router]);

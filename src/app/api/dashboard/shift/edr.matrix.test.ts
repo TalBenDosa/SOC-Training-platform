@@ -17,13 +17,14 @@ process.env.DASHBOARD_SHIFT_SECRET = process.env.DASHBOARD_SHIFT_SECRET ?? "edr-
 
 const edr = await import("./[id]/edr/route");
 const { encodeGuestToken, decodeGuestToken } = await import("@/lib/dashboard/shiftToken");
+const { SHIFT_ENGINE } = await import("@/lib/dashboard/shiftTimeline");
 const { guestPlan, timelineOf } = await import("@/lib/dashboard/shiftRuntime");
 const { toWire } = await import("@/lib/dashboard/feedWire");
 const { SHIFT_T0 } = await import("@/lib/dashboard/shiftTimeline");
 const { ledgerClear } = await import("@/lib/dashboard/guestLedger");
 const { soloCandidates } = await import("@/lib/dashboard/soloShift");
 const { edrDetectionSupport } = await import("@/lib/edr/hostView");
-const { isEndpointDetection, isEndpointRow, hostKey, newEndpointDetections, seenEndpointDetections } = await import("@/lib/edr/endpointRows");
+const { isEdrAlert, isEndpointDetection, isEndpointRow, hostKey, newEndpointDetections, seenEndpointDetections } = await import("@/lib/edr/endpointRows");
 const { isEdrAlertRow } = await import("@/lib/edr/processStart");
 const { recordFacts } = await import("@/lib/edr/consoleAgreement.testkit");
 const { TRUTH_KEYS } = await import("@/app/(app)/dashboard/wireRow");
@@ -43,7 +44,7 @@ interface Training { name: string; token: string; tl: Timeline; company: string;
 function trainings(): Training[] {
   const out: Training[] = [];
   for (const c of COMPANIES) for (const d of LEVELS) for (const seed of [1, 2, 3]) {
-    const token = encodeGuestToken({ v: 1, c, d, s: `edr-matrix-${c}-${d}-${seed}`, t: T0, deals: [{ at: 0 }] });
+    const token = encodeGuestToken({ v: 1, ev: SHIFT_ENGINE, c, d, s: `edr-matrix-${c}-${d}-${seed}`, t: T0, deals: [{ at: 0 }] });
     const tl = timelineOf(guestPlan(decodeGuestToken(token, T0)!), null);
     // No pause: the rows channel sends every row with the offset start - T0.
     const wire = new Map(tl.rows.map(r => [r.key, toWire(r, c, T0 - SHIFT_T0)]));
@@ -158,7 +159,8 @@ describe("EDR = feed, over the 45-training matrix", () => {
         const before = newEndpointDetections(byTime(), seen);
         feed.push(w);
         const after = newEndpointDetections(byTime(), seen);
-        if (isEndpointDetection(w)) { counted++; if (after !== before + 1) missed++; }
+        if (isEdrAlert(w)) { counted++; if (after !== before + 1) missed++; }
+        else if (after !== before) missed++;          // CODE-305: a SIEM-rule detection is not an EDR alert
       }
     }
     expect(counted).toBeGreaterThan(40);
@@ -209,28 +211,66 @@ describe("every endpoint detection is backed by SIEM rows released at or before 
   }, 1_800_000);
 });
 
-describe("the decision is graded per host on the server", () => {
-  it("the attack's host is graded against the attack, a noise host as benign", async () => {
+describe("CODE-301: an EDR call is recorded once per host and reviewed only at the report or the end", () => {
+  it("POST says only 'recorded', a second call is refused (new or old token), and the end reviews every call", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     ledgerClear();
     let attackHosts = 0, noiseHosts = 0;
+    const endRoute = (await import("./[id]/end/route")).POST;
     for (const t of trainings()) {
       const el = END;
       const { body } = await getEdr(t, el);
       const rows = released(t, el);
+      let token = t.token;
+      const calls: { host: string; attacked: boolean; choice: number }[] = [];
       for (const inv of body.investigations.slice(0, 6)) {
         const attacked = rows.some(r => r.story !== null && r.attack && !r.mirror && hostKey(r.event.hostname) === hostKey(inv.host.name));
+        const choice = calls.length % 2 ? -1 : -2;
         vi.setSystemTime(T0 + el);
-        const post = (choice: number) => edr.POST(new Request("https://x", { method: "POST", headers: { "x-shift-token": t.token }, body: JSON.stringify({ choice, elapsed: el, host: inv.host.name, tz: TZ }) }), gp).then(r => r.json() as Promise<{ correct: boolean; investigation: Inv }>);
-        const benign = await post(-1);
-        const contain = await post(-2);
-        // The revealed case shows the processes the trainee saw.
-        expect(benign.investigation.processes.map(p => p.pid)).toEqual(inv.processes.map(p => p.pid));
-        if (attacked && benign.investigation.answer.pid >= 0) { attackHosts++; expect(contain.correct).toBe(true); expect(benign.correct).toBe(false); }
-        if (!attacked) { noiseHosts++; expect(benign.correct).toBe(true); expect(contain.correct).toBe(false); }
+        const post = (tok: string, c: number) => edr.POST(new Request("https://x", { method: "POST", headers: { "x-shift-token": tok }, body: JSON.stringify({ choice: c, elapsed: el, host: inv.host.name }) }), gp);
+        const first = await post(token, choice);
+        expect(first.status).toBe(200);
+        const fb = await first.json() as Record<string, unknown>;
+        expect(Object.keys(fb).sort(), `${t.name} ${inv.host.name}`).toEqual(["recorded", "token"]);
+        const before = token;
+        token = fb.token as string;
+        expect((await post(token, -1)).status).toBe(409);
+        // The token from before the call is refused too (the in-process ledger keeps the call).
+        expect((await post(before, -1)).status).toBe(409);
+        calls.push({ host: inv.host.name, attacked, choice });
+      }
+      vi.setSystemTime(T0 + el + 1_000);
+      const e = await endRoute(new Request("https://x", { method: "POST", headers: { "x-shift-token": token }, body: JSON.stringify({ elapsed: el }) }), gp);
+      const review = ((await e.json()) as { facts: { edrReview: { host: string; correct: boolean; call: string; payload: { pid: number } | null }[] } }).facts.edrReview;
+      expect(review.map(r => r.host)).toEqual(calls.map(c => c.host));
+      for (const [i, c] of calls.entries()) {
+        const r = review[i], where = `${t.name} ${c.host}`;
+        // A host with a payload on it: containing it is right, resolving it is not. A host the attack never ran a
+        // process on (noise, or the target of a brute force): resolving it is right, containing it is not.
+        if (r.payload) { attackHosts++; expect(c.attacked, where).toBe(true); expect(r.correct, where).toBe(c.choice === -2); }
+        else { if (!c.attacked) noiseHosts++; expect(r.correct, where).toBe(c.choice === -1); }
       }
     }
     expect(attackHosts).toBeGreaterThan(5);
     expect(noiseHosts).toBeGreaterThan(50);
   }, 1_800_000);
+});
+
+describe("CODE-302: severity does not separate attack EDR alerts from benign ones", () => {
+  it("every severity an attack EDR alert has, a benign one has too, over the 45 trainings", () => {
+    const attack = new Map<string, number>(), noise = new Map<string, number>();
+    for (const c of COMPANIES) for (const d of LEVELS) for (const seed of [1, 2, 3]) {
+      const tl = timelineOf(guestPlan({ v: 1, c, d, s: `edr-matrix-${c}-${d}-${seed}`, t: T0, deals: [{ at: 0 }] }), null);
+      for (const r of tl.rows) {
+        if (r.mirror || r.releaseAt > END) continue;
+        const w = toWire(r, c, 0);
+        if (!isEdrAlert(w)) continue;
+        const m = r.story === null ? noise : attack;
+        const sev = w.severity ?? "none"; m.set(sev, (m.get(sev) ?? 0) + 1);
+      }
+    }
+    const attackOnly = [...attack.keys()].filter(s => !noise.has(s));
+    expect(attackOnly, `attack ${JSON.stringify([...attack])} noise ${JSON.stringify([...noise])}`).toEqual([]);
+    expect(noise.get("high") ?? 0).toBeGreaterThan(5);
+  }, 900_000);
 });

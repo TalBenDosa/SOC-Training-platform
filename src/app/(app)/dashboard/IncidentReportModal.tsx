@@ -6,6 +6,8 @@ import { X, FileText, Shield, AlertTriangle, CheckCircle2, Loader2 } from "lucid
 import { cn } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 import type { IncidentReportResponse } from "@/app/api/dashboard/incident-report/route";
+import { EdrReviewList } from "@/components/edr/EdrReviewList";
+import { parseEdrReview } from "@/lib/edr/edrReview";
 import { ENGLISH_ONLY_MESSAGE, isEnglishOnly } from "@/lib/dashboard/reportLanguage";
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 
@@ -493,6 +495,9 @@ export function IncidentReportModal({
                   </div>
                 )}
               </div>
+
+              {/* CODE-301: the EDR calls made so far, reviewed only now (a credited report). */}
+              <EdrReviewList items={parseEdrReview(result.edrReview)} />
 
               {/* Response-time coaching - a gentle pace note, NEVER part of the
                   grade. Within target → a positive note; over target → a soft

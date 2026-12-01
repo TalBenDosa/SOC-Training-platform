@@ -12,9 +12,10 @@ import type { Difficulty } from "./simData";
 import { shiftHeaders, useLiveEvents, type ServerEnd, type ShiftConn } from "./useLiveEvents";
 import { useTrainingCountdown } from "./useTrainingCountdown";
 import { closeTrainingFlow, dealWithRetry, lookupIntel, shiftRequest, startFailureMessage, type RunningTraining } from "@/lib/dashboard/shiftClient";
-import { answerShiftTokenRequests, EDR_CASE_KEY, EDR_FOCUS_KEY } from "@/lib/dashboard/shiftTokenChannel";
+import { answerShiftTokenRequests, EDR_CASE_KEY, EDR_FOCUS_KEY, edrTabAlive } from "@/lib/dashboard/shiftTokenChannel";
 import { isEndpointRow, newEndpointDetections, seenEndpointDetections } from "@/lib/edr/endpointRows";
 import { EdrPivotContext, type EdrPivot } from "./edrPivotContext";
+import { parseEdrReview } from "@/lib/edr/edrReview";
 import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
 import { visibleMitreOptions, withMitreToken } from "./eventSearch";
@@ -95,6 +96,8 @@ const SOURCES = [
 const WELCOME_KEY = "soc_welcome_seen_v1";
 /** The window name of the EDR tab: every "open in EDR" reuses the one tab. */
 const EDR_TAB = "hts-edr";
+/** The EDR tab follows the feed at most this often (CODE-303). */
+const EDR_FOLLOW_MS = 5_000;
 
 /**
  * The single onboarding entry point for the dashboard. The 10-step SIEM tour is
@@ -697,11 +700,17 @@ export default function DashboardPage() {
   const edrFollowRef = useRef(false);
   /** The host the analyst asked the EDR to open (a row's "Investigate this host in EDR"), null for the header's. */
   const edrFocusRef = useRef<string | null>(null);
-  const refreshEdrCase = async (host: string | null, nonce?: string): Promise<EdrInvestigation | null> => {
+  /** CODE-303: only the newest request writes the stash, so an older (slower) answer never overwrites a newer one. */
+  const edrSeqRef = useRef(0);
+  /** The open request the EDR tab is waiting for (its marker is pending until a newer-or-equal answer lands). */
+  const edrPendingRef = useRef<{ host: string | null; nonce: string } | null>(null);
+  const refreshEdrCase = async (host: string | null): Promise<EdrInvestigation | null> => {
+    const seq = ++edrSeqRef.current;
     let tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { /* the server's clock then */ }
     const q = `${elapsedQ()}${host ? `&host=${encodeURIComponent(host)}` : ""}${tz ? `&tz=${encodeURIComponent(tz)}` : ""}`;
     const r = await shiftCall<{ investigation: EdrInvestigation | null; investigations?: EdrInvestigation[]; focus?: string | null }>("edr", { query: q });
+    if (seq !== edrSeqRef.current) return null;   // a newer request owns the stash and the marker
     const inv = r?.investigation ?? null;
     const list = r?.investigations ?? (inv ? [inv] : []);
     if (inv?.decide?.training) edrTrainingRef.current = inv.decide.training;
@@ -710,8 +719,13 @@ export default function DashboardPage() {
         if (list.length) lsSet(EDR_CASE_KEY, JSON.stringify(list));
         else lsRemove(EDR_CASE_KEY);
       }
-      // The EDR tab waits on this marker (no tab race): the host to open, once the fleet above is stored.
-      if (nonce) lsSet(EDR_FOCUS_KEY, JSON.stringify({ host: r?.focus ?? host, nonce, pending: false, ...(r ? {} : { failed: true }) }));
+      // The EDR tab waits on this marker (no tab race): the host to open, once the fleet above is stored. The
+      // newest answer settles the newest open request (asked for the same host).
+      const pending = edrPendingRef.current;
+      if (pending) {
+        edrPendingRef.current = null;
+        lsSet(EDR_FOCUS_KEY, JSON.stringify({ host: pending.host ?? r?.focus ?? null, nonce: pending.nonce, pending: false, ...(r ? {} : { failed: true }) }));
+      }
     } catch { /* storage blocked: the EDR tab stays on what it has */ }
     return inv;
   };
@@ -723,6 +737,8 @@ export default function DashboardPage() {
     () => newEndpointDetections(live.events, edrSeen),
     [live.events, edrSeen],
   );
+  const followTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastFollowRef = useRef(0);
   /** Endpoint rows in the feed: the EDR tab is refreshed when this grows. */
   const endpointRowCount = useMemo(() => live.events.filter(isEndpointRow).length, [live.events]);
   /** Open the EDR console on `host` (null: the newest endpoint detection's host). The tab is opened by the caller. */
@@ -731,8 +747,10 @@ export default function DashboardPage() {
     edrFollowRef.current = true;
     edrFocusRef.current = host;
     const nonce = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    edrPendingRef.current = { host, nonce };
     try { lsSet(EDR_FOCUS_KEY, JSON.stringify({ host, nonce, pending: true })); } catch { /* the tab falls back to the stash */ }
-    void refreshEdrCase(host, nonce).then(inv => {
+    lastFollowRef.current = Date.now();
+    void refreshEdrCase(host).then(inv => {
       if (!inv) return;
       // Defer any missed-attack debrief while they investigate in EDR. A safety cap
       // releases it after 20 min so an abandoned EDR tab can't hold it forever.
@@ -795,10 +813,19 @@ export default function DashboardPage() {
     return () => { alive = false; };
   }, [live.debriefDue, debrief, sessionRunning, showReportModal, investigatingInEdr]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // While the EDR tab is in use, follow the fleet as new endpoint rows arrive (other rows change no host view).
+  // While the EDR tab is open, follow the fleet as new endpoint rows arrive (other rows change no host view):
+  // CODE-303, coalesced to one request at most every few seconds, and stopped once the EDR tab is gone (it
+  // writes a heartbeat while open).
   useEffect(() => {
-    if (!edrFollowRef.current || sessionStartedAt === null || endpointRowCount === 0) return;
-    void refreshEdrCase(edrFocusRef.current);
+    if (!edrFollowRef.current || sessionStartedAt === null || endpointRowCount === 0 || followTimerRef.current) return;
+    const wait = Math.max(0, lastFollowRef.current + EDR_FOLLOW_MS - Date.now());
+    followTimerRef.current = setTimeout(() => {
+      followTimerRef.current = null;
+      if (!edrFollowRef.current) return;
+      if (!edrTabAlive()) { edrFollowRef.current = false; return; }
+      lastFollowRef.current = Date.now();
+      void refreshEdrCase(edrFocusRef.current);
+    }, wait);
   }, [endpointRowCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -939,6 +966,9 @@ export default function DashboardPage() {
       eventsOpened: opened, responseTargetSec: RESPONSE_TARGET_SECONDS, edrInvestigations: edrIncidentsRef.current.size,
       xp: numbers.xp,
     });
+    // CODE-301: the server's review of every EDR call of the training.
+    const review = parseEdrReview(closed.facts?.edrReview);
+    if (review.length) report.edrReview = review;
     // History, stats and the streak (a guest's in this browser; a signed-in learner's row is the server's).
     appendDashboardSession({
       type: "dashboard", date: new Date().toISOString(), xpEarned: report.facts.xp,
@@ -1228,6 +1258,7 @@ export default function DashboardPage() {
     setEdrSeen(new Set());
     edrFollowRef.current = false;
     edrFocusRef.current = null;
+    edrPendingRef.current = null;
     if (edrPauseCapRef.current) { clearTimeout(edrPauseCapRef.current); edrPauseCapRef.current = null; }
     prevDealsRef.current = 1;
     try {
@@ -1332,7 +1363,7 @@ export default function DashboardPage() {
   useEffect(() => answerShiftTokenRequests(() => {
     const token = liveRef.current?.conn()?.token;
     return token && edrTrainingRef.current ? { token, training: edrTrainingRef.current } : null;
-  }), []);
+  }, token => liveRef.current?.setToken(token)), []);
 
   // Time left of the 30-minute training (a countdown), amber in its last five minutes.
   const remainingSec = Math.max(0, SESSION_LIMIT_MS / 1000 - sessionElapsed);

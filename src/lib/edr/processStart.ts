@@ -72,6 +72,34 @@ export function processStartOf(e: TelemetryEvent): TelemetryEvent {
   return withRebasedTime(start, ts);
 }
 
+// ── Alert severity (CODE-302) ───────────────────────────────────────────────────────────────────────────
+
+type Sev = "low" | "medium" | "high" | "critical";
+/**
+ * One table for every alert the timeline raises, attack and benign alike: a product scores the BEHAVIOUR (the
+ * technique), not who ran it, so an admin's PsExec or ntdsutil scores what an intruder's does. Each behaviour has
+ * the spread real EDRs give it (Falcon / Defender / SentinelOne rate credential access High to Critical, remote
+ * service execution and encoded PowerShell Medium to High, discovery Low to Medium); the row picks one from its id.
+ */
+const SEVERITY_BY_TECHNIQUE: [RegExp, Sev[]][] = [
+  [/^T1003/, ["high", "critical", "high"]],
+  [/^T1569|^T1021|^T1570/, ["medium", "high", "high"]],
+  [/^T1059/, ["medium", "high", "medium"]],
+  [/^T1105|^T1218|^T1053|^T1543|^T1547/, ["medium", "high", "medium"]],
+  [/^T1567|^T1048|^T1041/, ["medium", "high"]],
+  [/^T1047/, ["low", "medium", "high"]],
+  [/^T1087|^T1016|^T1033|^T1082|^T1069|^T1018|^T1040|^T1127/, ["low", "medium", "low"]],
+];
+const DEFAULT_SEVERITY: Sev[] = ["medium", "high", "high"];
+
+/** The severity an EDR gives the behaviour `technique`, picked from its spread by `seed` (a row id). */
+export function alertSeverity(technique: string | undefined, seed: string): Sev {
+  const spread = SEVERITY_BY_TECHNIQUE.find(([re]) => re.test(technique ?? ""))?.[1] ?? DEFAULT_SEVERITY;
+  let x = 2166136261;
+  for (let i = 0; i < seed.length; i++) { x ^= seed.charCodeAt(i); x = Math.imul(x, 16777619); }
+  return spread[Math.abs(x) % spread.length];
+}
+
 // ── The EDR's own alert on an endpoint attack (dashboard ops 2026-12-01) ──────────────────────────────────
 
 /** Row kinds a real EDR (Falcon, Defender for Endpoint, SentinelOne, Sophos) alerts on at the first malicious step. */
@@ -103,7 +131,7 @@ const USER_APPS = /^(msedge|chrome|firefox|iexplore|outlook|winword|excel|powerp
  * (native engine). `index` keeps ids unique.
  */
 export function edrAlertFor(trigger: TelemetryEvent, vendor: string, notAfter: number,
-  as?: { technique: string; tactic: string; severity: TelemetryEvent["severity"] }): TelemetryEvent {
+  as?: { technique: string; tactic: string }): TelemetryEvent {
   const p = trigger.process!;
   const at = Date.parse(trigger.ts);
   const ts = Number.isFinite(at) ? new Date(Math.max(at + 1, Math.min(at + 2_000 + (p.pid % 4_000), notAfter))).toISOString() : trigger.ts;
@@ -114,7 +142,8 @@ export function edrAlertFor(trigger: TelemetryEvent, vendor: string, notAfter: n
     source: "edr",
     vendor,
     event_type: "edr_alert",
-    severity: as?.severity ?? trigger.severity,
+    // CODE-302: scored by the behaviour from one table for attack and benign alike, never the story's own severity.
+    severity: alertSeverity(as?.technique ?? trigger.mitre_technique, trigger.id),
     ...(trigger.hostname ? { hostname: trigger.hostname } : {}),
     ...(trigger.asset_id ? { asset_id: trigger.asset_id } : {}),
     ...(trigger.user ? { user: trigger.user } : {}),
@@ -139,30 +168,30 @@ export function edrAlertFor(trigger: TelemetryEvent, vendor: string, notAfter: n
 // ── Benign EDR alerts in the noise (dashboard ops 2026-12-01) ─────────────────────────────────────────────
 
 /**
- * What a real EDR raises, at low or medium severity, on ordinary work: dual-use admin and developer tools run by
+ * What a real EDR raises on ordinary work (scored like any other alert, alertSeverity): dual-use admin and developer tools run by
  * staff. Most EDR alerts a SOC triages are of this kind; without them in the noise, any EDR alert would be the
  * attack. Keyed by image name; each is the product's behavioural technique for that tool.
  */
-const BENIGN_ALERTS: Record<string, { technique: string; tactic: string; severity: "low" | "medium" }> = {
-  "psexec.exe": { technique: "T1569.002", tactic: "Execution", severity: "medium" },
-  "psexec64.exe": { technique: "T1569.002", tactic: "Execution", severity: "medium" },
-  "wmic.exe": { technique: "T1047", tactic: "Execution", severity: "low" },
-  "certutil.exe": { technique: "T1105", tactic: "Command and Control", severity: "medium" },
-  "regsvr32.exe": { technique: "T1218.010", tactic: "Defense Evasion", severity: "low" },
-  "rclone.exe": { technique: "T1567.002", tactic: "Exfiltration", severity: "low" },
-  "ntdsutil.exe": { technique: "T1003.003", tactic: "Credential Access", severity: "medium" },
-  "net.exe": { technique: "T1087.002", tactic: "Discovery", severity: "low" },
-  "wireshark.exe": { technique: "T1040", tactic: "Discovery", severity: "low" },
-  "msbuild.exe": { technique: "T1127.001", tactic: "Defense Evasion", severity: "low" },
-  "schtasks.exe": { technique: "T1053.005", tactic: "Persistence", severity: "low" },
+const BENIGN_ALERTS: Record<string, { technique: string; tactic: string }> = {
+  "psexec.exe": { technique: "T1569.002", tactic: "Execution" },
+  "psexec64.exe": { technique: "T1569.002", tactic: "Execution" },
+  "wmic.exe": { technique: "T1047", tactic: "Execution" },
+  "certutil.exe": { technique: "T1105", tactic: "Command and Control" },
+  "regsvr32.exe": { technique: "T1218.010", tactic: "Defense Evasion" },
+  "rclone.exe": { technique: "T1567.002", tactic: "Exfiltration" },
+  "ntdsutil.exe": { technique: "T1003.003", tactic: "Credential Access" },
+  "net.exe": { technique: "T1087.002", tactic: "Discovery" },
+  "wireshark.exe": { technique: "T1040", tactic: "Discovery" },
+  "msbuild.exe": { technique: "T1127.001", tactic: "Defense Evasion" },
+  "schtasks.exe": { technique: "T1053.005", tactic: "Persistence" },
 };
 /** PowerShell is alerted on only with the switches an EDR scores (hidden window, bypass, encoded command). */
 const PS_FLAGS = /(-|\/)(w(indowstyle)?\s+hidden|ep\s+bypass|executionpolicy\s+bypass|enc(odedcommand)?\s)/i;
 
 /** The benign alert a company's EDR raises on this ordinary process start, or null. */
-export function benignAlertOf(e: TelemetryEvent): { technique: string; tactic: string; severity: "low" | "medium" } | null {
+export function benignAlertOf(e: TelemetryEvent): { technique: string; tactic: string } | null {
   if (!(e.source === "edr" || e.source === "sysmon") || !isProcessStartRow(e) || !e.hostname || typeof e.process?.pid !== "number") return null;
   const name = (e.process.name ?? "").toLowerCase();
-  if ((name === "powershell.exe" || name === "pwsh.exe") && PS_FLAGS.test(e.process.cmdline ?? "")) return { technique: "T1059.001", tactic: "Execution", severity: "low" };
+  if ((name === "powershell.exe" || name === "pwsh.exe") && PS_FLAGS.test(e.process.cmdline ?? "")) return { technique: "T1059.001", tactic: "Execution" };
   return BENIGN_ALERTS[name] ?? null;
 }

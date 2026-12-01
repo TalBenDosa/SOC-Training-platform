@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { CheckCircle2, ClipboardList, Clock, Printer, RefreshCw, Target, TrendingUp, X } from "lucide-react";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
+import { EdrReviewList } from "@/components/edr/EdrReviewList";
 import { endedByText, formatDuration, SESSION_LIMIT_MS, type Metric, type SessionReport } from "@/lib/dashboard/sessionReport";
 
 interface Props {
@@ -130,6 +131,9 @@ export function SessionReportModal({ report, companyName, onClose, onNewTraining
               </ul>
             </section>
           )}
+
+          {/* CODE-301: every EDR call of the training, reviewed at its end. */}
+          {report.edrReview?.length ? <EdrReviewList items={report.edrReview} /> : null}
 
           {/* Incidents */}
           {(f.reports.length > 0 || f.missed.length > 0) && (

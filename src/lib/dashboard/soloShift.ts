@@ -66,6 +66,10 @@ export interface ShiftStory extends StoryTruth {
   caughtElapsed?: number;
   /** When the missed-attack debrief was served (recorded once). */
   missedAt?: string;
+  /** The feed engine the story was dealt on (CODE-306, shiftTimeline.ts SHIFT_ENGINE). */
+  engine?: number;
+  /** EDR calls made while this story was the newest (CODE-301). One per host per training. */
+  edr?: { host: string; choice: number; elapsed: number }[];
 }
 
 export const isBuiltInCompany = (id: string) => COMPANY_PROFILES.some(c => c.id === id);
