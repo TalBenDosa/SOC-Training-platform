@@ -13,7 +13,7 @@ import { firstSeenDay, intelReport, type IntelReport } from "@/lib/edr/intelRepo
 import { isDocumentationIp, realOwnerOf, registeredDomain, statedNetFacts, statedVerdicts } from "@/lib/edr/ipOwners";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
-interface Look { sh: Shift; story: boolean; attack: boolean; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport; refDay: string; role?: IocRole; rows: TelemetryEvent[] }
+interface Look { served?: string; sh: Shift; story: boolean; attack: boolean; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport; refDay: string; role?: IocRole; rows: TelemetryEvent[] }
 const LOOKS: Look[] = [];
 const DELTA = 17 * 86_400_000 + 5 * 3_600_000;
 const WIRE = new Map<Shift, TelemetryEvent[]>();
@@ -34,7 +34,7 @@ for (const c of COMPANIES) for (const d of DIFFICULTIES) for (const seed of [1, 
       const rep = intelReport(ioc.type, ioc.value, { truth, related: wire, refDay });
       const carrying = wire.filter(w => extractIocs(w).some(x => x.type === ioc.type && x.value === ioc.value));
       LOOKS.push({ sh, story: r.kind === "story", attack: r.kind === "story" && r.attack, type: ioc.type, value: ioc.value, rep, refDay,
-        role: truth?.entries[iocDigest(ioc.type, ioc.value)]?.r, rows: carrying.length ? carrying : [wire[i]] });
+        role: truth?.entries[iocDigest(ioc.type, ioc.value)]?.r, served: truth?.entries[iocDigest(ioc.type, ioc.value)]?.w, rows: carrying.length ? carrying : [wire[i]] });
     }
   });
 }
@@ -69,8 +69,9 @@ describe("who owns an address: published ranges, then what the rows state (lead'
       if (l.type !== "ip" || !pub(l) || isDocumentationIp(l.value)) continue;
       const real = realOwnerOf(l.value);
       const isp = l.rep.ip?.isp ?? "";
-      if (real && !saasServedBy(l.rows[0], l.value) && isp !== real.isp) bad.push(`${l.value} ${isp} vs ${real.isp}`);
-      if (!real && !/^Unknown/.test(isp) && !statedNetFacts(l.value, l.rows).isp && !statedNetFacts(l.value, l.rows).asOrg) bad.push(`${l.value} guessed ${isp}`);
+      const served = l.served || l.rows.some(r => saasServedBy(r, l.value));
+      if (real && !served && isp !== real.isp) bad.push(`${l.value} ${isp} vs ${real.isp}`);
+      if (!real && !served && !/^Unknown/.test(isp) && !statedNetFacts(l.value, l.rows).isp && !statedNetFacts(l.value, l.rows).asOrg) bad.push(`${l.value} guessed ${isp}`);
     }
     expect(bad.slice(0, 20)).toEqual([]);
   });

@@ -210,7 +210,7 @@ export function linuxSshPersistenceScenarioEvents() {
     },
 
     fgRow("lsp_02a_fw_inbound_ssh", T(31 * MIN + 3 * SEC), {
-      src: attacker.guessA, srcport: "44118", action: "close", srccountry: "Russian Federation", sent: 3_944, rcvd: 3_212, duration: 3,
+      src: attacker.guessA, srcport: "44118", action: "close", srccountry: "Netherlands", sent: 3_944, rcvd: 3_212, duration: 3,
       description: "Firewall closed a 3-second inbound session from 203.0.113.26:44118 to the SSH VIP on port 2202 under the Allow-SSH-2202-Inbound rule, translated to 10.40.2.15.",
     }),
 
@@ -252,7 +252,7 @@ export function linuxSshPersistenceScenarioEvents() {
     },
 
     fgRow("lsp_03a_fw_inbound_ssh", T(52 * MIN + 3 * SEC), {
-      src: attacker.guessB, srcport: "39562", action: "close", srccountry: "Netherlands", sent: 3_980, rcvd: 3_208, duration: 3,
+      src: attacker.guessB, srcport: "39562", action: "close", srccountry: "Romania", sent: 3_980, rcvd: 3_208, duration: 3,
       description: "Firewall closed a 3-second inbound session from 203.0.113.101:39562 to the SSH VIP on port 2202 under the Allow-SSH-2202-Inbound rule, translated to 10.40.2.15.",
     }),
     // ── 3b. The guessing run against svc-backup, sampled (R7): the same PAM failure from the two
@@ -296,7 +296,7 @@ export function linuxSshPersistenceScenarioEvents() {
       };
     }),
     fgRow("lsp_03b_fw_inbound_ssh", T(58 * MIN - 2 * SEC), {
-      src: attacker.success, srcport: "41772", action: "accept", srccountry: "Russian Federation",
+      src: attacker.success, srcport: "41772", action: "accept", srccountry: "Romania",
       description: "Firewall accepted an inbound session from 203.0.113.119:41772 to the SSH VIP on port 2202 under the Allow-SSH-2202-Inbound rule, translated to 10.40.2.15.",
     }),
 
@@ -521,7 +521,7 @@ export function linuxSshPersistenceScenarioEvents() {
     },
 
     fgRow("lsp_08a_fw_payload_http", T(64 * MIN + 9 * SEC), {
-      src: host.privateIp, srcport: "49830", dst: attacker.payloadHost, dstport: "80", outbound: true, action: "close", service: "HTTP", dstcountry: "Russian Federation",
+      src: host.privateIp, srcport: "49830", dst: attacker.payloadHost, dstport: "80", outbound: true, action: "close", service: "HTTP", dstcountry: "Netherlands",
       sent: 318, rcvd: 2_872_104, duration: 8,
       description: "Firewall closed an 8-second outbound HTTP session from nix-bkp-01 (10.40.2.15:49830) to 203.0.113.38:80 under the Allow-Outbound-Internet rule, 318 bytes sent and 2,872,104 received.",
     }),
