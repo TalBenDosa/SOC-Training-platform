@@ -17,7 +17,7 @@ import { parseTenant, TENANT_TEMPLATE } from "@/lib/team/tenant";
 import { useEffect, useMemo, useState } from "react";
 import { StackPicker, stackDelta } from "@/components/training/StackPicker";
 import { EnvironmentPicker } from "@/components/training/EnvironmentPicker";
-import { DEFAULT_ENV, type TeamEnv } from "@/lib/team/environment";
+import { DEFAULT_ENV, type Platform, type TeamEnv } from "@/lib/team/environment";
 import { teamLoad, SHIFT_CHOICES } from "@/lib/team/load";
 import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
@@ -49,6 +49,7 @@ import { Users, Plus, Loader2, AlertTriangle, ChevronRight, Radio, Search, Build
 import { groupByCategory, type StoryCategory } from "@/lib/team/storyCategory";
 import { builderStatus, filterCandidates, looksLikeEmail, MAX_INVITES, type Candidate } from "./_lib/builder";
 import { teamIndexGate } from "./_lib/gating";
+import { envForChoice, fittingCount, reconcileSlots, storyOptionText } from "./_lib/storyPlatforms";
 
 type Diff = "easy" | "medium" | "hard";
 // Team role set: T1, T2 and T3 take MANY players; the SOC Manager is single-seat.
@@ -64,7 +65,8 @@ interface SessionRow {
   my_role: string | null; player_count: number; ready_count: number;
 }
 interface OrgInfo { id: string; name: string; is_root: boolean; team_quota?: { limit: number | null; used: number; remaining: number | null } }
-interface Storyline { id: string; title: string; complexity: string; steps: number; category: StoryCategory }
+/** `needs`: the platforms the storyline needs beyond the Environment sent (server-computed; [] = it fits as is). */
+interface Storyline { id: string; title: string; complexity: string; steps: number; category: StoryCategory; needs?: Platform[] }
 /** An attack slot switched off (attacks 2–3). */
 const OFF = "__off__";
 
@@ -113,6 +115,8 @@ export default function TeamIndexPage() {
   // QA L3: a chosen storyline that stops fitting (environment / difficulty / products changed)
   // falls back to Random — and the builder SAYS so instead of clearing it silently.
   const [storyNote, setStoryNote] = useState<string | null>(null);
+  // Choosing a storyline that needs a platform the Environment lacks adds it, and says so under the list.
+  const [envNote, setEnvNote] = useState<string | null>(null);
   // Security products the session runs on (spec §3); empty = the company's own.
   const [stack, setStack] = useState<Stack>({});
   const [investigationConsole, setInvestigationConsole] = useState<InvestigationConsole>("edr");
@@ -154,7 +158,9 @@ export default function TeamIndexPage() {
   useEffect(() => { load(); }, []);
   useEffect(() => { if (canCreate) loadRoster(); }, [canCreate]);
 
-  // Storylines that fit the organization's environment, products and difficulty (staff-only list).
+  // Every storyline at this difficulty on these products (staff-only list); each says which platforms
+  // it needs beyond the Environment. A chosen one that stops being listed, or now needs a platform the
+  // admin unticked, goes back to Random with a note (reconcileSlots).
   useEffect(() => {
     if (!canCreate) return;
     let cancelled = false;
@@ -166,10 +172,11 @@ export default function TeamIndexPage() {
         const list: Storyline[] = d.storylines ?? [];
         setStorylines(list);
         setSlots(cur => {
-          const dropped = cur.filter(id => id && id !== OFF && !list.some(s => s.id === id));
-          if (!dropped.length) return cur;
-          setStoryNote(`${dropped.length === 1 ? "A chosen storyline doesn't" : `${dropped.length} chosen storylines don't`} fit this environment, difficulty and products — back to Random.`);
-          return cur.map(id => (dropped.includes(id) ? "" : id));
+          const r = reconcileSlots(cur, list, OFF);
+          if (!r.note) return cur;
+          setStoryNote(r.note);
+          setEnvNote(null);
+          return r.slots;
         });
       })
       .catch(() => { if (!cancelled) setStorylines([]); });
@@ -233,6 +240,10 @@ export default function TeamIndexPage() {
   const chosenCount = active.filter(Boolean).length;
   const setSlot = (i: number, id: string) => {
     setStoryNote(null);
+    // A storyline that needs AWS (say) brings AWS into the Environment; the server re-checks it on create.
+    const added = envForChoice(env, storylines?.find(s => s.id === id));
+    if (added.note) setEnv(added.env);
+    setEnvNote(added.note);
     setSlots(cur => cur.map((v, k) => (k === i ? id : v)));
     setTouched(cur => cur.map((v, k) => (k === i ? true : v)));
   };
@@ -331,7 +342,7 @@ export default function TeamIndexPage() {
                         <option value="">{storylines === null ? "Loading storylines…" : "Random — picked at start"}</option>
                         {storyGroups.map(g => (
                           <optgroup key={g.id} label={`${g.label} (${g.items.length})`}>
-                            {g.items.map(s => <option key={s.id} value={s.id} disabled={takenElsewhere.has(s.id)}>{s.title}{takenElsewhere.has(s.id) ? " (another attack)" : ""}</option>)}
+                            {g.items.map(s => <option key={s.id} value={s.id} disabled={takenElsewhere.has(s.id)}>{storyOptionText(s)}{takenElsewhere.has(s.id) ? " (another attack)" : ""}</option>)}
                           </optgroup>
                         ))}
                       </select>
@@ -339,6 +350,7 @@ export default function TeamIndexPage() {
                   );
                 })}
               </div>
+              <p aria-live="polite" className={envNote ? "mt-1.5 text-[11px] text-cyber-200" : "sr-only"}>{envNote}</p>
               <label htmlFor="team-bonus-attack" className="mt-2 flex cursor-pointer items-start gap-2 rounded-md border border-border bg-bg-elevated px-2.5 py-2 text-xs text-slate-300">
                 <input id="team-bonus-attack" type="checkbox" checked={bonusAttack} onChange={e => setBonusAttack(e.target.checked)} className="mt-0.5 accent-cyber-400" />
                 <span>
@@ -347,11 +359,11 @@ export default function TeamIndexPage() {
                 </span>
               </label>
               <p className="mt-1.5 text-[11px] text-slate-500">
-                Pick a storyline for each attack, leave it Random, or switch attacks 2–3 off. The logs, hosts and people for each attack are generated for your organization when the exercise starts.
+                Pick a storyline for each attack, leave it Random (drawn from storylines that fit the Environment), or switch attacks 2–3 off. The logs, hosts and people for each attack are generated for your organization when the exercise starts.
               </p>
             </fieldset>
             <div className="mt-3 space-y-2">
-              <EnvironmentPicker value={chosenEnv} onChange={setEnv} storyCount={storylines?.length ?? null} idPrefix="team-env" />
+              <EnvironmentPicker value={chosenEnv} onChange={setEnv} storyCount={storylines?.length ?? null} fitCount={storylines ? fittingCount(storylines) : null} idPrefix="team-env" />
               <fieldset className="rounded-lg border border-border bg-bg p-3">
                 <legend className="px-1 text-sm font-semibold text-white">Investigate in</legend>
                 <div className="grid gap-2 sm:grid-cols-2">

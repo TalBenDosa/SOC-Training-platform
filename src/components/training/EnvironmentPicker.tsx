@@ -9,8 +9,9 @@ import { ChevronDown, Server } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PLATFORM_CHOICES, INDUSTRY_CHOICES, DEFAULT_ENV, type TeamEnv, type Platform, type Industry } from "@/lib/team/environment";
 
-export function EnvironmentPicker({ value, onChange, storyCount, defaultOpen = false, idPrefix = "env" }: {
-  value: TeamEnv; onChange: (e: TeamEnv) => void; storyCount?: number | null; defaultOpen?: boolean; idPrefix?: string;
+/** `storyCount`: storylines listed; `fitCount`: how many of them fit this Environment as it is (Random draws from those). */
+export function EnvironmentPicker({ value, onChange, storyCount, fitCount, defaultOpen = false, idPrefix = "env" }: {
+  value: TeamEnv; onChange: (e: TeamEnv) => void; storyCount?: number | null; fitCount?: number | null; defaultOpen?: boolean; idPrefix?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const has = (p: Platform) => value.platforms.includes(p);
@@ -27,7 +28,9 @@ export function EnvironmentPicker({ value, onChange, storyCount, defaultOpen = f
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-white">
             Environment
-            {typeof storyCount === "number" && <span className="ml-2 text-[11px] font-normal text-slate-400">{storyCount} attack storyline{storyCount === 1 ? "" : "s"} available</span>}
+            {typeof storyCount === "number" && <span className="ml-2 text-[11px] font-normal text-slate-400">{typeof fitCount === "number"
+              ? `${fitCount} of ${storyCount} storyline${storyCount === 1 ? "" : "s"} fit this environment`
+              : `${storyCount} attack storyline${storyCount === 1 ? "" : "s"} available`}</span>}
           </span>
           <span className="block truncate text-[11px] text-slate-500">{summary}</span>
         </span>
