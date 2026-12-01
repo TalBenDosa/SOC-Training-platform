@@ -28,8 +28,29 @@ const WHAT: Record<NonNullable<WireRow["edr_pop"]>, { tag: string; line: string 
   quarantined: { tag: "EDR PREVENTION", line: "File quarantined by the EDR" },
   blocked: { tag: "EDR PREVENTION", line: "Blocked by the EDR" },
   isolated: { tag: "DEVICE ISOLATED", line: "Device isolated from the network by the EDR" },
-  active: { tag: "ACTIVE THREAT", line: "Critical detection, not blocked: the threat is active" },
+  active: { tag: "ACTIVE THREAT", line: "Detected, not blocked: the threat is active" },
 };
+
+/** The file hash an EDR groups detections by (the process image's, else the file's). */
+const hashOf = (r: Pick<Row, "process" | "file">): string | null => {
+  const p = r.process as { hash?: { sha256?: unknown } } | null | undefined;
+  const f = r.file as { sha256?: unknown; hash?: { sha256?: unknown } } | null | undefined;
+  return field(p?.hash?.sha256) ?? field(f?.sha256) ?? field(f?.hash?.sha256);
+};
+
+/**
+ * The hosts the same threat has reached so far: every pop-up row in the feed with this row's hash, as a real
+ * console counts a detection's devices (Falcon "hosts", MDE impacted devices). Pure, for tests.
+ */
+export function spreadHosts(row: Pick<Row, "process" | "file" | "hostname">, rows: readonly Pick<Row, "process" | "file" | "hostname" | "edr_pop">[]): string[] {
+  const h = hashOf(row);
+  if (!h) return row.hostname ? [row.hostname] : [];
+  const hosts = new Map<string, string>();
+  const add = (n: string) => { if (!hosts.has(n.toLowerCase())) hosts.set(n.toLowerCase(), n); };
+  for (const r of rows) if (r.edr_pop && r.hostname && hashOf(r) === h) add(r.hostname);
+  if (row.hostname) add(row.hostname);
+  return [...hosts.values()];
+}
 
 const field = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const processName = (r: Row): string | null => {
@@ -85,6 +106,7 @@ export function EdrAlertPopup({ events, active, onInvestigate }: {
         const sev = field(r.severity)?.toUpperCase() ?? "ALERT";
         const what = WHAT[r.edr_pop ?? "active"];
         const fileName = field((r as { file?: { name?: unknown } | null }).file?.name);
+        const spread = spreadHosts(r, events);
         return (
           <div
             key={id}
@@ -111,6 +133,11 @@ export function EdrAlertPopup({ events, active, onInvestigate }: {
             <div className="space-y-1.5 px-3 py-2.5 text-xs">
               <p className="text-sm font-bold leading-snug text-white">{what.line}</p>
               <p className="leading-snug text-red-100/90">{r.displayDescription || r.event_type || "Endpoint detection"}</p>
+              {spread.length > 1 && (
+                <p className="rounded bg-black/30 px-2 py-1 font-semibold text-red-50">
+                  Same file on {spread.length} hosts: <span className="font-mono font-normal">{spread.join(", ")}</span>
+                </p>
+              )}
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-red-100/90">
                 {host && (<><dt className="text-red-200/60">Host</dt><dd className="font-mono">{host}</dd></>)}
                 {user && (<><dt className="text-red-200/60">User</dt><dd className="font-mono">{user}</dd></>)}
