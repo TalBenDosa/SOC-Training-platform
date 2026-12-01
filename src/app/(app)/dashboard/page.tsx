@@ -15,6 +15,7 @@ import { closeTrainingFlow, dealWithRetry, lookupIntel, shiftRequest, startFailu
 import { answerShiftTokenRequests, EDR_CASE_KEY, EDR_FOCUS_KEY, edrTabAlive } from "@/lib/dashboard/shiftTokenChannel";
 import { isEndpointRow, newEndpointDetections, seenEndpointDetections } from "@/lib/edr/endpointRows";
 import { EdrPivotContext, type EdrPivot } from "./edrPivotContext";
+import { EdrAlertPopup } from "./EdrAlertPopup";
 import { parseEdrReview } from "@/lib/edr/edrReview";
 import type { WireRow } from "./wireRow";
 import { EventFeed, mitreLabel } from "./EventFeed";
@@ -343,7 +344,7 @@ const ANNOUNCE_GAP_MS = 10_000;
  * New feed events are summarised in batches ("3 new events, 1 high severity"),
  * at most once every ~10 s and only while the feed is streaming; changes to the
  * Session XP chip ride along in the same throttled message. Never announces every
- * event, and never announces EDR alerts (that would announce the attack: QA-DASH-6).
+ * event, and never announces EDR alerts here (EdrAlertPopup raises every EDR alert, noise and attack alike).
  */
 function LiveAnnouncer({ events, isStreaming, sessionXp }: {
   events: { id: string; ruleLevel: number }[];
@@ -1399,6 +1400,12 @@ export default function DashboardPage() {
       style={{ paddingRight: showReportModal && isWideViewport ? 480 : 0 }}
     >
       <LiveAnnouncer events={live.events} isStreaming={live.isStreaming} sessionXp={live.sessionXp} />
+      {/* The red EDR alert pop-up: every EDR product alert, noise and attack alike (Tal, 2026-12-01). */}
+      <EdrAlertPopup
+        events={live.events}
+        active={sessionStartedAt !== null}
+        onInvestigate={host => { window.open(`/edr?case=live&host=${encodeURIComponent(host)}`, EDR_TAB); openEdr(host); }}
+      />
 
       {showWelcome && <SOCWelcomeModal onStart={handleCloseWelcome} onTakeTour={handleTakeTour} onDismiss={dismissWelcome} />}
 
