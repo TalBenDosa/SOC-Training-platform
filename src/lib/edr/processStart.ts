@@ -195,3 +195,83 @@ export function benignAlertOf(e: TelemetryEvent): { technique: string; tactic: s
   if ((name === "powershell.exe" || name === "pwsh.exe") && PS_FLAGS.test(e.process.cmdline ?? "")) return { technique: "T1059.001", tactic: "Execution" };
   return BENIGN_ALERTS[name] ?? null;
 }
+
+// ── Routine preventions in the noise (Tal, 2026-12-01: the red pop-up is for what the EDR stopped) ─────────
+
+/**
+ * A day in a real SOC carries EDR preventions that are not the incident: a user downloads a bundled freeware
+ * installer and the product quarantines it as a PUA, or a commodity macro attachment from spam is quarantined
+ * the moment Outlook writes it to its cache. Each is a true detection the product already handled. Without
+ * them, every prevention in the feed (and so every red pop-up) would be the attack. Each comes as two rows:
+ * the file write the sensor logged (the SIEM row that backs the alert), then the product's quarantine alert on
+ * that file, with the same host, user, writer process, path and hash.
+ */
+const PUA_APPS = ["PDFConverterPro", "FreeVideoGrabber", "DriverUpdaterFree", "QuickZipPlus", "PCSpeedBoost", "MediaPlayerHD", "FontPackStudio", "ScreenRecorderLite"];
+/** Engine names for the two kinds (Defender-style; Falcon, S1 and Sophos render their own naming from these). */
+const PUA_THREATS = ["PUA:Win32/InstallCore", "PUA:Win32/Presenoker", "PUA:Win32/Softcnapp", "PUA:Win32/Conduit", "PUA:Win32/Vigua"];
+const DOC_THREATS = ["Trojan:O97M/Obfuse", "TrojanDownloader:O97M/Powdow", "Trojan:W97M/Adnel", "TrojanDownloader:O97M/Ursnif", "Trojan:O97M/Madeba"];
+const DOC_LURES = ["Invoice", "Remittance", "Statement", "PO", "Payment_Advice", "Order_Confirmation", "Shipping_Doc"];
+
+const hexOf = (rnd: () => number, n: number) => Array.from({ length: n }, () => Math.floor(rnd() * 16).toString(16)).join("");
+
+/**
+ * The writer's process start, the file write and the quarantine alert for one routine prevention on `base`'s host and user (`base` is an
+ * ordinary workstation row of the company), at `atMs`, from the company's EDR `vendor`. `rnd` picks the kind
+ * and the names, so no two shifts carry the same file.
+ */
+export function routinePrevention(base: TelemetryEvent, vendor: string, atMs: number, rnd: () => number, id: string): [TelemetryEvent, TelemetryEvent, TelemetryEvent] {
+  const account = base.process?.user ?? base.user_email ?? base.user?.email ?? "user";
+  const short = account.includes("\\") ? account.split("\\").pop()! : account.split("@")[0];
+  const pua = rnd() < 0.55;
+  const writerName = pua ? (rnd() < 0.6 ? "msedge.exe" : "chrome.exe") : "OUTLOOK.EXE";
+  const writerPath = pua
+    ? (writerName === "msedge.exe" ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe")
+    : "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE";
+  const pid = 2_000 + Math.floor(rnd() * 14_000) * 4 % 60_000;
+  const name = pua
+    ? `${PUA_APPS[Math.floor(rnd() * PUA_APPS.length)]}_Setup_${1 + Math.floor(rnd() * 9)}.${Math.floor(rnd() * 10)}.${Math.floor(rnd() * 90) + 10}.exe`
+    : `${DOC_LURES[Math.floor(rnd() * DOC_LURES.length)]}_${10_000 + Math.floor(rnd() * 89_999)}.docm`;
+  const path = pua
+    ? `C:\\Users\\${short}\\Downloads\\${name}`
+    : `C:\\Users\\${short}\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\${hexOf(rnd, 8).toUpperCase()}\\${name}`;
+  const file = { name, path, sha256: hexOf(rnd, 64), md5: hexOf(rnd, 32) };
+  const process = { name: writerName, path: writerPath, pid, ...(base.process?.user ? { user: base.process.user } : {}) };
+  const who = {
+    hostname: base.hostname!,
+    ...(base.asset_id ? { asset_id: base.asset_id } : {}),
+    ...(base.user ? { user: base.user } : {}),
+    ...(base.user_email ? { user_email: base.user_email } : {}),
+    ...(base.user_title ? { user_title: base.user_title } : {}),
+    ...(base.src_ip ? { src_ip: base.src_ip } : {}),
+  };
+  const technique = pua ? "T1204.002" : "T1566.001";
+  const write: TelemetryEvent = {
+    id: `${id}_fw`, ts: new Date(atMs).toISOString(), source: "edr", vendor, event_type: "file_create", severity: "informational",
+    ...who, process, file, raw: {},
+    description: `${writerName} wrote ${name} on ${who.hostname}`,
+    expected_verdict: "informational",
+  } as TelemetryEvent;
+  const alertAt = atMs + 1_000 + Math.floor(rnd() * 3_000);
+  const alert: TelemetryEvent = {
+    id: `${id}_q`, ts: new Date(alertAt).toISOString(), source: "edr", vendor, event_type: "edr_alert",
+    // A PUA is a low/medium product category (it stays in the queue); a commodity macro dropper is a High
+    // malware detection the product quarantined (it pages, like the attacks' preventions).
+    severity: pua ? (rnd() < 0.5 ? "low" : "medium") : (rnd() < 0.8 ? "high" : "medium"),
+    ...who, process, file,
+    mitre_technique: technique, mitre_tactic: pua ? "Execution" : "Initial Access",
+    is_detection: true,
+    raw: { action_result: "quarantined", "quarantine.status": "quarantined", "threat.name": pua ? PUA_THREATS[Math.floor(rnd() * PUA_THREATS.length)] : DOC_THREATS[Math.floor(rnd() * DOC_THREATS.length)] },
+    description: `${vendor} quarantined ${name} on ${who.hostname}`,
+    expected_verdict: "informational",
+  } as TelemetryEvent;
+  // The writer's own start, logged when the user opened the browser or Outlook earlier: the sensor's process
+  // record that backs the alert (Tal's rule: every EDR alert is backed by SIEM rows).
+  const startAt = atMs - (60_000 + Math.floor(rnd() * 840_000));
+  const start: TelemetryEvent = {
+    id: `${id}_ps`, ts: new Date(startAt).toISOString(), source: "edr", vendor, event_type: "process_create", severity: "informational",
+    ...who, process: { ...process, parent_name: "explorer.exe" }, raw: {},
+    description: `${writerName} (pid ${pid}) started on ${who.hostname}`,
+    expected_verdict: "informational",
+  } as TelemetryEvent;
+  return [withRebasedTime(start, start.ts), withRebasedTime(write, write.ts), withRebasedTime(alert, alert.ts)];
+}

@@ -1,14 +1,13 @@
 "use client";
 /**
- * The red EDR alert pop-up (Tal, 2026-12-01: "the logs run, and when an EDR alert comes in, pop it up in red").
- * In a real SOC the endpoint product's own alert interrupts the analyst: it lands on top of the queue, red,
- * and stays until someone acknowledges it. This card does that for every EDR product alert the feed receives
- * (isEdrAlert: the EDR or its antivirus raised it), noise and attack alike, so a pop-up never tells the
- * trainee which one is the attack. It shows only what the row itself shows (no answer field exists on a row).
+ * The red EDR alert pop-up (Tal, 2026-12-01). Not every EDR event: only the detections a real console pushes in
+ * front of the analyst, where the product killed a process, blocked or quarantined a file, or isolated the
+ * device, or saw an active critical threat it did not stop (the row's `edr_pop`, set on the server from what the
+ * product recorded). Routine preventions in the noise pop too, so a pop-up never tells the trainee which one is
+ * the attack. It shows only what the row itself shows (no answer field exists on a row).
  */
 import { useEffect, useRef, useState } from "react";
 import { Cpu, ShieldAlert, X } from "lucide-react";
-import { isEdrAlert } from "@/lib/edr/endpointRows";
 import type { WireRow } from "./wireRow";
 
 /** At most this many cards on screen; the rest wait behind a "+N more" line. */
@@ -16,12 +15,21 @@ const MAX_VISIBLE = 3;
 
 type Row = WireRow & { id: string };
 
-/** The ids of the rows to pop: EDR alerts not yet popped, oldest first. Pure, for tests. */
-export function newEdrAlertIds(rows: readonly Row[], popped: ReadonlySet<string>): string[] {
+/** The ids of the rows to pop: rows the server marked (edr_pop) and not yet popped, oldest first. Pure, for tests. */
+export function newEdrAlertIds(rows: readonly Pick<Row, "id" | "edr_pop">[], popped: ReadonlySet<string>): string[] {
   const out: string[] = [];
-  for (const r of rows) if (isEdrAlert(r) && !popped.has(r.id)) out.push(r.id);
+  for (const r of rows) if (r.edr_pop && !popped.has(r.id)) out.push(r.id);
   return out;
 }
+
+/** What the product did, as the card's headline. */
+const WHAT: Record<NonNullable<WireRow["edr_pop"]>, { tag: string; line: string }> = {
+  killed: { tag: "EDR PREVENTION", line: "Process killed by the EDR" },
+  quarantined: { tag: "EDR PREVENTION", line: "File quarantined by the EDR" },
+  blocked: { tag: "EDR PREVENTION", line: "Blocked by the EDR" },
+  isolated: { tag: "DEVICE ISOLATED", line: "Device isolated from the network by the EDR" },
+  active: { tag: "ACTIVE THREAT", line: "Critical detection, not blocked: the threat is active" },
+};
 
 const field = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const processName = (r: Row): string | null => {
@@ -75,6 +83,8 @@ export function EdrAlertPopup({ events, active, onInvestigate }: {
         const user = field(r.user);
         const proc = processName(r);
         const sev = field(r.severity)?.toUpperCase() ?? "ALERT";
+        const what = WHAT[r.edr_pop ?? "active"];
+        const fileName = field((r as { file?: { name?: unknown } | null }).file?.name);
         return (
           <div
             key={id}
@@ -87,23 +97,25 @@ export function EdrAlertPopup({ events, active, onInvestigate }: {
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
               </span>
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-              <span className="text-xs font-bold tracking-wider">EDR ALERT</span>
+              <span className="text-xs font-bold tracking-wider">{what.tag}</span>
               <span className="ml-auto rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-bold">{sev}</span>
               <button
                 type="button"
                 onClick={() => dismiss(id)}
                 className="rounded p-0.5 hover:bg-black/30"
-                aria-label="Dismiss this EDR alert"
+                aria-label="Dismiss this EDR pop-up"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
             <div className="space-y-1.5 px-3 py-2.5 text-xs">
-              <p className="text-sm font-semibold leading-snug text-red-50">{r.displayDescription || r.event_type || "Endpoint detection"}</p>
+              <p className="text-sm font-bold leading-snug text-white">{what.line}</p>
+              <p className="leading-snug text-red-100/90">{r.displayDescription || r.event_type || "Endpoint detection"}</p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-red-100/90">
                 {host && (<><dt className="text-red-200/60">Host</dt><dd className="font-mono">{host}</dd></>)}
                 {user && (<><dt className="text-red-200/60">User</dt><dd className="font-mono">{user}</dd></>)}
                 {proc && (<><dt className="text-red-200/60">Process</dt><dd className="truncate font-mono">{proc}</dd></>)}
+                {fileName && (<><dt className="text-red-200/60">File</dt><dd className="truncate font-mono">{fileName}</dd></>)}
                 {field(r.vendor) && (<><dt className="text-red-200/60">Sensor</dt><dd>{r.vendor}</dd></>)}
                 {timeOf(r.ts) && (<><dt className="text-red-200/60">Time</dt><dd className="font-mono">{timeOf(r.ts)}</dd></>)}
               </dl>

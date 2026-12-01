@@ -8,6 +8,7 @@ import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { mitreVisible } from "@/lib/sim/mitreVisible";
 import { itVerifyApplies } from "@/lib/sim/itVerify";
 import { nativeView } from "@/lib/logs/native";
+import { edrPopOf } from "@/lib/edr/edrPop";
 import type { LiveEvent } from "@/app/(app)/dashboard/liveEventEnrich";
 import { WIRE_KEYS, type WireRow } from "@/app/(app)/dashboard/wireRow";
 import type { TimelineRow } from "./shiftTimeline";
@@ -30,6 +31,8 @@ export function toWire(row: TimelineRow, company: string, delta: number): WireRo
     // Whether the row offers the call is decided here; the answer is asked of the server (it-verify route).
     it_check: itVerifyApplies(truth),
     native,
+    // The red pop-up: only what the product did or its severity, judged alike for noise and attack (edrPop.ts).
+    edr_pop: tagged ? edrPopOf(truth) : null,
   };
   const out: Record<string, unknown> = {};
   for (const k of WIRE_KEYS) out[k] = src[k] === undefined ? null : src[k];

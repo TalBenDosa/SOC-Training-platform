@@ -36,7 +36,7 @@ import { SESSION_LIMIT_MS } from "./sessionReport";
 import type { SoloDifficulty } from "./soloShift";
 import { rowKey } from "./shiftToken";
 import { mitreVisible } from "@/lib/sim/mitreVisible";
-import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessStart, processStartOf, startKey } from "@/lib/edr/processStart";
+import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessStart, processStartOf, routinePrevention, startKey } from "@/lib/edr/processStart";
 
 /**
  * CODE-306: the version of the rules this file builds a shift with. Row ids are positions in the timeline, so a
@@ -203,6 +203,17 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
     // The tick is jittered around the level's interval, so a row's arrival time says nothing about its kind.
     let nextTick = Math.round(interval * (0.75 + tickRnd() * 0.5));
 
+    // Routine preventions (processStart.ts routinePrevention): one or two per shift, on a staff workstation, from
+    // the plan's own seed only, so dealing a story never moves them (the rows channel's prefix).
+    const prevRnd = streamOf(plan.seed, "edr-prevent");
+    const desks = pool.filter(e => (e.source === "edr" || e.source === "sysmon") && !!e.hostname && /^(WS|WKS|LAP|LT|PC|NB|DT)-/i.test(e.hostname)
+      && !/ADMIN|-IT-/i.test(e.hostname) && /^[a-z]/i.test(e.process?.user ?? e.user_email ?? "")
+      && !/^(system|nt authority|local service|network service|svc|admin)/i.test((e.process?.user ?? e.user_email ?? "").split("\\").pop() ?? ""));
+    const prevAt: number[] = edrVendor && desks.length
+      ? Array.from({ length: prevRnd() < 0.5 ? 1 : 2 }, () => 360_000 + Math.floor(prevRnd() * 1_200_000)).sort((x, y) => x - y)
+      : [];
+    let prevN = 0;
+
     const states: StoryState[] = stories.map((story, idx) => ({
       idx, story, rnd: streamOf(plan.stories[idx].seed, "phases"), clock: newStoryClock(), cursor: 0, queue: [],
       next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false, edrAlerted: false,
@@ -218,6 +229,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       // The next thing that happens: a warm-up row, a noise tick, or a step of the active story.
       const candidates: number[] = [nextTick];
       if (warm.length) candidates.push(warmAt);
+      if (prevAt.length) candidates.push(prevAt[0]);
       // A story's next step, or the next story's own clock once it is dealt.
       for (const s of states) if (!s.done && s.next < dealtNext(s)) candidates.push(Math.max(s.next, plan.stories[s.idx].dealAt));
       const t = Math.min(...candidates);
@@ -233,6 +245,22 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
         const k = pushNoise({ ...withRebasedTime(nx, new Date(ts).toISOString()), id: `${nx.id}_w${clock}` }, false);
         if (cur?.lastPhaseAt != null) cur.noiseSince += k;
         warmAt = clock + 4_000 + Math.floor(warmRnd() * 5_000);
+        continue;
+      }
+      if (prevAt.length && clock === prevAt[0]) {
+        prevAt.shift();
+        // Never on a host of a story dealt by now (the attack's host keeps its own story); a story dealt later
+        // cannot move this row, which is already in the feed (the rows channel's prefix).
+        const busy = new Set(states.filter(st => plan.stories[st.idx].dealAt <= clock)
+          .flatMap(st => st.story.events.map(ev => (ev.hostname ?? "").toLowerCase())));
+        const free = desks.filter(e => !busy.has(e.hostname!.toLowerCase()));
+        const pickFrom = free.length ? free : desks;
+        const base = pickFrom[Math.floor(prevRnd() * pickFrom.length)];
+        const rowsOf = routinePrevention(base, edrVendor!, SHIFT_T0 + clock - 6_000, prevRnd, `edrprev_${clock}_${prevN++}`);
+        let k = 0;
+        // Through the company stack like every pool row: the pid each native record prints is the pid the row shows.
+        for (const e of rowsOf) k += pushOne(applyStack(e, plan.company, {}));
+        if (cur?.lastPhaseAt != null) cur.noiseSince += k;
         continue;
       }
       if (clock === nextTick) {

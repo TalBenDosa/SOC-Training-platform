@@ -13,7 +13,7 @@ export const WIRE_KEYS = [
   "id", "ts", "source", "feed_source", "vendor", "event_type", "severity", "hostname", "asset_id",
   "user", "user_email", "user_title", "src_ip", "dst_ip", "src_port", "dst_port", "protocol", "geo",
   "process", "file", "network", "registry", "dns", "authentication", "cloud", "rule", "raw",
-  "ruleLevel", "ruleId", "displayDescription", "mitre_technique", "mitre_tactic", "is_detection", "it_check", "native",
+  "ruleLevel", "ruleId", "displayDescription", "mitre_technique", "mitre_tactic", "is_detection", "it_check", "native", "edr_pop",
 ] as const;
 
 /** Keys that must never reach the browser on a solo row. */
@@ -28,4 +28,9 @@ export type WireRow = LiveEvent & {
   native: NativeView | null;
   /** The row offers "Verify with IT" (the answer stays on the server). */
   it_check: boolean;
+  /**
+   * Why the EDR alert interrupts the analyst (the red pop-up), from what the product recorded: it killed,
+   * quarantined or blocked, it isolated the device, or it saw an active critical threat. Null for every other row.
+   */
+  edr_pop: "killed" | "quarantined" | "blocked" | "isolated" | "active" | null;
 };
