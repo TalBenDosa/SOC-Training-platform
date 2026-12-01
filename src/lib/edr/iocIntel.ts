@@ -37,7 +37,7 @@ import { ecsTechniqueId, signState, type SignState } from "@/lib/logs/ecsFields"
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import { docOwnerOfIp } from "@/lib/sim/docAddresses";
 import { countryInfo } from "@/lib/logs/native/sources/_identity-common";
-import { isDocumentationIp, realOwnerOf, statedNetFacts, type StatedNet } from "./ipOwners";
+import { isDocumentationIp, isLookalike, realOwnerOf, registeredDomain, statedNetFacts, statedVerdicts, type StatedNet, type StatedVerdicts } from "./ipOwners";
 import {
   urlReputation, extraAvResult, EXTRA_AV_ENGINES, FILE_TOTAL, URL_TOTAL, rrnd, seededOrder, isoMinus,
   type Reputation, type RepTier, type VendorResult,
@@ -52,7 +52,9 @@ export type IocRole =
   /** An address the actor signs in from (a VPS / proxy with stolen credentials). */
   | "signin"
   /** A relay the actor's traffic rides (reverse proxy, LLMjacking proxy, anonymising VPN). */
-  | "proxy";
+  | "proxy"
+  /** A phishing / spam sender (its domain or its sending address). */
+  | "mail-sender";
 
 /** One IOC's truth — short keys, it ships to the client. */
 export interface IocTruthEntry {
@@ -633,7 +635,26 @@ const DEFAULT_REF = "2026-09-01";
 
 /** Options every lookup takes. `refDay`: the analyst's day the value was first seen in the feed (CODE-101): every
  *  date of the lookup anchors to it, so attack and noise values read in one frame. */
-export interface IntelOpts { event?: TelemetryEvent; truth?: IocTruth | null; process?: ProcessHint; refDay?: string; stated?: StatedNet }
+export interface IntelOpts {
+  event?: TelemetryEvent; truth?: IocTruth | null; process?: ProcessHint; refDay?: string; stated?: StatedNet;
+  /** What the rows' own vendor verdict fields say about the value (a blocked phish, a URL category, an IPS block). */
+  verdicts?: StatedVerdicts;
+}
+
+/**
+ * A row's own vendor verdict on the value (lead's live check, 2026-12-01: a blocked phishing email's sender read
+ * 0 / 94): the value is known bad on the internet, whatever it meant to the company. `skip`: a well-known service.
+ */
+function withVendorVerdict(a: IocAssessment, sv: StatedVerdicts | undefined, skip: boolean): IocAssessment {
+  if (!sv?.kinds.length || skip || a.verdict === "internal") return a;
+  const mailish = sv.kinds.includes("phish") || sv.kinds.includes("spam");
+  const role: IocRole | undefined = mailish ? (sv.email ? "mail-sender" : "delivery") : sv.kinds.includes("malware") ? "c2" : undefined;
+  return { ...a, verdict: "malicious", role: a.verdict === "malicious" ? a.role ?? role : role ?? a.role, byAssociation: false };
+}
+/** Registered domains of brands a lookalike imitates that are not in BENIGN_DOMAIN. */
+const BRAND_DOMAINS = new Set(["paypal.com", "docusign.com", "docusign.net", "adobe.com", "linkedin.com", "netflix.com", "chase.com",
+  "wellsfargo.com", "dhl.com", "fedex.com", "ups.com", "usps.com", "amazon.com", "gmail.com", "onedrive.com", "okta.com", "oktapreview.com", "okta-emea.com"]);
+const isBrandDomain = (reg: string) => BENIGN_DOMAIN.test(reg) || BRAND_DOMAINS.has(reg);
 
 export function assessIoc(type: IocType, value: string, opts: IntelOpts = {}): IocAssessment {
   const r = assessIocAt(type, value, opts);
@@ -958,7 +979,7 @@ const titleCase = (s: string) => s.replace(/\b[a-z]/g, c => c.toUpperCase());
 const ROLE_ABUSE: Record<string, string[]> = {
   c2: ["Malware C2", "Hacking"], exfil: ["Data Exfiltration", "Hacking"], delivery: ["Phishing", "Malware Distribution"],
   "web-attack": ["Web App Attack", "SQL Injection", "Hacking"], scan: ["Port Scan", "Hacking"], blocked: ["Brute-Force", "Hacking"],
-  signin: ["Hacking", "Brute-Force"], proxy: ["VPN IP", "Open Proxy", "Hacking"], tor: ["Anonymous Proxy", "TOR Exit Node", "Hacking"],
+  signin: ["Hacking", "Brute-Force"], "mail-sender": ["Phishing", "Email Spam"], proxy: ["VPN IP", "Open Proxy", "Hacking"], tor: ["Anonymous Proxy", "TOR Exit Node", "Hacking"],
   "dns-tunnel": ["Malware C2", "Hacking"], dga: ["Malware C2"], payload: ["Malware Distribution", "Hacking"],
 };
 /** What reporters write about such an address (real-world wording, no story names). */
@@ -976,6 +997,8 @@ const ROLE_COMMENTS: Record<string, string[]> = {
     "Password spray followed by one successful login from this IP."],
   proxy: ["Anonymising proxy used for account takeover attempts.", "Commercial VPN exit seen in fraudulent logins.", "Reverse proxy relaying abuse of a stolen API key."],
   tor: ["Tor exit node.", "Tor exit relay, automated login attempts.", "Anonymous traffic from a Tor exit."],
+  "mail-sender": ["Phishing email impersonating a well-known brand sent from this address, SPF and DMARC fail.",
+    "Credential phishing campaign, sender spoofing a Microsoft 365 notice.", "Spam run from this host, mail rejected by our gateway."],
   "dns-tunnel": ["DNS tunnelling to a domain hosted here.", "High-entropy DNS queries resolving here."],
   dga: ["Algorithmically generated domains resolving to this address."],
   payload: ["Serves malware payloads.", "Hosts a second-stage download."],
@@ -1076,7 +1099,8 @@ export function ipIntel(value: string, opts: IntelOpts = {}): IpIntel {
   // that service's, clean, whatever the incident did with the service.
   const saasHost = a0.saas || (opts.event ? saasServedBy(opts.event, ip) : undefined);
   const saas = saasHost ? SAAS_OWNERS.find(o => o.re.test(saasHost)) : undefined;
-  const a: IocAssessment = saas ? { ...a0, verdict: "clean", role: undefined, byAssociation: false } : a0;
+  const a: IocAssessment = saas ? { ...a0, verdict: "clean", role: undefined, byAssociation: false }
+    : withVendorVerdict(a0, opts.verdicts ?? (opts.event ? statedVerdicts(ip, [opts.event]) : undefined), !!realOwnerOf(ip)?.major || ownedIpOf(ip) !== null);
   if (a.verdict === "internal") {
     return { ip, verdict: "internal", abusive: false, confidence: 0, confidenceLabel: "none", country: "-", isp: "Internal network (RFC 1918)",
       usageType: "Private address space: corporate LAN", totalReports: 0, categories: [], source: a.source };
@@ -1245,20 +1269,27 @@ const DOMAIN_FACTS: Record<string, { registrar: string; created: string; registr
   "apple.com": { registrar: "CSC Corporate Domains, Inc.", created: "1987-02-19", registrant: "Apple Inc.", ns: ["a.ns.apple.com", "b.ns.apple.com"] },
 };
 const CF_NS = ["anna", "bob", "carl", "dana", "elle", "fred", "gina", "hank", "ivy", "jack", "kira", "liam"];
+// Exact on the registered domain: a lookalike (microsoftsupport-verify.com) never gets the brand's registrant.
 const REGISTRANT: [RegExp, string][] = [
-  [/microsoft|office|outlook|live\.com|windows|azure/, "Microsoft Corporation"], [/google|gstatic/, "Google LLC"],
-  [/apple|icloud/, "Apple Inc."], [/github/, "GitHub, Inc."], [/amazonaws|cloudfront/, "Amazon Technologies, Inc."],
-  [/okta/, "Okta, Inc."], [/zoom/, "Zoom Video Communications, Inc."], [/slack/, "Slack Technologies, LLC"],
-  [/salesforce/, "Salesforce, Inc."], [/dropbox/, "Dropbox, Inc."], [/akamai/, "Akamai Technologies, Inc."],
+  [/^(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com|sharepoint\.com)$/, "Microsoft Corporation"],
+  [/^(google\.com|googleapis\.com|gstatic\.com)$/, "Google LLC"], [/^(apple\.com|icloud\.com)$/, "Apple Inc."],
+  [/^(github\.com|githubusercontent\.com)$/, "GitHub, Inc."], [/^(amazonaws\.com|cloudfront\.net)$/, "Amazon Technologies, Inc."],
+  [/^okta\.com$/, "Okta, Inc."], [/^zoom\.us$/, "Zoom Video Communications, Inc."], [/^slack\.com$/, "Slack Technologies, LLC"],
+  [/^salesforce\.com$/, "Salesforce, Inc."], [/^dropbox\.com$/, "Dropbox, Inc."], [/^akamaihd\.net$/, "Akamai Technologies, Inc."],
 ];
 
 export function domainIntel(value: string, opts: IntelOpts = {}): DomainIntel {
   const domain = normalizeIoc("domain", value);
-  const a = assessIoc("domain", domain, opts);
+  const a0 = assessIoc("domain", domain, opts);
   const lookedUp = value.trim().toLowerCase() !== domain ? value.trim() : undefined;
-  const bad = a.verdict === "malicious" || a.verdict === "suspicious";
   const owned = isOwnedDomain(domain);
   const major = BENIGN_DOMAIN.test(domain);
+  // A brand word inside an unrelated registered domain is a lookalike: young, private, cheap, a phishing host.
+  const lookalike = !major && !owned && !INTERNAL_DOMAIN.test(domain) && a0.verdict !== "internal" && isLookalike(domain, isBrandDomain);
+  let a = withVendorVerdict(a0, opts.verdicts ?? (opts.event ? statedVerdicts(domain, [opts.event]) : undefined), major || owned);
+  if (lookalike && a.verdict === "clean") a = { ...a, verdict: "malicious", role: "delivery", byAssociation: true };
+  if (lookalike && (a.verdict === "malicious" || a.verdict === "suspicious")) a = { ...a, role: a.role ?? "delivery" };
+  const bad = a.verdict === "malicious" || a.verdict === "suspicious";
   // A quiet long-tail site no vendor has an opinion on: noise has them too, so "no data" is
   // never the attack's own word (TOOL-005).
   const quietSite = a.verdict === "clean" && !major && !INTERNAL_DOMAIN.test(domain) && !owned && rnd(domain, 52) < 0.08;
@@ -1286,10 +1317,12 @@ export function domainIntel(value: string, opts: IntelOpts = {}): DomainIntel {
     : a.role === "delivery" ? ["Phishing", "Malware Distribution", "Lookalike Domain"]
     : a.role === "dns-tunnel" ? ["DNS Tunneling", "Data Exfiltration"]
     : a.role === "dga" ? ["Domain Generation Algorithm", "Malware C2"]
+    : a.role === "mail-sender" ? ["Phishing", "Email Spam", ...(lookalike ? ["Brand Impersonation"] : [])]
     : a.verdict === "malicious" ? ["Malicious", "Suspicious Activity"] : ["Suspicious", "Uncategorized"];
   if (bad && young) categories.push("Newly Registered Domain"); // same window the truth uses for attacker domains
   const tags = !bad ? [] : [
-    ...(flags > 0 ? (a.role === "c2" ? ["c2"] : a.role === "exfil" ? ["exfil"] : a.role === "delivery" ? ["phishing"] : []) : []),
+    ...(flags > 0 ? (a.role === "c2" ? ["c2"] : a.role === "exfil" ? ["exfil"] : a.role === "delivery" || a.role === "mail-sender" ? ["phishing"] : []) : []),
+    ...(lookalike ? ["lookalike", "brand-impersonation"] : []),
     ...(ageDays <= 30 ? ["recently-registered"] : []),
     "privacy-protected-whois",
   ];
@@ -1304,7 +1337,7 @@ export function domainIntel(value: string, opts: IntelOpts = {}): DomainIntel {
     ? [ns1, pickOf(CF_NS.filter(n => n !== ns1), domain, 56)].map(n => `${n}.ns.cloudflare.com`)
     : NAME_SERVERS[registrar] ?? [`ns1.${domain.split(".").slice(-2).join(".")}`, `ns2.${domain.split(".").slice(-2).join(".")}`];
   const registrant = facts ? facts.registrant : privacy ? (registrar === "NameCheap, Inc." ? "Withheld for Privacy ehf" : "REDACTED FOR PRIVACY")
-    : REGISTRANT.find(([re]) => re.test(domain))?.[1] ?? "REDACTED FOR PRIVACY";
+    : REGISTRANT.find(([re]) => re.test(registeredDomain(domain)))?.[1] ?? "REDACTED FOR PRIVACY";
   const years = bad || quietSite ? 1 : Math.max(between(domain, 57, 2, 10), Math.ceil((ageDays + 30) / 365));
   // The next anniversary after the lookup for a well-known domain (they renew years ahead; the day is what is stable).
   const expiryDate = facts ? `${Number(a.refDate.slice(0, 4)) + 1 + between(domain, 62, 0, 2)}${facts.created.slice(4)}`

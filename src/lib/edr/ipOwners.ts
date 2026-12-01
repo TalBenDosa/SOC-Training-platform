@@ -200,3 +200,71 @@ export function serviceAddressesOf(domain: string): string[] {
   }
   return [...new Set(out)];
 }
+
+// ─── What the rows' own vendor verdicts say about a value (lead's live check, 2026-12-01) ────
+
+/** A vendor verdict a released row carries for the values on it. */
+export type StatedVerdict = "phish" | "malware" | "spam" | "malicious";
+export interface StatedVerdicts { kinds: StatedVerdict[]; email: boolean }
+
+// Fields where a product writes its own verdict: MDO ThreatTypes / DetectionMethods, Proofpoint classification,
+// Mimecast verdicts, Zscaler / PAN-OS URL category and threat name, FortiGate IPS attack, GuardDuty finding type,
+// ECS threat / rule fields, generic verdict fields.
+const VERDICT_KEY = /(^|\.)(ThreatTypes|DetectionMethods|ThreatsAndDetectionTech|FileVerdict|ThreatNames?|threat_?types?|threat_?name|threatname|threat\.category|threat\.indicator|verdict|classification|spam_?verdict|urlcategory|url_?category|urlsupercategory|url_class|category|attack|utmevent|finding_?type|DetectionSource|av\.verdict|malware\.name|malware\.family|rule\.name|alert\.signature)$/i;
+const NEGATIVE = /^(none|null|clean|benign|\[\]|\{\}|-|0|false|n\/a|not ?spam|allowed|business and economy|.{0,2})$/i;
+
+function verdictsOf(text: string): StatedVerdict[] {
+  const out: StatedVerdict[] = [];
+  if (/phish|impersonation|credential harvest|spoof/.test(text)) out.push("phish");
+  if (/malware|trojan|ransom|spyware|command[- ]and[- ]control|\bc2\b|botnet|beacon|backdoor/.test(text)) out.push("malware");
+  if (/\bspam\b|bulk mail/.test(text)) out.push("spam");
+  if (/malicious|high[- ]risk|known bad|reputation|blocklist/.test(text)) out.push("malicious");
+  return out;
+}
+
+/**
+ * What the rows carrying `value` say about it through their product's own verdict fields (the native record and
+ * the raw fields of the wire row). A blocked phishing email, a URL the proxy categorised as phishing, an IPS
+ * block: the value is known bad on the internet, whatever it meant to the company, and the lookup agrees.
+ */
+export function statedVerdicts(value: string, rows: TelemetryEvent[]): StatedVerdicts {
+  const v = value.toLowerCase();
+  const kinds = new Set<StatedVerdict>();
+  let email = false;
+  for (const e of rows) {
+    if (!JSON.stringify(e).toLowerCase().includes(v)) continue;
+    const native = (e as { native?: { log?: { record?: Record<string, unknown> } } | null }).native?.log?.record;
+    const pairs: [string, string][] = [...(native ? documentRows(native) : [])];
+    for (const [k, x] of Object.entries(e.raw ?? {})) if (typeof x === "string" || typeof x === "number") pairs.push([k, String(x)]);
+    let found = false;
+    for (const [k, x] of pairs) {
+      if (!VERDICT_KEY.test(k) || NEGATIVE.test(x.trim())) continue;
+      for (const kind of verdictsOf(x.toLowerCase())) { kinds.add(kind); found = true; }
+    }
+    if (found && pairs.some(([k]) => /(^|\.)(SenderFromAddress|SenderIPv4|SenderMailFromDomain|NetworkMessageId|sender|mail_from|P1Sender|SenderIp|from\.address)$/i.test(k))) email = true;
+  }
+  return { kinds: [...kinds], email };
+}
+
+// ─── Lookalike domains (brand word inside an unrelated registered domain) ────────
+
+/** The registered domain (eTLD+1 for the common TLDs, plus the usual two-label public suffixes). */
+export function registeredDomain(host: string): string {
+  const parts = host.toLowerCase().split(".").filter(Boolean);
+  const two = /^(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/.test(parts.slice(-2).join("."));
+  return parts.slice(two ? -3 : -2).join(".");
+}
+const BRAND = /(micros[o0]ft|office ?365|outl[o0]{2}k|[o0]nedrive|sharep[o0]int|[o0]kta|paypa[l1]|app[l1]e-?id|icl[o0]ud|g[o0]{2}g[l1]e|gmai[l1]|github|amaz[o0]n|dr[o0]pb[o0]x|docusign|ad[o0]be|[l1]inkedin|netf[l1]ix|sa[l1]esf[o0]rce|we[l1]{2}s-?farg[o0]|chase|dhl|fedex|ups-|usps)/;
+/**
+ * A lookalike: a brand word inside a registered domain that is not that brand's own (microsoftsupport-verify.com,
+ * paypa1-secure.net, okta-sso-login.com). `isBrandDomain` says whether a registered domain is a brand's real one.
+ */
+export function isLookalike(host: string, isBrandDomain: (registered: string) => boolean): boolean {
+  const reg = registeredDomain(host);
+  if (!reg || isBrandDomain(reg)) return false;
+  const label = reg.split(".")[0];
+  const m = BRAND.exec(label);
+  // The bare brand on another TLD (google.de, adobe.io) is the brand's own; a brand word plus more, or a
+  // character swap (paypa1, micros0ft), is a lookalike.
+  return !!m && (label !== m[0] || /[01]/.test(m[0]));
+}

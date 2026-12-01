@@ -10,7 +10,7 @@ import { toWire } from "@/lib/dashboard/feedWire";
 import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
 import { extractIocs, iocDigest, isPublicIp, ownedIpOf, saasServedBy, type IocRole, type IocTruth } from "@/lib/edr/iocIntel";
 import { firstSeenDay, intelReport, type IntelReport } from "@/lib/edr/intelReport";
-import { isDocumentationIp, realOwnerOf, statedNetFacts } from "@/lib/edr/ipOwners";
+import { isDocumentationIp, realOwnerOf, registeredDomain, statedNetFacts, statedVerdicts } from "@/lib/edr/ipOwners";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 interface Look { sh: Shift; story: boolean; attack: boolean; type: "ip" | "domain" | "hash"; value: string; rep: IntelReport; refDay: string; role?: IocRole; rows: TelemetryEvent[] }
@@ -178,5 +178,46 @@ describe("relations are not the attack's alone (CODE-103)", () => {
 describe("the lookup still answers from the wire only (CODE-106)", () => {
   it("own egress never scanned", () => {
     for (const l of LOOKS) if (l.type === "ip" && ownedIpOf(l.value)) expect(l.rep.reputation).toBeUndefined();
+  });
+});
+
+describe("brands and vendor verdicts (lead's live check 2)", () => {
+  const BRAND_OWNERS: Record<string, RegExp> = {
+    "Microsoft Corporation": /^(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com|sharepoint\.com)$/,
+    "Google LLC": /^(google\.com|googleapis\.com|gstatic\.com)$/, "Apple Inc.": /^(apple\.com|icloud\.com)$/,
+    "GitHub, Inc.": /^(github\.com|githubusercontent\.com)$/, "Amazon Technologies, Inc.": /^(amazonaws\.com|cloudfront\.net)$/,
+    "Okta, Inc.": /^okta\.com$/, "Zoom Video Communications, Inc.": /^zoom\.us$/, "Slack Technologies, LLC": /^slack\.com$/,
+    "Salesforce, Inc.": /^salesforce\.com$/, "Dropbox, Inc.": /^dropbox\.com$/, "Akamai Technologies, Inc.": /^akamaihd\.net$/,
+  };
+
+  it("no registered domain that is not exactly a brand's own gets that brand's WHOIS", () => {
+    const bad: string[] = [];
+    for (const l of LOOKS.filter(x => x.type === "domain" && x.rep.domain?.whois)) {
+      const reg = registeredDomain(l.value);
+      const owner = l.rep.domain!.whois!.registrant;
+      const re = BRAND_OWNERS[owner];
+      if (re && !re.test(reg)) bad.push(`${l.value} -> ${owner}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("every value a released row's own vendor verdict calls phish or malicious is flagged, with matching categories", () => {
+    const bad: string[] = [];
+    let checked = 0;
+    for (const l of LOOKS) {
+      if (l.type === "hash" || !pub(l)) continue;
+      const sv = statedVerdicts(l.value, WIRE.get(l.sh)!);
+      if (!sv.kinds.length) continue;
+      if (l.type === "ip" && (realOwnerOf(l.value)?.major || l.rows.some(r => saasServedBy(r, l.value)))) continue;
+      if (l.type === "domain" && (l.rep.domain?.whois?.registrant ?? "") in BRAND_OWNERS) continue;
+      checked++;
+      if (flags(l) < 1) bad.push(`${l.sh.company} ${l.value} ${sv.kinds}: 0 flags`);
+      if (sv.kinds.includes("phish")) {
+        const cats = l.type === "ip" ? l.rep.ip!.abuse.categories : l.rep.domain!.categories;
+        if (!cats.includes("Phishing")) bad.push(`${l.sh.company} ${l.value}: ${cats}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(10);
+    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
   });
 });

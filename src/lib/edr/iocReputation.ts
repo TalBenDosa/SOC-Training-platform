@@ -121,7 +121,7 @@ function enginePool(kind: "ip" | "domain", early: boolean): string[] {
 /** What a flagging engine calls it. Phishing only for a value whose own evidence is phishing. */
 function flagLabel(value: string, i: number, role: string | undefined, kind: "ip" | "domain"): VendorCategory {
   const r = rrnd(value, 300 + i);
-  if (role === "delivery") return kind === "domain" ? (r < 0.6 ? "phishing" : r < 0.9 ? "malicious" : "malware") : (r < 0.7 ? "malicious" : "malware");
+  if (role === "delivery" || role === "mail-sender") return kind === "domain" ? (r < 0.6 ? "phishing" : r < 0.9 ? "malicious" : "malware") : (r < 0.7 ? "malicious" : "malware");
   if (role === "c2" || role === "payload" || role === "dga" || role === "exfil" || role === "dns-tunnel") return r < 0.55 ? "malicious" : "malware";
   return r < 0.85 ? "malicious" : "malware";
 }

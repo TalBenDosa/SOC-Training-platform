@@ -9,7 +9,7 @@
  * (scenario log, team consoles) build it in the browser from their truth table and the one event at hand.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
-import { serviceAddressesOf, statedNetFacts } from "./ipOwners";
+import { serviceAddressesOf, statedNetFacts, statedVerdicts } from "./ipOwners";
 import {
   bestEventFor, domainIntel, extractIocs, hashIntel, ipIntel, isPublicIp, normalizeIoc,
   type EngineResult, type IocTruth, type IocType, type Reputation,
@@ -139,6 +139,7 @@ export function intelReport(
   const base = {
     event: opts.event ?? bestEventFor(type, value, related), truth: opts.truth ?? null, refDay: opts.refDay,
     ...(type === "ip" ? { stated: statedNetFacts(n, related) } : {}),
+    ...(type !== "hash" ? { verdicts: statedVerdicts(n, related) } : {}),
   };
   if (type === "hash") {
     const h = hashIntel(value, base);

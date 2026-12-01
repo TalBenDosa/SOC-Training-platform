@@ -361,3 +361,39 @@ describe("owners: published ranges and what the row states (lead's live check, 2
     expect(ipIntel("203.0.113.67", { truth: buildIocTruth({ events: [known] }) }).reputation!.malicious).toBeGreaterThanOrEqual(8);
   });
 });
+
+describe("lookalikes and the row's own vendor verdict (lead's live check 2, 2026-12-01)", () => {
+  it("a lookalike never gets the brand's WHOIS: young, private, cheap registrar, DV certificate, phishing categories", () => {
+    for (const d of ["microsoftsupport-verify.com", "paypa1-secure.net", "okta-sso-login.com", "office365-mailbox-update.net", "micros0ft-login.com"]) {
+      const x = domainIntel(d);
+      expect(x.registrar, d).not.toMatch(/MarkMonitor|CSC Corporate/);
+      expect(x.whois!.registrant, d).toMatch(/PRIVACY|Privacy/);
+      expect(x.ageDays, d).toBeLessThanOrEqual(120);
+      expect(x.tls!.issuer, d).toMatch(/Let's Encrypt|ZeroSSL|Google Trust Services WE1/);
+      expect(x.categories.concat(x.tags).join(" "), d).toMatch(/Lookalike|lookalike/);
+    }
+    // The brand's own domain, and the bare brand on another TLD, are not lookalikes.
+    expect(domainIntel("login.microsoftonline.com").whois!.registrant).toBe("Microsoft Corporation");
+    expect(domainIntel("google.de").categories).toEqual([]);
+    expect(domainIntel("google.de").whois!.registrant).not.toBe("Google LLC");
+  });
+
+  it("a blocked phishing email: its sender domain and sending address read as known phishing infrastructure", () => {
+    const ev = { id: "m1", ts: "2026-11-09T10:00:00Z", source: "o365", event_type: "email_received", src_ip: "198.51.100.123", raw: {
+      "data.office365.P1Sender": "noreply@microsoftsupport-verify.com", "data.office365.SenderIp": "198.51.100.123",
+      "data.office365.Verdict": "Phish", "data.office365.ThreatsAndDetectionTech": "Phish: Anti-spoof intraorg|Phish: Malicious URL reputation|Phish: Domain impersonation",
+      "data.office365.DeliveryAction": "Blocked", "email.spf": "fail", "email.dmarc": "fail", "source.ip": "198.51.100.123",
+      "GeoLocation.country_name": "Netherlands" } } as unknown as TelemetryEvent;
+    const ip = ipIntel("198.51.100.123", { event: ev });
+    expect(ip.reputation!.malicious).toBeGreaterThanOrEqual(8);
+    expect(ip.categories).toEqual(expect.arrayContaining(["Phishing", "Email Spam"]));
+    expect(ip.confidence).toBeGreaterThanOrEqual(75);
+    expect(ip.comments!.length).toBeGreaterThan(0);
+    const d = domainIntel("microsoftsupport-verify.com", { event: ev });
+    expect(d.reputation!.malicious).toBeGreaterThanOrEqual(8);
+    expect(d.categories).toEqual(expect.arrayContaining(["Phishing", "Email Spam", "Brand Impersonation"]));
+    expect(d.reputation!.vendors.some(v => v.category === "phishing")).toBe(true);
+    expect(d.whois!.registrant).not.toMatch(/Microsoft/);
+    expect(d.ageDays).toBeLessThanOrEqual(45);
+  });
+});
