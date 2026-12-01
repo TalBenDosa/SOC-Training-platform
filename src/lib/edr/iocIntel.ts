@@ -444,7 +444,7 @@ export function eventHeuristic(
 
 // Big shared-infrastructure domains a derived verdict must never condemn — a
 // real TI feed reports them clean, and blocking them breaks the business.
-const BENIGN_DOMAIN = /(^|\.)(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com|google\.com|googleapis\.com|gstatic\.com|apple\.com|icloud\.com|github\.com|githubusercontent\.com|amazonaws\.com|cloudfront\.net|okta\.com|zoom\.us|slack\.com|salesforce\.com|dropbox\.com|akamaihd\.net)$/;
+const BENIGN_DOMAIN = /(^|\.)(microsoft\.com|microsoftonline\.com|office\.com|office365\.com|outlook\.com|live\.com|windows\.net|windowsupdate\.com|azure\.com|google\.com|googleapis\.com|gstatic\.com|apple\.com|icloud\.com|github\.com|githubusercontent\.com|amazonaws\.com|cloudfront\.net|okta\.com|zoom\.us|slack\.com|salesforce\.com|dropbox\.com|akamaihd\.net|cloudflare\.com|openai\.com|anthropic\.com|sharepoint\.com|atlassian\.net|pypi\.org|npmjs\.org)$/;
 const INTERNAL_DOMAIN = /\.(local|lan|corp|internal|intranet|home\.arpa)$/;
 // Provider ranges the geo map already names (Cloudflare / GitHub / Fastly / AWS /
 // GCP / Microsoft) — shared infrastructure, never condemned by association alone.
@@ -1019,6 +1019,10 @@ const SAAS_OWNERS = [
   { re: /(^|\.)salesforce\.com$/, asn: "AS14340", isp: "Salesforce.com, Inc.", usage: "Data Center / Web Hosting / Transit" },
   { re: /(^|\.)dropbox\.com$/, asn: "AS19679", isp: "Dropbox, Inc.", usage: "Data Center / Web Hosting / Transit" },
   { re: /(^|\.)akamaihd\.net$/, asn: "AS20940", isp: "Akamai International B.V.", usage: "Content Delivery Network" },
+  { re: /(^|\.)(cloudflare\.com|openai\.com|npmjs\.org)$/, asn: "AS13335", isp: "Cloudflare, Inc.", usage: "Content Delivery Network" },
+  { re: /(^|\.)sharepoint\.com$/, asn: "AS8075", isp: "Microsoft Corporation", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)atlassian\.net$/, asn: "AS16509", isp: "Amazon.com, Inc.", usage: "Data Center / Web Hosting / Transit" },
+  { re: /(^|\.)pypi\.org$/, asn: "AS54113", isp: "Fastly, Inc.", usage: "Content Delivery Network" },
 ] as const;
 
 // Services an internet-wide scanner probes, and how an abuse database files its reports.

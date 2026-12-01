@@ -178,6 +178,9 @@ const SERVICE_RANGES: [RegExp, string][] = [
   [/(^|\.)dropbox\.com$/, "162.125.0.0/16"],
   [/(^|\.)akamaihd\.net$/, "23.32.0.0/11"],
   [/(^|\.)(apple\.com|icloud\.com)$/, "17.0.0.0/8"],
+  [/(^|\.)(cloudflare\.com|openai\.com|npmjs\.org)$/, "104.16.0.0/13"],
+  [/(^|\.)sharepoint\.com$/, "13.107.136.0/22"],
+  [/(^|\.)pypi\.org$/, "151.101.0.0/16"],
 ];
 
 /** Addresses a well-known service's host name resolves to, inside the owner's published range (seeded by the name). */
