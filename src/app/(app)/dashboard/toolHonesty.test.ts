@@ -15,6 +15,8 @@ import {
 } from "@/lib/edr/iocIntel";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { LiveEvent } from "./liveEventEnrich";
+import { ATTACK_STORIES } from "./attackStories";
+import { isAttackEvent } from "./groundTruth";
 
 const SHIFTS: Shift[] = [];
 for (const c of COMPANIES) for (const d of DIFFICULTIES) for (const s of [1, 2, 3]) SHIFTS.push(playShift(c, d, s));
@@ -164,7 +166,11 @@ describe("Verify with IT (TOOL-003, TOOL-004, PRO-003)", () => {
     expect(confirmed).toBeLessThan(answers.length - Math.max(5, Math.floor((answers.length - authoredNoise) * 0.05)));
     const noReply = /left a message for .* and have had no answer yet/;
     expect(answers.some(a => noReply.test(a.message))).toBe(true);
-    const storyNoReply = story.filter(s => s.attack && !s.authored).map(s => itVerifyAnswer(s.ev)!).filter(a => noReply.test(a.message)).length;
+    // Over every solo story's own attack steps, not only the few a 45-shift matrix deals (about 20 rows there,
+    // where a 15% answer can come out zero by the draw alone).
+    const attackSteps = ATTACK_STORIES.filter(st => !st.teamOnly).flatMap(st => st.events)
+      .filter(e => isAttackEvent(e) && itVerifyApplies(e) && !e.it_context && !e.it_verify_message);
+    const storyNoReply = attackSteps.map(e => itVerifyAnswer(e)).filter(a => !!a && noReply.test(a.message)).length;
     expect(storyNoReply).toBeGreaterThan(0);
   });
 

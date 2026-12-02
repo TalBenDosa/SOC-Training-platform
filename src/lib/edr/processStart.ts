@@ -177,12 +177,12 @@ const BENIGN_ALERTS: Record<string, { technique: string; tactic: string }> = {
   "psexec64.exe": { technique: "T1569.002", tactic: "Execution" },
   "wmic.exe": { technique: "T1047", tactic: "Execution" },
   "certutil.exe": { technique: "T1105", tactic: "Command and Control" },
-  "regsvr32.exe": { technique: "T1218.010", tactic: "Defense Evasion" },
+  "regsvr32.exe": { technique: "T1218.010", tactic: "Stealth" },
   "rclone.exe": { technique: "T1567.002", tactic: "Exfiltration" },
   "ntdsutil.exe": { technique: "T1003.003", tactic: "Credential Access" },
   "net.exe": { technique: "T1087.002", tactic: "Discovery" },
   "wireshark.exe": { technique: "T1040", tactic: "Discovery" },
-  "msbuild.exe": { technique: "T1127.001", tactic: "Defense Evasion" },
+  "msbuild.exe": { technique: "T1127.001", tactic: "Stealth" },
   "schtasks.exe": { technique: "T1053.005", tactic: "Persistence" },
 };
 /** PowerShell is alerted on only with the switches an EDR scores (hidden window, bypass, encoded command). */

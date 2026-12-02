@@ -59,6 +59,10 @@ const BY_ID: Record<string, StoryCategory> = {
   "webshell-rce": "exploit", "edge-vpn-cve-exploit": "exploit", "linux-ssh-persistence": "exploit",
   "globallogis-chain-d": "exploit", "linux-privesc-suid": "exploit",
 
+  // Solo round 8 (2026-12-02).
+  "lat-local-admin-reuse": "ad", "lat-winrm-hop-chain": "ad", "pe-ad-delegated-group-add": "ad",
+  "pe-weak-service-system": "endpoint", "bf-ssh-sudo-pivot": "exploit", "bf-legacy-spray-internal-phish": "identity",
+
   "qb-swift-wire-fraud": "fraud", "qb-fraud-monitoring-tampering": "fraud", "qb-cyberark-mule-payout": "fraud",
 };
 
@@ -96,6 +100,7 @@ const ALSO: Record<string, StoryCategory> = {
   "ai-agent-skill-host-cloud-azure": "cloud", "ai-claude-shared-secret": "cloud", "ai-agent-prod-delete-aws": "cloud", "ai-agent-prod-delete-azure": "cloud",
   "ai-training-data-poisoning-aws": "cloud", "ai-agent-rules-file-tamper": "cloud",
   "ai-exposed-inference-endpoint": "exploit", "ai-exposed-vector-store": "exploit", "ai-malicious-model-pickle": "exploit",
+  "ai-helpdesk-agent-tap-reset": "identity", "cloud-aws-console-guess-admin": "identity",
   "web-cred-stuffing-portal": "identity", "web-mft-sqli-shell": "exploit", "web-template-injection-wiki": "exploit", "web-viewstate-machinekey": "exploit",
   "web-ssrf-cloud-metadata": "cloud", "web-upload-webshell": "exploit",
 };

@@ -63,6 +63,9 @@ export class NoiseDeck {
   /** Pool row id -> the people it has already been shown for this shift. */
   private usedPeople = new Map<string, Set<string>>();
 
+  /** Hosts of the attacks dealt so far: no alarming row (a decoy, medium or worse, a block) lands on them. */
+  private avoid = new Set<string>();
+
   constructor(private pool: TelemetryEvent[], private rnd: () => number = Math.random) {
     this.learnCompany();
     this.deck = this.shuffle(pool.filter(e => !isOnceOnlyNoise(e)));
@@ -77,10 +80,24 @@ export class NoiseDeck {
     return pick;
   }
 
+  /**
+   * Keep alarming noise off these hosts from now on (the hosts of an attack just dealt): a decoy export or a medium
+   * alert on the very desk of the running attack reads as part of the incident, and the trainee cannot tell them apart.
+   */
+  avoidAlarmsOn(hosts: Iterable<string | null | undefined>): void {
+    for (const h of hosts) if (h) this.avoid.add(h.toLowerCase());
+  }
+
+  private blocked(e: TelemetryEvent): boolean {
+    if (!this.avoid.size || !e.hostname || !this.avoid.has(e.hostname.toLowerCase())) return false;
+    return ["medium", "high", "critical"].includes(String(e.severity)) || /blocked|ids_/.test(e.event_type)
+      || (e.expected_verdict === "fp" && !!e.fp_explanation);
+  }
+
   /** The next ordinary row: now and then an unsent once-only training row, else the deck. */
   next(): TelemetryEvent | null {
     if (this.rnd() < 0.10) {
-      const unsent = this.pool.filter(e => isOnceOnlyNoise(e) && !this.seenOnce.has(e.id));
+      const unsent = this.pool.filter(e => isOnceOnlyNoise(e) && !this.seenOnce.has(e.id) && !this.blocked(e));
       if (unsent.length > 0) { const e = unsent[Math.floor(this.rnd() * unsent.length)]; this.markUsed(e); return e; }
     }
     if (this.deck.length === 0) return null;
@@ -88,6 +105,7 @@ export class NoiseDeck {
     for (let tries = 0; tries < this.deck.length * 2 + 2; tries++) {
       if (this.pos >= this.deck.length) { this.deck = this.shuffle(this.deck); this.pos = 0; this.cycle++; }
       const e = this.deck[this.pos++];
+      if (this.blocked(e)) continue;
       const oneOff = !RECURRING_TYPES.has(e.event_type);
       if (oneOff) {
         if (this.usedOneOff.has(e.id)) continue;
@@ -96,7 +114,7 @@ export class NoiseDeck {
       }
       if (this.cycle === 0 && !this.usedOneOff.has(e.id)) { this.markUsed(e); return e; }
       const v = this.variant(e);
-      if (v) return v;
+      if (v && !this.blocked(v)) return v;
     }
     return null;
   }

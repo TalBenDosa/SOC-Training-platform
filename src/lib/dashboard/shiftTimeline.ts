@@ -250,6 +250,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       for (let k = states.length - 1; k >= 0; k--) if (plan.stories[k].dealAt <= t) return states[k];
       return null;
     };
+    const avoided = new Set<number>();
     const dealtNext = (s: StoryState) => (s.idx + 1 < plan.stories.length ? plan.stories[s.idx + 1].dealAt : Infinity);
 
     for (let guard = 0; guard < 20_000; guard++) {
@@ -263,6 +264,11 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       if (t > horizon) break;
       clock = t;
       const cur = activeAt(clock);
+      // Alarming noise stays off the hosts of every attack dealt by now (a story dealt later changes only later draws).
+      for (const st of states) if (plan.stories[st.idx].dealAt <= clock && !avoided.has(st.idx)) {
+        avoided.add(st.idx);
+        deck.avoidAlarmsOn(st.story.events.filter(isAttackEvent).map(ev => ev.hostname));
+      }
       // Fidelity follows the newest story dealt until its last row lands (the hook's storyRef).
       fidelityStory = cur && !cur.done ? cur.story : null;
 

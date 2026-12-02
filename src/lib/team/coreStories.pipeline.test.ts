@@ -122,8 +122,12 @@ describe("core attack catalog in the Team-SOC pipeline", () => {
       expect(solo.filter(s => s.soloCompanies && !s.soloCompanies.includes(c)).map(s => s.id)).toEqual([]);
       expect(solo.every(s => soloView.includes(s))).toBe(true);
     }
-    // QuantumBank has fewer than eight advanced stories alone, so Hard broadens to core.
-    expect(storiesForCompany("quantumbank", "hard", true).some(s => s.complexity === "core")).toBe(true);
+    // Hard is advanced-only, and broadens to core only for a company with fewer than eight advanced stories.
+    for (const c of COMPANIES) {
+      const hard = storiesForCompany(c, "hard", true);
+      const advanced = hard.filter(s => s.complexity === "advanced").length;
+      expect(hard.some(s => s.complexity === "core")).toBe(advanced < 8);
+    }
   });
 
   it("widened stories keep their old list for single player", () => {

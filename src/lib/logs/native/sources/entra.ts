@@ -269,7 +269,10 @@ function renderSignIn(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts, upn: strin
       });
     }
   }
-  const methodsUsed = !passwordOk ? [] : ok && mfaReached && steps.length > 1 && steps[1].authenticationMethod !== "Previously satisfied" ? ["Password", method.used] : ["Password"];
+  // A sign-in with a Temporary Access Pass has no password step: the pass is the single method the authored
+  // authenticationDetails names (authenticationMethod "Temporary Access Pass"), and it satisfies MFA on its own.
+  const tapSignIn = steps.some(s => s.authenticationMethod === "Temporary Access Pass" && s.succeeded === true);
+  const methodsUsed = tapSignIn && ok ? ["Temporary Access Pass"] : !passwordOk ? [] : ok && mfaReached && steps.length > 1 && steps[1].authenticationMethod !== "Previously satisfied" ? ["Password", method.used] : ["Password"];
   const rawCode = p["status.errorCode"];
   const errorCode = typeof rawCode === "number" ? rawCode : code;
   const [failureReason, defaultDetails] = STATUS[errorCode] ?? [rawStr(ev, "azure.signinlogs.resultDescription", "azure.signinlogs.result_description") ?? "Other.", null];
@@ -672,6 +675,29 @@ function spCredentialAudit(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): Nati
   });
 }
 
+/**
+ * "Admin registered security info": an authentication method registered for a user by someone else (here a
+ * Temporary Access Pass). Microsoft's Entra security operations guide for privileged accounts documents this as
+ * Activity "Admin registered security info", Status reason "Admin registered temporary access pass method for user",
+ * Category UserManagement, logged by the Authentication Methods service. The initiator is a person (initiatedBy.user,
+ * with its address) or an application holding the Graph permission (initiatedBy.app, no address); the pass value is
+ * never in a record.
+ */
+function adminRegisteredAudit(ev: TelemetryEvent, ctx: NativeCtx, f: IdFacts): NativeLog | null {
+  const target = f.targetEmail;
+  if (!target) return null;
+  const appInitiator = rawStr(ev, "azure.auditlogs.properties.initiatedBy.app.displayName");
+  const upn = f.email ? (f.email.includes("@") ? f.email : `${f.email}@${ctx.domain}`) : undefined;
+  const ip = rawStr(ev, "azure.auditlogs.properties.initiatedBy.user.ipAddress") ?? f.ip;
+  const initiator = appInitiator ? { app: appInitiator } : upn ? { upn, ip } : null;
+  if (!initiator) return null;
+  return renderAudit(ev, ctx, f, {
+    activity: "Admin registered security info", category: "UserManagement", service: "Authentication Methods", operationType: "Add",
+    initiator, targets: [userTarget(ctx, target, rawModified(ev))],
+    resultReason: rawStr(ev, "azure.auditlogs.properties.resultReason") ?? "Admin registered temporary access pass method for user",
+  });
+}
+
 // ── conversion ───────────────────────────────────────────────────────────────
 
 function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
@@ -706,6 +732,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     case "sp_signin": return renderSpSignIn(ev, ctx, f);
     case "sp_credential_add": return spCredentialAudit(ev, ctx, f);
     case "directory_change": return directoryChangeAudit(ev, ctx, f);
+    case "factor_admin_register": return adminRegisteredAudit(ev, ctx, f);
     case "token_grant": case "sso": {
       const upn = upnOf(ev, ctx, f);
       return upn ? renderSignIn(ev, ctx, { ...f, mfaUsed: true, mfaMethod: "token" }, upn, { code: 0, interactive: f.action === "sso", appName: f.appName }) : null;

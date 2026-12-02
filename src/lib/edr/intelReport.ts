@@ -232,7 +232,7 @@ const CLIENT_FILES = ["chrome.exe", "msedge.exe", "ms-teams.exe", "OneDrive.exe"
 function seedClientFiles(rel: IntelRelations, value: string) {
   let h = 2166136261;
   for (const c of value) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  if ((h >>> 0) % 100 >= 80) return;
+  if ((h >>> 0) % 100 >= 90) return;
   const n = 1 + ((h >>> 8) % 2);
   for (let k = 0; k < n; k++) {
     const f = CLIENT_FILES[((h >>> (4 * k)) + k * 3) % CLIENT_FILES.length];

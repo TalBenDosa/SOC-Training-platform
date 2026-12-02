@@ -68,6 +68,7 @@ export function playShift(company: string, difficulty: "easy" | "medium" | "hard
       return m ? 2 : 1;
     };
     const deck = new NoiseDeck(pool);
+    deck.avoidAlarmsOn(story.events.filter(isAttackEvent).map(e => e.hostname));
     const bf = deck.backfill(15);
     const bft = backfillTimes(bf.length, T0);
     bf.forEach((e, i) => pushNoise(withRebasedTime(e, new Date(bft[i]).toISOString())));
