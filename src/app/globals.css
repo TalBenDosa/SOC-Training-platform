@@ -198,3 +198,13 @@ select option:checked { background-color: rgb(var(--cyber-700)); color: #fff; }
 .op-readable .text-xs       { font-size: 0.875rem; }
 .op-readable .text-xs:not([class*="leading-"]) { line-height: 1.35rem; }
 .op-readable .text-sm       { font-size: 0.9375rem; }
+
+/* Isometric card illustrations (src/components/illustrations/IsoScene.tsx) */
+.iso-hover { animation: iso-hover 5s ease-in-out infinite; }
+.iso-led { animation: iso-blink 2s ease-in-out infinite; }
+.iso-led2 { animation: iso-blink 2.6s ease-in-out infinite .7s; }
+.iso-flow { stroke-dasharray: 4 4; animation: iso-dash 1.6s linear infinite; }
+@keyframes iso-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes iso-blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes iso-dash { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { .iso-hover, .iso-led, .iso-led2, .iso-flow { animation: none; } }

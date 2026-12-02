@@ -1,5 +1,6 @@
 "use client";
 
+import { IsoScene, isoSceneFor } from "@/components/illustrations/IsoScene";
 import { useState, useEffect, useMemo, useCallback, useId, useRef } from "react";
 import Link from "next/link";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
@@ -50,6 +51,11 @@ interface Lesson {
 type CardItem = LibraryEntry & { full?: Lesson };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+// Cover light per difficulty: the same hues as the difficulty badge (sky / yellow / orange / red).
+const LESSON_ACCENT: Record<string, string> = {
+  beginner: "#38BDF8", intermediate: "#FACC15", advanced: "#F97316", expert: "#F87171",
+};
 
 const DIFF_COLORS: Record<string, string> = {
   beginner:     "bg-sky-500/20     text-sky-300     border-sky-500/40",
@@ -281,8 +287,13 @@ function LessonCard({ lesson, onClick, onIntent, assigned }: { lesson: CardItem;
       // usually already loaded by the time they click.
       onMouseEnter={onIntent}
       onFocus={onIntent}
-      className="group text-left w-full rounded-2xl border border-border bg-bg-panel p-5 hover:border-cyber-500/40 hover:bg-bg-hover transition-all duration-200 flex flex-col gap-3"
+      className="group text-left w-full overflow-hidden rounded-2xl border border-border bg-bg-panel p-5 hover:border-cyber-500/40 hover:bg-bg-hover transition-all duration-200 flex flex-col gap-3"
     >
+      {/* cover: an isometric scene of the lesson's subject, lit in its difficulty colour */}
+      <span aria-hidden className="-mx-5 -mt-5 mb-1 flex h-36 items-center justify-center border-b border-border bg-bg/40">
+        <IsoScene kind={isoSceneFor(`${lesson.topic} ${lesson.title}`)} accent={LESSON_ACCENT[lesson.difficulty] ?? LESSON_ACCENT.intermediate} className="h-full w-full max-w-[240px]" />
+      </span>
+
       {/* title + badge */}
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-base font-bold leading-snug line-clamp-3 transition-colors text-white group-hover:text-cyber-100">
