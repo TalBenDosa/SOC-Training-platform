@@ -10,6 +10,7 @@ import { buildTrackView, recommendedTrack, hoursLabel, type TrackView } from "@/
 import { useLearnerRecords } from "@/lib/tracks/useLearnerRecords";
 import { LevelChip, ProgressBar, KIND_ICON } from "@/components/tracks/TrackParts";
 import { KIND_LABEL } from "@/lib/tracks/resolve";
+import { TrackIllustration } from "@/components/tracks/TrackIllustration";
 import { cn } from "@/lib/utils";
 
 /** The four moves every stage repeats, in this order. */
@@ -139,6 +140,9 @@ function TrackCard({ v, rec, ready }: { v: TrackView; rec: TrackView | null; rea
           isRec ? "border-cyber-500/40" : "border-border-strong",
         )}
       >
+        <div className="-mx-5 -mt-5 flex h-48 items-center justify-center overflow-hidden rounded-t-xl border-b border-border bg-bg/40">
+          <TrackIllustration level={v.track.level} specialty={v.track.specialty} className="h-full w-full max-w-[340px]" />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <LevelChip level={v.track.level} rank={v.track.rank} specialty={v.track.specialty} />
           {v.complete && <span className="text-[11px] font-semibold text-neon-green">Completed</span>}
