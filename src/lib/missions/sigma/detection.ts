@@ -28,7 +28,7 @@ export type SigmaCondition =
 const WINDASH_CHARS = ["-", "/", String.fromCharCode(0x2013), String.fromCharCode(0x2014), String.fromCharCode(0x2015)];
 const MAX_WINDASH_POSITIONS = 4;
 
-const SUPPORTED = ["contains", "startswith", "endswith", "all", "re", "i", "m", "s", "cased", "windash", "cidr", "exists", "gt", "gte", "lt", "lte", "base64", "base64offset"];
+export const SUPPORTED = ["contains", "startswith", "endswith", "all", "re", "i", "m", "s", "cased", "windash", "cidr", "exists", "gt", "gte", "lt", "lte", "base64", "base64offset"];
 const KNOWN_UNSUPPORTED = ["expand", "fieldref", "wide", "utf16", "utf16le", "utf16be", "neq", "minute", "hour", "day", "week", "month", "year"];
 
 function fail(message: string, line: number): never {
@@ -370,12 +370,16 @@ function compileItem(rawKey: string, node: YNode, line: number): CompiledItem {
 
 export interface CompiledSearch extends SigmaSearch {
   literals: { field: string; value: string; line: number }[];
+  /** Event fields the search reads (modifiers stripped), for the "no event has this field" warning. */
+  fields: { field: string; line: number }[];
 }
 
-function compileMap(map: YMap, out: CompiledSearch["literals"]): Test {
+function compileMap(map: YMap, out: CompiledSearch["literals"], fields: CompiledSearch["fields"] = []): Test {
   if (map.entries.length === 0) fail("a selection map cannot be empty", map.line);
   const items = map.entries.map((e) => {
     const c = compileItem(e.key, e.value, e.keyLine);
+    const field = e.key.split("|")[0];
+    if (field) fields.push({ field, line: e.keyLine });
     for (const v of c.literals) out.push({ field: e.key, value: v, line: e.keyLine });
     return c.test;
   });
@@ -384,17 +388,18 @@ function compileMap(map: YMap, out: CompiledSearch["literals"]): Test {
 
 export function compileSearch(id: string, node: YNode, line: number): CompiledSearch {
   const literals: CompiledSearch["literals"] = [];
-  if (node.kind === "map") return { id, line, test: compileMap(node, literals), literals };
+  const fields: CompiledSearch["fields"] = [];
+  if (node.kind === "map") return { id, line, test: compileMap(node, literals, fields), literals, fields };
   if (node.kind === "seq") {
     if (node.items.length === 0) fail(`search identifier '${id}' is an empty list`, line);
     if (node.items.every((x) => x.kind === "map")) {
-      const alts = node.items.map((m) => compileMap(m as YMap, literals));
-      return { id, line, test: (ev) => alts.some((t) => t(ev)), literals };
+      const alts = node.items.map((m) => compileMap(m as YMap, literals, fields));
+      return { id, line, test: (ev) => alts.some((t) => t(ev)), literals, fields };
     }
     if (node.items.every((x) => x.kind === "scalar")) {
       // A plain list is a keyword search: case-insensitive "contains" over every value in the event.
       const item = compileItem("|contains", node, line);
-      return { id, line, test: item.test, literals: item.literals.map((v) => ({ field: "keywords", value: v, line })) };
+      return { id, line, test: item.test, literals: item.literals.map((v) => ({ field: "keywords", value: v, line })), fields };
     }
     fail(`search identifier '${id}' mixes maps and plain values; use either a list of maps or a list of keywords`, line);
   }

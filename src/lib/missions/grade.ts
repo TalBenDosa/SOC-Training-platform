@@ -13,6 +13,7 @@
  *    error before an attempt is claimed (the submit route's dry run).
  */
 import { gradeKql } from "./kqlCompare";
+import { kqlErrorTip, kqlQueryWarnings, sigmaErrorTip, sigmaFieldWarnings, yaraErrorTip } from "./codeTips";
 import { getDataset } from "./datasets";
 import { iocKey, looseText, normalizeAs, parseNumber, parseUtc, splitList, detectIocType } from "./normalize";
 import { HINT2_FACTOR, WORKED_AFTER_MISSES, type ConsoleExpect, type ConsoleSnapshot, type MissionField, type MissionTask, type ReportStep, type StepWithXp, type IocType, type TextCheck } from "./types";
@@ -225,9 +226,12 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
       const ds = task.dataset ? getDataset(task.dataset) : null;
       if (!ds) return fail("This mission has no data.", 500);
       const v = gradeKql(step.answer, query, ds.visible, ds.shadow);
-      if (v.error) return fail(`Your query did not run: ${v.error.message} (line ${v.error.line}). Fix it and run it before you check.`, 422);
+      if (v.error) {
+        const tip = kqlErrorTip(query, v.error, ds.visible.tables);
+        return fail(`Your query did not run: ${v.error.message} (line ${v.error.line}).${tip ? ` ${tip}` : ""} Fix it and run it before you check.`, 422);
+      }
       correct = v.pass;
-      reveal.feedback = v.feedback;
+      reveal.feedback = correct ? v.feedback : [...kqlQueryWarnings(query), ...v.feedback];
       if (v.overfit) reveal.overfit = true;
       break;
     }
@@ -297,7 +301,10 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
       if (source.length > 64_000) return fail("That rule is too long.", 400);
       if (step.language === "yara") {
         const compiled = compileYara(source);
-        if (!compiled.ok) return fail(`Your rule did not compile: line ${compiled.error.line}: ${compiled.error.message}`, 422);
+        if (!compiled.ok) {
+          const tip = yaraErrorTip(source, compiled.error);
+          return fail(`Your rule did not compile: line ${compiled.error.line}: ${compiled.error.message}${tip ? `. ${tip}` : ""}`, 422);
+        }
         const visible = task.samples ?? [];
         const hidden = step.hidden.samples ?? [];
         const run = (s: { label: "bad" | "good"; name: string; note?: string; spec: Parameters<typeof buildSample>[0] }) => {
@@ -316,7 +323,10 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
         };
       } else {
         const parsed = parseSigma(source);
-        if (!parsed.ok) return fail(`Your rule did not parse: line ${parsed.error.line}: ${parsed.error.message}`, 422);
+        if (!parsed.ok) {
+          const tip = sigmaErrorTip(source, parsed.error);
+          return fail(`Your rule did not parse: line ${parsed.error.line}: ${parsed.error.message}${tip ? `. ${tip}` : ""}`, 422);
+        }
         const run = (e: { id: string; label: "bad" | "good"; note?: string; fields: Record<string, unknown> }) => ({ id: e.id, label: e.label, note: e.note, matched: matchSigma(parsed.rule, e.fields).matched });
         const vis = (task.events ?? []).map(run);
         const hid = (step.hidden.events ?? []).map(run);
@@ -327,7 +337,9 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
           hiddenMissed: hid.filter(r => r.label === "bad" && !r.matched).map(r => ({ name: r.id, note: r.note })),
           hiddenFalse: hid.filter(r => r.label === "good" && r.matched).map(r => ({ name: r.id, note: r.note })),
           hiddenTotal: hid.length,
+          unit: "event",
           warnings: parsed.warnings,
+          fieldWarnings: sigmaFieldWarnings(parsed.rule.searches.flatMap(x => x.fields), task.events ?? [], source),
         };
       }
       break;

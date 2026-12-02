@@ -11,6 +11,7 @@ import { buildSample } from "@/lib/missions/yara/samples";
 import { compileYara, scanYara } from "@/lib/missions/yara";
 import { matchSigma, parseSigma } from "@/lib/missions/sigma";
 import { cn } from "@/lib/utils";
+import { sigmaErrorTip, sigmaFieldWarnings, yaraErrorTip } from "@/lib/missions/codeTips";
 import { CodeEditor } from "./CodeEditor";
 import { useAddIoc } from "./Notebook";
 
@@ -164,7 +165,10 @@ export function RuleBench({ language, source, onSource, samples, events, hiddenC
     setError(null); setWarnings([]);
     if (language === "yara") {
       const c = compileYara(source);
-      if (!c.ok) { setError(c.error); setRows(null); return; }
+      if (!c.ok) {
+        const tip = yaraErrorTip(source, c.error);
+        setError({ line: c.error.line, message: tip ? `${c.error.message}. Tip: ${tip}` : c.error.message }); setRows(null); return;
+      }
       setRows((samples ?? []).map(s => {
         const built = buildSample(s.spec);
         const r = scanYara(c.rules, built.bytes, built.filesize);
@@ -173,8 +177,11 @@ export function RuleBench({ language, source, onSource, samples, events, hiddenC
       }));
     } else {
       const p = parseSigma(source);
-      if (!p.ok) { setError(p.error); setRows(null); return; }
-      setWarnings(p.warnings);
+      if (!p.ok) {
+        const tip = sigmaErrorTip(source, p.error);
+        setError({ line: p.error.line, message: tip ? `${p.error.message}. Tip: ${tip}` : p.error.message }); setRows(null); return;
+      }
+      setWarnings([...sigmaFieldWarnings(p.rule.searches.flatMap(x => x.fields), events ?? [], source), ...p.warnings]);
       setRows((events ?? []).map(e => {
         const m = matchSigma(p.rule, e.fields);
         const sel = Object.entries(m.selections).map(([k, v]) => `${k}: ${v ? "yes" : "no"}`).join(", ");
@@ -183,6 +190,7 @@ export function RuleBench({ language, source, onSource, samples, events, hiddenC
     }
   }
 
+  const eventFields = useMemo(() => [...new Set((events ?? []).flatMap(e => Object.keys(e.fields)))], [events]);
   const caught = rows?.filter(r => r.label === "bad" && r.matched).length ?? 0;
   const bad = rows?.filter(r => r.label === "bad").length ?? 0;
   const falseHits = rows?.filter(r => r.label === "good" && r.matched).length ?? 0;
@@ -220,7 +228,8 @@ export function RuleBench({ language, source, onSource, samples, events, hiddenC
             ))}
         </div>
       </details>
-      <CodeEditor language={language} label={`${language === "yara" ? "YARA" : "Sigma"} rule`} value={source} onChange={onSource} onRun={run} rows={12} errorLine={error?.line ?? null} />
+      <CodeEditor language={language} label={`${language === "yara" ? "YARA" : "Sigma"} rule`} value={source} onChange={onSource} onRun={run} rows={12} errorLine={error?.line ?? null}
+        fields={eventFields} />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={run} disabled={disabled || !source.trim()}
           className="inline-flex items-center gap-1.5 rounded-md border border-cyber-500/50 bg-cyber-500/15 px-3 py-1.5 text-sm font-semibold text-cyber-200 hover:bg-cyber-500/25 disabled:opacity-50">

@@ -201,7 +201,9 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
   const slotVerdicts = Array.isArray(reveal.slots) ? reveal.slots as { id: string; ok: boolean; missing: string[]; flagged: string[]; tooLong: boolean; words: number }[] : undefined;
   const pickVerdicts = Array.isArray(reveal.picks) ? reveal.picks as { value: string; ok: boolean; good: number; bad: number; inSample: boolean }[] : undefined;
   const iocVerdict = reveal.iocs as { found: number; total: number; missing: string[]; flagged: { value: string; say: string }[] } | undefined;
-  const ruleVerdict = reveal.rule as { visibleWrong: string[]; hiddenMissed: { name: string; note?: string }[]; hiddenFalse: { name: string; note?: string }[]; hiddenTotal: number } | undefined;
+  const ruleVerdict = reveal.rule as { visibleWrong: string[]; hiddenMissed: { name: string; note?: string }[]; hiddenFalse: { name: string; note?: string }[]; hiddenTotal: number; unit?: "event"; fieldWarnings?: string[] } | undefined;
+  const unitBad = ruleVerdict?.unit === "event" ? "malicious event" : "malicious file";
+  const unitGood = ruleVerdict?.unit === "event" ? "benign event" : "clean file";
   const ready = (() => {
     const d = st.draft;
     switch (step.kind) {
@@ -268,8 +270,9 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                   {ruleVerdict && (
                     <ul className="list-inside list-disc text-slate-200">
                       {ruleVerdict.visibleWrong.length > 0 && <li>Wrong on the test set: {ruleVerdict.visibleWrong.join(", ")}. Run it and read the table.</li>}
-                      {ruleVerdict.hiddenMissed.map(h => <li key={h.name}>Missed a hidden malicious file{h.note ? `: ${h.note}` : ""}.</li>)}
-                      {ruleVerdict.hiddenFalse.map(h => <li key={h.name}>Matched a hidden clean file{h.note ? `: ${h.note}` : ""}.</li>)}
+                      {ruleVerdict.fieldWarnings?.map((w, i) => <li key={`fw${i}`} className="text-neon-amber">{w}</li>)}
+                      {ruleVerdict.hiddenMissed.map(h => <li key={h.name}>Missed a hidden {unitBad}{h.note ? `: ${h.note}` : ""}.</li>)}
+                      {ruleVerdict.hiddenFalse.map(h => <li key={h.name}>Matched a hidden {unitGood}{h.note ? `: ${h.note}` : ""}.</li>)}
                     </ul>
                   )}
                 </div>

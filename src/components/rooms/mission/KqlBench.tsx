@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import { Play, Pin, Table2, ChevronDown } from "lucide-react";
 import { formatKqlValue } from "@/lib/kql";
 import type { KqlResult } from "@/lib/kql/types";
+import { kqlErrorTip, kqlQueryWarnings } from "@/lib/missions/codeTips";
 import { hydrate, pipelineCounts, runMissionQuery } from "@/lib/missions/kqlCompare";
 import type { MissionDataset } from "@/lib/missions/types";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,8 @@ export function KqlBench({ data, focusTables, query, onQuery, onPin, disabled }:
     setRanQuery(query);
   }
 
+  const tip = useMemo(() => (result && !result.ok ? kqlErrorTip(ranQuery, result.error, data.tables) : null), [result, ranQuery, data]);
+  const runWarnings = useMemo(() => (result && result.ok ? [...kqlQueryWarnings(ranQuery), ...result.warnings] : []), [result, ranQuery]);
   const timeCol = result && result.ok ? result.columns.find(c => c.type === "datetime")?.name : undefined;
 
   return (
@@ -82,7 +85,7 @@ export function KqlBench({ data, focusTables, query, onQuery, onPin, disabled }:
         )}
       </div>
 
-      <CodeEditor ref={editor} language="kql" label="KQL query" value={query} onChange={onQuery} onRun={run} tables={tables}
+      <CodeEditor ref={editor} language="kql" label="KQL query" value={query} onChange={onQuery} onRun={run} tables={tables} now={data.now}
         errorLine={result && !result.ok ? result.error.line : null} />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={run} disabled={disabled || !query.trim()}
@@ -97,9 +100,10 @@ export function KqlBench({ data, focusTables, query, onQuery, onPin, disabled }:
       )}
       <div aria-live="polite" key={ranAt} className={cn(result && ranQuery !== query && "opacity-50")}>
         {result && !result.ok && (
-          <p className="rounded-md border border-severity-high/40 bg-severity-high/10 px-3 py-2 font-mono text-xs text-severity-high">
-            Line {result.error.line}, column {result.error.column}: {result.error.message}
-          </p>
+          <div className="rounded-md border border-severity-high/40 bg-severity-high/10 px-3 py-2 text-xs">
+            <p className="font-mono text-severity-high">Line {result.error.line}, column {result.error.column}: {result.error.message}</p>
+            {tip && <p className="mt-1 text-slate-200"><span className="font-semibold text-neon-amber">Tip: </span>{tip}</p>}
+          </div>
         )}
         {result && result.ok && (
           <div className="space-y-2">
@@ -118,8 +122,10 @@ export function KqlBench({ data, focusTables, query, onQuery, onPin, disabled }:
             <p className="text-xs text-slate-400">
               {result.rows.length.toLocaleString()} row{result.rows.length === 1 ? "" : "s"}
               {result.rows.length > SHOW_ROWS && ` (first ${SHOW_ROWS} shown)`}
-              {result.warnings.length > 0 && <span className="ml-2 text-neon-amber">{result.warnings[0]}</span>}
             </p>
+            {runWarnings.length > 0 && (
+              <ul className="space-y-0.5 text-xs text-neon-amber">{runWarnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+            )}
             {result.rows.length > 0 && (
               <div className="max-h-80 overflow-auto rounded-lg border border-border">
                 <table className="min-w-full border-collapse font-mono text-[12px]">
