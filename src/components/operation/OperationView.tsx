@@ -14,6 +14,7 @@ import type { SanitizedRoom, SanitizedRoomTask } from "@/lib/rooms/sanitize";
 import type { TaskTelemetryEntry } from "@/lib/useTaskTelemetry";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { HubStation } from "./board/types";
+import { computeHubStations } from "./board/hubStations";
 import { LockTerminal } from "./mechanics/LockTerminal";
 import { TriageDesk } from "./mechanics/TriageDesk";
 import { EvidenceBoard } from "./mechanics/EvidenceBoard";
@@ -343,21 +344,9 @@ export function OperationView(p: OperationViewProps) {
 
   const stationDone = useCallback((s: Station) => s.taskIds.every(id => completedTaskIds.has(id)), [completedTaskIds]);
 
-  const hubStations: HubStation[] = useMemo(() => {
-    let blocked = false;
-    return experience.stations.map(s => {
-      const done = s.taskIds.filter(id => completedTaskIds.has(id)).length;
-      const cleared = done === s.taskIds.length;
-      const status = cleared ? "cleared" : blocked ? "locked" : "open";
-      if (!cleared) blocked = true;
-      return {
-        id: s.id, label: s.label, boss: s.boss, building: s.building, status,
-        // This device's best run, else what the server's graded answers show (another device).
-        stars: cleared ? Math.max(1, local.stars[s.id] ?? MAX_SHIELDS - s.taskIds.reduce((n, t) => n + (p.wrongByTask?.[t] ?? 0), 0)) : 0,
-        progress: `${done}/${s.taskIds.length}`,
-      } as HubStation;
-    });
-  }, [experience.stations, completedTaskIds, local.stars, p.wrongByTask]);
+  const hubStations: HubStation[] = useMemo(
+    () => computeHubStations(experience.stations, completedTaskIds, local.stars, p.wrongByTask),
+    [experience.stations, completedTaskIds, local.stars, p.wrongByTask]);
 
   // Station cleared → score it from the shields left.
   useEffect(() => {
