@@ -15,6 +15,7 @@
 import { gradeKql } from "./kqlCompare";
 import { kqlErrorTip, kqlQueryWarnings, sigmaErrorTip, sigmaFieldWarnings, yaraErrorTip } from "./codeTips";
 import { getDataset } from "./datasets";
+import { getConsole } from "./consoles";
 import { iocKey, looseText, normalizeAs, parseNumber, parseUtc, splitList, detectIocType } from "./normalize";
 import { HINT2_FACTOR, WORKED_AFTER_MISSES, type ConsoleExpect, type ConsoleSnapshot, type MissionField, type MissionTask, type ReportStep, type StepWithXp, type IocType, type TextCheck } from "./types";
 import { buildSample, extractStrings } from "./yara/samples";
@@ -111,7 +112,8 @@ function safeRe(p: string): RegExp {
 
 function matches(pattern: string, text: string): boolean {
   if (pattern.startsWith("re:")) return safeRe(pattern.slice(3)).test(text);
-  const norm = (s: string) => s.toLowerCase().replace(/,(?=\d{3}\b)/g, "").replace(/\s+/g, " ");
+  // A thousands separator may be a comma, a dot, a space or an apostrophe: "2,140", "2.140", "2 140".
+  const norm = (s: string) => s.toLowerCase().replace(/(\d)[,. '  ](?=\d{3}\b)/g, "$1").replace(/\s+/g, " ");
   return norm(text).includes(norm(pattern));
 }
 
@@ -157,6 +159,19 @@ function readSnapshot(raw: unknown): ConsoleSnapshot | null {
       };
     }),
   };
+}
+
+/** True when no incident a console step checks has been changed by the learner since the console started. */
+function untouched(task: MissionTask, expect: ConsoleExpect[], snaps: Record<string, unknown>): boolean {
+  const spec = task.console ? getConsole(task.console) : null;
+  return expect.every(e => {
+    const s = readSnapshot(snaps[e.incidentId]);
+    if (!s) return true;
+    const start = spec?.states[e.incidentId];
+    const startStatus = start?.status ?? "New";
+    const startOwner = start?.owner ?? null;
+    return s.status === startStatus && !s.ownerIsMe && s.owner === startOwner && !s.comments.some(c => c.trim()) && !s.bookmarks.length && !s.closingComment;
+  });
 }
 
 function textMisses(checks: TextCheck[], text: string): string[] {
@@ -352,6 +367,7 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
       const typed = fields.some(f => typeof values[f.id] === "string" && (values[f.id] as string).trim());
       if (!typed && !step.expect?.length) return fail("Fill in at least one field.", 400);
       if (!typed && !Object.keys(snaps).length) return fail("Do the work in the console first.", 400);
+      if (!typed && step.expect?.length && untouched(task, step.expect, snaps)) return fail("Do the work in the console first: the incidents this step checks are as the console started. This was not counted as a check.", 400);
       if (typed) {
         const missing = emptyFields(fields, values);
         if (missing) return fail(missing, 400);

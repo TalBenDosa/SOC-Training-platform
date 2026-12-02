@@ -257,7 +257,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                   {iocVerdict && (
                     <>
                       <p className="text-slate-200">{iocVerdict.found} of {iocVerdict.total} attacker indicators are in your notebook.</p>
-                      {iocVerdict.missing.length > 0 && st.hints >= 2 && <p className="text-slate-300">Still missing: {iocVerdict.missing.join(", ")}.</p>}
+                      {iocVerdict.missing.length > 0 && <p className="text-slate-300">Still missing: {iocVerdict.missing.join(", ")}.</p>}
                       {iocVerdict.flagged.map(f => <p key={f.value} className="text-severity-high"><span className="font-mono">{f.value}</span>: {f.say}</p>)}
                     </>
                   )}

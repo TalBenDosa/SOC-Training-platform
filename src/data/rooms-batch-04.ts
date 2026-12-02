@@ -1370,10 +1370,7 @@ Knowing which table to query is the first step in any Sentinel investigation. A 
     // ----- Mission: find your way around the console -----
     CLEAR_SKY_M0,
 
-    // ----- Mission: three tickets, three tables -----
-    CLEAR_SKY_M1,
-
-    // ----- Reading 2: KQL basics -------------------------------------------
+    // ----- Reading 2: KQL basics (before the first mission that asks for a query) -----
     {
       type: "reading",
       id: "sentinel-r2",
@@ -1457,6 +1454,19 @@ SecurityEvent
 \`\`\`
 This query finds all source IPs that generated more than 20 failed Windows logins in the past 24 hours, excluding your known internal scanners, showing how many distinct accounts each IP tried. This is a manual password spray investigation query.
 
+**Text, numbers and nested columns**
+
+Every column has a type, and a comparison must match it. \`ResultType\` in SigninLogs is text, even though it holds digits, so a successful sign-in is \`ResultType == "0"\` with quotes; \`ResultType == 0\` fails with "Cannot compare values of types string and long". A number column such as \`EventID\` takes the number bare: \`EventID == 4625\`. The table list in the query workspace shows each column's type next to its name.
+
+Some columns hold a whole object instead of one value. They are **dynamic** columns, and AuditLogs is full of them: \`InitiatedBy\` holds who made the change (a user or an app), \`TargetResources\` holds what was changed. Reach inside with dots and brackets, and turn the result into text with \`tostring()\` before you compare or group on it:
+\`\`\`
+AuditLogs
+| where OperationName == "Reset user password"
+| extend Target = tostring(TargetResources[0].displayName)
+| project TimeGenerated, OperationName, Target
+\`\`\`
+\`TargetResources[0]\` is the first object in the list; \`.displayName\` is a field inside it, here the account whose password was reset. \`InitiatedBy.user.userPrincipalName\` reads the same way: the user who acted, and that user's sign-in name.
+
 **Key KQL tips:**
 - KQL is **case-sensitive** for table names, column names, operators and functions: \`SecurityEvent | Where ...\` fails because the operator is \`where\`
 - String matching depends on the operator: \`==\` is an exact, case-sensitive match; \`=~\` is a case-insensitive match; \`has\`, \`contains\` and \`startswith\` are case-insensitive (their \`_cs\` variants are case-sensitive)
@@ -1476,6 +1486,9 @@ This query finds all source IPs that generated more than 20 failed Windows login
           "TimeGenerated is when the event happened at the source. An event from 14:04 that lands at 14:07 is not there for the 14:05 run, and the 14:10 run only looks back to 14:05, so it is never evaluated. The fix the reading describes is a lookback that overlaps the run interval. If TimeGenerated were ingestion time, late rows would simply match the next run. ago() is relative to the moment the query runs. KQL does not drop late rows; they are stored and searchable, just outside this rule's window.",
       },
     } satisfies ReadingTask,
+
+    // ----- Mission: three tickets, three tables (the first queries, right after the KQL reading) -----
+    CLEAR_SKY_M1,
 
     // ----- Mission: the travel rule -----
     CLEAR_SKY_M2,

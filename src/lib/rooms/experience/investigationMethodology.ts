@@ -60,7 +60,7 @@ export const INVESTIGATION_METHODOLOGY: RoomExperience = {
       topic: "Evidence pivoting · where to look for each question · mail to click to process",
       tagline: "Each finding picks the next source",
       building: "lab",
-      taskIds: ["inv-method-r2", "inv-method-q3", "inv-method-m2a"],
+      taskIds: ["inv-method-r2", "inv-method-q3", "inv-method-rk", "inv-method-m2a"],
     },
     {
       id: "casefile",

@@ -156,10 +156,10 @@ export const LOOSE_THREAD_M2A: MissionTask = {
       where: "Mail trace is `EmailEvents`, one row per recipient. Filter on `SenderFromDomain` or `SenderFromAddress`, then `project RecipientEmailAddress, DeliveryAction`.",
       answer: {
         reference: [
-          "EmailEvents | where SenderFromDomain == \"probate-registry-uk.example\" | project RecipientEmailAddress, DeliveryAction",
-          "EmailEvents | where SenderFromAddress =~ \"notice@probate-registry-uk.example\" | distinct RecipientEmailAddress, DeliveryAction",
+          "EmailEvents | where SenderFromDomain == \"probate-registry-uk.example\" | project RecipientEmailAddress, DeliveryAction, DeliveryLocation",
+          "EmailEvents | where SenderFromAddress =~ \"notice@probate-registry-uk.example\" | distinct RecipientEmailAddress, DeliveryAction, DeliveryLocation",
         ],
-        mode: "rows", keys: ["RecipientEmailAddress", "DeliveryAction"], distinct: true,
+        mode: "rows", keys: ["RecipientEmailAddress", "DeliveryAction"], altKeys: [["RecipientEmailAddress", "DeliveryLocation"]], distinct: true,
         traps: [
           { ifQuery: "Penhaligon", say: "The family's solicitor wrote about the same estate this morning, genuinely. A subject line is the story the attacker tells; pivot on the sender, which the attacker cannot share with an honest correspondent." },
           { ifRowsMoreThan: 8, say: "Far more rows than one message has recipients. Keep the messages from this sender only." },
@@ -209,10 +209,10 @@ export const LOOSE_THREAD_M2A: MissionTask = {
       where: "`DeviceProcessEvents | where AccountName == \"m.oduya\"` (or the laptop's `DeviceName`) and `Timestamp between (datetime(<click>) .. 2m)`, then `project FileName, InitiatingProcessFileName`.",
       answer: {
         reference: [
-          "DeviceProcessEvents | where DeviceName == \"SAH-BRS-LT14\" and Timestamp between (datetime(2026-04-14T08:52:31Z) .. 2m) | project FileName, InitiatingProcessFileName",
-          "DeviceProcessEvents | where AccountName =~ \"m.oduya\" and Timestamp between (datetime(2026-04-14T08:52:31Z) .. 2m) | project FileName, InitiatingProcessFileName",
+          "DeviceProcessEvents | where DeviceName == \"SAH-BRS-LT14\" and Timestamp between (datetime(2026-04-14T08:52:31Z) .. 2m) | project FileName, FolderPath, InitiatingProcessFileName",
+          "DeviceProcessEvents | where AccountName =~ \"m.oduya\" and Timestamp between (datetime(2026-04-14T08:52:31Z) .. 2m) | project FileName, FolderPath, InitiatingProcessFileName",
         ],
-        mode: "rows", keys: ["FileName", "InitiatingProcessFileName"], distinct: true,
+        mode: "rows", keys: ["FileName", "InitiatingProcessFileName"], altKeys: [["FolderPath", "InitiatingProcessFileName"]], distinct: true,
         traps: [
           { ifRowsMoreThan: 8, say: "Too many rows: narrow to the officer's laptop and to the two minutes after the click." },
           { ifQuery: "^(?![\\s\\S]*(DeviceName|AccountName|InitiatingProcessAccountName))", say: "No laptop in your filter: another PC in Halifax ran a script in the same minute. Keep the officer's machine only." },
@@ -315,10 +315,10 @@ export const LOOSE_THREAD_M2B: MissionTask = {
       where: "`CrmAudit_CL | where Operation == \"ExportRecords\" and EntityName == \"LegacyRegister\"` and a time after the click, then `project UserName, RecordCount, ClientHostName`.",
       answer: {
         reference: [
-          "CrmAudit_CL | where Operation == \"ExportRecords\" and EntityName == \"LegacyRegister\" and TimeGenerated > datetime(2026-04-14T08:52:31Z) | project UserName, RecordCount, ClientHostName",
-          "CrmAudit_CL | where TimeGenerated > ago(12h) and Operation == \"ExportRecords\" and EntityName == \"LegacyRegister\" | distinct UserName, RecordCount, ClientHostName",
+          "CrmAudit_CL | where Operation == \"ExportRecords\" and EntityName == \"LegacyRegister\" and TimeGenerated > datetime(2026-04-14T08:52:31Z) | project UserName, RecordCount, ClientHostName, ClientIP",
+          "CrmAudit_CL | where TimeGenerated > ago(12h) and Operation == \"ExportRecords\" and EntityName == \"LegacyRegister\" | distinct UserName, RecordCount, ClientHostName, ClientIP",
         ],
-        mode: "rows", keys: ["UserName", "RecordCount", "ClientHostName"], distinct: true,
+        mode: "rows", keys: ["UserName", "RecordCount", "ClientHostName"], altKeys: [["UserName", "RecordCount", "ClientIP"]], distinct: true,
         traps: [
           { ifQuery: "GiftAid", say: "Gift Aid claims are a different entity, exported by finance as part of the normal day. The donor heard a sum from the Legacy Register." },
           { ifRowsMoreThan: 1, say: "One of these exports is six days old, by the legacy officer, 12 records: ordinary work. Keep the morning of the click." },
@@ -442,7 +442,7 @@ export const LOOSE_THREAD_M4: MissionTask = {
         {
           id: "what", label: "What happened", maxWords: 60, placeholder: "Verdict and one sentence on what happened",
           checks: [
-            { label: "States the verdict (true positive)", anyOf: ["true positive"] },
+            { label: "States the verdict (true positive)", anyOf: ["true positive", "re:\\bTP\\b", "confirmed malicious", "confirmed compromise"] },
             { label: "Says the data left St Aldric's", anyOf: ["exfiltrat", "uploaded", "stolen", "theft", "left the network", "sent out", "taken out"] },
             { label: "Names the data (the Legacy Register)", anyOf: ["legacy"] },
           ],
@@ -464,7 +464,7 @@ export const LOOSE_THREAD_M4: MissionTask = {
           id: "impact", label: "Impact", maxWords: 60, placeholder: "What was taken, how much, where to",
           checks: [
             { label: "States the records exported (2,140)", anyOf: ["2140"] },
-            { label: "States the volume sent out (about 1.4 GB)", anyOf: ["re:1[.,]4\\s*gb|1[.,]4\\s*gigabyte|1[.,]?4\\d\\d[.,]?\\d{3}[.,]?\\d{3}|1[.,]?4\\d\\d\\s*mb"] },
+            { label: "States the volume sent out (about 1.4 GB)", anyOf: ["re:1[.,]4\\d?\\s*(gb|gigabyte)|1[.,]3\\d?\\s*gib|1[.,]?3\\d\\d\\s*mib|1[.,]?4\\d\\d\\s*mb|1[ .,]?4\\d\\d[ .,]?\\d{3}[ .,]?\\d{3}"] },
             { label: "Says where it went", anyOf: ["filedrop"] },
           ],
           forbidden: [NO_OTHER],

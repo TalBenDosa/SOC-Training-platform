@@ -101,13 +101,28 @@ function okResult(r: KqlResult): r is Extract<KqlResult, { ok: true }> { return 
  * (safe to show: they came from the learner's query, not from the answer).
  */
 export function compareResults(spec: KqlAnswerSpec, learner: { columns: KqlColumn[]; rows: KqlRow[] }, ref: { columns: KqlColumn[]; rows: KqlRow[] }): Compare {
+  const first = compareOnce(spec, learner, ref);
+  if (first.pass) return first;
+  // Another column that answers the question as well (a host name or its IP, a verdict or its folder).
+  for (const keys of spec.altKeys ?? []) {
+    if (compareOnce({ ...spec, keys }, learner, ref).pass) return { pass: true };
+  }
+  return first;
+}
+
+/** A column's values for "values" mode: an array cell (make_set, make_list) counts as its items. */
+function flatKeys(rows: KqlRow[], col: string, tol?: number): string[] {
+  return rows.flatMap(r => (Array.isArray(r[col]) ? (r[col] as unknown[]) : [r[col]])).map(v => cellKey(v, tol));
+}
+
+function compareOnce(spec: KqlAnswerSpec, learner: { columns: KqlColumn[]; rows: KqlRow[] }, ref: { columns: KqlColumn[]; rows: KqlRow[] }): Compare {
   const tol = spec.tolerance;
   if (spec.mode === "values") {
     const key = spec.keys[0];
     const want = new Set(columnKeys(ref.rows, key, tol).filter(v => v !== "∅"));
     let best: { col: string; extras: string[]; overlap: number; size: number } | null = null;
     for (const c of learner.columns) {
-      const got = new Set(columnKeys(learner.rows, c.name, tol).filter(v => v !== "∅"));
+      const got = new Set(flatKeys(learner.rows, c.name, tol).filter(v => v !== "∅"));
       if (sameSet([...got], [...want])) return { pass: true };
       const overlap = [...got].filter(v => want.has(v)).length;
       if (!best || overlap > best.overlap || (overlap === best.overlap && Math.abs(got.size - want.size) < Math.abs(best.size - want.size))) {
@@ -185,9 +200,14 @@ export function gradeKql(spec: KqlAnswerSpec, query: string, visible: MissionDat
     if (!shadow) return { pass: true, feedback: [], learnerRows: mine.rows.length };
     const mineShadow = runMissionQuery(shadow, query);
     if (okResult(mineShadow) && attempt(shadow, mineShadow).pass) return { pass: true, feedback: [], learnerRows: mine.rows.length };
+    // A specific trap for this mistake says more than the general line, so it comes first.
+    const trap = (spec.traps ?? []).find(t => t.ifQuery && safeTest(t.ifQuery, query));
     return {
       pass: false, overfit: true, learnerRows: mine.rows.length,
-      feedback: ["Right on today's data, wrong on tomorrow's: the check also runs your query on a second copy of these tables with different names and addresses. Filter on the behaviour the question describes, not on a value you read on the screen."],
+      feedback: [
+        ...(trap ? [trap.say] : []),
+        "Right on this copy of the data, wrong on the second copy the check also uses. There, the same attack reaches other people, hosts or amounts. Keep the values the case hands you (the address, the laptop, the click time) and drop any filter that names the answer itself, such as the account, host or address the question asks you to find.",
+      ],
     };
   }
 

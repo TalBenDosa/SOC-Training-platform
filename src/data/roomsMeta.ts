@@ -1000,14 +1000,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 60
       },
       {
-        "id": "sentinel-m1",
-        "type": "mission",
-        "xp": 60
-      },
-      {
         "id": "sentinel-r2",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "sentinel-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "sentinel-m2",
@@ -2119,6 +2119,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "inv-method-q3",
         "type": "question",
         "xp": 30
+      },
+      {
+        "id": "inv-method-rk",
+        "type": "reading",
+        "xp": 0
       },
       {
         "id": "inv-method-m2a",

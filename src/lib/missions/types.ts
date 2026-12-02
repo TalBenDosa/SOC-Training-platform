@@ -87,6 +87,11 @@ export interface KqlAnswerSpec {
    */
   mode: "values" | "rows";
   keys: string[];
+  /**
+   * Other key sets that answer the question as well (the reference must return their columns
+   * too): a client's IP for its host name, the delivery folder for the delivery action.
+   */
+  altKeys?: string[][];
   distinct?: boolean;
   /** Absolute tolerance for numeric cells. */
   tolerance?: number;

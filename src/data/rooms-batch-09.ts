@@ -171,6 +171,70 @@ Tools that help: Microsoft Sentinel's Investigation Graph (automatically draws e
       xp: 30,
     },
 
+    // ── Reading 2b: asking the case data with KQL (the tables and the matrix the hops use) ──
+    {
+      type: "reading" as const,
+      id: "inv-method-rk",
+      heading: "Asking the Case Data: KQL for a Pivot",
+      content: `Every hop of a pivot is one question put to one source. In a Microsoft SIEM (Security Information and Event Management) such as Sentinel, or in Defender XDR (Extended Detection and Response) advanced hunting, that question is written in **KQL**, the Kusto Query Language. A KQL query starts from a table and passes its rows through a chain of operators joined by a pipe \`|\`, each one keeping, shaping or counting what the line before it handed over.
+
+**The tables of a phishing-to-exfiltration case**
+
+| Table | One row is | Time column |
+|---|---|---|
+| \`EmailEvents\` | one message to one recipient: sender, subject, verdict (\`DeliveryAction\`) and folder (\`DeliveryLocation\`) | \`Timestamp\` |
+| \`UrlClickEvents\` | one click on a link in a mail: who (\`AccountUpn\`), the URL, and whether it got through (\`ActionType\`) | \`Timestamp\` |
+| \`DeviceProcessEvents\` | one process start on a device, with the process that started it (\`InitiatingProcessFileName\`) | \`Timestamp\` |
+| \`DeviceNetworkEvents\` | one connection from a device, with the process that made it | \`Timestamp\` |
+| \`CrmAudit_CL\` | one action in a business application's audit trail, here a CRM (customer relationship management) system | \`TimeGenerated\` |
+| \`CommonSecurityLog\` | one proxy or firewall record: source, destination, bytes sent and received | \`TimeGenerated\` |
+
+Two families share one console. Defender tables (\`Email...\`, \`UrlClick...\`, \`Device...\`) name their time column \`Timestamp\`. Sentinel tables, including every custom table (its name ends in \`_CL\`, for Custom Log), name it \`TimeGenerated\`. Writing one family's time column on the other family's table is the most common "Failed to resolve" error in a case like this.
+
+**The question-to-table matrix**
+
+Before you write a query, say which table answers the question. Investigators keep this mapping in their heads; here it is written down.
+
+| The question | The table | The columns that answer it |
+|---|---|---|
+| Who else received this mail, and what happened to each copy? | \`EmailEvents\` | \`RecipientEmailAddress\`, \`DeliveryAction\` or \`DeliveryLocation\` |
+| Who clicked the link, and did the click get through? | \`UrlClickEvents\` | \`AccountUpn\`, \`ActionType\` |
+| What ran on the host after it arrived? | \`DeviceProcessEvents\` | \`FileName\`, \`InitiatingProcessFileName\`, \`ProcessCommandLine\` |
+| Which hosts talked to this IP, process to connections | \`DeviceNetworkEvents\` | \`DeviceName\`, \`RemoteIP\`, \`RemotePort\`, \`InitiatingProcessFileName\` |
+| Was it exported, by whom? | the application's audit trail, here \`CrmAudit_CL\` | \`Operation\`, \`EntityName\`, \`RecordCount\`, \`UserName\` |
+| Did it leave, how much, and where to? | the proxy, \`CommonSecurityLog\` | \`DestinationHostName\`, \`SentBytes\` |
+
+**The operators a pivot needs**
+
+- \`where\` keeps the rows that match. \`==\` is exact and case-sensitive; \`=~\` ignores upper and lower case; \`has\` matches a whole word inside a longer text, such as a domain inside a URL.
+- Text goes in double quotes, numbers do not: \`DeliveryAction == "Delivered"\`, \`RemotePort == 443\`. Join conditions with lower-case \`and\` and \`or\`.
+- A time window anchored on a row you already have: \`Timestamp between (datetime(2026-03-02T10:15:00Z) .. 2m)\` keeps the two minutes after that moment; \`TimeGenerated > datetime(2026-03-02T10:15:00Z)\` keeps everything after it.
+- \`project\` returns the columns the question asks for; \`distinct\` returns each combination once; \`summarize Sent = sum(SentBytes) by DestinationHostName\` adds up a column per value.
+- A Windows path in a normal string loses its backslashes (\`\\b\`, \`\\W\` are escapes). Write it verbatim with \`@\`: \`FolderPath startswith @"C:\\Users\\"\`.
+
+A worked example on a different case: the finance PC HQ-FIN-PC07 opened a fake invoice at 10:15:00 UTC. What started there in the next two minutes?
+
+\`\`\`
+DeviceProcessEvents
+| where DeviceName == "HQ-FIN-PC07"
+| where Timestamp between (datetime(2026-03-02T10:15:00Z) .. 2m)
+| project Timestamp, FileName, InitiatingProcessFileName, ProcessCommandLine
+\`\`\`
+
+The workbench under each hop shows how many rows are left after every line. When a query returns nothing, the line where the count drops to 0 is the one to read again. The value you anchor on (an address, a device, a time) comes from the row you pinned in the hop before: that is what makes it a pivot and not a fresh search.`,
+      checkpoint: {
+        question: "You know the address a hidden PowerShell process called. Which table tells you which other devices called the same address, and from which process?",
+        options: [
+          "DeviceProcessEvents, because it records the process that started each program",
+          "DeviceNetworkEvents, because it records each connection with the process that made it",
+          "CommonSecurityLog, because the proxy sees every connection from every device",
+          "EmailEvents, because the address arrived in the phishing mail",
+        ],
+        answer: 1,
+        explanation: "The question is a connection question: which host talked to this IP, and which process opened the connection. DeviceNetworkEvents keeps one row per connection with DeviceName, RemoteIP and InitiatingProcessFileName. DeviceProcessEvents records process starts, not where they connected. The proxy log sees only what went through the proxy and does not name the process. EmailEvents knows the sender of the mail, not the address the payload called later.",
+      },
+    },
+
     // ── Practical mission: the hypothesis board, hops 1-3 ──
     LOOSE_THREAD_M2A,
 

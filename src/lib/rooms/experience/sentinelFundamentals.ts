@@ -45,15 +45,15 @@ export const SENTINEL_FUNDAMENTALS: RoomExperience = {
       topic: "The incident queue · detections · hunts · entity pages · SigninLogs, AuditLogs, OfficeActivity, DeviceProcessEvents",
       tagline: "Know where everything lives",
       building: "control",
-      taskIds: ["sentinel-r1", "sentinel-m0", "sentinel-m1"],
+      taskIds: ["sentinel-r1", "sentinel-m0"],
     },
     {
       id: "kql",
       label: "Speak KQL",
-      topic: "where, ago(), string vs number, summarize dcount() by, make_set",
+      topic: "where, ago(), string vs number, nested columns, summarize dcount() by, make_set",
       tagline: "Write the travel rule yourself",
       building: "lab",
-      taskIds: ["sentinel-r2", "sentinel-m2"],
+      taskIds: ["sentinel-r2", "sentinel-m1", "sentinel-m2"],
     },
     {
       id: "incidents",
