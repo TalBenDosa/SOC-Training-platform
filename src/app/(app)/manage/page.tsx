@@ -346,7 +346,7 @@ export default function ManagePage() {
                   {classCode ? (
                     <>
                       <p className="font-mono text-xl font-bold tracking-[0.3em] text-neon-cyan">{classCode.code}</p>
-                      <p className="text-[10px] text-slate-500">expires {new Date(classCode.expires_at).toLocaleString("en-GB")} · enrolment lasts 100 days</p>
+                      <p className="text-[10px] text-slate-500">expires {new Date(classCode.expires_at).toLocaleString("en-GB")}</p>
                     </>
                   ) : <p className="text-sm text-slate-400">No live code</p>}
                 </div>

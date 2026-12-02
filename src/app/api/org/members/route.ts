@@ -128,11 +128,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "This person already belongs to another institution. Ask them to join with your class code instead." }, { status: 409 });
   }
 
-  // A student gets the same 100-day affiliation window as joining with the class
-  // code, written by the RPC in the same transaction as the membership (0080).
+  // Enrolment never expires (0137): no affiliation window for anyone.
   const { error } = await admin.rpc("attach_member_if_seat_available", {
     p_org: orgId, p_user: userId, p_role: role,
-    p_affiliation_expires: role === "student" ? new Date(Date.now() + 100 * 86_400_000).toISOString() : null,
+    p_affiliation_expires: null,
   });
   if (error) {
     if (error.message.includes("seat_limit_reached")) return NextResponse.json({ error: "Your organisation has reached its seat limit." }, { status: 409 });

@@ -98,7 +98,7 @@ export function orgWelcomeEmail(args: { orgName: string; adminLink?: string | nu
     `Your ${orgName} environment is ready`,
     `${adminBlock}
      ${codeBlock}
-     <p style="margin:18px 0 0;font-size:13px;color:#475569;line-height:1.6;">Students register with their email + the code — there is no other way in, so nobody outside your class can enrol. Each student's data is isolated to your organisation, and their enrolment is valid for 100 days before they re-enter a current code.</p>`,
+     <p style="margin:18px 0 0;font-size:13px;color:#475569;line-height:1.6;">Students register with their email + the code — there is no other way in, so nobody outside your class can enrol. Each student's data is isolated to your organisation, and they register once, with no renewal.</p>`,
     brand,
   );
   const text = `Your ${orgName} environment is ready.

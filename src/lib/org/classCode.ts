@@ -12,8 +12,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const CODE_TTL_HOURS = 24;
 /** …and an org admin may generate one per 24 hours (super-admin exempt). */
 export const GENERATE_COOLDOWN_HOURS = 24;
-/** The affiliation a code grants lasts 100 days before renewal is required. */
-export const AFFILIATION_DAYS = 100;
 
 /**
  * 8 chars, no O/0/I/1/L — this code is read off a projector or a WhatsApp

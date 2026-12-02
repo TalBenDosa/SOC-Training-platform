@@ -3,7 +3,6 @@ import { asObject } from "@/lib/http/body";
 import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit/logAudit";
-import { AFFILIATION_DAYS } from "@/lib/org/classCode";
 
 /**
  * An EXISTING account redeems an access code → joins that environment and
@@ -19,7 +18,7 @@ import { AFFILIATION_DAYS } from "@/lib/org/classCode";
  *   - the seat cap holds — attach_member_if_seat_available raises
  *     seat_limit_reached atomically, and also flips profiles.org_id, so the
  *     context switch rides the same serialised operation;
- *   - students get the 100-day affiliation clock in the NEW environment.
+ *   - students join the NEW environment with no expiry (enrolment never lapses).
  *
  * One asymmetry is deliberate: if the caller is already org_admin/instructor
  * of the code's org, we only switch context — running attach with 'student'
@@ -90,11 +89,11 @@ export async function POST(req: Request) {
     if (error) { console.error("[join environment]", error.message); return NextResponse.json({ error: "Something went wrong on our side — please try again." }, { status: 500 }); }
   } else {
     // Join (or reactivate) as a student, seat-capped and atomic. The function
-    // also sets profiles.org_id and the 100-day affiliation expiry in the same
+    // also sets profiles.org_id in the same
     // transaction (0080), so neither can detach from the join.
     const { error } = await admin.rpc("attach_member_if_seat_available", {
       p_org: org.id, p_user: user.id, p_role: "student",
-      p_affiliation_expires: new Date(Date.now() + AFFILIATION_DAYS * 86_400_000).toISOString(),
+      p_affiliation_expires: null,   // enrolment never expires (0137)
     });
     if (error) {
       if ((error.message ?? "").includes("seat_limit_reached")) {

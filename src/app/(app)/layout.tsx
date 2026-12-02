@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/nav/Sidebar";
 import { MotionProvider } from "@/components/MotionProvider";
 import { EarnMoment } from "@/components/EarnMoment";
@@ -8,7 +7,6 @@ import { OrgContentNotice } from "@/components/system/OrgContentNotice";
 import { AccessDeniedNotice } from "@/components/system/AccessDeniedNotice";
 import { ReportProblem } from "@/components/feedback/ReportProblem";
 import { PlanAnnouncementModal } from "@/components/plans/PlanAnnouncementModal";
-import { affiliationExpired } from "@/lib/org/affiliationGate";
 import { AppBrandScope } from "@/lib/brand/BrandContext";
 import { getAppBrand } from "@/lib/brand/appBrand";
 import { featuresForOrg } from "@/lib/brand/server";
@@ -17,13 +15,6 @@ import { getValidatedAuth } from "@/lib/auth/validatedUser";
 import { decodeOrgClaim } from "@/lib/auth/orgClaim";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  // The 100-day rule (0028): an org student whose affiliation lapsed is
-  // diverted to /renew before ANY app page renders. Server-side, so it cannot
-  // be skipped by disabling JS; /renew itself lives in the (auth) group,
-  // outside this layout, so the diversion cannot loop.
-  if (await affiliationExpired()) {
-    redirect("/renew");
-  }
   // The environment's brand and plan, resolved HERE on the server so the first paint already
   // shows the right logo, colours and nav (no platform-logo flash before a white-label
   // environment's own, including right after an environment switch).

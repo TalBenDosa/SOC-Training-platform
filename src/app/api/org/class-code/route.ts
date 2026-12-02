@@ -3,7 +3,7 @@ import { dbFail } from "@/lib/http/dbFail";
 import { requireOrgAdmin } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit/logAudit";
-import { getActiveCode, generateCode, nextGenerateAt, CodeCooldownError, CODE_TTL_HOURS, AFFILIATION_DAYS, GENERATE_COOLDOWN_HOURS } from "@/lib/org/classCode";
+import { getActiveCode, generateCode, nextGenerateAt, CodeCooldownError, CODE_TTL_HOURS, GENERATE_COOLDOWN_HOURS } from "@/lib/org/classCode";
 
 /**
  * The org admin's affiliation code (קוד שיוך) — see 0028_org_codes.sql.
@@ -34,7 +34,6 @@ export async function GET() {
     active,
     next_generate_at: nextAt,
     code_ttl_hours: CODE_TTL_HOURS,
-    affiliation_days: AFFILIATION_DAYS,
   });
 }
 

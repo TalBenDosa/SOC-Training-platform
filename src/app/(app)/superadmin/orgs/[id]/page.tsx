@@ -410,7 +410,7 @@ export default function OrgDetailPage() {
               <p className="mb-4 text-[11px] text-slate-400">
                 This environment&apos;s own code — the only way a student joins it. The org admin
                 shares it with their class; students register with email + code. Valid 24 hours;
-                each enrolment lasts 100 days.
+                a student registers once and stays enrolled.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 {orgCode ? (
