@@ -62,10 +62,10 @@ export function VaultKeypad({ roomId, task, isCompleted, onComplete, onMistake, 
 
   return (
     <div className="space-y-5" onClickCapture={recordInteraction}>
-      <p className="rounded-xl border border-indigo-400/30 bg-bg-panel/80 px-4 py-3 text-sm leading-relaxed text-slate-200">{task.prompt}</p>
-
+      {/* Evidence first and open, then the question: flag prompts say "the log above", as the
+          classic task view shows it (learner report, Email Security: the log sat below). */}
       {fields.length > 0 && (
-        <details className="rounded-xl border border-border bg-[#050a12]/90">
+        <details open className="rounded-xl border border-border bg-[#050a12]/90">
           <summary className="cursor-pointer select-none px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-300">
             Case evidence · {prevLogEvent?.vendor ?? prevLogEvent?.source}
           </summary>
@@ -79,6 +79,8 @@ export function VaultKeypad({ roomId, task, isCompleted, onComplete, onMistake, 
           </div>
         </details>
       )}
+
+      <p className="rounded-xl border border-indigo-400/30 bg-bg-panel/80 px-4 py-3 text-sm leading-relaxed text-slate-200">{task.prompt}</p>
 
       <motion.form
         key={shake}

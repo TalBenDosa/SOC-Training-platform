@@ -562,7 +562,7 @@ When a WAF does detect a match, its action is genuinely inline and preventive. I
       // Analysis N" resolver, so the event must be pinned explicitly.
       event: wafOversizeBypassEvent,
       prompt:
-        "The AWS WAF event below ended in ALLOW, yet one managed rule DID match this request. Its action had been overridden, so it only recorded the match and the request went through. What is that rule's ID? Enter it exactly as it appears in the log.",
+        "The AWS WAF event above ended in ALLOW, yet one managed rule DID match this request. Its action had been overridden, so it only recorded the match and the request went through. What is that rule's ID? Enter it exactly as it appears in the log.",
       answer: "SizeRestrictions_BODY",
       hint: "Look through ruleGroupList for a rule group whose list of matching rules is not empty.",
       xp: 25,
