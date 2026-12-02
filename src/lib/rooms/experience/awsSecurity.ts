@@ -79,7 +79,7 @@ export const AWS_SECURITY: RoomExperience = {
       topic: "Logging calls · what each one stops · crypto-mining on stolen compute · defensive controls",
       tagline: "Something just went quiet",
       building: "control",
-      taskIds: ["aws-la-stoplogging", "aws-f1", "aws-r6", "aws-r8", "aws-q4"],
+      taskIds: ["aws-la-stoplogging", "aws-f1", "aws-r6", "aws-r-lambda", "aws-r8", "aws-q4"],
     },
     {
       id: "root",

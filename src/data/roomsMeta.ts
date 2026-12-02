@@ -3570,6 +3570,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "aws-r-lambda",
+        "type": "reading",
+        "xp": 0
+      },
+      {
         "id": "aws-r8",
         "type": "reading",
         "xp": 0
