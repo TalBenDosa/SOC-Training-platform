@@ -409,7 +409,7 @@ export function TaskReview({ task, record, earnedXp, maxXp, prevLogEvent }: Task
                   <li key={s.id} className="rounded-lg border border-border bg-bg-elevated p-3 space-y-1">
                     <p className="text-sm text-white">Step {i + 1}: {s.prompt}</p>
                     <p className={cn("text-xs font-semibold", r?.status === "passed" ? "text-neon-green" : "text-neon-amber")}>
-                      {r?.status === "passed" ? `Done, +${r.xp} XP` : r?.status === "worked" ? "Moved on with the worked answer" : "Not finished"}
+                      {r?.status === "passed" ? `Done, +${r.xp} XP` : r?.status === "worked" ? "Moved on with the worked answer" : r?.status === "skipped" ? "Skipped, can still be finished" : "Not finished"}
                     </p>
                     {r?.worked && <Explanation text={r.worked} />}
                   </li>

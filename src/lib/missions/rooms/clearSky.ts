@@ -156,7 +156,7 @@ export const CLEAR_SKY_M1: MissionTask = {
         reference: ["AuditLogs | where OperationName == \"Update conditional access policy\" | extend Actor = tostring(InitiatedBy.user.userPrincipalName) | distinct Actor"],
         mode: "values", keys: ["Actor"],
         traps: [
-          { ifQuery: "conditional access policy\"?\\s*\\)?\\s*(\\||$)|has\\s+\"conditional access\"|contains\\s+\"conditional", say: "Two different operations mention Conditional Access here. The ticket asks who UPDATED an existing policy, not who added a new one. Look at the exact `OperationName` values." },
+          { ifQuery: "add conditional access policy|(has|contains|has_cs|contains_cs|startswith|endswith)\\s+\"(?![^\"]*update)[^\"]*conditional",say: "Two different operations mention Conditional Access here. The ticket asks who UPDATED an existing policy, not who added a new one. Look at the exact `OperationName` values." },
           { ifRowsMoreThan: 1, say: "More than one account in your answer. Which of these operations is an update of an existing policy?" },
         ],
       },
@@ -173,7 +173,7 @@ export const CLEAR_SKY_M1: MissionTask = {
         reference: ["OfficeActivity | where Operation == \"New-InboxRule\" | distinct UserId"],
         mode: "values", keys: ["UserId"],
         traps: [
-          { ifQuery: "InboxRule\"?\\s*\\)?(?!.*New-)|has\\s+\"InboxRule\"|contains\\s+\"InboxRule\"", say: "`Set-InboxRule` changes a rule that already exists, and here it was an admin tidying a shared mailbox. The ticket asks for a NEW rule: that cmdlet is `New-InboxRule`." },
+          { ifQuery: "Set-InboxRule|(has|contains|has_cs|contains_cs|endswith)\\s+\"(?![^\"]*New-)[^\"]*InboxRule",say: "`Set-InboxRule` changes a rule that already exists, and here it was an admin tidying a shared mailbox. The ticket asks for a NEW rule: that cmdlet is `New-InboxRule`." },
           { ifRowsMoreThan: 1, say: "More than one mailbox. Only one of these operations creates a rule." },
         ],
       },
@@ -224,7 +224,7 @@ export const CLEAR_SKY_M2: MissionTask = {
         traps: [
           { ifQuery: "^(?![\\s\\S]*ResultType)", say: "Your query counts failed sign-ins too. A failed password from another country is someone trying, not someone travelling. Keep successes only." },
           { ifQuery: "^(?![\\s\\S]*(ago|between|datetime))", say: "No time window: you are counting every day in the table. The question is about the last 7 days." },
-          { ifQuery: "count\\(\\)\\s*(by|$)|count\\(Location\\)", say: "`count()` counts sign-ins, not countries. Ten sign-ins from one country is still one country: use `dcount(Location)`." },
+          { ifQuery: "(?<![a-z_])count\\(\\)\\s*(by|$)|(?<![a-z_])count\\(Location\\)",say: "`count()` counts sign-ins, not countries. Ten sign-ins from one country is still one country: use `dcount(Location)`." },
         ],
       },
       worked: "```\nSigninLogs\n| where TimeGenerated > ago(7d)\n| where ResultType == \"0\"\n| summarize Countries = dcount(Location), Where = make_set(Location) by UserPrincipalName\n| where Countries >= 3\n```\nWithout `ResultType == \"0\"` an account whose password was only GUESSED from abroad joins the list; without `ago(7d)` an old trip does.",
@@ -431,7 +431,7 @@ export const CLEAR_SKY_M5: MissionTask = {
         ],
         mode: "values", keys: ["IPAddress"],
         traps: [
-          { ifQuery: "^(?![\\s\\S]*(countif|Succe|== \"0\"|==\"0\"))", say: "198.51.100.10 is the shops' own NAT at the 08:00 shift change: many people mistype, then the same people get in a minute later. A spray almost never succeeds. Count the successes too." },
+          { ifQuery: "^(?![\\s\\S]*(countif|Succe|[=!]=\\s*\"0\"|=~\\s*\"0\"|in~?\\s*\\(\\s*\"0\"))",say: "198.51.100.10 is the shops' own NAT at the 08:00 shift change: many people mistype, then the same people get in a minute later. A spray almost never succeeds. Count the successes too." },
           { ifQuery: "^(?![\\s\\S]*bin\\()", say: "Without a time bin you count failures over the whole week. The rule must see them close together: `bin(TimeGenerated, 30m)`." },
           { ifRowsFewerThan: 2, say: "You are missing a slow spray: one source that stays under ten accounts per few minutes, but not per half hour. Check that your window is 30 minutes." },
         ],

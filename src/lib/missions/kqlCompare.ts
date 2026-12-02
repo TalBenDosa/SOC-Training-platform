@@ -91,7 +91,7 @@ const sameSet = (a: string[], b: string[]) => {
 
 export type Compare =
   | { pass: true }
-  | { pass: false; why: "no-match" | "row-count" | "column"; learnerRows: number; expectedRows: number; extras: string[] };
+  | { pass: false; why: "no-match" | "row-count" | "column"; learnerRows: number; expectedRows: number; extras: string[]; keysFound?: number; keysTotal?: number; overlap?: number };
 
 function okResult(r: KqlResult): r is Extract<KqlResult, { ok: true }> { return r.ok; }
 
@@ -118,7 +118,7 @@ export function compareResults(spec: KqlAnswerSpec, learner: { columns: KqlColum
       }
     }
     const learnerDistinct = best ? best.size : 0;
-    return { pass: false, why: "no-match", learnerRows: learnerDistinct, expectedRows: want.size, extras: best && best.overlap > 0 ? best.extras : [] };
+    return { pass: false, why: "no-match", learnerRows: learnerDistinct, expectedRows: want.size, extras: best && best.overlap > 0 ? best.extras : [], overlap: best?.overlap ?? 0 };
   }
 
   // rows: find, for every key column, the learner columns holding the same values.
@@ -131,7 +131,8 @@ export function compareResults(spec: KqlAnswerSpec, learner: { columns: KqlColum
     ? new Set(learner.rows.map(r => JSON.stringify(learner.columns.map(c => cellKey(r[c.name], tol))))).size !== new Set(ref.rows.map(r => JSON.stringify(keys.map(k => cellKey(r[k], tol))))).size
     : learner.rows.length !== ref.rows.length;
   if (candidates.some(c => c.length === 0)) {
-    return { pass: false, why: rowsDiffer ? "row-count" : "column", learnerRows: learner.rows.length, expectedRows: ref.rows.length, extras: [] };
+    return { pass: false, why: rowsDiffer ? "row-count" : "column", learnerRows: learner.rows.length, expectedRows: ref.rows.length, extras: [],
+      keysFound: candidates.filter(c => c.length > 0).length, keysTotal: keys.length };
   }
   const refTuples = ref.rows.map(r => JSON.stringify(keys.map(k => cellKey(r[k], tol))));
   // Try every assignment of candidate columns (bounded: candidates are almost always unique).
@@ -205,12 +206,23 @@ export function gradeKql(spec: KqlAnswerSpec, query: string, visible: MissionDat
     feedback.push("Your query returned no rows. Run it a line at a time and watch the row counts: the line that drops to 0 is the one to fix. `==` is exact and case-sensitive; `=~` and `has` are not.");
   } else if (spec.mode === "values") {
     const f = onVisible as Extract<Compare, { pass: false }>;
-    feedback.push(`Your result holds ${f.learnerRows} distinct value${f.learnerRows === 1 ? "" : "s"} where the answer has ${f.expectedRows}.`);
+    const s = (n: number) => (n === 1 ? "" : "s");
+    if (!f.overlap) {
+      // Nothing in any column of the result is part of the answer: usually the wrong column, not the wrong filter.
+      feedback.push(`None of the columns in your result holds what the question asks for (the answer is ${f.expectedRows} value${s(f.expectedRows)}). Check that you return the right column: \`project\` or \`distinct\` the field the question names.`);
+    } else if (f.learnerRows === f.expectedRows) {
+      feedback.push(`Your result holds ${f.learnerRows} value${s(f.learnerRows)}, as many as the answer, but not the same one${s(f.learnerRows)}.`);
+    } else {
+      feedback.push(`Your result holds ${f.learnerRows} distinct value${s(f.learnerRows)} where the answer has ${f.expectedRows}.`);
+    }
     if (f.extras.length) feedback.push(`These should not be in it: ${f.extras.join(", ")}. Look at what makes them different from the rest.`);
   } else {
     const f = onVisible as Extract<Compare, { pass: false }>;
     if (f.learnerRows !== f.expectedRows) feedback.push(`Your result has ${f.learnerRows} row${f.learnerRows === 1 ? "" : "s"}; the answer has ${f.expectedRows}.`);
-    else feedback.push("Same number of rows as the answer, but the values differ. Check the filter and what you count or group by.");
+    else if (f.why === "column" && f.keysTotal) {
+      // Right rows, but a value the question asks for is not a column of its own (or is computed differently).
+      feedback.push(`Same number of rows as the answer, and ${f.keysFound} of the ${f.keysTotal} values the question asks for are in your result. The missing one is not a column of its own: \`project\` or \`summarize ... by\` every value the question names (a count is a column too).`);
+    } else feedback.push("Same number of rows as the answer, but the values differ. Check the filter and what you count or group by.");
   }
   return { pass: false, feedback, learnerRows: mine.rows.length };
 }

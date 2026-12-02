@@ -162,7 +162,7 @@ const SHADOW: Cast = {
   ],
   chain: [
     ...CHAIN_BASE,
-    { at: "08:54:02", file: "whoami.exe", folder: "C:\\Windows\\System32\\whoami.exe", cmd: "\"C:\\Windows\\system32\\whoami.exe\" /all", parent: "powershell.exe", parentCmd: `powershell.exe -nop -w hidden -enc ${ENC}` },
+    { at: "08:53:47", file: "whoami.exe", folder: "C:\\Windows\\System32\\whoami.exe", cmd: "\"C:\\Windows\\system32\\whoami.exe\" /all", parent: "powershell.exe", parentCmd: `powershell.exe -nop -w hidden -enc ${ENC}` },
   ],
   c2: [{ ip: C2, port: 443 }, { ip: "198.51.100.212", port: 443 }],
   otherC2: [{ device: "SAH-HFX-WS07", at: "10:05:12" }],

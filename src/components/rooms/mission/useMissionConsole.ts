@@ -154,7 +154,7 @@ export function useMissionConsole(roomId: string, consoleId: string | undefined,
         status: s.status, owner: s.owner, ownerIsMe: s.owner === ME.name, severity: s.severity,
         classification: s.classification, closingComment: s.closingComment,
         comments: s.comments.filter(c => c.author === ME.name).map(c => c.text),
-        bookmarks: s.bookmarks.map(b => ({ name: b.name, notes: b.notes, columns: b.columns, rows: b.rows })),
+        bookmarks: s.bookmarks.map(b => ({ name: b.name, notes: b.notes, columns: b.columns, rows: b.rows, query: b.query })),
       };
     }
     return out;

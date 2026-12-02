@@ -202,6 +202,18 @@ function signins(c: Cast): Record<string, unknown>[] {
   // Slow spray: 12 accounts in 28 minutes, all inside one half-hour.
   STAFF.slice(14, 26).forEach((who, i) => bad(at(4, 2, 1 + Math.floor(i * 2.4), 30 + i), who, c.slowSpray, "VN", { ClientAppUsed: "Authenticated SMTP", UserAgent: "", AppDisplayName: "Office 365 Exchange Online", DeviceDetail: { deviceId: "", operatingSystem: "", browser: "", isCompliant: false } }));
 
+  // Decoy for the spray rule's time window: the morning after the password-change deadline, 11 warehouse
+  // staff type their old password once at the shared kiosk (one every ten minutes, 10:02-11:42), then reset
+  // it on their phones. Never 10 in half an hour, so a 30-minute (or 1-hour) rule stays quiet; a rule with no
+  // time bin, or a 2-hour or 1-day bin, fires on the kiosk.
+  STAFF.filter(s => !planted.has(s)).slice(15, 26).forEach((who, i) => {
+    bad(at(3, 10, 2 + i * 10, 15 + i), who, "198.51.100.18", "GB", { AppDisplayName: "Ashgrove Dispensing Portal", ClientAppUsed: "Browser" });
+    ok(at(3, 10, 9 + i * 10, 40 + i), who, `203.0.113.${110 + i}`, "GB", {
+      AppDisplayName: "Microsoft Office", DeviceDetail: { deviceId: deviceOf(who), operatingSystem: "iOS 18", browser: "Mobile Safari", isCompliant: true },
+      UserAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+    });
+  });
+
   return rows.sort((a, b) => String(a.TimeGenerated).localeCompare(String(b.TimeGenerated)));
 }
 

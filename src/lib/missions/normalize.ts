@@ -41,15 +41,20 @@ const UNITS: Record<string, number> = {
   kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3,
 };
 
-/** "1,400", "1.4 GB", "1400MB" -> number of base units (bytes when a unit is given). */
+/**
+ * "1,400", "1.4 GB", "1400MB" -> number of base units (bytes when a unit is given).
+ * A counted noun after the number is read as a plain count: "4 devices", "16 minutes",
+ * "12 failed attempts", "about 1.4 GB", "~1400". Text with no leading number is null.
+ */
 export function parseNumber(raw: string): number | null {
-  const m = /^\s*([+-]?[\d,]*\.?\d+)\s*([a-z]+)?\s*$/i.exec(raw.replace(/_/g, ""));
+  const s = raw.replace(/_/g, "").trim().replace(/^(?:about|approx(?:\.|imately)?|around|roughly|~|≈)\s*/i, "");
+  const m = /^([+-]?[\d,]*\.?\d+)\s*([a-z]+)?(?:\s+[a-z][a-z\s().-]*)?\.?$/i.exec(s);
   if (!m) return null;
   const n = Number(m[1].replace(/,/g, ""));
   if (!Number.isFinite(n)) return null;
   if (!m[2]) return n;
   const mult = UNITS[m[2].toLowerCase()];
-  return mult ? n * mult : null;
+  return mult ? n * mult : n;
 }
 
 /**
@@ -58,14 +63,34 @@ export function parseNumber(raw: string): number | null {
  * A value with a date is compared with dates; a bare time only with bare times.
  */
 export function parseUtc(raw: string): { kind: "time" | "datetime"; minutes: number } | null {
-  const s = raw.trim().replace(/\s*(utc|z|gmt)$/i, "").replace(/z$/i, "");
-  const dt = /^(\d{4})-(\d{2})-(\d{2})[ t](\d{1,2}):(\d{2})(?::(\d{2}))?$/i.exec(s);
-  if (dt) {
-    const ms = Date.UTC(+dt[1], +dt[2] - 1, +dt[3], +dt[4], +dt[5], +(dt[6] ?? 0));
-    return Number.isFinite(ms) ? { kind: "datetime", minutes: Math.floor(ms / 60000) } : null;
-  }
-  const t = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
-  if (t && +t[1] < 24 && +t[2] < 60) return { kind: "time", minutes: +t[1] * 60 + +t[2] };
+  const s = raw.trim().replace(/\s*(utc|z|gmt|\+00:?00)$/i, "").replace(/z$/i, "").replace(/\s+/g, " ");
+  // Time of day, optional seconds and fraction, optional AM/PM.
+  const TIME = String.raw`(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?: ?([ap])\.?m\.?)?`;
+  const toMin = (h: string, mi: string, ap?: string): number | null => {
+    let hh = +h; const mm = +mi;
+    if (mm > 59) return null;
+    if (ap) { if (hh < 1 || hh > 12) return null; hh = (hh % 12) + (ap.toLowerCase() === "p" ? 12 : 0); }
+    return hh < 24 ? hh * 60 + mm : null;
+  };
+  const at = (y: number, mo: number, d: number, min: number | null) => {
+    if (min === null || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const ms = Date.UTC(y, mo - 1, d, 0, min);
+    return Number.isFinite(ms) ? { kind: "datetime" as const, minutes: Math.floor(ms / 60000) } : null;
+  };
+  // 2026-04-14 08:52, 2026-04-14T08:52:31.123
+  let m = new RegExp(String.raw`^(\d{4})-(\d{2})-(\d{2})[ t]${TIME}$`, "i").exec(s);
+  if (m) return at(+m[1], +m[2], +m[3], toMin(m[4], m[5], m[7]));
+  // The results grid's own format (US): 11/8/2026, 11:41:07.000 PM
+  m = new RegExp(String.raw`^(\d{1,2})/(\d{1,2})/(\d{4}),? ${TIME}$`, "i").exec(s);
+  if (m) return at(+m[3], +m[1], +m[2], toMin(m[4], m[5], m[7]));
+  // 8 Nov 2026 23:41, Nov 8 2026 11:41 PM
+  const MON = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
+  m = new RegExp(String.raw`^(\d{1,2}) (${MON})[a-z]*,? (\d{4}),? ${TIME}$`, "i").exec(s);
+  if (m) return at(+m[3], MON.split("|").indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[1], toMin(m[4], m[5], m[7]));
+  m = new RegExp(String.raw`^(${MON})[a-z]* (\d{1,2}),? (\d{4}),? ${TIME}$`, "i").exec(s);
+  if (m) return at(+m[3], MON.split("|").indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2], toMin(m[4], m[5], m[7]));
+  m = new RegExp(String.raw`^${TIME}$`, "i").exec(s);
+  if (m) { const min = toMin(m[1], m[2], m[4]); return min === null ? null : { kind: "time", minutes: min }; }
   return null;
 }
 

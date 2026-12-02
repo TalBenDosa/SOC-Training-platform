@@ -200,8 +200,8 @@ export interface ConsoleSnapshot {
   classification?: string;
   closingComment?: string;
   comments: string[];
-  /** Bookmarks attached to this incident: the saved rows as text. */
-  bookmarks: { name: string; notes: string; columns: string[]; rows: Record<string, string>[] }[];
+  /** Bookmarks attached to this incident: the saved rows as text, and the query that produced them. */
+  bookmarks: { name: string; notes: string; columns: string[]; rows: Record<string, string>[]; query?: string }[];
 }
 
 /** A text check, as in a report slot: each needs ANY of its patterns (case-insensitive; `re:` for a regex). */

@@ -29,7 +29,8 @@ type Submit = (roomId: string, taskId: string, body: unknown) => Promise<{ corre
 
 interface Draft { query?: string; values?: Record<string, string>; picks?: string[]; source?: string; slots?: Record<string, string> }
 interface StepState {
-  status: "open" | "passed" | "worked";
+  /** open = not attempted to the end; worked = moved on after the worked answer; skipped = left for later. Only "passed" is final. */
+  status: "open" | "passed" | "worked" | "skipped";
   misses: number;
   hints: number;
   xp: number;
@@ -98,6 +99,9 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
   useEffect(() => { saveMissionState(roomId, task.id, states); }, [roomId, task.id, states]);
 
   const done = states.every(s => s.status !== "open");
+  const unfinished = states.filter(s => s.status === "worked" || s.status === "skipped").length;
+  // A finished mission with steps left behind can be reopened to finish them (they still count toward the room's pass mark).
+  const [reopened, setReopened] = useState(false);
   const totalXp = states.reduce((a, s) => a + s.xp, 0);
   const passCredit = task.steps.reduce((a, s, i) => a + (states[i].status === "passed" ? s.xp : 0), 0);
   const maxXp = task.steps.reduce((a, s) => a + s.xp, 0);
@@ -139,7 +143,8 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
       const next = states.map((s, i) => i !== active ? s : {
         ...s,
         status: res.correct ? "passed" as const : s.status,
-        misses: res.correct ? s.misses : s.misses + 1,
+        // The server counts misses from its own history (another device, a cleared browser); never show fewer than it does.
+        misses: Math.max(res.correct ? s.misses : s.misses + 1, typeof res.reveal.misses === "number" ? res.reveal.misses : 0),
         xp: res.correct ? Math.max(s.xp, res.xpEarned) : s.xp,
         feedback: fb,
         reveal: res.reveal,
@@ -155,7 +160,8 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
   }
 
   function moveOn() {
-    const next = states.map((s, i) => (i === active ? { ...s, status: "worked" as const } : s));
+    const leaving: StepState["status"] = st.misses >= WORKED_AFTER_MISSES ? "worked" : "skipped";
+    const next = states.map((s, i) => (i === active ? { ...s, status: leaving } : s));
     setStates(next);
     record(next);
     if (active < task.steps.length - 1) setActive(active + 1);
@@ -167,7 +173,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
 
   const artifacts = useMemo(() => new Map((task.artifacts ?? []).map(a => [a.id, a])), [task.artifacts]);
 
-  if (isCompleted) {
+  if (isCompleted && !reopened) {
     return (
       <div className="space-y-4">
         <h2 className="text-xl font-bold text-white">{task.heading}</h2>
@@ -175,13 +181,22 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
           <CheckCircle2 className="h-4 w-4" /> Mission completed
         </div>
         <p className="text-sm text-slate-400"><InlineMd text={task.objective} /></p>
-        <Button variant="primary" size="md" onClick={() => onComplete(0)}>Next Task <ChevronRight className="h-4 w-4" /></Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" size="md" onClick={() => onComplete(0)}>Next Task <ChevronRight className="h-4 w-4" /></Button>
+          {unfinished > 0 && (
+            <Button variant="secondary" size="md" onClick={() => { setReopened(true); const i = states.findIndex(s => s.status === "worked" || s.status === "skipped"); if (i >= 0) setActive(i); }}>
+              Finish the {unfinished} step{unfinished === 1 ? "" : "s"} you left
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
 
   const reveal = st.reveal ?? {};
   const workedOut = st.misses >= WORKED_AFTER_MISSES;
+  // Any step that is not passed can still be checked: moving on or skipping never locks a step for good.
+  const canCheck = st.status !== "passed";
   const fieldVerdicts = Array.isArray(reveal.fields) ? reveal.fields as { id: string; ok: boolean; say?: string }[] : undefined;
   const slotVerdicts = Array.isArray(reveal.slots) ? reveal.slots as { id: string; ok: boolean; missing: string[]; flagged: string[]; tooLong: boolean; words: number }[] : undefined;
   const pickVerdicts = Array.isArray(reveal.picks) ? reveal.picks as { value: string; ok: boolean; good: number; bad: number; inSample: boolean }[] : undefined;
@@ -206,7 +221,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
   const controls = (
           <>
             {/* Help ladder */}
-            {st.status === "open" && (
+            {canCheck && (
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setSt(s => ({ ...s, hints: Math.max(s.hints, 1) }))} disabled={st.hints >= 1}
@@ -229,7 +244,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
 
             {/* Feedback on the last check */}
             <div aria-live="polite" className="space-y-2">
-              {st.status === "open" && st.misses > 0 && (
+              {canCheck && st.misses > 0 && (
                 <div className="space-y-1 rounded-lg border border-neon-amber/40 bg-neon-amber/10 p-3 text-sm">
                   <p className="font-semibold text-neon-amber">
                     {workedOut
@@ -265,23 +280,25 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                   {typeof reveal.debrief === "string" && <p className="text-slate-200"><InlineMd text={reveal.debrief} /></p>}
                 </div>
               )}
-              {(st.status !== "open" || workedOut) && typeof reveal.worked === "string" && (
-                <details className="rounded-lg border border-border bg-bg-elevated/60 p-3 text-sm" open={st.status === "open"}>
+              {(st.status === "passed" || workedOut) && typeof reveal.worked === "string" && (
+                <details className="rounded-lg border border-border bg-bg-elevated/60 p-3 text-sm" open={canCheck}>
                   <summary className="cursor-pointer font-semibold text-slate-200">{st.status === "passed" ? "Compare with the worked answer" : "Worked answer"}</summary>
                   <div className="mt-2 text-slate-300"><Md text={reveal.worked} /></div>
-                  {st.status === "open" && typeof reveal.debrief === "string" && <p className="mt-2 text-slate-400"><InlineMd text={reveal.debrief} /></p>}
+                  {canCheck && typeof reveal.debrief === "string" && <p className="mt-2 text-slate-400"><InlineMd text={reveal.debrief} /></p>}
                 </details>
               )}
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {st.status === "open" && (
+              {canCheck && (
                 <Button variant="primary" size="md" disabled={!ready || busy} onClick={check}>
                   <Send className="h-4 w-4" /> {busy ? "Checking..." : "Check"}
                 </Button>
               )}
-              {st.status === "open" && workedOut && (
-                <Button variant="secondary" size="md" onClick={moveOn}>Move on without the XP <ChevronRight className="h-4 w-4" /></Button>
+              {st.status === "open" && (
+                workedOut
+                  ? <Button variant="secondary" size="md" onClick={moveOn}>Move on without the XP <ChevronRight className="h-4 w-4" /></Button>
+                  : <Button variant="ghost" size="md" onClick={moveOn} title="You can come back to this step at any time; it still counts when you pass it.">Skip for now <ChevronRight className="h-4 w-4" /></Button>
               )}
               {st.status !== "open" && active < task.steps.length - 1 && (
                 <Button variant="primary" size="md" onClick={() => { setActive(active + 1); setError(null); }}>Next step <ChevronRight className="h-4 w-4" /></Button>
@@ -310,10 +327,10 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                     i === active ? "border-cyber-400 bg-cyber-500/20 text-white" : "border-border text-slate-400 hover:text-slate-200",
                     !open && "cursor-not-allowed opacity-50")}>
                   {state === "passed" ? <CheckCircle2 className="h-3.5 w-3.5 text-neon-green" aria-hidden />
-                    : state === "worked" ? <BookOpenCheck className="h-3.5 w-3.5 text-neon-amber" aria-hidden />
+                    : state === "worked" || state === "skipped" ? <BookOpenCheck className="h-3.5 w-3.5 text-neon-amber" aria-hidden />
                     : open ? <CircleDot className="h-3.5 w-3.5" aria-hidden /> : <Lock className="h-3.5 w-3.5" aria-hidden />}
                   {i + 1}. {KIND_LABEL[s.kind]}
-                  <span className="sr-only">{state === "passed" ? " (done)" : state === "worked" ? " (worked answer used)" : open ? "" : " (locked)"}</span>
+                  <span className="sr-only">{state === "passed" ? " (done)" : state === "worked" ? " (worked answer used, can still be checked)" : state === "skipped" ? " (skipped, can still be checked)" : open ? "" : " (locked)"}</span>
                 </button>
               </li>
             );
@@ -354,7 +371,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                   : <p className="text-sm text-slate-400">Loading the case data...</p>
             )}
             {step.kind === "fields" && (
-              <FieldsBench fields={step.fields} values={st.draft.values ?? {}} onChange={v => setDraft({ values: v })} verdicts={fieldVerdicts} disabled={busy || st.status !== "open"} />
+              <FieldsBench fields={step.fields} values={st.draft.values ?? {}} onChange={v => setDraft({ values: v })} verdicts={fieldVerdicts} disabled={busy || !canCheck} />
             )}
             {step.kind === "fields" && dataset.data && (
               // The workspace stays open on form steps: facts come from queries, not from memory.
@@ -371,17 +388,17 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
               </p>
             )}
             {step.kind === "strings" && (
-              <StringsBench view={step.view} totals={step.totals} picks={st.draft.picks ?? []} onPicks={p => setDraft({ picks: p })} verdicts={pickVerdicts} disabled={busy || st.status !== "open"} />
+              <StringsBench view={step.view} totals={step.totals} picks={st.draft.picks ?? []} onPicks={p => setDraft({ picks: p })} verdicts={pickVerdicts} disabled={busy || !canCheck} />
             )}
             {step.kind === "rule" && (
               <RuleBench key={step.id} language={step.language} source={st.draft.source ?? ""} onSource={s => setDraft({ source: s })} samples={task.samples} events={task.events} hiddenCount={step.hiddenCount} disabled={busy} />
             )}
             {step.kind === "console" && (
               <ConsoleBench key={step.id} step={step} stepNo={active + 1} handle={consoleH} values={st.draft.values ?? {}} onValues={v => setDraft({ values: v })}
-                verdicts={fieldVerdicts} disabled={busy || st.status !== "open"} controls={controls} />
+                verdicts={fieldVerdicts} disabled={busy || !canCheck} controls={controls} />
             )}
             {step.kind === "report" && (
-              <ReportBench slots={step.slots} values={st.draft.slots ?? {}} onChange={v => setDraft({ slots: v })} verdicts={slotVerdicts} disabled={busy || st.status !== "open"} />
+              <ReportBench slots={step.slots} values={st.draft.slots ?? {}} onChange={v => setDraft({ slots: v })} verdicts={slotVerdicts} disabled={busy || !canCheck} />
             )}
 
             {controls}

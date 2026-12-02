@@ -61,7 +61,45 @@ function fieldCorrect(f: MissionField, raw: string): boolean {
     return f.accept.some(a => a.startsWith("re:") ? safeRe(a.slice(3)).test(raw.trim()) : looseText(a) === g);
   }
   const g = normalizeAs(f.format, raw);
-  return f.accept.some(a => normalizeAs(f.format as Exclude<MissionField["format"], "set">, a) === g);
+  return f.accept.some(a => {
+    const want = normalizeAs(f.format as Exclude<MissionField["format"], "set">, a);
+    if (want === g) return true;
+    // The same account or host written shorter or longer: d.okafor for d.okafor@corp.example,
+    // WS-0412.corp.example for WS-0412. The case's names are unique, so the short form is not ambiguous.
+    if (f.format === "account") return localPart(want) === localPart(g) && (!want.includes("@") || !g.includes("@"));
+    if (f.format === "host") return firstLabel(want) === firstLabel(g) && (!want.includes(".") || !g.includes("."));
+    return false;
+  });
+}
+
+const localPart = (v: string) => v.split("@")[0];
+const firstLabel = (v: string) => v.split(".")[0];
+
+/** The same comparison as the field itself, against one trap value (format-aware: a time is never read as an IP with a port). */
+function sameAsTrap(f: MissionField, trapValue: string, raw: string): boolean {
+  if (looseText(trapValue) === looseText(raw)) return true;
+  if (f.format === "text" || f.format === "choice") return false;
+  return fieldCorrect({ ...f, accept: [trapValue] } as MissionField, raw);
+}
+
+/**
+ * A typed value the grader cannot read (a time it cannot parse, a number with no number in it) is
+ * not a wrong answer: it is returned as an error before a check is counted, with the formats that work.
+ */
+function unreadableField(fields: MissionField[], values: Record<string, unknown>): string | null {
+  for (const f of fields) {
+    const raw = typeof values[f.id] === "string" ? (values[f.id] as string).trim() : "";
+    if (!raw) continue;
+    if (f.format === "utc" && !parseUtc(raw)) return `"${f.label}": can't read "${raw.slice(0, 40)}" as a time. Write it like 08:52, 2026-04-14 08:52 or copy it from the results grid. This was not counted as a check.`;
+    if ((f.format === "int" || f.format === "number") && parseNumber(raw) === null) return `"${f.label}": can't read "${raw.slice(0, 40)}" as a number. Write the number, for example 4 or 1.4 GB. This was not counted as a check.`;
+  }
+  return null;
+}
+
+function emptyFields(fields: MissionField[], values: Record<string, unknown>): string | null {
+  const empty = fields.filter(f => typeof values[f.id] !== "string" || !(values[f.id] as string).trim());
+  if (!empty.length) return null;
+  return `Fill in every field before checking. Still empty: ${empty.map(f => f.label).join(", ")}. This was not counted as a check.`;
 }
 
 function safeRe(p: string): RegExp {
@@ -94,7 +132,7 @@ function gradeFields(fields: MissionField[], values: Record<string, unknown>) {
   return fields.map(f => {
     const raw = typeof values[f.id] === "string" ? (values[f.id] as string).slice(0, 2000) : "";
     const ok = !!raw.trim() && fieldCorrect(f, raw);
-    const trap = ok ? undefined : f.traps?.find(t => looseText(t.value) === looseText(raw) || normalizeAs("ip", t.value) === normalizeAs("ip", raw));
+    const trap = ok ? undefined : f.traps?.find(t => sameAsTrap(f, t.value, raw));
     return { id: f.id, ok, say: ok ? undefined : (trap?.say ?? f.coach) };
   });
 }
@@ -113,7 +151,7 @@ function readSnapshot(raw: unknown): ConsoleSnapshot | null {
     bookmarks: list(r.bookmarks, 30).map(b => {
       const x = (b && typeof b === "object" ? b : {}) as Record<string, unknown>;
       return {
-        name: str(x.name, 200), notes: str(x.notes, 4000), columns: list(x.columns, 60).map(c => str(c, 200)),
+        name: str(x.name, 200), notes: str(x.notes, 4000), columns: list(x.columns, 60).map(c => str(c, 200)), query: str(x.query, 4000),
         rows: list(x.rows, 200).map(row => Object.fromEntries(Object.entries(row && typeof row === "object" ? row as Record<string, unknown> : {}).slice(0, 60).map(([k, v]) => [k.slice(0, 200), str(v, 2000)]))),
       };
     }),
@@ -154,7 +192,10 @@ function checkIncident(e: ConsoleExpect, snap: ConsoleSnapshot | null, number: s
     }
   }
   if (e.bookmark) {
-    const holds = (b: ConsoleSnapshot["bookmarks"][number], v: string) => b.rows.some(r => Object.values(r).some(x => looseText(x).includes(looseText(v))));
+    // A value counts when it is in the saved rows or in the query that selected them: a pivot grouped by
+    // account and result has no IP column, but its `where IPAddress == ...` is what makes it the IP's pivot.
+    const holds = (b: ConsoleSnapshot["bookmarks"][number], v: string) =>
+      b.rows.some(r => Object.values(r).some(x => looseText(x).includes(looseText(v)))) || (!!b.query && looseText(b.query).includes(looseText(v)));
     const ok = s.bookmarks.some(b => e.bookmark!.values.every(v => holds(b, v.value)));
     if (!ok) {
       out.push(s.bookmarks.length === 0
@@ -195,6 +236,10 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
       const values = answer.values && typeof answer.values === "object" ? answer.values as Record<string, unknown> : null;
       if (!values) return fail("values (object) is required.", 400);
       if (step.fields.every(f => typeof values[f.id] !== "string" || !(values[f.id] as string).trim())) return fail("Fill in at least one field.", 400);
+      const missing = emptyFields(step.fields, values);
+      if (missing) return fail(missing, 400);
+      const unreadable = unreadableField(step.fields, values);
+      if (unreadable) return fail(unreadable, 400);
       const per = gradeFields(step.fields, values);
       correct = per.every(p => p.ok);
       reveal.fields = per;
@@ -295,6 +340,12 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
       const typed = fields.some(f => typeof values[f.id] === "string" && (values[f.id] as string).trim());
       if (!typed && !step.expect?.length) return fail("Fill in at least one field.", 400);
       if (!typed && !Object.keys(snaps).length) return fail("Do the work in the console first.", 400);
+      if (typed) {
+        const missing = emptyFields(fields, values);
+        if (missing) return fail(missing, 400);
+      }
+      const unreadable = unreadableField(fields, values);
+      if (unreadable) return fail(unreadable, 400);
       const per = gradeFields(fields, values);
       const numberOf = (id: string) => id.replace(/^inc-/, "");
       const incidents = (step.expect ?? []).map(e => {
