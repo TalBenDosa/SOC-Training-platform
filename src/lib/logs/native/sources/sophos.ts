@@ -32,6 +32,7 @@ import {
   TACTICS, techniqueName, tacticOf, fixPath, baseOf, effectiveAction, imageName,
   isPrivate, isSystemUser, isoFrac, isServer,
 } from "./_edr_mde_sophos_common";
+import { foreignDetectionName } from "./_cs-s1-common";
 
 // ── Schema ──────────────────────────────────────────────────────────────────
 const REMEDY = ["type", "result", "suspendResult", "descriptor", "processPath", "sophosPid"];
@@ -288,7 +289,7 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     attributes: { address: meta.ip, external: false, id: ctx.hex(`${ctx.companyId}:${meta.ip}:ipent`, 64), type: "ipv4" } });
   if (user) entities.push({ id: ctx.hex(seed("ent:user"), 64), type: "user", category: "impacted",
     attributes: { id: ctx.hex(`${ctx.companyId}:${user.toLowerCase()}:userent`, 64), sub_type: "logged_in_user", username: user } });
-  const detectionName = isNative(ev) && d.name ? d.name : beh.name;
+  const detectionName = isNative(ev) && d.name && !foreignDetectionName(d.name) ? d.name : beh.name;
   const rawData: Record<string, unknown> = {
     meta_eid: endpointId,
     meta_licence: "XDR",
@@ -380,7 +381,8 @@ function siemEvent(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: string
   const pe = /\.(exe|dll|scr|sys|com)$/i.test(filePath ?? "");
   // Threat label: authored name for Sophos-authored events; a Sophos-style label otherwise
   // (another vendor's detection name is not something Sophos would print).
-  const threat = isNative(ev) && d.name ? d.name
+  // A Microsoft-format name ("Trojan:Win32/Wacatac.B!ml") is never printed by Sophos.
+  const threat = isNative(ev) && d.name && !foreignDetectionName(d.name) ? d.name
     : filePath ? (pe ? "ML/PE-A" : "Mal/Generic-S")
     : behaviouralName(f, ctx, seed("rule")).name;
   const pua = /^pua/i.test(threat);

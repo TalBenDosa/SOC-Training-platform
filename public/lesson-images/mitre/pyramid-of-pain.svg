@@ -44,10 +44,10 @@
   <text class="ui s" x="740" y="150" style="fill:#4ade80">New tool = real effort to build/buy.</text>
   <text class="ui s" x="740" y="196" style="fill:#fcd34d">Artifacts (mutex, path, user-agent):</text>
   <text class="ui s" x="740" y="214" style="fill:#fcd34d">annoying to change.</text>
-  <text class="ui s" x="740" y="248" style="fill:#fdba74">New domain: cheap, minutes.</text>
-  <text class="ui s" x="740" y="298" style="fill:#fca5a5">New IP: trivial, seconds.</text>
+  <text class="ui s" x="740" y="248" style="fill:#fdba74">New domain: simple, register + DNS.</text>
+  <text class="ui s" x="740" y="298" style="fill:#fca5a5">New IP: easy, minutes.</text>
   <text class="ui s" x="740" y="350" style="fill:#fca5a5">Recompile → new hash: instant.</text>
 
-  <text class="ui s" x="30" y="404">Blocking a hash or IP inconveniences the attacker for seconds — they swap it and continue (this is why IOC blocklists age out fast).</text>
+  <text class="ui s" x="30" y="404">Blocking a hash or IP inconveniences the attacker only briefly: they swap it and continue (this is why IOC blocklists age out fast).</text>
   <text class="ui s" x="30" y="424" style="fill:#86efac">Detecting a TTP — the WAY they operate (e.g. 'Office spawns PowerShell') — forces them to change their whole tradecraft. That is durable detection.</text>
 </svg>

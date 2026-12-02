@@ -45,6 +45,7 @@ import { isNonHumanAccount, isRehomeablePerson } from "@/lib/sim/nonHuman";
 import { companyNetbios as companyNetbiosOf, makeCtx } from "@/lib/logs/native/ctx";
 import { testNetIp } from "@/lib/logs/native/sources/remote-access-shared";
 import { edrFacts, stashThread } from "@/lib/logs/native/sources/edr-normalize";
+import { withVendorThreatName } from "@/lib/logs/native/threatNames";
 import { threadIdentityContext } from "@/lib/logs/native/sources/_identity-common";
 import { threadEndpointStory } from "@/lib/logs/native/sources/_proc-identity";
 import { rogueAdminAccountScenarioEvents }     from "@/lib/sim/scenario-packs/rogueAdminAccount.events";
@@ -1648,7 +1649,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     s = {
       ...s,
       events: s.events.map(e =>
-        e.source === "edr" && e.vendor && e.vendor !== companyEdr ? { ...e, vendor: companyEdr } : e
+        e.source === "edr" && e.vendor && e.vendor !== companyEdr ? withVendorThreatName({ ...e, vendor: companyEdr }) : e
       ),
     };
   }
@@ -2126,10 +2127,12 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // One person, one job (QA 2026-11-12): a story's title chip for a company person is the title that person
   // has everywhere else in the company's feed, never the job the story was authored with.
   const titles = canonicalTitles(companyPool, assets);
-  const placed = { ...s, events: titles.size ? threaded.map(e => {
+  // Every endpoint row the company sees speaks its own product: a Defender-format name on a Falcon row outs the story.
+  const spoken = threaded.map(e => withVendorThreatName(e));
+  const placed = { ...s, events: titles.size ? spoken.map(e => {
     const t = e.user_email ? titles.get(e.user_email.toLowerCase()) : undefined;
     return t && e.user_title && e.user_title !== t ? { ...e, user_title: t } : e;
-  }) : threaded };
+  }) : spoken };
   // Last: this render's attacker infrastructure (variation.ts), so the same storyline never shows the same addresses twice.
   // Its own stream: the swap never shifts the draws a Team session makes after this story.
   const vrnd = vary.seed !== undefined ? streamOf(`${vary.seed}:${companyId ?? ""}`, `vary:${s.id}`)

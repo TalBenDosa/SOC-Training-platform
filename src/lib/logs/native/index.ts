@@ -11,6 +11,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import type { NativeLog, NativeSource, SourceId, UseCase } from "./types";
 import { makeCtx } from "./ctx";
 import { edrFacts, syncRawPids, threadOf, withThread } from "./sources/edr-normalize";
+import { withVendorThreatName } from "./threatNames";
 import { procPid, threadEndpointStory, hostKey } from "./sources/_proc-identity";
 import { threadIdentityContext } from "./sources/_identity-common";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
@@ -302,7 +303,8 @@ function applyStackLabels(ev: TelemetryEvent, companyId: string, stack?: Stack):
   if (cat === "edr" && id === "sysmon") next.source = "sysmon";
   // Proofpoint is a mail gateway, not part of Office 365 - the row's source badge says so.
   if (cat === "email_security") next.source = (id === "proofpoint" ? "email_gateway" : base.source === "email_gateway" ? "o365" : base.source) as TelemetryEvent["source"];
-  return next;
+  // A Defender-format malware name never appears under another EDR's label (threatNames.ts).
+  return cat === "edr" ? withVendorThreatName(next) as StackedEvent : next;
 }
 
 /**

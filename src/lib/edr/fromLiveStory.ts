@@ -689,7 +689,10 @@ export function buildInvestigationFromStory(
   for (const e of [...procEvents].sort((a, b) => tsMs(a.ts) - tsMs(b.ts))) {
     seedProcess(e);
     const p = e.process!;
-    if (p.parent_pid != null && p.parent_pid !== 0 && !procByPid.has(p.parent_pid)) {
+    // userinit.exe starts explorer.exe at logon and exits: a console shows explorer with a parent
+    // that no longer runs, never a live userinit row above it.
+    const exitedParent = /^userinit\.exe$/i.test(p.parent_name ?? "");
+    if (p.parent_pid != null && p.parent_pid !== 0 && !procByPid.has(p.parent_pid) && !exitedParent) {
       // A parent we never saw a create event for — add a benign stub so the tree
       // connects (real consoles show the ancestor even without its own row). It
       // started before the telemetry window, so its start time is unknown ("-").

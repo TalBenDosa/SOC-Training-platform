@@ -6757,7 +6757,7 @@ export function lolBinsScenarioEvents() {
       source: "edr", vendor: "Microsoft Defender for Endpoint",
       event_type: "av_detection", severity: "medium",
       hostname: victimHost, user_email: victimEmail,
-      description: "Microsoft Defender Antivirus detected Trojan:Win32/Wacatac.B!ml in update.exe; the file was not remediated.",
+      description: "Microsoft Defender for Endpoint detected Trojan:Win32/Wacatac.B!ml in update.exe; the file was not remediated.",
       raw: {
         "event.action": "DefenderDetection",
         "file.path": "C:\\Users\\s.patel\\Downloads\\update.exe",

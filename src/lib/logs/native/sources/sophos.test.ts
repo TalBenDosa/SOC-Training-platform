@@ -110,6 +110,14 @@ describe("sophos - corpus conversion", () => {
     }
   });
 
+  it("never prints another vendor's Microsoft-format detection name", () => {
+    for (const { c, log } of converted) {
+      if (!log) continue;
+      const hit = deepStrings(log.record).find(s => /\b(Trojan|Backdoor|HackTool|Ransom|TrojanDownloader|Behavior):[A-Za-z0-9]+\//.test(s));
+      expect(hit, `${c.ev.id} ${log.kind}`).toBeUndefined();
+    }
+  });
+
   it("is deterministic and keeps one endpoint_id per host", () => {
     const ids = new Map<string, Set<string>>();
     for (const c of events) {
