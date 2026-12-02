@@ -1434,6 +1434,9 @@ export function ransomwareScenarioEvents() {
       severity: "critical", mitre: "T1003.001",
       description: "rundll32.exe on WS-FIN-1193 used comsvcs.dll to dump lsass.exe memory to mem.dmp.",
     }),
+    // The dump file itself (Falcon DmpFileWritten): the file the alert names is on the host before the alert.
+    falconFile("evt_04_lsass_dump_written", T(90 * MIN + 3_000), zero, "C:\\Windows\\Temp\\mem.dmp", undefined, 58_720_256, dumpP, "DmpFileWritten",
+      { severity: "high", mitre: "T1003.001", description: "rundll32.exe on WS-FIN-1193 wrote mem.dmp, 56 MB, to C:\\Windows\\Temp." }),
     falconAlert("evt_04a_lsass_alert", T(90 * MIN + 5_000), zero, dumpP, {
       severity: "critical", mitre: "T1003.001", detect: "CredentialAccessLsassMemoryRead", tactic: "Credential Access", tacticId: "TA0006",
       technique: "OS Credential Dumping: LSASS Memory", techId: "T1003", sub: "T1003.001", file: { path: "C:\\Windows\\Temp\\mem.dmp" },

@@ -27,7 +27,7 @@ import { companyFeedPool } from "@/app/(app)/dashboard/feedPool";
 import { enrichEvent, injectAdvancedFidelityNoise, type LiveEvent } from "@/app/(app)/dashboard/liveEventEnrich";
 import { benignTimes, siemMirror, WARMUP_ROWS } from "@/app/(app)/dashboard/feedEngine";
 import { NoiseDeck } from "@/app/(app)/dashboard/noiseDeck";
-import { RELEASE_LAG_MS, isDue, newStoryClock, noiseQuota, noiseTimes, phaseSize, placePhase, type StoryClock } from "@/app/(app)/dashboard/storyFeed";
+import { PHASE_WINDOW_MS, RELEASE_LAG_MS, isDue, newStoryClock, noiseQuota, noiseTimes, phaseSize, placePhase, type StoryClock } from "@/app/(app)/dashboard/storyFeed";
 import { isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { applyStack, fitsStack } from "@/lib/logs/native";
@@ -53,10 +53,35 @@ export const NOISE_INTERVAL_MS: Record<SoloDifficulty, number> = { easy: 90_000,
 /** The training is 30 minutes of streamed time; the timeline runs a little past it. */
 export const HORIZON_MS = SESSION_LIMIT_MS + 60_000;
 /** The Learning-Moment debrief of an uncaught attack: this long after its last row reached the feed. */
-export const MISS_DEBRIEF_GRACE_MS = 540_000;
+/**
+ * Tal, 2026-12-02: every training carries TWO attacks, and passing takes reporting both. The second is dealt
+ * when the first is reported or, when it was missed, once its debrief is shown, so the debrief comes soon after
+ * the first attack's last row (2.5 minutes, was 9: with 9 the second attack often never arrived).
+ */
+export const MISS_DEBRIEF_GRACE_MS = 150_000;
 /** A story's first phase is armed 2-3 minutes after it is dealt (the first story: after the shift starts). */
 export const firstPhaseDelay = (rnd: () => number) => 120_000 + Math.floor(rnd() * 60_000);
-const phaseGap = (rnd: () => number) => 120_000 + Math.floor(rnd() * 120_000);
+/**
+ * How long one attack runs in the feed, from its first phase to its last, so that two fit in 30 minutes with
+ * time left to investigate and report the second (Tal, 2026-12-02). Was open-ended (2-4 minutes between
+ * phases), which stretched a long story to 27 minutes.
+ */
+export const STORY_SPAN_MS: Record<SoloDifficulty, number> = { easy: 420_000, medium: 480_000, hard: 540_000 };
+/** Rows a phase releases on average (storyFeed phaseSize: 2-3, bursts more): to count the phases still to come. */
+const ROWS_PER_PHASE = 2.5;
+/** A phase grown to fit the span stays readable: at most this many story rows at once (a real burst of its own aside). */
+const SPAN_PHASE_ROWS = 12;
+/**
+ * The gap before a story's next phase: what is left of its span shared by the phases still to come, jittered,
+ * never under 30 s (a real stage takes time) nor over 3 minutes.
+ */
+const phaseGap = (rnd: () => number, leftMs: number, rowsLeft: number, lastSize: number) => {
+  const phases = Math.max(1, Math.ceil(rowsLeft / ROWS_PER_PHASE));
+  const even = leftMs / phases;
+  // After a big phase the feed breathes longer (6 s a row), so two big phases never land in the same minute.
+  const floor = Math.max(30_000, lastSize * 6_000);
+  return Math.round(Math.max(floor, Math.min(Math.max(180_000, floor), even * (0.8 + rnd() * 0.4))));
+};
 
 export interface PlannedStory {
   /** Catalog id (or "org:<company>" for a college-authored company). Never sent to the browser. */
@@ -138,6 +163,8 @@ interface StoryState {
   done: boolean;
   /** The company's EDR has alerted on this attack (an authored alert or its first malicious step). */
   edrAlerted: boolean;
+  /** Rows of the phase released last (the next gap grows with it). */
+  lastSize: number;
 }
 
 /**
@@ -216,7 +243,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
 
     const states: StoryState[] = stories.map((story, idx) => ({
       idx, story, rnd: streamOf(plan.stories[idx].seed, "phases"), clock: newStoryClock(), cursor: 0, queue: [],
-      next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false, edrAlerted: false,
+      next: plan.stories[idx].startAt, noiseSince: 0, lastPhaseAt: null, done: false, edrAlerted: false, lastSize: 0,
     }));
     /** The story injecting at `t`: the newest one dealt by then (an older one stops when the next is dealt). */
     const activeAt = (t: number): StoryState | null => {
@@ -283,8 +310,14 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
       const now = SHIFT_T0 + clock;
       if (s.queue.length === 0) {
         if (s.cursor >= evs.length) { s.done = true; continue; }
-        const size = phaseSize(evs, s.cursor, s.rnd);
+        // A long story (a brute-force run, a 50-row chain) releases bigger phases so it still fits its span: no
+        // more phases than its time left allows (a phase plays over up to PHASE_WINDOW_MS, then a short gap).
+        const left = evs.length - s.cursor;
+        const spanLeft = plan.stories[s.idx].startAt + STORY_SPAN_MS[plan.difficulty] - clock;
+        const phasesLeft = Math.max(1, Math.floor(spanLeft / (PHASE_WINDOW_MS + 30_000)));
+        const size = Math.min(left, Math.max(phaseSize(evs, s.cursor, s.rnd), Math.min(SPAN_PHASE_ROWS, Math.ceil(left / phasesLeft))));
         const cursor = s.cursor;
+        s.lastSize = size;
         s.queue = placePhase(s.clock, evs.slice(cursor, cursor + size), now, s.rnd, { live: true }).rows
           .map((e, i) => ({ e: { ...e, id: `${evs[cursor + i].id}_${clock}_${i}` }, idx: cursor + i }));
         s.cursor = cursor + size;
@@ -347,7 +380,8 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
         mk.doneAt = clock;
         mk.debriefAt = clock + MISS_DEBRIEF_GRACE_MS;
       } else {
-        s.next = clock + (s.queue.length > 0 ? nextDueIn() : phaseGap(s.rnd));
+        const spanLeft = plan.stories[s.idx].startAt + STORY_SPAN_MS[plan.difficulty] - clock;
+        s.next = clock + (s.queue.length > 0 ? nextDueIn() : phaseGap(s.rnd, spanLeft, evs.length - s.cursor, s.lastSize));
       }
     }
     return { plan, rows, marks, stories };
