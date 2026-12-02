@@ -393,9 +393,21 @@ describe("technical integrity gate", { timeout: 600_000 }, () => {
     const p = new Set<string>();
     const fp = (e: TelemetryEvent) => JSON.stringify([e.source, e.event_type, e.hostname, e.user_email, e.src_ip, e.dst_ip, e.description,
       e.process?.cmdline, e.file?.path, e.network?.url]);
+    // A loop of the same attempt (one account guessed from one address, csaf0..9 in
+    // cloud-aws-console-guess-admin) is how a single-account brute force really logs: rows
+    // identical but for the time, seconds apart. A row counts as part of such a burst when a
+    // different authored row with the same content came at most BURST_GAP_S before it; the same
+    // content again later in the story (another step) is still a repeat.
+    const BURST_GAP_S = 60;
     for (const r of stories()) {
-      const seen = new Map<string, string>();
-      for (const e of r.events) { const k = fp(e); if (seen.has(k)) p.add(`${label(r.company, r.stack)} story:${r.story.id}: ${authoredOf(e).id} repeats ${seen.get(k)}`); else seen.set(k, authoredOf(e).id); }
+      const seen = new Map<string, { id: string; ts: number }>();
+      for (const e of r.events) {
+        const k = fp(e), id = authoredOf(e).id, ts = Date.parse(e.ts);
+        const prev = seen.get(k);
+        const burst = prev && prev.id !== id && ts - prev.ts >= 0 && ts - prev.ts <= BURST_GAP_S * 1000;
+        if (prev && !burst) p.add(`${label(r.company, r.stack)} story:${r.story.id}: ${id} repeats ${prev.id}`);
+        seen.set(k, { id: prev && !burst ? prev.id : id, ts });
+      }
     }
     for (const t of teams()) {
       // A repeat is the SAME authored log rendered twice (keyed on its origin id) — a burst of
