@@ -9,27 +9,54 @@ import { useId, type ReactNode } from "react";
 
 export type IsoSceneKind =
   | "rack" | "desk" | "shield" | "core" | "mail" | "cloud" | "key" | "lens"
-  | "nodes" | "db" | "web" | "globe" | "factory" | "laptop";
+  | "nodes" | "db" | "web" | "globe" | "factory" | "laptop"
+  | "phone" | "terminal" | "vault" | "radar" | "usb" | "virus" | "playbook"
+  | "wifi" | "containers" | "chart" | "target" | "badge";
 
-/** Picks the scene whose subject matches the text (category, topic, title). First match wins. */
-export function isoSceneFor(text: string): IsoSceneKind {
-  const t = text.toLowerCase();
-  const rules: [RegExp, IsoSceneKind][] = [
-    [/\b(ai|llm|prompt|agent|agentic|model|rag|machine learning)\b/, "core"],
-    [/phish|e-?mail|\bmail|\bbec\b|smtp|spf|dkim|dmarc/, "mail"],
-    [/cloud|aws|azure|gcp|\bs3\b|kubernetes|container|saas|m365|microsoft 365/, "cloud"],
-    [/identity|active directory|kerberos|ldap|ntlm|\biam\b|entra|okta|password|\bmfa\b|access|credential|privilege/, "key"],
-    [/forensic|memory|disk|artifact|timeline|evidence/, "lens"],
-    [/\bot\b|\bics\b|scada|\bplc\b|industrial/, "factory"],
-    [/\bdata\b|dlp|insider|exfil|database|\bsql\b|privacy/, "db"],
-    [/\bweb\b|application|appsec|owasp|\bxss\b|injection|\bapi\b|http/, "web"],
-    [/endpoint|windows|linux|\bedr\b|malware|process|sysmon|ransomware|macos|registry/, "laptop"],
-    [/intel|\bioc\b|mitre|att&ck|actor|hunt|osint|dark web/, "globe"],
-    [/network|firewall|\bdns\b|\btcp|packet|protocol|\bosi\b|vpn|proxy|zeek|\bids\b|traffic/, "nodes"],
-    [/siem|\blog|splunk|sentinel|kql|\bspl\b|alert|triage|soc operations|queue/, "desk"],
-    [/incident|response|detection|vulnerab|\bcve\b|attack|threat/, "shield"],
-  ];
-  for (const [re, k] of rules) if (re.test(t)) return k;
+/** Every scene, in gallery order. */
+export const ISO_SCENE_KINDS: IsoSceneKind[] = [
+  "rack", "desk", "shield", "core", "mail", "cloud", "key", "lens", "nodes", "db", "web", "globe",
+  "factory", "laptop", "phone", "terminal", "vault", "radar", "usb", "virus", "playbook", "wifi",
+  "containers", "chart", "target", "badge",
+];
+
+const SCENE_RULES: [RegExp, IsoSceneKind][] = [
+  [/\b(ai|llm|prompt|agent|agentic|model|rag|machine learning)\b/, "core"],
+  [/mobile|android|\bios\b|iphone|smish|\bsms\b|\bmdm\b/, "phone"],
+  [/social engineer|awareness|pretext|vishing|tailgat|badge|physical security/, "badge"],
+  [/phish|e-?mail|\bmail|\bbec\b|smtp|spf|dkim|dmarc/, "mail"],
+  [/kubernetes|\bk8s\b|docker|container|\bpod\b/, "containers"],
+  [/cloud|aws|azure|gcp|\bs3\b|saas|m365|microsoft 365/, "cloud"],
+  [/crypt|hash|certificate|\bpki\b|\btls\b|\bssl\b|cipher|secret/, "vault"],
+  [/identity|active directory|kerberos|ldap|ntlm|\biam\b|entra|okta|password|\bmfa\b|access|credential|privilege/, "key"],
+  [/red team|pentest|penetration|purple team|\bctf\b|offensive|exploit|kill chain/, "target"],
+  [/hunt|beacon|anomal|baseline|ueba|behavio/, "radar"],
+  [/forensic|memory|disk|artifact|timeline|evidence/, "lens"],
+  [/\bot\b|\bics\b|scada|\bplc\b|industrial/, "factory"],
+  [/usb|removable|insider|exfil/, "usb"],
+  [/\bdata\b|dlp|database|\bsql\b|privacy/, "db"],
+  [/\bweb\b|application|appsec|owasp|\bxss\b|injection|\bapi\b|http/, "web"],
+  [/malware|ransomware|trojan|\bworm|virus|payload|dropper|loader/, "virus"],
+  [/powershell|bash|command|script|\bcli\b|python|regex|lolbin|living off|shell/, "terminal"],
+  [/wireless|wi-?fi|\biot\b|router|bluetooth/, "wifi"],
+  [/endpoint|windows|linux|\bedr\b|process|sysmon|macos|registry/, "laptop"],
+  [/intel|\bioc\b|mitre|att&ck|actor|osint|dark web|campaign/, "globe"],
+  [/network|firewall|\bdns\b|\btcp|packet|protocol|\bosi\b|vpn|proxy|zeek|\bids\b|traffic/, "nodes"],
+  [/metric|\bkpi|dashboard|statistic|manager|\bsla\b|reporting/, "chart"],
+  [/playbook|runbook|incident response|procedure|policy|compliance|\bgrc\b|nist|framework|handover|documentation/, "playbook"],
+  [/siem|\blog|splunk|sentinel|kql|\bspl\b|alert|triage|soc operations|queue/, "desk"],
+  [/incident|response|detection|vulnerab|\bcve\b|attack|threat/, "shield"],
+];
+
+/**
+ * Picks the scene whose subject matches the texts, tried in order (most specific first, e.g. the
+ * title before the category), so cards that share a category still get scenes of their own.
+ */
+export function isoSceneFor(...texts: string[]): IsoSceneKind {
+  for (const text of texts) {
+    const t = text.toLowerCase();
+    for (const [re, k] of SCENE_RULES) if (re.test(t)) return k;
+  }
   return "rack";
 }
 
@@ -37,6 +64,9 @@ export function isoSceneFor(text: string): IsoSceneKind {
 const P = (bx: number, by: number, u: number, v: number, z = 0): [number, number] =>
   [bx + (u - v) * 0.866, by + (u + v) * 0.5 - z];
 const pts = (...p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+/** Transform onto an upright plane facing lower-left: local x runs along the right axis, local y straight down. */
+const face = (x: number, y: number) => `matrix(0.866 0.5 0 1 ${x.toFixed(1)} ${y.toFixed(1)})`;
+const MONO = "JetBrains Mono, ui-monospace, monospace";
 
 /** A box standing on (bx, by): half-length a along the right axis, b along the left axis, height h, lifted by z. */
 function Box({ bx, by, a, b, h, z = 0, top, left = "#263247", right = "#182235", edge = ".2" }: { bx: number; by: number; a: number; b: number; h: number; z?: number; top: string; left?: string; right?: string; edge?: string }) {
@@ -300,6 +330,267 @@ export function IsoScene({ kind, accent, className }: { kind: IsoSceneKind; acce
         </g>
       );
     },
+
+    phone: () => (
+      <g>
+        <ellipse cx="0" cy="10" rx="34" ry="19" fill="#000" opacity=".4" />
+        <Cyl cx={0} cy={8} r={28} h={8} ring={a} />
+        <polygon points="-20,0 20,0 28,-130 -28,-130" fill={url("beam")} />
+        <g className="iso-hover">
+          <Box bx={0} by={-6} a={22} b={3} h={96} z={6} top="#334155" left="#1E293B" right="#131C2F" />
+          <g transform={face(-19.1, -110)}>
+            <rect x="0" y="0" width="38" height="84" rx="3" fill="#070B14" />
+            <rect x="0" y="0" width="38" height="84" rx="3" fill={a} opacity=".05" />
+            <rect x="14" y="3" width="10" height="2.5" rx="1" fill="#334155" />
+            <rect x="4" y="12" width="24" height="10" rx="3" fill="#334155" />
+            <rect x="10" y="27" width="24" height="14" rx="3" fill={a} opacity=".75" />
+            <path d="M14 32 L30 32 M14 36 L24 36" stroke="#070B14" strokeWidth="1.6" strokeLinecap="round" />
+            <rect x="4" y="46" width="22" height="10" rx="3" fill="#334155" />
+            <path d="M8 51 L22 51" stroke="#FF3860" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          <circle className="iso-led" cx="22" cy="-108" r="7" fill="#FF3860" />
+          <text x="22" y="-105" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff" fontFamily="Inter, sans-serif">!</text>
+        </g>
+      </g>
+    ),
+    terminal: () => (
+      <g>
+        <ellipse cx="18" cy="30" rx="46" ry="22" fill="#000" opacity=".35" />
+        <Box bx={18} by={28} a={34} b={14} h={4} top="#263247" />
+        {[-7, 0, 7].map(v => <polyline key={v} points={pts(P(18, 28, -30, v, 4), P(18, 28, 30, v, 4))} fill="none" stroke="#000" strokeOpacity=".4" />)}
+        <ellipse cx="-14" cy="-6" rx="56" ry="20" fill="#000" opacity=".25" />
+        <g className="iso-hover">
+          <g transform={face(-72, -132)}>
+            <rect x="4" y="-3" width="120" height="64" rx="3" fill="#000" opacity=".35" />
+            <rect x="0" y="0" width="120" height="64" rx="3" fill="#070B14" stroke={a} strokeOpacity=".55" />
+            <rect x="0" y="0" width="120" height="10" rx="3" fill="#1E293B" />
+            <circle cx="6" cy="5" r="1.8" fill="#FF3860" /><circle cx="12" cy="5" r="1.8" fill="#FFB020" /><circle cx="18" cy="5" r="1.8" fill="#00FF9D" />
+            <text x="6" y="22" fontSize="8" fill={a} fontFamily={MONO}>$ whoami /priv</text>
+            <text x="6" y="33" fontSize="8" fill="#94A3B8" fontFamily={MONO}>{"> Get-Process | sort"}</text>
+            <text x="6" y="44" fontSize="8" fill="#FF3860" fontFamily={MONO}>{"! encoded -enc JAB"}</text>
+            <text x="6" y="56" fontSize="8" fill={a} fontFamily={MONO}>$</text>
+            <rect className="iso-led" x="14" y="50" width="5" height="7" fill={a} />
+          </g>
+        </g>
+      </g>
+    ),
+    vault: () => (
+      <g>
+        <ellipse cx="0" cy="10" rx="52" ry="28" fill="#000" opacity=".4" />
+        <Box bx={0} by={6} a={32} b={32} h={70} top={boxTop} left="#2C3A52" right="#1A2436" />
+        <g transform={face(-27.7, -13)}>
+          <rect x="-29" y="-31" width="58" height="62" rx="2" fill="none" stroke="#000" strokeOpacity=".4" />
+          <circle cx="0" cy="0" r="15" fill="#1E293B" stroke="#94A3B8" strokeWidth="3" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map(d => <path key={d} d="M0 -11 L0 -8" stroke={a} strokeWidth="1.5" transform={`rotate(${d})`} />)}
+          <circle cx="0" cy="0" r="4" fill={a} />
+          <rect x="18" y="-3" width="7" height="6" rx="1.5" fill="#94A3B8" />
+          <circle className="iso-led" cx="22" cy="-24" r="2" fill={a} />
+        </g>
+        <g className="iso-hover">
+          <polygon points="0,-132 17,-122 17,-102 0,-92 -17,-102 -17,-122" fill="#334155" stroke={a} strokeWidth="1.5" />
+          <text x="0" y="-108" textAnchor="middle" fontSize="11" fontWeight="700" fill={a} fontFamily={MONO}>#</text>
+          <path d="M0 -90 L0 -72" stroke={a} strokeOpacity=".5" strokeDasharray="2 3" />
+        </g>
+      </g>
+    ),
+    radar: () => (
+      <g>
+        <ellipse cx="0" cy="0" rx="84" ry="48.5" fill="none" stroke={a} strokeOpacity=".3" />
+        <ellipse cx="0" cy="0" rx="56" ry="32.3" fill="none" stroke={a} strokeOpacity=".3" />
+        <ellipse cx="0" cy="0" rx="28" ry="16.2" fill="none" stroke={a} strokeOpacity=".3" />
+        <path d="M-84 0 L84 0 M0 -48.5 L0 48.5" stroke={a} strokeOpacity=".15" />
+        <g transform="matrix(1 0 0 0.577 0 0)">
+          <g className="iso-sweep">
+            <path d="M0 0 L84 0 A84 84 0 0 0 59.4 -59.4 Z" fill={a} opacity=".22" />
+          </g>
+        </g>
+        <Cyl cx={46} cy={-26} r={10} h={8} />
+        <rect x="44" y="-92" width="4" height="62" fill="#334155" />
+        <g className="iso-hover">
+          <ellipse cx="46" cy="-100" rx="28" ry="11" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" transform="rotate(-28 46 -100)" />
+          <ellipse cx="46" cy="-100" rx="16" ry="6" fill="none" stroke={a} strokeOpacity=".6" transform="rotate(-28 46 -100)" />
+          <path d="M46 -100 L30 -122" stroke="#94A3B8" strokeWidth="2" />
+          <circle className="iso-led" cx="30" cy="-122" r="3" fill={a} />
+        </g>
+        <ellipse className="iso-led" cx="-34" cy="14" rx="4" ry="2.4" fill="#FF3860" />
+        <ellipse className="iso-led2" cx="22" cy="24" rx="3.4" ry="2" fill="#FF3860" />
+        <ellipse cx="-12" cy="-22" rx="3" ry="1.8" fill={a} />
+      </g>
+    ),
+    usb: () => (
+      <g>
+        <ellipse cx="0" cy="14" rx="40" ry="22" fill="#000" opacity=".4" />
+        <Box bx={0} by={10} a={30} b={20} h={14} top={boxTop} />
+        <polygon points={pts(P(0, 10, -7, -3.5, 14), P(0, 10, 7, -3.5, 14), P(0, 10, 7, 3.5, 14), P(0, 10, -7, 3.5, 14))} fill="#070B14" />
+        <circle className="iso-led2" cx={P(0, 10, 20, 20, 7)[0]} cy={P(0, 10, 20, 20, 7)[1]} r="2" fill="#00FF9D" />
+        <ellipse cx="72" cy="20" rx="16" ry="9" fill="#000" opacity=".35" />
+        <Box bx={72} by={16} a={10} b={8} h={14} top="#334155" />
+        <path className="iso-flow" d="M26 10 C 40 16, 52 16, 62 12" fill="none" stroke="#FF3860" strokeWidth="1.5" />
+        <g className="iso-hover">
+          <Box bx={0} by={10} a={6} b={3} h={14} z={28} top="#CBD5E1" left="#94A3B8" right="#64748B" />
+          <Box bx={0} by={10} a={9} b={4.5} h={56} z={42} top={boxTop} left="#2C3A52" right="#1A2436" />
+          <polygon points={pts(P(0, 10, -9, 4.5, 70), P(0, 10, 9, 4.5, 70), P(0, 10, 9, 4.5, 76), P(0, 10, -9, 4.5, 76))} fill={a} opacity=".8" />
+          <circle className="iso-led" cx={P(0, 10, 0, 4.5, 88)[0]} cy={P(0, 10, 0, 4.5, 88)[1]} r="2" fill={a} />
+        </g>
+      </g>
+    ),
+    virus: () => (
+      <g>
+        <ellipse cx="0" cy="8" rx="32" ry="18" fill="#000" opacity=".4" />
+        <Cyl cx={0} cy={6} r={26} h={12} ring={a} />
+        <polygon points="-18,-6 18,-6 28,-120 -28,-120" fill={url("beam")} />
+        {([[-72, 14, 7], [70, 22, 6]] as [number, number, number][]).map(([x, y, r], i) => (
+          <g key={x} className={i ? "iso-led2" : "iso-led"}>
+            {[0, 60, 120, 180, 240, 300].map(d => <path key={d} d={`M${x} ${y - 2 * r - 6} L${x} ${y - 2 * r - 10}`} stroke={a} strokeWidth="1.5" transform={`rotate(${d} ${x} ${y - r - 6})`} />)}
+            <circle cx={x} cy={y - r - 6} r={r} fill={a} opacity=".7" />
+          </g>
+        ))}
+        <g className="iso-hover">
+          {Array.from({ length: 12 }, (_, k) => k * 30).map(d => (
+            <g key={d} transform={`rotate(${d} 0 -95)`}>
+              <path d="M0 -123 L0 -135" stroke={a} strokeWidth="2.5" />
+              <circle cx="0" cy="-137" r="3.6" fill={a} />
+            </g>
+          ))}
+          <circle cx="0" cy="-95" r="29" fill={url("sphere")} />
+          <circle cx="10" cy="-86" r="5" fill="#000" opacity=".25" />
+          <circle cx="-12" cy="-80" r="3.5" fill="#000" opacity=".25" />
+          <circle cx="14" cy="-106" r="3" fill="#000" opacity=".25" />
+          <circle cx="-9" cy="-105" r="7" fill="#FFF" opacity=".3" />
+        </g>
+      </g>
+    ),
+    playbook: () => (
+      <g>
+        <ellipse cx="0" cy="22" rx="52" ry="20" fill="#000" opacity=".4" />
+        <g className="iso-hover">
+          <g transform={face(-42, -124)}>
+            <rect x="4" y="-2" width="92" height="110" rx="5" fill="#131C2F" />
+            <rect x="0" y="0" width="92" height="110" rx="5" fill="#1E293B" stroke="#FFF" strokeOpacity=".12" />
+            <rect x="6" y="10" width="80" height="94" rx="2" fill="#0B1222" />
+            <rect x="30" y="-6" width="32" height="12" rx="3" fill="#94A3B8" />
+            {[0, 1, 2, 3, 4].map(i => {
+              const y = 26 + i * 17;
+              const done = i < 3;
+              return (
+                <g key={i}>
+                  <rect x="12" y={y - 6} width="10" height="10" rx="2" fill={done ? a : "none"} fillOpacity={done ? ".2" : "0"} stroke={i === 3 ? "#FF3860" : a} strokeWidth="1.5" />
+                  {done && <path d={`M14 ${y - 1} L16.5 ${y + 1.5} L20.5 ${y - 3.5}`} fill="none" stroke={a} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />}
+                  <path d={`M28 ${y - 1} L${i === 3 ? 70 : 78 - i * 6} ${y - 1}`} stroke={i === 3 ? "#FF3860" : "#F1F5F9"} strokeOpacity={i === 3 ? ".8" : ".35"} strokeWidth="3" strokeLinecap="round" />
+                </g>
+              );
+            })}
+            <circle className="iso-led" cx="78" cy="77" r="2.4" fill="#FF3860" />
+          </g>
+        </g>
+      </g>
+    ),
+    wifi: () => (
+      <g>
+        <ellipse cx="-80" cy="12" rx="10" ry="6" fill="#000" opacity=".35" />
+        <Box bx={-80} by={8} a={5} b={2} h={22} top="#334155" />
+        <ellipse cx="78" cy="18" rx="12" ry="7" fill="#000" opacity=".35" />
+        <Cyl cx={78} cy={16} r={8} h={12} ring={a} />
+        <path className="iso-flow" d="M-34 8 C -50 6, -62 2, -74 -4" fill="none" stroke={a} strokeWidth="1.5" />
+        <path className="iso-flow" d="M34 12 C 48 12, 60 8, 70 4" fill="none" stroke={a} strokeWidth="1.5" />
+        <ellipse cx="0" cy="14" rx="44" ry="24" fill="#000" opacity=".4" />
+        <Box bx={0} by={10} a={34} b={20} h={12} top={boxTop} />
+        {[-22, -12, -2, 8].map((u, i) => { const p = P(0, 10, u, 20, 6); return <circle key={u} className={i % 2 ? "iso-led2" : "iso-led"} cx={p[0]} cy={p[1]} r="1.8" fill={i === 3 ? "#00FF9D" : a} />; })}
+        <path d="M-8.7 -21 L-12 -76 M32.9 3 L36 -52" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+        <g className="iso-hover">
+          {[14, 26, 38].map((r, i) => (
+            <path key={r} d={`M${12 - r * 0.8} ${-86 - r * 0.15} A${r} ${r} 0 0 1 ${12 + r * 0.8} ${-86 - r * 0.15}`} fill="none" stroke={a} strokeOpacity={0.9 - i * 0.25} strokeWidth="3" strokeLinecap="round" />
+          ))}
+          <circle cx="12" cy="-82" r="3.5" fill={a} />
+        </g>
+      </g>
+    ),
+    containers: () => {
+      const cells: [number, number, number][] = [
+        [-1, -1, 0], [0, -1, 0], [1, -1, 0], [-1, 0, 0], [0, 0, 0], [1, 0, 0], [-1, 1, 0], [0, 1, 0],
+        [0, -1, 1], [-1, 0, 1], [0, 0, 1], [-1, -1, 1], [0, 0, 2],
+      ];
+      const order = [...cells].sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]) || p[2] - q[2]);
+      return (
+        <g>
+          <ellipse cx="0" cy="10" rx="70" ry="38" fill="#000" opacity=".35" />
+          {order.map(([i, j, l]) => {
+            const [x, y] = P(0, 4, i * 26, j * 26);
+            const z = l * 24;
+            return (
+              <g key={`${i}${j}${l}`}>
+                <Box bx={x} by={y} a={11} b={11} h={22} z={z} top={boxTop} />
+                {l > 0 && <polygon points={pts(P(x, y, -11, -11, z + 22), P(x, y, 11, -11, z + 22), P(x, y, 11, 11, z + 22), P(x, y, -11, 11, z + 22))} fill={a} opacity={l === 2 ? ".55" : ".22"} />}
+                <circle className={(i + j + l) % 2 ? "iso-led2" : "iso-led"} cx={P(x, y, 0, 11, z + 11)[0]} cy={P(x, y, 0, 11, z + 11)[1]} r="1.6" fill={l === 2 ? "#FFF" : a} />
+              </g>
+            );
+          })}
+        </g>
+      );
+    },
+    chart: () => {
+      const bars: [number, number][] = [[-42, 26], [-14, 46], [14, 36], [42, 72]];
+      const tops = bars.map(([u, h]) => P(0, 0, u, 0, h + 16));
+      return (
+        <g>
+          <ellipse cx="0" cy="8" rx="64" ry="32" fill="#000" opacity=".4" />
+          <Box bx={0} by={4} a={58} b={18} h={4} top="#263247" />
+          {bars.map(([u, h], i) => (
+            <g key={u}>
+              <Box bx={P(0, 4, u, 0)[0]} by={P(0, 4, u, 0)[1]} a={9} b={9} h={h} z={4} top={boxTop} />
+              {i === 3 && <polygon points={pts(P(0, 4, u - 9, -9, h + 4), P(0, 4, u + 9, -9, h + 4), P(0, 4, u + 9, 9, h + 4), P(0, 4, u - 9, 9, h + 4))} fill={a} opacity=".7" />}
+            </g>
+          ))}
+          <g className="iso-hover">
+            <polyline points={pts(...tops)} fill="none" stroke={a} strokeWidth="2" strokeLinejoin="round" />
+            {tops.map(([x, y], i) => <circle key={i} className={i === 3 ? "iso-led" : ""} cx={x} cy={y} r={i === 3 ? 3.5 : 2.5} fill={a} />)}
+            <path d={`M${tops[3][0]} ${tops[3][1] - 10} l0 -20 m-7 7 l7 -7 l7 7`} fill="none" stroke={a} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>
+      );
+    },
+    target: () => (
+      <g>
+        <ellipse cx="-2" cy="20" rx="52" ry="22" fill="#000" opacity=".4" />
+        <path d="M-24 -40 L-36 22 M12 -18 L22 32 M2 -78 L40 8" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+        <g transform={face(-2.5, -72)}>
+          <circle cx="0" cy="0" r="46" fill="#131C2F" />
+        </g>
+        <g transform={face(-6, -70)}>
+          <circle cx="0" cy="0" r="46" fill="#1E293B" stroke="#FFF" strokeOpacity=".15" />
+          <circle cx="0" cy="0" r="35" fill={a} opacity=".45" />
+          <circle cx="0" cy="0" r="25" fill="#1E293B" />
+          <circle cx="0" cy="0" r="15" fill={a} opacity=".85" />
+          <circle cx="0" cy="0" r="5" fill="#F1F5F9" />
+        </g>
+        <g className="iso-hover">
+          <path d="M-6 -70 L-58 -44" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
+          <path d="M-50 -48 L-62 -56 M-50 -48 L-60 -38 M-56 -45 L-68 -53 M-56 -45 L-66 -35" stroke="#FF3860" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      </g>
+    ),
+    badge: () => (
+      <g>
+        <ellipse cx="-4" cy="14" rx="40" ry="20" fill="#000" opacity=".35" />
+        <ellipse cx="54" cy="20" rx="20" ry="11" fill="#000" opacity=".4" />
+        <Cyl cx={54} cy={18} r={14} h={34} />
+        <circle className="iso-led" cx="54" cy="-16" r="3.5" fill={a} />
+        <g className="iso-hover">
+          <path d="M-4 -101 L-26 -152 M-4 -101 L18 -152" stroke={a} strokeOpacity=".6" strokeWidth="2.5" />
+          <g transform={face(-30, -112)}>
+            <rect x="3" y="-2" width="60" height="82" rx="6" fill="#131C2F" />
+            <rect x="0" y="0" width="60" height="82" rx="6" fill="#1E293B" stroke={a} strokeOpacity=".6" />
+            <rect x="24" y="-6" width="12" height="9" rx="2" fill="#94A3B8" />
+            <rect x="0" y="8" width="60" height="12" fill={a} opacity=".7" />
+            <rect x="8" y="27" width="20" height="24" rx="2" fill="#334155" />
+            <circle cx="18" cy="35" r="5" fill="#64748B" />
+            <path d="M11 49 C11 42 25 42 25 49" fill="#64748B" />
+            <path d="M33 31 L53 31 M33 39 L49 39 M33 47 L45 47" stroke="#F1F5F9" strokeOpacity=".4" strokeWidth="3" strokeLinecap="round" />
+            {[8, 11, 13, 17, 19, 22, 26, 28, 31, 35, 37, 40, 44, 46, 50].map(x => <rect key={x} x={x} y="60" width="1.6" height="12" fill="#CBD5E1" opacity=".6" />)}
+          </g>
+        </g>
+      </g>
+    ),
   };
 
   return (

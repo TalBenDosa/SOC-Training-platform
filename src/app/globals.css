@@ -207,4 +207,6 @@ select option:checked { background-color: rgb(var(--cyber-700)); color: #fff; }
 @keyframes iso-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes iso-blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 @keyframes iso-dash { to { stroke-dashoffset: -24; } }
-@media (prefers-reduced-motion: reduce) { .iso-hover, .iso-led, .iso-led2, .iso-flow { animation: none; } }
+.iso-sweep { transform-box: view-box; transform-origin: 0 0; animation: iso-spin 5s linear infinite; }
+@keyframes iso-spin { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .iso-hover, .iso-led, .iso-led2, .iso-flow, .iso-sweep { animation: none; } }

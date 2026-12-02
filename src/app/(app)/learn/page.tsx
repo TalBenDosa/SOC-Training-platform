@@ -291,7 +291,7 @@ function LessonCard({ lesson, onClick, onIntent, assigned }: { lesson: CardItem;
     >
       {/* cover: an isometric scene of the lesson's subject, lit in its difficulty colour */}
       <span aria-hidden className="-mx-5 -mt-5 mb-1 flex h-36 items-center justify-center border-b border-border bg-bg/40">
-        <IsoScene kind={isoSceneFor(`${lesson.topic} ${lesson.title}`)} accent={LESSON_ACCENT[lesson.difficulty] ?? LESSON_ACCENT.intermediate} className="h-full w-full max-w-[240px]" />
+        <IsoScene kind={isoSceneFor(lesson.title, lesson.topic)} accent={LESSON_ACCENT[lesson.difficulty] ?? LESSON_ACCENT.intermediate} className="h-full w-full max-w-[240px]" />
       </span>
 
       {/* title + badge */}
