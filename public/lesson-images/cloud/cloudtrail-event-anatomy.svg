@@ -34,7 +34,7 @@
   <text class="mono" x="52" y="220"><tspan class="dim">},</tspan></text>
   <text class="mono" x="52" y="242"><tspan class="key">"sourceIPAddress"</tspan><tspan class="dim">: </tspan><tspan class="str">"198.51.100.23"</tspan><tspan class="dim">,</tspan></text>
   <text class="mono" x="52" y="264"><tspan class="key">"userAgent"</tspan><tspan class="dim">: </tspan><tspan class="str">"aws-cli/2.13.0"</tspan><tspan class="dim">,</tspan></text>
-  <text class="mono" x="52" y="286"><tspan class="key">"errorCode"</tspan><tspan class="dim">: </tspan><tspan class="str">null</tspan></text>
+  <text class="mono" x="52" y="286"><tspan class="dim">(no "errorCode" field on a successful call)</tspan></text>
 
   <!-- leaders -->
   <line class="lead" x1="200" y1="112" x2="500" y2="112"/>
@@ -58,7 +58,7 @@
 
   <text class="ui note" x="504" y="256">userAgent — the tool that made the call (CLI, SDK, console). A sudden CLI call from an identity that always used the console is a shift worth noting.</text>
 
-  <text class="ui note" x="504" y="276">errorCode — null means the call succeeded. A denied StopLogging (AccessDenied) is a very different, lower-urgency story than a successful one.</text>
+  <text class="ui note" x="504" y="276">No errorCode field means the call succeeded. A denied StopLogging (errorCode AccessDenied) is a very different, lower-urgency story than a successful one.</text>
 
   <!-- requestParameters block -->
   <rect class="panel" x="24" y="310" width="892" height="80" rx="6"/>
