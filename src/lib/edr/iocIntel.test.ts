@@ -203,7 +203,7 @@ describe("fallbacks without a truth table", () => {
     expect(hashIntel(sha, { event: { ...ev, expected_verdict: "tp" } as TelemetryEvent }).verdict).toBe("malicious");
   });
 
-  it("Check-Hash button recognises the vendor hash fields (incl. Falcon SHA256String)", () => {
+  it("Check-Hash button recognizes the vendor hash fields (incl. Falcon SHA256String)", () => {
     const h = "e".repeat(64);
     for (const k of ["file.hash.sha256", "crowdstrike.SHA256HashData", "crowdstrike.SHA256String", "SHA256", "Hashes"]) expect(isSha256Field(k, h)).toBe(true);
   });
@@ -269,7 +269,7 @@ describe("what a value IS decides its reputation (PRO-101, PRO-102, PRO-103)", (
     expect(i.usageType).toMatch(/Data Center|Hosting/);
   });
 
-  it("github.com carries its real registration; PsExec is signed and labelled RemoteAdmin by some engines; msiexec is a Windows file", () => {
+  it("github.com carries its real registration; PsExec is signed and labeled RemoteAdmin by some engines; msiexec is a Windows file", () => {
     const g = domainIntel("github.com");
     expect(g.registrar).toBe("MarkMonitor Inc.");
     expect(g.creationDate).toBe("2007-10-09");

@@ -175,7 +175,7 @@ function buildClaudeComplianceKeyHarvest(): TelemetryEvent[] {
     // Baseline: the SIEM collector's own key polling the Activity Feed from the office egress.
     claudeActivity({ id: "aicak0", ts: "2026-09-24T02:10:00.412Z", org, type: "compliance_api_accessed", apiKeyId: collectorKey,
       ip: RS_OFFICE_IP, geo: RS_OFFICE_GEO, userAgent: "python-httpx/0.27.2", isBaseline: true, expectedVerdict: "fp",
-      fpExplanation: "The SIEM collector's own Compliance Access Key, polling the Activity Feed every minute from the office egress - the organisation's only API key until tonight.",
+      fpExplanation: "The SIEM collector's own Compliance Access Key, polling the Activity Feed every minute from the office egress - the organization's only API key until tonight.",
       description: "A Compliance API call by the SIEM collector's key from the RocketStack office egress address, part of its once-a-minute Activity Feed poll." }),
 
     // Push fatigue: two rejected pushes, then one approved.

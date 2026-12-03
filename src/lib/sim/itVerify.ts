@@ -292,7 +292,7 @@ export function itVerifyAnswer(ev: TelemetryEvent, ...args: [verdict?: string, o
     // authored result without a message: say it plainly for this event
     return ev.it_verify_result === "confirmed"
       ? { result: "confirmed", message: `IT confirms ${subjectOf(ev).what}${forWhom(ev)} was requested and approved.` }
-      : { result: "unverified", message: `IT has no ticket, change or approval for ${subjectOf(ev).what}${forWhom(ev)}, and nobody in IT recognises it.` };
+      : { result: "unverified", message: `IT has no ticket, change or approval for ${subjectOf(ev).what}${forWhom(ev)}, and nobody in IT recognizes it.` };
   }
 
   if (tool) {
@@ -320,7 +320,7 @@ export function itVerifyAnswer(ev: TelemetryEvent, ...args: [verdict?: string, o
     if (kind === "forward") return { result: "unverified", message: `No change request or HR approval covers ${what}${forWhom(ev)}. IT did not set it up.` };
     if (kind === "consent") return { result: "unverified", message: `IT has no request to approve or register this app, and it is not on the list of approved applications.` };
     if (kind === "vault") return { result: "unverified", message: `There is no approved change or maintenance window covering ${what}${forWhom(ev)}, and no ticket is attached to it.` };
-    return { result: "unverified", message: `IT searched the change and request queues: there is no ticket, change or approval for ${what}${forWhom(ev)}, and nobody in IT recognises it.` };
+    return { result: "unverified", message: `IT searched the change and request queues: there is no ticket, change or approval for ${what}${forWhom(ev)}, and nobody in IT recognizes it.` };
   }
   if (kind === "password" && /changed (?:their|her|his) own|changed password|self-service/i.test(ev.description ?? "")) {
     return { result: "confirmed", message: `A self-service password change${forWhom(ev)}: the user reset it through the password portal. Nothing for IT to follow up.` };

@@ -78,7 +78,7 @@ describe("buildReportBreakdown (#16)", () => {
     expect(b.improvements.some(l => l.startsWith("Write up the full chain"))).toBe(true);
   });
 
-  it("the thresholds quoted in the advice match the scoring maths", () => {
+  it("the thresholds quoted in the advice match the scoring math", () => {
     const at = (n: number) => run({ verdictReason: words(n, "r") }).scored.reportRubric.reasoning;
     expect(at(REASONING_FULL_WORDS)).toBe(20);
     expect(at(REASONING_FULL_WORDS - 1)).toBe(12);

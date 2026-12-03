@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   if ("error" in gate) return gate.error;
   const { user } = gate;
   const orgId = user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
 

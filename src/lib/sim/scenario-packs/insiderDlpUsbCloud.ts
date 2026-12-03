@@ -597,14 +597,14 @@ export function buildInsiderDlpUsbCloudScenario(
       kind: "single",
       options: [
         { value: "audit_only_still_theft", label: "The policies matched correctly but are set to log and notify, not block, 'allowed' means 'not prevented', not 'approved', and the data still left" },
-        { value: "allowed_means_authorized", label: "Allowed means the platform authorized the transfers as legitimate business activity, so the matches can be closed as expected behaviour" },
+        { value: "allowed_means_authorized", label: "Allowed means the platform authorized the transfers as legitimate business activity, so the matches can be closed as expected behavior" },
         { value: "policy_broken", label: "The DLP policies are misconfigured or disabled, a working policy would have blocked, so these events are noise from a broken control and should be ignored" },
         { value: "false_positives", label: "Three matches on the same user in one afternoon is a classifier tuning problem; the EU IBAN detections are false positives that inflate the incident" },
       ],
       answer: "audit_only_still_theft",
       xp: 50,
       explanation:
-        "RuleMode is Enforce and the configured Actions are Audit and NotifyUser on every match, the policies are switched on and matched real labeled data (2,214 / 1,663 / 1,980 IBAN instances at 85% confidence), which rules out 'disabled' (c) and 'false positive' (d). But there is no BlockAccess or RestrictAccess anywhere in the Actions, so the enforced behaviour IS logging, not blocking. That is why the copy to D: and the Dropbox POSTs completed: the control observed the activity and permitted it by design. The trap is (b), reading 'allowed' as 'authorized'. In audit-mode DLP, 'allowed' is the default outcome for everything, benign and malicious alike; it carries no verdict at all. The correct reading is that these three matches are high-quality evidence of data leaving, and the absence of a block is a gap in the control, not exoneration of the user.",
+        "RuleMode is Enforce and the configured Actions are Audit and NotifyUser on every match, the policies are switched on and matched real labeled data (2,214 / 1,663 / 1,980 IBAN instances at 85% confidence), which rules out 'disabled' (c) and 'false positive' (d). But there is no BlockAccess or RestrictAccess anywhere in the Actions, so the enforced behavior IS logging, not blocking. That is why the copy to D: and the Dropbox POSTs completed: the control observed the activity and permitted it by design. The trap is (b), reading 'allowed' as 'authorized'. In audit-mode DLP, 'allowed' is the default outcome for everything, benign and malicious alike; it carries no verdict at all. The correct reading is that these three matches are high-quality evidence of data leaving, and the absence of a block is a gap in the control, not exoneration of the user.",
     },
     {
       id: "q3",
@@ -656,7 +656,7 @@ At 13:46 a Kingston DataTraveler USB stick, serial KINGSTON-DT-6F2A9C41, volume 
 
 Not one control on this path said no. Sentinel finally correlates the departure, the above-baseline access, the USB copy and the personal-cloud upload into a single incident at 14:25. For contrast, the same afternoon a Data Engineer, Hannah Reyes, moved an even larger 1.4 GB, but to a sanctioned corporate tenant, under change ticket CHG-2026-0814, in role, with no departure flag. Same shape, opposite verdict. The lesson is that in an audit-only DLP estate 'allowed' is the outcome of everything, and the analyst has to reach 'theft' from the data's destination and the actor's context, not from any control that blocked it.`,
     learning_objectives: [
-      "Recognise insider data theft where every action is allowed, performed under a valid account (T1078), with no malware and no blocked control, by correlating Workday, Purview DLP, Defender for Endpoint, Zscaler and Sentinel on one user and host",
+      "Recognize insider data theft where every action is allowed, performed under a valid account (T1078), with no malware and no blocked control, by correlating Workday, Purview DLP, Defender for Endpoint, Zscaler and Sentinel on one user and host",
       "Distinguish the two exfiltration channels, over USB (T1052.001) and to cloud storage (T1567.002), from local staging (T1074.001), which never leaves the host",
       "Read Purview RuleMode and Actions fields to see that an enforced-but-audit-only policy logs rather than blocks, so a completed transfer carries no verdict",
       "Judge exfiltration by destination, authorization, baseline and HR/Workday context (a scheduled departure) rather than raw transfer volume, using the benign heavy-transfer control to calibrate",

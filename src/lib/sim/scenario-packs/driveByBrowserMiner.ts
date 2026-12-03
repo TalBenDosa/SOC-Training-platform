@@ -125,13 +125,13 @@ export function buildDriveByBrowserMinerScenario(
       options: [
         { value: "duration_signal", label: "Category and app can't separate it from normal web traffic; one relay held open for 24 minutes is what stands out" },
         { value: "block_websocket", label: "Outbound WebSocket should be blocked by default at the perimeter, since few business sites depend on it" },
-        { value: "policy_bug", label: "It should have been categorised as mining and blocked; an 'unknown' category means the vendor URL database is broken" },
+        { value: "policy_bug", label: "It should have been categorized as mining and blocked; an 'unknown' category means the vendor URL database is broken" },
         { value: "no_signal", label: "The firewall layer cannot detect this pattern, so only the endpoint EDR alert carries any detection value" },
       ],
       answer: "duration_signal",
       xp: 50,
       explanation:
-        "Both fields describe huge swaths of normal browsing, chat apps, dashboards, and collaboration tools all use WebSocket, and 'unknown' is simply the absence of a specific category, not a red flag by itself. What's unusual is behavioural: a single destination held open continuously for 24 minutes with steady small bidirectional bursts, which is not how a page's WebSocket connections normally behave (most close or go idle quickly). (b) would break a large amount of legitimate functionality, WebSocket is mainstream web infrastructure, not an indicator on its own. (c) assumes a database failure without evidence; mining-relay domains rotate constantly and rarely have time to accumulate a category. (d) is too strong, the firewall log is exactly what supplies the duration and destination pattern that make this detectable, even without a category to lean on.",
+        "Both fields describe huge swaths of normal browsing, chat apps, dashboards, and collaboration tools all use WebSocket, and 'unknown' is simply the absence of a specific category, not a red flag by itself. What's unusual is behavioral: a single destination held open continuously for 24 minutes with steady small bidirectional bursts, which is not how a page's WebSocket connections normally behave (most close or go idle quickly). (b) would break a large amount of legitimate functionality, WebSocket is mainstream web infrastructure, not an indicator on its own. (c) assumes a database failure without evidence; mining-relay domains rotate constantly and rarely have time to accumulate a category. (d) is too strong, the firewall log is exactly what supplies the duration and destination pattern that make this detectable, even without a category to lean on.",
     },
     {
       id: "q5",
@@ -162,14 +162,14 @@ export function buildDriveByBrowserMinerScenario(
 
 Eight seconds into the page load, the same browser session fetched a script from edge-metrics-cdn14.com, a host with no connection to quickconvert-tools.io, carrying that page's URL as its referer. A second later it fetched wm-mod.wasm, 184 KB, from the same host, a compiled WebAssembly module. Ten seconds in, chrome.exe spawned a new sandboxed renderer process, PID 8842, for that tab, Chrome's ordinary per-site process model, running at low integrity as it always does.
 
-One second after that, PID 8842 opened a WebSocket connection to ws-relay-pool9.com and held it open. A browser tab can't open a raw TCP socket to a mining pool directly, so browser miners tunnel the Stratum mining protocol over WebSocket to a relay that speaks Stratum to the real pool on their behalf, which is exactly the shape of this connection. Half a minute later, the same renderer wrote a compiled copy of the module into Chrome's own Code Cache, ordinary browser behaviour, but tied by PID and timing to everything else, it confirms the module didn't just download, it ran.
+One second after that, PID 8842 opened a WebSocket connection to ws-relay-pool9.com and held it open. A browser tab can't open a raw TCP socket to a mining pool directly, so browser miners tunnel the Stratum mining protocol over WebSocket to a relay that speaks Stratum to the real pool on their behalf, which is exactly the shape of this connection. Half a minute later, the same renderer wrote a compiled copy of the module into Chrome's own Code Cache, ordinary browser behavior, but tied by PID and timing to everything else, it confirms the module didn't just download, it ran.
 
-The connection stayed open for 24 minutes, exchanging small steady bursts, before closing when Tomer moved on to something else. Falcon's behavioural engine flagged the pattern fifteen seconds after that: a renderer process, a long-lived relay connection, sustained high CPU on one tab, tied together as Resource Hijacking. Nothing was killed, there was no separate process to kill, and no file outside Chrome's own cache was ever written.`,
+The connection stayed open for 24 minutes, exchanging small steady bursts, before closing when Tomer moved on to something else. Falcon's behavioral engine flagged the pattern fifteen seconds after that: a renderer process, a long-lived relay connection, sustained high CPU on one tab, tied together as Resource Hijacking. Nothing was killed, there was no separate process to kill, and no file outside Chrome's own cache was ever written.`,
     learning_objectives: [
-      "Recognise in-browser cryptojacking (T1189 hand-off into T1496 impact) as distinct from a bundled-installer miner, no executable is ever downloaded or run",
+      "Recognize in-browser cryptojacking (T1189 hand-off into T1496 impact) as distinct from a bundled-installer miner, no executable is ever downloaded or run",
       "Treat a browser's own on-disk caching of a compiled module as corroborating evidence of execution, not evidence of malware on its own",
       "Correlate a specific renderer process, by PID and timing, with the outbound connection it owns to scope which browser tab is responsible",
-      "Explain why disguising mining traffic as ordinary WebSocket / uncategorised application traffic defeats simple category- or protocol-based firewall rules",
+      "Explain why disguising mining traffic as ordinary WebSocket / uncategorized application traffic defeats simple category- or protocol-based firewall rules",
       "Scope remediation correctly for a transient, session-bound compromise, closing the browser ends the impact; there is no persistence mechanism to remove",
     ],
     alerts: [],

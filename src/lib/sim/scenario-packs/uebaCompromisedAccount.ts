@@ -432,7 +432,7 @@ export function buildUebaCompromisedAccountScenario(
       isDetection: true, edrScope: "hybrid", incidentId: INCIDENT,
       extendedProperties: { "Score Window": "25 minutes", "Files Downloaded (SharePoint)": 342 },
       description:
-        "Sentinel UEBA raised j.almeida to a high entity risk score, correlating four behaviours in 25 minutes: an impossible-travel sign-in, an anonymous-IP token session, a download burst from the Finance site, and a new mailbox forwarding rule.",
+        "Sentinel UEBA raised j.almeida to a high entity risk score, correlating four behaviors in 25 minutes: an impossible-travel sign-in, an anonymous-IP token session, a download burst from the Finance site, and a new mailbox forwarding rule.",
     }),
   ];
 
@@ -511,7 +511,7 @@ export function buildUebaCompromisedAccountScenario(
       answer: "ueba_risk_score",
       xp: 55,
       explanation:
-        "This is the pack's whole point: an anomaly-driven hunt. The detection is evt_uca_07, a Sentinel UEBA risky-user score that reached High by rolling four behaviours, impossible travel, an anonymous-IP token session, a download burst and a new inbox rule, into one number. No signature fired: there is no firewall block (b), no EDR detection (c) (the laptop's unsigned process was recorded as plain telemetry, nothing alerted on it), and nothing was DLP-blocked (d). The analyst starts from the score and pivots DOWN into the primary telemetry to confirm or dismiss it.",
+        "This is the pack's whole point: an anomaly-driven hunt. The detection is evt_uca_07, a Sentinel UEBA risky-user score that reached High by rolling four behaviors, impossible travel, an anonymous-IP token session, a download burst and a new inbox rule, into one number. No signature fired: there is no firewall block (b), no EDR detection (c) (the laptop's unsigned process was recorded as plain telemetry, nothing alerted on it), and nothing was DLP-blocked (d). The analyst starts from the score and pivots DOWN into the primary telemetry to confirm or dismiss it.",
     },
     {
       id: "q2",
@@ -550,14 +550,14 @@ export function buildUebaCompromisedAccountScenario(
     {
       id: "q4",
       prompt:
-        "Two of the behaviours in the score are the attacker acting on the mailbox and the data. Which event is the persistence/collection foothold that would keep feeding the attacker AFTER the session ends?",
+        "Two of the behaviors in the score are the attacker acting on the mailbox and the data. Which event is the persistence/collection foothold that would keep feeding the attacker AFTER the session ends?",
       hint: "One event copies files out now; the other quietly re-routes future mail. Which one survives a password reset if left in place?",
       kind: "single",
       options: [
         { value: "inbox_rule", label: "The New-InboxRule forwarding finance mail to an external address and hiding the originals, which keeps exfiltrating new mail until the rule is removed" },
         { value: "mass_download", label: "The 340+ file SharePoint download burst, which staged the finance documents in the attacker's session and is how the stolen data keeps flowing out afterwards" },
         { value: "atypical_signin", label: "The Sofia sign-in from the hosting ASN on an unmanaged device, which is where the attacker got in and so is the foothold every later action depends on" },
-        { value: "token_replay", label: "The UEBA anonymous-IP token anomaly, raised because the session ran through an anonymising exit that serves as the attacker's channel for later mailbox access" },
+        { value: "token_replay", label: "The UEBA anonymous-IP token anomaly, raised because the session ran through an anonymizing exit that serves as the attacker's channel for later mailbox access" },
       ],
       answer: "inbox_rule",
       xp: 55,
@@ -591,7 +591,7 @@ export function buildUebaCompromisedAccountScenario(
     attack_kind: "account_compromise",
     briefing:
       "Microsoft Sentinel UEBA raised the risk score of j.almeida (Finance Manager) to High overnight. No malware verdict was reported and nothing was blocked, only a score. Pivot from the score into the underlying telemetry and decide whether the account is compromised or the anomalies are benign.",
-    narrative: `This is the SOC's first anomaly-driven case: it opens not with a signature alert but with a number. At 00:05 Microsoft Sentinel UEBA raised Jordan Almeida, a Finance Manager, to a High entity risk score, a value built by correlating four behaviours from the preceding half hour, none of them alarming on its own.
+    narrative: `This is the SOC's first anomaly-driven case: it opens not with a signature alert but with a number. At 00:05 Microsoft Sentinel UEBA raised Jordan Almeida, a Finance Manager, to a High entity risk score, a value built by correlating four behaviors from the preceding half hour, none of them alarming on its own.
 
 At 22:51 an unsigned process, svcupd.exe, started from the Temp folder of his laptop FIN-LT-Almeida, copied the Edge cookie database to a file named Cookies and sent it to 203.0.113.141 (static-cdn-sync.net); Defender for Endpoint recorded the activity but raised nothing. At 23:00 Almeida signed in normally from London, on his compliant, managed workstation, MFA satisfied, the baseline. At 23:40 a second Entra sign-in for the same account arrived from 203.0.113.73 in Sofia, Bulgaria, on a hosting-provider ASN (AS200651), from an unmanaged device, and the MFA requirement was met single-factor, satisfied by a claim already inside a presented token. No password was typed and no push was sent: the stolen session was replayed. Sentinel joined the two sign-ins into an impossible-travel anomaly (~2,020 km in 40 minutes) and separately flagged the Sofia session as an anonymous-IP token replay.
 
@@ -601,7 +601,7 @@ The instructive comparison is Renée Laurent, a Sales director, who tripped the 
     learning_objectives: [
       "Run an anomaly-driven (UEBA-led) investigation: start from a Sentinel entity risk score built by correlation, then pivot DOWN into the primary Entra and O365 telemetry to confirm or dismiss it",
       "Confirm a compromised sign-in (T1078) from Entra fields (hosting ASN, unmanaged/non-compliant device, an MFA requirement satisfied single-factor by a replayed session token) read against the account's own baseline sign-in, and find the cookie theft (T1539) that supplied the session on the victim's endpoint",
-      "Recognise a mass download from a cloud information repository (T1213.002) and a malicious mailbox forwarding rule (T1114.003) as the primary telemetry behind MassDownloadActivity and SuspiciousInboxRule anomalies",
+      "Recognize a mass download from a cloud information repository (T1213.002) and a malicious mailbox forwarding rule (T1114.003) as the primary telemetry behind MassDownloadActivity and SuspiciousInboxRule anomalies",
       "Distinguish a real account compromise from a benign UEBA anomaly using corroboration (device compliance, egress ASN, MFA, approved-travel context) rather than the anomaly score alone",
       "Scope response for a cloud identity takeover: revoke sessions and refresh tokens, reset with MFA re-registration, delete the forwarding rule, and review what was downloaded and forwarded",
     ],
@@ -618,7 +618,7 @@ The instructive comparison is Renée Laurent, a Sales director, who tripped the 
       { ts: T(10 * MIN), phase: "Initial Access", action: "Non-interactive SharePoint Online sign-in under the same hostile session id (T1078)" },
       { ts: T(12 * MIN), phase: "Collection", action: "340+ FileDownloaded from the Finance site: download burst above baseline (T1213.002)" },
       { ts: T(18 * MIN), phase: "Collection", action: `New Exchange inbox rule forwards finance mail to ${dropAddress} and hides originals (T1114.003)` },
-      { ts: T(25 * MIN), phase: "Detection", action: "Sentinel UEBA rolls all four behaviours into a High risky-user score, the case opens" },
+      { ts: T(25 * MIN), phase: "Detection", action: "Sentinel UEBA rolls all four behaviors into a High risky-user score, the case opens" },
     ],
     questions,
   };

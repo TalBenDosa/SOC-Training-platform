@@ -429,7 +429,7 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
       return `${who} logged in to database`;
     case "ueba_anomaly":
     case "risk_score_change":
-      return `Unusual behaviour detected for ${who}`;
+      return `Unusual behavior detected for ${who}`;
     case "nac_quarantine":
       return `Device quarantined on network${host}`;
     case "nac_allow":

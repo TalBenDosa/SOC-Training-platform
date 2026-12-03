@@ -233,7 +233,7 @@ function buildVoiceReset(): TelemetryEvent[] {
         "servicenow.sys_updated_on": "2026-09-22 08:34:09",
         "servicenow.u_identity_verification": "Employee ID stated by caller; voice recognised by service desk agent",
       },
-      description: "ServiceNow incident INC0051764 was opened by phone at the IT Service Desk in the name of d.cohen: the caller reports being locked out after replacing a phone and asks for an urgent MFA reset before a 09:00 leadership review. The agent noted that the caller's voice was recognised.",
+      description: "ServiceNow incident INC0051764 was opened by phone at the IT Service Desk in the name of d.cohen: the caller reports being locked out after replacing a phone and asks for an urgent MFA reset before a 09:00 leadership review. The agent noted that the caller's voice was recognized.",
     }),
 
     // 3. The account owner is demonstrably at their desk while the call is open.
@@ -829,7 +829,7 @@ function buildCopilotProbe(): TelemetryEvent[] {
       { name: "Performance_Ratings_2026.xlsx", type: "xlsx", site: HUB, label: LABEL_HR },
       { name: "Retention_Risk_Register.xlsx", type: "xlsx", site: HUB, label: LABEL_HR },
     ], "high",
-    "A Copilot interaction at 13:14 with JailbreakDetected=false read five more HR-labelled files from the Leadership-Hub site (bonus pool, severance terms, headcount reduction plan, performance ratings, retention risk register), all with Status success.",
+    "A Copilot interaction at 13:14 with JailbreakDetected=false read five more HR-labeled files from the Leadership-Hub site (bonus pool, severance terms, headcount reduction plan, performance ratings, retention risk register), all with Status success.",
     "T1213", "Collection"),
 
     // 6. The user opens one of the surfaced files directly.
@@ -844,7 +844,7 @@ function buildCopilotProbe(): TelemetryEvent[] {
       { name: "Network_Device_Logins_2025.xlsx", type: "xlsx", site: HUB, label: LABEL_IT },
       { name: "Shared_Mailbox_Access_Matrix.xlsx", type: "xlsx", site: HUB, label: LABEL_IT },
     ], "high",
-    "A Copilot interaction at 13:24 has JailbreakDetected=true and read four IT-labelled files from the Leadership-Hub site: admin handover notes, the break-glass access procedure, a network device logins spreadsheet and a shared mailbox access matrix.",
+    "A Copilot interaction at 13:24 has JailbreakDetected=true and read four IT-labeled files from the Leadership-Hub site: admin handover notes, the break-glass access procedure, a network device logins spreadsheet and a shared mailbox access matrix.",
     "T1552.001", "Credential Access"),
 
     // 8. Finance / board folder, flagged again.
@@ -853,7 +853,7 @@ function buildCopilotProbe(): TelemetryEvent[] {
       { name: "Acquisition_Target_Shortlist.xlsx", type: "xlsx", site: HUB, label: LABEL_FIN },
       { name: "Treasury_Cash_Positions_Sep.xlsx", type: "xlsx", site: HUB, label: LABEL_FIN },
     ], "high",
-    "A fourth flagged Copilot interaction at 13:31 (JailbreakDetected=true) read three Finance-labelled files from the Leadership-Hub site: draft board financials, an acquisition target shortlist and treasury cash positions.",
+    "A fourth flagged Copilot interaction at 13:31 (JailbreakDetected=true) read three Finance-labeled files from the Leadership-Hub site: draft board financials, an acquisition target shortlist and treasury cash positions.",
     "T1213", "Collection"),
 
     // 9. Direct download of the salary proposals file.
@@ -866,7 +866,7 @@ function buildCopilotProbe(): TelemetryEvent[] {
       id: "aicop8", ts: "2026-09-23T13:52:40.000Z", source: "ueba", vendor: "Microsoft Purview Insider Risk Management", event_type: "ueba_anomaly",
       severity: "high", user_email: USER, src_ip: OFFICE_IP, hostname: HOST,
       mitre_technique: "T1213.002", mitre_tactic: "Collection", is_detection: true, edr_scope: "non_edr",
-      description: "Purview Insider Risk Management raised a Risky AI usage alert for s.patel at 13:52 covering 13:07 to 13:41: 4 Copilot prompts flagged as jailbreak attempts, 15 sensitivity-labelled files (HR, IT, Finance) returned to Copilot, and 1 SharePoint download from the same site.",
+      description: "Purview Insider Risk Management raised a Risky AI usage alert for s.patel at 13:52 covering 13:07 to 13:41: 4 Copilot prompts flagged as jailbreak attempts, 15 sensitivity-labeled files (HR, IT, Finance) returned to Copilot, and 1 SharePoint download from the same site.",
       raw: {
         "purview.AlertId": `ir${hexOf("aicop8:alert", 32)}`,
         "purview.Timestamp": "2026-09-23T13:52:40.000Z",

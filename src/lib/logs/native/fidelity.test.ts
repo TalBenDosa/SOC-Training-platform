@@ -221,7 +221,7 @@ describe("#12 Defender for Office 365 verdicts", () => {
     id: `fx-lure-${event_type}`, ts: "2026-05-20T10:15:00.000Z", source: "email_gateway", vendor: "Microsoft Defender for Office 365", event_type: event_type as TelemetryEvent["event_type"], user_email: "r.avraham@nexacorp.com",
     raw: { "email.from.address": "notifications@shiptrack-express.info", "email.attachment.name": "Delivery_Notice_48213.zip", "threat.category": "Phishing", "spf.result": "fail", ...raw },
   });
-  it("a weaponised attachment is a Malware verdict from File detonation", () => {
+  it("a weaponized attachment is a Malware verdict from File detonation", () => {
     const p = P(render("defender_o365", lure("email_blocked")));
     expect(p.ThreatTypes).toBe("Malware");
     expect(JSON.parse(String(p.DetectionMethods))).toEqual({ Malware: ["File detonation"] });

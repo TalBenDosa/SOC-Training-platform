@@ -95,7 +95,7 @@ export function buildFakeBrowserUpdateScenario(
     {
       id: "q1",
       prompt:
-        "Where does this incident actually begin? Pick the earliest event that is part of the attack rather than ordinary user behaviour.",
+        "Where does this incident actually begin? Pick the earliest event that is part of the attack rather than ordinary user behavior.",
       hint: "Compare the domain and the referer in evt_fbu_02 with the page loaded in evt_fbu_01.",
       kind: "single",
       options: [
@@ -107,7 +107,7 @@ export function buildFakeBrowserUpdateScenario(
       answer: "overlay",
       xp: 50,
       explanation:
-        "evt_fbu_01 is a real employee reading a real trade publication, a legitimate action that happens hundreds of times a week. The attack becomes visible one event later, when that same page hands off to cdn-static-assets-92.net, a host with no relationship to the publisher, carrying the article URL as its referer. That hand-off is drive-by compromise (T1189). Choosing evt_fbu_05 (c) is the common mistake: the user's double-click is the loudest event, but by then the attack has already been running for four minutes. Choosing evt_fbu_07 (d) means letting the firewall's categorisation decide where your incident starts, it blocked the third hostile domain and missed the first two.",
+        "evt_fbu_01 is a real employee reading a real trade publication, a legitimate action that happens hundreds of times a week. The attack becomes visible one event later, when that same page hands off to cdn-static-assets-92.net, a host with no relationship to the publisher, carrying the article URL as its referer. That hand-off is drive-by compromise (T1189). Choosing evt_fbu_05 (c) is the common mistake: the user's double-click is the loudest event, but by then the attack has already been running for four minutes. Choosing evt_fbu_07 (d) means letting the firewall's categorization decide where your incident starts, it blocked the third hostile domain and missed the first two.",
     },
     {
       id: "q2",
@@ -123,7 +123,7 @@ export function buildFakeBrowserUpdateScenario(
       answer: "categories_clean",
       xp: 40,
       explanation:
-        "pan.category is business-and-economy for the publisher and computer-and-internet-info for the staging host. Neither is a category anyone blocks, the first is a genuine business resource, and the second is the bucket most CDNs and API endpoints fall into. Category filtering answers 'what kind of site is this', which is a question a compromised legitimate site passes easily. Option (b) is wrong on the evidence: the firewall logged full URLs, filenames and a file hash, so TLS inspection was clearly on. Option (c) is only half-supported: the CORP-WEB-OUTBOUND rule did log these requests with action 'alert', which on a URL category means allow and log, but evt_fbu_07 shows the same firewall blocking a request when a rule matched, so the policy was enforcing and simply had no rule for these two categories. This is why the third domain was caught and the first two were not, newly-registered-domain is a behavioural signal, not a content category.",
+        "pan.category is business-and-economy for the publisher and computer-and-internet-info for the staging host. Neither is a category anyone blocks, the first is a genuine business resource, and the second is the bucket most CDNs and API endpoints fall into. Category filtering answers 'what kind of site is this', which is a question a compromised legitimate site passes easily. Option (b) is wrong on the evidence: the firewall logged full URLs, filenames and a file hash, so TLS inspection was clearly on. Option (c) is only half-supported: the CORP-WEB-OUTBOUND rule did log these requests with action 'alert', which on a URL category means allow and log, but evt_fbu_07 shows the same firewall blocking a request when a rule matched, so the policy was enforcing and simply had no rule for these two categories. This is why the third domain was caught and the first two were not, newly-registered-domain is a behavioral signal, not a content category.",
     },
     {
       id: "q3",
@@ -132,14 +132,14 @@ export function buildFakeBrowserUpdateScenario(
       kind: "single",
       options: [
         { value: "downloads_script", label: "A script interpreter running a .js file straight out of the Downloads folder, started by explorer.exe" },
-        { value: "unsigned", label: "wscript.exe was unsigned, which means the Microsoft binary had been replaced on disk by a trojanised copy" },
+        { value: "unsigned", label: "wscript.exe was unsigned, which means the Microsoft binary had been replaced on disk by a trojanized copy" },
         { value: "integrity", label: "The process ran at medium integrity, which is an elevation above a standard user's token for a script host" },
         { value: "pid", label: "The parent PID is lower than the child PID, which indicates process-tree tampering such as PPID spoofing" },
       ],
       answer: "downloads_script",
       xp: 50,
       explanation:
-        "wscript.exe is the stock Microsoft script host: it runs from C:\\Windows\\System32\\wscript.exe and nothing in the record suggests the binary was replaced, so (b) has no support in the log. Its argument is what matters: a .js file in C:\\Users\\d.rosen\\Downloads, launched by explorer.exe, which means a human double-clicked it. Legitimate software installs itself with an installer or a package manager; almost nothing legitimate ships as a loose script the user is asked to run from Downloads. IntegrityLevel 8192 (c) is the medium level, the ordinary token of a standard user's process, not an elevation. And (d) describes normal behaviour, child processes routinely get higher PIDs than their parents.",
+        "wscript.exe is the stock Microsoft script host: it runs from C:\\Windows\\System32\\wscript.exe and nothing in the record suggests the binary was replaced, so (b) has no support in the log. Its argument is what matters: a .js file in C:\\Users\\d.rosen\\Downloads, launched by explorer.exe, which means a human double-clicked it. Legitimate software installs itself with an installer or a package manager; almost nothing legitimate ships as a loose script the user is asked to run from Downloads. IntegrityLevel 8192 (c) is the medium level, the ordinary token of a standard user's process, not an elevation. And (d) describes normal behavior, child processes routinely get higher PIDs than their parents.",
     },
     {
       id: "q4",
@@ -178,7 +178,7 @@ Two of the three hostile domains in this chain carried clean categories, and the
     learning_objectives: [
       "Identify drive-by compromise (T1189) from a page on one site handing off to a download from an unrelated host",
       "Use the HTTP referer field to reconstruct which page originated a request",
-      "Recognise that URL category filtering cannot catch a compromised legitimate site",
+      "Recognize that URL category filtering cannot catch a compromised legitimate site",
       "Read a process tree (explorer → wscript → powershell) and explain what each step proves about user action",
       "Separate 'the payload was blocked' from 'nothing executed' when writing a verdict",
     ],

@@ -323,10 +323,10 @@ export const useCases: UseCase[] = [
   {
     id: "fortigate.high-risk-country", title: "Allowed traffic to/from a high-risk country", sourceId: "fortigate", kinds: ["traffic/forward", "utm/webfilter"],
     severity: "medium", mitre: ["T1071", "T1133"],
-    description: "srccountry / dstcountry come from FortiGuard GeoIP. Allowed sessions involving a country the organisation has no business with are a quick triage pivot (C2 hosting, brute force, remote access).",
+    description: "srccountry / dstcountry come from FortiGuard GeoIP. Allowed sessions involving a country the organization has no business with are a quick triage pivot (C2 hosting, brute force, remote access).",
     logic: "FortiAnalyzer: action in (close, accept, passthrough) and (dstcountry in (\"Russian Federation\", Iran, \"North Korea\", Belarus, China) or srccountry in (…))",
     match: { all: [{ field: "action", op: "in", value: ALLOWED }, { any: [{ field: "dstcountry", op: "in", value: HIGH_RISK_COUNTRIES }, { field: "srccountry", op: "in", value: HIGH_RISK_COUNTRIES }] }] },
-    falsePositives: ["Overseas suppliers or travelling employees"],
+    falsePositives: ["Overseas suppliers or traveling employees"],
   },
   {
     id: "fortigate.admin-login-bruteforce", title: "Repeated failed admin logins on the firewall", sourceId: "fortigate", kinds: ["event/system"],

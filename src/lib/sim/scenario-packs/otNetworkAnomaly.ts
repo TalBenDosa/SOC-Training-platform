@@ -589,7 +589,7 @@ The one legitimate comparison is eng-hmi-01 (172.16.30.5), the plant's authorize
 Because there is no agent on the PLC, containment is an OT problem, not a workstation one: cut the offending host at the IT/OT boundary and isolate it with its EDR, and bring in the process engineers to check the written registers against their intended values and revert safely, never blindly reboot a live controller or blanket-block 502, which would blind the legitimate engineering polling too.`,
     learning_objectives: [
       "Investigate an OT/ICS incident whose plant side has network-only telemetry (Corelight/Zeek connection and Modbus decode, Suricata ICS signatures) because there are no endpoint agents on controllers, and pivot to the corporate origin host and the boundary firewall",
-      "Recognise an IT→OT crossing as the origin: a corporate-VLAN host speaking an industrial protocol to controllers it has no history with (T0886)",
+      "Recognize an IT→OT crossing as the origin: a corporate-VLAN host speaking an industrial protocol to controllers it has no history with (T0886)",
       "Read a Modbus decode to tell a register WRITE (function 6/16) apart from read-only polling (READ_HOLDING_REGISTERS), and treat a write to a controller as impact (T0836/T1692.001)",
       "Distinguish the authorized engineering station's legitimate polling from a foreign host's traffic using source identity and function code, not the protocol or port",
       "Scope OT containment appropriately, cut the crossing at the IT/OT boundary, isolate the corporate origin host, and involve process engineers to verify and revert controller values, rather than applying workstation-style isolation to a PLC",

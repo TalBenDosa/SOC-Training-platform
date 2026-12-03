@@ -174,7 +174,7 @@ describe("count, distinct, take, top, sort, sample", () => {
     expect(col(ok(`datatable(v:long)[2,3,1] | order by v`), "v")).toEqual([3, 2, 1]);
     expect(col(ok(`datatable(v:long)[2,3,1] | order by v asc`), "v")).toEqual([1, 2, 3]);
   });
-  it("places nulls first in asc and last in desc, and honours nulls first/last", () => {
+  it("places nulls first in asc and last in desc, and honors nulls first/last", () => {
     const t = `datatable(v:long)[2,long(null),1]`;
     expect(col(ok(`${t} | sort by v asc`), "v")).toEqual([null, 1, 2]);
     expect(col(ok(`${t} | sort by v desc`), "v")).toEqual([2, 1, null]);

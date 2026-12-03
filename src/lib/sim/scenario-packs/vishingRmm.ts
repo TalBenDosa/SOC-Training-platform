@@ -326,7 +326,7 @@ export function buildVishingRmmScenario(scenarioId = "vishing-rmm-2026"): Scenar
       src_ip: victim.ip,
       severity: "medium",
       description:
-        `The Zscaler proxy allowed a download of AnyDesk.exe from ${downloadHost} to ${victim.hostname} at 13:23, three minutes after the call ticket was logged. The URL is categorised as a remote-access tool.`,
+        `The Zscaler proxy allowed a download of AnyDesk.exe from ${downloadHost} to ${victim.hostname} at 13:23, three minutes after the call ticket was logged. The URL is categorized as a remote-access tool.`,
       network: { url: `https://${downloadHost}/AnyDesk.exe`, domain: downloadHost, method: "GET", status: 200, bytes_in: 5242880 },
       raw: {
         "zscaler.action": "Allowed",
@@ -991,7 +991,7 @@ export function buildVishingRmmScenario(scenarioId = "vishing-rmm-2026"): Scenar
       answer: "context",
       xp: 70,
       explanation:
-        "This is the whole lesson. A signed, legitimate binary tells you the file is what it claims to be, it says nothing about whether its use is authorised. Every signal that matters here is contextual: AnyDesk is not the bank's deployed RMM (ScreenConnect is), it was run from a user's Downloads folder rather than a managed install path, it started minutes after an inbound 'IT security' call, it is driven by an external operator ID, and within minutes it spawns whoami, net group \"Domain Admins\" and nltest. (b) invents intel that is not present, the binary is the real, clean AnyDesk. (c) is refuted by the record: the signature is genuinely trusted, not counterfeit. (d) over-corrects into a rule that would also condemn the sanctioned ScreenConnect session in evt_vrmm_00, the benign control exists precisely to show that an RMM alone is not a verdict.",
+        "This is the whole lesson. A signed, legitimate binary tells you the file is what it claims to be, it says nothing about whether its use is authorized. Every signal that matters here is contextual: AnyDesk is not the bank's deployed RMM (ScreenConnect is), it was run from a user's Downloads folder rather than a managed install path, it started minutes after an inbound 'IT security' call, it is driven by an external operator ID, and within minutes it spawns whoami, net group \"Domain Admins\" and nltest. (b) invents intel that is not present, the binary is the real, clean AnyDesk. (c) is refuted by the record: the signature is genuinely trusted, not counterfeit. (d) over-corrects into a rule that would also condemn the sanctioned ScreenConnect session in evt_vrmm_00, the benign control exists precisely to show that an RMM alone is not a verdict.",
     },
     {
       id: "q3",
@@ -1002,7 +1002,7 @@ export function buildVishingRmmScenario(scenarioId = "vishing-rmm-2026"): Scenar
       options: [
         { value: "managed_ticket_tech", label: "ScreenConnect is the bank's deployed RMM under Program Files, on a user-opened ticket, run by an internal technician; AnyDesk is undeployed, run from Downloads, on an inbound-call ticket, by an external operator" },
         { value: "encryption", label: "The ScreenConnect session relayed over TLS to relay.screenconnect.com while the AnyDesk session ran unencrypted, and that transport difference is what makes one remote session safe and the other not" },
-        { value: "severity_field", label: "The ScreenConnect event is tagged informational while the AnyDesk events are tagged high and critical, and that severity labelling applied by the detection sensors is what separates the benign session from the malicious one" },
+        { value: "severity_field", label: "The ScreenConnect event is tagged informational while the AnyDesk events are tagged high and critical, and that severity labeling applied by the detection sensors is what separates the benign session from the malicious one" },
         { value: "time_of_day", label: "The ScreenConnect session ran during business hours while the AnyDesk session ran overnight, outside any approved support window, and that timing is the meaningful difference between the two" },
       ],
       answer: "managed_ticket_tech",
@@ -1025,7 +1025,7 @@ export function buildVishingRmmScenario(scenarioId = "vishing-rmm-2026"): Scenar
       answer: "recon_stage",
       xp: 60,
       explanation:
-        "The four child processes spell out one intent. whoami /all (T1033) establishes what the current account holds; net group \"Domain Admins\" /domain (T1087.002) enumerates the directory's most privileged group; nltest /domain_trusts (T1482) maps the domain's trust relationships; then a hidden PowerShell (T1059.001) pulls qb-agent.msi from an external IP. That is discovery followed by tooling staging, the opening moves of a hands-on intrusion, not the payoff. (b), (c) and (d) each describe activity that would leave very different artefacts, vssadmin/encryption writes, an LSASS access, or a bulk outbound upload, and none of those appear anywhere in the timeline. Reading only what the events show keeps you from inventing a later stage that has not happened yet.",
+        "The four child processes spell out one intent. whoami /all (T1033) establishes what the current account holds; net group \"Domain Admins\" /domain (T1087.002) enumerates the directory's most privileged group; nltest /domain_trusts (T1482) maps the domain's trust relationships; then a hidden PowerShell (T1059.001) pulls qb-agent.msi from an external IP. That is discovery followed by tooling staging, the opening moves of a hands-on intrusion, not the payoff. (b), (c) and (d) each describe activity that would leave very different artifacts, vssadmin/encryption writes, an LSASS access, or a bulk outbound upload, and none of those appear anywhere in the timeline. Reading only what the events show keeps you from inventing a later stage that has not happened yet.",
     },
     {
       id: "q5",
@@ -1036,13 +1036,13 @@ export function buildVishingRmmScenario(scenarioId = "vishing-rmm-2026"): Scenar
       options: [
         { value: "isolate_kill_hunt", label: "Isolate WKS-QB-047 to cut the live session, reset p.roth and revoke her sessions, remove the unmanaged AnyDesk, hunt down the staged qb-agent.msi, and verify the caller out-of-band while tightening tool installs" },
         { value: "block_domain", label: "Block download.anydesk.com at the web proxy and alert on further requests to it, with the download source cut off, the operator's access is gone and the case can be closed" },
-        { value: "whitelist_tool", label: "Since AnyDesk is a signed, legitimate product from AnyDesk Software GmbH, approve it in the software catalogue, document the call, and close the ticket as a false positive" },
+        { value: "whitelist_tool", label: "Since AnyDesk is a signed, legitimate product from AnyDesk Software GmbH, approve it in the software catalog, document the call, and close the ticket as a false positive" },
         { value: "retrain_only", label: "The workstation is fine because the binary is a genuine signed build; this calls only for enrolling p.roth in vishing and phishing awareness retraining and noting it on the ticket" },
       ],
       answer: "isolate_kill_hunt",
       xp: 70,
       explanation:
-        "Containment has to address the live channel, the account, the staged file and the abused process, not just the tool. Isolating WKS-QB-047 severs the operator's hands-on session immediately; resetting p.roth and revoking her sessions closes the identity the operator was acting through; removing the unmanaged AnyDesk and locating the qb-agent.msi that was staged prevents the next step; and because access came through the help desk, the caller must be verified out-of-band and the tool-install workflow tightened. (b) blocks only the download CDN, which does nothing about the session already running or the staged MSI. (c) is exactly the trap the scenario teaches against, the tool being legitimate does not make this session authorised. (d) treats the signed binary as proof of safety and ignores the enumeration and staging that already happened on the host.",
+        "Containment has to address the live channel, the account, the staged file and the abused process, not just the tool. Isolating WKS-QB-047 severs the operator's hands-on session immediately; resetting p.roth and revoking her sessions closes the identity the operator was acting through; removing the unmanaged AnyDesk and locating the qb-agent.msi that was staged prevents the next step; and because access came through the help desk, the caller must be verified out-of-band and the tool-install workflow tightened. (b) blocks only the download CDN, which does nothing about the session already running or the staged MSI. (c) is exactly the trap the scenario teaches against, the tool being legitimate does not make this session authorized. (d) treats the signed binary as proof of safety and ignores the enumeration and staging that already happened on the host.",
     },
   ];
 
@@ -1061,9 +1061,9 @@ Three minutes later, at 13:23, the Zscaler proxy allowed a download of AnyDesk.e
 
 With the operator now on the keyboard, the session went to work. At 13:26 AnyDesk started cmd.exe, which ran whoami /all (T1033), then net group "Domain Admins" /domain (T1087.002), then nltest /domain_trusts /all_trusts (T1482), identity, privileged-group and trust reconnaissance a payments clerk's workstation has no reason to perform; the domain controller recorded p.roth's network logon from the workstation and the samr and netlogon pipe accesses that those commands produce. At 13:32 AnyDesk spawned a hidden PowerShell that used Invoke-WebRequest to pull qb-agent.msi from a raw-IP host, 203.0.113.15, and wrote it to the user's Temp folder (T1059.001), staging follow-on tooling. Two minutes later Falcon correlated the unmanaged RMM and the discovery burst into a single High detection.
 
-The case is deliberately uncomfortable for an analyst who trusts signatures: the binary at the centre of it verifies perfectly. The verdict comes only from reading the tool against its context, an RMM the org does not use, installed on the word of an inbound caller, driving an external operator's discovery of the domain, and against the sanctioned ScreenConnect session that proves the same shape can be entirely legitimate when the provenance is accountable.`,
+The case is deliberately uncomfortable for an analyst who trusts signatures: the binary at the center of it verifies perfectly. The verdict comes only from reading the tool against its context, an RMM the org does not use, installed on the word of an inbound caller, driving an external operator's discovery of the domain, and against the sanctioned ScreenConnect session that proves the same shape can be entirely legitimate when the provenance is accountable.`,
     learning_objectives: [
-      "Recognise callback/voice-phishing (vishing) as a top real-world initial-access vector: an unsolicited inbound 'IT' call that talks an employee into installing a remote-access tool and sharing the session",
+      "Recognize callback/voice-phishing (vishing) as a top real-world initial-access vector: an unsolicited inbound 'IT' call that talks an employee into installing a remote-access tool and sharing the session",
       "Judge a signed, legitimate RMM binary by its context rather than its signature, an unmanaged tool the org does not deploy, run from a user folder right after an inbound call and driven by an external operator ID, is malicious regardless of a trusted code signature",
       "Read a hands-on-keyboard discovery burst (whoami, net group \"Domain Admins\", nltest domain trusts) spawned by a remote-access tool as an operator enumerating identity, privilege and domain trust",
       "Distinguish a sanctioned remote-support session (managed RMM, user-opened ticket, known internal technician) from an abusive one that shares the identical 'RMM ran + remote session' shape",

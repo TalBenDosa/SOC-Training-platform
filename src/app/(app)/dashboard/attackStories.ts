@@ -705,7 +705,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
   {
     id: "qbmp6", ts: "2026-06-25T13:36:00.000Z", source: "proxy", event_type: "http_request",
     severity: "critical", vendor: "Zscaler Internet Access", src_ip: "10.100.1.10",
-    description: "11 further sub-threshold wires totalling CHF 108,000 were sent to the same beneficiary over the next 40 minutes - classic structuring",
+    description: "11 further sub-threshold wires totaling CHF 108,000 were sent to the same beneficiary over the next 40 minutes - classic structuring",
     mitre_technique: "T1657", mitre_tactic: "Impact",
     raw: { "event.action": "http-request", "http.request.method": "POST", "url.domain": "corebanking.quantumbank.ch", "url.path": "/swift/api/v3/transfers/batch", "url.query": "count=11&total_amount_chf=108000&beneficiary_iban=RO49AAAA1B31007593840000", "event.outcome": "success", "source.ip": "10.100.1.10", "action_result": "allowed" }
   },

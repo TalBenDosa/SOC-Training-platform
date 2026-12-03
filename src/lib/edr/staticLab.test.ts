@@ -47,7 +47,7 @@ describe("Static Analysis Lab: consistency with the case", () => {
     expect(decoded).toContain("sleep 30000");                      // 09:42:04 -> 09:42:34
   });
 
-  it("capa maps observed behaviour to ATT&CK and says it is not a verdict", () => {
+  it("capa maps observed behavior to ATT&CK and says it is not a verdict", () => {
     const out = capaOutput(s);
     expect(out).toMatch(/T1071\.001/);
     expect(out).toMatch(/T1555\.003/);

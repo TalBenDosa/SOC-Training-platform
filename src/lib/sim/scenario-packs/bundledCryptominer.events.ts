@@ -102,7 +102,7 @@ export function bundledCryptominerScenarioEvents() {
       mitre: "T1496", tactic: "Impact", technique: "Resource Hijacking", malwareCategory: "cryptominer",
       action: "detected", isDetection: false, severity: "high",
       detail:
-        "svchost_helper.exe (PID 11020) has run uninterrupted for roughly 15 hours, spanning overnight, and maintains a stratum connection to eu1.pool-relay-mining.com. The sustained, off-hours execution with a mining-pool session is consistent with unauthorised cryptocurrency mining.",
+        "svchost_helper.exe (PID 11020) has run uninterrupted for roughly 15 hours, spanning overnight, and maintains a stratum connection to eu1.pool-relay-mining.com. The sustained, off-hours execution with a mining-pool session is consistent with unauthorized cryptocurrency mining.",
       description:
         "Falcon raised a Resource Hijacking detection on LAP-1806: svchost_helper.exe has run continuously since it launched the previous evening, through the night, holding a persistent mining-pool connection, a resource profile consistent with cryptomining.",
     }),
@@ -115,7 +115,7 @@ export function bundledCryptominerScenarioEvents() {
         action: "detected", severity: "high",
         processTree: "VideoConvertPro_Setup.exe > svchost_helper.exe",
         detail:
-          "An unsigned binary in a user AppData directory maintained a long-lived TCP/3333 session and sustained high CPU utilisation.",
+          "An unsigned binary in a user AppData directory maintained a long-lived TCP/3333 session and sustained high CPU utilization.",
         description:
           "Falcon raised a High detection for an unsigned AppData process holding a long-lived stratum connection, with the host's asset context attached.",
       }),

@@ -166,7 +166,7 @@ export const NOISE_RULES: NoiseRule[] = [
     ],
   },
   {
-    id: "noise.uncategorised_web", name: "Web request to an uncategorised or generic site", severity: "Low", tactics: ["ResourceDevelopment"], techniques: ["T1583.001"],
+    id: "noise.uncategorised_web", name: "Web request to an uncategorized or generic site", severity: "Low", tactics: ["ResourceDevelopment"], techniques: ["T1583.001"],
     description: "A host reached a site the URL filter could not place in a business category. New attacker domains and new vendor sites both land here.",
     falsePositives: ["Small vendors and newly launched sites"],
     parts: [

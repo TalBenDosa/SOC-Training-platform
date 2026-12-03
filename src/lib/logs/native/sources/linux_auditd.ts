@@ -315,7 +315,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=linux sourcetype=linux:audit type=USER_AUTH exe=\"/usr/sbin/sshd\" res=failed | bin _time span=10m | stats count dc(acct) by addr, _time | where count >= 5",
     match: { all: [{ field: "res", op: "eq", value: "failed" }, { field: "exe", op: "eq", value: "/usr/sbin/sshd" }] },
     threshold: { groupBy: ["addr"], count: 5, windowSec: 600 },
-    falsePositives: ["A user with a saved old password retrying", "Vulnerability scanners in an authorised window"],
+    falsePositives: ["A user with a saved old password retrying", "Vulnerability scanners in an authorized window"],
   },
   {
     id: "linux_auditd.ssh_success_after_failures", title: "Failed then successful SSH logon from the same address", sourceId: "linux_auditd", kinds: ["USER_AUTH", "USER_LOGIN"],

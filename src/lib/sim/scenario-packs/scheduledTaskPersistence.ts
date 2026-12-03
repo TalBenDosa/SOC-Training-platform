@@ -166,7 +166,7 @@ export function buildScheduledTaskPersistenceScenario(
       answer: "chain_of_custody",
       xp: 50,
       explanation:
-        "IT-managed scheduled tasks are created by known deployment tools, run from Program Files or a management agent's install path, and register cleanly through documented change processes, none of that context exists here. What makes this task suspicious is not any single argument on its command line (daily triggers and AppData targets both appear in some legitimate per-user software too) but the full provenance: a script fetched from a site with no relationship to the organisation, run interactively by an end user, spawning the exact process that registered the task, pointed at a binary written to the user's own AppData folder seconds earlier. The task name itself is meaningless, attackers can and do name tasks anything that sounds boring; and this is a plain per-user task (no elevation), which is exactly what a non-admin end user can register with a time trigger.",
+        "IT-managed scheduled tasks are created by known deployment tools, run from Program Files or a management agent's install path, and register cleanly through documented change processes, none of that context exists here. What makes this task suspicious is not any single argument on its command line (daily triggers and AppData targets both appear in some legitimate per-user software too) but the full provenance: a script fetched from a site with no relationship to the organization, run interactively by an end user, spawning the exact process that registered the task, pointed at a binary written to the user's own AppData folder seconds earlier. The task name itself is meaningless, attackers can and do name tasks anything that sounds boring; and this is a plain per-user task (no elevation), which is exactly what a non-admin end user can register with a time trigger.",
     },
   ];
 
@@ -186,7 +186,7 @@ Nothing about that first run looked catastrophic. It was one script, one dropped
 The evidence that this mattered arrived the next morning. Shani signed in at 07:46 (a new logon session), and at 07:50:02 netfix_agent.exe started again: same file, same hash, but this time launched by svchost.exe running the Schedule service, not by anything the user did. It resolved the same domain, connected to the same address and sent a session of the same size. A SIEM detection rule built on the Sysmon feed connected the two events six minutes later: a script-spawned PowerShell process registering a task, and that task's target binary executing at the trigger time, on a host where nobody had removed anything in between.`,
     learning_objectives: [
       "Identify Scheduled Task/Job persistence (T1053.005) from a schtasks.exe command line, independent of what the payload itself does",
-      "Recognise PowerShell script execution (T1059.001) launched by explorer.exe from a downloaded file",
+      "Recognize PowerShell script execution (T1059.001) launched by explorer.exe from a downloaded file",
       "Use a changed parent process (svchost.exe running the Schedule service) as direct proof a persistence mechanism is active",
       "Tell task registration (Security 4698 and the schtasks.exe command line) apart from task execution (a launch by the Schedule service)",
       "Build a remediation plan that removes the persistence mechanism itself, not just the currently running process",

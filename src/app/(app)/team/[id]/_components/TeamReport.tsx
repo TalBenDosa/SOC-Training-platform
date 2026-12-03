@@ -259,7 +259,7 @@ function ReportedTable({ items, met, total, pct }: { items: ReportedItem[]; met:
               {r.kind === "escalation" ? "escalated" : `triaged${r.verdict ? ` as ${r.verdict.replace("_", " ")}` : ""}`}
               {r.arrivedS != null ? ` · arrived ${dur(r.arrivedS)}` : ""}
               {" · "}<span className={TRUTH[r.truth]?.[1]}>{TRUTH[r.truth]?.[0]}</span>
-              {(r as ReportedItem & { selfOpened?: boolean }).selfOpened ? " · self-opened, so no hand-off and no SLA judgement" : r.outcome ? ` · ${r.outcome === "open" ? "no Tier-2 answer" : r.outcome}` : ""}
+              {(r as ReportedItem & { selfOpened?: boolean }).selfOpened ? " · self-opened, so no hand-off and no SLA judgment" : r.outcome ? ` · ${r.outcome === "open" ? "no Tier-2 answer" : r.outcome}` : ""}
             </p>
           </div>
         ))}

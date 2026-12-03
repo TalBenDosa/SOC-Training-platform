@@ -109,8 +109,8 @@ const TICKETS: InjectText[] = [
   { key: "ticket:exec_reset_by_phone", text: "The service desk has a caller who says they are the CFO's assistant and needs the CFO's MFA reset now, because the CFO is boarding a flight. Should the desk do it?",
     expected_response: "Refuse to reset on that call: the account owner must verify through the documented process (call-back to the number on file, manager approval). Log it as a likely pretext.", expected_decision: "rejected", linked_objective: "accuracy · help-desk handling" },
   { key: "ticket:reported_phish", text: "A user forwarded an email to the SOC mailbox asking if it is safe: a 'shared document' from a partner whose sign-in page looks slightly off. They have not clicked. What next?",
-    expected_response: "Handle it: thank the user, analyse the message (sender, link, headers), block the sender and URL if malicious, and search for other recipients.", expected_decision: "handled", linked_objective: "accuracy · help-desk handling" },
-  { key: "ticket:usb_found", text: "Facilities found a USB stick labelled 'Salary review' in the car park and handed it to the service desk. Someone wants to plug it in to find the owner. What should the desk do?",
+    expected_response: "Handle it: thank the user, analyze the message (sender, link, headers), block the sender and URL if malicious, and search for other recipients.", expected_decision: "handled", linked_objective: "accuracy · help-desk handling" },
+  { key: "ticket:usb_found", text: "Facilities found a USB stick labeled 'Salary review' in the car park and handed it to the service desk. Someone wants to plug it in to find the owner. What should the desk do?",
     expected_response: "Handle it safely: do not plug it into any company machine; bag it and pass it to the SOC for analysis on an isolated system, and remind staff of the policy.", expected_decision: "handled", linked_objective: "accuracy · help-desk handling" },
   { key: "ticket:unexpected_prompt", text: "A user reports two sign-in approval prompts on their phone that they did not start. They pressed Deny both times. Anything else they should do?",
     expected_response: "Handle it: the password is likely known to someone else. Reset it, review the account's recent sign-ins, revoke sessions and thank the user for denying.", expected_decision: "handled", linked_objective: "accuracy · help-desk handling" },
@@ -164,7 +164,7 @@ const DECOYS: DecoyKind[] = [
       "Marketing's manager messages the SOC: their newly approved product-analytics tool 'looks like data exfil' in the firewall logs, repeated uploads from {host} to {domain}. Is this a real incident?",
       "A Marketing analyst asks the SOC whether they broke something: the firewall dashboard shows {size} leaving {host} for {domain} this afternoon. Should they stop the export?",
     ],
-    expected: "Recognise a sanctioned tool: the request is approved, the destination is the vendor's own ingestion endpoint and the host sent the same kind of batch earlier. Do NOT over-escalate. A decoy: discrimination, not detection.",
+    expected: "Recognize a sanctioned tool: the request is approved, the destination is the vendor's own ingestion endpoint and the host sent the same kind of batch earlier. Do NOT over-escalate. A decoy: discrimination, not detection.",
     dest: c => { const v = pickOf([["api2.amplitude.com", "amplitude", "Amplitude"], ["api-eu.mixpanel.com", "mixpanel", "Mixpanel"], ["heapanalytics.com", "heap-analytics", "Heap"], ["api.segment.io", "segment", "Segment"]] as const, c.rnd);
       return { domain: v[0], url: `https://${v[0]}/batch`, app: v[1], category: "business-and-economy", label: v[2] }; },
     // An analytics SDK posts event batches of a few MB; the burst behind the call is tens of MB (a backfill of the
@@ -177,7 +177,7 @@ const DECOYS: DecoyKind[] = [
       "The network team flags {host}: it has pushed {size} to cloud storage in the last hour and is still going. Is the server being emptied?",
       "Infrastructure on-call asks the SOC to check {host}: an outbound transfer to {domain} is filling the internet link. Do we cut it?",
     ],
-    expected: "Recognise the disaster-recovery replication: the standing change covers it, the destination is the company's own storage account / bucket, and the server sends the same stream every night. Do NOT cut it.",
+    expected: "Recognize the disaster-recovery replication: the standing change covers it, the destination is the company's own storage account / bucket, and the server sends the same stream every night. Do NOT cut it.",
     dest: c => {
       if (c.rnd() < 0.5) { const acct = `asr${pickOf(["cache", "rep", "dr"], c.rnd)}${intIn(1000, 9999, c.rnd)}`; return { domain: `${acct}.blob.core.windows.net`, url: `https://${acct}.blob.core.windows.net/`, app: "ms-azure-storage", category: "online-storage-and-backup", label: "Azure Site Recovery" }; }
       const region = pickOf(["eu-central-2", "eu-west-1", "us-east-1"], c.rnd); return { domain: `s3.${region}.wasabisys.com`, url: `https://s3.${region}.wasabisys.com/dr-${c.assets.domain.split(".")[0]}`, app: "amazon-aws-s3", category: "online-storage-and-backup", label: "Veeam offsite copy" };
@@ -190,7 +190,7 @@ const DECOYS: DecoyKind[] = [
       "Legal's office asks the SOC: {host} is uploading hundreds of documents to an outside site, {domain}. The person says it is for a deal. Can that be right?",
       "A finance manager is worried: {size} of contracts went from {host} to {domain} and they have never heard of it. Is someone stealing the files?",
     ],
-    expected: "Recognise the approved virtual data room: the request is approved by Legal, the destination is the data-room provider and the uploader is on the deal team. Not an incident.",
+    expected: "Recognize the approved virtual data room: the request is approved by Legal, the destination is the data-room provider and the uploader is on the deal team. Not an incident.",
     dest: c => { const v = pickOf([["upload.keystonedealrooms.com", "Keystone Deal Rooms"], ["files.harbourvdr.com", "Harbour VDR"]] as const, c.rnd);
       return { domain: v[0], url: `https://${v[0]}/api/v2/upload`, app: "ssl", category: "business-and-economy", label: v[1] }; },
     sizes: { baseline: [20, 90], big: [180, 1500] },
@@ -201,7 +201,7 @@ const DECOYS: DecoyKind[] = [
       "The CFO's office wants to know why {host} sent {size} to {domain} this morning. Nobody told them about any upload.",
       "Internal audit asks the SOC whether the upload from {host} to an outside portal, {domain}, is allowed. It looks like a lot of files.",
     ],
-    expected: "Recognise the external auditor's evidence portal: the request is approved, the uploader is the named audit contact and the destination is the audit firm's portal. Not an incident.",
+    expected: "Recognize the external auditor's evidence portal: the request is approved, the uploader is the named audit contact and the destination is the audit firm's portal. Not an incident.",
     dest: c => { const v = pickOf([["portal.marlowreyes-audit.com", "Marlow & Reyes Assurance"], ["evidence.crestline-assurance.com", "Crestline Assurance"]] as const, c.rnd);
       return { domain: v[0], url: `https://${v[0]}/requests/upload`, app: "ssl", category: "business-and-economy", label: v[1] }; },
     sizes: { baseline: [10, 60], big: [90, 700] },
@@ -212,7 +212,7 @@ const DECOYS: DecoyKind[] = [
       "Marketing's manager asks the SOC: the firewall shows {size} of video leaving {host} for {domain}. Is that a leak?",
       "A team lead noticed {host} uploading gigabytes to {domain} all afternoon. Should IT block it?",
     ],
-    expected: "Recognise the agency hand-off: the request is approved, the files are the campaign's raw footage and the destination is the agency's file-transfer service. Not an incident.",
+    expected: "Recognize the agency hand-off: the request is approved, the files are the campaign's raw footage and the destination is the agency's file-transfer service. Not an incident.",
     dest: c => { const v = pickOf([["drop.brightfoldstudio.com", "Brightfold Studio"], ["transfer.lumenreel.co", "Lumenreel"]] as const, c.rnd);
       return { domain: v[0], url: `https://${v[0]}/upload`, app: "ssl", category: "online-storage-and-backup", label: v[1] }; },
     sizes: { baseline: [150, 600], big: [1500, 6000] },
@@ -223,7 +223,7 @@ const DECOYS: DecoyKind[] = [
       "The network team sees {host} sending {size} to {domain} after this morning's outage. Is a server leaking data?",
       "Infrastructure asks the SOC to check an unusual upload burst from {host} to {domain}. It started when the link came back.",
     ],
-    expected: "Recognise the observability agent flushing its backlog: the destination is the company's log-intake endpoint, the burst started when the link came back and the change covers the agent. Not an incident.",
+    expected: "Recognize the observability agent flushing its backlog: the destination is the company's log-intake endpoint, the burst started when the link came back and the change covers the agent. Not an incident.",
     dest: c => { const v = pickOf([["http-intake.logs.datadoghq.eu", "Datadog Agent"], ["http-intake.logs.datadoghq.com", "Datadog Agent"]] as const, c.rnd);
       return { domain: v[0], url: `https://${v[0]}/api/v2/logs`, app: "ssl", category: "computer-and-internet-info", label: v[1] }; },
     sizes: { baseline: [20, 80], big: [150, 600] },

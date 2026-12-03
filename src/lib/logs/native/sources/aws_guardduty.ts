@@ -348,7 +348,7 @@ const useCases: UseCase[] = [
   },
   {
     id: "aws_guardduty.kubernetes",
-    title: "Kubernetes / EKS attacker behaviour",
+    title: "Kubernetes / EKS attacker behavior",
     sourceId: "aws_guardduty", severity: "medium", mitre: ["T1609", "T1610"],
     description: "Kubernetes findings - exec into kube-system, anonymous access, privileged workload deployment, or secrets access on an EKS cluster.",
     logic: "SPL: type=\"*:Kubernetes/*\"",

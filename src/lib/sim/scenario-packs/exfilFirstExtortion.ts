@@ -162,12 +162,12 @@ export function buildExfilFirstExtortionScenario(
       answer: "detect_not_prevent",
       xp: 50,
       explanation:
-        "PolicyDetails.Rules.RuleMode is 'Enforce', the policy is live, not disabled, which rules out (b). It matched 1,847 real instances of IBAN data at 90% confidence, which is not a plausible false positive to wave away as (c) suggests. And RuleMode: Enforce with Actions: [Audit, NotifyUser], no BlockAccess or RestrictAccess anywhere, means the enforced behaviour IS logging, not blocking, which directly contradicts (d). This is the core lesson: 'enforced' does not mean 'blocking'. A DLP rule can be fully active and still be a pure visibility control, if none of its configured actions actually restrict anything, which is precisely why the archive kept building undisturbed.",
+        "PolicyDetails.Rules.RuleMode is 'Enforce', the policy is live, not disabled, which rules out (b). It matched 1,847 real instances of IBAN data at 90% confidence, which is not a plausible false positive to wave away as (c) suggests. And RuleMode: Enforce with Actions: [Audit, NotifyUser], no BlockAccess or RestrictAccess anywhere, means the enforced behavior IS logging, not blocking, which directly contradicts (d). This is the core lesson: 'enforced' does not mean 'blocking'. A DLP rule can be fully active and still be a pure visibility control, if none of its configured actions actually restrict anything, which is precisely why the archive kept building undisturbed.",
     },
     {
       id: "q4",
       prompt:
-        "There is no encryption event, no ransom-note file, and no mass file-rename anywhere in this environment, yet NexaCorp's security mailbox has received a data-extortion demand. How should this incident be classified and prioritised?",
+        "There is no encryption event, no ransom-note file, and no mass file-rename anywhere in this environment, yet NexaCorp's security mailbox has received a data-extortion demand. How should this incident be classified and prioritized?",
       kind: "single",
       options: [
         { value: "exfil_extortion_ransomware_class", label: "Ransomware-class: an exfil-only extortion where the leverage is stolen data, not encrypted systems, scope, contain, assess notification duties" },
@@ -197,7 +197,7 @@ At 01:29, the binary named AdobeARMHelper.exe, not the real Adobe update path, a
 
 A minute after that, Sentinel correlated the staging, the archive and the sustained egress into a single incident. At 03:38, NexaCorp's security mailbox received a message from an external sender referencing a volume of client data consistent with what had just left the building, with a link to a leak site. Nothing on any host, anywhere in the environment, had been encrypted.`,
     learning_objectives: [
-      "Recognise exfiltration-only extortion as a ransomware-class incident even with zero T1486 (Data Encrypted for Impact) telemetry",
+      "Recognize exfiltration-only extortion as a ransomware-class incident even with zero T1486 (Data Encrypted for Impact) telemetry",
       "Sequence local data staging (T1074.001), archive via utility (T1560.001) and exfiltration to cloud storage (T1567.002) as three distinct, separately-evidenced techniques rather than one event",
       "Read Purview Endpoint DLP RuleMode and Actions fields to distinguish an enforced-but-audit-only policy from a disabled or a blocking one",
       "Explain why a firewall category-allow decision (online-storage-and-backup) says nothing about the volume of a transfer",

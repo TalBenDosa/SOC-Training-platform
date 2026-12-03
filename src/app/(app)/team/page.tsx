@@ -417,7 +417,7 @@ export default function TeamIndexPage() {
               ) : rosterError ? (
                 <p className="text-sm text-severity-high">Couldn&apos;t load members: {rosterError}</p>
               ) : roster.length === 0 ? (
-                <p className="text-sm text-slate-400">No other active members in {orgLabel ?? "your organisation"} yet. Add students to your class first.</p>
+                <p className="text-sm text-slate-400">No other active members in {orgLabel ?? "your organization"} yet. Add students to your class first.</p>
               ) : (
                 <>
                   <div className="relative mb-2">
@@ -428,7 +428,7 @@ export default function TeamIndexPage() {
                       className="w-full rounded-lg border border-border bg-bg py-2 pl-8 pr-3 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
                   </div>
                   {emailMode && emailMatch?.q === query.trim() && !emailId && (
-                    <p className="mb-2 text-[11px] text-slate-500">No active member of {orgLabel ?? "your organisation"} has that e-mail.</p>
+                    <p className="mb-2 text-[11px] text-slate-500">No active member of {orgLabel ?? "your organization"} has that e-mail.</p>
                   )}
                   {!emailMode && query.trim() && visible.length === 0 && (
                     <p className="mb-2 text-[11px] text-slate-500">No member matches &ldquo;{query.trim()}&rdquo;.</p>

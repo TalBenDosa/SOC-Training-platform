@@ -109,13 +109,13 @@ export function buildIsoContainerSmugglingScenario(
       options: [
         { value: "gap", label: "New attacker domains often have no rating yet, and 'Unrated' is commonly set to passthrough, not block" },
         { value: "misconfig", label: "Unrated domains belong in the blocked set of any sound baseline, so this is simply a FortiGate misconfiguration" },
-        { value: "tls_gap", label: "The request was TLS-encrypted, so without deep inspection the web filter could not see enough to categorise it" },
+        { value: "tls_gap", label: "The request was TLS-encrypted, so without deep inspection the web filter could not see enough to categorize it" },
         { value: "known_good", label: "'Unrated' means FortiGuard crawled the domain and found nothing malicious, so it was treated as benign" },
       ],
       answer: "gap",
       xp: 50,
       explanation:
-        "FortiGuard's category database can only classify domains it has crawled or received threat-intel on; brand-new attacker infrastructure routinely starts life Unrated (cat 0), and many organisations leave that bucket on passthrough because blocking it wholesale breaks too many legitimate new sites. (A domain FortiGuard has rated as hostile would be cat 26, Malicious Websites, and blocked in any baseline; the lure domain, by contrast, was already known as a Newly Registered Domain, cat 91, and still passed.) The log itself proves TLS visibility was fine, full URL, filename, and byte counts are present, so (c) is contradicted by the evidence. (b) assumes a specific policy stance the log doesn't state, and (d) inverts what 'Unrated' actually means: it's an absence of classification, not a positive verdict.",
+        "FortiGuard's category database can only classify domains it has crawled or received threat-intel on; brand-new attacker infrastructure routinely starts life Unrated (cat 0), and many organizations leave that bucket on passthrough because blocking it wholesale breaks too many legitimate new sites. (A domain FortiGuard has rated as hostile would be cat 26, Malicious Websites, and blocked in any baseline; the lure domain, by contrast, was already known as a Newly Registered Domain, cat 91, and still passed.) The log itself proves TLS visibility was fine, full URL, filename, and byte counts are present, so (c) is contradicted by the evidence. (b) assumes a specific policy stance the log doesn't state, and (d) inverts what 'Unrated' actually means: it's an absence of classification, not a positive verdict.",
     },
     {
       id: "q3",
@@ -147,7 +147,7 @@ export function buildIsoContainerSmugglingScenario(
       answer: "dll_landed",
       xp: 60,
       explanation:
-        "evt_ics_07 is timestamped before evt_ics_08 and shows core.dll already written to disk by powershell.exe. Killing the PowerShell process (evt_ics_08) stopped that process from doing anything further, including loading the DLL it had just fetched, but it does not undo the write that already happened. (b) overstates the outcome: an unsigned DLL is still sitting on the host and needs to be removed and analysed, not assumed gone. (c) isn't supported, nothing in the timeline shows core.dll being executed after it was written; only the write is evidenced. (d) is contradicted directly by evt_ics_07's timestamp, which precedes the kill.",
+        "evt_ics_07 is timestamped before evt_ics_08 and shows core.dll already written to disk by powershell.exe. Killing the PowerShell process (evt_ics_08) stopped that process from doing anything further, including loading the DLL it had just fetched, but it does not undo the write that already happened. (b) overstates the outcome: an unsigned DLL is still sitting on the host and needs to be removed and analyzed, not assumed gone. (c) isn't supported, nothing in the timeline shows core.dll being executed after it was written; only the write is evidenced. (d) is contradicted directly by evt_ics_07's timestamp, which precedes the kill.",
     },
     {
       id: "q5",
@@ -157,13 +157,13 @@ export function buildIsoContainerSmugglingScenario(
       options: [
         { value: "block_containers", label: "Block or quarantine downloaded container formats (.iso/.img/.vhd/.7z) at the mail and web gateways, so the lure never reaches the desktop as a mountable file" },
         { value: "rely_motw", label: "No change needed, the Nov-2022 Mark-of-the-Web fix already covers this, since the files inside the ISO are now tagged" },
-        { value: "disable_lnk", label: "Disable .lnk shortcut execution across the whole organisation through group policy, since the shortcut was the trigger" },
+        { value: "disable_lnk", label: "Disable .lnk shortcut execution across the whole organization through group policy, since the shortcut was the trigger" },
         { value: "revoke_cert", label: "Revoke rundll32.exe's Microsoft code-signing certificate so Windows stops trusting it" },
       ],
       answer: "block_containers",
       xp: 50,
       explanation:
-        "The container is what delivered a mountable payload past the gateways, evt_ics_01 shows the .iso logged, not blocked, by a file-filter profile that doesn't treat it as high-risk. Blocking or quarantining downloaded container formats removes the delivery vehicle before a user can mount it. (a=rely_motw) is the trap: the MotW fix did its job (the files were tagged and a warning was shown), but a tagged file plus a user who clicks Run anyway plus a signed LOLBin chain still runs, the tag is a prompt, not a block. (c) would break legitimate shortcut use across the estate for one incident's trigger. (d) is nonsensical, rundll32 is a core Windows binary; you cannot and must not revoke its signature. Detecting rundll32 run against a non-DLL path on a removable/mounted volume is a far better behavioural control than either.",
+        "The container is what delivered a mountable payload past the gateways, evt_ics_01 shows the .iso logged, not blocked, by a file-filter profile that doesn't treat it as high-risk. Blocking or quarantining downloaded container formats removes the delivery vehicle before a user can mount it. (a=rely_motw) is the trap: the MotW fix did its job (the files were tagged and a warning was shown), but a tagged file plus a user who clicks Run anyway plus a signed LOLBin chain still runs, the tag is a prompt, not a block. (c) would break legitimate shortcut use across the estate for one incident's trigger. (d) is nonsensical, rundll32 is a core Windows binary; you cannot and must not revoke its signature. Detecting rundll32 run against a non-DLL path on a removable/mounted volume is a far better behavioral control than either.",
     },
   ];
 
@@ -183,7 +183,7 @@ The shortcut did not launch an unknown .exe, that is what SmartScreen reputation
 Falcon's detection caught up ten seconds after PowerShell started and killed the process (pattern disposition "Prevention, process killed.") before it could load what it had just downloaded. core.dll is still sitting on the host, the kill stopped the process that fetched it, not the file itself.`,
     learning_objectives: [
       "Know that since CVE-2022-41091 (Nov 2022) Mark-of-the-Web propagates to files inside a mounted ISO/IMG, so modern container lures rely on the user clicking through the warning, not on a missing tag",
-      "Recognise LOLBin abuse (T1218.011): a .lnk running rundll32.exe against a bundled non-DLL data file on a mounted volume, where SmartScreen does not re-gate the trusted Windows binary",
+      "Recognize LOLBin abuse (T1218.011): a .lnk running rundll32.exe against a bundled non-DLL data file on a mounted volume, where SmartScreen does not re-gate the trusted Windows binary",
       "Read a firewall's file-filter and web-category fields to understand why an unusual container type and a fresh domain both slipped through",
       "Correlate a LOLBin's command line with its child process to identify a loader versus a legitimate system task",
       "Distinguish 'the process was killed' from 'the file it wrote is gone' when assessing host state after a detection",

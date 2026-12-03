@@ -408,7 +408,7 @@ ${hashContext}
 FALSE POSITIVE EVENTS: Include EXACTLY 2 events that look suspicious but are ACTUALLY LEGITIMATE. Examples:
   - A pentest/red team scan that was pre-authorized (note in description: "later confirmed as authorized pentest by Red Team")
   - A legitimate admin running an IT script (powershell.exe with -ExecutionPolicy Bypass but signed by IT)
-  - A user travelling who authenticated from unusual location but with valid MFA
+  - A user traveling who authenticated from unusual location but with valid MFA
   - Legitimate backup software accessing many files (Veeam, Acronis), looks like ransomware staging
   - Windows Update causing unusual child processes
   Mark these FP events with "fp": true in their raw field and severity "low" or "informational"

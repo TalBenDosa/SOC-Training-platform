@@ -220,7 +220,7 @@ export const useCases: UseCase[] = [
     description: "430001 with Priority 1 arriving on the OUTSIDE zone is an exploit attempt against a published service (e.g. SID 58722 Log4j). InlineResult Dropped = blocked; \"Would have dropped\" = the IPS is only detecting and the payload reached the server.",
     logic: "FMC: Analysis › Intrusions › Events, Priority = high, Ingress Security Zone = OUTSIDE | SPL: sourcetype=cisco:ftd message_id=430001 Priority=1 IngressZone=OUTSIDE | table _time SrcIP DstIP SID Message InlineResult",
     match: { all: [{ field: "Priority", op: "eq", value: "1" }, { field: "IngressZone", op: "eq", value: "OUTSIDE" }] },
-    falsePositives: ["Authorised external pen-tests / scanners"],
+    falsePositives: ["Authorized external pen-tests / scanners"],
   },
   {
     id: "cisco_ftd.intrusion-outbound-trojan", title: "Intrusion rule: internal host speaking a C2 / trojan protocol", sourceId: "cisco_ftd", kinds: ["430001"],
@@ -244,7 +244,7 @@ export const useCases: UseCase[] = [
     description: "A 430002 Block whose URLCategory is Malware Sites / Phishing / Newly Seen Domains (or URLReputation Untrusted): a user or process tried to reach a bad URL. Blocked connections are logged only at start (430002).",
     logic: "SPL: sourcetype=cisco:ftd message_id=430002 AccessControlRuleAction=Block (URLCategory IN (\"Malware Sites\", Phishing, \"Newly Seen Domains\") OR URLReputation=Untrusted)",
     match: { all: [{ field: "AccessControlRuleAction", op: "in", value: ["Block", "Block with reset"] }, { any: [{ field: "URLCategory", op: "in", value: MALICIOUS_CATS }, { field: "URLReputation", op: "eq", value: "Untrusted" }] }] },
-    falsePositives: ["Ad-network redirects", "Mis-categorised domains"],
+    falsePositives: ["Ad-network redirects", "Mis-categorized domains"],
   },
   {
     id: "cisco_ftd.newly-seen-domain-allowed", title: "Allowed connection to a Newly Seen Domain", sourceId: "cisco_ftd", kinds: ["430002", "430003"],

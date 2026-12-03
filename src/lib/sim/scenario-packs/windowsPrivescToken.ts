@@ -168,7 +168,7 @@ From SYSTEM the operator went straight for credentials: reg.exe, launched by the
 
 Everything is local to WEB-APP-04. No domain controller, no other host, no network hop appears anywhere in the telemetry. The escalation is real and complete; the blast radius is this one machine and the local secrets on it, which is exactly what the report has to say, no more and no less.`,
     learning_objectives: [
-      "Recognise SeImpersonatePrivilege on a 4672 as the precondition for potato/PrintSpoofer escalation, and understand why IIS/service accounts carry it",
+      "Recognize SeImpersonatePrivilege on a 4672 as the precondition for potato/PrintSpoofer escalation, and understand why IIS/service accounts carry it",
       "Reconstruct a named-pipe token-impersonation chain from Sysmon (Event 17 pipe created, Event 18 pipe connected) and Windows Security (4673) telemetry",
       "Distinguish an escalation ATTEMPT (4673 privilege use, the spooler connecting to the attacker's pipe) from escalation SUCCESS (a 4688 whose creator is svc-web and whose new process runs under S-1-5-18)",
       "Read the Subject (creator) and Target (new-process account) blocks of a 4688 to prove a process is executing as SYSTEM and who created it",

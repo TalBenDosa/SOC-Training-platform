@@ -58,7 +58,7 @@ export interface BuilderStatus {
 export function builderStatus(s: BuilderState): BuilderStatus {
   const roles = Object.values(s.picked);
   const n = roles.length;
-  const org = s.orgName ?? "your organisation";
+  const org = s.orgName ?? "your organization";
 
   let blocker: string | null = null;
   if (s.rosterLoading) blocker = `Loading the members of ${org}…`;

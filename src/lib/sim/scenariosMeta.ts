@@ -52,7 +52,7 @@ export const SCENARIOS_META: ScenarioMeta[] = [
     "slug": "insider-threat-finance",
     "title": "DLP download alert on a finance workstation",
     "difficulty": "intermediate",
-    "summary": "Purview DLP and Sentinel UEBA both flagged activity on a finance user's account and workstation, and no containment has been applied. Establish what happened and whether it was authorised."
+    "summary": "Purview DLP and Sentinel UEBA both flagged activity on a finance user's account and workstation, and no containment has been applied. Establish what happened and whether it was authorized."
   },
   {
     "slug": "kerberoasting",
@@ -122,9 +122,9 @@ export const SCENARIOS_META: ScenarioMeta[] = [
   },
   {
     "slug": "backup-agent-false-positive",
-    "title": "Overnight behaviour alert on a production file server",
+    "title": "Overnight behavior alert on a production file server",
     "difficulty": "beginner",
-    "summary": "Defender for Endpoint raised a high-severity behaviour alert on a production file server overnight, and the night shift is holding for an isolate decision. Investigate the process behind it and make the call with evidence."
+    "summary": "Defender for Endpoint raised a high-severity behavior alert on a production file server overnight, and the night shift is holding for an isolate decision. Investigate the process behind it and make the call with evidence."
   },
   {
     "slug": "brute-force-single-account",
@@ -136,7 +136,7 @@ export const SCENARIOS_META: ScenarioMeta[] = [
     "slug": "rogue-admin-account",
     "title": "Late-evening privileged group change on the DC",
     "difficulty": "beginner",
-    "summary": "Sentinel flagged a new domain user who joined a privileged group within an hour of being created. Establish whether this was authorised and report what has happened since."
+    "summary": "Sentinel flagged a new domain user who joined a privileged group within an hour of being created. Establish whether this was authorized and report what has happened since."
   },
   {
     "slug": "impossible-travel-basic",
@@ -146,9 +146,9 @@ export const SCENARIOS_META: ScenarioMeta[] = [
   },
   {
     "slug": "software-install-false-positive",
-    "title": "Behavioural EDR alert on an engineering workstation",
+    "title": "Behavioral EDR alert on an engineering workstation",
     "difficulty": "beginner",
-    "summary": "CrowdStrike raised a high behavioural detection on an engineering workstation after a new executable and service appeared and an outbound session opened. Determine what ran and whether the host needs to be contained."
+    "summary": "CrowdStrike raised a high behavioral detection on an engineering workstation after a new executable and service appeared and an outbound session opened. Determine what ran and whether the host needs to be contained."
   },
   {
     "slug": "web-shell-sqli",
@@ -172,7 +172,7 @@ export const SCENARIOS_META: ScenarioMeta[] = [
     "slug": "esxi-ransomware",
     "title": "Every guest on PROD-CLUSTER-A unreachable on Saturday night",
     "difficulty": "expert",
-    "summary": "The NOC escalated that every guest on a production virtualisation cluster is unreachable and dozens of sensors are offline, with no change window open. Work out what happened from the telemetry you still have."
+    "summary": "The NOC escalated that every guest on a production virtualization cluster is unreachable and dozens of sensors are offline, with no change window open. Work out what happened from the telemetry you still have."
   },
   {
     "slug": "okta-password-burst",

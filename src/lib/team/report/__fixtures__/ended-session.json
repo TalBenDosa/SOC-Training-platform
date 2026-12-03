@@ -1498,7 +1498,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T12:43:06.638Z"
@@ -1609,7 +1609,7 @@
     "inject_id": "f8b44cc1-35ab-47b9-80ce-e38fdfed32b0",
     "event_type": "http_request",
     "user_email": "p.garcia@nexacorp.com",
-    "description": "Two seconds after PowerShell started, WS-ACC-4477 fetched core.dll, 2.4 MB, from cdn-update-relay.net — a domain with no relationship to invoice-doc-share.net, passed through as an uncategorised URL.",
+    "description": "Two seconds after PowerShell started, WS-ACC-4477 fetched core.dll, 2.4 MB, from cdn-update-relay.net — a domain with no relationship to invoice-doc-share.net, passed through as an uncategorized URL.",
     "incident_id": "inc:ics:1",
     "expected_verdict": "tp"
    },
@@ -2208,7 +2208,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T12:54:49.276Z"
@@ -2378,7 +2378,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T12:55:09.336Z"
@@ -3355,7 +3355,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T12:56:49.627Z"
@@ -4506,7 +4506,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T12:58:34.963Z"
@@ -5800,7 +5800,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T13:00:40.371Z"
@@ -6628,7 +6628,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T13:02:10.653Z"
@@ -7381,7 +7381,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T13:03:11.162Z"
@@ -8609,7 +8609,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T13:05:11.714Z"
@@ -9164,7 +9164,7 @@
     "event_type": "service_install",
     "user_email": "it.admin@nexacorp.com",
     "description": "NessusAgent service installed on WS-HR-1142 (Tenable vuln scan)",
-    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalogue. Installation was performed remotely by IT admin from the SCCM console.",
+    "fp_explanation": "IT deployed the Tenable Nessus agent on HR workstations as part of a quarterly vulnerability scan rollout (change CHG-9930). Service name 'NessusAgent' is on the IT-approved software catalog. Installation was performed remotely by IT admin from the SCCM console.",
     "expected_verdict": "fp"
    },
    "occurred_at": "2026-09-14T13:06:06.876Z"

@@ -117,7 +117,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=cloudflare sourcetype=cloudflare:access Action=login Allowed=true | stats dc(Country) AS countries values(Country) values(IPAddress) BY UserUID Email span=2h | where countries>1",
     match: { field: "Allowed", op: "eq", value: true },
     threshold: { groupBy: ["UserUID"], count: 2, windowSec: 2 * 3600, distinct: "Country" },
-    falsePositives: ["Mobile carrier egress in a neighbouring country"],
+    falsePositives: ["Mobile carrier egress in a neighboring country"],
   },
   {
     id: "cloudflare_access.one_time_pin_login",

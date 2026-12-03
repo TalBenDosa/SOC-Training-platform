@@ -49,9 +49,9 @@ describe("Create & open lobby — why it is disabled (#18)", () => {
   });
 
   it("a roster load error is surfaced, not hidden", () => {
-    const s = builderStatus({ ...base, rosterError: "Organisation admin access required." });
+    const s = builderStatus({ ...base, rosterError: "Organization admin access required." });
     expect(s.canCreate).toBe(false);
-    expect(s.blocker).toMatch(/Organisation admin access required/);
+    expect(s.blocker).toMatch(/Organization admin access required/);
   });
 
   it("nobody picked → explains that selecting a member unlocks it", () => {

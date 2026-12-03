@@ -48,7 +48,7 @@ describe("buildAttemptRow", () => {
     expect("org_id" in row).toBe(false);
   });
 
-  it("caps report text and normalises an unknown verdict", () => {
+  it("caps report text and normalizes an unknown verdict", () => {
     const long = "x".repeat(REPORT_TEXT_CAP + 500);
     const row = buildAttemptRow({ ...base, verdict: "definitely-evil", analystNotes: long, verdictReason: 42 });
     const report = row.report as Record<string, unknown>;

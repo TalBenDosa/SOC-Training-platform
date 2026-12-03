@@ -100,7 +100,7 @@ describe("POST /ioc-truth", () => {
 });
 
 describe("parseIocQuery", () => {
-  it("normalises, de-duplicates, drops junk and caps at IOC_QUERY_MAX", () => {
+  it("normalizes, de-duplicates, drops junk and caps at IOC_QUERY_MAX", () => {
     const many = Array.from({ length: 40 }, (_, i) => ({ type: "ip", value: `203.0.113.${i}` }));
     expect(parseIocQuery({ iocs: many })).toHaveLength(IOC_QUERY_MAX);
     expect(parseIocQuery({ iocs: [{ type: "domain", value: "https://Evil.Example/x" }, { type: "domain", value: "evil.example" }, { type: "url", value: "a" }, { type: "ip" }, null] }))

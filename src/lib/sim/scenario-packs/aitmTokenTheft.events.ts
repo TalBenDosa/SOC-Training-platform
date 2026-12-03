@@ -160,7 +160,7 @@ export function aitmTokenTheftScenarioEvents() {
       geo: { country: "United Kingdom", city: "London" },
       network: { url: phishUrl, domain: phishHost, method: "GET", status: 200, bytes_in: 48213, bytes_out: 1024 },
       description:
-        "m.delgado's browser loaded a sign-in page from login.nexacorp-sso.com, 200 returned. Zscaler categorised the host as Newly Registered and Observed Domains and allowed it.",
+        "m.delgado's browser loaded a sign-in page from login.nexacorp-sso.com, 200 returned. Zscaler categorized the host as Newly Registered and Observed Domains and allowed it.",
       raw: {
         "zscaler.login": victim,
         "zscaler.department": "Finance",

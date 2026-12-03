@@ -128,7 +128,7 @@ describe("containment (item 4)", () => {
     expect(r.team.hotWash.containedS).toBe(230);
     expect(r.team.hotWash.moments.map(m => m.title)).toEqual(["Isolation requested", "Isolation approved", "Host isolated", "First case opened (self-opened)"]);
   });
-  it("time to contain runs from when the case reached the analyst, not from a late self-acknowledgement", () => {
+  it("time to contain runs from when the case reached the analyst, not from a late self-acknowledgment", () => {
     const t2 = base(true).perUser.find(u => u.user_id === "t2")!;
     // opened a1 at 100 → asked to isolate at 200: 1m 40s (was 0s from the ack at 333)
     expect(cell(t2.rubric, "Time to contain")?.value).toBe("1m 40s");

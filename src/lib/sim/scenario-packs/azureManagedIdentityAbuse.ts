@@ -105,7 +105,7 @@ export function buildAzureManagedIdentityAbuseScenario(
       hint: "The identity had to gain a usable authentication factor before it could sign in. Which audit line gave it one?",
       options: [
         { value: "cred_add", label: "The 'Add service principal credentials' record that appended a new client secret to svc-billing-connector" },
-        { value: "role", label: "The roleAssignments/write granting Key Vault Secrets Officer at rg-billing-prod, which authorised the outside sign-ins" },
+        { value: "role", label: "The roleAssignments/write granting Key Vault Secrets Officer at rg-billing-prod, which authorized the outside sign-ins" },
         { value: "graph_signin", label: "The first non-interactive service-principal sign-in to Microsoft Graph, where the new address first shows up" },
         { value: "subenum", label: "The exportTemplate of rg-billing-prod, the earliest Azure Activity record in the whole chain" },
       ],
@@ -170,7 +170,7 @@ export function buildAzureManagedIdentityAbuseScenario(
       kind: "multi",
       prompt:
         "You are scoping containment. Select the TWO actions that actually cut off this identity's access and undo the persistence it established.",
-      hint: "One action neutralises the authentication factor the attacker added; the other reverses the standing entitlement they granted themselves.",
+      hint: "One action neutralizes the authentication factor the attacker added; the other reverses the standing entitlement they granted themselves.",
       options: [
         { value: "revoke_secret", label: "Remove the attacker-added client secret (keyId b7e42c8a…) from svc-billing-connector and revoke its active tokens" },
         { value: "undo_role", label: "Reverse the roleAssignments/write and rotate the Key Vault secret and Storage keys the identity read" },
@@ -199,7 +199,7 @@ Three minutes later that secret was used. svc-billing-connector authenticated to
 The one legitimate comparison in the data is two days earlier: platform engineer d.almeida rotating the CI/CD Terraform service principal's secret through approved change CHG-2211, from the known pipeline runner. Identical operation, opposite meaning, the difference is the actor, the address, and the change record behind it. Microsoft Graph Security correlated the credential-add, the non-interactive sign-ins and the Azure Activity into one incident at 01:34, and that is the alert on the queue.`,
     learning_objectives: [
       "Trace a cloud data-access alert (Key Vault / Storage) BACKWARD through Azure Activity and service-principal sign-ins to the Entra audit 'Add service principal credentials' event that enabled it",
-      "Recognise that appending a client secret or certificate to an existing, over-permissioned app registration is stealthy persistence, no new app, no consent, and read the Actor, ActorIpAddress and target fields that characterise it",
+      "Recognize that appending a client secret or certificate to an existing, over-permissioned app registration is stealthy persistence, no new app, no consent, and read the Actor, ActorIpAddress and target fields that characterize it",
       "Identify a service-principal (application) sign-in from the ServicePrincipalSignInLogs category, the service_principal_id / app_id fields, and the absence of a user and of MFA",
       "Distinguish the Azure Activity operation that grants standing access (Microsoft.Authorization/roleAssignments/write) from the operations that only read data (SecretGet, listKeys, subscriptions read)",
       "Separate a malicious credential-add from a sanctioned secret rotation using actor provenance, source address and the presence of a change record, not the operation name, which is identical, and scope containment to the added secret AND the role it granted",

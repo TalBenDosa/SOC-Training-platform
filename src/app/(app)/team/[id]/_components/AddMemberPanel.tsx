@@ -19,7 +19,7 @@ export function AddMemberPanel({ sessionId, roster }: { sessionId: string; roste
     (async () => {
       // Same org-scoped, active-only candidate list as the Session Builder (#18).
       const res = await fetch("/api/team/candidates").catch(() => null);
-      if (!res || !res.ok) { setMembers([]); setMsg({ ok: false, text: "Couldn't load your organisation's members." }); return; }
+      if (!res || !res.ok) { setMembers([]); setMsg({ ok: false, text: "Couldn't load your organization's members." }); return; }
       const data = await res.json();
       setMembers(data.members ?? []);
     })();

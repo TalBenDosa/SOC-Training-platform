@@ -571,7 +571,7 @@ function roleRubric(c: RubricCtx): RubricCell[] {
     case "lead":
     // In the 4-role model the SOC Manager IS the incident coordinator.
     case "mgr": return [
-      { label: "Time to organise the team", score: c.caseOwnedMin == null ? null : bandLow(c.caseOwnedMin, 3, 8, 15), value: c.caseOwnedMin == null ? undefined : fmtMin(c.caseOwnedMin), target: "≤ 3 min", note: "shift start → the first case assigned to an owner" },
+      { label: "Time to organize the team", score: c.caseOwnedMin == null ? null : bandLow(c.caseOwnedMin, 3, 8, 15), value: c.caseOwnedMin == null ? undefined : fmtMin(c.caseOwnedMin), target: "≤ 3 min", note: "shift start → the first case assigned to an owner" },
       { label: "Time to approve containment", score: c.approvalLatencyMin == null ? null : bandLow(c.approvalLatencyMin, 3, 7, 12), value: c.approvalLatencyMin == null ? undefined : `${fmtMin(c.approvalLatencyMin)} (median)`, target: "≤ 3 min", note: "a containment or isolation request → your answer" },
       ...isolationAnswerCell(c),
       { label: "Decisions with a rationale", score: c.decisionCount === 0 ? null : c.decisionRationaleRate == null ? 4 : bandHigh(c.decisionRationaleRate, 90, 60, 30), value: c.decisionCount ? `${c.decisionRationaleRate ?? 0}% of ${c.decisionCount}` : undefined, target: "≥ 90%" },

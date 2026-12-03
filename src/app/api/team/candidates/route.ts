@@ -34,7 +34,7 @@ async function gate() {
   const g = await requireTeamAdmin("team.candidates");
   if ("error" in g) return { error: g.error } as const;
   const orgId = g.user.orgId;
-  if (!orgId) return { error: NextResponse.json({ error: "No organisation in session." }, { status: 400 }) } as const;
+  if (!orgId) return { error: NextResponse.json({ error: "No organization in session." }, { status: 400 }) } as const;
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) } as const;
   return { admin, orgId, userId: g.user.id } as const;
@@ -66,7 +66,7 @@ export async function GET() {
   const { count: started } = await admin.from("team_sessions").select("id", { count: "exact", head: true }).eq("org_id", orgId).not("started_at", "is", null);
   const team_quota = quotaOf((org as { team_session_limit?: number | null } | null)?.team_session_limit ?? null, started ?? 0);
   return NextResponse.json({
-    org: { id: orgId, name: root ? ROOT_ENVIRONMENT_LABEL : (org?.name ?? "your organisation"), is_root: root, team_quota },
+    org: { id: orgId, name: root ? ROOT_ENVIRONMENT_LABEL : (org?.name ?? "your organization"), is_root: root, team_quota },
     members,
   });
 }

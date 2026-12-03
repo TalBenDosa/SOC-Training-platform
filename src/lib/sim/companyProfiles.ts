@@ -243,7 +243,7 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     id: "rs_okta_007", ts: "2026-05-10T14:20:00.000Z",
     source: "okta", event_type: "auth_failure", severity: "medium",
     vendor: "Okta", user_email: "m.ben-david@rocketstack.io", src_ip: "198.51.100.145",
-    description: "m.ben-david Okta sign-in denied - device not recognised, source 198.51.100.145 (UA)",
+    description: "m.ben-david Okta sign-in denied - device not recognized, source 198.51.100.145 (UA)",
     raw: { "okta.eventType": "user.session.start", "okta.outcome.result": "DENY", "okta.outcome.reason": "Sign-on policy evaluation resulted in DENY", "okta.debugContext.debugData.riskLevel": "HIGH", "okta.debugContext.debugData.behaviors": "New Device=POSITIVE, New Geo-Location=POSITIVE", "okta.client.ipAddress": "198.51.100.145", "okta.client.geographicalContext.country": "Ukraine", "action_result": "blocked" }
   },
   // ── CrowdStrike - additional macOS events ─────────────────────────────────
@@ -362,7 +362,7 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "medium",
     vendor: "AWS CloudTrail", user_email: "ci-pipeline@rocketstack.io", src_ip: "172.16.30.5",
     expected_verdict: "fp",
-    fp_explanation: "The CI/CD pipeline calls GetAuthorizationToken every build to authenticate against the ECR container registry. This is intentional and uses a scoped IAM role (ci-pipeline-role) with minimal permissions. The API is called hundreds of times per day from the same build server - this is normal CI/CD behaviour.",
+    fp_explanation: "The CI/CD pipeline calls GetAuthorizationToken every build to authenticate against the ECR container registry. This is intentional and uses a scoped IAM role (ci-pipeline-role) with minimal permissions. The API is called hundreds of times per day from the same build server - this is normal CI/CD behavior.",
     description: "ci-pipeline GetAuthorizationToken for ECR (normal CI/CD auth)",
     raw: { "aws.cloudtrail.eventSource": "ecr.amazonaws.com", "aws.cloudtrail.eventName": "GetAuthorizationToken", "aws.cloudtrail.userIdentity.type": "AssumedRole", "aws.cloudtrail.user_identity.session_issuer.user_name": "ci-pipeline-role", "action_result": "allowed" }
   },
@@ -371,7 +371,7 @@ const ROCKETSTACK_EVENTS: TelemetryEvent[] = [
     source: "okta", event_type: "auth_success", severity: "medium",
     vendor: "Okta", user_email: "s.amir@rocketstack.io", src_ip: "198.51.100.146",
     expected_verdict: "fp",
-    fp_explanation: "s.amir is connecting through RocketStack's office VPN exit node in Amsterdam (198.51.100.146). The IP is the egress of the company's ZeroTier mesh - it appears foreign because the VPN exit is in the Netherlands, but all employees use this IP when tunnelling. Okta recognised the device as compliant and MFA was approved.",
+    fp_explanation: "s.amir is connecting through RocketStack's office VPN exit node in Amsterdam (198.51.100.146). The IP is the egress of the company's ZeroTier mesh - it appears foreign because the VPN exit is in the Netherlands, but all employees use this IP when tunneling. Okta recognized the device as compliant and MFA was approved.",
     description: "s.amir authenticated via RocketStack VPN from Netherlands exit IP - known egress node",
     raw: { "okta.eventType": "user.session.start", "okta.authenticationContext.credentialType": "PASSWORD", "okta.debugContext.debugData.factor": "OKTA_VERIFY_PUSH", "okta.debugContext.debugData.riskLevel": "MEDIUM", "okta.client.geographicalContext.country": "Netherlands", "okta.debugContext.debugData.behaviors": "New Device=NEGATIVE", "action_result": "allowed" }
   },
@@ -1321,7 +1321,7 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     source: "firewall", event_type: "net_connection", severity: "high",
     vendor: "Check Point NGFW", src_ip: "192.168.10.22", dst_ip: "198.51.100.157", dst_port: 80,
     protocol: "tcp",
-    description: "Outbound HTTP connection from WS-MED-022 to 198.51.100.157 - uncategorised destination, review required",
+    description: "Outbound HTTP connection from WS-MED-022 to 198.51.100.157 - uncategorized destination, review required",
     mitre_technique: "T1071.001", expected_verdict: "tp", is_detection: true,
     raw: { "action": "Accept", "layer_name": "Application & URL Filtering", "service_id": "HTTP", "client_outbound_bytes": "3481", "app_category": "Uncategorized", "action_result": "allowed" }
   },
@@ -1546,7 +1546,7 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     // Ran on a clinician's desk (WS-MED-045, a story victim host) while the explanation named the IT jump server.
     vendor: "SentinelOne", hostname: "WS-MED-IT-02", user_email: "admin.vandenberg@medcorehealth.org",
     src_ip: "192.168.10.102", expected_verdict: "fp",
-    fp_explanation: "IT admin ran a PowerShell script to bulk-reset passwords for 30 nurse accounts ahead of a compliance audit. The script uses Set-ADAccountPassword in a loop - this matches 'password brute-force preparation' heuristics but is fully authorised (change CHG-MC-441). The admin account is a Tier-1 admin with MFA, running from IT's own admin workstation WS-MED-IT-02.",
+    fp_explanation: "IT admin ran a PowerShell script to bulk-reset passwords for 30 nurse accounts ahead of a compliance audit. The script uses Set-ADAccountPassword in a loop - this matches 'password brute-force preparation' heuristics but is fully authorized (change CHG-MC-441). The admin account is a Tier-1 admin with MFA, running from IT's own admin workstation WS-MED-IT-02.",
     description: "admin.vandenberg bulk AD password reset (compliance audit prep)",
     process: { name: "powershell.exe", pid: 6700, parent_name: "explorer.exe", parent_pid: 5900, user: "admin.vandenberg", cmdline: "powershell.exe -File C:\\IT\\scripts\\Reset-NursePasswords.ps1 -OU 'OU=Nurses,DC=medcore,DC=nl'" },
     raw: { "s1.eventType": "Process Creation", "s1.detection.classification_source": "Engine", "process.code_signature.exists": true, "process.code_signature.trusted": true, "action_result": "allowed" }
@@ -1719,9 +1719,9 @@ const MEDCORE_EVENTS: TelemetryEvent[] = [
     vendor: "SentinelOne", hostname: "WS-MED-NL-042", user_email: "dr.smit@medcorehealth.org",
     user_title: "Cardiologist",
     src_ip: "10.50.2.42",
-    description: "dr.smit exported 3,120 anonymised EHR records - ethics-committee-approved research",
+    description: "dr.smit exported 3,120 anonymized EHR records - ethics-committee-approved research",
     expected_verdict: "fp",
-    fp_explanation: "Ethics committee and DPO approved dr.smit EHR export for Utrecht oncology study. Approval ref MED-DPO-2026-08. Records are fully anonymised.",
+    fp_explanation: "Ethics committee and DPO approved dr.smit EHR export for Utrecht oncology study. Approval ref MED-DPO-2026-08. Records are fully anonymized.",
     process: { name: "ExportTool.exe", pid: 4410, parent_name: "explorer.exe", parent_pid: 3900,
                user: "dr.smit", cmdline: "ExportTool.exe --query oncology_2020_2025 --anonymise --out C:\\Research\\export.csv" },
     raw: {
@@ -2844,7 +2844,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     vendor: "Zscaler Internet Access", user_email: "p.meier@quantumbank.ch", src_ip: "10.100.1.88",
     user_title: "Operations Manager",
     network: { url: "https://file-sharing-site.biz/download/doc.zip", method: "GET", status: 403 },
-    description: "p.meier attempted upload to file-sharing-site.biz - blocked by DLP policy, uncategorised site",
+    description: "p.meier attempted upload to file-sharing-site.biz - blocked by DLP policy, uncategorized site",
     raw: { "zscaler.action": "Blocked", "zscaler.category": "Uncategorized", "zscaler.dlp_scan": "blocked", "action_result": "blocked", "policy.name": "DLP-Block-FileSharing" }
   },
   // ── False Positive Training Events ────────────────────────────────────────
@@ -3020,7 +3020,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "okta", event_type: "auth_success", severity: "medium",
     vendor: "Okta", user_email: "cyberark.svc@quantumbank.ch", src_ip: "10.100.200.5",
     expected_verdict: "fp",
-    fp_explanation: "CyberArk PAM checks out privileged credentials on behalf of an authorised admin on a fixed schedule for routine maintenance. The Okta event is the PAM service authenticating to retrieve the vaulted credential - not a human login. The source IP (10.100.200.5) is the CyberArk appliance and is whitelisted in Okta's IP policy.",
+    fp_explanation: "CyberArk PAM checks out privileged credentials on behalf of an authorized admin on a fixed schedule for routine maintenance. The Okta event is the PAM service authenticating to retrieve the vaulted credential - not a human login. The source IP (10.100.200.5) is the CyberArk appliance and is whitelisted in Okta's IP policy.",
     description: "CyberArk PAM scheduled credential checkout (routine admin task)",
     raw: { "okta.eventType": "user.authentication.auth_via_mfa", "okta.actor.displayName": "CyberArk PAM Service", "okta.debugContext.debugData.factor": "OKTA_VERIFY_PUSH", "okta.debugContext.debugData.riskLevel": "LOW", "okta.client.geographicalContext.country": "Switzerland", "action_result": "allowed" }
   },
@@ -3029,7 +3029,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "high",
     vendor: "AWS CloudTrail", user_email: undefined, src_ip: "10.100.200.10",
     expected_verdict: "fp",
-    fp_explanation: "QuantumBank runs an intraday settlement batch after each clearing cycle through the business day. The job calls multiple high-privilege AWS APIs (IAM AssumeRole, KMS Decrypt, S3 PutObject) in rapid succession - this pattern looks like credential abuse but is a fully authorised settlement pipeline (role: qb-settlement-batch). The job runs every business day and is catalogued in the Change Advisory Board.",
+    fp_explanation: "QuantumBank runs an intraday settlement batch after each clearing cycle through the business day. The job calls multiple high-privilege AWS APIs (IAM AssumeRole, KMS Decrypt, S3 PutObject) in rapid succession - this pattern looks like credential abuse but is a fully authorized settlement pipeline (role: qb-settlement-batch). The job runs every business day and is cataloged in the Change Advisory Board.",
     description: "The qb-settlement-batch job decrypted settlement data and wrote results to S3 - scheduled intraday settlement run",
     raw: { "aws.cloudtrail.eventSource": "kms.amazonaws.com", "aws.cloudtrail.eventName": "Decrypt", "aws.cloudtrail.userIdentity.type": "AssumedRole", "aws.cloudtrail.user_identity.session_issuer.user_name": "qb-settlement-batch", "aws.cloudtrail.requestParameters.keyId": "arn:aws:kms:eu-central-2:208340629191:key/7c1e93a4-2b6f-4d8e-9a51-3f0c6e2d84b7", "aws.cloudtrail.requestParameters.encryptionAlgorithm": "SYMMETRIC_DEFAULT", "aws.cloudtrail.awsRegion": "eu-central-2", "action_result": "allowed" }
   },

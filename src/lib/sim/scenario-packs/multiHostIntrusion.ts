@@ -190,7 +190,7 @@ export function buildMultiHostIntrusionScenario(
       end: true, app: "ssl", domain: c2, dstIp: c2ip, category: "unknown", action: "allow",
       bytesOut: 4_812, bytesIn: 1_365, elapsedSec: 20, sessionEndReason: "tcp-fin",
       mitre: "T1071.001", tactic: "Command and Control", severity: "high", incidentId: INC_WS,
-      description: "The firewall's session-end record for the beacon's TLS session from FIN-WS-08 to cdn-sync-eu.net: 20 seconds, a few kilobytes each way, to an uncategorised, newly seen domain, the shape of a C2 check-in. Host only (no decryption); byte totals are final at session end.",
+      description: "The firewall's session-end record for the beacon's TLS session from FIN-WS-08 to cdn-sync-eu.net: 20 seconds, a few kilobytes each way, to an uncategorized, newly seen domain, the shape of a C2 check-in. Host only (no decryption); byte totals are final at session end.",
     }),
     // 7. The Falcon detection that opened incident 1.
     {
@@ -628,7 +628,7 @@ export function buildMultiHostIntrusionScenario(
         { value: "renamed_rclone", label: "It is rclone renamed to hide as an Adobe task, a legitimate sync tool repurposed for exfiltration, proven by the OriginalFilename mismatch" },
         { value: "adobe", label: "It is a genuine Adobe background updater that Falcon misclassified because it was launched from cmd.exe rather than the Adobe service, which changes its parentage and trips the heuristic" },
         { value: "svchost", label: "It is the real Windows svchost.exe running from a non-standard path, which happens when a servicing operation relocates the binary and leaves the PE version resource pointing at its build-time name" },
-        { value: "unknown", label: "Nothing can be concluded from on-host metadata alone; the OriginalFilename field is attacker-controlled, so the hash must go to a sandbox and reputation service before any judgement is made" },
+        { value: "unknown", label: "Nothing can be concluded from on-host metadata alone; the OriginalFilename field is attacker-controlled, so the hash must go to a sandbox and reputation service before any judgment is made" },
       ],
       answer: "renamed_rclone",
       xp: 50,
@@ -643,7 +643,7 @@ export function buildMultiHostIntrusionScenario(
         // correct - NOT the longest
         { value: "all", label: "Network-contain all three hosts, reset n.harel and every account in the LSASS dump (svc_backup included), block the C2 and exfil domains, and treat the finance share as exfiltrated" },
         { value: "ws_only", label: "Isolate FIN-WS-08 first because it is patient zero, then monitor the other two for beaconing, on the basis that cutting the entry point halts any chain that started there before creds were reused" },
-        { value: "block_dns", label: "Block cdn-sync-eu.net and store.filedrop-transfer.net at the firewall and sinkhole their IPs, since severing C2 and the exfil path neutralises the operator once the endpoints can no longer reach infrastructure" },
+        { value: "block_dns", label: "Block cdn-sync-eu.net and store.filedrop-transfer.net at the firewall and sinkhole their IPs, since severing C2 and the exfil path neutralizes the operator once the endpoints can no longer reach infrastructure" },
         { value: "reimage", label: "Reimage BKP-SRV-02 to remove the rclone-derived tool and rotate its local admin, treating the other two hosts as clean because no data-loss event fired on either of them" },
       ],
       answer: "all",
@@ -670,7 +670,7 @@ Falcon raised all three as separate Critical detections. Nothing was contained. 
     learning_objectives: [
       "Correlate detections across multiple hosts into a single campaign using shared accounts, timeline, and infrastructure, not shared severity or vendor",
       "Investigate each host as its own EDR incident (its own isolated case) while keeping the campaign view",
-      "Recognise LSASS MiniDump via comsvcs.dll (T1003.001) as the step that turns a foothold into a credential-theft blast radius, and trace the stolen account onward",
+      "Recognize LSASS MiniDump via comsvcs.dll (T1003.001) as the step that turns a foothold into a credential-theft blast radius, and trace the stolen account onward",
       "Identify a renamed legitimate tool (rclone → svchost-update.exe) from an OriginalFilename mismatch and unsigned status",
       "Scope containment for a multi-host, credential-theft, exfil-complete intrusion, isolate all hosts, invalidate credentials, assume data loss",
     ],

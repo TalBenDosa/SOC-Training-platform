@@ -103,7 +103,7 @@ export function buildContainerEscapeCryptominingScenario(
         description: "A create for the cilium-7g4mp pod in kube-system: privileged with hostPath mounts, admitted for the cilium DaemonSet by the kube-system cilium service account.",
       }),
       expected_verdict: "fp",
-      fp_explanation: "This is the control case, and what every privileged pod should be measured against. The cilium CNI agent is a cluster-wide DaemonSet that legitimately runs privileged and mounts hostPath paths so it can program the node's networking, that is how the CNI works. It is created by the kube-system cilium service account, from an in-cluster address, and it runs no miner and opens no external connection. An analyst who alerts on 'a privileged pod with a hostPath was created' alone will flag this and be wrong: the signal is the workload's behaviour and who owns it, not the privileged flag.",
+      fp_explanation: "This is the control case, and what every privileged pod should be measured against. The cilium CNI agent is a cluster-wide DaemonSet that legitimately runs privileged and mounts hostPath paths so it can program the node's networking, that is how the CNI works. It is created by the kube-system cilium service account, from an in-cluster address, and it runs no miner and opens no external connection. An analyst who alerts on 'a privileged pod with a hostPath was created' alone will flag this and be wrong: the signal is the workload's behavior and who owns it, not the privileged flag.",
     },
 
     // 1. THE ESCAPE ORIGIN, an over-permissive pod from a poisoned image (T1610).
@@ -292,7 +292,7 @@ export function buildContainerEscapeCryptominingScenario(
       ],
       answer: "owner_and_behaviour",
       explanation:
-        "Privileged plus hostPath is the shape of a legitimate node agent as much as an attack, which is the whole point of the control. cilium is a CNI DaemonSet, its ownerReferences name the cilium DaemonSet, its service account is the kube-system cilium identity, its hostPath is the CNI binary directory, and it does nothing hostile after starting. etl-metrics is an ordinary application pod in data-pipeline whose service account had no business running privileged, and it launches a miner and dials an external pool. Owner plus behaviour is the discriminator. (b) misreads the record, responseStatus.code 201 shows cilium was admitted. (c) is false; the two differ in namespace, owner, image and behaviour. (d) is an unsafe rule: kube-system membership is not a licence, and plenty of benign workloads live outside it.",
+        "Privileged plus hostPath is the shape of a legitimate node agent as much as an attack, which is the whole point of the control. cilium is a CNI DaemonSet, its ownerReferences name the cilium DaemonSet, its service account is the kube-system cilium identity, its hostPath is the CNI binary directory, and it does nothing hostile after starting. etl-metrics is an ordinary application pod in data-pipeline whose service account had no business running privileged, and it launches a miner and dials an external pool. Owner plus behavior is the discriminator. (b) misreads the record, responseStatus.code 201 shows cilium was admitted. (c) is false; the two differ in namespace, owner, image and behavior. (d) is an unsafe rule: kube-system membership is not a license, and plenty of benign workloads live outside it.",
     },
     {
       id: "ce_q4",
@@ -321,7 +321,7 @@ export function buildContainerEscapeCryptominingScenario(
       options: [
         { value: "cordon_drain_fix", label: "Cordon, drain and replace the node, delete the Deployment and quarantine its image, block the pool, and deny privileged/hostPath in app namespaces" },
         { value: "delete_pod", label: "Delete the running etl-metrics pod; once it is gone the miner stops and the case can close, since the pod was the only place the miner code executed" },
-        { value: "block_ip", label: "Block the pool IP and domain at the perimeter; with the pool unreachable the miner is neutralised and no host-level action is required" },
+        { value: "block_ip", label: "Block the pool IP and domain at the perimeter; with the pool unreachable the miner is neutralized and no host-level action is required" },
         { value: "scale_zero", label: "Scale the Deployment to zero replicas and rotate the etl-runner token; no credentials leaked, so stopping the workload is enough" },
       ],
       answer: "cordon_drain_fix",
@@ -345,14 +345,14 @@ Inside the container the image's payload launched an XMRig miner as root, pointe
 
 The miner's outbound TCP/3333 session to pool.supportxmr.com (203.0.113.10) is the impact on the wire, and GuardDuty corroborated it independently with a CryptoCurrency:EC2/BitcoinTool.B!DNS finding for instance i-0a4b7c2e9f13d5a80 resolving that same domain.
 
-The one legitimate comparison in the data is the cilium CNI pod in kube-system: also privileged, also mounting a hostPath, and entirely expected, a node agent that has to touch the host to do its job, owned by the kube-system cilium service account, running no miner and opening no external connection. Same privileged shape, opposite meaning: the signal is the workload's owner and behaviour, not the privileged flag they share.
+The one legitimate comparison in the data is the cilium CNI pod in kube-system: also privileged, also mounting a hostPath, and entirely expected, a node agent that has to touch the host to do its job, owned by the kube-system cilium service account, running no miner and opening no external connection. Same privileged shape, opposite meaning: the signal is the workload's owner and behavior, not the privileged flag they share.
 
 This is deliberately not the IMDS-credential-theft breakout: nothing here reads the node's IAM credentials. The objective is the node's compute, resource hijacking to mine Monero.`,
     learning_objectives: [
       "Read a Kubernetes audit trail to identify the pod-spec grants (privileged, hostPID, hostPath to the node root) that make a container breakout possible, and separate them from a sanctioned privileged node agent",
       "Distinguish a process running as root while still contained (populated ContainerId) from one that has entered the host's namespaces via nsenter --target 1, the field-level proof that the container boundary was crossed",
       "Trace a runtime cryptomining impact from the miner command line and stratum pool traffic to an independent GuardDuty cloud finding on the worker node",
-      "Recognise that a privileged pod with a hostPath is not malicious by shape, the verdict comes from the workload's owner and behaviour, tested against a benign CNI DaemonSet control",
+      "Recognize that a privileged pod with a hostPath is not malicious by shape, the verdict comes from the workload's owner and behavior, tested against a benign CNI DaemonSet control",
       "Scope containment for a host breakout: treat the node as compromised, remove the Deployment and poisoned image that respawn the pod, cut the pool egress, and close the admission gap that admitted the pod",
     ],
     alerts: [],

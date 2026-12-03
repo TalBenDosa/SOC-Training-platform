@@ -586,7 +586,7 @@ export function buildOAuthScenario(scenarioId = "oauth-persistence-2026"): Scena
     threat_actor: "APT-CLOUDGHOUL (nation-state, cloud-focused IP theft)",
     attack_kind: "oauth_persistence",
     briefing: "Sentinel raised an alert at 18:30 on s.chen's account for anomalous Microsoft Graph activity. The helpdesk had already reset this user's password that morning under ticket INC0004821, following a suspicious sign-in report. Queued to you for scoping.",
-    narrative: `A Senior Product Engineer's Entra ID account was compromised after a spray found her password and she approved the third MFA prompt at 02:40. Within 5 minutes the attacker, using her session, registered a convincingly named OAuth application ('MicrosoftSecurityUpdate'), gave it a client secret, and consented to delegated mail and file access (the tenant still let ordinary users register apps and consent to them). When IT reset the password 7 hours later following a user report, the Graph API calls didn't stop - the OAuth app kept being issued tokens and silently continued reading emails and downloading files for another 9 hours. By the time Sentinel alerted, 330 emails had been read, a confidential product roadmap had been exfiltrated, and 89 additional files totalling 340MB were gone. Your mission: explain the persistence mechanism, determine why the password reset failed, identify the correct remediation, and scope what was exfiltrated.`,
+    narrative: `A Senior Product Engineer's Entra ID account was compromised after a spray found her password and she approved the third MFA prompt at 02:40. Within 5 minutes the attacker, using her session, registered a convincingly named OAuth application ('MicrosoftSecurityUpdate'), gave it a client secret, and consented to delegated mail and file access (the tenant still let ordinary users register apps and consent to them). When IT reset the password 7 hours later following a user report, the Graph API calls didn't stop - the OAuth app kept being issued tokens and silently continued reading emails and downloading files for another 9 hours. By the time Sentinel alerted, 330 emails had been read, a confidential product roadmap had been exfiltrated, and 89 additional files totaling 340MB were gone. Your mission: explain the persistence mechanism, determine why the password reset failed, identify the correct remediation, and scope what was exfiltrated.`,
     learning_objectives: [
       "Understand how OAuth application consent creates persistence independent of user passwords",
       "Recognize rogue OAuth app registration as an Entra ID persistence technique (T1098.001)",
@@ -641,7 +641,7 @@ export function buildInsiderThreatScenario(scenarioId = "insider-threat-2026"): 
         { value: "cloud",     label: "The USB drive mounted as E:\\, a fixed-disk letter that endpoint DLP excludes from its removable-media rules" },
       ],
       answer: "no_policy", xp: 75,
-      explanation: "The Purview endpoint DLP record for the 13:30 copy (policy Endpoint-DLP-Removable-Media-Copy) carries Actions Audit and EnforcementMode Audit: the rule matched the restricted workbooks and only logged them, exactly like the external-email and print rules. The only blocking control was the Zscaler web rule on the cloud upload (action Blocked), which is why that channel failed and the other two did not. The files were not encrypted (the rule matched their content), E: was recognised as a removable disk by the 6416 device record, and the bulk-download rule is a SharePoint rule that has nothing to do with USB writes." },
+      explanation: "The Purview endpoint DLP record for the 13:30 copy (policy Endpoint-DLP-Removable-Media-Copy) carries Actions Audit and EnforcementMode Audit: the rule matched the restricted workbooks and only logged them, exactly like the external-email and print rules. The only blocking control was the Zscaler web rule on the cloud upload (action Blocked), which is why that channel failed and the other two did not. The files were not encrypted (the rule matched their content), E: was recognized as a removable disk by the 6416 device record, and the bulk-download rule is a SharePoint rule that has nothing to do with USB writes." },
     { id: "q3", prompt: "Which MITRE techniques are present in this incident? (select all that apply)", kind: "multi",
       options: [
         { value: "T1213.002", label: "T1213.002 - Data from Information Repositories: SharePoint (the bulk download)" },
@@ -720,7 +720,7 @@ export const SCENARIOS = [
     title: "DLP download alert on a finance workstation",
     difficulty: "intermediate", attack_kind: "insider_threat",
     threat_actor: "To be determined", build: withAlerts(buildInsiderThreatScenario),
-    summary: "Purview DLP and Sentinel UEBA both flagged activity on a finance user's account and workstation, and no containment has been applied. Establish what happened and whether it was authorised." },
+    summary: "Purview DLP and Sentinel UEBA both flagged activity on a finance user's account and workstation, and no containment has been applied. Establish what happened and whether it was authorized." },
   { slug: "kerberoasting",
     title: "Kerberos ticket volume alert for a developer account",
     difficulty: "advanced", attack_kind: "credential_theft_kerberoasting",
@@ -788,10 +788,10 @@ export const SCENARIOS = [
     build: withAlerts(buildOAuthConsentPhishingScenario),
     summary: "Purview DLP fired on a contract in the Finance SharePoint site, and Defender for Cloud Apps flagged a third-party app the same user authorized that evening. Investigate what the app did and decide what contains it." },
   { slug: "backup-agent-false-positive",
-    title: "Overnight behaviour alert on a production file server",
+    title: "Overnight behavior alert on a production file server",
     difficulty: "beginner", attack_kind: "false_positive",
-    threat_actor: "None, authorised backup activity", build: withAlerts(buildBackupFalsePositiveScenario),
-    summary: "Defender for Endpoint raised a high-severity behaviour alert on a production file server overnight, and the night shift is holding for an isolate decision. Investigate the process behind it and make the call with evidence." },
+    threat_actor: "None, authorized backup activity", build: withAlerts(buildBackupFalsePositiveScenario),
+    summary: "Defender for Endpoint raised a high-severity behavior alert on a production file server overnight, and the night shift is holding for an isolate decision. Investigate the process behind it and make the call with evidence." },
   { slug: "brute-force-single-account",
     title: "Logon failures on the published Remote Desktop server",
     difficulty: "beginner", attack_kind: "credential_access",
@@ -801,17 +801,17 @@ export const SCENARIOS = [
     title: "Late-evening privileged group change on the DC",
     difficulty: "beginner", attack_kind: "persistence",
     threat_actor: "Attacker using stolen service desk credentials", build: withAlerts(buildRogueAdminAccountScenario),
-    summary: "Sentinel flagged a new domain user who joined a privileged group within an hour of being created. Establish whether this was authorised and report what has happened since." },
+    summary: "Sentinel flagged a new domain user who joined a privileged group within an hour of being created. Establish whether this was authorized and report what has happened since." },
   { slug: "impossible-travel-basic",
     title: "Two-city sign-ins for an accounts payable clerk",
     difficulty: "beginner", attack_kind: "account_takeover",
     threat_actor: "Business Email Compromise operator", build: withAlerts(buildImpossibleTravelBasicScenario),
     summary: "Sentinel flagged two successful sign-ins for an accounts payable clerk from different cities hours apart, while Finance say she is working from London. Determine what happened to the account and what was done with it." },
   { slug: "software-install-false-positive",
-    title: "Behavioural EDR alert on an engineering workstation",
+    title: "Behavioral EDR alert on an engineering workstation",
     difficulty: "beginner", attack_kind: "false_positive",
-    threat_actor: "None, authorised software deployment", build: withAlerts(buildSoftwareInstallFalsePositiveScenario),
-    summary: "CrowdStrike raised a high behavioural detection on an engineering workstation after a new executable and service appeared and an outbound session opened. Determine what ran and whether the host needs to be contained." },
+    threat_actor: "None, authorized software deployment", build: withAlerts(buildSoftwareInstallFalsePositiveScenario),
+    summary: "CrowdStrike raised a high behavioral detection on an engineering workstation after a new executable and service appeared and an outbound session opened. Determine what ran and whether the host needs to be contained." },
   { slug: "web-shell-sqli",
     title: "WAF blocks and an EDR alert on the shop",
     difficulty: "advanced", attack_kind: "web_exploitation",
@@ -831,7 +831,7 @@ export const SCENARIOS = [
     title: "Every guest on PROD-CLUSTER-A unreachable on Saturday night",
     difficulty: "expert", attack_kind: "ransomware_hypervisor",
     threat_actor: "Akira affiliate (big-game ransomware)", build: withAlerts(buildEsxiRansomwareScenario),
-    summary: "The NOC escalated that every guest on a production virtualisation cluster is unreachable and dozens of sensors are offline, with no change window open. Work out what happened from the telemetry you still have." },
+    summary: "The NOC escalated that every guest on a production virtualization cluster is unreachable and dozens of sensors are offline, with no change window open. Work out what happened from the telemetry you still have." },
   { slug: "okta-password-burst",
     title: "Overnight Okta sign-in failures for one account",
     difficulty: "beginner", attack_kind: "credential_access",
@@ -1172,7 +1172,7 @@ export function buildPhishingMalwareScenario(scenarioId = "phishing-malware-basi
       { id: "q2", prompt: "The firewall ALLOWED the connection to shiptrack-updates-net.xyz. Does that mean the connection was safe?", kind: "single",
         options: [
           { value: "yes", label: "Yes - the firewall returned action=allow, which means the destination passed its threat and URL filtering checks" },
-          { value: "no",  label: "No - 'allowed' just means it wasn't on a blocklist yet; a domain the firewall categorises as newly registered is itself suspicious" },
+          { value: "no",  label: "No - 'allowed' just means it wasn't on a blocklist yet; a domain the firewall categorizes as newly registered is itself suspicious" },
         ],
         answer: "no", xp: 50,
         explanation: "Firewalls default to allow unless a domain is already known-bad. A newly registered domain (PAN-DB: registered within the last ~32 days) is a strong red flag on its own - legitimate business services are almost never that young. 'Allowed by the firewall' and 'safe' are not the same thing, and a SOC analyst has to evaluate the domain itself, not just the firewall verdict." },
@@ -1218,7 +1218,7 @@ export function buildUsbMalwareScenario(scenarioId = "usb-malware-basic-2026"): 
     threat_actor: "Commodity Malware / Opportunistic Physical Access",
     attack_kind: "usb_malware_basic",
     briefing: "The EDR quarantined a file on WS-OPS-2214 at 13:35, and the SIEM raised a threat-intelligence match on a DNS lookup from the same workstation at 13:34. The assigned user, m.levi, has not reported anything.",
-    narrative: `An untagged USB drive (SanDisk Cruzer Blade, serial 4C530001071117107564) was recognised by WS-OPS-2214 at 13:29. Explorer read USB_Backup_Tool.exe from E:\\ and copied it to the Desktop. m.levi ran it, believing it to be a legitimate backup tool. The binary wrote a Registry Run key to survive reboots, looked up sync-winbackup.net (the SIEM's threat-intelligence feed matched the name) and opened two HTTPS sessions to 203.0.113.86 before the EDR killed and quarantined it. The drive serial, the file hash and the C2 domain and IP are all in the records, and persistence was already established.`,
+    narrative: `An untagged USB drive (SanDisk Cruzer Blade, serial 4C530001071117107564) was recognized by WS-OPS-2214 at 13:29. Explorer read USB_Backup_Tool.exe from E:\\ and copied it to the Desktop. m.levi ran it, believing it to be a legitimate backup tool. The binary wrote a Registry Run key to survive reboots, looked up sync-winbackup.net (the SIEM's threat-intelligence feed matched the name) and opened two HTTPS sessions to 203.0.113.86 before the EDR killed and quarantined it. The drive serial, the file hash and the C2 domain and IP are all in the records, and persistence was already established.`,
     learning_objectives: [
       "Recognize removable media as an infection vector, separate from email or the network",
       "Identify user execution of an unsigned, never-before-seen binary (T1204.002)",
@@ -1229,7 +1229,7 @@ export function buildUsbMalwareScenario(scenarioId = "usb-malware-basic-2026"): 
     iocs,
     alerts: eventsToAlerts(events, scenarioId),
     killchain: [
-      { ts: T(-1 * MIN),         phase: "Initial Access", action: "Untagged USB drive recognised as E:\\ on WS-OPS-2214 (Windows Security 6416)" },
+      { ts: T(-1 * MIN),         phase: "Initial Access", action: "Untagged USB drive recognized as E:\\ on WS-OPS-2214 (Windows Security 6416)" },
       { ts: T(0),                phase: "Initial Access", action: "USB_Backup_Tool.exe read from E:\\ and copied to the Desktop" },
       { ts: T(3 * MIN),          phase: "Execution",      action: "m.levi double-clicks the unsigned binary - malware runs" },
       { ts: T(3 * MIN + 20_000), phase: "Persistence",    action: "Malware writes a Registry Run key to survive reboot" },
@@ -1239,7 +1239,7 @@ export function buildUsbMalwareScenario(scenarioId = "usb-malware-basic-2026"): 
     questions: [
       { id: "q1", prompt: "Which records show how USB_Backup_Tool.exe reached WS-OPS-2214?", kind: "single",
         options: [
-          { value: "usb",    label: "A 6416 device-recognised event for a USB drive, then a read of E:\\USB_Backup_Tool.exe by explorer.exe, then the same file hash written to the Desktop" },
+          { value: "usb",    label: "A 6416 device-recognized event for a USB drive, then a read of E:\\USB_Backup_Tool.exe by explorer.exe, then the same file hash written to the Desktop" },
           { value: "mail",   label: "A mail-gateway delivery of an attachment, saved by the mail client and extracted to the Desktop by the user" },
           { value: "web",    label: "A browser download from the sync-winbackup.net site, written to the Desktop by the browser process" },
           { value: "deploy", label: "A software-deployment push from a management server over SMB, written by a system service" },
@@ -1330,7 +1330,7 @@ export function buildBrowserExtensionMalwareScenario(scenarioId = "browser-exten
       { id: "q3", prompt: "The firewall ALLOWED the connection to cdn-assets-update.xyz. Does that mean the connection was safe?", kind: "single",
         options: [
           { value: "yes", label: "Yes, the firewall evaluated the session against its URL and threat policy and allowed it, so it passed" },
-          { value: "no",  label: "No, 'allowed' just means it wasn't on a blocklist yet; a domain the firewall categorises as newly registered is itself suspicious" },
+          { value: "no",  label: "No, 'allowed' just means it wasn't on a blocklist yet; a domain the firewall categorizes as newly registered is itself suspicious" },
         ],
         answer: "no", xp: 50,
         explanation: "Firewalls default to allow unless a domain is already known-bad. A newly registered domain is a strong red flag on its own, since legitimate business services are almost never that young. 'Allowed by the firewall' and 'safe' are not the same thing." },
@@ -1364,8 +1364,8 @@ export function buildTechSupportScamScenario(scenarioId = "tech-support-scam-202
     title,
     threat_actor: "Tech-Support Scam Operator (opportunistic, financially motivated)",
     attack_kind: "tech_support_scam_basic",
-    briefing: "The EDR raised a behavioural alert for an unsanctioned remote-access tool on WS-ACC-4477 at 14:06 and terminated it. A scam page was loaded on the host earlier, and an AnyDesk relay session and a new service were logged in between. The user has not opened a ticket. Establish what ran and what the remote operator did.",
-    narrative: "t.mizrahi loaded a scareware page (ms-support-alert.live), called the number on it, and was talked into downloading and running AnyDesk and granting the caller control. The AnyDesk connection_trace.txt records the incoming session ID and the operator's IP; during the live relay session cmd.exe ran systeminfo and netstat, and AnyDesk was installed as a service for unattended access. The EDR then raised a behavioural unsanctioned-RMM alert and killed the processes, the referrer URL, the relay host, the trace file and the service tie the chain together.",
+    briefing: "The EDR raised a behavioral alert for an unsanctioned remote-access tool on WS-ACC-4477 at 14:06 and terminated it. A scam page was loaded on the host earlier, and an AnyDesk relay session and a new service were logged in between. The user has not opened a ticket. Establish what ran and what the remote operator did.",
+    narrative: "t.mizrahi loaded a scareware page (ms-support-alert.live), called the number on it, and was talked into downloading and running AnyDesk and granting the caller control. The AnyDesk connection_trace.txt records the incoming session ID and the operator's IP; during the live relay session cmd.exe ran systeminfo and netstat, and AnyDesk was installed as a service for unattended access. The EDR then raised a behavioral unsanctioned-RMM alert and killed the processes, the referrer URL, the relay host, the trace file and the service tie the chain together.",
     learning_objectives: [
       "Recognize that a legitimate, signed tool can still be the vehicle for an attack when used outside policy (T1219)",
       "Identify a remote-access tool spawning a command shell as an observable pivot point (T1059.003)",
@@ -1382,7 +1382,7 @@ export function buildTechSupportScamScenario(scenarioId = "tech-support-scam-202
       { ts: T(4 * MIN + 55_000), phase: "Initial Access", action: "AnyDesk trace file records the incoming session ID and the operator's IP" },
       { ts: T(4 * MIN + 90_000), phase: "Discovery",      action: "cmd.exe runs systeminfo and netstat during the live session" },
       { ts: T(5 * MIN + 40_000), phase: "Persistence",    action: "AnyDesk installed as a Windows service for unattended access" },
-      { ts: T(6 * MIN),          phase: "Detection",      action: "EDR raises an unsanctioned-RMM behavioural alert and terminates the processes" },
+      { ts: T(6 * MIN),          phase: "Detection",      action: "EDR raises an unsanctioned-RMM behavioral alert and terminates the processes" },
     ],
     questions: [
       { id: "q1", prompt: "AnyDesk.exe is a legitimate, digitally signed application. Does that mean this event chain is not a security incident?", kind: "single",
@@ -1612,7 +1612,7 @@ export function buildKerberoastingScenario(scenarioId = "kerberoasting-2026"): S
       },
       {
         id: "kerb_q2_volume",
-        prompt: "Select the TWO observations that, taken together, separate this activity from normal Kerberos ticket traffic. You will need evt_kerb_02_mdi_spn_exposure and evt_kerb_06_ticket_spike, and the 4769 rows on DC01 they summarise.",
+        prompt: "Select the TWO observations that, taken together, separate this activity from normal Kerberos ticket traffic. You will need evt_kerb_02_mdi_spn_exposure and evt_kerb_06_ticket_spike, and the 4769 rows on DC01 they summarize.",
         kind: "multi",
         options: [
           { value: "spn_enum_first", label: "The identity sensor ties the requests to one account working through 12 SPN-holding service accounts" },
@@ -1623,7 +1623,7 @@ export function buildKerberoastingScenario(scenarioId = "kerberoasting-2026"): S
         answer: ["spn_enum_first", "twelve_in_90s"],
         xp: 75,
         explanation:
-          "Kerberoasting has a shape: first find every account that has an SPN, then ask for a ticket for each one. Defender for Identity's 'Suspected Kerberos SPN exposure' names that shape - one source account and workstation, 12 SPN-holding target accounts - and the 4769 rows on DC01 measure it: 12 RC4 tickets for 12 distinct service accounts between 10:04:00 and 10:05:28. A single ticket request is ordinary; one user sweeping every service account is the technique. (A domain controller writes no Security event for a client's LDAP search filter, so the enumeration itself is seen through the identity sensor and the workstation's own LDAP connection, not a 4662.) 'logged_on_dc' is a property of the log source, not the behaviour: 4769 is *always* written by the KDC on a domain controller, including for m.cohen's benign baseline tickets. 'ntlm_package' is simply false here - 4769 is a Kerberos event by definition and no NTLM package is recorded on it; the NTLM authentication in this scenario appears later, on the 4776 and 4624.",
+          "Kerberoasting has a shape: first find every account that has an SPN, then ask for a ticket for each one. Defender for Identity's 'Suspected Kerberos SPN exposure' names that shape - one source account and workstation, 12 SPN-holding target accounts - and the 4769 rows on DC01 measure it: 12 RC4 tickets for 12 distinct service accounts between 10:04:00 and 10:05:28. A single ticket request is ordinary; one user sweeping every service account is the technique. (A domain controller writes no Security event for a client's LDAP search filter, so the enumeration itself is seen through the identity sensor and the workstation's own LDAP connection, not a 4662.) 'logged_on_dc' is a property of the log source, not the behavior: 4769 is *always* written by the KDC on a domain controller, including for m.cohen's benign baseline tickets. 'ntlm_package' is simply false here - 4769 is a Kerberos event by definition and no NTLM package is recorded on it; the NTLM authentication in this scenario appears later, on the 4776 and 4624.",
       },
       {
         id: "kerb_q3_chain",
@@ -1705,18 +1705,18 @@ export function buildDNSTunnelingScenario(scenarioId = "dns-tunneling-2026"): Sc
     questions: [
       {
         id: "dns_q1_indicators",
-        prompt: "The Sysmon Event ID 22 records from WS-ENG-3301 are the primary evidence. Which combination of fields inside those records is the tunnelling indicator?",
+        prompt: "The Sysmon Event ID 22 records from WS-ENG-3301 are the primary evidence. Which combination of fields inside those records is the tunneling indicator?",
         kind: "single",
         options: [
           { value: "long_label_plus_txt", label: "63-character encoded labels (three per name) and TXT lookups, all from one image in C:\\Windows\\Temp" },
           { value: "nxdomain_responses", label: "NXDOMAIN was returned for every name the workstation asked the resolver to look up" },
-          { value: "udp_port_53", label: "The lookups travelled over UDP port 53 to the internal corporate resolver on 10.10.1.1" },
+          { value: "udp_port_53", label: "The lookups traveled over UDP port 53 to the internal corporate resolver on 10.10.1.1" },
           { value: "aaaa_alongside_a", label: "AAAA record lookups were issued alongside the ordinary A record lookups by the host" },
         ],
         answer: "long_label_plus_txt",
         xp: 50,
         explanation:
-          "Sysmon 22 gives you QueryName, QueryResults and - critically - Image. Three 63-character random-looking labels, TXT lookups, and an image path of C:\\Windows\\Temp\\update.exe are three independent oddities in one record. 'nxdomain_responses' is not what the logs show: QueryStatus is 0 and answers came back, and in any case a burst of NXDOMAIN is routine (search-suffix expansion, typos). 'udp_port_53' describes every DNS query on the network including the benign baseline, so it discriminates nothing. 'aaaa_alongside_a' is normal dual-stack behaviour - the baseline rows themselves show both A and AAAA lookups from this host.",
+          "Sysmon 22 gives you QueryName, QueryResults and - critically - Image. Three 63-character random-looking labels, TXT lookups, and an image path of C:\\Windows\\Temp\\update.exe are three independent oddities in one record. 'nxdomain_responses' is not what the logs show: QueryStatus is 0 and answers came back, and in any case a burst of NXDOMAIN is routine (search-suffix expansion, typos). 'udp_port_53' describes every DNS query on the network including the benign baseline, so it discriminates nothing. 'aaaa_alongside_a' is normal dual-stack behavior - the baseline rows themselves show both A and AAAA lookups from this host.",
       },
       {
         id: "dns_q2_volume",
@@ -1834,7 +1834,7 @@ export function buildLOLBinsScenario(scenarioId = "lolbins-2026"): ScenarioBundl
         answer: "flags_and_destination",
         xp: 50,
         explanation:
-          "A LOLBin is judged on behaviour, never on the file. certutil is a certificate utility; -urlcache -split -f turns it into a downloader, and the destination is an uncategorised .ru host - the command line and the network peer are the evidence. 'certutil_unsigned' contradicts the record and misses the lesson: the binary is the genuine signed OS component, which is precisely why it evaded download controls. 'hash_matches_payload' is impossible - one SHA256 identifies one file, and the process row for certutil.exe and the file-write row for update.exe carry two distinct hashes. 'wrong_folder' is contradicted by FolderPath, which reads C:\\Windows\\System32; a LOLBin runs from its normal home.",
+          "A LOLBin is judged on behavior, never on the file. certutil is a certificate utility; -urlcache -split -f turns it into a downloader, and the destination is an uncategorized .ru host - the command line and the network peer are the evidence. 'certutil_unsigned' contradicts the record and misses the lesson: the binary is the genuine signed OS component, which is precisely why it evaded download controls. 'hash_matches_payload' is impossible - one SHA256 identifies one file, and the process row for certutil.exe and the file-write row for update.exe carry two distinct hashes. 'wrong_folder' is contradicted by FolderPath, which reads C:\\Windows\\System32; a LOLBin runs from its normal home.",
       },
       {
         id: "lol_q2_squiblydoo",
@@ -1879,7 +1879,7 @@ export function buildLOLBinsScenario(scenarioId = "lolbins-2026"): ScenarioBundl
         answer: ["bits_job", "schtask_system"],
         xp: 75,
         explanation:
-          "A BITS job is queued by the BITS service, which keeps the queue on disk and resumes it after a restart (T1197); this one was built with /SetNotifyCmdLine pointing at svchost_update.exe, so the service itself runs the binary when the job completes or errors. (A plain `bitsadmin /transfer` would be a one-shot copy, which is why the attacker used /create, /addfile, /SetNotifyCmdLine and /resume.) A scheduled task is re-registered from disk at boot - here running in the logged-on user's context every five minutes (T1053.005), and the logs prove it: svchost_update.exe starts under the Task Scheduler's service host at 11:25 and again at 11:30. 'rundll32_dllmain' is defence evasion, not persistence: the DLL is loaded into a process, and when that process or the machine dies the execution dies with it - the file remaining on disk is storage, not a trigger. 'wmic_enumeration' confuses two very different wmic uses: process list brief is a read-only discovery query, whereas a permanent WMI subscription requires creating filter and consumer objects under root\\subscription, which appears nowhere in these logs.",
+          "A BITS job is queued by the BITS service, which keeps the queue on disk and resumes it after a restart (T1197); this one was built with /SetNotifyCmdLine pointing at svchost_update.exe, so the service itself runs the binary when the job completes or errors. (A plain `bitsadmin /transfer` would be a one-shot copy, which is why the attacker used /create, /addfile, /SetNotifyCmdLine and /resume.) A scheduled task is re-registered from disk at boot - here running in the logged-on user's context every five minutes (T1053.005), and the logs prove it: svchost_update.exe starts under the Task Scheduler's service host at 11:25 and again at 11:30. 'rundll32_dllmain' is defense evasion, not persistence: the DLL is loaded into a process, and when that process or the machine dies the execution dies with it - the file remaining on disk is storage, not a trigger. 'wmic_enumeration' confuses two very different wmic uses: process list brief is a read-only discovery query, whereas a permanent WMI subscription requires creating filter and consumer objects under root\\subscription, which appears nowhere in these logs.",
       },
     ],
   };
@@ -1973,7 +1973,7 @@ export function buildCloudKeyLeakS3ExfilScenario(scenarioId = "aws-key-leak-s3-e
     learning_objectives: [
       "Tell exposure (a secret-scanning alert) from use (CloudTrail calls signed with that key from a new IP)",
       "Pivot on access key ids: CreateAccessKey responseElements → the key in later userIdentity blocks",
-      "Recognise IAM persistence in AWS: CreateUser + CreateAccessKey + AttachUserPolicy",
+      "Recognize IAM persistence in AWS: CreateUser + CreateAccessKey + AttachUserPolicy",
       "Read S3 data events and GuardDuty S3 findings to scope what was taken",
       "Contain a leaked-key incident completely: both keys, the created user, and the scoping search",
     ],
@@ -2162,11 +2162,11 @@ export function buildSupplyChainScenario(scenarioId = "supply-chain-2026"): Scen
       options: [
         { value: "relay",   label: "The attacker split infrastructure: C2 via the Netherlands, cloud API calls via a Singapore relay, to separate attribution" },
         { value: "second",  label: "A second, independent threat actor is attacking the cloud environment at the same time from its own, entirely separate infrastructure" },
-        { value: "fp",      label: "A false positive: a remote developer legitimately using the devops-ci CI/CD credentials while travelling in Singapore" },
+        { value: "fp",      label: "A false positive: a remote developer legitimately using the devops-ci CI/CD credentials while traveling in Singapore" },
         { value: "sink",    label: "The C2 domain was sinkholed mid-incident, forcing the attacker to move operations onto a new Singapore IP address" },
       ],
       answer: "relay",
-      explanation: "Sophisticated actors separate infrastructure by function: endpoint C2 uses one set of IPs, cloud API calls use different relay servers. The pivot that connects them is the credential theft: the three secret_file_read records at 14:48 show the helper opening /root/.aws/credentials, and four minutes later the devops-ci IAM user, whose access key lives in that file, calls AssumeRole from Singapore. Trace credentials, not just IPs. The other readings fail on the logs: the beacon to the Netherlands continues to 14:41 and the C2 never moved, the AssumeRole follows the file read by four minutes, and a travelling developer does not call ListSecrets and nine GetObject requests against the backup bucket within ten minutes of a first-ever AssumeRole.",
+      explanation: "Sophisticated actors separate infrastructure by function: endpoint C2 uses one set of IPs, cloud API calls use different relay servers. The pivot that connects them is the credential theft: the three secret_file_read records at 14:48 show the helper opening /root/.aws/credentials, and four minutes later the devops-ci IAM user, whose access key lives in that file, calls AssumeRole from Singapore. Trace credentials, not just IPs. The other readings fail on the logs: the beacon to the Netherlands continues to 14:41 and the C2 never moved, the AssumeRole follows the file read by four minutes, and a traveling developer does not call ListSecrets and nine GetObject requests against the backup bucket within ten minutes of a first-ever AssumeRole.",
     },
     {
       id: "sc_q4", xp: 100,
@@ -2246,7 +2246,7 @@ export function buildMfaFatigueScenario(scenarioId = "mfa-fatigue-ato"): Scenari
         { value: "d", label: "A new device, DESKTOP-MOSCOW-99, was enrolled 27 seconds after the approval, which shows the push was approved on purpose" },
       ],
       answer: "c",
-      explanation: "MFA fatigue is the push pattern, read together with where the sign-in came from. The Okta rows show the sign-on policy challenging a sign-in that arrived from a Moscow address through a scripted client (python-requests), then 24 system.push.send_factor_verify_push events in 11 minutes: j.chen denied 12 (OV_RESPONSE_DENY), ignored 11, and approved the last one at 01:32. A real user mis-tapping does not produce a steady push every 28 seconds for a sign-in she did not start. The nine failed passwords are credential guessing, a separate earlier step; the hour is context, not proof; and the device enrolment is what the attacker did after the approval, not an indicator of the fatigue itself.",
+      explanation: "MFA fatigue is the push pattern, read together with where the sign-in came from. The Okta rows show the sign-on policy challenging a sign-in that arrived from a Moscow address through a scripted client (python-requests), then 24 system.push.send_factor_verify_push events in 11 minutes: j.chen denied 12 (OV_RESPONSE_DENY), ignored 11, and approved the last one at 01:32. A real user mis-tapping does not produce a steady push every 28 seconds for a sign-in she did not start. The nine failed passwords are credential guessing, a separate earlier step; the hour is context, not proof; and the device enrollment is what the attacker did after the approval, not an indicator of the fatigue itself.",
     },
     {
       id: "q2", xp: 20,
@@ -2451,7 +2451,7 @@ export function buildNtlmRelayScenario(scenarioId = "ntlm-relay-responder"): Sce
         { value: "d", label: "ntlm_05: l.nguyen successfully authenticating to SRV-FILE01 over NTLM with a type-3 network logon" },
       ],
       answer: "c",
-      explanation: "ntlm_04 is the only record that is unambiguous on its own. A failed lookup is ordinary Windows behaviour whenever a name is mistyped or retired, and a workstation-to-workstation SMB session is unusual without being proof of anything. ntlm_05 is genuinely damning once you read WorkstationName against IpAddress, but that takes a comparison, and it only exists after the credential has already been relayed, whereas a process whose command line enables LLMNR and NBNS poisoning has no legitimate purpose on a corporate endpoint and needs no correlation to interpret. It is also the earliest point at which containment would still have prevented the relay.",
+      explanation: "ntlm_04 is the only record that is unambiguous on its own. A failed lookup is ordinary Windows behavior whenever a name is mistyped or retired, and a workstation-to-workstation SMB session is unusual without being proof of anything. ntlm_05 is genuinely damning once you read WorkstationName against IpAddress, but that takes a comparison, and it only exists after the credential has already been relayed, whereas a process whose command line enables LLMNR and NBNS poisoning has no legitimate purpose on a corporate endpoint and needs no correlation to interpret. It is also the earliest point at which containment would still have prevented the relay.",
     },
     {
       id: "q2", xp: 20,
@@ -2464,7 +2464,7 @@ export function buildNtlmRelayScenario(scenarioId = "ntlm-relay-responder"): Sce
         { value: "d", label: "The LogonType is 3 (network) rather than 2 (interactive), which is unexpected for a user reaching a file server holding departmental shares" },
       ],
       answer: "b",
-      explanation: "One record contradicts itself, and that is the whole finding. The relaying tool forwards the victim's NTLMSSP_AUTH message byte for byte: it cannot rewrite the workstation name inside it without invalidating the message integrity code and breaking the authentication it is trying to complete. So the name travels with the stolen blob (WS-FIN-03, the victim) while the packet is emitted by the attacker's host (10.0.1.45). Those two fields describing different machines in a single 4624 is the highest-fidelity relay indicator there is, and it needs no asset inventory to spot: the record impeaches itself. Option (c) is the common overreach: NTLM to a file server is extremely ordinary, and treating it as proof would bury a SOC in false positives. Option (d) is simply what a file share looks like: LogonType 3 is the normal case there. Option (a) inverts how authentication and authorisation relate: the 4624 records that the credential was accepted, and share permissions are evaluated afterwards.",
+      explanation: "One record contradicts itself, and that is the whole finding. The relaying tool forwards the victim's NTLMSSP_AUTH message byte for byte: it cannot rewrite the workstation name inside it without invalidating the message integrity code and breaking the authentication it is trying to complete. So the name travels with the stolen blob (WS-FIN-03, the victim) while the packet is emitted by the attacker's host (10.0.1.45). Those two fields describing different machines in a single 4624 is the highest-fidelity relay indicator there is, and it needs no asset inventory to spot: the record impeaches itself. Option (c) is the common overreach: NTLM to a file server is extremely ordinary, and treating it as proof would bury a SOC in false positives. Option (d) is simply what a file share looks like: LogonType 3 is the normal case there. Option (a) inverts how authentication and authorization relate: the 4624 records that the credential was accepted, and share permissions are evaluated afterwards.",
     },
     {
       id: "q3", xp: 15,
@@ -2505,7 +2505,7 @@ export function buildNtlmRelayScenario(scenarioId = "ntlm-relay-responder"): Sce
       "Correlate three low-fidelity events (a failed DNS lookup, an SMB session to a workstation, a network logon on a server) into a single attack chain",
       "Identify that relay auth source IP differs from the victim's actual workstation IP",
       "Understand that LLMNR disable + SMB signing are the dual prerequisites for relay prevention",
-      "Recognise an LLMNR/NBNS poisoning tool from its listener flags in EDR command lines",
+      "Recognize an LLMNR/NBNS poisoning tool from its listener flags in EDR command lines",
     ],
     alerts: eventsToAlerts(events, scenarioId),
     events, iocs, killchain, questions,
@@ -2574,7 +2574,7 @@ export function buildK8sPodEscapeScenario(scenarioId = "k8s-pod-escape-imds"): S
       prompt: "The CloudTrail rows k8s_05 to k8s_08 show AWS API calls from IP 203.0.113.71 with the eks-node-role session. What is the primary indicator that these credentials were stolen?",
       kind: "single",
       options: [
-        { value: "a", label: "The calls were made over plain HTTP to the AWS endpoint, so the SigV4 signature and session token travelled in the clear" },
+        { value: "a", label: "The calls were made over plain HTTP to the AWS endpoint, so the SigV4 signature and session token traveled in the clear" },
         { value: "b", label: "The IAM role eks-node-role is over-permissive: a node role needs EC2 and ECR permissions, not s3:ListAllMyBuckets across the account" },
         { value: "c", label: "The source IP 203.0.113.71 is not an AWS IP range: legitimate EC2 role usage comes from AWS IP ranges, not external IPs" },
         { value: "d", label: "sts:GetCallerIdentity returned the full account ID and role ARN, handing the attacker the account details needed to plan escalation" },
@@ -2679,7 +2679,7 @@ export function buildOAuthConsentPhishingScenario(scenarioId = "oauth-consent-gr
         { value: "d", label: "The record type, because only applications produce RecordType 50 MailItemsAccessed entries in the audit log" },
       ],
       answer: "a",
-      explanation: "In delegated access the UserId is j.chen for both her own Outlook use and the app's calls, so UserId separates nothing. What differs is who the calling application is (AppId), how it connects (a REST client rather than an Outlook client), where it connects from (a cloud-hosted address rather than her usual one) and what surrounds it (no interactive sign-in by j.chen at 23:09 UK time). Bind and RecordType 50 are produced by ordinary Outlook use as well. This attack is silent by design: there is no malware, no credential theft and no password to reset, only a legitimate Graph API grant. Detection therefore rests on app reputation and behaviour, not on signatures.",
+      explanation: "In delegated access the UserId is j.chen for both her own Outlook use and the app's calls, so UserId separates nothing. What differs is who the calling application is (AppId), how it connects (a REST client rather than an Outlook client), where it connects from (a cloud-hosted address rather than her usual one) and what surrounds it (no interactive sign-in by j.chen at 23:09 UK time). Bind and RecordType 50 are produced by ordinary Outlook use as well. This attack is silent by design: there is no malware, no credential theft and no password to reset, only a legitimate Graph API grant. Detection therefore rests on app reputation and behavior, not on signatures.",
     },
     {
       id: "q4", xp: 25,

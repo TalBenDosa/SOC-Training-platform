@@ -115,7 +115,7 @@ const KEEP_LINE: Record<string, string> = {
   "Containment calls": "Your containment approvals matched where the attack really was.",
   "Time to decide containment": "You decided containment requests without leaving the analysts waiting.",
   "Internal decision cards": "Your calls on the team's own dilemmas were sound.",
-  "Team organised": "You gave the cases owners early.",
+  "Team organized": "You gave the cases owners early.",
   "Load balancing": "You noticed overloaded analysts and rebalanced the work.",
   "External decision cards": "You handled the CISO, Legal and the business well.",
   "Answered before the deadline": "You answered every request before its deadline.",
@@ -136,7 +136,7 @@ const IMPROVE_LINE: Record<string, string> = {
   "Containment calls": "Check where the attack activity really is before approving or denying containment.",
   "Time to decide containment": "Decide containment requests within two minutes; the attacker keeps moving while the request waits.",
   "Internal decision cards": "On team dilemmas, get the facts from both sides, then decide and say why.",
-  "Team organised": "Give every escalated case an owner in the first minutes.",
+  "Team organized": "Give every escalated case an owner in the first minutes.",
   "Load balancing": "Watch the load per analyst and move work before someone drowns.",
   "External decision cards": "With stakeholders: say what is confirmed, what is not, and when the next update comes.",
   "Answered before the deadline": "Answer before the deadline, even with partial information; silence is also a decision.",
@@ -319,7 +319,7 @@ export function computeManagerReview(ctx: ReviewCtx): ManagerReview | null {
   const pillarTeam: CommandCell[] = [
     declCell, caseCell, sevCell, contCell, latCell,
     { label: "Internal decision cards", score: avgCards(internal), note: internal.length ? `${internal.length} card${internal.length > 1 ? "s" : ""} from your own team, confidence-calibrated` : undefined },
-    { label: "Team organised", score: ownedMin == null ? null : bandLow(ownedMin, 3, 8, 15), note: ownedMin == null ? undefined : `first case owner set at ${Math.round(ownedMin)} min` },
+    { label: "Team organized", score: ownedMin == null ? null : bandLow(ownedMin, 3, 8, 15), note: ownedMin == null ? undefined : `first case owner set at ${Math.round(ownedMin)} min` },
     { label: "Load balancing", score: ctx.loadBalanceRate == null ? null : bandHigh(ctx.loadBalanceRate, 100, 50, 1), note: ctx.loadBalanceRate == null ? undefined : `${ctx.loadBalanceRate}% of overloaded analysts got help` },
   ];
 
@@ -433,7 +433,7 @@ export function computeManagerReview(ctx: ReviewCtx): ManagerReview | null {
   const endInd = (indicators.continuity + indicators.trust + indicators.capacity + indicators.regulatory) / 4;
   const pillarOutcome: CommandCell[] = [
     { label: "Incidents handled", score: ctx.avgHandlingScore == null ? null : bandHigh(ctx.avgHandlingScore, 85, 65, 40), note: ctx.avgHandlingScore == null ? undefined : `team handling score ${ctx.avgHandlingScore}/100` },
-    { label: "Escalation pickup (MTTA)", score: ctx.handoffLatS == null ? null : bandLow(ctx.handoffLatS / 60, 2, 5, 10), note: ctx.handoffLatS == null ? undefined : `median ${Math.round(ctx.handoffLatS)} s from escalation to acknowledgement` },
+    { label: "Escalation pickup (MTTA)", score: ctx.handoffLatS == null ? null : bandLow(ctx.handoffLatS / 60, 2, 5, 10), note: ctx.handoffLatS == null ? undefined : `median ${Math.round(ctx.handoffLatS)} s from escalation to acknowledgment` },
     { label: "Impact indicators at the end", score: decisions.length ? Math.round((endInd / 5) * 12) : null, note: decisions.length ? `continuity ${indicators.continuity} · trust ${indicators.trust} · capacity ${indicators.capacity} · regulatory ${indicators.regulatory} (of 5)` : undefined },
   ];
 

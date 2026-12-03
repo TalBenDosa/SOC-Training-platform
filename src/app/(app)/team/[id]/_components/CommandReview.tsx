@@ -47,7 +47,7 @@ export function CommandReview({ review, xp, bare = false }: { review: ManagerRev
             <p key={i} className="flex gap-2 text-xs text-slate-200"><AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-severity-critical" aria-hidden />
               <span><b className="text-severity-critical">{c.label}</b>{c.atS != null && <span className="font-mono text-[11px] text-slate-400"> at {fmt(c.atS)}</span>}. {c.detail}</span></p>
           ))}
-          <p className="text-[11px] text-slate-300">These are the key lessons of the shift. Each one caps the score at 69, because in a real organisation it alone would do serious damage; talk them through in the debrief.</p>
+          <p className="text-[11px] text-slate-300">These are the key lessons of the shift. Each one caps the score at 69, because in a real organization it alone would do serious damage; talk them through in the debrief.</p>
         </div>
       )}
       <Timeline marks={r.timeline} endS={r.endS} gaps={r.gaps} />

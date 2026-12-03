@@ -153,8 +153,8 @@ export function buildLateralMovementPthScenario(
       options: [
         { value: "service_exec", label: "Service Execution (T1569.002), the PsExec pattern: drop a binary over ADMIN$, register it as a service, let the SCM run it" },
         { value: "scheduled", label: "Scheduled Task execution (T1053.005), the service entry is how an at/schtasks job surfaces once registered remotely" },
-        { value: "wmi", label: "WMI event subscription (T1546.003), a 7045 is the artefact Windows writes when an __EventConsumer is registered" },
-        { value: "legit_patch", label: "A routine software deployment, an auto-start WinSvcUpdate service installed by an admin account is ordinary patch-tool behaviour" },
+        { value: "wmi", label: "WMI event subscription (T1546.003), a 7045 is the artifact Windows writes when an __EventConsumer is registered" },
+        { value: "legit_patch", label: "A routine software deployment, an auto-start WinSvcUpdate service installed by an admin account is ordinary patch-tool behavior" },
       ],
       answer: "service_exec",
       xp: 55,
@@ -169,7 +169,7 @@ export function buildLateralMovementPthScenario(
       options: [
         { value: "reset_isolate_hunt", label: "Reset s.kessler's password to invalidate the hash, isolate FIN-WS-11 and SRV-FILE-03, and hunt on DC-NEXA-01 as exposed tier-0" },
         { value: "block_ip", label: "Block 10.20.6.41 at the firewall, cutting off the foothold workstation stops the hash being replayed and closes the incident" },
-        { value: "reset_mfa", label: "Reset s.kessler's MFA and require it on her next logon, MFA blocks credential replay, so that step neutralises the hash" },
+        { value: "reset_mfa", label: "Reset s.kessler's MFA and require it on her next logon, MFA blocks credential replay, so that step neutralizes the hash" },
         { value: "reimage_fileserver", label: "Reimage SRV-FILE-03, the remote service and PowerShell loader both ran there, so wiping it removes the operator's foothold" },
       ],
       answer: "reset_isolate_hunt",
@@ -196,7 +196,7 @@ The one legitimate comparison in the data is m.rossi's logon to the same file se
     learning_objectives: [
       "Distinguish a pass-the-hash 4624 from a legitimate network logon using AuthenticationPackageName (NTLM vs Kerberos), source workstation, and time-of-day, not the event ID",
       "Trace a replayed NTLM hash back to its origin: an LSASS credential-dump (T1003.001) on a foothold host",
-      "Recognise the remote-service-creation / PsExec pattern (ADMIN$ 5140 → 7045 → services.exe child) as Service Execution (T1569.002)",
+      "Recognize the remote-service-creation / PsExec pattern (ADMIN$ 5140 → 7045 → services.exe child) as Service Execution (T1569.002)",
       "Follow lateral movement across hosts (workstation → file server → Domain Controller) using a shared account and NTLM authentications",
       "Scope containment for a pass-the-hash intrusion, reset the credential to invalidate the hash, isolate the hosts in the path, and treat a reached DC as tier-0 exposure",
     ],

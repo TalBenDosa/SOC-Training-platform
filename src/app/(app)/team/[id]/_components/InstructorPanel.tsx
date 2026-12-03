@@ -84,7 +84,7 @@ export function InstructorPanel({ sessionId, roster, online, events, act, isStaf
             <span className={`h-1.5 w-1.5 rounded-full ${online.has(m.user_id) ? "bg-neon-green" : "bg-slate-600"}`} aria-hidden="true" /><span className="sr-only">{online.has(m.user_id) ? "online" : "offline"}</span>
             <bdi className="text-slate-300">{m.name}</bdi>
             <span className="font-mono text-[11px] text-slate-500">{ROLE_LABEL[m.role] ?? m.role}</span>
-            {m.lapsed && <span className="text-[11px] text-severity-high" title="Their access to your organisation has expired: they can't act.">access expired</span>}
+            {m.lapsed && <span className="text-[11px] text-severity-high" title="Their access to your organization has expired: they can't act.">access expired</span>}
             {isStaff && <span className="ml-auto"><RemoveMemberButton sessionId={sessionId} userId={m.user_id} name={m.name} onError={onError} /></span>}
           </div>
         ))}

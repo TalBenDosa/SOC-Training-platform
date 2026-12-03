@@ -333,7 +333,7 @@ export function buildSoftwareInstallFalsePositiveScenario(
         parentPath: `C:\\Program Files (x86)\\Microsoft Intune Management Extension\\${IME_NAME}`,
         extra: { "crowdstrike.PatternId": "41277", "crowdstrike.PatternDispositionValue": "10" },
         description:
-          "Falcon raised a HIGH behavioural detection on WS-ENG-4471, unsigned write to Program Files, LocalSystem service, network session within seventy seconds. Disposition: Detection, No Action.",
+          "Falcon raised a HIGH behavioral detection on WS-ENG-4471, unsigned write to Program Files, LocalSystem service, network session within seventy seconds. Disposition: Detection, No Action.",
       }),
       edr_scope: "edr",   // endpoint-only incident → investigated entirely in the EDR console
     },
@@ -495,13 +495,13 @@ export function buildSoftwareInstallFalsePositiveScenario(
         {
           value: "alert_prev",
           label:
-            "The Falcon detection + the prevalence review, the behavioural alert and the estate-wide Sentinel hash query that followed it",
+            "The Falcon detection + the prevalence review, the behavioral alert and the estate-wide Sentinel hash query that followed it",
         },
       ],
       answer: "proc_status",
       xp: 50,
       explanation:
-        "The process record shows mlnk-collector-setup.exe launched by Microsoft.Management.Services.IntuneWindowsAgent.exe, running out of C:\\Windows\\IMECache, the management extension's own download cache, which nothing else writes to. The install-status record then shows WS-ENG-4471 reporting back under deployment DPL-40218 with installState installed and errorCode 0. One says how it arrived, the other says the system that sent it knows this device by name. Pair (b) is the behaviour that fired the alert, so it cannot resolve it. Pair (c) tells you where it talked, not where it came from. Pair (d) is the alarm and its follow-up query.",
+        "The process record shows mlnk-collector-setup.exe launched by Microsoft.Management.Services.IntuneWindowsAgent.exe, running out of C:\\Windows\\IMECache, the management extension's own download cache, which nothing else writes to. The install-status record then shows WS-ENG-4471 reporting back under deployment DPL-40218 with installState installed and errorCode 0. One says how it arrived, the other says the system that sent it knows this device by name. Pair (b) is the behavior that fired the alert, so it cannot resolve it. Pair (c) tells you where it talked, not where it came from. Pair (d) is the alarm and its follow-up query.",
     },
     {
       id: "q2",
@@ -560,13 +560,13 @@ export function buildSoftwareInstallFalsePositiveScenario(
         {
           value: "no_block",
           label:
-            "Falcon recorded the detection as 'Detection, No Action', indicating the sensor judged the behaviour not worth stopping",
+            "Falcon recorded the detection as 'Detection, No Action', indicating the sensor judged the behavior not worth stopping",
         },
       ],
       answer: "prevalence",
       xp: 60,
       explanation:
-        "Targeted intrusions do not arrive simultaneously on 197 machines that all happen to be members of one device group, and Sentinel counted zero hosts with that hash outside the group. Add zero anti-malware detections across vendors, zero threat-intel matches, no Run keys, no scheduled tasks, no LSASS access and no remote logons, and the unsigned binary stops looking like a dropper and starts looking like an in-house build. Option (b) shows the writer was privileged, which malware running as SYSTEM also is. Option (c) is the same observation restated, and running as SYSTEM makes things worse, not better. Option (d) is a common and dangerous misreading, 'Detection, No Action' is a policy setting, never a safety judgement.",
+        "Targeted intrusions do not arrive simultaneously on 197 machines that all happen to be members of one device group, and Sentinel counted zero hosts with that hash outside the group. Add zero anti-malware detections across vendors, zero threat-intel matches, no Run keys, no scheduled tasks, no LSASS access and no remote logons, and the unsigned binary stops looking like a dropper and starts looking like an in-house build. Option (b) shows the writer was privileged, which malware running as SYSTEM also is. Option (c) is the same observation restated, and running as SYSTEM makes things worse, not better. Option (d) is a common and dangerous misreading, 'Detection, No Action' is a policy setting, never a safety judgment.",
     },
     {
       id: "q4",
@@ -605,11 +605,11 @@ export function buildSoftwareInstallFalsePositiveScenario(
 
   return {
     scenario_id: scenarioId,
-    title: "Behavioural EDR alert on an engineering workstation",
+    title: "Behavioral EDR alert on an engineering workstation",
     threat_actor: "None, benign software deployment activity",
     attack_kind: "false_positive",
     briefing:
-      "CrowdStrike Falcon raised a HIGH behavioural detection on engineering workstation WS-ENG-4471 at 21:01: an unsigned executable written into Program Files, a new service running as LocalSystem, and an outbound network session, all within seventy seconds. Nothing was blocked. Determine what ran on the host and whether the workstation needs to be contained.",
+      "CrowdStrike Falcon raised a HIGH behavioral detection on engineering workstation WS-ENG-4471 at 21:01: an unsigned executable written into Program Files, a new service running as LocalSystem, and an outbound network session, all within seventy seconds. Nothing was blocked. Determine what ran on the host and whether the workstation needs to be contained.",
     narrative: `At 21:01 CrowdStrike Falcon fires a HIGH detection on WS-ENG-4471, an engineering workstation. In the seventy seconds before it, an unsigned executable was written into C:\\Program Files\\MeshLink\\bin, a service called MeshLinkCollector was registered to auto-start as LocalSystem, and the host opened a TLS session, with no user process anywhere in the chain. Read on its own, that chain is a competent dropper, and the reflex is to isolate the machine.
 
 The correct verdict here is that there is no incident, and reaching it takes more work than escalating would have. Four records that were never written to explain each other have to be lined up.
@@ -620,7 +620,7 @@ The third is the process record itself. mlnk-collector-setup.exe did not appear 
 
 Two further checks close the remaining gaps. The connection that helped fire the rule was opened by the new service process itself, mlnk-collector.exe (pid 7560, local port 50912, the same port the firewall logged), and went to 10.30.9.40 on port 8443, an address the host resolved for mesh-collect.corp.nexacorp.com out of the internal authoritative zone, a private address, on an internal firewall rule, in a session that crossed from USERS to SERVERS and never touched the internet. And the estate-wide prevalence review found mlnk-collector.exe on 197 hosts, every one of them inside ENG-Workstations-Ring2 and none outside it, first seen in the tenant during that window, with no anti-malware detection from any vendor, no threat-intelligence match, no Run keys, no scheduled tasks, no credential access and no remote logons.
 
-The unsigned binary is a real finding and belongs in the closure note as a recommendation: an internally built agent that installs as LocalSystem should be code-signed, so that the next ring does not cost the SOC another investigation. But the alert itself is a true description of behaviour and a false description of intent. Close it, cite CHG0043912, the deployment DPL-40218, the IntuneWindowsAgent.exe parent and the prevalence result, and record that a hash outside the assigned group or an external destination would have changed the verdict.`,
+The unsigned binary is a real finding and belongs in the closure note as a recommendation: an internally built agent that installs as LocalSystem should be code-signed, so that the next ring does not cost the SOC another investigation. But the alert itself is a true description of behavior and a false description of intent. Close it, cite CHG0043912, the deployment DPL-40218, the IntuneWindowsAgent.exe parent and the prevalence result, and record that a hash outside the assigned group or an external destination would have changed the verdict.`,
     learning_objectives: [
       "Close an alert as benign on positive evidence you gathered, and cite that evidence as rigorously as you would cite evidence of compromise",
       "Use parent process and install path, a management-agent parent running from its own download cache, to establish how a binary reached a host",
@@ -640,7 +640,7 @@ The unsigned binary is a real finding and belongs in the closure note as a recom
       { ts: T(W + 52 * SEC), phase: "Service Created", action: "MeshLinkCollector registered auto-start as LocalSystem (Event 7045)" },
       { ts: T(W + 53 * SEC), phase: "Service Start", action: "mlnk-collector.exe --service starts under services.exe as SYSTEM" },
       { ts: T(W + 63 * SEC), phase: "Check-in", action: "mlnk-collector.exe opens a TLS session to 10.30.9.40:8443, internal zone, USERS to SERVERS" },
-      { ts: T(W + 70 * SEC), phase: "Detection", action: "Falcon fires HIGH behavioural detection, Detection, No Action" },
+      { ts: T(W + 70 * SEC), phase: "Detection", action: "Falcon fires HIGH behavioral detection, Detection, No Action" },
       { ts: T(W + 4 * MIN), phase: "Verification", action: `${deploymentId} reports WS-ENG-4471 installed, errorCode 0, in ${targetGroup}` },
       { ts: T(W + 9 * MIN), phase: "Prevalence", action: "197 hosts with the same hash, all inside the group, zero detections anywhere" },
     ],

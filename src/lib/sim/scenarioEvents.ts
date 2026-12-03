@@ -5555,7 +5555,7 @@ export function oauthConsentPhishingScenarioEvents() {
       user_email: EMAIL, src_ip: HOME_IP,
       description: "j.chen granted OAuth consent to an app named Productivity Suite Pro, requesting Mail.ReadWrite, MailboxSettings.ReadWrite, Files.ReadWrite.All, and Calendars.Read.",
       // An attack row: IT has no record of the app, so the call comes back unverified (itVerify rule 3, R7).
-      it_context: { result: "unverified", message: "IT has no ticket or change record for Productivity Suite Pro, and nobody in IT recognises the app. The tenant's user-consent policy lets staff approve apps for their own mail and files, so the grant itself was not blocked." },
+      it_context: { result: "unverified", message: "IT has no ticket or change record for Productivity Suite Pro, and nobody in IT recognizes the app. The tenant's user-consent policy lets staff approve apps for their own mail and files, so the grant itself was not blocked." },
       raw: {
         "data.office365.Operation": "Consent to application",
         "data.office365.AzureActiveDirectoryEventType": 1,
@@ -7107,7 +7107,7 @@ export function phishingMalwareScenarioEvents() {
       src_ip: victim.ip, dst_ip: c2Ip, dst_port: 443, src_port: 51204, protocol: "tcp",
       severity: "high", mitre_technique: "T1071.001",
       network: { bytes_out: 4608, bytes_in: 51200, domain: c2Domain },
-      description: "The firewall's URL filtering logged an HTTPS session from WS-HR-1182 to shiptrack-updates-net.xyz, categorised as a newly registered domain; the session was allowed.",
+      description: "The firewall's URL filtering logged an HTTPS session from WS-HR-1182 to shiptrack-updates-net.xyz, categorized as a newly registered domain; the session was allowed.",
       raw: {
         "event.action": "network-connection-allowed", "event.outcome": "success",
         "source.ip": victim.ip, "source.port": "51204",
@@ -7216,7 +7216,7 @@ export function usbMalwareScenarioEvents() {
       source: "windows_security", vendor: "Windows Security", event_type: "nac_allow",
       hostname: victim.hostname, src_ip: victim.ip,
       severity: "low", mitre_technique: "T1200",
-      description: "Windows recognised a new external USB mass-storage device (SanDisk Cruzer Blade, serial 4C530001071117107564) on WS-OPS-2214.",
+      description: "Windows recognized a new external USB mass-storage device (SanDisk Cruzer Blade, serial 4C530001071117107564) on WS-OPS-2214.",
       raw: {
         ...winHead("6416", "2210481"), ...systemSubject,
         "winlog.event_data.DeviceId": `USB\\VID_0781&PID_5567\\${usbSerial}`,
@@ -7233,7 +7233,7 @@ export function usbMalwareScenarioEvents() {
       source: "windows_security", vendor: "Windows Security", event_type: "nac_allow",
       hostname: victim.hostname, src_ip: victim.ip,
       severity: "informational",
-      description: "Windows recognised the disk drive exposed by that USB device (SanDisk Cruzer Blade) on WS-OPS-2214.",
+      description: "Windows recognized the disk drive exposed by that USB device (SanDisk Cruzer Blade) on WS-OPS-2214.",
       raw: {
         ...winHead("6416", "2210483"), ...systemSubject,
         "winlog.event_data.DeviceId": `USBSTOR\\DISK&VEN_SANDISK&PROD_CRUZER_BLADE&REV_1.27\\${usbSerial}&0`,
@@ -7618,7 +7618,7 @@ export function browserExtensionMalwareScenarioEvents() {
       src_ip: victim.ip, dst_ip: c2Ip, dst_port: 443, protocol: "tcp",
       severity: "high", mitre_technique: "T1071.001",
       network: { bytes_out: 3072, bytes_in: 40960, domain: c2Domain },
-      description: "The firewall's URL filtering logged an alert for an HTTPS session from WS-MKT-3301 to cdn-assets-update.xyz, categorised as a newly registered domain; the session was allowed.",
+      description: "The firewall's URL filtering logged an alert for an HTTPS session from WS-MKT-3301 to cdn-assets-update.xyz, categorized as a newly registered domain; the session was allowed.",
       raw: {
         "event.action": "network-connection-allowed", "event.outcome": "success",
         "source.ip": victim.ip, "source.port": "53718",
@@ -7710,7 +7710,7 @@ export function techSupportScamScenarioEvents() {
       src_ip: victim.ip, dst_ip: scamIp, dst_port: 443, protocol: "tcp",
       severity: "medium",
       network: { url: `https://${scamSite}/alert/call-support`, domain: scamSite, method: "GET" },
-      description: `WS-ACC-4477 loaded ${scamSite}/alert/call-support, which the firewall categorises as a scam/potentially-malicious page.`,
+      description: `WS-ACC-4477 loaded ${scamSite}/alert/call-support, which the firewall categorizes as a scam/potentially-malicious page.`,
       raw: {
         "event.action": "network-connection-allowed", "event.outcome": "success",
         "source.ip": victim.ip, "source.port": "51990",
@@ -7881,7 +7881,7 @@ export function techSupportScamScenarioEvents() {
         path: "C:\\Users\\t.mizrahi\\Downloads\\AnyDesk.exe",
         user: "NEXACORP\\t.mizrahi", hash: { sha256: toolHash },
       },
-      description: "SentinelOne raised a behavioural alert for an unsanctioned remote-access tool (AnyDesk) with a live external relay session on WS-ACC-4477 and terminated its processes.",
+      description: "SentinelOne raised a behavioral alert for an unsanctioned remote-access tool (AnyDesk) with a live external relay session on WS-ACC-4477 and terminated its processes.",
       raw: {
         "s1.eventType": "Threats",
         "s1.detection.classification": "PUA",

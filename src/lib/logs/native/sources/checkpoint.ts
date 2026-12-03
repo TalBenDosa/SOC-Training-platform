@@ -275,7 +275,7 @@ export const useCases: UseCase[] = [
     description: "SmartDefense (IPS) log with severity 4 (Critical) on an inbound connection: an exploit against a published service. Read severity together with confidence_level (5 = High) and industry_reference (CVE).",
     logic: "SmartConsole: blade:IPS AND severity:Critical AND ifdir:inbound | SPL: sourcetype=cp_log product=SmartDefense severity=4 ifdir=inbound",
     match: { all: [{ field: "severity", op: "eq", value: "4" }, { field: "ifdir", op: "eq", value: "inbound" }] },
-    falsePositives: ["Authorised penetration tests / external scanners"],
+    falsePositives: ["Authorized penetration tests / external scanners"],
   },
   {
     id: "checkpoint.urlf-block-malicious", title: "URL Filtering blocked a malicious category", sourceId: "checkpoint", kinds: ["url_filtering"],
@@ -283,10 +283,10 @@ export const useCases: UseCase[] = [
     description: "URL Filtering Block with matched_category Spyware / Malicious Sites, Phishing, Botnets or Anonymizer. The request was stopped, but something on src_machine_name generated it - check the referring page or process.",
     logic: "SmartConsole: blade:\"URL Filtering\" AND action:Block | SPL: sourcetype=cp_log product=\"URL Filtering\" action IN (Block, Drop) matched_category IN (\"Spyware / Malicious Sites\", Phishing, Botnets, Anonymizer, Uncategorized)",
     match: { all: [{ field: "action", op: "in", value: ["Block", "Drop", "Reject"] }, { field: "matched_category", op: "in", value: ["Spyware / Malicious Sites", "Phishing", "Botnets", "Anonymizer", "High Risk", "Critical Risk", "Uncategorized"] }] },
-    falsePositives: ["Ad-network redirects", "Mis-categorised sites"],
+    falsePositives: ["Ad-network redirects", "Mis-categorized sites"],
   },
   {
-    id: "checkpoint.uncategorized-site-allowed", title: "Allowed web access to an uncategorised site", sourceId: "checkpoint", kinds: ["url_filtering"],
+    id: "checkpoint.uncategorized-site-allowed", title: "Allowed web access to an uncategorized site", sourceId: "checkpoint", kinds: ["url_filtering"],
     severity: "medium", mitre: ["T1071.001", "T1583.001"],
     description: "Fresh C2 and payload domains are usually Uncategorized in Check Point's URL database. An Accept with matched_category Uncategorized from a workstation is worth pivoting on (appi_name = the domain).",
     logic: "SPL: sourcetype=cp_log product=\"URL Filtering\" action=Accept matched_category=Uncategorized | stats count by src src_machine_name appi_name",
@@ -294,7 +294,7 @@ export const useCases: UseCase[] = [
     falsePositives: ["New legitimate SaaS tenants and marketing domains"],
   },
   {
-    id: "checkpoint.script-client-uncategorized", title: "Non-browser client reaching an uncategorised site", sourceId: "checkpoint", kinds: ["url_filtering"],
+    id: "checkpoint.script-client-uncategorized", title: "Non-browser client reaching an uncategorized site", sourceId: "checkpoint", kinds: ["url_filtering"],
     severity: "high", mitre: ["T1071.001", "T1059"],
     description: "web_client_type \"Other: …\" (Python-urllib, curl, PowerShell) talking to an Uncategorized domain from a user workstation is how scripted implants beacon - browsers report Chrome/Edge/Firefox.",
     logic: "SPL: sourcetype=cp_log product=\"URL Filtering\" action=Accept app_category=Uncategorized web_client_type=\"Other:*\"",
@@ -330,10 +330,10 @@ export const useCases: UseCase[] = [
   {
     id: "checkpoint.high-risk-country", title: "Accepted traffic to/from a high-risk country", sourceId: "checkpoint",
     severity: "medium", mitre: ["T1071", "T1133"],
-    description: "src_country / dst_country hold Check Point's GeoIP country. Accepted sessions with countries the organisation does not do business with are a fast triage pivot.",
+    description: "src_country / dst_country hold Check Point's GeoIP country. Accepted sessions with countries the organization does not do business with are a fast triage pivot.",
     logic: "SPL: sourcetype=cp_log action=Accept (dst_country IN (\"Russian Federation\", Iran, \"North Korea\", Belarus, China) OR src_country IN (…))",
     match: { all: [{ field: "action", op: "eq", value: "Accept" }, { any: [{ field: "dst_country", op: "in", value: HIGH_RISK_COUNTRIES }, { field: "src_country", op: "in", value: HIGH_RISK_COUNTRIES }] }] },
-    falsePositives: ["Overseas suppliers or travelling staff"],
+    falsePositives: ["Overseas suppliers or traveling staff"],
   },
   {
     id: "checkpoint.deny-then-allow", title: "External source dropped, then accepted", sourceId: "checkpoint", kinds: ["firewall"],

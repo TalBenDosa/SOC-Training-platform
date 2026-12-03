@@ -18,7 +18,7 @@ describe("classifyEvent", () => {
     expect(classifyEvent(ev({ source: "ad", event_type: "auth_success", raw: { EventID: 4624 } }))).toBe("telemetry");
     expect(classifyEvent(ev({ source: "firewall", event_type: "net_connection", raw: { type: "TRAFFIC" } }))).toBe("telemetry");
   });
-  it("recognises other product detections", () => {
+  it("recognizes other product detections", () => {
     for (const t of ["ids_signature", "dlp_alert", "ueba_anomaly", "waf_block", "threat_intel_match"] as const) {
       expect(classifyEvent(ev({ event_type: t }))).toBe("alert");
     }

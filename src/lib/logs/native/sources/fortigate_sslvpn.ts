@@ -136,7 +136,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=fortigate type=event subtype=vpn action=ssl-login-fail | bin _time span=10m | stats dc(user) AS users values(user) values(reason) BY remip _time | where users>=5",
     match: { field: "action", op: "eq", value: "ssl-login-fail" },
     threshold: { groupBy: ["remip"], count: 5, windowSec: 600, distinct: "user" },
-    falsePositives: ["Shared NAT egress of a partner site with several users mistyping", "Authorised external pentest"],
+    falsePositives: ["Shared NAT egress of a partner site with several users mistyping", "Authorized external pentest"],
   },
   {
     id: "fortigate_sslvpn.brute_force_single_user",

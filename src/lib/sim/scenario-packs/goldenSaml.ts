@@ -120,7 +120,7 @@ export function buildGoldenSamlScenario(
       kind: "single",
       options: [
         { value: "no_issuance", label: "AD FS audits every token it genuinely mints, so a cloud sign-in claiming that issuer with no matching server record was signed somewhere else" },
-        { value: "clock_skew", label: "Clock drift between the AD FS server and the cloud routinely hides the paired record, so the gap is an artifact of time synchronisation rather than evidence" },
+        { value: "clock_skew", label: "Clock drift between the AD FS server and the cloud routinely hides the paired record, so the gap is an artifact of time synchronization rather than evidence" },
         { value: "repl_lag", label: "Directory replication latency holds AD FS audit records back for several hours, so the issuance event had simply not reached the log yet when the sign-in appeared" },
         { value: "cached_ticket", label: "The account reused a cached Kerberos ticket from an earlier session, which lets the cloud accept the sign-in without the federation server being contacted at all" },
       ],
@@ -144,7 +144,7 @@ export function buildGoldenSamlScenario(
       answer: "dkm_and_export",
       xp: 65,
       explanation:
-        "Signing SAML tokens for arbitrary users needs one thing: the federation token-signing private key. On the AD FS design that key is encrypted in the certificate and can only be decrypted with the AD FS DKM master key, which lives in Active Directory. So the intruder needs both halves, the 4662 shows the DKM key attribute being read out of the directory by the svc-adfs session (T1552.004), and the 5058 and 5059 on the AD FS server show the token-signing certificate's private key being read and exported, followed by the adfsdump.exe write of the key file to disk (T1552.004). With both, tokens can be signed for anyone, and the cloud honours them. (b) and (d) are Active-Directory privilege changes that grant on-prem rights but do not by themselves let a principal sign federation tokens. (c) would leave a trail of real logons and does not touch the signing key at all.",
+        "Signing SAML tokens for arbitrary users needs one thing: the federation token-signing private key. On the AD FS design that key is encrypted in the certificate and can only be decrypted with the AD FS DKM master key, which lives in Active Directory. So the intruder needs both halves, the 4662 shows the DKM key attribute being read out of the directory by the svc-adfs session (T1552.004), and the 5058 and 5059 on the AD FS server show the token-signing certificate's private key being read and exported, followed by the adfsdump.exe write of the key file to disk (T1552.004). With both, tokens can be signed for anyone, and the cloud honors them. (b) and (d) are Active-Directory privilege changes that grant on-prem rights but do not by themselves let a principal sign federation tokens. (c) would leave a trail of real logons and does not touch the signing key at all.",
     },
     {
       id: "q3",
@@ -153,7 +153,7 @@ export function buildGoldenSamlScenario(
       hint: "Consider what the cloud does with the authentication-method claims inside a token it already trusts the signature of.",
       kind: "single",
       options: [
-        { value: "claims_trusted", label: "The cloud trusts the signed assertion including its authentication-method claims, so a token asserting MFA was performed is honoured without any challenge" },
+        { value: "claims_trusted", label: "The cloud trusts the signed assertion including its authentication-method claims, so a token asserting MFA was performed is honored without any challenge" },
         { value: "mfa_fatigue", label: "The account was worn down by repeated push prompts overnight and eventually approved one, and that approval is what the token's MFA claim now records" },
         { value: "ca_gap", label: "A Conditional Access exclusion for legacy authentication protocols let the sign-in skip MFA, and closing that policy hole would have blocked the minted token" },
         { value: "not_enrolled", label: "The user had never enrolled a second factor, so the cloud fell back to password-only authentication and stamped the MFA claim onto the token by default" },
@@ -189,13 +189,13 @@ export function buildGoldenSamlScenario(
       options: [
         { value: "roll_revoke", label: "Roll the token-signing certificate twice, revoke sessions and refresh tokens for affected identities, and treat all federated accounts as exposed meanwhile" },
         { value: "block_ip", label: "Block the external address at the perimeter and in Conditional Access, which stops the minted tokens being replayed and lets the incident close without further change" },
-        { value: "reset_pw", label: "Reset a.whitfield's password and enforce a fresh MFA enrolment, since changing the credential invalidates the assertion the intruder presented to the cloud" },
+        { value: "reset_pw", label: "Reset a.whitfield's password and enforce a fresh MFA enrollment, since changing the credential invalidates the assertion the intruder presented to the cloud" },
         { value: "reimage_only", label: "Reimage the AD FS server only, because wiping the host removes the signing key and so voids every token the cloud has already accepted from that server" },
       ],
       answer: "roll_revoke",
       xp: 70,
       explanation:
-        "The cloud's trust is anchored on the token-signing certificate, so recovery means retiring the stolen key everywhere it is honoured. AD FS keeps a current and a secondary signing certificate valid at once, so you roll the signing certificate twice to fully evict the compromised one, then revoke live sessions and refresh tokens for the impacted identities and treat all federated accounts as exposed until the new key propagates. The tenant changes the Global Administrator session made (the new credential on the NexaCorp HR Sync service principal and the Global Reader grant to m.abbott) have to be reviewed and reversed too, and the svc-adfs credential reset. (b) fails because the key mints tokens from any address, an IP block does nothing about the trust itself. (c) fails because a minted SAML token is signed offline and carries no password, so a reset changes something the attack never used. (d) fails because reimaging removes the local key file but does not invalidate tokens the cloud already trusts, nor the copy the attacker exported, only rolling the certificate and revoking tokens does.",
+        "The cloud's trust is anchored on the token-signing certificate, so recovery means retiring the stolen key everywhere it is honored. AD FS keeps a current and a secondary signing certificate valid at once, so you roll the signing certificate twice to fully evict the compromised one, then revoke live sessions and refresh tokens for the impacted identities and treat all federated accounts as exposed until the new key propagates. The tenant changes the Global Administrator session made (the new credential on the NexaCorp HR Sync service principal and the Global Reader grant to m.abbott) have to be reviewed and reversed too, and the svc-adfs credential reset. (b) fails because the key mints tokens from any address, an IP block does nothing about the trust itself. (c) fails because a minted SAML token is signed offline and carries no password, so a reset changes something the attack never used. (d) fails because reimaging removes the local key file but does not invalidate tokens the cloud already trusts, nor the copy the attacker exported, only rolling the certificate and revoking tokens does.",
     },
   ];
 
@@ -212,7 +212,7 @@ With that key the intruder no longer needs to authenticate at all. At 03:11 a fe
 
 The one legitimate comparison in the data is two days earlier: r.donovan's federated sign-in, which looks structurally identical, same ADFederationServices issuer type, same MFA-by-claim entry, but pairs with a real AD FS issuance record on ADFS-NEXA-01 (the same InstanceId, which this platform uses as the correlation key between the AD FS audit and the sign-in) and came from the office egress during the workday. Same shape, opposite meaning; the difference is the presence of the on-prem issuance, which is exactly what a minted token lacks. Sentinel correlated the privileged federated sign-ins against the AD FS issuance log, found tokens accepted with no matching issuance, joined them to the DKM read and the signing-key export, and raised the alert at 03:20.`,
     learning_objectives: [
-      "Recognise the defining tell of Golden SAML, a federated (ADFederationServices) sign-in accepted by the cloud with no matching token-issuance event on the on-prem AD FS server, and explain why that absence proves an offline-minted assertion",
+      "Recognize the defining tell of Golden SAML, a federated (ADFederationServices) sign-in accepted by the cloud with no matching token-issuance event on the on-prem AD FS server, and explain why that absence proves an offline-minted assertion",
       "Trace the signing capability back to its source: the AD FS DKM master-key read (4662) plus the token-signing private-key read and export (5058/5059) and the key file written to disk, the set that lets tokens be signed for any user (T1552.004)",
       "Explain why MFA and password resets do not stop a signed federation assertion, the cloud trusts the token's authentication-method claims wholesale, and the token carries no password",
       "Separate a genuine federated sign-in from a minted one when the issuer type and MFA-by-claim entry are identical, using the presence of an on-prem issuance record, source address and time",

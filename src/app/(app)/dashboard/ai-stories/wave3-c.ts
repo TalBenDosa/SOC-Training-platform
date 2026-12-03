@@ -175,7 +175,7 @@ function buildMcpToolPoisoning(): TelemetryEvent[] {
       srcIp: attackerIp, remoteCountry: "Germany", asnOrg: "hosting provider",
       resourceType: "AccessKey", userType: "IAMUser", userName: iamUser, accessKeyId: key, count: 1,
       mitre: "T1078.004", tactic: "Credential Access", severity: "high",
-      description: "GuardDuty raised CredentialAccess:IAMUser/AnomalousBehavior (severity 7, High) for the same key: the discovery and data-access calls from a hosting-provider address do not match the identity's learned behaviour.",
+      description: "GuardDuty raised CredentialAccess:IAMUser/AnomalousBehavior (severity 7, High) for the same key: the discovery and data-access calls from a hosting-provider address do not match the identity's learned behavior.",
     }),
     // 12. DETECTION: Sentinel ties the abused key back to the developer host.
     sentinelAlert({
@@ -295,7 +295,7 @@ function buildMaliciousModelPickle(): TelemetryEvent[] {
       dstIp: hubIp, status: 200, bytesIn: 99_614_720, bytesOut: 1_204,
       file: { name: "pytorch_model.bin" }, fileType: "unknown",
       mitre: "T1195.002", tactic: "Initial Access", severity: "low",
-      description: `The ML server downloaded the model file pytorch_model.bin (about 95 MB) from ${hubDomain} over HTTPS; the session was allowed. The file is a pickle-serialised model whose load step can execute embedded code.`,
+      description: `The ML server downloaded the model file pytorch_model.bin (about 95 MB) from ${hubDomain} over HTTPS; the session was allowed. The file is a pickle-serialized model whose load step can execute embedded code.`,
     }),
     // 3. auditd EXECVE: loading the model makes python spawn a shell (embedded code runs).
     auditd({
@@ -378,7 +378,7 @@ function buildMaliciousModelPickle(): TelemetryEvent[] {
       cmdline: helper, threatName: "SuspiciousInterpreterChild",
       mitre: "T1059.004", tactic: "Execution", technique: "Command and Scripting Interpreter: Unix Shell",
       action: "detected", severity: "high", eventType: "edr_alert",
-      description: `The endpoint detection platform flagged the helper dropped in a hidden /tmp directory as it ran under the shell the Python interpreter spawned, after that shell's external connection: behaviour consistent with code executing on model load. The process was not blocked.`,
+      description: `The endpoint detection platform flagged the helper dropped in a hidden /tmp directory as it ran under the shell the Python interpreter spawned, after that shell's external connection: behavior consistent with code executing on model load. The process was not blocked.`,
     }),
     // 11. DETECTION: Sentinel correlates the download, the shell, the C2 and the cron entry.
     sentinelAlert({

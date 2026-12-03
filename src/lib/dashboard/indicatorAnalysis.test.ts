@@ -28,7 +28,7 @@ describe("analyseIndicators — fabrication check", () => {
     expect(r.fabricated).toEqual([]);
   });
 
-  it("recognises a real host cited as 'host WS-FIN-3041' (host-shaped, in evidence)", () => {
+  it("recognizes a real host cited as 'host WS-FIN-3041' (host-shaped, in evidence)", () => {
     const r = analyseIndicators("Beacon on host WS-FIN-3041 from 203.0.113.9.", real, evidence);
     expect(r.fabricated).toEqual([]);
     expect(r.cited).toContain("WS-FIN-3041");

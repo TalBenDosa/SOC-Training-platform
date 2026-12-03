@@ -52,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // Invitee must be an ACTIVE member of this org whose affiliation hasn't expired (M1).
   const { data: orgMem } = await admin.from("org_members")
     .select("user_id").eq("org_id", sess.org_id).eq("user_id", targetUserId).eq("status", "active").or(liveAffiliationFilter()).maybeSingle();
-  if (!orgMem) return NextResponse.json({ error: "That user isn't an active member of your organisation (or their access has expired)." }, { status: 400 });
+  if (!orgMem) return NextResponse.json({ error: "That user isn't an active member of your organization (or their access has expired)." }, { status: 400 });
 
   const { data: roster, error: rosterErr } = await admin.from("team_session_members").select("user_id, role, status").eq("session_id", id);
   if (rosterErr) return NextResponse.json({ error: "Couldn't check that right now — nothing was changed. Please try again." }, { status: 503 });   // E-03: roster cap / single seats need the real roster

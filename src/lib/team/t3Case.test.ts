@@ -8,7 +8,7 @@ const ev = (type: string, payload: Record<string, unknown>, min = 0, actor = "t3
 const feedRow = (host: string, extra: Record<string, unknown>, min = 0): Ev => ({ seq: ++seq, type: "feed.event", actor_id: null, role: null, payload: { id: `f${seq}`, hostname: host, ...extra }, occurred_at: at(min) });
 
 describe("t3Case: sweeps", () => {
-  it("recognises indicator kinds", () => {
+  it("recognizes indicator kinds", () => {
     expect(indicatorKind("193.106.191.42")).toBe("ip");
     expect(indicatorKind("a".repeat(64))).toBe("hash");
     expect(indicatorKind("evil-cdn.example")).toBe("domain");

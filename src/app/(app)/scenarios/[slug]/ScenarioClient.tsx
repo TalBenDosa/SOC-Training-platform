@@ -1204,7 +1204,7 @@ function InvestigationPanel({
           <div>
             <p className="mb-0.5 text-sm font-semibold text-white">Indicators of Compromise</p>
             <p className="mb-4 text-[11px] text-slate-400">
-              Tag indicators you discovered while analysing the logs
+              Tag indicators you discovered while analyzing the logs
               {iocs.length > 0 && (
                 <span className="ml-2 rounded bg-cyber-400/10 px-1.5 py-0.5 font-mono text-[9px] text-cyber-400">
                   {iocs.length} added
@@ -1266,7 +1266,7 @@ function InvestigationPanel({
               </ul>
             ) : (
               <div className="rounded border border-dashed border-border/60 py-6 text-center text-[11px] text-slate-400">
-                No indicators added yet. Analyse the logs above and add what you find.
+                No indicators added yet. Analyze the logs above and add what you find.
               </div>
             )}
           </div>
@@ -1930,7 +1930,7 @@ export function ScenarioClient({ bundle, slug, iocTruth = null }: {
           )}
           {phase === "submitted" && (
             <div className="flex items-center gap-3 text-sm text-slate-400" role="status">
-              <span className="animate-pulse">Analysing your investigation…</span>
+              <span className="animate-pulse">Analyzing your investigation…</span>
             </div>
           )}
           {phase === "complete" && gradeResult && (

@@ -30,7 +30,7 @@ export function starterHypotheses(platforms: string[] = []): { hypothesis: strin
     { hypothesis: "New services or scheduled tasks created outside a change window (persistence)", technique: "T1053.005" },
     { hypothesis: "Kerberos service-ticket requests with RC4 encryption for service accounts (Kerberoasting)", technique: "T1558.003" },
     { hypothesis: "Outbound connections from servers to rare external addresses or newly seen domains (C2)", technique: "T1071" },
-    { hypothesis: "Long or random-looking DNS subdomains to one domain from a single host (DNS tunnelling)", technique: "T1071.004" },
+    { hypothesis: "Long or random-looking DNS subdomains to one domain from a single host (DNS tunneling)", technique: "T1071.004" },
     { hypothesis: "Mailbox forwarding or inbox rules created to external addresses (BEC)", technique: "T1114.003" },
   ];
   const extra: { hypothesis: string; technique: string }[] = [];

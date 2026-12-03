@@ -539,7 +539,7 @@ const useCases: UseCase[] = [
   {
     id: "sysmon.dns_long_label", title: "Process resolved a name with a very long encoded label", sourceId: "sysmon", kinds: ["22"],
     severity: "high", mitre: ["T1071.004", "T1048.003"],
-    description: "DNS tunnels pack data into labels up to 63 characters. A QueryName whose first label is 40+ characters of base32/base64/hex, made by a specific Image, names the exact tunnelling process on the endpoint - something the DNS server logs alone cannot do.",
+    description: "DNS tunnels pack data into labels up to 63 characters. A QueryName whose first label is 40+ characters of base32/base64/hex, made by a specific Image, names the exact tunneling process on the endpoint - something the DNS server logs alone cannot do.",
     logic: "KQL: Sysmon | where EventID == 22 and QueryName matches regex @\"^[A-Za-z0-9+/=_-]{40,}\\.\"",
     match: { all: [{ field: "EventID", op: "eq", value: 22 }, { field: "QueryName", op: "regex", value: "^[A-Za-z0-9+/=_-]{40,}\\." }] },
     falsePositives: ["Security products that query hash-based reputation names", "Some CDN / telemetry endpoints with long hashed subdomains"],
@@ -565,7 +565,7 @@ const useCases: UseCase[] = [
   {
     id: "sysmon.psexec_service", title: "PsExec service started (remote execution)", sourceId: "sysmon", kinds: ["1"],
     severity: "medium", mitre: ["T1569.002", "T1021.002"],
-    description: "PsExec copies PSEXESVC.exe to ADMIN$ and starts it as a service; whatever it runs is a child of PSEXESVC. Legitimate for some admins, but a favourite for ransomware lateral movement - check who connected (4624 type 3) and what ran under it.",
+    description: "PsExec copies PSEXESVC.exe to ADMIN$ and starts it as a service; whatever it runs is a child of PSEXESVC. Legitimate for some admins, but a favorite for ransomware lateral movement - check who connected (4624 type 3) and what ran under it.",
     logic: "KQL: Sysmon | where EventID == 1 and (Image endswith @\"\\PSEXESVC.exe\" or ParentImage endswith @\"\\PSEXESVC.exe\")",
     match: { all: [{ field: "EventID", op: "eq", value: 1 }, { any: [{ field: "Image", op: "regex", value: "\\\\PSEXESVC\\.exe$" }, { field: "ParentImage", op: "regex", value: "\\\\PSEXESVC\\.exe$" }] }] },
     falsePositives: ["IT using PsExec for software deployment"],

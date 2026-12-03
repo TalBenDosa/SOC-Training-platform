@@ -324,10 +324,10 @@ export function IntelPanel({ r, onClose }: { r: IntelReport; onClose: () => void
         )}
         {r.scope === "owned" && (
           <div className="rounded border border-border/60 bg-black/20 px-4 py-3">
-            <p className="text-base font-black tracking-wider text-slate-300">YOUR ORGANISATION</p>
+            <p className="text-base font-black tracking-wider text-slate-300">YOUR ORGANIZATION</p>
             <p className="text-[10px] text-slate-400 mt-1">{r.type === "ip"
-              ? "This is your organisation's own public address: traffic from the office and its users leaves through it."
-              : "This is your organisation's own domain."}</p>
+              ? "This is your organization's own public address: traffic from the office and its users leaves through it."
+              : "This is your organization's own domain."}</p>
           </div>
         )}
 

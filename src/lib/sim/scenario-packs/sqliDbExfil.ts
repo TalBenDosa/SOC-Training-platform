@@ -751,7 +751,7 @@ export function buildSqliDbExfilScenario(
       options: [
         { value: "detect_mode", label: "The UNION rule matched but only alerted (action_result=alerted) under a staging policy in detection mode, so the request reached the app and ran" },
         { value: "waf_down", label: "The WAF failed open between the two requests, a crash or bypass meant the second payload reached the origin with no inspection or rule match" },
-        { value: "encoded", label: "The second payload was double URL-encoded, so the signature engine could not normalise the payload and forwarded it to the origin with no signature match" },
+        { value: "encoded", label: "The second payload was double URL-encoded, so the signature engine could not normalize the payload and forwarded it to the origin with no signature match" },
         { value: "200_blocked", label: "An HTTP 200 on the WAF record means the WAF rewrote the request, stripping the injected SQL so only a sanitized query reached the DB" },
       ],
       answer: "detect_mode",
@@ -841,12 +841,12 @@ It did not. The next two payloads, a UNION SELECT against information_schema.tab
 
 At the database, IBM Guardium recorded the injection arriving on the web application's own DB login, app_shop, from the web tier WEB-APP-02, the attacker's own address never reaches the DB, because injection runs inside the app's session. First an error-based CONVERT() failed with SQL error 245 and leaked a table name ('Customers') in its error text. Then a UNION read every table and column name from INFORMATION_SCHEMA.COLUMNS, mapping the schema. Then the payoff: an unparameterized SELECT of dbo.Customers, email, password hashes, card-last-four, whose answer left through the web tier as a 41.5 MB HTTP 200 body on the WAF record. SQL Server's own native audit independently logged the same statement.
 
-Because app_shop was misconfigured as sysadmin, the operator did not stop at reading. sp_configure turned on xp_cmdshell and EXEC master..xp_cmdshell 'whoami' made sqlservr.exe start cmd.exe on the database host (MSSQL-SHOP-01, 10.30.5.20) as the SQL Server service account: OS command execution reached straight from a web injection. At 22:52 xp_cmdshell ran bcp to export the customer table to C:\\Windows\\Temp\\c.csv (41.5 MB, sha256 on the Sysmon file record), and at 22:53 a new cmd.exe and PowerShell POSTed that file to the external host 203.0.113.12, which the data-centre firewall allowed on tcp/80. Every one of these requests was also logged by Imperva under the detection-mode staging policy. The benign comparison in the data is the 03:00 Power BI job: svc_powerbi reading a reporting view, the same "big database read" shape as the exfil, but a scheduled service account, parameterized, against a view, not the live PII table.`,
+Because app_shop was misconfigured as sysadmin, the operator did not stop at reading. sp_configure turned on xp_cmdshell and EXEC master..xp_cmdshell 'whoami' made sqlservr.exe start cmd.exe on the database host (MSSQL-SHOP-01, 10.30.5.20) as the SQL Server service account: OS command execution reached straight from a web injection. At 22:52 xp_cmdshell ran bcp to export the customer table to C:\\Windows\\Temp\\c.csv (41.5 MB, sha256 on the Sysmon file record), and at 22:53 a new cmd.exe and PowerShell POSTed that file to the external host 203.0.113.12, which the data-center firewall allowed on tcp/80. Every one of these requests was also logged by Imperva under the detection-mode staging policy. The benign comparison in the data is the 03:00 Power BI job: svc_powerbi reading a reporting view, the same "big database read" shape as the exfil, but a scheduled service account, parameterized, against a view, not the live PII table.`,
     learning_objectives: [
       "Distinguish a WAF that blocked an injection (action_result=blocked, 403) from one that only detected it (action_result=alerted, origin 200) and understand that a detection-mode rule still lets the attack through",
       "Follow SQL injection from the WAF layer into the database and read Guardium / SQL Server audit records (the statement, the login and client, the error, succeeded) as the ground truth of what executed",
       "Prove data exfiltration from a successful bulk SELECT of a PII table and the size of what came back, rather than inferring impact from a WAF alert alone",
-      "Recognise that injection executes inside the application's DB session (app_shop from the web tier), so the attacker's true origin must be correlated in from WAF and app logs",
+      "Recognize that injection executes inside the application's DB session (app_shop from the web tier), so the attacker's true origin must be correlated in from WAF and app logs",
       "Identify xp_cmdshell abuse enabled by an over-privileged sysadmin app login as the pivot from data theft to OS command execution and web-based exfiltration",
     ],
     alerts: [],
@@ -864,7 +864,7 @@ Because app_shop was misconfigured as sysadmin, the operator did not stop at rea
       { ts: T(10 * MIN + 20 * SEC), phase: "Execution", action: `Stacked statements: sp_configure enables xp_cmdshell (app login is sysadmin) on ${dbInstance} (T1059)` },
       { ts: T(11 * MIN), phase: "Execution", action: `xp_cmdshell 'whoami': sqlservr.exe starts cmd.exe /c whoami on ${dbInstance} (${dbIp}) (T1059)` },
       { ts: T(12 * MIN + 4 * SEC), phase: "Collection", action: "xp_cmdshell runs bcp: dbo.Customers exported to C:\\Windows\\Temp\\c.csv (41.5 MB) (T1560)" },
-      { ts: T(13 * MIN + 2 * SEC), phase: "Exfiltration", action: `New cmd.exe and powershell.exe POST c.csv to ${exfilIp}; the data-centre firewall allows tcp/80 and logs 41.5 MB out (T1567)` },
+      { ts: T(13 * MIN + 2 * SEC), phase: "Exfiltration", action: `New cmd.exe and powershell.exe POST c.csv to ${exfilIp}; the data-center firewall allows tcp/80 and logs 41.5 MB out (T1567)` },
     ],
     questions,
   };

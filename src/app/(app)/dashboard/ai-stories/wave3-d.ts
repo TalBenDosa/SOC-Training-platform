@@ -356,7 +356,7 @@ function buildBrowserAgentPromptHijack(): TelemetryEvent[] {
       url: "https://www.supplierdirectory.example/catalog/logistics", domain: "www.supplierdirectory.example", dstIp: "203.0.113.3",
       category: "business-and-economy", method: "GET", action: "allow", status: 200, bytesIn: 48210, bytesOut: 1840,
       userAgent: agentUa, userTitle: "Marketing", severity: "informational",
-      description: "Palo Alto URL filtering: WS-MKT-3301 fetched a supplier catalogue page over the AI browser agent session, category business-and-economy, allowed. Normal research traffic.",
+      description: "Palo Alto URL filtering: WS-MKT-3301 fetched a supplier catalog page over the AI browser agent session, category business-and-economy, allowed. Normal research traffic.",
     }),
     {
       ...panWeb({

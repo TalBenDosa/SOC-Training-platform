@@ -237,7 +237,7 @@ export function buildBackupFalsePositiveScenario(
         "New Autoruns Count": 0, "New Services Count": 0, "New Scheduled Tasks Count": 0,
         "Remote Logons Initiated Count": 0, "Threat Intel Matches": 0,
       },
-      description: "Sentinel rule HighVolumeFileAccess_SingleAccount summarised svc_bkp_agent's activity on FS-PROD-04 across a 360-second window.",
+      description: "Sentinel rule HighVolumeFileAccess_SingleAccount summarized svc_bkp_agent's activity on FS-PROD-04 across a 360-second window.",
     }),
   ];
 
@@ -310,7 +310,7 @@ export function buildBackupFalsePositiveScenario(
       answer: "change_start",
       xp: 40,
       explanation:
-        "Neither event proves it alone. The ticket only shows what was *meant* to happen; the process event only shows what *did* happen. Together they line up (and the same agent binary ran the old 23:00 incremental the evening before): a CAB-approved 02:00 full-backup window, and at 02:00 a process whose parent is services.exe, the Service Control Manager, with a job GUID on the command line. The logon and privilege pair (b) tells you what the account can do, not who scheduled it. Pair (c) is exactly the behaviour the heuristic already flagged, so it cannot resolve the question. Pair (d) is the alarm and its restatement, which is where the investigation started.",
+        "Neither event proves it alone. The ticket only shows what was *meant* to happen; the process event only shows what *did* happen. Together they line up (and the same agent binary ran the old 23:00 incremental the evening before): a CAB-approved 02:00 full-backup window, and at 02:00 a process whose parent is services.exe, the Service Control Manager, with a job GUID on the command line. The logon and privilege pair (b) tells you what the account can do, not who scheduled it. Pair (c) is exactly the behavior the heuristic already flagged, so it cannot resolve the question. Pair (d) is the alarm and its restatement, which is where the investigation started.",
     },
     {
       id: "q2",
@@ -381,11 +381,11 @@ export function buildBackupFalsePositiveScenario(
 
   return {
     scenario_id: scenarioId,
-    title: "Overnight behaviour alert on a production file server",
+    title: "Overnight behavior alert on a production file server",
     threat_actor: "None, benign scheduled operations activity",
     attack_kind: "false_positive",
     briefing: "Microsoft Defender for Endpoint fired a HIGH-severity alert, \"Ransomware behavior detected\", on production file server FS-PROD-04 at 02:07: mass file access across the finance shares by a single process, plus volume shadow copy activity. Nothing was blocked or terminated. Night shift is holding for an isolate decision.",
-    narrative: `At 02:07 a HIGH-severity Microsoft Defender for Endpoint alert titled "Ransomware behavior detected" fires on FS-PROD-04, one of NexaCorp's production file servers. In the preceding minutes a single process, running as the service account svc_bkp_agent, opened tens of thousands of files across the finance shares at machine speed, touched Volume Shadow Copy Service, and produced multi-gigabyte files with an extension nobody on the shift recognises. Every ingredient of a live ransomware deployment appears to be on the table, and the on-call is already reaching for host isolation.
+    narrative: `At 02:07 a HIGH-severity Microsoft Defender for Endpoint alert titled "Ransomware behavior detected" fires on FS-PROD-04, one of NexaCorp's production file servers. In the preceding minutes a single process, running as the service account svc_bkp_agent, opened tens of thousands of files across the finance shares at machine speed, touched Volume Shadow Copy Service, and produced multi-gigabyte files with an extension nobody on the shift recognizes. Every ingredient of a live ransomware deployment appears to be on the table, and the on-call is already reaching for host isolation.
 
 Isolating this server at 02:07 would kill the company's only full backup of the finance data and cost the night shift several hours. Before you pull the cable, work the evidence: who started the process and on whose authority, what the binary actually is, what was done to the original files, and which direction the shadow-copy operation went. The answer is in the telemetry, but only if you read the command lines and the access masks rather than the alert title.`,
     learning_objectives: [
@@ -400,14 +400,14 @@ Isolating this server at 02:07 would kill the company's only full backup of the 
     events,
     iocs,
     killchain: [
-      { ts: T(0), phase: "Authorised Change", action: `${changeTicket} approved, FS-PROD-04 moves to a weekly full backup at 02:00` },
+      { ts: T(0), phase: "Authorized Change", action: `${changeTicket} approved, FS-PROD-04 moves to a weekly full backup at 02:00` },
       { ts: T(8 * HOUR + 40 * MIN + 4_000), phase: "Baseline", action: "The same signed VeeamAgent.exe ran the old nightly incremental at 23:00 under svc_bkp_agent" },
       { ts: T(W), phase: "Scheduled Start", action: "Service Control Manager logs on svc_bkp_agent (LogonType 5) and starts the job" },
       { ts: T(W + 25_000), phase: "Snapshot", action: "vssadmin create shadow /for=D:, a recovery point is added before reading" },
       { ts: T(W + MIN), phase: "Bulk Read", action: "41,208 files opened with ReadData across the D:\\Finance shares" },
       { ts: T(W + 4 * MIN), phase: "Backup Write", action: "26 GB .vbk container written to \\\\BKP-REPO-01\\repo01, originals untouched" },
       { ts: T(W + 6 * MIN), phase: "Vendor Check-in", action: "VeeamAgent.exe resolves update.veeam.com and opens a short TLS session to 104.18.27.94:443" },
-      { ts: T(W + 7 * MIN), phase: "Detection", action: "EDR behavioural heuristic fires HIGH, no block, no process termination" },
+      { ts: T(W + 7 * MIN), phase: "Detection", action: "EDR behavioral heuristic fires HIGH, no block, no process termination" },
       { ts: T(W + 8 * MIN), phase: "Triage", action: "SIEM correlation shows zero writes, zero renames, zero new persistence" },
     ],
     questions,

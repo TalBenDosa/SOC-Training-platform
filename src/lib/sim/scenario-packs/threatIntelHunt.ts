@@ -460,7 +460,7 @@ export function buildThreatIntelHuntScenario(scenarioId = "threat-intel-hunt-202
       hint: "Think about which field the match is on, and whether the process does anything that ties it to the rest of the evidence.",
       kind: "single",
       options: [
-        { value: "sha256_and_behaviour", label: "The process's SHA256 equals the feed's hash exactly, and that same process is the one calling the flagged domain and IP, a content match joined to its behaviour" },
+        { value: "sha256_and_behaviour", label: "The process's SHA256 equals the feed's hash exactly, and that same process is the one calling the flagged domain and IP, a content match joined to its behavior" },
         { value: "filename_match", label: "The executable's file name matches a name listed in the feed, which is enough to confirm the malware regardless of the file's actual hash or what the process does" },
         { value: "path_match", label: "The file sits in AppData\\Roaming\\SysCache, and an executable running from a roaming profile folder is automatically the feed's malware because that is where implants live" },
         { value: "signed_trusted", label: "Falcon reports the binary as signed and trusted, and a valid signature on a binary running from a flagged host is what confirms the sample is the campaign's own tooling" },
@@ -468,7 +468,7 @@ export function buildThreatIntelHuntScenario(scenarioId = "threat-intel-hunt-202
       answer: "sha256_and_behaviour",
       xp: 60,
       explanation:
-        "A hash IOC matches on the file's content, not its name. Falcon reports the process's SHA256 as exactly the value promoted in the feed, and, decisively, that same process is the one making the callbacks to the flagged domain and IP. Identity by hash plus corroborating behaviour is what turns 'a file with a hash' into 'the campaign's implant, running.' (b) is the classic trap: a file name is trivially changed and proves nothing; the whole point of a hash indicator is to ignore the name. (c) over-reads location, plenty of legitimate software runs from AppData, so a path is context, not proof. (d) is contradicted by the record, the binary is unsigned, and a trusted signature would argue against a match, not for it.",
+        "A hash IOC matches on the file's content, not its name. Falcon reports the process's SHA256 as exactly the value promoted in the feed, and, decisively, that same process is the one making the callbacks to the flagged domain and IP. Identity by hash plus corroborating behavior is what turns 'a file with a hash' into 'the campaign's implant, running.' (b) is the classic trap: a file name is trivially changed and proves nothing; the whole point of a hash indicator is to ignore the name. (c) over-reads location, plenty of legitimate software runs from AppData, so a path is context, not proof. (d) is contradicted by the record, the binary is unsigned, and a trusted signature would argue against a match, not for it.",
     },
     {
       id: "q5",
@@ -506,7 +506,7 @@ At 09:18 Falcon raised a Critical detection on WKS-NEXA-238 correlating the on-d
     learning_objectives: [
       "Run a threat-intelligence-led hunt: start from an external indicator set (domain, IP, file hash) and sweep the estate for it, rather than reacting to an alert that already fired",
       "Correlate a DNS resolution with proxy callbacks to promote a bare indicator match into evidence of an active command-and-control channel (T1071.004 → T1071.001)",
-      "Confirm a file-hash indicator by matching on the SHA256 value and its behaviour, not on the file name or path",
+      "Confirm a file-hash indicator by matching on the SHA256 value and its behavior, not on the file name or path",
       "Distinguish a live compromise from a stale/sinkholed indicator hit, a seized former-C2 domain resolving to a sinkhole with no follow-on activity is not an infection",
       "Scope an intelligence-led response per host: contain and remediate the confirmed host and its live indicators, sweep for the same set, and validate rather than isolate stale matches",
     ],

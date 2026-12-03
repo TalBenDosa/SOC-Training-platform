@@ -1382,7 +1382,7 @@ export default function TeamRoomPage() {
                         <span className="ml-2 rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-slate-400">{ROLE_LABEL[m.role] ?? m.role}</span></span>
                       {m.role === "instructor" ? <span className="inline-flex items-center gap-1 text-xs text-neon-amber"><ShieldCheck className="h-3.5 w-3.5" /> runs it</span>
                         : rdy ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-neon-green"><CheckCircle2 className="h-3.5 w-3.5" /> ready</span>
-                        : m.lapsed ? <span className="inline-flex items-center gap-1 text-xs text-severity-high" title="Their access to your organisation has expired: they can't mark ready."><AlertTriangle className="h-3.5 w-3.5" /> access expired</span>
+                        : m.lapsed ? <span className="inline-flex items-center gap-1 text-xs text-severity-high" title="Their access to your organization has expired: they can't mark ready."><AlertTriangle className="h-3.5 w-3.5" /> access expired</span>
                         : <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Circle className="h-3.5 w-3.5" /> not ready</span>}
                       {me?.is_staff && m.role !== "instructor" && !isMe && <RemoveMemberButton sessionId={id} userId={m.user_id} name={m.name} onError={showError} />}
                     </div>
@@ -1412,7 +1412,7 @@ export default function TeamRoomPage() {
               <Card className="border-cyber-500/30">
                 <p className="text-sm font-bold text-white">Team set-up</p>
                 {lapsedPlayers.length > 0 && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-severity-high"><AlertTriangle className="h-3.5 w-3.5" /> <bdi>{lapsedPlayers.map(p => p.name).join(", ")}</bdi> can&apos;t mark ready: access to your organisation has expired. Remove {lapsedPlayers.length === 1 ? "them" : "them all"} to start.</p>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-severity-high"><AlertTriangle className="h-3.5 w-3.5" /> <bdi>{lapsedPlayers.map(p => p.name).join(", ")}</bdi> can&apos;t mark ready: access to your organization has expired. Remove {lapsedPlayers.length === 1 ? "them" : "them all"} to start.</p>
                 )}
                 {!hasManager && (
                   <p className="mt-1 flex items-center gap-1 text-xs text-neon-amber"><AlertTriangle className="h-3.5 w-3.5" /> No SOC Manager or Lead on this team: CISO, Legal and executive requests will go unanswered, and a Tier-3 or you approve isolations. Add one below.</p>

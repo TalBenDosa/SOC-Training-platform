@@ -268,7 +268,7 @@ function qrCodePhish(): TelemetryEvent[] {
       id: "cqr01", ts: T(0), incidentId: "inc:core-qr-phish:1", user: "m.ferris@nexacorp.com", sender: "enrol@brightpath-benefits.example", headerFrom: "\"BrightPath Benefits\" <enrol@brightpath-benefits.example>",
       subject: "Autumn benefits enrolment: scan to open your plan", messageId: "<e4a1b07c55d2@brightpath-benefits.example>", senderIp: "198.51.100.205", qid: "9Ab10C3E41",
       url: benefits, urlRewritten: benefits, domain: "enrol.brightpath-benefits.example", spf: "pass", dkim: "pass", dmarc: "pass", phishScore: 4, spamScore: 6, severity: "low",
-      description: "A benefits enrolment message was delivered to m.ferris with no body link; the URL comes from a QR code in the message and points to enrol.brightpath-benefits.example.",
+      description: "A benefits enrollment message was delivered to m.ferris with no body link; the URL comes from a QR code in the message and points to enroll.brightpath-benefits.example.",
     })), "HR's benefits provider sends this each autumn, from a domain on the approved vendor list. The QR code opens the provider's own site and no Microsoft sign-in follows."),
     qr(mailDelivered({
       id: "cqr02", ts: T(1800), incidentId: "inc:core-qr-phish:1", user: v, sender: "it-notice@mfa-renewal-portal.example", headerFrom: "\"IT Service Desk\" <it-notice@mfa-renewal-portal.example>",

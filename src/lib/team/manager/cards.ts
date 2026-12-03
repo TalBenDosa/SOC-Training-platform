@@ -108,7 +108,7 @@ export const CARDS: CardDef[] = [
       timeoutDelta: { trust: -2 },
       options: [
         { key: "best", rank: "great", label: "Confirm you lead, give the next update time, and copy the CISO so there is one channel.", note: "Restores one owner and one channel, and repairs the CISO relationship instead of going around it.", delta: { trust: 1 } },
-        { key: "good", rank: "good", label: "Apologise and send a SITREP straight to the CEO's office right now, as they asked.", note: "Answers the question but sets up a second channel that bypasses the CISO." },
+        { key: "good", rank: "good", label: "Apologize and send a SITREP straight to the CEO's office right now, as they asked.", note: "Answers the question but sets up a second channel that bypasses the CISO." },
         { key: "okay", rank: "okay", label: "Politely ask the CEO's office to route their question back through the CISO.", note: "Process is right, tone is wrong: you were the one who did not answer." , delta: { trust: -1 } },
         { key: "weak", rank: "weak", label: "Keep working and ignore it for now: the team needs you more than the executives do.", note: "Leadership loses confidence in the SOC at the worst moment.", delta: { trust: -2 } },
       ],
@@ -226,7 +226,7 @@ export const CARDS: CardDef[] = [
       return null;
     },
     build: ctx => ({
-      from: { name: "Shift board", role: "Team load" }, channel: "in person", deadlineS: 180, objective: "Prioritise by risk, not arrival order, and add capacity where the queue is",
+      from: { name: "Shift board", role: "Team load" }, channel: "in person", deadlineS: 180, objective: "Prioritize by risk, not arrival order, and add capacity where the queue is",
       text: `${ctx.name} (Tier-1) is holding ${ctx.load} open alerts and new ones keep arriving.`,
       timeoutDelta: { capacity: -1 },
       options: [

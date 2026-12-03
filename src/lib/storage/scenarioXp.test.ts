@@ -30,7 +30,7 @@ describe("describeScenarioXp (#30 truthful completion XP)", () => {
     expect(v.note).toContain("best on this scenario is 470 XP");
   });
 
-  it("server gave no delta: falls back to the run XP, labelled as such", () => {
+  it("server gave no delta: falls back to the run XP, labeled as such", () => {
     const v = describeScenarioXp({ xpEarned: 300 });
     expect(v).toMatchObject({ added: 300, label: "XP This Run", headlineOnly: true });
   });

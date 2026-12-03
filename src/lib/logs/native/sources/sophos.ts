@@ -453,9 +453,9 @@ const useCases: UseCase[] = [
   },
   {
     id: "sophos.amsi-behavioural-protection",
-    title: "AMSI or behavioural (runtime) protection fired",
+    title: "AMSI or behavioral (runtime) protection fired",
     sourceId: "sophos", kinds: ["event", "detection"], severity: "high", mitre: ["T1059.001", "T1027"],
-    description: "Sophos runtime protection caught malicious behaviour rather than a malicious file: an AMSI block (script content scanned in memory), a behavioural detection event, or a Detections API item whose rawData.threat_source is Behavioral. These fire on fileless attacks - the command line in rawData.process_cmd_line and the parent process tell you how it started.",
+    description: "Sophos runtime protection caught malicious behavior rather than a malicious file: an AMSI block (script content scanned in memory), a behavioral detection event, or a Detections API item whose rawData.threat_source is Behavioral. These fire on fileless attacks - the command line in rawData.process_cmd_line and the parent process tell you how it started.",
     logic: "# SIEM items\ntype IN (\"Event::Endpoint::CoreAmsiBlocked\",\"Event::Endpoint::CoreBehavioralDetection\") OR origin IN (\"AMSI_DETECTION\",\"BEHAVIORAL_DETECTION\",\"HMPA_DETECTION\")\n-- Detections API (Threat Analysis Center → Detections)\nSELECT time, device.entity, detectionRule, rawData.process_cmd_line FROM detections WHERE rawData.threat_source = 'Behavioral'",
     match: { any: [
       { field: "type", op: "in", value: ["Event::Endpoint::CoreAmsiBlocked", "Event::Endpoint::CoreBehavioralDetection"] },
@@ -498,14 +498,14 @@ const useCases: UseCase[] = [
     id: "sophos.credential-theft-detection",
     title: "Credential-theft detection (Credential Access tactic or credential-dumping tool)",
     sourceId: "sophos", kinds: ["event", "detection"], severity: "critical", mitre: ["T1003", "T1555"],
-    description: "A Detections API item mapped to MITRE tactic TA0006 Credential Access (mitreAttacks[].tactic.id) or a Creds_* behavioural rule, or a SIEM event naming a credential-dumping tool. Assume the passwords/hashes of every account logged on to that device are compromised.",
+    description: "A Detections API item mapped to MITRE tactic TA0006 Credential Access (mitreAttacks[].tactic.id) or a Creds_* behavioral rule, or a SIEM event naming a credential-dumping tool. Assume the passwords/hashes of every account logged on to that device are compromised.",
     logic: "-- Detections API\nSELECT time, device.entity, detectionRule, rawData.detection_name, rawData.process_cmd_line FROM detections\nWHERE ARRAY_CONTAINS(mitreAttacks[].tactic.id, 'TA0006') OR rawData.detection_name LIKE 'Creds_%'\n# SIEM items\nthreat=\"*Mimikatz*\" OR name=\"*Mimikatz*\"",
     match: { any: [
       { field: "mitreAttacks[].tactic.id", op: "eq", value: "TA0006" },
       { field: "rawData.detection_name", op: "regex", value: "^Creds_|mimikatz" },
       { all: [{ field: "type", op: "startsWith", value: "Event::Endpoint::" }, { field: "threat", op: "regex", value: "mimikatz|lsass" }] },
     ] },
-    falsePositives: ["Authorised red-team / penetration-test tooling"],
+    falsePositives: ["Authorized red-team / penetration-test tooling"],
   },
   {
     id: "sophos.ips-outbound-c2",

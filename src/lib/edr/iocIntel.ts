@@ -1045,11 +1045,11 @@ const ROLE_COMMENTS: Record<string, string[]> = {
   blocked: ["RDP brute-force against our edge.", "Credential stuffing against our SSO.", "SSH brute-force, hundreds of attempts."],
   signin: ["Logins to our SSO with leaked credentials from this VPS.", "Impossible-travel sign-in from this address, account later reset.",
     "Password spray followed by one successful login from this IP."],
-  proxy: ["Anonymising proxy used for account takeover attempts.", "Commercial VPN exit seen in fraudulent logins.", "Anonymising relay seen in abuse reports."],
+  proxy: ["Anonymizing proxy used for account takeover attempts.", "Commercial VPN exit seen in fraudulent logins.", "Anonymizing relay seen in abuse reports."],
   tor: ["Tor exit node.", "Tor exit relay, automated login attempts.", "Anonymous traffic from a Tor exit."],
   "mail-sender": ["Phishing email impersonating a well-known brand sent from this address, SPF and DMARC fail.",
     "Credential phishing campaign, sender spoofing a Microsoft 365 notice.", "Spam run from this host, mail rejected by our gateway."],
-  "dns-tunnel": ["DNS tunnelling to a domain hosted here.", "High-entropy DNS queries resolving here."],
+  "dns-tunnel": ["DNS tunneling to a domain hosted here.", "High-entropy DNS queries resolving here."],
   dga: ["Algorithmically generated domains resolving to this address."],
   payload: ["Serves malware payloads.", "Hosts a second-stage download."],
   noise: ["Port scan, single event.", "Web spam submission.", "One failed SSH login."],
@@ -1161,12 +1161,12 @@ export function ipIntel(value: string, opts: IntelOpts = {}): IpIntel {
   const own = ownedIpOf(ip);
   if (own) {
     return { ip, verdict: "clean", owned: true, abusive: false, confidence: 0, confidenceLabel: "none", country: own.country,
-      isp: `${own.domain} (your organisation)`, usageType: `Your organisation's office egress (NAT) address, ${own.city}`,
+      isp: `${own.domain} (your organization)`, usageType: `Your organization's office egress (NAT) address, ${own.city}`,
       totalReports: 0, categories: [], source: a.source };
   }
   if (a0.companyOwned || (opts.event && companyPublicOf(opts.event) === ip)) {
     return { ip, verdict: "clean", owned: true, abusive: false, confidence: 0, confidenceLabel: "none",
-      isp: "Your organisation", usageType: "Your organisation's published address (inbound NAT / VIP to a company server)",
+      isp: "Your organization", usageType: "Your organization's published address (inbound NAT / VIP to a company server)",
       totalReports: 0, categories: [], source: a.source };
   }
   const ev = opts.event;

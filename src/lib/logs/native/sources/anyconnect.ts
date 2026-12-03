@@ -189,7 +189,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=asa (message_id=113005 OR message_id=113015) | rex \"user IP = (?<src>\\S+)\" | bin _time span=10m | stats count values(reason) BY src _time | where count>=10",
     match: { field: "reason", op: "exists" },
     threshold: { groupBy: ["user IP"], count: 10, windowSec: 600 },
-    falsePositives: ["A misconfigured RADIUS server rejecting everyone (all source IPs fail, not one)", "Authorised penetration test of the VPN portal"],
+    falsePositives: ["A misconfigured RADIUS server rejecting everyone (all source IPs fail, not one)", "Authorized penetration test of the VPN portal"],
   },
   {
     id: "anyconnect.username_enumeration",
