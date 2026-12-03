@@ -111,6 +111,7 @@ import { UNSECURED_CREDENTIALS_PRACTICE } from "./unsecuredCredentialsPractice";
 import { CLOUD_ATTACKER_DEFENSE_EVASION } from "./cloudAttackerDefenseEvasion";
 import { GOOGLE_SECOPS_FUNDAMENTALS } from "./googleSecopsFundamentals";
 import { LLM_API_ACCESS_MONITORING } from "./llmApiAccessMonitoring";
+import { AI_USER_ACTIVITY_MONITORING } from "./aiUserActivityMonitoring";
 
 export type { RoomExperience, Station, Persona, MechanicId, ThemeId, BuildingKind, BriefingLab, StoryClip, SceneId, LayoutId, XrayIcon, EvidenceScreen } from "./types";
 
@@ -228,6 +229,7 @@ const EXPERIENCES: Record<string, RoomExperience> = {
   [CLOUD_ATTACKER_DEFENSE_EVASION.roomId]: CLOUD_ATTACKER_DEFENSE_EVASION,
   [GOOGLE_SECOPS_FUNDAMENTALS.roomId]: GOOGLE_SECOPS_FUNDAMENTALS,
   [LLM_API_ACCESS_MONITORING.roomId]: LLM_API_ACCESS_MONITORING,
+  [AI_USER_ACTIVITY_MONITORING.roomId]: AI_USER_ACTIVITY_MONITORING,
 };
 
 /**

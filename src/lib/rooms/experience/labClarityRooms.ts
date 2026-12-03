@@ -9,4 +9,5 @@
 export const LAB_CLARITY_ROOMS: ReadonlySet<string> = new Set([
   "sharepoint-teams-monitoring",
   "llm-api-access-monitoring",
+  "ai-user-activity-monitoring",
 ]);

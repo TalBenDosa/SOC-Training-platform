@@ -797,6 +797,18 @@ const OTHERHALF: HallConfig = {
   ],
 };
 
+const SECONDDRAFT: CampusConfig = {
+  seed: 112,
+  hub: { title: "Harbourline Insurance", sub: "ASSISTANT AUDIT TRAIL" },
+  buildings: [
+    { icon: "monitor", sign: ["The", "Slip"], color: "#d8b4fe", x: -16, z: -4, rot: 0.3 },
+    { icon: "users", sign: ["Second", "Vendor"], color: "#67e8f9", x: -8, z: 6, rot: 0.15 },
+    { icon: "siren", sign: ["Night", "Key"], color: "#fb7185", x: 0, z: -7, rot: 0 },
+    { icon: "wire", sign: ["The", "Chain"], color: "#67e8f9", x: 8, z: 5, rot: -0.15 },
+    { icon: "target", sign: ["Second", "Draft"], color: "#d8b4fe", x: 16, z: -3, rot: -0.3 },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1490,6 +1502,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilitySecondDraft(props: WorldProps) { return <CampusWorld cfg={SECONDDRAFT} props={props} />; }
 export function FacilityPhishingAnalysis(props: WorldProps) { return <HallWorld cfg={PHISHING_ANALYSIS_FAC} props={props} />; }
 export function FacilityIntroCybersecurity(props: WorldProps) { return <CampusWorld cfg={INTRO_CYBERSECURITY_FAC} props={props} />; }
 export function FacilityNetworkingProtocols(props: WorldProps) { return <HallWorld cfg={NETWORKING_PROTOCOLS_FAC} props={props} />; }
