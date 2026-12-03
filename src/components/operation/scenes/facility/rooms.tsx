@@ -961,6 +961,20 @@ const THANKYOUNOTE: CampusConfig = {
   ],
 };
 
+const FIRSTPAGE: HallConfig = {
+  title: "First Page Hall",
+  sub: "Solvane Airlines AI incident response",
+  core: "chain",
+  books: ["Incident Response", "AI Security", "SOC"],
+  cards: [
+    { icon: "compass", name: ["Before the", "Page"], color: "#e9d5ff", art: "tree" },
+    { icon: "lock", name: ["One First", "Move"], color: "#fcd34d", art: "lock" },
+    { icon: "siren", name: ["Back", "On?"], color: "#ef4444", art: "pulse" },
+    { icon: "layers", name: ["After the", "Switch"], color: "#c4b5fd", art: "axes" },
+    { icon: "eye", name: ["Whose", "Hand?"], color: "#f0abfc", art: "ghost" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1654,6 +1668,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityFirstPage(props: WorldProps) { return <HallWorld cfg={FIRSTPAGE} props={props} />; }
 export function FacilityThankYouNote(props: WorldProps) { return <CampusWorld cfg={THANKYOUNOTE} props={props} />; }
 export function FacilityCommonKey(props: WorldProps) { return <HallWorld cfg={COMMONKEY} props={props} />; }
 export function FacilityStandingOrder(props: WorldProps) { return <CampusWorld cfg={STANDINGORDER} props={props} />; }
