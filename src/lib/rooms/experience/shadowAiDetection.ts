@@ -348,17 +348,17 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           },
           {
             id: "s2",
-            ask: "Find the 08:58 connection to api.voxnote.example from the device that held 10.44.18.23 at that time.",
+            ask: "Find the 08:58 connection to api.voxnote.example from 10.44.18.23.",
             source: "DeviceNetworkEvents",
             columns: ["Timestamp", "DeviceName", "LocalIP", "InitiatingProcessFileName", "InitiatingProcessAccountName", "RemoteUrl"],
             rows: [
-              ["07:12:09", "NWL-LT-0401", "10.44.18.23", "msedge.exe", "p.sandhu", "intranet.northwick-logistics.example"],
+              ["08:31:52", "NWL-LT-0519", "10.44.18.23", "msedge.exe", "g.pryce", "intranet.northwick-logistics.example"],
               ["08:58:40", "NWL-LT-0519", "10.44.18.23", "chrome.exe", "g.pryce", "mail.northwick-logistics.example"],
               ["08:58:41", "NWL-LT-0519", "10.44.18.23", "VoxNote.exe", "g.pryce", "api.voxnote.example"],
               ["09:20:55", "NWL-LT-0519", "10.44.18.23", "svchost.exe", "SYSTEM", "update.os-vendor.example"],
             ],
             answer: 2,
-            why: "VoxNote.exe, not a browser, opened the connection: an installed desktop app, which is why the gateway has no row. The 07:12 row is another laptop that held the same address earlier, before its lease ended. Always join on the device and the time, not the IP alone.",
+            why: "VoxNote.exe, not a browser, opened the connection: an installed desktop app, which is why the gateway has no row. The 08:31 Edge row and the 08:58:40 Chrome row are the same laptop reaching company sites, and the 09:20 row is the system updater. Always join on the device, the time and the destination, not the IP alone.",
             learned: "NWL-LT-0519 belongs to Gareth Pryce (g.pryce, Sales) and runs the VoxNote desktop app",
           },
           {
