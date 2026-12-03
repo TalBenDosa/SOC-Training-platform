@@ -834,6 +834,20 @@ const LATEHOURS: CampusConfig = {
   ],
 };
 
+const OPENTAB: HallConfig = {
+  title: "Open Tab Hall",
+  sub: "Quillfeather Games: one leaked key, repository to bill",
+  core: "chain",
+  books: ["The Leak", "The Quiet Checks", "Close the Tab"],
+  cards: [
+    { icon: "lock", name: ["The", "Leak"], color: "#fda4af", art: "lock" },
+    { icon: "eye", name: ["Quiet", "Checks"], color: "#a7f3d0", art: "ghost" },
+    { icon: "siren", name: ["Nobody", "Ordered"], color: "#ef4444", art: "axes" },
+    { icon: "pulse", name: ["Scope", "Key"], color: "#fda4af", art: "pulse" },
+    { icon: "shield", name: ["Close", "Tab"], color: "#a7f3d0", art: "tree" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1527,6 +1541,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityOpenTab(props: WorldProps) { return <HallWorld cfg={OPENTAB} props={props} />; }
 export function FacilityLateHours(props: WorldProps) { return <CampusWorld cfg={LATEHOURS} props={props} />; }
 export function FacilityOffTheBooks(props: WorldProps) { return <HallWorld cfg={OFFTHEBOOKS} props={props} />; }
 export function FacilitySecondDraft(props: WorldProps) { return <CampusWorld cfg={SECONDDRAFT} props={props} />; }
