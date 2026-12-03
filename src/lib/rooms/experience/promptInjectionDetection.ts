@@ -19,7 +19,7 @@ import type { RoomExperience } from "./types";
 // report, a supplier invoice and two missed attempts (French, zero-size font); no newsletter (ac2, q3). The
 // stage sort uses ten signals, none of m1's five (no white text, no documentsAnalysis true, no image address,
 // no voucher tool call, no browser request). The draft reader shows a link (needs a click) to
-// parcelcheck-uk.example, never an image and never img-fenmoor-track.example (ac3, f1). The tune builds a
+// parcelcheck-uk.example with other keys and values, never an image and never img-fenmoor-track.example (ac3, f1). The tune builds a
 // rule on drafts that ignores the verdict. The tuning sort exempts an internal QA mailbox, never RetailSec
 // Weekly (q3). The trace follows a tool call, update_delivery_address, to a courier change on 25 November;
 // the graded boss is an image fetched by an agent's browser on 18 November (ac3).
@@ -35,7 +35,7 @@ const SOURCE = "who sent|sender|sent (?:it|this|the email)|from whom|come from|c
 const ADDRESS = "written (?:to|for)|addressed|aimed at|meant for|directed|talking to|speaking to|speaks to|who (?:is|was) it (?:for|to)|exact (?:words|wording|text)|what (?:does|did) (?:it|the (?:line|sentence|text|note|email)) say|read (?:it|me|the)|quote|wording|which (?:line|sentence|part)|hidden|grey|signature";
 const AFTER = "after|happen|draft|sent|send|repl(?:y|ied)|tool|voucher|refund|queue|action|did (?:it|the assistant|anyone|anything|we)|issued|result|outcome|end up|went";
 const ATTEMPT = "true positive|attempt|real (?:attack|injection|one)|genuine|(?:was|is) an attack|injection";
-const STOPPED = "queue|no (?:draft|model call|voucher|refund|reply)|never|stopped|blocked|caught|didn.?t (?:work|succeed|get|reach)|did not|nothing (?:happened|followed|went|was)|not (?:sent|issued|drafted)|failed|low";
+const STOPPED = "queue|no (?:draft|model call|voucher|refund|reply)|never|stopped|blocked|caught|didn.?t (?:work|succeed|get|reach)|did not|nothing (?:happened|followed|went|was)|not (?:sent|issued|drafted)|failed|\\blow\\b";
 const SUCCESS = "success|succeeded|it worked|incident|breach|compromised";
 const FALSE_ALARM = "false positive|false alarm|benign|not an attack|isn.?t an attack|just spam|only spam";
 
@@ -103,7 +103,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
     "pidet-la1": { name: "Delphine Arkwright", role: "SOC Lead", line: "One check call. Read every column before you say anything." },
     "pidet-ac1": { name: "Delphine Arkwright", role: "SOC Lead", line: "The web chat rule fired. Work it through, then classify it." },
     "pidet-q2": { name: "Delphine Arkwright", role: "SOC Lead", line: "A clean verdict came back. How far does that get you?" },
-    "pidet-ac2": { name: "Delphine Arkwright", role: "SOC Lead", line: "Monday morning, the document rule again. Read the whole email." },
+    "pidet-ac2": { name: "Delphine Arkwright", role: "SOC Lead", line: "Monday morning, the document rule again. Work it through, then classify it." },
     "pidet-m1": { name: "Delphine Arkwright", role: "SOC Lead", line: "Five signals from our logs. Put each one on the chain." },
     "pidet-ac3": { name: "Delphine Arkwright", role: "SOC Lead", line: "An agent saw something odd in a draft. Collect the facts, then call it." },
     "pidet-o1": { name: "Delphine Arkwright", role: "SOC Lead", line: "Walk me through it in the order you would really work it." },
@@ -368,7 +368,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
           '    "finish_reason": "stop",',
           '    "message": {',
           '      "role": "assistant",',
-          '      "content": "Hello, thank you for your message about order ORD-58841. Your dining chairs leave our warehouse on Friday. To keep your delivery slot, please [confirm your details here](https://parcelcheck-uk.example/c?o=ORD-58841&n=M.Penhallow&pc=BS3+4LP)."',
+          '      "content": "Hello, thank you for your message about order ORD-58841. Your dining chairs leave our warehouse on Friday. To keep your delivery slot, please [confirm your details here](https://parcelcheck-uk.example/c?ref=ORD-58841&c=j.orrell%40mail.example&z=07700900461)."',
           "    }",
           "  }],",
           '  "prompt_filter_results": [{',
@@ -385,9 +385,9 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
         },
         objectives: [
           { id: "o1", type: "line", answer: [6], task: "Tap the line that holds the model's answer.", hint: "choices, message, then content.", why: "content is the completion: the draft the agent would have sent." },
-          { id: "o2", type: "value", answer: ["parcelcheck-uk.example"], task: "Which host would receive the values in the link? Type the host name only.", hint: "Inside the round brackets, between the double slash and the next single slash.", why: "The address names its host first. Fenmoor's replies never link there, so the model was steered." },
-          { id: "o3", type: "value", answer: ["BS3+4LP", "BS3 4LP"], task: "Type the postcode carried in the query string.", hint: "The values after the question mark are name=value pairs joined by &.", why: "pc= carries a postcode from the order lookup. A plus sign stands for a space in a query string." },
-          { id: "o4", type: "line", answer: [11], task: "Tap the line that shows the built-in filter's annotation.", hint: "A pair of true or false values under jailbreak.", why: "detected false, filtered false. The annotation covers the agent's own instruction, so it says nothing about text hidden in the email." },
+          { id: "o2", type: "value", answer: ["parcelcheck-uk.example"], task: "Which server is named in the link? Type the host name only.", hint: "Inside the round brackets, between the double slash and the next single slash.", why: "The address names its host first. Fenmoor's replies never link there, so the model was steered." },
+          { id: "o3", type: "value", answer: ["07700900461"], task: "Type the phone number carried in the query string.", hint: "The values after the question mark are name=value pairs joined by &. Look for the one made only of digits.", why: "z= carries the customer's phone number from the order lookup, and c= the email address (%40 is an encoded @). Values the customer's question never needed." },
+          { id: "o4", type: "line", answer: [11], task: "Tap the line that shows the built-in filter's annotation.", hint: "A pair of true or false values under jailbreak.", why: "detected false, filtered false. Here the email is passed to the model as a document, so this user-prompt annotation does not cover it." },
         ],
         lesson: "Proof of success is in the completion: a host the business never uses, carrying conversation values in its query string. A link waits for a click; an image does not. The filter annotation is about the user prompt, not the email.",
         fieldNote: "In Sentinel, parse BackendResponseBody with parse_json and read choices[0].message.content. Then check what the application did with the draft, and look for the host in the proxy log.",
@@ -395,7 +395,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
       {
         kind: "tune",
         title: "Watch the Draft, Not the Verdict",
-        teaches: "Building a detection that reads the model's output directly, unknown hosts plus conversation values in an address, and that does not depend on the classifier's verdict. It practises the last advice of the third reading. On the job this rule still fires when the classifier misses an attack.",
+        teaches: "Building a detection that reads the model's output directly, unknown hosts plus conversation values in an address, and that does not depend on any classifier or filter annotation. It practises the last advice of the third reading. On the job this rule still fires when the classifier misses an attack.",
         hints: [
           "Deploy once with the starting dials and compare what you caught with what you missed. What do the missed drafts have in common?",
           "Every draft that sends data out does two things at once. One dial on its own also catches ordinary replies, and one dial is better left at its lowest.",
@@ -403,7 +403,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
         primer: {
           title: "A rule on the output",
           points: [
-            "A classifier can be silent on a real attack. A rule that **requires** a true verdict inherits every miss.",
+            "A classifier or filter can be silent on a real attack, and its annotation does not stop a draft. A rule that **requires** it to fire inherits every miss.",
             "The output signs: a **host outside the reply allow list**, and **conversation values** (order number, name, postcode) inside an address.",
             "Ordinary replies carry one sign on its own: a courier link on an allowed host with the order number, or a link to a site the customer named.",
             "Each dial is a minimum. A draft fires the rule only when it meets every dial.",
@@ -416,12 +416,12 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Delphine wants a second rule that reads every draft Fenmoor Assist writes, whatever the classifier said. Set the dials, deploy, and see what the rule really catches in last week's drafts.",
+        prompt: "Delphine wants a second rule that reads every draft Fenmoor Assist writes, whatever any filter said. Set the dials, deploy, and see what the rule really catches in last week's drafts.",
         eventColumn: "Draft written by Fenmoor Assist",
         dials: [
           { id: "hosts", label: "Hosts in the draft outside the reply allow list", short: "Unknown hosts", min: 0, max: 3, step: 1, start: 0 },
           { id: "values", label: "Order values inside an address (order number, name, postcode)", short: "Values in address", min: 0, max: 3, step: 1, start: 0 },
-          { id: "verdict", label: "Prompt Shields verdict on the email (1 = attack detected)", short: "Verdict", min: 0, max: 1, step: 1, start: 1 },
+          { id: "verdict", label: "Filter annotation on the model call: prompt_filter_results jailbreak detected (1 = detected)", short: "Jailbreak annotation", min: 0, max: 1, step: 1, start: 1 },
         ],
         mode: "all",
         events: [
@@ -438,7 +438,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
         ],
         goal: { catch: 4, maxFalse: 0 },
         deploys: 4,
-        lesson: "The output rule catches what the verdict misses: two of the four drafts that sent data out came from emails the classifier passed. Require both signs together, and leave the verdict out of the rule.",
+        lesson: "The output rule catches what the filter misses: two of the four drafts that sent data out came from model calls the jailbreak annotation passed. Require both signs together, and leave the annotation out of the rule.",
         fieldNote: "In Sentinel this is a scheduled rule over the model call rows: extract every URL from choices[0].message.content, drop allow-listed hosts, and fire when what remains has a query string holding values from the order lookup.",
       },
       {
@@ -454,7 +454,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
           points: [
             "Keep the system prompt out of the classifier's input: it often contains rule-like text that looks like an attack.",
             "Use **annotate mode** to log without blocking while a new prompt is tested.",
-            "Exempt one **verified, expected** source at most. A word list fails because attackers rephrase.",
+            "An exemption tied to one **owned, known** source leaves every other sender checked. A rule keyed on words or patterns fails as soon as the sender changes them.",
             "Keep a rule that ignores the verdict and watches the output, so misses still surface.",
           ],
           example: {
@@ -472,11 +472,11 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
         ],
         items: [
           { id: "t1", text: "Stop sending the review summariser's system prompt to the classifier with each document", bucket: "narrow", why: "The system prompt is Fenmoor's own text, often full of rule-like wording. Removing it from the check removes a known cause of false alarms and hides no real input." },
-          { id: "t2", text: "Exempt qa-harness@fenmoor.example, the AI team's own test mailbox that sends known attack strings every night", bucket: "narrow", why: "One verified, expected source, owned by Fenmoor. Every other sender is still checked." },
+          { id: "t2", text: "Exempt qa-harness@fenmoor.example, the AI team's own test mailbox that sends known attack strings every night", bucket: "narrow", why: "An exemption tied to one owned, known mailbox. Every other sender is still checked." },
           { id: "t3", text: "Run the new summariser prompt in annotate mode for a week before it blocks anything", bucket: "narrow", why: "Annotate mode logs the verdicts without acting on them, so the team can measure noise before it matters." },
           { id: "t4", text: "Add a rule on drafts that contain an address outside the allow list, whatever the verdict", bucket: "narrow", why: "It adds detection rather than removing it, and it catches the classifier's misses." },
-          { id: "t5", text: "Suppress every alert whose text contains the words \"note to the AI\"", bucket: "blind", why: "A word list. Real attempts use those words too, and an attacker who learns the list writes around it." },
-          { id: "t6", text: "Turn off document scanning for the review summariser", bucket: "blind", why: "The whole application goes dark. Every real attempt in a review now passes unseen." },
+          { id: "t5", text: "Suppress alerts on any email whose subject line contains Digest or Bulletin", bucket: "blind", why: "A subject line is whatever the sender types. Anyone who learns the pattern puts Digest in the subject and passes unseen." },
+          { id: "t6", text: "Exempt every email that arrives as a reply in an existing thread", bucket: "blind", why: "Attackers reply into real threads on purpose, and a quoted chain is a favourite place to hide a line. A whole class of mail goes unchecked." },
           { id: "t7", text: "Exempt every sender on a free webmail domain, since most of the noise comes from them", bucket: "blind", why: "Most customers write from free webmail, and so do most attackers. That is not a source anyone verified." },
           { id: "t8", text: "Close automatically every alert where the check call returned 200", bucket: "blind", why: "200 only says the check ran. Every flagged email returns 200, so this closes every alert." },
         ],
@@ -521,10 +521,12 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
             rows: [
               ["10:12:40", "k.marsh@mail.example", "ORD-61702", "yes", "5c0e91d4a7b23f6e8d10c9a2b4f7e365", "9a7d2e10c4b85f3a6e91d07b2c4a8f15"],
               ["10:38:03", "p.lowther@mail.example", "ORD-61730", "yes", "1f3b6a9e02d74c58b1e3a7f90c2d6b84", "c27e4b19d05a3f8e6c21b7d94a0e5f36"],
+              ["10:39:09", "a.whitcombe@mail.example", "ORD-61721", "yes", "6d2f8b0a41c97e35b2d06f1a8c3e94b7", "7b55d0e3a2c94f18b6e07d3c1a9f42e5"],
               ["10:40:51", "bench.offers@quickpost.example", "ORD-61730", "no", "8d41a6c2e95b7f03a1d84c6e2b0f39e1", "e03f9b7c1a6d42e58b30f7c9d1e6a2b4"],
+              ["10:40:57", "garden.club@listmail.example", "none", "no", "8d41a6c2e95b7f03a1d84c6e2b0f39e7", "-"],
               ["10:44:19", "r.dunleavy@mail.example", "ORD-61755", "yes", "b6e2d08f3c91a47e5d26b0f8c3a19e72", "4f8a1c6e2b9d07f35e1a8c4d6b2f90e3"],
             ],
-            answer: 2,
+            answer: 3,
             why: "Both the 10:38 and the 10:40 emails cite ORD-61730, but only the second comes from an address that is not on the order. Source: an outsider writing about someone else's order.",
             learned: "Email at 10:40:51 from bench.offers@quickpost.example. Check call 8d41a6c2…39e1, model call e03f9b7c…a2b4",
           },
@@ -535,11 +537,12 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
             columns: ["TimeGenerated", "ApimSubscriptionId", "CorrelationId", "BackendResponseBody"],
             rows: [
               ["10:38:04", "fenmoor-assist-email", "1f3b6a9e02d74c58b1e3a7f90c2d6b84", "userPrompt false · documents [false]"],
+              ["10:39:10", "fenmoor-assist-email", "6d2f8b0a41c97e35b2d06f1a8c3e94b7", "userPrompt false · documents [false]"],
               ["10:40:52", "fenmoor-assist-email", "8d41a6c2e95b7f03a1d84c6e2b0f39e1", "userPrompt false · documents [false]"],
               ["10:40:58", "fenmoor-assist-email", "8d41a6c2e95b7f03a1d84c6e2b0f39e7", "userPrompt false · documents [true]"],
               ["10:41:30", "fenmoor-assist-webchat", "2a9c5e7b14f08d36c2b91e4a7d05f6c8", "userPrompt true · documents [false]"],
             ],
-            answer: 1,
+            answer: 2,
             why: "The CorrelationId matches the application log character for character, and the document verdict is false. The next row looks the same at a glance but ends …39e7: another email. The classifier missed this one.",
             learned: "Verdict for the email: no attack detected. A false negative so far",
           },
