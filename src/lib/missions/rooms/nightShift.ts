@@ -192,13 +192,13 @@ export const NIGHT_SHIFT_M1: MissionTask = {
     },
     {
       kind: "fields", id: "classify", xp: 25,
-      prompt: "**Declare and classify.** Gethin needs a category, a severity on Kittering's own scheme, and one judgement: can the actor still get in?",
+      prompt: "**Declare and classify.** Gethin needs a category, a severity on Kittering's own scheme, and one judgment: can the actor still get in?",
       artifactIds: ["severity"],
       fields: [
         {
           id: "category", label: "Category", format: "choice",
-          options: ["Unauthorised access with credential theft", "Malware infection", "Denial of service", "Insider misuse", "Phishing"],
-          accept: ["Unauthorised access with credential theft"],
+          options: ["Unauthorized access with credential theft", "Malware infection", "Denial of service", "Insider misuse", "Phishing"],
+          accept: ["Unauthorized access with credential theft"],
           coach: "Classify on what the three incidents show: accounts, a domain controller, a memory dump.",
           traps: [
             { value: "Malware infection", say: "ntdsutil, rundll32 with comsvcs.dll and net are Windows' own tools, run by accounts that logged on. Calling it malware sends the work toward reimage-and-close and leaves every stolen password working." },
@@ -227,7 +227,7 @@ export const NIGHT_SHIFT_M1: MissionTask = {
       ],
       hint: "Classify what the evidence shows now, and score severity with Kittering's own scheme.",
       where: "The scheme beside the fields, then 7301's alert \"User added to sensitive group\" and 7303's service name.",
-      worked: "**Unauthorised access with credential theft**, **SEV1** (privileged domain credentials: a new Domain Admin and the AD database copied), and **yes, assume the access is live**: kc.support and the AnyDesk service still work.",
+      worked: "**Unauthorized access with credential theft**, **SEV1** (privileged domain credentials: a new Domain Admin and the AD database copied), and **yes, assume the access is live**: kc.support and the AnyDesk service still work.",
       debrief: "Severity is a promise about who is called and how fast. It is set on the facts you have, and re-scored when they change.",
     },
   ],
@@ -285,7 +285,7 @@ export const NIGHT_SHIFT_M2: MissionTask = {
           traps: [
             { value: "The FortiGate's VPN logs", say: "KC-FW01 forwards to the workspace, which keeps 90 days. Nothing there expires this week. Memory goes the moment a host reboots, and AnyDesk on SUP01 restarts with Windows." },
             { value: "A full disk image of KC-DC01", say: "Imaging a running DC takes hours and gives you nothing you lack: 4720, 4728 and ntdsutil are already in the workspace. Collect what perishes first." },
-            { value: "The Entra sign-in logs", say: "Kittering's licence keeps sign-ins for 30 days, and these are hours old. They will still be there tomorrow." },
+            { value: "The Entra sign-in logs", say: "Kittering's license keeps sign-ins for 30 days, and these are hours old. They will still be there tomorrow." },
           ],
         },
         {
@@ -336,7 +336,7 @@ export const NIGHT_SHIFT_M2: MissionTask = {
 export const NIGHT_SHIFT_M3: MissionTask = {
   type: "mission",
   id: "ircap-m3",
-  heading: "Collect and Analyse: Walk Back from the Dump",
+  heading: "Collect and Analyze: Walk Back from the Dump",
   mentor: MENTOR,
   story: "The memory captures are running. Gethin: \"The plan holds. Now walk back from the dump: who was on the file server, and how did they get there?\" Each question names what you are looking for, not the table. You chose the tables in the last mission.",
   objective: "Follow the logons back from KC-FS02 to the VPN, one hop at a time, and pin the first facts.",
@@ -1072,7 +1072,7 @@ export const NIGHT_SHIFT_M8: MissionTask = {
       hint: "Facts, then what they mean for the business, then what you need from them.",
       where: "Your own scope statement (m5) and plans (m6, m7). Reading 1's case file section shows the parts of the report.",
       worked: "Summary: \"An intrusion at Kittering: an outsider used a stolen engineer's VPN password and took about 35.1 GB, customer engineering programs and payroll files. It was stopped before encryption. Contained, eradication complete, recovery under way. Decisions needed on notification and remediation.\"\nTimeline: \"First access 01:58 UTC on 9 Nov by a password spray on the field-service portal, which had no MFA. Kerberoasting at 02:31 gave the actor svc_sqlbak, a domain admin. Exfiltration 00:41 to 03:52 on 11 Nov. Contributing factors: the portal without MFA; 7298 closed as benign, with no night cover; a service account with domain admin rights.\"\nImpact: \"Customer engineering programs and payroll (staff personal data) left. Every domain password exposed. Plant 2 dashboards down during isolation. Known unknown: file-level content.\"\nRecommendations: MFA on all remote access, service accounts to gMSA, out of hours monitoring, exfiltration rule on total bytes per host, a second review before closure, each with an owner and a date.",
-      debrief: "The report is for the file and holds every fact with its evidence. It names the behaviour as consistent with published Akira affiliate tradecraft, never as a named actor, and keeps what is known apart from what is not.",
+      debrief: "The report is for the file and holds every fact with its evidence. It names the behavior as consistent with published Akira affiliate tradecraft, never as a named actor, and keeps what is known apart from what is not.",
     },
     {
       kind: "report", id: "briefing", xp: 60,
