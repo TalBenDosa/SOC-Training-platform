@@ -206,7 +206,7 @@ export function DetailedReportView({ events, roster, viewer, setup = {}, onExit 
     <div id="detailed-report" className="mx-auto max-w-5xl space-y-4 p-1">
       <style>{PRINT_CSS}</style>
       <div className="no-print flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onExit}><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />Back to the report</Button>
+        <Button variant="outline" size="sm" onClick={onExit}><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />Scores and XP</Button>
         <Button variant="primary" size="sm" className="ml-auto" onClick={() => window.print()}><Download className="mr-1.5 h-4 w-4" aria-hidden />Download PDF</Button>
       </div>
 

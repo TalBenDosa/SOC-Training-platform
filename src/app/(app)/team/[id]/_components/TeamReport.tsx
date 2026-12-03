@@ -797,7 +797,8 @@ export function TeamReport({ sessionId, events, roster, me, setup }: { sessionId
   const [attempt, setAttempt] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [debrief, setDebrief] = useState(false);
-  const [detailed, setDetailed] = useState(false);
+  // The detailed report is what every shift opens on (Tal, 2026-12-03); scores and XP sit one click away.
+  const [detailed, setDetailed] = useState(true);
   const detailedBtn = useRef<HTMLButtonElement>(null);
   const debriefBtn = useRef<HTMLButtonElement>(null);
   // QA M5: another viewer's request may be building the report (single-flight):
