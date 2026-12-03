@@ -125,19 +125,6 @@ function AttackCard({ a }: { a: AttackDetail }) {
           </ol>
         </div>
       )}
-      {a.techniques.length > 0 && (
-        <div className="mt-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Attack techniques (MITRE ATT&amp;CK)</p>
-          <ul className="mt-1 space-y-1">
-            {a.techniques.map(t => (
-              <li key={t.id} className="text-xs leading-snug text-slate-300">
-                <span className="font-mono text-cyber-300">{t.id}</span> <b className="text-white">{t.name}</b>{t.tactic && <span className="text-slate-500"> · {t.tactic}</span>}
-                {t.what && <span className="block text-slate-400">{t.what}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {a.steps.length > 0 && <StepSummary steps={a.steps} />}
     </article>
   );
