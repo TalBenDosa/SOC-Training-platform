@@ -7,17 +7,18 @@ import type { RoomExperience } from "./types";
 // The room's own world: Brightwater Health Tech and Imani Okafor, as in the readings and graded tasks.
 // Signature mechanic: the Both Halves trace, which walks one model call from the gateway row to the
 // gateway's token table to the cloud audit record, with decoys that share two of the three pairing keys.
-// Game mix: hunt + intercept + rush, plus reader x2, trace and queue (field work).
+// Game mix: hunt + intercept + rush, plus reader x2, trace, queue and sequence (field work).
 // Lab data differs from the graded tasks. The trace follows the internal tool Code Assist
 // (sub-code-assist) on Amazon Nova Pro on 6 November, gateway to cloud; the graded tasks name Visit Notes
 // (la2) and Triage Chat (f1) on Claude Sonnet 4, cloud to gateway. The record-reading lab is a Secrets
 // Manager call by a role session, never a Bedrock call (la1). The rush teaches the plane split on S3,
 // Lambda, DynamoDB, IAM, KMS and Secrets Manager, never on Bedrock invocation or Bedrock logging (q1,
-// q2). The queue's benign alert is an on-call smoke test confirmed through Verify, not a change ticket
+// q2); Bedrock's event category appears only as labelled data in the record reader's fieldNote. The queue's benign alert is an on-call smoke test confirmed through Verify, not a change ticket
 // for an evaluation role (ac1); its other alerts are a rule misfire and an orphaned user key. The hunt
 // counts gpt-4o requests per application; the graded query sums tokens (qf1). The logging-switch lab
 // blocks trail, event-selector, retention and Azure diagnostic changes; the Bedrock invocation logging
-// operations of the graded case are never shown (ac2).
+// operations of the graded case are never shown (ac2). The sequence orders the triage of a trail-change
+// rule, not the gateway rule (o1).
 
 const ACCOUNT = "480216593307";
 
@@ -109,7 +110,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
           points: [
             "The **control plane** manages resources: create, configure, delete, grant. CloudTrail calls these **management events** and a default trail records them.",
             "The **data plane** uses resources: read an object, run a function. CloudTrail calls these **data events**, and a trail records them only after you add a data event selector.",
-            "Not every \"use\" is a data event. Some services log their use operations as management events, so they are in a default trail anyway. Amazon Bedrock is one: its invocation operations are logged as management events.",
+            "Not every \"use\" is a data event. Some services log their use operations as management events, so they are in a default trail anyway. Read the service before you assume.",
           ],
           example: {
             label: "Worked example (not in the game)",
@@ -140,7 +141,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
           { id: "c13", text: "s3:PutBucketPolicy on the visit audio bucket", answer: true, why: "A bucket policy decides who may reach the data, so changing it is control-plane work. Management event." },
           { id: "c14", text: "s3:DeleteObject of an old export", answer: false, why: "Deleting one object is an object operation. Data event, invisible without a selector." },
         ],
-        lesson: "Manage a resource and it is a management event; use it and it is usually a data event. Usually: some services, Bedrock among them, log their use operations on the management side, so check before you tell someone a default trail is blind.",
+        lesson: "Manage a resource and it is a management event; use it and it is usually a data event. Usually: some services log their use operations on the management side, so check the service before you call a default trail blind.",
         fieldNote: "In CloudTrail the field eventCategory reads Management or Data, and managementEvent is true or false. In a trail's settings, data events appear only under Data events with a selector per resource type.",
       },
       {
@@ -206,7 +207,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
           { id: "o5", type: "line", answer: [11], task: "The secret's value is not in this record. Tap the line that shows the response was not recorded.", hint: "Look for a field that is null.", why: "responseElements is null: the record proves the secret was read, never what it said. A model call's record works the same way: no prompt, no answer." },
         ],
         lesson: "A cloud audit record answers who, what operation, on which resource, from where. It rarely answers what was said. Read the key prefix every time: AKIA and ASIA lead to very different owners.",
-        fieldNote: "In a SIEM these fields are flattened: in Microsoft Sentinel's AWSCloudTrail table they are UserIdentityArn, UserIdentityAccessKeyId, RequestParameters and SourceIpAddress.",
+        fieldNote: "In a SIEM these fields are flattened: in Microsoft Sentinel's AWSCloudTrail table they are UserIdentityArn, UserIdentityAccessKeyId, RequestParameters and SourceIpAddress. For reference, the same field on other records: Bedrock Converse / InvokeModel: eventCategory Management.",
       },
     ],
 
@@ -215,24 +216,24 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "trace",
         title: "Both Halves of One Call",
-        teaches: "Walking one model call from the gateway request row, to the gateway's token table, to the cloud audit record. It practises the reading's two gateway tables, the CorrelationId join, and pairing a gateway row with CloudTrail by time, model and gateway principal. On the job this is how you name the application behind any Bedrock call.",
+        teaches: "Walking one model call from the gateway request row, to the gateway's token table, to the cloud audit record. It practises the reading's two gateway tables, the CorrelationId join, and pairing a gateway row with a CloudTrail record that shares no ID with it. On the job this is how you name the application behind any Bedrock call.",
         hints: [
           "Step one is in the gateway table: the subscription names the application, and the time narrows it down.",
-          "Inside the gateway, CorrelationId joins the two tables exactly. Across to CloudTrail there is no shared ID, so you need all three keys together: a time within seconds, the same model, and the gateway's own identity as the principal.",
+          "Compare each column of the CloudTrail row with what steps 1 and 2 gave you.",
         ],
         primer: {
-          title: "Two tables inside, three keys outside",
+          title: "One ID inside, none outside",
           points: [
             "`ApiManagementGatewayLogs`: one row per request. **ApimSubscriptionId** names the application whose key was used.",
             "`ApiManagementGatewayLlmLog`: the model and the tokens. Its **CorrelationId** equals the CorrelationId of the same request in the first table.",
-            "CloudTrail sees the gateway, not the application. With no shared ID, pair on **time within seconds + model + the gateway principal**. Two of the three are not enough.",
+            "CloudTrail sees the gateway, not the application, and shares no ID with it. With no shared ID, every identifying column must agree inside a short window. A row that agrees on some columns only is someone else's call.",
           ],
           example: {
             label: "Worked example (another company)",
             lines: [
               "Gateway row 08:00:03, subscription sub-hr-bot, model X.",
               "CloudTrail at 08:00:04 has model X but principal role/etl. Wrong principal: not the gateway's call.",
-              "CloudTrail at 08:00:05 has model X and the gateway user. All three keys match: that is the other half.",
+              "CloudTrail at 08:00:05 has model X and the gateway user, two seconds later. Every column agrees: that is the other half.",
             ],
           },
         },
@@ -282,7 +283,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
               ["15:03:15", "Converse", `arn:aws:iam::${ACCOUNT}:user/svc-apim-gateway`, "amazon.nova-pro-v1:0", "203.0.113.40"],
             ],
             answer: 2,
-            why: "All three keys match: one second after the gateway, the same model, and svc-apim-gateway, the gateway's own identity. The first row has the right time and model but another principal, so it never passed the gateway. The second has the gateway but another model. The last is 44 seconds late.",
+            why: "All three keys match: two seconds after the request row and one after the token row, the same model, and svc-apim-gateway, the gateway's own identity. The first row has the right time and model but another principal, so it never passed the gateway. The second has the gateway but another model. The last is 44 seconds after the request row, too late to be this call.",
             learned: "CloudTrail record at 15:02:33 by svc-apim-gateway",
           },
         ],
@@ -361,7 +362,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
               { k: "eventType", v: "AwsApiCall" },
               { k: "userIdentity.arn", v: `arn:aws:iam::${ACCOUNT}:user/contractor-qa` },
               { k: "accessKeyId", v: "AKIAW6BRT4HNMEXAMPLE" },
-              { k: "sourceIPAddress", v: "203.0.113.199 (not a Brightwater range)" },
+              { k: "sourceIPAddress", v: "203.0.113.199 (not in Brightwater's network inventory)" },
               { k: "userAgent", v: "python-requests/2.31.0" },
               { k: "requestParameters.modelId", v: "amazon.nova-pro-v1:0" },
             ],
@@ -410,7 +411,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
         tables: [
           {
             name: "ApiManagementGatewayLlmLog",
-            note: "Model and token details, one row per request.",
+            note: "Model and token details: one or more rows per request (large messages are split); CorrelationId ties them. Here every request fits in one row.",
             columns: ["TimeGenerated", "CorrelationId", "ModelName", "TotalTokens"],
             rows: [
               ["09:01:02", "c-101", "gpt-4o", "3820"],
@@ -465,7 +466,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
         ],
         expect: 3,
         lesson: "Model and tokens live in one gateway table, the application in the other. Join them on CorrelationId, then group by the subscription. Group by anything else and you rank servers or endpoints, not applications.",
-        fieldNote: "To total tokens instead of counting requests, take one token value per request first, then sum: summarize by CorrelationId, join, then summarize sum() by ApimSubscriptionId.",
+        fieldNote: "This morning every request fits in one token row. With message logging on, a large message is split into chunks across several rows that share one CorrelationId, so a count or a token total read straight off the token table can include the same request more than once.",
       },
       {
         kind: "reader",
@@ -515,7 +516,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
           { id: "o3", type: "value", answer: ["517"], task: "How many output tokens did call q-4411 produce? Type the number.", hint: "Token counts live on the completion event, not on the call.", why: "The completion event carries the counts: 2310 in, 517 out. The API call row has none." },
         ],
         lesson: "One streaming call writes two CloudTrail events with the same name. Count AwsApiCall for calls, read AwsServiceEvent for tokens, and join them on parentRequestId, never on position.",
-        fieldNote: "In a SIEM, add eventType == \"AwsApiCall\" to any count of Bedrock invocations, or a product switching to streaming will look like a doubling of traffic.",
+        fieldNote: "In a SIEM, add eventType == \"AwsApiCall\" to any count of Bedrock invocations, and read token counts from the AwsServiceEvent rows.",
       },
       {
         kind: "intercept",
@@ -546,19 +547,60 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
         passLabel: "Let through",
         seconds: 11,
         items: [
-          { id: "i1", text: "cloudtrail:StopLogging", sub: "main trail · role dev-sandbox · 23:41 · no ticket", bad: true, why: "Stopping the trail ends the audit record for the whole account. No ticket, a sandbox role, late at night." },
+          { id: "i1", text: "cloudtrail:StopLogging", sub: "main trail · role dev-sandbox · 23:41 · no ticket · nothing re-enabled in the next 2 h", bad: true, why: "Stopping the trail ends the audit record for the whole account. No ticket, a sandbox role, late at night, and logging never came back." },
           { id: "i2", text: "cloudtrail:DescribeTrails", sub: "auditor role · 10:05", bad: false, why: "A read. It changes nothing, and auditors run it every week." },
           { id: "i3", text: "Delete diagnostic setting", sub: "apim-brightwater · sends gateway logs to the workspace · no change record", bad: true, why: "That setting is what sends the gateway's request and token rows to the workspace. Delete it and the application half of every call disappears." },
           { id: "i4", text: "cloudtrail:StartLogging", sub: "main trail · platform team · CHG-4471", bad: false, why: "Turning logging on adds to the record." },
           { id: "i5", text: "cloudtrail:PutEventSelectors", sub: "main trail · management events set to None · no ticket", bad: true, why: "The trail still exists, but it now records nothing. Narrowing a trail is as blinding as stopping it, and quieter." },
           { id: "i6", text: "Create diagnostic setting", sub: "apim-brightwater · adds a second workspace · CHG-4480", bad: false, why: "A new destination that adds a copy. Nothing is lost." },
-          { id: "i7", text: "s3:PutLifecycleConfiguration", sub: "trail log bucket · expire all objects after 1 day · no ticket", bad: true, why: "The trail keeps writing, but every record is deleted a day later. A retention change can erase the record as surely as a stop." },
+          { id: "i7", text: "s3:PutBucketLifecycle", sub: "trail log bucket · expire all objects after 1 day · no ticket", bad: true, why: "The trail keeps writing, but every record is deleted a day later. A retention change can erase the record as surely as a stop." },
+          { id: "i11", text: "cloudtrail:StopLogging", sub: "regional trail · platform team · 14:05 · CHG-4503 · StartLogging at 14:11", bad: false, why: "A planned pause under an approved change, and logging came back six minutes later. Note the gap on the ticket and let it through." },
           { id: "i8", text: "cloudtrail:CreateTrail", sub: "org trail for a new account · platform team · CHG-4492", bad: false, why: "A new trail adds coverage." },
           { id: "i9", text: "cloudtrail:DeleteTrail", sub: "regional trail · user contractor-ops · 02:14", bad: true, why: "Deleting a trail removes the record outright. A contractor at two in the morning makes it worse." },
           { id: "i10", text: "cloudtrail:LookupEvents", sub: "SOC analyst · investigating an alert", bad: false, why: "A search of the event history. Reading the record never harms it." },
         ],
         lesson: "Any change that leaves less on record (stop, delete, narrow, expire) is a defence being switched off. The question that settles it is always the same: is there an approval, and did logging come back?",
         fieldNote: "These events are in CloudTrail under eventSource cloudtrail.amazonaws.com and s3.amazonaws.com, and in Azure in the AzureActivity table as Microsoft.Insights/diagnosticSettings/delete. Most SOCs alert on every one of them.",
+      },
+    ],
+
+    // ── Drill before the graded triage order: another rule, same habit ──
+    "llmapi-o1": [
+      {
+        kind: "sequence",
+        title: "The Trail Rule, Step by Step",
+        teaches: "Ordering the triage of a logging-change alert: first everything the record in hand can tell you, then the searches and people outside it, and the verdict last. It practises the triage habit of the third reading on a different rule. On the job it stops you paging an owner about a record you have not finished reading.",
+        hints: [
+          "Start with the question that can end the triage at once: is this event a change at all, or a harmless read the rule caught by mistake?",
+          "Use up the record before you leave it. Other events and other people come after, and the decision comes once an approval, or its absence, is on the table.",
+        ],
+        primer: {
+          title: "The record first, then the world around it",
+          points: [
+            "Everything in the record is free and instant. Searches, tickets and people cost time, so they come after the record is read.",
+            "Inside the record, check first that the rule matched what it is meant to match. A read that slipped through ends the triage early.",
+            "Reach out last: you can only ask the right person the right question once you know who acted and what changed.",
+          ],
+          example: {
+            label: "Worked example (another rule)",
+            lines: [
+              "Rule: a mailbox forwarding rule was created. Confirm it created a rule rather than listing rules, then read who made it and where it forwards.",
+              "Then search for a matching help-desk request, then ask the mailbox owner. Decide last.",
+            ],
+          },
+        },
+        prompt: "Brightwater's rule \"Logging change on a CloudTrail trail\" fires at 21:15 for cloudtrail:PutEventSelectors on the main trail. Imani asks for the triage in the order you would really work it. Tap the steps from first to last.",
+        miss: "Not yet. Finish what the record itself can tell you before you go to other events or other people.",
+        items: [
+          { id: "ask", text: "Ask change management and the trail's owner whether this change was planned", note: "People come after the data: by now you know whom to ask and exactly what about." },
+          { id: "verb", text: "Confirm the eventName changes logging, not a read such as GetEventSelectors or DescribeTrails", note: "If it is a read, the rule misfired and the triage ends here, before anyone else is disturbed." },
+          { id: "later", text: "Search the trail's later events for StartLogging or a selector change that restores coverage", note: "The first step outside this record: whether logging came back is written in other events." },
+          { id: "read", text: "Read userIdentity and requestParameters: who changed which trail, and what it now records", note: "Still the record in hand. It names the actor, the key type and how much the trail lost." },
+          { id: "decide", text: "Decide, and write on the alert what settled it", note: "Last, once the record, the later events and the answer from the owner are all in." },
+        ],
+        order: ["verb", "read", "later", "ask", "decide"],
+        doneNote: "The record answered its questions first: is it a change, who made it, what it changed. Only then did you search other events and ask people, and the verdict came last, when an approval or its absence was on the table.",
+        fieldNote: "In CloudTrail the trail is named in requestParameters.trailName, and a selector change carries the new eventSelectors or advancedEventSelectors in requestParameters. A later StartLogging or PutEventSelectors on the same trail is the record that says coverage came back.",
       },
     ],
   },
