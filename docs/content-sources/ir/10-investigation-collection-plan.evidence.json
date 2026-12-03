@@ -1,0 +1,1132 @@
+{
+  "topic": "The Investigation and Collection Plan",
+  "slug": "investigation-collection-plan",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "Three-step acquisition (plan, acquire, verify); prioritisation by likely value, volatility, effort; logs overwritten as dynamic data; footnote 12 on enabling auditing after discovery. Downloaded with curl and read with pdftotext."
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN recommendations: response strategy trade-off (observe vs recover), evidence collection per retention policies. Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S3",
+      "title": "NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "Exact wording of RS.AN-03 and RS.AN-07. Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Log retention: older entries may show reconnaissance; incidents discovered days, weeks or months later. Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S5",
+      "title": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf",
+      "publisher": "NIST",
+      "used_for": "Logs overwrite or stop when full; inconsistent timestamps example (45 seconds before vs two minutes after). Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S6",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Determine Investigation Scope; Key Questions to Answer; Table 1 tactics to log sources; form a hypothesis (step 4b); incident scoped over time. Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S7",
+      "title": "CISA AA20-245A, Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA and partner agencies",
+      "used_for": "Common mistakes in incident handling: mitigating before data is protected, touching adversary infrastructure, preemptive blocking, preemptive credential resets."
+    },
+    {
+      "id": "S8",
+      "title": "ASD's ACSC, CISA and partners, Best Practices for Event Logging and Threat Detection (August 2024)",
+      "url": "https://www.ic3.gov/CSA/2024/240822.pdf",
+      "publisher": "ASD's ACSC, CISA, FBI, NSA and partners",
+      "used_for": "Retention: up to 18 months to discover, 70 to 200 days dwell, default retention often insufficient; UTC and ISO 8601 preference. Downloaded with curl, pdftotext."
+    },
+    {
+      "id": "S9",
+      "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
+      "publisher": "IETF",
+      "used_for": "Note the difference between system clock and UTC; state UTC or local per timestamp."
+    },
+    {
+      "id": "S10",
+      "title": "Microsoft Learn, Microsoft Entra data retention",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention",
+      "publisher": "Microsoft",
+      "used_for": "Sign-in and audit retention by licence (7/30/30), risky sign-ins (7/30/90), changes not retroactive."
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Learn, Manage audit log retention policies (Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-retention-policies",
+      "publisher": "Microsoft",
+      "used_for": "Audit (Standard) 180 days since 17 Oct 2023; Audit (Premium) one year for Exchange, SharePoint, OneDrive, Entra records of E5 users; AzureActiveDirectoryStsLogon / UserLoggedIn example; changes do not update committed items."
+    },
+    {
+      "id": "S12",
+      "title": "Microsoft Learn, EventLogService Policy CSP",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-eventlogservice",
+      "publisher": "Microsoft",
+      "used_for": "Security log default 20 MB, allowed 20 MB to 2 TB; overwrite when full unless the policy stops logging."
+    },
+    {
+      "id": "S13",
+      "title": "Microsoft Learn, Get-WinEvent",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent",
+      "publisher": "Microsoft",
+      "used_for": "-ListLog properties (LogMode Circular, MaximumSizeInBytes, RecordCount), -Oldest, -MaxEvents, -ComputerName without remoting."
+    },
+    {
+      "id": "S14",
+      "title": "Microsoft Learn, 4624(S) An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft",
+      "used_for": "4624 fields, logon types, generated on the accessed computer, Kerberos/NTLM blind spots, TimeCreated SystemTime Z."
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Graph, signIn resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "signIn properties; createdDateTime UTC; P1 or P2 required to download sign-ins via Graph; clientAppUsed and conditionalAccessStatus values."
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Learn, SigninLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft",
+      "used_for": "Column names TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ResultType (string, 0 = success). Fetched with curl and searched locally."
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Learn, Manage data retention in a Log Analytics workspace",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure",
+      "publisher": "Microsoft",
+      "used_for": "Default 30 days analytics retention; configurable up to two years analytics and 12 years total."
+    },
+    {
+      "id": "S18",
+      "title": "Microsoft Learn, Microsoft Defender for Endpoint data storage and privacy",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",
+      "publisher": "Microsoft",
+      "used_for": "180 days retention in the portal; 30 days in advanced hunting."
+    },
+    {
+      "id": "S19",
+      "title": "AWS, Working with CloudTrail event history",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html",
+      "publisher": "AWS",
+      "used_for": "Event history: 90 days of management events per Region."
+    },
+    {
+      "id": "S20",
+      "title": "Fortinet, FortiOS 7.4.0 Log Message Reference, 39947 LOG_ID_EVENT_SSL_VPN_SESSION_TUNNEL_UP",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.0/fortios-log-message-reference/39947",
+      "publisher": "Fortinet",
+      "used_for": "Field list for log ID 39947 (date, time, logid, type, subtype, level, devid, vd, eventtime, tz, logdesc, action, tunnelid, tunneltype, remip, user, group, msg, srccountry, fctuid, reason, dst_host); meaning SSL VPN tunnel up; severity Information. Fetched with curl and stripped locally."
+    },
+    {
+      "id": "S21",
+      "title": "Fortinet Community, Technical Tip: SSL VPN event logs when successfully connected",
+      "url": "https://community.fortinet.com/t5/FortiGate/Technical-Tip-SSL-VPN-event-logs-when-successfully-connected/ta-p/331206",
+      "publisher": "Fortinet",
+      "used_for": "Sample 0101039947 record: action tunnel-up, msg SSL tunnel established, tunneltype ssl-tunnel, reason tunnel established, tunnelip present."
+    },
+    {
+      "id": "S22",
+      "title": "Fortinet, FortiOS 7.2.3 CLI Reference, config log disk setting",
+      "url": "https://docs.fortinet.com/document/fortigate/7.2.3/cli-reference/477620",
+      "publisher": "Fortinet",
+      "used_for": "maximum-log-age default 7 (range 0 to 3650 days); diskfull overwrite or nolog. Fetched with curl and stripped locally."
+    },
+    {
+      "id": "S23",
+      "title": "Microsoft Learn, The between operator (Kusto)",
+      "url": "https://learn.microsoft.com/en-us/kusto/query/between-operator",
+      "publisher": "Microsoft",
+      "used_for": "Inclusive datetime range filter syntax."
+    },
+    {
+      "id": "S24",
+      "title": "Microsoft Learn, summarize operator (Kusto)",
+      "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator",
+      "publisher": "Microsoft",
+      "used_for": "summarize with min, max, count, countif; sort by."
+    },
+    {
+      "id": "S25",
+      "title": "Microsoft Graph, signInStatus resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signinstatus?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "status object: errorCode, failureReason, additionalDetails."
+    },
+    {
+      "id": "S26",
+      "title": "Microsoft Graph, signInLocation resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signinlocation?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "location object: city, state, countryOrRegion (two-letter code), geoCoordinates."
+    },
+    {
+      "id": "S27",
+      "title": "MITRE ATT&CK, T1133 External Remote Services",
+      "url": "https://attack.mitre.org/techniques/T1133/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactics (Persistence, Initial Access); VPN as an external remote service."
+    },
+    {
+      "id": "S28",
+      "title": "MITRE ATT&CK, T1078.002 Valid Accounts: Domain Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "publisher": "MITRE",
+      "used_for": "Sub-technique name and tactics."
+    },
+    {
+      "id": "S29",
+      "title": "Fortinet Community, Support Forum: VPN logs",
+      "url": "https://community.fortinet.com/t5/Support-Forum/VPN-logs/m-p/303947",
+      "publisher": "Fortinet",
+      "used_for": "39947 action tunnel-up and msg SSL tunnel established; 39948 tunnel-down."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-86 describes data acquisition as three steps: develop a plan, acquire, verify integrity.",
+      "source": "S1",
+      "locator": "3.1.2 Acquiring the Data: 'developing a plan to acquire the data, acquiring the data, and verifying the integrity'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The plan prioritises sources and establishes the order of acquisition because there are multiple potential sources.",
+      "source": "S1",
+      "locator": "3.1.2 step 1: 'create a plan that prioritizes the sources, establishing the order'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Sometimes there are so many possible sources that it is not practical to acquire them all.",
+      "source": "S1",
+      "locator": "3.1.2: 'it is not practical to acquire them all'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RS.AN-03 wording.",
+      "source": "S3",
+      "locator": "RS.AN-03: Analysis is performed to establish what has taken place during an incident and the root cause of the incident"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RS.AN-07 wording.",
+      "source": "S3",
+      "locator": "RS.AN-07: Incident data and metadata are collected, and their integrity and provenance are preserved"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-61 Rev. 3 maps incident response onto CSF 2.0.",
+      "source": "S2",
+      "locator": "Rev. 3 tables organised by CSF Element (RS.MA, RS.AN, RS.CO)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA Determine Investigation Scope: type of access, extent of assets affected, level of privilege, operational or informational impact.",
+      "source": "S6",
+      "locator": "Detection & Analysis, 'Determine Investigation Scope'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA key questions list (initial vector, access, vulnerabilities, C2, persistence and method, accounts and privilege, reconnaissance, lateral movement, exfiltration).",
+      "source": "S6",
+      "locator": "'Key Questions to Answer'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The seven-family grouping is the author's, not CISA's.",
+      "source": "S6",
+      "locator": "CISA lists questions without families; grouping stated as ours in the text"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 3: response strategy balances quick recovery against observing the attacker or more thorough investigation.",
+      "source": "S2",
+      "locator": "RS.MA R3 and N1: 'balancing the need to quickly recover ... with the need to observe the attacker'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA places forming a hypothesis of what the adversary was attempting inside technical analysis.",
+      "source": "S6",
+      "locator": "Procedure step 4b: 'form a hypothesis of what the adversary was attempting to access/accomplish'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "SP 800-92 timestamp example: 45 seconds before vs two minutes after.",
+      "source": "S5",
+      "locator": "Inconsistent Timestamps paragraph"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA Table 1 tactics and log sources; table is a representative sample, not complete.",
+      "source": "S6",
+      "locator": "Table 1 and footnote 16"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4624 is generated on the computer that was accessed.",
+      "source": "S14",
+      "locator": "Event Description: 'generates on the computer that was accessed'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4624 fields TargetUserName, LogonType, IpAddress, WorkstationName, TargetLogonId; LogonType 2, 3, 10 meanings.",
+      "source": "S14",
+      "locator": "Event XML and Logon types table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Kerberos network logons likely have no workstation information; NTLM logons have no TCP/IP details.",
+      "source": "S14",
+      "locator": "Note under Network Information"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "signIn fields createdDateTime (UTC), userPrincipalName, ipAddress, appDisplayName, isInteractive, status.",
+      "source": "S15",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Downloading sign-in logs through Microsoft Graph requires Entra ID P1 or P2.",
+      "source": "S15",
+      "locator": "'You must have a Microsoft Entra ID P1 or P2 license to download sign-in logs by using the Microsoft Graph API.'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "status carries errorCode.",
+      "source": "S25",
+      "locator": "signInStatus properties"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FortiGate log ID 39947 is SSL VPN tunnel up with fields date, time, tz, user, group, remip, srccountry.",
+      "source": "S20",
+      "locator": "39947 field table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Fortinet's published sample of 0101039947 shows tunnelip.",
+      "source": "S21",
+      "locator": "Second tunnel-up entry: tunnelip, tunneltype ssl-tunnel"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "SigninLogs columns TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ResultType; ResultType string with 0 meaning success.",
+      "source": "S16",
+      "locator": "Columns table: ResultType 'Provides the 5-6 digit error code ... 0 indicates success'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "between operator inclusive datetime range syntax.",
+      "source": "S23",
+      "locator": "Syntax and examples"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "summarize with min, max, count, countif; sort by.",
+      "source": "S24",
+      "locator": "Syntax and default values table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Older log entries may show reconnaissance; incidents may be discovered days, weeks or months later.",
+      "source": "S4",
+      "locator": "3.2.4 'Create a Log Retention Policy'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Inaccurate host clock makes log timestamps inaccurate.",
+      "source": "S5",
+      "locator": "Inconsistent Timestamps"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Up to 18 months to discover an incident; malware dwell 70 to 200 days.",
+      "source": "S8",
+      "locator": "Event log retention"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "UTC preferred, ISO 8601 example 2024-07-25T20:54:59.649Z.",
+      "source": "S8",
+      "locator": "Timestamp consistency"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RFC 3227: note difference between system clock and UTC; indicate UTC or local per timestamp.",
+      "source": "S9",
+      "locator": "Section 2, guiding principles"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Windows event TimeCreated SystemTime ends with Z.",
+      "source": "S14",
+      "locator": "Event XML: TimeCreated SystemTime=\"2015-11-12T00:24:35.079785200Z\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "FortiGate record carries tz, the time zone field.",
+      "source": "S20",
+      "locator": "39947 field table: tz Time zone"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Volatile data is lost through passage of time; log files overwritten as new events occur are dynamic.",
+      "source": "S1",
+      "locator": "3.1.2 Volatility bullet"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Logs at size limit may overwrite old data or stop logging.",
+      "source": "S5",
+      "locator": "Section 2.3 availability paragraph"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Security log default 20 MB, allowed 20 MB to 2 TB.",
+      "source": "S12",
+      "locator": "SpecifyMaximumFileSizeSecurityLog"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "When the log is full new events overwrite old unless the retention policy is enabled, in which case new events are lost.",
+      "source": "S12",
+      "locator": "ControlEventLogBehavior"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "FortiGate maximum-log-age default 7 days; diskfull overwrite or nolog.",
+      "source": "S22",
+      "locator": "config log disk setting table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Entra sign-in and audit logs: Free 7 days, P1 and P2 30 days; risky sign-ins 7/30/90.",
+      "source": "S10",
+      "locator": "Activity reports and Security signals tables"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Entra retention changes are not retroactive.",
+      "source": "S10",
+      "locator": "'Log retention changes aren't retroactive'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Audit (Standard) 180 days for logs generated on or after 17 Oct 2023.",
+      "source": "S11",
+      "locator": "Important note on default retention"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Audit (Premium) default policy: one year for Exchange, SharePoint, OneDrive and Entra records of E5-licensed users.",
+      "source": "S11",
+      "locator": "Default audit log retention policy in Audit (Premium)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Retention policy changes do not update previously committed items.",
+      "source": "S11",
+      "locator": "'These changes don't update any previously committed items.'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Defender for Endpoint: 180 days in the portal, 30 days in advanced hunting.",
+      "source": "S18",
+      "locator": "Data retention"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CloudTrail event history: 90 days of management events per Region.",
+      "source": "S19",
+      "locator": "Intro and Limitations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Log Analytics default analytics retention 30 days.",
+      "source": "S17",
+      "locator": "'By default, all tables ... retain data for 30 days'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Get-WinEvent -ListLog shows LogMode Circular, MaximumSizeInBytes, RecordCount; -Oldest returns oldest first; -ComputerName works without PowerShell remoting with the event log firewall port open.",
+      "source": "S13",
+      "locator": "Examples 1 and 3; -Oldest and -ComputerName parameters"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Prioritisation factors: likely value, volatility, amount of effort.",
+      "source": "S1",
+      "locator": "3.1.2 step 1 bullets"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Common mistakes: mitigating before data is protected, touching adversary infrastructure, preemptive blocking, preemptive credential resets.",
+      "source": "S7",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Enabling auditing after discovery can alter evidence and alert the attacker; consider impact and document.",
+      "source": "S1",
+      "locator": "Footnote 12"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "An incident is scoped over time.",
+      "source": "S6",
+      "locator": "'Validate and Refine Investigation Scope': 'In this way, an incident is scoped over time.'"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Audit log record type AzureActiveDirectoryStsLogon with operation UserLoggedIn exists.",
+      "source": "S11",
+      "locator": "New-UnifiedAuditLogRetentionPolicy example"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Entra P1 holds sign-ins 30 days; Audit (Standard) 180 days.",
+      "source": "S10",
+      "locator": "Activity reports table (with S11 for 180 days)"
+    },
+    {
+      "where": "room:ircol-r1",
+      "claim": "4624 is written on the computer that was accessed.",
+      "source": "S14",
+      "locator": "Event Description"
+    },
+    {
+      "where": "room:ircol-r1",
+      "claim": "remip is the remote address, tunnelip the address handed out in the tunnel, tz the time zone.",
+      "source": "S20",
+      "locator": "39947 field table (remip, tz); tunnelip from S21 sample"
+    },
+    {
+      "where": "room:ircol-r1",
+      "claim": "T1133 External Remote Services; T1078.002 Valid Accounts: Domain Accounts.",
+      "source": "S27",
+      "locator": "Technique pages T1133 and T1078.002 (S28)"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "Windows calls the overwrite mode LogMode Circular.",
+      "source": "S13",
+      "locator": "Example 1 output: LogMode Circular"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "Security log default 20 MB.",
+      "source": "S12",
+      "locator": "SpecifyMaximumFileSizeSecurityLog"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "FortiGate maximum-log-age default 7 days.",
+      "source": "S22",
+      "locator": "config log disk setting"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "Entra ID P1 keeps sign-ins 30 days, Free seven, upgrades not retroactive.",
+      "source": "S10",
+      "locator": "Activity reports; 'Log retention changes aren't retroactive'"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "Audit (Standard) 180 days.",
+      "source": "S11",
+      "locator": "Default retention note"
+    },
+    {
+      "where": "room:ircol-r2",
+      "claim": "createdDateTime is UTC; Windows SystemTime ends in Z.",
+      "source": "S15",
+      "locator": "createdDateTime property (and S14 Event XML)"
+    },
+    {
+      "where": "room:ircol-r3",
+      "claim": "Get-WinEvent -ListLog shows LogMode, MaximumSizeInBytes and RecordCount; -Oldest -MaxEvents 1 returns the oldest record.",
+      "source": "S13",
+      "locator": "Examples and parameter descriptions"
+    },
+    {
+      "where": "room:ircol-r3",
+      "claim": "CISA common mistakes: mitigating before data protected, preemptive blocking, preemptive credential resets.",
+      "source": "S7",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "room:ircol-r3",
+      "claim": "Enabling auditing after discovery can alter evidence and alert the attacker.",
+      "source": "S1",
+      "locator": "Footnote 12"
+    },
+    {
+      "where": "room:ircol-la1",
+      "claim": "Record values action tunnel-up, msg SSL tunnel established, tunneltype ssl-tunnel, reason tunnel established for log ID 0101039947.",
+      "source": "S21",
+      "locator": "Second tunnel-up entry"
+    },
+    {
+      "where": "room:ircol-la2",
+      "claim": "clientAppUsed Browser and conditionalAccessStatus notApplied are documented values.",
+      "source": "S15",
+      "locator": "clientAppUsed and conditionalAccessStatus descriptions"
+    },
+    {
+      "where": "room:ircol-la2",
+      "claim": "location carries city, state and a two-letter countryOrRegion.",
+      "source": "S26",
+      "locator": "signInLocation properties"
+    },
+    {
+      "where": "room:ircol-ac1",
+      "claim": "Benign true positive: the rule caught exactly its target on authorised activity.",
+      "source": "S6",
+      "locator": "Story judgement based on reading r3; no product claim"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "date",
+      "source": "S20",
+      "locator": "39947 field table: date"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "time",
+      "source": "S20",
+      "locator": "39947 field table: time"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tz",
+      "source": "S20",
+      "locator": "39947 field table: tz"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logid",
+      "source": "S20",
+      "locator": "39947 field table: logid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "type",
+      "source": "S20",
+      "locator": "39947 field table: type"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "subtype",
+      "source": "S20",
+      "locator": "39947 field table: subtype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devid",
+      "source": "S20",
+      "locator": "39947 field table: devid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "vd",
+      "source": "S20",
+      "locator": "39947 field table: vd"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logdesc",
+      "source": "S20",
+      "locator": "39947 field table: logdesc"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "action",
+      "source": "S20",
+      "locator": "39947 field table: action"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tunnelid",
+      "source": "S20",
+      "locator": "39947 field table: tunnelid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tunneltype",
+      "source": "S20",
+      "locator": "39947 field table: tunneltype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "remip",
+      "source": "S20",
+      "locator": "39947 field table: remip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "user",
+      "source": "S20",
+      "locator": "39947 field table: user"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "group",
+      "source": "S20",
+      "locator": "39947 field table: group"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srccountry",
+      "source": "S20",
+      "locator": "39947 field table: srccountry"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "reason",
+      "source": "S20",
+      "locator": "39947 field table: reason"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "msg",
+      "source": "S20",
+      "locator": "39947 field table: msg"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tunnelip",
+      "source": "S21",
+      "locator": "Sample 0101039947 record: tunnelip"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "id",
+      "source": "S15",
+      "locator": "signIn property id"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "createdDateTime",
+      "source": "S15",
+      "locator": "signIn property createdDateTime"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "userDisplayName",
+      "source": "S15",
+      "locator": "signIn property userDisplayName"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "userPrincipalName",
+      "source": "S15",
+      "locator": "signIn property userPrincipalName"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "userId",
+      "source": "S15",
+      "locator": "signIn property userId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "appDisplayName",
+      "source": "S15",
+      "locator": "signIn property appDisplayName"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "appId",
+      "source": "S15",
+      "locator": "signIn property appId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "resourceDisplayName",
+      "source": "S15",
+      "locator": "signIn property resourceDisplayName"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "resourceId",
+      "source": "S15",
+      "locator": "signIn property resourceId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ipAddress",
+      "source": "S15",
+      "locator": "signIn property ipAddress"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "clientAppUsed",
+      "source": "S15",
+      "locator": "signIn property clientAppUsed"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "isInteractive",
+      "source": "S15",
+      "locator": "signIn property isInteractive"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "conditionalAccessStatus",
+      "source": "S15",
+      "locator": "signIn property conditionalAccessStatus"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "correlationId",
+      "source": "S15",
+      "locator": "signIn property correlationId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "status",
+      "source": "S15",
+      "locator": "signIn property status"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "location",
+      "source": "S15",
+      "locator": "signIn property location"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "status.errorCode",
+      "source": "S25",
+      "locator": "signInStatus errorCode"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "location.city / location.state / location.countryOrRegion",
+      "source": "S26",
+      "locator": "signInLocation properties"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 TargetUserName",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 LogonType",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 IpAddress",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 WorkstationName",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 TargetLogonId",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Active Directory / Windows Security",
+      "field": "4624 AuthenticationPackageName",
+      "source": "S14",
+      "locator": "Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Sentinel SigninLogs",
+      "field": "TimeGenerated",
+      "source": "S16",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SigninLogs",
+      "field": "UserPrincipalName",
+      "source": "S16",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SigninLogs",
+      "field": "IPAddress",
+      "source": "S16",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SigninLogs",
+      "field": "AppDisplayName",
+      "source": "S16",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SigninLogs",
+      "field": "ResultType",
+      "source": "S16",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Windows Get-WinEvent output",
+      "field": "LogMode",
+      "source": "S13",
+      "locator": "Examples 1 to 3"
+    },
+    {
+      "vendor": "Windows Get-WinEvent output",
+      "field": "MaximumSizeInBytes",
+      "source": "S13",
+      "locator": "Examples 1 to 3"
+    },
+    {
+      "vendor": "Windows Get-WinEvent output",
+      "field": "RecordCount",
+      "source": "S13",
+      "locator": "Examples 1 to 3"
+    },
+    {
+      "vendor": "Windows Get-WinEvent output",
+      "field": "TimeCreated",
+      "source": "S13",
+      "locator": "Examples 1 to 3"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "config log disk setting: maximum-log-age, diskfull",
+      "source": "S22",
+      "locator": "Parameter table"
+    },
+    {
+      "vendor": "Microsoft 365 audit log",
+      "field": "RecordType AzureActiveDirectoryStsLogon, Operation UserLoggedIn",
+      "source": "S11",
+      "locator": "PowerShell example"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "The goal statement is one sentence that names the decision the investigation must support, the entity it is about, the time boundary and the deadline."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "\"Still active\" goes first, because if access continues, the answer feeds containment now."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "\"Other accounts signed in from the same address\" is discriminating: H2 predicts it, H1 does not."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "An empty WorkstationName on a Kerberos network logon is normal, not suspicious."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "Take whichever is earlier and write down why."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Entra ID log retention changes are not retroactive: upgrading from Free to P1 today does not bring back records older than seven days."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Collect in order of headroom, then adjust: a high-value source with long headroom can wait an hour, a low-value source with no headroom is still collected first if it is cheap."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Entra holds his sign-ins only back to 15 August."
+    },
+    {
+      "q": "room:ircol-q1",
+      "taught_in": "room:ircol-r1",
+      "support": "A fact is something observed in a record you can point to, with its source, identifier and time."
+    },
+    {
+      "q": "room:ircol-la1#1",
+      "taught_in": "room:ircol-r1",
+      "support": "The tz field is the time zone offset of the date and time fields; +0000 means they are already UTC."
+    },
+    {
+      "q": "room:ircol-la1#2",
+      "taught_in": "room:ircol-r1",
+      "support": "Which servers did the VPN session log on to, and how? | Domain controller and server Security logs: event 4624 with LogonType and IpAddress"
+    },
+    {
+      "q": "room:ircol-la1#3",
+      "taught_in": "room:ircol-r1",
+      "support": "Carry remip into cloud sign-ins (ipAddress) and tunnelip into 4624 records on internal servers (IpAddress), and carry the time."
+    },
+    {
+      "q": "room:ircol-m1",
+      "taught_in": "room:ircol-r1",
+      "support": "Did the same address sign in to Redfern cloud apps? | Entra ID sign-in logs: ipAddress and appDisplayName"
+    },
+    {
+      "q": "room:ircol-q2",
+      "taught_in": "room:ircol-r2",
+      "support": "Earliest possible access is the earlier of two moments: the earliest record of any known indicator, and the moment the entry point first existed."
+    },
+    {
+      "q": "room:ircol-o1",
+      "taught_in": "room:ircol-r2",
+      "support": "Headroom is the time left before the oldest record you still need inside the window is lost."
+    },
+    {
+      "q": "room:ircol-la2#1",
+      "taught_in": "room:ircol-r2",
+      "support": "Entra ID P1 keeps sign-ins for 30 days; Entra ID Free keeps seven, and an upgrade does not bring back older records."
+    },
+    {
+      "q": "room:ircol-la2#2",
+      "taught_in": "room:ircol-r2",
+      "support": "When the window start is older than a source's edge, the plan records the gap under missing information with the reason, and looks for a copy elsewhere."
+    },
+    {
+      "q": "room:ircol-la2#3",
+      "taught_in": "room:ircol-r1",
+      "support": "Carry remip into cloud sign-ins (ipAddress) and tunnelip into 4624 records on internal servers (IpAddress), and carry the time."
+    },
+    {
+      "q": "room:ircol-ac1",
+      "taught_in": "room:ircol-r3",
+      "support": "An alert about another person enters the plan's scope only if it shares an entity with the incident: an address, a device, an account or a time pattern."
+    },
+    {
+      "q": "room:ircol-q3",
+      "taught_in": "room:ircol-r3",
+      "support": "Revise and version the plan when a new entity appears, when a record is older than the window's earliest possible access, when a source turns out to be missing or a partial copy, or when a hypothesis is ruled out."
+    },
+    {
+      "q": "room:ircol-q4",
+      "taught_in": "room:ircol-r3",
+      "support": "The plan therefore states dependencies: no block on 198.51.100.77 and no reset of t.ekwueme before the FortiGate VPN logs and the Entra sign-ins are exported."
+    },
+    {
+      "q": "room:ircol-f1",
+      "taught_in": "room:ircol-r3",
+      "support": "The DC whose oldest record is the most recent holds the shortest history and loses the window soonest."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1133",
+      "name": "External Remote Services",
+      "tactics": [
+        "Persistence",
+        "Initial Access"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S28"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "fortigate",
+      "field": "remip",
+      "source": "S20",
+      "locator": "39947 field table: remip"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelid",
+      "source": "S20",
+      "locator": "39947 field table: tunnelid"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunneltype",
+      "source": "S20",
+      "locator": "39947 field table: tunneltype"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelip",
+      "source": "S20",
+      "locator": "Sample 0101039947 record: tunnelip"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "tunnelip on log ID 0101039947",
+      "why": "The FortiOS 7.4.0 Log Message Reference field table for 39947 does not list tunnelip; Fortinet's own technical tip shows it on a 0101039947 sample.",
+      "handled": "kept in the record and the lesson says 'Fortinet's published sample of this record also shows tunnelip' rather than claiming it is in the field table"
+    },
+    {
+      "item": "FortiOS maximum-log-age default on 7.4 and later",
+      "why": "Read on the 7.2.3 CLI reference (default 7); the 7.4.0 CLI page did not return the parameter table to curl.",
+      "handled": "stated as the default without a version number; Redfern's gateway is not tied to a version in the room"
+    },
+    {
+      "item": "Value format of the FortiGate level field",
+      "why": "The field table gives 'level Log Level' and severity Information, but no example value was read.",
+      "handled": "left out of the raw blocks"
+    },
+    {
+      "item": "FortiGate eventtime and fctuid fields",
+      "why": "Documented in the field table but eventtime's unit and fctuid's format were not confirmed, and fctuid is not in the registry.",
+      "handled": "left out"
+    },
+    {
+      "item": "ATT&CK tactic name for T1078.002",
+      "why": "attack.mitre.org now lists Stealth; the repo's attack.ts (v19) uses TA0005 named Stealth, consistent.",
+      "handled": "no tactic named in learner text"
+    },
+    {
+      "item": "A common or recommended margin length",
+      "why": "No source read gives a standard margin.",
+      "handled": "lesson says the margin is a team choice, not a standard; examples use 7 and 14 days as the organisations' own choices"
+    }
+  ]
+}

@@ -10279,5 +10279,832 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       }
     ]
+  },
+  {
+    "id": "ir-lifecycle-nist-csf",
+    "title": "The Incident Response Lifecycle in Practice: NIST Rev. 3 and CSF 2.0",
+    "description": "Brackenford Rail's SOC is adding an incident response function. Tell events, alerts, tool records and declared incidents apart, file each response activity under its CSF 2.0 outcome, close records with the right classification, and hand the case to the right role at the right moment.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 185,
+    "icon": "🚦",
+    "prerequisites": [
+      "incident-response-methodology"
+    ],
+    "tasks": [
+      {
+        "id": "irlc-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlc-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irlc-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irlc-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irlc-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlc-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irlc-q3",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irlc-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irlc-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlc-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irlc-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irlc-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irlc-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irlc-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "ir-plan-team-raci",
+    "title": "Halloway Dental Group: Who Decides at Three in the Morning",
+    "description": "Take a dental group's first incident response plan through its first night: tell its documents apart, read its RACI matrix, check approvals in a ServiceNow ticket against it, judge an Entra ID role grant against the plan, and run the escalation ladder when the request touches a clinical system.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 180,
+    "icon": "📋",
+    "prerequisites": [
+      "escalation-procedures"
+    ],
+    "tasks": [
+      {
+        "id": "irraci-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irraci-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irraci-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irraci-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irraci-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irraci-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irraci-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irraci-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irraci-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irraci-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irraci-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irraci-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irraci-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "ir-readiness-access-logging",
+    "title": "Kelderwick Shipping: The Readiness Drill Before the Incident",
+    "description": "Kelderwick Shipping's IR lead runs a quarterly readiness drill: could the team get in tonight, collect five-week-old records and trust the times? Test responder access and the emergency accounts, judge an emergency sign-in alert, find the sources that cannot reach back far enough, read an audit policy change that silenced process logging, check the pipeline and the clocks, and fill in the gap register.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 45,
+    "xp": 190,
+    "icon": "🧰",
+    "prerequisites": [
+      "log-sources-integration",
+      "ir-plan-team-raci"
+    ],
+    "tasks": [
+      {
+        "id": "irready-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irready-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irready-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irready-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irready-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irready-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irready-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irready-q3",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irready-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irready-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irready-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irready-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irready-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irready-q4",
+        "type": "question",
+        "xp": 10
+      }
+    ]
+  },
+  {
+    "id": "ir-tabletop-exercises",
+    "title": "Eastvale Hospital Trust: Designing and Running a Night-Shift Tabletop",
+    "description": "Design and run part of a ransomware tabletop for a hospital trust's night site managers: choose the exercise type, write objectives tied to plan sections, map and sequence injects built from real Defender and ServiceNow records, judge a lab alert and a live ticket that arrive around the exercise, score a player response against the expected action, and check the improvement plan against what the exercise proved.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 180,
+    "icon": "🎲",
+    "prerequisites": [
+      "incident-response-methodology",
+      "ir-plan-team-raci"
+    ],
+    "tasks": [
+      {
+        "id": "irttx-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irttx-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irttx-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irttx-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irttx-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irttx-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irttx-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irttx-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irttx-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irttx-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irttx-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irttx-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irttx-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "incident-declaration-severity",
+    "title": "Declaring an Incident: Severity, Priority and the Record",
+    "description": "Five signals reach a credit union's SOC in one morning. Apply written declaration criteria, close an approved penetration test without declaring it, declare from a help-desk ticket that arrived at the lowest priority, correct a security record whose impact ignores exposed administrator credentials, and follow severity changes through the history Sentinel keeps.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 180,
+    "icon": "🚨",
+    "prerequisites": [
+      "alert-triage",
+      "asset-context-prioritisation"
+    ],
+    "tasks": [
+      {
+        "id": "irdecl-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdecl-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdecl-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irdecl-ac2",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irdecl-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdecl-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdecl-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irdecl-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irdecl-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdecl-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irdecl-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irdecl-q3",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdecl-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "incident-command-coordination",
+    "title": "Duneholm Foods: Commanding Two Incidents in One Night",
+    "description": "A malware outbreak on a plant's packing lines and a compromised head-office mailbox land on the same night shift. Staff the command roles, chase a change nobody approved, keep the update rhythm, move off email when the intruder can read it, tell your own team's actions from hostile ones, and decide what to merge and what to hand over.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 40,
+    "xp": 165,
+    "icon": "🧭",
+    "prerequisites": [
+      "escalation-procedures",
+      "incident-declaration-severity"
+    ],
+    "tasks": [
+      {
+        "id": "ircmd-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircmd-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "ircmd-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircmd-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "ircmd-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircmd-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "ircmd-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "ircmd-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircmd-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircmd-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircmd-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircmd-q4",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircmd-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "ir-case-notes-documentation",
+    "title": "IR Documentation: Rebuilding the Record for Counsel",
+    "description": "Counsel sends an architecture firm's incident notes back. Relabel statements, convert Chicago times to UTC, check notes against Defender machine actions, tell an authorised partner action from an unapproved release, file queries that can be re-run, record a playbook deviation, and find the evidence item whose hash no longer matches.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 175,
+    "icon": "📓",
+    "prerequisites": [
+      "reporting-documentation",
+      "digital-forensics-basics"
+    ],
+    "tasks": [
+      {
+        "id": "irdoc-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdoc-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irdoc-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdoc-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdoc-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdoc-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irdoc-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irdoc-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irdoc-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdoc-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdoc-q4",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdoc-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irdoc-q5",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irdoc-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "incident-intake-first-assessment",
+    "title": "Incident Intake: Five Signals, One Afternoon",
+    "description": "A community college's SOC receives a student's report through the library desk, a custom EDR detection, a SIEM rule's alert, an identity risk detection and a TLP:AMBER notice from a CERT within two hours. Read each channel by its own first check, read the rule behind the SIEM alert, extract entities in UTC, settle a lecturer's foreign sign-in with the owner, verify the outside notice and find the second PC the rule's threshold hid.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 185,
+    "icon": "📥",
+    "prerequisites": [
+      "alert-triage",
+      "incident-declaration-severity"
+    ],
+    "tasks": [
+      {
+        "id": "irintake-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irintake-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irintake-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irintake-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irintake-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irintake-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irintake-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irintake-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irintake-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irintake-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irintake-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irintake-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irintake-q3",
+        "type": "question",
+        "xp": 10
+      }
+    ]
+  },
+  {
+    "id": "false-positive-validation",
+    "title": "Proving It Is Legitimate: Validating Alerts Before Closing",
+    "description": "A print company migrates its file server over a weekend and its rules raise six alerts. Test each against a change record's five matches, split a false positive from a benign true positive, confirm owners out of band, check a signer the right way, catch an intruder dressed as the migration engineer, and pivot to the change that covers an installer.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 195,
+    "icon": "🔍",
+    "prerequisites": [
+      "alert-triage"
+    ],
+    "tasks": [
+      {
+        "id": "irfp-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irfp-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irfp-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irfp-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irfp-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irfp-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irfp-ac2",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irfp-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irfp-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irfp-ac3",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irfp-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irfp-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irfp-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irfp-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "investigation-collection-plan",
+    "title": "Redfern Biotech: Plan the Collection Before the Logs Roll Over",
+    "description": "A lab administrator's account opens a VPN tunnel from an address nobody at Redfern has used. Write the plan before anyone touches a log: a goal, key questions, facts kept apart from hypotheses, the collection window and its arithmetic, every source's retention edge, the order that saves the most perishable records, and the revisions when new evidence moves the window.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 40,
+    "xp": 170,
+    "icon": "🗺️",
+    "prerequisites": [
+      "investigation-methodology",
+      "incident-intake-first-assessment"
+    ],
+    "tasks": [
+      {
+        "id": "ircol-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircol-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircol-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "ircol-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "ircol-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircol-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircol-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "ircol-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "ircol-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircol-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "ircol-q3",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircol-q4",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircol-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
   }
 ];

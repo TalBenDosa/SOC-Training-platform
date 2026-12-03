@@ -1,0 +1,1124 @@
+{
+  "topic": "Preparation II: Access, Tools and Log Readiness",
+  "slug": "ir-readiness-access-logging",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management (April 2025)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "Preparation under CSF 2.0; PR.PS-04 log note; transfer logs to few log servers; ID.IM-02 tests and exercises (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Jump kit, two computing devices, kit contents, log retention policy, keep host clocks synchronized (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S3",
+      "title": "CISA Cybersecurity Incident and Vulnerability Response Playbooks (November 2021)",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Preparation activities, OPSEC items, technical infrastructure, Appendix C preparation checklist (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S4",
+      "title": "OMB M-21-31, Improving the Federal Government's Investigative and Remediation Capabilities Related to Cybersecurity Incidents (August 27, 2021)",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2021/08/M-21-31-Improving-the-Federal-Governments-Investigative-and-Remediation-Capabilities-Related-to-Cybersecurity-Incidents.pdf",
+      "publisher": "US Office of Management and Budget",
+      "used_for": "EL0 to EL3 tiers, EL1 requirements, minimum logging data, time standard, retention 12 months active plus 18 months cold, 72 hours packet capture (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S5",
+      "title": "Best practices for event logging and threat detection (ASD's ACSC with CISA, FBI, NSA and partners, August 2024)",
+      "url": "https://www.ic3.gov/CSA/2024/240822.pdf",
+      "publisher": "ASD's ACSC and international partners",
+      "used_for": "Logging policy, priority log sources, LOTL logging, timestamp consistency, retention (18 months, 70 to 200 days), secure storage, timely ingestion (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S6",
+      "title": "Prepare for incident response (Microsoft readiness checklist)",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-planning",
+      "publisher": "Microsoft",
+      "used_for": "Out-of-band communications scenarios, immutable log files, pre-attack decisions"
+    },
+    {
+      "id": "S7",
+      "title": "Manage emergency access admin accounts - Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "publisher": "Microsoft",
+      "used_for": "Monitoring query, alert threshold and severity, validation drill steps and frequency, post-use review, separate on-premises emergency access"
+    },
+    {
+      "id": "S8",
+      "title": "Investigate entities on devices using live response in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/live-response",
+      "publisher": "Microsoft",
+      "used_for": "Enabling live response and for servers, Manage Portal Settings, library, unsigned scripts, limits"
+    },
+    {
+      "id": "S9",
+      "title": "Create and manage roles for role-based access control - Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/user-roles",
+      "publisher": "Microsoft",
+      "used_for": "Permission options: Live response capabilities Basic and Advanced, Alerts investigation, device groups"
+    },
+    {
+      "id": "S10",
+      "title": "Roles and permissions in the Microsoft Sentinel platform",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/roles",
+      "publisher": "Microsoft",
+      "used_for": "Sentinel Reader, Responder, Contributor, Playbook Operator; Security operator Entra role"
+    },
+    {
+      "id": "S11",
+      "title": "Configure Microsoft Entra role settings in PIM",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings",
+      "publisher": "Microsoft",
+      "used_for": "Activation maximum duration 1 to 24 hours, MFA, authentication context, justification, ticket field, approvers, lockout condition"
+    },
+    {
+      "id": "S12",
+      "title": "Windows Time Service Tools and Settings",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings",
+      "publisher": "Microsoft",
+      "used_for": "w32tm parameters and permissions, status output fields, NT5DS, MaxPos/NegPhaseCorrection defaults, NtpServer flags"
+    },
+    {
+      "id": "S13",
+      "title": "How the Windows Time Service Works",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/how-the-windows-time-service-works",
+      "publisher": "Microsoft",
+      "used_for": "AD time hierarchy, PDC emulator of forest root, stratum, manual sources unauthenticated and Kerberos failure"
+    },
+    {
+      "id": "S14",
+      "title": "Maximum tolerance for computer clock synchronization",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
+      "publisher": "Microsoft",
+      "used_for": "Kerberos clock tolerance default 5 minutes"
+    },
+    {
+      "id": "S15",
+      "title": "Command line process auditing",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing",
+      "publisher": "Microsoft",
+      "used_for": "Audit Process Creation, Include command line in process creation events, warning, force subcategory override, 4719 on overwrite"
+    },
+    {
+      "id": "S16",
+      "title": "about_Logging (Windows PowerShell 5.1)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1",
+      "publisher": "Microsoft",
+      "used_for": "Script block logging 4104, Microsoft-Windows-PowerShell/Operational, GPO path, registry value, Protected Event Logging"
+    },
+    {
+      "id": "S17",
+      "title": "4719(S) System audit policy was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4719",
+      "publisher": "Microsoft",
+      "used_for": "Always logged, field names, sample record with S-1-5-18 and computer account, monitoring recommendation"
+    },
+    {
+      "id": "S18",
+      "title": "4616(S) The system time was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4616",
+      "publisher": "Microsoft",
+      "used_for": "PreviousTime and NewTime in UTC, LOCAL SERVICE and svchost.exe normal, monitoring recommendations, field names"
+    },
+    {
+      "id": "S19",
+      "title": "Sysmon - Sysinternals",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft",
+      "used_for": "Event log location, UTC timestamps, install with config, event 3 off by default, events 4 and 16 cannot be filtered, HashAlgorithms"
+    },
+    {
+      "id": "S20",
+      "title": "Use Windows Event Forwarding to help with intrusion detection",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection",
+      "publisher": "Microsoft",
+      "used_for": "WEF passive, existing events, local log as buffer and silent loss, delivery options, WEC capacity, minimum audit policy, Event Log Readers, WinRM, forwarding plugin channel"
+    },
+    {
+      "id": "S21",
+      "title": "Log data ingestion time in Azure Monitor",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-ingestion-time",
+      "publisher": "Microsoft",
+      "used_for": "Average latency, AMA collection and upload, TimeGenerated replacement rule, ingestion_time(), Heartbeat once a minute, sample queries"
+    },
+    {
+      "id": "S22",
+      "title": "Manage data retention in a Log Analytics workspace",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure",
+      "publisher": "Microsoft",
+      "used_for": "30-day default, 730 days analytics, 12 years total (4,383 days), increase applies to data not yet removed, 30-day wait when shortening"
+    },
+    {
+      "id": "S23",
+      "title": "Audit logging: Dynamic Host Configuration Protocol (DHCP), Windows Server 2003",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc758251(v=ws.10)",
+      "publisher": "Microsoft",
+      "used_for": "DhcpSrvLog weekday file naming, overwrite after a day, 12:00 A.M. local rollover, disk checks every 50 events, 20 MB minimum, one-seventh rule"
+    },
+    {
+      "id": "S24",
+      "title": "Set-DhcpServerAuditLog (DhcpServer)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverauditlog",
+      "publisher": "Microsoft",
+      "used_for": "Current audit log parameters: MaxMBFileSize, MinMBDiskSpace (20 MB when 0 or omitted), DiskCheckInterval, Path"
+    },
+    {
+      "id": "S25",
+      "title": "Search the audit log (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-search",
+      "publisher": "Microsoft",
+      "used_for": "Audit Logs and View-Only Audit Logs roles, retention by licence, export row limits, availability delay"
+    },
+    {
+      "id": "S26",
+      "title": "AWS Security Incident Response Guide (AWS Technical Guide, PDF)",
+      "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.pdf",
+      "publisher": "Amazon Web Services",
+      "used_for": "Prepare access to AWS accounts, CloudTrail 90-day event history, CloudTrail Lake seven years, logging trifecta (PDF read with curl and pdftotext)"
+    },
+    {
+      "id": "S27",
+      "title": "Windows Important Audit Policy Disabled (Splunk Security Content)",
+      "url": "https://research.splunk.com/endpoint/1bf500e5-1226-41d9-af5d-ed1f577929f2/",
+      "publisher": "Splunk",
+      "used_for": "Meaning of AuditPolicyChanges codes %%8448 (Success removed) and %%8450 (Failure removed)"
+    },
+    {
+      "id": "S28",
+      "title": "MITRE ATT&CK T1685.001 Disable or Modify Windows Event Log",
+      "url": "https://attack.mitre.org/techniques/T1685/001/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic Defense Impairment, auditpol mention, detection strategy DET0187"
+    },
+    {
+      "id": "S29",
+      "title": "MITRE ATT&CK T1078.004 Valid Accounts: Cloud Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactics"
+    },
+    {
+      "id": "S30",
+      "title": "[MS-GPAC] Subcategory and SubcategoryGUID",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d",
+      "publisher": "Microsoft",
+      "used_for": "Subcategory GUIDs: Process Creation 0CCE922B, Logon 0CCE9215, Credential Validation 0CCE923F, Audit Policy Change 0CCE922F"
+    },
+    {
+      "id": "S31",
+      "title": "[MS-GPAC] Example Involving System Audit Subcategory Settings",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/f2b42f67-98d0-4900-8b66-e9e7db31698a",
+      "publisher": "Microsoft",
+      "used_for": "CSV format header and Setting Value codes 1 and 3"
+    },
+    {
+      "id": "S32",
+      "title": "auditpol get",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-get",
+      "publisher": "Microsoft",
+      "used_for": "/category:*, /r CSV report, Read permission or SeSecurityPrivilege"
+    },
+    {
+      "id": "S33",
+      "title": "Get-FileHash (Microsoft.PowerShell.Utility)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+      "publisher": "Microsoft",
+      "used_for": "SHA256 default; MD5 and SHA1 only for simple change validation"
+    },
+    {
+      "id": "S34",
+      "title": "Azure Monitor Logs reference - SigninLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft",
+      "used_for": "SigninLogs column names and meanings for the emergency account record"
+    },
+    {
+      "id": "S35",
+      "title": "Azure Monitor Logs reference - SecurityEvent",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft",
+      "used_for": "SecurityEvent columns Computer, TimeGenerated, AuditPolicyChanges, SubcategoryGuid, PreviousTime, NewTime"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST SP 800-61 Rev. 3 was published April 2025 and maps preparation to CSF 2.0 Govern, Identify and Protect",
+      "source": "S1",
+      "locator": "Table 2 'CSF 2.0 Community Profile part 1: Preparation and Lessons Learned'; header 'April 2025'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "PR.PS-04 is 'Log records are generated and made available for continuous monitoring' with a note that logs are particularly important for recording and preserving information vital to detection, response and recovery",
+      "source": "S1",
+      "locator": "PR.PS rows, N1: 'Logs are particularly important for recording and preserving information that is vital to incident detection, response, and recovery activities.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 recommends constantly transferring log data to a relatively small number of log servers",
+      "source": "S1",
+      "locator": "'R1: Constantly transfer the log data generated by other sources to a relatively small number of log servers.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ID.IM-02: improvements are identified from security tests and exercises",
+      "source": "S1",
+      "locator": "ID.IM-02 row"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA playbooks (November 2021) contain Appendix C Incident Response Preparation Checklist with instrumentation, baseline, out-of-band sensor management, hardened workstations, secure storage only accessible by responders, forensic tools for disk and memory imaging",
+      "source": "S3",
+      "locator": "Appendix C items 2a, 2b, 7a, 7c, 9a, 9c"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Microsoft readiness checklist lists out-of-band communications for email and collaboration impairment, ransom of documentation repositories, unavailability of personnel phone numbers, and suggests immutable log files",
+      "source": "S6",
+      "locator": "Rows 'Out-of-band communications' and 'Hardening, hygiene, and lifecycle management'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "AWS guidance: ensure teams have appropriate access before an event occurs, provision least-privilege access in advance, document and test it; responder credentials restricted, monitored, not used for daily activities",
+      "source": "S26",
+      "locator": "Section 'Prepare access to AWS accounts'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Live response Basic: start session, read-only commands, download a file; Advanced: upload a file, view and execute a script from the files library",
+      "source": "S9",
+      "locator": "Permission options, 'Live response capabilities'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Alerts investigation permission includes collecting investigation packages",
+      "source": "S9",
+      "locator": "'Alerts investigation - Manage alerts, initiate automated investigations, run scans, collect investigation packages'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Live response must be enabled in Advanced features, with a separate setting for servers; only admins and users with Manage Portal Settings can enable it",
+      "source": "S8",
+      "locator": "Other requirements"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A role reaches only the device groups assigned to it",
+      "source": "S9",
+      "locator": "'After creating roles, you'll need to create a device group and provide access to the device group by assigning it to a role'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A user can initiate up to five concurrent sessions and a device can be in only one session at a time",
+      "source": "S8",
+      "locator": "Limitations"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Sentinel Responder: all Reader permissions plus manage incidents; Playbook Operator: list, view and manually run playbooks",
+      "source": "S10",
+      "locator": "Built-in Azure roles table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Searching the audit log needs the Audit Logs or View-Only Audit Logs roles",
+      "source": "S25",
+      "locator": "Before you search the audit log"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "PIM activation maximum duration is one to 24 hours; activation can require MFA, an authentication context, justification, ticket information and approval",
+      "source": "S11",
+      "locator": "Role settings"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The PIM ticket field is information only; correlation with a ticketing system is not enforced",
+      "source": "S11",
+      "locator": "'This option is an information-only field. Correlation with information in any ticketing system isn't enforced.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft recommends at least two approvers; lockout when all PRA/GA are eligible, approval required and no approvers configured",
+      "source": "S11",
+      "locator": "Require approval to activate"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Emergency account monitoring: send sign-in logs to Azure Monitor, alert rule on a SigninLogs query by UserId, threshold greater than 0, severity 0 - Critical",
+      "source": "S7",
+      "locator": "Monitor sign-in and audit logs, Create an alert rule"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Validate emergency accounts at least every 90 days, after IT staff changes, when Entra subscriptions change; first step make security-monitoring staff aware",
+      "source": "S7",
+      "locator": "Validate accounts regularly"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A jump kit is a portable case ready at all times; avoid borrowing items; each handler should have at least two computing devices, one scrubbed and reinstalled",
+      "source": "S2",
+      "locator": "Section 2.3.2, jump kit paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 2 incident analysis hardware, software and resources list including trusted versions of programs on removable media, chain of custody forms, network diagrams, baselines, hashes of critical files",
+      "source": "S2",
+      "locator": "Incident Analysis Hardware and Software; Incident Analysis Resources"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Scripts must be uploaded to the live response library before they can run; library limit 250 MB; unsigned PowerShell scripts need the Advanced features setting; getfile limit 3 GB",
+      "source": "S8",
+      "locator": "Put a file in the library; Run a script; Limitations"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Get-FileHash uses SHA256 by default; MD5 and SHA1 only for simple change validation",
+      "source": "S33",
+      "locator": "Description and -Algorithm parameter"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA OPSEC: manage sensors out-of-band, notify users by phone, hardened workstations, do not submit malware samples to a public analysis service",
+      "source": "S3",
+      "locator": "Operational Security (OPSEC) and Appendix C 7a to 7e"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Microsoft: store phone numbers, topologies, build documents and IT restoration procedures immutably in offline devices",
+      "source": "S6",
+      "locator": "Out-of-band communications row, Benefit column"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Log storage in a separate or segmented network; only personnel with a justified requirement may modify or delete logs; backups",
+      "source": "S5",
+      "locator": "Protecting event logs from unauthorised access, modification and deletion"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Purview export supports up to 50,000 rows for Audit (Standard) and 1,000,000 for Audit (Premium)",
+      "source": "S25",
+      "locator": "Search job details dashboard"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Joint guidance: logging policy should include events logged, facilities, monitoring, retention durations, when to reassess",
+      "source": "S5",
+      "locator": "Enterprise-approved event logging policy"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Enterprise priority list: 1 critical systems, 2 internet-facing services, 3 identity and domain management servers, 12 web proxies, 13 DNS, 14 email servers, 15 DHCP servers",
+      "source": "S5",
+      "locator": "Logging priorities for enterprise networks"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Windows LOTL logging: command execution, script block and module logging, detailed tracking of administrative tasks; cloud: all control plane operations incl. API calls and logins, read and write",
+      "source": "S5",
+      "locator": "Event log quality, LOTL considerations"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "M-21-31 dated August 27, 2021 defines EL0 Not Effective, EL1 Basic, EL2 Intermediate, EL3 Advanced",
+      "source": "S4",
+      "locator": "Table 1: Summary of Event Logging Tiers"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "EL1 includes minimum logging data, time standard, event forwarding, protecting and validating log information",
+      "source": "S4",
+      "locator": "Tier EL1 list; Table 2"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Retention 12 months active storage and 18 months cold data storage for many categories; full packet capture 72 hours; these are minimum values",
+      "source": "S4",
+      "locator": "Appendix C exceptions and Table 5"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Default retention periods are often insufficient; up to 18 months to discover; malware can dwell 70 to 200 days; review storage allocations; hot and cold tiering",
+      "source": "S5",
+      "locator": "Event log retention"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Log Analytics tables keep 30 days by default; analytics retention up to 730 days; total retention up to 12 years (4,383 days); increase applies to data not yet removed; shortening waits 30 days",
+      "source": "S22",
+      "locator": "Analytics, long-term, and total retention; How retention modifications work; Configure table-level retention"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CloudTrail event history 90 days of management events; trail to S3 for longer; CloudTrail Lake up to seven years; logging trifecta CloudTrail, VPC Flow Logs, Route 53 resolver query logs",
+      "source": "S26",
+      "locator": "Select and enable log sources"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Windows DHCP audit files are named by weekday; a file unmodified for more than a day is overwritten; at 12:00 A.M. local time the server moves to the next day's file",
+      "source": "S23",
+      "locator": "Naming audit log files; Starting a daily audit log; Ending a daily audit log"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "WEF guidance minimum audit policy rows (Credential Validation, Logon, Special Logon S/F; Process Creation S; User Account Management S/F; Security Group Management S; Audit Policy Change S/F)",
+      "source": "S20",
+      "locator": "Appendix A - Minimum recommended minimum audit policy"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Process Creation subcategory GUID is {0CCE922B-69AE-11D9-BED3-505054503030}; Logon {0CCE9215-...}; Credential Validation {0CCE923F-...}; Audit Policy Change {0CCE922F-...}",
+      "source": "S30",
+      "locator": "SubcategoryGUID table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Include command line in process creation events, path Administrative Templates\\System\\Audit Process Creation, default not enabled; anyone who can read security events reads command lines, which may contain passwords",
+      "source": "S15",
+      "locator": "Command line process policy setting table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Audit: Force audit policy subcategory settings option prevents basic settings overwriting advanced; 4719 is logged when settings are overwritten",
+      "source": "S15",
+      "locator": "To ensure that Advanced Audit Policy Configuration settings aren't overwritten"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4719 is always logged regardless of the Audit Policy Change subcategory setting",
+      "source": "S17",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "AuditPolicyChanges %%8448 = Success removed, %%8450 = Failure removed",
+      "source": "S27",
+      "locator": "Search replaces %% codes: %%8448 Success removed, %%8450 Failure removed"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Script block logging writes 4104 to Microsoft-Windows-PowerShell/Operational; GPO Turn on PowerShell Script Block Logging under Windows Components > Windows PowerShell; registry EnableScriptBlockLogging; Protected Event Logging recommended",
+      "source": "S16",
+      "locator": "Viewing the PowerShell event log entries; Enabling Script Block Logging; Protected Event Logging"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sysmon logs to Applications and Services Logs/Microsoft/Windows/Sysmon/Operational with UTC timestamps; install with -accepteula -i config; event 3 disabled by default; events 4 and 16 cannot be filtered",
+      "source": "S19",
+      "locator": "Usage; Events; Event filtering entries table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "auditpol /get needs Read permission or the Manage auditing and security log right; /r gives CSV report format",
+      "source": "S32",
+      "locator": "Introduction and Parameters"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CSV header Machine Name,Policy Target,Subcategory,Subcategory GUID,Inclusion Setting,Exclusion Setting,Setting Value with Setting Value 1 for Success and 3 for Success and Failure",
+      "source": "S31",
+      "locator": "Example rows System Integrity Success 1, IPsec Extended Mode Success and Failure 3"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "WEF is passive and cannot enable channels, change log size or adjust audit policy",
+      "source": "S20",
+      "locator": "'WEF is a passive system regarding the event log'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "By default WEF subscriptions forward only events generated after the subscription was received",
+      "source": "S20",
+      "locator": "'By default, WEF subscriptions will only forward events generated after the WEF subscription was received by the client.'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Local event log is the WEF buffer; overwritten events are lost with no notification and no gap indicator",
+      "source": "S20",
+      "locator": "Do WEF Clients have a separate buffer for events?"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Network Service must be in Event Log Readers and WinRM must run",
+      "source": "S20",
+      "locator": "Appendix D"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Delivery options: Normal 5 items 15-minute timeout; Minimize bandwidth 6 hours; Minimize latency 30 seconds; WEC about 3,000 events per second average; Eventlog-forwardingPlugin/Operational logs subscription events",
+      "source": "S20",
+      "locator": "How frequently are WEF events delivered?; What are the WEC server's limitations?; Will the user notice"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "AMA collects Windows events immediately, uploads every 30 seconds to 2 minutes; average latency under 10 seconds; TimeGenerated replaced if more than two days before received time or a day in the future; Heartbeat once a minute",
+      "source": "S21",
+      "locator": "Average latency; Agent collection latency; Agent upload frequency; Check ingestion time; Resources that stop responding"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Delayed generation, collection and ingestion delays incident identification",
+      "source": "S5",
+      "locator": "Timely ingestion"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 2 example of consistent timestamps 12:07:01 vs 12:07:01, 12:10:35, 11:07:06",
+      "source": "S2",
+      "locator": "Keep All Host Clocks Synchronized"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Kerberos maximum tolerance for computer clock synchronization: 5 minutes in Default Domain Policy",
+      "source": "S14",
+      "locator": "Default values table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Forest root PDC emulator is the best time source and syncs with an external source; domain-joined computers use NT5DS; members sync with a DC in their domain; child domain DCs with parent",
+      "source": "S13",
+      "locator": "Domain Hierarchy-Based Synchronization; NTP Security"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Stratum 1 is the reference clock; each step adds one",
+      "source": "S13",
+      "locator": "Stratum paragraph"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Manually specified sources are not authenticated and can cause Kerberos authentication to fail",
+      "source": "S13",
+      "locator": "Manually Specified Synchronization"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "M-21-31: GPS master clock or NIST authenticated time service; public unauthenticated NTP pools last resort; ISO 8601 and RFC 3339 format with Z or +hh:mm",
+      "source": "S4",
+      "locator": "Time Standard"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Joint guidance: multiple accurate time sources; UTC preferred; ISO 8601; OT synchronises with IT, unidirectional",
+      "source": "S5",
+      "locator": "Timestamp consistency"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "w32tm needs local Administrators locally and Domain Admins remotely; /query /status /verbose, /configuration, /stripchart /dataonly /samples",
+      "source": "S12",
+      "locator": "Command-line parameters for W32Time"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "MaxPosPhaseCorrection and MaxNegPhaseCorrection default 172,800 seconds on domain controllers; larger change is logged instead",
+      "source": "S12",
+      "locator": "Config registry table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "4616 records PreviousTime and NewTime in UTC; LOCAL SERVICE changes are normal; report subject not LOCAL SERVICE and process not svchost.exe",
+      "source": "S18",
+      "locator": "Event Description; Field Descriptions; Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Entra sign-in CreatedDateTime is always UTC; Sysmon event timestamps UTC; Windows event XML SystemTime ends in Z",
+      "source": "S34",
+      "locator": "CreatedDateTime column description; Sysmon S19 Events; S17 sample XML"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ATT&CK T1685.001 Disable or Modify Windows Event Log, tactic Defense Impairment, detection strategy DET0187 Detect Disabled Windows Event Log",
+      "source": "S28",
+      "locator": "Technique page header and Detection Strategy"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ATT&CK T1078.004 Valid Accounts: Cloud Accounts",
+      "source": "S29",
+      "locator": "Technique page"
+    },
+    {
+      "where": "room:irready-r1",
+      "claim": "Microsoft asks for emergency account validation at least every 90 days; first step make security-monitoring staff aware; review classifies use as planned drill, actual emergency, or misuse",
+      "source": "S7",
+      "locator": "Validate accounts regularly; Prepare a post-mortem team"
+    },
+    {
+      "where": "room:irready-r1",
+      "claim": "Emergency accounts excluded from Conditional Access policies that block or restrict sign-in; FIDO2 passkey recommended",
+      "source": "S7",
+      "locator": "Create emergency access accounts; Conditional Access considerations"
+    },
+    {
+      "where": "room:irready-ac1",
+      "claim": "ConditionalAccessStatus values success, failure, notApplied; AuthenticationMethodsUsed includes FIDO; ResultType 0 indicates success",
+      "source": "S34",
+      "locator": "Columns table"
+    },
+    {
+      "where": "room:irready-r2",
+      "claim": "DHCP audit logging halts below 20 MB free disk by default or when the current file exceeds one-seventh of the maximum",
+      "source": "S23",
+      "locator": "Disk checks"
+    },
+    {
+      "where": "room:irready-r2",
+      "claim": "MinMBDiskSpace: when 0 or not specified, minimum disk space is 20 MB",
+      "source": "S24",
+      "locator": "-MinMBDiskSpace"
+    },
+    {
+      "where": "room:irready-r3",
+      "claim": "Heartbeat and SecurityEvent queries use documented tables and columns; replacement rule for TimeGenerated",
+      "source": "S21",
+      "locator": "Resources that stop responding; Check ingestion time"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "TimeGenerated",
+      "source": "S34",
+      "locator": "SigninLogs columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "CreatedDateTime",
+      "source": "S34",
+      "locator": "SigninLogs columns: always UTC"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Type",
+      "source": "S34",
+      "locator": "SigninLogs columns: name of the table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Id",
+      "source": "S34",
+      "locator": "SigninLogs columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserPrincipalName",
+      "source": "S34",
+      "locator": "SigninLogs columns; also S7 sample query"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserId",
+      "source": "S34",
+      "locator": "SigninLogs columns; also S7 sample query"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserType",
+      "source": "S34",
+      "locator": "SigninLogs columns: member or guest"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "AppDisplayName",
+      "source": "S34",
+      "locator": "SigninLogs columns (used in the lesson query)"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "IPAddress",
+      "source": "S34",
+      "locator": "SigninLogs columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Location",
+      "source": "S34",
+      "locator": "SigninLogs columns: 2 letter country code"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "IsInteractive",
+      "source": "S34",
+      "locator": "SigninLogs columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ResultType",
+      "source": "S34",
+      "locator": "SigninLogs columns: 0 indicates success"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ResultDescription",
+      "source": "S34",
+      "locator": "SigninLogs columns (used in the lesson query)"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "AuthenticationMethodsUsed",
+      "source": "S34",
+      "locator": "SigninLogs columns: possible values include FIDO"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ConditionalAccessStatus",
+      "source": "S34",
+      "locator": "SigninLogs columns: success, failure, or notApplied"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "CorrelationId",
+      "source": "S34",
+      "locator": "SigninLogs columns"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventID",
+      "source": "S17",
+      "locator": "Event XML System/EventID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Provider",
+      "source": "S17",
+      "locator": "Event XML Provider Name Microsoft-Windows-Security-Auditing"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Channel",
+      "source": "S17",
+      "locator": "Event XML Channel Security"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Computer",
+      "source": "S17",
+      "locator": "Event XML Computer"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventRecordID",
+      "source": "S17",
+      "locator": "Event XML EventRecordID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TimeCreated",
+      "source": "S17",
+      "locator": "Event XML TimeCreated SystemTime"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserSid",
+      "source": "S17",
+      "locator": "EventData SubjectUserSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserName",
+      "source": "S17",
+      "locator": "EventData SubjectUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectDomainName",
+      "source": "S17",
+      "locator": "EventData SubjectDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectLogonId",
+      "source": "S17",
+      "locator": "EventData SubjectLogonId 0x3e7 in sample"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubcategoryGuid",
+      "source": "S17",
+      "locator": "EventData SubcategoryGuid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AuditPolicyChanges",
+      "source": "S17",
+      "locator": "EventData AuditPolicyChanges"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PreviousTime",
+      "source": "S18",
+      "locator": "EventData PreviousTime (UTC)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewTime",
+      "source": "S18",
+      "locator": "EventData NewTime (UTC)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ProcessId",
+      "source": "S18",
+      "locator": "EventData ProcessId (hexadecimal)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ProcessName",
+      "source": "S18",
+      "locator": "EventData ProcessName"
+    },
+    {
+      "vendor": "Azure Monitor Logs",
+      "field": "Heartbeat.Computer",
+      "source": "S21",
+      "locator": "Resources that stop responding query"
+    },
+    {
+      "vendor": "Azure Monitor Logs",
+      "field": "ingestion_time()",
+      "source": "S21",
+      "locator": "Check ingestion time table"
+    },
+    {
+      "vendor": "Azure Monitor Logs",
+      "field": "_TimeReceived",
+      "source": "S21",
+      "locator": "Check ingestion time table"
+    },
+    {
+      "vendor": "Azure Monitor Logs",
+      "field": "SecurityEvent.Computer",
+      "source": "S35",
+      "locator": "SecurityEvent columns"
+    },
+    {
+      "vendor": "Azure Monitor Logs",
+      "field": "SecurityEvent.TimeGenerated",
+      "source": "S35",
+      "locator": "SecurityEvent columns"
+    },
+    {
+      "vendor": "w32tm output",
+      "field": "Source / Last Successful Sync Time / Phase Offset / State Machine / Last Sync Error / Time since Last Good Sync Time / Poll Interval / Leap Indicator / ClockRate",
+      "source": "S12",
+      "locator": "Sample output of w32tm /query /status /verbose"
+    },
+    {
+      "vendor": "Advanced audit policy CSV",
+      "field": "Machine Name, Policy Target, Subcategory, Subcategory GUID, Inclusion Setting, Exclusion Setting, Setting Value",
+      "source": "S31",
+      "locator": "MS-GPAC example"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A readiness check is a test you run and a result you write down."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "And a role reaches only the device groups assigned to it: a responder with Advanced rights but no access to the server device group cannot open a session on a server."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Record a hash of every binary and script when you build the kit, and verify it before use."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "For many log categories its retention is 12 months in active storage plus 18 months in cold storage; full packet capture needs only 72 hours."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "It carries the SubcategoryGuid that changed and AuditPolicyChanges codes: %%8448 means Success removed and %%8450 means Failure removed."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "**Last record per source**: an agent can be alive while one channel is silent, for example after an audit policy change."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A computer pointed manually at another source is not authenticated by the domain and can drift out of step with its domain controller until Kerberos fails."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The last-record-per-source query shows one domain controller silent in SecurityEvent for six hours"
+    },
+    {
+      "q": "room:irready-q1",
+      "taught_in": "room:irready-r1",
+      "support": "Advanced adds uploading a file and running a script from the live response library."
+    },
+    {
+      "q": "room:irready-ac1",
+      "taught_in": "room:irready-r1",
+      "support": "the alert is a benign true positive: the rule caught exactly what it targets, a real emergency account sign-in, and the use was authorised."
+    },
+    {
+      "q": "room:irready-m1",
+      "taught_in": "room:irready-r1",
+      "support": "Collecting an investigation package needs a different permission, Alerts investigation."
+    },
+    {
+      "q": "room:irready-q2",
+      "taught_in": "room:irready-r2",
+      "support": "So the server holds about one week, never five."
+    },
+    {
+      "q": "room:irready-la1#1",
+      "taught_in": "room:irready-r2",
+      "support": "AuditPolicyChanges holds codes: %%8448 means Success removed and %%8450 means Failure removed."
+    },
+    {
+      "q": "room:irready-la1#2",
+      "taught_in": "room:irready-r2",
+      "support": "SubjectUserSid S-1-5-18 with a SubjectUserName ending in $ means the change was made by a process running as the computer itself (Local System), not by a named administrator, who would appear by name."
+    },
+    {
+      "q": "room:irready-la1#3",
+      "taught_in": "room:irready-r2",
+      "support": "An old-style basic audit policy can overwrite the advanced one unless the security option"
+    },
+    {
+      "q": "room:irready-q3",
+      "taught_in": "room:irready-r2",
+      "support": "When a day starts, a file that has not been modified for more than a day is overwritten."
+    },
+    {
+      "q": "room:irready-la2#1",
+      "taught_in": "room:irready-r3",
+      "support": "Subject LOCAL SERVICE with process svchost.exe is the Windows Time service making a normal correction; any other account or process should be reported."
+    },
+    {
+      "q": "room:irready-la2#2",
+      "taught_in": "room:irready-r3",
+      "support": "If the result is positive, the clock was ahead, and records written before the correction carry times too late by that amount."
+    },
+    {
+      "q": "room:irready-la2#3",
+      "taught_in": "room:irready-r3",
+      "support": "tolerates at most 5 minutes of difference by default, so a clock a few minutes off breaks nothing and warns nobody."
+    },
+    {
+      "q": "room:irready-f1",
+      "taught_in": "room:irready-r3",
+      "support": "A correction also measures the error: subtract NewTime from PreviousTime."
+    },
+    {
+      "q": "room:irready-qf1",
+      "taught_in": "room:irready-r3",
+      "support": "To find agents that are alive while the Security channel is silent, take the newest SecurityEvent per computer and keep those older than an hour:"
+    },
+    {
+      "q": "room:irready-o1",
+      "taught_in": "room:irready-r3",
+      "support": "Member servers such as KLW-RTM-FS01 sync with a domain controller in their own domain."
+    },
+    {
+      "q": "room:irready-q4",
+      "taught_in": "room:irready-r3",
+      "support": "A local time with an offset converts by subtracting the offset: 2026-11-16T08:02:19+01:00 is 07:02:19 UTC."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1685.001",
+      "name": "Disable or Modify Tools: Disable or Modify Windows Event Log",
+      "tactics": [
+        "Defense Impairment"
+      ],
+      "source": "S28"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S29"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "T1685.001 is missing from src/lib/mitre/attack.ts (the file has T1685, T1685.002, T1685.005)",
+      "why": "Repo drawer library does not yet list this v19 sub-technique; docs/mitre-attack-v19-mapping.md maps T1562.002 to it",
+      "handled": "Cited with the name from the repo mapping doc and attack.mitre.org; integrate must add the attack.ts entry (tactic TA0112)"
+    },
+    {
+      "item": "Exact column header text of auditpol /get /r output",
+      "why": "The auditpol get page describes the report columns but shows no sample output",
+      "handled": "Lesson shows the CSV format documented in MS-GPAC and labels it as such; no auditpol output is shown"
+    },
+    {
+      "item": "w32tm /query /status /verbose wording for Stratum, ReferenceId, Time Source Flags and Server Role lines for an NTP-synced member",
+      "why": "The Microsoft sample shows only a VM IC provider source",
+      "handled": "Left out; the excerpt keeps only lines whose format appears in the Microsoft sample, with drill values"
+    },
+    {
+      "item": "Time zone of individual DHCP audit log entries",
+      "why": "The Microsoft page documents file naming and the 12:00 A.M. rollover by the server's local clock but does not state the zone of each entry's time column",
+      "handled": "Softened to 'follows local time' in the room, consistent with the documented local-clock rollover"
+    },
+    {
+      "item": "S-1-5-19 as the SID of LOCAL SERVICE",
+      "why": "The 4616 page names the account LOCAL SERVICE but not its SID; the WEF query lists S-1-5-18, S-1-5-19 and S-1-5-20 with LocalSystem, NetworkService and LocalService without pairing them one by one",
+      "handled": "Used in the room 4616 raw block as a well-known SID; no question depends on the SID value"
+    },
+    {
+      "item": "AppDisplayName value for a portal sign-in",
+      "why": "Not confirmed in a source this run",
+      "handled": "Left out of the room raw block; the field is used only in the lesson query"
+    },
+    {
+      "item": "AuditPolicyChanges codes %%8449 and %%8451",
+      "why": "Only a search summary of a Q&A page, not read",
+      "handled": "Left out; only %%8448 and %%8450 (Splunk detection, S27) are used"
+    },
+    {
+      "item": "Publication month of the joint event logging guidance",
+      "why": "The PDF text has no date; the ic3.gov file name 240822 and the CISA alert URL dated 2024/08/21 seen in search results indicate August 2024",
+      "handled": "Stated as August 2024"
+    },
+    {
+      "item": "Current Windows Server DHCP overwrite rule",
+      "why": "The overwrite and disk-check behaviour comes from the Windows Server 2003 page; the current Set-DhcpServerAuditLog page confirms the parameters and the 20 MB minimum but does not restate the overwrite rule",
+      "handled": "Kept, with the current cmdlet page cited for the parameters"
+    },
+    {
+      "item": "Plan contract said the Kelderwick drill finds DHCP logs keep three days",
+      "why": "Documented behaviour gives about one week of weekday files",
+      "handled": "Room uses about one week, the documented behaviour"
+    },
+    {
+      "item": "Microsoft readiness checklist URL",
+      "why": "The fetched URL is served with canonical path /security/zero-trust/security-operations-incident-response-readiness",
+      "handled": "Cited the URL that was fetched"
+    }
+  ]
+}

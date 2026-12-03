@@ -1,0 +1,978 @@
+{
+  "topic": "Preparation III: tabletop exercises",
+  "slug": "ir-tabletop-exercises",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Homeland Security Exercise and Evaluation Program (HSEEP), January 2020 (Doctrine 2020 Revision 2-2-25)",
+      "url": "https://www.fema.gov/sites/default/files/2020-04/Homeland-Security-Exercise-and-Evaluation-Program-Doctrine-2020-Revision-2-2-25.pdf",
+      "publisher": "FEMA",
+      "used_for": "Exercise types and definitions, planning meetings, scope, SMART objectives, scenario, MSEL fields and event types, roles, briefings, hotwash, EEG, capability targets, AAR/IP, improvement planning. Direct curl returned 403; the PDF was fetched with WebFetch (binary saved) and its text extracted locally with pdftotext and searched."
+    },
+    {
+      "id": "S2",
+      "title": "Homeland Security Exercise and Evaluation Program (HSEEP)",
+      "url": "https://www.fema.gov/emergency-managers/national-preparedness/exercises/hseep",
+      "publisher": "FEMA",
+      "used_for": "HSEEP purpose and February 2020 revision; link to the doctrine PDF"
+    },
+    {
+      "id": "S3",
+      "title": "NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-84.pdf",
+      "publisher": "NIST",
+      "used_for": "TT&E definitions, tabletop and functional exercises, audience separation, durations, staff, scenario length, MSEL, message injects, conduct flow, hotwash, AAR, real-world termination. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "ID.IM-02 text and its notes pointing to SP 800-84; procedures exercised periodically. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S5",
+      "title": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+      "publisher": "NIST",
+      "used_for": "IR-3 Incident Response Testing and enhancements IR-3(1) to IR-3(3). Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S6",
+      "title": "CISA Tabletop Exercise Packages",
+      "url": "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages",
+      "publisher": "CISA",
+      "used_for": "What CTEPs are, scenario categories, package contents"
+    },
+    {
+      "id": "S7",
+      "title": "CTEP Package Documents",
+      "url": "https://www.cisa.gov/resources-tools/resources/ctep-package-documents",
+      "publisher": "CISA",
+      "used_for": "List of CTEP documents and their titles"
+    },
+    {
+      "id": "S8",
+      "title": "CISA Tabletop Exercise Package: Exercise Planner Handbook (2021)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
+      "publisher": "CISA",
+      "used_for": "TTX basics, 14 steps and timeline, planners not players, player authority, observers, plenary and multi-table formats, backup questions, facilitator skills, hot wash, AAR/IP timing, document adaptation, agenda"
+    },
+    {
+      "id": "S9",
+      "title": "CISA Tabletop Exercise Package: Facilitator / Evaluator Handbook (2020)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/3_-_ctep_facilitator_evaluator_handbook_2020_final_508.pdf",
+      "publisher": "CISA",
+      "used_for": "Facilitator role, evaluator do and do-not rules, who/what/why/how/outcome notes, hot wash questions, three ups and three downs, root cause, AAR/IP purpose"
+    },
+    {
+      "id": "S10",
+      "title": "CISA Tabletop Exercise Package: AAR/IP Template (2020)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/8_-_ctep_aar-ip_template_2020_final_508.pdf",
+      "publisher": "CISA",
+      "used_for": "Area for improvement structure (observation, reference, analysis, recommendation), improvement plan columns, capability elements"
+    },
+    {
+      "id": "S11",
+      "title": "CISA Tabletop Exercise Package: Participant Feedback Template (2020)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/6_-_ctep_participant_feedback_template_2020_final_508.pdf",
+      "publisher": "CISA",
+      "used_for": "Participant feedback form content (exercise roles, design ratings, strengths per capability element)"
+    },
+    {
+      "id": "S12",
+      "title": "CISA Cybersecurity Scenarios (CTEP)",
+      "url": "https://www.cisa.gov/resources-tools/resources/cybersecurity-scenarios",
+      "publisher": "CISA",
+      "used_for": "List of cyber CTEP Situation Manuals by sector and audience"
+    },
+    {
+      "id": "S13",
+      "title": "Ransomware CTEP Situation Manual (September 2023, updated June 2024)",
+      "url": "https://www.cisa.gov/sites/default/files/2025-01/Ransomware-CTEP-Situation-Manual-092023-508.docx",
+      "publisher": "CISA",
+      "used_for": "SitMan structure, agenda, participant roles, exercise guidelines, module injects and discussion questions. Downloaded with curl, text extracted locally."
+    },
+    {
+      "id": "S14",
+      "title": "Healthcare and Public Health CTEP Situation Manual (October 2023)",
+      "url": "https://www.cisa.gov/sites/default/files/2025-01/Healthcare-and-Public-Health-CTEP-Situation-Manual-102023-508.docx",
+      "publisher": "CISA",
+      "used_for": "Healthcare tabletop structure and objectives used as the model for the room's hospital exercise. Downloaded with curl, text extracted locally."
+    },
+    {
+      "id": "S15",
+      "title": "Exercise in a Box",
+      "url": "https://www.ncsc.gov.uk/information/exercise-in-a-box",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Free NCSC exercise kit, micro and tabletop exercises, themes"
+    },
+    {
+      "id": "S16",
+      "title": "Effective steps to cyber exercise creation",
+      "url": "https://www.ncsc.gov.uk/guidance/effective-steps-to-cyber-exercise-creation",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Inject purpose and credibility, EXERCISE-EXERCISE-EXERCISE marking, incomplete information, do not fight the scenario, hot-wash, recommendations to owners before next exercise"
+    },
+    {
+      "id": "S17",
+      "title": "DeviceFileEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceFileEvents column names and meanings for inject 2"
+    },
+    {
+      "id": "S18",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceProcessEvents column names for the lab detection-test record"
+    },
+    {
+      "id": "S19",
+      "title": "Run a detection test on a device recently onboarded to Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/run-detection-test",
+      "publisher": "Microsoft Learn",
+      "used_for": "Exact detection test command, its purpose, alert timing"
+    },
+    {
+      "id": "S20",
+      "title": "ServiceNow Table API (Zurich)",
+      "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident record JSON field names in the Table API examples"
+    },
+    {
+      "id": "S21",
+      "title": "Create an incident (ServiceNow IT Service Management)",
+      "url": "https://www.servicenow.com/docs/r/QykF2iRSIs6VXztArCSo3w/ZV5TUfs~ylIDsvcsk8LY6g",
+      "publisher": "ServiceNow",
+      "used_for": "Incident form field meanings (caller, channel, impact, urgency, priority, work notes, description)"
+    },
+    {
+      "id": "S22",
+      "title": "MITRE ATT&CK T1486 Data Encrypted for Impact",
+      "url": "https://attack.mitre.org/techniques/T1486/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic for the scenario anchor"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-84 separates tests, training and exercises (TT&E); an exercise is a simulation of an emergency designed to validate the viability of one or more aspects of an IT plan",
+      "source": "S3",
+      "locator": "Section 2: 'An exercise is a simulation of an emergency designed to validate the viability of one or more aspects of an IT plan.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A test uses quantifiable metrics to validate the operability of a system or component",
+      "source": "S3",
+      "locator": "Section 2: 'A test is an evaluation tool that uses quantifiable metrics to validate the operability of a system or system component'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "HSEEP definition of a tabletop exercise",
+      "source": "S1",
+      "locator": "Table 2.5: 'A discussion-based exercise in response to a scenario, intended to generate a dialogue of various issues...'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A tabletop is discussion-based only and does not involve deploying equipment or other resources",
+      "source": "S3",
+      "locator": "Section 2: 'A tabletop exercise is discussion-based only and does not involve deploying equipment or other resources.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "HSEEP discussion-based types: seminars, workshops, tabletop exercises, games; operations-based: drills, functional exercises, full-scale exercises",
+      "source": "S1",
+      "locator": "Chapter 2, Discussion-Based Exercises and Operations-Based Exercises"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Drill validates a single operation or function; functional exercise in realistic real-time environment with movement of resources usually simulated; full-scale most complex and resource-intensive with real-time movement of resources",
+      "source": "S1",
+      "locator": "Tables 2.7, 2.8, 2.9"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-84 uses tabletop and functional and notes that conventions for categorizing exercises differ",
+      "source": "S3",
+      "locator": "Footnote 7: 'There are many conventions for categorizing exercises.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "IR-3 lists checklists, walk-through or tabletop exercises, and simulations; IR-3(2) coordinate with related plans (business continuity, disaster recovery, crisis communications)",
+      "source": "S5",
+      "locator": "IR-3 Discussion and IR-3(2)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ID.IM-02: Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties",
+      "source": "S4",
+      "locator": "Table 2, ID.IM-02, note N2 'See [SP800-84]'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Tabletop objectives validate plan content, roles and responsibilities, and interdependencies",
+      "source": "S3",
+      "locator": "4.2.3 Identify the Objectives"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Senior-level and operational-level teams should first participate in separate tabletop exercises, then a combined one; senior 2 to 4 hours, operational 2 to 8 hours; training session with any tabletop over four hours",
+      "source": "S3",
+      "locator": "4.2.2 Determine the Scope"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Senior-level questions focus on decision-making and oversight; operational questions on specific procedures",
+      "source": "S3",
+      "locator": "4.3, Facilitator Guide"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Players should have the authority to speak on behalf of the stakeholders they represent; EPT members should not be players",
+      "source": "S8",
+      "locator": "Participation; Step 2 'EPT members ... should not be players in the exercise'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Plenary format requires one facilitator and one or two evaluators and is generally best for 25-30 players; multi-table format with table facilitators then reconvene",
+      "source": "S8",
+      "locator": "Step 4, Exercise formats for consideration; Step 11"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Participants are usually not seated with their teammates to encourage independent thought",
+      "source": "S3",
+      "locator": "4.4 Conduct the Tabletop Exercise"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Scope right-sizes the exercise: type, participation, location, duration",
+      "source": "S1",
+      "locator": "Exercise Scope, Table 3.7"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Objectives SMART; reasonable number of objectives; Central City example 'within 15 minutes of initial notification, in accordance with the Communications Annex'",
+      "source": "S1",
+      "locator": "Exercise Objectives, Figure 3.4"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Capability target composed of critical task, impact and timeframe; capability targets are performance thresholds; critical tasks are distinct specific actions derived from plans and SOPs",
+      "source": "S1",
+      "locator": "Exercise Evaluation Guide (EEG) Development"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "EEG aligns to objectives and capabilities and lists capability targets and critical tasks; EEGs are developed specific to each organization",
+      "source": "S1",
+      "locator": "Table 5.2 and EEG Development"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Evaluation criteria should be developed before the exercise so data collectors know what to capture",
+      "source": "S3",
+      "locator": "4.3, After Action Report bullet"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Evaluator notes identify who, what, why (trigger), how (process) and outcomes",
+      "source": "S9",
+      "locator": "Observing and Evaluating the Exercise"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Discussion-based evaluators collect observations from discussions; operations-based evaluators record actions",
+      "source": "S1",
+      "locator": "Observation and Data Collection"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CTEPs are a comprehensive set of resources designed to assist stakeholders in conducting their own exercises; cyber scenarios include ransomware, insider threats, phishing, ICS compromise",
+      "source": "S6",
+      "locator": "Page body"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Packages for healthcare, water, local governments, and executives and senior leadership",
+      "source": "S12",
+      "locator": "List of Situation Manuals"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CTEP document list and who receives the planner and facilitator/evaluator handbooks",
+      "source": "S8",
+      "locator": "Step 1: Review Documents; cover pages"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Ransomware SitMan structure and agenda (20 min briefing, 60 min modules, 20 min hotwash) and Module 2 events",
+      "source": "S13",
+      "locator": "Exercise Overview; Module 2 Days 7 to 11"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "About half a dozen backup questions in the Facilitator and Evaluator Handbook in italics, not in the SitMan; changes made across SitMan, slide deck and AAR/IP",
+      "source": "S8",
+      "locator": "Step 6 Discussion questions; Step 8"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Exercise in a Box is a free NCSC resource with micro and tabletop exercises on themes including ransomware, phishing and supply chain",
+      "source": "S15",
+      "locator": "Page body"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CTEP timeline: three months ahead, IPM two and a half months, MPM six to eight weeks, invitation five to seven weeks, FPM two weeks, print one week with about 20 percent spare SitMans, AAR/IP three to four weeks after, AAM five to six weeks after, final within two weeks of AAM",
+      "source": "S8",
+      "locator": "14 Key Steps"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Planning at least one month ahead for less complex and three months for large complex exercises",
+      "source": "S3",
+      "locator": "4.2 Design the Tabletop Exercise Event"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "No major changes to design or scope at or after the FPM",
+      "source": "S1",
+      "locator": "Table 3.5 Final Planning Meeting"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Scenario definition, plausible realistic challenging, three elements",
+      "source": "S1",
+      "locator": "Scenario"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "'A common misconception is that scenarios must be very detailed to be effective'",
+      "source": "S3",
+      "locator": "4.3"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Message inject forms, contents (time, to, from, means, text) and number of injects",
+      "source": "S3",
+      "locator": "5.3 Message Injects"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Be clear what each inject is designed to do; technical expert checks credibility",
+      "source": "S16",
+      "locator": "Step 7"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "MSEL definition, entry fields and three event types",
+      "source": "S1",
+      "locator": "Master Scenario Events List (MSEL); Table 3.14"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "HSEEP lists the MSEL among operations-based documents; SitMan is the core discussion-based document",
+      "source": "S1",
+      "locator": "Tables 3.8 and 3.9"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1486 Data Encrypted for Impact, tactic Impact",
+      "source": "S22",
+      "locator": "Technique page"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DeviceFileEvents PreviousFileName, ShareName, RequestProtocol, RequestSourceIP meanings",
+      "source": "S17",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Discussion-based control positions: exercise director, lead facilitator, facilitator, lead evaluator, evaluator, note taker",
+      "source": "S1",
+      "locator": "Table 4.1"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Player and observer definitions",
+      "source": "S1",
+      "locator": "Glossary: Player, Observer; S8 Attendees"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Controller manages exercise play and monitors pace; MSEL manager decides on contingency injects",
+      "source": "S1",
+      "locator": "Glossary: Controller; MSEL Manager"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Simulators represent non-participating entities as those organizations would respond",
+      "source": "S3",
+      "locator": "5.4 Conduct the Functional Exercise"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Evaluators do not prompt players, get in the way, or answer questions for players (refer to facilitator)",
+      "source": "S9",
+      "locator": "Tips for Successful Evaluation"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Evaluators observe in a non-attribution environment",
+      "source": "S1",
+      "locator": "Observation"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Exercise guidelines: open no-fault environment, not precedent-setting, no hidden agenda or trick questions, assumptions and artificialities",
+      "source": "S13",
+      "locator": "Exercise Guidelines"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Assumptions and artificialities are a C&O meeting discussion point",
+      "source": "S1",
+      "locator": "Table 3.1"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "EXERCISE-EXERCISE-EXERCISE marking, incomplete information, do not fight the scenario",
+      "source": "S16",
+      "locator": "Steps 7 and 8"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Contingency plan to pause, postpone or cancel for real-world emergency; exercise director calls immediate end",
+      "source": "S1",
+      "locator": "Chapter 4 (before Briefings)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Exercise director responsible to call an immediate end when a real-world emergency occurs",
+      "source": "S3",
+      "locator": "5.4: 'In cases where a real-world emergency occurs, it is the exercise director's responsibility to call an immediate end to the event.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Tabletop conduct flow: welcome, introductions, briefing, scenario, kick-off question, periodic questions, prompting until objectives met, data collector records",
+      "source": "S3",
+      "locator": "4.4"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Facilitator skills; group does not have to complete every item",
+      "source": "S8",
+      "locator": "Duration; Step 11"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Hot wash definition and questions; participant feedback forms; three ups and three downs debrief",
+      "source": "S9",
+      "locator": "Hot Wash; Facilitator and Evaluator Debriefing"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Player hotwash immediately after, led by an experienced facilitator",
+      "source": "S1",
+      "locator": "Player Hotwash"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Data analysis questions: what happened, what was supposed to happen, difference, impact",
+      "source": "S1",
+      "locator": "Data Analysis"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Evaluators must find the root cause for each objective not completed as expected",
+      "source": "S9",
+      "locator": "Identify Root Causes and Develop Recommendations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Area for improvement: observation, reference, analysis (most detailed), recommendation without the corrective action",
+      "source": "S10",
+      "locator": "Objective 1 template"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "IP columns: objective, core capability, issue/area, corrective action, capability element, primary responsible organization, organization POC, start date, completion date; capability elements are planning, organization, equipment, training or exercise",
+      "source": "S10",
+      "locator": "Appendix A: Improvement Plan"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "SMART corrective actions; AAM consensus on owners and deadlines; tracked until completion; system to validate previous corrective actions",
+      "source": "S1",
+      "locator": "After-Action Meeting; SMART Corrective Actions; Corrective Action Tracking and Implementation"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Participant feedback forms collect strengths and areas for improvement",
+      "source": "S11",
+      "locator": "Part III: Participant Feedback"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Recommendations should be implemented before the next exercise",
+      "source": "S16",
+      "locator": "Step 9"
+    },
+    {
+      "where": "room:irttx-r1",
+      "claim": "Training, exercise and test definitions",
+      "source": "S3",
+      "locator": "Section 2"
+    },
+    {
+      "where": "room:irttx-r1",
+      "claim": "Operations-based exercises include a real-time response such as initiating communications or mobilizing personnel",
+      "source": "S1",
+      "locator": "Operations-Based Exercises"
+    },
+    {
+      "where": "room:irttx-r1",
+      "claim": "Senior and operational teams exercise separately first, then together",
+      "source": "S3",
+      "locator": "4.2.2"
+    },
+    {
+      "where": "room:irttx-r1",
+      "claim": "Planners do not play",
+      "source": "S8",
+      "locator": "Step 2"
+    },
+    {
+      "where": "room:irttx-r2",
+      "claim": "MSEL fields and event types; contingency inject definition",
+      "source": "S1",
+      "locator": "Table 3.14 and MSEL entry list"
+    },
+    {
+      "where": "room:irttx-r2",
+      "claim": "DeviceFileEvents PreviousFileName, FileName, ShareName, RequestProtocol, RequestSourceIP meanings",
+      "source": "S17",
+      "locator": "Column table"
+    },
+    {
+      "where": "room:irttx-r2",
+      "claim": "Detection test command simulates a malicious download-and-execute pattern; alert appears in about 10 minutes",
+      "source": "S19",
+      "locator": "Verify onboarding using a PowerShell detection test, step 2"
+    },
+    {
+      "where": "room:irttx-r2",
+      "claim": "NCSC: be clear what each inject is designed to do; technical expert check; EXERCISE-EXERCISE-EXERCISE",
+      "source": "S16",
+      "locator": "Steps 7 and 8"
+    },
+    {
+      "where": "room:irttx-r2",
+      "claim": "CTEP exercise guidelines",
+      "source": "S13",
+      "locator": "Exercise Guidelines"
+    },
+    {
+      "where": "room:irttx-r3",
+      "claim": "Evaluator do and do-not rules and notes",
+      "source": "S9",
+      "locator": "Observing and Evaluating the Exercise"
+    },
+    {
+      "where": "room:irttx-r3",
+      "claim": "Hot wash questions and three strengths/three areas debrief",
+      "source": "S9",
+      "locator": "Hot Wash; Facilitator and Evaluator Debriefing"
+    },
+    {
+      "where": "room:irttx-r3",
+      "claim": "AAR area for improvement structure and IP columns",
+      "source": "S10",
+      "locator": "Objective template; Appendix A"
+    },
+    {
+      "where": "room:irttx-r3",
+      "claim": "Plenary format generally best for 25-30 players",
+      "source": "S8",
+      "locator": "Step 4"
+    },
+    {
+      "where": "room:irttx-ac1",
+      "claim": "Detection test command text including 127.0.0.1 download address and C:\\\\test-MDATP-test\\\\invoice.exe",
+      "source": "S19",
+      "locator": "PowerShell command block"
+    },
+    {
+      "where": "room:irttx-ac2",
+      "claim": "ServiceNow incident fields: number, short_description, description, category, contact_type, caller_id, opened_by, assignment_group, cmdb_ci, impact, urgency, priority, state, opened_at, sys_updated_on, work_notes",
+      "source": "S20",
+      "locator": "GET /now/table/{tableName}/{sys_id} incident example"
+    },
+    {
+      "where": "room:irttx-ac2",
+      "claim": "Channel records how the user reported the incident; work notes are internal notes",
+      "source": "S21",
+      "locator": "Incident form field table"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S17",
+      "locator": "DeviceFileEvents and DeviceProcessEvents: Timestamp, datetime"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S17",
+      "locator": "DeviceId: Unique identifier for the device in the service"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S17",
+      "locator": "DeviceName: Fully qualified domain name (FQDN) of the device"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FileName",
+      "source": "S17",
+      "locator": "FileName: Name of the file that the recorded action was applied to"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "PreviousFileName",
+      "source": "S17",
+      "locator": "PreviousFileName: Original name of the file that was renamed as a result of the action"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FolderPath",
+      "source": "S17",
+      "locator": "FolderPath: Folder containing the file that the recorded action was applied to"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ShareName",
+      "source": "S17",
+      "locator": "ShareName: Name of shared folder containing the file"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RequestProtocol",
+      "source": "S17",
+      "locator": "RequestProtocol: Network protocol, if applicable, used to initiate the activity: Unknown, Local, SMB, or NFS"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RequestSourceIP",
+      "source": "S17",
+      "locator": "RequestSourceIP: IPv4 or IPv6 address of the remote device that initiated the activity"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RequestAccountName",
+      "source": "S17",
+      "locator": "RequestAccountName: User name of account used to remotely initiate the activity"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RequestAccountDomain",
+      "source": "S17",
+      "locator": "RequestAccountDomain: Domain of the account used to remotely initiate the activity"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ReportId",
+      "source": "S17",
+      "locator": "ReportId: Event identifier based on a repeating counter"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S18",
+      "locator": "ProcessCommandLine: Command line used to create the new process"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S18",
+      "locator": "InitiatingProcessFileName: Name of the process file that initiated the event"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S18",
+      "locator": "AccountName: User name of the account"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountDomain",
+      "source": "S18",
+      "locator": "AccountDomain: Domain of the account"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.number\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.short_description\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.description",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.description\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.category",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.category\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.contact_type",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.contact_type\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.caller_id",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.caller_id\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_by",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.opened_by\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.assignment_group\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.cmdb_ci",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.cmdb_ci\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.impact",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.impact\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.urgency",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.urgency\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.priority",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.priority\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.state",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.state\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_at",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.opened_at\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.sys_updated_on",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.sys_updated_on\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S20",
+      "locator": "Incident example body in Table API: \"servicenow.work_notes\""
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "NIST adds that a tabletop is discussion-based only and does not involve deploying equipment or other resources."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Senior-level teams and operational-level teams should first take part in separate tabletops, because their responsibilities differ."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "HSEEP builds it from three parts: a **critical task** (the specific action needed), an **impact** (the size of the requirement) and a **timeframe** (the time in which the action must be performed)."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "It also recommends about half a dozen extra questions for a module that runs ahead of schedule, kept in the Facilitator and Evaluator Handbook in italics and not in the SitMan."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "That is the point: an inject carries observations, not conclusions."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "they do not prompt players, do not get in the way, and do not answer players' questions but refer them to the facilitator."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "**Recommendation**: a way to close the gap. It should not contain the corrective action itself."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "A corrective action is closed by evidence from the next exercise, not by a status field."
+    },
+    {
+      "q": "room:irttx-q1",
+      "taught_in": "room:irttx-r1",
+      "support": "Whether the EPR can be restored from backup in time is not: no amount of talk proves that a restore works."
+    },
+    {
+      "q": "room:irttx-q2",
+      "taught_in": "room:irttx-r1",
+      "support": "HSEEP asks that each objective be SMART: specific, measurable, achievable, relevant and time-bound."
+    },
+    {
+      "q": "room:irttx-m1",
+      "taught_in": "room:irttx-r1",
+      "support": "Eastvale writes four, and each names the IRP section it tests:"
+    },
+    {
+      "q": "room:irttx-o1",
+      "taught_in": "room:irttx-r2",
+      "support": "The trigger always comes before the decision it tests, so nobody is asked about EPR downtime before anyone has declared."
+    },
+    {
+      "q": "room:irttx-la1#1",
+      "taught_in": "room:irttx-r1",
+      "support": "| O1 | The night site manager declares a major cyber incident within 30 minutes of the SOC call | 3.2 Declaration |"
+    },
+    {
+      "q": "room:irttx-la1#2",
+      "taught_in": "room:irttx-r2",
+      "support": "An inject carries observations, never conclusions."
+    },
+    {
+      "q": "room:irttx-la1#3",
+      "taught_in": "room:irttx-r2",
+      "support": "ShareName names the shared folder, RequestProtocol SMB (Server Message Block, Windows file sharing) says the change arrived over the network, and RequestSourceIP is the address of the remote device that made it."
+    },
+    {
+      "q": "room:irttx-ac1",
+      "taught_in": "room:irttx-r2",
+      "support": "Microsoft says the command simulates a malicious download-and-execute pattern so that Defender raises an alert, which appears in about 10 minutes."
+    },
+    {
+      "q": "room:irttx-ac2",
+      "taught_in": "room:irttx-r2",
+      "support": "And a real event beats the exercise: NIST makes the exercise director responsible for calling an immediate end when a real-world emergency occurs."
+    },
+    {
+      "q": "room:irttx-q3",
+      "taught_in": "room:irttx-r3",
+      "support": "The night site manager declared at 03:05 scenario time, 45 minutes after the call."
+    },
+    {
+      "q": "room:irttx-q4",
+      "taught_in": "room:irttx-r3",
+      "support": "Each corrective action gets a capability element (planning, organization, equipment, training or exercise), a primary responsible organization, a named point of contact, a start date and a completion date."
+    },
+    {
+      "q": "room:irttx-f1",
+      "taught_in": "room:irttx-r3",
+      "support": "Eastvale's rule: a corrective action closes only when the next exercise shows the gap is gone."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1486",
+      "name": "Data Encrypted for Impact",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S22"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "DeviceFileEvents ActionType value for a rename (FileRenamed) and DeviceProcessEvents ActionType for process creation (ProcessCreated)",
+      "why": "Both table pages defer ActionType values to the in-portal schema reference; no official page read in this run lists them for these tables.",
+      "handled": "left out of both raw records and out of the lesson; the rename is shown through PreviousFileName and FileName, which are documented."
+    },
+    {
+      "item": "MDE ProcessIntegrityLevel string values",
+      "why": "The DeviceProcessEvents page describes the column but lists no values.",
+      "handled": "left out of the raw record"
+    },
+    {
+      "item": "InitiatingProcessFileName cmd.exe for the detection test",
+      "why": "Microsoft says to run the command from an elevated Command Prompt; the parent process name is an inference from that instruction, not a documented record.",
+      "handled": "kept as data in the lab record; no text or question depends on it"
+    },
+    {
+      "item": "HSEEP EEG performance rating scale (P, S, M, U)",
+      "why": "Not present in the HSEEP 2020 doctrine text or the CTEP AAR/IP template read in this run.",
+      "handled": "left out"
+    },
+    {
+      "item": "Meaning of ServiceNow incident state value 1",
+      "why": "The Table API page shows \"state\": \"1\" but gives no mapping of values to names.",
+      "handled": "kept as a raw value only; no text names the state"
+    },
+    {
+      "item": "Sub-second precision of MDE Timestamp exports",
+      "why": "The table pages give the type (datetime) but no export format.",
+      "handled": "softened to millisecond precision ISO 8601 values"
+    },
+    {
+      "item": "Using an MSEL in a tabletop",
+      "why": "HSEEP lists the MSEL among operations-based documents; using one in a tabletop is design advice, not a source statement.",
+      "handled": "the lesson says so explicitly and presents it as a design choice"
+    },
+    {
+      "item": "The three common failures (scripted outcome, too many players, no follow-up)",
+      "why": "This grouping is the author's; each item is tied to a source statement (CTEP 'no hidden agenda', CTEP plenary 25-30, HSEEP tracking and NCSC implementing recommendations) but no source lists the three together.",
+      "handled": "presented without attribution to any source"
+    },
+    {
+      "item": "FEMA HSEEP PDF retrieval",
+      "why": "Direct curl download returned HTTP 403 from the FEMA CDN.",
+      "handled": "read through WebFetch (binary saved) and extracted locally with pdftotext"
+    }
+  ]
+}

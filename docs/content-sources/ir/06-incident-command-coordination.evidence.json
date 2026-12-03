@@ -1,0 +1,999 @@
+{
+  "topic": "Leading an Incident: Incident Commander, Cadence and Parallel Incidents",
+  "slug": "incident-command-coordination",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "Incident lead per incident (RS.MA C1), roles list, status tracking items, reporting procedures and leadership updates (RS.CO), prioritisation factors (RS.MA-03), tracking all ongoing incidents (RS.MA-04), action records (RS.AN-06). PDF downloaded with curl and searched locally."
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Incident lead vs technical lead (2.4.3), war room and multiple separate communication mechanisms (3.1.1), out-of-band methods (3.2.7), not first-come first-served (3.2.6), issue tracking fields incl. related incidents, teams of two. PDF downloaded with curl and searched locally."
+    },
+    {
+      "id": "S3",
+      "title": "National Incident Management System, Third Edition, October 2017",
+      "url": "https://training.fema.gov/EMIWeb/IS/IS700b/Handouts/National_Incident_Management%20System_Third%20Edition_October_2017.pdf",
+      "publisher": "FEMA",
+      "used_for": "ICS principles (establishment and transfer of command, unity of command, management by objectives, span of control 1:5), Command Staff, SITREP and status report, operational period, IAP and Planning P, incident complex, Area Command. PDF downloaded with curl from the FEMA training site (the fema.gov copy returned Access Denied)."
+    },
+    {
+      "id": "S4",
+      "title": "ICS Review Document (extracted from E/L/G 0300)",
+      "url": "https://training.fema.gov/emiweb/is/icsresource/assets/ICS%20Review%20Document.pdf",
+      "publisher": "FEMA Emergency Management Institute",
+      "used_for": "Deputy must be able to assume the primary role; modular organisation default to next higher supervisor. PDF downloaded with curl."
+    },
+    {
+      "id": "S5",
+      "title": "ICS Forms (ICS Resource Center)",
+      "url": "https://training.fema.gov/icsresource/icsforms.aspx",
+      "publisher": "FEMA Emergency Management Institute",
+      "used_for": "List of ICS forms and who prepares them (ICS 201 by initial IC, ICS 214 by all sections and units)."
+    },
+    {
+      "id": "S6",
+      "title": "ICS Form 201, Incident Briefing (v3)",
+      "url": "https://training.fema.gov/EMIWeb/IS/ICSResource/assets/ICS%20Forms//ICS%20Form%20201,%20Incident%20Briefing%20(v3).pdf",
+      "publisher": "FEMA Emergency Management Institute",
+      "used_for": "ICS 201 purpose and blocks used as the handover template. PDF downloaded with curl."
+    },
+    {
+      "id": "S7",
+      "title": "ICS Form 214, Activity Log (v3.1)",
+      "url": "https://training.fema.gov/EMIWeb/IS/ICSResource/assets/ICS%20Forms//ICS%20Form%20214,%20Activity%20Log%20(v3.1).pdf",
+      "publisher": "FEMA Emergency Management Institute",
+      "used_for": "ICS 214 purpose and blocks. PDF downloaded with curl."
+    },
+    {
+      "id": "S8",
+      "title": "Site Reliability Engineering, Chapter 14: Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "publisher": "Google",
+      "used_for": "IC holds high-level state, ops team only group modifying the system, communication lead as public face, recognised command post, live incident document, clear live handoff, freelancing example."
+    },
+    {
+      "id": "S9",
+      "title": "The Site Reliability Workbook, Chapter 9: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/",
+      "publisher": "Google",
+      "used_for": "IC assumes undelegated roles, 3Cs, IC and on-call rotation every four hours in a long incident."
+    },
+    {
+      "id": "S10",
+      "title": "PagerDuty Incident Response Documentation: Different Roles",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles",
+      "publisher": "PagerDuty",
+      "used_for": "IC, deputy, scribe, SME, customer and internal liaison definitions; IC is not a resolver."
+    },
+    {
+      "id": "S11",
+      "title": "PagerDuty Incident Response Documentation: Incident Commander",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/incident-commander",
+      "publisher": "PagerDuty",
+      "used_for": "IC does not investigate logs; decisions final; strong objections poll; named, time-boxed tasks; cadence; handover script; reasons for handover."
+    },
+    {
+      "id": "S12",
+      "title": "Incident communication best practices",
+      "url": "https://www.atlassian.com/incident-management/incident-communication",
+      "publisher": "Atlassian",
+      "used_for": "Never more than one hour without an update for customer-affecting incidents; always indicate the next update; nothing-new update beats silence. Page fetched with curl and read locally."
+    },
+    {
+      "id": "S13",
+      "title": "Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Out-of-band email protocol, war room, phone bridge or chat room, notify users by phone rather than email, avoid tipping off. PDF downloaded with curl."
+    },
+    {
+      "id": "S14",
+      "title": "Prepare for incident response (Microsoft Security Adoption Framework)",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-planning",
+      "publisher": "Microsoft",
+      "used_for": "Roles (technical incident leader, communications liaison, incident recorder, forward planner), who has authority to shut down workloads, out-of-band communications, staffing for sustainability, done/doing/next reporting format. URL redirects to the zero-trust security-operations-incident-response-readiness page."
+    },
+    {
+      "id": "S15",
+      "title": "Plan and run SecOps incident operations",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-overview",
+      "publisher": "Microsoft",
+      "used_for": "Decision authority, risk-acceptance authority, separate execution from authority, sustain operations. URL redirects to the zero-trust security-adoption-discipline-security-operations-incidents page."
+    },
+    {
+      "id": "S16",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft",
+      "used_for": "New-InboxRule, Set-InboxRule, Add-MailboxPermission, MailItemsAccessed activity descriptions. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S17",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft",
+      "used_for": "Common schema fields, RecordType 1 ExchangeAdmin, UserType values, Exchange admin schema (Parameters, ExternalAccess, ObjectId meaning, ResultStatus True/False). Fetched with curl and searched locally."
+    },
+    {
+      "id": "S18",
+      "title": "Alert classification for suspicious inbox manipulation rules",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-manipulation-rules",
+      "publisher": "Microsoft",
+      "used_for": "How hiding rules work (keywords, RSS folder, MarkAsRead), audit operations for rules, recommended remediation."
+    },
+    {
+      "id": "S19",
+      "title": "Alert correlation and incident merging in the Microsoft Defender portal",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/alerts-incidents-correlation",
+      "publisher": "Microsoft",
+      "used_for": "Merge criteria (entities, artifacts, time frames, sequences), source and target, Redirected tag, conditions that block a merge. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S20",
+      "title": "Merge incidents manually in the Microsoft Defender portal",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/merge-incidents-manually",
+      "publisher": "Microsoft",
+      "used_for": "Manual merge prerequisites (same or null Assigned to, Classification, Determination), merges recorded in the target activity log. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S21",
+      "title": "Hide Artifacts: Email Hiding Rules, T1564.008",
+      "url": "https://attack.mitre.org/techniques/T1564/008/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name, ID, tactic Stealth (TA0005), hiding security alerts and responses."
+    },
+    {
+      "id": "S22",
+      "title": "New-InboxRule (ExchangePowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-inboxrule",
+      "publisher": "Microsoft",
+      "used_for": "Parameters Name, SubjectOrBodyContainsWords, MoveToFolder, MarkAsRead, StopProcessingRules."
+    },
+    {
+      "id": "S23",
+      "title": "Add-MailboxPermission (ExchangePowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-mailboxpermission",
+      "publisher": "Microsoft",
+      "used_for": "Parameters Identity, User, AccessRights FullAccess, InheritanceType, AutoMapping. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S24",
+      "title": "Create an incident (ServiceNow IT Service Management, Yokohama)",
+      "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident form fields: Number, Configuration item, Impact, Urgency, Priority, Assignment group, Assigned to, Short description, Description, Work notes."
+    },
+    {
+      "id": "S25",
+      "title": "Journal field type (ServiceNow)",
+      "url": "https://www.servicenow.com/docs/r/VbEA8DxUy61CFZ25mbYrcQ/dIi~hgb0PN42hQbTSn0J4A",
+      "publisher": "ServiceNow",
+      "used_for": "Work notes and Additional comments are journal entries; scripting uses current.work_notes."
+    },
+    {
+      "id": "S26",
+      "title": "Create an incident record (ServiceNow REST API Explorer)",
+      "url": "https://www.servicenow.com/docs/r/api-reference/rest-api-explorer/t_GetStartedCreateInt.html",
+      "publisher": "ServiceNow",
+      "used_for": "Table API endpoint for the incident table and the short_description field name in a sample body."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST SP 800-61 Rev. 3 recommends considering an incident lead for each incident",
+      "source": "S1",
+      "locator": "RS.MA: \"C1: Consider designating an incident lead for each incident.\""
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 2 distinguishes technical lead (quality of technical work) from incident lead (primary POC, accountable, may only coordinate)",
+      "source": "S2",
+      "locator": "2.4.3 Incident Response Personnel"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The IC should clearly establish the command function at the beginning of an incident; transfer includes a briefing and notifying all personnel",
+      "source": "S3",
+      "locator": "Establishment and Transfer of Command"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Unity of command means each individual only reports to one person",
+      "source": "S3",
+      "locator": "Chain of Command and Unity of Command"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Optimal span of control is one supervisor to five subordinates and the 1:5 ratio is a guideline",
+      "source": "S3",
+      "locator": "Manageable Span of Control box"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Management by objectives: specific, measurable objectives and documenting results against them",
+      "source": "S3",
+      "locator": "Management by Objectives"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Functions not delegated default to the next higher supervisory position",
+      "source": "S4",
+      "locator": "Modular Organization"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Google SRE: the incident commander holds the high-level state about the incident; communication lead is the public face of the incident response task force; ops applies operational tools",
+      "source": "S8",
+      "locator": "Recursive Separation of Responsibilities"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Google SRE: the operations team should be the only group modifying the system during an incident; freelancing example",
+      "source": "S8",
+      "locator": "Recursive Separation of Responsibilities; Unmanaged Incident"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "By default, the IC assumes all roles that have not been delegated yet",
+      "source": "S9",
+      "locator": "Main roles in incident response"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "PagerDuty roles: IC, Deputy, Scribe, SME, Customer Liaison, Internal Liaison with their descriptions",
+      "source": "S10",
+      "locator": "Different Roles page"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The Incident Commander is NOT a resolver and should not be investigating logs or checking graphs",
+      "source": "S10",
+      "locator": "\"Delegate all repair actions, the Incident Commander is NOT a resolver.\""
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The IC should not be performing any actions or remediations, checking graphs, or investigating logs",
+      "source": "S11",
+      "locator": "Incident Commander page"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A deputy IC must be able to assume the Incident Commander's role",
+      "source": "S4",
+      "locator": "Deputies"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "NIMS Liaison Officer is the point of contact for organisations not included in command",
+      "source": "S3",
+      "locator": "Liaison Officer"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft roles: Technical Incident Leader, Communications Liaison, Incident Recorder, Forward Planner (24, 48, 72, 96 hours or more), Public Relations",
+      "source": "S14",
+      "locator": "Incident roles and responsibilities playbook row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "NIST Rev. 3 role list: leadership, incident handlers, technology professionals, legal, public affairs, human resources, physical security, asset owners",
+      "source": "S1",
+      "locator": "2.2 Incident Response Roles and Responsibilities"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Handlers should work in teams of at least two: one records, the other performs technical tasks",
+      "source": "S2",
+      "locator": "3.2.5 Incident Documentation"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Separate execution from authority; decision authority and risk-acceptance authority assigned only to people with delegated authority",
+      "source": "S15",
+      "locator": "Establish incident governance; Principles for effective incident operations"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Leadership may have decision-making authority on high-impact actions such as shutting down or rebuilding critical services",
+      "source": "S1",
+      "locator": "2.2 Leadership"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Pre-attack decision question: Who has authority to shut down mission-critical workloads?",
+      "source": "S14",
+      "locator": "Determine pre-attack decisions and decision-makers"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Assign tasks to a specific person, time-box them (come back in 3 minutes), poll for strong objections, IC decisions are final",
+      "source": "S11",
+      "locator": "Incident Commander page"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "RS.AN-06: Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved",
+      "source": "S1",
+      "locator": "RS.AN-06 row"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Every step taken should be documented and timestamped",
+      "source": "S2",
+      "locator": "3.2.5 Incident Documentation"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Operational period is the time scheduled for executing a given set of operation actions, typically 12 to 24 hours; IAP per operational period",
+      "source": "S3",
+      "locator": "Glossary Operational Period; Incident Action Plans"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Planning P: leg performed once, then a cycle repeated each operational period; do not delay planning meetings in anticipation of future information",
+      "source": "S3",
+      "locator": "ICS Tab 8, Planning P"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "SITREP is regular and recurring with confirmed or verified information; status reports carry vital or time-sensitive information outside SITREPs",
+      "source": "S3",
+      "locator": "Incident Reports"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Procedures should state what must be reported to whom and at what times (initial notification, regular status updates); regularly update senior leadership",
+      "source": "S1",
+      "locator": "RS.CO-02 R2; RS.CO-03 R2"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Status tracked per incident: summary, indicators of compromise, status and expected time frame for each assigned action, next steps",
+      "source": "S1",
+      "locator": "RS.MA R3"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Reporting format: what have we done, what are we doing, what do we plan to do next",
+      "source": "S14",
+      "locator": "Incident responders row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Never more than one hour without sending an update for issues affecting customers; always indicate when to expect the next update; still-working update better than silence",
+      "source": "S12",
+      "locator": "Tailor alerts and communications; Part 2"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "PagerDuty: maintain a cadence and provide regular updates; example next update ten minutes out",
+      "source": "S11",
+      "locator": "Incident Commander page"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "War room for central communication and coordination, or a procedure for a temporary one; multiple separate and different communication mechanisms",
+      "source": "S2",
+      "locator": "3.1.1 Preparing to Handle Incidents"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Out-of-band methods such as in person and paper",
+      "source": "S2",
+      "locator": "3.2.7 Incident Notification"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Interested parties need to know where they can interact with the incident commander; live incident document is the IC's most important responsibility",
+      "source": "S8",
+      "locator": "A Recognized Command Post; Live Incident State Document"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1564.008 Email Hiding Rules: adversaries may hide security alerts, C2 communication, or responses",
+      "source": "S21",
+      "locator": "Technique description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Attackers move mail with keywords to a less noticeable folder like RSS and mark as read",
+      "source": "S18",
+      "locator": "How attackers use malicious inbox manipulation rules; Destination folder"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CISA: out-of-band email communication protocol, war room, phone bridge or chat room; notify users via phone rather than email; avoid tipping off, e.g. not submitting malware samples to a public analysis service",
+      "source": "S13",
+      "locator": "Preparation: Communications and Logistics; OPSEC; Appendix checklist 6a, 7b, 7e"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Microsoft: prepare for email and collaboration service impairment and keep phone numbers, topologies and restoration procedures offline",
+      "source": "S14",
+      "locator": "Out-of-band communications row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RecordType 1 is ExchangeAdmin; for Exchange admin activity Operation is the cmdlet name; Parameters holds name and value of each parameter",
+      "source": "S17",
+      "locator": "Common schema; AuditLogRecordType; Exchange Admin schema"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "UserType 0 Regular, 2 Admin; ClientIP is the address of the device used",
+      "source": "S17",
+      "locator": "Enum: User Type; Common schema ClientIP"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SubjectOrBodyContainsWords matches words in subject or body; MoveToFolder moves messages to a folder",
+      "source": "S22",
+      "locator": "Parameters section"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "New-InboxRule and Set-InboxRule are audited mailbox activities",
+      "source": "S16",
+      "locator": "Exchange mailbox activities table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ICS 201 provides the IC with basic information and serves as a permanent record of the initial response; blocks: situation summary, objectives, actions, organisation, resource summary",
+      "source": "S6",
+      "locator": "ICS 201 Purpose and blocks 5, 7, 8, 9, 10"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ICS 214 records notable activities and is a reference for any after-action report; forms go to the Documentation Unit",
+      "source": "S7",
+      "locator": "ICS 214 Purpose and Distribution"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Handover: notify the incoming IC privately first, then announce on the call; reasons include fatigue and complexity change",
+      "source": "S11",
+      "locator": "Handover section"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Outgoing commander does not leave until the new commander firmly acknowledges",
+      "source": "S8",
+      "locator": "Clear, Live Handoff"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "PagerDuty rotated on-call engineers and the IC every four hours during a long incident",
+      "source": "S9",
+      "locator": "Case Study 4"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Tendency to throw all resources in at the beginning; staff for sustainability",
+      "source": "S14",
+      "locator": "Incident response planning row"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Incidents should not be handled on a first-come, first-served basis",
+      "source": "S2",
+      "locator": "3.2.6 Incident Prioritization"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Prioritise based on scope, likely impact, time-critical nature and resource availability; track and validate status of all ongoing incidents",
+      "source": "S1",
+      "locator": "RS.MA-03 R2; RS.MA-04 R1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Incident complex: two or more incidents in the same general area assigned to a single IC, become branches; a potentially large-scale incident should be separate",
+      "source": "S3",
+      "locator": "Incident Complex sections III.B and ICS Tab 7"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Area Command oversees multiple concurrent incidents, activated to address competition for resources, allocates resources, ensures objectives do not conflict",
+      "source": "S3",
+      "locator": "Area Command"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender merges incidents on entities, artifacts, time frames and sequences",
+      "source": "S19",
+      "locator": "Criteria for merging incidents"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Merge moves alerts and tags from source to target, adds a Redirected tag, closes the source; not merged if one is Closed, assigned to two different people, different classifications or entity cap",
+      "source": "S19",
+      "locator": "Details of the merge process; When incidents aren't merged"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Manual merge needs the same or null Assigned to, Classification and Determination; merges recorded in the target activity log",
+      "source": "S20",
+      "locator": "Prerequisites; Notes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Issue tracking system should hold other incidents related to this incident",
+      "source": "S2",
+      "locator": "3.2.5 issue tracking list"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Sustain operations: maintain essential SecOps monitoring and response for threats outside the primary incident",
+      "source": "S15",
+      "locator": "Principles for effective incident operations"
+    },
+    {
+      "where": "room:ircmd-r1",
+      "claim": "Span of control 1:5 optimal, as a guideline; unity of command",
+      "source": "S3",
+      "locator": "Manageable Span of Control; Chain of Command and Unity of Command"
+    },
+    {
+      "where": "room:ircmd-r1",
+      "claim": "IC is not a resolver; holds undelegated roles",
+      "source": "S10",
+      "locator": "IC duties"
+    },
+    {
+      "where": "room:ircmd-r2",
+      "claim": "Email Hiding Rules T1564.008 hides security alerts and replies",
+      "source": "S21",
+      "locator": "Technique description"
+    },
+    {
+      "where": "room:ircmd-r2",
+      "claim": "Exchange admin record RecordType 1, Operation is the cmdlet name, Parameters, ClientIP, UserType 0 and 2",
+      "source": "S17",
+      "locator": "Common and Exchange admin schema"
+    },
+    {
+      "where": "room:ircmd-r2",
+      "claim": "Phone the person rather than email when their system is compromised",
+      "source": "S13",
+      "locator": "OPSEC 7b"
+    },
+    {
+      "where": "room:ircmd-la1",
+      "claim": "ServiceNow incident fields Number, Configuration item, Impact, Urgency, Priority, Assignment group, Assigned to, Short description, Description, Work notes",
+      "source": "S24",
+      "locator": "Create an incident field table"
+    },
+    {
+      "where": "room:ircmd-ac2",
+      "claim": "Add-MailboxPermission assigns FullAccess to a delegate; FullAccess allows opening and reading the mailbox",
+      "source": "S16",
+      "locator": "Added delegate mailbox permissions"
+    },
+    {
+      "where": "room:ircmd-ac2",
+      "claim": "AutoMapping and InheritanceType are Add-MailboxPermission parameters; FullAccess is an AccessRights value",
+      "source": "S23",
+      "locator": "Examples and Parameters"
+    },
+    {
+      "where": "room:ircmd-r3",
+      "claim": "Merge on common entities, artifacts, time frames and sequences",
+      "source": "S19",
+      "locator": "Criteria for merging incidents"
+    },
+    {
+      "where": "room:ircmd-r3",
+      "claim": "Related incidents field in tracking; not first-come first-served",
+      "source": "S2",
+      "locator": "3.2.5; 3.2.6"
+    },
+    {
+      "where": "room:ircmd-r3",
+      "claim": "Incident complex and Area Command; transfer of command includes a briefing and notifying all personnel",
+      "source": "S3",
+      "locator": "Incident Complex; Area Command; Establishment and Transfer of Command"
+    },
+    {
+      "where": "room:ircmd-r3",
+      "claim": "IC rotated every four hours in a long incident",
+      "source": "S9",
+      "locator": "Case Study 4"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S24",
+      "locator": "Number: Unique system-generated incident number"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.priority",
+      "source": "S24",
+      "locator": "Priority is based on impact and urgency"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.impact",
+      "source": "S24",
+      "locator": "Impact"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.urgency",
+      "source": "S24",
+      "locator": "Urgency"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S24",
+      "locator": "Short description: Brief description of the incident"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.description",
+      "source": "S24",
+      "locator": "Description: Detailed explanation on the incident"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.cmdb_ci",
+      "source": "S24",
+      "locator": "Configuration item: Affected CI, if applicable"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S24",
+      "locator": "Assignment group: Group who will work on the incident"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assigned_to",
+      "source": "S24",
+      "locator": "Assigned to: User who works on this incident"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S25",
+      "locator": "Work notes journal entries; current.work_notes in scripting examples"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Id",
+      "source": "S17",
+      "locator": "Common schema: Unique identifier of an audit record"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.CreationTime",
+      "source": "S17",
+      "locator": "Common schema: date and time in UTC"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Operation",
+      "source": "S17",
+      "locator": "Common schema: for Exchange admin activity, the name of the cmdlet"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.RecordType",
+      "source": "S17",
+      "locator": "AuditLogRecordType 1 ExchangeAdmin"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Workload",
+      "source": "S17",
+      "locator": "Common schema: the Office 365 service"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OrganizationId",
+      "source": "S17",
+      "locator": "Common schema: GUID of the tenant"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserType",
+      "source": "S17",
+      "locator": "Enum User Type 0 Regular, 2 Admin"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserKey",
+      "source": "S17",
+      "locator": "Common schema: alternative ID, PUID for Exchange"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserId",
+      "source": "S17",
+      "locator": "Common schema: UPN of the user who performed the action"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ClientIP",
+      "source": "S17",
+      "locator": "Common schema: address of the device used"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ResultStatus",
+      "source": "S17",
+      "locator": "Common schema: for Exchange admin activity True or False"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ExternalAccess",
+      "source": "S17",
+      "locator": "Exchange Admin schema: False means run by someone in your organization"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Parameters",
+      "source": "S17",
+      "locator": "Exchange Admin schema: name and value for all parameters used with the cmdlet"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ObjectId",
+      "source": "S17",
+      "locator": "Common schema: for Exchange admin audit logging, the name of the object modified by the cmdlet"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.Name (New-InboxRule parameter)",
+      "source": "S22",
+      "locator": "### -Name"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.SubjectOrBodyContainsWords (New-InboxRule parameter)",
+      "source": "S22",
+      "locator": "### -SubjectOrBodyContainsWords"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.MoveToFolder (New-InboxRule parameter)",
+      "source": "S22",
+      "locator": "### -MoveToFolder"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.MarkAsRead (New-InboxRule parameter)",
+      "source": "S22",
+      "locator": "### -MarkAsRead"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.StopProcessingRules (New-InboxRule parameter)",
+      "source": "S22",
+      "locator": "### -StopProcessingRules"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.Identity (Add-MailboxPermission parameter)",
+      "source": "S23",
+      "locator": "-Identity parameter / example 2"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.User (Add-MailboxPermission parameter)",
+      "source": "S23",
+      "locator": "-User parameter / example 2"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.AccessRights (Add-MailboxPermission parameter)",
+      "source": "S23",
+      "locator": "-AccessRights parameter / example 2"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.InheritanceType (Add-MailboxPermission parameter)",
+      "source": "S23",
+      "locator": "-InheritanceType parameter / example 2"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "Parameters.AutoMapping (Add-MailboxPermission parameter)",
+      "source": "S23",
+      "locator": "-AutoMapping parameter / example 2"
+    },
+    {
+      "vendor": "Microsoft Defender XDR",
+      "field": "incident field Assigned to",
+      "source": "S20",
+      "locator": "Prerequisites for manual merge"
+    },
+    {
+      "vendor": "Microsoft Defender XDR",
+      "field": "incident field Classification",
+      "source": "S20",
+      "locator": "Prerequisites for manual merge"
+    },
+    {
+      "vendor": "Microsoft Defender XDR",
+      "field": "incident field Determination",
+      "source": "S20",
+      "locator": "Prerequisites for manual merge"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "An IC with nine people asking for work appoints leads"
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "An IC who spends forty minutes writing a query has stopped tracking the other six people, and decisions queue up behind them."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A state-changing trace with no decision is either freelancing by a responder or the attacker, and you cannot tell which until someone owns it."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Every update ends with the time of the next one, and that update goes out on time even when nothing has changed."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "If the answer is yes or unknown, the IC moves coordination to the OOB channel, removes that mailbox from distribution, and reaches the person by phone."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Google's SRE book adds the safety catch: the outgoing commander does not leave until the new one has firmly acknowledged."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Treat that list as a test: two incidents that share an entity or an artifact, or that form one sequence, are probably one incident."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Osei applies the merge test: a shared artifact (the address) and a plausible sequence (web shell, then credentials found on the server, then VPN)."
+    },
+    {
+      "q": "room:ircmd-m1",
+      "taught_in": "room:ircmd-r1",
+      "support": "Technical lead (Laszlo Varga): turns approved decisions into tasks and directs the engineers who carry them out."
+    },
+    {
+      "q": "room:ircmd-q1",
+      "taught_in": "room:ircmd-r1",
+      "support": "An IC with nine people asking her for work appoints leads."
+    },
+    {
+      "q": "room:ircmd-la1#1",
+      "taught_in": "room:ircmd-r1",
+      "support": "A change with no decision is chased on the bridge until someone owns it."
+    },
+    {
+      "q": "room:ircmd-la1#2",
+      "taught_in": "room:ircmd-r1",
+      "support": "Bea decides; the SMEs execute under Laszlo's direction."
+    },
+    {
+      "q": "room:ircmd-la1#3",
+      "taught_in": "room:ircmd-r1",
+      "support": "O2: keep the manufacturing execution system server MES-RDG-01 running; it sits in VLAN 10 and receives production data from the line PCs in VLAN 30."
+    },
+    {
+      "q": "room:ircmd-o1",
+      "taught_in": "room:ircmd-r2",
+      "support": "Duneholm's SITREP always has seven parts, in this order:"
+    },
+    {
+      "q": "room:ircmd-ac1",
+      "taught_in": "room:ircmd-r2",
+      "support": "A rule that moves mail containing security or incident words to RSS Feeds and marks it read, created from an address the owner never uses, hides the incident from the owner while the intruder reads it."
+    },
+    {
+      "q": "room:ircmd-q2",
+      "taught_in": "room:ircmd-r2",
+      "support": "If anyone on the incident's distribution list may have a compromised mailbox, the IC moves coordination to the OOB channel, removes that mailbox from distribution, and reaches the person by phone."
+    },
+    {
+      "q": "room:ircmd-ac2",
+      "taught_in": "room:ircmd-r2",
+      "support": "An admin action on a compromised mailbox that matches a logged decision, its named executor and its time is authorised work: the rule fired correctly, and the verdict is a benign true positive."
+    },
+    {
+      "q": "room:ircmd-q3",
+      "taught_in": "room:ircmd-r3",
+      "support": "When both ICs want the same engineer, Hamid decides who gets him and until when, and the decision goes into both records."
+    },
+    {
+      "q": "room:ircmd-q4",
+      "taught_in": "room:ircmd-r3",
+      "support": "A transfer of command is a live briefing to the incoming IC, an acknowledgement from them, and an announcement to everyone on the bridge."
+    },
+    {
+      "q": "room:ircmd-f1",
+      "taught_in": "room:ircmd-r3",
+      "support": "open decisions, meaning any decision still pending, and who must approve it;"
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1564.008",
+      "name": "Hide Artifacts: Email Hiding Rules",
+      "tactics": [
+        "Stealth"
+      ],
+      "source": "S21"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Format of multi-valued parameter values inside UAL Parameters (the semicolon-separated SubjectOrBodyContainsWords value in the lesson record and room record)",
+      "why": "The schema documents Parameters as name/value pairs but no page read in this run shows how a multi-valued value is serialised",
+      "handled": "kept as illustrative data inside the record; no question depends on the separator"
+    },
+    {
+      "item": "ServiceNow column names cmdb_ci, assignment_group, assigned_to, impact, urgency, priority, number, description",
+      "why": "The ServiceNow docs read in this run give the form labels (Configuration item, Assignment group, Assigned to, and so on) and confirm short_description and work_notes as column names, but not the other column names; the dotted keys follow the platform's log-field registry rendering",
+      "handled": "kept the registry keys; no question asks about a column name"
+    },
+    {
+      "item": "ServiceNow numeric values for priority (1) and incident state",
+      "why": "Priority is documented as based on impact and urgency, without the numeric scale; state numbers were seen only as Resolved 6 and Closed 7",
+      "handled": "state left out of the record; priority 1 kept as data, not taught or asked"
+    },
+    {
+      "item": "UserKey value format (16 hex characters as a PUID)",
+      "why": "The schema says UserKey holds the PUID for Exchange events but does not show the format",
+      "handled": "kept as illustrative data; not taught or asked"
+    },
+    {
+      "item": "Microsoft Defender manual merge limit of five incidents at a time",
+      "why": "Seen only in a search result snippet, not on the page fetched in this run",
+      "handled": "left out"
+    },
+    {
+      "item": "Example cadence (bridge check-in every 30 minutes, SITREP every 2 hours) and the decide/execute split table",
+      "why": "Not prescribed by any source",
+      "handled": "labelled in the lesson as an example to adapt, and in the room as Duneholm's own plan"
+    },
+    {
+      "item": "The merge test as a rule for any SOC",
+      "why": "Defender documents its own correlation criteria (entities, artifacts, time frames, sequences); using them as a general test is the lesson's framing",
+      "handled": "worded as 'treat that list as a test' and attributed to Defender's criteria"
+    },
+    {
+      "item": "Atlassian's one-hour update interval",
+      "why": "Atlassian states it for customer-affecting incidents, not for internal security incidents",
+      "handled": "attributed to Atlassian and described as written for customer-facing outages"
+    },
+    {
+      "item": "fema.gov copy of the NIMS doctrine",
+      "why": "www.fema.gov returned Access Denied to the download",
+      "handled": "used the identical document on the FEMA training site (S3)"
+    },
+    {
+      "item": "Microsoft Learn URLs S14 and S15",
+      "why": "Both redirect to pages under /security/zero-trust/ (security-operations-incident-response-readiness and security-adoption-discipline-security-operations-incidents)",
+      "handled": "recorded the fetched URL; content quoted from the page that loaded"
+    }
+  ]
+}

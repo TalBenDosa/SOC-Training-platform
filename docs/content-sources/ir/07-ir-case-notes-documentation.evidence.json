@@ -1,0 +1,818 @@
+{
+  "topic": "IR Documentation: Case Notes, Action Log and Evidence Register",
+  "slug": "ir-case-notes-documentation",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN-06 and RS.AN-07 wording and notes: recording means, safeguarding records, evidence without formal chain of custody (PDF fetched with curl and searched locally)"
+    },
+    {
+      "id": "S2",
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "Confirming the outcome IDs RS.AN-06, RS.AN-07, RS.AN-08 (PDF fetched with curl and searched locally)"
+    },
+    {
+      "id": "S3",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "3.2.5 Incident Documentation (timestamped steps, logbook rules, facts not opinions, work in pairs, signed and dated), 3.3.2 evidence log fields, safeguarding incident data, clock consistency example (PDF fetched with curl)"
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "Message digest property (single bit change), comparing digests of original and copy, detailed log of collection steps (PDF fetched with curl)"
+    },
+    {
+      "id": "S5",
+      "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
+      "publisher": "IETF",
+      "used_for": "Detailed notes, UTC vs local time, clock drift, who was present, chain of custody items, analysis on a copy, checksums"
+    },
+    {
+      "id": "S6",
+      "title": "RFC 3339, Date and Time on the Internet: Timestamps",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339.txt",
+      "publisher": "IETF",
+      "used_for": "Z suffix meaning UTC offset 00:00, profile of ISO 8601, string sorting property"
+    },
+    {
+      "id": "S7",
+      "title": "ACPO Good Practice Guide for Digital Evidence, Version 5",
+      "url": "https://training-on-eppo.era.int/EPPO/kiosk/pdf/ACPO_Good_Practice_Guide.pdf",
+      "publisher": "Association of Chief Police Officers (UK)",
+      "used_for": "Principle 3 audit trail and independent third party; 6.7 contemporaneous notes disclosed to the defence (PDF fetched with curl)"
+    },
+    {
+      "id": "S8",
+      "title": "Intelligence Community Directive 203, Analytic Standards",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "publisher": "US Office of the Director of National Intelligence",
+      "used_for": "Definitions of assumption and judgment, stating assumptions, likelihood terms and ranges, not combining confidence and likelihood"
+    },
+    {
+      "id": "S9",
+      "title": "machineAction resource type - Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/machineaction",
+      "publisher": "Microsoft Learn",
+      "used_for": "Machine action properties, type values, scope, status values, timestamps"
+    },
+    {
+      "id": "S10",
+      "title": "Isolate machine API - Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/isolate-machine",
+      "publisher": "Microsoft Learn",
+      "used_for": "Comment parameter required, IsolationType Full and Selective, permission Machine.Isolate"
+    },
+    {
+      "id": "S11",
+      "title": "Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Investigation package contents and summary report, collection failure conditions, comments on actions, isolation behaviour and retries, Action center details, Release from isolation"
+    },
+    {
+      "id": "S12",
+      "title": "List machineActions API - Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/get-machineactions-collection",
+      "publisher": "Microsoft Learn",
+      "used_for": "OData filter properties for reconciling actions"
+    },
+    {
+      "id": "S13",
+      "title": "Get-FileHash (Microsoft.PowerShell.Utility)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+      "publisher": "Microsoft Learn",
+      "used_for": "SHA256 default, accepted algorithms, MD5 and SHA1 only for simple change validation, output format"
+    },
+    {
+      "id": "S14",
+      "title": "Audit queries in Azure Monitor log queries",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/query-audit",
+      "publisher": "Microsoft Learn",
+      "used_for": "LAQueryLogs fields, enabling via diagnostic setting, RequestClientApp values, logging limits"
+    },
+    {
+      "id": "S15",
+      "title": "ServiceNow: Create an incident (Yokohama, IT Service Management)",
+      "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
+      "publisher": "ServiceNow",
+      "used_for": "Work notes and Additional comments field descriptions, visibility of additional comments"
+    },
+    {
+      "id": "S16",
+      "title": "ServiceNow: Journal fields",
+      "url": "https://www.servicenow.com/docs/r/platform-administration/c_JournalFields.html",
+      "publisher": "ServiceNow",
+      "used_for": "Journal field types and how entries accumulate"
+    },
+    {
+      "id": "S17",
+      "title": "Create holds in eDiscovery (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+      "publisher": "Microsoft Learn",
+      "used_for": "One-sentence description of what a hold preserves"
+    },
+    {
+      "id": "S18",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Document every step, timeline assists the findings report, date-time group in UTC (PDF fetched with curl and searched locally)"
+    },
+    {
+      "id": "S19",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema - Microsoft Defender XDR",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Column names Timestamp, DeviceName (FQDN), RemoteIP used in the query examples"
+    },
+    {
+      "id": "S20",
+      "title": "DeviceLogonEvents table in the advanced hunting schema - Microsoft Defender XDR",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Column names Timestamp, AccountName used in the query example"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 outcome RS.AN-06 reads: Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved.",
+      "source": "S2",
+      "locator": "RS.AN-06 in the Incident Analysis category list"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 outcome RS.AN-07 reads: Incident data and metadata are collected, and their integrity and provenance are preserved.",
+      "source": "S2",
+      "locator": "RS.AN-07"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-61r3 was published April 2025 and maps these outcomes with notes and recommendations.",
+      "source": "S1",
+      "locator": "cover page 'April 2025'; table rows RS.AN-06, RS.AN-07"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Facts and actions can be recorded by a paper logbook, audio/video recordings, or automatic session monitoring and logging.",
+      "source": "S1",
+      "locator": "RS.AN-06 N1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Safeguard the confidentiality and integrity of incident response records, and ensure only authorized personnel have access.",
+      "source": "S1",
+      "locator": "RS.AN-06 R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Formal chain-of-custody might not be performed for every incident, but collected incident data is still considered evidence.",
+      "source": "S1",
+      "locator": "RS.AN-07 N1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Every step from detection to resolution should be documented and timestamped; handlers should work in teams of at least two, one recording.",
+      "source": "S3",
+      "locator": "3.2.5 Incident Documentation"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ACPO Principle 3: an audit trail of all processes applied to digital evidence should be created and preserved, and an independent third party should achieve the same result.",
+      "source": "S7",
+      "locator": "2.1.3 Principle 3"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RFC 3227 asks to note the difference between the system clock and UTC and indicate for each timestamp whether UTC or local time is used.",
+      "source": "S5",
+      "locator": "Section 2 Guiding Principles"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RFC 3227 asks to record the extent of the system's clock drift and to note who was present and what they did, observed and how they reacted.",
+      "source": "S5",
+      "locator": "3.2 Collection Steps"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RFC 3339 defines a profile of ISO 8601; Z denotes a UTC offset of 00:00; timestamps in the same zone and format sort as strings into time order.",
+      "source": "S6",
+      "locator": "Section 2 definitions, 5.1 Ordering, 5.6"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "NIST prefers consistent timestamps, giving the example of 12:07:01 versus 12:07:01, 12:10:35 and 11:07:06.",
+      "source": "S3",
+      "locator": "3.2.4 Keep All Host Clocks Synchronized"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A logbook should be bound, pages numbered, written in ink, with no pages ripped out.",
+      "source": "S3",
+      "locator": "footnote 37"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Every incident document should be dated and signed by the incident handler.",
+      "source": "S3",
+      "locator": "3.2.5"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A journal field allows and stores input and displays the combined inputs below the input box.",
+      "source": "S16",
+      "locator": "Table 1, journal type"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Handlers should log only facts, not personal opinions or conclusions; subjective material belongs in incident reports.",
+      "source": "S3",
+      "locator": "footnote 36"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Assumptions are suppositions used to frame or support an argument; judgments are conclusions based on information, analysis and assumptions; state assumptions explicitly when they are the linchpin or bridge gaps.",
+      "source": "S8",
+      "locator": "Analytic tradecraft standard (3)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Likelihood terms: unlikely 20-45%, roughly even chance 45-55%, likely 55-80%, very likely 80-95%; do not combine a confidence level and a degree of likelihood in the same sentence.",
+      "source": "S8",
+      "locator": "Standard (2)(a) table and (2)(b)"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Machine action type values include RunAntiVirusScan, Offboard, LiveResponse, CollectInvestigationPackage, Isolate, Unisolate, StopAndQuarantineFile, RestrictCodeExecution, UnrestrictCodeExecution.",
+      "source": "S9",
+      "locator": "Properties table, type"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "scope is Full or Selective for isolation; requestor is the identity of the person that executed the action; requestorComment is the comment written when issuing it.",
+      "source": "S9",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "status values are Pending, InProgress, Succeeded, Failed, TimeOut and Cancelled.",
+      "source": "S9",
+      "locator": "Properties table, status"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "creationDateTimeUtc is when the action was created; lastUpdateDateTimeUtc is the last time the status was updated.",
+      "source": "S9",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "If a device is offline when isolation is submitted, Defender retries enforcing isolation for up to three days.",
+      "source": "S11",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Isolation disconnects the device while retaining connectivity to the Defender for Endpoint service; selective isolation can enable Outlook and Microsoft Teams connectivity.",
+      "source": "S11",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The isolate API Comment parameter is required; IsolationType allowed values are Full, Selective or UnManagedDevice.",
+      "source": "S10",
+      "locator": "Request body"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The portal asks the analyst to type a comment and confirm when isolating.",
+      "source": "S11",
+      "locator": "'type a comment and select Confirm'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The Action center shows submission date/time, submitting user, and if the action succeeded or failed.",
+      "source": "S11",
+      "locator": "Check activity details and status"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "List machineActions supports $filter on id, status, machineId, type, requestor and creationDateTimeUtc.",
+      "source": "S12",
+      "locator": "API description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Releasing a device uses the Release from isolation button.",
+      "source": "S11",
+      "locator": "'The button on the device page changes to say Release from isolation'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "A detailed evidence log should hold identifying information, name/title/phone of each handler, time and date including time zone of each handling, and storage locations.",
+      "source": "S3",
+      "locator": "3.3.2 Evidence Gathering and Handling"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Chain of custody must document who had custody during what period and when and how each transfer occurred.",
+      "source": "S5",
+      "locator": "4.1 Chain of Custody"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Changing a single bit causes a completely different message digest; compare digests of original and copy.",
+      "source": "S4",
+      "locator": "Section 4 data integrity, message digest paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Get-FileHash uses SHA256 by default; MD5 and SHA1 should only be used for simple change validation.",
+      "source": "S13",
+      "locator": "Description and -Algorithm parameter"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Forensic analysis should be done on a copy because analysis will almost certainly alter file access times.",
+      "source": "S5",
+      "locator": "Section 2 last bullet"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "The Windows investigation package contains folders such as Processes, Scheduled tasks, Services, Security event log and Network connections, plus CollectionSummaryReport.xls listing data points, command used, execution status and error code.",
+      "source": "S11",
+      "locator": "Investigation package contents for Windows devices"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Package collection might fail if the device has a low battery level or is on a metered connection.",
+      "source": "S11",
+      "locator": "Collect investigation package note"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Query auditing is enabled with a diagnostic setting on the Log Analytics workspace and records go to the LAQueryLogs table.",
+      "source": "S14",
+      "locator": "Configure query auditing; Audit data"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "LAQueryLogs fields include TimeGenerated (UTC time submitted), AADEmail, RequestClientApp, QueryText, QueryTimeRangeStart, QueryTimeRangeEnd, RequestContext, ResponseRowCount.",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "QueryTimeRangeStart/End might not be populated when the time range is set inside the query.",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Only queries in a user context are logged; scheduled alert queries are not; multi-workspace queries are captured only in workspaces the user can access.",
+      "source": "S14",
+      "locator": "Query audit logging considerations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "RequestClientApp ASI_Portal is Microsoft Sentinel; M365D_AdvancedHunting is advanced hunting in Microsoft Defender.",
+      "source": "S14",
+      "locator": "Request Client App table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "DeviceNetworkEvents has columns Timestamp, DeviceName (FQDN) and RemoteIP.",
+      "source": "S19",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Work notes: information about how to resolve the incident, or steps taken to resolve it. All users who can view incidents see additional comments.",
+      "source": "S15",
+      "locator": "Create an incident field descriptions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Incident data often contains sensitive information; incident communications and documents should be encrypted or otherwise protected.",
+      "source": "S3",
+      "locator": "3.2.5 final paragraph"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "An eDiscovery hold preserves content until the location is removed from the hold or the hold is deleted or released.",
+      "source": "S17",
+      "locator": "Opening paragraph"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Full records of all actions must be disclosed to the defence who may cause a further examination.",
+      "source": "S7",
+      "locator": "6.7.1 Contemporaneous notes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Thoroughly document every step; the timeline will assist in creating the findings report.",
+      "source": "S18",
+      "locator": "Correlate Events and Document Timeline"
+    },
+    {
+      "where": "room:irdoc-r1",
+      "claim": "Each timestamp should state whether it is UTC or local time.",
+      "source": "S5",
+      "locator": "Section 2 Guiding Principles"
+    },
+    {
+      "where": "room:irdoc-r1",
+      "claim": "Assumptions defined as suppositions used to frame or support an argument.",
+      "source": "S8",
+      "locator": "Standard (3)"
+    },
+    {
+      "where": "room:irdoc-r2",
+      "claim": "Machine action fields, status values, scope values, creation and last update times as described in the reading.",
+      "source": "S9",
+      "locator": "Properties table"
+    },
+    {
+      "where": "room:irdoc-r2",
+      "claim": "Selective isolation can keep Outlook and Teams connected; full isolation keeps the Defender service connection.",
+      "source": "S11",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "room:irdoc-r2",
+      "claim": "Defender asks for a comment on each action (required in the API).",
+      "source": "S10",
+      "locator": "Request body, Comment Required"
+    },
+    {
+      "where": "room:irdoc-r2",
+      "claim": "A single bit change gives a completely different digest; Get-FileHash defaults to SHA256.",
+      "source": "S4",
+      "locator": "message digest paragraph; also S13"
+    },
+    {
+      "where": "room:irdoc-r2",
+      "claim": "Investigation package folders and summary report.",
+      "source": "S11",
+      "locator": "Investigation package contents"
+    },
+    {
+      "where": "room:irdoc-r3",
+      "claim": "LAQueryLogs fields and limits: scheduled alert queries not logged, range fields may be empty when set in the query.",
+      "source": "S14",
+      "locator": "Audit data; considerations"
+    },
+    {
+      "where": "room:irdoc-r3",
+      "claim": "All users who can view incidents see additional comments.",
+      "source": "S15",
+      "locator": "Additional comments description"
+    },
+    {
+      "where": "room:irdoc-ac1",
+      "claim": "CollectInvestigationPackage is a machine action type; requestor and requestorComment record who ran it and the comment.",
+      "source": "S9",
+      "locator": "Properties table"
+    },
+    {
+      "where": "room:irdoc-ac2",
+      "claim": "Unisolate is the machine action type for releasing a device from isolation.",
+      "source": "S9",
+      "locator": "type values"
+    },
+    {
+      "where": "room:irdoc-q3",
+      "claim": "DeviceNetworkEvents columns Timestamp and DeviceName (FQDN).",
+      "source": "S19",
+      "locator": "Column table"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.id",
+      "source": "S9",
+      "locator": "machineAction property id; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.type",
+      "source": "S9",
+      "locator": "machineAction property type; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.scope",
+      "source": "S9",
+      "locator": "machineAction property scope; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestor",
+      "source": "S9",
+      "locator": "machineAction property requestor; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestorComment",
+      "source": "S9",
+      "locator": "machineAction property requestorComment; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.status",
+      "source": "S9",
+      "locator": "machineAction property status; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.machineId",
+      "source": "S9",
+      "locator": "machineAction property machineId; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.computerDnsName",
+      "source": "S9",
+      "locator": "machineAction property computerDnsName; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.creationDateTimeUtc",
+      "source": "S9",
+      "locator": "machineAction property creationDateTimeUtc; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.lastUpdateDateTimeUtc",
+      "source": "S9",
+      "locator": "machineAction property lastUpdateDateTimeUtc; mde. prefix is the registry's SIEM-ingested view of MDE records"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Comment (isolate API request body)",
+      "source": "S10",
+      "locator": "Request body table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "IsolationType (isolate API request body)",
+      "source": "S10",
+      "locator": "Request body table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "CollectionSummaryReport.xls (investigation package)",
+      "source": "S11",
+      "locator": "Investigation package contents"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceNetworkEvents.Timestamp",
+      "source": "S19",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceNetworkEvents.DeviceName",
+      "source": "S19",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceNetworkEvents.RemoteIP",
+      "source": "S19",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceLogonEvents.AccountName",
+      "source": "S20",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.TimeGenerated",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.AADEmail",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.RequestClientApp",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.QueryText",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.QueryTimeRangeStart",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.QueryTimeRangeEnd",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.RequestContext",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "Azure Monitor Log Analytics",
+      "field": "LAQueryLogs.ResponseRowCount",
+      "source": "S14",
+      "locator": "Audit data table"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "Work notes (work_notes)",
+      "source": "S15",
+      "locator": "Create an incident field list"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "Additional comments",
+      "source": "S15",
+      "locator": "Create an incident field list"
+    },
+    {
+      "vendor": "PowerShell",
+      "field": "Get-FileHash output Algorithm, Hash, Path",
+      "source": "S13",
+      "locator": "Example 1 output"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A decision says what will be done; the action log proves it was done."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Correct it with a new entry that names the old one and says what was wrong."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Watch also for silent assumptions: \"the file server is fine\" usually means \"nobody has looked at the file server yet.\""
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "An action is not done when you click; it is done when the status says `Succeeded`."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "NIST SP 800-86 explains why it proves integrity: changing a single bit in the data \"will cause a completely different message digest to be generated.\""
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "The same text run a week later covers a different week and returns different rows."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Additional comments are different: \"All users who can view incidents see additional comments.\""
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "An action found in a tool with no row is a finding, not a paperwork slip."
+    },
+    {
+      "q": "room:irdoc-m1",
+      "taught_in": "room:irdoc-r1",
+      "support": "A judgment written as a fact, with no basis, is the most common error in notes."
+    },
+    {
+      "q": "room:irdoc-q1",
+      "taught_in": "room:irdoc-r1",
+      "support": "In November, London time equals UTC and Chicago runs six hours behind UTC."
+    },
+    {
+      "q": "room:irdoc-q2",
+      "taught_in": "room:irdoc-r1",
+      "support": "Split a line that mixes a reported statement with a conclusion into separate entries."
+    },
+    {
+      "q": "room:irdoc-la1#1",
+      "taught_in": "room:irdoc-r2",
+      "support": "So \"isolated, Full\" and \"isolated, Selective\" are different facts."
+    },
+    {
+      "q": "room:irdoc-la1#2",
+      "taught_in": "room:irdoc-r2",
+      "support": "An action is done when its status reads Succeeded, and it took effect at the last update of that status, not at creation."
+    },
+    {
+      "q": "room:irdoc-la1#3",
+      "taught_in": "room:irdoc-r2",
+      "support": "Selective isolation can leave chosen applications connected; Microsoft names Outlook and Teams as options."
+    },
+    {
+      "q": "room:irdoc-ac1",
+      "taught_in": "room:irdoc-r2",
+      "support": "It exists so that actions by partners or IT staff are seen and matched to the action log."
+    },
+    {
+      "q": "room:irdoc-o1",
+      "taught_in": "room:irdoc-r2",
+      "support": "Move the original to the read-only evidence store and recompute the hash there."
+    },
+    {
+      "q": "room:irdoc-q3",
+      "taught_in": "room:irdoc-r3",
+      "support": "The same text run two weeks later searches a different window and returns different rows."
+    },
+    {
+      "q": "room:irdoc-q4",
+      "taught_in": "room:irdoc-r3",
+      "support": "When the team departs from a step, it writes a deviation entry at the time:"
+    },
+    {
+      "q": "room:irdoc-ac2",
+      "taught_in": "room:irdoc-r2",
+      "support": "Marlowe's rule: the comment carries the incident number and the action log ID, for example INC0049182 A-03, so each record points at the other."
+    },
+    {
+      "q": "room:irdoc-q5",
+      "taught_in": "room:irdoc-r3",
+      "support": "On INC0049182 the caller is Lena Vos herself, so anything about her actions goes in Work notes."
+    },
+    {
+      "q": "room:irdoc-f1",
+      "taught_in": "room:irdoc-r3",
+      "support": "A mismatch is recorded as a fact, the item is not relied on until it is explained, and its custody rows are traced to find where the content changed."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Name of the last-update property of a machine action",
+      "why": "The machineAction resource page lists lastUpdateDateTimeUtc, while the List machineActions example response shows lastUpdateTimeUtc.",
+      "handled": "used the resource definition name lastUpdateDateTimeUtc in the lesson and the raw blocks"
+    },
+    {
+      "item": "Status shown while Defender retries isolation on an offline device",
+      "why": "The response actions page says isolation is retried for up to three days, but does not say which status value the action shows meanwhile.",
+      "handled": "softened to 'not yet Succeeded'; Pending is not claimed for that state"
+    },
+    {
+      "item": "Automatic lifting of device isolation after seven days",
+      "why": "A bullet on the response actions page says device isolation is automatically lifted after seven days, but it sits among platform-specific bullets and its scope is unclear.",
+      "handled": "left out"
+    },
+    {
+      "item": "Who can see ServiceNow work notes",
+      "why": "The official create-an-incident page states that all users who can view incidents see additional comments but does not state who can see work notes; community posts are not official.",
+      "handled": "only the additional comments statement is used; no claim about work note visibility"
+    },
+    {
+      "item": "Whether an investigation package can be collected while a device is isolated",
+      "why": "Not stated on the pages read.",
+      "handled": "left out; the deviation examples do not depend on it"
+    },
+    {
+      "item": "ServiceNow audit history (sys_audit) behaviour for journal entries",
+      "why": "The docs page fetched for sys_audit returned a navigation index, not the content.",
+      "handled": "left out"
+    },
+    {
+      "item": "Sentinel copies of Defender tables and the Timestamp column",
+      "why": "Column names were confirmed in the Defender advanced hunting schema pages, not in a Sentinel table reference.",
+      "handled": "queries use the advanced hunting column names as documented"
+    }
+  ]
+}

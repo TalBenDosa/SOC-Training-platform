@@ -1,0 +1,850 @@
+{
+  "topic": "IR plan, team and RACI (Preparation I)",
+  "slug": "ir-plan-team-raci",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile (full PDF, downloaded with curl and read via pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "April 2025 date; section 2.2 roles and responsibilities (leadership, handlers on staff / on contract / available when needed, federation of teams, legal, public affairs, HR, physical security, asset owners, third parties and contracts); section 2.3 policy elements, procedures, playbooks; Table rows GV.RR, ID.IM-04 R1-R4, RS.MA-01 R2, RS.CO-02 R2, RS.CO-03 R3"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (full PDF, downloaded with curl and read via pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "August 2012 date; 2.3.1 policy elements; 2.3.2 plan elements and annual review; 2.3.3 SOPs; 2.4.1 team models and staffing models; 2.4.2 selection factors and outsourcing issues; 2.4.3 team manager, deputy, technical lead, incident lead; 3.1.1 communications and facilities list"
+    },
+    {
+      "id": "S3",
+      "title": "NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29 (PDF, read via pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "Exact text of GV.RR-02, GV.SC-08, ID.IM-04, RS.MA-01, RS.CO-02, RS.CO-03"
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-53 Rev. 5 control catalogue, OSCAL JSON (downloaded with curl, controls IR-1, IR-7, IR-8, IR-8(1) extracted locally)",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "publisher": "NIST",
+      "used_for": "IR-8 statement items a.1 to a.10, b to e; IR-8(1) breach items"
+    },
+    {
+      "id": "S5",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (PDF, November 2021, read via pdftotext)",
+      "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Preparation activities; out-of-band coordination; OPSEC (phone rather than email, sensors out-of-band, avoid tipping off); Appendix C checklist (out-of-band email protocol, war room, phone bridge or chat room)"
+    },
+    {
+      "id": "S6",
+      "title": "CISA, Incident Response Plan (IRP) Basics (PDF)",
+      "url": "https://us-cert.gov/sites/default/files/publications/Incident-Response-Plan-Basics_508c.pdf",
+      "publisher": "CISA",
+      "used_for": "Definition of an IRP approved by senior leadership; print plan and contacts; review quarterly; living documents; select an outside technical firm; Incident Manager (no technical duties), Tech Manager, Communications Manager"
+    },
+    {
+      "id": "S7",
+      "title": "NCSC, Incident management: Creating an incident response team",
+      "url": "https://www.ncsc.gov.uk/collection/incident-management/creating-incident-response-team",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Role categories; deputies including for suppliers dependent on one person; more than one in-house person per key role; coordinator need not be a cyber expert; in-house must decide on supplier advice"
+    },
+    {
+      "id": "S8",
+      "title": "NCSC, Incident management: Developing your IR plan",
+      "url": "https://www.ncsc.gov.uk/collection/incident-management/cyber-incident-response-processes/developing-your-plan",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Basic plan contents: key contacts list, at least 2 contact methods and 2 or more people, escalation criteria, flowchart, always-available conference number, legal and regulatory guidance; links to BC, DR and comms plans"
+    },
+    {
+      "id": "S9",
+      "title": "Microsoft Learn, Prepare for incident response (Security Adoption Framework readiness checklist)",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-planning",
+      "publisher": "Microsoft",
+      "used_for": "Pre-attack decisions and decision-makers list; incident roles (Technical Incident Leader, Communications Liaison, Incident Recorder, Forward Planner 24/48/72/96 hours, Public Relations); out-of-band communications scenarios"
+    },
+    {
+      "id": "S10",
+      "title": "Responsibility assignment matrix",
+      "url": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+      "publisher": "Wikipedia",
+      "used_for": "RACI definitions; one accountable per task (per some theories of project management); at least one responsible; consulted two-way, informed one-way; variants RASCI, DACI"
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Learn, Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft",
+      "used_for": "Isolation: Active remediation actions role, device group access, keeps Defender service connectivity, lifted after seven days, retries up to three days when offline, Hyper-V host isolation blocks child VMs"
+    },
+    {
+      "id": "S12",
+      "title": "Microsoft Learn, What is Privileged Identity Management?",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure",
+      "publisher": "Microsoft",
+      "used_for": "Eligible vs active; activation with MFA, justification, approval; only Privileged Role Administrator or Global Administrator manage assignments for other administrators"
+    },
+    {
+      "id": "S13",
+      "title": "Microsoft Learn, Microsoft Entra built-in roles (permissions reference, downloaded with curl and searched locally)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference",
+      "publisher": "Microsoft",
+      "used_for": "Security Operator description: manage alerts, identity containment actions during security incidents; privileged role"
+    },
+    {
+      "id": "S14",
+      "title": "Microsoft Learn, Microsoft Entra audit log categories and activities (downloaded with curl and searched locally)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft",
+      "used_for": "'Add member to role' under Core Directory, category RoleManagement; PIM activity names such as 'Add member to role completed (PIM activation)'"
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Graph, directoryAudit resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "Property names and meanings: activityDateTime (UTC), activityDisplayName, additionalDetails, category, correlationId, id, initiatedBy, loggedByService, operationType (Add, Assign, Update, Unassign, Delete), result, resultReason, targetResources"
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Graph, List directoryAudits (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/directoryaudit-list?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "GET /auditLogs/directoryAudits, $filter support, least privileged permission AuditLog.Read.All, example record with two targets (Group and User)"
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Graph, targetResource resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/targetresource?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "targetResource properties id, displayName, type, userPrincipalName, groupType, modifiedProperties"
+    },
+    {
+      "id": "S18",
+      "title": "Microsoft Learn, Manage emergency access admin accounts (Microsoft Entra ID)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "publisher": "Microsoft",
+      "used_for": "Two or more cloud-only onmicrosoft.com accounts, passkey (FIDO2) or certificate-based authentication different from normal admins, excluded from blocking Conditional Access, monitored, validated at least every 90 days and after IT staff changes"
+    },
+    {
+      "id": "S19",
+      "title": "Microsoft Graph, userIdentity resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/useridentity?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "initiatedBy.user properties displayName, id, ipAddress (audit log only), userPrincipalName"
+    },
+    {
+      "id": "S20",
+      "title": "Microsoft Graph, modifiedProperty resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/modifiedproperty?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "modifiedProperties entries: displayName, oldValue, newValue"
+    },
+    {
+      "id": "S21",
+      "title": "Microsoft Learn, Learn about the monitoring and health activity log schemas (Microsoft Entra ID)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-activity-log-schemas",
+      "publisher": "Microsoft",
+      "used_for": "Audit log targetResources possible values include Role and User; date and time in UTC; ipAddress in initiatedBy"
+    },
+    {
+      "id": "S22",
+      "title": "ServiceNow, Table API reference (Zurich), GET /now/table/{tableName}/{sys_id} incident example",
+      "url": "https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident column names (number, short_description, category, impact, urgency, priority, cmdb_ci, assignment_group, assigned_to, opened_by, opened_at, sys_updated_on, work_notes), value formats (numeric strings, YYYY-MM-DD HH:MM:SS), sysparm_display_value and UTC vs user time zone"
+    },
+    {
+      "id": "S23",
+      "title": "ServiceNow, Define priority lookup rules (Zurich)",
+      "url": "https://www.servicenow.com/docs/r/zurich/it-service-management/incident-management/def-prio-lookup-rules.html",
+      "publisher": "ServiceNow",
+      "used_for": "Sample lookup: impact 2 - Medium with urgency 1 - High gives priority 2 - High; Priority read-only, set from Impact and Urgency"
+    },
+    {
+      "id": "S24",
+      "title": "ServiceNow, Create an incident (Yokohama)",
+      "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
+      "publisher": "ServiceNow",
+      "used_for": "Field meanings: assignment group (the group that works the incident), assigned to (the individual), configuration item, work notes (steps taken), impact, urgency, priority"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST SP 800-61 Revision 3 was published in April 2025",
+      "source": "S1",
+      "locator": "page header: 'NIST SP 800-61r3 April 2025'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 policy elements: management commitment, purpose and objectives, scope, definitions, roles/responsibilities/authorities incl. which roles may confiscate, disconnect, or shut down technology assets, prioritisation and severity guidelines, performance measures",
+      "source": "S1",
+      "locator": "2.3 Incident Response Policies, Processes, and Procedures"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 2 was published in August 2012 and describes the plan as the roadmap for implementing the incident response capability with listed elements",
+      "source": "S2",
+      "locator": "2.3.2 Plan Elements; Publication Date(s) August 2012"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "An IRP is a written document formally approved by senior leadership that clarifies roles and responsibilities and includes a list of key people",
+      "source": "S6",
+      "locator": "OVERVIEW"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SOPs are a delineation of the specific technical processes, techniques, checklists, and forms used by the team",
+      "source": "S2",
+      "locator": "2.3.3 Procedure Elements"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 recommends procedures for the most common incident types and for urgently needed processes such as redeploying the primary authentication platform; playbooks provide actionable steps and CISA playbooks are examples",
+      "source": "S1",
+      "locator": "2.3, paragraphs on procedures and playbooks"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "IR-8 a.1 to a.10, b to e as listed in the lesson",
+      "source": "S4",
+      "locator": "ir-8 statement parts a-e"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "IR-8(1) requires for PII breaches a notice-determination process, harm assessment and applicable privacy requirements",
+      "source": "S4",
+      "locator": "ir-8.1 statement (a)-(c)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "NCSC basic plan contents: key contacts (IR team or provider, IT, senior management, legal, PR, HR, insurers), at least 2 contact methods and 2 or more people, escalation criteria, flowchart, always-available conference number, legal and regulatory guidance",
+      "source": "S8",
+      "locator": "Basic plan contents"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 3 recommends synchronising business continuity plans with incident response plans",
+      "source": "S1",
+      "locator": "ID.IM-04 R1"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 2: review the plan at least annually",
+      "source": "S2",
+      "locator": "2.3.2 'review it at least annually'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA IRP Basics: review the plan quarterly; best IRPs are living documents",
+      "source": "S6",
+      "locator": "BEFORE A CYBERSECURITY INCIDENT: 'Review this plan quarterly'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CSF 2.0 ID.IM-04 text",
+      "source": "S3",
+      "locator": "ID.IM-04"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Central, distributed and coordinating team models with their fit; coordinating = 'a CSIRT for CSIRTs'",
+      "source": "S2",
+      "locator": "2.4.1 Team Models"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Staffing models employees, partially outsourced (most prevalent: 24/7 monitoring to an MSSP that reports incidents to the internal team), fully outsourced (onsite contractor, supervised by employees)",
+      "source": "S2",
+      "locator": "2.4.1 staffing models"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 3: handlers on staff, on contract, available when needed; multiple teams as a single coordinated entity (federation)",
+      "source": "S1",
+      "locator": "2.2 Incident handlers"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Selection factors 24/7, full-time vs part-time (volunteer fire department, help desk first POC), morale, cost, expertise; outsourcing issues list",
+      "source": "S2",
+      "locator": "2.4.2 Team Model Selection"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Rev. 2: single employee with alternates in charge; team manager and deputies; technical lead vs incident lead definitions",
+      "source": "S2",
+      "locator": "2.4.3 Incident Response Personnel"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Rev. 3 role list incl. leadership authority over shutting down or rebuilding critical services",
+      "source": "S1",
+      "locator": "2.2 Incident Response Roles and Responsibilities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA IRP Basics: Incident Manager does not perform any technical duties; Tech Manager; Communications Manager",
+      "source": "S6",
+      "locator": "DURING A CYBERSECURITY INCIDENT"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Microsoft roles: Technical Incident Leader, Communications Liaison, Incident Recorder, Forward Planner (24, 48, 72, 96 hours or more), Public Relations",
+      "source": "S9",
+      "locator": "Incident roles and responsibilities playbook row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "NCSC: deputies for critical people and suppliers; more than one in-house person able to perform each key role",
+      "source": "S7",
+      "locator": "Deputies and backups"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RACI definitions; at least one responsible; one accountable per task per some theories of project management; consulted two-way, informed one-way; RASCI and DACI variants",
+      "source": "S10",
+      "locator": "RACI model; Alternatives"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Rev. 3: provider responsibilities incl. authority to act on behalf of the organisation defined in a contract",
+      "source": "S1",
+      "locator": "2.2 third parties paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Rev. 3: notify HR when malicious insider activity has occurred",
+      "source": "S1",
+      "locator": "RS.CO-03 R3"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Rev. 2: organisations are often unwilling to give an outsourcer authority for operational decisions; document decision points; outsourcer recommends, internal team decides",
+      "source": "S2",
+      "locator": "2.4.2 Division of Responsibilities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Microsoft pre-attack decisions list incl. authority to shut down mission-critical workloads, law enforcement, responders, regulators, board, ransom",
+      "source": "S9",
+      "locator": "Determine pre-attack decisions and decision-makers"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Defender for Endpoint isolation requires at least the Active remediation actions role and device-group access; keeps Defender service connectivity; lifted after seven days; Hyper-V host isolation blocks traffic to all child VMs",
+      "source": "S11",
+      "locator": "Isolate devices from the network, important points"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "PIM eligible vs active, activation with MFA/justification/approval; only PRA or GA manage assignments for other administrators",
+      "source": "S12",
+      "locator": "Terminology; Who can do what?"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Security Operator can manage alerts and perform identity containment actions during security incidents",
+      "source": "S13",
+      "locator": "Security Operator entry"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "'Add member to role' is a Core Directory RoleManagement activity; PIM logs 'Add member to role completed (PIM activation)'",
+      "source": "S14",
+      "locator": "Core Directory table; Privileged Identity Management table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "GET /auditLogs/directoryAudits with $filter, least privileged permission AuditLog.Read.All",
+      "source": "S16",
+      "locator": "HTTP request; Permissions; Optional query parameters"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 2 communications facilities list (contacts with backup, verification instructions, on-call, anonymous reporting, issue tracking, smartphones, encryption, war room, secure storage, multiple separate mechanisms)",
+      "source": "S2",
+      "locator": "3.1.1 Incident Handler Communications and Facilities"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA: out-of-band email protocol, war room, phone bridge or chat room; notify users by phone rather than email; manage sensors out-of-band",
+      "source": "S5",
+      "locator": "Appendix C items 6a, 7a, 7b; OPSEC"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA IRP Basics: print the plan and contact list because email, chat and document storage may be down",
+      "source": "S6",
+      "locator": "BEFORE A CYBERSECURITY INCIDENT"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Microsoft out-of-band scenarios: email and collaboration impairment, ransom of documentation repositories, unavailability of personnel phone numbers",
+      "source": "S9",
+      "locator": "Out-of-band communications row"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 3: procedures on what must be reported to whom and at what times (initial notification, regular status updates)",
+      "source": "S1",
+      "locator": "RS.CO-02 R2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Emergency access accounts: two or more, cloud-only onmicrosoft.com, passkey or CBA different from normal admins, excluded from blocking CA, monitored, validated at least every 90 days and after IT staff change",
+      "source": "S18",
+      "locator": "Security guardrails summary; Validate accounts regularly"
+    },
+    {
+      "where": "room:irraci-r1",
+      "claim": "NIST policy elements include the authority to confiscate, disconnect, or shut down technology assets",
+      "source": "S1",
+      "locator": "2.3"
+    },
+    {
+      "where": "room:irraci-r1",
+      "claim": "Central model effective for small organisations; partially outsourced most common arrangement (MSSP 24/7 monitoring reporting to the internal team)",
+      "source": "S2",
+      "locator": "2.4.1"
+    },
+    {
+      "where": "room:irraci-r1",
+      "claim": "Outsourcing issues: division of responsibilities; organisation-specific knowledge (give provider critical resources lists)",
+      "source": "S2",
+      "locator": "2.4.2"
+    },
+    {
+      "where": "room:irraci-r1",
+      "claim": "IR-8 c and d: update for organisational changes or problems; communicate changes",
+      "source": "S4",
+      "locator": "ir-8 c, d"
+    },
+    {
+      "where": "room:irraci-r1",
+      "claim": "CISA suggests quarterly review",
+      "source": "S6",
+      "locator": "Review this plan quarterly"
+    },
+    {
+      "where": "room:irraci-r2",
+      "claim": "RACI letter definitions and the one-A / at-least-one-R rules",
+      "source": "S10",
+      "locator": "RACI model"
+    },
+    {
+      "where": "room:irraci-r2",
+      "claim": "Isolating a server running Hyper-V blocks network traffic to all its child VMs",
+      "source": "S11",
+      "locator": "Isolate devices, important points"
+    },
+    {
+      "where": "room:irraci-r2",
+      "claim": "ServiceNow column names and meanings; date-times YYYY-MM-DD HH:MM:SS; actual values UTC (display values in user time zone)",
+      "source": "S22",
+      "locator": "incident GET example; sysparm_display_value"
+    },
+    {
+      "where": "room:irraci-r2",
+      "claim": "Impact 2 - Medium with urgency 1 - High gives priority 2 - High (sample lookup)",
+      "source": "S23",
+      "locator": "priority lookup table"
+    },
+    {
+      "where": "room:irraci-r2",
+      "claim": "Assignment group is the group working the incident; assigned to the individual; work notes hold steps taken",
+      "source": "S24",
+      "locator": "field table"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "Defender isolation role, device group, keeps service connection, retries up to three days offline, lifted after seven days",
+      "source": "S11",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "Security Operator role description",
+      "source": "S13",
+      "locator": "Security Operator"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "Only PRA or GA manage Entra role assignments for other administrators in PIM",
+      "source": "S12",
+      "locator": "Who can do what?"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "Add member to role: Core Directory, RoleManagement; operationType Assign is a documented value",
+      "source": "S14",
+      "locator": "Core Directory table"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "initiatedBy.user carries userPrincipalName and ipAddress; targetResources types include Role and User; activityDateTime is UTC",
+      "source": "S21",
+      "locator": "Audit logs key fields; Date and time in UTC"
+    },
+    {
+      "where": "room:irraci-r3",
+      "claim": "NCSC: at least 2 contact methods and 2 or more people per contact",
+      "source": "S8",
+      "locator": "Key contacts"
+    },
+    {
+      "where": "room:irraci-ac2",
+      "claim": "The audit record's activityDateTime is UTC, initiatedBy names the user who acted, targetResources names what changed, operationType values include Assign",
+      "source": "S15",
+      "locator": "directoryAudit properties table"
+    },
+    {
+      "where": "room:irraci-la1",
+      "claim": "impact 2, urgency 1 and priority 2 are consistent with the sample priority lookup",
+      "source": "S23",
+      "locator": "row '2 - Medium | 1 - High | 2 - High'"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.number",
+      "source": "S22",
+      "locator": "incident GET example field 'number' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.short_description",
+      "source": "S22",
+      "locator": "incident GET example field 'short_description' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.category",
+      "source": "S22",
+      "locator": "incident GET example field 'category' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.impact",
+      "source": "S22",
+      "locator": "incident GET example field 'impact' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.urgency",
+      "source": "S22",
+      "locator": "incident GET example field 'urgency' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.priority",
+      "source": "S22",
+      "locator": "incident GET example field 'priority' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.cmdb_ci",
+      "source": "S22",
+      "locator": "incident GET example field 'cmdb_ci' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assignment_group",
+      "source": "S22",
+      "locator": "incident GET example field 'assignment_group' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assigned_to",
+      "source": "S22",
+      "locator": "incident GET example field 'assigned_to' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.opened_by",
+      "source": "S22",
+      "locator": "incident GET example field 'opened_by' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.opened_at",
+      "source": "S22",
+      "locator": "incident GET example field 'opened_at' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.sys_updated_on",
+      "source": "S22",
+      "locator": "incident GET example field 'sys_updated_on' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_notes",
+      "source": "S22",
+      "locator": "incident GET example field 'work_notes' (registry key prefix servicenow.)"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "id",
+      "source": "S15",
+      "locator": "directoryAudit property 'id'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "category",
+      "source": "S15",
+      "locator": "directoryAudit property 'category'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "correlationId",
+      "source": "S15",
+      "locator": "directoryAudit property 'correlationId'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "result",
+      "source": "S15",
+      "locator": "directoryAudit property 'result'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "activityDisplayName",
+      "source": "S15",
+      "locator": "directoryAudit property 'activityDisplayName'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "activityDateTime",
+      "source": "S15",
+      "locator": "directoryAudit property 'activityDateTime'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "loggedByService",
+      "source": "S15",
+      "locator": "directoryAudit property 'loggedByService'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "operationType",
+      "source": "S15",
+      "locator": "directoryAudit property 'operationType'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "initiatedBy",
+      "source": "S15",
+      "locator": "directoryAudit property 'initiatedBy'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "targetResources",
+      "source": "S15",
+      "locator": "directoryAudit property 'targetResources'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "additionalDetails",
+      "source": "S15",
+      "locator": "directoryAudit property 'additionalDetails'"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "initiatedBy.user.userPrincipalName",
+      "source": "S19",
+      "locator": "userIdentity.userPrincipalName"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "initiatedBy.user.ipAddress",
+      "source": "S19",
+      "locator": "userIdentity.ipAddress (audit log only)"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "targetResources[].type",
+      "source": "S17",
+      "locator": "targetResource.type"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "targetResources[].modifiedProperties",
+      "source": "S20",
+      "locator": "modifiedProperty displayName, oldValue, newValue"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Active remediation actions (role name, stated in lesson and room)",
+      "source": "S11",
+      "locator": "You must have at least the Active remediation actions role assigned"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "If an authority question can only be answered by a playbook, record that as a gap."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "explicitly designates responsibility for incident response to defined entities, personnel or roles"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "It names the most common partial arrangement: outsourcing 24-hour monitoring to an offsite managed security services provider (MSSP) that identifies and analyses suspicious activity and reports each detected incident to the organisation's own team."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "The incident lead is the primary point of contact for one specific incident and is held accountable for its handling; depending on size, the incident lead may perform no hands-on handling at all, and instead coordinate handlers, gather information, give updates to other groups and make sure the team's needs are met."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "The letters matter less than the two rules: one Accountable per row, at least one Responsible."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "In Microsoft Defender for Endpoint, isolating a device needs at least the Active remediation actions role and access to the device through device group settings."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A call-back to a number taken from the printed sheet defeats that."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Both go to the plan owner as change requests before the next review."
+    },
+    {
+      "q": "room:irraci-q1",
+      "taught_in": "room:irraci-r1",
+      "support": "So authority written only in a playbook applies only to that one scenario."
+    },
+    {
+      "q": "room:irraci-q2",
+      "taught_in": "room:irraci-r1",
+      "support": "The main one is the division of responsibilities: organisations are often unwilling to let an outsourcer make operational decisions, so the plan must document those decision points."
+    },
+    {
+      "q": "room:irraci-m1",
+      "taught_in": "room:irraci-r2",
+      "support": "A clinical system stops dentistry, so the Practice Director decides after the Clinical Director explains what clinics will lose."
+    },
+    {
+      "q": "room:irraci-la1#1",
+      "taught_in": "room:irraci-r2",
+      "support": "The service desk is only Informed: it hears the outcome so it can answer clinic calls in the morning."
+    },
+    {
+      "q": "room:irraci-la1#2",
+      "taught_in": "room:irraci-r2",
+      "support": "Microsoft's documentation for Defender for Endpoint states that isolating a server running Hyper-V blocks network traffic to all of its child virtual machines."
+    },
+    {
+      "q": "room:irraci-la1#3",
+      "taught_in": "room:irraci-r2",
+      "support": "Rows 4.2 and 4.3 are pre-approved: once an incident is declared, the action needs no further call, only a ticket entry saying who acted, when and under which row."
+    },
+    {
+      "q": "room:irraci-ac1",
+      "taught_in": "room:irraci-r2",
+      "support": "Isolating HDG-HV02 therefore takes both the practice-management system and the X-ray images offline in all 40 clinics."
+    },
+    {
+      "q": "room:irraci-ac2",
+      "taught_in": "room:irraci-r3",
+      "support": "Halloway's SIEM (security information and event management system) has a rule that fires on every such record, and that is correct: the rule must fire on authorised grants too, and the analyst checks them against the plan and the ticket."
+    },
+    {
+      "q": "room:irraci-o1",
+      "taught_in": "room:irraci-r3",
+      "support": "The incident lead checks the row and the systems on the host, and calls the Practice Director"
+    },
+    {
+      "q": "room:irraci-q3",
+      "taught_in": "room:irraci-r3",
+      "support": "Isolation is lifted automatically after seven days, so the plan must also say who decides release before that happens."
+    },
+    {
+      "q": "room:irraci-f1",
+      "taught_in": "room:irraci-r2",
+      "support": "does the work. Every row needs at least one."
+    },
+    {
+      "q": "room:irraci-q4",
+      "taught_in": "room:irraci-r1",
+      "support": "NIST control IR-8 asks that a plan be updated to address organisational changes or problems found when it is used or tested, and that changes be communicated to the people who hold copies."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Exact layout of targetResources in an 'Add member to role' record (order of the Role and User entries, and whether modifiedProperties carries role details such as Role.DisplayName)",
+      "why": "The fetched Graph pages document the targetResource shape and that type can be Role or User (S17, S21), and show a two-target example only for 'Add member to group' (S16). No fetched Microsoft page shows a complete 'Add member to role' record. The repo's native Entra renderer (src/lib/logs/native/sources/entra.ts) puts Role.ObjectID / Role.DisplayName / Role.TemplateId into modifiedProperties, which was not confirmed in documentation during this run.",
+      "handled": "Room and lesson show two targets (type Role with the role name, type User with the UPN) and empty modifiedProperties, and the text tells learners to read targets by type, not position. Integrate may align the record with the repo renderer if that rendering is confirmed."
+    },
+    {
+      "item": "ServiceNow work_notes journal text format '<YYYY-MM-DD HH:MM:SS> - <user> (Work notes)' followed by the note",
+      "why": "The Table API example (S22) returns work_notes empty; the journal formatting comes from the repo's native ServiceNow module convention (src/lib/logs/native/sources/servicenow.ts), not from a ServiceNow page read in this run.",
+      "handled": "used the repo convention so the record matches the platform's other ServiceNow tickets; the text never states a format rule beyond 'each entry starts with its time and author'"
+    },
+    {
+      "item": "ServiceNow reference fields as flat strings (assignment_group 'Quillmark SOC', assigned_to 't.ivask', opened_by, cmdb_ci)",
+      "why": "S22 shows that in raw mode reference fields are {link, value} objects with sys_ids. The log-field registry stores servicenow.* keys as flat values, as do existing rooms (rooms-batch-12).",
+      "handled": "kept the registry's flat display-value convention; no question depends on the raw reference format"
+    },
+    {
+      "item": "ServiceNow incident state numeric values and the sysapproval_approver approval states",
+      "why": "Official pages fetched name the states but give no numbers (Life cycle of an Incident); approval-table state values were only found in community posts.",
+      "handled": "left out: no state or approval field in the raw blocks; the field servicenow.table was also dropped because it is a repo convention, not a documented column"
+    },
+    {
+      "item": "ServiceNow category value 'Security'",
+      "why": "Category choices are instance-configurable; S22 shows the column with the example value 'software'.",
+      "handled": "used as data only; not asked"
+    },
+    {
+      "item": "'Exactly one Accountable per task' as a RACI rule",
+      "why": "S10 attributes it to 'some theories of project management'.",
+      "handled": "softened in the lesson to 'In the common reading of RACI there is exactly one per task'; the room states it as Halloway's own rule"
+    },
+    {
+      "item": "The term 'retainer' for a pre-signed IR services contract",
+      "why": "No fetched source defines 'retainer'. NIST Rev. 2 describes in-house response with contractors called for serious incidents (S2), CISA IRP Basics says to select an outside firm in advance (S6), and Rev. 3 RS.MA-01 R2 says to contact the IR service provider (S1).",
+      "handled": "defined in plain words as a contract signed in advance so the firm can start within agreed hours; no numeric hours or commercial terms stated"
+    },
+    {
+      "item": "ACSC Cyber security incident response planning: Practitioner guidance (December 2024) and ACSC Cyber Incident Response Plan Guidance",
+      "why": "cyber.gov.au closed the connection on every attempt (curl and WebFetch).",
+      "handled": "left out; no claim relies on it"
+    },
+    {
+      "item": "Microsoft 'Prepare for incident response' canonical address",
+      "why": "The page was fetched at the URL in S9 and served correctly; its metadata gives a canonical URL under /security/zero-trust/security-operations-incident-response-readiness.",
+      "handled": "cited at the fetched URL"
+    },
+    {
+      "item": "Lesson alignment table of role names across NIST, CISA and Microsoft",
+      "why": "No source publishes this mapping.",
+      "handled": "the lesson states that the alignment is its own"
+    },
+    {
+      "item": "Fictional phone numbers in the lesson contact sheet (+1 555 0100 01xx)",
+      "why": "Not a sourced fact; chosen from the 555-01xx block commonly used for fiction. No claim about the block is made in the text.",
+      "handled": "data only"
+    }
+  ]
+}

@@ -1689,7 +1689,14 @@
         "LocationDetails.geoCoordinates.longitude",
         "Status.errorCode",
         "Status.failureReason",
-        "Status.additionalDetails"
+        "Status.additionalDetails",
+        "Activity",
+        "ActivityDateTime",
+        "DetectedDateTime",
+        "RiskEventType",
+        "DetectionTimingType",
+        "IpAddress",
+        "RequestId"
       ],
       "prefixes": [
         "azure.",
@@ -1697,7 +1704,7 @@
         "azure.signinlogs.",
         "data.office365."
       ],
-      "sourceNote": "SigninLogs columns (AppDisplayName, IPAddress, ResultType, RiskEventTypes_V2, DeviceDetail, LocationDetails and the rest) are the documented Microsoft Sentinel / Log Analytics SigninLogs table columns (learn.microsoft.com/azure/azure-monitor/reference/tables/signinlogs); DeviceDetail.* and LocationDetails.* sub-keys are the documented Microsoft Graph signIn deviceDetail and signInLocation properties. Added 2026-11-09."
+      "sourceNote": "SigninLogs columns (AppDisplayName, IPAddress, ResultType, RiskEventTypes_V2, DeviceDetail, LocationDetails and the rest) are the documented Microsoft Sentinel / Log Analytics SigninLogs table columns (learn.microsoft.com/azure/azure-monitor/reference/tables/signinlogs); DeviceDetail.* and LocationDetails.* sub-keys are the documented Microsoft Graph signIn deviceDetail and signInLocation properties. Added 2026-11-09. Activity, ActivityDateTime, DetectedDateTime, RiskEventType, DetectionTimingType, IpAddress, RequestId are the genuine column names of the AADUserRiskEvents table (Entra ID Protection risk detections in Log Analytics/Sentinel); added 2026-12-03 for IR track topic 08. Sources: Azure Monitor Logs reference, AADUserRiskEvents https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aaduserriskevents"
     },
     "azure-ai-content-safety": {
       "label": "Azure AI Content Safety",
@@ -5482,10 +5489,14 @@
         "status",
         "reason",
         "data.attack",
-        "data.attackid"
+        "data.attackid",
+        "remip",
+        "tunnelid",
+        "tunneltype",
+        "tunnelip"
       ],
       "prefixes": [],
-      "sourceNote": "FortiOS Log Message Reference — traffic (type=traffic), UTM web-filter (type=utm, subtype=webfilter) and SSL-VPN event (type=event, subtype=vpn) log fields, as ingested under data.* by the SIEM. Extended 2026-08 to cover the standard traffic/webfilter columns and again to add the SSL-VPN tunnel fields (remip, remport, tunnelip, tunneltype) used by ssl-login/tunnel-up events; the original generated set only held the subset already in use."
+      "sourceNote": "FortiOS Log Message Reference — traffic (type=traffic), UTM web-filter (type=utm, subtype=webfilter) and SSL-VPN event (type=event, subtype=vpn) log fields, as ingested under data.* by the SIEM. Extended 2026-08 to cover the standard traffic/webfilter columns and again to add the SSL-VPN tunnel fields (remip, remport, tunnelip, tunneltype) used by ssl-login/tunnel-up events; the original generated set only held the subset already in use. Top-level native FortiOS SSL-VPN tunnel fields remip, tunnelid, tunneltype, tunnelip (log ID 0101039947, FortiOS Log Message Reference) added 2026-12-03 for IR track topics 10 and 19, so the native key=value rendering needs no data.* prefix. Sources: Fortinet, FortiOS 7.4.0 Log Message Reference, 39947 LOG_ID_EVENT_SSL_VPN_SESSION_TUNNEL_UP https://docs.fortinet.com/document/fortigate/7.4.0/fortios-log-message-reference/39947"
     },
     "fortinet-fortinac": {
       "label": "Fortinet FortiNAC",
@@ -9906,7 +9917,7 @@
     },
     "microsoft-sentinel": {
       "label": "Microsoft Sentinel",
-      "sourceNote": "AlertName/AlertSeverity are genuine top-level columns of the Microsoft Sentinel/Log Analytics 'SecurityAlert' table. ExtendedProperties is that same table's real column for rule-specific data — Microsoft's own docs describe it as a dynamic/free-form JSON bag ('additional properties that are relevant to the alert'), and built-in analytics rules populate it with rule-author-chosen keys (e.g. 'Query', 'Search Query Results Overall Count'). Because the sub-keys are inherently rule-defined, any 'ExtendedProperties.<Name>' key is a legitimate representation of a Sentinel analytics-rule alert — this is not a fabricated fixed schema. Added 2026-07-25 replacing an invented 'siem.*' namespace that did not correspond to any real Sentinel field. TimeGenerated/Computer/sSiteName/sComputerName/sIP/sPort/csMethod/csUriStem/csUriQuery/csUserName/cIP/csHost/csUserAgent/csReferer/scStatus/scSubStatus/scWin32Status/scBytes/csBytes/TimeTaken/csVersion/Type are the genuine column names of the Microsoft Sentinel / Log Analytics W3CIISLog table — how the Azure Monitor Agent normalizes W3C extended IIS access-log fields (cs-uri-stem -> csUriStem, sc-status -> scStatus, etc.) when it ingests a web server's own access log into Sentinel. Added 2026-08-25.",
+      "sourceNote": "AlertName/AlertSeverity are genuine top-level columns of the Microsoft Sentinel/Log Analytics 'SecurityAlert' table. ExtendedProperties is that same table's real column for rule-specific data — Microsoft's own docs describe it as a dynamic/free-form JSON bag ('additional properties that are relevant to the alert'), and built-in analytics rules populate it with rule-author-chosen keys (e.g. 'Query', 'Search Query Results Overall Count'). Because the sub-keys are inherently rule-defined, any 'ExtendedProperties.<Name>' key is a legitimate representation of a Sentinel analytics-rule alert — this is not a fabricated fixed schema. Added 2026-07-25 replacing an invented 'siem.*' namespace that did not correspond to any real Sentinel field. TimeGenerated/Computer/sSiteName/sComputerName/sIP/sPort/csMethod/csUriStem/csUriQuery/csUserName/cIP/csHost/csUserAgent/csReferer/scStatus/scSubStatus/scWin32Status/scBytes/csBytes/TimeTaken/csVersion/Type are the genuine column names of the Microsoft Sentinel / Log Analytics W3CIISLog table — how the Azure Monitor Agent normalizes W3C extended IIS access-log fields (cs-uri-stem -> csUriStem, sc-status -> scStatus, etc.) when it ingests a web server's own access log into Sentinel. Added 2026-08-25. IsIncident is a genuine top-level column of the SecurityAlert table (documented as deprecated and always false); added 2026-12-03 for the IR track topic 01. Sources: Microsoft Sentinel security alert schema reference https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema",
       "aliases": [
         "Azure Sentinel",
         "Microsoft Sentinel",
@@ -10161,7 +10172,8 @@
         "NewProcessName",
         "ParentProcessName",
         "MemberName",
-        "TargetSid"
+        "TargetSid",
+        "IsIncident"
       ],
       "prefixes": [
         "ExtendedProperties.",
@@ -12184,9 +12196,13 @@
         "servicenow.last_discovered",
         "servicenow.element",
         "servicenow.value",
-        "event.action"
+        "event.action",
+        "servicenow.sys_class_name",
+        "servicenow.work_start",
+        "servicenow.work_end"
       ],
-      "prefixes": []
+      "prefixes": [],
+      "sourceNote": "servicenow.sys_class_name (incident Table API record) added for IR track topic 01; servicenow.work_start and servicenow.work_end (change_request work start and end, Change Management API) added for IR track topic 09. Checked 2026-12-03. Sources: ServiceNow REST: Table API (Zurich) https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html; Change Management API (ServiceNow) https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html"
     },
     "sophos-intercept-x": {
       "label": "Sophos Intercept X",

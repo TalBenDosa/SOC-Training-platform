@@ -1,0 +1,1046 @@
+{
+  "topic": "Validating false positives before closing",
+  "slug": "false-positive-validation",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "False positive definition (glossary), section 3.2.4 Incident Analysis (indicator accuracy, judgment, profiling, normal behaviour, correlation, knowledge base, seek assistance). Downloaded with curl, searched locally with pdftotext."
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "DE.CM R2 tuning to reduce false positives and negatives; DE.AE N2 anomalies benign or malicious; DE.AE-08 R1 consider known false positives; publication date April 2025. Downloaded with curl, searched locally."
+    },
+    {
+      "id": "S3",
+      "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL JSON), CM-3 Configuration Change Control",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "publisher": "NIST",
+      "used_for": "CM-3 statement items a to g and discussion (Change Advisory Boards). Downloaded with curl and parsed locally."
+    },
+    {
+      "id": "S4",
+      "title": "Identifying and Mitigating Living Off the Land Techniques (joint guidance)",
+      "url": "https://www.cisa.gov/sites/default/files/2025-03/Joint-Guidance-Identifying-and-Mitigating-LOTL508.pdf",
+      "publisher": "CISA, NSA, FBI and partner agencies",
+      "used_for": "Trusted attributes mislead defenders, PsExec broad exceptions, silos prevent baselines, baselining privileged accounts and automated tools. Downloaded with curl, searched locally with pdftotext."
+    },
+    {
+      "id": "S5",
+      "title": "AA23-025A Protecting Against Malicious Use of Remote Monitoring and Management Software",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+      "publisher": "CISA, NSA, MS-ISAC",
+      "used_for": "Portable RMM executables launch in user context without installation; RMM use generally does not trigger antivirus; named tools ScreenConnect and AnyDesk."
+    },
+    {
+      "id": "S6",
+      "title": "AA23-320A Scattered Spider",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+      "publisher": "CISA and FBI",
+      "used_for": "Actors pose as IT or help desk staff by phone or SMS, search Slack, Teams and Exchange Online for signs of detection, join incident response calls; tools include AnyDesk and ScreenConnect."
+    },
+    {
+      "id": "S7",
+      "title": "Business Email Compromise: The $55 Billion Scam (PSA240911)",
+      "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+      "publisher": "FBI Internet Crime Complaint Center",
+      "used_for": "Recommendation to use secondary channels to verify requests."
+    },
+    {
+      "id": "S8",
+      "title": "Investigate alerts in Microsoft Defender XDR",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/investigate-alerts",
+      "publisher": "Microsoft",
+      "used_for": "Classifications True positive, Informational expected activity, False positive and their descriptions; alert tuning actions Hide alert, Resolve alert, Set as behavior; up to 200 conditions; caution."
+    },
+    {
+      "id": "S9",
+      "title": "alert resource type (Microsoft Graph security API v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/security-alert",
+      "publisher": "Microsoft",
+      "used_for": "alertClassification and alertDetermination values and descriptions (confirmedActivity, notEnoughDataToValidate, notMalicious, lineOfBusinessApplication, securityTesting)."
+    },
+    {
+      "id": "S10",
+      "title": "Handle false positives in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/false-positives",
+      "publisher": "Microsoft",
+      "used_for": "Automation rule exceptions versus analytics rule modification, default 24 hour expiry, maintenance timeframe sentence, private versus internal address example, combining attributes, watchlists."
+    },
+    {
+      "id": "S11",
+      "title": "Basic incident tasks for Microsoft Sentinel incidents in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage",
+      "publisher": "Microsoft",
+      "used_for": "Close classifications and mandatory classification, descriptive comment."
+    },
+    {
+      "id": "S12",
+      "title": "Investigate Microsoft Sentinel incidents in depth in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/investigate-incidents",
+      "publisher": "Microsoft",
+      "used_for": "Alert details name the analytics rule; System alert ID opens the query and triggering events; documentation of investigation steps in the activity log."
+    },
+    {
+      "id": "S13",
+      "title": "Provide risk feedback in Microsoft Entra ID Protection",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-risk-feedback",
+      "publisher": "Microsoft",
+      "used_for": "Confirm sign-in safe, Dismiss sign-in risk, Confirm sign-in compromised and their effects."
+    },
+    {
+      "id": "S14",
+      "title": "Address false positives/negatives in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-false-positives-negatives",
+      "publisher": "Microsoft",
+      "used_for": "Accurate but benign: classify as true positive then suppress; every exclusion lowers protection; do not turn off AIR because of a false positive."
+    },
+    {
+      "id": "S15",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Column names and descriptions; ProcessVersionInfo columns do not indicate signing; join SHA1 with DeviceFileCertificateInfo; SHA256 usually not populated; ReportId uniqueness; RDP session columns."
+    },
+    {
+      "id": "S16",
+      "title": "DeviceFileCertificateInfo table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefilecertificateinfo-table",
+      "publisher": "Microsoft",
+      "used_for": "IsSigned, IsTrusted (WinVerifyTrust), Signer, Issuer, SHA1 columns."
+    },
+    {
+      "id": "S17",
+      "title": "Azure Monitor Logs reference: SigninLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft",
+      "used_for": "IPAddress, AutonomousSystemNumber, DeviceDetail, AppDisplayName, UserPrincipalName, ResultType (0 is success), TimeGenerated columns."
+    },
+    {
+      "id": "S18",
+      "title": "Sysmon (Sysinternals)",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft",
+      "used_for": "Event IDs and names (1 process creation, 11 FileCreate), UTC timestamps, ProcessGuid, hashes, Operational channel location, Sysmon does not analyse events."
+    },
+    {
+      "id": "S19",
+      "title": "Sysmon events (Windows security documentation)",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events",
+      "publisher": "Microsoft",
+      "used_for": "Events are observational; rare doesn't mean malicious, common doesn't mean safe; event 1 content."
+    },
+    {
+      "id": "S20",
+      "title": "Sysmon Event ID 1 field list",
+      "url": "https://system32.eventsentry.com/sysmon/event/1",
+      "publisher": "EventSentry",
+      "used_for": "Event 1 insertion-string names (OriginalFileName, Company, Hashes, Image, User, ProcessGuid and others)."
+    },
+    {
+      "id": "S21",
+      "title": "Sysmon Event ID 11 field list",
+      "url": "https://system32.eventsentry.com/sysmon/event/11",
+      "publisher": "EventSentry",
+      "used_for": "Event 11 insertion-string names: RuleName, UtcTime, ProcessGuid, ProcessId, Image, TargetFilename, CreationUtcTime, User."
+    },
+    {
+      "id": "S22",
+      "title": "Change Management API (ServiceNow)",
+      "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html",
+      "publisher": "ServiceNow",
+      "used_for": "Response fields start_date, end_date, work_start, work_end and their descriptions; approval, type, requested_by, assignment_group, cmdb_ci, number, short_description, state. Read with WebFetch in two passes (page is long)."
+    },
+    {
+      "id": "S23",
+      "title": "Change request and change task forms (Zurich)",
+      "url": "https://www.servicenow.com/docs/r/4xj1xH858qF8uWRIN94F3g/nsE5sjL8RJCw5fvUwtc0kw",
+      "publisher": "ServiceNow",
+      "used_for": "Form labels Planned start date, Planned end date, Actual start date, Actual end date, CAB date, Configuration item, Requested by, Assignment group."
+    },
+    {
+      "id": "S24",
+      "title": "Sigma Rules Specification",
+      "url": "https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md",
+      "publisher": "SigmaHQ",
+      "used_for": "falsepositives, level and status definitions; top-level fields; logsource category and product; endswith usage; version 2.1.0."
+    },
+    {
+      "id": "S25",
+      "title": "T1219 Remote Access Tools",
+      "url": "https://attack.mitre.org/techniques/T1219/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Name, tactic Command and Control, sub-techniques."
+    },
+    {
+      "id": "S26",
+      "title": "T1219.002 Remote Desktop Software",
+      "url": "https://attack.mitre.org/techniques/T1219/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Name, tactic, example tools AnyDesk and ScreenConnect."
+    },
+    {
+      "id": "S27",
+      "title": "T1078.002 Valid Accounts: Domain Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Name and tactics (Stealth, Persistence, Privilege Escalation, Initial Access)."
+    },
+    {
+      "id": "S28",
+      "title": "PsExec (Sysinternals)",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/psexec",
+      "publisher": "Microsoft",
+      "used_for": "PsExec executes processes on other systems; @file runs the command on each listed computer; antivirus notifications because viruses have used the tools."
+    },
+    {
+      "id": "S29",
+      "title": "Robocopy",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy",
+      "publisher": "Microsoft",
+      "used_for": "Options /mir, /copyall, /mt, /r, /w, /log and their descriptions; syntax."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST defines a false positive as an alert that incorrectly indicates that malicious activity is occurring.",
+      "source": "S1",
+      "locator": "Appendix glossary: 'False Positive: An alert that incorrectly indicates that malicious activity is occurring.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Sentinel requires a classification to close an incident: True Positive (suspicious activity), Benign Positive (suspicious but expected), False Positive (incorrect alert logic), False Positive (incorrect data), Undetermined.",
+      "source": "S11",
+      "locator": "Close an incident: 'Selecting a classification is mandatory.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Defender XDR classifications are True positive, Informational expected activity, and False positive; the middle one is for alerts technically accurate but representing normal behaviour or simulated threat activity.",
+      "source": "S8",
+      "locator": "Manage alert status and classification"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "For false positives Microsoft says you generally don't want to see these alerts again.",
+      "source": "S8",
+      "locator": "Manage alert status and classification, False positive bullet"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Entra ID Protection: Confirm sign-in safe is for a false positive and similar sign-ins shouldn't be considered risky; Dismiss sign-in risk is for a benign true positive and similar sign-ins continue being evaluated; confirming compromise raises user risk to high.",
+      "source": "S13",
+      "locator": "How does Microsoft use my risk feedback?"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Defender for Endpoint guidance: an accurate but benign alert is classified as a true positive and then suppressed.",
+      "source": "S14",
+      "locator": "Part 1, Determine whether an alert is accurate, table row 'The alert is accurate, but benign (unimportant)'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Sentinel's false positive close reasons are incorrect alert logic and incorrect data.",
+      "source": "S11",
+      "locator": "Close an incident list"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A rule that excludes private IP addresses should also exclude some internal IP addresses that aren't private.",
+      "source": "S10",
+      "locator": "False positive causes and prevention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Alert details include the analytics rules that generated it; the System alert ID link opens Logs with the query that generated the results and the events that triggered the alert.",
+      "source": "S12",
+      "locator": "Reconstruct the timeline of the attack story"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Sigma falsepositives field: 'A list of known false positives that may occur'; level high and low definitions; status experimental definition.",
+      "source": "S24",
+      "locator": "Falsepositives, Level and Status sections"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 3 DE.AE-08 R1: apply incident criteria to known and assumed characteristics of analyzed activity, and consider known false positives.",
+      "source": "S2",
+      "locator": "Table, DE.AE-08 row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 2 knowledge base should include explanations of the significance and validity of precursors and indicators.",
+      "source": "S1",
+      "locator": "3.2.4, Maintain and Use a Knowledge Base of Information"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 2: intrusion detection systems may produce false positives; each indicator ideally should be evaluated to determine if it is legitimate; an accurate indicator does not necessarily mean an incident occurred; deciding is sometimes a matter of judgment.",
+      "source": "S1",
+      "locator": "3.2.4 Incident Analysis, first two paragraphs"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 3: anomalies may have benign or malicious foundations.",
+      "source": "S2",
+      "locator": "DE.AE N2"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sysmon events: rare doesn't mean malicious; common doesn't mean safe.",
+      "source": "S19",
+      "locator": "Events as evidence, not alerts"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Graph determination notEnoughDataToValidate: 'A false alert, without enough information to prove otherwise.'",
+      "source": "S9",
+      "locator": "alertDetermination values"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Defenders operating in silos are unable to create a baseline of user behavior (normal and privileged).",
+      "source": "S4",
+      "locator": "page 8, 'Operate in silos'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 2 recommends seeking assistance from others when the cause cannot be determined.",
+      "source": "S1",
+      "locator": "3.2.4, Seek Assistance from Others"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CM-3 requires reviewing proposed changes, approving or disapproving with explicit consideration for security and privacy impact, documenting decisions, implementing approved changes, retaining records and monitoring; discussion names Change Advisory Boards.",
+      "source": "S3",
+      "locator": "CM-3 statement a to g and discussion"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ServiceNow Change Management API fields start_date (planned to start implementation), end_date (to be completed), work_start (work started), work_end (work ended).",
+      "source": "S22",
+      "locator": "GET /sn_chg_rest/change response parameters"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The change request form labels include Planned start date, Planned end date, Actual start date, Actual end date, CAB date (CAB approval date for the implementation), Configuration item, Requested by, Assignment group.",
+      "source": "S23",
+      "locator": "Change request form fields table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Maintenance work might trigger false positives that outside the maintenance timeframe would be true incidents.",
+      "source": "S10",
+      "locator": "Method characteristics table, Automation rules"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Scattered Spider actors pose as company IT and/or helpdesk staff using phone calls or SMS, search Slack, Microsoft Teams and Exchange Online to determine whether they have been detected, and frequently join incident remediation and response calls.",
+      "source": "S6",
+      "locator": "Technical details"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Use secondary channels to verify requests.",
+      "source": "S7",
+      "locator": "Recommendations: 'Use secondary channels and/or two-factor authentication to verify requests for changes in account information.'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Thorough documentation of investigation steps ensures accurate reporting and enables collaboration; comments go in the incident Activity log.",
+      "source": "S12",
+      "locator": "Audit incident events and add comments"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "MITRE lists Valid Accounts: Domain Accounts (T1078.002), Remote Access Tools (T1219) and Remote Desktop Software (T1219.002) with example tools AnyDesk and ScreenConnect.",
+      "source": "S26",
+      "locator": "T1219.002 page; T1219 page (S25); T1078.002 page (S27)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Portable RMM executables launch within the user's context without installation, and RMM use generally does not trigger antivirus or antimalware defenses.",
+      "source": "S5",
+      "locator": "Technical details"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Baseline privileged accounts: tools, commands, active timeframes, devices, sequence of use; automated tools bounded by time of day, source/destination hosts and accounts.",
+      "source": "S4",
+      "locator": "Best practice 2d and 2e"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Trusted attributes such as file hashes or digital signatures can mislead defenders; CISA red teams encounter overly broad exceptions for PsExec.",
+      "source": "S4",
+      "locator": "page 7 bullets"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ProcessVersionInfo columns contain version metadata and do not indicate whether the created process is signed; join SHA1 with DeviceFileCertificateInfo; SHA256 usually not populated.",
+      "source": "S15",
+      "locator": "Note above the column table; SHA256 column description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "IsTrusted indicates whether the file is trusted based on the WinVerifyTrust function.",
+      "source": "S16",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sysmon event 1 includes OriginalFileName, Company and Hashes.",
+      "source": "S20",
+      "locator": "Event 1 insertion strings"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SigninLogs includes IPAddress, AutonomousSystemNumber, DeviceDetail and AppDisplayName; ResultType 0 indicates success.",
+      "source": "S17",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Automation rule exceptions: can apply to several rules, keep an audit trail, are often generated by analysts, can be time limited; by default set to expire after 24 hours. Analytics rule modifications allow boolean and subnet exceptions and watchlists, typically by SOC engineers. Combining attributes reduces false negatives.",
+      "source": "S10",
+      "locator": "Method table; Add exceptions with automation rules step 6; Modify the query"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender XDR alert tuning actions Hide alert (Defender for Endpoint alerts only), Resolve alert, Set as behavior; up to 200 conditions; use with caution.",
+      "source": "S8",
+      "locator": "Tune an alert"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Every exclusion lowers your level of protection; don't turn off AIR because of a false positive.",
+      "source": "S14",
+      "locator": "Part 3 caution; Part 5 important note"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 3 DE.CM R2: tune monitoring to reduce false positives and false negatives to acceptable levels.",
+      "source": "S2",
+      "locator": "DE.CM table"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "PsExec executes processes on other systems; with @file it executes the command on each computer listed in the file; some antivirus scanners flag PsTools because viruses have used them.",
+      "source": "S28",
+      "locator": "Introduction; parameter table"
+    },
+    {
+      "where": "room:irfp-r1",
+      "claim": "Graph determination confirmedActivity: the alert caught a true suspicious activity that is considered OK because it's a known user activity.",
+      "source": "S9",
+      "locator": "alertDetermination values"
+    },
+    {
+      "where": "room:irfp-r2",
+      "claim": "CM-3 asks to approve or disapprove changes, document decisions and retain records.",
+      "source": "S3",
+      "locator": "CM-3 b, c, e"
+    },
+    {
+      "where": "room:irfp-r2",
+      "claim": "Sysmon event 11 is FileCreate with fields Image, TargetFilename, CreationUtcTime and User.",
+      "source": "S21",
+      "locator": "Event 11 insertion strings; S18 event table"
+    },
+    {
+      "where": "room:irfp-r2",
+      "claim": "Sigma has a falsepositives field listing known false positives.",
+      "source": "S24",
+      "locator": "FalsePositives"
+    },
+    {
+      "where": "room:irfp-r2",
+      "claim": "Robocopy /mir mirrors a directory tree, /copyall copies all file information, /mt creates multi-threaded copies, /log writes the status output to a log file.",
+      "source": "S29",
+      "locator": "Copy options and Logging options tables"
+    },
+    {
+      "where": "room:irfp-r3",
+      "claim": "Defender for Endpoint IsInitiatingProcessRemoteSession indicates whether the initiating process ran under an RDP session; InitiatingProcessRemoteSessionDeviceName is the remote device it came from.",
+      "source": "S15",
+      "locator": "Column table"
+    },
+    {
+      "where": "room:irfp-r3",
+      "claim": "Sentinel sets a new exception automation rule to expire after 24 hours by default.",
+      "source": "S10",
+      "locator": "Add exceptions with automation rules, step 6"
+    },
+    {
+      "where": "room:irfp-ac1",
+      "claim": "Robocopy command line /MIR /COPYALL /R:1 /W:5 /MT:32 /LOG uses documented options (/r retries, /w wait seconds, /mt threads 1 to 128).",
+      "source": "S29",
+      "locator": "Retry options; Copy options"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Timestamp",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceId",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ActionType",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FileName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FolderPath",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SHA1",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountDomain",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsInitiatingProcessRemoteSession",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessRemoteSessionDeviceName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessRemoteSessionIP",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ReportId",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessVersionInfoCompanyName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessVersionInfoProductName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessVersionInfoProductVersion",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SHA256",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Signer",
+      "source": "S16",
+      "locator": "DeviceFileCertificateInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsSigned",
+      "source": "S16",
+      "locator": "DeviceFileCertificateInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsTrusted",
+      "source": "S16",
+      "locator": "DeviceFileCertificateInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Issuer",
+      "source": "S16",
+      "locator": "DeviceFileCertificateInfo column table"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "RuleName",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "UtcTime",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProcessGuid",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProcessId",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Image",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "TargetFilename",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "CreationUtcTime",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "User",
+      "source": "S21",
+      "locator": "Event 11 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "OriginalFileName",
+      "source": "S20",
+      "locator": "Event 1 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Company",
+      "source": "S20",
+      "locator": "Event 1 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Hashes",
+      "source": "S20",
+      "locator": "Event 1 insertion strings"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "EventID",
+      "source": "S18",
+      "locator": "Events section: Event ID 11 FileCreate"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProviderName",
+      "source": "S18",
+      "locator": "Provider name Microsoft-Windows-Sysmon; rendering as a flat key follows the repo convention in docs/log-schemas/host-sysmon.md"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Channel",
+      "source": "S18",
+      "locator": "Events stored in Applications and Services Logs/Microsoft/Windows/Sysmon/Operational; channel string per repo convention"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Computer",
+      "source": "S18",
+      "locator": "Windows event log System element; rendered per repo convention"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.number",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field number"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.type",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field type"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.approval",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field approval"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.requested_by",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field requested_by"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assignment_group",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field assignment_group"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.cmdb_ci",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field cmdb_ci"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.short_description",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field short_description"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.start_date",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field start_date"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.end_date",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field end_date"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_start",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field work_start"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_end",
+      "source": "S22",
+      "locator": "Change Management API GET /sn_chg_rest/change response field work_end"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.description",
+      "source": "S23",
+      "locator": "Change request form field Description"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assigned_to",
+      "source": "S23",
+      "locator": "Change request form field Assigned to"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_notes",
+      "source": "S22",
+      "locator": "Change Management API response includes the task journal field work_notes (see unverified: field presence read in DELETE example list)"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "IPAddress",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "AutonomousSystemNumber",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "DeviceDetail",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "AppDisplayName",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UserPrincipalName",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "ResultType",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "TimeGenerated",
+      "source": "S17",
+      "locator": "SigninLogs columns table"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "An approved backup job that trips a rule written for ransom notes is still a false positive, because the rule misfired."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Microsoft gives an example of the second kind: a rule that excludes private IP (Internet Protocol) addresses should also exclude internal addresses that aren't private."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Two sources are **independent** when each was created separately, so one forged or mistaken record cannot produce both."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "**Planned is not actual.** The planned window is permission."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "**Out of band** means asking through a channel that the account under suspicion cannot control."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Join the SHA1 column (a fingerprint hash of the file) with the DeviceFileCertificateInfo table to read IsSigned, IsTrusted (based on the WinVerifyTrust function), Signer and Issuer."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A benign true positive leaves the rule as it is, because the rule works."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Only checking each event separately, against each of the five matches, exposed the two that did not belong."
+    },
+    {
+      "q": "room:irfp-q1",
+      "taught_in": "room:irfp-r1",
+      "support": "Independent means each source was created separately, so one forged or mistaken record cannot produce both."
+    },
+    {
+      "q": "room:irfp-m1",
+      "taught_in": "room:irfp-r1",
+      "support": "| Owner confirmation out of band | The named person really did it |"
+    },
+    {
+      "q": "room:irfp-la1#1",
+      "taught_in": "room:irfp-r2",
+      "support": "**When**: the event falls between work_start and work_end."
+    },
+    {
+      "q": "room:irfp-la1#2",
+      "taught_in": "room:irfp-r2",
+      "support": "The planned window is a permission, not proof that work was happening."
+    },
+    {
+      "q": "room:irfp-la1#3",
+      "taught_in": "room:irfp-r2",
+      "support": "One mismatch means the change does not cover the event."
+    },
+    {
+      "q": "room:irfp-ac1",
+      "taught_in": "room:irfp-r2",
+      "support": "A change covers an event only when all five match:"
+    },
+    {
+      "q": "room:irfp-ac2",
+      "taught_in": "room:irfp-r2",
+      "support": "If the event is not the behaviour the rule targets, the verdict is false positive, even when the activity was authorised."
+    },
+    {
+      "q": "room:irfp-o1",
+      "taught_in": "room:irfp-r2",
+      "support": "1. Read the rule and what it targets."
+    },
+    {
+      "q": "room:irfp-ac3",
+      "taught_in": "room:irfp-r3",
+      "support": "A chat reply from the suspect's own account proves only that someone controls that account."
+    },
+    {
+      "q": "room:irfp-la2#1",
+      "taught_in": "room:irfp-r3",
+      "support": "Microsoft notes that they do not indicate whether the file is signed."
+    },
+    {
+      "q": "room:irfp-la2#2",
+      "taught_in": "room:irfp-r3",
+      "support": "The SHA256 column is usually not populated, so SHA1 is the join key."
+    },
+    {
+      "q": "room:irfp-q2",
+      "taught_in": "room:irfp-r3",
+      "support": "Out of band means through a channel that the account under suspicion cannot control."
+    },
+    {
+      "q": "room:irfp-q3",
+      "taught_in": "room:irfp-r3",
+      "support": "When one alert on an account or host is a true positive, earlier benign closures for that account or host lose their footing: reopen them and check again, and treat newer alerts as part of the incident."
+    },
+    {
+      "q": "room:irfp-f1",
+      "taught_in": "room:irfp-r2",
+      "support": "**Where**: the host is the CI or is named in the plan."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1219",
+      "name": "Remote Access Tools",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S25"
+    },
+    {
+      "id": "T1219.002",
+      "name": "Remote Access Tools: Remote Desktop Software",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S26"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_start",
+      "source": "S22",
+      "locator": "Change Management API response parameter work_start: 'Date and time that work started on the change request.'"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_end",
+      "source": "S22",
+      "locator": "Change Management API response parameter work_end: 'Date and time work ended on the change request.'"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Mapping of API field names start_date, end_date, work_start, work_end to the form labels Planned start date, Planned end date, Actual start date, Actual end date",
+      "why": "The API page and the form page each describe the fields, but no page read in this run states the mapping explicitly; it is inferred from matching descriptions (a community post agrees for work_start and work_end but is not primary)",
+      "handled": "used in the lesson table; flag for review by someone with a ServiceNow instance"
+    },
+    {
+      "item": "Time zone of ServiceNow date-time values in the API (value versus display_value)",
+      "why": "The API examples suggest value is UTC and display_value is local, but the page does not state it",
+      "handled": "the room states as a story fact that Galloway's instance shows all times in UTC; no claim about ServiceNow defaults"
+    },
+    {
+      "item": "servicenow.work_notes on change requests",
+      "why": "Field name read in the Change Management API response examples only by summary; already in the registry from earlier work",
+      "handled": "kept as a free-text note in one raw block"
+    },
+    {
+      "item": "Sysmon raw rendering keys ProviderName, Channel, Computer and the channel string Microsoft-Windows-Sysmon/Operational",
+      "why": "Microsoft documents the channel path as Applications and Services Logs/Microsoft/Windows/Sysmon/Operational; the flat key rendering and channel string follow the repo convention in docs/log-schemas/host-sysmon.md",
+      "handled": "used as the repo renders Sysmon elsewhere"
+    },
+    {
+      "item": "Whether a mirrored readme file written by robocopy on the destination appears in Sysmon event 11 with Image Robocopy.exe",
+      "why": "Not stated in a source; reasoned from robocopy running locally on GPW-FS02 (the pull design was chosen so the writing process is local)",
+      "handled": "robocopy is placed on the destination server so the writer is the local process"
+    },
+    {
+      "item": "AnyDesk portable executable file name AnyDesk.exe",
+      "why": "CISA names the tool and says it runs portable, but no page read gives the file name",
+      "handled": "used the product name as the file name with no command-line switches and no version metadata"
+    },
+    {
+      "item": "Defender XDR portal labels for determinations (for example Confirmed activity)",
+      "why": "The portal page lists classifications only; determinations were read as Graph API values",
+      "handled": "content uses the Graph values (confirmedActivity, notEnoughDataToValidate) and says they are Graph values"
+    },
+    {
+      "item": "Exact Defender for Endpoint and Sentinel alert titles",
+      "why": "Built-in alert titles were not read",
+      "handled": "every alert in the room and lesson is a named custom rule of the fictional organisation"
+    },
+    {
+      "item": "ATT&CK tactic names",
+      "why": "attack.mitre.org (v19) lists Stealth for T1078.002, matching the repo's attack.ts (TA0005 Stealth)",
+      "handled": "no difference to note; IDs exist in src/lib/mitre/attack.ts"
+    }
+  ]
+}

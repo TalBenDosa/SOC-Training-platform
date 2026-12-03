@@ -1,0 +1,868 @@
+{
+  "topic": "Declaring an Incident: Classification, Severity, Priority and the Incident Record",
+  "slug": "incident-declaration-severity",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "Definitions of event, adverse event and incident; policy contents; DE.AE and RS.MA recommendations (declaration method, risk evaluation factors, incident types, prioritisation, incident lead, tracking contents, escalation vs elevation). Downloaded with curl and searched locally with pdftotext."
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Attack vectors, judgement in declaring, issue tracking contents, Tables 3-2/3-3/3-4, prioritisation text, escalation timing, notification parties, Appendix B data elements. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S3",
+      "title": "NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "Exact wording of DE.AE-08 and RS.MA-01 to RS.MA-05. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+      "publisher": "NIST",
+      "used_for": "IR-5 Incident Monitoring and IR-6 Incident Reporting control text. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S5",
+      "title": "CISA National Cyber Incident Scoring System (NCISS)",
+      "url": "https://www.cisa.gov/topics/cyber-threats-and-response/incident-response/cisa-national-cyber-incident-scoring-system-nciss",
+      "publisher": "CISA",
+      "used_for": "Score range and method, eight categories, Observed Activity and Location levels, priority levels, campaign rule, not absolute risk, planned methodology update."
+    },
+    {
+      "id": "S6",
+      "title": "CISA Federal Incident Notification Guidelines",
+      "url": "https://www.cisa.gov/federal-incident-notification-guidelines",
+      "publisher": "CISA",
+      "used_for": "Functional and information impact values (SUSPECTED BUT NOT IDENTIFIED, CORE CREDENTIAL COMPROMISE), recoverability, attack vectors taxonomy, one-hour reporting."
+    },
+    {
+      "id": "S7",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "When the IR playbook applies and does not apply, deconflicting with authorised activity, the Declare Incident step. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S8",
+      "title": "Azure Monitor Logs reference: SecurityIncident",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityincident",
+      "publisher": "Microsoft Learn",
+      "used_for": "Column names and meanings of the SecurityIncident table."
+    },
+    {
+      "id": "S9",
+      "title": "Basic incident tasks for Microsoft Sentinel incidents in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage",
+      "publisher": "Microsoft Learn",
+      "used_for": "Status values, owner, severity changes, tags to categorise, mandatory closing classification and its options."
+    },
+    {
+      "id": "S10",
+      "title": "Manage your SOC better with incident metrics in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/manage-soc-with-incident-metrics",
+      "publisher": "Microsoft Learn",
+      "used_for": "New row per create or update, arg_max query, severity values High/Medium/Low/Informational, schema descriptions."
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Sentinel incident investigation in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-investigation",
+      "publisher": "Microsoft Learn",
+      "used_for": "What a Sentinel incident record contains; incidents created by analytics rules."
+    },
+    {
+      "id": "S12",
+      "title": "Incidents - Create Or Update (Sentinel REST API 2025-09-01)",
+      "url": "https://learn.microsoft.com/en-us/rest/api/securityinsights/incidents/create-or-update",
+      "publisher": "Microsoft Learn",
+      "used_for": "Enums IncidentSeverity, IncidentStatus, IncidentClassification, IncidentClassificationReason; owner.assignedTo; additionalData.alertsCount; labels labelName/labelType; providerName example value Azure Sentinel."
+    },
+    {
+      "id": "S13",
+      "title": "ServiceNow: Define priority lookup rules",
+      "url": "https://www.servicenow.com/docs/r/zurich/it-service-management/incident-management/def-prio-lookup-rules.html",
+      "publisher": "ServiceNow",
+      "used_for": "Priority read-only, set from Impact and Urgency by lookup rules; sample 3x3 rules 1 Critical to 5 Planning; work notes mandatory when impact or urgency change on a saved incident."
+    },
+    {
+      "id": "S14",
+      "title": "ServiceNow: Incident Management state model",
+      "url": "https://www.servicenow.com/docs/r/zurich/it-service-management/incident-management/c_IncidentManagementStateModel.html",
+      "publisher": "ServiceNow",
+      "used_for": "States New, In Progress, On Hold, Resolved, Closed, Canceled and when Canceled is used."
+    },
+    {
+      "id": "S15",
+      "title": "ServiceNow: Table API",
+      "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident field names in the GET example record and the numeric values impact 1, urgency 3, priority 3."
+    },
+    {
+      "id": "S16",
+      "title": "ServiceNow: SLA conditions",
+      "url": "https://www.servicenow.com/docs/r/it-service-management/service-level-management/c_SLAConditions.html",
+      "publisher": "ServiceNow",
+      "used_for": "Start, pause, resume, stop, cancel and reset conditions; evaluation on create or update; cancel when start condition no longer matches; reset attaches a new SLA."
+    },
+    {
+      "id": "S17",
+      "title": "Google SRE Book, Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "publisher": "Google",
+      "used_for": "When to declare an incident: three criteria and declaring early."
+    },
+    {
+      "id": "S18",
+      "title": "PagerDuty Incident Response Guide: Severity Levels",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/severity-levels",
+      "publisher": "PagerDuty",
+      "used_for": "SEV-1 to SEV-5, Always Assume The Worst, not the time to litigate severities, review afterwards."
+    },
+    {
+      "id": "S19",
+      "title": "Reference Security Incident Taxonomy (working copy)",
+      "url": "https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/blob/master/working_copy/humanv1.md",
+      "publisher": "Reference Security Incident Taxonomy Working Group (ENISA-hosted repository)",
+      "used_for": "Classes and incident types used in the category section and the room."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 defines an event as any observable occurrence that involves computing assets, with login attempts, software updates and transaction responses as examples.",
+      "source": "S1",
+      "locator": "1. Introduction: 'an event is any observable occurrence that involves computing assets'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Adverse events are events associated with a negative consequence regardless of cause, including natural disasters and power failures; the guide addresses only adverse cybersecurity events.",
+      "source": "S1",
+      "locator": "1. Introduction"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 uses the FISMA 2014 definition of a cybersecurity incident.",
+      "source": "S1",
+      "locator": "1. Introduction, quoted [FISMA2014] definition"
+    },
+    {
+      "where": "lesson:s1 room:irdecl-r1",
+      "claim": "CSF 2.0 DE.AE-08: Incidents are declared when adverse events meet the defined incident criteria.",
+      "source": "S3",
+      "locator": "DE.AE-08"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 recommends applying incident criteria to known and assumed characteristics and considering known false positives to determine whether an incident should be declared.",
+      "source": "S1",
+      "locator": "DE.AE-08 R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RS.MA-01: The incident response plan is executed in coordination with relevant third parties once an incident is declared.",
+      "source": "S3",
+      "locator": "RS.MA-01"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A Sentinel incident record contains alerts, entities, insights, comments and logs of actions taken.",
+      "source": "S11",
+      "locator": "Opening paragraph: 'Incidents are Microsoft Sentinel records that contain a complete and constantly updated chronology'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Sentinel incidents are created by analytics rules.",
+      "source": "S11",
+      "locator": "Similar incidents table: 'Similar rule ... both created by the same analytics rule'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 2 says a server crash or modification of critical files can have causes other than an incident, and determining whether an event is an incident is sometimes a matter of judgment.",
+      "source": "S2",
+      "locator": "3.2.4 Incident Analysis"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Rev. 3 lists definitions of events and incidents, and guidelines for prioritizing incidents and estimating severity, among IR policy content.",
+      "source": "S1",
+      "locator": "Policy contents list (around 'Guidelines for prioritizing incidents, estimating their severity')"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The SRE book declares an incident if a second team is needed, the outage is customer-visible, or the issue is unsolved after an hour's concentrated analysis, and argues for declaring early.",
+      "source": "S17",
+      "locator": "When to Declare an Incident"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA's IR playbook applies to lateral movement, credential access, exfiltration, intrusions involving more than one user or system, and compromised administrator accounts; it does not apply to phishing clicks without compromise or commodity malware on a single machine.",
+      "source": "S7",
+      "locator": "When to use this playbook"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA asks for procedures to deconflict potential incidents with authorized activity, for example an administrator using remote admin tools for updates.",
+      "source": "S7",
+      "locator": "Detection and Analysis introduction"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 2 attack vectors: External/Removable Media, Attrition, Web, Email, Impersonation, Improper Usage, Loss or Theft of Equipment, Other; not intended to provide definitive classification.",
+      "source": "S2",
+      "locator": "3.2.1 Attack Vectors"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA's attack vectors add Unknown and use Email/Phishing and Impersonation/Spoofing.",
+      "source": "S6",
+      "locator": "Attack Vectors Taxonomy"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Rev. 3 recommends categorising incidents by type, e.g. data breach, ransomware, account takeover, denial of service.",
+      "source": "S1",
+      "locator": "RS.MA-03 R1"
+    },
+    {
+      "where": "lesson:s3 room:irdecl-m1",
+      "claim": "RSIT classes and types: Intrusions (Privileged/Unprivileged Account Compromise, Application Compromise, System Compromise), Information Content Security (Unauthorised Access/Modification, Data Loss, Leak of Confidential Information), Fraud (Phishing, Masquerade), Availability (Denial of Service, Misconfiguration, Outage), Other (Uncategorised, Undetermined), Intrusion Attempts (Login Attempts).",
+      "source": "S19",
+      "locator": "Taxonomy table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sentinel analysts add tags to categorize incidents.",
+      "source": "S9",
+      "locator": "'Add tags to categorize your incidents'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The ServiceNow incident record has category and subcategory fields.",
+      "source": "S15",
+      "locator": "GET example: \"category\": \"software\", \"subcategory\": \"\""
+    },
+    {
+      "where": "lesson:s4 room:irdecl-r2",
+      "claim": "Rev. 2 Table 3-2 functional impact categories None, Low, Medium, High with their definitions.",
+      "source": "S2",
+      "locator": "Table 3-2"
+    },
+    {
+      "where": "lesson:s4 room:irdecl-r2",
+      "claim": "Rev. 2 asks handlers to consider the likely future functional impact if the incident is not immediately contained.",
+      "source": "S2",
+      "locator": "3.2.6 Functional Impact of the Incident"
+    },
+    {
+      "where": "lesson:s4 room:irdecl-r2",
+      "claim": "Rev. 2 Table 3-3 information impact categories None, Privacy Breach, Proprietary Breach, Integrity Loss; not mutually exclusive except None.",
+      "source": "S2",
+      "locator": "Table 3-3 and preceding sentence"
+    },
+    {
+      "where": "lesson:s4 room:irdecl-r2 room:irdecl-m1",
+      "claim": "CISA information impact values SUSPECTED BUT NOT IDENTIFIED and CORE CREDENTIAL COMPROMISE with their definitions.",
+      "source": "S6",
+      "locator": "Information Impact"
+    },
+    {
+      "where": "lesson:s4 room:irdecl-r2",
+      "claim": "Rev. 2 Table 3-4 recoverability categories Regular, Supplemented, Extended, Not Recoverable.",
+      "source": "S2",
+      "locator": "Table 3-4"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Rev. 2: incidents should not be handled first-come, first-served; functional plus information impact gives business impact; high functional impact with low recovery effort is an ideal candidate for immediate action.",
+      "source": "S2",
+      "locator": "3.2.6 Incident Prioritization"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Rev. 3 risk evaluation factors: asset criticality, functional impact, data impact, stage of observed activity, threat actor characterization, recoverability.",
+      "source": "S1",
+      "locator": "RS.MA N2"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NCISS is based on SP 800-61 Rev. 2, scores 0 to 100 as a weighted arithmetic mean over eight categories.",
+      "source": "S5",
+      "locator": "Scoring basis and categories"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NCISS Observed Activity values Prepare, Engage, Presence, Effect; Location of Observed Activity Level 0 Unsuccessful to Level 7 Safety Systems plus Unknown.",
+      "source": "S5",
+      "locator": "Observed Activity; Location of Observed Activity"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NCISS priority levels Emergency (Black), Severe (Red), High (Orange), Medium (Yellow), Low (Green), Baseline - Minor (Blue), Baseline - Negligible (White); not intended as absolute risk scoring.",
+      "source": "S5",
+      "locator": "Priority levels"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NCISS campaign rule: highest component level; three or more components at that level raise the campaign one level.",
+      "source": "S5",
+      "locator": "Multiple connected incidents"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CISA plans to transition to an updated NCISS methodology aligned with the Cyber Incident Severity Schema.",
+      "source": "S5",
+      "locator": "Note on CISS and updated methodology"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "PagerDuty SEV-1 description, 'Always Assume The Worst', higher level when unsure, not the time to litigate severities, review afterwards.",
+      "source": "S18",
+      "locator": "Severity table and guidance"
+    },
+    {
+      "where": "lesson:s5 room:irdecl-r3",
+      "claim": "Sentinel incident severity values are High, Medium, Low and Informational.",
+      "source": "S12",
+      "locator": "IncidentSeverity enumeration"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Rev. 3: prioritize how quickly response is performed based on scope, likely impact, time-critical nature and resource availability.",
+      "source": "S1",
+      "locator": "RS.MA-03 R2"
+    },
+    {
+      "where": "lesson:s6 room:irdecl-r2",
+      "claim": "ServiceNow priority is read-only by default and set from Impact and Urgency via administrator-defined priority lookup rules.",
+      "source": "S13",
+      "locator": "Define priority lookup rules"
+    },
+    {
+      "where": "lesson:s6 room:irdecl-r2",
+      "claim": "Sample priority lookup rules: High/High 1 Critical, High/Medium 2 High, High/Low 3 Moderate, Medium/High 2 High, Medium/Medium 3 Moderate, Medium/Low 4 Low, Low/High 3 Moderate, Low/Medium 4 Low, Low/Low 5 Planning.",
+      "source": "S13",
+      "locator": "Sample rules"
+    },
+    {
+      "where": "lesson:s6 room:irdecl-r2",
+      "claim": "Changing Impact or Urgency on a saved incident makes Work notes mandatory.",
+      "source": "S13",
+      "locator": "Related note"
+    },
+    {
+      "where": "lesson:s6 room:irdecl-r2",
+      "claim": "The Table API example incident returns impact \"1\", urgency \"3\", priority \"3\".",
+      "source": "S15",
+      "locator": "GET example record"
+    },
+    {
+      "where": "lesson:s6 room:irdecl-r3",
+      "claim": "SLA definitions have start, pause, resume, stop, cancel and reset conditions evaluated on create or update; an SLA is canceled if the start condition no longer matches; reset completes the running SLA and attaches a new one.",
+      "source": "S16",
+      "locator": "Condition types and evaluation order"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "IR-6 requires personnel to report suspected incidents within an organization-defined time period.",
+      "source": "S4",
+      "locator": "IR-6 a"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Federal agencies must report to CISA within one hour of identification by the top-level CSIRT.",
+      "source": "S6",
+      "locator": "Reporting timeframe"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Rev. 2 escalation process: duplicate the initial contact, wait perhaps 15 minutes, escalate to a higher level such as the IR team manager, and repeat.",
+      "source": "S2",
+      "locator": "End of 3.2.6"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "IR-5 Incident Monitoring: Track and document incidents.",
+      "source": "S4",
+      "locator": "IR-5 control"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 2 issue tracking system contents list.",
+      "source": "S2",
+      "locator": "3.2.5 Incident Documentation"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "Appendix B: status change timestamps including time zone for started, discovered, reported, resolved.",
+      "source": "S2",
+      "locator": "B.1 Incident Details"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Rev. 3: track status with summary, IOCs, status and expected time frame for each assigned action, and next steps; consider designating an incident lead.",
+      "source": "S1",
+      "locator": "RS.MA R3 and C1"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r1 room:irdecl-r3",
+      "claim": "Sentinel status values New, Active, Closed; closing requires a classification: True Positive suspicious activity, Benign Positive suspicious but expected, False Positive incorrect alert logic, False Positive incorrect data, Undetermined.",
+      "source": "S9",
+      "locator": "Navigate and triage incidents; Close an incident"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "Every time an incident is created or updated a new entry is added to SecurityIncident; arg_max returns the latest row per incident.",
+      "source": "S10",
+      "locator": "Use the security incidents table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ServiceNow states New, In Progress, On Hold, Resolved, Closed, Canceled; Canceled when triage finds a duplicate, unnecessary or not an incident.",
+      "source": "S14",
+      "locator": "Incident states"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3 room:irdecl-q3",
+      "claim": "Escalation generally refers to increasing resources or time frames, while elevation usually indicates involving a higher level of management.",
+      "source": "S1",
+      "locator": "RS.MA-04 N1"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "RS.MA-04: Incidents are escalated or elevated as needed.",
+      "source": "S3",
+      "locator": "RS.MA-04"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "Rev. 2 notification parties include CIO, head of information security, system owner, HR, public affairs, legal department for potential legal ramifications, law enforcement.",
+      "source": "S2",
+      "locator": "3.2.7 Incident Notification"
+    },
+    {
+      "where": "lesson:s7 room:irdecl-r3",
+      "claim": "Rev. 3 asks to estimate impact and scope and review and refine the estimates.",
+      "source": "S1",
+      "locator": "DE.AE-04 R1"
+    },
+    {
+      "where": "room:irdecl-r3",
+      "claim": "SecurityIncident FirstActivityTime is when the first activity in the incident occurred; CreatedTime is when the incident was created; LastModifiedTime when it was last modified.",
+      "source": "S8",
+      "locator": "Columns table"
+    },
+    {
+      "where": "room:irdecl-ac1",
+      "claim": "providerName value 'Azure Sentinel' appears on Sentinel incidents.",
+      "source": "S12",
+      "locator": "Sample response providerName"
+    },
+    {
+      "where": "room:irdecl-r1",
+      "claim": "ServiceNow records the channel of a report in contact_type, e.g. phone.",
+      "source": "S15",
+      "locator": "GET example: \"contact_type\": \"phone\""
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.number",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field number"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.opened_at",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field opened_at"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.opened_by",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field opened_by"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.caller_id",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field caller_id"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.contact_type",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field contact_type"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.short_description",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field short_description"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.description",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field description"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.cmdb_ci",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field cmdb_ci"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assignment_group",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field assignment_group"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assigned_to",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field assigned_to"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.impact",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field impact"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.urgency",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field urgency"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.priority",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field priority"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_notes",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field work_notes"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.category",
+      "source": "S15",
+      "locator": "Table API GET example incident record, field category"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "subcategory (stated in lesson)",
+      "source": "S15",
+      "locator": "Table API GET example record"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "state (stated in lesson; not used in raw)",
+      "source": "S14",
+      "locator": "Incident state model"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.TimeGenerated",
+      "source": "S8",
+      "locator": "SecurityIncident column TimeGenerated; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.IncidentNumber",
+      "source": "S8",
+      "locator": "SecurityIncident column IncidentNumber; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.IncidentName",
+      "source": "S8",
+      "locator": "SecurityIncident column IncidentName; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Title",
+      "source": "S8",
+      "locator": "SecurityIncident column Title; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Severity",
+      "source": "S8",
+      "locator": "SecurityIncident column Severity; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Status",
+      "source": "S8",
+      "locator": "SecurityIncident column Status; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.CreatedTime",
+      "source": "S8",
+      "locator": "SecurityIncident column CreatedTime; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.FirstActivityTime",
+      "source": "S8",
+      "locator": "SecurityIncident column FirstActivityTime; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.LastActivityTime",
+      "source": "S8",
+      "locator": "SecurityIncident column LastActivityTime; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.LastModifiedTime",
+      "source": "S8",
+      "locator": "SecurityIncident column LastModifiedTime; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.ProviderName",
+      "source": "S8",
+      "locator": "SecurityIncident column ProviderName; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.RelatedAnalyticRuleIds",
+      "source": "S8",
+      "locator": "SecurityIncident column RelatedAnalyticRuleIds; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Labels",
+      "source": "S8",
+      "locator": "SecurityIncident column Labels; rendered under the platform's sentinel.incident. namespace, as in existing content"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Owner.assignedTo",
+      "source": "S12",
+      "locator": "SecurityIncident column Owner (dynamic); IncidentOwnerInfo.assignedTo in the REST API"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.AdditionalData.alertsCount",
+      "source": "S12",
+      "locator": "SecurityIncident column AdditionalData; IncidentAdditionalData.alertsCount in the REST API"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityIncident.ModifiedBy (stated in lesson)",
+      "source": "S8",
+      "locator": "Columns table: ModifiedBy"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityIncident.AlertIds (stated in lesson)",
+      "source": "S8",
+      "locator": "Columns table: AlertIds"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityIncident.Classification (stated in lesson)",
+      "source": "S8",
+      "locator": "Columns table: Classification"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityIncident.ClassificationReason (stated in lesson)",
+      "source": "S8",
+      "locator": "Columns table: ClassificationReason"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityIncident.Owner (stated in lesson)",
+      "source": "S8",
+      "locator": "Columns table: Owner"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A Sentinel incident with severity High can still be closed as a false positive, so the Sentinel record is the place where the signal is handled, and the organisation's declaration is a separate decision that the analyst writes into it."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "If a criterion is probably met, declare and re-score later."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A phishing email that led to a mailbox takeover is an account compromise that arrived by email."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "A stolen administrator password has no functional impact today and a large one tomorrow."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "For related incidents it uses a high-water mark: a campaign takes the highest level among its parts, and if three or more parts share that level, the campaign moves up one level."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "If the priority is wrong, the error is in the impact or urgency chosen, not in the arithmetic."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "The table is a history, not a snapshot. To see the current state, take the latest row per IncidentNumber with arg_max."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Ruth elevates to the head of information security, because the policy requires management for SEV-2 and above."
+    },
+    {
+      "q": "room:irdecl-q1",
+      "taught_in": "room:irdecl-r1",
+      "support": "An outage from a power cut or a cut cable is an adverse event for IT operations, unless malicious activity is suspected."
+    },
+    {
+      "q": "room:irdecl-ac1",
+      "taught_in": "room:irdecl-r1",
+      "support": "A rule that caught real activity that was approved is closed as Benign Positive: the rule worked, and the activity was expected."
+    },
+    {
+      "q": "room:irdecl-ac2",
+      "taught_in": "room:irdecl-r1",
+      "support": "An approval request that the user did not start means someone else typed her password, which is criterion 1."
+    },
+    {
+      "q": "room:irdecl-q2",
+      "taught_in": "room:irdecl-r2",
+      "support": "A critical service degraded for some members, or member personal data possibly exposed"
+    },
+    {
+      "q": "room:irdecl-la1#1",
+      "taught_in": "room:irdecl-r2",
+      "support": "A wrong priority is always a wrong impact or urgency, never wrong arithmetic."
+    },
+    {
+      "q": "room:irdecl-la1#2",
+      "taught_in": "room:irdecl-r2",
+      "support": "A critical service lost for all members, or core credentials exposed, or member personal data confirmed read or sent out"
+    },
+    {
+      "q": "room:irdecl-la1#3",
+      "taught_in": "room:irdecl-r2",
+      "support": "when someone changes impact or urgency on an incident that is already saved, the work notes field becomes mandatory, so the reason is kept."
+    },
+    {
+      "q": "room:irdecl-m1",
+      "taught_in": "room:irdecl-r2",
+      "support": "core system credentials, such as domain or enterprise administrative credentials, have been exfiltrated."
+    },
+    {
+      "q": "room:irdecl-la2#1",
+      "taught_in": "room:irdecl-r3",
+      "support": "To see how severity moved, read every row of that incident in time order: there is no column that holds the old value."
+    },
+    {
+      "q": "room:irdecl-la2#2",
+      "taught_in": "room:irdecl-r3",
+      "support": "FirstActivityTime is the best start time Sentinel offers; CreatedTime is only when the record appeared."
+    },
+    {
+      "q": "room:irdecl-la2#3",
+      "taught_in": "room:irdecl-r3",
+      "support": "Pinecrest's rule: at impact 1, or whenever member personal data may have left, elevate to the CISO and inform the legal team."
+    },
+    {
+      "q": "room:irdecl-o1",
+      "taught_in": "room:irdecl-r3",
+      "support": "Check the exclusions, then the declaration criteria."
+    },
+    {
+      "q": "room:irdecl-q3",
+      "taught_in": "room:irdecl-r3",
+      "support": "Paging the identity team is escalation. Informing the CISO (chief information security officer) is elevation."
+    },
+    {
+      "q": "room:irdecl-f1",
+      "taught_in": "room:irdecl-r3",
+      "support": "To see how severity moved, read every row of that incident in time order: there is no column that holds the old value."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Meaning of ServiceNow numeric impact, urgency and priority codes (1 = High for impact and urgency, 1 = Critical for priority)",
+      "why": "No ServiceNow page read in this run lists the numeric codes; they are inferred from the Table API example (impact 1, urgency 3, priority 3), which matches the documented lookup only if 1 = High and 3 = Low",
+      "handled": "used with the labels in parentheses, e.g. 1 (High); the lookup table in the room uses the same pairing; flag for review by someone with a ServiceNow instance"
+    },
+    {
+      "item": "Time zone of ServiceNow date-time values returned by the Table API (opened_at)",
+      "why": "The Table API page shows the format but not the time zone",
+      "handled": "left out: no text claims opened_at is UTC; the room gives UTC times only for Sentinel columns, which Microsoft documents as UTC"
+    },
+    {
+      "item": "Numeric state codes of the ServiceNow incident table (for example state 1 = New)",
+      "why": "The state model page gives names only",
+      "handled": "left out: servicenow.state is not used in any raw block"
+    },
+    {
+      "item": "Value format of SecurityIncident.ModifiedBy for user and system changes",
+      "why": "Documented only as 'User or system that modified the incident'",
+      "handled": "left out of raw blocks and of the flag table"
+    },
+    {
+      "item": "Whether a Sentinel incident Description carries per-incident details",
+      "why": "Not documented on the pages read",
+      "handled": "raw Description holds static rule text; the incident specifics are given in the task context"
+    },
+    {
+      "item": "The sentinel.incident.<Column> keys",
+      "why": "Platform rendering convention for SecurityIncident columns (already used in the repo, e.g. exfilFirstExtortion), not a native prefix",
+      "handled": "every column name verified in the SecurityIncident reference; Owner.assignedTo, AdditionalData.alertsCount and Labels sub-keys verified in the REST API"
+    },
+    {
+      "item": "NCISS numeric weights and score-to-level thresholds",
+      "why": "Not published on the CISA page",
+      "handled": "left out"
+    },
+    {
+      "item": "Version number of the Reference Security Incident Taxonomy working copy",
+      "why": "Unclear from the fetched page",
+      "handled": "left out; the taxonomy is named without a version"
+    },
+    {
+      "item": "Whether PagerDuty allows changing severity during an incident",
+      "why": "The page does not say so explicitly",
+      "handled": "lesson only states its documented rules (assume the worst, do not litigate during the incident, review afterwards)"
+    },
+    {
+      "item": "ServiceNow category and subcategory values (security, privileged account compromise)",
+      "why": "Choice lists are defined per instance",
+      "handled": "presented as the fictional organisation's own values; the lesson says values are defined by each organisation"
+    }
+  ]
+}

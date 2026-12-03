@@ -1,0 +1,1193 @@
+{
+  "topic": "Incident Intake: Reading the First Signal From Any Channel",
+  "slug": "incident-intake-first-assessment",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (2012)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Precursors and indicators, sources of signs, validating reports from people and outside parties, incident analysis cautions (downloaded with curl, read with pdftotext)"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management (April 2025)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.MA-02 triage and validation, third-party reporting mechanisms, DE.AE outcomes (downloaded with curl, read with pdftotext)"
+    },
+    {
+      "id": "S3",
+      "title": "Microsoft Learn, Create scheduled analytics rules in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules",
+      "publisher": "Microsoft",
+      "used_for": "Rule settings: query interval, lookback, threshold, event grouping, incident and alert grouping, TimeGenerated as lookback reference"
+    },
+    {
+      "id": "S4",
+      "title": "Microsoft Learn, Scheduled analytics rules in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview",
+      "publisher": "Microsoft",
+      "used_for": "Five-minute delay, threshold per run, 150 alert limit, base64 query in per-event mode, alert grouping time frame defaults"
+    },
+    {
+      "id": "S5",
+      "title": "Microsoft Learn, Handle ingestion delay in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/ingestion-delay",
+      "publisher": "Microsoft",
+      "used_for": "Ingestion delay example and the ingestion_time() pattern"
+    },
+    {
+      "id": "S6",
+      "title": "Microsoft Learn, Microsoft Sentinel security alert schema reference",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/security-alert-schema",
+      "publisher": "Microsoft",
+      "used_for": "SecurityAlert columns: AlertName, AlertType, StartTime, EndTime, Entities, ExtendedProperties, TimeGenerated in UTC, Status values"
+    },
+    {
+      "id": "S7",
+      "title": "Microsoft Learn, Map data fields to Microsoft Sentinel entities",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/map-data-fields-to-entities",
+      "publisher": "Microsoft",
+      "used_for": "Entity mapping limits: 10 mappings, 3 identifiers, 500 entities per alert, 64 KB Entities field"
+    },
+    {
+      "id": "S8",
+      "title": "Microsoft Learn, Microsoft Sentinel entity types reference",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/entities-reference",
+      "publisher": "Microsoft",
+      "used_for": "Strong and weak identifiers, private IP address weak without AddressScope, dropped generic account names"
+    },
+    {
+      "id": "S9",
+      "title": "Microsoft Learn, Surface custom details in Microsoft Sentinel alerts",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/surface-custom-details-in-alerts",
+      "publisher": "Microsoft",
+      "used_for": "Custom details stored in ExtendedProperties, 20 details, 50 values, 2 KB limit"
+    },
+    {
+      "id": "S10",
+      "title": "Microsoft Learn, Microsoft Sentinel incident investigation in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-investigation",
+      "publisher": "Microsoft",
+      "used_for": "Similar incidents widget: 20 incidents, similarity criteria, 14 days before last activity"
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Learn, AlertEvidence table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertevidence-table",
+      "publisher": "Microsoft",
+      "used_for": "AlertEvidence columns, EvidenceRole meaning, DeviceName as FQDN, SHA256 usually not populated"
+    },
+    {
+      "id": "S12",
+      "title": "Microsoft Learn, AlertInfo table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertinfo-table",
+      "publisher": "Microsoft",
+      "used_for": "AlertInfo columns and the join with AlertEvidence on AlertId"
+    },
+    {
+      "id": "S13",
+      "title": "Microsoft Learn, View and organize the Microsoft Defender for Endpoint alerts queue",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/alerts-queue",
+      "publisher": "Microsoft",
+      "used_for": "Alert severity definitions, default seven-day view, detection sources"
+    },
+    {
+      "id": "S14",
+      "title": "Microsoft Learn, Naming changes in the Microsoft Defender XDR advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-changes",
+      "publisher": "Microsoft",
+      "used_for": "DetectionSource values (EDR, Antivirus, Custom detection, Custom TI) and the January 2021 renames"
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Learn, Migrate advanced hunting queries from Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-migrate-from-mde",
+      "publisher": "Microsoft",
+      "used_for": "AlertInfo and AlertEvidence join pattern, ServiceSource filter, EntityType Ip, custom detection alert page contents"
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Learn, What are risk detections? Microsoft Entra ID Protection",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks",
+      "publisher": "Microsoft",
+      "used_for": "riskEventType values, timing, licence, passwordSpray meaning, unfamiliar sign-in properties learning mode, leaked credentials always high"
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Learn, Risk detection types and levels, Microsoft Entra ID Protection",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-risk-detection-types",
+      "publisher": "Microsoft",
+      "used_for": "Real-time 5 to 10 minutes, offline up to 48 hours, risk levels, low risk ages out after six months, sign-in vs user risk"
+    },
+    {
+      "id": "S18",
+      "title": "Microsoft Graph v1.0, riskDetection resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/riskdetection?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "activityDateTime vs detectedDateTime in UTC, detectionTimingType, riskState, riskLevel values, correlationId and requestId null when not tied to a sign-in"
+    },
+    {
+      "id": "S19",
+      "title": "Azure Monitor Logs reference, AADUserRiskEvents",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aaduserriskevents",
+      "publisher": "Microsoft",
+      "used_for": "AADUserRiskEvents column names used in the lesson query and the room record, RiskDetail values"
+    },
+    {
+      "id": "S20",
+      "title": "Microsoft Graph v1.0, signInLocation resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signinlocation?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "Location object keys city, state, countryOrRegion"
+    },
+    {
+      "id": "S21",
+      "title": "Microsoft Learn, Configure user reported message settings in Microsoft Defender for Office 365",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox",
+      "publisher": "Microsoft",
+      "used_for": "Report button, reporting mailbox, User reported tab, .EML or .MSG attachment, forwarding strips headers, SecOps mailbox"
+    },
+    {
+      "id": "S22",
+      "title": "Amazon GuardDuty User Guide, GuardDuty finding format",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-format.html",
+      "publisher": "AWS",
+      "used_for": "Finding type format, Recon example, Pentest threat purpose"
+    },
+    {
+      "id": "S23",
+      "title": "Amazon GuardDuty User Guide, Finding details",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html",
+      "publisher": "AWS",
+      "used_for": "Count, Created at and Updated at, resource role TARGET or ACTOR, console local time vs UTC in JSON and CLI"
+    },
+    {
+      "id": "S24",
+      "title": "ServiceNow Docs, Create an incident (Yokohama)",
+      "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
+      "publisher": "ServiceNow",
+      "used_for": "Channel field options and Caller definition"
+    },
+    {
+      "id": "S25",
+      "title": "ServiceNow Docs, Table API",
+      "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "sysparm_display_value default false, database date values in UTC, sample contact_type phone"
+    },
+    {
+      "id": "S26",
+      "title": "RFC 9116, A File Format to Aid in Security Vulnerability Disclosure",
+      "url": "https://www.rfc-editor.org/rfc/rfc9116.html",
+      "publisher": "IETF",
+      "used_for": "security.txt location, required Contact and Expires, expiry under a year, OpenPGP signature"
+    },
+    {
+      "id": "S27",
+      "title": "FIRST, Traffic Light Protocol (TLP) 2.0",
+      "url": "https://www.first.org/tlp/",
+      "publisher": "FIRST",
+      "used_for": "TLP 2.0 label definitions, subject-line marking, permission to share wider (page also fetched with curl and searched locally)"
+    },
+    {
+      "id": "S28",
+      "title": "CISA, Getting Ahead of the Ransomware Epidemic: CISA's Pre-Ransomware Notifications",
+      "url": "https://www.cisa.gov/news-events/news/getting-ahead-ransomware-epidemic-cisas-pre-ransomware-notifications-help-organizations-stop-attacks",
+      "publisher": "CISA",
+      "used_for": "Pre-Ransomware Notification Initiative: tip sources, field personnel notify, hours-to-days window"
+    },
+    {
+      "id": "S29",
+      "title": "CISA, Ransomware Vulnerability Warning Pilot (RVWP)",
+      "url": "https://www.cisa.gov/ransomware-vulnerability-warning-pilot",
+      "publisher": "CISA",
+      "used_for": "Notification by phone or email from regional staff, verification through CISA Central, notification not indicative of compromise"
+    },
+    {
+      "id": "S30",
+      "title": "SigmaHQ, Sigma Correlation Rules Specification",
+      "url": "https://raw.githubusercontent.com/SigmaHQ/sigma-specification/main/specification/sigma-correlation-rules-specification.md",
+      "publisher": "SigmaHQ",
+      "used_for": "Correlation types, group-by, timespan, condition, static time boundary warning (downloaded with curl and read locally)"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "A precursor is a sign that an incident may occur in the future; an indicator is a sign that an incident may have occurred or may be occurring now",
+      "source": "S1",
+      "locator": "3.2.2 Signs of an Incident"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "NIST's precursor examples include web server log entries that show the usage of a vulnerability scanner",
+      "source": "S1",
+      "locator": "3.2.2, examples of precursors"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The most common sources of precursors and indicators are computer security software alerts, logs, publicly available information, and people",
+      "source": "S1",
+      "locator": "3.2.3 Sources of Precursors and Indicators"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "User-provided indicators such as a complaint of a server being unavailable are often incorrect; intrusion detection systems may produce false positives",
+      "source": "S1",
+      "locator": "3.2.4 Incident Analysis"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "An accurate indicator does not necessarily mean an incident occurred; a server crash or modification of critical files could happen for other reasons",
+      "source": "S1",
+      "locator": "3.2.4 Incident Analysis"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CSF outcome RS.MA-02 reads 'Incident reports are triaged and validated'; R1 recommends a preliminary review of a new incident report to verify that a cybersecurity incident has occurred",
+      "source": "S2",
+      "locator": "Table, RS.MA-02 and its R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ServiceNow Channel field: communication method used to create the incident; options Chat, Email, Phone, Monitoring, Self-service, Virtual agent, Walk-in",
+      "source": "S24",
+      "locator": "Create an incident, Channel"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Table API sample incident returns contact_type value 'phone'",
+      "source": "S25",
+      "locator": "Sample response, retrieve a record"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Run query every and Lookup data from the last both range from 5 minutes to 14 days; lookback must be longer than or equal to the interval",
+      "source": "S3",
+      "locator": "Query scheduling table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The alert threshold applies separately to each time the rule runs, not collectively; it can be a minimum, maximum or exact number",
+      "source": "S4",
+      "locator": "Alert threshold"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Group all events into a single alert is the default; analytics rules can generate up to 150 alerts; with more than 150 events in per-event mode the first 149 produce alerts and the 150th summarises the set",
+      "source": "S4",
+      "locator": "Event grouping"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "In single-alert mode the alert returns a query showing all events; in alert-per-event mode the alert returns a base64 encoded result to run in Log Analytics",
+      "source": "S4",
+      "locator": "Event grouping"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Up to 150 alerts can be grouped into one incident; default grouping time frame 5 hours, alterable between 5 minutes and seven days",
+      "source": "S4",
+      "locator": "Alert grouping"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "If Sentinel is onboarded to the Microsoft Defender portal, Microsoft Defender XDR creates incidents, not Microsoft Sentinel",
+      "source": "S3",
+      "locator": "Configure the incident creation settings, Important box"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Incident creation is enabled by default and creates a single separate incident from each alert",
+      "source": "S3",
+      "locator": "Configure the incident creation settings"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "AlertName for scheduled rule alerts is taken from the rule name; AlertType from the rule ID; StartTime and EndTime are the TimeGenerated of the first and last event captured by the query; TimeGenerated is when the alert was generated in UTC",
+      "source": "S6",
+      "locator": "Schema definitions table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Custom details are stored in ExtendedProperties; up to 20 custom details per rule, up to 50 values each, combined limit 2 KB per alert, values beyond dropped",
+      "source": "S9",
+      "locator": "Service limits note"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Similar incidents widget shows the 20 most similar incidents based on similar entities, same analytics rule, and same title, product name or custom details, using data from the 14 days prior to the last activity",
+      "source": "S10",
+      "locator": "Lists of similar incidents"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Scheduled rules use TimeGenerated as the lookback reference and only evaluate records whose TimeGenerated falls in the lookback window",
+      "source": "S3",
+      "locator": "Design and build your query, Important box"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sentinel runs scheduled analytics rules on a five-minute delay from their scheduled time",
+      "source": "S4",
+      "locator": "Note: Ingestion delay"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "With a five-minute lookback and a two-minute ingestion delay the event is filtered out on the next run and the rule does not fire; fix with a longer lookback plus ingestion_time() > ago(rule_look_back)",
+      "source": "S5",
+      "locator": "Why delay is significant; How to handle delay; sample query"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Two or three failed sign-ins a minute suggest a forgotten password, 50 in a minute could be a human attack, a thousand is probably automated",
+      "source": "S4",
+      "locator": "Alert threshold"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Up to 10 entity mappings per rule, up to three identifiers each; up to 500 entities per alert divided equally across mappings; Entities field limit 64 KB with truncation",
+      "source": "S7",
+      "locator": "How to map entities, steps 7 and 8, Note"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "An Account entity defined by Name is dropped if the name is a generic built-in name such as ADMINISTRATOR or SYSTEM",
+      "source": "S8",
+      "locator": "Account, Note on generic names"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A private IP Address alone is a weak identifier; Address plus AddressScope is strong",
+      "source": "S8",
+      "locator": "IP entity, strong and weak identifiers"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sigma correlation types include event_count, value_count, temporal; group-by, timespan and condition (gt, gte, lt, lte, eq, neq) are used; static time boundaries can cause false negatives",
+      "source": "S30",
+      "locator": "Correlation section; Compatibility"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AlertInfo columns: Timestamp, AlertId, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques; join with AlertEvidence on AlertId",
+      "source": "S12",
+      "locator": "AlertInfo table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AlertEvidence EvidenceRole indicates whether the entity is impacted or merely related; DeviceName is the FQDN of the device; SHA256 is usually not populated, use SHA1",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "DetectionSource renames in January 2021: WindowsDefenderAtp to EDR, WindowsDefenderAv to Antivirus, CustomDetection to Custom detection, CustomerTI to Custom TI, AutomatedInvestigation to Automated investigation, MTP to Microsoft Defender XDR, WindowsDefenderSmartScreen to SmartScreen",
+      "source": "S14",
+      "locator": "January 2021 table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Alert pages for custom detection rules show the query results that triggered the alert and information on the custom detection rule; EntityType value Ip shown in sample query",
+      "source": "S15",
+      "locator": "Migrate custom detection rules; Write queries without DeviceAlertEvents"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Severity: Informational for an antivirus-prevented threat that did not infect; Low for commercial malware detected while running but blocked and remediated; Medium for post-breach behaviours; High for credential theft tools, sensor tampering, human adversary",
+      "source": "S13",
+      "locator": "Severity table and Understanding alert severity"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The alerts queue displays alerts seen in the last seven days by default",
+      "source": "S13",
+      "locator": "Opening paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "riskEventType values and timing: unfamiliarFeatures real-time, anonymizedIPAddress real-time, unlikelyTravel real-time, passwordSpray real-time or offline, leakedCredentials offline",
+      "source": "S16",
+      "locator": "Sign-in and user risk detection tables"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Without P2, premium detections appear as Additional risk detected with riskEventType generic",
+      "source": "S16",
+      "locator": "Opening notes and table footnote"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Password spray detection is only triggered when an attacker successfully validates a user's password and signals the password was identified, not that resources were accessed",
+      "source": "S16",
+      "locator": "Password spray"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Unfamiliar sign-in properties considers IP, ASN, location, device, browser and tenant IP subnet; learning mode minimum five days",
+      "source": "S16",
+      "locator": "Unfamiliar sign-in properties"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Leaked credentials detection is always high risk",
+      "source": "S16",
+      "locator": "Leaked credentials"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Real-time detections take 5-10 minutes to surface details; offline detections up to 48 hours",
+      "source": "S17",
+      "locator": "Real-time and offline detections"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Low risk detections persist for six months then age out; medium and high persist until remediated or dismissed",
+      "source": "S17",
+      "locator": "Risk levels, Important box"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sign-in risk represents the probability that a given authentication request isn't the authorized owner",
+      "source": "S17",
+      "locator": "Opening paragraphs"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "detectionTimingType values notDefined, realtime, nearRealtime, offline; activityDateTime and detectedDateTime are in UTC; correlationId and requestId null if not associated with a sign-in",
+      "source": "S18",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "GuardDuty finding type format ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact; Recon:EC2/PortProbeUnprotectedPort example; Pentest purpose meaning",
+      "source": "S22",
+      "locator": "Finding format; Threat Purposes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "GuardDuty Count, Created at vs Updated at meaning ongoing activity, resource role TARGET or ACTOR, console local time zone vs UTC in JSON exports and CLI",
+      "source": "S23",
+      "locator": "Finding overview; Resource role"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Users, system administrators, network administrators, security staff may report signs; validate all such reports; ask how confident they are and record the estimate",
+      "source": "S1",
+      "locator": "3.2.3, People"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Caller: 'User who contacted you with an issue'",
+      "source": "S24",
+      "locator": "Create an incident, Caller"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "sysparm_display_value default false returns database values; date fields' database value is in UTC, display value in the user's time zone",
+      "source": "S25",
+      "locator": "Query parameters; Date fields"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Reporting mailbox, built-in Report button, User reported tab on Submissions page; reports to Microsoft, mailbox, or both",
+      "source": "S21",
+      "locator": "Opening section"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Third-party tools must attach the message unmodified as uncompressed .EML or .MSG; do not forward, forwarding strips required headers including X-Ms-Exchange-Organization-Network-Message-Id; multiple attached messages discarded",
+      "source": "S21",
+      "locator": "Message submission format for non-Microsoft reporting tools"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Reporting mailbox must be a SecOps mailbox, otherwise a simulation product may assign training on a user reported message",
+      "source": "S21",
+      "locator": "Configuration requirements for the reporting mailbox"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Reports of incidents that originate externally should be taken seriously; mechanism can be as simple as a phone number and email address forwarded to the help desk",
+      "source": "S1",
+      "locator": "3.2.3, People from other organizations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "RS.MA-02 R2: have mechanisms in place for third parties to report possible incidents; examples include a party claiming attack from your system, unavailable service, other IR teams",
+      "source": "S2",
+      "locator": "Table, RS.MA-02 R2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "PRNI tips come from the cybersecurity research community, infrastructure providers and cyber threat intelligence companies; field personnel notify victims with specific mitigation guidance; window often lasts from hours to days",
+      "source": "S28",
+      "locator": "Article body"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "RVWP: regional staff notify by phone call or email; verify identity through CISA Central; notification not indicative of a compromise; compliance not mandatory",
+      "source": "S29",
+      "locator": "FAQ"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "security.txt under /.well-known/; Contact and Expires required; Expires recommended less than a year; OpenPGP cleartext signature recommended",
+      "source": "S26",
+      "locator": "Sections 2.3, 2.5.3, 2.5.5, 3"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "TLP 2.0 definitions RED, AMBER+STRICT, AMBER, GREEN, CLEAR; label should be in email subject; need explicit permission from the source to share wider; authoritative from August 2022",
+      "source": "S27",
+      "locator": "Definitions; Usage; Introduction"
+    },
+    {
+      "where": "room:irintake-r1",
+      "claim": "unfamiliarFeatures is calculated in real time and looks at properties such as IP, ASN, location, device and browser",
+      "source": "S16",
+      "locator": "Unfamiliar sign-in properties"
+    },
+    {
+      "where": "room:irintake-r2",
+      "claim": "Sentinel rule scheduling, five-minute delay, threshold per run, TimeGenerated reference",
+      "source": "S4",
+      "locator": "Query scheduling; Alert threshold; Note"
+    },
+    {
+      "where": "room:irintake-r2",
+      "claim": "SecurityAlert column meanings for scheduled rule alerts",
+      "source": "S6",
+      "locator": "Schema definitions table"
+    },
+    {
+      "where": "room:irintake-r2",
+      "claim": "AlertEvidence DetectionSource, EntityType, DeviceName as FQDN, SHA1 vs SHA256",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "where": "room:irintake-r3",
+      "claim": "Similar incidents: 20 incidents, 14 days before last activity",
+      "source": "S10",
+      "locator": "Lists of similar incidents"
+    },
+    {
+      "where": "room:irintake-r3",
+      "claim": "Receiving a CISA RVWP notification is not indicative of a compromise",
+      "source": "S29",
+      "locator": "FAQ"
+    },
+    {
+      "where": "room:irintake-ac1",
+      "claim": "RiskDetail and RiskState values used in the record (none, atRisk) are documented values",
+      "source": "S19",
+      "locator": "Columns: RiskDetail, RiskState"
+    },
+    {
+      "where": "room:irintake-ac2",
+      "claim": "ServiceNow Table API returns database date values in UTC by default, so opened_at is UTC",
+      "source": "S25",
+      "locator": "Date fields"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "TimeGenerated",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "AlertName",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "AlertType",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "AlertSeverity",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "Description",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "Status",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "StartTime",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "EndTime",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "Entities",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "SystemAlertId",
+      "source": "S6",
+      "locator": "SecurityAlert schema definitions"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "ExtendedProperties.DestinationIP",
+      "source": "S9",
+      "locator": "Custom details are stored in ExtendedProperties; key name chosen by the rule author"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "ExtendedProperties.ConnectionCount",
+      "source": "S9",
+      "locator": "Custom details are stored in ExtendedProperties; key name chosen by the rule author"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AlertId",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Title",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ServiceSource",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DetectionSource",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Severity",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "EntityType",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "EvidenceRole",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalIP",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountUpn",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FileName",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FolderPath",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "SHA1",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "SHA256",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteIP",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteUrl",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "EvidenceDirection",
+      "source": "S11",
+      "locator": "AlertEvidence column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Category",
+      "source": "S12",
+      "locator": "AlertInfo column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AttackTechniques",
+      "source": "S12",
+      "locator": "AlertInfo column table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Id",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Activity",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ActivityDateTime",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "DetectedDateTime",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskEventType",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "DetectionTimingType",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskLevel",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskState",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskDetail",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "IpAddress",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Location",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RequestId",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "CorrelationId",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "TokenIssuerType",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserId",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserPrincipalName",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserDisplayName",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Location.city / state / countryOrRegion (keys inside Location)",
+      "source": "S20",
+      "locator": "signInLocation properties"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_at",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_by",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.contact_type",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.category",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.description",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assigned_to",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S25",
+      "locator": "Table API sample incident record (GET /now/table/{tableName}/{sys_id})"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "AADUserRiskEvents (table)",
+      "source": "S19",
+      "locator": "Table reference"
+    },
+    {
+      "vendor": "Amazon GuardDuty",
+      "field": "Count, Created at, Updated at, Resource role (console overview fields named in the lesson)",
+      "source": "S23",
+      "locator": "Finding overview"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "is a sign that an incident may occur in the future. NIST's examples include web server log entries that show the usage of a vulnerability scanner."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "`StartTime` is the `TimeGenerated` value of the first event the query captured, and `EndTime` that of the last event."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A rule that alerts above 30 connections an hour says nothing about a host that made 29."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "| Informational | A threat the antivirus prevented before it infected the device |"
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "A passwordSpray detection fires only when the attacker validated the user's password correctly."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "So never ask a user to forward a suspicious email to security. Ask them to use the Report button."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Confirm the sender on a number you already hold, from your incident response plan's contact list or the agency's published contact, never the number, address or link in the message."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The two colleagues who received the text are listed under unknowns, because nobody has yet checked whether they replied, clicked or signed in."
+    },
+    {
+      "q": "room:irintake-q1",
+      "taught_in": "room:irintake-r1",
+      "support": "The campus clock runs five hours behind UTC (Coordinated Universal Time), so 08:00 on campus is 13:00 UTC."
+    },
+    {
+      "q": "room:irintake-m1",
+      "taught_in": "room:irintake-r1",
+      "support": "| Notice from outside, such as a CERT | Your public address, their timestamps | Call the sender on a number you already hold, not one in the message |"
+    },
+    {
+      "q": "room:irintake-ac1",
+      "taught_in": "room:irintake-r1",
+      "support": "When it catches a real sign-in by the real owner, the detection worked on authorised activity."
+    },
+    {
+      "q": "room:irintake-la1#1",
+      "taught_in": "room:irintake-r2",
+      "support": "StartTime is not when the activity began. It is only the first event this run could see."
+    },
+    {
+      "q": "room:irintake-la1#2",
+      "taught_in": "room:irintake-r2",
+      "support": "Its query counts firewall connections from the library network per source address and destination address, and keeps only pairs with 30 or more connections."
+    },
+    {
+      "q": "room:irintake-la1#3",
+      "taught_in": "room:irintake-r2",
+      "support": "Pair it with a host name taken from a record of the same moment."
+    },
+    {
+      "q": "room:irintake-la2#1",
+      "taught_in": "room:irintake-r2",
+      "support": "Custom detection means a rule written by your own team fired, so its query is the logic to read."
+    },
+    {
+      "q": "room:irintake-la2#2",
+      "taught_in": "room:irintake-r1",
+      "support": "| Microsoft Defender for Endpoint alert | Device, process, command line, account | Open the evidence rows: process, command line, device, account |"
+    },
+    {
+      "q": "room:irintake-la2#3",
+      "taught_in": "room:irintake-r1",
+      "support": "People give local, approximate times. Convert them to UTC before comparing them with any log."
+    },
+    {
+      "q": "room:irintake-q2",
+      "taught_in": "room:irintake-r2",
+      "support": "If an event reaches the workspace after the run that should have seen it, the next run filters it out because its TimeGenerated is too old, and the rule does not fire."
+    },
+    {
+      "q": "room:irintake-ac2",
+      "taught_in": "room:irintake-r3",
+      "support": "Call the sender on a number you already hold: Greystoke's incident response contact list or the agency's published number."
+    },
+    {
+      "q": "room:irintake-o1",
+      "taught_in": "room:irintake-r3",
+      "support": "Verify the sender through a contact already held."
+    },
+    {
+      "q": "room:irintake-f1",
+      "taught_in": "room:irintake-r3",
+      "support": "To find the PC, Tamsin searches Defender for Endpoint network events for the destination in the notice, over the notice's time window: each row names its DeviceName."
+    },
+    {
+      "q": "room:irintake-q3",
+      "taught_in": "room:irintake-r3",
+      "support": "To share more widely than the label allows, ask the source for explicit permission."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "azure-ad",
+      "field": "Activity",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "ActivityDateTime",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "DetectedDateTime",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "RiskEventType",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "DetectionTimingType",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "IpAddress",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "RequestId",
+      "source": "S19",
+      "locator": "AADUserRiskEvents columns (Azure Monitor Logs reference); the registry lists the SigninLogs spellings (IPAddress, RiskEventTypes) but not these AADUserRiskEvents columns"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Exact casing of EvidenceRole values (Impacted, Related)",
+      "why": "Microsoft's AlertEvidence reference describes the column (impacted or merely related) but lists no literal values; only a community forum answer shows the casing",
+      "handled": "left out of every raw record; the lesson describes the meaning only"
+    },
+    {
+      "item": "Format of Defender alert ids (AlertId value da<digits>_<digits>)",
+      "why": "No fetched Microsoft page shows an AlertId sample value",
+      "handled": "used only as an illustrative data value in the room record; no claim about the format in any text"
+    },
+    {
+      "item": "Which AlertEvidence columns are populated on a Process-type evidence row (LocalIP in particular)",
+      "why": "The table reference lists columns but not which are filled per EntityType",
+      "handled": "the room shows LocalIP on the process row as data; the lesson only states that EntityType tells you which fields to expect, with the documented Ip example"
+    },
+    {
+      "item": "ServiceNow stored value 'email' for the Email channel",
+      "why": "The Create an incident page gives display labels; the Table API sample confirms only the stored value 'phone'",
+      "handled": "used 'email' in one record as the lowercase form of the documented label, matching the 'phone' pattern; no text claims the stored value"
+    },
+    {
+      "item": "Built-in keys of ExtendedProperties for scheduled rule alerts (for example query period or trigger threshold)",
+      "why": "Not documented on the security alert schema page; a search found no Microsoft page listing them",
+      "handled": "left out; the room record uses only custom detail keys, which the documentation says are stored in ExtendedProperties"
+    },
+    {
+      "item": "ProviderName and ProductName values for scheduled rule alerts",
+      "why": "Not given on the fetched schema page",
+      "handled": "left out of the SecurityAlert record"
+    },
+    {
+      "item": "Source column value for an unfamiliarFeatures detection",
+      "why": "Documentation gives only the example activeDirectory",
+      "handled": "left out of the AADUserRiskEvents record"
+    },
+    {
+      "item": "Exact window boundaries of a scheduled run given the five-minute delay",
+      "why": "Microsoft documents the delay but not whether the window is anchored to the scheduled or the execution time",
+      "handled": "no question computes exact window edges; tasks only reason about StartTime and the lookback"
+    },
+    {
+      "item": "Fictional organisations and services (Greystoke Community College, NHE-CERT, Halverick Logistics, Ledgerline Payroll Services, the custom detection rule title, the Sentinel rule name)",
+      "why": "Story elements, not facts",
+      "handled": "invented for the story; domains end in .example and addresses use documentation ranges"
+    }
+  ]
+}

@@ -1572,5 +1572,115 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "sectionCount": 8,
     "blurb": "An incident response process for artificial intelligence (AI) incidents is the agreed set of roles, decisions and steps an organisation follows when one of its AI systems is attacked, abused or starts causing harm. After this lesson you will be able to map an AI incident onto",
     "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-lifecycle-nist-csf",
+    "slug": "ir-lifecycle-nist-csf",
+    "title": "The Incident Response Lifecycle: NIST SP 800-61 Rev. 3, CSF 2.0 and the Responder's Role",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 31,
+    "sectionCount": 8,
+    "blurb": "The incident response lifecycle is the agreed order of outcomes an organisation works through when a cybersecurity incident happens: noticing it, deciding that it really is an incident, managing and analysing it, containing and removing it, restoring service, and learning from",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-plan-team-raci",
+    "slug": "ir-plan-team-raci",
+    "title": "Preparation I: The IR Plan, the Team and Who Decides",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "An incident response (IR) plan is the document, approved by senior leadership, that says how an organisation will handle a security incident: who is on the team, who may decide what, who must be told, and how those people will be reached when normal systems are down. After this",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-readiness-access-logging",
+    "slug": "ir-readiness-access-logging",
+    "title": "Preparation II: Access, Tools and Log Readiness",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Incident response readiness is the state in which, before any incident begins, responders already hold the access they need, their tools are tested, the logs they will need are recorded, forwarded and kept long enough, and the clocks that stamp those logs agree. After this",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-tabletop-exercises",
+    "slug": "ir-tabletop-exercises",
+    "title": "Preparation III: Tabletop Exercises That Test the Plan",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 27,
+    "sectionCount": 8,
+    "blurb": "A tabletop exercise is a facilitated discussion in which the people named in an incident response plan talk through a realistic incident, step by step, using that plan, without touching any live system. After this lesson you will be able to choose the right kind of exercise,",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-incident-declaration-severity",
+    "slug": "incident-declaration-severity",
+    "title": "Declaring an Incident: Classification, Severity, Priority and the Incident Record",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Declaring an incident is the formal decision that observed activity has crossed a line your organisation drew in advance, so incident response starts, a record is opened and a named person owns it. After this lesson you will be able to apply written declaration criteria to a",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-incident-command-coordination",
+    "slug": "incident-command-coordination",
+    "title": "Leading an Incident: Incident Commander, Cadence and Parallel Incidents",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Incident command is the way one named person, the incident commander, takes charge of a declared incident: they set its objectives, hand out the roles, make or route every decision, and keep everyone informed on a fixed rhythm until the incident is closed. After this lesson you",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-case-notes-documentation",
+    "slug": "ir-case-notes-documentation",
+    "title": "IR Documentation: Case Notes, Action Log and Evidence Register",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 31,
+    "sectionCount": 8,
+    "blurb": "Incident documentation is the set of records a response team writes while an incident is still running: what it saw, what it changed, what it collected and what it searched. After this lesson you will be able to keep case notes that a stranger can follow, label every statement",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-incident-intake-first-assessment",
+    "slug": "incident-intake-first-assessment",
+    "title": "Incident Intake: Reading the First Signal From Any Channel",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Incident intake is the first handling of any signal that might be an incident: it is received, recorded in UTC (Coordinated Universal Time), checked against the channel it came through, and turned into facts someone can act on. After this lesson you will be able to read a first",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-false-positive-validation",
+    "slug": "false-positive-validation",
+    "title": "Proving It Is Legitimate: Validation Before Closing",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Validating an alert before closing it means proving, with evidence, whether the alert caught real malicious activity, real but authorised activity, or nothing at all. After this lesson you will be able to tell a false positive from a benign true positive and a true positive,",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-investigation-collection-plan",
+    "slug": "investigation-collection-plan",
+    "title": "The Investigation and Collection Plan: Key Questions, the Collection Window and Evidence That Expires",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 26,
+    "sectionCount": 8,
+    "blurb": "An investigation and collection plan is a short written document that says what an incident investigation must establish, which questions will establish it, which records answer each question, over which time window, and in which order those records must be collected before they",
+    "researchUsed": true
   }
 ];
