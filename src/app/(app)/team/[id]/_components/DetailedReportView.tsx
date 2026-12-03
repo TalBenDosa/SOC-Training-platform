@@ -62,6 +62,40 @@ function groupSteps(steps: AttackDetail["steps"]) {
   return out;
 }
 
+/**
+ * The attack's logs in short (owner request 2026-12-03: no need for every log nobody acted on):
+ * the logs the team acted on, in order, then one line on what was left untouched.
+ */
+function StepSummary({ steps }: { steps: AttackDetail["steps"] }) {
+  const acted = groupSteps(steps.filter(s => s.acted));
+  const left = steps.filter(s => !s.acted);
+  const byLabel = new Map<string, number>();
+  for (const s of left) byLabel.set(s.label, (byLabel.get(s.label) ?? 0) + 1);
+  const main = [...byLabel].sort((x, y) => y[1] - x[1]).slice(0, 3);
+  return (
+    <div className="mt-2 text-xs">
+      {acted.length > 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">What the team acted on</p>}
+      {acted.length > 0 && (
+          <ol className="mt-0.5 space-y-0.5">
+            {acted.map((s, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="w-20 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}{s.n > 1 ? `-${fmtClock(s.lastS)}` : ""}</span>
+                <bdi className="min-w-0 flex-1 text-slate-200">{s.label}{s.n > 1 && <span className="ms-1 font-mono text-cyber-300">x{s.n}</span>}</bdi>
+              </li>
+            ))}
+          </ol>
+        )}
+      {left.length > 0 && (
+        <p className="mt-1 leading-snug text-slate-400">
+          <span className="font-semibold text-neon-amber">{acted.length === 0 ? `No log acted on (all ${left.length})` : `Not acted on: ${left.length} log${left.length === 1 ? "" : "s"}`}</span>
+          {" "}({fmtClock(left[0].tS)}{left.length > 1 ? `-${fmtClock(left[left.length - 1].tS)}` : ""}), mainly{" "}
+          <bdi>{main.map(([l, n]) => `${l}${n > 1 ? ` x${n}` : ""}`).join("; ")}</bdi>{byLabel.size > main.length ? ` and ${byLabel.size - main.length} more` : ""}.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function AttackCard({ a }: { a: AttackDetail }) {
   const [label, tone] = ATTACK_OUTCOME[a.outcome];
   return (
@@ -104,20 +138,7 @@ function AttackCard({ a }: { a: AttackDetail }) {
           </ul>
         </div>
       )}
-      {a.steps.length > 0 && (
-        <details className="mt-2" open>
-          <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-500">The attack step by step ({a.steps.length} logs)</summary>
-          <ol className="mt-1 space-y-0.5">
-            {groupSteps(a.steps).map((s, i) => (
-              <li key={i} className="flex gap-2 text-xs">
-                <span className="w-20 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}{s.n > 1 ? `-${fmtClock(s.lastS)}` : ""}</span>
-                <bdi className={`min-w-0 flex-1 ${s.acted ? "text-slate-200" : "text-slate-400"}`}>{s.label}{s.n > 1 && <span className="ms-1 font-mono text-cyber-300">x{s.n}</span>}</bdi>
-                <span className={`shrink-0 text-[10px] font-bold uppercase ${s.acted ? "text-neon-green" : "text-severity-high/80"}`}>{s.acted ? "acted on" : "not acted on"}</span>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+      {a.steps.length > 0 && <StepSummary steps={a.steps} />}
     </article>
   );
 }
