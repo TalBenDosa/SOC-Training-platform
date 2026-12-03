@@ -206,6 +206,7 @@ const WORLDS: Record<string, React.ComponentType<WorldProps>> = {
   facilitystolensession: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityStolenSession), { ssr: false }),
   facilityplaintext: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityPlaintext), { ssr: false }),
   facilitylastcloud: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityLastCloud), { ssr: false }),
+  facilityotherhalf: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityOtherHalf), { ssr: false }),
 };
 
 const MAX_SHIELDS = 3;

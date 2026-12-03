@@ -783,6 +783,20 @@ const LASTCLOUD: CampusConfig = {
   ],
 };
 
+const OTHERHALF: HallConfig = {
+  title: "Other Half Hall",
+  sub: "Brightwater Health Tech model traffic",
+  core: "globe",
+  books: ["AI Security", "Cloud Audit", "SOC"],
+  cards: [
+    { icon: "layers", name: ["The Audit", "Record"], color: "#c4b5fd", art: "tree" },
+    { icon: "filter", name: ["The Gateway", "Row"], color: "#5eead4", art: "loot" },
+    { icon: "target", name: ["Outside the", "Gateway"], color: "#fbbf24", art: "ghost" },
+    { icon: "pulse", name: ["How", "Much"], color: "#7dd3fc", art: "pulse" },
+    { icon: "siren", name: ["The", "Switch"], color: "#fb7185", art: "lock" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1475,6 +1489,7 @@ export function FacilityRuleAndSign(props: WorldProps) { return <HallWorld cfg={
 export function FacilityStolenSession(props: WorldProps) { return <CampusWorld cfg={STOLENSESSION} props={props} />; }
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
+export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
 export function FacilityPhishingAnalysis(props: WorldProps) { return <HallWorld cfg={PHISHING_ANALYSIS_FAC} props={props} />; }
 export function FacilityIntroCybersecurity(props: WorldProps) { return <CampusWorld cfg={INTRO_CYBERSECURITY_FAC} props={props} />; }
 export function FacilityNetworkingProtocols(props: WorldProps) { return <HallWorld cfg={NETWORKING_PROTOCOLS_FAC} props={props} />; }
