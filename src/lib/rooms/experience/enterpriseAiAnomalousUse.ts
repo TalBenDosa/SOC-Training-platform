@@ -8,37 +8,42 @@ import type { RoomExperience } from "./types";
 // and closes with the rare events and the procedure, as the readings tell them.
 //
 // The room's own world: Calder & Rowe, the law firm of the readings, and its Claude Enterprise audit feed.
-// The readings name no lead, so the handler is Morwenna Penhallow, Security Operations Lead at the firm
+// The readings name no lead, so the handler is Gwendolen Tregarthen, Security Operations Lead at the firm
 // (first and last name unused elsewhere). Imogen Hartley and Tobias Rennick belong to the graded tasks
 // and never appear in a lab.
 // Signature mechanic: anomalous is not malicious. Every lab asks whether an odd number belongs to a
 // person, a peer group, an app or an intruder, and the decisive lab (Six Accounts, One Intruder) has
 // the learner strike out innocent anomalies until only the account that is odd on every question at
 // once, with a benign check that failed, is left.
-// Game mix: deduce + duel + rush, plus worksheet, queue, reader, trace and match (field work).
+// Game mix: deduce + duel + rush, plus worksheet, queue, sort, reader, trace and match (field work).
 // Lab data differs from the graded tasks. The rush sorts person-caused and app-written records on
 // project, file and artifact types, Entra and Exchange rows; claude_chat_created, claude_chat_viewed,
 // sso_login_initiated and compliance_api_accessed are never cards (q1). The queue holds a browser
 // version bump, an approved precedent load and a leaver's account; never viewed records counted by a
 // rule, never a partner's phone call (ac1, ac2). The worksheet works uploads of an Employment paralegal
 // in October to a ratio of 3.5 that does not fire; the graded flag works chats in November to 4.5 (f1).
-// The reader is a failed sign-in from an anonymous network and a managed laptop row, the reverse of the
-// graded row's values (la1). The trace joins a Real Estate associate's session through the firm VPN
-// range; the graded addresses 203.0.113.77, 198.51.100.61 and 203.0.113.140 fall in no listed range and
-// are never named (ac3, q2, q3). The deduce uses six other accounts and other values (ac3). The duel
-// covers exports, keys, network limits, retention and integrations, never a compliance feed read (q3).
-// The match takes apart a rule on uploads, never the six-step order of work (o1).
+// The sort files other observations (user agent, country, bank holiday, uploads, sharing, file IDs, a
+// feature rollout) under the four questions; none of m1's left-hand items appear (m1). The reader is a
+// failed sign-in from an anonymous network, managed laptop rows and a home sign-in that shows
+// unfamiliarFeatures with its meaning in a note, never asked (la1). The trace joins a Real Estate
+// associate's session that lands on the Leeds office line, not the VPN; the graded addresses
+// 203.0.113.77, 198.51.100.61 and 203.0.113.140 fall in no listed range and are never named (ac3, q2,
+// q3). The deduce's intruder differs in form from ac3: odd hours, a personal Mac, refused files and a
+// travel claim contradicted by a line manager; no project breadth, no deletions (ac3). The duel covers
+// exports, keys, network limits, retention and integrations, never a compliance feed read (q3). The
+// match takes apart a rule on uploads; the six-step order appears only as labelled data in the queue's
+// fieldNote, never asked (o1).
 
 export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
   roomId: "enterprise-ai-anomalous-use",
   codename: "Operation Late Hours",
   theme: "latehours",
-  handler: { name: "Morwenna Penhallow", role: "Security Operations Lead, Calder & Rowe" },
+  handler: { name: "Gwendolen Tregarthen", role: "Security Operations Lead, Calder & Rowe" },
   briefing: [
     "Calder & Rowe. Three hundred lawyers and paralegals, and every one of them asks the firm's AI assistant about client documents all day long.",
     "The assistant's audit feed flows into the SIEM, and the volume rules fire whenever someone works harder than usual.",
     "Most of those alerts are deadlines, phone apps and new laptops. One of them, sooner or later, is somebody else in the session.",
-    "Morwenna Penhallow wants an analyst who can tell an odd day from an intruder, and say why.",
+    "Gwendolen Tregarthen wants an analyst who can tell an odd day from an intruder, and say why.",
   ],
   mission: "Learn which records a person causes, measure a day against a baseline and a peer group, give each alert the right verdict, read the sign-in behind a session, spot the search-engine pattern, and review the rare events that need no baseline.",
   estimate: "~50 min",
@@ -81,16 +86,16 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
     },
   ],
   personas: {
-    "aianu-q1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "Before we tune anything, tell me what the rule should be counting." },
-    "aianu-ac1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "First alert of the day, and the office is still dark. Work it through." },
-    "aianu-f1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "The rule changed and it fired again. I want the number it used." },
-    "aianu-ac2": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "A busy afternoon on one account. Give me your verdict and your reasons." },
-    "aianu-m1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "Four questions you ask every time. Show me where each answer comes from." },
-    "aianu-la1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "A sign-in landed after the office emptied. Read me the row, field by field." },
-    "aianu-ac3": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "Here is what that session did next. Your call." },
-    "aianu-q2": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "New morning, a new address on another account. Where do you start?" },
-    "aianu-q3": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "A week on, something read our compliance data at two in the morning." },
-    "aianu-o1": { name: "Morwenna Penhallow", role: "Security Operations Lead", line: "Walk me through the procedure in the order you would really work it." },
+    "aianu-q1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Before we tune anything, tell me what the rule should be counting." },
+    "aianu-ac1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "First alert of the day, and the office is still dark. Work it through." },
+    "aianu-f1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "The rule changed and it fired again. I want the number it used." },
+    "aianu-ac2": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A busy afternoon on one account. Give me your verdict and your reasons." },
+    "aianu-m1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Four questions you ask every time. Show me where each answer comes from." },
+    "aianu-la1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A sign-in landed after the office emptied. Read me the row, field by field." },
+    "aianu-ac3": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Here is what that session did next. Your call." },
+    "aianu-q2": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "New morning, a new address on another account. Where do you start?" },
+    "aianu-q3": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A week on, something read our compliance data at two in the morning." },
+    "aianu-o1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Walk me through the procedure in the order you would really work it." },
   },
   briefings: {
     // ── Reading 1: baselines, peers and the records a person causes ──
@@ -119,7 +124,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Morwenna's warm-up for every new analyst. Each card is one record from Calder & Rowe's logs. Call it fast: did a person cause it directly, or did an app write it on its own? Wrong calls explain themselves.",
+        prompt: "Gwendolen's warm-up for every new analyst. Each card is one record from Calder & Rowe's logs. Call it fast: did a person cause it directly, or did an app write it on its own? Wrong calls explain themselves.",
         seconds: 80,
         target: 10,
         trueLabel: "A person did it",
@@ -141,7 +146,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
           { id: "c14", text: "claude_user_role_updated · an administrator promotes a user to admin", answer: true, why: "A role change is a deliberate act by a signed-in administrator, and a rare one worth reviewing." },
         ],
         lesson: "Count what a person decides to do. Records an app writes on load, on refresh or on sync follow the device and its schedule, so a rule that counts them measures the phone, not the paralegal.",
-        fieldNote: "In the Compliance API Activity Feed the type field holds these names. A behavioural rule in the SIEM should name its event types explicitly, never match a prefix that sweeps viewed records in with created ones.",
+        fieldNote: "In the Compliance API Activity Feed the type field holds these names. Write down, in each volume rule's description, the exact person-caused types it counts, so whoever triages an alert can check the count against that list.",
       },
     ],
 
@@ -170,7 +175,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Monday's queue at Calder & Rowe holds three alerts from three different assistant rules. Open each one, read the fields and the context, then close or escalate it the way Morwenna would.",
+        prompt: "Monday's queue at Calder & Rowe holds three alerts from three different assistant rules. Open each one, read the fields and the context, then close or escalate it the way Gwendolen would.",
         console: "SIEM · Incidents",
         actions: [
           { id: "btp", label: "Close: benign true positive", tone: "close" },
@@ -221,7 +226,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             why: "The rule caught exactly what it targets, and nothing authorises it: a former trainee's account, from an outside address and an unknown device. True positive. Escalate so the account and its sessions are shut, and ask what the chats touched.",
           },
         ],
-        fieldNote: "In Microsoft Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. Benign positive is the portal's name for a benign true positive, and the reason goes in the closing comment.",
+        fieldNote: "In Microsoft Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. Benign positive is the portal's name for a benign true positive, and the reason goes in the closing comment. Calder & Rowe's runbook card for these alerts reads: 1 rule and baseline, 2 own baseline and peers, 3 sign-in context, 4 breadth and clean-up, 5 benign explanations by phone, 6 verdict and escalation.",
       },
     ],
 
@@ -250,7 +255,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Delphine Quenby, an Employment paralegal, comes up on Morwenna's weekly baseline review. Work her numbers from the table and answer each question.",
+        prompt: "Delphine Quenby, an Employment paralegal, comes up on Gwendolen's weekly baseline review. Work her numbers from the table and answer each question.",
         caption: "Delphine Quenby · records per working day · nine working days, then today up to 15:00 UTC",
         columns: ["day", "claude_file_uploaded", "claude_file_viewed"],
         rows: [
@@ -272,6 +277,54 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
           { id: "q4", q: "The average of the nine days is about 10.6, well above most of them. Which day pulls it up? Type the day as shown.", hint: "Look for the one count far from the others.", answer: ["Thu 15 Oct", "15 Oct"], why: "31 uploads on one day lifts the average by more than two, while the median stays at 8. That is why the baseline uses the median." },
         ],
         fieldNote: "In a SIEM this is a summarize by day and account, then percentile(count, 50) over the baseline window. Keep the window to working days, or weekends drag the median down and every Monday looks anomalous.",
+      },
+    ],
+
+    // ── Drill before the graded matching: the four questions and a shared cause ──
+    "aianu-m1": [
+      {
+        kind: "sort",
+        title: "Which Question Does It Answer?",
+        teaches: "Filing each observation under the question it answers about an account (from where, when, how much, what kind) and spotting the one that points to a shared cause instead. It practises the four questions and the peer group of the first reading on other observations. On the job it is how you write up an alert so the next analyst sees what is odd.",
+        hints: [
+          "Look for the field each observation comes from: an address or client string, a timestamp, a count, or a type or target.",
+          "One observation is about a whole group of accounts, not one person. A group that moves together usually has one reason behind it.",
+        ],
+        primer: {
+          title: "Four questions, plus the peers",
+          points: [
+            "**From where**: actor.ip_address and actor.user_agent, the network and the client.",
+            "**When**: created_at, the hour and the weekday.",
+            "**How much**: the count of one person-caused type, against the account's median.",
+            "**What kind**: the type of action and its target, such as a project or a file.",
+            "When the peer group's median rises with the account, look for a **shared cause**: a deadline or a rollout.",
+          ],
+          example: {
+            label: "Worked example (a door badge system)",
+            lines: [
+              "A badge used at the Glasgow door: from where. Used at 04:00: when. Forty swipes instead of six: how much. The server room door: what kind.",
+              "Every badge on the floor swipes more on the day a door breaks: a shared cause.",
+            ],
+          },
+        },
+        prompt: "Gwendolen keeps a column per question on every alert write-up. File each observation from this week's alerts under the question it answers.",
+        buckets: [
+          { id: "where", label: "From where" },
+          { id: "when", label: "When" },
+          { id: "much", label: "How much" },
+          { id: "kind", label: "What kind" },
+          { id: "shared", label: "A shared cause" },
+        ],
+        items: [
+          { id: "i1", text: "actor.user_agent shows a Linux browser; this account has only ever used Windows", bucket: "where", why: "The client string describes where the session runs from: a different machine." },
+          { id: "i2", text: "Entra Location reads IE for an account seen only in GB", bucket: "where", why: "A new country is a from-where answer, joined from the sign-in log." },
+          { id: "i3", text: "created_at falls on a bank holiday Monday at 06:40", bucket: "when", why: "The hour and the day are the when question." },
+          { id: "i4", text: "claude_file_uploaded 41 today against a median of 5", bucket: "much", why: "A person-caused count against the account's own median is the how-much question." },
+          { id: "i5", text: "claude_project_sharing_updated, a type this paralegal has never produced", bucket: "kind", why: "A new kind of action, not more of the usual one." },
+          { id: "i6", text: "claude_file_id values from a matter this account was never staffed on", bucket: "kind", why: "The target of the action is unusual for this person." },
+          { id: "i7", text: "The Employment paralegals' upload median doubles on the day a new upload feature is switched on", bucket: "shared", why: "The whole peer group moved at once. Look for the rollout, not at one account." },
+        ],
+        fieldNote: "Many SOCs write these four questions as headings in the alert's closing comment, with the usual value beside the observed one under each. A peer-group chart next to the account's own line shows at a glance whether the group moved too.",
       },
     ],
 
@@ -302,33 +355,35 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Monday 9 November. Ambrose Fennimore, a Banking associate, had four sign-ins to the firm's Claude application before ten. Morwenna exported them. Read the rows, then answer each objective from the rows themselves.",
-        source: "SigninLogs export · AppDisplayName Claude · ambrose.fennimore@calderrowe.example · 9 Nov 2026 (UTC)",
+        prompt: "Monday 9 November. Ambrose Fennimore, a Banking associate, had five sign-ins to the firm's Claude application in one day. Gwendolen exported them. Read the rows, then answer each objective from the rows themselves.",
+        source: "SigninLogs + AADNonInteractiveUserSignInLogs · AppDisplayName Claude · ambrose.fennimore@calderrowe.example · 9 Nov 2026 (UTC)",
         header: ["TimeGenerated, UserPrincipalName, IPAddress, AutonomousSystemNumber, Location, DeviceDetail.deviceId, DeviceDetail.isManaged, DeviceDetail.isCompliant, ResultType, IsInteractive, RiskEventTypes_V2"],
         lines: [
           '2026-11-09T07:52:14Z, ambrose.fennimore@calderrowe.example, 198.51.100.240, 64502, SE, , false, false, 50126, true, ["anonymizedIPAddress"]',
           '2026-11-09T07:52:39Z, ambrose.fennimore@calderrowe.example, 198.51.100.240, 64502, SE, , false, false, 50126, true, ["anonymizedIPAddress"]',
           "2026-11-09T08:31:05Z, ambrose.fennimore@calderrowe.example, 198.51.100.25, 64510, GB, 6b1f0c2e-93a4-4d7e-b815-2f9e0d47c3a1, true, true, 0, true, []",
-          "2026-11-09T09:31:12Z, ambrose.fennimore@calderrowe.example, 198.51.100.25, 64510, GB, 6b1f0c2e-93a4-4d7e-b815-2f9e0d47c3a1, true, true, 0, false, []",
+          "2026-11-09T09:31:05Z, ambrose.fennimore@calderrowe.example, 198.51.100.25, 64510, GB, 6b1f0c2e-93a4-4d7e-b815-2f9e0d47c3a1, true, true, 0, false, []",
+          '2026-11-09T19:12:40Z, ambrose.fennimore@calderrowe.example, 198.51.100.166, 64506, GB, 6b1f0c2e-93a4-4d7e-b815-2f9e0d47c3a1, true, true, 0, true, ["unfamiliarFeatures"]',
         ],
         notes: {
           0: "A failed attempt: ResultType 50126 means a wrong user name or password. No session was opened.",
           1: "The second failed attempt, 25 seconds later, from the same address and the same unknown device.",
-          3: "A success, but IsInteractive is false: the laptop renewed its token an hour after he signed in. Nobody typed anything.",
+          3: "A success, but IsInteractive is false: the laptop renewed its token exactly one hour after the office sign-in. Nobody typed anything.",
+          4: "A success from home with unfamiliarFeatures: the sign-in had properties this user has not shown before, such as IP, ASN, location, device or browser. His home line moved to a new provider this week, so the address and the operator are new to him. The device is still his firm laptop.",
         },
         objectives: [
           { id: "o1", type: "count", answer: 2, match: ", 50126, ", task: "How many of the four attempts failed?", hint: "Count the rows whose outcome code is not 0.", why: "Two rows carry 50126, a wrong password. Neither opened a session, so neither can have touched a document." },
-          { id: "o2", type: "line", answer: [2], task: "Tap the row where Ambrose signed in himself and it worked.", hint: "You need a success and a person present.", why: "ResultType 0 and IsInteractive true: a password or MFA response was given and accepted." },
+          { id: "o2", type: "line", answer: [2], task: "Tap the row where Ambrose signed in himself at the office and it worked.", hint: "You need a success and a person present.", why: "ResultType 0 and IsInteractive true: a password or MFA response was given and accepted." },
           { id: "o3", type: "value", answer: ["anonymizedIPAddress"], task: "Type the risk detection Entra attached to the failed attempts.", hint: "Read the last column of the first two rows.", why: "That detection means the address belongs to an anonymous network, such as Tor or an anonymous VPN. Someone hid where the attempts came from." },
-          { id: "o4", type: "line", answer: [2, 3], task: "Tap a row that came from his firm laptop.", hint: "Look for a device ID and true in both device columns.", why: "Both later rows carry the same device ID with isManaged and isCompliant true. The failed rows carry no device ID at all." },
+          { id: "o4", type: "line", answer: [2, 3, 4], task: "Tap a row that came from his firm laptop.", hint: "Look for a device ID and true in both device columns.", why: "The three later rows carry the same device ID with isManaged and isCompliant true. The failed rows carry no device ID at all." },
         ],
-        lesson: "Read the outcome first, then whether a person was there, then the device, then the risk. Here someone on an anonymous network tried Ambrose's password twice and failed, and Ambrose then signed in normally from the office on his laptop. No session to investigate, but a password worth resetting.",
+        lesson: "Read the outcome first, then whether a person was there, then the device, then the risk. Here someone on an anonymous network tried Ambrose's password twice and failed, and Ambrose then signed in normally from the office on his laptop, and later from home on the same laptop. No session to investigate, but a password worth resetting.",
         fieldNote: "In Microsoft Sentinel these rows are in SigninLogs (interactive) and AADNonInteractiveUserSignInLogs (non-interactive). Failed attempts from an anonymous network with no success after them lead to a password reset and a check for the same address against other accounts.",
       },
       {
         kind: "trace",
         title: "From Sign-in to Session to Network",
-        teaches: "Joining the two logs of one session: the Entra sign-in, then the Claude activity by actor.user_id, then the address against the firm's own ranges. It practises the joining section and the first benign explanation of the second reading. On the job it is how you decide whether a new address is new to the firm or only to the account.",
+        teaches: "Joining the two logs of one session: the Entra sign-in, then the Claude activity by actor.user_id, then the address against the firm's own ranges. It practises the joining section and the first benign explanation of the second reading. On the job it is how you put one session together across three sources before you judge it.",
         hints: [
           "Step one wants a sign-in to the assistant that worked, so check both the application and the outcome code.",
           "In the activity feed, an address can be shared by many people. The user ID is the key. For the last step, work out which listed range the address falls inside.",
@@ -338,7 +393,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
           points: [
             "The sign-in log says how the session began. The activity feed says what it did. Join them on the account and the time window.",
             "Inside the feed, use **actor.user_id**: it survives a change of email or display name.",
-            "An address alone never names a person: an office line or a VPN egress carries many colleagues at once.",
+            "An address alone never names a person: an office line carries many colleagues at once.",
             "A range such as **/28** holds 16 addresses, **/29** holds 8 and **/30** holds 4, starting at the address written.",
           ],
           example: {
@@ -349,7 +404,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Thursday 12 November, 16:20. The new-address rule fires for Lavinia Coldridge, a Real Estate associate, who usually works from the London office. Morwenna wants the whole session in three steps. Click the row that answers each step.",
+        prompt: "Thursday 12 November, 16:20. The new-address rule fires for Lavinia Coldridge, a Real Estate associate, who usually works from the London office. Gwendolen wants the whole session in three steps. Click the row that answers each step.",
         lead: "Lavinia Coldridge (Real Estate), a Claude session from a new address at about 16:05 UTC on 12 November",
         steps: [
           {
@@ -358,14 +413,14 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             source: "SigninLogs (Entra ID)",
             columns: ["TimeGenerated", "UserPrincipalName", "AppDisplayName", "IPAddress", "ResultType"],
             rows: [
-              ["16:03:48", "lavinia.coldridge@calderrowe.example", "Claude", "203.0.113.201", "50126"],
-              ["16:04:10", "lavinia.coldridge@calderrowe.example", "Microsoft Teams", "203.0.113.201", "0"],
-              ["16:05:02", "lavinia.coldridge@calderrowe.example", "Claude", "203.0.113.201", "0"],
-              ["16:05:30", "petra.vossberg@calderrowe.example", "Claude", "203.0.113.201", "0"],
+              ["16:03:48", "lavinia.coldridge@calderrowe.example", "Claude", "198.51.100.52", "50126"],
+              ["16:04:10", "lavinia.coldridge@calderrowe.example", "Microsoft Teams", "198.51.100.52", "0"],
+              ["16:05:02", "lavinia.coldridge@calderrowe.example", "Claude", "198.51.100.52", "0"],
+              ["16:05:30", "petra.vossberg@calderrowe.example", "Claude", "198.51.100.52", "0"],
             ],
             answer: 2,
             why: "Her account, the Claude application, ResultType 0. The 16:03 row failed with a mistyped password, the 16:04 row opened Teams, not the assistant, and the last row is a colleague on the same address.",
-            learned: "Claude sign-in at 16:05:02 from 203.0.113.201",
+            learned: "Claude sign-in at 16:05:02 from 198.51.100.52",
           },
           {
             id: "s2",
@@ -374,28 +429,28 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             columns: ["created_at", "actor.user_id", "actor.email_address", "actor.ip_address", "type"],
             rows: [
               ["11:42:09", "user_01Gx7LmQ2nVdR9wTb4HcKs8Z", "lavinia.coldridge@calderrowe.example", "198.51.100.25", "claude_chat_created"],
-              ["16:05:41", "user_01Pc4RvN8xTdK2mWb6HsLj3Q", "petra.vossberg@calderrowe.example", "203.0.113.201", "claude_chat_created"],
-              ["16:05:58", "user_01Gx7LmQ2nVdR9wTb4HcKs8Z", "lavinia.coldridge@calderrowe.example", "203.0.113.201", "claude_project_viewed"],
-              ["16:06:12", "user_01Gx7LmQ2nVdR9wTb4HcKs8Z", "lavinia.coldridge@calderrowe.example", "203.0.113.201", "claude_chat_created"],
+              ["16:05:41", "user_01Pc4RvN8xTdK2mWb6HsLj3Q", "petra.vossberg@calderrowe.example", "198.51.100.52", "claude_chat_created"],
+              ["16:05:58", "user_01Gx7LmQ2nVdR9wTb4HcKs8Z", "lavinia.coldridge@calderrowe.example", "198.51.100.52", "claude_project_viewed"],
+              ["16:06:12", "user_01Gx7LmQ2nVdR9wTb4HcKs8Z", "lavinia.coldridge@calderrowe.example", "198.51.100.52", "claude_chat_created"],
             ],
             answer: 3,
             why: "Her user ID, the new address, just after the sign-in, and a type a person causes. The 16:05:58 row is the app loading a project on open, the 11:42 row is her morning at the office, and the 16:05:41 row shares the address but belongs to another user ID.",
-            learned: "user_01Gx7… created a chat at 16:06:12 from 203.0.113.201",
+            learned: "user_01Gx7… created a chat at 16:06:12 from 198.51.100.52",
           },
           {
             id: "s3",
-            ask: "Is 203.0.113.201 one of the firm's own networks? Pick the range it falls in.",
+            ask: "Is 198.51.100.52 one of the firm's own networks? Pick the range it falls in.",
             source: "Calder & Rowe network register (IT)",
             columns: ["Range", "Owner", "Purpose"],
             rows: [
               ["198.51.100.24/30", "IT Networks", "London office internet line"],
               ["203.0.113.0/28", "Facilities", "Guest Wi-Fi, London office"],
-              ["203.0.113.192/28", "IT Networks", "Remote-access VPN egress"],
               ["198.51.100.48/29", "IT Networks", "Leeds office internet line"],
+              ["203.0.113.192/28", "IT Networks", "Data centre outbound, servers only"],
             ],
             answer: 2,
-            why: "A /28 starting at .192 covers .192 to .207, so .201 is the firm's VPN egress. The guest Wi-Fi range stops at .15. She is working from home through the VPN: new to her account, not new to the firm.",
-            learned: "Firm VPN egress: a known network, not an outsider",
+            why: "A /29 starting at .48 covers .48 to .55, so .52 is the Leeds office line. The London line stops at .27, and the other two ranges are a different block. She is working from the Leeds office today, so the colleague on the same address in step one is ordinary too.",
+            learned: "Leeds office line: a firm network",
           },
         ],
         fieldNote: "In KQL the first join is SigninLogs to the Claude feed table on the user's email and a time window, then the feed is grouped by actor.user_id. Keep the network register as a watchlist so the address check is one lookup, not a phone call.",
@@ -410,34 +465,34 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
         teaches: "Telling an innocent anomaly from a compromised account by counting how many of the four questions answer unusual at once and whether the benign explanation held. It practises the search-engine pattern and the benign explanations of the second reading. On the job this is the judgement behind every escalation for containment.",
         hints: [
           "For each row, count how many columns are unusual for that person. One odd column is a question, not a verdict.",
-          "Then read the last column. A benign explanation counts only if someone who can confirm it did, by phone, outside the account in question.",
+          "Then read the last column. A benign explanation counts only if someone who can confirm it did so, from outside the account in question.",
         ],
         primer: {
           title: "One deviation is a question",
           points: [
             "Ask the four questions of every account: **from where**, **when**, **how much**, **what kind**.",
             "Travel, the firm VPN and a new laptop each change one or two answers and leave the rest ordinary.",
-            "An intruder changes many at once: a new network and device, a burst of chats, projects the account never opened, then deletions.",
-            "Test the benign explanation with someone who can confirm it, by phone. The account's own email may be in the intruder's hands.",
+            "An intruder changes many at once: an unknown network and device, odd hours, more activity than usual, and doors that refuse to open.",
+            "Test the benign explanation with someone who can confirm it, outside the account. An auto-reply or an email from the account may be written by the intruder.",
           ],
           example: {
             label: "Worked example (a different system)",
             lines: [
               "A finance clerk logs in from Spain: the manager confirms the conference. One deviation, explained.",
-              "Another clerk logs in from a hosting network, on an unknown PC, exports every supplier record and deletes the export history; the clerk is at home and says it was not them. Many deviations, explanation failed.",
+              "Another clerk logs in at 04:00 from an unknown PC, runs every supplier report and is refused on payroll twice. The calendar shows a trip, but the manager says it was cancelled. Many deviations, explanation failed.",
             ],
           },
         },
-        prompt: "Morwenna's review of Thursday 5 November: six accounts set off the firm's anomaly rules. Five are innocent. Strike them out as the clues arrive, then name the account that is not its owner.",
+        prompt: "Gwendolen's review of the first week of November: six accounts set off the firm's anomaly rules. Five are innocent. Strike them out as the clues arrive, then name the account that is not its owner.",
         nameColumn: "Account",
-        columns: ["Sign-in", "Device", "Chats vs median", "Projects new to the account", "Deletions", "Benign check"],
+        columns: ["Sign-in", "When (UK time)", "Device", "Chats vs median", "Access refused", "Benign check"],
         suspects: [
-          { id: "s1", name: "Bram Hollinshead, Banking trainee", cells: ["Lisbon (PT), hotel network", "Firm laptop, managed", "14 vs 11", "0", "0", "Partner confirms a client visit in Lisbon"] },
-          { id: "s2", name: "Petra Vossberg, Employment paralegal", cells: ["London office line", "New firm laptop, enrolled Monday", "10 vs 10", "0", "0", "IT ticket for a laptop swap"] },
-          { id: "s3", name: "Silas Brightmore, Real Estate associate", cells: ["Firm VPN egress", "Firm laptop, managed", "31 vs 7", "2, a new matter in the same group", "0", "Partner confirms a completion this week"] },
-          { id: "s4", name: "Nell Ingleby, Banking paralegal", cells: ["Frankfurt (DE), hosting provider", "Unknown Windows device, unmanaged", "58 vs 9", "11, from Corporate and Private Client", "6 within the hour", "Reached on the HR number: at home in Bristol, not signed in"] },
-          { id: "s5", name: "Corin Tavistock, Private Client associate", cells: ["London office line", "Firm laptop, managed", "8 vs 9", "0", "12 old chats", "Says they were tidied before a file review"] },
-          { id: "s6", name: "Hester Pendleford, Corporate secretary", cells: ["Two failed attempts, anonymous network", "None recorded", "0 vs 6", "0", "0", "Password reset as a precaution"] },
+          { id: "s1", name: "Bram Hollinshead, Banking trainee", cells: ["Lisbon (PT), hotel network", "Tue 14:10", "Firm laptop, managed", "14 vs 11", "0", "Partner confirms a client visit in Lisbon"] },
+          { id: "s2", name: "Petra Vossberg, Employment paralegal", cells: ["London office line", "Wed 09:30", "New firm laptop, enrolled Monday", "10 vs 10", "0", "IT ticket for a laptop swap"] },
+          { id: "s3", name: "Silas Brightmore, Real Estate associate", cells: ["Firm VPN egress", "Thu 23:40", "Firm laptop, managed", "31 vs 7", "0", "Partner confirms a completion this week"] },
+          { id: "s4", name: "Nell Ingleby, Banking paralegal", cells: ["Singapore (SG), network never seen", "Sun 03:20", "Personal Mac, unmanaged", "37 vs 9", "9 files", "Auto-reply claims a conference in Singapore; the line manager says the trip was cancelled"] },
+          { id: "s5", name: "Corin Tavistock, Private Client associate", cells: ["London office line", "Fri 17:50", "Firm laptop, managed", "8 vs 9", "3 files", "Practice manager confirms the matter closed and access was removed"] },
+          { id: "s6", name: "Hester Pendleford, Corporate secretary", cells: ["Two failed attempts, anonymous network", "Mon 02:05", "None recorded", "0 vs 6", "0", "Password reset as a precaution"] },
         ],
         clues: [
           "One odd answer is a question, not a verdict. The account you want is unusual on several of the four questions at the same time.",
@@ -445,8 +500,8 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
           "Every benign explanation went to someone who could confirm it. Only one of them collapsed.",
         ],
         culprit: "s4",
-        why: "Nell Ingleby's account. Every question answers unusual at once: a hosting provider abroad, an unmanaged device, 58 chats against a median of 9, eleven projects from other practice groups, six deletions within the hour, and the owner, reached on a number the intruder does not control, is not signed in. That is a valid account used to question the firm's documents (MITRE ATT&CK T1078 Valid Accounts, then T1213 Data from Information Repositories). Silas is the near miss: high volume, but in his own group, on his own laptop, and a partner confirmed it. Hester's attempts failed, so a password reset is enough.",
-        fieldNote: "In a SIEM this judgement is an entity page: the account's sign-ins, devices, counts against its median and peer group, and new targets on one screen. A true positive goes to containment: revoke sessions, reset credentials, and list the projects touched for the matter partners.",
+        why: "Nell Ingleby's account. A country and network never seen, the middle of a Sunday night, a personal Mac, four times the usual chats and nine refused files, all at once. The only explanation was an auto-reply, which anyone holding the mailbox can write, and the line manager contradicted it. That is a valid account in the wrong hands (MITRE ATT&CK T1078 Valid Accounts, then T1213 Data from Information Repositories). Silas is the near miss: late and busy, but on the firm laptop through the firm VPN, with a partner's confirmation. Corin's refusals belong to a closed matter, and Hester's attempts failed, so a password reset is enough.",
+        fieldNote: "In a SIEM this judgement is an entity page: the account's sign-ins, devices and hours, counts against its median and peer group, and refusals on one screen. A true positive goes to containment: revoke sessions and reset credentials, then work out what the session read.",
       },
     ],
 
@@ -522,7 +577,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             ],
           },
         },
-        prompt: "Morwenna is drafting a new rule, Unusual uploads, for the Employment group. Match each piece of the draft to the part of the rule it fills.",
+        prompt: "Gwendolen is drafting a new rule, Unusual uploads, for the Employment group. Match each piece of the draft to the part of the rule it fills.",
         pairs: [
           { id: "p1", left: "actor.user_id", right: "The entity the rule profiles", why: "The user ID stays the same when an email or a name changes, so the profile follows one person." },
           { id: "p2", left: "claude_file_uploaded per working day", right: "The signal it counts", why: "A person causes every upload, so the count measures the person and not an app." },
