@@ -20,7 +20,9 @@ export type PaceLevel = (typeof PACE_LEVELS)[number];
 export const DEFAULT_PACE: PaceLevel = 3;
 /** Noise density against the room's sized pace. */
 export const PACE_FACTOR: Record<PaceLevel, number> = { 1: 0.5, 2: 0.75, 3: 1, 4: 1.5, 5: 2 };
-export const PACE_LABEL: Record<PaceLevel, string> = { 1: "Very calm", 2: "Calm", 3: "Default", 4: "Busy", 5: "Very busy" };
+/** Tal 2026-12-03: the dial reads Slow pace / Middle / Fast; 2 and 4 are the steps between. Middle is the planned pace. */
+export const PACE_LABEL: Record<PaceLevel, string> = { 1: "Slow pace", 2: "", 3: "Middle", 4: "", 5: "Fast" };
+export const PACE_NAME: Record<PaceLevel, string> = { 1: "Slow pace", 2: "Between slow and middle", 3: "Middle", 4: "Between middle and fast", 5: "Fast" };
 
 export function sanitizePace(v: unknown): PaceLevel | null {
   const n = Number(v);

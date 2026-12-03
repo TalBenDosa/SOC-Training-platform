@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Gauge } from "lucide-react";
-import { PACE_LEVELS, PACE_LABEL, DEFAULT_PACE, type PaceLevel } from "@/lib/team/pace";
+import { PACE_LEVELS, PACE_LABEL, PACE_NAME, DEFAULT_PACE, type PaceLevel } from "@/lib/team/pace";
 
 // ── The log pace dial (Tal, 2026-12-03) ────────────────────────────────────────
 // Five levels; 3 is the pace the room is sized to. Moves only the routine noise, so attacks
@@ -15,11 +15,11 @@ export function PaceSteps({ value, onChange, disabled, idPrefix = "pace" }: { va
       {PACE_LEVELS.map(l => {
         const on = l === value;
         return (
-          <button key={l} id={`${idPrefix}-${l}`} type="button" role="radio" aria-checked={on} disabled={disabled}
+          <button key={l} id={`${idPrefix}-${l}`} type="button" role="radio" aria-checked={on} aria-label={`${l}: ${PACE_NAME[l]}`} title={PACE_NAME[l]} disabled={disabled}
             onClick={() => onChange(l)}
             className={`rounded-md border px-1 py-1.5 text-center text-[11px] leading-tight transition-colors disabled:opacity-50 ${on ? "border-cyber-400 bg-cyber-500/20 text-white" : "border-border bg-bg text-slate-400 hover:border-cyber-500/50 hover:text-slate-200"}`}>
             <span className="block font-mono text-sm font-bold">{l}</span>
-            <span className="block break-words text-[10px]">{PACE_LABEL[l]}</span>
+            <span className="block min-h-[1.25em] break-words text-[10px]">{PACE_LABEL[l]}</span>
           </button>
         );
       })}
@@ -56,7 +56,7 @@ export function PaceDial({ sessionId, onError }: { sessionId: string; onError?: 
     <Card className="border-cyber-500/30">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Gauge className="h-4 w-4 text-cyber-300" aria-hidden="true" /> Log pace</h3>
-        <span className="font-mono text-[11px] text-slate-400">about {data.logsPerMin} logs/min{data.level !== DEFAULT_PACE ? ` (default ${data.baseLogsPerMin})` : ""}</span>
+        <span className="font-mono text-[11px] text-slate-400">about {data.logsPerMin} logs/min{data.level !== DEFAULT_PACE ? ` (middle ${data.baseLogsPerMin})` : ""}</span>
         <span className="ml-auto rounded border border-neon-amber/40 px-1 py-0.5 text-[11px] font-bold uppercase text-neon-amber">staff only</span>
       </div>
       <div className="mt-2"><PaceSteps value={data.level} onChange={set} disabled={busy} idPrefix="live-pace" /></div>
