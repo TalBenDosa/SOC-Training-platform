@@ -223,7 +223,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
         case "incident.declared": actions.push({ tS: t, what: `Declared an incident (severity ${q.severity != null && q.severity !== "" ? String(q.severity) : "not set"})`, target: cut(asStr((q.case as { summary?: string } | undefined)?.summary) || asStr((q.case as { host?: string } | undefined)?.host)), outcome: "info" }); break;
         case "sitrep.sent": actions.push({ tS: t, what: "Sent a SITREP", target: cut(asStr(q.situation)), outcome: "info" }); break;
         case "decision.logged": actions.push({ tS: t, what: "Logged a decision", target: cut(asStr(q.decision) || asStr(q.text)), outcome: "info" }); break;
-        case "coordination.nudge": actions.push({ tS: t, what: "Flagged a teammate as overloaded", target: nameOf(asStr(q.target)), outcome: "info" }); break;
+        case "coordination.nudge": actions.push({ tS: t, what: "Flagged a teammate as overloaded", target: shown(asStr(q.target)), outcome: "info" }); break;
         case "consult.asked": actions.push({ tS: t, what: "Asked Tier-3 for a consult", target: cut(asStr(q.question) || asStr(q.text)), outcome: "info" }); break;
         case "consult.answered": actions.push({ tS: t, what: "Answered a consult", target: cut(asStr(q.reason) || asStr(q.answer)), outcome: "info" }); break;
         case "decision.answered": case "ticket.answered": case "inject.responded": case "stakeholder.replied": case "stakeholder.report_sent": {

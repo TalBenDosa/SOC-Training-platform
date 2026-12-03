@@ -74,10 +74,15 @@ describe("buildDetailedReport", () => {
     const fullRoster = roster;
     const players = fullRoster.filter(m => m.role !== "instructor" && m.role !== "observer");
     for (const me of players) {
-      const r = buildDetailedReport(events, fullRoster, { viewer: me.user_id });
-      expect(r.players.map(p => p.userId)).toEqual([me.user_id]);
       const others = players.filter(m => m.user_id !== me.user_id);
-      const teamParts = JSON.stringify({ attacks: r.attacks, outside: r.outside, conclusions: r.conclusions });
+      // The player also flags a teammate as overloaded: the target must not be named either.
+      const last = events[events.length - 1];
+      const nudge = ev("coordination.nudge", me.user_id, { target: others[0].user_id }, last.occurred_at);
+      const r = buildDetailedReport([...events.slice(0, -1), nudge, last], fullRoster, { viewer: me.user_id });
+      expect(r.players.map(p => p.userId)).toEqual([me.user_id]);
+      expect(r.players[0].actions.some(x => x.what === "Flagged a teammate as overloaded" && x.target === "a teammate")).toBe(true);
+      // Whole copy, own action list included.
+      const teamParts = JSON.stringify(r);
       for (const o of others) {
         expect(teamParts).not.toContain(o.name);
         expect(teamParts).not.toContain(o.user_id);
