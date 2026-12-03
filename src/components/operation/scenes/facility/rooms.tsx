@@ -935,6 +935,20 @@ const STANDINGORDER: CampusConfig = {
   ],
 };
 
+const COMMONKEY: HallConfig = {
+  title: "Common Key Hall",
+  sub: "Garrowby Media: five AI feeds, one timeline",
+  core: "knot",
+  books: ["Source map", "Entity keys", "Feed health"],
+  cards: [
+    { icon: "layers", name: ["Five", "Roads"], color: "#fed7aa", art: "tree" },
+    { icon: "compass", name: ["Keys", "Clocks"], color: "#67e8f9", art: "axes" },
+    { icon: "eye", name: ["Two", "Records"], color: "#fdba74", art: "ghost" },
+    { icon: "pulse", name: ["Keep", "Watch"], color: "#a5f3fc", art: "pulse" },
+    { icon: "lock", name: ["Logging", "Switch"], color: "#ef4444", art: "lock" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1628,6 +1642,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityCommonKey(props: WorldProps) { return <HallWorld cfg={COMMONKEY} props={props} />; }
 export function FacilityStandingOrder(props: WorldProps) { return <CampusWorld cfg={STANDINGORDER} props={props} />; }
 export function FacilityFourLinks(props: WorldProps) { return <HallWorld cfg={FOURLINKS} props={props} />; }
 export function FacilityCopyShop(props: WorldProps) { return <CampusWorld cfg={COPYSHOP} props={props} />; }
