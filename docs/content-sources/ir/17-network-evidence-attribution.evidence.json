@@ -190,6 +190,69 @@
       "url": "https://www.cisco.com/c/en/us/support/docs/security/anyconnect-secure-mobility-client/119006-configure-anyconnect-00.html",
       "publisher": "Cisco",
       "used_for": "Tunnelall sends all traffic including web over the tunnel; tunnel-specified forwards other traffic via the client's own Internet circuit"
+    },
+    {
+      "id": "S28",
+      "title": "Sysmon v15 - Sysinternals (Microsoft Learn)",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft",
+      "used_for": "Event 22 DNSEvent definition and Windows 8.1 availability"
+    },
+    {
+      "id": "S29",
+      "title": "Sysmon Event ID 22 field reference - EventSentry System32",
+      "url": "https://system32.eventsentry.com/sysmon/event/22",
+      "publisher": "NETIKUS.NET (EventSentry)",
+      "used_for": "Field list of Sysmon event 22"
+    },
+    {
+      "id": "S30",
+      "title": "Enable additional event logs using Event Viewer - Cortex XDR documentation",
+      "url": "https://cortex-docs.paloaltonetworks.com/cortex-xdr/reference-and-developer-docs/microsoft-windows-security-auditing-setup/enable-additional-event-logs-using-event-viewer",
+      "publisher": "Palo Alto Networks",
+      "used_for": "DNS Client Events Operational log must be enabled before it records"
+    },
+    {
+      "id": "S31",
+      "title": "NPS Authentication Status (events 6272 and 6273) - Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd316156(v=ws.10)",
+      "publisher": "Microsoft",
+      "used_for": "Event 6272/6273 messages and field layout"
+    },
+    {
+      "id": "S32",
+      "title": "RFC 2866 RADIUS Accounting",
+      "url": "https://www.rfc-editor.org/rfc/rfc2866",
+      "publisher": "IETF",
+      "used_for": "Acct-Status-Type Start and Stop"
+    },
+    {
+      "id": "S33",
+      "title": "RFC 8981 Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6",
+      "url": "https://www.rfc-editor.org/rfc/rfc8981",
+      "publisher": "IETF",
+      "used_for": "Temporary addresses, default lifetimes"
+    },
+    {
+      "id": "S34",
+      "title": "RFC 4861 Neighbor Discovery for IP version 6 (IPv6)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4861",
+      "publisher": "IETF",
+      "used_for": "Neighbor Cache definition"
+    },
+    {
+      "id": "S35",
+      "title": "DeviceNetworkInfo table in the advanced hunting schema - Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table",
+      "publisher": "Microsoft",
+      "used_for": "Adapter, MAC and IP columns"
+    },
+    {
+      "id": "S36",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema - Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Process and local/remote address columns"
     }
   ],
   "claims": [
@@ -456,6 +519,84 @@
       "claim": "If a DNS server forwards, the upstream server sees the forwarder as its client (Destination is the client that received the answer).",
       "source": "S9",
       "locator": "Event 257 Destination field (author's application of the field to a forwarding chain)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Recomputed beacon window: 132 sessions at a mean gap of 181.4 s span 23,763 s, 08:02:14 to 14:38:17 UTC (arithmetic, no external source; the interval statistics method is from the streamstats reference)",
+      "source": "S26",
+      "locator": "streamstats: current=f last(_time) gives the previous event time"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "DHCP audit IDs 13 (address found in use), 14 (pool exhausted), 15 (lease denied)",
+      "source": "S1",
+      "locator": "Event ID table: 13 An IP address was found in use on the network; 14 ... address pool of the scope was exhausted; 15 A lease was denied"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Sysmon event 22 DNSEvent is generated when a process executes a DNS query, successful or failed, cached or not; available from Windows 8.1",
+      "source": "S28",
+      "locator": "Event ID 22: DNSEvent (DNS query)"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Sysmon event 22 fields: RuleName, UtcTime, ProcessGuid, ProcessId, QueryName, QueryStatus, QueryResults, Image, User",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "The DNS Client Events Operational log is enabled in Event Viewer (right click Operational, Enable Log) before it records event 3008",
+      "source": "S30",
+      "locator": "Event ID 3008 section"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "DNS Server debug logging options are all disabled by default; resource intensive, for temporary use",
+      "source": "S9",
+      "locator": "Debug logging: By default, all debug logging options are disabled"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "NPS event 6272 Network Policy Server granted access to a user; 6273 denied access; fields include Account Name, Calling Station Identifier, NAS IPv4 Address, NAS Identifier, NAS Port-Type, NAS Port, Client Friendly Name, Account Session Identifier",
+      "source": "S31",
+      "locator": "Events table, message templates"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "For IEEE 802.1X Authenticators, Calling-Station-Id stores the Supplicant MAC address; Framed-IP-Address can only be used by authenticators that support IP address assignment, typically layer 3 devices",
+      "source": "S18",
+      "locator": "3.21 Calling-Station-Id; 3.7 Framed-IP-Address"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Acct-Status-Type indicates whether an Accounting-Request marks the beginning (Start) or end (Stop) of the user service",
+      "source": "S32",
+      "locator": "5.1 Acct-Status-Type"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Temporary addresses use randomized interface identifiers to limit address-based correlation; TEMP_VALID_LIFETIME default 2 days, TEMP_PREFERRED_LIFETIME default 1 day",
+      "source": "S33",
+      "locator": "Abstract; 3.8 Defined Protocol Parameters"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Neighbor Cache: entries about individual neighbors to which traffic has been sent recently, keyed on the neighbor IP address, containing its link-layer address",
+      "source": "S34",
+      "locator": "2.x Conceptual data structures: Neighbor Cache"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "DeviceNetworkInfo columns NetworkAdapterName, MacAddress, IPAddresses (all IP addresses assigned to the adapter), ConnectedNetworks, DnsAddresses, Timestamp, DeviceName",
+      "source": "S35",
+      "locator": "Table schema"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "DeviceNetworkEvents columns LocalIP, LocalPort, RemoteIP, RemoteUrl, InitiatingProcessFileName, InitiatingProcessAccountName",
+      "source": "S36",
+      "locator": "Table schema"
     }
   ],
   "log_fields": [
@@ -1070,6 +1211,174 @@
       "field": "sip",
       "source": "S14",
       "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "UtcTime",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "ProcessId",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "QueryName",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "QueryStatus",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "QueryResults",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Image",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "User",
+      "source": "S29",
+      "locator": "Event ID 22 field list"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "Account Name",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "Calling Station Identifier",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "NAS Identifier",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "NAS IPv4 Address",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "NAS Port-Type",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "NAS Port",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "Client Friendly Name",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft NPS (Security log)",
+      "field": "Account Session Identifier",
+      "source": "S31",
+      "locator": "6272 message template"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "NetworkAdapterName",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "MacAddress",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "IPAddresses",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ConnectedNetworks",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DnsAddresses",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S35",
+      "locator": "DeviceNetworkInfo schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalIP",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalPort",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteIP",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteUrl",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S36",
+      "locator": "DeviceNetworkEvents schema"
     }
   ],
   "quiz_map": [
@@ -1110,7 +1419,7 @@
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "He recommends isolating CRB-LT-0217 through the endpoint tool, which works wherever the laptop is, rather than blocking 10.30.8.41, which now belongs to nobody, or the VPN pool address, which the next user will get."
     },
     {
@@ -1166,7 +1475,7 @@
     {
       "q": "room:irnet-ac2",
       "taught_in": "room:irnet-r3",
-      "support": "A benign true positive means the rule caught exactly its target, and the activity was authorised."
+      "support": "A benign true positive means the rule did catch its target and the activity was real but authorised."
     },
     {
       "q": "room:irnet-m1",
@@ -1244,6 +1553,21 @@
       "item": "Sibling topic 10 FortiGate VPN rendering (log 0101039947, tunnelip)",
       "why": "Coordinator consistency note",
       "handled": "Not applicable: this topic renders VPN evidence from Cisco ASA AnyConnect syslog and FortiGate only as forward traffic log 0000000013"
+    },
+    {
+      "item": "Meaning of DNS Client Operational event 3008 and the DHCPv6 audit log file names",
+      "why": "No primary source read in this run gives the 3008 message text or the DHCPv6 file naming",
+      "handled": "left out: the lesson only says the log must be enabled and that DHCPv6 server logs exist where DHCPv6 is used"
+    },
+    {
+      "item": "Reviewer suggestion that 802.1X RADIUS accounting ties user to IP via Framed-IP-Address in many deployments",
+      "why": "RFC 3580 says 802.1X does not assign addresses and Framed-IP-Address is only usable by authenticators that assign them, typically layer 3 devices",
+      "handled": "lesson states the RFC 3580 position: RADIUS gives user, MAC and port; DHCP still gives the IP"
+    },
+    {
+      "item": "FortiGate interim (log ID 0000000020) records and logging at session start",
+      "why": "Owned by the impact lesson per the review overlap table; not re-read here",
+      "handled": "left out"
     }
   ]
 }

@@ -211,6 +211,13 @@
       "url": "https://attack.mitre.org/techniques/T1550/002/",
       "publisher": "MITRE ATT&CK",
       "used_for": "Definition; analytic AN1144 NTLM LogonType 3 without domain logon events"
+    },
+    {
+      "id": "S31",
+      "title": "AADNonInteractiveUserSignInLogs table - Azure Monitor Logs reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs",
+      "publisher": "Microsoft",
+      "used_for": "Non-interactive user sign-in table for token reuse"
     }
   ],
   "claims": [
@@ -639,6 +646,66 @@
       "claim": "LogonType 4 is Batch",
       "source": "S5",
       "locator": "Table 11: Windows Logon Types | 4 | Batch"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "PreAuthType 16 PA-PK-AS-REQ and 17 PA-PK-AS-REP are smart card authentication types, like 15",
+      "source": "S1",
+      "locator": "Kerberos Pre-Authentication types table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Kerberos codes 0x7 KDC_ERR_S_PRINCIPAL_UNKNOWN, 0xC KDC_ERR_POLICY (logon restrictions: workstation, smart card, logon time), 0xE KDC_ERR_ETYPE_NOTSUPP, 0x10 KDC_ERR_PADATA_TYPE_NOSUPP (smart card, proper certificate cannot be located), 0x1F KRB_AP_ERR_BAD_INTEGRITY, 0x29 KRB_AP_ERR_MODIFIED",
+      "source": "S1",
+      "locator": "Table: Kerberos ticket flags / error codes"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "0xC0000193 user logon with expired account; 0xC000005E no logon servers, typically infrastructure; 0xC0000413 authentication firewall",
+      "source": "S5",
+      "locator": "Security monitoring recommendations table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "NTSTATUS names: 0xC000006E STATUS_ACCOUNT_RESTRICTION, 0xC0000133 STATUS_TIME_DIFFERENCE_AT_DC, 0xC0000224 STATUS_PASSWORD_MUST_CHANGE, 0xC000018C STATUS_TRUSTED_DOMAIN_FAILURE, 0xC0000193 STATUS_ACCOUNT_EXPIRED, 0xC000005E STATUS_NO_LOGON_SERVERS, 0xC0000413 STATUS_AUTHENTICATION_FIREWALL_FAILED",
+      "source": "S12",
+      "locator": "NTSTATUS values table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AuthenticationRequirement holds the highest level of authentication needed through all the sign-in steps",
+      "source": "S16",
+      "locator": "AuthenticationRequirement column"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AADSTS50055 password expired; 50057 user disabled; 50158 external security challenge not satisfied; 50140 KmsiInterrupt expected part of sign-in; 50125 PasswordResetRegistrationRequiredInterrupt; 50133 SsoArtifactRevoked session not valid due to password expiration or recent change; 50074 UserStrongAuthClientAuthNRequiredInterrupt",
+      "source": "S17",
+      "locator": "AADSTS error codes table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AADNonInteractiveUserSignInLogs holds non-interactive user sign-ins",
+      "source": "S31",
+      "locator": "Table description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ASA 113004: AAA user aaa_type Successful : server = server_IP : user = user (no user IP field)",
+      "source": "S24",
+      "locator": "Message 113004"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "The AD DS tier model is a component of the Enterprise Access Model",
+      "source": "S22",
+      "locator": "How the tier model fits with the Enterprise Access Model"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Logon types: Interactive and RemoteInteractive (10) leave reusable credentials in LSA session; Network (3) does not, except Kerberos tickets if delegation is enabled",
+      "source": "S23",
+      "locator": "Logon types table and column definitions"
     }
   ],
   "log_fields": [
@@ -1302,6 +1369,16 @@
       "item": "Cisco ASA pages via curl",
       "why": "curl returned Access Denied; pages were read with WebFetch (second half with offset)",
       "handled": "formats quoted from WebFetch output"
+    },
+    {
+      "item": "Entra result codes 500121 (strong authentication failed, the MFA-fatigue code) and 70044 (session expired)",
+      "why": "Neither code is listed on the Microsoft Entra error code reference read in this run; only community answers describe 500121",
+      "handled": "left out"
+    },
+    {
+      "item": "Kerberos code 0x22 and NTSTATUS 0xC0000413 selective-authentication context",
+      "why": "Not described in the sources read",
+      "handled": "0x22 left out; 0xC0000413 given only with the 4625 page wording"
     }
   ]
 }

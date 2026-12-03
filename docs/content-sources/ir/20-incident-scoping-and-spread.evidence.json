@@ -218,6 +218,125 @@
       "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
       "publisher": "Microsoft Learn",
       "used_for": "SHA1 column for hash-ran sweeps; parent and child process columns"
+    },
+    {
+      "id": "S32",
+      "title": "Intelligence Community Directive 203, Analytic Standards",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "publisher": "US Office of the Director of National Intelligence",
+      "used_for": "Confidence in a judgment rests on the logic and evidentiary base; confidence levels and likelihood terms are not combined in one sentence (PDF fetched 2026-12-03, pdftotext)"
+    },
+    {
+      "id": "S33",
+      "title": "Azure Monitor Logs reference - AADNonInteractiveUserSignInLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "Non-interactive user sign-in table with UserId and IPAddress columns"
+    },
+    {
+      "id": "S34",
+      "title": "Azure Monitor Logs reference - AADServicePrincipalSignInLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "Service principal sign-in table with ServicePrincipalId and IPAddress"
+    },
+    {
+      "id": "S35",
+      "title": "Microsoft Entra audit log activity reference",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit activity name \"Consent to application\" (page downloaded with curl and searched)"
+    },
+    {
+      "id": "S36",
+      "title": "EmailEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-emailevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "SenderFromAddress, Subject, RecipientEmailAddress columns for the email pivot"
+    },
+    {
+      "id": "S37",
+      "title": "UrlClickEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-urlclickevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Safe Links clicks with Url, AccountUpn, NetworkMessageId"
+    },
+    {
+      "id": "S38",
+      "title": "MITRE ATT&CK T1053.005 Scheduled Task/Job: Scheduled Task",
+      "url": "https://attack.mitre.org/techniques/T1053/005/",
+      "publisher": "MITRE",
+      "used_for": "Remote execution with scheduled tasks; procedure example SCHTASKS /Create /S; tactics Execution, Persistence, Privilege Escalation"
+    },
+    {
+      "id": "S39",
+      "title": "4698(S) A scheduled task was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 4698 with TaskName and TaskContent"
+    },
+    {
+      "id": "S40",
+      "title": "MITRE ATT&CK T1021.003 Remote Services: Distributed Component Object Model",
+      "url": "https://attack.mitre.org/techniques/T1021/003/",
+      "publisher": "MITRE",
+      "used_for": "DCOM lateral movement, remote DCOM invocation over RPC port 135; tactic Lateral Movement"
+    },
+    {
+      "id": "S41",
+      "title": "Elastic prebuilt rule: Incoming DCOM Lateral Movement with MMC",
+      "url": "https://www.elastic.co/guide/en/security/current/incoming-dcom-lateral-movement-with-mmc.html",
+      "publisher": "Elastic",
+      "used_for": "Incoming connection on high ports to mmc.exe followed by a child process of mmc.exe"
+    },
+    {
+      "id": "S42",
+      "title": "Elastic prebuilt rule: Incoming Execution via PowerShell Remoting",
+      "url": "https://www.elastic.co/guide/en/security/current/incoming-execution-via-powershell-remoting.html",
+      "publisher": "Elastic",
+      "used_for": "PowerShell remoting: incoming 5985/5986 then child processes of wsmprovhost.exe"
+    },
+    {
+      "id": "S43",
+      "title": "Remote Procedure Call (RPC) dynamic port work with firewalls",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-rpc-dynamic-port-allocation-with-firewalls",
+      "publisher": "Microsoft Learn",
+      "used_for": "RPC endpoint mapper reply names the server port; RPC dynamic port allocation"
+    },
+    {
+      "id": "S44",
+      "title": "Setting Up a Fixed Port for WMI",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/setting-up-a-fixed-port-for-wmi",
+      "publisher": "Microsoft Learn",
+      "used_for": "WMI ports are assigned through DCOM by default"
+    },
+    {
+      "id": "S45",
+      "title": "MITRE ATT&CK T1021.004 Remote Services: SSH",
+      "url": "https://attack.mitre.org/techniques/T1021/004/",
+      "publisher": "MITRE",
+      "used_for": "SSH lateral movement; detection via sshd and /var/log/auth.log; tactic Lateral Movement"
+    },
+    {
+      "id": "S46",
+      "title": "OpenSSH Server Configuration for Windows",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-server-configuration",
+      "publisher": "Microsoft Learn",
+      "used_for": "SyslogFacility: default AUTH logs to ETW; LOCAL0 writes files under %programdata%\\ssh\\logs"
+    },
+    {
+      "id": "S47",
+      "title": "sc.exe create",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-create",
+      "publisher": "Microsoft Learn",
+      "used_for": "sc.exe [<servername>] create; servername in UNC form for a remote server"
+    },
+    {
+      "id": "S48",
+      "title": "Maximum lifetime for service ticket",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-service-ticket",
+      "publisher": "Microsoft Learn",
+      "used_for": "Maximum minutes a granted service ticket can be used to access a service; Default Domain Policy 600 minutes"
     }
   ],
   "claims": [
@@ -502,6 +621,108 @@
       "claim": "Jump servers are hosts where 'many or all sensitive sessions pass through'.",
       "source": "S19",
       "locator": "Remote Desktop / Jump servers paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AADNonInteractiveUserSignInLogs holds non-interactive user sign-ins with UserId and IPAddress",
+      "source": "S33",
+      "locator": "Columns: UserId, IPAddress"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AADServicePrincipalSignInLogs holds service principal sign-ins with ServicePrincipalId",
+      "source": "S34",
+      "locator": "Columns: ServicePrincipalId"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Entra audit activity named \"Consent to application\"",
+      "source": "S35",
+      "locator": "Activity list"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "EmailEvents carries SenderFromAddress and Subject",
+      "source": "S36",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "UrlClickEvents records Safe Links clicks with Url",
+      "source": "S37",
+      "locator": "Table description, Url column"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Remote scheduled tasks are used for lateral movement, for example SCHTASKS /Create /S",
+      "source": "S38",
+      "locator": "Description; Operation CuckooBees procedure"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4698 A scheduled task was created, with TaskName and TaskContent (task XML)",
+      "source": "S39",
+      "locator": "Field descriptions"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "sc.exe takes a remote server name in UNC form before create",
+      "source": "S47",
+      "locator": "Syntax; <servername> parameter"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "PowerShell remoting commands run as children of wsmprovhost.exe after inbound 5985/5986",
+      "source": "S42",
+      "locator": "Rule query"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DCOM execution via MMC: incoming high-port connection to mmc.exe then a child of mmc.exe",
+      "source": "S41",
+      "locator": "Rule query"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DCOM: endpoint mapper on TCP 135, then the server port it returns; WMI ports assigned through DCOM by default",
+      "source": "S43",
+      "locator": "Summary: RPC Endpoint Mapper request, response has the server port number"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "WMI ports assigned through DCOM by default",
+      "source": "S44",
+      "locator": "First paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SSH logins seen via sshd and /var/log/auth.log on Linux",
+      "source": "S45",
+      "locator": "Detection analytics AN1640, AN1638"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Windows OpenSSH logs to ETW by default, or to %programdata%\\ssh\\logs with SyslogFacility LOCAL0",
+      "source": "S46",
+      "locator": "SyslogFacility"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Default maximum service ticket lifetime is 600 minutes; a ticket can be used to access the service for that time",
+      "source": "S48",
+      "locator": "Reference; Default values table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Confidence rests on the logic and evidentiary base; a confidence level and a degree of likelihood must not be combined in the same sentence",
+      "source": "S32",
+      "locator": "D.6.e(2) and (2)(b)"
+    },
+    {
+      "where": "room:irscope-r3",
+      "claim": "A confidence level and a degree of likelihood must not be combined in the same sentence",
+      "source": "S32",
+      "locator": "D.6.e(2)(b)"
     }
   ],
   "log_fields": [
@@ -1014,6 +1235,32 @@
         "Execution (TA0002)"
       ],
       "source": "S27"
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "tactics": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S38"
+    },
+    {
+      "id": "T1021.003",
+      "name": "Remote Services: Distributed Component Object Model",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S40"
+    },
+    {
+      "id": "T1021.004",
+      "name": "Remote Services: SSH",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S45"
     }
   ],
   "new_vendor": null,
@@ -1062,6 +1309,11 @@
       "item": "Scope statuses (compromised, accessed, credentials exposed, under investigation, cleared), the entity classes table, the stop rule and the three-level confidence scheme.",
       "why": "These are the lesson's own structure, built on NIST RS.AN-08, CISA's scoping steps and Microsoft's logon type reference; no source defines these exact labels.",
       "handled": "stated in the text as this lesson's own scheme, not attributed to a source."
+    },
+    {
+      "item": "TaskScheduler/Operational event 106 for remote task registration",
+      "why": "No primary Microsoft source for the Task Scheduler operational event IDs was read in this run",
+      "handled": "left out; 4698 only"
     }
   ]
 }

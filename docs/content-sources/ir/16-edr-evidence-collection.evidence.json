@@ -190,6 +190,13 @@
       "url": "https://www.elastic.co/docs/reference/integrations/crowdstrike",
       "publisher": "Elastic",
       "used_for": "FDR field names RawProcessId, IntegrityLevel, SHA256HashData, aid, cid, event_simpleName (fetched with curl and searched locally)"
+    },
+    {
+      "id": "S28",
+      "title": "DeviceNetworkInfo table in the advanced hunting schema - Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table",
+      "publisher": "Microsoft",
+      "used_for": "Adapter, MAC and IP history per device"
     }
   ],
   "claims": [
@@ -570,6 +577,42 @@
       "claim": "DeviceProcessEvents columns used in the analyst_choice record.",
       "source": "S6",
       "locator": "Column table"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "DeviceNetworkInfo: network properties of devices, including physical adapters, IP and MAC addresses, connected networks and domains; DeviceFileCertificateInfo: certificate information of signed files from certificate verification events; DeviceTvm tables come from Microsoft Defender Vulnerability Management",
+      "source": "S7",
+      "locator": "Schema tables list"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "DeviceNetworkInfo columns include NetworkAdapterName, MacAddress, IPAddresses, ConnectedNetworks",
+      "source": "S28",
+      "locator": "Table schema"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "By default, the device timeline displays events from the past 30 days; timeline items retained 90 days by default",
+      "source": "S2",
+      "locator": "Filter events from a specific date; retention note"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Live response actions initiated from the Device page are not available in the MachineActions API",
+      "source": "S3",
+      "locator": "Note under live response"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Library upload needs Manage Security Settings permission; library limit 250 MB; putfile limit 300 MB on Windows; run runs a PowerShell script from the library; getfile limit 3 GB",
+      "source": "S3",
+      "locator": "Upload files to the library; advanced commands; file size limits"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Falcon responder commands include memdump and xmemdump",
+      "source": "S22",
+      "locator": "Command parameter values"
     }
   ],
   "log_fields": [
@@ -1066,6 +1109,16 @@
       "item": "ATT&CK naming: repo library src/lib/mitre/attack.ts uses T1685 Disable or Modify Tools, tactic TA0112, matching attack.mitre.org (S19).",
       "why": "Checked for consistency; no difference.",
       "handled": "T1685 used as in the repo."
+    },
+    {
+      "item": "Falcon Event Search / Advanced Event Search export limits and retention tiers",
+      "why": "No public primary CrowdStrike source could be read in this run (documentation is behind the customer portal)",
+      "handled": "left out; the lesson tells the analyst to get the figure from the contract, tenant settings or vendor"
+    },
+    {
+      "item": "Reviewer statement that Falcon memdump/xmemdump need the admin permission level",
+      "why": "PSFalcon lists both commands in Invoke-FalconResponderCommand (active responder), not only in the admin set",
+      "handled": "lesson places them in the active responder set"
     }
   ]
 }

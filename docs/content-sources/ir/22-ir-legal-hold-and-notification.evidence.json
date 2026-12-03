@@ -232,6 +232,104 @@
       "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
       "publisher": "ServiceNow",
       "used_for": "ServiceNow incident fields in the Table API examples"
+    },
+    {
+      "id": "S34",
+      "title": "Stream Microsoft Defender for Endpoint event",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/raw-data-export",
+      "publisher": "Microsoft Learn",
+      "used_for": "Stream Advanced Hunting events to Event Hubs and/or an Azure storage account"
+    },
+    {
+      "id": "S35",
+      "title": "Manage your SOC better with incident metrics in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/manage-soc-with-incident-metrics",
+      "publisher": "Microsoft Learn",
+      "used_for": "SecurityIncident table: a new log entry for every create or update; Comments field"
+    },
+    {
+      "id": "S36",
+      "title": "Azure Monitor Logs reference - SecurityIncident",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityincident",
+      "publisher": "Microsoft Learn",
+      "used_for": "Comments column: the comments added to the incident"
+    },
+    {
+      "id": "S37",
+      "title": "Investigate Microsoft Sentinel incidents in depth in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/investigate-incidents",
+      "publisher": "Microsoft Learn",
+      "used_for": "Only users with the Microsoft Sentinel Contributor role can delete comments; 64 KB SecurityIncident record limit truncates comments in the table"
+    },
+    {
+      "id": "S38",
+      "title": "ServiceNow: Data archiving",
+      "url": "https://www.servicenow.com/docs/r/washingtondc/platform-administration/c_ArchiveData.html",
+      "publisher": "ServiceNow",
+      "used_for": "Archive rules move records to ar_ tables (ar_incident example, closed for more than 150 days); destroy rule deletes archived data after a specified period"
+    },
+    {
+      "id": "S39",
+      "title": "ServiceNow: Activate table cleanup",
+      "url": "https://www.servicenow.com/docs/r/platform-administration/activate-table-cleanup.html",
+      "publisher": "ServiceNow",
+      "used_for": "Matchfield and Age in seconds; Clean journals deletes related Journal Entry records; Clean audit"
+    },
+    {
+      "id": "S40",
+      "title": "ServiceNow: Table cleaner",
+      "url": "https://www.servicenow.com/docs/r/platform-administration/table-cleaner.html",
+      "publisher": "ServiceNow",
+      "used_for": "Table cleaner deletes records automatically; example: closed incidents, sys_updated_on, 2,592,000 seconds"
+    },
+    {
+      "id": "S41",
+      "title": "ServiceNow: Journal field type",
+      "url": "https://www.servicenow.com/docs/r/platform-administration/c_JournalFields.html",
+      "publisher": "ServiceNow",
+      "used_for": "Work notes and additional comments are journal entries"
+    },
+    {
+      "id": "S42",
+      "title": "OneDrive retention and deletion",
+      "url": "https://learn.microsoft.com/en-us/sharepoint/retention-and-deletion",
+      "publisher": "Microsoft Learn",
+      "used_for": "Default OneDrive retention for deleted users is 30 days; eDiscovery hold prevents deletion; retention policies take precedence"
+    },
+    {
+      "id": "S43",
+      "title": "ICO: Personal data breaches, a guide",
+      "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/",
+      "publisher": "UK Information Commissioner's Office",
+      "used_for": "Report to the ICO within 72 hours of becoming aware"
+    },
+    {
+      "id": "S44",
+      "title": "45 CFR 164.404 - Notification to individuals",
+      "url": "https://www.law.cornell.edu/cfr/text/45/164.404",
+      "publisher": "Legal Information Institute, Cornell Law School",
+      "used_for": "Without unreasonable delay and in no case later than 60 calendar days after discovery"
+    },
+    {
+      "id": "S45",
+      "title": "23 NYCRR 500.17 - Notices to superintendent",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17",
+      "publisher": "Legal Information Institute, Cornell Law School",
+      "used_for": "Notify the superintendent no later than 72 hours after determining that a cybersecurity incident has occurred"
+    },
+    {
+      "id": "S46",
+      "title": "Regulation (EU) 2022/2554 (DORA), downloaded with curl and searched",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng",
+      "publisher": "EUR-Lex",
+      "used_for": "Article 19(4): initial notification, intermediate report, final report, within time limits laid down under Article 20"
+    },
+    {
+      "id": "S47",
+      "title": "Federal Rules of Evidence, Rule 502",
+      "url": "https://www.law.cornell.edu/rules/fre/rule_502",
+      "publisher": "Legal Information Institute, Cornell Law School",
+      "used_for": "502(g) definitions of attorney-client privilege and work-product protection"
     }
   ],
   "claims": [
@@ -326,7 +424,7 @@
       "locator": "'The employee's mailbox data is retained for 30 days after the account is removed.'"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s6",
       "claim": "Israel Reg. 10(d): access-control log data kept at least 24 months for medium/high databases",
       "source": "S13",
       "locator": "Regulation 10(a) and 10(d)"
@@ -465,21 +563,9 @@
     },
     {
       "where": "lesson:s5",
-      "claim": "Sectors named include energy, transport, healthcare, finance",
-      "source": "S9",
-      "locator": "policy page sector list"
-    },
-    {
-      "where": "lesson:s5",
       "claim": "Significant incident definition and 24h/72h/on request/one month/progress report deadlines",
       "source": "S5",
       "locator": "Art. 23(3) and 23(4)"
-    },
-    {
-      "where": "lesson:s5",
-      "claim": "Mere act of notification shall not subject entity to increased liability",
-      "source": "S5",
-      "locator": "Art. 23(1)"
     },
     {
       "where": "lesson:s5",
@@ -588,6 +674,108 @@
       "claim": "HTTPS/TLS reasoning: encryption in transit does not make data unintelligible to the receiving end (author's reasoning applied to EDPB encryption criteria)",
       "source": "S4",
       "locator": "paras 76-80 on encryption and key confidentiality"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Defender for Endpoint data retained 180 days; advanced hunting query reach 30 days",
+      "source": "S30",
+      "locator": "Data retention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Defender for Endpoint offers no hold setting for its telemetry",
+      "source": "S30",
+      "locator": "Data retention section describes only the 180-day period and contract-end erasure; no hold option"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Advanced Hunting events can be streamed to Event Hubs or an Azure storage account",
+      "source": "S34",
+      "locator": "Stream Advanced Hunting events"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Every create or update of a Sentinel incident adds a new SecurityIncident entry; the table has a Comments column",
+      "source": "S35",
+      "locator": "Use the security incidents table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SecurityIncident Comments column holds the comments added to the incident",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Only users with the Microsoft Sentinel Contributor role can delete comments",
+      "source": "S37",
+      "locator": "Audit incident events and add comments: Prerequisites"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ServiceNow archive rules move records to ar_ tables; destroy rules delete archived data after a specified period",
+      "source": "S38",
+      "locator": "Data archiving"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Table cleaner deletes records past an age; Clean journals deletes related Journal Entry records",
+      "source": "S39",
+      "locator": "Auto Flush form fields"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Work notes are journal entries",
+      "source": "S41",
+      "locator": "glide.email.journal.lines label"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "OneDrive of a deleted user kept 30 days by default (OneDrive retention for deleted users)",
+      "source": "S42",
+      "locator": "The OneDrive deletion process, step 3"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "InPlaceHolds prefixes mbx, skp, grp, -mbx; action suffixes 1 delete, 2 hold, 3 hold then delete; Get-OrganizationConfig InPlaceHolds; ComplianceTagHoldApplied; 30-day delay hold DelayHoldApplied and DelayReleaseHoldApplied; Export-MailboxDiagnosticLogs HoldTracking keeps a history of holds",
+      "source": "S23",
+      "locator": "Step 1 tables; Understanding the format; Managing mailboxes on delay hold; Get the Mailbox Diagnostics for HoldTracking (re-read 2026-12-03)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "UK GDPR: report to the ICO within 72 hours of becoming aware",
+      "source": "S43",
+      "locator": "When do we need to tell the ICO"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "HIPAA: individuals notified without unreasonable delay and no later than 60 calendar days after discovery",
+      "source": "S44",
+      "locator": "164.404(b)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NYDFS 500.17(a): 72 hours after determining a cybersecurity incident occurred",
+      "source": "S45",
+      "locator": "500.17(a)(1)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DORA Article 19(4): initial notification, intermediate report, final report within time limits laid down under Article 20",
+      "source": "S46",
+      "locator": "Article 19(4)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Attorney-client privilege and work-product protection definitions",
+      "source": "S47",
+      "locator": "Rule 502(g)"
+    },
+    {
+      "where": "room:irlegal-r1",
+      "claim": "Defender for Endpoint keeps data 180 days and has no hold setting",
+      "source": "S30",
+      "locator": "Data retention"
     }
   ],
   "log_fields": [
@@ -925,6 +1113,21 @@
       "item": "Capital One magistrate judge's order of 26 May 2020",
       "why": "only the district judge's opinion of 25 June 2020 (which adopts the magistrate's findings) was read",
       "handled": "facts are taken from the 25 June 2020 opinion and its footnote 6 quoting the order"
+    },
+    {
+      "item": "Whether Defender for Endpoint telemetry can be placed on hold",
+      "why": "No Microsoft page read in this run describes a hold or retention extension for Defender for Endpoint telemetry; the data storage page states only the 180-day period",
+      "handled": "stated as \"has no hold setting\", with export and streaming as the preservation route"
+    },
+    {
+      "item": "Retention of incidents in the Sentinel incidents database itself",
+      "why": "Microsoft says the SecurityIncident table record is separate from the incidents database; the retention of the database was not found",
+      "handled": "lesson refers only to the SecurityIncident table and asks for an export into the case file"
+    },
+    {
+      "item": "Hold identifier page scope",
+      "why": "The Microsoft page on identifying holds is now marked as guidance for 21Vianet tenants after the classic eDiscovery retirement; the Get-Mailbox and Get-OrganizationConfig outputs it describes are general Exchange Online PowerShell output",
+      "handled": "kept, stated as cmdlet output"
     }
   ]
 }

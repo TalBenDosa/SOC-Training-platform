@@ -21,7 +21,7 @@
       "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
       "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
       "publisher": "IETF",
-      "used_for": "UTC or local per timestamp, transparent and reproducible methods, analysis alters access times. Downloaded with curl."
+      "used_for": "UTC or local per timestamp, transparent and reproducible methods, analysis alters access times. Downloaded with curl.; note the difference between the system clock and UTC; chain of custody: when and how did the transfer occur"
     },
     {
       "id": "S4",
@@ -309,6 +309,90 @@
       "url": "https://attack.mitre.org/techniques/T1685/005/",
       "publisher": "MITRE",
       "used_for": "Technique name and tactic Defense Impairment (TA0112)."
+    },
+    {
+      "id": "S45",
+      "title": "journalctl (systemd manual page)",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html",
+      "publisher": "systemd project",
+      "used_for": "--file, -D, --since/--until, --utc, -o export, -o json 4096-byte null rule and --all, --verify, --header"
+    },
+    {
+      "id": "S46",
+      "title": "systemd.time (systemd manual page)",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html",
+      "publisher": "systemd project",
+      "used_for": "time zone defaults to the current zone if not given; UTC suffix accepted"
+    },
+    {
+      "id": "S47",
+      "title": "logrotate(8) Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man8/logrotate.8.html",
+      "publisher": "man7.org",
+      "used_for": "rotate count, dateext, compress (gzip), delaycompress, copytruncate"
+    },
+    {
+      "id": "S48",
+      "title": "FortiOS 7.4.11 CLI Reference: execute log",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.11/cli-reference/209945028/execute-log",
+      "publisher": "Fortinet",
+      "used_for": "execute log list, raw-backup ftp/tftp, delete, roll, shift-time"
+    },
+    {
+      "id": "S49",
+      "title": "Windows Time service tools and settings",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings",
+      "publisher": "Microsoft",
+      "used_for": "w32tm /stripchart /computer /samples /dataonly displays offset between this computer and another"
+    },
+    {
+      "id": "S50",
+      "title": "Search the audit log (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-search",
+      "publisher": "Microsoft",
+      "used_for": "UTC date range up to 180 days, export to CSV, Audit (Standard) 180-day retention"
+    },
+    {
+      "id": "S51",
+      "title": "Search-UnifiedAuditLog",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/search-unifiedauditlog?view=exchange-ps",
+      "publisher": "Microsoft",
+      "used_for": "ReturnLargeSet up to 50,000 results, unsorted"
+    },
+    {
+      "id": "S52",
+      "title": "Create auditLogQuery (Microsoft Graph)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/security-auditcoreroot-post-auditlogqueries?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "POST /security/auditLog/queries"
+    },
+    {
+      "id": "S53",
+      "title": "Sparse Files",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/sparse-files",
+      "publisher": "Microsoft",
+      "used_for": "no disk space allocated except where data is nonzero"
+    },
+    {
+      "id": "S54",
+      "title": "AWS Regions",
+      "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html",
+      "publisher": "AWS",
+      "used_for": "a Region's geography is the physical location of its infrastructure"
+    },
+    {
+      "id": "S55",
+      "title": "Retaining multiple versions of objects with S3 Versioning",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+      "publisher": "AWS",
+      "used_for": "versioning keeps multiple variants of an object; overwrite creates a new version"
+    },
+    {
+      "id": "S56",
+      "title": "Viewing recent management events with the console (CloudTrail)",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html",
+      "publisher": "AWS",
+      "used_for": "download up to 200,000 events in a single file, CSV or JSON"
     }
   ],
   "claims": [
@@ -463,277 +547,277 @@
       "locator": "Property description, quoted"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Velociraptor collections usually return parsed data; file acquisition is primarily for preserving evidence.",
       "source": "S39",
       "locator": "Understanding Collections vs. File Acquisition"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Recommended: query live, copy the .evtx file only if the events are found; disk images remain the gold standard for wholesale preservation.",
       "source": "S39",
       "locator": "Why collect files? recommended approach, quoted"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Upload means client to server; download/export means server to workstation; upload() stores into the flow on the filestore.",
       "source": "S39",
       "locator": "Terminology note; The VQL upload function"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "ntfs accessor reads locked in-use files.",
       "source": "S39",
       "locator": "Filesystem Accessors bullet"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Windows.KapeFiles.Targets performs bulk collection; Offline Collectors run without an installed client.",
       "source": "S40",
       "locator": "Using the Windows.KapeFiles.Targets artifact; Offline Collectors"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Upload result fields Path, Size, UploadId, sha256, md5, Components.",
       "source": "S43",
       "locator": "fs cp example output"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "MD5 and SHA1 should only be used for simple change validation.",
       "source": "S6",
       "locator": "-Algorithm, quoted"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Since 0.75, resumable uploads return an object without a hash.",
       "source": "S42",
       "locator": "Resumable Uploads, quoted"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Prepare Download creates a collection container zip with all JSON collection data, optional CSV.",
       "source": "S41",
       "locator": "The export process"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Sparse files padded by default; password exports get _locked suffix; default export timeout 10 minutes.",
       "source": "S41",
       "locator": "Keeping sparse files sparse; Password-protecting exports; Default export timeout"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Query time range overrides the time picker (overview) while the tutorial describes a union of the two.",
       "source": "S14",
       "locator": "Time range row: 'the time range you set in the time picker is overridden'"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Tutorial: if both methods are used, Log Analytics applies the union of the two time ranges.",
       "source": "S15",
       "locator": "Set the query time range, quoted"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Portal and Query API: max 500,000 records, ~104 MB (~100 MiB), 64 MB compressed; 10 minutes; 200 requests per 30 seconds.",
       "source": "S13",
       "locator": "Azure portal and Query API tables"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Export to CSV - all columns / displayed columns.",
       "source": "S15",
       "locator": "Export and copy results"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Log Analytics settings include time zone.",
       "source": "S14",
       "locator": "Tools context menu row"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Search jobs write to _SRCH tables, up to 100 million records, partial success, _OriginalTimeGenerated and _OriginalType.",
       "source": "S16",
       "locator": "Results table columns; limitations"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Splunk stores _time as UNIX time; snap-to follows user time zone.",
       "source": "S21",
       "locator": "Storage of timestamps; snap-to exception"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Default timeformat %m/%d/%Y:%H:%M:%S; epoch values accepted.",
       "source": "S20",
       "locator": "timeformat row; earliest=1 example"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Number of Results empty exports all events; search may rerun; session timeout.",
       "source": "S18",
       "locator": "Steps and notes"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "REST output_mode includes csv, json, raw.",
       "source": "S19",
       "locator": "Output formats"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "directoryAudits supports $filter (eq, ge, le, startswith), $top, $orderby, skiptoken; activityDateTime.",
       "source": "S24",
       "locator": "Optional query parameters; response example"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Use the entire URL in @odata.nextLink; do not extract $skiptoken; continue until no nextLink; pages may contain zero results.",
       "source": "S22",
       "locator": "How paging works; client-side paging notes"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Use the token from the last successful response to avoid DirectoryPageTokenNotFoundException.",
       "source": "S22",
       "locator": "Error handling"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Throttling returns 429 Too Many Requests with Retry-After; wait and retry.",
       "source": "S23",
       "locator": "What happens; best practices"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Content types Audit.AzureActiveDirectory, Audit.Exchange, Audit.SharePoint, Audit.General, DLP.All.",
       "source": "S25",
       "locator": "Working with the API"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "startTime/endTime based on contentCreated; start inclusive, end exclusive; at most 24 hours apart; start no more than 7 days back.",
       "source": "S25",
       "locator": "List available content, startTime endTime row"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Truncated lists carry NextPageUri; events in aggregations not guaranteed sequential.",
       "source": "S25",
       "locator": "List available content; pagination"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "AF20030 and AF20051 error texts.",
       "source": "S25",
       "locator": "Errors table"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "First blobs up to 12 hours after subscription; stopped-period content not retrievable.",
       "source": "S25",
       "locator": "Subscription text; stop subscription"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Event history: 90 days of management events per Region; no data events; download up to 200,000 events per file.",
       "source": "S27",
       "locator": "Opening paragraph; Limitations"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "LookupEvents: max 50 results, NextToken with same parameters, two requests per second per account per Region, one attribute, newest first.",
       "source": "S26",
       "locator": "Description, NextToken, Events response element"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Log file name format with delivery time in UTC; a file can contain records written before that time.",
       "source": "S33",
       "locator": "CloudTrail log file name format, quoted"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "CloudTrail log files are not an ordered stack trace; events don't appear in any specific order.",
       "source": "S35",
       "locator": "Introductory paragraph"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "eventTime is in UTC.",
       "source": "S31",
       "locator": "eventTime"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "By default CloudTrail doesn't log data events; S3 object reads are data events.",
       "source": "S34",
       "locator": "Amazon S3 data events in CloudTrail"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Validation: SHA-256 hashing, SHA-256 with RSA signing, hourly digest, signature of previous digest.",
       "source": "S28",
       "locator": "How it works"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Digests delivered even with no activity, to assert no log files were delivered.",
       "source": "S30",
       "locator": "'Empty' digest files"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "logFiles.hashValue is the hash of the uncompressed log file content.",
       "source": "S30",
       "locator": "Digest file field descriptions"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Downloaded log files cannot be validated with the AWS CLI; files must stay in the original S3 location.",
       "source": "S29",
       "locator": "Prerequisites, Note"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "validate-logs output summary format 'X/Y digest files valid'.",
       "source": "S29",
       "locator": "Example outputs"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Message digests should cover all acquired data including log files; digests stored on read-only or write-once media or printed.",
       "source": "S1",
       "locator": "4.2.2 footnote 39 and text"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "ATT&CK T1685.005 Clear Windows Event Logs, Defense Impairment.",
       "source": "S44",
       "locator": "Technique page"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Object Lock: WORM, retention period and legal hold per object version, needs versioning.",
       "source": "S37",
       "locator": "Opening section"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Compliance mode: cannot be overwritten or deleted by any user including root; retention cannot be shortened. Governance: s3:BypassGovernanceRetention plus header.",
       "source": "S37",
       "locator": "Retention modes"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Azure time-based retention 1 to 146,000 days; legal hold; unlocked policy can be shortened or deleted, locked cannot be deleted or decreased.",
       "source": "S38",
       "locator": "Time-based retention policies; Locked versus unlocked"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Get-FileHash accepts paths from the pipeline and defaults to SHA256.",
       "source": "S6",
       "locator": "-Path pipeline input; -Algorithm default"
@@ -827,6 +911,102 @@
       "claim": "UTC offset conversion rule (arithmetic of the offset notation).",
       "source": "S3",
       "locator": "Section 2: indicate whether UTC or local time is used (conversion arithmetic is the author's)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "journalctl --file/-D read named files or a directory; --since/--until; --utc; -o export binary mostly text stream for backups, importable; -o json fields over 4096 bytes null unless --all; --verify checks internal consistency",
+      "source": "S45",
+      "locator": "Options section"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "journal files live under /var/log/journal/",
+      "source": "S45",
+      "locator": "\"ROOT/var/log/journal/\" in --root and flush descriptions"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Time zone defaults to the current zone if not specified; UTC accepted as suffix",
+      "source": "S46",
+      "locator": "Parsing Timestamps"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "logrotate dateext adds YYYYMMDD; compress uses gzip; delaycompress; copytruncate truncates the original in place after copying",
+      "source": "S47",
+      "locator": "option descriptions"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "execute log list lists current and rolled log files; raw-backup ftp/tftp backs up raw logs; delete, roll, shift-time change logs or timestamps",
+      "source": "S48",
+      "locator": "execute log subcommand list"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Sparse files: no disk space allocated except in regions with nonzero data",
+      "source": "S53",
+      "locator": "introduction"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Purview audit search: UTC range, maximum 180 days, export to CSV; Audit (Standard) retention 180 days",
+      "source": "S50",
+      "locator": "Date and time range (UTC); retention paragraphs"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Search-UnifiedAuditLog ReturnLargeSet up to 50,000 results, unsorted",
+      "source": "S51",
+      "locator": "Note in description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Graph Audit Log Query API: POST /security/auditLog/queries",
+      "source": "S52",
+      "locator": "HTTP request"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "A Region's geography is the physical location of its infrastructure",
+      "source": "S54",
+      "locator": "Available AWS Regions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Event history console download up to 200,000 events per file (verified in this run)",
+      "source": "S56",
+      "locator": "Downloading events"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "S3 Versioning keeps multiple variants of an object",
+      "source": "S55",
+      "locator": "introduction"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "RFC 3227: note the difference between the system clock and UTC",
+      "source": "S3",
+      "locator": "section 2.1 guiding principles"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "w32tm /stripchart displays the offset between this computer and another; /samples; /dataonly",
+      "source": "S49",
+      "locator": "w32tm parameters table"
+    },
+    {
+      "where": "lesson:s9",
+      "claim": "RFC 3227 chain of custody: when the evidence changed custody, when and how did the transfer occur",
+      "source": "S3",
+      "locator": "4.1 Chain of Custody"
+    },
+    {
+      "where": "lesson:s9",
+      "claim": "Password-protected container and separate route for the password and hash list are this lesson's practice; Velociraptor locked exports are one such container",
+      "source": "S41",
+      "locator": "Download password setting (own practice for the separate route)"
     }
   ],
   "log_fields": [
@@ -1141,32 +1321,32 @@
     },
     {
       "q": "lesson:q3",
-      "taught_in": "lesson:s3",
+      "taught_in": "lesson:s4",
       "support": "If your collection used resumable uploads, compute SHA-256 on the stored copy yourself and write in the manifest that the hash was taken on arrival, not at the source."
     },
     {
       "q": "lesson:q4",
-      "taught_in": "lesson:s4",
+      "taught_in": "lesson:s5",
       "support": "An export with exactly 500,000 rows is a truncated export."
     },
     {
       "q": "lesson:q5",
-      "taught_in": "lesson:s5",
+      "taught_in": "lesson:s6",
       "support": "when content became available | A window does not select events by event time"
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
+      "taught_in": "lesson:s7",
       "support": "Hashing the .json.gz file gives a different value, which is not a sign of tampering."
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "Convert every range to UTC before comparing it with the window."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "Decision: deliver to counsel with the manifest and the validate-logs output, and state the KR-FS01 gap in the cover note rather than leave the examiner to find it."
     },
     {
@@ -1311,6 +1491,21 @@
       "item": "Default Microsoft Graph page size for directoryAudits",
       "why": "Not stated in S24 or S22",
       "handled": "left out"
+    },
+    {
+      "item": "KAPE acronym expansion (Kroll Artifact Parser and Extractor)",
+      "why": "The Kroll and KAPE documentation pages could not be read in this run",
+      "handled": "left out; KAPE appears only as a tool name"
+    },
+    {
+      "item": "FortiGate log category names for execute log list",
+      "why": "Names and numbers vary and were not confirmed for one firmware in this run",
+      "handled": "the code shows a placeholder and tells the reader to take the name from the CLI reference"
+    },
+    {
+      "item": "Whether a syslog server writes the sender's or its own time",
+      "why": "Depends on the server configuration; no source read",
+      "handled": "softened: the manifest records which device's clock each timestamp came from"
     }
   ]
 }

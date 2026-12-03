@@ -239,6 +239,146 @@
       "url": "https://attack.mitre.org/techniques/T1685/001/",
       "publisher": "MITRE",
       "used_for": "technique name, tactic, auditpol /clear /y example, wevtutil can disable logs"
+    },
+    {
+      "id": "S35",
+      "title": "Elastic Security prebuilt rule: Incoming Execution via PowerShell Remoting",
+      "url": "https://www.elastic.co/guide/en/security/current/incoming-execution-via-powershell-remoting.html",
+      "publisher": "Elastic",
+      "used_for": "destination evidence of PowerShell remoting: child of wsmprovhost.exe within 30 s of inbound TCP 5985/5986"
+    },
+    {
+      "id": "S36",
+      "title": "Mandiant: Greater Visibility Through PowerShell Logging",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/greater-visibility",
+      "publisher": "Google Cloud (Mandiant)",
+      "used_for": "WinRM log records inbound and outbound connections including PowerShell remoting; warning-level 4104 without script block logging; ConsoleHost vs ServerRemoteHost"
+    },
+    {
+      "id": "S37",
+      "title": "OSSEM data dictionary: PowerShell Event ID 400 Engine Lifecycle",
+      "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-400.md",
+      "publisher": "Open Threat Research Forge",
+      "used_for": "400/403 HostName ConsoleHost or ServerRemoteHost; HostApplication field"
+    },
+    {
+      "id": "S38",
+      "title": "Red Canary Threat Detection Report: PowerShell",
+      "url": "https://redcanary.com/threat-detection-report/techniques/powershell/",
+      "publisher": "Red Canary",
+      "used_for": "event 400 in the Windows PowerShell classic log gives host process starts including command-line logging since version 2"
+    },
+    {
+      "id": "S39",
+      "title": "Yamato Security: EnableWindowsLogSettings (README)",
+      "url": "https://raw.githubusercontent.com/Yamato-Security/EnableWindowsLogSettings/main/README.md",
+      "publisher": "Yamato Security",
+      "used_for": "default state of TaskScheduler, Bits-Client, Firewall, NTLM, SmbClient Security, AppLocker and CodeIntegrity channels"
+    },
+    {
+      "id": "S40",
+      "title": "Policy CSP - ADMX_AuditSettings (Include command line in process creation events)",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-auditsettings",
+      "publisher": "Microsoft",
+      "used_for": "registry key and value ProcessCreationIncludeCmdLine_Enabled"
+    },
+    {
+      "id": "S41",
+      "title": "Command line process auditing",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing",
+      "publisher": "Microsoft",
+      "used_for": "Include command line in process creation events: Default Not configured"
+    },
+    {
+      "id": "S42",
+      "title": "1100(S): The event logging service has shut down",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1100",
+      "publisher": "Microsoft",
+      "used_for": "1100 meaning; generated at normal shutdown, not during emergency reset"
+    },
+    {
+      "id": "S43",
+      "title": "Event ID 1101: Security Channel Publishing",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd315606(v=ws.10)",
+      "publisher": "Microsoft",
+      "used_for": "1101 message \"Audit events have been dropped by the transport\"; events lost when kernel cannot deliver them"
+    },
+    {
+      "id": "S44",
+      "title": "1108(S): The event logging service encountered an error",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1108",
+      "publisher": "Microsoft",
+      "used_for": "1108 meaning: error while processing an incoming event"
+    },
+    {
+      "id": "S45",
+      "title": "How to troubleshoot an Event ID 6008 \"The previous system shutdown at Time on Date was unexpected.\"",
+      "url": "https://learn.microsoft.com/en-us/archive/blogs/yongrhee/how-to-troubleshoot-an-event-id-6008-the-previous-system-shutdown-at-time-on-date-was-unexpected",
+      "publisher": "Microsoft (archived blog)",
+      "used_for": "6008 source Event Log, message"
+    },
+    {
+      "id": "S46",
+      "title": "ManageEngine: Windows Event ID 6005 - The event log service was started",
+      "url": "https://manageengine.com/products/active-directory-audit/kb/system-events/event-id-6005.html",
+      "publisher": "ManageEngine",
+      "used_for": "6005 message"
+    },
+    {
+      "id": "S47",
+      "title": "ManageEngine: Windows Event ID 6006 - The event log service was stopped",
+      "url": "https://manageengine.com/products/active-directory-audit/kb/system-events/event-id-6006.html",
+      "publisher": "ManageEngine",
+      "used_for": "6006 message"
+    },
+    {
+      "id": "S48",
+      "title": "Investigate entities on devices using live response in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/live-response",
+      "publisher": "Microsoft",
+      "used_for": "getfile 3 GB limit, 30-minute limit for getfile, Command log, device-page actions not in MachineActions API"
+    },
+    {
+      "id": "S49",
+      "title": "auditpol backup",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-backup",
+      "publisher": "Microsoft",
+      "used_for": "auditpol /backup /file writes audit policy to a CSV file"
+    },
+    {
+      "id": "S50",
+      "title": "4698(S): A scheduled task was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698",
+      "publisher": "Microsoft",
+      "used_for": "subcategory Audit Other Object Access Events"
+    },
+    {
+      "id": "S51",
+      "title": "4702(S): A scheduled task was updated",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4702",
+      "publisher": "Microsoft",
+      "used_for": "subcategory Audit Other Object Access Events"
+    },
+    {
+      "id": "S52",
+      "title": "4648(S): A logon was attempted using explicit credentials",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4648",
+      "publisher": "Microsoft",
+      "used_for": "4648 generated when a process specifies an account's credentials explicitly"
+    },
+    {
+      "id": "S53",
+      "title": "Administrative tools and logon types reference",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types",
+      "publisher": "Microsoft",
+      "used_for": "PowerShell WinRM is a Network logon; with CredSSP NetworkClearText"
+    },
+    {
+      "id": "S54",
+      "title": "Velociraptor: Client Labels",
+      "url": "https://docs.velociraptor.app/docs/clients/labels/",
+      "publisher": "Rapid7 / Velociraptor",
+      "used_for": "labels are server-side tags on groups of clients used to target hunts"
     }
   ],
   "claims": [
@@ -327,247 +467,247 @@
       "locator": "-ComputerName parameter; Example 1; Description"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s3",
       "claim": "RDP source: RDPClient/Operational 1024, 1025, 1026, Security 4648; destination: RemoteConnectionManager 261 and 1149, LocalSessionManager 21, 24, 25, Security 4624 type 10, 4778, 4779",
       "source": "S31",
       "locator": "Source Host and Destination Host tables"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s3",
       "claim": "WinRM source: WinRM/Operational 80, 132, 143, 166; destination: WMI-Activity 5857, Security 4624 network logon and 4672; no WinRM/Operational on destination listed",
       "source": "S32",
       "locator": "Source Host and Destination Host lists"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s3",
       "claim": "Credential validation in a domain occurs on domain controllers; Logon/Logoff events logged on the destination server",
       "source": "S22",
       "locator": "Advanced audit policy category table, Account Logon and Logon/Logoff rows"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "auditpol /get /r prints CSV with computer name, policy target, subcategory, GUID, inclusion and exclusion settings",
       "source": "S3",
       "locator": "Examples, /r description"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Read permission or Manage auditing and security log right needed for get",
       "source": "S3",
       "locator": "First paragraph"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Setting strings No Auditing, Success, Success and Failure, Not specified in audit policy CSV",
       "source": "S23",
       "locator": "Example CSV"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Process Creation GUID {0CCE922B-...}; Logon {0CCE9215-...}; Security Group Management {0CCE9237-...}",
       "source": "S24",
       "locator": "Subcategory GUID table"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Basic and advanced audit settings should not be mixed; applying advanced settings via GPO clears existing settings first",
       "source": "S22",
       "locator": "Warning and Important notes"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "4719 is always logged regardless of the Audit Policy Change subcategory; Changes values Success removed, Failure removed, Success added, Failure added",
       "source": "S9",
       "locator": "Event Description; Field Descriptions, Changes"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Disabling a channel sets Enabled to 0 under WINEVT\\Channels and no events are recorded",
       "source": "S28",
       "locator": "'when the log file is disabled, no events are recorded in the event log at all!'"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "T1685.001 Disable or Modify Windows Event Log, auditpol /clear /y example, wevtutil can disable logs",
       "source": "S34",
       "locator": "Description and procedure examples"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Sysmon network connection event 3 disabled by default; image load 7 disabled by default; sysmon -c dumps configuration; event 16 config change",
       "source": "S14",
       "locator": "Event ID 3, Event ID 7, Usage -c, Event ID 16"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Circular, AutoBackup, Retain meanings",
       "source": "S5",
       "locator": "Fields table"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Retention true: existing retained, incoming discarded; /ms minimum 1048576 bytes, multiples of 64KB",
       "source": "S1",
       "locator": "/rt and /ms options"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "gl /f:xml output format holds retention, autoBackup and maxSize",
       "source": "S1",
       "locator": "Remarks: configuration file same format as wevtutil gl output"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "-Oldest returns oldest first; -MaxEvents limits count",
       "source": "S2",
       "locator": "-Oldest and -MaxEvents parameters"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "WEF uses the client local log as buffer; overwritten events produce no notification and no gap indicator",
       "source": "S10",
       "locator": "Do WEF Clients have a separate buffer for events?"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "AutoBackupLogFiles is honoured only when Retention is -1 (0xFFFFFFFF)",
       "source": "S4",
       "locator": "AutoBackupLogFiles row"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "1105 on Security archive; BackupPath; file name Archive-LOG-YYYY-MM-DD-hh-mm-ss-nnn.evtx; time always UTC",
       "source": "S6",
       "locator": "Event XML and Field Descriptions"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "1104 when Security log full with Do not overwrite events",
       "source": "S7",
       "locator": "Event Description"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "1102 names SubjectUserName and SubjectLogonId",
       "source": "S8",
       "locator": "Event XML UserData LogFileCleared"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Clearing Windows event logs is T1685.005 under Defense Impairment",
       "source": "S33",
       "locator": "Technique header"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "EvtxHunter VSSAnalysisAge above zero analyses VSS snapshots",
       "source": "S26",
       "locator": "Parameters table"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "KAPE event log target includes C:\\Windows.old\\Windows\\System32\\winevt\\logs\\*.evtx",
       "source": "S29",
       "locator": "Targets list"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Get-WinEvent -ComputerName does not rely on PowerShell remoting; firewall port for event log service needed",
       "source": "S2",
       "locator": "-ComputerName parameter"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Remote Event Log Management exception must be enabled on the remote computer; wevtutil /r; Custom Views local; saved events need display information",
       "source": "S17",
       "locator": "Additional considerations"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Event Log Readers S-1-5-32-573, members can read event logs from local computers",
       "source": "S16",
       "locator": "Event Log Readers section"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Remoting needs Administrators or Remote Management Users; Windows Server 2012 and newer enabled by default",
       "source": "S18",
       "locator": "User permissions; How to configure your computer for remoting"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "ThrottleLimit default 32; PSComputerName on output; second hop needs CredSSP delegation",
       "source": "S19",
       "locator": "-ThrottleLimit; HideComputerName example; second hop example"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "wevtutil cl empties the log even with /bu; /ow overwrites without confirmation",
       "source": "S1",
       "locator": "cl and /ow rows"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "WinRM collection produced 4624 network logon and 4672 on destination",
       "source": "S32",
       "locator": "Destination Host Security list"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "WEF can't change sizes, enable channels, change permissions or audit policy",
       "source": "S10",
       "locator": "'WEF is a passive system regarding the event log'"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Subscriptions forward only events after the client received them unless read existing events",
       "source": "S10",
       "locator": "'By default, WEF subscriptions will only forward events generated after...'"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "/ree true reads all existing events; default false when not specified",
       "source": "S11",
       "locator": "/ree option"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "WEC keeps bookmark and last heartbeat per source; heartbeat sent when nothing to send",
       "source": "S10",
       "locator": "How is client progress tracked?"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "wecutil gr shows runtime status for a subscription and optional event sources",
       "source": "S11",
       "locator": "gr parameter"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Event 105 in Microsoft-Windows-Forwarding/Operational: forwarder has a problem communicating with subscription manager",
       "source": "S21",
       "locator": "Symptoms"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Error 5004 subscription cannot be created when Network Service lacks permission to Security log",
       "source": "S20",
       "locator": "Symptoms and Cause"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Hunt definition; Paused; label; late clients; each client once; default expiry 1 week; 100 MB x 10,000 > 1 TB",
       "source": "S25",
       "locator": "Hunting page"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "EvtxHunter parameters and output columns",
       "source": "S26",
       "locator": "Parameters and output columns"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "ForwardedEvents channel exists and wecutil qc enables it",
       "source": "S11",
       "locator": "qc description"
@@ -625,6 +765,144 @@
       "claim": "Standard logs are Application, Security and System; custom logs exist",
       "source": "S4",
       "locator": "The event log contains the following standard logs as well as custom logs"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Include command line in process creation events is set by registry value ProcessCreationIncludeCmdLine_Enabled under Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit",
+      "source": "S40",
+      "locator": "Registry Key Name / Registry Value Name rows"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The command line policy is not configured by default",
+      "source": "S41",
+      "locator": "\"Default: Not configured\""
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Script block logging registry value EnableScriptBlockLogging under HKLM:\\Software\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging",
+      "source": "S13",
+      "locator": "Enable-PSScriptBlockLogging function"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "PowerShell 5 logs suspicious blocks at warning level in 4104 even when script block logging is not enabled, unless explicitly disabled",
+      "source": "S36",
+      "locator": "\"These suspicious blocks are logged at the warning level in EID 4104, unless script block logging is explicitly disabled\""
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "400/403 HostName ConsoleHost locally, ServerRemoteHost on the system reached by remoting; 400 carries HostApplication",
+      "source": "S37",
+      "locator": "Description and data dictionary row HostApplication"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Event 400 has provided context about host process starts including command-line logging since PowerShell version 2",
+      "source": "S38",
+      "locator": "\"Since PowerShell version 2, Event ID 400 in the Windows PowerShell classic event log has always provided context about PowerShell host process starts, including command-line logging.\""
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Default states: TaskScheduler/Operational disabled; Bits-Client enabled; Firewall enabled (uncertain); NTLM/Operational enabled but auditing disabled until Restrict NTLM policies; SmbClient/Security enabled; AppLocker enabled if AppLocker enabled; CodeIntegrity enabled",
+      "source": "S39",
+      "locator": "Default settings lines per log section"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4698 and 4702 belong to Audit Other Object Access Events",
+      "source": "S50",
+      "locator": "\"Subcategory: Audit Other Object Access Events\" (also 4702 page)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "PowerShell remoting destination: process with parent wsmprovhost.exe within 30 seconds of an incoming connection to 5985 or 5986",
+      "source": "S35",
+      "locator": "rule query: sequence by host.id with maxspan = 30s ... destination.port in (5985, 5986) ... process.parent.name : \"wsmprovhost.exe\""
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "WinRM log records inbound and outbound WinRM connections including PowerShell remoting, with source of inbound connections and the username",
+      "source": "S36",
+      "locator": "\"records inbound and outbound WinRM connections, including PowerShell remoting connections\""
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "PowerShell WinRM produces a Network logon (type 3); with CredSSP NetworkClearText (type 8)",
+      "source": "S53",
+      "locator": "rows PowerShell WinRM / PowerShell WinRM with CredSSP"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4648 is generated when a process specifies an account's credentials explicitly",
+      "source": "S52",
+      "locator": "\"generated when a process attempts an account logon by explicitly specifying that account's credentials\""
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "auditpol /backup writes audit policy settings to a CSV file",
+      "source": "S49",
+      "locator": "\"backs up system audit policy settings ... to a comma-separated value (CSV) text file\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "wevtutil sl /ms sets maximum size; /ab true requires /rt true",
+      "source": "S1",
+      "locator": "/ms:<MaxSize>, /ab:<Auto> descriptions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "1100 written when the event log service shuts down, also at normal shutdown, not during emergency reset",
+      "source": "S42",
+      "locator": "\"This event doesn't generate during emergency system reset.\""
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "1101 Audit events have been dropped by the transport; events lost when the kernel cannot deliver them",
+      "source": "S43",
+      "locator": "Message and introduction"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "1108 event logging service encountered an error while processing an incoming event",
+      "source": "S44",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "6008 the previous system shutdown was unexpected, source Event Log",
+      "source": "S45",
+      "locator": "Symptom block"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "6005 event log service started; 6006 event log service stopped",
+      "source": "S46",
+      "locator": "page title and description (6006: S47)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Live response getfile limit 3 GB; getfile commands have a 30-minute limit",
+      "source": "S48",
+      "locator": "\"getfile limit: 3 GB\"; \"with the exception of getfile, findfile, and run, which have a limit of 30 minutes\""
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Live response actions initiated from the Device page are not available in the MachineActions API; Command log tab",
+      "source": "S48",
+      "locator": "Command log section"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "WEC bookmark is the position from which forwarding resumes after reconnect",
+      "source": "S10",
+      "locator": "\"the last bookmark position is sent to the device to use as a starting point to resume forwarding events\""
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Labels are server-side tags attached to clients and used to target hunts",
+      "source": "S54",
+      "locator": "Client Labels section"
     }
   ],
   "log_fields": [
@@ -729,6 +1007,18 @@
       "field": "CommandLine",
       "source": "S14",
       "locator": "filter field CommandLine under ProcessCreate in the rule group example (tags are field names from the event)"
+    },
+    {
+      "vendor": "microsoft-windows",
+      "field": "HostApplication",
+      "source": "S37",
+      "locator": "data dictionary row"
+    },
+    {
+      "vendor": "microsoft-windows",
+      "field": "HostName",
+      "source": "S37",
+      "locator": "data dictionary row"
     }
   ],
   "registry_additions": [
@@ -748,37 +1038,37 @@
     },
     {
       "q": "lesson:q2",
-      "taught_in": "lesson:s2",
-      "support": "The source keeps what the user tried to reach; the destination keeps who arrived and with which account."
+      "taught_in": "lesson:s3",
+      "support": "Do not generalise that to PowerShell remoting, the most common use of WinRM: there the destination holds most of the evidence."
     },
     {
       "q": "lesson:q3",
-      "taught_in": "lesson:s3",
+      "taught_in": "lesson:s4",
       "support": "If Process Creation auditing was off, there is no 4688 to find, however carefully you collect."
     },
     {
       "q": "lesson:q4",
-      "taught_in": "lesson:s4",
+      "taught_in": "lesson:s5",
       "support": "Margin = the start of your collection window minus the oldest record time."
     },
     {
       "q": "lesson:q5",
-      "taught_in": "lesson:s5",
+      "taught_in": "lesson:s6",
       "support": "First, the older events are not lost; they are in archive files beside the live log."
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
+      "taught_in": "lesson:s7",
       "support": "The event log service port open in the remote firewall; one computer per call"
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "The record-number test for completeness works only when the subscription selected every event of that channel."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "KILN01's margin is hours, so it is exported first."
     },
     {
@@ -885,7 +1175,7 @@
     {
       "item": "Exact header line printed by auditpol /get /r",
       "why": "S3 describes the report columns in words; the header text shown comes from the audit policy CSV format in S23 (which adds a Setting Value column)",
-      "handled": "softened: the code example is labelled as the audit policy CSV format Microsoft documents"
+      "handled": "resolved: the code example now saves auditpol /backup output and labels the excerpt as the backup file in the audit policy CSV format"
     },
     {
       "item": "Mapping of 4719 AuditPolicyChanges codes (%%8448 and so on) to Success removed and the other change strings",
@@ -946,6 +1236,26 @@
       "item": "Velociraptor hunt UI field names (Target label, Expires) in the lesson's code example",
       "why": "S25 describes label targeting and expiry but not the UI field labels",
       "handled": "the code example is a written parameter record, not a screen; EvtxHunter parameter names are exact from S26"
+    },
+    {
+      "item": "WinRM/Operational event ID written on the destination for an inbound PowerShell remoting shell (event 91 is often cited)",
+      "why": "No primary source read in this run gives the ID",
+      "handled": "left out; the lesson says the WinRM log records inbound connections (Mandiant) without naming an event ID"
+    },
+    {
+      "item": "TaskScheduler/Operational IDs 140, 129, 100, 200, 201",
+      "why": "No Microsoft page listing them was read in this run",
+      "handled": "left out; the lesson keeps 106, 141 and 142 and names Security 4698/4702 as the fallback"
+    },
+    {
+      "item": "DNS-Client/Operational and SMBServer/Security default states",
+      "why": "Not covered by the sources read in this run",
+      "handled": "left out of the second channel table"
+    },
+    {
+      "item": "A gap with no marker when event log threads are killed",
+      "why": "No source read in this run",
+      "handled": "softened to: an abrupt stop leaves no 1100, only a time gap and 6008 at the next boot (1100 and 6008 sources)"
     }
   ]
 }

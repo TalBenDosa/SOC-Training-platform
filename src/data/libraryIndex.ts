@@ -1689,8 +1689,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Acquiring Log Evidence That Holds Up: Exports, APIs, Hashes and Manifests",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "estimatedMinutes": 34,
+    "sectionCount": 9,
     "blurb": "Log evidence acquisition is the work of copying log records out of the systems that hold them so that someone else can later check that the copy is complete, unchanged and correctly dated. After this lesson you will be able to export Windows event logs as EVTX (Windows event log",
     "researchUsed": true
   },
@@ -1700,8 +1700,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Collecting Windows Event Logs Across the Estate: Channels, Audit Policy, Rollover and Fleet Collection",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 28,
-    "sectionCount": 8,
+    "estimatedMinutes": 33,
+    "sectionCount": 9,
     "blurb": "Windows event log collection is the work of finding which Windows logs on which machines hold the records an incident needs, and getting complete copies of them from every relevant host before they are overwritten. After this lesson you will be able to choose the channels to",
     "researchUsed": true
   },
@@ -1711,8 +1711,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Reconstructing One Windows Logon Session: Logon IDs, Linked Tokens and Every Event In Between",
     "topic": "Incident Response",
     "difficulty": "advanced",
-    "estimatedMinutes": 31,
-    "sectionCount": 8,
+    "estimatedMinutes": 34,
+    "sectionCount": 9,
     "blurb": "Logon session reconstruction is the work of finding every Windows record that belongs to one logon session on one computer and putting those records in order, from the logon that opened the session to the record that closed it. After this lesson you will be able to start from a",
     "researchUsed": true
   },
@@ -1722,8 +1722,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Active Directory Change Evidence From Every Domain Controller",
     "topic": "Incident Response",
     "difficulty": "advanced",
-    "estimatedMinutes": 29,
-    "sectionCount": 8,
+    "estimatedMinutes": 32,
+    "sectionCount": 9,
     "blurb": "Active Directory change evidence is the set of records that show who changed an account, a group, a permission or a Group Policy Object in a Windows domain, when, and through which domain controller. After this lesson you will be able to collect those records from every domain",
     "researchUsed": true
   },
@@ -1756,7 +1756,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "intermediate",
     "estimatedMinutes": 28,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Network attribution is the work of turning an address seen in a log into the device that used it and the person who used that device, at one exact moment. By the end of this lesson you can take a public address and port, or an internal address and a time, and follow it through",
     "researchUsed": true
   },
@@ -1767,7 +1767,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "intermediate",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Cloud and identity evidence is the set of records that Microsoft Entra ID, Microsoft 365 and Azure keep about who signed in, what changed in the directory, what was done inside mail and files, and what was changed in cloud resources. After this lesson you will be able to name",
     "researchUsed": true
   },

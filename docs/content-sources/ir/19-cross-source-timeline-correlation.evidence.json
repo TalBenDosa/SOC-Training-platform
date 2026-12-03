@@ -232,6 +232,20 @@
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
       "publisher": "NIST",
       "used_for": "RS.AN-03 R1: determine the sequence of events and the assets involved; DE.AE-03 correlation"
+    },
+    {
+      "id": "S34",
+      "title": "Intelligence Community Directive 203, Analytic Standards",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "publisher": "US Office of the Director of National Intelligence",
+      "used_for": "Likelihood terms and the rule that confidence levels and likelihood words are not combined in one sentence; basis for the link labels (PDF fetched 2026-12-03 and converted with pdftotext)"
+    },
+    {
+      "id": "S35",
+      "title": "Basic incident tasks for Microsoft Sentinel incidents in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage",
+      "publisher": "Microsoft Learn",
+      "used_for": "Closing classifications: True Positive, Benign Positive - suspicious but expected, False Positive - incorrect alert logic, False Positive - incorrect data, Undetermined"
     }
   ],
   "claims": [
@@ -530,7 +544,7 @@
       "locator": "Raw data tips, item 3"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Access via an external VPN maps to T1133 and potentially T1078 when legitimate credentials were abused",
       "source": "S23",
       "locator": "Missed Opportunities example"
@@ -594,6 +608,30 @@
       "claim": "Log ID 39426 is LOG_ID_EVENT_SSL_VPN_USER_SSL_LOGIN_FAIL",
       "source": "S13",
       "locator": "log ID list on the reference page"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "The Enterprise matrix has 15 tactics, TA0043 Reconnaissance through TA0040 Impact, including TA0005 Stealth and TA0112 Defense Impairment, in the order listed in the code example",
+      "source": "S24",
+      "locator": "Enterprise tactics table (page shows content v20.1; names and order match the v19 list the repository ships in src/lib/mitre/attack.ts)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Likelihood words such as likely come from a fixed scale; confidence levels and likelihood words are not combined in one sentence",
+      "source": "S34",
+      "locator": "Section D.6.e(2)(a) and (b)"
+    },
+    {
+      "where": "room:irtl-r2",
+      "claim": "Sentinel closing classification Benign Positive - suspicious but expected",
+      "source": "S35",
+      "locator": "Close an incident: classification list"
+    },
+    {
+      "where": "room:irtl-ac1",
+      "claim": "Sentinel closing classification Benign Positive - suspicious but expected",
+      "source": "S35",
+      "locator": "Close an incident: classification list"
     }
   ],
   "log_fields": [
@@ -1312,7 +1350,7 @@
     {
       "q": "room:irtl-ac1",
       "taught_in": "room:irtl-r2",
-      "support": "A rule or query that treats that address as Declan's after 23:20:15 UTC is joining on a key whose window has closed."
+      "support": "A rule that matched exactly what its conditions describe has not misfired, even when its conditions were too loose."
     },
     {
       "q": "room:irtl-o1",
@@ -1401,6 +1439,126 @@
         "Exfiltration"
       ],
       "source": "S31"
+    },
+    {
+      "id": "TA0043",
+      "name": "Reconnaissance",
+      "tactics": [
+        "Reconnaissance"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0042",
+      "name": "Resource Development",
+      "tactics": [
+        "Resource Development"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0001",
+      "name": "Initial Access",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0002",
+      "name": "Execution",
+      "tactics": [
+        "Execution"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0003",
+      "name": "Persistence",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0004",
+      "name": "Privilege Escalation",
+      "tactics": [
+        "Privilege Escalation"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0005",
+      "name": "Stealth",
+      "tactics": [
+        "Stealth"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0112",
+      "name": "Defense Impairment",
+      "tactics": [
+        "Defense Impairment"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0006",
+      "name": "Credential Access",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0007",
+      "name": "Discovery",
+      "tactics": [
+        "Discovery"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0008",
+      "name": "Lateral Movement",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0009",
+      "name": "Collection",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0011",
+      "name": "Command and Control",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0010",
+      "name": "Exfiltration",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "TA0040",
+      "name": "Impact",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S24"
     }
   ],
   "new_vendor": null,
@@ -1475,6 +1633,11 @@
       "item": "FortiGate tz value +0100 for a firewall in Rotterdam",
       "why": "Format +HHMM confirmed by S19 (-0400) and S22 (+0000); the offset is the story's configuration",
       "handled": "Story data"
+    },
+    {
+      "item": "ATT&CK version label for the tactic list",
+      "why": "attack.mitre.org now shows content v20.1; the repository ships v19 names. The 15 tactic IDs, names and order are identical in both.",
+      "handled": "Lesson names no version; the list matches the repository file"
     }
   ]
 }

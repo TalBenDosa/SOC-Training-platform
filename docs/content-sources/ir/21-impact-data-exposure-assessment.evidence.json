@@ -190,6 +190,83 @@
       "url": "https://attack.mitre.org/techniques/T1114/002/",
       "publisher": "MITRE",
       "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S28",
+      "title": "FIPS 199, Standards for Security Categorization of Federal Information and Information Systems",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf",
+      "publisher": "NIST",
+      "used_for": "Potential impact defined as adverse effect on organizational operations, organizational assets, or individuals; amplification: mission capability, assets, financial loss, harm to individuals including loss of life (PDF fetched 2026-12-03, pdftotext)"
+    },
+    {
+      "id": "S29",
+      "title": "NIS2 Directive, Article 23, Reporting obligations",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_23.html",
+      "publisher": "nis-2-directive.com (text of Directive (EU) 2022/2555)",
+      "used_for": "Article 23(3) significant incident: severe operational disruption of the services or financial loss; damage to other natural or legal persons"
+    },
+    {
+      "id": "S30",
+      "title": "SEC Release 33-11216, Cybersecurity Risk Management, Strategy, Governance, and Incident Disclosure (final rule)",
+      "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf",
+      "publisher": "US Securities and Exchange Commission",
+      "used_for": "Qualitative material impact: harm to reputation, customer or vendor relationships, or competitiveness; possibility of litigation or regulatory investigations (PDF fetched 2026-12-03, pdftotext)"
+    },
+    {
+      "id": "S31",
+      "title": "CISA National Cyber Incident Scoring System (NCISS)",
+      "url": "https://www.cisa.gov/news-events/news/cisa-national-cyber-incident-scoring-system-nciss",
+      "publisher": "CISA",
+      "used_for": "Impact areas including public health or safety and public confidence, used for the safety and reputation rows"
+    },
+    {
+      "id": "S32",
+      "title": "GDPR Recital 85, Notification obligation of breaches to the supervisory authority",
+      "url": "https://gdpr-info.eu/recitals/no-85/",
+      "publisher": "gdpr-info.eu",
+      "used_for": "Damage to natural persons: identity theft or fraud, financial loss, damage to reputation (customers and individuals row)"
+    },
+    {
+      "id": "S33",
+      "title": "Audit log activities (Microsoft Purview), downloaded with curl and searched",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "SearchQueryPerformed, SharingInvitationCreated, CompanyLinkCreated, SecureLinkCreated, Send, SendAs, SendOnBehalf, New-InboxRule, UpdateInboxRules, PurviewSearchAdded, PurviewSearchExportJobSubmitted (re-read 2026-12-03)"
+    },
+    {
+      "id": "S34",
+      "title": "Set-Mailbox (ExchangePowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-mailbox",
+      "publisher": "Microsoft Learn",
+      "used_for": "ForwardingSmtpAddress parameter: forwarding SMTP address for messages sent to the mailbox"
+    },
+    {
+      "id": "S35",
+      "title": "EmailEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-emailevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "EmailDirection, AttachmentCount, EmailSize, ForwardingInformation columns"
+    },
+    {
+      "id": "S36",
+      "title": "Audit Removable Storage",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-removable-storage",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audits all objects on removable storage with no dependency on SACL; events 4656, 4658, 4663"
+    },
+    {
+      "id": "S37",
+      "title": "Investigate activities in Microsoft Defender for Cloud Apps",
+      "url": "https://learn.microsoft.com/en-us/defender-cloud-apps/activity-filters",
+      "publisher": "Microsoft Learn",
+      "used_for": "Activity log of connected apps, filterable by user and IP address, exportable"
+    },
+    {
+      "id": "S38",
+      "title": "Intelligence Community Directive 203, Analytic Standards",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "publisher": "US Office of the Director of National Intelligence",
+      "used_for": "Likelihood terms (very likely, very unlikely) used in the strength mapping (PDF fetched 2026-12-03, pdftotext)"
     }
   ],
   "claims": [
@@ -416,7 +493,7 @@
       "locator": "Section 2 (page 7)"
     },
     {
-      "where": "lesson:s7",
+      "where": "room:irimp-r3",
       "claim": "SUSPECTED BUT NOT IDENTIFIED, PRIVACY DATA BREACH, CRITICAL SYSTEMS DATA BREACH, NOT RECOVERABLE definitions",
       "source": "S15",
       "locator": "Information Impact; Recoverability tables"
@@ -462,6 +539,102 @@
       "claim": "CISA PRIVACY DATA BREACH vs CRITICAL SYSTEMS DATA BREACH vs NOT RECOVERABLE",
       "source": "S15",
       "locator": "Information Impact; Recoverability"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "FIPS 199 rates impact as adverse effect on organizational operations, organizational assets, or individuals, with financial loss among the examples",
+      "source": "S28",
+      "locator": "Potential impact LOW/MODERATE/HIGH and amplification"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NIS2 Article 23(3): severe operational disruption of the services or financial loss",
+      "source": "S29",
+      "locator": "Article 23(3)(a)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "SEC: harm to reputation, customer or vendor relationships, or competitiveness may be a material impact",
+      "source": "S30",
+      "locator": "Section II.B, discussion of Item 1.05 material impact"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Safety and public confidence as impact areas (safety and reputation rows)",
+      "source": "S31",
+      "locator": "Priority levels: public health or safety ... public confidence"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Harm to individuals includes identity theft or fraud, financial loss and damage to reputation (customers and data rows)",
+      "source": "S32",
+      "locator": "Recital 85, first sentence"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "The seven-dimension grouping is the lesson's own synthesis of FIPS 199, NIS2, SEC, NCISS and NIST IR 8286D",
+      "source": "S18",
+      "locator": "IR 8286D: financial, reputational, and operational implications"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "SearchQueryPerformed: a user or system account performs a search in SharePoint or OneDrive",
+      "source": "S33",
+      "locator": "File and page activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SharingInvitationCreated (user outside the directory), CompanyLinkCreated, SecureLinkCreated, AnonymousLinkCreated",
+      "source": "S33",
+      "locator": "Sharing and access request activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Send, SendAs, SendOnBehalf; New-InboxRule; UpdateInboxRules",
+      "source": "S33",
+      "locator": "Exchange mailbox activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "PurviewSearchAdded (a new search was created) and PurviewSearchExportJobSubmitted (export from a search)",
+      "source": "S33",
+      "locator": "eDiscovery activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Set-Mailbox ForwardingSmtpAddress sets a forwarding SMTP address",
+      "source": "S34",
+      "locator": "Parameters: ForwardingSmtpAddress"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "EmailEvents EmailDirection, AttachmentCount, EmailSize, ForwardingInformation",
+      "source": "S35",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Audit Removable Storage audits all objects with no SACL dependency; 4663 among its events",
+      "source": "S36",
+      "locator": "First paragraph; Events list"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Defender for Cloud Apps activity log, filters by user and IP address",
+      "source": "S37",
+      "locator": "Activity log; Activity drawer"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Likelihood terms such as very likely and very unlikely",
+      "source": "S38",
+      "locator": "D.6.e(2)(a) table"
+    },
+    {
+      "where": "room:irimp-r1",
+      "claim": "Likelihood term very likely",
+      "source": "S38",
+      "locator": "D.6.e(2)(a) table"
     }
   ],
   "log_fields": [
@@ -1269,6 +1442,16 @@
       "item": "HHS breach notification page",
       "why": "hhs.gov returned 403",
       "handled": "regulation text read at Cornell LII (S21); the analyst-not-lawyer framing defers the legal decision to the legal hold and notification lesson"
+    },
+    {
+      "item": "Proxy upload size field names (Zscaler)",
+      "why": "The Zscaler NSS web log field reference did not load in this run",
+      "handled": "left out; the exfiltration table names no proxy channel"
+    },
+    {
+      "item": "FileSyncDownloadedPartial",
+      "why": "Purview lists it as deprecated with the old OneDrive sync app (Groove.exe)",
+      "handled": "left out"
     }
   ]
 }

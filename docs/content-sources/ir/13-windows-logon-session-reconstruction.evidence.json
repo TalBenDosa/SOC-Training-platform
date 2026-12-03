@@ -189,7 +189,7 @@
       "title": "Greater Visibility Through PowerShell Logging",
       "url": "https://cloud.google.com/blog/topics/threat-intelligence/greater-visibility",
       "publisher": "Mandiant (Google Cloud blog)",
-      "used_for": "4103 module logging, 4104 fragmentation, warning-level suspicious blocks"
+      "used_for": "4103 module logging, 4104 fragmentation, warning-level suspicious blocks; transcription: PowerShell_transcript names, input and output as shown, timestamps and metadata, only console content"
     },
     {
       "id": "S28",
@@ -210,7 +210,7 @@
       "title": "OSSEM data dictionary: PowerShell event 400",
       "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-400.md",
       "publisher": "OTRF OSSEM",
-      "used_for": "400 field names"
+      "used_for": "400 field names; HostApplication field"
     },
     {
       "id": "S31",
@@ -231,7 +231,7 @@
       "title": "Windows RDP-Related Event Logs: Identification, Tracking, and Investigation",
       "url": "https://ponderthebits.com/2018/02/windows-rdp-related-event-logs-identification-tracking-and-investigation/",
       "publisher": "Ponder The Bits (Jonathon Poling)",
-      "used_for": "1149 meaning, LSM 21 to 25 and 23, type 3 before type 10 with NLA, type 7 on reconnect, LOCAL at boot"
+      "used_for": "1149 meaning, LSM 21 to 25 and 23, type 3 before type 10 with NLA, type 7 on reconnect, LOCAL at boot; LSM 39 differing session IDs may indicate a kick-off; 40 reason codes 0, 5, 11"
     },
     {
       "id": "S34",
@@ -281,6 +281,69 @@
       "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-4103.md",
       "publisher": "OTRF OSSEM",
       "used_for": "4103 module logging fields"
+    },
+    {
+      "id": "S41",
+      "title": "Ultimate Windows Security: Windows Security Log Event ID 4634",
+      "url": "https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=4634",
+      "publisher": "Randy Franklin Smith, Ultimate Windows Security",
+      "used_for": "network connections log on and off many times a day because the Server service terminates idle connections; logoff does not necessarily mark when a user stopped"
+    },
+    {
+      "id": "S42",
+      "title": "Ultimate Windows Security: Windows Security Log Event ID 4624",
+      "url": "https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=4624",
+      "publisher": "Randy Franklin Smith, Ultimate Windows Security",
+      "used_for": "Logon GUIDs do not always match between member computers and the DC; workstation may be blank for Kerberos logons"
+    },
+    {
+      "id": "S43",
+      "title": "JPCERT/CC Tool Analysis Result Sheet: PsExec",
+      "url": "https://jpcertcc.github.io/ToolAnalysisResultSheet/details/PsExec.htm",
+      "publisher": "JPCERT/CC",
+      "used_for": "destination records of one PsExec run: 4624 type 3, 5140, 5145 for PSEXESVC stdin/stdout/stderr, 7045 PSEXESVC"
+    },
+    {
+      "id": "S44",
+      "title": "Audit Policy Recommendations",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations",
+      "publisher": "Microsoft",
+      "used_for": "Windows Default column for client and server subcategories"
+    },
+    {
+      "id": "S45",
+      "title": "4689(S): A process has exited",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4689",
+      "publisher": "Microsoft",
+      "used_for": "subcategory Audit Process Termination; SubjectLogonId, ProcessId"
+    },
+    {
+      "id": "S46",
+      "title": "SECURITY_LOGON_TYPE enumeration (ntsecapi.h)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ne-ntsecapi-security_logon_type",
+      "publisher": "Microsoft",
+      "used_for": "UndefinedLogonType 0, no value 1, Proxy (6) Not supported, CachedRemoteInteractive, CachedUnlock"
+    },
+    {
+      "id": "S47",
+      "title": "Well-known SIDs",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/well-known-sids",
+      "publisher": "Microsoft",
+      "used_for": "mandatory integrity level RIDs 0x0, 0x1000, 0x2000, +0x100, 0x3000, 0x4000, 0x5000"
+    },
+    {
+      "id": "S48",
+      "title": "RDP Direct Connection with NLA RDS Session Host Event Logs (TechNet Wiki archive)",
+      "url": "https://learn.microsoft.com/en-us/archive/technet-wiki/37854.rdp-direct-connection-with-nla-rds-session-host-event-logs",
+      "publisher": "Microsoft (archived TechNet Wiki)",
+      "used_for": "RdpCoreTS 131 \"The server accepted a new TCP connection from client <ip>:<port>\"; UDP variant; LSM 40 reason codes"
+    },
+    {
+      "id": "S49",
+      "title": "Red Canary Threat Detection Report: PowerShell",
+      "url": "https://redcanary.com/threat-detection-report/techniques/powershell/",
+      "publisher": "Red Canary",
+      "used_for": "event 400 provides context about host process starts including command-line logging"
     }
   ],
   "claims": [
@@ -687,7 +750,7 @@
       "locator": "Audit Logoff description"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "ServiceAccount value localSystem in Microsoft's 4697 example (used in the worked case)",
       "source": "S9",
       "locator": "Event XML"
@@ -787,6 +850,102 @@
       "claim": "Sysmon-style and Security LogonId written as hexadecimal 0x... values",
       "source": "S38",
       "locator": "event 1 sample LogonId 0x39df7e"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Type 0 System used only by the System account at startup; 12 same as RemoteInteractive, internal auditing; 13 CachedUnlock workstation logon",
+      "source": "S1",
+      "locator": "Logon Type table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Value 1 not defined; Proxy not supported",
+      "source": "S46",
+      "locator": "enum: UndefinedLogonType = 0, Interactive = 2 ...; Proxy: Not supported"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Mandatory integrity RIDs: untrusted 0, low 0x1000, medium 0x2000, medium plus +0x100, high 0x3000, system 0x4000, protected process 0x5000",
+      "source": "S47",
+      "locator": "mandatory integrity level RID table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4689 A process has exited, Audit Process Termination, fields SubjectLogonId and ProcessId",
+      "source": "S45",
+      "locator": "Subcategory line and event XML"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Windows Default listed for Logon, Logoff, Special Logon, User Account Management; none for Process Creation, Process Termination, Other Object Access, Security System Extension, Security Group Management, File Share, Detailed File Share, File System, Other Logon/Logoff",
+      "source": "S44",
+      "locator": "Windows Client and Windows Server tables, Windows Default column"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "HostApplication on event 400 includes command-line context of the host start",
+      "source": "S49",
+      "locator": "\"provided context about PowerShell host process starts, including command-line logging\""
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Transcripts named beginning PowerShell_transcript; record input and output as shown, timestamps and metadata; only console content",
+      "source": "S27",
+      "locator": "Transcription section"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "LSM 39 Session X disconnected by session Y; differing IDs may mean another session kicked the user; 40 reason codes, 5 connection replaced by another",
+      "source": "S33",
+      "locator": "Event ID 39 and 40 notes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "RdpCoreTS 131 server accepted a new TCP or UDP connection from client address and port",
+      "source": "S48",
+      "locator": "event table rows for 131"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Network connections appear to log on and off many times a day because the Server service terminates idle connections",
+      "source": "S41",
+      "locator": "event description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Logoff event does not necessarily indicate when the user stopped using the system",
+      "source": "S41",
+      "locator": "Microsoft comment quoted on the page"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Logon GUIDs do not always match between member computers and DC events",
+      "source": "S42",
+      "locator": "Logon GUID discussion"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "4624 LogonGuid can correlate with 4769 on a DC",
+      "source": "S1",
+      "locator": "Logon GUID field description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "5140 generated once per session when first access attempt was made",
+      "source": "S14",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "PsExec destination: 4624 type 3, 5140, 5145 for PSEXESVC stdin/stdout/stderr, 7045 PSEXESVC",
+      "source": "S43",
+      "locator": "Details: Destination Host event log table"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "The grouping of type 3 logons into a cluster by account, address, package and time is this lesson's own method",
+      "source": "S41",
+      "locator": "(own method; fields from S1)"
     }
   ],
   "log_fields": [
@@ -1413,6 +1572,18 @@
       "field": "TimeGenerated",
       "source": "S37",
       "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "MandatoryLabel",
+      "source": "S6",
+      "locator": "4688 field"
+    },
+    {
+      "vendor": "Windows PowerShell log",
+      "field": "HostApplication",
+      "source": "S30",
+      "locator": "data dictionary row"
     }
   ],
   "quiz_map": [
@@ -1454,7 +1625,7 @@
     {
       "q": "lesson:q8",
       "taught_in": "lesson:s8",
-      "support": "That process runs as SYSTEM, started by the service, so it is not in the session."
+      "support": "A cluster tells one story about who connected. The actions inside it are keyed to individual logon IDs, and that is how you pick the session that matters:"
     },
     {
       "q": "room:irsess-q1",
@@ -1585,6 +1756,16 @@
       "item": "Sysmon LogonGuid embedding the logon ID",
       "why": "Pattern visible in Elastic test data (S38) but not documented",
       "handled": "left out"
+    },
+    {
+      "item": "That 4634 for a type 3 logon follows within seconds of the 4624",
+      "why": "No source read in this run states a typical delay",
+      "handled": "softened: 4634 marks when the server ended the network session, often an idle connection (UWS), and session length is not read as presence"
+    },
+    {
+      "item": "Transcript header fields (Username, RunAs User, Machine, Host Application, Process ID)",
+      "why": "The sources read describe metadata in general, not the header lines",
+      "handled": "softened to \"timestamps and session metadata\""
     }
   ]
 }
