@@ -82,7 +82,7 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
 
         {closed.length > 0 && (
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Closed alerts: a second look</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Double-check closed alerts</p>
             <p className="text-[11px] text-slate-400">The team closed these as benign. Agree, or reopen one that was a miss. Who closed it is not shown.</p>
             <ul className="mt-1.5 space-y-1.5">
               {closed.map(c => {

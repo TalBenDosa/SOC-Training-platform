@@ -69,6 +69,8 @@ export function OpenCaseModal({ log, role, onClose, act, actR, sessionId, meId }
       log_time: log.occurred_at || undefined,
     });
     if (res.ok) await act("escalation.acknowledged", { event_id: eventId });
+    // A Tier-3 who opens a case on a host puts that host in the case as suspected (Tier-3 role spec, P7).
+    if (res.ok && role === "t3" && host) await act("t3.scope.entity", { entity: host, entity_kind: "host", state: "suspected", reason: "Case opened from the live feed" });
     setBusy(false);
     if (!res.ok) { setErr(res.message ?? "The case could not be opened. Try again."); return; }
     if (sessionId && meId) clearDraft(sessionId, meId, `open-case-${eventId}`);

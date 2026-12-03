@@ -290,7 +290,7 @@ export const CARDS: CardDef[] = [
       timeoutDelta: { capacity: -1 },
       options: [
         { key: "best", rank: "great", label: `Ask ${ctx.who} now for a two-line status: what is confirmed, what is still unknown, and when the next update comes.`, note: "Short, structured and time-boxed: the manager keeps the picture current without pulling the analyst off the case." },
-        { key: "good", rank: "good", label: "Read the Tier-3 scope register yourself, then ask only about what is blocking containment.", note: "Uses what is already written down; slower than asking directly, and you may misread a suspect as confirmed." },
+        { key: "good", rank: "good", label: "Read the Tier-3 affected-hosts list on your board yourself, then ask only about what is blocking containment.", note: "Uses what is already written down; slower than asking directly, and you may misread a suspect as confirmed." },
         { key: "okay", rank: "okay", label: `Leave ${ctx.who} alone: they are busy and the update will come when it is ready.`, note: "Protects focus, but decisions above you are now being made on an old picture." },
         { key: "weak", rank: "weak", label: "Approve the pending containment now without the update, to save time.", note: "Containing on an unknown scope is how the attacker comes back from a host nobody looked at.", delta: { continuity: -1 } },
       ],

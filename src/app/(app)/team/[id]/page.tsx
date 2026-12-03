@@ -85,11 +85,12 @@ import { EscalationsPanel, waitingEscalations, waitingForTeam, pendingApprovals 
 import { StakeholderWindow, openStakeholderQuestions } from "./_components/StakeholderWindow";
 import { StakeholderReportModal, ReportsSent, type ReportSeed, type ReportDraft } from "./_components/StakeholderReportModal";
 import { ContainmentAdvice } from "./_components/ContainmentAdvice";
-import { ForensicWorkbench, FindingsBoard, forensicHosts } from "./_components/ForensicWorkbench";
+import { ForensicWorkbench, FindingsBoard } from "./_components/ForensicWorkbench";
 import { TimelineExplorer, IntelLookup, AttackLookup, ForensicReportModal, ForensicReportsCard } from "./_components/T3Toolkit";
 import { T3CaseTab } from "./_components/T3CaseTab";
-import { T3StatusBar, T3ReadinessCard } from "./_components/T3StatusBar";
+import { T3StatusBar, T3UpdateView } from "./_components/T3StatusBar";
 import { T3QueueGate } from "./_components/T3QueueGate";
+import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCards";
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3CloseoutTab } from "./_components/T3CloseoutTab";
 import type { NextStep } from "@/lib/team/t3Case";
@@ -199,13 +200,14 @@ export default function TeamRoomPage() {
   const [barH, setBarH] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
   // Tier-3: most of the work is forensics, so the workbench is the default; the live feed is one tab away.
-  const [t3View, setT3View] = useState<"case" | "workbench" | "feed" | "timeline" | "intel" | "closeout">("case");
+  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed" | "intel">("case");
+  // Step 2 shows either what was collected from a host, or every log of the hosts in the case.
+  const [t3EvView, setT3EvView] = useState<"collected" | "logs">("collected");
   // The host the Evidence tab opens on when the Case tab or the status bar sends the analyst there.
   const [t3FocusHost, setT3FocusHost] = useState<string | null>(null);
   const [t3ReportOpen, setT3ReportOpen] = useState(false);
   const [t3Sent, setT3Sent] = useState<string | null>(null);
   useEffect(() => { if (!t3Sent) return; const t = setTimeout(() => setT3Sent(null), 7000); return () => clearTimeout(t); }, [t3Sent]);
-  const [t3EdrHost, setT3EdrHost] = useState("");
   // Read by openEdr, which is declared before the incident list exists.
   const sentinelIncidentFor = useRef<(host?: string, caseEid?: string) => string | undefined>(() => undefined);
   // SOC Manager menu: the situation board, the raw logs (to back up the analysts), every
@@ -1203,7 +1205,8 @@ export default function TeamRoomPage() {
       <Link href="/team" className="mt-3 inline-flex items-center gap-1 text-sm text-cyber-300"><ArrowLeft className="h-4 w-4" /> Back to team training</Link></div>
   );
   // Endpoint alerts and the investigation console, for the analysts (muted until an EDR alert arrives).
-  const edrButton = me && (me.role === "t1" || me.role === "t2" || me.role === "t3") ? (() => {
+  // Tier-3 opens EDR from the host itself (step 2), one way in (Tier-3 role spec, 2026-12-04).
+  const edrButton = me && (me.role === "t1" || me.role === "t2") ? (() => {
                       const last = edrAlerts[edrAlerts.length - 1];
                       // Sentinel: the case this analyst works opens its own incident; with no case of
                       // their own, the incident list (2026-11-08 review: it opened the latest incident).
@@ -1514,7 +1517,7 @@ export default function TeamRoomPage() {
                       : <span className="inline-flex items-center gap-1 text-neon-amber" title="Reconnecting to the live room: missed logs are fetched automatically."><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Reconnecting</span>}
                   clock={<><ShiftClockView events={events} startedAt={startedAtIso} plannedMs={plannedMs} />{beatUnstable && <span className="rounded border border-neon-amber/40 px-1 text-[11px] text-neon-amber" title="Your presence pings are not reaching the server.">Connection unstable</span>}</>}
                   role={<span className="rounded border border-cyber-500/40 bg-cyber-500/10 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase text-cyber-300">{ROLE_LABEL[me.role ?? ""] ?? (me.is_staff ? "Exercise admin" : "Observer")}</span>}
-                  stats={<span data-tour="queue-board" className="text-[11px] text-slate-400" title="The SOC queue: alerts waiting with nobody on them, past their triage SLA, escalated and open, closed by Tier-1">
+                  stats={me.role === "t3" ? undefined : <span data-tour="queue-board" className="text-[11px] text-slate-400" title="The SOC queue: alerts waiting with nobody on them, past their triage SLA, escalated and open, closed by Tier-1">
                     <b className="text-slate-200">{queueStats.inQueue}</b> waiting{queueStats.oldestMins ? ` (oldest ${queueStats.oldestMins}m)` : ""} · <b className={queueStats.breached ? "text-severity-high" : "text-slate-200"}>{queueStats.breached}</b> past SLA · <b className="text-neon-amber">{queueStats.escalatedOpen}</b> escalated · <b className="text-neon-green">{queueStats.closed}</b> closed</span>}
                   controls={<>
                     <span data-tour="shared-case"><Button size="sm" variant="outline" className="h-7 px-2 text-xs" aria-expanded={caseOpen} aria-controls="shared-case-panel" onClick={() => setCaseOpen(o => !o)}>
@@ -1614,6 +1617,8 @@ export default function TeamRoomPage() {
                   <>
                     <SituationBoard liveFeed={liveFeed} events={events} feed={feed} nameOf={nameOf} roster={roster} online={online} act={act} onOpenEscalations={() => setMgrView("escalations")} />
                     <ForensicReportsCard events={events} nameOf={nameOf} />
+                    <T3AffectedHostsCard events={events} nameOf={nameOf} />
+                    <T3CloseoutCard events={events} nameOf={nameOf} />
                     {events.some(e => e.type === "forensic.finding") && <FindingsBoard events={events} nameOf={nameOf} compact />}
                     <TeamIntel events={events} nameOf={nameOf} />
                     <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager}
@@ -1635,52 +1640,61 @@ export default function TeamRoomPage() {
                 ) : (
                   <>
                     {me.role === "t3" && (() => {
-                      const T3_VIEWS = [["case", "Case"], ["workbench", "Evidence"], ["timeline", "Timeline"], ["intel", "Intel & ATT&CK"], ["closeout", "Close-out"], ["feed", "Live feed"]] as const;
-                      const inPlay = forensicHosts(events, feed);
-                      const edrChoices = inPlay.filter(h => edrHosts.has(hostKey(h)));
-                      const edrPick = edrChoices.includes(t3EdrHost) ? t3EdrHost : edrChoices[0] ?? "";
+                      // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
+                      const T3_STEPS = [["case", "1", "Case", "Take and scope"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
+                      const T3_SIDE = [["feed", "Live feed"], ["intel", "Intel & ATT&CK"]] as const;
+                      const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-                        const i = T3_VIEWS.findIndex(([v]) => v === t3View);
-                        const to = e.key === "ArrowRight" ? (i + 1) % T3_VIEWS.length : e.key === "ArrowLeft" ? (i - 1 + T3_VIEWS.length) % T3_VIEWS.length : -1;
-                        if (to < 0) return; e.preventDefault(); setT3View(T3_VIEWS[to][0]); requestAnimationFrame(() => document.getElementById(`t3-tab-${T3_VIEWS[to][0]}`)?.focus());
+                        const i = order.indexOf(t3View);
+                        const to = e.key === "ArrowRight" ? (i + 1) % order.length : e.key === "ArrowLeft" ? (i - 1 + order.length) % order.length : -1;
+                        if (to < 0) return; e.preventDefault(); setT3View(order[to]); requestAnimationFrame(() => document.getElementById(`t3-tab-${order[to]}`)?.focus());
                       };
                       const pendingHandoffs = elevations.filter(e => !elevAcked.has(String((e.payload as { event_id?: unknown }).event_id))).length;
                       const go = (st: NextStep) => {
                         if (st.target === "case") setT3View("case");
                         else if (st.target === "closeout") setT3View("closeout");
-                        else if (st.target === "evidence") { setT3View("workbench"); if (st.host) setT3FocusHost(st.host); }
+                        else if (st.target === "evidence") { setT3View("evidence"); setT3EvView("collected"); if (st.host) setT3FocusHost(st.host); }
+                        else if (st.target === "readiness") setT3View("update");
                         else if (st.target === "report") setT3ReportOpen(true);
-                        else document.getElementById(st.target === "inbox" ? "t3-inbox" : "t3-readiness")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        else document.getElementById("t3-inbox")?.scrollIntoView({ behavior: "smooth", block: "start" });
                       };
+                      const tabCls = (on: boolean) => `rounded-md px-3 py-1.5 text-left text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${on ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`;
                       return (<>
                         <T3StatusBar events={events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} />
                         <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-2 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur">
-                          <div role="tablist" aria-label="Tier-3 tools" className="flex flex-wrap gap-1" onKeyDown={onKey}>
-                            {T3_VIEWS.map(([v, label]) => (
-                              <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)}
-                                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${t3View === v ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`}>{label}</button>
+                          <div role="tablist" aria-label="Tier-3 steps and tools" className="flex flex-wrap items-center gap-1" onKeyDown={onKey}>
+                            {T3_STEPS.map(([v, n, label, hint]) => (
+                              <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)} className={tabCls(t3View === v)}>
+                                <span className="flex items-center gap-1.5 font-semibold"><span className={`flex h-4 w-4 items-center justify-center rounded-full font-mono text-[10px] ${t3View === v ? "bg-cyber-400 text-slate-950" : "bg-slate-700 text-slate-200"}`}>{n}</span>{label}</span>
+                                <span className="block pl-[1.375rem] text-[10px] font-normal text-slate-400">{hint}</span>
+                              </button>
+                            ))}
+                            <span className="mx-1 h-6 w-px bg-border" aria-hidden />
+                            {T3_SIDE.map(([v, label]) => (
+                              <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)} className={`${tabCls(t3View === v)} font-semibold`}>{label}</button>
                             ))}
                           </div>
-                          <div className="ml-auto flex flex-wrap items-center gap-1.5">
-                            {isSentinel ? <button type="button" data-tour="t3-edr" onClick={() => openSentinel()} className="rounded-md border border-cyber-500/50 bg-cyber-500/10 px-3 py-1.5 text-xs font-semibold text-cyber-200 hover:bg-cyber-500/20">Open XDR</button> : <div className="flex items-center gap-1 rounded-md border border-border px-1.5 py-1" data-tour="t3-edr">
-                              <Cpu className="h-3.5 w-3.5 text-cyber-300" aria-hidden />
-                              <label className="sr-only" htmlFor="t3-edr-host">Host to open in EDR</label>
-                              <select id="t3-edr-host" value={edrPick} onChange={e => setT3EdrHost(e.target.value)} disabled={!edrChoices.length} className="max-w-[10rem] bg-transparent font-mono text-[11px] text-slate-200 focus:outline-none">
-                                {edrChoices.length ? edrChoices.map(h => <option key={h} value={h} className="bg-bg">{h}</option>) : <option>no EDR host yet</option>}
-                              </select>
-                              <button type="button" disabled={!edrPick} onClick={() => openEdr(undefined, edrPick)} className="rounded px-2 py-0.5 text-xs font-semibold text-cyber-200 hover:bg-cyber-500/10 disabled:opacity-50">Open EDR</button>
-                            </div>}
-                            <button type="button" data-tour="t3-report" onClick={() => setT3ReportOpen(true)} className="rounded-md border border-neon-purple/50 bg-neon-purple/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-neon-purple/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400">Report to SOC Manager</button>
-                          </div>
+                          {isSentinel && <button type="button" data-tour="t3-edr" onClick={() => openSentinel()} className="ml-auto rounded-md border border-cyber-500/50 bg-cyber-500/10 px-3 py-1.5 text-xs font-semibold text-cyber-200 hover:bg-cyber-500/20">Open XDR</button>}
                         </nav>
                       </>);
                     })()}
                     {me.role === "t3" && t3View === "case" ? (
-                      <T3CaseTab events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onOpenEvidence={h => { setT3FocusHost(h); setT3View("workbench"); }} />
-                    ) : me.role === "t3" && t3View === "workbench" ? (
-                      <div data-tour="workbench"><ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} /></div>
-                    ) : me.role === "t3" && t3View === "timeline" ? (
-                      <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={events} />
+                      <T3CaseTab events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }} />
+                    ) : me.role === "t3" && t3View === "evidence" ? (
+                      <div className="space-y-3" data-tour="workbench">
+                        <div role="tablist" aria-label="Evidence view" className="flex flex-wrap gap-1 rounded-lg border border-border bg-bg-elevated/40 p-1">
+                          {([["collected", "Collected from hosts", "memory and triage you took"], ["logs", "Logs of hosts in this case", "every log, in time order"]] as const).map(([v, label, hint]) => (
+                            <button key={v} type="button" role="tab" aria-selected={t3EvView === v} onClick={() => setT3EvView(v)}
+                              className={`rounded-md px-3 py-1 text-left text-xs ${t3EvView === v ? "bg-cyber-500/15 text-white" : "text-slate-400 hover:text-slate-200"}`}>
+                              <span className="block font-semibold">{label}</span><span className="block text-[10px] text-slate-400">{hint}</span></button>
+                          ))}
+                        </div>
+                        {t3EvView === "collected"
+                          ? <ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} />
+                          : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={events} bare />}
+                      </div>
+                    ) : me.role === "t3" && t3View === "update" ? (
+                      <T3UpdateView events={events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} />
                     ) : me.role === "t3" && t3View === "closeout" ? (
                       <T3CloseoutTab events={events} feed={feed} nameOf={nameOf} act={act} />
                     ) : me.role === "t3" && t3View === "intel" ? (
@@ -1785,12 +1799,11 @@ export default function TeamRoomPage() {
                 {/* T3 interface spec (stages A+B): the readiness verdict, then ONE inbox (hand-offs from
                     Tier-2, containment waiting for a second opinion). Tier-2's queue is read-only for a
                     Tier-3 when the team has a Tier-2; the hunt and scope forms moved to the Case tab. */}
-                {me.role === "t3" && <div id="t3-readiness"><T3ReadinessCard events={events} nameOf={nameOf} act={act} onReport={() => setT3ReportOpen(true)} /></div>}
                 {me.role === "t3" && phase === "running" && <T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} onOpenCase={() => setT3View("case")} />}
                 {me.role === "t2" && phase === "running" && roster.some(m => m.role === "t3" && m.status !== "left") && <ConsultAsk events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} />}
                 {me.role === "t3" && <div id="t3-inbox" data-tour="hunt-console"><HuntConsole elevationsOnly events={events} sessionId={id} consoleName={consoleName} platforms={session?.env?.platforms ?? []} canEdr={canEdr} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} elevations={elevations} elevAcked={elevAcked} nameOf={nameOf} act={act} onEdr={openEdr} onPivot={onFeedPivot} /></div>}
                 {me.role === "t3" && <div data-tour="containment-advice" className="empty:hidden"><ContainmentAdvice events={events} meId={me.id} nameOf={nameOf} act={act} /></div>}
-                {(me.role === "t2" || me.role === "t3") && <T3QueueGate readOnly={me.role === "t3" && roster.some(m => m.role === "t2" && m.status !== "left")}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}
+                {(me.role === "t2" || (me.role === "t3" && !roster.some(m => m.role === "t2" && m.status !== "left"))) && <T3QueueGate readOnly={false}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}
                   pinnedIds={pinnedIds} isolation={isoByHost} isoRequests={isoRequestByHost} approverFor={rid => approverNames(roster, rid, online, sanitizeIsolationPolicy((session as { isolation_policy?: unknown } | null)?.isolation_policy))}
                   onRequestIsolation={(host, reason, incident, caseId) => requestIsolation(id, { host, reason, incident, case: caseId })} /></div></T3QueueGate>}
                 {/* SOC Manager now holds the coordinator authority (approve containment,
@@ -1843,7 +1856,7 @@ export default function TeamRoomPage() {
       </div>
     </div>
       {t3ReportOpen && me?.role === "t3" && (
-        <ForensicReportModal events={events} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} />
+        <ForensicReportModal events={events} feed={feed} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} />
       )}
       {reportSeed && (me?.role === "mgr" || me?.role === "lead") && (
         <StakeholderReportModal events={events} seed={reportSeed} onClose={() => setReportSeed(null)} act={act}

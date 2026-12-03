@@ -54,9 +54,13 @@ export function ActionInbox({ events, me, roster, act, sessionId }: { events: Ev
               <span className="min-w-0 flex-1 truncate text-slate-200" title={it.text}><bdi>{it.text}</bdi></span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {!it.taken
-                  ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={() => send(it, "elevation.acknowledged", { event_id: it.eventId })}>Take the hunt</Button>
-                  : <span className="text-[11px] text-slate-400">Taken: work its host in the Case tab.</span>}
-                <Button size="sm" variant="outline" onClick={() => document.querySelector("[data-tour=hunt-console]")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Threat hunt</Button>
+                  ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={async () => {
+                      // Same as "Take the case" in the hand-off inbox: the host goes into the Tier-3 case as suspected.
+                      await send(it, "elevation.acknowledged", { event_id: it.eventId });
+                      if (it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2" });
+                    }}>Take the case</Button>
+                  : <span className="text-[11px] text-slate-400">Taken: its host is in step 1 (Case).</span>}
+                <Button size="sm" variant="outline" onClick={() => document.querySelector("[data-tour=hunt-console]")?.scrollIntoView({ behavior: "smooth", block: "start" })}>See the hand-off</Button>
               </div>
             </li>
           );

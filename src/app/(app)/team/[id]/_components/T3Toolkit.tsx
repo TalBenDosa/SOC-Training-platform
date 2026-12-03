@@ -11,7 +11,7 @@ import { asStr, hostKey } from "@/lib/team/format";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import { useServerNow } from "@/lib/team/clock";
-import { reportDraft } from "@/lib/team/t3Case";
+import { buildRegister, edrHostsOf, readinessBlockers, reportDraft, scansOf } from "@/lib/team/t3Case";
 import { TECHNIQUES, tacticById } from "@/lib/mitre/attack";
 import { ThreatIntelDrawer, type ThreatQuery } from "@/components/threat-intel/ThreatIntelDrawer";
 import { useForensicPins } from "./forensicPins";
@@ -32,7 +32,7 @@ const hhmmss = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour12
 const field = "rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60";
 
 // ── Timeline explorer ────────────────────────────────────────────────────────
-export function TimelineExplorer({ sessionId, meId, feed, events }: { sessionId: string; meId: string; feed: Ev[]; events: Ev[] }) {
+export function TimelineExplorer({ sessionId, meId, feed, events, bare = false }: { sessionId: string; meId: string; feed: Ev[]; events: Ev[]; bare?: boolean }) {
   const hosts = useMemo(() => forensicHosts(events, feed), [events, feed]);
   const keys = useMemo(() => new Set(hosts.map(hostKey)), [hosts]);
   const rows = useMemo(() => feed.filter(e => e.occurred_at && keys.has(hostKey(asStr((e.payload as { hostname?: unknown }).hostname)))).map(e => {
@@ -46,10 +46,10 @@ export function TimelineExplorer({ sessionId, meId, feed, events }: { sessionId:
   const shown = rows.filter(r => (host === "all" || hostKey(r.host) === hostKey(host)) && (source === "all" || r.source === source) && (!q.trim() || `${r.text} ${r.type} ${r.host}`.toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 500);
   const { pins, toggle } = useForensicPins(sessionId, meId);
   return (
-    <Card>
-      <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ScrollText className="h-4 w-4 text-cyber-300" aria-hidden /> Timeline explorer</h2>
-      <p className="mt-0.5 text-[11px] text-slate-400">Every log of the hosts in play, in time order across sources. Pin the rows that tell the story; they join your timeline in the workbench.</p>
-      {hosts.length === 0 ? <p className="mt-2 text-[11px] text-slate-400">No host in play yet.</p> : (
+    <Card className={bare ? "border-0 bg-transparent p-0 shadow-none" : undefined}>
+      {!bare && <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ScrollText className="h-4 w-4 text-cyber-300" aria-hidden /> Logs of hosts in this case</h2>}
+      <p className="mt-0.5 text-[11px] text-slate-400">Every log of the hosts in your case, in time order. Nothing to set up: the logs of a host appear here once it is in your case. Use it to rebuild the order of the attack (first host, way in, where it moved). Mark the rows that prove something, then attach them to a finding.</p>
+      {hosts.length === 0 ? <p className="mt-2 text-[11px] text-slate-400">No host in your case yet. Take a hand-off, or add a host in step 1.</p> : (
         <>
           <div className="mt-2 flex flex-wrap gap-2">
             <label className="text-[11px] text-slate-300">Host <select value={host} onChange={e => setHost(e.target.value)} className={`${field} ml-1`}><option value="all">All hosts ({hosts.length})</option>{hosts.map(h => <option key={h} value={h}>{h}</option>)}</select></label>
@@ -59,13 +59,13 @@ export function TimelineExplorer({ sessionId, meId, feed, events }: { sessionId:
           </div>
           <div className="mt-2 max-h-[30rem] overflow-auto rounded border border-border">
             <table className="w-full border-collapse font-mono text-[11px]">
-              <thead className="sticky top-0 bg-bg-elevated text-left text-slate-400"><tr><th className="w-7" aria-label="Pin" /><th className="px-2 py-1">Time</th><th className="px-2 py-1">Host</th><th className="px-2 py-1">Source</th><th className="px-2 py-1">Event</th><th className="px-2 py-1">Level</th><th className="px-2 py-1">Details</th></tr></thead>
+              <thead className="sticky top-0 bg-bg-elevated text-left text-slate-400"><tr><th className="w-7" aria-label="Mark as evidence" /><th className="px-2 py-1">Time</th><th className="px-2 py-1">Host</th><th className="px-2 py-1">Source</th><th className="px-2 py-1">Event</th><th className="px-2 py-1">Level</th><th className="px-2 py-1">Details</th></tr></thead>
               <tbody>
                 {shown.map(r => {
                   const ref = `TL/${r.id}`; const pinned = pins.some(p => p.ref === ref);
                   return (
                     <tr key={r.id} className={`border-t border-border/50 ${pinned ? "bg-neon-purple/10" : "hover:bg-white/[0.03]"}`}>
-                      <td className="px-1"><button type="button" aria-label={pinned ? "Unpin row" : "Pin row to my timeline"} onClick={() => toggle({ ref, host: r.host, evidence: "SIEM", plugin: r.source, text: r.text.slice(0, 180), atMs: r.at })} className={pinned ? "text-neon-purple" : "text-slate-500 hover:text-slate-200"}>{pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</button></td>
+                      <td className="px-1"><button type="button" aria-label={pinned ? "Unmark row" : "Mark as evidence"} title={pinned ? "Unmark" : "Mark as evidence (only you see it until you attach it to a finding)"} onClick={() => toggle({ ref, host: r.host, evidence: "SIEM", plugin: r.source, text: r.text.slice(0, 180), atMs: r.at })} className={pinned ? "text-neon-purple" : "text-slate-500 hover:text-slate-200"}>{pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</button></td>
                       <td className="whitespace-nowrap px-2 py-1 text-slate-400">{hhmmss(r.at)}</td>
                       <td className="whitespace-nowrap px-2 py-1 text-slate-200">{r.host}</td>
                       <td className="whitespace-nowrap px-2 py-1 text-slate-300">{r.source}</td>
@@ -198,9 +198,11 @@ export const REPORT_KINDS = [
 ] as const;
 const KIND_LABEL: Record<string, string> = Object.fromEntries(REPORT_KINDS.map(k => [k.v, k.label]));
 
-export function ForensicReportModal({ events, act, onClose, onSent }: { events: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void }) {
+export function ForensicReportModal({ events, feed = [], act, onClose, onSent }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void }) {
   // Written once in the scope register, not retyped here (T3 interface spec, stage B).
   const draft = useMemo(() => reportDraft(events), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // What still blocks containment, from the affected-hosts list: shown here so the answer is made with it in view.
+  const blockers = useMemo(() => readinessBlockers(events, buildRegister(events), scansOf(events), edrHostsOf(feed)).filter(b => b.severity === "block"), [events, feed]);
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(true, ref, { onEscape: onClose });
   const now = useServerNow(15_000);
@@ -216,11 +218,15 @@ export function ForensicReportModal({ events, act, onClose, onSent }: { events: 
   const [attach, setAttach] = useState<Set<number>>(() => new Set(findings.map(f => f.seq)));
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const missing = [!summary.trim() && "what you established", !ready && "containment readiness", !next && "the next update time"].filter(Boolean) as string[];
+  const missing = [!summary.trim() && "what you know", !ready && "whether it is safe to contain", !next && "the next update time"].filter(Boolean) as string[];
   async function send() {
     setTried(true);
     if (missing.length || busy) return;
     setBusy(true);
+    // One form, one answer (Tier-3 role spec 2026-12-04): the readiness verdict goes out with the report, so the
+    // manager's decision card, the Close-out and the score all read the same answer.
+    const signed = await act("t3.readiness", { verdict: ready, blockers: blockers.map(b => b.text).slice(0, 20), reason: (why.trim() || summary.trim()).slice(0, 400) });
+    if (!signed) { setBusy(false); return; }
     const att = findings.filter(f => attach.has(f.seq)).map(f => { const p = f.payload as Record<string, unknown>; return { seq: f.seq, kind: asStr(p.kind), host: asStr(p.host), summary: asStr(p.summary).slice(0, 300), confidence: asStr(p.confidence) }; });
     const ok = await act("forensic.report", { kind, summary: summary.trim().slice(0, 1500), readiness: ready, readiness_reason: why.trim().slice(0, 400), asks: asks.trim().slice(0, 400), next_update_min: Number(next),
       hosts: [...status.entries()].map(([host, s]) => ({ host, status: s })), findings: att });
@@ -231,23 +237,29 @@ export function ForensicReportModal({ events, act, onClose, onSent }: { events: 
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-8">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="t3-report-title" className="w-full max-w-xl space-y-3 rounded-xl border border-border bg-bg-elevated p-4 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> Report to the SOC Manager</h2>
+          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> Update the SOC Manager</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
-        <p className="text-[11px] text-slate-400">The manager decides containment and reports upward from what you send. Say what is confirmed, what is not, and whether it is safe to contain now.</p>
-        <label className="block text-[11px] font-semibold text-slate-300">Type
+        <p className="text-[11px] text-slate-400">The manager decides whether to isolate, and reports upward, from what you send. Say what is proven, what is not, and whether it is safe to contain now.</p>
+        {blockers.length > 0 && (
+          <div className="rounded border border-neon-amber/40 bg-neon-amber/[0.05] px-2 py-1.5 text-[11px] text-neon-amber">
+            <p className="font-semibold">Still open ({blockers.length}):</p>
+            <ul className="mt-0.5 list-disc pl-4">{blockers.slice(0, 6).map(b => <li key={b.id}>{b.text}</li>)}</ul>
+          </div>
+        )}
+        <label className="block text-[11px] font-semibold text-slate-300">What kind of update
           <select value={kind} onChange={e => setKind(e.target.value)} className={`${field} mt-1 w-full`}>{REPORT_KINDS.map(k => <option key={k.v} value={k.v}>{k.label}</option>)}</select>
         </label>
         {status.size > 0 && (
-          <div className="text-[11px]"><p className="font-semibold text-slate-300">Host status (from your published findings)</p>
+          <div className="text-[11px]"><p className="font-semibold text-slate-300">Host status (from your findings)</p>
             <div className="mt-1 flex flex-wrap gap-1.5">{[...status.entries()].map(([h, s]) => <span key={h} className={`rounded border px-2 py-0.5 font-mono ${s === "compromised" ? "border-severity-critical/50 text-severity-critical" : s === "not_compromised" ? "border-neon-green/40 text-neon-green" : "border-border text-slate-300"}`}>{h}: {s.replace("_", " ")}</span>)}</div>
           </div>
         )}
-        <label className="block text-[11px] font-semibold text-slate-300">What you established <span className="text-neon-amber" aria-hidden>*</span>
+        <label className="block text-[11px] font-semibold text-slate-300">What you know <span className="text-neon-amber" aria-hidden>*</span>
           <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={3} maxLength={1500} placeholder="e.g. Entry: ISO from a phishing link on WS-FIN-2847. A hidden PowerShell beacons to 193.106.191.42. No persistence found yet; no other host seen talking to that IP." className={`${field} mt-1 w-full`} aria-invalid={tried && !summary.trim()} />
         </label>
         <ChoiceGroup legend="Is it safe to contain now?" hideLegend={false} size="xs" value={ready} onChange={setReady}
-          options={[{ value: "ready", label: "Ready to contain" }, { value: "not_ready", label: "Not yet" }, { value: "unknown", label: "Cannot tell yet" }]} />
+          options={[{ value: "ready", label: "Yes, safe to contain" }, { value: "not_ready", label: "Not yet" }, { value: "unknown", label: "Can't tell yet" }]} />
         <label className="block text-[11px] font-semibold text-slate-300">Why
           <input value={why} onChange={e => setWhy(e.target.value)} maxLength={400} placeholder="e.g. memory captured; scope confirmed to one host" className={`${field} mt-1 w-full`} />
         </label>

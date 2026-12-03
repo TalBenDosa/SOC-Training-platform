@@ -117,8 +117,8 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
 
   if (!hosts.length) return (
     <Card>
-      <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Forensic workbench</h2>
-      <p className="mt-1 text-[11px] text-slate-400">No host is in play yet. Hosts appear here as the team escalates, scopes, isolates or asks to contain them. Meanwhile, hunt in the live feed.</p>
+      <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Collected from hosts</h2>
+      <p className="mt-1 text-[11px] text-slate-400">Hosts appear here once they are in your case. Take a hand-off from your inbox, or add a host in step 1 (Case).</p>
     </Card>
   );
 
@@ -126,10 +126,10 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
     <div className="space-y-3">
       <Card>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Forensic workbench</h2>
-          <span className="text-[11px] text-slate-400">Collect evidence, read it in the tools, cite it in findings.</span>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Collected from hosts</h2>
+          <span className="text-[11px] text-slate-400">1. Collect from a host. 2. Read it in the tool views. 3. Mark the rows that prove something. 4. Record a finding with them.</span>
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label="Hosts in play">
+        <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label="Hosts in your case">
           {hosts.map(h => {
             const s = stateOf(h); const n = evidence.filter(x => hostKey(x.host) === hostKey(h)).length;
             const by = [...new Set(evidence.filter(x => hostKey(x.host) === hostKey(h)).map(x => nameOf(x.by)))];
@@ -151,14 +151,14 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               <span className="font-mono text-sm font-bold text-white">{cur}</span>
               <span className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${st.isolatedAtMs ? "border-neon-amber/50 text-neon-amber" : "border-neon-green/40 text-neon-green"}`}>{st.isolatedAtMs ? `ISOLATED since ${hhmm(st.isolatedAtMs)}` : "ONLINE"}</span>
               <span className="text-[11px] text-slate-400">{hasEdr ? "EDR telemetry: yes" : "EDR telemetry: none (event logs only)"}</span>
-              {onEdr && hasEdr && <button type="button" onClick={() => onEdr(cur)} className="ml-auto text-[11px] text-cyber-300 underline-offset-2 hover:underline">Open in EDR (RTR shell)</button>}
+              {onEdr && hasEdr && <button type="button" onClick={() => onEdr(cur)} className="ml-auto text-[11px] text-cyber-300 underline-offset-2 hover:underline">Open this host in EDR</button>}
             </div>
             <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Collect</p>
             <div className="mt-1 flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" disabled={!!busy || !hasEdr} onClick={() => collect("memory")}><Cpu className="mr-1 h-3.5 w-3.5" aria-hidden /> Memory capture (~{COLLECT_DELAY_S.memory}s)</Button>
-              <Button variant="outline" size="sm" disabled={!!busy} onClick={() => collect("triage")}><HardDrive className="mr-1 h-3.5 w-3.5" aria-hidden /> Triage package (~{COLLECT_DELAY_S.triage}s)</Button>
+              <Button variant="outline" size="sm" disabled={!!busy || !hasEdr} onClick={() => collect("memory")}><Cpu className="mr-1 h-3.5 w-3.5" aria-hidden /> Capture memory (~{COLLECT_DELAY_S.memory}s)</Button>
+              <Button variant="outline" size="sm" disabled={!!busy} onClick={() => collect("triage")}><HardDrive className="mr-1 h-3.5 w-3.5" aria-hidden /> Collect triage package (~{COLLECT_DELAY_S.triage}s)</Button>
             </div>
-            <p className="mt-1 text-[11px] text-slate-400">A capture freezes what the host holds at that moment: later attacker activity needs a new capture. Capture memory before anyone kills a process or reboots the host.</p>
+            <p className="mt-1 text-[11px] text-slate-400">{hasEdr ? "Capture memory first, before anyone isolates the host or kills a process: what is in memory is lost then. A capture freezes that moment; later attacker activity needs a new one." : "This host has no EDR, so memory cannot be captured: a triage package (files and event logs from the disk) is the evidence here."} Collected items are shared with every Tier-3.</p>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">What happened to this host</p>
             <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto text-[11px]">
               {happened.length === 0 && <li className="text-slate-400">Nothing recorded yet.</li>}
@@ -208,7 +208,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               <div className="mt-2 max-h-80 overflow-auto rounded border border-border">
                 <table className="w-full border-collapse font-mono text-[11px]">
                   <thead className="sticky top-0 bg-bg-elevated text-left text-slate-400">
-                    <tr><th className="w-7 px-1" aria-label="Pin" />{table.columns.map(c => <th key={c} className="whitespace-nowrap px-2 py-1 font-semibold">{c}</th>)}</tr>
+                    <tr><th className="w-7 px-1" aria-label="Mark as evidence" />{table.columns.map(c => <th key={c} className="whitespace-nowrap px-2 py-1 font-semibold">{c}</th>)}</tr>
                   </thead>
                   <tbody>
                     {table.rows.map((r, i) => {
@@ -216,7 +216,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
                       const text = r.map(String).filter(Boolean).slice(0, 6).join(" · ").slice(0, 180);
                       return (
                         <tr key={ref} className={`border-t border-border/50 ${pinned ? "bg-neon-purple/10" : "hover:bg-white/[0.03]"}`}>
-                          <td className="px-1"><button type="button" aria-label={pinned ? "Unpin row" : "Pin row to my timeline"} onClick={() => togglePin({ ref, host: view.host, evidence: view.evidenceId, plugin: table.label, text, atMs: table.times[i] })}
+                          <td className="px-1"><button type="button" aria-label={pinned ? "Unmark row" : "Mark as evidence"} title={pinned ? "Unmark" : "Mark as evidence (only you see it until you attach it to a finding)"} onClick={() => togglePin({ ref, host: view.host, evidence: view.evidenceId, plugin: table.label, text, atMs: table.times[i] })}
                             className={pinned ? "text-neon-purple" : "text-slate-500 hover:text-slate-200"}>{pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</button></td>
                           {r.map((c, j) => <td key={j} className="whitespace-nowrap px-2 py-1 text-slate-200">{String(c)}</td>)}
                         </tr>
@@ -234,18 +234,19 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
       {cur && (
         <div className="grid gap-3 xl:grid-cols-2">
           <Card>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">My timeline ({pins.length})</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Marked rows ({pins.length})</p>
+            <p className="text-[11px] text-slate-500">Only you see these, until you attach them to a finding.</p>
             <ol className="mt-1.5 max-h-56 space-y-1 overflow-y-auto text-[11px]">
-              {pins.length === 0 && <li className="text-slate-400">Pin rows from the tool views to build the sequence of events.</li>}
+              {pins.length === 0 && <li className="text-slate-400">Mark rows (the pin icon) in the tool views or in the host logs.</li>}
               {[...pins].sort((a, b) => (a.atMs ?? Infinity) - (b.atMs ?? Infinity)).map(p => (
                 <li key={p.ref} className="flex gap-2"><span className="w-16 shrink-0 font-mono text-slate-400">{p.atMs ? hhmm(p.atMs) : "--:--"}</span>
                   <span className="min-w-0 flex-1 text-slate-200"><span className="font-mono text-slate-400">{p.host} {p.plugin}</span> {p.text}</span>
-                  <button type="button" onClick={() => togglePin(p)} aria-label="Remove from timeline" className="text-slate-500 hover:text-slate-200"><PinOff className="h-3 w-3" /></button></li>
+                  <button type="button" onClick={() => togglePin(p)} aria-label="Unmark row" className="text-slate-500 hover:text-slate-200"><PinOff className="h-3 w-3" /></button></li>
               ))}
             </ol>
           </Card>
           <Card>
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><ShieldQuestion className="h-3.5 w-3.5" aria-hidden /> Publish a finding on {cur}</p>
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><ShieldQuestion className="h-3.5 w-3.5" aria-hidden /> Record a finding on {cur}</p>
             <div className="mt-1.5 space-y-2">
               <label className="block text-[11px] text-slate-300">What did you find?
                 <select value={fk} onChange={e => setFk(e.target.value)} className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200">{FINDING_KINDS.map(k => <option key={k.v} value={k.v}>{k.label}</option>)}</select>
@@ -255,19 +256,19 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               <label className="block text-[11px] text-slate-300">The finding (what, where, when)
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} maxLength={800} placeholder="e.g. powershell.exe PID 6512 (parent WINWORD.EXE) holds an outbound session to 198.51.100.23:443" className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
               </label>
-              <div className="text-[11px] text-slate-300">Evidence (your pinned rows on this host)
+              <div className="text-[11px] text-slate-300">Proof (your marked rows on this host)
                 <div className="mt-1 max-h-24 space-y-0.5 overflow-y-auto">
-                  {hostPins.length === 0 && <p className="text-slate-400">Pin rows first: a finding without evidence is a guess.</p>}
+                  {hostPins.length === 0 && <p className="text-slate-400">Mark rows first: a finding without proof is a guess.</p>}
                   {hostPins.map(p => (
                     <label key={p.ref} className="flex cursor-pointer items-start gap-1.5"><input type="checkbox" checked={cite.has(p.ref)} onChange={() => setCite(s => { const n = new Set(s); if (n.has(p.ref)) n.delete(p.ref); else n.add(p.ref); return n; })} className="mt-0.5" />
                       <span className="text-slate-300"><span className="font-mono text-slate-400">{p.evidence} {p.plugin}</span> {p.text}</span></label>
                   ))}
                 </div>
               </div>
-              <ChoiceGroup legend="Confidence" hideLegend={false} size="xs" tone="cyan" value={conf} onChange={setConf}
+              <ChoiceGroup legend="How sure are you?" hideLegend={false} size="xs" tone="cyan" value={conf} onChange={setConf}
                 options={[{ value: "low", label: "Low" }, { value: "moderate", label: "Moderate" }, { value: "high", label: "High" }]} />
-              <Button variant="primary" size="sm" disabled={!summary.trim() || !conf || (fk === "host_status" && !status)} onClick={publish}>Publish finding</Button>
-              <p className="text-[11px] text-slate-400">Shared with the team and shown to the SOC Manager. After the shift every finding is checked against what really happened: it counts fully only when a row you cite shows it. For a C2 finding, name the IP or domain.</p>
+              <Button variant="primary" size="sm" disabled={!summary.trim() || !conf || (fk === "host_status" && !status)} onClick={publish}>Record finding</Button>
+              <p className="text-[11px] text-slate-400">Every Tier-3 and the SOC Manager see your findings. A host status finding also updates the affected-hosts list in step 1. After the shift every finding is checked against what really happened: it counts fully only when a row you cite shows it. For a C2 finding, name the IP or domain.</p>
             </div>
           </Card>
         </div>

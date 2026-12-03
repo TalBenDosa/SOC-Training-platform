@@ -18,7 +18,9 @@ import type { Ev } from "./types";
 export type InboxKind = "ticket" | "update" | "mgmt" | "elevation" | "reopen";
 export interface InboxItem { seq: number; injectId: string; kind: InboxKind; text: string;
   /** elevation: the log it is about, and whether this Tier-3 already took it. */
-  eventId?: string; taken?: boolean }
+  eventId?: string; taken?: boolean;
+  /** elevation: the host Tier-2 handed over, so taking it puts the host in the Tier-3 case. */
+  host?: string }
 
 export const UPDATE_DECISIONS = [
   { id: "benign", label: "Not an incident", hint: "Verified as approved or benign" },
@@ -63,7 +65,8 @@ export function actionInbox(events: Ev[], me: { id: string; role: string | null 
       if (!eventId || hunted.has(eventId) || (elevHost && worked.has(elevHost))) continue;
       const by = acked.get(eventId);
       if (by && by !== me.id) continue;                                   // a teammate took it
-      out.push({ seq: e.seq, injectId: "", kind: "elevation", eventId, taken: by === me.id, text: [str(p.summary), str(p.hunt_ask)].filter(Boolean).join(" · ") || "Tier-2 asked for a deep hunt" });
+      const rawHost = str((p as { hostname?: unknown }).hostname) || str(((p as { snapshot?: { hostname?: unknown } }).snapshot ?? {}).hostname);
+      out.push({ seq: e.seq, injectId: "", kind: "elevation", eventId, taken: by === me.id, host: rawHost || undefined, text: [str(p.summary), str(p.hunt_ask)].filter(Boolean).join(" · ") || "Tier-2 asked for a deep hunt" });
     }
   }
   // Stage C: an alert Tier-3 reopened from the closure review goes back to the analyst queue

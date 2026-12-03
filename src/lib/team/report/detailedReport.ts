@@ -245,7 +245,19 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
         case "containment.approved": actions.push({ tS: t, what: "Approved a containment", target: asStr(q.target), outcome: "info" }); break;
         case "forensic.collected": actions.push({ tS: t, what: `Collected evidence (${asStr(q.kind) || "evidence"})`, target: asStr(q.host), outcome: hostIsAttacked(asStr(q.host)) ? "right" : "partial" }); break;
         case "forensic.finding": actions.push({ tS: t, what: "Recorded a forensic finding", target: cut(`${asStr(q.host)} ${asStr(q.status) || asStr(q.summary)}`.trim()), outcome: "info" }); break;
-        case "forensic.report": actions.push({ tS: t, what: "Sent a report to the SOC Manager", target: cut(asStr(q.summary)), outcome: "info" }); break;
+        case "forensic.report": actions.push({ tS: t, what: "Sent an update to the SOC Manager", target: cut(asStr(q.summary)), outcome: "info", note: q.readiness === "ready" ? "said it is safe to contain" : q.readiness === "not_ready" ? "said not yet" : undefined }); break;
+        // Tier-3's own work (Tier-3 role spec, P6): IOC searches, the affected-hosts list, and the close-out.
+        case "t3.scan": { const n = Array.isArray(q.hosts) ? q.hosts.length : 0; actions.push({ tS: t, what: "Searched an IOC on every host", target: cut(asStr(q.indicator)), outcome: "info", note: `${n} host${n === 1 ? "" : "s"} found` }); break; }
+        case "t3.scope.entity": {
+          const st = asStr(q.state); const h = asStr(q.entity); const isHost = q.entity_kind !== "account";
+          if (st === "removed") break;
+          const word = st === "confirmed" ? "compromised" : st === "cleared" ? "clean" : st === "cannot_check" ? "can't check" : "suspected";
+          const outcome = !isHost || st === "suspected" || st === "cannot_check" ? "info" : (st === "confirmed") === hostIsAttacked(h) ? "right" : "wrong";
+          actions.push({ tS: t, what: `Marked a ${isHost ? "host" : "account"} ${word}`, target: h, outcome });
+          break;
+        }
+        case "t3.closeout": actions.push({ tS: t, what: "Sent the close-out", target: cut([asStr(q.vector).replace(/_/g, " "), asStr(q.first_host)].filter(Boolean).join(" · ")), outcome: "info" }); break;
+        case "review.verdict": actions.push({ tS: t, what: q.decision === "reopen" ? "Reopened a closed alert" : "Agreed with a closed alert", target: label(eid), outcome: q.decision === "reopen" ? (atk ? "right" : "wrong") : (atk ? "wrong" : "right") }); break;
         case "hunt.logged": actions.push({ tS: t, what: "Logged a hunt", target: cut(asStr(q.hypothesis) || asStr(q.summary) || asStr(q.query)), outcome: "info" }); break;
         case "scope.set": case "scope.confirmed": actions.push({ tS: t, what: e.type === "scope.set" ? "Set the incident scope" : "Confirmed the scope", target: cut(((q.hosts as string[] | undefined) ?? []).join(", ")), outcome: "info" }); break;
         case "incident.declared": actions.push({ tS: t, what: `Declared an incident (severity ${q.severity != null && q.severity !== "" ? String(q.severity) : "not set"})`, target: cut(asStr((q.case as { summary?: string } | undefined)?.summary) || asStr((q.case as { host?: string } | undefined)?.host)), outcome: "info" }); break;

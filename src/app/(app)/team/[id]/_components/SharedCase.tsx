@@ -11,6 +11,7 @@ import { containmentVerb } from "./T2Console";
 import { useNewItemsAnnouncement, LiveRegion, clip } from "./useLiveAnnounce";
 import { escalationHandoff, reportHandoff } from "@/lib/team/handoff";
 import { HandoffDetail } from "./HandoffDetail";
+import { buildRegister } from "@/lib/team/t3Case";
 
 // ── Shared Case panel (§5.1) — the one artifact the whole team works ──────────
 const CASE_STATUSES = ["new", "triaged", "investigating", "contained", "eradicated", "closed"];
@@ -92,6 +93,8 @@ export function SharedCase({ events, feed, roster, me, act, nameOf, open: openPr
   const executed = useMemo(() => events.filter(e => e.type === "containment.executed"), [events]);
   // Hosts isolated in the EDR right now (an approved isolation request): shown wherever hosts appear.
   const isolatedNow = useMemo(() => [...isolationState(events).values()].filter(h => h.isolated), [events]);
+  // Tier-3's affected-hosts list, so the whole team sees what Tier-3 has proven (Tier-3 role spec, P3).
+  const t3Marked = useMemo(() => { const r = buildRegister(events).filter(x => x.kind === "host"); return { compromised: r.filter(x => x.state === "confirmed").map(x => x.entity), suspected: r.filter(x => x.state === "suspected").map(x => x.entity) }; }, [events]);
 
   // ── incidents ──
   const groups = useMemo(() => {
@@ -206,6 +209,12 @@ export function SharedCase({ events, feed, roster, me, act, nameOf, open: openPr
         <ScopeBox label="Users" items={dispUsers} />
         <ScopeBox label="Techniques" items={dispTechs} accent />
       </div>
+      {t3Marked.compromised.length + t3Marked.suspected.length > 0 && (
+        <p className="mt-2 text-[11px] text-slate-300">
+          Tier-3: {t3Marked.compromised.length ? <>compromised <span className="font-mono text-severity-critical"><bdi>{t3Marked.compromised.join(", ")}</bdi></span></> : "nothing proven compromised yet"}
+          {t3Marked.suspected.length > 0 && <> · still suspected <span className="font-mono text-neon-amber"><bdi>{t3Marked.suspected.join(", ")}</bdi></span></>}
+        </p>
+      )}
       {isolatedNow.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded border border-neon-green/30 bg-neon-green/[0.06] px-2 py-1 text-[11px] text-neon-green">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden /> Isolated now:
@@ -285,6 +294,7 @@ export function SharedCase({ events, feed, roster, me, act, nameOf, open: openPr
           <input aria-label="Add a case note" dir="auto" value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") addNote(); }} placeholder="Add a case note…" className="flex-1 rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
           <Button variant="outline" size="sm" disabled={busy || !note.trim()} onClick={addNote}>Add</Button>
         </div>
+        <p className="mt-1 text-[11px] text-slate-500">Everyone on the shift sees case notes. A note that says to wait (&quot;wait&quot;, &quot;not yet&quot;) and names a host waiting for isolation tells the SOC Manager you object to isolating it.</p>
       </div>
       </>)}
     </Card>
