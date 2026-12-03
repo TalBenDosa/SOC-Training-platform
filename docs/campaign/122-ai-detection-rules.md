@@ -1,0 +1,54 @@
+# תסריט חדר 122: Writing Detection Rules for AI Telemetry
+
+**שם המבצע:** Operation Standing Order
+**רמה:** מתקדם (ה-primers מקופלים, `fold: true`)
+**העולם:** Pellham University (החברה של החדר עצמו, כמו בקריאות ובמשימות הנבחנות): האפליקציות של האוניברסיטה קוראות ל-Amazon Bedrock כל היום, וה-SOC כותב את חוקי הזיהוי הראשונים שלו. המעבדות משתמשות באותו עולם אבל בנתונים אחרים מהמשימות הנבחנות.
+**המנטור:** Ngozi Adeyemi, Detection Engineer (הדמות מהקריאות). (בטקסטים במעבדות אין לשון זכר או נקבה.)
+
+## סיפור הרקע
+ל-Pellham אין אף חוק שצופה ב-Bedrock. חוק זיהוי הוא פקודת קבע: ה-SIEM מבצע אותו לפי לוח זמנים, יום ולילה, בדיוק כפי שנכתב. חוק רופף מציף את התור, חוק שגוי שותק, ושתיקה נראית בדיוק כמו ביטחון. Ngozi צריכה אנליסט שיודע לכתוב, לכייל ולתקן חוקים שתופסים את המקרים האמיתיים ומשאירים את האנליסטים בשקט בשאר הזמן.
+
+## המכניקה הייחודית של החדר
+- **Tune the Probing Rule:** `tune` עם שני חוגים (שגיאות AccessDenied בשעה ומספר מודלים שונים בשעה) מול עשר שעות מתויגות. אף חוגה לבדה לא מנצחת.
+- **The Order That Floods the Queue:** `portal` בסביבת SIEM: חוק חדש מציף את התור, הלומד מוכיח מהלוגים שהחוק קרא שם של שירות AWS כאילו הוא כתובת חיצונית, סוגר כ-False Positive וחוזר לחוק עצמו.
+- **Why Does the Query Return Nothing?:** `hunt` ב-KQL שבו כל טעות מחזירה את מה שהיא באמת מחזירה: ערך תצוגה, אותיות קטנות ושם שדה גולמי.
+
+תמהיל המשחקים: hunt + portal + tune (ייחודי), ובנוסף reader x2, sort, worksheet ו-trace.
+
+## העולם התלת-ממדי
+קמפוס (`campus`) עם מרכז ובו חמישה מבנים לפי התחנות. theme: `standingorder`, scene: `facilitystandingorder`, layout: `facility`.
+
+## סדר המשימות
+r1, q1, qf1 | la1 | r2, qf2, q2 | ac1 | r3, qf3, m1, o1, q3, f1
+
+הסדר המקורי של החדר נשמר.
+
+## התחנות
+| # | תחנה | משימות | המעבדות |
+|---|---|---|---|
+| 1 | One Record, One Rule | r1, q1, qf1 | **Read a Sigma Rule Before It Runs** (reader), **Would the Rule Fire?** (sort) |
+| 2 | The First Alert | la1 | המשימה הנבחנת |
+| 3 | Counting | r2, qf2, q2 | **From Baseline to Threshold** (worksheet), **Tune the Probing Rule** (tune) |
+| 4 | Fired Is Not Hostile | ac1 | **The Order That Floods the Queue** (portal, תרגול לפני ההחלטה) |
+| 5 (בוס) | The Silent Rule | r3, qf3, m1, o1, q3, f1 | **Read Two Correlation Rules** (reader), **Why Does the Query Return Nothing?** (hunt), **Is It Logged at All?** (trace, תרגול לפני q3) |
+
+**הפרדה מהשאלות הנבחנות:**
+- **q1** (האם selection עם רשימה מתאים לרשומה עם eventName אחר): **Read a Sigma Rule** ו-**Would the Rule Fire?** מלמדים AND בתוך map ו-OR ברשימה על חוק IAM. שונה: אין פריט שבו שם האירוע מחוץ לרשימה; ה-AND מודגם על שם משתמש שלא מתאים.
+- **qf1** (מילוי חוק Sigma למחיקת הגדרת invocation logging): ה-reader מציג חוק IAM שלם עם `selection and not filter_rotation` ו-level medium. שונה: שירות אחר, שמות אירועים אחרים, רמה אחרת; שם ה-Delete של Bedrock לא מופיע.
+- **la1** (למה החוק התריע על role מסונן, אילו שדות לכותרת, מה בודקים קודם): ה-primer של ה-sort מונה את השדות של "מי, איזה מפתח, מאיפה"; ב-portal מופיעה ריצת pipeline כנתון ברשומת האירוע. שונה: אין פריט של role מסונן שמבצע פעולה לא מסוננת.
+- **qf2** (שאילתת סף ב-KQL): ה-hunt מלמד את שמות העמודות המשונים ב-AWSCloudTrail, ה-worksheet מלמד את הספירה הכפולה, וה-tune מלמד סף. שונה: ה-hunt מסנן ומציג עמודות ולא סופר, וה-tune סופר שגיאות ומודלים ולא קריאות.
+- **q2** (מה יקרה אם מורידים את הסף ל-250): ה-worksheet מלמד מיקום סף מעל השעה העמוסה ביותר וחישוב מרווח על ארבע זהויות אחרות. שונה: אף שאלה לא שואלת מה עושה הורדת סף.
+- **ac1** (benign true positive עם בקשת שירות): ה-portal מלמד את שלוש התוויות על חוק שנכשל בלוגיקה (False Positive). שונה: CloudTrail ו-CloudFormation, לא proxy, ואין בקשת שירות.
+- **qf3** (חוק רצף temporal_ordered לפי userIdentity.arn בשעה): **Read Two Correlation Rules** מציג value_count ו-temporal_ordered כנתונים. שונה: התחברות בלי MFA ואז מחיקת guardrail, group-by לפי sourceIPAddress, חלון 2h.
+- **m1** (התאמת סיבה לחוק שותק): ה-hunt מראה ערך לא מדויק, רגישות לאותיות ושם שדה גולמי על DeleteGuardrail; ה-trace מראה data events ו-lookback קצר על Lambda. שונה: אף מקרה מהמשימה (InvokeAgent, invokemodel, bedrock-runtime, eventName) לא מופיע.
+- **o1** (סדר העבודה): בדף Analytics של ה-portal מופיעות הערות הבנייה של חוק ה-guardrail, לפי הסדר, כנתון ולא כשאלה.
+- **q3** (InvokeAgent לא נרשם): **Is It Logged at All?** מלמד את הסימן המכריע על Lambda Invoke ועל ה-event selectors של ה-trail.
+- **f1** (מפתח הגישה מרשומת la1): ה-primer של ה-sort מראה איפה נמצא `userIdentity.accessKeyId`. שונה: אין ערך מפתח באף מעבדה.
+
+## סרטונים (כל אחד מסתיים בכרטיס NEXT MISSION עם הפעולה הראשונה, ולא חושף את תשובות התרגול שאחריו)
+| סרטון | מתי | הפניה |
+|---|---|---|
+| Intro: "No Rule Yet" | כניסה | תחנה 1 |
+| Chapter 2: "The First Night" | אחרי The First Alert | תחנה 3 |
+| Chapter 3: "Forty-Six Alerts" | אחרי Fired Is Not Hostile | תחנה 5 |
+| Finale: "Standing Order" | אחרי The Silent Rule | סוף החדר |

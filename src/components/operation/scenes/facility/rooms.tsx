@@ -923,6 +923,18 @@ const FOURLINKS: HallConfig = {
   ],
 };
 
+const STANDINGORDER: CampusConfig = {
+  seed: 122,
+  hub: { title: "Pellham University", sub: "DETECTION ENGINEERING" },
+  buildings: [
+    { icon: "filter", sign: ["One", "Rule"], color: "#c7d2fe", x: -16, z: -4, rot: 0.3 },
+    { icon: "siren", sign: ["First", "Alert"], color: "#fb923c", x: -8, z: 5, rot: 0.15 },
+    { icon: "target", sign: ["Counting", "Hours"], color: "#86efac", x: 0, z: -7, rot: 0 },
+    { icon: "monitor", sign: ["Fired", "Benign"], color: "#c7d2fe", x: 8, z: 5, rot: -0.15 },
+    { icon: "shield", sign: ["Silent", "Rule"], color: "#fb923c", x: 16, z: -3, rot: -0.3 },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1616,6 +1628,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityStandingOrder(props: WorldProps) { return <CampusWorld cfg={STANDINGORDER} props={props} />; }
 export function FacilityFourLinks(props: WorldProps) { return <HallWorld cfg={FOURLINKS} props={props} />; }
 export function FacilityCopyShop(props: WorldProps) { return <CampusWorld cfg={COPYSHOP} props={props} />; }
 export function FacilityNeedToKnow(props: WorldProps) { return <HallWorld cfg={NEEDTOKNOW} props={props} />; }
