@@ -39,12 +39,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
   mitre: {
     term: "MITRE ATT&CK",
-    def: "A public catalogue of real attacker techniques, each with an ID like T1566. SOC teams use it as a shared language to describe what an attacker did.",
+    def: "A public catalog of real attacker techniques, each with an ID like T1566. SOC teams use it as a shared language to describe what an attacker did.",
     example: "T1566.001 = phishing with a malicious attachment.",
   },
   ttp: {
     term: "TTP",
-    def: "Tactics, Techniques and Procedures — the behaviour patterns of an attacker: what they want (tactic), how they do it (technique), and their exact steps (procedure).",
+    def: "Tactics, Techniques and Procedures — the behavior patterns of an attacker: what they want (tactic), how they do it (technique), and their exact steps (procedure).",
   },
   edr: {
     term: "EDR",
@@ -66,7 +66,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
   triage: {
     term: "Triage",
-    def: "The quick first assessment of an alert: is it real, how bad is it, and who should handle it — just like an ER nurse prioritising patients.",
+    def: "The quick first assessment of an alert: is it real, how bad is it, and who should handle it — just like an ER nurse prioritizing patients.",
   },
   escalation: {
     term: "Escalation",

@@ -27,7 +27,7 @@ describe("sanitizePlanItems", () => {
     expect(sanitizePlanItems(v1, isKnown)).toEqual(v1);
   });
 
-  it("accepts the v2 kinds and org-authored ids known to the catalogue", () => {
+  it("accepts the v2 kinds and org-authored ids known to the catalog", () => {
     const out = sanitizePlanItems([
       { kind: "lesson", id: "soc-analyst--what-is-a-soc" },
       { kind: "quiz", id: "mitre-attack" },

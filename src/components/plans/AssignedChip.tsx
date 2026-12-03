@@ -17,7 +17,7 @@ import type { AssignedInfo } from "@/lib/plans/assigned";
 import { useAssignedItems } from "@/lib/plans/useAssigned";
 
 function tooltip(info: AssignedInfo): string {
-  const who = info.personal ? "In your personal priorities" : "Assigned to you by your organisation";
+  const who = info.personal ? "In your personal priorities" : "Assigned to you by your organization";
   if (info.done) return `${who} — done`;
   if (!info.due_at) return who;
   const overdue = Date.parse(info.due_at) < Date.now();

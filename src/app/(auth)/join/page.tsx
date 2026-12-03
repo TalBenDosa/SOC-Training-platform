@@ -113,7 +113,7 @@ export default async function JoinPage({ searchParams }: PageProps) {
 
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) {
-    return <InvalidInvite reason="We don't recognise this invitation code." />;
+    return <InvalidInvite reason="We don't recognize this invitation code." />;
   }
   if (row.valid !== true) {
     // valid=false conflates two very different states. Look up the invitation

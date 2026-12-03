@@ -91,7 +91,7 @@ async function staffGate(action: string): Promise<Ctx | { error: NextResponse }>
   const g = await requireOrgAdmin(action);
   if ("error" in g) return { error: g.error };
   const orgId = g.user.orgId;
-  if (!orgId) return { error: fail(400, "No organisation in session.") };
+  if (!orgId) return { error: fail(400, "No organization in session.") };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: fail(503, "Server not configured.") };
   return { orgId, userId: g.user.id, admin };
@@ -348,7 +348,7 @@ export async function POST(req: Request) {
     } catch (e) {
       return dataFail(e, "create: recipients", "Could not create the plan.");
     }
-    if (targets.group_ids.length + targets.user_ids.length === 0) return fail(400, "Choose at least one group or person, or assign it to the whole organisation.");
+    if (targets.group_ids.length + targets.user_ids.length === 0) return fail(400, "Choose at least one group or person, or assign it to the whole organization.");
   }
 
   const { data, error } = await c.admin.from("assignments").insert({
@@ -406,7 +406,7 @@ export async function PATCH(req: Request) {
   const { data: existing, error: readErr } = await c.admin.from("assignments")
     .select("id, title, items, due_at, audience, personal_user_id, archived_at").eq("id", id).eq("org_id", c.orgId).maybeSingle();
   if (readErr) return writeFail(readErr, "update: read", "Could not update the plan.");
-  if (!existing) return fail(404, "No such plan in your organisation.");
+  if (!existing) return fail(404, "No such plan in your organization.");
   if (existing.personal_user_id) return fail(400, "Personal plans are edited from the student's page.");
 
   // Validate everything before writing anything.
@@ -442,7 +442,7 @@ export async function PATCH(req: Request) {
       const u = await targetUniverse(c);
       if (audience === "targeted") {
         targets = sanitizeTargets(body.targets, u.groupIds, u.memberIds);
-        if (targets.group_ids.length + targets.user_ids.length === 0) return fail(400, "Choose at least one group or person, or assign it to the whole organisation.");
+        if (targets.group_ids.length + targets.user_ids.length === 0) return fail(400, "Choose at least one group or person, or assign it to the whole organization.");
       }
       sync = await targetSync(c, id, targets, u.memberIds);
     } catch (e) {
@@ -528,7 +528,7 @@ export async function DELETE(req: Request) {
   // tenant boundary has to be re-asserted explicitly here.
   const { data, error } = await c.admin.from("assignments").delete().eq("id", id).eq("org_id", c.orgId).select("id");
   if (error) return writeFail(error, "delete", "Could not delete the plan.");
-  if (!data || data.length === 0) return fail(404, "No such plan in your organisation.");
+  if (!data || data.length === 0) return fail(404, "No such plan in your organization.");
 
   await logAudit({ actorId: c.userId, action: "org.assignments.delete", targetTable: "assignments", targetId: id, metadata: { orgId: c.orgId } });
   return NextResponse.json({ ok: true });

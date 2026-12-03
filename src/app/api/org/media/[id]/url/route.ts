@@ -16,7 +16,7 @@ const TTL_SECONDS = 300; // 5-minute signed URL
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  if (!user.orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!user.orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
 

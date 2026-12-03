@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from "fs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-describe("enrolment never expires", () => {
+describe("enrollment never expires", () => {
   it("the app layout no longer diverts anyone to /renew", () => {
     const src = read("src/app/(app)/layout.tsx");
     expect(src).not.toMatch(/affiliationExpired|redirect\("\/renew"\)/);
@@ -29,7 +29,7 @@ describe("enrolment never expires", () => {
     expect(sql).toMatch(/before insert or update of affiliation_expires_at on public\.org_members/);
   });
 
-  it("no learner or admin screen still promises a 100-day enrolment", () => {
+  it("no learner or admin screen still promises a 100-day enrollment", () => {
     for (const p of ["src/app/(app)/manage/page.tsx", "src/app/(app)/superadmin/orgs/[id]/page.tsx", "src/lib/email/templates.ts"]) {
       expect(read(p), p).not.toMatch(/100 days/);
     }

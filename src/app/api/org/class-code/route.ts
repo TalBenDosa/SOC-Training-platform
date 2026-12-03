@@ -17,7 +17,7 @@ async function caller() {
   const gate = await requireOrgAdmin("org.class_code");
   if ("error" in gate) return { error: gate.error };
   const orgId = gate.user.orgId;
-  if (!orgId) return { error: NextResponse.json({ error: "No organisation in session." }, { status: 400 }) };
+  if (!orgId) return { error: NextResponse.json({ error: "No organization in session." }, { status: 400 }) };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) };
   return { orgId, admin, user: gate.user };

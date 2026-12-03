@@ -353,7 +353,7 @@ function PreparingNotice({ title, related, backHref }: { title: string; related:
       </div>
       <h2 className="mt-3 text-xl font-bold text-white">{title}</h2>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-300">
-        This lesson is being finalised and isn&apos;t published yet. Until it is, these lessons from the
+        This lesson is being finalized and isn&apos;t published yet. Until it is, these lessons from the
         Lesson Library cover the same ground in depth:
       </p>
       {related.length > 0 ? (

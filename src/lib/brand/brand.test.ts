@@ -31,7 +31,7 @@ describe("hosts and domains", () => {
     expect(isPlatformHost("soc.college.example")).toBe(false);
     expect(isPlatformHost("wl-demo.localhost")).toBe(false); // local stand-in for a customer domain
   });
-  it("normalises an admin-typed domain and refuses junk or platform hosts", () => {
+  it("normalizes an admin-typed domain and refuses junk or platform hosts", () => {
     expect(normalizeDomain(" https://SOC.College.Example/login ")).toBe("soc.college.example");
     expect(normalizeDomain("not a domain")).toBeNull();
     expect(normalizeDomain("www.hackthesoc.app")).toBeNull();
@@ -126,7 +126,7 @@ describe("sanitizeBranding", () => {
   });
 });
 
-describe("white-label artefacts never show the platform", () => {
+describe("white-label artifacts never show the platform", () => {
   const wl = { productName: "College SOC", whiteLabel: true, logoUrl: "https://soc.college.example/api/brand/logo?org=x" };
   const mails = [
     orgWelcomeEmail({ orgName: "Cyber College", adminLink: "https://soc.college.example/join?token=t", brand: wl }),

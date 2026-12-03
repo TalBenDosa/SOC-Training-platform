@@ -19,7 +19,7 @@ async function callerOrg() {
   const gate = await requireOrgAdmin("org.members");
   if ("error" in gate) return { error: gate.error };
   const orgId = gate.user.orgId;
-  if (!orgId) return { error: NextResponse.json({ error: "No organisation in session." }, { status: 400 }) };
+  if (!orgId) return { error: NextResponse.json({ error: "No organization in session." }, { status: 400 }) };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) };
   return { orgId, admin, userId: gate.user.id };
@@ -44,7 +44,7 @@ async function protectedTargetError(admin: Admin, orgId: string, target: string)
   // admin could otherwise deactivate / remove a fellow admin or the platform admin.
   if (profErr || memErr) return NextResponse.json({ error: "Couldn't check that right now — nothing was changed. Please try again." }, { status: 503 });
   if (prof?.is_platform_admin || mem?.role === "org_admin") {
-    return NextResponse.json({ error: "Organisation admins can only be changed by the platform team." }, { status: 403 });
+    return NextResponse.json({ error: "Organization admins can only be changed by the platform team." }, { status: 403 });
   }
   return null;
 }
@@ -134,7 +134,7 @@ export async function POST(req: Request) {
     p_affiliation_expires: null,
   });
   if (error) {
-    if (error.message.includes("seat_limit_reached")) return NextResponse.json({ error: "Your organisation has reached its seat limit." }, { status: 409 });
+    if (error.message.includes("seat_limit_reached")) return NextResponse.json({ error: "Your organization has reached its seat limit." }, { status: 409 });
     return dbFail(error, "api/org/members", 500);
   }
   return NextResponse.json({ ok: true });
@@ -165,12 +165,12 @@ export async function PATCH(req: Request) {
     const { data: outcome, error: rErr } = await admin.rpc("reactivate_member", { p_org: orgId, p_user: target });
     if (rErr) {
       if ((rErr.message ?? "").includes("seat_limit_reached")) {
-        return NextResponse.json({ error: "Your organisation has reached its seat limit — free a seat first." }, { status: 409 });
+        return NextResponse.json({ error: "Your organization has reached its seat limit — free a seat first." }, { status: 409 });
       }
       return NextResponse.json({ error: "Couldn't reactivate the member — please try again." }, { status: 500 });
     }
     if (outcome === "not_member") {
-      return NextResponse.json({ error: "That user is not a member of your organisation." }, { status: 404 });
+      return NextResponse.json({ error: "That user is not a member of your organization." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, status: "active" });
   }
@@ -186,7 +186,7 @@ export async function PATCH(req: Request) {
     .select("user_id");
   if (error) return dbFail(error, "api/org/members", 500);
   if (!updated || updated.length === 0) {
-    return NextResponse.json({ error: "That user is not a member of your organisation." }, { status: 404 });
+    return NextResponse.json({ error: "That user is not a member of your organization." }, { status: 404 });
   }
   // E-19: say whether their open sessions were actually ended (SEC-05).
   const sessionsRevoked = active ? undefined : await revokeUserSessions(admin, target);
@@ -220,7 +220,7 @@ export async function DELETE(req: Request) {
     .select("user_id");
   if (error) return dbFail(error, "api/org/members", 500);
   if (!deleted || deleted.length === 0) {
-    return NextResponse.json({ error: "That user is not a member of your organisation." }, { status: 404 });
+    return NextResponse.json({ error: "That user is not a member of your organization." }, { status: 404 });
   }
   // Only move their active context if it pointed at THIS org — a member who is
   // currently working in another institution must stay there.

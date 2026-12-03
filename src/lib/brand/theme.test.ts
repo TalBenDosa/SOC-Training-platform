@@ -14,7 +14,7 @@ describe("theme tokens", () => {
     }
   });
 
-  it("an accent colour becomes a full 50-900 scale, with 400 = the colour itself", () => {
+  it("an accent color becomes a full 50-900 scale, with 400 = the color itself", () => {
     const vars = themeVars({ accent: "#f59e0b" });
     expect(Object.keys(vars)).toEqual([...ACCENT_STEPS.map(s => `--cyber-${s}`), "--on-accent"]);
     expect(vars["--cyber-400"]).toBe("245 158 11");
@@ -24,7 +24,7 @@ describe("theme tokens", () => {
     expect(sum(vars["--cyber-400"])).toBeGreaterThan(sum(vars["--cyber-900"]));
   });
 
-  it("a background colour sets the surfaces and borders", () => {
+  it("a background color sets the surfaces and borders", () => {
     const vars = themeVars({ background: "#101828" });
     expect(vars["--bg"]).toBe("16 24 40");
     expect(Object.keys(vars).sort()).toEqual(["--bg", "--bg-elevated", "--bg-hover", "--bg-panel", "--border", "--border-strong"]);
@@ -36,7 +36,7 @@ describe("theme tokens", () => {
     expect(themeCss({ accent: "#f59e0b" }).startsWith(":root{--cyber-50:")).toBe(true);
   });
 
-  it("only valid colours are accepted, from storage and from the super-admin", () => {
+  it("only valid colors are accepted, from storage and from the super-admin", () => {
     expect(parseTheme({ accent: "#F59E0B", background: "red" })).toEqual({ accent: "#f59e0b" });
     expect(parseTheme({ accent: "url(x)" })).toBeNull();
     expect(parseTheme("nope")).toBeNull();

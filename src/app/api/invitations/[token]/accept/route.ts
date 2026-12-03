@@ -69,13 +69,13 @@ export async function POST(_req: Request, { params }: Ctx) {
     if (giveBackErr) ({ error: giveBackErr } = await admin.from("invitations").update({ accepted_at: null }).eq("id", inv.id));
     if (giveBackErr) {
       console.error(`[invitations/accept] CRITICAL: invitation ${inv.id} is marked used but nobody was added: ${giveBackErr.message}`);
-      return NextResponse.json({ error: "Couldn't add you to the organisation, and this link may now show as used. Ask the administrator for a new invitation." }, { status: 500 });
+      return NextResponse.json({ error: "Couldn't add you to the organization, and this link may now show as used. Ask the administrator for a new invitation." }, { status: 500 });
     }
     if (attachErr.message.includes("seat_limit_reached")) {
-      return NextResponse.json({ error: "The organisation has no free seats. Ask its administrator to free one." }, { status: 409 });
+      return NextResponse.json({ error: "The organization has no free seats. Ask its administrator to free one." }, { status: 409 });
     }
     console.error("[invitations/accept] attach failed:", attachErr.message);
-    return NextResponse.json({ error: "Couldn't add you to the organisation — please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Couldn't add you to the organization — please try again." }, { status: 500 });
   }
 
   // Sign out every OTHER session of this account (a squatter's included); this one stays.

@@ -19,7 +19,7 @@ describe("white-label slide decks", () => {
     expect(doc.querySelector(".lockup-mini")?.textContent).toBe("College SOC");
   });
 
-  it("the deck takes the theme's colours", () => {
+  it("the deck takes the theme's colors", () => {
     const doc = load();
     rebrandDocument(doc, wl);
     expect(doc.documentElement.style.getPropertyValue("--cyan")).toBe("#f5b83d");

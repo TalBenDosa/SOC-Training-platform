@@ -75,7 +75,7 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (error) return dbFail(error, "api/superadmin/orgs/[id]/members", 500);
   // Only re-home the profile if a membership was actually removed — otherwise a
   // mistyped user_id would silently flip a stranger's active organisation.
-  if (!deleted || deleted.length === 0) return NextResponse.json({ error: "That user is not a member of this organisation." }, { status: 404 });
+  if (!deleted || deleted.length === 0) return NextResponse.json({ error: "That user is not a member of this organization." }, { status: 404 });
 
   // Re-home the profile to the internal org so its NOT NULL org_id isn't left
   // pointing at an org they're no longer in. Their JWT (no active membership)

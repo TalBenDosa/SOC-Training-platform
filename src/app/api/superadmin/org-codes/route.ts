@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   }
 
   const { data: org } = await admin.from("organizations").select("id").eq("id", orgId).maybeSingle();
-  if (!org) return NextResponse.json({ error: "No such organisation." }, { status: 404 });
+  if (!org) return NextResponse.json({ error: "No such organization." }, { status: 404 });
 
   try {
     const active = await generateCode(admin, orgId, gate.user.id);

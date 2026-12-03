@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const gate = await requireOrgAdmin("org.media.status");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
 
@@ -54,7 +54,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const gate = await requireOrgAdmin("org.media.delete");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
 

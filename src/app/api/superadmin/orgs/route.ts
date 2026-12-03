@@ -170,16 +170,16 @@ export async function POST(req: Request) {
   let enrolWarning: string | null = null;
   const { data: supers, error: supersErr } = await admin.from("profiles").select("id").eq("is_platform_admin", true);
   if (supersErr) {
-    console.error("[superadmin/orgs] could not list super-admins to enrol:", supersErr.message);
-    enrolWarning = "The organisation was created, but you weren't added to it — use Enter on the organisation page.";
+    console.error("[superadmin/orgs] could not list super-admins to enroll:", supersErr.message);
+    enrolWarning = "The organization was created, but you weren't added to it — use Enter on the organization page.";
   } else if (supers && supers.length) {
     const { error: enrolErr } = await admin.from("org_members").upsert(
       supers.map(s => ({ org_id: org.id, user_id: s.id, role: "org_admin", status: "active" })),
       { onConflict: "org_id,user_id" },
     );
     if (enrolErr) {
-      console.error("[superadmin/orgs] super-admin enrol failed:", enrolErr.message);
-      enrolWarning = "The organisation was created, but you weren't added to it — use Enter on the organisation page.";
+      console.error("[superadmin/orgs] super-admin enroll failed:", enrolErr.message);
+      enrolWarning = "The organization was created, but you weren't added to it — use Enter on the organization page.";
     }
   }
 
@@ -199,7 +199,7 @@ export async function POST(req: Request) {
       org_id: org.id, email: adminEmail, role: "org_admin", token, expires_at: inviteExpiry,
     });
     // Only hand out / email a link whose invitation row actually exists.
-    if (invErr) inviteError = "The organisation was created, but the admin invitation could not be saved — send it again from the organisation page.";
+    if (invErr) inviteError = "The organization was created, but the admin invitation could not be saved — send it again from the organization page.";
     else adminLink = `${origin}/join?token=${token}`;
   }
 

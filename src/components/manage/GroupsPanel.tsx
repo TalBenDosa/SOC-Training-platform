@@ -96,7 +96,7 @@ export function GroupsPanel({ members, onChanged }: { members: RosterMember[]; o
           {creating ? "Cancel" : "New group"}
         </Button>
       </div>
-      <p className="mt-1 text-xs text-slate-400">Cohorts inside your organisation that a learning plan can target, e.g. “Tier-1 analysts”.</p>
+      <p className="mt-1 text-xs text-slate-400">Cohorts inside your organization that a learning plan can target, e.g. “Tier-1 analysts”.</p>
 
       {error && <p className="mt-2 text-xs text-severity-high">{error}</p>}
 

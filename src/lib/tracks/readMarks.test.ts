@@ -17,7 +17,7 @@ describe("library read marks", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
-  it("two organisations of the same learner never share marks", () => {
+  it("two organizations of the same learner never share marks", () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(null, { status: 204 }))));
     setReadMark(A, "local-lesson-4", true);
     expect(getReadMarks(A).has("local-lesson-4")).toBe(true);

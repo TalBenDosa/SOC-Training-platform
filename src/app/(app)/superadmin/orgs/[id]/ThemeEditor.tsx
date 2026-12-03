@@ -71,8 +71,8 @@ export function ThemeEditor({ theme, onChange, logoSrc, productName, logoHasName
     try {
       const hex = await accentFromLogo(logoSrc);
       if (hex) set({ accent: hex });
-      else setSuggestError("The logo has no clear colour to use. Pick one by hand.");
-    } catch { setSuggestError("Couldn't read the logo. Pick a colour by hand."); }
+      else setSuggestError("The logo has no clear color to use. Pick one by hand.");
+    } catch { setSuggestError("Couldn't read the logo. Pick a color by hand."); }
   }
 
   return (
@@ -102,7 +102,7 @@ export function ThemeEditor({ theme, onChange, logoSrc, productName, logoHasName
       {/* Custom */}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className={label} htmlFor="th-accent">Accent colour</label>
+          <label className={label} htmlFor="th-accent">Accent color</label>
           <div className="flex items-center gap-2">
             <input id="th-accent" type="color" className="h-10 w-14 cursor-pointer rounded-md border border-border bg-bg" value={theme.accent ?? DEFAULT_ACCENT} onChange={e => set({ accent: e.target.value })} />
             <code className="font-mono text-xs text-slate-300">{theme.accent ?? "default"}</code>

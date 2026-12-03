@@ -7,7 +7,7 @@ const good = {
 };
 
 describe("demo request", () => {
-  it("accepts a complete request and normalises the address", () => {
+  it("accepts a complete request and normalizes the address", () => {
     const r = validateDemoRequest(good);
     expect(r.ok).toBe(true);
     if (r.ok) { expect(r.value.email).toBe("dana.levi@college.example"); expect(r.bot).toBe(false); }

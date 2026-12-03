@@ -64,7 +64,7 @@ export default async function AccessibilityPage() {
           </p>
           <ul className="ml-5 mt-2 list-disc space-y-2">
             <li>The live SOC event feed updates continuously; new events are not read out one by one, so that a screen reader is not flooded.</li>
-            <li>The EDR process tree and the simulated response shell are visual, keyboard-operable tools that have not yet been fully optimised for screen readers.</li>
+            <li>The EDR process tree and the simulated response shell are visual, keyboard-operable tools that have not yet been fully optimized for screen readers.</li>
             <li>Raw log samples are shown exactly as the source system writes them (long JSON / syslog lines).</li>
           </ul>
           <p className="mt-2">

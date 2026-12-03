@@ -22,7 +22,7 @@ async function run() {
   const { data, error } = await admin.rpc("expire_due_orgs");
   if (error) {
     console.error("[cron/expire-orgs] expire_due_orgs failed:", error.message);
-    return NextResponse.json({ error: "Couldn't expire organisations." }, { status: 500 });
+    return NextResponse.json({ error: "Couldn't expire organizations." }, { status: 500 });
   }
   // SEC-17: the same daily run clears abandoned (never-finalized) uploads.
   const uploads = await purgeOrphanUploads(admin).catch(e => { console.error("[cron/expire-orgs] purge failed:", (e as Error).message); return null; });

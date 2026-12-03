@@ -86,11 +86,11 @@ describe("API gates read privilege from the DB", () => {
   it.each([
     ["suspended", { status: "suspended", expires_at: null }],
     ["expired by date", { status: "active", expires_at: "2020-01-01T00:00:00Z" }],
-  ])("a %s college's staff are refused with the licence message", async (_l, org) => {
+  ])("a %s college's staff are refused with the license message", async (_l, org) => {
     st.member = { ...st.member!, organizations: org };
     const g = await requireTeamAdmin();
     expect("error" in g).toBe(true);
-    if ("error" in g) { expect(g.error.status).toBe(403); expect((await g.error.json()).error).toMatch(/licence/); }
+    if ("error" in g) { expect(g.error.status).toBe(403); expect((await g.error.json()).error).toMatch(/license/); }
   });
 
   it("a DB read error grants nothing (fail closed)", async () => {

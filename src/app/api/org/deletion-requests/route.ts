@@ -19,7 +19,7 @@ async function callerOrg() {
   const gate = await requireOrgAdmin("org.deletion_requests");
   if ("error" in gate) return { error: gate.error };
   const orgId = gate.user.orgId;
-  if (!orgId) return { error: NextResponse.json({ error: "No organisation in session." }, { status: 400 }) };
+  if (!orgId) return { error: NextResponse.json({ error: "No organization in session." }, { status: 400 }) };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) };
   return { orgId, admin, adminId: gate.user.id };
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     .eq("id", id).eq("org_id", orgId)
     .maybeSingle();
   if (findErr) { console.error("[deletion requests]", findErr.message); return NextResponse.json({ error: "Something went wrong on our side — please try again." }, { status: 500 }); }
-  if (!reqRow) return NextResponse.json({ error: "No such request in your organisation." }, { status: 404 });
+  if (!reqRow) return NextResponse.json({ error: "No such request in your organization." }, { status: 404 });
   if (reqRow.status !== "pending") {
     return NextResponse.json({ error: "That request has already been decided." }, { status: 409 });
   }

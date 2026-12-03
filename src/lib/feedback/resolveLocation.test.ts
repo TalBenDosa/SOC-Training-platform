@@ -44,7 +44,7 @@ describe("resolveLocation — what the triage inbox shows for a report", () => {
     expect(JSON.stringify(l)).not.toMatch(/false_positive|correct_verdict|explanation/i);
   });
 
-  it("summarises common browsers", () => {
+  it("summarizes common browsers", () => {
     expect(browserSummary("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15")).toBe("Safari 18 on macOS");
     expect(browserSummary("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0")).toBe("Edge 141 on Windows");
   });

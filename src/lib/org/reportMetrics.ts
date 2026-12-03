@@ -148,7 +148,7 @@ export function reportNarrative(
       activity += ` Active days per week over the last four weeks: ${w.join(", ")} (${trend}).`;
     }
   }
-  if (!s.last_active_at) activity += ` No learning activity has been recorded in this organisation yet.`;
+  if (!s.last_active_at) activity += ` No learning activity has been recorded in this organization yet.`;
   paragraphs.push({ title: "Activity", text: activity });
 
   // ── Progress, and what changed since the previous report ──
@@ -221,7 +221,7 @@ export function reportNarrative(
   else if (seenDays !== null && seenDays > 14) actions.push(`follow up: not seen on the platform for ${seenDays} days`);
   if (m.open_mistakes > 0) actions.push(`${m.open_mistakes === 1 ? "1 mistake is" : `${m.open_mistakes} mistakes are`} still not corrected; reviewing ${m.open_mistakes === 1 ? "it" : "them"} is the fastest gain`);
   if (weak.length) actions.push(`assign practice in ${list(weak.slice(0, 2).map(a => a.label))}`);
-  if (s.affiliation_expires_at && Date.parse(s.affiliation_expires_at) < now + 14 * DAY) actions.push("the enrolment ends within two weeks");
+  if (s.affiliation_expires_at && Date.parse(s.affiliation_expires_at) < now + 14 * DAY) actions.push("the enrollment ends within two weeks");
   if (actions.length) paragraphs.push({ title: "Needs action", text: actions.map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(". ") + "." });
 
   const status: Narrative["status"] = !seen ? "not started"

@@ -19,7 +19,7 @@ describe("contentBox (logo margin trim)", () => {
     expect(b.w).toBeGreaterThanOrEqual(80); expect(b.w).toBeLessThan(100);
     expect(b.h).toBeGreaterThanOrEqual(50); expect(b.h).toBeLessThan(70);
   });
-  it("cuts a flat-colour border the same way", () => {
+  it("cuts a flat-color border the same way", () => {
     const b = contentBox(image(100, 100, [44, 67, 102, 255], [255, 255, 255, 255], 30, 30, 40, 40), 100, 100);
     expect(b.w).toBeLessThan(50); expect(b.h).toBeLessThan(50);
   });

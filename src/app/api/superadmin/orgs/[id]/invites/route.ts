@@ -65,7 +65,7 @@ export async function POST(req: Request, { params }: Ctx) {
   // Since 0029 a student invitation must name its recipient (students join an
   // org with its class code) — an anonymous student link could never be redeemed.
   if (emails.length === 0 && role === "student") {
-    return NextResponse.json({ error: "Student invitations need at least one email address — share the class code for open enrolment." }, { status: 400 });
+    return NextResponse.json({ error: "Student invitations need at least one email address — share the class code for open enrollment." }, { status: 400 });
   }
 
   const rows = (emails.length > 0 ? emails.map(email => ({ email })) : [{ email: null }]).map(r => ({

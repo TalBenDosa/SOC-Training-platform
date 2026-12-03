@@ -7,7 +7,7 @@ import { NETWORK_ERROR } from "./safeFetch";
 describe("apiErrorMessage", () => {
   it.each([
     [401, { error: "Authentication required." }, /session expired/i],
-    [403, { error: "Your college's licence isn't active." }, /licence isn't active/],
+    [403, { error: "Your college's license isn't active." }, /license isn't active/],
     [429, null, /try again in 7 s/],
     [503, { error: "Couldn't save your answer — please try again." }, /Couldn't save your answer/],
     [500, { error: "TypeError: x is undefined" }, /on our side/],      // never a raw exception

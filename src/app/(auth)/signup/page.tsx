@@ -456,7 +456,7 @@ export default function SignupPage() {
         </span>
         <div>
           <h1 className="text-lg font-bold text-white">
-            {inviteState === "valid" ? "Complete your enrolment" : "Create your account"}
+            {inviteState === "valid" ? "Complete your enrollment" : "Create your account"}
           </h1>
           <p className="text-xs text-slate-400">
             {inviteState === "valid"

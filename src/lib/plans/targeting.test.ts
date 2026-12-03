@@ -25,7 +25,7 @@ describe("isRecipient (mirrors the 0075 RLS read policy)", () => {
     expect(isRecipient(S1, groupPlan, directTargets, new Set([TIER1]))).toBe(false);
   });
 
-  it("a personal plan reaches its owner only — even if it were mislabelled org-wide", () => {
+  it("a personal plan reaches its owner only — even if it were mislabeled org-wide", () => {
     expect(isRecipient(S1, { audience: "targeted", personal_user_id: S1 }, [], new Set())).toBe(true);
     expect(isRecipient(S2, { audience: "targeted", personal_user_id: S1 }, [], new Set())).toBe(false);
     expect(isRecipient(S2, { audience: "org", personal_user_id: S1 }, [], new Set())).toBe(false);

@@ -330,7 +330,7 @@ export default function OrgDetailPage() {
 
             {/* License */}
             <Card>
-              <h2 className="mb-4 text-sm font-bold text-white">Licence</h2>
+              <h2 className="mb-4 text-sm font-bold text-white">License</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div>
                   <label className={label} htmlFor="l-team">Team trainings allowed (blank = ∞)</label>
@@ -359,8 +359,8 @@ export default function OrgDetailPage() {
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button variant="primary" size="sm" disabled={saving}
-                  onClick={() => patch({ seat_limit: Number(seatLimit), team_session_limit: teamLimit.trim() === "" ? null : Number(teamLimit), expires_at: expiresAt || null, status }, "Licence updated.")}>
-                  {saving ? "Saving…" : "Save licence"}
+                  onClick={() => patch({ seat_limit: Number(seatLimit), team_session_limit: teamLimit.trim() === "" ? null : Number(teamLimit), expires_at: expiresAt || null, status }, "License updated.")}>
+                  {saving ? "Saving…" : "Save license"}
                 </Button>
                 {org.status !== "suspended"
                   ? <Button variant="outline" size="sm" onClick={() => patch({ status: "suspended" }, "Suspended.")}>Suspend</Button>
@@ -437,7 +437,7 @@ export default function OrgDetailPage() {
               <h2 className="mb-3 text-sm font-bold text-white">Branding</h2>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label className={label} htmlFor="b-color">Accent colour</label>
+                  <label className={label} htmlFor="b-color">Accent color</label>
                   <input id="b-color" type="color" className="h-10 w-16 cursor-pointer rounded-md border border-border bg-bg" value={brandColor} onChange={e => setBrandColor(e.target.value)} />
                 </div>
                 <div className="flex-1 min-w-[220px]">
@@ -526,7 +526,7 @@ export default function OrgDetailPage() {
                       <div className="grid gap-3 sm:grid-cols-3">
                         {(["privacy", "terms", "help"] as const).map(k => (
                           <div key={k}>
-                            <label className={label} htmlFor={`wl-link-${k}`}>{k === "privacy" ? "Privacy notice" : k === "terms" ? "Terms of use" : "Help centre"}</label>
+                            <label className={label} htmlFor={`wl-link-${k}`}>{k === "privacy" ? "Privacy notice" : k === "terms" ? "Terms of use" : "Help center"}</label>
                             <input id={`wl-link-${k}`} type="url" className={field} value={wlLinks[k]} placeholder="https://college.ac.il/..."
                               onChange={e => setWlLinks(l => ({ ...l, [k]: e.target.value }))} />
                           </div>
@@ -562,7 +562,7 @@ export default function OrgDetailPage() {
             <Card>
               <h2 className="mb-1 text-sm font-bold text-white">Contract</h2>
               <p className="mb-3 text-[11px] text-slate-400">
-                What was sold, for how much, under which PO. Does not affect access — seats and expiry are set in Licence above.
+                What was sold, for how much, under which PO. Does not affect access — seats and expiry are set in License above.
               </p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>

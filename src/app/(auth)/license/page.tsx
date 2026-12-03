@@ -23,8 +23,8 @@ export default function LicensePage() {
       </span>
       <h1 className="mt-4 text-lg font-bold text-white">Your access is paused</h1>
       <p className="mt-2 text-sm text-slate-400">
-        Your organisation&apos;s access to {brand.productName} is currently inactive — the
-        licence has expired or been suspended. Your progress is safe and will be
+        Your organization&apos;s access to {brand.productName} is currently inactive — the
+        license has expired or been suspended. Your progress is safe and will be
         restored the moment access is renewed.
       </p>
       <p className="mt-3 text-sm text-slate-400">

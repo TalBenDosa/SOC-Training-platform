@@ -185,14 +185,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (patch.expires_at !== undefined || patch.status !== undefined) {
     const { data: cur, error: curErr } = await admin.from("organizations").select("status, expires_at").eq("id", id).maybeSingle();
     if (curErr) return dbFail(curErr, "api/superadmin/orgs/[id]", 500);
-    if (!cur) return NextResponse.json({ error: "Organisation not found." }, { status: 404 });
+    if (!cur) return NextResponse.json({ error: "Organization not found." }, { status: 404 });
     const expiry = patch.expires_at !== undefined ? patch.expires_at : cur.expires_at;
     const status = (patch.status ?? cur.status) as OrgStatus;
     const future = !expiry || Date.parse(String(expiry)) > Date.now();
     if (status === "expired" && cur.status === "expired" && patch.expires_at !== undefined && future) {
       patch.status = "active";
     } else if ((status === "active" || status === "trial") && !future) {
-      return NextResponse.json({ error: "The expiry date has passed. Set a future expiry date to reactivate this licence." }, { status: 400 });
+      return NextResponse.json({ error: "The expiry date has passed. Set a future expiry date to reactivate this license." }, { status: 400 });
     }
   }
 

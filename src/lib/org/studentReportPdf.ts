@@ -372,7 +372,7 @@ export function drawStudentReport(pdf: jsPDF, input: ReportInput): void {
   // ── Masthead ──
   const affDays = s.affiliation_expires_at ? Math.ceil((Date.parse(s.affiliation_expires_at) - Date.now()) / DAY) : null;
   w.masthead(input.brand, input.orgName, name, [
-    `${s.handle ? `@${s.handle}  ·  ` : ""}${s.role}  ·  ${s.status}  ·  joined ${fmtDate(s.joined_at)}${affDays !== null ? `  ·  ${affDays < 0 ? "enrolment lapsed" : `enrolment ends in ${affDays} days`}` : ""}`,
+    `${s.handle ? `@${s.handle}  ·  ` : ""}${s.role}  ·  ${s.status}  ·  joined ${fmtDate(s.joined_at)}${affDays !== null ? `  ·  ${affDays < 0 ? "enrollment lapsed" : `enrollment ends in ${affDays} days`}` : ""}`,
   ], input.logo);
   w.chip(story.status, statusRgb(story.status), M, w.y + 1.5);
   w.y += 8;
@@ -508,7 +508,7 @@ function footer(pdf: jsPDF, brand: string) {
     pdf.setPage(i);
     pdf.setDrawColor(...BORDER); pdf.setLineWidth(0.2); pdf.line(M, PAGE_H - 12, PAGE_W - M, PAGE_H - 12);
     pdf.setFont("helvetica", "normal"); pdf.setFontSize(7); pdf.setTextColor(...DIM);
-    pdf.text(`${needsCanvas(brand) ? "" : `${brand}  ·  `}Confidential: learner records for the organisation's training staff`, M, PAGE_H - 7.5);
+    pdf.text(`${needsCanvas(brand) ? "" : `${brand}  ·  `}Confidential: learner records for the organization's training staff`, M, PAGE_H - 7.5);
     pdf.text(`Page ${i} of ${n}`, PAGE_W - M, PAGE_H - 7.5, { align: "right" });
   }
 }
