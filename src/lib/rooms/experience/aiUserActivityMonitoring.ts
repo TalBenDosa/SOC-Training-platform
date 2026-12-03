@@ -15,11 +15,12 @@ import type { RoomExperience } from "./types";
 // Status, not ThreadId, the label meaning or ClientIP. The spotdiff follows Owen Halloway's letter for
 // claim HL-50977 on 10 and 11 Nov. The Claude labs use Hanne Ostrom, whose address changed under a
 // naming standard on 1 Sep (la2 is a marriage in October), and a tune on viewed loads per user-hour
-// (q2 is eleven loads of one chat). The queue drills a Copilot rule on labelled files read from outside
+// (q2 is eleven loads of one chat). A feed reader on 20 Oct teaches the collector stream matched to the
+// register (then the pre-rotation key) and the file-name lookup, on other keys and file ids (ac1, la2). The queue drills a Copilot rule on labelled files read from outside
 // addresses, never a compliance_api_accessed rule or the collector key (ac1). The trace pivots from a
 // Copilot record to SharePoint FileAccessed to the sign-in log; the ordering of the chain is never asked
-// (o1). The sort shows the reporting delay and the eDiscovery home of the text as data, never as the
-// question of q3 or q4. The boss drill groups Jude's morning by ThreadId and counts; it never asks which
+// (o1). The sort tests other limits (feature enabled late, retention, missing file names, ClientIP) and
+// says only that the text lives outside the audit record; the delay of q3 and the source of q4 are never asked. The boss drill groups Jude's morning by ThreadId and counts; it never asks which
 // other file sat beside a named one (f1).
 
 export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
@@ -136,17 +137,17 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           '  "CopilotEventData.AppHost": "Outlook",',
           '  "CopilotEventData.Contexts": [{ "Id": "https://outlook.office.com/mail/id/AAMkAGQ3ZTk4LWM1", "Type": "Email" }],',
           '  "CopilotEventData.ThreadId": "19:Rk2xNp7WqLc4TzVb9MdHy3GsJa6eFu0K@thread.v2",',
-          '  "CopilotEventData.Messages": [{ "Id": "1762246032418", "isPrompt": true }, { "Id": "1762246035077", "isPrompt": false }],',
+          '  "CopilotEventData.Messages": [{ "Id": "1793782032418", "isPrompt": true }, { "Id": "1793782035077", "isPrompt": false }],',
           '  "CopilotEventData.AccessedResources[0]": { "Name": "Repair-Estimate-HL-50812.pdf", "Type": "pdf", "Action": "Read", "Status": "success" },',
           '  "CopilotEventData.AccessedResources[1]": { "Name": "Fraud-Referrals-Register.xlsx", "Type": "xlsx", "Action": "Read", "Status": "failure" },',
           '  "CopilotEventData.AISystemPlugin": []',
         ],
         notes: {
           0: "Id: unique to this one audit record. It matches nothing else, but it is what you hand the compliance team later.",
-          1: "CreationTime: when the record was generated, in UTC. Not local office time.",
+          1: "CreationTime: when the record was generated.",
           2: "Operation: CopilotInteraction, one record per prompt and its answer.",
           5: "UserId: the sign-in name (UPN) of the person who used Copilot.",
-          7: "ClientIP: the office egress address. A lead to confirm in the sign-in log, not proof of location.",
+          7: "ClientIP: the address recorded for the request.",
           10: "ThreadId: the conversation. Records with the same value belong to one conversation.",
           11: "Messages: one entry per prompt or response, with an Id and an isPrompt flag. Identifiers only, never the words.",
           12: "A resource Copilot read successfully to answer.",
@@ -155,11 +156,11 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
         objectives: [
           { id: "o1", type: "value", answer: ["Outlook"], task: "Type the name of the application that hosted this chat.", hint: "AppHost names an application, not a device.", why: "AppHost is Outlook: Jude asked Copilot from inside the mail client. In the Copilot Chat client the value would be BizChat." },
           { id: "o2", type: "line", answer: [9], task: "Tap the line that shows what Jude had open when the prompt was sent.", hint: "Where the user was, not what Copilot read.", why: "Contexts points at the email that was open. AccessedResources is what Copilot read; Contexts is where the user stood." },
-          { id: "o3", type: "line", answer: [13], task: "Copilot tried to read one file and was not allowed. Tap that line.", hint: "Compare the Status of each resource entry.", why: "Status failure: Jude has no access to the fraud referrals register, so Copilot could not read it either. Nothing from it reached the answer." },
+          { id: "o3", type: "line", answer: [13], task: "Copilot tried to read one file and was not allowed. Tap that line.", hint: "Compare the Status of each resource entry.", why: "Status failure: Copilot could not read the fraud referrals register. Nothing from it reached the answer." },
           { id: "o4", type: "line", answer: [6], task: "Tap the line that tells you whether this account is a regular user or an administrator.", hint: "It is a number in the envelope.", why: "UserType 0 is a regular user. A 2 would mean an administrator, worth a second look on any sensitive read." },
         ],
         lesson: "Read the envelope for who, when and from where, then CopilotEventData for app, context, conversation and resources. Read each resource's Status before you claim a file reached the answer, and never claim the words: they are not in the record.",
-        fieldNote: "In Microsoft Purview Audit, search Activities for \"Interacted with Copilot\"; in Microsoft Sentinel the same records land in the OfficeActivity table with Operation CopilotInteraction. The next step is usually a ThreadId search for the rest of the conversation.",
+        fieldNote: "In Microsoft Purview Audit, search Activities for \"Interacted with Copilot\"; in Microsoft Sentinel the Copilot connector writes them to the CopilotActivity table (RecordType CopilotInteraction, ActorName, SrcIpAddr, AppHost, LLMEventData). The next step is usually a ThreadId search for the rest of the conversation.",
       },
     ],
 
@@ -204,7 +205,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           '"AppHost": "Word",',
           '"Contexts": [{ "Id": ".../2026/HL-50977/Settlement-Letter-HL-50977.docx", "Type": "docx" }],',
           '"ThreadId": "19:Wd4nKq8TzLr2PvXc7MbYh5GsFa3eJu1N@thread.v2",',
-          '"Messages": [{ "Id": "1762783371204", "isPrompt": true }, { "Id": "1762783374930", "isPrompt": false }],',
+          '"Messages": [{ "Id": "1794319371204", "isPrompt": true }, { "Id": "1794319374930", "isPrompt": false }],',
           'AccessedResources[0]: { "Name": "Claim-HL-50977-notes.docx", "Action": "Read", "Status": "success" }',
           'AccessedResources[0].SiteUrl: ".../Claims/Shared%20Documents/2026/HL-50977/Claim-HL-50977-notes.docx"',
           'AccessedResources[1]: { "Name": "Settlement-Guidelines-2026.pdf", "Action": "Read", "Status": "success" }',
@@ -219,7 +220,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           '"AppHost": "Word",',
           '"Contexts": [{ "Id": ".../2026/HL-50977/Settlement-Letter-HL-50977.docx", "Type": "docx" }],',
           '"ThreadId": "19:Gq7sMv3RbNx8KdTw2LcZp6HyEj4fAo9U@thread.v2",',
-          '"Messages": [{ "Id": "1762852360158", "isPrompt": true }, { "Id": "1762852363702", "isPrompt": false }],',
+          '"Messages": [{ "Id": "1794388360158", "isPrompt": true }, { "Id": "1794388363702", "isPrompt": false }],',
           'AccessedResources[0]: { "Name": "Claim-HL-50977-notes.docx", "Action": "Read", "Status": "success" }',
           'AccessedResources[0].SiteUrl: ".../Claims/Shared%20Documents/2026/HL-50977/Claim-HL-50977-notes.docx"',
           'AccessedResources[1]: { "Name": "Claim-HL-50431-medical.pdf", "Action": "Read", "Status": "success", "SensitivityLabelId": "4e81b7c3-6a2d-4f19-8c05-b93e1d7a2f46" }',
@@ -237,7 +238,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           { line: 8, why: "Message identifiers are new for every prompt and answer. They identify messages, never their words." },
         ],
         lesson: "Two records of one person always differ in Id, time and message ids. The differences that change the evidence are in AccessedResources (what the answer could contain) and ClientIP (a lead to confirm). Read the SiteUrl as well as the Name: the path can tell you more than the file name.",
-        fieldNote: "In Purview Audit, export both records and compare the AuditData JSON. In Sentinel, OfficeActivity rows can be compared with a project of the CopilotEventData fields. A changed resource leads to the SharePoint audit of that file; a changed address leads to SigninLogs.",
+        fieldNote: "In Purview Audit, export both records and compare the AuditData JSON. In Sentinel, two CopilotActivity rows can be compared by expanding LLMEventData.AccessedResources with mv-expand. A changed resource leads to the SharePoint audit of that file; a changed address leads to SigninLogs.",
       },
     ],
 
@@ -273,12 +274,12 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           { key: "id", value: "activity_01Ry4KcPw8VzNt3LdQm6HbXs2F", label: "Activity id", note: "Unique to this one activity. Quote it in your notes." },
           { key: "created_at", value: "2026-11-09T13:05:17Z", label: "When", note: "When the activity occurred, in UTC (the Z). Line it up with other sources." },
           { key: "type", value: "claude_chat_created", label: "What happened", note: "A new chat was started. Other types include claude_file_uploaded, claude_chat_viewed and compliance_api_accessed." },
-          { key: "organization_uuid", value: "b81d04e6-2c5f-4a39-97d0-4e6f1a2c83b5", label: "Organisation", note: "The same on every Harbourline activity. It narrows nothing within the company." },
+          { key: "organization_uuid", value: "b81d04e6-2c5f-4a39-97d0-4e6f1a2c83b5", label: "Organisation", note: "The organisation in which the activity occurred." },
           { key: "actor.type", value: "user_actor", label: "Kind of actor", note: "A signed-in person. That is why the email, user id, address and user agent fields below exist." },
-          { key: "actor.email_address", value: "h.ostrom@harbourline.example", label: "Email now", note: "Readable, but it can change. Do not join other logs on it." },
+          { key: "actor.email_address", value: "h.ostrom@harbourline.example", label: "Email now", note: "The email address on the account when the activity was written." },
           { key: "actor.user_id", value: "user_01Tn6VbRq3KxLm8ZcWd2PsHf5J", label: "Stable id", note: "Does not change when the email or display name changes. The join key." },
-          { key: "actor.ip_address", value: "203.0.113.24", label: "Address", note: "The office egress. Use it to search network and VPN logs." },
-          { key: "actor.user_agent", value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", label: "Client", note: "The browser described itself. Many people share the same string." },
+          { key: "actor.ip_address", value: "203.0.113.24", label: "Address", note: "The address the request came from. Use it to search network and VPN logs." },
+          { key: "actor.user_agent", value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", label: "Client", note: "The text the browser sends to describe itself." },
           { key: "claude_chat_id", value: "claude_chat_01Hx5PmTq9WcLr2NvKd7BzYs4G", label: "The chat", note: "The Claude counterpart of Copilot's ThreadId: every activity about this chat carries it." },
           { key: "claude_project_id", value: "claude_proj_01Lc8NwRt4KzQm7XbVp3DhGs6J", label: "The project", note: "The project the chat lives in. With claude_file_id, the counterpart of AccessedResources." },
         ],
@@ -330,6 +331,54 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
         lesson: "Raw viewed counts measure how often an app loaded content, and a reconnecting tab inflates them without anyone reading more. Breadth, the number of distinct chats, is what separates bulk access from a busy hour. Even then the rule proves loads, not reading: confirm with the member and the other activities.",
         fieldNote: "In the SIEM this is a summarize of claude_chat_viewed activities by actor.user_id per hour with dcount(claude_chat_id). Key the rule on user_id, not email, so it survives an address change. A hit leads to the member's other activities in the same hour.",
       },
+      {
+        kind: "reader",
+        title: "The Feed Watching Itself",
+        teaches: "Reading an Activity Feed export: telling the collector's own compliance_api_accessed stream from other activity by matching actor.api_key_id and address to the asset register, and finding the id a file lookup needs. It practises reading rules 3 and 4 of the second reading. On the job it is the first filter on every Claude Enterprise alert.",
+        hints: [
+          "Compare each api_actor row's key id and address with the register line above the export.",
+          "File activities leave the name column empty. The value the metadata endpoint needs is in the column beside it.",
+        ],
+        primer: {
+          title: "Two rules that trip new analysts",
+          points: [
+            "Most calls to the Compliance API write a `compliance_api_accessed` activity. Its actor is an `api_actor`: no email, just `actor.api_key_id`, which says which key made the call.",
+            "A collector that polls the feed therefore fills it with its own activities. Match the key id and address to the asset register before you read anything into them.",
+            "File activities never carry the file name: `filename` is null, empty or omitted. Pass `claude_file_id` to the file metadata endpoint with a Compliance Access Key that has the `read:compliance_user_data` scope.",
+          ],
+          example: {
+            label: "Worked example (another company)",
+            lines: [
+              "Register: key `apikey_A1` = backup exporter at 192.0.2.10.",
+              "`compliance_api_accessed`, `apikey_A1`, 192.0.2.10 every 10 minutes: the exporter. The same type from another key: find its owner.",
+            ],
+          },
+        },
+        prompt: "20 October, the week before the SOC platform team rotated the collector's key. Register at the time: apikey_01Lr8WcNq5TzKd… = SIEM collector, running from the old data centre at 198.51.100.30. Read the export, then answer from the lines.",
+        source: "Claude Enterprise Activity Feed export · 20 Oct 2026 03:00 to 03:20 UTC",
+        header: ["created_at, type, actor.type, actor id, actor.ip_address, claude_file_id, filename"],
+        lines: [
+          "03:00:04Z, compliance_api_accessed, api_actor, apikey_01Lr8WcNq5TzKd, 198.51.100.30, -, -",
+          "03:02:51Z, claude_file_uploaded, user_actor, user_01Ws4KdNq8VbLz, 203.0.113.24, claude_file_01Pv6RmTk2XcHd9QwLn4BsZy7F, null",
+          "03:05:03Z, compliance_api_accessed, api_actor, apikey_01Lr8WcNq5TzKd, 198.51.100.30, -, -",
+          "03:07:40Z, compliance_api_accessed, api_actor, apikey_01Jm3XpVr7NcWb, 198.51.100.88, -, -",
+          "03:10:04Z, compliance_api_accessed, api_actor, apikey_01Lr8WcNq5TzKd, 198.51.100.30, -, -",
+          "03:15:02Z, compliance_api_accessed, api_actor, apikey_01Lr8WcNq5TzKd, 198.51.100.30, -, -",
+          "03:16:19Z, claude_chat_viewed, user_actor, user_01Ws4KdNq8VbLz, 203.0.113.24, -, -",
+          "03:20:03Z, compliance_api_accessed, api_actor, apikey_01Lr8WcNq5TzKd, 198.51.100.30, -, -",
+        ],
+        notes: {
+          1: "A user upload. The file name column is null, as it always is for file activities.",
+          6: "A viewed activity: an app loaded a chat.",
+        },
+        objectives: [
+          { id: "o1", type: "count", answer: 5, match: "apikey_01Lr8", task: "How many of these activities are the registered collector polling the feed?", hint: "Count one key id at one address.", why: "Five rows, every five minutes, from the registered key at the registered address: the collector reading the feed writes its own activities." },
+          { id: "o2", type: "line", answer: [3], task: "Tap the compliance read that the register does not explain.", hint: "Same type, different key.", why: "Another key from another address. Here it was the new collector under test before the rotation, confirmed by the change record, but the register alone did not say so: the owner had to be found." },
+          { id: "o3", type: "value", answer: ["claude_file_01Pv6RmTk2XcHd9QwLn4BsZy7F"], task: "Mia's upload has no name. Type the value you would pass to the file metadata endpoint.", hint: "It is an id, in the column beside the empty name.", why: "claude_file_id is the lookup value. The name comes from the metadata endpoint, with a Compliance Access Key scoped read:compliance_user_data." },
+        ],
+        lesson: "A collector that reads the feed shows up in it. Match api_actor rows to the register by key id and address before you judge them, and look file names up by claude_file_id: the feed never carries them.",
+        fieldNote: "In the SIEM, keep a watchlist of registered Compliance Access Keys with their owner and address, and join compliance_api_accessed activities on actor.api_key_id. File names come from a separate metadata call, which the collector can enrich at ingest.",
+      },
     ],
 
     // ── Drill before the graded Claude activity read ──
@@ -348,7 +397,6 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             "`actor.type` comes first: a `user_actor` is a signed-in person, an `api_actor` is a key with no person behind it.",
             "`actor.email_address` is the address **at the time of the activity**. If the address changed since, an old activity shows the old one.",
             "`actor.user_id` never changes with the email or the display name. It is the value to join on and to settle identity.",
-            "`actor.user_agent` describes a browser many people share. It rarely names one person.",
           ],
           example: {
             label: "Worked example (another company)",
@@ -358,7 +406,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             ],
           },
         },
-        prompt: "An activity from 14 August shows a file uploaded to the Subrogation Recoveries project. Dana needs to know whose account it was before she pulls any history. Reveal the clues one at a time, strike out who they rule out, and accuse with as few clues as you can.",
+        prompt: "An activity from 14 August shows a file uploaded to the Subrogation Recoveries project. Dana needs to know whose account it was before pulling any history. Reveal the clues one at a time, strike out who they rule out, and accuse with as few clues as you can.",
         nameColumn: "Account",
         columns: ["Actor kind", "user_id", "Email today", "Earlier email", "Team"],
         suspects: [
@@ -375,8 +423,8 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           "actor.user_id is user_01Tn6VbRq3KxLm8ZcWd2PsHf5J.",
         ],
         culprit: "s3",
-        why: "The upload was made by a person (not the collector's key), inside a subrogation-only project (not the claims pilot), with an address in the old first.last format that only one subrogation member ever had. The user_id settles it: Hanne Ostrom's account, the same id she has today. An email search on h.ostrom would have missed it.",
-        fieldNote: "In the SIEM, pull a member's full history with a filter on actor.user_id. Searching actor.email_address returns only the period after the last address change. Record the user_id in your case notes as the identifier.",
+        why: "The upload was made by a person (not the collector's key), inside a subrogation-only project (not the claims pilot), with an address in the old first.last format that only one subrogation member ever had. The user_id settles it: Hanne Ostrom's account, the same id she has today.",
+        fieldNote: "In the SIEM, pull a member's full history with a filter on actor.user_id. Record the user_id in your case notes as the identifier.",
       },
     ],
 
@@ -491,7 +539,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           },
         },
         prompt: "The second draft read the HL-50431 medical file. Dana wants the chain written up: the Copilot record, the file's own history, and where Owen really was. Click the row that answers each step.",
-        lead: "Owen Halloway (o.halloway@harbourline.example), Copilot in Word, 11 November 2026, morning (UTC)",
+        lead: "Chain step 1 done: Owen Halloway resolved to UserId o.halloway@harbourline.example (UserKey 6c3e91b0-…), window 11 Nov 2026 08:00 to 11:00 UTC. Chain step 2 done: his CopilotInteraction records for that window are pulled below.",
         steps: [
           {
             id: "s1",
@@ -529,17 +577,17 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             source: "SigninLogs · UserPrincipalName o.halloway · 10 to 11 Nov",
             columns: ["TimeGenerated", "UserPrincipalName", "IPAddress", "Location", "AppDisplayName", "ResultType"],
             rows: [
-              ["2026-11-10 13:40:22", "o.halloway@harbourline.example", "203.0.113.24", "London, GB", "Microsoft Office", "0"],
-              ["2026-11-11 08:49:02", "o.halloway@harbourline.example", "198.51.100.73", "Reading, GB", "Microsoft Office", "50126"],
-              ["2026-11-11 08:52:40", "o.halloway@harbourline.example", "198.51.100.73", "Reading, GB", "Microsoft Office", "0"],
-              ["2026-11-11 09:05:44", "j.farrant@harbourline.example", "203.0.113.24", "London, GB", "Microsoft Office", "0"],
+              ["2026-11-10 13:40:22", "o.halloway@harbourline.example", "203.0.113.24", "GB", "Microsoft Office", "0"],
+              ["2026-11-11 08:49:02", "o.halloway@harbourline.example", "198.51.100.73", "GB", "Microsoft Office", "50126"],
+              ["2026-11-11 08:52:40", "o.halloway@harbourline.example", "198.51.100.73", "GB", "Microsoft Office", "0"],
+              ["2026-11-11 09:05:44", "j.farrant@harbourline.example", "203.0.113.24", "GB", "Microsoft Office", "0"],
             ],
             answer: 2,
-            why: "A successful sign-in (ResultType 0) by Owen from the same address twenty minutes before the record. The 08:49 attempt failed with a wrong password, so on its own it places nobody. The 10 Nov row is the office, the day before.",
-            learned: "Owen signed in from 198.51.100.73 (Reading) at 08:52: a home working day, not a stranger",
+            why: "A successful sign-in (ResultType 0) by Owen from the same address twenty minutes before the record. The 08:49 attempt failed with a wrong password, so on its own it places nobody. The 10 Nov row is the office address, the day before.",
+            learned: "Owen signed in from 198.51.100.73 at 08:52: a home working day, not a stranger",
           },
         ],
-        fieldNote: "In Purview Audit or Sentinel's OfficeActivity table, filter SharePoint records on OfficeObjectId equal to the SiteUrl. The sign-in check lives in Entra ID SigninLogs. Here the chain ends with a misfiled document for the claims team to move, not a security incident.",
+        fieldNote: "In Purview Audit or Sentinel's OfficeActivity table, filter SharePoint records on OfficeObjectId equal to the SiteUrl. The sign-in check lives in Entra ID SigninLogs. Chain step 6 is needed only when the wording matters: the record Id values go on with a request for the text. Here the chain ends with a misfiled document for the claims team to move, not a security incident.",
       },
       {
         kind: "sort",
@@ -553,7 +601,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           title: "What a record can and cannot carry",
           points: [
             "The trail proves **who, when, from which address, in which app, which conversation, which resources**.",
-            "It never holds the words. For Copilot they sit in a hidden folder of the user's mailbox, found with eDiscovery by the compliance team; for Claude, in chat endpoints that need a Compliance Access Key.",
+            "It never holds the words. They live outside the audit record, in the content layer.",
             "Copilot records typically appear 60 to 90 minutes after the event, with no guarantee, and are kept 180 days by default.",
             "ClientIP is a lead, and a viewed activity is an app load.",
           ],
@@ -572,11 +620,11 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
         ],
         items: [
           { id: "i1", text: "Copilot read Claim-HL-50431-medical.pdf for Owen at 09:12:40 UTC (Action Read, Status success).", bucket: "yes", why: "The resource entry shows the read and its outcome. That is exactly what AccessedResources records." },
-          { id: "i2", text: "Owen typed \"add the claimant's diagnosis\" into Copilot.", bucket: "no", why: "No field of the record holds the words. The wording comes from the content layer, through compliance, never from the audit record." },
+          { id: "i2", text: "Owen typed \"add the claimant's diagnosis\" into Copilot.", bucket: "no", why: "No field of the record holds the words. The wording lives in the content layer, never in the audit record." },
           { id: "i3", text: "Owen was in Reading when he asked, because ClientIP is 198.51.100.73.", bucket: "no", why: "ClientIP alone is a lead. The successful sign-in in SigninLogs is what places him." },
           { id: "i4", text: "The 09:12:40 and 09:31:02 records belong to one conversation (same ThreadId).", bucket: "yes", why: "Records with the same ThreadId are one conversation. That is what the field is for." },
-          { id: "i5", text: "Hanne read her hearing chat nine times this morning (nine claude_chat_viewed activities).", bucket: "no", why: "A viewed activity means an app loaded the chat, and repeated loads are not deduplicated. Nine loads is not nine readings by a person." },
-          { id: "i6", text: "Rowan did not use Copilot at 14:05: a search at 14:25 returned nothing.", bucket: "no", why: "Twenty minutes is well inside the usual delay. Search again later before you write anything." },
+          { id: "i5", text: "Felix started a new chat at 10:14 UTC on 9 Nov (claude_chat_created, created_at 2026-11-09T10:14:03Z).", bucket: "yes", why: "type and created_at record exactly that. The activity says a chat was created and when, not what was asked in it." },
+          { id: "i6", text: "Nobody in subrogation used Claude in June: the Activity Feed holds nothing before 2 July.", bucket: "no", why: "Harbourline first enabled the Compliance API on 2 July, and recording begins only then. An empty June says nothing about use." },
           { id: "i7", text: "Nobody in claims used Copilot in April: the audit search for April is empty.", bucket: "no", why: "April is more than 180 days ago, so default retention has already removed those records unless a longer policy or the SIEM kept them." },
           { id: "i8", text: "Owen's account sent the prompt from inside Word (UserId and AppHost).", bucket: "yes", why: "UserId names the account and AppHost the application. Both are in the record." },
           { id: "i9", text: "The file Felix uploaded on 3 Nov was called Recovery-Schedule.xlsx, per the claude_file_uploaded activity.", bucket: "no", why: "File activities never carry the name. It comes from the file metadata endpoint, looked up by claude_file_id with a Compliance Access Key." },
@@ -628,7 +676,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           { id: "w2", q: "Copilot read Motor-Policy-Wording-2026.pdf in one conversation. How many files did Copilot read in that conversation in all, counting that one?", hint: "Find every row with that row's ThreadId.", answer: ["3"], why: "Thread Ty1q read the policy wording at 08:06, the claim notes at 08:27 and the garage list at 08:44. The rows between them belong to other conversations." },
           { id: "w3", q: "How many of the morning's records show Copilot answering without reading any file?", hint: "Look for an empty resource list.", answer: ["2"], why: "08:11 in Outlook and 08:33 in Teams read nothing. That is ordinary, not a gap in the log." },
         ],
-        fieldNote: "In Sentinel, project ThreadId from the CopilotEventData of OfficeActivity rows and summarize make_set of resource names by ThreadId. In Purview Audit, export to CSV and sort on the ThreadId inside AuditData.",
+        fieldNote: "In Sentinel, read ThreadId from LLMEventData in the CopilotActivity table, mv-expand LLMEventData.AccessedResources and summarize make_set of resource names by ThreadId. In Purview Audit, export to CSV and sort on the ThreadId inside AuditData.",
       },
     ],
   },
