@@ -17,7 +17,7 @@ import type { RoomExperience } from "./types";
 //   indexing times, no 15-minute schedule (q2).
 // - The pathway joins a Copilot prompt to a SharePoint download in OfficeActivity for Kasper Arendse of the
 //   podcast studio, never an invocation log, never Pia Okafor, never the Claude table (la2, f1).
-// - The readers follow the podcast transcriber role (gm-podcast-transcriber) on 11 November, InvokeModel
+// - The readers follow the podcast transcriber role (gm-podcast-transcriber) on 11 November, Converse
 //   and Nova Lite; the graded records are the newsroom summariser, ConverseStream and Claude Sonnet 4 on
 //   17 November (la1, la2). The role-to-CloudTrail key pair of la2 is never named in any lab.
 // - The clocks worksheet times a test account on 9 November and shows each feed's road as labelled data
@@ -161,7 +161,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         teaches: "Configuring a scheduled API pull so that windows tile with no gap, late-indexed activities are not lost, full pages are followed and retries do not double rows. It practises the pull-job part of the first reading. On the job you review exactly these settings when a pulled feed looks thin.",
         hints: [
           "Read each module's state for what the job does at a window's edge, or what happens after a full page or a retry.",
-          "The vendor guidance has four parts: an upper bound set back in time, the old upper bound reused as the new lower bound, pages followed to the end, and deduplication on a field every activity carries.",
+          "Ask what the vendor documents about indexing delay, page size, retries and identifiers, and pick the wire that follows that guidance.",
         ],
         primer: {
           title: "How a pull job stays whole",
@@ -195,7 +195,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
             ],
             cut: "b",
             hint: "The problem is at the edge of each window, not how often windows come.",
-            why: "Something that happens just before the run may not be queryable yet, so this run misses it, and the next run starts where this one ended. No later run asks for it. Setting the upper bound back gives every activity time to be indexed before its window is read. Running more often only adds more edges.",
+            why: "Activities become queryable up to a minute after they happen. Setting the upper bound back gives every activity time to be indexed before its window is read. Running more often only adds more window edges.",
           },
           {
             id: "m2",
@@ -306,7 +306,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         notes: {
           copilot: "The prompt row. It carries a person, a workload, an address and a time. Only one of them is a person key.",
           actor: "ActorName names the person who used the assistant. This is the person key on the Copilot side.",
-          lower: "Copilot writes the name in lower case, the SharePoint audit writes it as stored in the directory. Shaped to one form, they can be compared.",
+          lower: "The two feeds write it in different case here. Shaped to one form, they can be compared.",
           userid: "UserId in OfficeActivity names the person who acted on the file. Same entity, same person: the key holds on both sides.",
           window: "The prompt and the download are minutes apart, and the two feeds arrive at different speeds. A window wider than the slower feed's delay keeps the pair together.",
           download: "Joined: the prompt and the download belong to the same person, fourteen minutes apart. The shared studio address now confirms it.",
@@ -355,7 +355,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           `  "accountId": "${ACCOUNT}",`,
           '  "region": "eu-west-1",',
           '  "requestId": "b4e2a9d0-6c13-4f7e-8a25-EXAMPLE90210",',
-          '  "operation": "InvokeModel",',
+          '  "operation": "Converse",',
           '  "modelId": "amazon.nova-lite-v1:0",',
           `  "identity": { "arn": "arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch" },`,
           '  "requestMetadata": { "app": "podcast-transcriber", "episode": "ep-0412" },',
@@ -451,27 +451,27 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         },
         prompt: "Ines exports two minutes of Bedrock events from 11 November, when the podcast transcriber was busy and a data scientist was testing. Answer each objective from the lines themselves.",
         source: `AWSCloudTrail export · eventSource bedrock.amazonaws.com · account ${ACCOUNT} · 11 Nov 2026 16:20 to 16:22 UTC`,
-        header: ["eventTime, eventType, eventName, userIdentity.arn"],
+        header: ["eventTime, eventType, eventName, userIdentity.arn, requestParameters"],
         lines: [
-          `16:20:31, AwsApiCall, InvokeModel, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
-          `16:20:44, AwsApiCall, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
-          `16:20:58, AwsServiceEvent, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
-          `16:21:05, AwsApiCall, ListFoundationModels, arn:aws:sts::${ACCOUNT}:assumed-role/gm-data-science/a.quaye`,
-          `16:21:19, AwsApiCall, Converse, arn:aws:sts::${ACCOUNT}:assumed-role/gm-data-science/a.quaye`,
-          `16:21:30, AwsApiCall, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
-          `16:21:52, AwsServiceEvent, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
-          `16:22:03, AwsApiCall, InvokeModel, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch`,
+          `16:20:31, AwsApiCall, Converse, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, {"modelId": "amazon.nova-lite-v1:0"}`,
+          `16:20:44, AwsApiCall, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, (collapsed)`,
+          `16:20:58, AwsServiceEvent, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, (collapsed)`,
+          `16:21:05, AwsApiCall, ListFoundationModels, arn:aws:sts::${ACCOUNT}:assumed-role/gm-data-science/r.bexley, (collapsed)`,
+          `16:21:19, AwsApiCall, Converse, arn:aws:sts::${ACCOUNT}:assumed-role/gm-data-science/r.bexley, (collapsed)`,
+          `16:21:30, AwsApiCall, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, (collapsed)`,
+          `16:21:52, AwsServiceEvent, ConverseStream, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, (collapsed)`,
+          `16:22:03, AwsApiCall, InvokeModel, arn:aws:sts::${ACCOUNT}:assumed-role/gm-podcast-transcriber/svc-transcriber-batch, (collapsed)`,
         ],
         notes: {
-          0: "An InvokeModel call by the transcriber. Not streamed, so it has one line only.",
+          0: "A Converse call by the transcriber. Not streamed, so it has one line only. Its requestParameters hold the model ID and nothing else: no prompt, no answer.",
           2: "The end of the stream that started at 16:20:44. It closes a call, it is not a new one.",
           3: "A catalogue read by a person's session. It lists models and sends nothing to any of them.",
           6: "The end of the stream that started at 16:21:30.",
         },
         objectives: [
-          { id: "o1", type: "count", answer: 5, match: "AwsApiCall, (InvokeModel|Converse)", task: "How many model invocations does this export hold?", hint: "Count call starts of operations that send text to a model.", why: "Five: two InvokeModel, two ConverseStream starts and one Converse. The two stream endings close calls already counted, and the catalogue read is not an invocation." },
+          { id: "o1", type: "count", answer: 5, match: "AwsApiCall, (InvokeModel|Converse)", task: "How many model invocations does this export hold?", hint: "Count call starts of operations that send text to a model.", why: "Five: one InvokeModel, two ConverseStream starts and two Converse. The two stream endings close calls already counted, and the catalogue read is not an invocation." },
           { id: "o2", type: "count", answer: 2, match: "AwsServiceEvent", task: "How many lines only mark the end of a stream?", hint: "Look at eventType.", why: "Two lines have eventType AwsServiceEvent. Counting them as calls would inflate the transcriber's volume." },
-          { id: "o3", type: "line", answer: [4], task: "Tap the one invocation made in a session named after a person.", hint: "Read the session name at the end of the ARN, and make sure the line is an invocation.", why: "The gm-data-science role in session a.quaye sent a Converse call. The line before it is the same session reading the catalogue, which is not an invocation." },
+          { id: "o3", type: "line", answer: [4], task: "Tap the one invocation made in a session named after a person.", hint: "Read the session name at the end of the ARN, and make sure the line is an invocation.", why: "The gm-data-science role in session r.bexley sent a Converse call. The line before it is the same session reading the catalogue, which is not an invocation." },
         ],
         lesson: "Count call starts of invocation operations, and nothing else. Then read the session name: an application's session and a person's session lead to very different owners.",
         fieldNote: "In Microsoft Sentinel's AWSCloudTrail table, filter on EventSource == \"bedrock.amazonaws.com\", EventTypeName == \"AwsApiCall\" and the four invocation EventName values before counting.",
@@ -522,7 +522,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           { id: "i8", text: "Firewall flow records kept for the regulator and read about once a year", bucket: "aux", why: "Low-touch compliance data. The cheapest plan fits." },
           { id: "i9", text: "CloudTrail events that the logging-configuration rule watches", bucket: "analytics", why: "A detection rule reads them continuously, so they stay on Analytics." },
         ],
-        fieldNote: "In the Log Analytics workspace, open Tables to see each table's plan. Before moving a table, list the analytics rules that query it: a cheaper plan can silence a rule without any error.",
+        fieldNote: "In the Log Analytics workspace, open Tables to see each table's plan. Before moving a table, list the analytics rules that query it.",
       },
       {
         kind: "worksheet",
@@ -558,7 +558,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           ["BedrockInvocation_CL", "14:35:00", "0", "1,430"],
         ],
         questions: [
-          { id: "stop", q: "Which table has stopped receiving rows?", hint: "Look for the oldest newest-row time and an empty last hour.", answer: ["BedrockInvocation_CL"], why: "Nothing for well over an hour and no rows in the last hour, while CloudTrail shows model calls still arriving at the usual rate. The calls go on; their bodies are no longer recorded." },
+          { id: "stop", q: "Which table has stopped receiving rows?", hint: "Look for the oldest newest-row time and an empty last hour.", answer: ["BedrockInvocation_CL"], why: "Nothing for well over an hour and no rows in the last hour, while CloudTrail is still arriving at the usual rate. The calls go on; their bodies are no longer recorded." },
           { id: "age", q: "In minutes, how old was its newest row when the board was read?", hint: "The board was read at 16:00 UTC.", answer: ["85"], why: "16:00 minus 14:35 is 85 minutes." },
           { id: "quiet", q: "Which table is fresh but far below its usual volume?", hint: "Its newest row is seconds old.", answer: ["ApiManagementGatewayLlmLog"], why: "41 rows against a usual 880. Something narrowed what the gateway sends, or most apps stopped using it. Freshness alone would call it healthy." },
         ],
