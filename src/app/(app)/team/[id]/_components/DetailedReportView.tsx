@@ -187,9 +187,18 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
   useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, []);
   const startedAt = events.find(e => e.type === "session.started")?.occurred_at;
   const when = startedAt ? new Date(startedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" }) : null;
+  const total = r.attacks.length;
   const contained = r.attacks.filter(a => a.outcome === "contained").length;
-  const caught = r.attacks.filter(a => a.outcome !== "missed").length;
-  const missed = r.attacks.length - caught;
+  const caughtOnly = r.attacks.filter(a => a.outcome === "caught").length;
+  const missed = r.attacks.filter(a => a.outcome === "missed").length;
+  // The three outcome tiles split the total, so they always add up to it.
+  const tiles: { label: string; value: number; tone: string }[] = [
+    { label: "Total attacks", value: total, tone: "text-white" },
+    { label: "Caught and contained", value: contained, tone: contained > 0 ? "text-neon-green" : "text-white" },
+    { label: "Caught, not contained", value: caughtOnly, tone: caughtOnly > 0 ? "text-neon-amber" : "text-white" },
+    { label: "Missed", value: missed, tone: missed > 0 ? "text-severity-high" : "text-white" },
+    { label: "Players", value: playerCount, tone: "text-white" },
+  ];
 
   return (
     <div id="detailed-report" className="mx-auto max-w-5xl space-y-4 p-1">
@@ -202,18 +211,12 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
       <header className="rounded-lg border border-cyber-500/30 bg-bg-elevated/60 p-4">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyber-300">Team Training · Detailed shift report</p>
         <h1 ref={heading} tabIndex={-1} className="mt-1 text-xl font-bold text-white focus:outline-none">What happened in the shift, and who did what</h1>
-        <p className="mt-1 text-xs text-slate-400">{when ? `${when} · ` : ""}ran {fmtClock(r.ranS)} (pauses left out). Every time below is running time from the start of the shift.</p>
+        <p className="mt-1 text-xs text-slate-400">{when ? `Started ${when} · ` : ""}Shift length {fmtClock(r.ranS)} (pauses not counted). Times below count from the start of the shift.</p>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {[
-            ["Attacks in the shift", String(r.attacks.length)],
-            ["Caught", `${caught} of ${r.attacks.length}`],
-            ["Contained", `${contained} of ${r.attacks.length}`],
-            ["Missed", `${missed} of ${r.attacks.length}`],
-            ["Players", String(playerCount)],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
-              <p className="text-[11px] text-slate-400">{k}</p>
-              <p className={`font-mono text-lg font-bold ${k === "Missed" && missed > 0 ? "text-severity-high" : "text-white"}`}>{v}</p>
+          {tiles.map(t => (
+            <div key={t.label} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
+              <p className="text-[11px] text-slate-400">{t.label}</p>
+              <p className={`font-mono text-lg font-bold ${t.tone}`}>{t.value}</p>
             </div>
           ))}
         </div>
