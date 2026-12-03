@@ -848,6 +848,18 @@ const OPENTAB: HallConfig = {
   ],
 };
 
+const HIDDENLINE: CampusConfig = {
+  seed: 116,
+  hub: { title: "Fenmoor Retail", sub: "ATTEMPT, SUCCESS OR FALSE ALARM" },
+  buildings: [
+    { icon: "filter", sign: ["Check", "Call"], color: "#86efac", x: -18, z: -4, rot: 0.3 },
+    { icon: "users", sign: ["Attempt", "Alarm"], color: "#c4b5fd", x: -9, z: 5, rot: 0.15 },
+    { icon: "target", sign: ["Five", "Places"], color: "#86efac", x: 0, z: -6, rot: 0 },
+    { icon: "mail", sign: ["The", "Draft"], color: "#c4b5fd", x: 9, z: 4, rot: -0.15 },
+    { icon: "siren", sign: ["Hidden", "Line"], color: "#fb923c", x: 18, z: -2, rot: -0.3 },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1541,6 +1553,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityHiddenLine(props: WorldProps) { return <CampusWorld cfg={HIDDENLINE} props={props} />; }
 export function FacilityOpenTab(props: WorldProps) { return <HallWorld cfg={OPENTAB} props={props} />; }
 export function FacilityLateHours(props: WorldProps) { return <CampusWorld cfg={LATEHOURS} props={props} />; }
 export function FacilityOffTheBooks(props: WorldProps) { return <HallWorld cfg={OFFTHEBOOKS} props={props} />; }
