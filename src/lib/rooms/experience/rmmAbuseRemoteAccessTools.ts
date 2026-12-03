@@ -128,11 +128,11 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
       },
       {
         kind: "inspect",
-        title: "One Technique, Three Flavours",
+        title: "One Technique, Three Flavors",
         prompt: "Sofie opens the ATT&CK card for the ticket. Tap each line to see where this activity sits and what it doesn't mean.",
         artifact: "MITRE ATT&CK v19 · technique card",
         items: [
-          { id: "t", text: "T1219: Remote Access Tools", tag: "Technique", tone: "info", note: "Older ATT&CK versions and many write-ups call it Remote Access Software. Same ID, same behaviour." },
+          { id: "t", text: "T1219: Remote Access Tools", tag: "Technique", tone: "info", note: "Older ATT&CK versions and many write-ups call it Remote Access Software. Same ID, same behavior." },
           { id: "tac", text: "Tactic: Command and Control (TA0011)", tag: "Tactic", tone: "warn", note: "It sits here because a connected tool lets someone outside watch the screen and type in real time, and nothing in the traffic marks that as hostile." },
           { id: "not", text: "Not filed under Persistence, Discovery or Initial Access", tag: "Mix-up", tone: "info", note: "A client may survive a reboot, operators run discovery through it, and it can follow any entry route. Those are other techniques. The live channel is what earns T1219 its place." },
           { id: "s1", text: "T1219.001: IDE Tunneling", tag: "Sub-technique", tone: "info", note: "A development tool's own tunnel feature, abused. IDE means Integrated Development Environment." },
@@ -205,7 +205,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
       {
         kind: "inspect",
         title: "The Advisory's Toolbox",
-        prompt: "This isn't one crew's favourite tool. Sofie keeps this advisory on file for the partners. Tap each line.",
+        prompt: "This isn't one crew's favorite tool. Sofie keeps this advisory on file for the partners. Tap each line.",
         artifact: "CISA advisory AA23-320A · Scattered Spider",
         items: [
           { id: "a1", text: "AnyDesk, TeamViewer, Splashtop, Fleetdeck.io, Level.io, Pulseway, Tactical.RMM, ScreenConnect, Tailscale, Teleport.sh, Ngrok", tag: "Tools named", tone: "warn", note: "Eleven legitimate products in one federal advisory, all abused by one group for the same purpose." },
@@ -227,7 +227,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
           { id: "s3", text: "Quick Assist: the victim grants the caller remote control", tag: "T1219", tone: "warn", note: "A feature built into Windows, not third-party software. There's no download step, so a rule watching for new installs sees nothing." },
           { id: "s4", text: "Tools delivered, domain enumerated, lateral movement", tag: "Hands on keyboard", tone: "warn", note: "The session stops being support the moment it starts mapping the network." },
           { id: "s5", text: "Black Basta ransomware pushed with PsExec", tag: "Impact", tone: "warn", note: "PsExec is a genuine Sysinternals utility for running programs on other Windows hosts. Another legitimate tool, used for the last step." },
-          { id: "s6", text: "Microsoft's advice: block or uninstall Quick Assist if you don't use it", tag: "Defence", tone: "trust", note: "Plus privileged access management, to limit what a compromised session can reach." },
+          { id: "s6", text: "Microsoft's advice: block or uninstall Quick Assist if you don't use it", tag: "Defense", tone: "trust", note: "Plus privileged access management, to limit what a compromised session can reach." },
         ],
       },
       {
@@ -341,7 +341,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
           ["ba-mk-lt02", "Quillbridge agent", "Program Files, service", "At imaging", "brookmere.quillbridge.example, vault-71.farlight.example"],
         ],
         questions: [
-          { id: "s1", q: "Sign 1, tool identity mismatch: a remote tool that simply isn't the licensed one, and no licensed one in sight. Which host?", hint: "Look for a host with no Quillbridge at all.", answer: ["ba-hr-lt03"], why: "Farlight isn't on the licence, and even a tidy service under Program Files doesn't change that." },
+          { id: "s1", q: "Sign 1, tool identity mismatch: a remote tool that simply isn't the licensed one, and no licensed one in sight. Which host?", hint: "Look for a host with no Quillbridge at all.", answer: ["ba-hr-lt03"], why: "Farlight isn't on the license, and even a tidy service under Program Files doesn't change that." },
           { id: "s2", q: "Sign 2, duplicate coverage: the sanctioned agent with a second, unrecognized remote tool beside it. Which host?", hint: "Two different products in one cell.", answer: ["ba-rec-pc02"], why: "Something outside the normal deployment process added the second tool. IT doesn't deploy two." },
           { id: "s3", q: "Sign 3, install and run location: a copy in a user folder, running as the user. Which host?", hint: "Read Path and run mode.", answer: ["ba-aud-lt04"], why: "That's the sign, and it's a reason to look, not a verdict. A user folder alone proves nothing, and this host turns up again in the hunt." },
           { id: "s4", q: "Sign 4, timing: a tool that appeared outside any change window. Which host?", hint: "Read First run.", answer: ["ba-cl-lt09"], why: "An agent installed at 02:40 on a Saturday with no change behind it. Often the time to check is the minutes after a call, a click or a paste." },
@@ -383,7 +383,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
         prompt: "The partners asked Sofie why they can't just ban remote tools. Match each control or data source to what it really gives you.",
         pairs: [
           { id: "m1", left: "EDR", right: "What ran, from where, and as whom", why: "Process and service creation: the endpoint's view." },
-          { id: "m2", left: "Proxy, firewall and DNS logs", right: "Where it dialled, checked against the allowlist", why: "The outbound view. A hit on a relay isn't an alert until it's compared with what you allow." },
+          { id: "m2", left: "Proxy, firewall and DNS logs", right: "Where it dialed, checked against the allowlist", why: "The outbound view. A hit on a relay isn't an alert until it's compared with what you allow." },
           { id: "m3", left: "ITSM (IT Service Management) ticketing", right: "Provenance: which technician, which session, what time", why: "The only source that says somebody at the company asked for this." },
           { id: "m4", left: "Blocking the whole category", right: "Stops the help desk too, so it can't stay switched on", why: "Remote tools are what IT relies on every day. A category block breaks real support." },
           { id: "m5", left: "Alerting on every vendor relay hit", right: "A queue full of your own support sessions", why: "Identical alerts for honest and hostile sessions teach a SOC to stop reading them." },
@@ -483,7 +483,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
             ],
           },
           {
-            id: "join", ask: "Line 5: the process table can't say where each one dialled. Bring in the table that can.",
+            id: "join", ask: "Line 5: the process table can't say where each one dialed. Bring in the table that can.",
             choices: [
               { id: "a", text: "| join kind=inner DeviceNetworkEvents on $left.ProcessId == $right.InitiatingProcessId", why: "Five rows, with connections pinned on the wrong laptops. PID 6044 runs on two devices today, and PIDs repeat across a fleet.", apply: { op: "join", table: "DeviceNetworkEvents", left: "ProcessId", right: "InitiatingProcessId" } },
               { id: "b", text: "| join kind=inner DeviceNetworkEvents on DeviceName", why: "Six rows: every connection on those devices, whichever process made it. Match the process, not just the machine.", apply: { op: "join", table: "DeviceNetworkEvents", left: "DeviceName", right: "DeviceName" } },
@@ -577,7 +577,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
               ["10:05", "msedge.exe", "downloads.quillbridge.example", "443", "Rarely"],
               ["10:09", "support_fix.exe", "trial-58ac21.quillbridge.example", "443", "First time"],
             ],
-            answer: 2, why: "A brand-new tenant on a real vendor's relay. Threat intelligence won't flag it, but rare and unseen in your estate is a stronger signal than an established relay.", learned: "Dialled a free-trial tenant, first time seen",
+            answer: 2, why: "A brand-new tenant on a real vendor's relay. Threat intelligence won't flag it, but rare and unseen in your estate is a stronger signal than an established relay.", learned: "Dialed a free-trial tenant, first time seen",
           },
           {
             id: "tree", ask: "What did it do? Click the first row that reaches beyond this laptop.", source: "DeviceProcessEvents · children of support_fix.exe",
@@ -616,7 +616,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
           { key: "src", value: "10.30.4.22", label: "From" },
           { key: "srcuser", value: "brookmere\\j.whitlock", label: "Who", note: "Whose session it left from, not who is at the far end." },
           { key: "dst", value: "198.51.100.44" },
-          { key: "dport", value: "443", label: "Port", note: "How it travelled. Port numbers can back up a product's identity, but they aren't the field that states it." },
+          { key: "dport", value: "443", label: "Port", note: "How it traveled. Port numbers can back up a product's identity, but they aren't the field that states it." },
           { key: "app", value: "farlight-viewer", label: "Product", note: "The field that names the product. Hold this one against the allowlist first." },
           { key: "subcategory_of_app", value: "remote-access", label: "Category", note: "Accurate, and just as true of Quillbridge. A category can't separate licensed from unlicensed." },
           { key: "action", value: "allow", label: "Policy result", note: "The firewall's rule let it pass. That's a statement about the rule, not approval of this session." },
@@ -666,7 +666,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
             fields: [{ k: "Process", v: "support_fix.exe" }, { k: "Signer", v: "Quillbridge Software Ltd (valid)" }, { k: "RemoteUrl", v: "trial-58ac21.quillbridge.example" }, { k: "Operator", v: "Unknown, outside Brookmere's tenant" }],
             context: "Service desk: no technician touched this host today. SD-4490 is an unassigned mail ticket. nltest ran under the session five minutes in.",
             answer: "con",
-            why: "A valid signature, and nothing else in its favour: foreign tenant, no ticket, no technician, and discovery on the host. The session is live, so sever it first.",
+            why: "A valid signature, and nothing else in its favor: foreign tenant, no ticket, no technician, and discovery on the host. The session is live, so sever it first.",
           },
         ],
       },

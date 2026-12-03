@@ -47,7 +47,7 @@ This room focuses on reactive investigation, which is the bread-and-butter of mo
 
 Every reactive investigation should follow a disciplined six-phase lifecycle. Skipping phases leads to missed evidence and incomplete conclusions.
 
-**Phase 1: Trigger.** Something fires an alert, a user reports suspicious behaviour, or another system feeds you an IOC (Indicator of Compromise). This is where the investigation begins. Write down exactly what triggered it and when.
+**Phase 1: Trigger.** Something fires an alert, a user reports suspicious behavior, or another system feeds you an IOC (Indicator of Compromise). This is where the investigation begins. Write down exactly what triggered it and when.
 
 **Phase 2: Scope.** Before diving into raw data, ask: *how big might this be?* Is it one host, one user, or potentially the entire domain? Scope determines how much data you need to collect and how urgently you need to escalate.
 
@@ -81,14 +81,14 @@ When you analyze evidence, constantly ask yourself: *if I were the attacker, why
       id: "inv-method-q1",
       question: "An alert names one server. Its local Security log rolls over about every 6 hours, and only part of it reaches the SIEM. You have scoped the case. What do you do next?",
       options: [
-        "Analyse the alert on its own first, and pull host logs once you know what to look for",
+        "Analyze the alert on its own first, and pull host logs once you know what to look for",
         "Record the case as inconclusive now, since the evidence will roll before you finish",
-        "Pull the server's logs and telemetry now, before rotation overwrites them, then analyse",
+        "Pull the server's logs and telemetry now, before rotation overwrites them, then analyze",
         "Reboot the server to stop any activity, then collect its logs once it is back up",
       ],
       answer: 2,
       explanation:
-        "This is Phase 3 (Collect): pull the evidence before it is overwritten, then move to analysis. “Analyse the alert on its own first” reverses Collect and Analyze, and with a 6-hour rotation the logs you need may be gone by the time you know what to look for. “Record the case as inconclusive now” gives up on evidence you can still save. “Reboot the server” destroys memory evidence and still leaves the log rotation problem.",
+        "This is Phase 3 (Collect): pull the evidence before it is overwritten, then move to analysis. “Analyze the alert on its own first” reverses Collect and Analyze, and with a 6-hour rotation the logs you need may be gone by the time you know what to look for. “Record the case as inconclusive now” gives up on evidence you can still save. “Reboot the server” destroys memory evidence and still leaves the log rotation problem.",
       xp: 30,
     },
 
@@ -150,7 +150,7 @@ Tools that help: Microsoft Sentinel's Investigation Graph (automatically draws e
           "Convert everything to your own local timezone so the sequence reads naturally at handover",
         ],
         answer: 1,
-        explanation: "The reading's rule is: always work in UTC. Mixing local timezones (an Eastern-Time endpoint, a Pacific-Time mail server) puts events in the wrong order, and a timeline whose order is wrong is worse than no timeline. It invents causation that never happened. Leaving each event in its source timezone pushes that conversion onto every future reader, and normalising to the SIEM's or your own timezone just picks a different arbitrary offset that breaks the moment someone in another region opens the case.",
+        explanation: "The reading's rule is: always work in UTC. Mixing local timezones (an Eastern-Time endpoint, a Pacific-Time mail server) puts events in the wrong order, and a timeline whose order is wrong is worse than no timeline. It invents causation that never happened. Leaving each event in its source timezone pushes that conversion onto every future reader, and normalizing to the SIEM's or your own timezone just picks a different arbitrary offset that breaks the moment someone in another region opens the case.",
       },
     },
 
@@ -167,7 +167,7 @@ Tools that help: Microsoft Sentinel's Investigation Graph (automatically draws e
       ],
       answer: 1,
       explanation:
-        "Older IIS-format logs are written in the server's local time without an offset, so these UTC+2 entries must be shifted by two hours before they are ordered. “The EVTX events” is a common trap: EVTX stores TimeCreated in UTC, and only the Event Viewer display converts it to local time. “The Sentinel results” is wrong because Sentinel, like most SIEMs, normalises event times to UTC (still worth confirming, but not the source that needs conversion). “All three equally” ignores that two of the three are already UTC.",
+        "Older IIS-format logs are written in the server's local time without an offset, so these UTC+2 entries must be shifted by two hours before they are ordered. “The EVTX events” is a common trap: EVTX stores TimeCreated in UTC, and only the Event Viewer display converts it to local time. “The Sentinel results” is wrong because Sentinel, like most SIEMs, normalizes event times to UTC (still worth confirming, but not the source that needs conversion). “All three equally” ignores that two of the three are already UTC.",
       xp: 30,
     },
 
@@ -255,7 +255,7 @@ When an alert fires in your SIEM, follow this step-by-step process:
 
 **Step 3: Gather context on each entity.**
 - **Host:** What does this machine normally do? Is it a developer laptop, a file server, a domain controller? Unusual activity on a domain controller is far more serious than the same activity on a user workstation.
-- **User:** Is this a regular user account or a service account? Has this account been involved in prior incidents? What is normal working-hours behaviour for them?
+- **User:** Is this a regular user account or a service account? Has this account been involved in prior incidents? What is normal working-hours behavior for them?
 - **IP address:** Is it internal or external? If external, look it up in threat intelligence (VirusTotal, AbuseIPDB). If internal, which device owns that IP?
 
 **Step 4: Search for related events.** Using the entities from Step 1, run additional queries:
@@ -277,11 +277,11 @@ When an alert fires in your SIEM, follow this step-by-step process:
 - Email forwarding rules recently created (check O365 Audit logs)
 - Compression activity (7zip, WinRAR) on sensitive directories
 
-**Case Management, Keeping the Investigation Organised**
+**Case Management, Keeping the Investigation Organized**
 
 Every investigation lives in a ticket. Common platforms:
 - **TheHive**: open-source case management built for SOC teams, integrates with MISP threat intelligence
-- **ServiceNow** (Security Operations module): enterprise-grade, used in large organisations
+- **ServiceNow** (Security Operations module): enterprise-grade, used in large organizations
 - **Jira**: adapted by many teams, flexible but not security-specific
 
 A good case ticket contains:
@@ -326,7 +326,7 @@ const threatHuntingFundamentals = {
       type: "reading" as const,
       id: "threat-hunt-r1",
       heading: "What is Threat Hunting, and Why Does It Matter?",
-      content: `Imagine a burglar who enters a museum through a unlocked staff entrance at 2am. The alarm system did not trigger because the door was marked as "authorised staff access." The cameras recorded the intruder, but nobody was watching the live feed. The burglar wanders the museum for three nights, learning where the valuables are, before finally stealing them on the fourth night. That is when the alarm finally fires.
+      content: `Imagine a burglar who enters a museum through a unlocked staff entrance at 2am. The alarm system did not trigger because the door was marked as "authorized staff access." The cameras recorded the intruder, but nobody was watching the live feed. The burglar wanders the museum for three nights, learning where the valuables are, before finally stealing them on the fourth night. That is when the alarm finally fires.
 
 **Threat hunting is the act of watching the camera feeds before the alarm fires.**
 
@@ -334,27 +334,27 @@ A decade ago, industry reports put average attacker dwell time (the gap between 
 
 **Reactive vs. Proactive**
 
-Your SIEM fires alerts reactively, something happened, a rule matched, you investigate. Threat hunting is proactive, you form a hypothesis about attacker behaviour and go searching for evidence of it, whether or not any alert has fired. If you find something, you have caught an attacker who would otherwise have gone undetected. If you find nothing, you have either ruled out a threat or discovered that your data coverage has a gap.
+Your SIEM fires alerts reactively, something happened, a rule matched, you investigate. Threat hunting is proactive, you form a hypothesis about attacker behavior and go searching for evidence of it, whether or not any alert has fired. If you find something, you have caught an attacker who would otherwise have gone undetected. If you find nothing, you have either ruled out a threat or discovered that your data coverage has a gap.
 
-According to SANS 2024 research, **51% of organisations now run active threat hunting programs**, up from far fewer a decade ago. The discipline has become a core function of mature SOC teams.
+According to SANS 2024 research, **51% of organizations now run active threat hunting programs**, up from far fewer a decade ago. The discipline has become a core function of mature SOC teams.
 
 **The Threat Hunting Maturity Model**
 
-The Hunting Maturity Model (HMM), created by David Bianco at Sqrrl, defines **five** levels, HMM0 to HMM4. Each level is about *how much hunting the organisation can do on its own*:
+The Hunting Maturity Model (HMM), created by David Bianco at Sqrrl, defines **five** levels, HMM0 to HMM4. Each level is about *how much hunting the organization can do on its own*:
 
-**HMM0: Initial.** The organisation relies on automated alerting (IDS, SIEM, antivirus) and collects little routine data. It is not really capable of hunting: if an attacker evades the alerts, they are invisible.
+**HMM0: Initial.** The organization relies on automated alerting (IDS, SIEM, antivirus) and collects little routine data. It is not really capable of hunting: if an attacker evades the alerts, they are invisible.
 
 **HMM1: Minimal.** Still mainly alert-driven, but analysts also search their data for indicators from threat-intelligence reports (IP addresses, domains, file hashes). This is the first, limited form of hunting.
 
-**HMM2: Procedural.** The team collects a lot of data and runs hunting procedures **created by others** (published playbooks, community hunt queries, vendor guidance) e.g. "search for any process that opens a handle to LSASS memory". Most hunting programmes sit here.
+**HMM2: Procedural.** The team collects a lot of data and runs hunting procedures **created by others** (published playbooks, community hunt queries, vendor guidance) e.g. "search for any process that opens a handle to LSASS memory". Most hunting programs sit here.
 
 **HMM3: Innovative.** The team **creates its own** new hunting procedures and analysis techniques for its environment, rather than only applying published ones.
 
 **HMM4, Leading.** Like HMM3, plus automation: every successful hunt procedure is **turned into automated detection**, so analysts keep spending their time on new hunts.
 
-**Indicators vs. behaviours: the Pyramid of Pain**
+**Indicators vs. behaviors: the Pyramid of Pain**
 
-A separate idea, David Bianco's Pyramid of Pain, explains *what* to hunt for. At the bottom are hash values, IP addresses and domain names, which attackers can change in minutes. At the top are TTPs (tactics, techniques and procedures), which are expensive to change. Instead of searching for a specific file hash, you search for the *technique*: e.g. any process that accesses LSASS memory (MITRE ATT\&CK T1003.001). That approach still works when attackers change their tools, because they cannot easily change their fundamental behaviour. **Moving from indicator-hunting to behaviour (TTP) hunting is the most important leap a SOC team can make.**`,
+A separate idea, David Bianco's Pyramid of Pain, explains *what* to hunt for. At the bottom are hash values, IP addresses and domain names, which attackers can change in minutes. At the top are TTPs (tactics, techniques and procedures), which are expensive to change. Instead of searching for a specific file hash, you search for the *technique*: e.g. any process that accesses LSASS memory (MITRE ATT\&CK T1003.001). That approach still works when attackers change their tools, because they cannot easily change their fundamental behavior. **Moving from indicator-hunting to behavior (TTP) hunting is the most important leap a SOC team can make.**`,
       checkpoint: {
         question: "Your team already writes its own hunt procedures. According to the Hunting Maturity Model, what distinguishes the next level (HMM4, Leading) from where you are now?",
         options: [
@@ -364,7 +364,7 @@ A separate idea, David Bianco's Pyramid of Pain, explains *what* to hunt for. At
           "It switches from routine data collection to relying on automated alerts",
         ],
         answer: 2,
-        explanation: "Writing your own procedures is HMM3 (Innovative). HMM4 (Leading) is HMM3 plus automation: each successful hunt is operationalised as automated detection, so analysts can keep hunting for new things. Indicator searches describe HMM1, following others' procedures describes HMM2, and relying on automated alerts describes HMM0.",
+        explanation: "Writing your own procedures is HMM3 (Innovative). HMM4 (Leading) is HMM3 plus automation: each successful hunt is operationalized as automated detection, so analysts can keep hunting for new things. Indicator searches describe HMM1, following others' procedures describes HMM2, and relying on automated alerts describes HMM0.",
       },
     },
 
@@ -373,7 +373,7 @@ A separate idea, David Bianco's Pyramid of Pain, explains *what* to hunt for. At
       type: "reading" as const,
       id: "threat-hunt-r2",
       heading: "How to Build a Hunt Hypothesis",
-      content: `Every hunt starts with a **hypothesis**: a structured, testable statement about a specific threat behaviour you expect to find in your environment. Without a hypothesis, you are browsing data without direction. With one, you are running a focused experiment with a clear pass/fail outcome.
+      content: `Every hunt starts with a **hypothesis**: a structured, testable statement about a specific threat behavior you expect to find in your environment. Without a hypothesis, you are browsing data without direction. With one, you are running a focused experiment with a clear pass/fail outcome.
 
 **The Three Components of a Good Hypothesis**
 
@@ -381,7 +381,7 @@ A strong hunt hypothesis always contains three elements:
 
 1. **Threat actor or technique**: Who (or what class of attacker) are you looking for? A named APT group? A specific MITRE ATT\&CK technique?
 2. **Targeted asset or data source**: Where would the evidence appear? Which log source, which system, which user population?
-3. **Behavioural indicator**: What would you expect to see if this threat were present?
+3. **Behavioral indicator**: What would you expect to see if this threat were present?
 
 **Example hypotheses:**
 
@@ -399,7 +399,7 @@ Notice that each hypothesis is **specific, testable, and falsifiable**. You can 
 - **Your own IR experience**: You investigated an incident last month. What TTPs did the attacker use? Hunt for those same TTPs across your wider estate.
 - **MITRE ATT\&CK**: Browse the technique matrix and ask: "Do we have detection coverage for this? Have we ever hunted for it?"
 - **Red team/purple team findings**: A penetration test showed a technique that your detections missed. Hunt for historical evidence of the same technique.
-- **Anomaly spikes**: Your SIEM shows an unexplained spike in DNS queries at 2am. Hypothesise that it could be DNS beaconing (T1071.004) and investigate.
+- **Anomaly spikes**: Your SIEM shows an unexplained spike in DNS queries at 2am. Hypothesize that it could be DNS beaconing (T1071.004) and investigate.
 
 **The Hunt Cycle**
 
@@ -407,7 +407,7 @@ Notice that each hypothesis is **specific, testable, and falsifiable**. You can 
 2. **Identify** which data source to query (EDR, SIEM, DNS logs, etc.).
 3. **Create** the query (KQL, SPL, EQL: depends on your platform).
 4. **Execute** the query and collect results.
-5. **Analyse** the results. Is the hypothesis confirmed, denied, or inconclusive?
+5. **Analyze** the results. Is the hypothesis confirmed, denied, or inconclusive?
 6. **Document** findings. Even a negative result is valuable. It means you have coverage.
 7. **Convert** confirmed detections into new SIEM rules so the next occurrence is caught automatically.
 
@@ -449,13 +449,13 @@ This last step is crucial: threat hunting improves your detection capability ove
       question: "Last month you blocked the IPs, domains and file hashes from a threat report on an intrusion group. The same report says the group dumps LSASS with rundll32.exe and comsvcs.dll. This month you suspect the group is back, and you have time for one hunt. Which is most likely to find them, and why?",
       options: [
         "A hunt for last month's IPs, domains and hashes, since groups tend to reuse their infrastructure",
-        "A hunt for rundll32.exe loading comsvcs.dll MiniDump, since that behaviour is costly to change",
+        "A hunt for rundll32.exe loading comsvcs.dll MiniDump, since that behavior is costly to change",
         "A hunt for newly registered domains, since fresh infrastructure is the trace a returning group leaves",
         "A hunt for any new loader's hash once a vendor publishes it, since hashes are the most precise match",
       ],
       answer: 1,
       explanation:
-        "This is the Pyramid of Pain in practice: a group can swap what is cheap to change (IPs, domains, hashes) in minutes, while the technique is expensive to change, so a hunt for the comsvcs.dll MiniDump behaviour is the one that still finds them. “A hunt for last month's IPs, domains and hashes…” targets exactly the indicators a blocked group replaces first. “A hunt for newly registered domains…” is a useful lead in general, but it is broad and noisy and finds no specific trace of this group. “A hunt for any new loader's hash once a vendor publishes it…” waits for someone else to catch the sample first and fails again at the next recompile.",
+        "This is the Pyramid of Pain in practice: a group can swap what is cheap to change (IPs, domains, hashes) in minutes, while the technique is expensive to change, so a hunt for the comsvcs.dll MiniDump behavior is the one that still finds them. “A hunt for last month's IPs, domains and hashes…” targets exactly the indicators a blocked group replaces first. “A hunt for newly registered domains…” is a useful lead in general, but it is broad and noisy and finds no specific trace of this group. “A hunt for any new loader's hash once a vendor publishes it…” waits for someone else to catch the sample first and fails again at the next recompile.",
       xp: 30,
     },
 
@@ -523,7 +523,7 @@ The key insight: the platform does not matter as much as the hypothesis and the 
       ],
       answer: 2,
       explanation:
-        "Stacking puts the rare end of the distribution first. Word starting PowerShell is the classic macro-execution chain, and three hosts in one week stands out against a fleet of 2,000. Some enterprise add-ins do launch scripts, which is why you baseline and check those three hosts rather than alert blindly. “explorer.exe → powershell.exe on 1,412 hosts…” is users and admins opening PowerShell themselves, which is baseline at that volume. “svchost.exe → powershell.exe on 1,980 hosts…” is a fleet-wide scheduled job. “outlook.exe → msedge.exe on 1,655 hosts…” is people clicking links in mail, which is normal behaviour.",
+        "Stacking puts the rare end of the distribution first. Word starting PowerShell is the classic macro-execution chain, and three hosts in one week stands out against a fleet of 2,000. Some enterprise add-ins do launch scripts, which is why you baseline and check those three hosts rather than alert blindly. “explorer.exe → powershell.exe on 1,412 hosts…” is users and admins opening PowerShell themselves, which is baseline at that volume. “svchost.exe → powershell.exe on 1,980 hosts…” is a fleet-wide scheduled job. “outlook.exe → msedge.exe on 1,655 hosts…” is people clicking links in mail, which is normal behavior.",
       xp: 30,
     },
 
@@ -660,7 +660,7 @@ const digitalForensicsBasics = {
 
 **What is Digital Forensics?**
 
-Digital forensics is the process of collecting, preserving, analysing, and presenting digital evidence from computers, mobile devices, networks, and cloud systems. In a law enforcement context, the goal is to produce evidence that holds up in court. In a corporate SOC context, the goal is usually to understand what happened so you can contain the threat, remediate the damage, and prevent recurrence.
+Digital forensics is the process of collecting, preserving, analyzing, and presenting digital evidence from computers, mobile devices, networks, and cloud systems. In a law enforcement context, the goal is to produce evidence that holds up in court. In a corporate SOC context, the goal is usually to understand what happened so you can contain the threat, remediate the damage, and prevent recurrence.
 
 SOC analysts perform **incident-focused forensics**: fast, pragmatic evidence collection aimed at answering investigation questions. This differs from law enforcement forensics, which requires stricter evidence handling procedures (write blockers, court-admissible chain of custody forms, etc.). However, even in corporate investigations, following forensic best practices protects you from claims that evidence was tampered with.
 
@@ -727,7 +727,7 @@ A chain of custody document records: evidence item (e.g., "RAM dump from HOST-FI
       type: "reading" as const,
       id: "dfir-r2",
       heading: "Memory Forensics: What Lives in RAM",
-      content: `RAM is the most valuable forensic source in many investigations. Here is why: when malware is classified as **fileless**, it never writes itself to the hard disk. It lives entirely in memory, injected into a legitimate process, running its code from RAM, and disappearing completely when the machine is rebooted. The only way to catch fileless malware is to analyse memory *while the machine is still running*.
+      content: `RAM is the most valuable forensic source in many investigations. Here is why: when malware is classified as **fileless**, it never writes itself to the hard disk. It lives entirely in memory, injected into a legitimate process, running its code from RAM, and disappearing completely when the machine is rebooted. The only way to catch fileless malware is to analyze memory *while the machine is still running*.
 
 But even non-fileless malware leaves critical evidence in RAM: the decrypted version of an otherwise-encrypted payload, the command-and-control URLs it connected to, stolen credentials being processed, and the complete list of what the malware was doing.
 
@@ -750,7 +750,7 @@ But even non-fileless malware leaves critical evidence in RAM: the decrypted ver
 
 Always verify the dump with a hash (MD5 or SHA256) immediately after collection. Record the hash in your chain of custody document.
 
-**Analysing Memory with Volatility 3**
+**Analyzing Memory with Volatility 3**
 
 Volatility is the industry-standard open-source memory forensics framework. After installing it, you point it at a memory dump file and run plugins:
 
@@ -805,11 +805,11 @@ How to spot a fake svchost.exe in memory analysis:
       type: "reading" as const,
       id: "dfir-r3",
       heading: "Disk Forensics and Timeline Reconstruction",
-      content: `After memory, the hard disk (or SSD) is the next forensic treasure trove. Unlike memory, disk content survives reboots, which means the attacker may have left artefacts behind that persist until the disk is forensically imaged and analysed.
+      content: `After memory, the hard disk (or SSD) is the next forensic treasure trove. Unlike memory, disk content survives reboots, which means the attacker may have left artifacts behind that persist until the disk is forensically imaged and analyzed.
 
 **Forensic Imaging, Always Work from a Copy**
 
-The cardinal rule of disk forensics: **never analyse the original drive.** Instead, you create a **forensic image**, a bit-for-bit copy of every sector on the disk, including deleted files, slack space, and unallocated areas. You verify the copy matches the original using a hash (SHA256 of both must match). You then work from the copy, leaving the original untouched.
+The cardinal rule of disk forensics: **never analyze the original drive.** Instead, you create a **forensic image**, a bit-for-bit copy of every sector on the disk, including deleted files, slack space, and unallocated areas. You verify the copy matches the original using a hash (SHA256 of both must match). You then work from the copy, leaving the original untouched.
 
 Why? Because forensic analysis tools sometimes modify timestamps when they access files. Working from a copy ensures the original evidence is preserved.
 
@@ -817,11 +817,11 @@ Why? Because forensic analysis tools sometimes modify timestamps when they acces
 
 **Tools for imaging:** FTK Imager (Windows, GUI-based), dd (Linux command-line: powerful but no write protection), Guymager (Linux GUI). Output formats: E01 (EnCase format, supports compression and metadata) or raw (.dd/.img).
 
-**Key Windows Forensic Artefacts**
+**Key Windows Forensic Artifacts**
 
-Once you have an image, these artefacts yield attacker activity:
+Once you have an image, these artifacts yield attacker activity:
 
-**$MFT (Master File Table)**: every file and directory on an NTFS volume has an entry in the $MFT with timestamps (Created, Modified, Accessed, Changed/MFT Entry modified. These four are called MACB timestamps). Even deleted files leave entries until they are overwritten. Analysing $MFT timestamps helps you determine when files were created, modified, or deleted.
+**$MFT (Master File Table)**: every file and directory on an NTFS volume has an entry in the $MFT with timestamps (Created, Modified, Accessed, Changed/MFT Entry modified. These four are called MACB timestamps). Even deleted files leave entries until they are overwritten. Analyzing $MFT timestamps helps you determine when files were created, modified, or deleted.
 
 **Prefetch files** (C:\\Windows\\Prefetch\\*.pf), on Windows workstations, the first time a program runs Windows creates a Prefetch file for it, and updates it on later runs. Even if the attacker deleted their malware, the Prefetch file may still exist, showing you the malware's name, path, how many times it ran, and (on Windows 8 and later) the last 8 times it ran. Two limits: Windows 10 and 11 keep at most 1,024 .pf files and drop the oldest when the folder fills, and Prefetch is turned off by default on Windows Server. So a missing .pf file is not proof that a program never ran.
 
@@ -829,22 +829,22 @@ Once you have an image, these artefacts yield attacker activity:
 
 **ShimCache (AppCompatCache)**: stored in the SYSTEM registry hive, records executables the compatibility engine saw on the system, with their path and the file's last-modified time. On Windows 10 and later it proves the file EXISTED at that path, not that it ran, and its entries are only written to the registry at shutdown or reboot.
 
-Treat ShimCache and Amcache as evidence of presence, then corroborate execution with a true execution artefact: Prefetch, process-creation events (Security 4688 or Sysmon Event ID 1), BAM (Background Activity Moderator) entries, or UserAssist for programs a user launched from the GUI.
+Treat ShimCache and Amcache as evidence of presence, then corroborate execution with a true execution artifact: Prefetch, process-creation events (Security 4688 or Sysmon Event ID 1), BAM (Background Activity Moderator) entries, or UserAssist for programs a user launched from the GUI.
 
 **LNK files (shortcuts)**: every time you open a file, Windows creates a shortcut (.lnk) in the Recent Items folder. LNK files contain the path, timestamps, and file size of the target, which can reveal files the attacker opened even if those files were deleted.
 
 **$RECYCLE.BIN**: even deleted files go to the Recycle Bin first. Forensic recovery of Recycle Bin entries can reveal what an attacker deleted and when.
 
-**Browser artefacts**: history (SQLite database of visited URLs), downloads (list of files downloaded), cookies, and cache. These can confirm which C2 sites were visited, what tools were downloaded, and what information was exfiltrated.
+**Browser artifacts**: history (SQLite database of visited URLs), downloads (list of files downloaded), cookies, and cache. These can confirm which C2 sites were visited, what tools were downloaded, and what information was exfiltrated.
 
 **Timeline Reconstruction with Plaso (log2timeline)**
 
-After collecting all these artefacts, you need to put them in chronological order. **Plaso** (also called log2timeline) is an open-source tool that:
-1. Ingests dozens of artefact types ($MFT, prefetch, event logs, browser history, LNK files, etc.)
-2. Normalises all timestamps to UTC
+After collecting all these artifacts, you need to put them in chronological order. **Plaso** (also called log2timeline) is an open-source tool that:
+1. Ingests dozens of artifact types ($MFT, prefetch, event logs, browser history, LNK files, etc.)
+2. Normalizes all timestamps to UTC
 3. Outputs a single **supertimeline**: a massive chronological CSV/JSON that covers every recorded event across all sources
 
-A supertimeline might contain millions of events, so you filter it to the relevant time window (e.g., 3 days around the incident) and search for specific artefact types. Tools like Autopsy and Timesketch provide graphical interfaces to navigate supertimelines.
+A supertimeline might contain millions of events, so you filter it to the relevant time window (e.g., 3 days around the incident) and search for specific artifact types. Tools like Autopsy and Timesketch provide graphical interfaces to navigate supertimelines.
 
 **The Goal: A Complete Attack Narrative**
 
@@ -855,7 +855,7 @@ By combining memory forensics (what was running), disk forensics (what files exi
     {
       type: "question" as const,
       id: "dfir-q4",
-      question: "On a Windows 10 workstation, an attacker's tool ran several times and then deleted itself. Which artefact can still show its name, path AND its last run times?",
+      question: "On a Windows 10 workstation, an attacker's tool ran several times and then deleted itself. Which artifact can still show its name, path AND its last run times?",
       options: [
         "The $RECYCLE.BIN entry for the deleted tool",
         "Its Prefetch (.pf) file in C:\\Windows\\Prefetch",
@@ -873,7 +873,7 @@ By combining memory forensics (what was running), disk forensics (what files exi
       type: "log_analysis" as const,
       id: "dfir-la1",
       heading: "Memory Forensics: Suspicious svchost.exe Process",
-      context: `You are conducting memory forensics on a suspected compromised host using Volatility 3. You have run the "windows.pslist" plugin on a memory dump captured from HOST-FINANCE-03. The output below shows one of the svchost.exe entries. Analyse the event and answer the questions.`,
+      context: `You are conducting memory forensics on a suspected compromised host using Volatility 3. You have run the "windows.pslist" plugin on a memory dump captured from HOST-FINANCE-03. The output below shows one of the svchost.exe entries. Analyze the event and answer the questions.`,
       event: {
         id: "dfir-la1-evt-001",
         ts: "2025-06-24T14:31:55.000Z",
@@ -965,13 +965,13 @@ By combining memory forensics (what was running), disk forensics (what files exi
       question: "windows.malfind flags a region inside a running process. What is the right conclusion and next step?",
       options: [
         "Malware confirmed: isolate and reimage now, no further analysis needed",
-        "Executable memory with no backing file: a lead to dump and analyse",
+        "Executable memory with no backing file: a lead to dump and analyze",
         "A known virus signature was matched: check which family it belongs to",
         "The region was paged out during capture: re-acquire memory and rerun",
       ],
       answer: 1,
       explanation:
-        "malfind flags memory that is executable but not backed by a file on disk. That pattern fits injected shellcode or reflective DLL loading (T1055), so it is a strong lead, and the next step is to dump the region and analyse it (YARA, disassembler) together with the process's path, parent and command line. “Malware confirmed: isolate and reimage now” skips analysis. Programs that generate code at runtime, such as .NET applications and browsers, can also produce unbacked executable memory, so a hit must be checked. “A known virus signature was matched” is wrong because malfind looks at memory characteristics, not antivirus signatures. “Paged out during capture” describes an acquisition gap, not what a malfind hit means.",
+        "malfind flags memory that is executable but not backed by a file on disk. That pattern fits injected shellcode or reflective DLL loading (T1055), so it is a strong lead, and the next step is to dump the region and analyze it (YARA, disassembler) together with the process's path, parent and command line. “Malware confirmed: isolate and reimage now” skips analysis. Programs that generate code at runtime, such as .NET applications and browsers, can also produce unbacked executable memory, so a hit must be checked. “A known virus signature was matched” is wrong because malfind looks at memory characteristics, not antivirus signatures. “Paged out during capture” describes an acquisition gap, not what a malfind hit means.",
       xp: 30,
     },
   ],
@@ -985,7 +985,7 @@ const emailSecurity = {
   id: "email-security",
   title: "Email Security",
   description:
-    "Phishing is one of the most common ways attackers get in. Learn how email actually works, how to read email headers, how SPF/DKIM/DMARC authentication works, and how to analyse a suspicious email like a SOC analyst.",
+    "Phishing is one of the most common ways attackers get in. Learn how email actually works, how to read email headers, how SPF/DKIM/DMARC authentication works, and how to analyze a suspicious email like a SOC analyst.",
   difficulty: "intermediate" as const,
   category: "Threat Detection",
   estimatedMinutes: 45,
@@ -1055,7 +1055,7 @@ Every email contains **headers**: metadata fields that document the email's orig
 
 **SPF: Sender Policy Framework**
 
-SPF answers the question: **"Is this mail server authorised to send email for this domain?"**
+SPF answers the question: **"Is this mail server authorized to send email for this domain?"**
 
 A domain owner publishes an SPF record as a DNS TXT record that lists all the mail servers (IPs or hostnames) that are allowed to send email on behalf of that domain. When a receiving mail server gets an email whose Return-Path domain is corp.com (Authentication-Results shows this as smtp.mailfrom=corp.com), it checks the SPF record for corp.com and verifies that the sending server's IP is on the list.
 
@@ -1064,15 +1064,15 @@ Example SPF record: \`v=spf1 include:_spf.google.com include:mail.corp.com ip4:2
 Reading this: "Version is SPF1. Trust all IPs in Google's SPF record, trust mail.corp.com, trust IP 203.0.113.42. For everything else, soft-fail (~all)."
 
 **SPF results:**
-- **pass**: the sending server is authorised. Good.
-- **fail (-all)**: the sending server is explicitly not authorised. Reject or mark as spam.
-- **softfail (~all)**: the sending server is probably not authorised. Mark as suspicious but deliver.
-- **neutral (?all)**: the domain makes no assertion about authorisation. Common in misconfigured domains.
-- **none**: no SPF record exists. Cannot verify. Common in small organisations.
+- **pass**: the sending server is authorized. Good.
+- **fail (-all)**: the sending server is explicitly not authorized. Reject or mark as spam.
+- **softfail (~all)**: the sending server is probably not authorized. Mark as suspicious but deliver.
+- **neutral (?all)**: the domain makes no assertion about authorization. Common in misconfigured domains.
+- **none**: no SPF record exists. Cannot verify. Common in small organizations.
 - **temperror**: a temporary (usually DNS) error stopped the check from completing; a later retry may succeed. Treat as "unknown, retry", not as pass or fail.
 - **permerror**: a permanent error: the domain's SPF record is malformed or breaks a hard limit (for example, more than the RFC 7208 maximum of 10 DNS-lookup mechanisms). It signals a broken record on the sender's side that a DNS operator must fix.
 
-Those seven values (pass, fail, softfail, neutral, none, temperror, and permerror) are the complete set defined by RFC 7208. You will meet all of them in real Authentication-Results headers, so recognise temperror and permerror rather than assuming every non-pass result means spoofing.
+Those seven values (pass, fail, softfail, neutral, none, temperror, and permerror) are the complete set defined by RFC 7208. You will meet all of them in real Authentication-Results headers, so recognize temperror and permerror rather than assuming every non-pass result means spoofing.
 
 **DKIM: DomainKeys Identified Mail**
 
@@ -1150,13 +1150,13 @@ If corp.com has no DMARC policy, the email still reaches the inbox even with SPF
       question: "An email shows 'From: CEO John Smith <ceo@corp.com>' but the Authentication-Results header shows 'spf=fail smtp.mailfrom=corp.com'. What does this most likely mean?",
       options: [
         "The CEO's real mailbox was taken over, so reset the CEO's password first",
-        "The sending server is not authorised for corp.com, which suggests spoofing",
+        "The sending server is not authorized for corp.com, which suggests spoofing",
         "SPF is advisory only, so a fail can be ignored when the display name matches",
         "The SPF lookup timed out, so the result reflects a DNS problem, not the sender",
       ],
       answer: 1,
       explanation:
-        "spf=fail means the server that sent this message is not listed in corp.com's SPF record, so the message most likely did not come from corp.com's mail system and the From address is spoofed. SPF checks the envelope sender (Return-Path); DMARC alignment ties the result back to the visible From. “The CEO's real mailbox was taken over” is unlikely here, because mail sent from a compromised real mailbox leaves through corp.com's authorised servers and passes SPF. “SPF is advisory only” is wrong: a display name is the easiest thing to fake. “The SPF lookup timed out” describes temperror, a different result from fail.",
+        "spf=fail means the server that sent this message is not listed in corp.com's SPF record, so the message most likely did not come from corp.com's mail system and the From address is spoofed. SPF checks the envelope sender (Return-Path); DMARC alignment ties the result back to the visible From. “The CEO's real mailbox was taken over” is unlikely here, because mail sent from a compromised real mailbox leaves through corp.com's authorized servers and passes SPF. “SPF is advisory only” is wrong: a display name is the easiest thing to fake. “The SPF lookup timed out” describes temperror, a different result from fail.",
       xp: 25,
     },
 
@@ -1212,20 +1212,20 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
 
 **Step 1: Collect the raw email.** Get the full email including raw headers (.eml or .msg format). Do not just look at what the mail client shows: the headers contain critical evidence invisible in the email client.
 
-**Step 2: Analyse headers.** Use MXToolbox or Google Messageheader to parse the headers. Note:
+**Step 2: Analyze headers.** Use MXToolbox or Google Messageheader to parse the headers. Note:
 - Authentication-Results (SPF/DKIM/DMARC pass or fail)
 - X-Originating-IP (where did it actually come from?)
 - Discrepancies between From, Reply-To, and Return-Path
 
 **Step 3: Check sender reputation.** If the sending IP is external, look it up in threat intelligence: VirusTotal (virustotal.com), AbuseIPDB (abuseipdb.com), MXToolbox Blacklists. Is the IP known-malicious? Is the domain newly registered? Does the domain look like a typosquat?
 
-**Step 4: Analyse URLs safely.** Never click links directly. Instead:
+**Step 4: Analyze URLs safely.** Never click links directly. Instead:
 - Hover to reveal the real URL (not the display text)
 - Use URLscan.io to safely visit the URL in an isolated browser and see a screenshot
 - Use VirusTotal to check the URL against security vendors
 - Check the domain's registration date (WHOIS), phishing domains are often \<30 days old
 
-**Step 5: Analyse attachments safely.** Never open attachments on your workstation. Instead:
+**Step 5: Analyze attachments safely.** Never open attachments on your workstation. Instead:
 - Check the file hash (SHA256) in VirusTotal
 - Submit to an online sandbox (Any.run, Joe Sandbox, Hybrid Analysis) to see what it does when executed in an isolated environment
 - Extract URLs from within the attachment using tools like PDF-parser or olevba (for Office files)
@@ -1260,7 +1260,7 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
       type: "log_analysis" as const,
       id: "email-sec-la1",
       heading: "Phishing Email Analysis: Failed Authentication and Suspicious Headers",
-      context: `A finance department employee has forwarded a wire transfer request to the SOC because it felt unusual. The company's own domain is corp.com. Your email gateway captured the following metadata when the email arrived. Analyse the header fields and answer the questions.`,
+      context: `A finance department employee has forwarded a wire transfer request to the SOC because it felt unusual. The company's own domain is corp.com. Your email gateway captured the following metadata when the email arrived. Analyze the header fields and answer the questions.`,
       event: {
         id: "email-sec-la1-evt-001",
         ts: "2025-06-24T11:07:33.000Z",

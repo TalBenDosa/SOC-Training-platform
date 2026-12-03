@@ -36,7 +36,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
   theme: "mapmaker",
   handler: { name: "Bahar Nkemelu", role: "Detection Analyst, Selkirk Timber Cooperative" },
   briefing: [
-    "Selkirk Timber Cooperative. 62 landowner members, one sawmill, one log yard, and a 20-year harvest licence bid due on Monday.",
+    "Selkirk Timber Cooperative. 62 landowner members, one sawmill, one log yard, and a 20-year harvest license bid due on Monday.",
     "At 09:12 on Thursday a log scaler's account typed whoami on a yard PC. Nothing fired, because nothing should fire on one whoami.",
     "Bahar Nkemelu thinks somebody is drawing a map of the co-op, one harmless question at a time.",
     "Learn what each question asks, stack the questions by session, set the line between an admin and an intruder, and finish before looking becomes taking.",
@@ -116,7 +116,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         ],
         items: [
           { id: "i1", text: "A renamed binary prints every machine on the subnet that answered", bucket: "disc", why: "The tool is unknown and the question isn't: what can I reach from here? The goal places it, and the exact technique can be looked up after." },
-          { id: "i2", text: "A small .exe nobody recognises lists the current account's groups", bucket: "disc", why: "It changes nothing and takes nothing. It only asks where this account stands." },
+          { id: "i2", text: "A small .exe nobody recognizes lists the current account's groups", bucket: "disc", why: "It changes nothing and takes nothing. It only asks where this account stands." },
           { id: "i3", text: "A script reads the cloud account's list of virtual machines", bucket: "disc", why: "The same question, asked through an API. Discovery isn't tied to Windows." },
           { id: "i4", text: "reg save HKLM\\SAM sam.hiv", bucket: "cred", why: "This copies the local account database so its password hashes can be cracked offline. The goal is someone's secret." },
           { id: "i5", text: "A process opens the memory of lsass.exe", bucket: "cred", why: "LSASS holds credential material in memory. Nobody reads it out of curiosity about the network." },
@@ -128,7 +128,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         primer: {
           title: "Tactic and technique",
           points: [
-            "**ATT&CK** (Adversarial Tactics, Techniques, and Common Knowledge) is MITRE's public catalogue of how real attackers operate, built from observed intrusions.",
+            "**ATT&CK** (Adversarial Tactics, Techniques, and Common Knowledge) is MITRE's public catalog of how real attackers operate, built from observed intrusions.",
             "A **tactic** is the goal: why the attacker is doing this now. Tactic IDs start with TA.",
             "A **technique** is the method: how they reach that goal. Technique IDs start with T, and a sub-technique adds a dot, as in T1087.002.",
             "**Discovery** is tactic **TA0007**: the adversary is trying to figure out your environment. Credential Access is TA0006, Persistence TA0003, Collection TA0009.",
@@ -503,7 +503,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
           { id: "i4", text: "az storage account list", reactor: "t1580", why: "The storage resources in a subscription." },
           { id: "i5", text: "roadrecon gather", reactor: "t1526", why: "ROADTools collects Azure AD applications and service principals: identity configuration, not machines." },
           { id: "i6", text: "Get-MgApplication -All", reactor: "t1526", why: "Applications registered in the tenant, read through Microsoft Graph." },
-          { id: "i7", text: "az account management-group list", reactor: "t1526", why: "Management groups are how a tenant is organised, so they're part of the service map." },
+          { id: "i7", text: "az account management-group list", reactor: "t1526", why: "Management groups are how a tenant is organized, so they're part of the service map." },
           { id: "i8", text: "ListObjectVersions", reactor: "t1619", why: "Every version of every object in a bucket. You only ask that about a bucket you already found." },
           { id: "i9", text: "aws s3 ls s3://slk-lidar-2026/ --recursive", reactor: "t1619", why: "Behind this command the CLI runs ListObjectsV2. The bucket is known and the question is what's in it." },
           { id: "i10", text: "gcloud storage ls gs://slk-survey-raw/", reactor: "t1619", why: "It returns names, not contents. Reads show up separately in the audit log as storage.objects.get, so after any listing the question is whether reads followed." },
@@ -535,8 +535,8 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         items: [
           { id: "i1", text: "ThreatPurpose:ResourceType/ThreatFamily", tag: "How the name is built", tone: "info", note: "First the purpose of the activity, then the kind of resource affected, then what was seen. Read it left to right." },
           { id: "i2", text: "Recon:IAMUser/MaliciousIPCaller", tag: "Account-level reconnaissance", tone: "warn", note: "An identity's API credentials were used for reconnaissance from an address on a threat list." },
-          { id: "i3", text: "Discovery:IAMUser/AnomalousBehavior", tag: "Behaviour model", tone: "warn", note: "No threat list needed. Enumeration-style API use didn't fit what this identity normally does." },
-          { id: "i4", text: "Discovery:S3/AnomalousBehavior", tag: "Behaviour model on storage", tone: "warn", note: "No threat list needed. An identity called S3 APIs used to discover resources in a way that didn't fit its normal activity." },
+          { id: "i3", text: "Discovery:IAMUser/AnomalousBehavior", tag: "Behavior model", tone: "warn", note: "No threat list needed. Enumeration-style API use didn't fit what this identity normally does." },
+          { id: "i4", text: "Discovery:S3/AnomalousBehavior", tag: "Behavior model on storage", tone: "warn", note: "No threat list needed. An identity called S3 APIs used to discover resources in a way that didn't fit its normal activity." },
         ],
       },
     ],
@@ -865,7 +865,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         ],
         items: [
           { id: "i1", text: "svc-inventory, on SLK-INV-01 only, 06:00 to 06:20 daily, owner Asset team", bucket: "keep", why: "Account, host, schedule and owner. That same account from any other host still alerts." },
-          { id: "i2", text: "Every account whose name starts svc-", bucket: "back", why: "A naming pattern is not an authorisation, and a stolen service account is a favourite way to blend in." },
+          { id: "i2", text: "Every account whose name starts svc-", bucket: "back", why: "A naming pattern is not an authorization, and a stolen service account is a favorite way to blend in." },
           { id: "i3", text: "The scanner SLK-SCAN-01, Fridays 01:00 to 05:00, change CHG-2204", bucket: "keep", why: "A known appliance, its window, and a record of who agreed to it." },
           { id: "i4", text: "Everything from the server network", bucket: "back", why: "An intruder who reaches one server inherits the exemption for all of them." },
           { id: "i5", text: "ci-deploy-role, from the CI runner's address, through Terraform", bucket: "keep", why: "One role, one source, one client. The role's credentials used from anywhere else still alert." },
@@ -876,10 +876,10 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         primer: {
           title: "When the rule is right and nothing is wrong",
           points: [
-            "A **false positive** is a rule misfiring on something it wasn't meant to catch. A **benign true positive** is a rule correctly seeing real activity that happens to be authorised.",
+            "A **false positive** is a rule misfiring on something it wasn't meant to catch. A **benign true positive** is a rule correctly seeing real activity that happens to be authorized.",
             "Discovery produces benign true positives more than almost any other tactic. Most of what such a rule fires on is the SOC's own tooling doing this work on purpose.",
             "Scanners (Nessus, Qualys, Rapid7) look like T1046. Asset tools (SCCM, Intune) read local groups and logged-on users. Terraform and CloudFormation look like T1580. Backup software looks like T1135. Helpdesk scripts audit accounts.",
-            "An **allowlist** names the specific accounts, hosts and schedules authorised to do this. You alert on everything outside it.",
+            "An **allowlist** names the specific accounts, hosts and schedules authorized to do this. You alert on everything outside it.",
           ],
           example: {
             label: "A worked entry: a database backup job",
@@ -907,7 +907,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
         alerts: [
           { id: "a1", time: "Fri 01:04", severity: "Medium", rule: "Internal port scan across subnets", entity: "SLK-SCAN-01",
             fields: [{ k: "targets", v: "10.40.0.0/16" }, { k: "ports", v: "1-1024" }, { k: "host role", v: "Vulnerability scanner" }, { k: "allowlist", v: "CHG-2204, Fridays 01:00 to 05:00" }, { k: "owner says", v: "Confirmed, this is the weekly scan" }],
-            context: "The scanner really did scan. The rule did exactly what it was built to do.", answer: "btp", why: "Real scanning, correctly detected, and authorised by a named owner. Nothing misfired, so it isn't a false positive: record the change number and close." },
+            context: "The scanner really did scan. The rule did exactly what it was built to do.", answer: "btp", why: "Real scanning, correctly detected, and authorized by a named owner. Nothing misfired, so it isn't a false positive: record the change number and close." },
           { id: "a2", time: "Fri 07:12", severity: "Low", rule: "Discovery command: whoami", entity: "SLK-PLAN-04",
             fields: [{ k: "account", v: "l.ferreira" }, { k: "CommandLine", v: "notepad whoami_notes.txt" }, { k: "NewProcessName", v: "notepad.exe" }],
             context: "The rule matches the string whoami anywhere in the command line.", answer: "fp", why: "No discovery happened: someone opened a text file. The rule misfired on a file name, so this is a real false positive, and the fix is to match on the process." },

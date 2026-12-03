@@ -168,7 +168,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
       {
         id: "t1-attacks",
         title: "Identities and how attackers get in",
-        goal: "Recognise the common ways in (phishing, fake installers, web flaws, stolen logons) and the malware that follows.",
+        goal: "Recognize the common ways in (phishing, fake installers, web flaws, stolen logons) and the malware that follows.",
         skills: ["Accounts, sessions, MFA and Active Directory", "Malware families and what each wants", "Social engineering and modern initial access", "How web applications break (OWASP Top 10)", "Attack categories and threat actors: APT, DDoS, MITM, zero-day, supply chain"],
         steps: [
           read("topic-lesson-active-directory-and-domain-controllers"),
@@ -308,7 +308,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
       {
         id: "t2-network",
         title: "Network evidence",
-        goal: "Investigate an alert from firewall, DNS, VPN and IDS logs, and recognise SMB and RDP abuse on the wire.",
+        goal: "Investigate an alert from firewall, DNS, VPN and IDS logs, and recognize SMB and RDP abuse on the wire.",
         skills: ["Firewall log analysis", "DNS investigation", "VPN monitoring", "IDS versus IPS", "SMB and RDP in attacks"],
         steps: [
           read("local-lesson-1"),
@@ -554,7 +554,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
         id: "t3-network",
         title: "Deep network analysis",
         goal: "Read TCP, DNS and TLS at the packet level and find tunnels and C2 hidden in normal-looking traffic.",
-        skills: ["TCP/IP internals", "DNS tunnelling and abuse", "TLS and encrypted-traffic analysis", "C2 channels and proxies", "Email header forensics"],
+        skills: ["TCP/IP internals", "DNS tunneling and abuse", "TLS and encrypted-traffic analysis", "C2 channels and proxies", "Email header forensics"],
         steps: [
           room("tcpip-deep-dive"),
           room("dns-deep-dive"),
@@ -615,8 +615,8 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
       {
         id: "t3-cloud",
         title: "Identity and cloud attacks",
-        goal: "Investigate token theft, MFA bypass, cloud privilege escalation and attackers impairing defences inside a tenant.",
-        skills: ["MFA attacks and session theft", "Cloud IAM privilege escalation", "Defence impairment in the cloud", "Containers and Kubernetes", "ESXi and virtualisation"],
+        goal: "Investigate token theft, MFA bypass, cloud privilege escalation and attackers impairing defenses inside a tenant.",
+        skills: ["MFA attacks and session theft", "Cloud IAM privilege escalation", "Defense impairment in the cloud", "Containers and Kubernetes", "ESXi and virtualization"],
         steps: [
           read("topic-lesson-mfa-session-token-attacks"),
           room("mfa-session-token-attacks"),
@@ -782,7 +782,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
     role: "SOC analyst for AI systems and AI threats",
     summary:
       "Everything the platform teaches about AI in one route. How LLM applications and agents work and how they are attacked, then the logs they leave, the detections you build on those logs, and how you investigate and respond when an AI system is misused.",
-    startHere: "You can already triage SIEM alerts and read cloud and identity logs (Level 2), and your organisation uses AI assistants, model APIs or agents.",
+    startHere: "You can already triage SIEM alerts and read cloud and identity logs (Level 2), and your organization uses AI assistants, model APIs or agents.",
     outcomes: [
       "Explain how an LLM application, a RAG pipeline and an agent work, and how each is attacked",
       "Read the audit trails of AI assistants, model APIs, gateways and agents field by field",
@@ -794,7 +794,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
       {
         id: "ai-foundations",
         title: "How AI systems work and how they are attacked",
-        goal: "Explain how LLMs, RAG and agents work and recognise the main attacks on them: prompt injection, agent abuse, jailbreaks, deepfakes and AI-made phishing.",
+        goal: "Explain how LLMs, RAG and agents work and recognize the main attacks on them: prompt injection, agent abuse, jailbreaks, deepfakes and AI-made phishing.",
         skills: ["LLMs, prompts, grounding and tools","Prompt injection and attacks on LLM apps","Agents, output handling and jailbreaks","Deepfakes, AI phishing and shadow AI"],
         steps: [
           read("topic-lesson-working-with-llms-and-prompt-engineering"),

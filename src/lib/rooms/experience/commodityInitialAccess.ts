@@ -22,7 +22,7 @@ export const COMMODITY_INITIAL_ACCESS: RoomExperience = {
     "Brennan & Lowe Architects. 300 staff, big CAD files, and a habit of searching the web for free tools.",
     "In 2022 Office stopped running macros from the internet. Attackers didn't stop; they changed the bait.",
     "Yara Nasser tracks what the bait looks like now: a CAPTCHA that types a command, a clipboard that lies, a sponsored link, a disc image, a tab that mines.",
-    "Walk the bait shop, and learn to recognise each lure before someone takes it.",
+    "Walk the bait shop, and learn to recognize each lure before someone takes it.",
   ],
   mission: "See why macros stopped working, take apart a fake CAPTCHA and find its command in RunMRU, spot a swapped wallet address, pick the real download from poisoned search results, check Mark-of-the-Web, and read a browser miner's Stratum messages.",
   estimate: "~55 min",
@@ -233,7 +233,7 @@ export const COMMODITY_INITIAL_ACCESS: RoomExperience = {
         rows: 5,
         crown: "FILES",
         via: "open file shares",
-        lesson: "A fake installer is only a loader: it fetches whatever comes next and then moves on to its neighbours. That is why the first download is only the start of the scope. Isolating the desk that raised the alert changes little once it has moved: cut ahead of it, where the network narrows.",
+        lesson: "A fake installer is only a loader: it fetches whatever comes next and then moves on to its neighbors. That is why the first download is only the start of the scope. Isolating the desk that raised the alert changes little once it has moved: cut ahead of it, where the network narrows.",
       },
     ],
     // ── Reading 5: ISO and MOTW ──
@@ -302,7 +302,7 @@ export const COMMODITY_INITIAL_ACCESS: RoomExperience = {
       {
         kind: "anatomy",
         title: "Anatomy of a Stratum Message",
-        prompt: "Brennan & Lowe's proxy decrypts traffic to uncategorised sites. This is what a browser miner sent to its relay, one message at a time.",
+        prompt: "Brennan & Lowe's proxy decrypts traffic to uncategorized sites. This is what a browser miner sent to its relay, one message at a time.",
         source: "Proxy · decrypted WebSocket frames · tab on render-tools-free.example",
         fields: [
           { key: "frame 1", value: "{\"id\":1,\"method\":\"mining.subscribe\",\"params\":[\"webminer/2.1\"]}", label: "Hello", note: "Stratum is the JSON-RPC protocol miners use to talk to pools. 'subscribe' opens the session." },
@@ -311,7 +311,7 @@ export const COMMODITY_INITIAL_ACCESS: RoomExperience = {
           { key: "frame 4", value: "{\"id\":4,\"method\":\"mining.submit\",\"params\":[\"7f2a\",\"0000a3f1\",\"e4b0...\"]}", label: "Results", note: "A found share sent back. These repeat every few seconds for as long as the tab is open." },
           { key: "source", value: "WebAssembly module wasm-rx.wasm loaded by a third-party analytics script", label: "Where it ran", note: "No file in Downloads, no new process: just the browser's renderer." },
         ],
-        summary: "Subscribe, authorise with a wallet, take jobs, submit shares: the conversation of a miner, inside an ordinary tab.",
+        summary: "Subscribe, authorize with a wallet, take jobs, submit shares: the conversation of a miner, inside an ordinary tab.",
       },
     ],
   },

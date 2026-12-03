@@ -83,7 +83,7 @@ const introRoom = {
       heading: "What Is Cybersecurity?",
       content: `Imagine you own a house. You lock the front door, install window latches, maybe add a burglar alarm, and put a fence around the garden. All of these measures exist to protect your house, your family, and your valuables from unwanted visitors. Now imagine that same concept, but applied to computers, networks, and data. That, in essence, is **cybersecurity**.
 
-**Cybersecurity** is the practice of protecting computers, servers, mobile devices, networks, and data from theft, damage, and unauthorized access. Just as a physical house has multiple layers of security (lock, alarm, fence, neighbourhood watch), a digital system uses multiple layers of defence to keep attackers out.
+**Cybersecurity** is the practice of protecting computers, servers, mobile devices, networks, and data from theft, damage, and unauthorized access. Just as a physical house has multiple layers of security (lock, alarm, fence, neighborhood watch), a digital system uses multiple layers of defense to keep attackers out.
 
 **Why does this matter?** We live in a world where almost everything runs on computers. Your bank account, your medical records, the power grid in your city, the traffic lights on your street, and even your microwave. All are increasingly connected to digital networks. If an attacker can break into these systems, they can steal money, expose private information, shut down hospitals, or even cause physical harm.
 
@@ -92,14 +92,14 @@ const introRoom = {
 Today, the numbers are staggering:
 - A cyberattack happens every **39 seconds** worldwide.
 - The global cost of cybercrime is expected to reach **$10.5 trillion per year** by 2025.
-- In 2020, the **SolarWinds** breach hid a backdoor inside a software update that about 18,000 organisations installed; the attackers then hand-picked a much smaller set of high-value targets (around 100 companies and 9 US federal agencies, including the Treasury and Department of Homeland Security) for follow-on intrusion.
+- In 2020, the **SolarWinds** breach hid a backdoor inside a software update that about 18,000 organizations installed; the attackers then hand-picked a much smaller set of high-value targets (around 100 companies and 9 US federal agencies, including the Treasury and Department of Homeland Security) for follow-on intrusion.
 - In 2021, the **Colonial Pipeline** ransomware attack caused fuel shortages across the US East Coast and cost the company $4.4 million in ransom.
 
-**The digital attack surface** is everything that can be targeted by an attacker: every computer, every server, every phone, every application, every employee's email inbox. The larger and more complex an organisation's technology environment, the bigger its attack surface.
+**The digital attack surface** is everything that can be targeted by an attacker: every computer, every server, every phone, every application, every employee's email inbox. The larger and more complex an organization's technology environment, the bigger its attack surface.
 
 **What does a cybersecurity professional do?** Just like a security guard patrols a building, a cybersecurity analyst monitors digital systems for signs of intruders. They review logs (records of activity), investigate suspicious events, and respond when an attack is detected. The entry-level role into this world is the **SOC (Security Operations Center) Analyst**: the role you are training for right now.
 
-**Key takeaway:** Cybersecurity is not magic. It is a structured discipline built on understanding how attackers think and how defenders respond. You do not need to be a hacker or a software engineer to start. You need curiosity, attention to detail, and the ability to analyse information. This course will build those skills from the ground up.`,
+**Key takeaway:** Cybersecurity is not magic. It is a structured discipline built on understanding how attackers think and how defenders respond. You do not need to be a hacker or a software engineer to start. You need curiosity, attention to detail, and the ability to analyze information. This course will build those skills from the ground up.`,
       checkpoint: {
         question: "According to the reading, which incident in 1988 is considered the birth of the modern cybersecurity industry?",
         options: [
@@ -123,13 +123,13 @@ Today, the numbers are staggering:
       content: `Every security decision in cybersecurity (from designing a password policy to responding to a breach) is guided by three core principles called the **CIA Triad**. The CIA Triad stands for **Confidentiality**, **Integrity**, and **Availability**. These three properties define what it means for information to be "secure."
 
 **1. Confidentiality, Only the right people can see the data**
-Think about your medical records. You want only your doctor and you to see them, not your employer, not a stranger, not a hacker. Confidentiality means that information is accessible only to those who are authorised to see it. When confidentiality is violated, private data becomes public. Examples of confidentiality attacks: a hacker steals a company's customer database and publishes credit card numbers online; an employee emails a sensitive spreadsheet to the wrong recipient.
+Think about your medical records. You want only your doctor and you to see them, not your employer, not a stranger, not a hacker. Confidentiality means that information is accessible only to those who are authorized to see it. When confidentiality is violated, private data becomes public. Examples of confidentiality attacks: a hacker steals a company's customer database and publishes credit card numbers online; an employee emails a sensitive spreadsheet to the wrong recipient.
 
 **2. Integrity: The data hasn't been tampered with**
 Imagine you send someone a contract that says "pay me $1,000." Now imagine an attacker intercepts that contract and changes it to "$100,000" before the recipient reads it. Integrity means that data has not been modified, corrupted, or falsified, by an attacker or even accidentally. Integrity attacks are particularly dangerous in healthcare (changed medication dosages), finance (altered transaction amounts), and legal documents.
 
 **3. Availability: The system is up and running when you need it**
-If your bank's online system goes down on payday, that is an availability failure. Availability means that systems and data are accessible to authorised users when they need them. **DDoS attacks** (Distributed Denial of Service, covered in the next briefing) are the classic availability attack: flooding a server with so much fake traffic that it cannot respond to real users.
+If your bank's online system goes down on payday, that is an availability failure. Availability means that systems and data are accessible to authorized users when they need them. **DDoS attacks** (Distributed Denial of Service, covered in the next briefing) are the classic availability attack: flooding a server with so much fake traffic that it cannot respond to real users.
 
 **A real-world example combining all three:** A hospital's patient record system must be:
 - **Confidential**: only nurses and doctors can view patient records, not visitors
@@ -190,12 +190,12 @@ Next, the people who attack these systems, and how they do it.`,
       options: [
         "Confidentiality: patient records were exposed to outsiders",
         "Integrity: patient records were altered or corrupted",
-        "Availability: authorised staff could not reach the system",
+        "Availability: authorized staff could not reach the system",
         "Authentication: the system could not verify who was connecting",
       ],
       answer: 2,
       explanation:
-        "Availability means that systems and data must be accessible to authorised users when they need them. Flooding a server with fake traffic (a DDoS attack) makes it unavailable, violating Availability. Confidentiality (data secrecy) and Integrity (data accuracy) are separate principles and were not violated in this scenario.",
+        "Availability means that systems and data must be accessible to authorized users when they need them. Flooding a server with fake traffic (a DDoS attack) makes it unavailable, violating Availability. Confidentiality (data secrecy) and Integrity (data accuracy) are separate principles and were not violated in this scenario.",
       xp: 20,
     },
 
@@ -211,7 +211,7 @@ Next, the people who attack these systems, and how they do it.`,
 **Types of Threat Actors (people who attack)**
 
 - **Script Kiddies**: Beginners who use pre-written hacking tools created by others. They often do not fully understand what they are doing. Low skill, but can still cause damage.
-- **Cybercriminals**: Organised groups motivated by financial gain. They run ransomware operations, steal credit card data, and sell access to breached networks. The **LockBit** group is the most-documented example, and also a good lesson in how fast this landscape moves: law enforcement seized much of its infrastructure in 2024's Operation Cronos. Ransomware brands are disrupted, rebrand, and reappear constantly, so treat any specific group name in a course as an example of the *category*, not as current intelligence.
+- **Cybercriminals**: Organized groups motivated by financial gain. They run ransomware operations, steal credit card data, and sell access to breached networks. The **LockBit** group is the most-documented example, and also a good lesson in how fast this landscape moves: law enforcement seized much of its infrastructure in 2024's Operation Cronos. Ransomware brands are disrupted, rebrand, and reappear constantly, so treat any specific group name in a course as an example of the *category*, not as current intelligence.
 - **Hacktivists**: Attackers motivated by political or social causes. The group **Anonymous** is a famous example. They have attacked government websites to protest policies.
 - **Nation-State Actors**: Government-sponsored hackers conducting espionage, sabotage, or influence operations. **APT29** (also called "Cozy Bear") is linked to Russian intelligence and was behind the SolarWinds attack.
 - **Insider Threats**: Employees (current or former) who intentionally or accidentally cause harm. An angry employee copying customer data before resigning, or a careless employee clicking a phishing link, are both insider threats.
@@ -282,7 +282,7 @@ Next, the people who attack these systems, and how they do it.`,
     {
       type: "log_analysis" as const,
       id: "intro-cyber-la1",
-      heading: "Analysing Your First Security Alert",
+      heading: "Analyzing Your First Security Alert",
       context:
         "You are a Tier-1 SOC Analyst at ACME Corp. Your SIEM (Security Information and Event Management) dashboard just flagged an alert from Microsoft Defender: the antivirus software installed on employee workstations. Review the log event below (Windows event 1117: Defender took an action on a threat) and answer the questions. Focus on the key fields: Threat Name, Path, Process Name, Action Name and Error Description.",
       event: introToCyberEvent,
@@ -342,7 +342,7 @@ Next, the people who attack these systems, and how they do it.`,
       content: `Understanding cybersecurity in the abstract is useful. Understanding it through real events makes it stick. Let's look at two landmark breaches that changed the industry forever.
 
 **Case Study 1: SolarWinds (2020)**
-SolarWinds makes software called **Orion** that thousands of organisations use to monitor their IT networks. In 2020, attackers (later attributed to Russian intelligence, APT29) compromised SolarWinds' own software build process and inserted malicious code into an Orion update. When organisations installed the update (trusting SolarWinds as a legitimate vendor) they unknowingly installed a backdoor. About 18,000 organisations installed the backdoored update; the attackers then chose a much smaller set of high-value victims (around 100 companies and 9 US federal agencies, including the US Treasury, the Department of Homeland Security and major tech companies) for hands-on follow-on intrusion. This attack is called a **supply chain attack**: instead of attacking a target directly, the attacker compromises a trusted supplier.
+SolarWinds makes software called **Orion** that thousands of organizations use to monitor their IT networks. In 2020, attackers (later attributed to Russian intelligence, APT29) compromised SolarWinds' own software build process and inserted malicious code into an Orion update. When organizations installed the update (trusting SolarWinds as a legitimate vendor) they unknowingly installed a backdoor. About 18,000 organizations installed the backdoored update; the attackers then chose a much smaller set of high-value victims (around 100 companies and 9 US federal agencies, including the US Treasury, the Department of Homeland Security and major tech companies) for hands-on follow-on intrusion. This attack is called a **supply chain attack**: instead of attacking a target directly, the attacker compromises a trusted supplier.
 
 **Case Study 2: Colonial Pipeline (2021)**
 Colonial Pipeline operates the largest fuel pipeline in the United States, carrying 45% of the East Coast's fuel supply. In May 2021, a ransomware group called **DarkSide** gained access using a compromised VPN (Virtual Private Network: a secure remote access tool) password. They encrypted critical systems and demanded ransom. The company proactively shut down pipeline operations, causing fuel shortages across the southeastern US. Panic buying led to long queues at petrol stations. Colonial paid $4.4 million in Bitcoin, though US authorities later recovered about $2.3 million of it.
@@ -352,28 +352,28 @@ Colonial Pipeline operates the largest fuel pipeline in the United States, carry
 **The Scale of the Problem**
 - Industry breach-cost studies in recent years (e.g. IBM's Cost of a Data Breach reports) have put the average data breach at roughly **$4.4–4.9 million**.
 - The healthcare industry has consistently had the highest breach costs of any sector.
-- Those same studies find it takes organisations around **200 days** just to *detect* a breach, and roughly another **70 days** to contain it. That is close to nine months of an attacker being inside before it is fully dealt with.
+- Those same studies find it takes organizations around **200 days** just to *detect* a breach, and roughly another **70 days** to contain it. That is close to nine months of an attacker being inside before it is fully dealt with.
 - The global shortage of cybersecurity professionals has been estimated in the millions of unfilled jobs (ISC2 has put it around **3.5–4 million** in recent years).
 
-*Where these numbers come from:* no single report is the last word: a good analyst cross-checks several. The most-cited annual sources are the **IBM Cost of a Data Breach Report** (breach cost and detection/containment times), the **Verizon Data Breach Investigations Report (DBIR)** (how breaches actually happen: the mix of phishing, stolen credentials, and misconfiguration), and **Mandiant M-Trends** (dwell time and attacker behaviour). When you quote a statistic in a report, name the source and the year.
+*Where these numbers come from:* no single report is the last word: a good analyst cross-checks several. The most-cited annual sources are the **IBM Cost of a Data Breach Report** (breach cost and detection/containment times), the **Verizon Data Breach Investigations Report (DBIR)** (how breaches actually happen: the mix of phishing, stolen credentials, and misconfiguration), and **Mandiant M-Trends** (dwell time and attacker behavior). When you quote a statistic in a report, name the source and the year.
 
 **Career Paths in Cybersecurity**
 Cybersecurity is a broad field. Here are the main tracks:
 
 - **SOC Analyst (your starting point)**: Monitor alerts, investigate suspicious events, escalate threats. The most common entry-level role.
-- **Penetration Tester (Ethical Hacker)**: Hired to attack an organisation's own systems to find weaknesses before criminals do.
+- **Penetration Tester (Ethical Hacker)**: Hired to attack an organization's own systems to find weaknesses before criminals do.
 - **Incident Responder**: Called in when a breach is confirmed. They investigate what happened, contain the damage, and help restore operations.
 - **Threat Intelligence Analyst**: Tracks hacker groups, monitors the dark web, and publishes intelligence about upcoming threats.
 - **Security Engineer**: Builds and maintains the security tools and infrastructure (firewalls, SIEM systems, etc.).
-- **GRC Analyst (Governance, Risk, and Compliance)**: Ensures the organisation follows laws, regulations, and internal policies.
-- **Cloud Security Engineer**: Specialises in securing cloud environments (AWS, Azure, GCP).
+- **GRC Analyst (Governance, Risk, and Compliance)**: Ensures the organization follows laws, regulations, and internal policies.
+- **Cloud Security Engineer**: Specializes in securing cloud environments (AWS, Azure, GCP).
 
 The SOC Analyst role is the gateway. It gives you exposure to real attacks, real tools, and real investigation skills. Most other cybersecurity careers draw on experience gained in a SOC. That is why this training platform is built around the SOC Analyst experience.
 
 **What you will learn in this course:**
 - How attackers think and operate (Kill Chain, MITRE ATT&CK)
-- How a SOC is organised and how analysts work
-- How to read and analyse real security logs
+- How a SOC is organized and how analysts work
+- How to read and analyze real security logs
 - How to detect and respond to common attacks
 - Hands-on experience with realistic scenarios
 
@@ -466,7 +466,7 @@ const socStructureRoom = {
   id: "soc-structure",
   title: "SOC Structure & Analyst Roles",
   description:
-    "Learn how a Security Operations Center (SOC) is organised, the three-tier analyst model, the tools analysts use every day, and what life looks like in a 24/7 security team.",
+    "Learn how a Security Operations Center (SOC) is organized, the three-tier analyst model, the tools analysts use every day, and what life looks like in a 24/7 security team.",
   difficulty: "beginner" as const,
   category: "SOC Operations",
   estimatedMinutes: 38,
@@ -483,9 +483,9 @@ const socStructureRoom = {
       heading: "What Is a Security Operations Center (SOC)?",
       content: `Imagine a city's **emergency services dispatch center**: the room full of operators who answer 999/911 calls, coordinate police, fire, and ambulance responses, and keep a constant eye on the city's safety. They work in shifts around the clock. When something small comes in, a single operator handles it. When something major happens (a multi-car accident, a building fire) multiple teams are called in and operations escalate rapidly.
 
-A **Security Operations Center (SOC)** is exactly that, but for an organisation's digital environment. It is a dedicated facility (often a physical room with large screens showing dashboards) staffed by cybersecurity analysts who monitor the organisation's computer systems, networks, and data 24 hours a day, 7 days a week, 365 days a year.
+A **Security Operations Center (SOC)** is exactly that, but for an organization's digital environment. It is a dedicated facility (often a physical room with large screens showing dashboards) staffed by cybersecurity analysts who monitor the organization's computer systems, networks, and data 24 hours a day, 7 days a week, 365 days a year.
 
-**The SOC's primary mission** is to detect, analyse, and respond to cybersecurity incidents before they cause serious harm. Every email sent, every login attempted, every file moved, every network connection made within the organisation generates a **log** (a digital record). The SOC collects these millions of logs every day and uses specialised software (called a **SIEM** (Security Information and Event Management) pronounced "sim"), to automatically flag suspicious patterns.
+**The SOC's primary mission** is to detect, analyze, and respond to cybersecurity incidents before they cause serious harm. Every email sent, every login attempted, every file moved, every network connection made within the organization generates a **log** (a digital record). The SOC collects these millions of logs every day and uses specialized software (called a **SIEM** (Security Information and Event Management) pronounced "sim"), to automatically flag suspicious patterns.
 
 **What does a SOC actually do?**
 - **Monitor**: Continuously watch dashboards and alerts for suspicious activity
@@ -496,19 +496,19 @@ A **Security Operations Center (SOC)** is exactly that, but for an organisation'
 - **Report**: Document everything: what happened, how it was detected, how it was handled
 
 **Types of SOCs**
-Not every organisation builds their own SOC from scratch. There are several models:
+Not every organization builds their own SOC from scratch. There are several models:
 
-- **In-House SOC**: The organisation employs its own team of security analysts. Expensive, but gives full control. Common in large banks, government agencies, and healthcare systems.
-- **MSSP (Managed Security Service Provider)**: The organisation outsources security monitoring to a specialist company. The MSSP monitors multiple clients simultaneously, making it cost-effective for smaller organisations.
-- **Virtual SOC (vSOC)**: No physical location. Analysts work remotely, connecting to centralised security tools via the internet. Became common during the COVID-19 pandemic.
-- **Hybrid SOC**: A mix: the organisation handles critical monitoring in-house but outsources overflow or specialist tasks to an MSSP.
+- **In-House SOC**: The organization employs its own team of security analysts. Expensive, but gives full control. Common in large banks, government agencies, and healthcare systems.
+- **MSSP (Managed Security Service Provider)**: The organization outsources security monitoring to a specialist company. The MSSP monitors multiple clients simultaneously, making it cost-effective for smaller organizations.
+- **Virtual SOC (vSOC)**: No physical location. Analysts work remotely, connecting to centralized security tools via the internet. Became common during the COVID-19 pandemic.
+- **Hybrid SOC**: A mix: the organization handles critical monitoring in-house but outsources overflow or specialist tasks to an MSSP.
 
 **Key SOC metrics**
 Every SOC is measured on performance. Two critical metrics are:
 - **MTTD (Mean Time to Detect)**: The average time between when an attack begins and when the SOC discovers it. Industry studies in recent years have put the global average at around 200 days. A good SOC aims for hours or days, not months.
 - **MTTR (Mean Time to Respond)**: The average time from detection to containment. Faster is always better, every minute an attacker is inside costs money and damages trust.
 
-**The SOC and the rest of the organisation**
+**The SOC and the rest of the organization**
 The SOC does not operate in isolation. It works closely with:
 - IT teams (who manage and fix systems)
 - Legal and Compliance teams (who deal with regulations and breach notification requirements)
@@ -516,9 +516,9 @@ The SOC does not operate in isolation. It works closely with:
 - Executive Leadership (who need to be briefed during major incidents)
 - Law Enforcement (for serious criminal attacks)
 
-Think of the SOC as the **nervous system** of an organisation's security: constantly receiving signals, processing information, and triggering responses.`,
+Think of the SOC as the **nervous system** of an organization's security: constantly receiving signals, processing information, and triggering responses.`,
       checkpoint: {
-        question: "According to the reading, which type of SOC model has no physical location, with analysts connecting remotely to centralised security tools over the internet?",
+        question: "According to the reading, which type of SOC model has no physical location, with analysts connecting remotely to centralized security tools over the internet?",
         options: [
           "In-House SOC",
           "MSSP (Managed Security Service Provider)",
@@ -526,7 +526,7 @@ Think of the SOC as the **nervous system** of an organisation's security: consta
           "Hybrid SOC",
         ],
         answer: 2,
-        explanation: "A Virtual SOC (vSOC) has no physical location. Analysts work remotely and connect to centralised security tools over the internet, a model that became common during the COVID-19 pandemic.",
+        explanation: "A Virtual SOC (vSOC) has no physical location. Analysts work remotely and connect to centralized security tools over the internet, a model that became common during the COVID-19 pandemic.",
       },
     },
 
@@ -546,7 +546,7 @@ Think of the SOC as the **nervous system** of an organisation's security: consta
       ],
       answer: 2,
       explanation:
-        "IBM's breach-cost reports have put the average around 200 days in recent years, meaning attackers were inside organisations for roughly seven months before being discovered. Other reports measure differently: Mandiant's median dwell time is closer to two weeks. This is a shocking figure that highlights the importance of proactive threat hunting (a T3 function) and tuning SIEM detection rules. A high MTTD means attackers have more time to steal data, move laterally, and cause damage before anyone notices.",
+        "IBM's breach-cost reports have put the average around 200 days in recent years, meaning attackers were inside organizations for roughly seven months before being discovered. Other reports measure differently: Mandiant's median dwell time is closer to two weeks. This is a shocking figure that highlights the importance of proactive threat hunting (a T3 function) and tuning SIEM detection rules. A high MTTD means attackers have more time to steal data, move laterally, and cause damage before anyone notices.",
       xp: 20,
     },
 
@@ -588,9 +588,9 @@ T3 analysts are the most experienced and skilled members of the SOC. They do not
 
 Responsibilities of a T3 Analyst:
 - **Threat hunting**: actively searching through logs and system data for signs of hidden attackers who have evaded detection
-- Analyse novel malware using reverse engineering techniques
+- Analyze novel malware using reverse engineering techniques
 - Build new detection rules in the SIEM to catch future attacks
-- Conduct purple team exercises (simulating attacks to test defences)
+- Conduct purple team exercises (simulating attacks to test defenses)
 - Mentor T1 and T2 analysts
 - Lead response to major, complex incidents
 
@@ -598,7 +598,7 @@ Responsibilities of a T3 Analyst:
 
 - **SOC Manager**: Oversees the entire team. Manages staffing, shift scheduling, escalation procedures, and executive reporting. Accountable for MTTD and MTTR metrics.
 - **Threat Intelligence Analyst**: Monitors the broader threat landscape. Tracks known hacker groups (like APT29, LockBit), subscribes to threat feeds, and publishes internal intelligence reports to help analysts know what to look for.
-- **Incident Response Specialist**: Called in for major breaches. Specialises in forensic investigation, evidence preservation, and legal coordination.
+- **Incident Response Specialist**: Called in for major breaches. Specializes in forensic investigation, evidence preservation, and legal coordination.
 - **Malware Analyst**: Dissects malicious software to understand how it works, what it does, and how to detect and remove it.
 
 **Shift Work and Handoffs**
@@ -668,10 +668,10 @@ This handoff process is critical. Poor handoffs have allowed attackers to operat
       type: "reading" as const,
       id: "soc-struct-r3",
       heading: "The SOC Toolbox: SIEM, EDR, SOAR, and More",
-      content: `A SOC analyst's job is made possible by a powerful suite of specialised tools. Understanding what each tool does, and how they work together, is fundamental to working effectively in a SOC. Think of the tools as different instruments in an orchestra: each plays its own role, but together they create a complete picture.
+      content: `A SOC analyst's job is made possible by a powerful suite of specialized tools. Understanding what each tool does, and how they work together, is fundamental to working effectively in a SOC. Think of the tools as different instruments in an orchestra: each plays its own role, but together they create a complete picture.
 
 **SIEM: Security Information and Event Management**
-The SIEM is the **brain and central hub** of the SOC. It is a software platform that collects log data from every source in the organisation (firewalls, servers, workstations, cloud services, applications) and centralises it in one place. The SIEM then applies correlation rules to automatically detect suspicious patterns and generate alerts.
+The SIEM is the **brain and central hub** of the SOC. It is a software platform that collects log data from every source in the organization (firewalls, servers, workstations, cloud services, applications) and centralizes it in one place. The SIEM then applies correlation rules to automatically detect suspicious patterns and generate alerts.
 
 Popular SIEM products: **Microsoft Sentinel**, **Splunk**, **IBM QRadar**, **Elastic SIEM**, **Exabeam**.
 
@@ -682,7 +682,7 @@ Example: The SIEM notices that user "jsmith" failed to log in 47 times in 2 minu
 
 Popular EDR products: **CrowdStrike Falcon**, **Microsoft Defender for Endpoint (MDE)**, **SentinelOne**, **Carbon Black**.
 
-Where an antivirus (AV) tool looks for known malware signatures (like recognising a criminal by their photo), an EDR watches *behaviour* (like recognising a criminal by the way they act). An EDR can catch attacks that use brand-new malware with no known signature.
+Where an antivirus (AV) tool looks for known malware signatures (like recognizing a criminal by their photo), an EDR watches *behavior* (like recognizing a criminal by the way they act). An EDR can catch attacks that use brand-new malware with no known signature.
 
 **SOAR: Security Orchestration, Automation, and Response**
 A SOAR platform automates repetitive tasks in the SOC. Instead of an analyst manually clicking through 10 steps to check whether an IP address is malicious, a SOAR **playbook** does it automatically in seconds: look up the IP in threat intelligence databases, check if the user has logged in from that IP before, quarantine the device if the IP is confirmed malicious, all without human intervention.
@@ -690,7 +690,7 @@ A SOAR platform automates repetitive tasks in the SOC. Instead of an analyst man
 Popular SOAR products: **Palo Alto XSOAR**, **Splunk SOAR**, **Microsoft Sentinel's automation rules**.
 
 **Firewall and IPS**
-A **firewall** sits at the boundary between parts of a network and decides which connections may pass. An **IPS (Intrusion Prevention System)** looks inside the traffic and tries to stop attacks it recognises. Both also send logs to the SIEM showing who talked to whom.
+A **firewall** sits at the boundary between parts of a network and decides which connections may pass. An **IPS (Intrusion Prevention System)** looks inside the traffic and tries to stop attacks it recognizes. Both also send logs to the SIEM showing who talked to whom.
 
 **TIP: Threat Intelligence Platform**
 A TIP aggregates intelligence from multiple sources about known malicious actors, IP addresses, domains, and malware. When an analyst sees a suspicious IP address, they "look it up" in the TIP to see if it has been linked to known attacks.
@@ -708,7 +708,7 @@ Common ticketing systems: **ServiceNow**, **Jira**, **TheHive** (open-source, po
 1. An attacker sends a phishing email to an employee.
 2. The **email gateway** (e.g., Microsoft Defender for Office 365) scans it and flags the attachment as suspicious. It sends a log to the SIEM.
 3. The employee clicks through anyway. The **EDR** on their laptop detects that the attachment spawned a suspicious process and blocks it, sending an alert to the SIEM.
-4. The **SIEM** correlates the email gateway log and the EDR alert, recognises the pattern as a phishing attack, and creates a high-severity alert.
+4. The **SIEM** correlates the email gateway log and the EDR alert, recognizes the pattern as a phishing attack, and creates a high-severity alert.
 5. The **SOAR** automatically looks up the sender's domain in the **TIP**, confirms it is a known malicious domain, and triggers a playbook: block the domain on the email gateway, quarantine the user's device, and open a **ticket** in ServiceNow.
 6. A T1 analyst reviews the automatically-created ticket and confirms the automated response was appropriate. The incident is escalated to T2 for full investigation.
 
@@ -804,7 +804,7 @@ That entire sequence (from first email to automated response) might happen in un
           ],
           answer: 1,
           explanation:
-            "The Tor (The Onion Router) network is commonly used by attackers to anonymise their traffic and hide their true location. While Tor has legitimate uses (journalists, activists), seeing a Tor exit node as the source of 47 failed login attempts against a bank's domain controller at 3:47 AM is a very strong indicator of a malicious attack, not legitimate employee access. This finding would significantly raise the severity of your triage assessment.\n\nAnd again, watch which system knew what. Windows wrote down an IP address; it has no idea what Tor is and never will. Turning '203.0.113.47' into 'Tor exit node, Amsterdam' is enrichment: the SIEM looking that address up against threat-intelligence and geolocation feeds. Two of the strongest signals in this alert, the count and the Tor attribution, are both things the log did not contain.",
+            "The Tor (The Onion Router) network is commonly used by attackers to anonymize their traffic and hide their true location. While Tor has legitimate uses (journalists, activists), seeing a Tor exit node as the source of 47 failed login attempts against a bank's domain controller at 3:47 AM is a very strong indicator of a malicious attack, not legitimate employee access. This finding would significantly raise the severity of your triage assessment.\n\nAnd again, watch which system knew what. Windows wrote down an IP address; it has no idea what Tor is and never will. Turning '203.0.113.47' into 'Tor exit node, Amsterdam' is enrichment: the SIEM looking that address up against threat-intelligence and geolocation feeds. Two of the strongest signals in this alert, the count and the Tor attribution, are both things the log did not contain.",
           xp: 25,
         },
       ],
@@ -905,9 +905,9 @@ const killChainRoom = {
 
 Cyber attacks work the same way. Attackers (whether they are lone criminals or sophisticated nation-state groups) follow a predictable sequence of steps when conducting an attack. Understanding this sequence gives defenders seven opportunities to detect and stop an attack before it achieves its goal.
 
-**The Cyber Kill Chain** was developed by **Lockheed Martin** (one of the world's largest defence contractors) and published in a 2011 white paper titled "Intelligence-Driven Computer Network Defense." The framework was adapted from military targeting models used in conventional warfare ("kill chain" is a military term for the sequence of actions from identifying a target to destroying it).
+**The Cyber Kill Chain** was developed by **Lockheed Martin** (one of the world's largest defense contractors) and published in a 2011 white paper titled "Intelligence-Driven Computer Network Defense." The framework was adapted from military targeting models used in conventional warfare ("kill chain" is a military term for the sequence of actions from identifying a target to destroying it).
 
-**The core insight:** Every successful cyberattack must complete all stages of the kill chain to achieve its objective. If a defender can **break the chain** at *any* stage, the attack fails. This is fundamentally different from the older mindset of "build a wall and keep attackers out", instead, it assumes attackers will get past some defences and focuses on detecting and disrupting them at every possible stage.
+**The core insight:** Every successful cyberattack must complete all stages of the kill chain to achieve its objective. If a defender can **break the chain** at *any* stage, the attack fails. This is fundamentally different from the older mindset of "build a wall and keep attackers out", instead, it assumes attackers will get past some defenses and focuses on detecting and disrupting them at every possible stage.
 
 **The 7 Stages of the Cyber Kill Chain**
 
@@ -924,13 +924,13 @@ Let's explore each stage with a real-world example: the **SolarWinds attack by A
 **Limitations of the Kill Chain**
 The Kill Chain model is powerful but not perfect. It was designed primarily for perimeter-based, external attacks, and has some well-known limitations:
 - **Insider threats** do not follow the kill chain: an employee with direct access skips most stages
-- **Lateral movement** (an attacker spreading within a network after initial access) is not explicitly modelled
+- **Lateral movement** (an attacker spreading within a network after initial access) is not explicitly modeled
 - **Cloud and SaaS attacks** may look very different from the traditional kill chain
 - The model is **linear**: real attacks often involve multiple kill chains or iterations
 
 Despite these limitations, the Cyber Kill Chain remains one of the most influential frameworks in cybersecurity and is used in threat intelligence, incident response, and detection engineering worldwide. It laid the groundwork for more modern frameworks like MITRE ATT&CK, which we will cover in Room 4.`,
       checkpoint: {
-        question: "According to the reading, which organisation developed the Cyber Kill Chain framework, and when was it published?",
+        question: "According to the reading, which organization developed the Cyber Kill Chain framework, and when was it published?",
         options: [
           "MITRE, in the 2013 paper that also introduced the Diamond Model",
           "Lockheed Martin, in a 2011 white paper",
@@ -962,7 +962,7 @@ Reconnaissance is the intelligence-gathering phase. Attackers research their tar
 
 **SolarWinds example:** APT29 identified that SolarWinds' Orion software was used by thousands of high-value targets (US government agencies, Fortune 500 companies). They researched SolarWinds' software development process to understand how updates were built and distributed.
 
-*Defensive actions at this stage:* Minimise publicly available information about your internal systems (don't advertise your tech stack); use web application firewalls to block automated scanning tools; monitor for reconnaissance patterns.
+*Defensive actions at this stage:* Minimize publicly available information about your internal systems (don't advertise your tech stack); use web application firewalls to block automated scanning tools; monitor for reconnaissance patterns.
 
 **Stage 2: Weaponization**
 *The attacker builds or acquires their weapon.*
@@ -978,7 +978,7 @@ In this stage, the attacker creates the malicious tool they will use to attack. 
 
 This is how the attacker gets their malicious tool in front of the victim. Common delivery mechanisms include phishing emails, malicious websites, infected USB drives, and, as in SolarWinds, **supply chain compromise** (hiding malware in a legitimate software update).
 
-**SolarWinds example:** APT29 compromised SolarWinds' software build system. When SolarWinds released an Orion update (version 2019.4 through 2020.2.1), the update contained SUNBURST. When 18,000 organisations installed the legitimate-looking update, they unknowingly installed the backdoor.
+**SolarWinds example:** APT29 compromised SolarWinds' software build system. When SolarWinds released an Orion update (version 2019.4 through 2020.2.1), the update contained SUNBURST. When 18,000 organizations installed the legitimate-looking update, they unknowingly installed the backdoor.
 
 *Defensive actions:* Email filtering; user security awareness training; software supply chain verification (cryptographic hashes to verify update integrity).
 
@@ -1013,7 +1013,7 @@ C2 servers often hide behind **lookalike domains** chosen to pass a quick glance
 
 Popular C2 frameworks used by both attackers and penetration testers include: **Cobalt Strike**, **Metasploit**, **Havoc**, **Sliver**.
 
-*Defensive actions:* DNS monitoring for unusual domains; monitoring for beaconing behaviour (regular outbound connections at fixed intervals); network segmentation; traffic inspection.
+*Defensive actions:* DNS monitoring for unusual domains; monitoring for beaconing behavior (regular outbound connections at fixed intervals); network segmentation; traffic inspection.
 
 **Stage 7: Actions on Objectives**
 *The attacker achieves their goal.*
@@ -1026,7 +1026,7 @@ The final stage is when the attacker does what they came to do. Goals vary by at
 
 **SolarWinds example:** APT29 used SUNBURST to conduct espionage, accessing internal emails, documents, and communications of US government agencies. They were inside some networks for over a year before being discovered.
 
-*Defensive actions:* Data loss prevention (DLP) systems; monitoring for large data transfers; user behaviour analytics (UEBA) to detect anomalous access patterns.`,
+*Defensive actions:* Data loss prevention (DLP) systems; monitoring for large data transfers; user behavior analytics (UEBA) to detect anomalous access patterns.`,
       checkpoint: {
         question: "APT29 tampered with SolarWinds' build system so that a signed Orion update carried SUNBURST to about 18,000 customers. Which stage is using that trusted update as the vehicle to reach victims?",
         options: [
@@ -1089,12 +1089,12 @@ The final stage is when the attacker does what they came to do. Goals vary by at
       heading: "Breaking the Chain: How Defenders Fight Back",
       content: `The Cyber Kill Chain's most important insight is this: **defenders don't need to stop 100% of attacks, they need to break the chain at one stage, anywhere**. An attacker who completes Stage 6 (Command and Control) but is caught and blocked before Stage 7 (Actions on Objectives) has failed. The damage is minimal; the defender wins.
 
-This changes how security teams think about defence. Rather than asking "how do we stop every attack from ever happening?" (impossible), they ask "where can we detect and disrupt attacks most effectively?" (achievable).
+This changes how security teams think about defense. Rather than asking "how do we stop every attack from ever happening?" (impossible), they ask "where can we detect and disrupt attacks most effectively?" (achievable).
 
-**The concept of Defence in Depth**
-Just as a medieval castle had multiple defensive layers (moat, drawbridge, walls, inner keep, guards), a mature security architecture has controls at every stage of the kill chain. This is called **Defence in Depth** (DiD): no single control is relied upon; multiple layers ensure that even if one fails, others catch the attacker.
+**The concept of Defense in Depth**
+Just as a medieval castle had multiple defensive layers (moat, drawbridge, walls, inner keep, guards), a mature security architecture has controls at every stage of the kill chain. This is called **Defense in Depth** (DiD): no single control is relied upon; multiple layers ensure that even if one fails, others catch the attacker.
 
-**A Kill Chain defence matrix:**
+**A Kill Chain defense matrix:**
 
 | Stage | Attacker Action | Defender Control |
 |---|---|---|
@@ -1108,16 +1108,16 @@ Just as a medieval castle had multiple defensive layers (moat, drawbridge, walls
 
 **Comparing the Kill Chain to other frameworks**
 
-The Kill Chain is not the only way to model attacker behaviour. Two other important frameworks are:
+The Kill Chain is not the only way to model attacker behavior. Two other important frameworks are:
 
 **The Diamond Model of Intrusion Analysis**: Developed in 2013, this model focuses on the *relationship* between four elements of every intrusion: Adversary (who is attacking), Infrastructure (what they are using), Capability (the tools and techniques), and Victim (the target). Where the Kill Chain shows you *when* something happens, the Diamond Model helps you understand *who* is doing it and *why*.
 
-**MITRE ATT&CK**: We will cover this in depth in Room 4, but briefly: MITRE ATT&CK is a much more granular framework that catalogues hundreds of specific attack techniques. If the Kill Chain is a roadmap of a road trip (7 major stops), MITRE ATT&CK is a detailed turn-by-turn GPS with hundreds of alternative routes. The Kill Chain answers "which phase of the attack are we in?" while ATT&CK answers "which specific technique is the attacker using?"
+**MITRE ATT&CK**: We will cover this in depth in Room 4, but briefly: MITRE ATT&CK is a much more granular framework that catalogs hundreds of specific attack techniques. If the Kill Chain is a roadmap of a road trip (7 major stops), MITRE ATT&CK is a detailed turn-by-turn GPS with hundreds of alternative routes. The Kill Chain answers "which phase of the attack are we in?" while ATT&CK answers "which specific technique is the attacker using?"
 
 **When to use the Kill Chain in your SOC career:**
 - When writing **incident reports**: you map each observed attacker action to a kill chain stage, which helps communicate what happened clearly to non-technical management
 - When building **detection rules**, asking "which kill chain stage does this SIEM rule cover?" helps ensure your detection coverage spans the whole chain
-- When doing **threat hunting**, if you know an attacker has reached Stage 5 (Installation), you know to look for Stage 6 (C2) beaconing behaviour next
+- When doing **threat hunting**, if you know an attacker has reached Stage 5 (Installation), you know to look for Stage 6 (C2) beaconing behavior next
 - When communicating with **executives**: the kill chain narrative ("the attacker got in through a phishing email, spent 3 months establishing persistence, and was caught before they could steal data") tells a compelling story that non-technical leaders can understand`,
     },
 
@@ -1154,7 +1154,7 @@ The Kill Chain is not the only way to model attacker behaviour. Two other import
       questions: [
         {
           question:
-            "These 30-second sessions put WORKSTATION-FIN-07 at the Command and Control stage. Using the reading's defence matrix, which control breaks the chain at this stage, right now?",
+            "These 30-second sessions put WORKSTATION-FIN-07 at the Command and Control stage. Using the reading's defense matrix, which control breaks the chain at this stage, right now?",
           options: [
             "Email filtering: stop the next phishing message before it reaches the inbox",
             "Patch management: close the vulnerability the attacker first exploited",
@@ -1163,7 +1163,7 @@ The Kill Chain is not the only way to model attacker behaviour. Two other import
           ],
           answer: 2,
           explanation:
-            "The defence matrix pairs the C2 stage with DNS monitoring and the NGFW: blocking updates.microsoft-cdn-services.net and 198.51.100.73 cuts the attacker's control channel, so the implant cannot receive instructions and the chain breaks before Actions on Objectives. Email filtering is a Delivery control: useful against the next attempt, but this attacker is already past that stage. Patching is an Exploitation control and does not remove malware that is already installed and beaconing. Backups are an Actions-on-Objectives control: they soften the impact but do not stop the attacker reaching it.",
+            "The defense matrix pairs the C2 stage with DNS monitoring and the NGFW: blocking updates.microsoft-cdn-services.net and 198.51.100.73 cuts the attacker's control channel, so the implant cannot receive instructions and the chain breaks before Actions on Objectives. Email filtering is a Delivery control: useful against the next attempt, but this attacker is already past that stage. Patching is an Exploitation control and does not remove malware that is already installed and beaconing. Backups are an Actions-on-Objectives control: they soften the impact but do not stop the attacker reaching it.",
           xp: 25,
         },
         {
@@ -1212,16 +1212,16 @@ The Kill Chain is not the only way to model attacker behaviour. Two other import
       type: "question" as const,
       id: "ckc-q4",
       question:
-        "The Cyber Kill Chain is a powerful framework but has acknowledged limitations. Which of the following is a recognised weakness of the Kill Chain model?",
+        "The Cyber Kill Chain is a powerful framework but has acknowledged limitations. Which of the following is a recognized weakness of the Kill Chain model?",
       options: [
         "It covers network-borne attacks but cannot describe endpoint malware execution",
         "It was built around ransomware crews and does not fit espionage-style intrusions",
-        "It models insider threats poorly, since authorised users skip most of the early stages",
+        "It models insider threats poorly, since authorized users skip most of the early stages",
         "It has no Delivery stage, so phishing and drive-by downloads cannot be mapped",
       ],
       answer: 2,
       explanation:
-        "The Cyber Kill Chain's biggest limitation is its poor coverage of insider threats. An employee with legitimate access to systems can skip Stages 1–5 entirely and jump straight to Stage 7 (Actions on Objectives), walking straight to a file server and copying sensitive data, for example. The Kill Chain was designed with external attackers in mind. MITRE ATT&CK and UEBA (User and Entity Behaviour Analytics) tools are better suited to detecting insider threats. This limitation is important for SOC analysts to understand so they do not over-rely on any single framework.",
+        "The Cyber Kill Chain's biggest limitation is its poor coverage of insider threats. An employee with legitimate access to systems can skip Stages 1–5 entirely and jump straight to Stage 7 (Actions on Objectives), walking straight to a file server and copying sensitive data, for example. The Kill Chain was designed with external attackers in mind. MITRE ATT&CK and UEBA (User and Entity Behavior Analytics) tools are better suited to detecting insider threats. This limitation is important for SOC analysts to understand so they do not over-rely on any single framework.",
       xp: 15,
     },
   ],
@@ -1308,7 +1308,7 @@ const mitreAttackRoom = {
   id: "mitre-attack",
   title: "MITRE ATT&CK Framework",
   description:
-    "Learn the MITRE ATT&CK framework: the world's most comprehensive catalogue of real-world attack techniques. Understand how to use it for threat detection, threat hunting, and building better defences.",
+    "Learn the MITRE ATT&CK framework: the world's most comprehensive catalog of real-world attack techniques. Understand how to use it for threat detection, threat hunting, and building better defenses.",
   difficulty: "beginner" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 45,
@@ -1327,24 +1327,24 @@ const mitreAttackRoom = {
 
 **MITRE ATT&CK** is exactly that library, but for cyberattacks.
 
-**MITRE** (pronounced "My-ter") is a US non-profit research organisation that works with government, industry, and academia. In 2013, MITRE began systematically documenting real cyberattack techniques observed in the wild, specifically looking at what attackers do *after* they get inside a network (post-compromise behaviour). The resulting database was published as **ATT&CK**, which stands for **Adversarial Tactics, Techniques, and Common Knowledge**.
+**MITRE** (pronounced "My-ter") is a US non-profit research organization that works with government, industry, and academia. In 2013, MITRE began systematically documenting real cyberattack techniques observed in the wild, specifically looking at what attackers do *after* they get inside a network (post-compromise behavior). The resulting database was published as **ATT&CK**, which stands for **Adversarial Tactics, Techniques, and Common Knowledge**.
 
-The key word is "Common Knowledge": the entire database is **free and publicly available** at attack.mitre.org. This is revolutionary: before ATT&CK, knowledge about attacker techniques was scattered across private threat intelligence reports, academic papers, and individual analysts' experience. ATT&CK standardised the language and made it accessible to the entire security community.
+The key word is "Common Knowledge": the entire database is **free and publicly available** at attack.mitre.org. This is revolutionary: before ATT&CK, knowledge about attacker techniques was scattered across private threat intelligence reports, academic papers, and individual analysts' experience. ATT&CK standardized the language and made it accessible to the entire security community.
 
 **How big is it?**
 ATT&CK for Enterprise (the version covering Windows, macOS, Linux, and cloud environments) is large and grows with each release (MITRE revises it roughly twice a year), but the orders of magnitude are what matter:
 - **15 Tactics** (the high-level attacker goals: this number rarely changes; ATT&CK v19 in April 2026 added the 15th by splitting Defense Evasion in two)
 - **~200 Techniques** (specific methods to achieve each goal)
 - **~450 Sub-techniques** (more specific variations of techniques)
-- **140+ documented threat-actor groups** (real-world adversary behaviour)
+- **140+ documented threat-actor groups** (real-world adversary behavior)
 
-Don't memorise the exact counts: they change every release. Check attack.mitre.org for the current version's numbers.
+Don't memorize the exact counts: they change every release. Check attack.mitre.org for the current version's numbers.
 
 **Why is ATT&CK better than just the Kill Chain?**
 The Cyber Kill Chain (from Room 3) gives you 7 broad phases. ATT&CK gives you granular detail. If the Kill Chain says "Stage 6: Command and Control," ATT&CK has an entire category of C2 techniques with dozens of entries: Web Protocols (T1071.001), DNS (T1071.004), Application Layer Protocol (T1071), and more, each with detection guidance, mitigation advice, and real attacker examples.
 
 **Three ATT&CK matrices**
-ATT&CK is organised into three separate matrices for different environments:
+ATT&CK is organized into three separate matrices for different environments:
 - **ATT&CK for Enterprise**: Windows, macOS, Linux, and cloud environments. This is what most SOC analysts use daily.
 - **ATT&CK for Mobile**: Android and iOS devices
 - **ATT&CK for ICS**: Industrial Control Systems (power plants, water treatment, manufacturing)
@@ -1354,7 +1354,7 @@ Every technique in ATT&CK has a unique ID:
 - Techniques: **T1566** (Phishing), **T1110** (Brute Force)
 - Sub-techniques: **T1566.001** (Phishing: Spearphishing Attachment), **T1110.003** (Brute Force: Password Spraying)
 
-When you see "T1566.001" in a log, an alert, or a threat intelligence report, you know exactly which attack technique is being referenced. This standardised language is one of ATT&CK's greatest contributions. Security teams across the world now speak the same vocabulary.`,
+When you see "T1566.001" in a log, an alert, or a threat intelligence report, you know exactly which attack technique is being referenced. This standardized language is one of ATT&CK's greatest contributions. Security teams across the world now speak the same vocabulary.`,
       checkpoint: {
         question: "An alert is tagged T1566.001. What does the '.001' part of that ID tell you?",
         options: [
@@ -1375,7 +1375,7 @@ When you see "T1566.001" in a log, an alert, or a threat intelligence report, yo
       type: "reading" as const,
       id: "mitre-r2",
       heading: "The 15 Tactics: ATT&CK's Attack Roadmap",
-      content: `ATT&CK is organised into **Tactics** and **Techniques**. Here is the crucial distinction:
+      content: `ATT&CK is organized into **Tactics** and **Techniques**. Here is the crucial distinction:
 
 - **Tactic** = the attacker's *goal* at a given moment (the "why")
 - **Technique** = the *method* the attacker uses to achieve that goal (the "how")
@@ -1404,7 +1404,7 @@ The attacker ensures they can get back in even if the system restarts or their a
 The attacker gains higher permissions (e.g., becoming a system administrator). Example techniques: T1548 Abuse Elevation Control Mechanism, T1055 Process Injection.
 
 **7. Stealth (TA0005)**
-The attacker hides their activity and blends in to avoid detection. Example techniques: T1036 Masquerading (disguising malware as legitimate software), T1070 Indicator Removal (deleting dropped files, timestomping). Until ATT&CK v19 (April 2026) this tactic was called Defense Evasion; v19 kept the ID TA0005, renamed it Stealth, and moved the "break the defences" techniques into a new tactic, listed next.
+The attacker hides their activity and blends in to avoid detection. Example techniques: T1036 Masquerading (disguising malware as legitimate software), T1070 Indicator Removal (deleting dropped files, timestomping). Until ATT&CK v19 (April 2026) this tactic was called Defense Evasion; v19 kept the ID TA0005, renamed it Stealth, and moved the "break the defenses" techniques into a new tactic, listed next.
 
 **8. Defense Impairment (TA0112)**
 The attacker directly breaks or degrades security controls: stopping the EDR agent, turning off logging, opening the firewall. Example techniques: T1685 Disable or Modify Tools (stopping or excluding AV/EDR), T1685.005 Clear Windows Event Logs.
@@ -1435,8 +1435,8 @@ Every ATT&CK technique entry at attack.mitre.org contains:
 - **Name and ID:** e.g., T1566.001, Phishing: Spearphishing Attachment
 - **Description:** What the technique is and how it is used
 - **Procedure Examples:** Real documented cases of this technique used by specific threat groups
-- **Detections:** How to detect this technique (log sources, SIEM rules, behavioural indicators)
-- **Mitigations:** How to prevent or minimise the technique's effectiveness
+- **Detections:** How to detect this technique (log sources, SIEM rules, behavioral indicators)
+- **Mitigations:** How to prevent or minimize the technique's effectiveness
 - **Threat Group associations:** Which real-world attacker groups have been observed using this technique`,
       checkpoint: {
         question: "On a compromised server, an attacker runs a tool that dumps password hashes from memory. Which ATT&CK tactic does this action serve?",
@@ -1501,12 +1501,12 @@ Every ATT&CK technique entry at attack.mitre.org contains:
       content: `Knowing ATT&CK exists is one thing. Knowing how to *use* it is what separates a good analyst from a great one. Let's walk through how SOC professionals use ATT&CK every day.
 
 **1. ATT&CK Navigator: Your Coverage Map**
-The **ATT&CK Navigator** (available at mitre-attack.github.io/attack-navigator) is a free interactive tool that displays the entire ATT&CK matrix as a colour-coded grid. You can colour techniques according to:
+The **ATT&CK Navigator** (available at mitre-attack.github.io/attack-navigator) is a free interactive tool that displays the entire ATT&CK matrix as a color-coded grid. You can color techniques according to:
 - Which techniques your SIEM rules currently detect (coverage map)
 - Which techniques a specific threat group uses (adversary emulation)
 - Which techniques were observed in a recent incident (incident mapping)
 
-**Practical use:** A SOC team can colour all the techniques covered by their current SIEM rules, then see at a glance which areas have no coverage: "blind spots" where an attacker could operate undetected. This helps prioritise where to build new detection rules.
+**Practical use:** A SOC team can color all the techniques covered by their current SIEM rules, then see at a glance which areas have no coverage: "blind spots" where an attacker could operate undetected. This helps prioritize where to build new detection rules.
 
 **2. Threat Actor Profiles**
 ATT&CK maintains detailed profiles of known threat groups. Let's look at **APT29 (Cozy Bear)**, the Russian intelligence group behind SolarWinds:
@@ -1517,10 +1517,10 @@ The APT29 profile on attack.mitre.org shows 40+ documented techniques, including
 - T1071.001 (Web Protocols): C2 over HTTPS
 - T1027 (Obfuscated Files or Information), hiding malware in legitimate code
 
-When your organisation learns that APT29 is targeting your industry sector, you can immediately load the APT29 profile into ATT&CK Navigator and see exactly which techniques you need to detect. Then you build or tune SIEM rules for those specific techniques. This is **threat-informed defence**, letting the attacker's known playbook guide your defensive priorities.
+When your organization learns that APT29 is targeting your industry sector, you can immediately load the APT29 profile into ATT&CK Navigator and see exactly which techniques you need to detect. Then you build or tune SIEM rules for those specific techniques. This is **threat-informed defense**, letting the attacker's known playbook guide your defensive priorities.
 
 **3. Detection Engineering**
-Every ATT&CK technique includes detection guidance: which log sources to monitor, what behavioural indicators to look for, and often links to example SIEM queries. Detection engineers use this to build new detection rules systematically, ensuring rules are grounded in real attacker behaviour rather than guesswork.
+Every ATT&CK technique includes detection guidance: which log sources to monitor, what behavioral indicators to look for, and often links to example SIEM queries. Detection engineers use this to build new detection rules systematically, ensuring rules are grounded in real attacker behavior rather than guesswork.
 
 **Example:** Technique T1110.003 (Password Spraying) states that detection involves monitoring for "many failed authentication attempts across many different accounts from a single source IP in a short time window." This directly translates into a SIEM rule.
 
@@ -1532,8 +1532,8 @@ During and after an incident, analysts use ATT&CK to document *exactly* what the
 
 This ATT&CK-tagged incident report is valuable for multiple reasons:
 - Makes the report understandable to any security professional worldwide (common language)
-- Enables the organisation to tune detections specifically for the attacker's observed TTPs (Tactics, Techniques, and Procedures)
-- Can be shared with threat intelligence communities to help other organisations defend against the same attacker
+- Enables the organization to tune detections specifically for the attacker's observed TTPs (Tactics, Techniques, and Procedures)
+- Can be shared with threat intelligence communities to help other organizations defend against the same attacker
 
 **5. A worked example: Using ATT&CK on the log in this room**
 Suppose a Microsoft Entra ID (formerly Azure AD) alert is mapped to **T1110.003: Password Spraying**. Let's apply the ATT&CK framework:
@@ -1542,7 +1542,7 @@ Suppose a Microsoft Entra ID (formerly Azure AD) alert is mapped to **T1110.003:
 - **Technique:** T1110: Brute Force
 - **Sub-technique:** T1110.003: Password Spraying
 
-What is Password Spraying? Instead of trying many passwords against one account (which would lock it out), the attacker tries *one common password* against *many accounts*. This evades account lockout policies. In sign-in logs this shows up as one source failing against many different accounts within a few minutes: classic spray behaviour.
+What is Password Spraying? Instead of trying many passwords against one account (which would lock it out), the attacker tries *one common password* against *many accounts*. This evades account lockout policies. In sign-in logs this shows up as one source failing against many different accounts within a few minutes: classic spray behavior.
 
 Two sign-in log fields show what sent those requests. **userAgent** names the software behind a request: web browsers send a long string that begins Mozilla/5.0, while a programming library usually sends its own name and version. **deviceDetail** is what Entra ID could tell about the device from that string: a browser name and an operating system for a person at a laptop, a library name and an empty operating system for a script. A sign-in record names one account, so a spray is something you see by counting many records, never inside one.
 
@@ -1563,16 +1563,16 @@ This is the ATT&CK framework in action: observation → identification → detec
       type: "question" as const,
       id: "mitre-q3",
       question:
-        "Your SOC manager wants to improve your team's defences against APT29, a Russian threat group known to be targeting your industry. Which ATT&CK tool would you use to visualise which of APT29's known techniques are already covered by your detection rules, and which techniques represent blind spots?",
+        "Your SOC manager wants to improve your team's defenses against APT29, a Russian threat group known to be targeting your industry. Which ATT&CK tool would you use to visualize which of APT29's known techniques are already covered by your detection rules, and which techniques represent blind spots?",
       options: [
         "The ATT&CK technique detail pages: read each of APT29's 40+ techniques manually",
-        "ATT&CK Navigator: colour-code APT29's techniques against your detection coverage",
+        "ATT&CK Navigator: color-code APT29's techniques against your detection coverage",
         "The Kill Chain framework: map APT29's activity onto the 7 Kill Chain phases",
         "ATT&CK Evaluations: read vendor test results from the APT29 emulation round",
       ],
       answer: 1,
       explanation:
-        "ATT&CK Navigator (available free at mitre-attack.github.io/attack-navigator) is specifically designed for this use case. You can load APT29's threat actor profile to see all their known techniques highlighted in the matrix, then overlay your current detection coverage to instantly visualise gaps. This 'coverage map' view is one of the most valuable outputs of ATT&CK Navigator for a SOC team. Reading 40+ technique pages manually would work but is extremely inefficient. That's exactly the problem Navigator solves.",
+        "ATT&CK Navigator (available free at mitre-attack.github.io/attack-navigator) is specifically designed for this use case. You can load APT29's threat actor profile to see all their known techniques highlighted in the matrix, then overlay your current detection coverage to instantly visualize gaps. This 'coverage map' view is one of the most valuable outputs of ATT&CK Navigator for a SOC team. Reading 40+ technique pages manually would work but is extremely inefficient. That's exactly the problem Navigator solves.",
       xp: 25,
     },
 
@@ -1608,7 +1608,7 @@ This is the ATT&CK framework in action: observation → identification → detec
             "A developer is testing the login API from a company-managed device running Python tools",
             "The attempts are automated: a Python script is sending them, not a person typing",
             "A browser extension spoofed the user agent, so the client type cannot be determined",
-            "The 'python-requests' agent is typical of an authorised pen test, so it is expected activity",
+            "The 'python-requests' agent is typical of an authorized pen test, so it is expected activity",
           ],
           answer: 1,
           explanation:

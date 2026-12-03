@@ -20,9 +20,9 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
     "Ashcombe Auction House. 240 years old, a vault of fine art, and a bidding platform that moved £180 million last year.",
     "Three weeks ago the bids on a Turner painting were rigged. The insurer wants proof of who did it, and proof that holds up in court.",
     "Rosalind Achebe is the house's forensic investigator. To her, evidence that wasn't collected properly might as well not exist.",
-    "Learn the order of volatility and chain of custody, memory forensics with Volatility, disk artefacts and timelines, then work a memory finding.",
+    "Learn the order of volatility and chain of custody, memory forensics with Volatility, disk artifacts and timelines, then work a memory finding.",
   ],
-  mission: "Find what's wrong on an evidence bag and its custody form, interrogate a memory image with Volatility 3, rebuild the night of the rigged auction from disk artefacts, then work the graded memory finding.",
+  mission: "Find what's wrong on an evidence bag and its custody form, interrogate a memory image with Volatility 3, rebuild the night of the rigged auction from disk artifacts, then work the graded memory finding.",
   estimate: "~45 min",
   look: { primary: "#14b8a6", secondary: "#fbbf24", warn: "#f87171" },
   scene: "facilitydigitalforensicsbasics",
@@ -90,7 +90,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       {
         kind: "hotspot",
         title: "What's Wrong With This Bag?",
-        prompt: "The laptop from the bidding desk arrived in the lab in this bag, with this custody form. A defence lawyer will read both line by line. Tap everything that would let them question the evidence. One rule sits behind the custody form: collect the most volatile evidence first. The order is CPU registers and cache, then RAM, then the disk, then logs and backups. RAM changes while the host runs and is gone at power-off, while the disk persists and can wait.",
+        prompt: "The laptop from the bidding desk arrived in the lab in this bag, with this custody form. A defense lawyer will read both line by line. Tap everything that would let them question the evidence. One rule sits behind the custody form: collect the most volatile evidence first. The order is CPU registers and cache, then RAM, then the disk, then logs and backups. RAM changes while the host runs and is gone at power-off, while the disk persists and can wait.",
         artifact: "Evidence bag ASH-2026-0117 · custody form",
         parts: [
           { id: "item", text: "Item: Dell Latitude 7440, serial 7K2M9Q3, bidding desk 2", flag: false, note: "A precise description with a serial number: exactly what should be here.", style: "meta" },
@@ -132,7 +132,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       {
         kind: "sequence",
         title: "Rebuild the Night",
-        prompt: "Artefacts from the bidding-desk laptop's disk image, each with its own timestamp. Tap them into the order they happened to rebuild auction night.",
+        prompt: "Artifacts from the bidding-desk laptop's disk image, each with its own timestamp. Tap them into the order they happened to rebuild auction night.",
         items: [
           { id: "lnk", text: "LNK (Recent Items): Lot117_reserve.xlsx opened from \\\\ASH-FS01\\Valuations at 21:31", note: "Opening a file leaves a shortcut with the target's path and times." },
           { id: "evtx", text: "Security 4624: bidding-desk logon by j.mercer, logon type 2, at 21:12", note: "Who sat down at the keyboard, and when." },
@@ -141,7 +141,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
           { id: "bin", text: "$Recycle.Bin: bidhelper.zip deleted at 22:05", note: "Deleted, but the bin kept the record of what and when." },
         ],
         order: ["evtx", "lnk", "browser", "mft", "bin"],
-        doneNote: "Logon, reserve price opened, tool downloaded, dropped as a fake system process, archive deleted. One timeline, five artefacts, and every step has a timestamp of its own.",
+        doneNote: "Logon, reserve price opened, tool downloaded, dropped as a fake system process, archive deleted. One timeline, five artifacts, and every step has a timestamp of its own.",
       },
       {
         kind: "defuse",
@@ -199,7 +199,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
             why: "The offset goes in the case notes and is applied on the working timeline, so every reader can see both values. Editing the evidence destroys it, and trusting a known-wrong clock puts the event at 21:46 when it really happened at 21:32.",
           },
         ],
-        lesson: "Admissible evidence is protected twice: nothing writes to the original, and every correction or oddity is written in the notes, never into the evidence. In the RAM you capture, the Volatility plugin windows.malfind flags memory that is executable but not backed by a file on disk, a lead for injected code that you dump and analyse.",
+        lesson: "Admissible evidence is protected twice: nothing writes to the original, and every correction or oddity is written in the notes, never into the evidence. In the RAM you capture, the Volatility plugin windows.malfind flags memory that is executable but not backed by a file on disk, a lead for injected code that you dump and analyze.",
       },
     ],
   },

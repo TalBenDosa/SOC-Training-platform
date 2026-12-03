@@ -290,7 +290,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-la1",
       heading: "Investigate: A Second Sign-In for d.okafor",
       context:
-        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not travelled recently.",
+        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not traveled recently.",
       event: sessionReplaySignInEvent,
       questions: [
         {

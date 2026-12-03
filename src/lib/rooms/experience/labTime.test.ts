@@ -292,7 +292,7 @@ const ORDER_EXEMPT: Record<string, string> = {
   "memory-disk-forensics / Three More Witnesses: Prefetch, ShimCache, Amcache / shim": "AppCompatCacheParser output: in CacheEntryPosition order, which is the point of ShimCache.",
   "memory-disk-forensics / Three More Witnesses: Prefetch, ShimCache, Amcache / net": "windows.netscan output: in pool offset order, as Volatility prints it.",
   "timestamps-and-timelines / Correct the Skew / ": "Raw times from three skewed clocks: the lab is about putting them in order.",
-  "data-staging-exfiltration-channels / Do the Sizes Match? / share": "5145 summarised: one row per account and session, with its first and last read.",
+  "data-staging-exfiltration-channels / Do the Sizes Match? / share": "5145 summarized: one row per account and session, with its first and last read.",
 };
 
 /** Set LABTIME_OUT to a file path to get every finding in full while fixing content. */

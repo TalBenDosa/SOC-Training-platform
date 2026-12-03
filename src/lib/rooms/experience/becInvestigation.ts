@@ -29,7 +29,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
   handler: { name: "Oluchi Svensson", role: "Fraud Investigations Lead, Harcourt & Vane Engineering" },
   briefing: [
     "Harcourt & Vane Engineering. 310 people, bridges and highways across three states, and one Microsoft tenant.",
-    "At 14:20 Pittsburgh time (18:20 UTC) on Tuesday, Noor Haddad in Finance was reconciling the month and found $387,250 paid to an account nobody recognised.",
+    "At 14:20 Pittsburgh time (18:20 UTC) on Tuesday, Noor Haddad in Finance was reconciling the month and found $387,250 paid to an account nobody recognized.",
     "The money left under two and a half hours ago. A bank can ask for it back, but only while it is still there.",
     "Oluchi Svensson runs the fraud desk, and the clock started before anyone noticed. Read the invoice, the session, the rule and the money.",
   ],
@@ -140,9 +140,9 @@ export const BEC_INVESTIGATION: RoomExperience = {
           title: "Who Gets Aimed At, and What Gets Asked",
           points: [
             "**The targets** are people who can move money or sit next to someone who can: accounts payable, controllers, executive assistants, payroll.",
-            "**The asks** come from a short list: new bank details on an open invoice, an urgent wire before a deadline, gift cards for a confidential favour, a redirected salary.",
+            "**The asks** come from a short list: new bank details on an open invoice, an urgent wire before a deadline, gift cards for a confidential favor, a redirected salary.",
             "**None of those is strange on its own.** That is why they work.",
-            "**Out-of-band check:** confirm through a channel the message cannot touch, by calling a number you already held: a signed contract, the internal directory, a number dialled before. Never a number found in the message.",
+            "**Out-of-band check:** confirm through a channel the message cannot touch, by calling a number you already held: a signed contract, the internal directory, a number dialed before. Never a number found in the message.",
           ],
           example: {
             label: "Worked example: a conference deposit",
@@ -184,7 +184,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
             "**Lookalike domain:** no mailbox is touched. A newly registered domain, nearly identical to a real one, does the talking. It is cheap, and 'almost identical' reads as identical at a glance.",
             "**Thread hijacking:** a step on from takeover. A reply inside a live conversation inherits its history, its tone and the trust already in it.",
             "**Vendor email compromise (VEC):** the stolen mailbox is a supplier's. The trail sits in the supplier's tenant, and no single ATT&CK technique covers it (T1199 Trusted Relationship is the nearest fit).",
-            "**SPF, DKIM and DMARC** are the standard mail authentication checks. They test that a message came from servers and keys authorised for the domain it names, and they cannot say who was at the keyboard.",
+            "**SPF, DKIM and DMARC** are the standard mail authentication checks. They test that a message came from servers and keys authorized for the domain it names, and they cannot say who was at the keyboard.",
           ],
           example: {
             label: "Worked example: a school bursar",
@@ -207,7 +207,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
         clues: [
           "No authentication check failed.",
           "The In-Reply-To header points at a real message in a five-week-old conversation.",
-          "Harcourt's own sign-in log holds a session on this mailbox that Erin doesn't recognise.",
+          "Harcourt's own sign-in log holds a session on this mailbox that Erin doesn't recognize.",
         ],
         culprit: "hijack",
         why: "Thread hijacking. No row fails authentication, so the first finding removed nobody. The header put it in a live thread, and the session put the attacker inside Erin's own mailbox. That matters now because this case has logs to read: Harcourt's sign-in log and audit log are the next stop. The rows marked Quiet leave nothing on your side, and only the out-of-band call reaches them.",
@@ -273,7 +273,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
           { line: 6, why: "refreshToken: the credential presented was issued earlier, so no password was involved here." },
           { line: 7, why: "'Previously satisfied': the MFA requirement was met by a claim already in the token, and no prompt went out." },
           { line: 8, why: "A new address on a hosting network in Frankfurt, 6,500 km from the record before it." },
-          { line: 9, why: "No device name, isManaged false and an empty trustType: no enrolment relationship with Harcourt at all. The record before it came from a joined laptop." },
+          { line: 9, why: "No device name, isManaged false and an empty trustType: no enrollment relationship with Harcourt at all. The record before it came from a joined laptop." },
         ],
         decoys: [
           { line: 0, why: "A later timestamp only makes it a second record. Keep the gap, it matters in the next lab." },
@@ -441,8 +441,8 @@ export const BEC_INVESTIGATION: RoomExperience = {
         primer: {
           title: "Three Ways an Alert Can End",
           points: [
-            "**True positive:** the alert fired on something real and unauthorised.",
-            "**Benign true positive:** the alert was right about what happened, and the activity turns out to be authorised.",
+            "**True positive:** the alert fired on something real and unauthorized.",
+            "**Benign true positive:** the alert was right about what happened, and the activity turns out to be authorized.",
             "**False positive:** the alert fired on something that did not happen the way it claims.",
             "**Verify with IT** asks whether a ticket or a change record stands behind the activity. A record you can check counts for more than a reason written in a rule's name.",
           ],
@@ -450,7 +450,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
             label: "Worked example: a new-country sign-in",
             lines: [
               "A buyer signs in from Germany and an alert fires. IT confirms a trade-fair ticket with matching dates, on a company laptop.",
-              "The alert was right about the new country, and the trip was authorised: benign true positive.",
+              "The alert was right about the new country, and the trip was authorized: benign true positive.",
             ],
           },
         },
@@ -562,7 +562,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
             lines: [
               "Search one address: 1 hit.",
               "Search its ASN: 3 hits, two of them a commercial VPN that staff use.",
-              "Add the behaviour that came with it: 1 hit is left, and it is not the one you started with.",
+              "Add the behavior that came with it: 1 hit is left, and it is not the one you started with.",
             ],
           },
         },

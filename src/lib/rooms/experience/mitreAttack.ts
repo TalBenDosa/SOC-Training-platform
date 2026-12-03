@@ -54,7 +54,7 @@ export const MITRE_ATTACK: RoomExperience = {
     {
       id: "coverage",
       label: "Blind Spots",
-      topic: "Coverage maps · threat-informed defence · detection engineering",
+      topic: "Coverage maps · threat-informed defense · detection engineering",
       tagline: "Find what nobody is watching",
       building: "vault",
       taskIds: ["mitre-r3", "mitre-q3"],
@@ -94,7 +94,7 @@ export const MITRE_ATTACK: RoomExperience = {
         tries: 6,
         rounds: [
           { id: "r1", clue: "Marlow's red team lands on one design workstation, then reaches a second host. The tactic for that goal, as a TA ID.", answer: "TA0008", why: "TA plus four digits is a tactic. Reaching other machines from the first one is Lateral Movement, TA0008. The goal comes first, the method (a technique) comes later." },
-          { id: "r2", clue: "The newest tactic in v19, split from Defense Evasion: stopping the EDR service and turning auditing off. TA ID, please.", answer: "TA0112", why: "v19 split Defense Evasion in two. Stealth (TA0005) is about hiding. Defense Impairment (TA0112) is about breaking the defences themselves, like killing a sensor." },
+          { id: "r2", clue: "The newest tactic in v19, split from Defense Evasion: stopping the EDR service and turning auditing off. TA ID, please.", answer: "TA0112", why: "v19 split Defense Evasion in two. Stealth (TA0005) is about hiding. Defense Impairment (TA0112) is about breaking the defenses themselves, like killing a sensor." },
           { id: "r3", clue: "An engineer jumps to the design server over Remote Desktop. Its parent technique is Remote Services, T1021. Give the sub-technique ID without the dot.", answer: "T1021001", why: "A technique is T plus four digits. The dot adds a variant: .001 is Remote Desktop Protocol. Without the dot it is T1021001, so the sub-technique always keeps its parent's four digits." },
           { id: "r4", clue: "An attacker tampers with the PLCs that run Marlow's wing-assembly line. Which ATT&CK matrix covers that, in three letters?", answer: "ICS", why: "Enterprise covers IT systems and cloud, Mobile covers phones, and ICS covers industrial control systems like PLCs. The IDs look the same but the matrix tells you which world they belong to." },
         ],
@@ -130,7 +130,7 @@ export const MITRE_ATTACK: RoomExperience = {
       {
         kind: "duel",
         title: "Technique Against Control",
-        prompt: "SILVER HERON, a fictional group for this exercise, is targeting aerospace suppliers. Jonah's ATT&CK Navigator coverage layer, the free tool that colours the matrix with your detections and a group's techniques, shows what Marlow already detects and what it does not. Each round the group plays a technique: play the control or detection that answers that exact technique. Each card can be used once.",
+        prompt: "SILVER HERON, a fictional group for this exercise, is targeting aerospace suppliers. Jonah's ATT&CK Navigator coverage layer, the free tool that colors the matrix with your detections and a group's techniques, shows what Marlow already detects and what it does not. Each round the group plays a technique: play the control or detection that answers that exact technique. Each card can be used once.",
         attacker: "SILVER HERON",
         moves: [
           { id: "m1", move: "T1021.002 SMB/Windows Admin Shares", detail: "One design workstation copies a tool to the C$ share of eleven other workstations in ten minutes. Marlow has no rule for this technique.", counter: "smbseg", hint: "A foothold becoming fifty machines is the risk. Where does the traffic travel?", why: "Blocking workstation-to-workstation SMB and alerting on admin-share writes breaks Lateral Movement at its path. This blind spot is the first to fix, because one foothold turns into many." },
@@ -148,7 +148,7 @@ export const MITRE_ATTACK: RoomExperience = {
           { id: "rotate", name: "Quarterly password rotation", effect: "Forces every user to pick a new password." },
           { id: "blockhttps", name: "Block all outbound HTTPS", effect: "Stops web traffic from leaving the network." },
         ],
-        lesson: "Threat-informed defence starts from the group's techniques, not from your tools. Fix uncovered techniques that spread access first, then pair detections with mitigations. Blanket controls break the business and still miss the technique.",
+        lesson: "Threat-informed defense starts from the group's techniques, not from your tools. Fix uncovered techniques that spread access first, then pair detections with mitigations. Blanket controls break the business and still miss the technique.",
       },
     ],
     // Drill before the graded alert: an alert that carries its ATT&CK mapping.
@@ -165,7 +165,7 @@ export const MITRE_ATTACK: RoomExperience = {
           { key: "Severity", value: "High" },
           { key: "DeviceName", value: "dsn-ws-118.marlow.example", label: "Where" },
           { key: "FileName", value: "rundll32.exe", label: "Actor" },
-          { key: "ProcessCommandLine", value: "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 712 C:\\Windows\\Temp\\d.bin full", label: "Evidence", note: "The behaviour that earned the mapping." },
+          { key: "ProcessCommandLine", value: "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 712 C:\\Windows\\Temp\\d.bin full", label: "Evidence", note: "The behavior that earned the mapping." },
           { key: "ServiceSource", value: "Microsoft Defender for Endpoint" },
         ],
         summary: "Tactic, technique, sub-technique and the evidence behind them. In the graded alert nobody hands you the mapping: work it out from the evidence.",

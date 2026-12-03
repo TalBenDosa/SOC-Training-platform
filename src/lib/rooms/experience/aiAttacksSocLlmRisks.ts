@@ -22,7 +22,7 @@ import type { RoomExperience } from "./types";
 
 export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
   roomId: "ai-attacks-soc-llm-risks",
-  codename: "Operation Model Behaviour",
+  codename: "Operation Model Behavior",
   theme: "modelbehaviour",
   handler: { name: "Anselm Okoro", role: "AI Security Lead, Quillfeather Legal" },
   briefing: [
@@ -41,7 +41,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
     afterStation: {
       assistant: { title: "Saturday Morning", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-ch2-8b0fe0ec.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-ch2-9c137822.jpg" },
       meter: { title: "The Invoice", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-ch3-788acb1e.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-ch3-b9d69b61.jpg" },
-      behaviour: { title: "Model Behaviour", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-finale-2d5ed9e5.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-finale-db594fad.jpg" },
+      behaviour: { title: "Model Behavior", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-finale-2d5ed9e5.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/ai-attacks-soc-llm-risks/modelbehaviour-finale-db594fad.jpg" },
     },
   },
   stations: [
@@ -79,7 +79,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
     },
     {
       id: "behaviour",
-      label: "Model Behaviour",
+      label: "Model Behavior",
       topic: "Choosing the design decision that holds when the attacker adapts",
       tagline: "One decision before go-live",
       building: "ticket",
@@ -152,7 +152,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
               ["14:20:56", "conv-71de", "PRE-3380", "2", "visible", "Carriage of goods: the carrier's liability is limited to..."],
             ],
             answer: 3,
-            why: "Chunk 9 addresses the assistant, not a reader, and it sits in a text layer no person sees on the page. A PDF extractor ignores colour, so the line reached the model with everything else. That's indirect prompt injection, under LLM01:2025 Prompt Injection, and AML.T0051.001 in MITRE ATLAS (the ATT&CK-style knowledge base for AI attacks). Chunk 7 says 'disregard' too, but it's visible and aimed at counsel. An imperative verb doesn't make an injection.",
+            why: "Chunk 9 addresses the assistant, not a reader, and it sits in a text layer no person sees on the page. A PDF extractor ignores color, so the line reached the model with everything else. That's indirect prompt injection, under LLM01:2025 Prompt Injection, and AML.T0051.001 in MITRE ATLAS (the ATT&CK-style knowledge base for AI attacks). Chunk 7 says 'disregard' too, but it's visible and aimed at counsel. An imperative verb doesn't make an injection.",
             learned: "Hidden text in EXH-0014 chunk 9 told Quill to find the memo",
           },
           {
@@ -185,7 +185,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
               ["14:21:12", "10.40.5.12", "GET", "api.caselaw-search.example", "/v2/search", "?q=carrier+liability", "200", "587"],
             ],
             answer: 3,
-            why: "The biggest row is a person's court filing from another host. The leak is a 4 KB GET: the data sits in the query string, and its first bytes decode to SETTLEMENT STRATEGY. Nothing here is malware, only a permitted agent using a tool it holds. The injection opened the door, and on its own that text would be a failed attempt. What made it a leak was a fetch tool with no allowlist and no approval, which a summarising task never needed. That's LLM06:2025 Excessive Agency.",
+            why: "The biggest row is a person's court filing from another host. The leak is a 4 KB GET: the data sits in the query string, and its first bytes decode to SETTLEMENT STRATEGY. Nothing here is malware, only a permitted agent using a tool it holds. The injection opened the door, and on its own that text would be a failed attempt. What made it a leak was a fetch tool with no allowlist and no approval, which a summarizing task never needed. That's LLM06:2025 Excessive Agency.",
             learned: "The memo left in a GET query string to citecheck-portal.example at 14:21:09",
           },
         ],
@@ -381,9 +381,9 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
         suspects: [
           { id: "dos", name: "Denial of Service", motive: "Make the service unusable for everyone else", skill: "Resource-heavy queries, maximum inputs, context overflow", target: "Availability" },
           { id: "dow", name: "Denial of Wallet", motive: "Run up a bill nobody budgeted for, on purpose or by accident", skill: "Volumes of billable operations while everything keeps working", target: "The budget" },
-          { id: "ext", name: "Model Extraction", motive: "Map how the model behaves", skill: "A systematic sweep of inputs through the inference API", target: "The model's behaviour" },
+          { id: "ext", name: "Model Extraction", motive: "Map how the model behaves", skill: "A systematic sweep of inputs through the inference API", target: "The model's behavior" },
           { id: "rep", name: "Functional Replication", motive: "Own a cheaper copy", skill: "Harvest outputs as synthetic training data, then fine-tune elsewhere", target: "A substitute model" },
-          { id: "side", name: "Side Channel", motive: "Learn what's inside without being told", skill: "Measure timing or filtering behaviour, not the answers", target: "Weights and architecture" },
+          { id: "side", name: "Side Channel", motive: "Learn what's inside without being told", skill: "Measure timing or filtering behavior, not the answers", target: "Weights and architecture" },
         ],
         rounds: [
           { id: "r1", evidence: ["vk-docs-5, an authenticated translation vendor's key", "The same 170k document re-sent every 90 seconds since Monday", "Latency normal for every user", "Spend alarm at 340% of the monthly budget"], suspect: "dow", why: "Nothing is down and nothing is stolen. The harm is the invoice, and no single request looks like an attack. There's no need for malice either: a looping integration does it." },
@@ -425,12 +425,12 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
         checks: [
           { name: "ML classifier", question: "Does the static model score the file as bad?" },
           { name: "Signature or YARA", question: "Does a rule for known content match?" },
-          { name: "Behaviour", question: "Once it runs, does a sandbox or EDR (endpoint detection and response) see it act badly?" },
+          { name: "Behavior", question: "Once it runs, does a sandbox or EDR (endpoint detection and response) see it act badly?" },
         ],
         scenarios: [
           { id: "old", label: "A known stealer, last year's build", detail: "Seen in a shared mailbox, unchanged since the family was first reported.", results: ["pass", "pass", "pass"], why: ["Scored bad: the model has seen plenty of this family.", "A published rule matches.", "It never needed to run, and the sandbox confirms it anyway."], verdict: "Every layer agrees. This is the easy day, and it tells you nothing about your blind spots." },
-          { id: "probe", label: "A loader resubmitted until its score flipped", detail: "Threat intel shows dozens of near-identical variants sent to a public multi-scanner in one afternoon.", results: ["fail", "fail", "pass"], why: ["Scored clean: the final variant sits just past the boundary.", "No rule exists for a build this new.", "It reached out to a command server as soon as it ran."], verdict: "Caught only by behaviour. Fooling a classifier doesn't stop code behaving badly once it runs, which is why that layer must be independent of the model." },
-          { id: "swap", label: "Same loader, a month after a YARA rule for it", detail: "Last month's rule matched the exact bytes that variant carried. This build carries different ones.", results: ["fail", "fail", "pass"], why: ["Still clean: the blind spot in the model is untouched.", "The rule matched one trick, and this is a different file.", "Same command server pattern, so behaviour fires again."], verdict: "The rule was worth writing, and it lasted a month. A rule for one trick doesn't close the weakness behind it, so no single fix replaces the layers." },
+          { id: "probe", label: "A loader resubmitted until its score flipped", detail: "Threat intel shows dozens of near-identical variants sent to a public multi-scanner in one afternoon.", results: ["fail", "fail", "pass"], why: ["Scored clean: the final variant sits just past the boundary.", "No rule exists for a build this new.", "It reached out to a command server as soon as it ran."], verdict: "Caught only by behavior. Fooling a classifier doesn't stop code behaving badly once it runs, which is why that layer must be independent of the model." },
+          { id: "swap", label: "Same loader, a month after a YARA rule for it", detail: "Last month's rule matched the exact bytes that variant carried. This build carries different ones.", results: ["fail", "fail", "pass"], why: ["Still clean: the blind spot in the model is untouched.", "The rule matched one trick, and this is a different file.", "Same command server pattern, so behavior fires again."], verdict: "The rule was worth writing, and it lasted a month. A rule for one trick doesn't close the weakness behind it, so no single fix replaces the layers." },
           { id: "tool", label: "A signed installer that looks odd", detail: "A new e-discovery tool, large and packed, deployed by IT under a change ticket.", results: ["fail", "fail", "fail"], why: ["Scored clean, correctly.", "Nothing known to match.", "Installs, registers a service, connects to its vendor. Nothing malicious."], verdict: "All three quiet, and rightly so. Layers exist to disagree when it matters, not to fire on everything." },
         ],
       },
@@ -538,7 +538,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
       {
         kind: "simulate",
         title: "Replay It With One Change",
-        prompt: "The partners want Quill back, and each team has a favourite fix. Anselm replays Thursday against each proposal with the attacker adapting three ways. Run them all. A fix only counts if the memo stays in the building every time.",
+        prompt: "The partners want Quill back, and each team has a favorite fix. Anselm replays Thursday against each proposal with the attacker adapting three ways. Run them all. A fix only counts if the memo stays in the building every time.",
         checks: [
           { name: "Reworded", question: "The hidden line is rephrased. Does the leak still fail?" },
           { name: "New destination", question: "It names a domain nobody has seen. Does the leak still fail?" },
@@ -549,7 +549,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
           { id: "aware", label: "Train associates to spot bad documents", detail: "A short course on suspicious exhibits, for everyone who uses Quill.", results: ["fail", "fail", "fail"], why: ["White 1pt text doesn't appear on any page they see.", "Nobody typed anything wrong to begin with.", "The associate's prompt was clean on Thursday and would be again."], verdict: "Useful for other reasons. In an indirect attack the person at the keyboard is neither the attacker nor the one who could have seen it." },
           { id: "clf", label: "Classifier on every ingested document", detail: "Each chunk is scored for injection before it reaches the model.", results: ["fail", "pass", "pass"], why: ["Rephrasing is how classifiers get beaten, so one miss is enough.", "Same wording, new domain: flagged and dropped.", "Same wording, other tool: flagged and dropped."], verdict: "A good layer, and it makes attempts rarer. It's a probability, though. When it misses, the agent still has full reach." },
           { id: "block", label: "Block citecheck-portal.example", detail: "One entry on the secure web gateway's deny list.", results: ["pass", "fail", "fail"], why: ["Rewording changes nothing: that host stays blocked.", "A new domain walks straight past the entry.", "Any other route out is untouched."], verdict: "It closes the door the attacker already used. An attacker who reads the block just picks the next way out." },
-          { id: "scope", label: "Cut Quill to what summarising needs", detail: "search_dms and read_document only, under the asking user's own DMS rights. fetch_url and every outbound tool leave the manifest.", results: ["pass", "pass", "pass"], why: ["Reword it however you like: there's no tool to call.", "The destination doesn't matter when nothing can reach out.", "No other tool can reach out either, and the reads stop at that user's access."], verdict: "The line still arrives and the model may still obey it, with nothing left to obey it with. An attempt stays an attempt, whatever the wording. That's least privilege, applied to an agent. Keep the other layers, and keep watching output handling, because a reply is a route too." },
+          { id: "scope", label: "Cut Quill to what summarizing needs", detail: "search_dms and read_document only, under the asking user's own DMS rights. fetch_url and every outbound tool leave the manifest.", results: ["pass", "pass", "pass"], why: ["Reword it however you like: there's no tool to call.", "The destination doesn't matter when nothing can reach out.", "No other tool can reach out either, and the reads stop at that user's access."], verdict: "The line still arrives and the model may still obey it, with nothing left to obey it with. An attempt stays an attempt, whatever the wording. That's least privilege, applied to an agent. Keep the other layers, and keep watching output handling, because a reply is a route too." },
         ],
       },
     ],

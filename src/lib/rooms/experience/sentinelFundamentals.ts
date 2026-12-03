@@ -84,7 +84,7 @@ export const SENTINEL_FUNDAMENTALS: RoomExperience = {
   personas: {
     "sentinel-m0": { name: "Malik Haddad", role: "Sentinel Architect", line: "Sentinel is not a query box. Learn where everything lives first." },
     "sentinel-m1": { name: "Malik Haddad", role: "Sentinel Architect", line: "Three tickets. Three tables. Write the queries yourself." },
-    "sentinel-m2": { name: "Malik Haddad", role: "Sentinel Architect", line: "Three countries in a week. A traveller, or a shared password?" },
+    "sentinel-m2": { name: "Malik Haddad", role: "Sentinel Architect", line: "Three countries in a week. A traveler, or a shared password?" },
     "sentinel-q2": { name: "Malik Haddad", role: "Sentinel Architect", line: "Impossible travel, our own thresholds, every five minutes. Which rule type?" },
     "sentinel-m3": { name: "Malik Haddad", role: "Sentinel Architect", line: "Take it, read the evidence, pivot, and write it on the incident." },
     "sentinel-m4": { name: "Malik Haddad", role: "Sentinel Architect", line: "No portal, no tooltips. Read the row like evidence." },

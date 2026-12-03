@@ -92,7 +92,7 @@ const SHAPE_LAB: Portal = {
     shape: {
       heading: "Workbooks | Sign-in failure analysis",
       filters: ["Group by: IP address", "Date: Today"],
-      note: "The same log, summarised by source. Nothing here is new data, only a different way of reading it.",
+      note: "The same log, summarized by source. Nothing here is new data, only a different way of reading it.",
       table: {
         columns: ["IP address", "Location", "Failures", "Accounts", "Most tries on one account", "Not in directory (50034)", "Successes", "First", "Last"],
         rows: [
@@ -151,7 +151,7 @@ const SHAPE_LAB: Portal = {
     { id: "landed", ask: "Failures are half the book. Back in the sign-in log, open the first success from that same address.", hint: "Sign-in logs. Match the IP address and read the Status column.", target: "row:s-b3", why: "k.marsh, 07:47, from the address that was failing all around it. A success after a wide pattern moves the priority straight up. A spray that lands looks like this too, so a success always gets checked." },
     { id: "auth", ask: "What proof did that sign-in give?", hint: "The detail tabs across the top of the pane.", target: "action:auth", why: "Single-factor: a password and nothing else. For a pair that came out of a breach, a password is all the attacker has and all they needed." },
     { id: "capol", ask: "Silverpine requires MFA. Find out why it didn't apply.", hint: "There's a tab for what each policy decided.", target: "action:capol", why: "Not Applied, because the old VPN client is excluded. Nothing failed here: the door was left out of the policy, and that's a finding for Tove's report." },
-    { id: "loc", ask: "Could this be the real Kit Marsh, travelling?", hint: "The Location tab.", target: "action:loc", why: "07:21 in Tacoma, 07:47 in Sao Paulo: 10,800 km in 26 minutes is about 25,000 km/h. Two successes that are each fine alone, and impossible together. The evidence is in the pairing, not in either row." },
+    { id: "loc", ask: "Could this be the real Kit Marsh, traveling?", hint: "The Location tab.", target: "action:loc", why: "07:21 in Tacoma, 07:47 in Sao Paulo: 10,800 km in 26 minutes is about 25,000 km/h. Two successes that are each fine alone, and impossible together. The evidence is in the pairing, not in either row." },
     { id: "prem", ask: "Did it stop at the VPN? Move from the cloud log to the Windows one.", hint: "Hybrid identity, at the bottom of the menu.", target: "menu:onprem", why: "The same people, now in native Windows records. Jo's morning is here too: five 4625s, a 4740 on the domain controller whose Caller Computer Name is SP-TLR4-02, Jo's own counter PC, then a refused 4625 and a clean 4624 after the reset. One lockout, one desk, one explanation." },
     { id: "lat", ask: "Find the first thing k.marsh's account did inside the network.", hint: "Read TargetUserName, then the first EventID for that account.", target: "row:d-5", why: "4624 LogonType 3 on a file server from the VPN pool, fifteen minutes after the stolen sign-in, and the 5140 under it is the Loans share. After success, always look for other hosts and shares: this is how you scope it." },
     { id: "who", ask: "Go to the account before it goes further.", hint: "Users, near the top of the menu.", target: "row:u-km", why: "Password unchanged since 2023, and threat intel has it on a leaked dump. That's what makes this stuffing rather than a lucky guess. Check e.strand the same way." },

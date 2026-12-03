@@ -42,7 +42,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
   handler: { name: "Yusra Lindahl", role: "DFIR Analyst, Harrowgate Museum Trust" },
   briefing: [
     "Harrowgate Museum Trust. Five museums, one collections database, and nine days until the Kestrel Hoard goes on display.",
-    "A file on the registrar's workstation says it was created in 2017, among the old catalogue software. The registrar says nobody has opened that folder in years.",
+    "A file on the registrar's workstation says it was created in 2017, among the old catalog software. The registrar says nobody has opened that folder in years.",
     "Yusra Lindahl has a write-protected USB, a machine that is still running, and a suspicion nobody can prove yet.",
     "Take the image, work out what the machine can still tell you, and decide what happens to it next.",
   ],
@@ -185,7 +185,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
             ],
             cut: "first",
             hint: "When does a note count as evidence of what you did?",
-            why: "A contemporaneous note is what makes your actions defensible to a sceptical reviewer or in a legal case. A note from memory is disputable, and shell history is not a record you control on a suspect machine.",
+            why: "A contemporaneous note is what makes your actions defensible to a skeptical reviewer or in a legal case. A note from memory is disputable, and shell history is not a record you control on a suspect machine.",
           },
         ],
         lesson: "Live response is not about leaving no trace. It is about leaving a trace you chose, can explain, and wrote down before you made it.",
@@ -252,7 +252,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       {
         kind: "hotspot",
         title: "Find the Holes in a Custody Record",
-        prompt: "Before Yusra's image goes to the insurer's lawyers, Yusra pulls the record from a contractor's job on the collections server last year as a warning. Click every line that would not survive a sceptical reviewer.",
+        prompt: "Before Yusra's image goes to the insurer's lawyers, Yusra pulls the record from a contractor's job on the collections server last year as a warning. Click every line that would not survive a skeptical reviewer.",
         artifact: "Evidence custody record · HMT-COLL-01 · live collection",
         finish: "That record would have been taken apart in review. Every line you found could have been written correctly on the day, and none can be fixed afterwards.",
         primer: {
@@ -294,7 +294,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       {
         kind: "trace",
         title: "Two Timelines: Read Memory Beside Disk",
-        prompt: "Yusra has the memory image on one screen and the parsed disk artefacts on the other. Read them side by side: the running process, the same file on disk, the same record in RAM, then the journal. Click the row that answers each step.",
+        prompt: "Yusra has the memory image on one screen and the parsed disk artifacts on the other. Read them side by side: the running process, the same file on disk, the same record in RAM, then the journal. Click the row that answers each step.",
         lead: "Image of HMT-REG-07, taken 2026-10-29 14:21 UTC. A process is running from C:\\ProgramData\\CatalogueLink, a folder the registrar says nobody has touched in years.",
         primer: {
           title: "Two clocks in one MFT record",
@@ -347,7 +347,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
               ["247920", "catalogue.ini", "2017-05-22 09:15:02.7741006", "2017-05-22 09:15:02.7741006", "2026-10-26 16:40:12.3380915"],
             ],
             answer: 3,
-            why: "clsync32.exe: Created0x10 ($SI) sits right beside its neighbours, in 2017 with a fraction of all zeros, while Created0x30 ($FN) says last Tuesday night. clsvc.exe's older Modified is an installer keeping a build date, and catalogue.ini's newer Modified is someone saving a settings file. Neither is a Created disagreement.",
+            why: "clsync32.exe: Created0x10 ($SI) sits right beside its neighbors, in 2017 with a fraction of all zeros, while Created0x30 ($FN) says last Tuesday night. clsvc.exe's older Modified is an installer keeping a build date, and catalog.ini's newer Modified is someone saving a settings file. Neither is a Created disagreement.",
             learned: "$MFT entry 248113: $SI says 2017-05-22, $FN says 2026-10-27 23:41:07.",
           },
           {
@@ -389,10 +389,10 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       {
         kind: "trace",
         title: "Three More Witnesses: Prefetch, ShimCache, Amcache",
-        prompt: "The $MFT and the journal have spoken, but Yusra never signs off on one artefact family. Bring in the execution artefacts, go back to memory, then strike the bad row from the timeline. Two of these sources are easy to misread.",
+        prompt: "The $MFT and the journal have spoken, but Yusra never signs off on one artifact family. Bring in the execution artifacts, go back to memory, then strike the bad row from the timeline. Two of these sources are easy to misread.",
         lead: "clsync32.exe, $MFT entry 248113. Real birth 2026-10-27 23:41:07, timestamps changed 23:44:52. Did it run, when, and what was it doing at capture?",
         primer: {
-          title: "What each artefact really records",
+          title: "What each artifact really records",
           points: [
             "**Prefetch** (`C:\\Windows\\Prefetch\\NAME.EXE-HASH.pf`) is written when a program runs: a run count and up to eight run times. PECmd parses it. Windows Server has it off by default, so an empty folder there proves nothing.",
             "**ShimCache** (AppCompatCache, in the SYSTEM hive) stores a path and that file's **$SI Last Modified as it stood at that moment**. That is not a run time. Windows holds it in RAM and writes it to the hive at shutdown. On Windows 10 and 11 `Executed` is a flag that suggests a run but does not prove one.",
@@ -469,7 +469,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
               ["0xc58b75e7b6c0", "TCPv4", "192.168.40.27", "49744", "192.168.40.5", "135", "CLOSE_WAIT", "1712", "svchost.exe", "2026-10-29 07:58:20 UTC"],
             ],
             answer: 1,
-            why: "A session to 203.0.113.77:443, opened at 14:18:52, about two minutes before the 14:21 capture, with the owner named in the row. No disk artefact produced this. It is the one fact in this case that only the memory timeline could give you.",
+            why: "A session to 203.0.113.77:443, opened at 14:18:52, about two minutes before the 14:21 capture, with the owner named in the row. No disk artifact produced this. It is the one fact in this case that only the memory timeline could give you.",
             learned: "At capture, PID 6648 held a session to 203.0.113.77:443.",
           },
           {
@@ -507,13 +507,13 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
             "NTFS keeps times to 100 nanoseconds, seven decimal digits. Real activity fills them. A tool that sets a typed-in date leaves `.0000000`.",
             "A **restore or migration tool that keeps dates** (robocopy does) writes the old Created into $SI while $FN records the day it landed. Same gap, innocent cause, and the real fraction survives.",
             "Coarse clocks make innocent zeros: FAT32 media stores whole seconds, and some sync tools keep only milliseconds, which is four trailing zeros.",
-            "Careful attackers back-date by days, or copy a neighbour's times, fraction included. A sweep **ranks** files for review. The journal and the other sources decide.",
+            "Careful attackers back-date by days, or copy a neighbor's times, fraction included. A sweep **ranks** files for review. The journal and the other sources decide.",
           ],
           example: {
             label: "The method, on a gift shop spreadsheet",
             lines: [
               "`giftshop_2024.xlsx`: $SI Created `2024-03-02 11:20:41.6631407`, $FN Created `2026-01-15 19:03:12.2205518`.",
-              "Gap 684 days, no trailing zeros, and $UsnJrnl shows thousands of neighbours landing in the same minute.",
+              "Gap 684 days, no trailing zeros, and $UsnJrnl shows thousands of neighbors landing in the same minute.",
               "A migration, not a forgery. The fraction and the crowd both say so.",
             ],
           },
@@ -665,11 +665,11 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       {
         kind: "codebreak",
         title: "What Did the Eraser Miss?",
-        prompt: "The intruder used more than one clean-up tool. Yusra reads each one as a clue: what did it fail to reach? Name the artefact, without any $ sign.",
+        prompt: "The intruder used more than one clean-up tool. Yusra reads each one as a clue: what did it fail to reach? Name the artifact, without any $ sign.",
         primer: {
           title: "Three more erasers",
           points: [
-            "Deleting Prefetch files removes the run counts, and only those. The deletions themselves are file changes, and the other execution artefacts live elsewhere.",
+            "Deleting Prefetch files removes the run counts, and only those. The deletions themselves are file changes, and the other execution artifacts live elsewhere.",
             "**SDelete** overwrites a file's data and renames it through the alphabet before deleting it, so a journal shows names like `AAAAAA.AAA`, `BBBBBB.BBB`. The data is gone. The name history is not.",
             "`fsutil usn deletejournal /d C:` removes the change journal. Its own launch is a process event, and it does not reach NTFS's transaction journal, which is small and circular but separate.",
           ],
@@ -722,7 +722,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
         rounds: [
           {
             id: "stale",
-            state: "An alert reads 'Encryption behaviour', HMT-APP-03, nine hours old. The file activity graph for the last hour is flat, and nobody has looked at it yet.",
+            state: "An alert reads 'Encryption behavior', HMT-APP-03, nine hours old. The file activity graph for the last hour is flat, and nobody has looked at it yet.",
             wires: [
               { id: "power", label: "Power it off in case it restarts" },
               { id: "isolate", label: "Isolate it at once: the word encryption is enough" },
@@ -783,7 +783,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
         primer: {
           title: "The command is a question, not a verdict",
           points: [
-            "**False positive:** the rule matched something it should not have. **Benign true positive:** the rule was right, the behaviour really happened, and it is authorised. **True positive:** it is a threat, so escalate.",
+            "**False positive:** the rule matched something it should not have. **Benign true positive:** the rule was right, the behavior really happened, and it is authorized. **True positive:** it is a threat, so escalate.",
             "Read four fields before any verdict: the **parent process**, the **account**, the **scope** of the command line, and the **time** against the maintenance window.",
             "Scope matters. A job that touches a defined, narrow target behaves differently from a command aimed at one incriminating file or at everything at once.",
             "Then verify with IT. A change record must match **this host, this account and this time**. A ticket for another host proves nothing, and a stolen service account keeps its usual name.",
@@ -838,7 +838,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
             fields: [{ k: "Process", v: "cipher.exe" }, { k: "ParentProcess", v: "cmd.exe" }, { k: "Account", v: "HARROWGATE\\adm.okoye" }, { k: "CommandLine", v: "cipher /w:D:\\" }],
             context: "IT confirms change CHG-5544: decommission of HMT-APP-03, signed off by the data owner, with a free-space wipe of D: assigned to adm.okoye on Wednesday afternoon.",
             answer: "btp",
-            why: "A human at a shell looks worse than a service, but this record names the host, the account, the step and the day. The wipe really happened and it was authorised. Benign true positive.",
+            why: "A human at a shell looks worse than a service, but this record names the host, the account, the step and the day. The wipe really happened and it was authorized. Benign true positive.",
           },
         ],
       },

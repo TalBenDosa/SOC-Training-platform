@@ -19,7 +19,7 @@ export const CROWDSTRIKE_FALCON: RoomExperience = {
   handler: { name: "Tobias Wren", role: "EDR Lead, Brightmoor Hotels" },
   briefing: [
     "Brightmoor Hotels. 46 hotels, 3,900 staff, front-desk PCs in every lobby and card data on every one of them.",
-    "Every Brightmoor endpoint runs the CrowdStrike Falcon sensor. Tonight a night auditor's laptop in Lisbon is calling a server nobody recognises.",
+    "Every Brightmoor endpoint runs the CrowdStrike Falcon sensor. Tonight a night auditor's laptop in Lisbon is calling a server nobody recognizes.",
     "Tobias Wren runs EDR from the London office. He can't walk to Lisbon, and he doesn't need to.",
     "Learn what the sensor and the cloud each do, read the Falcon console, take a host apart remotely with Real Time Response, then work the detections that matter.",
   ],
@@ -88,13 +88,13 @@ export const CROWDSTRIKE_FALCON: RoomExperience = {
         checks: [
           { name: "ML score", question: "Is the file's machine-learning score above the block threshold?" },
           { name: "Known bad", question: "Is its hash on CrowdStrike's known-malicious list?" },
-          { name: "Behaviour", question: "Does what it does after starting match an attack pattern (an IOA)?" },
+          { name: "Behavior", question: "Does what it does after starting match an attack pattern (an IOA)?" },
         ],
         scenarios: [
           { id: "tool", label: "IT's signed remote-support tool", detail: "Run by the helpdesk on a lobby PC during a ticketed session.", results: ["fail", "fail", "fail"], why: ["Signed, widely used, low score.", "Not known-bad.", "Nothing after start matches an attack pattern."], verdict: "Allowed, and recorded. Prevention and detection both stay quiet; the telemetry is still there if you ever need it." },
           { id: "macro", label: "A known banking trojan in an email attachment", detail: "A finance clerk opens a ZIP from 'Brightmoor Payroll'.", results: ["pass", "pass", "fail"], why: ["High score from the model.", "The hash is already on the known-bad list.", "It never got far enough to behave."], verdict: "Blocked by Prevent before it ran. Nothing for an analyst to chase, but worth asking why it reached the inbox." },
-          { id: "lolbin", label: "rundll32 loading a DLL from Downloads at 03:10", detail: "On a night auditor's laptop, followed by a connection to an unknown server.", results: ["fail", "fail", "pass"], why: ["rundll32 is a signed Windows binary: no file to score.", "Nothing known-bad to match.", "A signed binary loading code from Downloads, then calling out, is an attack pattern."], verdict: "Detected by Insight. Prevent had nothing to block; behaviour is what gave it away. This is the analyst's work." },
-          { id: "script", label: "A backup script that copies a database at midnight", detail: "Same script, same server, every night for two years.", results: ["fail", "fail", "fail"], why: ["A script, not a scored file.", "Not known-bad.", "Copying a file is not an attack pattern by itself."], verdict: "Allowed. If it ever started compressing and uploading the copy somewhere new, the behaviour check would change its answer." },
+          { id: "lolbin", label: "rundll32 loading a DLL from Downloads at 03:10", detail: "On a night auditor's laptop, followed by a connection to an unknown server.", results: ["fail", "fail", "pass"], why: ["rundll32 is a signed Windows binary: no file to score.", "Nothing known-bad to match.", "A signed binary loading code from Downloads, then calling out, is an attack pattern."], verdict: "Detected by Insight. Prevent had nothing to block; behavior is what gave it away. This is the analyst's work." },
+          { id: "script", label: "A backup script that copies a database at midnight", detail: "Same script, same server, every night for two years.", results: ["fail", "fail", "fail"], why: ["A script, not a scored file.", "Not known-bad.", "Copying a file is not an attack pattern by itself."], verdict: "Allowed. If it ever started compressing and uploading the copy somewhere new, the behavior check would change its answer." },
         ],
       },
     ],

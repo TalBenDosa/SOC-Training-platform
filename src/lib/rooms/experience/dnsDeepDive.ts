@@ -314,7 +314,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
           { key: "query (first label)", value: CHUNK1, label: "The payload", note: "Not a hostname: 52 characters of base32. A label can be 63 characters and a whole name 255, and tunnels run close to that. Base32 carries 5 bits a character, so 52 characters is 32 bytes. Base64 packs more, but DNS names ignore case, so case-sensitive encoding is risky. Hex is 4 bits a character." },
           { key: "first label, decoded", value: "SIMPLE  =                    T /", label: "What it says", note: "The first line of a FITS file, the Flexible Image Transport System format astronomy images use. Those are survey plates leaving the mountain. Header padding is why this chunk looks repetitive: later chunks are image bytes and look far more random." },
           { key: "query (parent)", value: PARENT, label: "The zone", note: "The attacker controls this zone, so its authoritative nameserver is the tunnel server, decoding each query as it arrives." },
-          { key: "qtype_name", value: "NULL", label: "Asked for", note: "Data going out rides in the name. Data coming back rides in the answer: an A record holds 4 bytes, TXT holds strings of up to 255 bytes each, which is why it's the favourite, and NULL holds raw bytes but stands out. Chains of CNAME answers can work too." },
+          { key: "qtype_name", value: "NULL", label: "Asked for", note: "Data going out rides in the name. Data coming back rides in the answer: an A record holds 4 bytes, TXT holds strings of up to 255 bytes each, which is why it's the favorite, and NULL holds raw bytes but stands out. Chains of CNAME answers can work too." },
           { key: "rcode_name", value: "NOERROR", label: "Result", note: "A tunnel has to work, so its queries succeed. The zone exists and answers. Failure isn't its signature." },
           { key: "AA / RD / RA", value: "false / true / true", note: "Authoritative Answer, Recursion Desired, Recursion Available: a normal client request served by a normal recursive resolver. Nothing in the flags looks odd." },
           { key: "answers", value: "[\"<unknown type=10>\"]", note: "Zeek doesn't parse NULL data, so it logs this placeholder (type 10 is NULL). The bytes that came back have to be read in the capture. The array runs parallel with TTLs below: one value, one TTL." },
@@ -367,7 +367,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
         ],
         goal: { catch: 4, maxFalse: 0 },
         deploys: 4,
-        lesson: "Each dial exists because of a different innocent neighbour. Length stops short random CDN and session names. Entropy stops long readable names, but keep it low enough: hex can never pass 4.0 bits a character, so a threshold of 4 or more goes blind to a hex tunnel. Volume stops telemetry and hash lookups, which look just like a tunnel in every way except how often they ask. The cost of that dial is the slow tunnel you let through at one query every 20 seconds: a rule like this catches fast channels, and slow ones take a longer window and a hunt for new parents.",
+        lesson: "Each dial exists because of a different innocent neighbor. Length stops short random CDN and session names. Entropy stops long readable names, but keep it low enough: hex can never pass 4.0 bits a character, so a threshold of 4 or more goes blind to a hex tunnel. Volume stops telemetry and hash lookups, which look just like a tunnel in every way except how often they ask. The cost of that dial is the slow tunnel you let through at one query every 20 seconds: a rule like this catches fast channels, and slow ones take a longer window and a hunt for new parents.",
       },
     ],
     // ── Reading 6: which log answers which question ──
@@ -375,7 +375,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
       {
         kind: "anatomy",
         title: "Anatomy of Sysmon Event 22",
-        prompt: "Before you hunt with it, read an ordinary one. This is the FITS image viewer on a laptop looking up a catalogue. Network logs stop at the IP address. Scan what this record adds.",
+        prompt: "Before you hunt with it, read an ordinary one. This is the FITS image viewer on a laptop looking up a catalog. Network logs stop at the IP address. Scan what this record adds.",
         source: "Sysmon · Event ID 22 · DnsQuery · ch-sci-lt07",
         fields: [
           { key: "UtcTime", value: "2026-11-02 21:40:18.552", label: "When" },
@@ -597,7 +597,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
             wires: [{ id: "tp", label: "True positive: escalate and contain" }, { id: "btp", label: "Benign true positive: close it, raise the policy gap" }, { id: "fp", label: "False positive: fix the rule" }],
             cut: "btp",
             hint: "The bypass really happened. Did anything else?",
-            why: "The rule worked: the host really is bypassing ch-res01, so it isn't a false positive. It's permitted behaviour with nothing around it pointing to abuse, so it isn't an incident. Close it as benign true positive, cite the reason, and raise the gap as policy.",
+            why: "The rule worked: the host really is bypassing ch-res01, so it isn't a false positive. It's permitted behavior with nothing around it pointing to abuse, so it isn't an incident. Close it as benign true positive, cite the reason, and raise the gap as policy.",
           },
           {
             id: "d2",
@@ -624,7 +624,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
             why: "A known compromised host, no software that explains it, and timing that follows your block. Malware moves to encrypted DNS for the same reason a browser does: it isn't seen. Context turns the same event into an escalation.",
           },
         ],
-        lesson: "Keep two questions apart. Did the rule fire on what it was built to detect? If not, it's a false positive, and you fix the rule. If it did, what's around it? New processes, persistence, abnormal volume, an odd destination or other alerts make it a true positive. Expected, permitted behaviour with none of those makes it a benign true positive: you close it with the reason, and because calling it false would invite someone to weaken a working rule, you don't. The blind spot itself is then a policy question, not an incident: block public endpoints, or knowingly accept the gap.",
+        lesson: "Keep two questions apart. Did the rule fire on what it was built to detect? If not, it's a false positive, and you fix the rule. If it did, what's around it? New processes, persistence, abnormal volume, an odd destination or other alerts make it a true positive. Expected, permitted behavior with none of those makes it a benign true positive: you close it with the reason, and because calling it false would invite someone to weaken a working rule, you don't. The blind spot itself is then a policy question, not an incident: block public endpoints, or knowingly accept the gap.",
       },
     ],
   },

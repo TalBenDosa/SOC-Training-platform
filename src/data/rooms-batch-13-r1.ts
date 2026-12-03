@@ -71,7 +71,7 @@ const protocolsMasterclass = {
         `**Layer 2, Data Link**: MAC (Media Access Control) addresses and Ethernet frames live here. ARP (Address Resolution Protocol) operates at this layer to map IP addresses to MAC addresses. Layer 2 attacks like ARP poisoning and MAC spoofing are detected by NAC (Network Access Control) tools and switch logs, not by standard firewalls.\n\n` +
         `**Layer 1, Physical**: The actual cables, fiber, radio signals, and hardware ports. No security logging happens here in a meaningful sense: you detect physical tampering through physical security systems, not SIEMs.\n\n` +
         `**How data is wrapped at each layer: encapsulation and the PDU names**\n\n` +
-        `As your data travels down the layers on the sending machine, each layer wraps what it received from the layer above inside its own header, like putting a letter inside an envelope, then that envelope inside a shipping box, then the box onto a labelled pallet. This wrapping is called encapsulation, and the receiving machine unwraps it in reverse (decapsulation) as the data travels back up its own layers. The named bundle of data at each layer has a specific term, the PDU (Protocol Data Unit), and knowing these names lets you read tool documentation and packet captures precisely. At Layers 7-5 (Application, Presentation, Session) the PDU is simply called data (or a message). At Layer 4 (Transport) a TCP PDU is called a segment and a UDP PDU is called a datagram. At Layer 3 (Network) it is a packet. At Layer 2 (Data Link) it is a frame. At Layer 1 (Physical) it is raw bits on the wire. When a firewall says it "drops malformed frames" (Layer 2) or an IDS says it "reassembles TCP segments" (Layer 4), the PDU name is telling you exactly which layer that tool operates at, and therefore which attacks it can and cannot see.\n\n` +
+        `As your data travels down the layers on the sending machine, each layer wraps what it received from the layer above inside its own header, like putting a letter inside an envelope, then that envelope inside a shipping box, then the box onto a labeled pallet. This wrapping is called encapsulation, and the receiving machine unwraps it in reverse (decapsulation) as the data travels back up its own layers. The named bundle of data at each layer has a specific term, the PDU (Protocol Data Unit), and knowing these names lets you read tool documentation and packet captures precisely. At Layers 7-5 (Application, Presentation, Session) the PDU is simply called data (or a message). At Layer 4 (Transport) a TCP PDU is called a segment and a UDP PDU is called a datagram. At Layer 3 (Network) it is a packet. At Layer 2 (Data Link) it is a frame. At Layer 1 (Physical) it is raw bits on the wire. When a firewall says it "drops malformed frames" (Layer 2) or an IDS says it "reassembles TCP segments" (Layer 4), the PDU name is telling you exactly which layer that tool operates at, and therefore which attacks it can and cannot see.\n\n` +
         `**The TCP/IP Model**\n\n` +
         `In practice, the networking world uses a simpler 4-layer model called TCP/IP (also called the Internet model). It collapses the OSI model's seven layers into four: Network Access (OSI Layers 1-2), Internet (OSI Layer 3), Transport (OSI Layer 4), and Application (OSI Layers 5-7).\n\n` +
         `**Why does this matter for a SOC analyst?**\n\n` +
@@ -216,7 +216,7 @@ const protocolsMasterclass = {
         `- RST: Reset the connection immediately (abrupt termination, used to reject connections or inject session resets)\n` +
         `- PSH: Push data to the application immediately, don't buffer\n` +
         `- URG: Mark data as urgent (rarely used in practice)\n\n` +
-        `**Sequence and Acknowledgement Numbers**\n\n` +
+        `**Sequence and Acknowledgment Numbers**\n\n` +
         `TCP tracks the order of data using sequence numbers. Each byte of data has a sequence number. The ACK number in each packet tells the sender which byte the receiver is expecting next. This mechanism enables TCP to detect lost packets, request retransmission, and reassemble data in the correct order even if packets arrive out of sequence.\n\n` +
         `**Four-Way Termination**\n\n` +
         `Ending a TCP connection properly requires four packets: FIN from one side, ACK from the other, then FIN from the second side, and a final ACK. This is the graceful close. RST bypasses this, it immediately terminates the connection without waiting for the other side to finish. An RST injection attack exploits this: an attacker who can forge a RST packet with the correct sequence number can force-terminate a legitimate TCP session.\n\n` +
@@ -272,9 +272,9 @@ const protocolsMasterclass = {
       id: "proto-r4",
       heading: "UDP: Speed Without Guarantees",
       content:
-        `If TCP is the signed-delivery courier, then UDP (User Datagram Protocol) is a postcard tossed in the mailbox: fast, lightweight, and no confirmation of receipt. UDP is connectionless: there is no handshake, no acknowledgement, no retransmission, and no guaranteed ordering. A packet either arrives or it does not, and UDP does not know the difference.\n\n` +
+        `If TCP is the signed-delivery courier, then UDP (User Datagram Protocol) is a postcard tossed in the mailbox: fast, lightweight, and no confirmation of receipt. UDP is connectionless: there is no handshake, no acknowledgment, no retransmission, and no guaranteed ordering. A packet either arrives or it does not, and UDP does not know the difference.\n\n` +
         `**Why Does UDP Exist?**\n\n` +
-        `For many applications, the overhead of TCP (the handshake, the acknowledgements, the retransmissions) costs more than the benefit is worth. Consider a VoIP call. If a voice packet is 200 milliseconds late, retransmitting it is useless, by the time it arrives, the conversation has moved on. Better to just drop it and keep going. UDP is ideal for latency-sensitive applications where occasional data loss is acceptable.\n\n` +
+        `For many applications, the overhead of TCP (the handshake, the acknowledgments, the retransmissions) costs more than the benefit is worth. Consider a VoIP call. If a voice packet is 200 milliseconds late, retransmitting it is useless, by the time it arrives, the conversation has moved on. Better to just drop it and keep going. UDP is ideal for latency-sensitive applications where occasional data loss is acceptable.\n\n` +
         `**UDP Header: Extreme Minimalism**\n\n` +
         `The UDP header is only 8 bytes: source port (2 bytes), destination port (2 bytes), length (2 bytes), and checksum (2 bytes). Compare this to TCP's minimum 20-byte header plus options. The simplicity means UDP can process traffic much faster than TCP: critical for high-volume, low-latency applications.\n\n` +
         `**Common UDP Applications**\n\n` +
@@ -290,7 +290,7 @@ const protocolsMasterclass = {
         "-------------------------------------------------------\n" +
         "| Source Port (16 bits)   | Dest Port (16 bits)      |\n" +
         "| Sequence Number (32 bits)                          |\n" +
-        "| Acknowledgement Number (32 bits)                   |\n" +
+        "| Acknowledgment Number (32 bits)                   |\n" +
         "| Data   | Rsvd | Flags  | Window Size (16 bits)    |\n" +
         "| Offset |      | UAPRSF |                          |\n" +
         "| Checksum (16 bits)      | Urgent Pointer (16 bits) |\n" +
@@ -789,7 +789,7 @@ const protocolsMasterclass = {
           "It is a common web-proxy port that attackers use to hide C2",
         ],
         answer: 2,
-        explanation: "Port 4444 is the default Meterpreter listener in Metasploit, and legitimate business software rarely uses it, so an outbound connection to it as a destination port is a strong lead. SMB is port 445, not 4444. RDP's standard port is 3389, and 4444 is not a recognised RDP alternative. 8080 is the common web-proxy port, and it shows up in plenty of legitimate traffic.",
+        explanation: "Port 4444 is the default Meterpreter listener in Metasploit, and legitimate business software rarely uses it, so an outbound connection to it as a destination port is a strong lead. SMB is port 445, not 4444. RDP's standard port is 3389, and 4444 is not a recognized RDP alternative. 8080 is the common web-proxy port, and it shows up in plenty of legitimate traffic.",
       },
     },
     // ── Question 2 ────────────────────────────────────────────────────────────
@@ -802,7 +802,7 @@ const protocolsMasterclass = {
         "Normal CDN activity: content delivery networks generate long, random-looking subdomains for cache-busting",
         "DNS tunneling: the workstation encodes data into subdomain labels to exfiltrate it through DNS queries",
         "A resolver retry storm: a failing upstream resolver causes repeated queries with mangled, base64-like hostnames",
-        "A software licence check: a newly installed application encodes machine identifiers into DNS lookups for activation",
+        "A software license check: a newly installed application encodes machine identifiers into DNS lookups for activation",
       ],
       answer: 1,
       explanation:

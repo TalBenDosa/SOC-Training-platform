@@ -385,7 +385,7 @@ export const GCP_SECURITY: RoomExperience = {
           { key: "resourceName", value: "//compute.googleapis.com/projects/fernhollow-thornmere-qa/global/firewalls/allow-playtest-7777", label: "On what", note: "The full resource name, ready to search for in the logs." },
           { key: "eventTime", value: "2026-10-20T11:42:08Z", label: "When" },
         ],
-        summary: "Security Command Center analyses Cloud Audit Logs, VPC Flow Logs and other signals, and delivers findings already scored by severity and category. That makes a finding a good starting point for triage. Who changed the rule, from where, and whether it worked sit in the audit entries behind it, so search them for the resource name.",
+        summary: "Security Command Center analyzes Cloud Audit Logs, VPC Flow Logs and other signals, and delivers findings already scored by severity and category. That makes a finding a good starting point for triage. Who changed the rule, from where, and whether it worked sit in the audit entries behind it, so search them for the resource name.",
       },
     ],
     // ── Reading 4: the attack patterns ──
@@ -630,7 +630,7 @@ export const GCP_SECURITY: RoomExperience = {
           title: "Three ways an alert can end",
           points: [
             "**True positive:** the rule was right and the activity is an attack.",
-            "**Benign true positive:** the rule was right, the call really happened, and it's authorised.",
+            "**Benign true positive:** the rule was right, the call really happened, and it's authorized.",
             "**False positive:** the rule's condition wasn't really met.",
             "Read the call itself: who, from where, what, and did it work.",
             "`list` and `get` calls read state. `create`, `delete` and `SetIamPolicy` change state.",
@@ -672,7 +672,7 @@ export const GCP_SECURITY: RoomExperience = {
           title: "A checklist for one suspicious entry",
           points: [
             "**WHO:** `principalEmail`. A person, or a service account that should run from one place only?",
-            "**WHERE:** `callerIp` and the user agent. Do they fit this identity's normal behaviour?",
+            "**WHERE:** `callerIp` and the user agent. Do they fit this identity's normal behavior?",
             "**WHAT:** `methodName` and `serviceName` together. Read-only, or state-changing?",
             "**OUTCOME:** `status.code`, then **PATTERN:** pivot on the same IP and identity across hours or days.",
             "An incident usually runs initial access, reconnaissance, privilege escalation, objective. In a SIEM these fields often start `gcp.audit.`.",
@@ -848,7 +848,7 @@ export const GCP_SECURITY: RoomExperience = {
             label: "Another company: a contractor's account",
             lines: [
               "`suspend` blocks sign-in, and the mailbox and history stay",
-              "`delete` frees the licence and, after the retention period, the data",
+              "`delete` frees the license and, after the retention period, the data",
               "Reading: suspend today, and delete at the end, on purpose.",
             ],
           },

@@ -71,7 +71,7 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
     {
       id: "board",
       label: "This Week's Queue",
-      topic: "Prioritising real findings with threat, vulnerability and impact together",
+      topic: "Prioritizing real findings with threat, vulnerability and impact together",
       tagline: "Rank the findings the way the risk lead will",
       building: "ticket",
       taskIds: ["riskfund-ac1", "riskfund-m1", "riskfund-f1"],
@@ -95,9 +95,9 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
         moves: [
           { id: "m1", move: "A carding gang sells skimmer kits built for our checkout", detail: "The threat is an actor with capability and intent. The weakness is third-party script that loads on the payment page without any check.", counter: "sri", hint: "You cannot arrest the gang. Which part of the story can Corvane change?", why: "The gang is the threat and you cannot remove it, so the control shrinks the weakness: an allow-list and integrity check on scripts on the payment page. Insurance pays after a loss but changes none of the three factors." },
           { id: "m2", move: "Scanners find store routers still on the factory admin password", detail: "Bots probe every address for default logins. Two hundred stores share one default credential.", counter: "uniquepw", hint: "The weakness here is not a missing patch.", why: "A default password is a weakness that needs no CVE. A unique credential per router, rotated, removes it. A security email to staff changes nothing about a router's login." },
-          { id: "m3", move: "A flood hits the region where the only data centre sits", detail: "A non-human threat: a circumstance that can cause harm. Checkout would stop for days.", counter: "failover", hint: "You cannot stop weather. Reduce what the loss costs.", why: "Threats are not only people. With a second site and failover, the same flood costs hours, not days, so the control cuts impact. A longer password policy has nothing to do with water." },
+          { id: "m3", move: "A flood hits the region where the only data center sits", detail: "A non-human threat: a circumstance that can cause harm. Checkout would stop for days.", counter: "failover", hint: "You cannot stop weather. Reduce what the loss costs.", why: "Threats are not only people. With a second site and failover, the same flood costs hours, not days, so the control cuts impact. A longer password policy has nothing to do with water." },
           { id: "m4", move: "Refunds over $5,000 need no second approval", detail: "One clerk account can send large refunds with no check. This weakness has no CVE.", counter: "dualapp", hint: "A process gap, not a software flaw.", why: "A process gap is a vulnerability too. Requiring a second approver above a limit closes it for a fraud actor and a careless clerk alike. A vulnerability scanner will never see a business rule." },
-          { id: "m5", move: "The loyalty database holds 3.1M customers' home addresses", detail: "If it is breached, the loss includes fines and trust. Nothing is wrong with the database today.", counter: "minimise", hint: "Nothing is broken. How do you make a breach cost less?", why: "Impact depends on what is stored. Minimising, encrypting and expiring addresses cuts the cost of any future breach. Making the scanner stricter finds weaknesses, not stakes." },
+          { id: "m5", move: "The loyalty database holds 3.1M customers' home addresses", detail: "If it is breached, the loss includes fines and trust. Nothing is wrong with the database today.", counter: "minimise", hint: "Nothing is broken. How do you make a breach cost less?", why: "Impact depends on what is stored. Minimizing, encrypting and expiring addresses cuts the cost of any future breach. Making the scanner stricter finds weaknesses, not stakes." },
         ],
         cards: [
           { id: "sri", name: "Script allow-list and integrity check on checkout", effect: "Only approved scripts load on the payment page." },
@@ -289,7 +289,7 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
             fields: [{ k: "exposure", v: "internal only" }, { k: "exploitation", v: "proof of concept public, no attacks seen" }, { k: "data", v: "print queue" }],
             context: "An internal print server with a public PoC.", answer: "window", why: "Worth watching, since a public PoC raises the likelihood, but internal and low-stakes: the scheduled window is right." },
           { id: "portal", time: "Thu", severity: "High", rule: "CVSS 7.5 · auth bypass in customer portal", entity: "PORTAL-WEB02",
-            fields: [{ k: "exposure", v: "internet-facing" }, { k: "data", v: "customer accounts, saved cards (tokenised)" }, { k: "exploitation", v: "vendor confirms attacks against retailers" }],
+            fields: [{ k: "exposure", v: "internet-facing" }, { k: "data", v: "customer accounts, saved cards (tokenized)" }, { k: "exploitation", v: "vendor confirms attacks against retailers" }],
             context: "The customer account portal, with confirmed attacks against other retailers.", answer: "now", why: "Active threat, open door and customer data at stake: all three are high." },
         ],
       },

@@ -72,7 +72,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     {
       id: "close",
       label: "Fact or Assumption",
-      topic: "Labelling statements · silent assumptions · when to dig and when to close",
+      topic: "Labeling statements · silent assumptions · when to dig and when to close",
       tagline: "Clean up a case note before it goes on record",
       building: "ticket",
       taskIds: ["mind-r6", "mind-q3", "mind-o1"],
@@ -80,7 +80,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     },
   ],
   personas: {
-    "mind-q1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Half the queue arrives pre-labelled 'likely benign'. How do you keep that from steering you?" },
+    "mind-q1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Half the queue arrives pre-labeled 'likely benign'. How do you keep that from steering you?" },
     "mind-q2": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "New domain, registered yesterday. You've said 'so what'. Now what?" },
     "mind-q3": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Two lines in a case note. Which one is a fact?" },
     "mind-ac1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Encoded PowerShell, HR laptop, 22:47. It looks terrible. Is it?" },
@@ -253,7 +253,7 @@ export const ANALYST_MINDSET: RoomExperience = {
           ["B: odd DNS query from DA account's admin PC", "domain is 2 days old", "beacon pattern not checked; other hosts not checked", "the whole domain"],
         ],
         questions: [
-          { id: "a", q: "Case A: close or dig?", hint: "Every answerable question is answered, and the stakes are low.", answer: ["close"], why: "Verified, documented, low cost if wrong. Closing here is good judgement, not laziness." },
+          { id: "a", q: "Case A: close or dig?", hint: "Every answerable question is answered, and the stakes are low.", answer: ["close"], why: "Verified, documented, low cost if wrong. Closing here is good judgment, not laziness." },
           { id: "b", q: "Case B: close or dig?", hint: "Open questions you can answer, and the highest stakes.", answer: ["dig", "keep digging", "dig deeper"], why: "Same kind of signal, completely different cost of being wrong. Depth should scale with stakes." },
         ],
       },

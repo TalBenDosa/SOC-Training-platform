@@ -195,7 +195,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
           fold: true,
           points: [
             "A **DLP** (Data Loss Prevention) rule usually counts inside a short window, such as one hour, then starts again from zero.",
-            "**UEBA** (User and Entity Behaviour Analytics) keeps a personal baseline: what this account normally does.",
+            "**UEBA** (User and Entity Behavior Analytics) keeps a personal baseline: what this account normally does.",
             "Two numbers describe a slow pattern: days in a row above the person's own normal, and the 30-day total against what their normal would give.",
             "This rule fires only when every dial is met, and a dial at its lowest value stops filtering.",
           ],
@@ -454,7 +454,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
           fold: true,
           points: [
             "**True positive:** the rule's claim is true and the activity is malicious.",
-            "**Benign true positive:** the rule's claim is true, and the activity was authorised. The rule did its job, and the record gets a justification.",
+            "**Benign true positive:** the rule's claim is true, and the activity was authorized. The rule did its job, and the record gets a justification.",
             "**False positive:** the rule's claim isn't what happened. The fix belongs in the rule.",
           ],
           example: {
@@ -496,7 +496,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
             ],
             context: "The script is in the IT repository, and its last change was reviewed.",
             answer: "btp",
-            why: "The rule's claim is true: a BITS job was created. It is also authorised, and the ticket proves it. The rule worked, so the close note cites the ticket and the rule stays as it is.",
+            why: "The rule's claim is true: a BITS job was created. It is also authorized, and the ticket proves it. The rule worked, so the close note cites the ticket and the rule stays as it is.",
           },
           {
             id: "q3", time: "19:37", severity: "Medium", rule: "Rundll32 loading a DLL from a network path", entity: "WX-APP-02",
@@ -554,19 +554,19 @@ export const EDGE_CASE_USECASES: RoomExperience = {
           points: [
             "Impossible travel divides the distance between two sign-ins by the time between them. It assumes each address is where the person is sitting.",
             "A corporate VPN or **SASE** (Secure Access Service Edge) service sends traffic out through a gateway, and that gateway may be in another country. Websites see the gateway.",
-            "An **ASN** (Autonomous System Number) identifies the network that owns an address. Its organisation name tells you who runs it: a company, a home broadband firm, a mobile carrier, a hosting provider.",
+            "An **ASN** (Autonomous System Number) identifies the network that owns an address. Its organization name tells you who runs it: a company, a home broadband firm, a mobile carrier, a hosting provider.",
             "A proxy flag says the address is known to relay traffic. It doesn't say for whom.",
           ],
           example: {
             label: "Two lookups, read as data",
             lines: [
               "`203.0.113.9`: AS64502, Harbour Broadband Ltd. A home connection.",
-              "`198.51.100.8`: AS64504, Cumulus Hosting. Rented servers in a data centre.",
+              "`198.51.100.8`: AS64504, Cumulus Hosting. Rented servers in a data center.",
             ],
           },
         },
         nameColumn: "User",
-        columns: ["Second sign-in", "ASN organisation", "Proxy flag", "VPN client session", "Device"],
+        columns: ["Second sign-in", "ASN organization", "Proxy flag", "VPN client session", "Device"],
         suspects: [
           { id: "kerr", name: "a.kerr", cells: ["Frankfurt", "AS64505 Wexcombe Estates SASE Egress", "true", "Live", "Managed laptop"] },
           { id: "sharma", name: "n.sharma", cells: ["Madrid", "AS64503 Meseta Home Fibre", "false", "None", "Managed phone"] },
@@ -581,7 +581,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
           "The device isn't one Wexcombe manages.",
         ],
         culprit: "ward",
-        why: "b.ward: rented servers, a relay, no client session, and a device Wexcombe has never seen. Look at how little the proxy flag did alone: it reads true on Wexcombe's own gateway, on a commercial VPN and on this hosting address, so the organisation behind the ASN is the field that speaks. n.sharma and e.ross were abroad on a home line and a roaming phone. g.pike ran a personal VPN from a managed laptop, which gets a conversation and a check of what that session did. A named gateway still earns one look at your own list of gateways.",
+        why: "b.ward: rented servers, a relay, no client session, and a device Wexcombe has never seen. Look at how little the proxy flag did alone: it reads true on Wexcombe's own gateway, on a commercial VPN and on this hosting address, so the organization behind the ASN is the field that speaks. n.sharma and e.ross were abroad on a home line and a roaming phone. g.pike ran a personal VPN from a managed laptop, which gets a conversation and a check of what that session did. A named gateway still earns one look at your own list of gateways.",
       },
     ],
     "edge-q3": [
@@ -670,7 +670,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
           { id: "c11", text: "WX-APP-02: Microsoft signed rundll32.exe", answer: false, why: "It signed it for everybody." },
           { id: "c12", text: "WX-APP-02: a first-seen connection straight after the launch", answer: true, why: "What the tool did next, and where to." },
           { id: "c13", text: "b.ward: two sign-ins too far apart to travel", answer: false, why: "A gateway hop produces the same sum." },
-          { id: "c14", text: "b.ward: the ASN organisation is a server-hosting firm", answer: true, why: "The field names who runs the network behind the address." },
+          { id: "c14", text: "b.ward: the ASN organization is a server-hosting firm", answer: true, why: "The field names who runs the network behind the address." },
           { id: "c15", text: "Deposit lookup: every response was HTTP 200", answer: false, why: "One tenant and one script get the same status." },
           { id: "c16", text: "Deposit lookup: response times split into two clusters", answer: true, why: "The timing shows which path each reference took." },
         ],

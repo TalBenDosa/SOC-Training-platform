@@ -40,8 +40,8 @@ export const DETECTION_ENGINEERING: RoomExperience = {
   theme: "signalnoise",
   handler: { name: "Lior Danso", role: "Detection Lead, Cadenza Music Group" },
   briefing: [
-    "Cadenza Music Group. Three labels, a publishing arm, 620 staff, and a catalogue of master recordings that is the whole business.",
-    "The SIEM (Security Information and Event Management system, where every log lands) holds 1,240 detection rules. The quarterly report calls that 81% coverage of MITRE ATT&CK, the public catalogue of attacker techniques.",
+    "Cadenza Music Group. Three labels, a publishing arm, 620 staff, and a catalog of master recordings that is the whole business.",
+    "The SIEM (Security Information and Event Management system, where every log lands) holds 1,240 detection rules. The quarterly report calls that 81% coverage of MITRE ATT&CK, the public catalog of attacker techniques.",
     "Last Friday an unreleased album turned up on a leak forum. The intruder had been inside for 19 days, and not one rule fired.",
     "Lior Danso, Detection Lead, has inherited the backlog and one question from the board: how much of that coverage is real? Measure it, rewrite what can be dodged, and be ready when a rule finally fires.",
   ],
@@ -380,14 +380,14 @@ export const DETECTION_ENGINEERING: RoomExperience = {
           { id: "promote", text: "Promote to production severity", note: "Only once precision meets the bar. Automated response can come now." },
         ],
         order: ["threat", "write", "history", "shadow", "tune", "promote", "review"],
-        doneNote: "A rule is never finished. It moves from test to observation to production to review, and a rule that stops firing goes back through testing. When you measure precision in alert-only mode, count benign true positives with the false positives: they are real, authorised activity, and they still aren't attacks.",
+        doneNote: "A rule is never finished. It moves from test to observation to production to review, and a rule that stops firing goes back through testing. When you measure precision in alert-only mode, count benign true positives with the false positives: they are real, authorized activity, and they still aren't attacks.",
         primer: {
           title: "Why Rules Earn Their Severity",
           fold: true,
           points: [
             "A rule is a sensor. A sensor is proven before anyone relies on it, and it needs servicing afterwards.",
             "**Alert-only mode** means the rule runs on live data at low severity, with no automatic action, while people classify what it catches.",
-            "Each alert gets a label: **true positive** (an attack), **benign true positive** (real but authorised, like an admin script) or **false positive** (not what the rule was meant to catch).",
+            "Each alert gets a label: **true positive** (an attack), **benign true positive** (real but authorized, like an admin script) or **false positive** (not what the rule was meant to catch).",
           ],
           example: {
             label: "Worked example: a smoke alarm for a new building",
@@ -410,7 +410,7 @@ export const DETECTION_ENGINEERING: RoomExperience = {
         prompt: "CDZ-0402 is one of the rules from your search, and this is its Sigma source. It watches for a scheduled task created to run something from a place users can write to. Read it field by field before anything gets rewritten.",
         source: "sigma/persistence/schtasks_user_folder.yml",
         fields: [
-          { key: "title", value: "Scheduled Task Created From a User Folder", label: "Name", note: "What the analyst reads first on the alert. It names the behaviour." },
+          { key: "title", value: "Scheduled Task Created From a User Folder", label: "Name", note: "What the analyst reads first on the alert. It names the behavior." },
           { key: "id", value: "8c1e7a52-43f0-4b6e-9d27-1f6ab0c3e914", label: "Identity", note: "A UUID that follows the rule through renames, forks and updates." },
           { key: "status", value: "experimental", label: "Maturity", note: "experimental, then test, then stable: the rule's place in its own lifecycle." },
           { key: "logsource", value: "category: process_creation / product: windows", label: "Where to look", note: "The kind of log this rule is about. The converter turns it into the index and sourcetype the compiled query searches, and the query looks nowhere else." },
@@ -513,7 +513,7 @@ export const DETECTION_ENGINEERING: RoomExperience = {
         ],
         cards: [
           { id: "hash", name: "Add the new hash", effect: "One more entry on the list." },
-          { id: "behaviour", name: "Behaviour: read of LSASS memory", effect: "Sysmon Event 10, whatever the file is called." },
+          { id: "behaviour", name: "Behavior: read of LSASS memory", effect: "Sysmon Event 10, whatever the file is called." },
           { id: "baseline", name: "Per-account baseline", effect: "Compares today's total with 30 days of that account." },
           { id: "parent", name: "Parent rule", effect: "Office starting any child tool." },
           { id: "level", name: "Raise the level to critical", effect: "A louder label on the same match." },
@@ -582,7 +582,7 @@ export const DETECTION_ENGINEERING: RoomExperience = {
       {
         kind: "trace",
         title: "What Still Works?",
-        prompt: "A separate case from last spring, and Lior's favourite lesson. A token for the music distribution API leaked from a build script. Follow the access log and see which move really ended it. Click the row that answers each step.",
+        prompt: "A separate case from last spring, and Lior's favorite lesson. A token for the music distribution API leaked from a build script. Follow the access log and see which move really ended it. Click the row that answers each step.",
         lead: "Token tok_dist_7f2 normally calls the API only from the build server, 10.40.5.20.",
         steps: [
           {

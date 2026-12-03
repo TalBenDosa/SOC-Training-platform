@@ -552,7 +552,7 @@ const tunnelingRoom = {
           ],
           answer: 1,
           explanation:
-            "As covered in Reading 1, -R creates a listener on the REMOTE side that tunnels back to a local service. Here SRV-APP12's own RDP port (127.0.0.1:3389) is exposed to whoever controls the remote SSH server. -P sets which port plink connects to on the SSH server, so the SSH session itself runs on the port given after -P instead of 22: here a port normally used for HTTPS, so it blends in at a glance. The option giving SRV-APP12 RDP access to the remote host reverses the direction. A local listener forwarding outward is -L behaviour, and -P only changes the port: the traffic is still SSH, not TLS. A SOCKS proxy to any port is -D, and the remote listener's port is the first number in the -R specification, not the -P value.",
+            "As covered in Reading 1, -R creates a listener on the REMOTE side that tunnels back to a local service. Here SRV-APP12's own RDP port (127.0.0.1:3389) is exposed to whoever controls the remote SSH server. -P sets which port plink connects to on the SSH server, so the SSH session itself runs on the port given after -P instead of 22: here a port normally used for HTTPS, so it blends in at a glance. The option giving SRV-APP12 RDP access to the remote host reverses the direction. A local listener forwarding outward is -L behavior, and -P only changes the port: the traffic is still SSH, not TLS. A SOCKS proxy to any port is -D, and the remote listener's port is the first number in the -R specification, not the -P value.",
           xp: 25,
         },
         {
@@ -575,12 +575,12 @@ const tunnelingRoom = {
           options: [
             "Lower it: a valid signature from the real publisher rules out a trojanized binary, which was the main risk in this event",
             "Barely: it proves the binary is genuine PuTTY, not that this account, path and -R tunnel are authorized on this host",
-            "Raise it: attackers favour stolen signing certificates, so a valid signature on a Temp-folder binary suggests theft",
+            "Raise it: attackers favor stolen signing certificates, so a valid signature on a Temp-folder binary suggests theft",
             "Close it: signed admin tools started by a service account are normally pre-approved, so this is routine IT activity",
           ],
           answer: 1,
           explanation:
-            "As Reading 5 explains, plink.exe's genuine signature is exactly why attackers favour it and why EDR/allowlisting often trusts it: the signature validates the binary, not this execution. The risk here was never a trojanized plink: a genuine copy does the -R forward just as well, so ruling out tampering does not lower severity. Nothing in the evidence points to a stolen certificate (the signer is the genuine publisher) so treating the signature as a theft indicator misreads it. And signing says nothing about approval: SRV-APP12's inventory has no SSH tooling, the binary ran from a Temp folder, and it has no history on the host, so it cannot be closed as routine.",
+            "As Reading 5 explains, plink.exe's genuine signature is exactly why attackers favor it and why EDR/allowlisting often trusts it: the signature validates the binary, not this execution. The risk here was never a trojanized plink: a genuine copy does the -R forward just as well, so ruling out tampering does not lower severity. Nothing in the evidence points to a stolen certificate (the signer is the genuine publisher) so treating the signature as a theft indicator misreads it. And signing says nothing about approval: SRV-APP12's inventory has no SSH tooling, the binary ran from a Temp folder, and it has no history on the host, so it cannot be closed as routine.",
           xp: 30,
         },
       ],

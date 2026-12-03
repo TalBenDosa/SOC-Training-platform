@@ -42,7 +42,7 @@ const TUNNEL: HallConfig = {
     { icon: "users", name: ["Who's", "Knocking?"], color: "#a3e635", art: "loot" },
     { icon: "compass", name: ["Baseline and", "Response"], color: "#fbbf24", art: "axes" },
     { icon: "target", name: ["Two", "Logins"], color: "#fb7185", art: "pulse" },
-    { icon: "eye", name: ["Traveller", "or Thief"], color: "#c084fc", art: "ghost" },
+    { icon: "eye", name: ["Traveler", "or Thief"], color: "#c084fc", art: "ghost" },
   ],
 };
 
@@ -106,7 +106,7 @@ const DIRECTORY: CampusConfig = {
 const CAMPUS: CampusConfig = {
   hub: { title: "Fairhaven College", sub: "M365 SECURITY HUB" },
   buildings: [
-    { icon: "shield", sign: ["Defender", "Centre"], color: "#38bdf8", x: -18, z: -10, rot: 0.36 },
+    { icon: "shield", sign: ["Defender", "Center"], color: "#38bdf8", x: -18, z: -10, rot: 0.36 },
     { icon: "mail", sign: ["Mail", "Gateway"], color: "#a78bfa", x: -12, z: 6.5, rot: 0.26 },
     { icon: "filter", sign: ["Audit", "Library"], color: "#fbbf24", x: 15.5, z: -9, rot: -0.34 },
     { icon: "wire", sign: ["Mailbox", "Rules"], color: "#2dd4bf", x: 19.5, z: 3, rot: -0.42 },
@@ -260,7 +260,7 @@ const MODELBEHAVIOUR: HallConfig = {
     { icon: "wire", name: ["The Tool", "Belt"], color: "#facc15", art: "axes" },
     { icon: "pulse", name: ["The", "Meter"], color: "#34d399", art: "pulse" },
     { icon: "shield", name: ["The", "Guardrails"], color: "#7dd3fc", art: "lock" },
-    { icon: "siren", name: ["Model", "Behaviour"], color: "#ff6b6b", art: "ghost" },
+    { icon: "siren", name: ["Model", "Behavior"], color: "#ff6b6b", art: "ghost" },
   ],
 };
 
@@ -909,7 +909,7 @@ const LOG_MANAGEMENT_FAC: CampusConfig = {
   hub: { title: "Halden Retail", sub: "LOG CUSTODY HUB" },
   buildings: [
     { icon: "monitor", sign: ["Every Log", "Tells a Story"], color: "#14b8a6", x: -13, z: -10, rot: 0.3 },
-    { icon: "filter", sign: ["Collect and", "Normalise"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },
+    { icon: "filter", sign: ["Collect and", "Normalize"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },
     { icon: "filter", sign: ["Store and", "Retain"], color: "#a3e635", x: -5, z: 9.5, rot: 0.08 },
     { icon: "wire", sign: ["Tamper", "Watch"], color: "#f97316", x: 10, z: 8, rot: -0.16 },
     { icon: "monitor", sign: ["The", "Cleared Log"], color: "#c084fc", x: 18, z: -6, rot: -0.36 },
@@ -1109,7 +1109,7 @@ const LOG_SOURCES_INTEGRATION_FAC: HallConfig = {
   cards: [
     { icon: "monitor", name: ["Where Logs", "Come From"], color: "#c084fc", art: "pulse" },
     { icon: "shield", name: ["The Silent", "Source"], color: "#22d3ee", art: "loot" },
-    { icon: "filter", name: ["Parse and", "Normalise"], color: "#34d399", art: "lock" },
+    { icon: "filter", name: ["Parse and", "Normalize"], color: "#34d399", art: "lock" },
     { icon: "wire", name: ["Read the", "Wire Format"], color: "#f87171", art: "ghost" },
   ],
 };
@@ -1264,7 +1264,7 @@ const MALWARE_ANALYSIS_FUNDAMENTALS_FAC: HallConfig = {
     { icon: "shield", name: ["The Static", "Bench"], color: "#c084fc", art: "loot" },
     { icon: "filter", name: ["Write", "the Rule"], color: "#22d3ee", art: "lock" },
     { icon: "pulse", name: ["The Defender", "Alert"], color: "#34d399", art: "ghost" },
-    { icon: "users", name: ["Read the", "Behaviour"], color: "#f87171", art: "axes" },
+    { icon: "users", name: ["Read the", "Behavior"], color: "#f87171", art: "axes" },
   ],
 };
 
@@ -1374,7 +1374,7 @@ const WEB_ATTACKS_PRACTICE_FAC: HallConfig = {
 
 const ESXI_VIRTUALIZATION_SECURITY_FAC: CampusConfig = {
   seed: 6617,
-  hub: { title: "Skerry Line", sub: "VIRTUALISATION HUB" },
+  hub: { title: "Skerry Line", sub: "VIRTUALIZATION HUB" },
   buildings: [
     { icon: "mail", sign: ["The", "Hypervisor"], color: "#22d3ee", x: -13, z: -10, rot: 0.3 },
     { icon: "shield", sign: ["The", "Grant"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },

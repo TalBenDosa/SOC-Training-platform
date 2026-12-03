@@ -191,7 +191,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
       {
         kind: "anatomy",
         title: "One Call on the ATT&CK Map",
-        prompt: "ATT&CK is the public catalogue of attacker techniques, and Brindle's case notes cite it. Here is every technique a help-desk call can touch, filed by ID, not by stage. Scan each one: what it names, which tactic (the attacker's goal) it sits under, and why.",
+        prompt: "ATT&CK is the public catalog of attacker techniques, and Brindle's case notes cite it. Here is every technique a help-desk call can touch, filed by ID, not by stage. Scan each one: what it names, which tactic (the attacker's goal) it sits under, and why.",
         source: "MITRE ATT&CK v19 · techniques in a voice case · sorted by ID",
         fields: [
           { key: "T1078", value: "Valid Accounts · Initial Access, Persistence, Privilege Escalation, Stealth", label: "Listed four times", note: "One working login does four jobs: it opens the door, it outlives the closing of the entry point, it brings whatever rights the account had, and it reads as the real employee." },
@@ -215,7 +215,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
           title: "Knowledge-based authentication",
           points: [
             "**KBA** (knowledge-based authentication) checks a caller by asking things only the real person should know.",
-            "Attackers collect those things first. `T1589` covers personal details and `T1591` covers organisation details, both under Reconnaissance (`TA0043`).",
+            "Attackers collect those things first. `T1589` covers personal details and `T1591` covers organization details, both under Reconnaissance (`TA0043`).",
             "Sources include professional networking sites, the company's own team page, data brokers and old breaches. Nothing has to be hacked.",
             "One test for any check: could someone who has never met this person pass it?",
           ],
@@ -270,7 +270,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
         columns: ["Case", "When", "Who took the call", "Before the call", "What the call got", "After"],
         rows: [
           ["Twilio", "Jun 2022", "An employee", "Nothing reported", "Working credentials, from a caller posing as IT", "About 12 hours of access to customer contact data"],
-          ["Cisco", "May 2022", "An employee", "Password synced to a personal Google account, which fell first", "One approved MFA push, after push spam and calls posing as trusted organisations", "Intrusion stopped short of the most sensitive systems"],
+          ["Cisco", "May 2022", "An employee", "Password synced to a personal Google account, which fell first", "One approved MFA push, after push spam and calls posing as trusted organizations", "Intrusion stopped short of the most sensitive systems"],
           ["Retool", "Aug 2023", "An employee", "A texted fake portal took a password and an MFA code", "One more MFA code, in a voice cloned to resemble a real colleague who knew the office", "Attacker registered their own MFA method, reached 27 cloud customers"],
           ["MGM Resorts", "Sep 2023", "IT help desk", "An employee found on LinkedIn", "Credentials reset after a call of about ten minutes, on checks that relied on KBA", "Into the Okta identity environment, then wider IT, about ten days offline"],
           ["Caesars Entertainment", "Sep 2023", "IT help-desk vendor", "In some accounts, a SIM swap", "Passwords or MFA tokens reset on high-value SSO accounts", "Broad access across connected applications"],
@@ -528,7 +528,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
             fields: [{ k: "Request", v: "Locked out" }, { k: "Verification", v: "Caller gave staff number, start date and last four digits of mobile. All correct." }, { k: "Verified by", v: "p.sandoval" }],
             context: "Patient, polite, and knows the team's names.",
             answer: "stop",
-            why: "Three right answers prove the homework was done. Every one can be collected before dialling, so this check verified nothing, however neatly it was recorded.",
+            why: "Three right answers prove the homework was done. Every one can be collected before dialing, so this check verified nothing, however neatly it was recorded.",
           },
           {
             id: "t5", time: "08:26", severity: "Low", rule: "Phone number change", entity: "SD-41909 · i.moreau",
@@ -623,7 +623,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
           {
             id: "voice", letter: "V", name: "Voice",
             idea: "No process should treat 'the caller sounded right' as a step. A voice is something an attacker can now fake, so it can't carry a decision.",
-            example: "The desk script had a tick-box: 'Agent recognises caller'. Marek struck it out on Friday.",
+            example: "The desk script had a tick-box: 'Agent recognizes caller'. Marek struck it out on Friday.",
             check: { q: "Brindle's chair rings the desk, and everyone there knows that voice. What is that worth as verification?", options: ["Enough on its own for a senior caller", "Enough, if a second agent agrees it's the chair", "Nothing, so the usual check still runs"], answer: 2, why: "Seniority raises the stakes and changes nothing else. Identity gets checked through a channel the caller can't redirect, whoever it sounds like." },
           },
           {
@@ -645,8 +645,8 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
           title: "Two questions before you close",
           points: [
             "Did the rule catch the thing it was built to catch? If not, it misfired: a **false positive**, and the rule needs tuning.",
-            "If it did, was the activity authorised, with proof? Then it's a **benign true positive**: the rule stays as it is, and you close with the justification.",
-            "If it did and nobody can authorise it, it's a **true positive**, and it needs action.",
+            "If it did, was the activity authorized, with proof? Then it's a **benign true positive**: the rule stays as it is, and you close with the justification.",
+            "If it did and nobody can authorize it, it's a **true positive**, and it needs action.",
           ],
           example: {
             label: "The same questions, on a smoke alarm",
@@ -665,10 +665,10 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
         items: [
           { id: "a", text: "Mass file read on the Claims share: the nightly backup agent, listed on an approved change record", bucket: "btp", why: "A mass read really happened and the rule saw it. The change record is the justification." },
           { id: "b", text: "Mass file read on the Claims share: the parser counted each line of one log file as a separate file", bucket: "fp", why: "No mass read took place. The rule misfired on bad parsing, so fix the parser." },
-          { id: "c", text: "New role assignment: a planned promotion, signed off by the CISO, ticket on file", bucket: "btp", why: "The rule was right that a role changed. The sign-off makes it authorised, and it stays on so the next one is seen too." },
-          { id: "d", text: "New role assignment: no ticket, and the account's owner says they never requested it", bucket: "tp", why: "Real activity that nobody can authorise. This one needs action." },
-          { id: "e", text: "Impossible travel: an out-of-date geolocation feed placed the Leeds gateway in Canada", bucket: "fp", why: "Nobody travelled. The rule read a wrong location, so the feed gets fixed." },
-          { id: "f", text: "External mail forward created: the mailbox owner denies making it, and it points to a free webmail address", bucket: "tp", why: "The rule caught what it was built for, and the owner's denial removes any authorisation." },
+          { id: "c", text: "New role assignment: a planned promotion, signed off by the CISO, ticket on file", bucket: "btp", why: "The rule was right that a role changed. The sign-off makes it authorized, and it stays on so the next one is seen too." },
+          { id: "d", text: "New role assignment: no ticket, and the account's owner says they never requested it", bucket: "tp", why: "Real activity that nobody can authorize. This one needs action." },
+          { id: "e", text: "Impossible travel: an out-of-date geolocation feed placed the Leeds gateway in Canada", bucket: "fp", why: "Nobody traveled. The rule read a wrong location, so the feed gets fixed." },
+          { id: "f", text: "External mail forward created: the mailbox owner denies making it, and it points to a free webmail address", bucket: "tp", why: "The rule caught what it was built for, and the owner's denial removes any authorization." },
         ],
       },
     ],

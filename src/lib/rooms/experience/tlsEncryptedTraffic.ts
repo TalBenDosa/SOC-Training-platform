@@ -277,7 +277,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
             "**SNI** (Server Name Indication) is an extension in the Client Hello that names the site the client wants.",
             "In **TLS 1.2** the certificate crosses in the clear: subject, issuer, validity dates and **SAN** (Subject Alternative Name, the hostnames it covers). In **TLS 1.3** it is encrypted, so a sensor sees the hellos and then `Application Data`. 1.3 needs one round trip, because the Client Hello already carries a `key_share`.",
             "**ECH** (Encrypted Client Hello) seals the real Client Hello inside an outer one. The outer SNI names only the shared front end.",
-            "**JA4** is a fingerprint your analyser computes from the Client Hello, not something the client sends. Its first block reads left to right: `t` for TCP, TLS version, `d` if SNI is present or `i` if not, cipher count, extension count, first ALPN (Application-Layer Protocol Negotiation) value, `00` for none.",
+            "**JA4** is a fingerprint your analyzer computes from the Client Hello, not something the client sends. Its first block reads left to right: `t` for TCP, TLS version, `d` if SNI is present or `i` if not, cipher count, extension count, first ALPN (Application-Layer Protocol Negotiation) value, `00` for none.",
           ],
           example: {
             label: "One Client Hello from another network, read top to bottom",
@@ -290,7 +290,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
         },
         packets: CAPTURE,
         objectives: [
-          { id: "sni", task: "Packet 4 opens session 1. Which hostname did the laptop name in its Client Hello?", hint: "\"client hello\"", answer: ["portal.clearhouse-net.example"], why: "That is SNI, readable on the wire even though nothing has been encrypted yet, and nothing can be: no keys exist at this point. It's the field most firewalls and proxies use to categorise HTTPS without decrypting it." },
+          { id: "sni", task: "Packet 4 opens session 1. Which hostname did the laptop name in its Client Hello?", hint: "\"client hello\"", answer: ["portal.clearhouse-net.example"], why: "That is SNI, readable on the wire even though nothing has been encrypted yet, and nothing can be: no keys exist at this point. It's the field most firewalls and proxies use to categorize HTTPS without decrypting it." },
           { id: "issuer", task: "Packet 6 carries that server's certificate in the clear. Which CA (certificate authority) issued it?", hint: "ip.addr==198.51.100.21", answer: ["Northgate TLS CA 7", "Northgate", "Northgate Trust"], why: "In TLS 1.2 the whole chain crosses in the open: subject, issuer, dates and SAN. Reading the second certificate shows the chain climbing from the leaf to an intermediate and on towards a root. The messages after it carry key exchange, then each side's Finished." },
           { id: "cipher", task: "Which cipher suite did the server choose in packet 5?", hint: "\"server hello\"", answer: ["TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "0xc02f"], why: "The client offers a list and the server picks one. Sensors record this field exactly as named here, and it's a fast first read of how modern a stack is. ECDHE means ephemeral key exchange, which is why packet 6 also carries a Server Key Exchange." },
           { id: "shared", task: "Session 2 goes to the same IP address as session 1. Which site does the certificate in packet 13 name?", hint: "ip.addr==198.51.100.21", answer: ["board.merchantdesk.example"], why: "One address, two sites, two certificates. The server can't choose a certificate until it knows the site, and the client has to say so before any keys exist. That is why the name has to travel in the clear." },
@@ -590,9 +590,9 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
           fold: true,
           title: "Reading rhythm and certificate age",
           points: [
-            "A **beacon** sleeps, wakes, asks 'anything for me?', and sleeps again. **Jitter** randomises the sleep, but only inside a band, so the gaps still cluster around one number.",
+            "A **beacon** sleeps, wakes, asks 'anything for me?', and sleeps again. **Jitter** randomizes the sleep, but only inside a band, so the gaps still cluster around one number.",
             "**Interval spread** here means the standard deviation of the gaps as a percentage of the mean gap. Human browsing has no timer and runs far above 100%.",
-            "A tight spread proves a timer, not an attacker. Security agents, mail clients and licence checks all keep time too.",
+            "A tight spread proves a timer, not an attacker. Security agents, mail clients and license checks all keep time too.",
             "**Certificate age at first sight** is how old the certificate was the first time this destination appeared on your network. Don't use today's age, because renewals reset it. Don't use the validity period, because the issuer picks that.",
             "TLS 1.3 hides the certificate from your sensor, so for those sessions fetch it yourself with a probe, or look it up in Certificate Transparency logs if a public CA issued it.",
           ],
@@ -623,7 +623,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
           { id: "b3", label: "tms.terminalvendor.example · terminal config check, adopted this spring", bad: false, values: { spread: 4, age: 13 } },
           { id: "b4", label: "payouts-wall.opsdash.example · wallboard auto-refresh, launched this week", bad: false, values: { spread: 25, age: 2 } },
           { id: "b5", label: "docs.tilepartners.example · new partner site, people browsing", bad: false, values: { spread: 110, age: 4 } },
-          { id: "b6", label: "licence.finvendor.example · licence check on four servers", bad: false, values: { spread: 6, age: 30 } },
+          { id: "b6", label: "license.finvendor.example · license check on four servers", bad: false, values: { spread: 6, age: 30 } },
         ],
         goal: { catch: 5, maxFalse: 0 },
         deploys: 4,
@@ -829,7 +829,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
           fold: true,
           title: "Three verdicts, and what separates them",
           points: [
-            "**True positive:** the rule saw something real, and it's malicious or unauthorised.",
+            "**True positive:** the rule saw something real, and it's malicious or unauthorized.",
             "**Benign true positive:** the rule's claim is correct, and the activity is approved. Close it and record what approved it.",
             "**False positive:** the rule misfired, because what it claims isn't true. Fix the rule or the data behind it.",
             "A flag is a question. Answer it with values: certificate **age**, how many hosts already use the destination (**rarity**), whether it **recurs** on a known schedule, and what the **owner** confirms.",

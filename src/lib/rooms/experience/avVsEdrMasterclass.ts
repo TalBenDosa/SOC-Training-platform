@@ -20,7 +20,7 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
     "Wrenfield Veterinary Group. 64 clinics, 700 staff, X-ray machines, pet records, and an antivirus console that has been green for six years.",
     "Last spring a clinic in Ludlow was encrypted over a weekend. The antivirus console stayed green the whole time.",
     "Beatriz Monteiro has budget for EDR, and a board that wants to know why the old tool wasn't enough. The answer needs to be exact.",
-    "Test what signatures can and can't do, see what only behaviour reveals, learn how a sensor sits inside the OS, hunt in a real console, then work a graded Falcon detection.",
+    "Test what signatures can and can't do, see what only behavior reveals, learn how a sensor sits inside the OS, hunt in a real console, then work a graded Falcon detection.",
   ],
   mission: "Beat a signature with one byte, open the four doors of antivirus, sort what AV sees from what only EDR sees, wire each sensor to its source, hunt in Advanced Hunting, then work the graded Falcon detection.",
   estimate: "~55 min",
@@ -91,18 +91,18 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
       {
         kind: "duel",
         title: "Evasion Against the Old Guard",
-        prompt: "Beatriz replays the Ludlow crew's playbook against Wrenfield's defences. Each move is an evasion that works on one control. Play the control that still holds, and remember a played card is gone.",
+        prompt: "Beatriz replays the Ludlow crew's playbook against Wrenfield's defenses. Each move is an evasion that works on one control. Play the control that still holds, and remember a played card is gone.",
         attacker: "The Ludlow crew",
         moves: [
-          { id: "m1", move: "Change one byte of a known dropper", detail: "Same program, same behaviour. The SHA-256 is completely different and the old signature no longer matches.", counter: "model", hint: "The file is new to the list but still looks like its family.", why: "A trained model scores the file's structure and traits, so one flipped byte barely moves its score. Adding the new hash to the blocklist works once, and the crew flips another byte." },
-          { id: "m2", move: "Sleep ten minutes before doing anything", detail: "The file waits quietly. The mail sandbox watches an attachment for two minutes and then lets it go.", counter: "sensor", hint: "Your watcher has to stay with the file after it is delivered.", why: "A sensor on the real endpoint watches behaviour whenever it starts, and it has no timeout. Extending the sandbox to five minutes is still a number the attacker can beat with a longer sleep." },
+          { id: "m1", move: "Change one byte of a known dropper", detail: "Same program, same behavior. The SHA-256 is completely different and the old signature no longer matches.", counter: "model", hint: "The file is new to the list but still looks like its family.", why: "A trained model scores the file's structure and traits, so one flipped byte barely moves its score. Adding the new hash to the blocklist works once, and the crew flips another byte." },
+          { id: "m2", move: "Sleep ten minutes before doing anything", detail: "The file waits quietly. The mail sandbox watches an attachment for two minutes and then lets it go.", counter: "sensor", hint: "Your watcher has to stay with the file after it is delivered.", why: "A sensor on the real endpoint watches behavior whenever it starts, and it has no timeout. Extending the sandbox to five minutes is still a number the attacker can beat with a longer sleep." },
           { id: "m3", move: "Use the accounts app to start a command shell", detail: "Both programs are legitimate and signed. Only the pair is wrong.", counter: "pair", hint: "Neither file is bad. What is odd is who launched whom.", why: "A parent and child rule fires on the pair, which is where EDR sees what file scanning cannot. A heuristic file score judges each file by itself, and both files are clean." },
           { id: "m4", move: "Three quiet weeks of normal-looking admin work", detail: "Nothing was blocked. Someone finally asks what the accounts server did last month.", counter: "history", hint: "Today's scan cannot answer a question about last month.", why: "Recorded telemetry lets you search back in time and rebuild the intrusion. A fresh signature rescan inspects files, and the intruder left none that match anything." },
           { id: "m5", move: "A receptionist account runs admin tools at 03:00 on Sunday", detail: "Nothing about any file is wrong. The account and the hour are.", counter: "baseline", hint: "The tool is allowed. The person and the time are not usual.", why: "Comparing who normally runs what, and when, exposes a valid account used out of pattern. No file-based control has any opinion about an account at 03:00." },
         ],
         cards: [
           { id: "model", name: "Machine-learning file score", effect: "Predicts from a file's structure and traits whether it is malicious." },
-          { id: "sensor", name: "Endpoint sensor with no timeout", effect: "Watches process behaviour for as long as the host runs." },
+          { id: "sensor", name: "Endpoint sensor with no timeout", effect: "Watches process behavior for as long as the host runs." },
           { id: "pair", name: "Parent and child process rule", effect: "Alerts when one program starts another it never normally starts." },
           { id: "history", name: "Search recorded telemetry", effect: "Looks back through weeks of process, file and network events." },
           { id: "baseline", name: "Who-and-when baseline", effect: "Flags an account doing something outside its usual pattern." },
@@ -151,10 +151,10 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
       {
         kind: "sort",
         title: "What the Scanner Saw",
-        prompt: "The Ludlow weekend, event by event. Which of these could the antivirus have judged, and which show up only as behaviour over time? One more tool to know: AMSI (Antimalware Scan Interface) lets a security product read a script's decoded text just before PowerShell runs it, even when no file exists.",
+        prompt: "The Ludlow weekend, event by event. Which of these could the antivirus have judged, and which show up only as behavior over time? One more tool to know: AMSI (Antimalware Scan Interface) lets a security product read a script's decoded text just before PowerShell runs it, even when no file exists.",
         buckets: [
           { id: "av", label: "AV can judge it" },
-          { id: "edr", label: "Only behaviour shows it" },
+          { id: "edr", label: "Only behavior shows it" },
         ],
         items: [
           { id: "known", text: "A dropper with a known hash saved to Downloads", bucket: "av", why: "A file, on disk, on the list." },
@@ -186,10 +186,10 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
       {
         kind: "tune",
         title: "Tune the Hunt in Advanced Hunting",
-        prompt: "A clinic reported a strange pop-up, and a hunting query over DeviceProcessEvents returns twelve odd parent and child chains from the last week. Set a behaviour score floor and a prevalence ceiling so the query keeps the intrusions and drops Wrenfield's own tooling. A hit is where the hunt starts: you then pivot to DeviceNetworkEvents by device and process.",
+        prompt: "A clinic reported a strange pop-up, and a hunting query over DeviceProcessEvents returns twelve odd parent and child chains from the last week. Set a behavior score floor and a prevalence ceiling so the query keeps the intrusions and drops Wrenfield's own tooling. A hit is where the hunt starts: you then pivot to DeviceNetworkEvents by device and process.",
         eventColumn: "Chain seen in DeviceProcessEvents",
         dials: [
-          { id: "score", label: "Minimum behaviour score", short: "Score", unit: "pts", min: 0, max: 100, step: 1, start: 0, dir: "above" },
+          { id: "score", label: "Minimum behavior score", short: "Score", unit: "pts", min: 0, max: 100, step: 1, start: 0, dir: "above" },
           { id: "hosts", label: "Maximum hosts that run this chain", short: "Hosts", unit: "hosts", min: 1, max: 400, step: 1, start: 400, dir: "below" },
         ],
         mode: "all",

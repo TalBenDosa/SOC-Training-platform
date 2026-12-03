@@ -158,8 +158,8 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
           { id: "l", label: "Lessons Learned" },
         ],
         items: [
-          { id: "p1", text: "Agree who may isolate a host at 02:00 without asking first", bucket: "p", why: "Done before anything happens: defences, training, playbooks. Preparation decides how every later phase goes. NIST SP 800-61's classic four-phase model calls this phase Preparation too." },
-          { id: "p2", text: "Run a tabletop and fix what it embarrasses in the playbook", bucket: "p", why: "Practice is Preparation. SP 800-61 Rev 3 (April 2025) reorganised response around the six Cybersecurity Framework 2.0 functions, but the four phases are still the clearest way to learn the mechanics, and most SOCs work from PICERL." },
+          { id: "p1", text: "Agree who may isolate a host at 02:00 without asking first", bucket: "p", why: "Done before anything happens: defenses, training, playbooks. Preparation decides how every later phase goes. NIST SP 800-61's classic four-phase model calls this phase Preparation too." },
+          { id: "p2", text: "Run a tabletop and fix what it embarrasses in the playbook", bucket: "p", why: "Practice is Preparation. SP 800-61 Rev 3 (April 2025) reorganized response around the six Cybersecurity Framework 2.0 functions, but the four phases are still the clearest way to learn the mechanics, and most SOCs work from PICERL." },
           { id: "i1", text: "Ring a laptop's owner to ask whether that activity was theirs", bucket: "i", why: "Is it real? You are confirming a true positive. NIST calls this phase Detection & Analysis." },
           { id: "i2", text: "Search the VPN logs for how the intruder first got in", bucket: "i", why: "How did it happen? You need the entry point now, because Eradication has to close it." },
           { id: "i3", text: "List every host one stolen account has touched", bucket: "i", why: "How far has it gone? This is scope assessment: you cannot contain a blast radius you have not measured." },
@@ -252,7 +252,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
         rounds: [
           {
             id: "spread",
-            state: "OAK-BILL-02: a PsExec service is starting on one neighbour after another, one a minute. The duty manager has a hand on the power lead.",
+            state: "OAK-BILL-02: a PsExec service is starting on one neighbor after another, one a minute. The duty manager has a hand on the power lead.",
             wires: [{ id: "power", label: "Pull the power lead, that stops it cold" }, { id: "iso", label: "EDR network isolation" }, { id: "mem", label: "Take a RAM image first, then decide" }],
             cut: "iso",
             hint: "It is moving right now. What stops the movement and costs no evidence?",

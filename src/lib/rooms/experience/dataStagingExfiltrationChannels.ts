@@ -156,7 +156,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
         prompt: "One of Thursday night's records from the file server. Read it field by field: this one event is what tells you which file was asked for, and by whom.",
         source: "Windows Security log · OPB-FS02 · Detailed File Share audit",
         fields: [
-          { key: "EventID", value: "5145", label: "Which event", note: "One record per file or folder requested. Its neighbours say less: 5140 only says a share was accessed, 5142 means a new share was created, and 4624 is the logon that came before." },
+          { key: "EventID", value: "5145", label: "Which event", note: "One record per file or folder requested. Its neighbors say less: 5140 only says a share was accessed, 5142 means a new share was created, and 4624 is the logon that came before." },
           { key: "TimeCreated", value: "2026-10-29T21:07:52Z", label: "When" },
           { key: "SubjectUserName", value: "d.kalina", label: "Who", note: "The account, not necessarily the person. Stolen credentials read shares just as well." },
           { key: "IpAddress", value: "10.40.21.117", label: "From where", note: "The client that asked, here OPB-ENG-117. This field ties a file server record to a workstation." },
@@ -170,8 +170,8 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       {
         kind: "worksheet",
         title: "Whose Read Doesn't Fit?",
-        prompt: "Nearly everyone reads Drawings$, so 'who touched it' gets you nowhere. Helene summarised Thursday's 5145 records by account. Work out whose volume, scope and timing don't fit their own normal.",
-        caption: "Security 5145 summarised · \\\\OPB-FS02\\Drawings$ · Thu 29 Oct · busiest window per account",
+        prompt: "Nearly everyone reads Drawings$, so 'who touched it' gets you nowhere. Helene summarized Thursday's 5145 records by account. Work out whose volume, scope and timing don't fit their own normal.",
+        caption: "Security 5145 summarized · \\\\OPB-FS02\\Drawings$ · Thu 29 Oct · busiest window per account",
         columns: ["SubjectUserName", "Source", "Files", "Folders", "Window", "30-day daily avg"],
         rows: [
           ["v.broz", "OPB-ENG-120", "36", "2", "08:40-16:55", "31"],
@@ -217,10 +217,10 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { id: "lead", label: "Staging lead" },
         ],
         items: [
-          { id: "s1", text: "xcopy of 40 patch files into C:\\Deploy, started by the software centre agent, 02:00 on every patch weekend", bucket: "routine", why: "A known parent, a path made for this, and the same run every cycle. No read burst feeds it." },
+          { id: "s1", text: "xcopy of 40 patch files into C:\\Deploy, started by the software center agent, 02:00 on every patch weekend", bucket: "routine", why: "A known parent, a path made for this, and the same run every cycle. No read burst feeds it." },
           { id: "s2", text: "Robocopy into %TEMP%\\d3dcache, five minutes after the same account read 430 files from Finance$", bucket: "lead", why: "Same account, same host, minutes after a burst, and a destination named to look boring. That correlation is the finding, not the tool." },
           { id: "s3", text: "cp -r of an HR folder into /tmp/.x on a Linux gateway, just after that session listed the whole share", bucket: "lead", why: "bash is enough for staging. Any account can write to /tmp, and a hidden folder there has no business holding HR files." },
-          { id: "s4", text: "Robocopy to a new NAS by IT's migration account, under a change ticket, over two weekends", bucket: "routine", why: "Large, and yes, it reads a lot. But the destination is the organisation's own, the account is dedicated, and there's a ticket." },
+          { id: "s4", text: "Robocopy to a new NAS by IT's migration account, under a change ticket, over two weekends", bucket: "routine", why: "Large, and yes, it reads a lot. But the destination is the organization's own, the account is dedicated, and there's a ticket." },
           { id: "s5", text: "An engineer drags six PDFs from a project share to their Desktop at 11:20", bucket: "routine", why: "A handful of files, their own project, working hours, and a folder a person actually chooses." },
           { id: "s6", text: "Hundreds of .msg files copied into a new folder under C:\\Windows\\Temp", bucket: "lead", why: "QakBot stores stolen email in local folders like this before moving it on. Mail has no reason to be in Temp." },
           { id: "s7", text: "Collected data written into a registry value, with no new file anywhere", bucket: "lead", why: "DarkWatchman stages inside the Registry, which defeats monitoring that only watches file writes. Staging is about the gathering, not about files." },
@@ -245,7 +245,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { key: "-v1500m", value: "split into 1500 MB volumes", label: "Switch", note: "Sizes parts to fit a limit. Splitting on disk moves nothing, so it is still Collection. T1030 is about how the transfer leaves, not how the file is cut." },
           { key: "Worked example in the reading", value: "Rar.exe a -hpM3rid1an! -m5 -v1900m \"C:\\ProgramData\\SysHelper\\stage\\ClientMatters.rar\" \"C:\\ProgramData\\SysHelper\\stage\\*\"", note: "Same syntax. The password sits in the command line, which is why EDR process telemetry can capture it." },
         ],
-        summary: "T1560.001, Archive via Utility, is still Collection: the data is now one transportable object, but it hasn't left the host. Encrypting it doesn't make it Stealth or Exfiltration either. RAR is the most cited tool in real intrusions, then 7-Zip and WinZip, plus built-in makecab and diantz (CAB files), certutil (Base64), and tar on Linux and macOS. Password-protected archives are what groups consistently favour ahead of exfiltration. Seeing rar.exe proves nothing: check the location and the switch.",
+        summary: "T1560.001, Archive via Utility, is still Collection: the data is now one transportable object, but it hasn't left the host. Encrypting it doesn't make it Stealth or Exfiltration either. RAR is the most cited tool in real intrusions, then 7-Zip and WinZip, plus built-in makecab and diantz (CAB files), certutil (Base64), and tar on Linux and macOS. Password-protected archives are what groups consistently favor ahead of exfiltration. Seeing rar.exe proves nothing: check the location and the switch.",
       },
       {
         kind: "match",
@@ -273,7 +273,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { id: "i3", text: "Parent cmd.exe, run from the staging folder, no Explorer window", tag: "Sign 3: unexpected path or parent", tone: "warn", note: "WinRAR from Program Files, started by explorer.exe on a folder the user opened, is desktop use. A shell parent on a folder the user never browsed is 'right tool, wrong context'." },
           { id: "i4", text: "-hp on the command line, the first on this host in EDR history", tag: "Sign 4: first-ever password", tone: "warn", note: "Everyday compression rarely bothers with a password, so a first one on a host that never used it weighs more than the tool running." },
           { id: "i5", text: "rar.exe is a genuine WinRAR build", tag: "Proves nothing", tone: "info", note: "Attackers use the real tool. Every archiver runs constantly for honest reasons, so the binary is not the signal." },
-          { id: "i6", text: "OPB-ENG-117 ran 7-Zip twice last month, on ordinary .zip files in Documents", tag: "Proves nothing", tone: "trust", note: "Normal use is neither a defence nor an accusation. It only shows what this host's normal looks like." },
+          { id: "i6", text: "OPB-ENG-117 ran 7-Zip twice last month, on ordinary .zip files in Documents", tag: "Proves nothing", tone: "trust", note: "Normal use is neither a defense nor an accusation. It only shows what this host's normal looks like." },
         ],
       },
       {
@@ -301,7 +301,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       {
         kind: "worksheet",
         title: "Mount, Then Write",
-        prompt: "USB storage is blocked on design workstations, but the bench PCs need it: CNC programmes reach the machines on a stick. So Helene reads the bench PCs' endpoint records every week. Join a mount to the writes after it, on the same device, within five minutes.",
+        prompt: "USB storage is blocked on design workstations, but the bench PCs need it: CNC programs reach the machines on a stick. So Helene reads the bench PCs' endpoint records every week. Join a mount to the writes after it, on the same device, within five minutes.",
         caption: "DeviceEvents and DeviceFileEvents · bench PCs · Wed 28 Oct",
         columns: ["Timestamp", "DeviceName", "ActionType", "Path or drive", "Size (MB)"],
         rows: [
@@ -315,7 +315,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
         questions: [
           { id: "dev", q: "Which bench PC wrote a large file to a removable drive within five minutes of a mount?", hint: "Pair each UsbDriveMounted with later writes on the same device and drive letter.", answer: ["OPB-BENCH-07", "BENCH-07"], why: "Mount at 13:20:15, a 1.18 GB archive on F: at 13:22:48. OPB-BENCH-05 wrote a big file too, but to a fixed drive with no mount. That archive turned out to be a tool library IT had asked for, but this pairing is exactly what you check first." },
           { id: "wire", q: "Would a packet capture at the firewall have shown that copy? (yes/no)", hint: "Which logs did you just use?", answer: ["no"], why: "T1052.001 leaves no network trace. All the evidence is endpoint telemetry: the mount event, then the file writes." },
-          { id: "gap", q: "The CNC cell has no network path to the internet at all. Which still gets data in or out of it: USB, cloud or DNS?", hint: "What carries the programmes in?", answer: ["USB"], why: "That is why ATT&CK calls this channel particularly effective in air-gapped networks: the stick is the final exit point, or the hop between disconnected systems. Malware such as Remsec and USBStealer exists for this, and SPACESHIP copies staged data as soon as a drive is inserted." },
+          { id: "gap", q: "The CNC cell has no network path to the internet at all. Which still gets data in or out of it: USB, cloud or DNS?", hint: "What carries the programs in?", answer: ["USB"], why: "That is why ATT&CK calls this channel particularly effective in air-gapped networks: the stick is the final exit point, or the hop between disconnected systems. Malware such as Remsec and USBStealer exists for this, and SPACESHIP copies staged data as soon as a drive is inserted." },
         ],
       },
     ],
@@ -373,7 +373,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { id: "a4", label: "OPB-LAB-006 to 203.0.113.70, 220 FTP uploads of 4 MB", bad: true, values: { mb: 880, days: 2 } },
           { id: "a5", label: "OPB-LAB-007 to syncrelay.example, DNS TXT queries only", bad: true, values: { mb: 6, days: 0 } },
           { id: "b1", label: "OPB-BKP-03 to the contracted backup repository", bad: false, values: { mb: 7914, days: 30 } },
-          { id: "b2", label: "OPB-CAD-02 to the CAD vendor's licence and sync service", bad: false, values: { mb: 1100, days: 22 } },
+          { id: "b2", label: "OPB-CAD-02 to the CAD vendor's license and sync service", bad: false, values: { mb: 1100, days: 22 } },
           { id: "b3", label: "OPB-MKT-014 to the video host", bad: false, values: { mb: 2412, days: 9 } },
           { id: "b4", label: "OPB-ENG-120 to a customer's tender portal, first upload", bad: false, values: { mb: 760, days: 0 } },
           { id: "b5", label: "OPB-IT-021 to the patch repository", bad: false, values: { mb: 380, days: 3 } },
@@ -454,7 +454,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { line: 4, why: "The account. Backup work runs under a dedicated service account with no interactive logon history, not a person's own login." },
           { line: 5, why: "The documentation. Legitimate work has a change ticket or a standing configuration IT can point to." },
           { line: 7, why: "The consistency. A real job repeats for months. A theft is a one-off, and usually won't repeat from that host." },
-          { line: 8, why: "The destination. Sanctioned storage is the organisation's own or a contracted vendor's, never an unrelated personal service." },
+          { line: 8, why: "The destination. Sanctioned storage is the organization's own or a contracted vendor's, never an unrelated personal service." },
         ],
         decoys: [
           { line: 6, why: "Forty seconds of jitter. A scheduler doesn't start to the second, and an attacker copying the job would match the time anyway." },
@@ -518,7 +518,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
               ["22:53:02", "www.trade-news.example", "HTTPS.BROWSER", "48,220", "2,911,006", "37"],
             ],
             answer: 2,
-            why: "sentbyte 1.41 GB against rcvdbyte 11 MB is a one-way flow out, and what came back is mostly TCP acknowledgements. Browsing is the opposite way round. The 21:44 row is nearly the same size, but it's a download. A call is balanced.",
+            why: "sentbyte 1.41 GB against rcvdbyte 11 MB is a one-way flow out, and what came back is mostly TCP acknowledgments. Browsing is the opposite way round. The 21:44 row is nearly the same size, but it's a download. A call is balanced.",
             learned: "1,409,882,640 bytes sent to cloudlocker.example at 22:48",
           },
           {
@@ -554,7 +554,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           {
             id: "share",
             ask: "Event ID 5145 has no byte count, so the last link is a count and an account. Which read fed the staging folder?",
-            source: "Security 5145 summarised · OPB-FS02 · Thu 29 Oct",
+            source: "Security 5145 summarized · OPB-FS02 · Thu 29 Oct",
             columns: ["SubjectUserName", "IpAddress", "ShareName", "DistinctFiles", "First", "Last"],
             rows: [
               ["v.broz", "10.40.21.120", "\\\\*\\Drawings$", "36", "08:40", "16:55"],
@@ -578,7 +578,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
               ["dstcountry", "United States"],
             ],
             answer: 1,
-            why: "A ticket, or a habit of using that service, would be the only innocent explanation, and there's neither. Accept, a risk rating and a country describe the session, not whether it was authorised. Chain plus no explanation: escalate, isolate the host, preserve the archive and the logs.",
+            why: "A ticket, or a habit of using that service, would be the only innocent explanation, and there's neither. Accept, a risk rating and a country describe the session, not whether it was authorized. Chain plus no explanation: escalate, isolate the host, preserve the archive and the logs.",
             learned: "No ticket and no history: this is a case",
           },
         ],
@@ -599,7 +599,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
           { key: "dstcountry", value: "Germany", note: "Where it's hosted. Cloud services are hosted everywhere, so this is weak on its own." },
           { key: "service", value: "HTTPS", note: "With dstport 443, this is true of almost all web traffic, good or bad." },
           { key: "sentbyte", value: "2,411,724,800", label: "Bytes out", note: "With rcvdbyte, the only pair here that shows direction. Browsing receives far more than it sends. An upload turns that upside down." },
-          { key: "rcvdbyte", value: "18,904,112", label: "Bytes back", note: "Mostly acknowledgements. The ratio is what you read, not either number alone." },
+          { key: "rcvdbyte", value: "18,904,112", label: "Bytes back", note: "Mostly acknowledgments. The ratio is what you read, not either number alone." },
           { key: "duration", value: "1204", label: "Seconds", note: "Length, not direction. Twenty minutes is ordinary for many sessions." },
           { key: "app", value: "VideoHost", note: "Application control's name for the traffic." },
           { key: "apprisk", value: "elevated", note: "A generic rating of the application. It doesn't describe this session." },
@@ -636,7 +636,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
             ],
             context: "IT confirms: service account with no interactive logons, CHG-38710 covers the job, same start, target and size on 140 nights, and the target is Ostrava's own disaster recovery site.",
             answer: "btp",
-            why: "All four checks pass, and the rule worked: a real large transfer happened, so it isn't a False Positive. It's authorised, which makes it Benign True Positive, closed citing CHG-38710. Calling it false invites someone to raise the threshold. If it's noisy, add a narrow exclusion for this account and target.",
+            why: "All four checks pass, and the rule worked: a real large transfer happened, so it isn't a False Positive. It's authorized, which makes it Benign True Positive, closed citing CHG-38710. Calling it false invites someone to raise the threshold. If it's noisy, add a narrow exclusion for this account and target.",
           },
           {
             id: "newtarget",
@@ -651,7 +651,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
               { k: "rcvdbyte", v: "58,114,620" },
               { k: "duration", v: "1502" },
             ],
-            context: "Same account, same time, same size as last night. IT has no change for a new target and doesn't recognise this one. First seen tonight.",
+            context: "Same account, same time, same size as last night. IT has no change for a new target and doesn't recognize this one. First seen tonight.",
             answer: "esc",
             why: "Three familiar facts don't cover the two that failed. A stolen service account keeps the schedule. Any one check missing escalates: no ticket and an unfamiliar target are two.",
           },

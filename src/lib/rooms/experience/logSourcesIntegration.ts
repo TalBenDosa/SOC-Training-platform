@@ -53,7 +53,7 @@ export const LOG_SOURCES_INTEGRATION: RoomExperience = {
     },
     {
       id: "parse",
-      label: "Parse and Normalise",
+      label: "Parse and Normalize",
       topic: "Parsers, grok, common schemas (ECS, OCSF, ASIM) · time zones",
       tagline: "Turn five vendors' names into one schema",
       building: "lab",
@@ -71,7 +71,7 @@ export const LOG_SOURCES_INTEGRATION: RoomExperience = {
   ],
   personas: {
     "log-src-q1": { name: "Owen Fischer", role: "SIEM Onboarding Engineer", line: "PAN-OS CEF over syslog, and it lands as one big message field. Transport or format?" },
-    "log-src-q2": { name: "Owen Fischer", role: "SIEM Onboarding Engineer", line: "Explain normalisation to the new hire in one line." },
+    "log-src-q2": { name: "Owen Fischer", role: "SIEM Onboarding Engineer", line: "Explain normalization to the new hire in one line." },
     "log-src-q3": { name: "Owen Fischer", role: "SIEM Onboarding Engineer", line: "A Windows box with Winlogbeat has been silent for 12 hours. First step?" },
     "log-src-q4": { name: "Owen Fischer", role: "SIEM Onboarding Engineer", line: "Tokyo logs, London analysts. How should we store the time?" },
   },

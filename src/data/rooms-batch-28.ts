@@ -267,11 +267,11 @@ const edrDetectionInvestigationRoom = {
         "As the final verdict: Critical means confirmed compromise, so escalate without reading the tree",
         "As the tool's automatic rating at match time: good for queue order, not a substitute for the tree",
         "As noise to set aside, since a technique-based rating says little about this specific host",
-        "As proof the action was blocked, since Critical is given to behaviour the sensor has stopped",
+        "As proof the action was blocked, since Critical is given to behavior the sensor has stopped",
       ],
       answer: 1,
       explanation:
-        "SeverityName is assigned the moment the pattern matches, before anyone adds context, so it helps you order the queue but does not replace reading the process tree, command line and context. “As the final verdict…” skips the investigation entirely. “As noise to set aside…” overcorrects: the rating is still a useful prioritisation signal. “As proof the action was blocked…” confuses severity with disposition; whether Falcon intervened is recorded in PatternDispositionDescription.",
+        "SeverityName is assigned the moment the pattern matches, before anyone adds context, so it helps you order the queue but does not replace reading the process tree, command line and context. “As the final verdict…” skips the investigation entirely. “As noise to set aside…” overcorrects: the rating is still a useful prioritization signal. “As proof the action was blocked…” confuses severity with disposition; whether Falcon intervened is recorded in PatternDispositionDescription.",
       xp: 25,
     },
     // ── Matching: fields to meaning ──────────────────────────────────────────
@@ -443,13 +443,13 @@ const edrDetectionInvestigationRoom = {
             "The detection's crowdstrike.PatternDispositionDescription reads ‘Detection, standard detection.’, and this is the third behavior in twenty-two minutes on this host sharing the same AggregateId, after a scheduled-task creation and a PowerShell download. Together with a generically named binary from a Temp folder requesting full access to lsass.exe, what should the analyst do next?",
           options: [
             "Close it as informational: a ‘standard detection’ is Falcon's signal it was not worth stopping",
-            "Likely true positive Falcon only observed: pull the sibling behaviours, check the hash, then contain",
-            "Wait for a fourth behaviour under the AggregateId before acting, since three is still a weak pattern",
+            "Likely true positive Falcon only observed: pull the sibling behaviors, check the hash, then contain",
+            "Wait for a fourth behavior under the AggregateId before acting, since three is still a weak pattern",
             "Isolate the host and close the case, since containment ends the incident without further scoping",
           ],
           answer: 1,
           explanation:
-            "‘Detection, standard detection.’ means Falcon watched the LSASS access happen without stopping it, which raises urgency. With three correlated behaviours forming persistence, tooling and credential access, you pull the siblings, pivot on the hash and move to containment with the host’s credentials treated as exposed. “Close it as informational…” misreads disposition as a verdict: it says whether the action ran, not whether it was benign. “Wait for a fourth behaviour…” ignores that three correlated steps already form the story Reading 5 describes. “Isolate the host and close the case…” contains one host but skips the hash pivot and fleet scoping, and the scheduled task would survive.",
+            "‘Detection, standard detection.’ means Falcon watched the LSASS access happen without stopping it, which raises urgency. With three correlated behaviors forming persistence, tooling and credential access, you pull the siblings, pivot on the hash and move to containment with the host’s credentials treated as exposed. “Close it as informational…” misreads disposition as a verdict: it says whether the action ran, not whether it was benign. “Wait for a fourth behavior…” ignores that three correlated steps already form the story Reading 5 describes. “Isolate the host and close the case…” contains one host but skips the hash pivot and fleet scoping, and the scheduled task would survive.",
           xp: 40,
         },
       ],
@@ -485,14 +485,14 @@ const edrDetectionInvestigationRoom = {
       question:
         "Three Falcon behaviors fire against the same host within nine minutes, all sharing one AggregateId: a scheduled-task creation (Medium), a PowerShell download from an external site (Medium), and a credential-access attempt against lsass.exe (Critical). An analyst triages only the Critical one and closes the other two separately as routine, unrelated notices. What is wrong with this approach, based on Reading 5?",
       options: [
-        "Nothing: Medium behaviours belong in their own queue, and the Critical one carries the case",
+        "Nothing: Medium behaviors belong in their own queue, and the Critical one carries the case",
         "It misses the sequence: the task and download are likely persistence and tooling, and the task can survive",
-        "Nothing, provided the Critical case ends in host isolation, since that stops the three behaviours",
-        "Merge same-tactic behaviours, since Execution and Credential Access serve separate attacker goals",
+        "Nothing, provided the Critical case ends in host isolation, since that stops the three behaviors",
+        "Merge same-tactic behaviors, since Execution and Credential Access serve separate attacker goals",
       ],
       answer: 1,
       explanation:
-        "Read together and in order, the three behaviours are one intrusion: persistence (the scheduled task), tooling (the download) and use of that tool against LSASS. Closing the first two separately can leave the scheduled task in place after the headline detection is remediated. “Nothing: Medium behaviours belong in their own queue…” lets severity decide relatedness, which Reading 5 warns against. “Nothing, provided the Critical case ends in host isolation…” confuses containment with remediation: isolation cuts the network, but the scheduled task still runs when the host is released. “Merge same-tactic behaviours…” misunderstands correlation: an intrusion moves through different tactics, and the shared AggregateId and timing are the evidence that ties them.",
+        "Read together and in order, the three behaviors are one intrusion: persistence (the scheduled task), tooling (the download) and use of that tool against LSASS. Closing the first two separately can leave the scheduled task in place after the headline detection is remediated. “Nothing: Medium behaviors belong in their own queue…” lets severity decide relatedness, which Reading 5 warns against. “Nothing, provided the Critical case ends in host isolation…” confuses containment with remediation: isolation cuts the network, but the scheduled task still runs when the host is released. “Merge same-tactic behaviors…” misunderstands correlation: an intrusion moves through different tactics, and the shared AggregateId and timing are the evidence that ties them.",
       xp: 30,
     },
     // ── Reading 6: severity reassessment ─────────────────────────────────────

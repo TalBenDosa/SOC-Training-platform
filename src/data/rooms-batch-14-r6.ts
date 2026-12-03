@@ -431,14 +431,14 @@ const soarRoom = {
           question:
             "Based on the enrichment fields now present, does this alert look MORE or LESS likely to be a genuine attack compared to the raw version, and which specific enriched field is most responsible for that shift?",
           options: [
-            "Less likely: the Amsterdam geolocation points to a European data centre of the kind backup vendors often use",
+            "Less likely: the Amsterdam geolocation points to a European data center of the kind backup vendors often use",
             "More likely: the IP is tagged as a TOR exit node, and svc-backup normally authenticates only from 10.10.5.0/24",
             "More likely: the Netherlands geolocation on its own shows the attempts came from outside the company",
             "About the same: 9/89 means most engines rate the IP clean, so the reputation lookup adds very little"
           ],
           answer: 1,
           explanation:
-            "The enrichment turns two bare facts (an IP and a username) into a case: the IP is tagged as a TOR exit node with a malicious verdict from several engines, AND the user-context lookup shows this service account normally authenticates only from an internal subnet (10.10.5.0/24), never from an external TOR node. “A European data centre backup vendors use” invents a benign story the user-context field contradicts. “The Netherlands geolocation on its own” reaches the right direction for the wrong reason: the IP being external was already visible in the raw alert; country alone proves little. “9/89 means most engines rate it clean” misreads reputation scores: nine independent malicious verdicts plus TOR tags is a strong signal, since most engines simply have no opinion on a given IP.",
+            "The enrichment turns two bare facts (an IP and a username) into a case: the IP is tagged as a TOR exit node with a malicious verdict from several engines, AND the user-context lookup shows this service account normally authenticates only from an internal subnet (10.10.5.0/24), never from an external TOR node. “A European data center backup vendors use” invents a benign story the user-context field contradicts. “The Netherlands geolocation on its own” reaches the right direction for the wrong reason: the IP being external was already visible in the raw alert; country alone proves little. “9/89 means most engines rate it clean” misreads reputation scores: nine independent malicious verdicts plus TOR tags is a strong signal, since most engines simply have no opinion on a given IP.",
           xp: 35,
         },
         {
@@ -447,12 +447,12 @@ const soarRoom = {
           options: [
             "It is a design flaw: with a TOR source and a malicious score, the block and disable should fire automatically",
             "Disabling a privileged backup account could break production if wrong, so even strong evidence goes to a human",
-            "XSOAR licences cap automated actions per day, so playbooks queue high-impact steps behind an approval",
+            "XSOAR licenses cap automated actions per day, so playbooks queue high-impact steps behind an approval",
             "The gate only gathers more evidence; the playbook approves itself once a second matching alert arrives"
           ],
           answer: 1,
           explanation:
-            "This is the approval-gate principle from the reading: disabling a service account that production backup infrastructure depends on sits in the mandatory-human-approval band: disruptive if wrong and not instantly reversible without operational impact. Even with strong enrichment, the playbook correctly drafts the action and routes it to a human. “A design flaw … should fire automatically” ignores blast radius: the evidence is strong for the IP block, but the bundled account disable could take down backups. “Licences cap automated actions” invents a product limit; the reading presents the gate as a deliberate design choice. “Approves itself once a second alert arrives” misdescribes the gate: it waits for a human decision, not for more automation.",
+            "This is the approval-gate principle from the reading: disabling a service account that production backup infrastructure depends on sits in the mandatory-human-approval band: disruptive if wrong and not instantly reversible without operational impact. Even with strong enrichment, the playbook correctly drafts the action and routes it to a human. “A design flaw … should fire automatically” ignores blast radius: the evidence is strong for the IP block, but the bundled account disable could take down backups. “Licenses cap automated actions” invents a product limit; the reading presents the gate as a deliberate design choice. “Approves itself once a second alert arrives” misdescribes the gate: it waits for a human decision, not for more automation.",
           xp: 35,
         },
       ],

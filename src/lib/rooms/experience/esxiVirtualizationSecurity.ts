@@ -251,7 +251,7 @@ export const ESXI_VIRTUALIZATION_SECURITY: RoomExperience = {
     "esxf-ac1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Same event as the bad night. Is it the same story?" },
     "esxf-q3": { name: "Callum Okafor", role: "Virtualization Engineer", line: "It's a good rule. What's wrong with having only that one?" },
     "esxf-q4": { name: "Callum Okafor", role: "Virtualization Engineer", line: "You get one rule on the top of the queue. Choose." },
-    "esxf-m1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Six artefacts. Say where each one lives." },
+    "esxf-m1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Six artifacts. Say where each one lives." },
     "esxf-o1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Write it the way it happened." },
   },
   briefings: {

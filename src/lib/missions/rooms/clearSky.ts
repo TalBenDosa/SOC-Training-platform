@@ -222,7 +222,7 @@ export const CLEAR_SKY_M2: MissionTask = {
         reference: ["SigninLogs | where TimeGenerated > ago(7d) | where ResultType == \"0\" | summarize Countries = dcount(Location) by UserPrincipalName | where Countries >= 3"],
         mode: "values", keys: ["UserPrincipalName"],
         traps: [
-          { ifQuery: "^(?![\\s\\S]*ResultType)", say: "Your query counts failed sign-ins too. A failed password from another country is someone trying, not someone travelling. Keep successes only." },
+          { ifQuery: "^(?![\\s\\S]*ResultType)", say: "Your query counts failed sign-ins too. A failed password from another country is someone trying, not someone traveling. Keep successes only." },
           { ifQuery: "^(?![\\s\\S]*(ago|between|datetime))", say: "No time window: you are counting every day in the table. The question is about the last 7 days." },
           { ifQuery: "(?<![a-z_])count\\(\\)\\s*(by|$)|(?<![a-z_])count\\(Location\\)",say: "`count()` counts sign-ins, not countries. Ten sign-ins from one country is still one country: use `dcount(Location)`." },
         ],
@@ -234,13 +234,13 @@ export const CLEAR_SKY_M2: MissionTask = {
       kind: "fields", id: "judge", xp: 20,
       prompt: "Your query returns two accounts. Add `make_set(DeviceDetail.deviceId)` and `make_set(AuthenticationRequirement)` to the summarize and compare them. **Which account is the real problem, and which column proves it?**",
       fields: [
-        { id: "account", label: "The account that is the problem", format: "account", placeholder: "name@ashgrove.example", accept: ["d.okafor@ashgrove.example"], coach: "One account used the same laptop and MFA in every country: that is a person travelling. Look for the one whose last country came with a new device and no MFA.", traps: [{ value: "r.ansah@ashgrove.example", say: "r.ansah signed in from one device with MFA every time: one person on a work trip. The other account is the problem." }] },
+        { id: "account", label: "The account that is the problem", format: "account", placeholder: "name@ashgrove.example", accept: ["d.okafor@ashgrove.example"], coach: "One account used the same laptop and MFA in every country: that is a person traveling. Look for the one whose last country came with a new device and no MFA.", traps: [{ value: "r.ansah@ashgrove.example", say: "r.ansah signed in from one device with MFA every time: one person on a work trip. The other account is the problem." }] },
         { id: "column", label: "The column that proves it", format: "choice", options: ["Location", "AuthenticationRequirement", "DeviceDetail", "AppDisplayName", "ResultType"], accept: ["AuthenticationRequirement", "DeviceDetail"], coach: "Both accounts have three countries in `Location`, so it cannot tell them apart. Which column differs between them?" },
       ],
       hint: "Both accounts look the same by country. Look at HOW they signed in: on which device, and with which factor.",
-      where: "`DeviceDetail.deviceId` is the registered device; `AuthenticationRequirement` says whether MFA was asked for. A traveller keeps one device and passes MFA.",
-      worked: "**d.okafor@ashgrove.example.** Britain, Spain and Portugal came from her own laptop with `multiFactorAuthentication`: a real trip. Nigeria, at 23:41 straight into Exchange Online, came with no device id, a Python user agent and `singleFactorAuthentication`: that sign-in is not her. r.ansah used one device with MFA in all three countries: a person travelling. Either `DeviceDetail` or `AuthenticationRequirement` proves it.",
-      debrief: "A detection that only counts countries flags travellers. The context columns (device, MFA, app) decide whether the travel is a person or a password.",
+      where: "`DeviceDetail.deviceId` is the registered device; `AuthenticationRequirement` says whether MFA was asked for. A traveler keeps one device and passes MFA.",
+      worked: "**d.okafor@ashgrove.example.** Britain, Spain and Portugal came from her own laptop with `multiFactorAuthentication`: a real trip. Nigeria, at 23:41 straight into Exchange Online, came with no device id, a Python user agent and `singleFactorAuthentication`: that sign-in is not her. r.ansah used one device with MFA in all three countries: a person traveling. Either `DeviceDetail` or `AuthenticationRequirement` proves it.",
+      debrief: "A detection that only counts countries flags travelers. The context columns (device, MFA, app) decide whether the travel is a person or a password.",
     },
   ],
 };
@@ -445,7 +445,7 @@ export const CLEAR_SKY_M5: MissionTask = {
       fields: [
         { id: "hit", label: "Which account signed in successfully from a spraying IP?", format: "account", accept: ["m.ferreira@ashgrove.example"], coach: "Filter the spray IPs for `ResultType == \"0\"`." },
         { id: "verdict", label: "Classification", format: "choice", options: ["True positive", "Benign true positive", "False positive"], accept: ["True positive"], coach: "A real attacker, a real guessed password: is that benign?" },
-        { id: "first", label: "First containment action", format: "choice", options: ["Revoke the account's sessions and reset its password", "Block 203.0.113.77 at the firewall and close the incident", "Ask the user whether they were travelling", "Disable MFA registration for the account"], accept: ["Revoke the account's sessions and reset its password"], coach: "Blocking one IP leaves the stolen password working from any other address." },
+        { id: "first", label: "First containment action", format: "choice", options: ["Revoke the account's sessions and reset its password", "Block 203.0.113.77 at the firewall and close the incident", "Ask the user whether they were traveling", "Disable MFA registration for the account"], accept: ["Revoke the account's sessions and reset its password"], coach: "Blocking one IP leaves the stolen password working from any other address." },
       ],
       hint: "Add `| where IPAddress in (...) and ResultType == \"0\"` to see what succeeded.",
       where: "`SigninLogs | where IPAddress in (\"203.0.113.77\", \"198.51.100.140\") and ResultType == \"0\" | project TimeGenerated, UserPrincipalName, ClientAppUsed`.",

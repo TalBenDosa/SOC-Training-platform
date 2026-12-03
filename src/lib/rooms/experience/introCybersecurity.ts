@@ -154,7 +154,7 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
         items: [
           { id: "colonial", text: "Ransomware shuts down the largest US fuel pipeline", note: "Colonial Pipeline, 2021: fuel shortages along the East Coast." },
           { id: "isolated", text: "Computers are rare, expensive and mostly unconnected", note: "1970s: little to attack, so security is barely a topic." },
-          { id: "solarwinds", text: "A backdoor ships inside a trusted software update", note: "SolarWinds, 2020: about 18,000 organisations install it." },
+          { id: "solarwinds", text: "A backdoor ships inside a trusted software update", note: "SolarWinds, 2020: about 18,000 organizations install it." },
           { id: "morris", text: "The first worm spreads across the young internet", note: "Morris Worm, 1988: about 6,000 machines, roughly 10% of the internet." },
         ],
         order: ["isolated", "morris", "solarwinds", "colonial"],
@@ -173,7 +173,7 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
             id: "c", letter: "C", name: "Confidentiality",
             idea: "Only the right people can see it.",
             example: "Like a sealed letter: only the person it is addressed to should read it. Medical records, salaries and passwords all need this lock.",
-            check: { q: "Which of these breaks this lock?", options: ["A neighbour opens your post and reads your bank statement", "The postman delivers your letter a day late"], answer: 0, why: "Someone who should not see the data saw it. The late letter is a different lock." },
+            check: { q: "Which of these breaks this lock?", options: ["A neighbor opens your post and reads your bank statement", "The postman delivers your letter a day late"], answer: 0, why: "Someone who should not see the data saw it. The late letter is a different lock." },
           },
           {
             id: "i", letter: "I", name: "Integrity",
@@ -278,7 +278,7 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
       {
         kind: "duel",
         title: "Three Locks Duel",
-        prompt: "The Northport council is being probed. Each round the attacker breaks one lock. Play the defence that guards that exact lock. Each card can be used once.",
+        prompt: "The Northport council is being probed. Each round the attacker breaks one lock. Play the defense that guards that exact lock. Each card can be used once.",
         attacker: "Probing Northport",
         moves: [
           { id: "m1", move: "Steals a school office laptop", detail: "It holds a spreadsheet of pupils' home addresses. The thief boots it from a USB stick and copies the drive.", counter: "encrypt", hint: "The thief already has the hardware. What makes a copied drive unreadable?", why: "Full-disk encryption protects confidentiality: the copied drive is unreadable without the key. Backups restore data but do nothing about who reads it." },
@@ -296,7 +296,7 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
           { id: "longpw", name: "Longer password policy", effect: "Requires 16 characters and a change every 90 days." },
           { id: "logonly", name: "Access logging only", effect: "Records who opened what, for later review." },
         ],
-        lesson: "Match the defence to the lock it guards: encryption and least privilege for confidentiality, signed and approved changes for integrity, capacity and backups for availability. A control that guards a different lock feels busy and stops nothing.",
+        lesson: "Match the defense to the lock it guards: encryption and least privilege for confidentiality, signed and approved changes for integrity, capacity and backups for availability. A control that guards a different lock feels busy and stops nothing.",
       },
     ],
     // ── Reading 2b: who attacks, and how ──
@@ -307,17 +307,17 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
         prompt: "Five kinds of attacker behind the glass. Each round brings evidence: pick who fits.",
         suspects: [
           { id: "kiddie", name: "Script Kiddie", motive: "Thrills, bragging rights", skill: "Low: uses other people's tools", target: "Anything that is easy" },
-          { id: "criminal", name: "Cybercriminal", motive: "Money", skill: "Organised, professional", target: "Whoever will pay" },
+          { id: "criminal", name: "Cybercriminal", motive: "Money", skill: "Organized, professional", target: "Whoever will pay" },
           { id: "hacktivist", name: "Hacktivist", motive: "A political or social cause", skill: "Varies", target: "Symbols of what they oppose" },
           { id: "nation", name: "Nation-State", motive: "Espionage, sabotage", skill: "Very high, patient", target: "Governments, strategic sectors" },
-          { id: "insider", name: "Insider", motive: "Grudge, gain or a mistake", skill: "Already has access", target: "Their own organisation" },
+          { id: "insider", name: "Insider", motive: "Grudge, gain or a mistake", skill: "Already has access", target: "Their own organization" },
         ],
         rounds: [
           { id: "r1", evidence: ["The city council website shows a protest banner", "A manifesto was posted on social media an hour later"], suspect: "hacktivist", why: "Defacement plus a public cause: the goal is attention for a message, not money." },
           { id: "r2", evidence: ["A free attack tool was downloaded from a forum", "It was run against hundreds of random sites", "The attacker bragged about it in a chat room"], suspect: "kiddie", why: "Borrowed tools, random targets and bragging: low skill, high noise." },
-          { id: "r3", evidence: ["Files on a dental clinic's servers were encrypted", "A note demands payment in Bitcoin", "Stolen files are threatened on a leak site"], suspect: "criminal", why: "Encrypt, extort, threaten to leak: the business model of organised crime." },
-          { id: "r4", evidence: ["A billing clerk resigned last Friday", "On Thursday, the customer list was copied to a USB stick from her account"], suspect: "insider", why: "Legitimate access used against the organisation, right before leaving." },
-          { id: "r5", evidence: ["A defence ministry's email was read for 14 months", "Custom tools, no ransom, nothing destroyed"], suspect: "nation", why: "Long, quiet, well-funded and after secrets: the signature of state espionage." },
+          { id: "r3", evidence: ["Files on a dental clinic's servers were encrypted", "A note demands payment in Bitcoin", "Stolen files are threatened on a leak site"], suspect: "criminal", why: "Encrypt, extort, threaten to leak: the business model of organized crime." },
+          { id: "r4", evidence: ["A billing clerk resigned last Friday", "On Thursday, the customer list was copied to a USB stick from her account"], suspect: "insider", why: "Legitimate access used against the organization, right before leaving." },
+          { id: "r5", evidence: ["A defense ministry's email was read for 14 months", "Custom tools, no ransom, nothing destroyed"], suspect: "nation", why: "Long, quiet, well-funded and after secrets: the signature of state espionage." },
         ],
       },
       {

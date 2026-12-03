@@ -722,7 +722,7 @@ export const AWS_SECURITY: RoomExperience = {
           title: "Why stolen keys turn into mining",
           points: [
             "Mining needs huge, sustained compute, and someone else's account pays for it.",
-            "The pattern: large GPU or compute-optimised instances, in Regions the victim doesn't use, often several at once.",
+            "The pattern: large GPU or compute-optimized instances, in Regions the victim doesn't use, often several at once.",
             "The instances connect outbound to a mining pool, which GuardDuty reports as `CryptoCurrency:EC2/BitcoinTool.B!DNS`.",
             "The cost is often noticed first, as a billing alert. When a trail is stopped moments before a burst of `RunInstances`, read the two as one plan.",
           ],
@@ -805,9 +805,9 @@ export const AWS_SECURITY: RoomExperience = {
           title: "Three answers to one alert",
           points: [
             "**True positive:** the rule fired on what it was built to catch, and the activity is malicious.",
-            "**Benign true positive:** the rule fired on what it was built to catch, and the activity is real but authorised.",
+            "**Benign true positive:** the rule fired on what it was built to catch, and the activity is real but authorized.",
             "**False positive:** the rule fired on something it was never meant to match.",
-            "So there are two separate questions. Did the rule do its job? And was this activity authorised? Answer the second from the record and from what is written down about the asset: identity, address, client, time, ticket.",
+            "So there are two separate questions. Did the rule do its job? And was this activity authorized? Answer the second from the record and from what is written down about the asset: identity, address, client, time, ticket.",
           ],
           example: {
             label: "One door sensor, three nights",
@@ -831,7 +831,7 @@ export const AWS_SECURITY: RoomExperience = {
             ],
             cut: "btp",
             hint: "Did a replication rule really get written? Then who said it could be?",
-            why: "A real replication rule was written, so the detection worked and the rule needs no tuning. The role, address, client and change record all agree, so it was authorised. Close it and cite CHG-4417.",
+            why: "A real replication rule was written, so the detection worked and the rule needs no tuning. The role, address, client and change record all agree, so it was authorized. Close it and cite CHG-4417.",
           },
           {
             id: "name",
@@ -867,7 +867,7 @@ export const AWS_SECURITY: RoomExperience = {
             ],
             cut: "tp",
             hint: "Read the ticket against the record, field by field.",
-            why: "The role and address are the usual ones, and the ticket is real, but it covers a different bucket. An approval only authorises what it names. Ask the change owner, and treat it as live until they answer.",
+            why: "The role and address are the usual ones, and the ticket is real, but it covers a different bucket. An approval only authorizes what it names. Ask the change owner, and treat it as live until they answer.",
           },
         ],
         lesson: "A rule can be right and the activity fine. A familiar identity can still be the worst thing in the queue. Keep the two questions apart, and let the fields, not the mood of the week, decide.",

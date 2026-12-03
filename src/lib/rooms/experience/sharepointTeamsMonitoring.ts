@@ -158,7 +158,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
           title: "What each setting controls",
           points: [
             "SharingCapability is the tenant ceiling. From tightest to widest: Disabled, ExistingExternalUserSharingOnly, ExternalUserSharingOnly, ExternalUserAndGuestSharing (Anyone).",
-            "DefaultSharingLinkType is the link the dialog offers first: Direct (specific people), Internal (your organisation) or AnonymousAccess (Anyone). Most people keep the default.",
+            "DefaultSharingLinkType is the link the dialog offers first: Direct (specific people), Internal (your organization) or AnonymousAccess (Anyone). Most people keep the default.",
             "RequireAnonymousLinksExpireInDays caps how long an Anyone link lives, and 0 removes the cap. ExternalUserExpireInDays removes guests after that many days, but only while ExternalUserExpirationRequired is True.",
             "Storage, branding and notification settings do not change who can reach a file.",
           ],
@@ -202,7 +202,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
           { line: 4, why: "Guest access no longer has to end, so a partner on last year's job can keep theirs." },
         ],
         decoys: [
-          { line: 6, why: "More storage, bought with the new licences. It changes nothing about who can reach a file." },
+          { line: 6, why: "More storage, bought with the new licenses. It changes nothing about who can reach a file." },
         ],
         lesson: "Attackers and tired admins both change the same few settings. Keep a known-good copy to compare. Each change is also in the audit log as SharingPolicyChanged, with the setting and its old and new values in ModifiedProperties: find who made it and when, then read that admin's sign-in.",
       },
@@ -524,7 +524,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "tune",
         title: "Tune the Download Alert",
-        teaches: "Writing a bulk-download alert that catches theft without paging on honest work. It practices the reading's behavioural indicators: volume measured against normal work, and access to places a person never used. On the job you tune rules like this in your SIEM or in Defender for Cloud Apps after the first week of false positives.",
+        teaches: "Writing a bulk-download alert that catches theft without paging on honest work. It practices the reading's behavioral indicators: volume measured against normal work, and access to places a person never used. On the job you tune rules like this in your SIEM or in Defender for Cloud Apps after the first week of false positives.",
         hints: [
           "Compare the three thefts with the four honest sessions on both dials at once, not on the file count alone.",
           "The largest session is honest and one theft is small, so volume alone cannot separate them. Let the new-folders dial do most of the work.",

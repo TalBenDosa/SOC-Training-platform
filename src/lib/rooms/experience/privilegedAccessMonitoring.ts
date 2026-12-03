@@ -76,7 +76,7 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
     {
       id: "whokey",
       label: "Who Used the Key?",
-      topic: "Permitted and authorised · reconciling check-outs against logons · what earns a page · the verdict",
+      topic: "Permitted and authorized · reconciling check-outs against logons · what earns a page · the verdict",
       tagline: "The vault said yes. Did anyone else?",
       building: "control",
       taskIds: ["priv-r1b", "priv-la1", "priv-flag1", "priv-ac1"],
@@ -543,11 +543,11 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
         ],
         lesson: "Group membership has already answered 'could it?'. Your question is 'was it supposed to, right now, and can someone prove it?'. Close when the approval, its time slot and the person who answers for it all fit what happened. Contain when nobody can own it. When the record fits both an honest admin and a thief, the logs will not decide it: a person has to reach the owner, and your job is to send it to someone who can.",
         primer: {
-          title: "Permitted and authorised are two questions",
+          title: "Permitted and authorized are two questions",
           fold: true,
           points: [
             "**Permitted** is a technical fact: the account's token, group or role let the action through. Every Windows event here records that.",
-            "**Authorised** is a business fact: the approval, its time slot, and the person who answers for it.",
+            "**Authorized** is a business fact: the approval, its time slot, and the person who answers for it.",
             "Windows holds none of that. Tickets sit in the service desk, and matching them is manual or done by a SOAR (Security Orchestration, Automation and Response) playbook.",
             "Ask it of the one action in front of you.",
           ],
@@ -555,7 +555,7 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
             label: "A worked read: a library after hours",
             lines: [
               "Door log, 19:04: staff card, rare books room, Granted. That is permitted.",
-              "Booking sheet: the same conservator, 19:00 to 20:00, signed by the head librarian. That is authorised.",
+              "Booking sheet: the same conservator, 19:00 to 20:00, signed by the head librarian. That is authorized.",
               "Both records exist, and the door log alone would never have told you the second.",
             ],
           },
@@ -721,7 +721,7 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
               "Rule: no travel notice AND amount at or above 900.",
               "1,400 abroad with a notice on file: quiet.",
               "A coffee for 4 with no notice: quiet.",
-              "2,100 at a jeweller abroad with no notice: page.",
+              "2,100 at a jeweler abroad with no notice: page.",
             ],
           },
         },

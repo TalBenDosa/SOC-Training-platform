@@ -39,7 +39,7 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
       id: "formats",
       label: "Read the Clock",
       topic: "ISO 8601 · Unix epoch seconds and milliseconds · Windows FILETIME · year-less syslog",
-      tagline: "Recognise every timestamp format and convert it against the clock",
+      tagline: "Recognize every timestamp format and convert it against the clock",
       building: "archive",
       taskIds: ["time-r1"],
     },
@@ -54,7 +54,7 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
     {
       id: "order",
       label: "Fix the Order",
-      topic: "Clock skew and NTP · normalise, then sort · detection order vs event order · dwell time",
+      topic: "Clock skew and NTP · normalize, then sort · detection order vs event order · dwell time",
       tagline: "Three clocks disagree. Correct them and rebuild what really happened first",
       building: "lab",
       taskIds: ["time-r3", "time-r4", "time-q2"],
@@ -209,7 +209,7 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
       {
         kind: "sequence",
         title: "Queue Order Isn't Event Order",
-        prompt: "Four alerts reached the queue in the order shown. Each card carries its normalised UTC time. Rebuild the order the events actually happened in.",
+        prompt: "Four alerts reached the queue in the order shown. Each card carries its normalized UTC time. Rebuild the order the events actually happened in.",
         items: [
           { id: "fwd", text: "14:31 UTC · Mailbox forwarding rule created for j.ward", note: "Persistence: mail now copies itself out." },
           { id: "spray", text: "14:02 UTC · Password spray succeeds against j.ward", note: "Initial access: zero hour." },

@@ -39,7 +39,7 @@ export const SIEM_FUNDAMENTALS: RoomExperience = {
     {
       id: "tower",
       label: "Air Traffic Control",
-      topic: "What a SIEM does: aggregate, normalise, correlate, alert, retain, report",
+      topic: "What a SIEM does: aggregate, normalize, correlate, alert, retain, report",
       tagline: "Match each SIEM job to what it looks like on shift",
       building: "control",
       taskIds: ["siem-fund-r1"],
@@ -92,7 +92,7 @@ export const SIEM_FUNDAMENTALS: RoomExperience = {
         prompt: "Six things that happened in Northcross's SIEM this morning. Match each one to the SIEM function doing the work.",
         pairs: [
           { id: "agg", left: "Firewall, Entra ID, baggage-system and EDR logs all land in one index", right: "Log aggregation", why: "One place to search instead of logging into each system." },
-          { id: "norm", left: "srcip, SourceAddress and client_ip all become source.ip", right: "Normalisation", why: "A common schema, so one rule can read every source." },
+          { id: "norm", left: "srcip, SourceAddress and client_ip all become source.ip", right: "Normalization", why: "A common schema, so one rule can read every source." },
           { id: "corr", left: "A VPN login from abroad plus a badge swipe at Terminal 2 for the same user, 10 minutes apart", right: "Correlation", why: "Two events that mean nothing alone and everything together." },
           { id: "alert", left: "A ticket opens in the queue with severity High and the matching events attached", right: "Alerting", why: "The rule's output, ready for an analyst." },
           { id: "ret", left: "Last March's logs are still searchable for the regulator", right: "Retention", why: "Keeping evidence for investigations and compliance." },

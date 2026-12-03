@@ -20,10 +20,10 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
   briefing: [
     "Larkfield. One online shop, 40,000 orders a month, and a request arriving every few milliseconds.",
     "Every web attack is someone putting something unexpected into a request. Kai Morgan wants you to see one up close before you ever investigate one.",
-    "You'll send requests by hand, change what the browser 'allows', watch a SQL injection go from errors to success, and check which defences are switched on.",
+    "You'll send requests by hand, change what the browser 'allows', watch a SQL injection go from errors to success, and check which defenses are switched on.",
     "Follow the request line from browser to database, and back.",
   ],
-  mission: "Take a request apart with curl, tamper with a hidden field to prove nothing from the client can be trusted, read a SQL injection's outcome from status codes and byte counts, decide what a WAF can and can't catch, and check whether CSRF defences are actually on.",
+  mission: "Take a request apart with curl, tamper with a hidden field to prove nothing from the client can be trusted, read a SQL injection's outcome from status codes and byte counts, decide what a WAF can and can't catch, and check whether CSRF defenses are actually on.",
   estimate: "~50 min",
   look: { primary: "#f472b6", secondary: "#22d3ee", warn: "#f43f5e" },
   scene: "facilitywebapplicationsecurity",
@@ -191,7 +191,7 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
     "webapp-r5": [
       {
         kind: "worksheet",
-        title: "Are the Defences On?",
+        title: "Are the Defenses On?",
         prompt: "Kai pulled the response headers and form markup for three state-changing pages on Larkfield's account portal. A page is protected if its session cookie is SameSite=Lax or Strict, or its form carries an anti-CSRF token the server checks.",
         caption: "portal.larkfield.example · response headers and forms",
         columns: ["page", "session cookie", "form token", "server checks token"],
@@ -202,7 +202,7 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
         ],
         questions: [
           { id: "worst", q: "Which page could another website make a logged-in user's browser submit, with real money at stake?", hint: "No SameSite protection and no token.", answer: ["/account/payout-bank", "payout-bank", "payout"], why: "SameSite=None sends the cookie on cross-site requests, and there's no token. A hidden form on any page could change where payouts go." },
-          { id: "fake", q: "Which page has a token that protects nothing?", hint: "Read the last column.", answer: ["/account/newsletter", "newsletter"], why: "A token the server never checks is decoration. Defences have to be verified server-side." },
+          { id: "fake", q: "Which page has a token that protects nothing?", hint: "Read the last column.", answer: ["/account/newsletter", "newsletter"], why: "A token the server never checks is decoration. Defenses have to be verified server-side." },
           { id: "attr", q: "Which cookie attribute stops the browser sending the session on most cross-site requests?", hint: "Strict or Lax.", answer: ["SameSite", "samesite=lax", "samesite=strict"], why: "SameSite=Lax blocks the cookie on cross-site POSTs, the usual CSRF vehicle." },
         ],
       },

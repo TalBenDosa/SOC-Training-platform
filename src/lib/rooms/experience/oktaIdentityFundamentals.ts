@@ -236,7 +236,7 @@ export const OKTA_IDENTITY_FUNDAMENTALS: RoomExperience = {
   theme: "singlesignoff",
   handler: { name: "Ngaire Holm", role: "IAM Security Analyst, Quayside Capital" },
   briefing: [
-    "Quayside Capital. A fund manager on the harbour front, with one sign-in in front of every app its people use, the Settlement Portal included.",
+    "Quayside Capital. A fund manager on the harbor front, with one sign-in in front of every app its people use, the Settlement Portal included.",
     "At month-end a large payment needs two people to sign off. Both of them arrive through the same identity provider.",
     "Ngaire Holm reads that provider's System Log every day, and warns that a query carried over from another platform will come back empty and look like good news.",
     "Learn how this log is written, how far a sign-in really got, who changed what, and what to close before noon.",
@@ -390,7 +390,7 @@ export const OKTA_IDENTITY_FUNDAMENTALS: RoomExperience = {
           { id: "c", text: "An analyst is given the Settlement Portal", bucket: "app", why: "application.user_membership.add: someone gained an app." },
           { id: "d", text: "A leaver loses the Settlement Portal", bucket: "app", why: "application.user_membership.remove: same object, opposite verb." },
           { id: "e", text: "A new credential for a script appears", bucket: "token", why: "system.api_token.create: the leading segment is system even when a person pressed the button, so read actor too." },
-          { id: "f", text: "A script's credential is cancelled", bucket: "token", why: "system.api_token.revoke." },
+          { id: "f", text: "A script's credential is canceled", bucket: "token", why: "system.api_token.revoke." },
           { id: "g", text: "A whole policy is switched off", bucket: "pol", why: "policy.lifecycle.deactivate: the policy itself changed state." },
           { id: "h", text: "A policy's settings are edited", bucket: "pol", why: "policy.lifecycle.update." },
         ],
@@ -414,8 +414,8 @@ export const OKTA_IDENTITY_FUNDAMENTALS: RoomExperience = {
           example: {
             label: "Worked example: passport control",
             lines: [
-              "A border desk sends a traveller on to a second check. The officer only does that after the passport has checked out.",
-              "The traveller may never get in, and you still learn the passport was good. Read which desk wrote the line, not only whether the traveller got through.",
+              "A border desk sends a traveler on to a second check. The officer only does that after the passport has checked out.",
+              "The traveler may never get in, and you still learn the passport was good. Read which desk wrote the line, not only whether the traveler got through.",
             ],
           },
         },
@@ -502,8 +502,8 @@ export const OKTA_IDENTITY_FUNDAMENTALS: RoomExperience = {
           title: "securityContext describes the network, not the person",
           points: [
             "`asNumber` and `asOrg` name the network block a request came from and who owns it. `isp` and `domain` confirm and refine that.",
-            "Staff normally arrive from home broadband, a mobile carrier or an office line. Hosting and data-centre ranges are where servers live.",
-            "`isProxy` is Okta's own view of whether a known proxy or anonymiser was used. It's one more clue, and it depends on what Okta knows about.",
+            "Staff normally arrive from home broadband, a mobile carrier or an office line. Hosting and data-center ranges are where servers live.",
+            "`isProxy` is Okta's own view of whether a known proxy or anonymizer was used. It's one more clue, and it depends on what Okta knows about.",
             "`client.geographicalContext` is a separate thing: a guess at location from the IP. Location and type of network are two different signals.",
             "This works on failed attempts too, so check it first. It needs no successful sign-in.",
           ],
@@ -563,7 +563,7 @@ export const OKTA_IDENTITY_FUNDAMENTALS: RoomExperience = {
             fields: [{ k: "securityContext.asOrg", v: "Greywake Datacentres GmbH" }, { k: "securityContext.domain", v: "greywake-dc.example" }, { k: "securityContext.isProxy", v: "false" }, { k: "client.geographicalContext.city", v: "Frankfurt" }, { k: "outcome.result", v: "FAILURE" }],
             context: "Nobody at Quayside works in Frankfurt, and the firm has no servers with this provider.",
             answer: "esc",
-            why: "Before you read a single outcome.reason, the source tells you this is unlikely to be the user mistyping a password. A data-centre range with no business link to the firm is worth checking.",
+            why: "Before you read a single outcome.reason, the source tells you this is unlikely to be the user mistyping a password. A data-center range with no business link to the firm is worth checking.",
           },
           {
             id: "a5",

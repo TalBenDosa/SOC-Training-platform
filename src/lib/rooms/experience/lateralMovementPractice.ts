@@ -345,7 +345,7 @@ export const LATERAL_MOVEMENT_PRACTICE: RoomExperience = {
           { key: "StartType", value: "demand start", note: "Starts on request, not at boot. The tool starts it itself." },
           { key: "AccountName", value: "LocalSystem", label: "Runs as", note: "The account the service runs under, which is a different thing from the account that installed it." },
         ],
-        summary: "A 7045 says what was registered, where, and how it runs. To learn which session asked for it, go to the logons on that host around that time. Tool defaults are worth knowing by sight, because a name you recognise is one you can search a whole fleet for.",
+        summary: "A 7045 says what was registered, where, and how it runs. To learn which session asked for it, go to the logons on that host around that time. Tool defaults are worth knowing by sight, because a name you recognize is one you can search a whole fleet for.",
       },
     ],
     // ── Question 2 warm-up: the mechanism and the story ──
@@ -423,8 +423,8 @@ export const LATERAL_MOVEMENT_PRACTICE: RoomExperience = {
         items: [
           { id: "v1", text: "Rule: new member in a local Administrators group. IT added a contractor to CC-DISP-02 for a booked two-week project, and the change record matches.", bucket: "btp", why: "A member really was added, so the rule did its job. The addition was approved." },
           { id: "v2", text: "Rule: bulk read of a file share. The backup account reads the share at 02:00 on schedule, from the backup server.", bucket: "btp", why: "The bulk read really happened. It's the job the account exists for." },
-          { id: "v3", text: "Rule: encoded PowerShell. The match is a wiki page saved as a text file that contains the string -EncodedCommand. PowerShell never ran.", bucket: "fp", why: "The rule matched some text. The behaviour it describes never took place." },
-          { id: "v4", text: "Rule: impossible travel. Both addresses are exits of Corvid's own VPN, and the user never left the depot.", bucket: "fp", why: "Nobody travelled. The rule misread two exits of one VPN as two places." },
+          { id: "v3", text: "Rule: encoded PowerShell. The match is a wiki page saved as a text file that contains the string -EncodedCommand. PowerShell never ran.", bucket: "fp", why: "The rule matched some text. The behavior it describes never took place." },
+          { id: "v4", text: "Rule: impossible travel. Both addresses are exits of Corvid's own VPN, and the user never left the depot.", bucket: "fp", why: "Nobody traveled. The rule misread two exits of one VPN as two places." },
           { id: "v5", text: "Rule: process opened lsass.exe. An unsigned binary in C:\\Users\\Public on a dock laptop, with no tool or job behind it.", bucket: "tp", why: "It happened, and nothing legitimate explains it." },
           { id: "v6", text: "Rule: password spray. 400 accounts tried from one outside address, then one success followed by a new inbox rule.", bucket: "tp", why: "It happened, and the success was put to use." },
         ],

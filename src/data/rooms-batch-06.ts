@@ -31,7 +31,7 @@ const exchangeOnlineSecurity: Room = {
       type: "reading",
       id: "exch-sec-r1",
       heading: "How Exchange Online Works: The Journey of Every Email",
-      content: `**Exchange Online** is Microsoft's cloud-hosted email service. It is the email backbone for any organisation using Microsoft 365. Instead of running their own on-premises mail servers, companies pay Microsoft to host their email infrastructure in Azure datacentres. Today, hundreds of millions of mailboxes run on Exchange Online.
+      content: `**Exchange Online** is Microsoft's cloud-hosted email service. It is the email backbone for any organization using Microsoft 365. Instead of running their own on-premises mail servers, companies pay Microsoft to host their email infrastructure in Azure datacenters. Today, hundreds of millions of mailboxes run on Exchange Online.
 
 **Why does a SOC analyst care about email?**
 Email is one of the most common initial-access vectors for attackers: industry breach reports such as the Verizon DBIR consistently rank phishing alongside stolen credentials and exploited vulnerabilities as a leading way in. Understanding how email flows through Microsoft's infrastructure (and where it can be inspected) is essential knowledge for any blue-team professional.
@@ -43,7 +43,7 @@ Think of email delivery like a package moving through several inspection checkpo
 1. **Sender's mail server**: The attacker or legitimate sender composes a message and their mail server transmits it outbound.
 2. **MX Record lookup**: The sending server queries DNS for the recipient domain's **MX record** (Mail Exchanger). The MX record says "send mail for corp.com to mail.protection.outlook.com." This tells the internet that Microsoft is handling email for that domain.
 3. **Exchange Online Protection (EOP)**: Every inbound message first hits EOP, Microsoft's built-in filtering layer. EOP performs connection filtering (blocking known-bad IP ranges), anti-spam analysis, anti-malware scanning, and email authentication checks (SPF, DKIM, DMARC).
-4. **Microsoft Defender for Office 365 (MDO)**: If the organisation has licenced MDO (formerly Advanced Threat Protection), the message additionally passes through **Safe Attachments** (detonates attachments in a sandbox) and **Safe Links** (rewrites URLs and checks them at click-time).
+4. **Microsoft Defender for Office 365 (MDO)**: If the organization has licensed MDO (formerly Advanced Threat Protection), the message additionally passes through **Safe Attachments** (detonates attachments in a sandbox) and **Safe Links** (rewrites URLs and checks them at click-time).
 5. **Mailbox delivery**: If the message passes all checks, it lands in the recipient's inbox. If it is flagged as spam or malicious, it goes to the **Quarantine** instead.
 
 **Exchange Online Protection (EOP): The Free First Line**
@@ -57,8 +57,8 @@ Every Exchange Online subscription includes EOP at no extra cost. EOP provides:
 
 **Microsoft Defender for Office 365 (MDO): The Premium Layer**
 
-MDO adds behaviour-based, sandboxed inspection on top of EOP:
-- **Safe Attachments**: Opens every attachment inside a detonation environment (a virtual machine) and observes what happens. Malicious behaviour = block.
+MDO adds behavior-based, sandboxed inspection on top of EOP:
+- **Safe Attachments**: Opens every attachment inside a detonation environment (a virtual machine) and observes what happens. Malicious behavior = block.
 - **Safe Links**: Rewrites URLs inside emails and Teams messages to pass through Microsoft's real-time reputation check. If a URL turns malicious after delivery, Safe Links blocks it when the user clicks it.
 - **Anti-phishing / Impersonation Protection**: Detects look-alike sender names and domains designed to impersonate executives or trusted brands.
 
@@ -66,7 +66,7 @@ MDO adds behaviour-based, sandboxed inspection on top of EOP:
 
 The EAC is the web portal where administrators manage Exchange Online. A SOC analyst uses the **Message Trace** feature here to track the delivery status of any individual email, where it came from, what happened to it, whether it was blocked, quarantined, or delivered.
 
-**Key takeaway for analysts**: Email filtering is not perfect. Attackers constantly evolve their techniques to bypass filters. Your job as a SOC analyst is to recognise the indicators that a message slipped through, or that something suspicious happened after delivery (like a user clicking a link or forwarding rules being created).`,
+**Key takeaway for analysts**: Email filtering is not perfect. Attackers constantly evolve their techniques to bypass filters. Your job as a SOC analyst is to recognize the indicators that a message slipped through, or that something suspicious happened after delivery (like a user clicking a link or forwarding rules being created).`,
       checkpoint: {
         question: "Message Trace shows that a phishing email reached a user's inbox with SCL -1. What does that value tell you about how EOP handled it?",
         options: [
@@ -94,7 +94,7 @@ Three protocols were invented to fix this: SPF, DKIM, and DMARC. Together they l
 
 **SPF: Sender Policy Framework**
 
-SPF is a DNS record that answers the question: **"Which mail servers are authorised to send email on behalf of this domain?"**
+SPF is a DNS record that answers the question: **"Which mail servers are authorized to send email on behalf of this domain?"**
 
 The domain owner publishes an SPF record in DNS. It looks something like:
 \`v=spf1 include:spf.protection.outlook.com -all\`
@@ -175,7 +175,7 @@ Once a domain enforces DMARC (\`p=reject\`), forging its exact address stops wor
 
 DKIM adds a **cryptographic signature** to every outgoing email. Think of it like a wax seal on a letter. It proves the message has not been tampered with in transit and really originated from the claimed domain.
 
-The sending organisation has a private key (kept secret on their mail servers) and publishes the corresponding public key in DNS. When the email arrives, the receiving server retrieves the public key from DNS and verifies the signature.
+The sending organization has a private key (kept secret on their mail servers) and publishes the corresponding public key in DNS. When the email arrives, the receiving server retrieves the public key from DNS and verifies the signature.
 
 If the signature checks out → **DKIM pass**. If the email was modified in transit or the signature is missing → **DKIM fail** or **DKIM none**.
 
@@ -209,13 +209,13 @@ Example:
 \`Authentication-Results: spf=fail (sender IP is 203.0.113.81); dkim=none; dmarc=fail action=none header.from=corp.com\`
 
 Breaking this down:
-- **spf=fail**: The sending IP (203.0.113.81) is NOT in corp.com's SPF record. This IP is not authorised.
+- **spf=fail**: The sending IP (203.0.113.81) is NOT in corp.com's SPF record. This IP is not authorized.
 - **dkim=none**: No DKIM signature was present at all. Legitimate email from Microsoft 365 always has DKIM.
 - **dmarc=fail**: Because both SPF and DKIM failed, DMARC also fails.
 - **action=none**: The DMARC policy is \`p=none\`, so the email was delivered anyway (just monitored). That policy is the one published by the domain in the visible From: header, not by the company receiving the mail, so an attacker who owns the sending domain sets it themselves.
 - **Other values of action=** you will meet in Exchange Online: \`action=quarantine\` and \`action=reject\` follow the domain's \`p=quarantine\` and \`p=reject\`. \`action=oreject\` (sometimes written \`o.reject\`) means **override reject**: the domain publishes \`p=reject\`, but by default Microsoft 365 does not throw the message away; it delivers it to the **Junk Email** folder instead. So a message with \`action=oreject\` still exists in the mailbox and a user can open it from Junk. \`pct.quarantine\` and \`pct.reject\` mean the domain applies its policy to only a percentage of failing mail (the DMARC record carries a \`pct=\` tag lower than 100), and this message fell outside that percentage, so the policy was not applied.
 
-**Key insight for analysts**: An email with \`dmarc=fail action=none\` was delivered to the inbox despite failing authentication. This is a critical finding, especially if the "From:" domain appears to be a trusted organisation like your CEO's company.
+**Key insight for analysts**: An email with \`dmarc=fail action=none\` was delivered to the inbox despite failing authentication. This is a critical finding, especially if the "From:" domain appears to be a trusted organization like your CEO's company.
 
 **Microsoft's 2025 enforcement update**: In May 2025, Microsoft began rejecting bulk email from senders who lack proper DMARC, SPF, and DKIM alignment when sending to consumer Microsoft addresses (Outlook.com, Hotmail). Enterprise tenants can enforce stricter policies in their own anti-phishing policies.`,
       image: {
@@ -234,7 +234,7 @@ Breaking this down:
         ],
         answer: 2,
         explanation:
-          "DKIM signs the message content, so an unmodified forward still verifies even though a different server delivered it. An unchanged envelope-from does not save SPF: SPF checks the connecting server's IP, and the forwarder's IP is not in the original sender's SPF record. Forwarding servers do not “inherit” approval; only the IPs listed in the record are authorised. DMARC is not evaluated first; it is the policy layer that uses the SPF and DKIM results.",
+          "DKIM signs the message content, so an unmodified forward still verifies even though a different server delivered it. An unchanged envelope-from does not save SPF: SPF checks the connecting server's IP, and the forwarder's IP is not in the original sender's SPF record. Forwarding servers do not “inherit” approval; only the IPs listed in the record are authorized. DMARC is not evaluated first; it is the policy layer that uses the SPF and DKIM results.",
       },
     } satisfies ReadingTask,
 
@@ -259,12 +259,12 @@ Breaking this down:
       type: "reading",
       id: "exch-sec-r3",
       heading: "Detecting BEC Attacks and Monitoring Exchange Online",
-      content: `**Business Email Compromise (BEC)** is one of the most financially damaging cyber threats facing organisations today. The FBI's Internet Crime Complaint Center (IC3) reports billions of dollars in BEC losses every year. Unlike ransomware, BEC doesn't need malware: it relies on deception.
+      content: `**Business Email Compromise (BEC)** is one of the most financially damaging cyber threats facing organizations today. The FBI's Internet Crime Complaint Center (IC3) reports billions of dollars in BEC losses every year. Unlike ransomware, BEC doesn't need malware: it relies on deception.
 
 **How BEC Works**
 
 In a typical BEC scenario:
-1. An attacker identifies a target organisation (e.g. Acme Corp) and researches its executives (LinkedIn, company website).
+1. An attacker identifies a target organization (e.g. Acme Corp) and researches its executives (LinkedIn, company website).
 2. The attacker spoofs or typosquats the CEO's email address. Typosquatting means registering a domain that looks similar: \`acm3corp.com\` instead of \`acmecorp.com\`, or \`acmecorρ.com\` (using a Greek letter that looks like 'p').
 3. The attacker emails the CFO or Finance team, impersonating the CEO: "I need an urgent wire transfer of $450,000 to this account. I'm in a meeting and cannot talk, just do it now."
 4. The sense of urgency, combined with authority, causes the victim to act without verifying.
@@ -357,7 +357,7 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
       type: "log_analysis",
       id: "exch-sec-la1",
       heading: "Suspicious Email: Wire Transfer Request",
-      context: "You are a SOC analyst at Corp Inc. The email security system has flagged an inbound message received by the Finance team. You pulled the message's internet headers (the ones Exchange Online Protection stamped on it at delivery) from the Finance mailbox. Analyse them and answer the questions.",
+      context: "You are a SOC analyst at Corp Inc. The email security system has flagged an inbound message received by the Finance team. You pulled the message's internet headers (the ones Exchange Online Protection stamped on it at delivery) from the Finance mailbox. Analyze them and answer the questions.",
       event: {
         id: "exch-la1-001",
         ts: "2025-11-14T09:23:41.000Z",
@@ -451,7 +451,7 @@ const sharepointTeamsMonitoring: Room = {
       type: "reading",
       id: "spt-teams-r1",
       heading: "SharePoint and OneDrive: Where Files Live and Who Can Reach Them",
-      content: `**SharePoint Online** is the Microsoft 365 service that stores and shares an organisation's files. Team files live in SharePoint sites, and each person's own files live in OneDrive, which is built on SharePoint too.
+      content: `**SharePoint Online** is the Microsoft 365 service that stores and shares an organization's files. Team files live in SharePoint sites, and each person's own files live in OneDrive, which is built on SharePoint too.
 By the end of this reading you can read any SharePoint or OneDrive URL from a log: whose data it is, who could reach it, and which records prove what happened.
 
 ### The map in one picture
@@ -462,7 +462,7 @@ There are three levels, and each one owns different things:
 
 | Level | What it is | What it owns | Where you see it in a log |
 |---|---|---|---|
-| 1. Tenant | Your organisation's single Microsoft 365 instance | The directory of people, the admin settings, the sharing ceiling for every site | \`OrganizationId\`, the tenant's GUID (globally unique identifier), on every record |
+| 1. Tenant | Your organization's single Microsoft 365 instance | The directory of people, the admin settings, the sharing ceiling for every site | \`OrganizationId\`, the tenant's GUID (globally unique identifier), on every record |
 | 2. Site | A container with its own owners, members, storage and sharing setting | Who can get in | \`SiteUrl\` |
 | 3. Library, folder, file | The content inside one site | The files, their versions, and any exceptions to the site's permissions | \`SourceRelativeUrl\`, \`SourceFileName\`, \`ObjectId\`, \`ListItemUniqueId\` |
 
@@ -498,7 +498,7 @@ A **site** is the unit of access: it has its own owners, its own members and its
 | Channel site | The files of one private or shared channel in Teams | The channel's own owners and members, managed only from Teams | nexacorp.sharepoint.com/sites/BidTeam-Pricing: the team name, a hyphen, the channel name |
 | Communication site | Publishing to many readers: the intranet, news, policies | The site's own SharePoint groups. No Microsoft 365 Group sits behind it | nexacorp.sharepoint.com/sites/Intranet |
 | OneDrive | One personal site per user | The user, plus whatever the user shares | nexacorp-my.sharepoint.com/personal/d_levi_nexacorp_com |
-| Hub site | A team or communication site that an admin registered as the centre of a family of sites | Its own permissions, like any other site | The URL of the site it is built on |
+| Hub site | A team or communication site that an admin registered as the center of a family of sites | Its own permissions, like any other site | The URL of the site it is built on |
 
 Two of these need a closer look.
 
@@ -522,9 +522,9 @@ Teams stores almost none of its own data. It is a window onto three other servic
 | A team | A Microsoft 365 Group in Entra ID, plus a group-connected team site | The group's membership, then the team site's audit records |
 | A standard channel's files | A folder named after the channel, in the team site's Documents library. Every team has a General channel, so most team sites have a General folder | The team site's \`SiteUrl\`, with the channel's folder in \`SourceRelativeUrl\` |
 | A private channel's files | A separate channel site that only the channel's members can open | A different \`SiteUrl\`, ending in -ChannelName |
-| A shared channel's files | A separate channel site too. People from other organisations reach it with their home account through Entra B2B direct connect, without a guest account | The channel site's \`SiteUrl\` |
+| A shared channel's files | A separate channel site too. People from other organizations reach it with their home account through Entra B2B direct connect, without a guest account | The channel site's \`SiteUrl\` |
 | A file sent in a 1:1 or group chat | The sender's OneDrive, in a folder named Microsoft Teams Chat Files, shared only with the people in that chat | The sender's OneDrive URL, never a team site |
-| A meeting recording | The organiser's OneDrive, in Recordings. For a channel meeting: a Recordings folder in that channel's library | The organiser's OneDrive, or the channel's site |
+| A meeting recording | The organizer's OneDrive, in Recordings. For a channel meeting: a Recordings folder in that channel's library | The organizer's OneDrive, or the channel's site |
 | Chat and channel messages | Exchange Online. Chats: a copy in each participant's mailbox. Channel posts: the team's group mailbox | An eDiscovery content search of mailboxes, not the SharePoint audit records |
 
 ### Who can reach a file: the permission model
@@ -569,7 +569,7 @@ The settings that decide reach are visible with one PowerShell command, Get-SPOT
 |---|---|
 | SharingCapability | The tenant ceiling for SharePoint sites, using the four values above |
 | OneDriveSharingCapability | The ceiling for every OneDrive, equal to SharingCapability or tighter |
-| DefaultSharingLinkType | The link the sharing dialog offers first: Direct (Specific people), Internal (your organisation), AnonymousAccess (Anyone), or None (the widest type allowed) |
+| DefaultSharingLinkType | The link the sharing dialog offers first: Direct (Specific people), Internal (your organization), AnonymousAccess (Anyone), or None (the widest type allowed) |
 | DefaultLinkPermission | Whether that first link offers View or Edit |
 | RequireAnonymousLinksExpireInDays | The longest an Anyone link may live, from 1 to 730 days. 0 removes the limit |
 | ExternalUserExpirationRequired and ExternalUserExpireInDays | Whether guests lose site access automatically, and after how many days (30 to 730) |
@@ -584,7 +584,7 @@ An example. The tenant allows Anyone, but the Finance site is set to Only people
 |---|---|---|---|
 | Anyone with the link | Whoever holds the URL, including anyone it was forwarded to | No | \`AnonymousLinkCreated\` when made. \`AnonymousLinkUsed\` on each use, with ClientIP and UserAgent but no named person |
 | People in your organization | Any member of your directory who has the link. It does not work for guests | Yes | \`CompanyLinkCreated\`, then \`CompanyLinkUsed\` |
-| Specific people | Only the named recipients, inside or outside the organisation. Forwarding it gives nobody else access | Yes, as that recipient | \`SecureLinkCreated\`, plus \`AddedToSecureLink\` naming the recipient in TargetUserOrGroupName. An outsider's use then shows as \`FileAccessed\` |
+| Specific people | Only the named recipients, inside or outside the organization. Forwarding it gives nobody else access | Yes, as that recipient | \`SecureLinkCreated\`, plus \`AddedToSecureLink\` naming the recipient in TargetUserOrGroupName. An outsider's use then shows as \`FileAccessed\` |
 | People with existing access (newer dialogs say "Only people added to the file have access") | Only people who can already open the file | Yes | Nothing new is granted: it is a pointer, not a permission |
 
 Two more sharing records complete the set. Sharing straight with a named person already in your directory logs \`SharingSet\`. Inviting an outsider to a whole site logs \`SharingInvitationCreated\`, then \`SharingInvitationAccepted\` when they accept.
@@ -618,7 +618,7 @@ SiteUrl, then SourceRelativeUrl, then SourceFileName, joined together, give Obje
 | TargetUserOrGroupName and TargetUserOrGroupType | Sharing records only: who received access, and whether that is a Member, Guest, SharePointGroup, SecurityGroup or Partner |
 
 Know the limits of the log before you trust a gap in it:
-- **It is on by default** for enterprise tenants, but some records need Audit (Premium) licences.
+- **It is on by default** for enterprise tenants, but some records need Audit (Premium) licenses.
 - **It is late.** For SharePoint, OneDrive and Teams, records typically arrive 60 to 90 minutes after the event, and sometimes later. A search five minutes after an alert can come back empty.
 - **It expires.** Audit (Standard) keeps 180 days. With Audit (Premium), SharePoint, OneDrive, Exchange and Entra records are kept one year.
 - **You can query it in four places:** Purview Audit search, Search-UnifiedAuditLog in Exchange Online PowerShell, the OfficeActivity table in Microsoft Sentinel, and CloudAppEvents in Microsoft Defender XDR advanced hunting.
@@ -636,7 +636,7 @@ The operations you will use most, grouped by what they mean:
 
 ### Why it matters in an investigation: scoping a leak
 
-When a file turns up where it should not be, four questions come before any judgement of how bad it is. The architecture answers each one.
+When a file turns up where it should not be, four questions come before any judgment of how bad it is. The architecture answers each one.
 
 | Question | What answers it | Evidence |
 |---|---|---|
@@ -718,7 +718,7 @@ Think of your office building again. **External access** is the intercom at the 
 |---|---|---|---|---|
 | External access (federation between tenants) | Chat, call and meet with your users. No access to your teams, channels or files | No. They stay signed in to their own tenant | An External label. A first contact arrives as a message request the user must Accept | ChatCreated, MessageSent, UserAccepted |
 | Guest access (Entra B2B collaboration) | Join a team as a member with the Guest role: its channels, its files, its team site | Yes: a guest account with #EXT# in its name | The person's name marked as a guest | MemberAdded on the team, with the #EXT# name in Members, and AddedToGroup on the team site |
-| Shared channel (Entra B2B direct connect) | Work in one shared channel and its channel site, nothing else in the team | No. They sign in at home, and the channel shows their organisation | The person in the channel, marked as external | InviteSent and InviteeResponded, then file records on the channel site |
+| Shared channel (Entra B2B direct connect) | Work in one shared channel and its channel site, nothing else in the team | No. They sign in at home, and the channel shows their organization | The person in the channel, marked as external | InviteSent and InviteeResponded, then file records on the channel site |
 | Anonymous meeting join | Join one meeting from its link, without signing in | No | A participant who is not verified | MeetingParticipantDetail |
 
 Only a guest is ever inside your tenant. An external access contact has no account in your Entra ID and cannot open your files.
@@ -744,7 +744,7 @@ Every audit record names its actor. Never work it out by elimination ("nobody el
 
 - **External access is open by default.** Teams allows chat with every external domain until an admin switches to an allow list or blocks domains.
 - **Blocking a domain does not block its subdomains**, unless the admin also sets BlockAllSubdomains.
-- **Tenants with only trial licences are blocked by default** (ExternalAccessWithTrialTenants is Blocked). Tenants that pay, including compromised ones, are not.
+- **Tenants with only trial licenses are blocked by default** (ExternalAccessWithTrialTenants is Blocked). Tenants that pay, including compromised ones, are not.
 - **Unmanaged Teams accounts** (personal Microsoft accounts) have their own switch, with a separate option for whether those people may start a conversation.
 
 One command shows all of it. Run it at the start of any Teams phishing case:
@@ -774,7 +774,7 @@ Every Teams record in the Unified Audit Log carries \`Workload\` MicrosoftTeams.
 
 | Operation | What it means | Watch out |
 |---|---|---|
-| ChatCreated | A new chat was created | For a chat with another organisation, every participating tenant gets the record |
+| ChatCreated | A new chat was created | For a chat with another organization, every participating tenant gets the record |
 | MessageSent | A message was posted in a chat or a channel | For chats, it is written only when guests, external users or anonymous users take part. A chat between two employees leaves none |
 | MessageCreatedHasLink, MessageEditedHasLink | A message containing a URL was sent, or a URL was added by an edit | The address is in MessageURLs |
 | UserAccepted, UserBlocked | The user accepted, or blocked, a message from someone they had never contacted | Accepting an External stranger is the moment a lure lands |
@@ -783,7 +783,7 @@ Every Teams record in the Unified Audit Log carries \`Workload\` MicrosoftTeams.
 | TeamCreated, ChannelAdded | A team or a channel was created | A new private or shared channel also creates a new site |
 | AppInstalled, BotAddedToTeam, ConnectorAdded | An app, a bot or a connector was added | AddOnName names it. Check who added it, and what it is allowed to do |
 | TeamsSessionStarted | A user signed in to a Teams client | Token refreshes are not captured |
-| MessageDeleted | A chat or channel message was deleted | Written only with Audit (Premium) licences |
+| MessageDeleted | A chat or channel message was deleted | Written only with Audit (Premium) licenses |
 | MessagesListed, MessageHostedContentsListed, ChatRetrieved, MessagesExported | Messages, or the images and files inside them, were read in bulk or exported | Written only when done through the Microsoft Graph API, so they point to an app or a script, not to the Teams client |
 
 ### Why it matters in an investigation: scoping a reported chat
@@ -805,7 +805,7 @@ A user reports a strange Teams chat. You work from records, not from the chat wi
 - **"We blocked example.com, so login.example.com is blocked too."** Not unless subdomain blocking is on.
 - **"A guest and an external contact are the same thing."** A guest has a #EXT# account and real access to a team's files. A compromised guest is a data incident, not just a phishing case.`,
       diagram: `flowchart LR
-  OUT["Person in another organisation"]
+  OUT["Person in another organization"]
   OUT -->|"External access"| CHAT["Chats, calls and meetings with your users"]
   OUT -->|"Guest access"| GUEST["Guest account in your Entra ID"]
   GUEST --> TEAM["Membership of one team"]
@@ -815,7 +815,7 @@ A user reports a strange Teams chat. You work from records, not from the chat wi
   OUT -->|"Anonymous join"| MEET["One meeting, from its link"]`,
       diagramCaption: "Four doors for an outsider, and how far each one reaches",
       checkpoint: {
-        question: "An employee gets a Teams chat from “IT Help Desk”, a sender in another organisation's tenant. That sender is not a member of any of your teams. Which Teams feature delivered the message?",
+        question: "An employee gets a Teams chat from “IT Help Desk”, a sender in another organization's tenant. That sender is not a member of any of your teams. Which Teams feature delivered the message?",
         options: [
           "External Access, which lets other tenants start chats with your users",
           "Guest Access, through a B2B guest account added to one of your teams",
@@ -824,7 +824,7 @@ A user reports a strange Teams chat. You work from records, not from the chat wi
         ],
         answer: 0,
         explanation:
-          "External Access (federation between tenants) lets anyone in another tenant start a chat with your users, and by default it is open. That is the path abused by fake help-desk tenants and by tools like TeamsPhisher. Guest Access would require the sender to be added to one of your teams as a #EXT# guest, which the scenario rules out. A compromised internal account would sit in your own tenant, not another organisation's. A bot from an installed app is also part of your tenant and would show up as an AppInstalled event, not as an external sender.",
+          "External Access (federation between tenants) lets anyone in another tenant start a chat with your users, and by default it is open. That is the path abused by fake help-desk tenants and by tools like TeamsPhisher. Guest Access would require the sender to be added to one of your teams as a #EXT# guest, which the scenario rules out. A compromised internal account would sit in your own tenant, not another organization's. A bot from an installed app is also part of your tenant and would show up as an AppInstalled event, not as an external sender.",
       },
     } satisfies ReadingTask,
 
@@ -862,8 +862,8 @@ A **policy** says where it applies and holds one or more **rules**. Each rule ha
 |---|---|---|
 | What to look for | Sensitive information types (SITs): patterns plus supporting evidence. Each match is scored High, Medium or Low confidence, and counted | Credit card number, IBAN (international bank account number), U.S. Social Security number, U.K. National Insurance number, a custom pattern for your own project codes. A sensitivity label on the file can also be a condition |
 | Where | The locations the policy covers | Exchange email, SharePoint sites, OneDrive accounts, Teams chat and channel messages, Windows and macOS devices (Endpoint DLP), on-premises file shares, Power BI, Microsoft 365 Copilot |
-| How much | A threshold in the condition | "10 or more credit card numbers at high confidence, shared with people outside the organisation" |
-| What to do | The actions | Audit only. Show a policy tip. Block, but let the user override with a justification. Block outright. Remove access for people outside the organisation. On devices, audit or block a copy to USB |
+| How much | A threshold in the condition | "10 or more credit card numbers at high confidence, shared with people outside the organization" |
+| What to do | The actions | Audit only. Show a policy tip. Block, but let the user override with a justification. Block outright. Remove access for people outside the organization. On devices, audit or block a copy to USB |
 | Who hears about it | Alerts and notifications | An alert with a severity, an incident report by email, a notice to the user |
 
 A policy can run in **simulation mode** first. It then logs matches but takes no action, so a match from a simulated policy was never blocked.
@@ -911,7 +911,7 @@ Here is a trimmed DlpRuleMatch for a SharePoint file, with the fields you read f
 How to read it:
 - **Count and confidence.** One low-confidence card number in a chat is often noise. 212 high-confidence IBANs in one file means the file is the payroll data itself.
 - **RuleMode.** Enforce means the actions ran. Audit modes mean the match was only recorded.
-- **IsViewableByExternalUsers: true.** Someone outside the organisation can already open this file. That changes the priority at once.
+- **IsViewableByExternalUsers: true.** Someone outside the organization can already open this file. That changes the priority at once.
 - **Where alerts live.** DLP alerts stay 30 days in Purview's DLP Alerts dashboard and six months in the Defender portal. Activity explorer shows 30 days. The audit log keeps the records for its own retention period, which you met in the prerequisite room.
 
 ### Insider risk: the threat from within
@@ -930,7 +930,7 @@ An **insider** is a current or former employee, contractor or partner who misuse
 | Data leaks by risky users, or by priority users | HR signals such as a performance improvement plan, or membership of a group marked as priority | The same signals, scored higher |
 | Security policy violations | Alerts from Microsoft Defender for Endpoint | Attempts to disable or evade security tools, installing unwanted software |
 
-### Behavioural indicators you can find in the audit log yourself
+### Behavioral indicators you can find in the audit log yourself
 
 You do not need Insider Risk Management to spot these. There is no universal "normal" number of downloads: measure each person against their own history and their peers. Each indicator has a benign look-alike, which is why one signal alone is never a verdict.
 
@@ -948,7 +948,7 @@ Microsoft Defender for Cloud Apps watches some of these for you. Its policy temp
 
 ### What a download proves, and what it does not
 
-Be precise about what a download proves. It only moves files from SharePoint onto a device. MITRE ATT&CK (the public catalogue of attacker behaviour) files that under the Collection tactic: gathering data the attacker wants, here technique T1213.002. It counts as Exfiltration, the tactic for stealing data out of the organisation, only once you have evidence of that next step. That evidence is a USB copy, an upload to personal cloud storage (T1567.002) or a large outbound email.
+Be precise about what a download proves. It only moves files from SharePoint onto a device. MITRE ATT&CK (the public catalog of attacker behavior) files that under the Collection tactic: gathering data the attacker wants, here technique T1213.002. It counts as Exfiltration, the tactic for stealing data out of the organization, only once you have evidence of that next step. That evidence is a USB copy, an upload to personal cloud storage (T1567.002) or a large outbound email.
 
 Two blind spots matter here:
 - **The sync label can be faked.** The OneDrive sync app logs FileSyncDownloadedFull, while a browser download logs FileDownloaded. A tool that sends the sync app's UserAgent (it contains "SkyDriveSync") gets its downloads recorded as sync events. Count both kinds in any volume rule.
@@ -1071,7 +1071,7 @@ OfficeActivity
           xp: 40,
         },
         {
-          question: "The alert only captures FileDownloaded operations inside SharePoint. Which MITRE ATT&CK tactic does this bulk-download activity fall under, and what would you still need to confirm to prove data actually left the organisation?",
+          question: "The alert only captures FileDownloaded operations inside SharePoint. Which MITRE ATT&CK tactic does this bulk-download activity fall under, and what would you still need to confirm to prove data actually left the organization?",
           options: [
             "Exfiltration: a FileDownloaded record means the files have already left the company",
             "Collection: data is gathered onto a device; a later transfer out still needs proof",
@@ -1079,7 +1079,7 @@ OfficeActivity
             "Initial Access: the T1213.002 mapping marks how the user first reached the site"
           ],
           answer: 1,
-          explanation: "Pulling files out of a repository such as SharePoint onto a device is **Collection** (T1213.002 is a Collection technique). The data is gathered, but nothing in this record shows it leaving the organisation. To prove exfiltration you need follow-on evidence such as a USB copy, an upload to personal cloud storage or a large outbound email. Calling it exfiltration already is the common misreading: the download went to a device behind the office egress. Discovery would be browsing or listing content, but here the files themselves were downloaded. The user already had legitimate access, so there is no Initial Access, and T1213.002 is not an Initial Access technique.",
+          explanation: "Pulling files out of a repository such as SharePoint onto a device is **Collection** (T1213.002 is a Collection technique). The data is gathered, but nothing in this record shows it leaving the organization. To prove exfiltration you need follow-on evidence such as a USB copy, an upload to personal cloud storage or a large outbound email. Calling it exfiltration already is the common misreading: the download went to a device behind the office egress. Discovery would be browsing or listing content, but here the files themselves were downloaded. The user already had legitimate access, so there is no Initial Access, and T1213.002 is not an Initial Access technique.",
           xp: 40,
         },
       ],
@@ -1143,8 +1143,8 @@ Traditional antivirus works like a criminal wanted-poster database. Every known 
 
 **Generation 2: NGAV, Next-Generation Antivirus (2012–present)**
 
-**NGAV** abandoned pure signature matching in favour of:
-- **Behavioural detection**: Instead of asking "does this file match a known bad signature?", NGAV asks "is this process *behaving* like malware?", for example, does it enumerate all files and start encrypting them? That behaviour pattern is ransomware, even if the file has never been seen before.
+**NGAV** abandoned pure signature matching in favor of:
+- **Behavioral detection**: Instead of asking "does this file match a known bad signature?", NGAV asks "is this process *behaving* like malware?", for example, does it enumerate all files and start encrypting them? That behavior pattern is ransomware, even if the file has never been seen before.
 - **Machine learning**: Models trained on millions of malware samples can detect new malware based on subtle characteristics, even without an exact signature match.
 - **Memory scanning**: Detecting malicious code that runs only in memory without ever writing to disk (fileless malware).
 - **Exploit prevention**: Blocking exploitation techniques like buffer overflows and code injection, regardless of the specific vulnerability being exploited.
@@ -1164,9 +1164,9 @@ EDR's defining characteristic is **continuous monitoring and telemetry recording
 - Every registry key changed
 - Every PowerShell or script executed
 
-This **telemetry stream** flows to a central cloud platform where it is analysed in real time. This enables:
+This **telemetry stream** flows to a central cloud platform where it is analyzed in real time. This enables:
 
-1. **Threat detection**: Alert when a behaviour pattern matches a known attack technique.
+1. **Threat detection**: Alert when a behavior pattern matches a known attack technique.
 2. **Investigation**: When an alert fires, analysts can look back through the recorded telemetry to understand exactly what happened, a full **process tree** showing parent → child process chains.
 3. **Remote response**: Isolate a compromised laptop from the network with one click, kill a malicious process, delete a malicious file, all without touching the physical device.
 
@@ -1185,7 +1185,7 @@ This **telemetry stream** flows to a central cloud platform where it is analysed
 - **EDR**: Endpoint telemetry only
 - **XDR**: Endpoint + Network + Identity + Email + Cloud in one unified platform
 
-Instead of having separate tools for each domain that analysts must correlate manually, XDR correlates telemetry across all these sources automatically. An attack that starts with a phishing email → compromised credentials → lateral movement via PowerShell → data exfiltration to cloud storage can be visualised as a single correlated incident timeline in XDR, rather than scattered alerts across five different tools.
+Instead of having separate tools for each domain that analysts must correlate manually, XDR correlates telemetry across all these sources automatically. An attack that starts with a phishing email → compromised credentials → lateral movement via PowerShell → data exfiltration to cloud storage can be visualized as a single correlated incident timeline in XDR, rather than scattered alerts across five different tools.
 
 **Microsoft Defender XDR** is Microsoft's XDR platform, combining: Defender for Endpoint, Defender for Office 365, Defender for Identity, and Defender for Cloud Apps.`,
       checkpoint: {
@@ -1209,12 +1209,12 @@ Instead of having separate tools for each domain that analysts must correlate ma
       question: "What is the fundamental difference between traditional signature-based antivirus and EDR (Endpoint Detection & Response)?",
       options: [
         "Traditional AV is a cloud-only service with no device software, while EDR runs wholly locally with no cloud console",
-        "Traditional AV matches files against known-bad signatures; EDR records endpoint activity and detects behaviour for hunting",
+        "Traditional AV matches files against known-bad signatures; EDR records endpoint activity and detects behavior for hunting",
         "EDR works only on Windows because it relies on ETW, so AV remains the only option for Linux and macOS",
         "Traditional AV can isolate a host on demand, whereas EDR is passive alerting with no containment"
       ],
       answer: 1,
-      explanation: "The key difference is **scope and approach**. Traditional AV relies on known-bad **signatures**. It cannot detect new malware it has never seen before. EDR continuously records all endpoint telemetry (processes, files, network connections, registry changes) and applies **behavioural analysis** to detect threats regardless of whether they have known signatures. EDR also provides **visibility** for investigation (process trees, command lines, timelines) and **response** capabilities (host isolation, remote shell) that traditional AV completely lacks.",
+      explanation: "The key difference is **scope and approach**. Traditional AV relies on known-bad **signatures**. It cannot detect new malware it has never seen before. EDR continuously records all endpoint telemetry (processes, files, network connections, registry changes) and applies **behavioral analysis** to detect threats regardless of whether they have known signatures. EDR also provides **visibility** for investigation (process trees, command lines, timelines) and **response** capabilities (host isolation, remote shell) that traditional AV completely lacks.",
       xp: 25,
     } satisfies QuestionTask,
 
@@ -1226,7 +1226,7 @@ Instead of having separate tools for each domain that analysts must correlate ma
       options: [
         "XDR is the same endpoint-only telemetry as EDR behind a nicer incident dashboard",
         "XDR extends beyond the endpoint to network, identity, email and cloud data, correlated in one platform",
-        "XDR replaces EDR's behavioural detection with a much larger signature database",
+        "XDR replaces EDR's behavioral detection with a much larger signature database",
         "XDR is the mobile-device tier of EDR, covering iOS and Android handsets"
       ],
       answer: 1,
@@ -1245,7 +1245,7 @@ Instead of having separate tools for each domain that analysts must correlate ma
 
 Every endpoint protected by EDR has a small software program installed on it called an **agent** (also called a sensor or client). This agent runs silently in the background, consuming minimal CPU and memory, and does two things:
 1. **Collects telemetry**: Records every process, file, network, and registry event.
-2. **Enforces prevention**: Can block malicious behaviour in real-time (NGAV function).
+2. **Enforces prevention**: Can block malicious behavior in real-time (NGAV function).
 
 The agent sends telemetry to a central **cloud platform** (e.g. CrowdStrike's Threat Graph, SentinelOne's SentinelCloud, or Microsoft's Defender for Endpoint in Azure). This is where detection rules run and analysts investigate.
 
@@ -1281,15 +1281,15 @@ EDR platforms give analysts powerful remote response capabilities, all from a br
 - **Network Isolation (Host Isolation)**: Cuts the endpoint off from the network (except for the EDR management channel). The machine cannot talk to anything, not even internal servers. Used when a host is confirmed compromised, to prevent lateral movement. Technically it is one click in the console.
 - **Kill Process**: Immediately terminate a malicious process running on the endpoint.
 - **Delete File**: Remove a malicious file from the endpoint.
-- **Live Response / Remote Shell**: Open a remote command-line shell on the endpoint for in-depth forensic investigation. SOC analysts can run commands, collect files, and examine artefacts without physically touching the device.
+- **Live Response / Remote Shell**: Open a remote command-line shell on the endpoint for in-depth forensic investigation. SOC analysts can run commands, collect files, and examine artifacts without physically touching the device.
 - **Run Containment Script**: Push a custom script to the endpoint (e.g. to disable a compromised service or quarantine a file).
-- **Collect Forensic Package**: Collect a bundle of artefacts (event logs, memory dump, prefetch files, registry hives) from the endpoint for offline analysis.
+- **Collect Forensic Package**: Collect a bundle of artifacts (event logs, memory dump, prefetch files, registry hives) from the endpoint for offline analysis.
 
 **"One click" is the technical cost, not the real one.** This is the part that separates a console operator from an analyst, so be clear-eyed about it: isolation is an *outage you are choosing to cause*. Isolating a developer's laptop costs that person an afternoon. Isolating a domain controller, a database server, a payment gateway, or the PC running a hospital ward's medication system can be more damaging than the malware you are containing, and on a busy shift, under pressure, that is a genuinely easy mistake to make.
 
 So before you isolate, answer three questions:
 - **What does this asset do?** A hostname alone tells you nothing. Check the asset inventory or CMDB for its role, its business owner, and its criticality tier.
-- **Who has to know?** Most organisations require the system owner to be notified, and many require a change/emergency-change approval for production systems. Some run a standing pre-authorisation for endpoints but not for servers: learn where that line sits in *your* environment, before you need it.
+- **Who has to know?** Most organizations require the system owner to be notified, and many require a change/emergency-change approval for production systems. Some run a standing pre-authorization for endpoints but not for servers: learn where that line sits in *your* environment, before you need it.
 - **Is there a lighter option that still stops the bleeding?** Killing the malicious process, blocking one destination at the firewall, or disabling the compromised account will sometimes contain the incident without taking the whole host offline.
 
 None of this means "hesitate while an attacker encrypts your file server." When the evidence is strong and the spread is active, isolate and explain afterwards: a short outage beats a domain-wide compromise. The point is that isolation is a *decision with a cost on both sides*, and a good analyst can say out loud why they judged the cost of acting to be lower than the cost of waiting.
@@ -1397,7 +1397,7 @@ Based on your analysis:
 
 | Flag | Short Form | Meaning | Malware Use |
 |---|---|---|---|
-| \`-NoProfile\` | \`-NoP\` | Skip loading the user's PowerShell profile scripts | A clean, predictable session free of user customisations (does not disable Script Block Logging) |
+| \`-NoProfile\` | \`-NoP\` | Skip loading the user's PowerShell profile scripts | A clean, predictable session free of user customizations (does not disable Script Block Logging) |
 | \`-NonInteractive\` | \`-NonI\` | Run without prompting the user for input | Automated/scripted execution |
 | \`-WindowStyle Hidden\` | \`-W Hidden\` | Hide the PowerShell console window | Don't show the user a black window |
 | \`-ExecutionPolicy Bypass\` | \`-Exec Bypass\` | Skip PowerShell script execution policy | Run scripts blocked by policy |
@@ -1425,7 +1425,7 @@ Based on your analysis:
       type: "log_analysis",
       id: "ep-sec-la1",
       heading: "CrowdStrike Alert: Suspicious PowerShell Execution",
-      context: "You are a Tier 1 SOC analyst. A CrowdStrike Falcon alert has just appeared in your queue. The alert was generated on an employee's laptop. The Falcon console shows the alert with Confidence 95 (a property of the alert in the console and Alerts API; the detection event below does not carry it). Your task is to analyse the alert details and answer the investigation questions below.",
+      context: "You are a Tier 1 SOC analyst. A CrowdStrike Falcon alert has just appeared in your queue. The alert was generated on an employee's laptop. The Falcon console shows the alert with Confidence 95 (a property of the alert in the console and Alerts API; the detection event below does not carry it). Your task is to analyze the alert details and answer the investigation questions below.",
       event: {
         id: "ep-la1-001",
         ts: "2025-11-19T14:32:07.000Z",
@@ -1538,7 +1538,7 @@ const defenderXdr: Room = {
 
 **The Components of Microsoft Defender XDR**
 
-Think of Defender XDR as the "mother platform" that aggregates signals from four specialised products:
+Think of Defender XDR as the "mother platform" that aggregates signals from four specialized products:
 
 | Component | What It Protects | Key Capability |
 |---|---|---|
@@ -1557,7 +1557,7 @@ When an attack spans multiple domains (e.g. phishing email → compromised accou
 
 - **GPO (Group Policy)**: Deploy the MDE onboarding package to domain-joined Windows machines via Active Directory Group Policy. Most common in enterprise environments.
 - **Microsoft Intune / Endpoint Manager**: Mobile Device Management (MDM) deployment, ideal for modern cloud-managed devices (Azure AD-joined laptops, BYOD).
-- **Microsoft Configuration Manager (SCCM/MECM)**: For organisations with existing SCCM infrastructure.
+- **Microsoft Configuration Manager (SCCM/MECM)**: For organizations with existing SCCM infrastructure.
 - **Local script**: Download and run the onboarding script manually. Used for testing or very small deployments.
 - **Linux / macOS**: Manual package deployment or management tool-based deployment.
 
@@ -1575,9 +1575,9 @@ Each device in the inventory shows:
 
 **Alert Queue and Incident Page**
 
-MDE generates alerts when it detects suspicious behaviour. Each alert shows:
+MDE generates alerts when it detects suspicious behavior. Each alert shows:
 - **Severity**: Critical, High, Medium, Low, Informational
-- **Detection source**: EDR (behavioural detection), Antivirus, Network protection, Threat Intelligence
+- **Detection source**: EDR (behavioral detection), Antivirus, Network protection, Threat Intelligence
 - **MITRE ATT&CK mapping**: The technique (e.g. T1055: Process Injection) and tactic (e.g. Stealth; a console not yet updated to ATT&CK v19 may still show its former name, Defense Evasion)
 - **Affected entity**: Device name and user
 
@@ -1711,7 +1711,7 @@ Map the events to MITRE ATT&CK tactics (the attack stages; not to be confused wi
 - **Persistence**: How did they ensure they survive a reboot? (Registry run key, scheduled task, new service?)
 - **Privilege Escalation**: Did they move from a normal user to admin?
 - **Stealth**: Did they try to hide or blend in? (Use LOLBins, Living Off the Land Binaries? Masquerade as legitimate files? Delete their tools?)
-- **Defense Impairment**: Did they break the defences? (Disable AV/EDR, add exclusions, clear or stop event logs?) ATT&CK v19 split the former Defense Evasion tactic into these two.
+- **Defense Impairment**: Did they break the defenses? (Disable AV/EDR, add exclusions, clear or stop event logs?) ATT&CK v19 split the former Defense Evasion tactic into these two.
 - **Credential Access**: Did they steal credentials? (LSASS dump, Kerberoasting?)
 - **Discovery**: Did they map the network? (Port scans, AD enumeration?)
 - **Lateral Movement**: Did they move to other machines? (PsExec, WMI, RDP?)
@@ -1727,7 +1727,7 @@ Based on your investigation:
 - **Revoke active sessions** for compromised accounts (Entra ID → Users → select the user → Revoke sessions)
 - **Revoke OAuth consent** granted to a malicious app, because the app's tokens are separate from the user's password
 
-**Two cloud identity attacks to recognise**
+**Two cloud identity attacks to recognize**
 
 - **Illicit consent grant (consent phishing)**: the user is tricked into approving a malicious OAuth app that asks for permissions such as Mail.Read or Mail.ReadWrite. The app then reads the mailbox with its own tokens, which keep working after a password reset until the consent is revoked. In telemetry: a consent event for a new, unverified app shortly after a risky sign-in.
 - **Adversary-in-the-middle (AiTM) phishing**: a phishing page relays the real Microsoft sign-in, so the user enters their password and approves their own MFA prompt while the attacker captures the session. In telemetry: a successful sign-in with MFA from an unfamiliar IP or unmanaged device. A quick MFA approval therefore does not prove the sign-in was legitimate; it fits AiTM as well as a fatigued user tapping Approve.
@@ -1750,7 +1750,7 @@ MDI monitors your on-premises Active Directory domain controllers and Azure Entr
           "Quieter reconnaissance usually comes before the loud action that fired the alert",
           "The Timeline keeps only the events from the hour before an alert is raised",
           "Alert times are shown in UTC, so the real activity happened hours earlier",
-          "Events after the alert are already summarised in the incident graph instead",
+          "Events after the alert are already summarized in the incident graph instead",
         ],
         answer: 0,
         explanation:
@@ -1763,7 +1763,7 @@ MDI monitors your on-premises Active Directory domain controllers and Azure Entr
       type: "log_analysis",
       id: "def-xdr-la1",
       heading: "MDE Alert: Lateral Movement via PsExec",
-      context: "You are investigating a Defender XDR incident. Its lateral-movement alert says that at 03:17 the service account CORP\\svc-backup authenticated from a developer workstation (WS-DEV-09, 10.0.5.21) to the file server SRV-FILE01 and started a remote process there. Below is the DeviceProcessEvents record from SRV-FILE01 that the alert points to. Analyse it and answer the questions.",
+      context: "You are investigating a Defender XDR incident. Its lateral-movement alert says that at 03:17 the service account CORP\\svc-backup authenticated from a developer workstation (WS-DEV-09, 10.0.5.21) to the file server SRV-FILE01 and started a remote process there. Below is the DeviceProcessEvents record from SRV-FILE01 that the alert points to. Analyze it and answer the questions.",
       event: {
         id: "def-xdr-la1-001",
         ts: "2025-11-22T03:17:44.000Z",
@@ -1943,7 +1943,7 @@ Advanced Hunting queries can be saved as **Custom Detection Rules** that run on 
 
 **Microsoft Secure Score: Endpoint Contribution**
 
-**Microsoft Secure Score** (security.microsoft.com → Secure Score) measures your organisation's security posture as a score from 0 to the maximum possible points. The endpoint section includes points for:
+**Microsoft Secure Score** (security.microsoft.com → Secure Score) measures your organization's security posture as a score from 0 to the maximum possible points. The endpoint section includes points for:
 - Percentage of devices onboarded to MDE
 - Percentage of devices with antivirus enabled
 - Percentage of devices with Attack Surface Reduction rules enabled
@@ -1976,12 +1976,12 @@ SOC analysts often track Secure Score as a KPI for endpoint security health.`,
       question: "A hunter runs Query 1 from the reading (encoded PowerShell, last 7 days). It returns 40 rows: 36 have InitiatingProcessFileName = CcmExec.exe (the Configuration Manager client) spread across hundreds of devices, and 4 have InitiatingProcessFileName = WINWORD.EXE on two Finance laptops. How should the hunter handle the results?",
       options: [
         "Escalate all 40 at once: encoded PowerShell is rarely legitimate, whatever the parent",
-        "Prioritise the 4 WINWORD.EXE rows; decode and baseline the CcmExec.exe rows",
+        "Prioritize the 4 WINWORD.EXE rows; decode and baseline the CcmExec.exe rows",
         "Close all 40: Defender would already have alerted on any malicious encoded script",
         "Treat the WINWORD.EXE rows as benign: Office add-ins routinely run encoded scripts"
       ],
       answer: 1,
-      explanation: "Encoded PowerShell is a lead, not a verdict. Configuration Manager's CcmExec.exe legitimately launches encoded commands across the fleet, so those rows are decoded and baselined rather than escalated. Word spawning encoded PowerShell on two Finance laptops is the classic macro-delivery pattern, so it comes first. Escalating everything treats management tooling as an attack and buries the 4 real leads. Closing everything assumes an alert would already exist, but hunting exists to find what did not alert. Office applications launching encoded PowerShell are a top-priority signal, not routine add-in behaviour.",
+      explanation: "Encoded PowerShell is a lead, not a verdict. Configuration Manager's CcmExec.exe legitimately launches encoded commands across the fleet, so those rows are decoded and baselined rather than escalated. Word spawning encoded PowerShell on two Finance laptops is the classic macro-delivery pattern, so it comes first. Escalating everything treats management tooling as an attack and buries the 4 real leads. Closing everything assumes an alert would already exist, but hunting exists to find what did not alert. Office applications launching encoded PowerShell are a top-priority signal, not routine add-in behavior.",
       xp: 35,
     } satisfies QuestionTask,
 

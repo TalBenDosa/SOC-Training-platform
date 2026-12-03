@@ -95,7 +95,7 @@ export const INVESTIGATION_METHODOLOGY: RoomExperience = {
       {
         kind: "worksheet",
         title: "What Disappears First",
-        prompt: "Tuesday, 13:00 UTC. The activity you care about ran from about 02:00 UTC, so the oldest line you need is 11 hours old. Before you analyse anything, work out how long each source has left.",
+        prompt: "Tuesday, 13:00 UTC. The activity you care about ran from about 02:00 UTC, so the oldest line you need is 11 hours old. Before you analyze anything, work out how long each source has left.",
         caption: "Evidence sources for this case",
         columns: ["source", "where it lives", "size limit", "write rate", "in the SIEM?"],
         rows: [
@@ -108,7 +108,7 @@ export const INVESTIGATION_METHODOLOGY: RoomExperience = {
           { id: "w1", q: "How many hours of history does the VPN buffer hold?", hint: "Size limit divided by write rate.", answer: ["12", "12 hours"], why: "240 / 20 = 12 hours. A buffer is a ring: the newest line overwrites the oldest." },
           { id: "w2", q: "In how many hours will it overwrite the oldest line you need?", hint: "History held, minus the age of that line.", answer: ["1", "1 hour"], why: "12 - 11 = 1 hour. 'Partly in the SIEM' does not save you, because you can't yet say which lines were forwarded." },
           { id: "w3", q: "The same question for the web proxy log, in hours.", hint: "Work out its history first.", answer: ["4", "4 hours"], why: "9 / 0.6 = 15 hours of history, and 15 - 11 = 4 hours left." },
-          { id: "w4", q: "Which source do you go for first?", hint: "Which deadline is nearest?", answer: ["laptop memory", "memory", "ram", "the laptop", "laptop", "ald-per-lt31"], why: "Thirty minutes beats one hour. Ask IT to hold the restart and capture memory, then take the VPN log, then the proxy log. A restart would destroy that memory, so restarting first is never a containment step. Collect, then analyse: analysis can wait, and these deadlines can't." },
+          { id: "w4", q: "Which source do you go for first?", hint: "Which deadline is nearest?", answer: ["laptop memory", "memory", "ram", "the laptop", "laptop", "ald-per-lt31"], why: "Thirty minutes beats one hour. Ask IT to hold the restart and capture memory, then take the VPN log, then the proxy log. A restart would destroy that memory, so restarting first is never a containment step. Collect, then analyze: analysis can wait, and these deadlines can't." },
         ],
       },
     ],
@@ -125,7 +125,7 @@ export const INVESTIGATION_METHODOLOGY: RoomExperience = {
           { id: "t3", text: "10.40.2.21, -, 10/13/26, 3:31:09, W3SVC1, ALD-CRM-01, ...", tag: "Local time", tone: "warn", note: "An older-format IIS log. The older IIS format is written in the server's local time, so a server's own zone setting belongs in your notes." },
           { id: "t4", text: "2026-10-13 03:48:12 INFO export job started", tag: "No zone: ask", tone: "warn", note: "Many application logs write the server's local time and say nothing about it. Find the zone, record it, convert by hand." },
           { id: "t5", text: "Oct 12 23:58:31 fw-hfx-01 kernel: ACCEPT OUT=eth0", tag: "No zone, no year", tone: "warn", note: "Some syslog sources write local time with no zone and no year. Sorted as text, this line lands in the wrong day." },
-          { id: "t6", text: "_time 2026-10-13 02:23:05", tag: "Verify the view", tone: "info", note: "Sentinel, Splunk and Elastic normalise to UTC in most setups, but a console can display your profile's zone. Confirm it is showing UTC before you copy a time out." },
+          { id: "t6", text: "_time 2026-10-13 02:23:05", tag: "Verify the view", tone: "info", note: "Sentinel, Splunk and Elastic normalize to UTC in most setups, but a console can display your profile's zone. Confirm it is showing UTC before you copy a time out." },
         ],
       },
       {
@@ -229,7 +229,7 @@ export const INVESTIGATION_METHODOLOGY: RoomExperience = {
             id: "account", ask: "Line 2: keep this account, however Windows spelled it.",
             choices: [
               { id: "a", text: '| where Account_Name="adm-o.reid"', why: "Seven rows, and the three newest are gone. where compares case-sensitively, and Tuesday's logons are in capitals.", apply: { op: "where", col: "Account_Name", test: "eq", value: "adm-o.reid" } },
-              { id: "b", text: "| search Account_Name=*reid*", why: "Twelve rows: the wildcard also pulled o.reid, the same person's everyday account. A partial match brings the neighbours along.", apply: { op: "where", col: "Account_Name", test: "has", value: "reid" } },
+              { id: "b", text: "| search Account_Name=*reid*", why: "Twelve rows: the wildcard also pulled o.reid, the same person's everyday account. A partial match brings the neighbors along.", apply: { op: "where", col: "Account_Name", test: "has", value: "reid" } },
               { id: "c", text: "| search Account_Name=adm-o.reid", right: true, why: "Ten rows. search ignores case in field values, so every spelling of this one account is in.", apply: { op: "where", col: "Account_Name", test: "ieq", value: "adm-o.reid" } },
             ],
           },
