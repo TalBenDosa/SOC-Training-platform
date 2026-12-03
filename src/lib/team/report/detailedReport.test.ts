@@ -77,7 +77,7 @@ describe("buildDetailedReport", () => {
       const others = players.filter(m => m.user_id !== me.user_id);
       // The player also flags a teammate as overloaded: the target must not be named either.
       const last = events[events.length - 1];
-      const nudge = ev("coordination.nudge", me.user_id, { target: others[0].user_id }, last.occurred_at);
+      const nudge = ev("coordination.nudge", me.user_id, { target: others[0].user_id }, String(last.occurred_at));
       const r = buildDetailedReport([...events.slice(0, -1), nudge, last], fullRoster, { viewer: me.user_id });
       expect(r.players.map(p => p.userId)).toEqual([me.user_id]);
       expect(r.players[0].actions.some(x => x.what === "Flagged a teammate as overloaded" && x.target === "a teammate")).toBe(true);
