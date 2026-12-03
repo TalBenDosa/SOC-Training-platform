@@ -16,7 +16,7 @@ import type { RoomExperience } from "./types";
 // claim HL-50977 on 10 and 11 Nov. The Claude labs use Hanne Ostrom, whose address changed under a
 // naming standard on 1 Sep (la2 is a marriage in October), and a tune on viewed loads per user-hour
 // (q2 is eleven loads of one chat). A feed reader on 20 Oct teaches the collector stream matched to the
-// register (then the pre-rotation key) and the file-name lookup, on other keys and file ids (ac1, la2). The queue drills a Copilot rule on labelled files read from outside
+// register (then the pre-rotation key) and the file-name lookup, on other keys and file ids (ac1, la2). The queue drills a Copilot rule on labeled files read from outside
 // addresses, never a compliance_api_accessed rule or the collector key (ac1). The trace pivots from a
 // Copilot record to SharePoint FileAccessed to the sign-in log; the ordering of the chain is never asked
 // (o1). The sort tests other limits (feature enabled late, retention, missing file names, ClientIP) and
@@ -34,7 +34,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
     "Every prompt left an audit slip. None of the slips holds a single word of what was typed.",
     "Dana Whitlock wants an analyst who can say what the slips prove, and what they never will.",
   ],
-  mission: "Read a Copilot record field by field, compare two drafts' records, read a Claude Enterprise activity, attribute it to the right account, triage the labelled-file rule, chain a record to SharePoint and the sign-in log, and group a morning into conversations.",
+  mission: "Read a Copilot record field by field, compare two drafts' records, read a Claude Enterprise activity, attribute it to the right account, triage the labeled-file rule, chain a record to SharePoint and the sign-in log, and group a morning into conversations.",
   estimate: "~50 min",
   look: { primary: "#d8b4fe", secondary: "#67e8f9", warn: "#fb7185" },
   scene: "facilityseconddraft",
@@ -100,7 +100,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "Read a Copilot Record from Outlook",
-        teaches: "Reading a CopilotInteraction record from the unified audit log field by field: the hosting app, what was open, whether the account is a regular user, and the outcome of each resource read. It practises the envelope and CopilotEventData tables of the first reading. On the job this is the first record you open for any question about the assistant.",
+        teaches: "Reading a CopilotInteraction record from the unified audit log field by field: the hosting app, what was open, whether the account is a regular user, and the outcome of each resource read. It practices the envelope and CopilotEventData tables of the first reading. On the job this is the first record you open for any question about the assistant.",
         hints: [
           "The application sits in CopilotEventData; the account type sits in the envelope, beside UserId.",
           "Contexts holds what the user had open, and every AccessedResources entry carries its own Status, success or failure.",
@@ -169,7 +169,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "spotdiff",
         title: "First Draft, Second Draft",
-        teaches: "Comparing two CopilotInteraction records of the same person and telling the differences that change the evidence (a new resource, a new address) from those every new record has (Id, time, message ids, a new thread). It practises the AccessedResources entry and the ClientIP caution of the first reading. On the job it is how you explain why one answer differed from another.",
+        teaches: "Comparing two CopilotInteraction records of the same person and telling the differences that change the evidence (a new resource, a new address) from those every new record has (Id, time, message ids, a new thread). It practices the AccessedResources entry and the ClientIP caution of the first reading. On the job it is how you explain why one answer differed from another.",
         hints: [
           "Every new record gets a new Id, a new time and new message identifiers. Look past those to what the assistant read and where the request came from.",
           "Read both AccessedResources entries in full, Name and SiteUrl, and compare the folder in the path with the claim the letter is for.",
@@ -228,7 +228,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
         ],
         diffs: [
           { line: 4, why: "A different address from the first draft, and not Harbourline's office egress. It is a lead, not a location: confirm it against the sign-in log before anyone says where Owen was." },
-          { line: 11, why: "Copilot read a labelled medical file of another claim, HL-50431, while drafting this letter. The assistant can only repeat what it read: this is where the foreign diagnosis came from." },
+          { line: 11, why: "Copilot read a labeled medical file of another claim, HL-50431, while drafting this letter. The assistant can only repeat what it read: this is where the foreign diagnosis came from." },
           { line: 12, why: "The path explains it. The HL-50431 file sits inside the HL-50977 folder, so Copilot found it as part of this claim. The next question is who put it there." },
         ],
         decoys: [
@@ -247,7 +247,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "anatomy",
         title: "One Claude Activity, Field by Field",
-        teaches: "Reading a Claude Enterprise Compliance API activity: its type, the actor block and which fields come with each actor type, and the chat, file or project it is about. It practises the activity record and actor tables of the second reading. On the job it is how you read every row your SIEM collector stores from the Activity Feed.",
+        teaches: "Reading a Claude Enterprise Compliance API activity: its type, the actor block and which fields come with each actor type, and the chat, file or project it is about. It practices the activity record and actor tables of the second reading. On the job it is how you read every row your SIEM collector stores from the Activity Feed.",
         hints: [
           "Start with type for what happened, then actor.type, which decides which other actor fields exist.",
           "The ids at the bottom name the chat and the project. Compare them with the Copilot fields you already know.",
@@ -274,7 +274,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           { key: "id", value: "activity_01Ry4KcPw8VzNt3LdQm6HbXs2F", label: "Activity id", note: "Unique to this one activity. Quote it in your notes." },
           { key: "created_at", value: "2026-11-09T13:05:17Z", label: "When", note: "When the activity occurred, in UTC (the Z). Line it up with other sources." },
           { key: "type", value: "claude_chat_created", label: "What happened", note: "A new chat was started. Other types include claude_file_uploaded, claude_chat_viewed and compliance_api_accessed." },
-          { key: "organization_uuid", value: "b81d04e6-2c5f-4a39-97d0-4e6f1a2c83b5", label: "Organisation", note: "The organisation in which the activity occurred." },
+          { key: "organization_uuid", value: "b81d04e6-2c5f-4a39-97d0-4e6f1a2c83b5", label: "Organization", note: "The organization in which the activity occurred." },
           { key: "actor.type", value: "user_actor", label: "Kind of actor", note: "A signed-in person. That is why the email, user id, address and user agent fields below exist." },
           { key: "actor.email_address", value: "h.ostrom@harbourline.example", label: "Email now", note: "The email address on the account when the activity was written." },
           { key: "actor.user_id", value: "user_01Tn6VbRq3KxLm8ZcWd2PsHf5J", label: "Stable id", note: "Does not change when the email or display name changes. The join key." },
@@ -289,7 +289,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "tune",
         title: "Count Chats, Not Loads",
-        teaches: "Tuning a detection on Claude Enterprise viewed activities so it counts distinct chats rather than raw loads, because a viewed activity means an app loaded content and repeated loads are not deduplicated. It practises reading rule 2 of the second reading. On the job it keeps a bulk-access rule from paging on a browser tab that refreshes.",
+        teaches: "Tuning a detection on Claude Enterprise viewed activities so it counts distinct chats rather than raw loads, because a viewed activity means an app loaded content and repeated loads are not deduplicated. It practices reading rule 2 of the second reading. On the job it keeps a bulk-access rule from paging on a browser tab that refreshes.",
         hints: [
           "Compare the normal hours with the others: which of the two numbers really separates them?",
           "A tab that reloads one chat all hour produces many viewed activities but only one chat. A threshold on raw loads cannot tell that apart from real breadth.",
@@ -299,7 +299,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
           points: [
             "`claude_chat_viewed` is written when a Claude app **loads** a chat. It does not prove a person read it.",
             "Repeated loads are **not deduplicated**: a reconnecting tab can write dozens in an hour.",
-            "So a count of viewed activities measures the app's behaviour. The number of **distinct** `claude_chat_id` values measures how much was touched.",
+            "So a count of viewed activities measures the app's behavior. The number of **distinct** `claude_chat_id` values measures how much was touched.",
             "Each dial below is a minimum. The rule fires only when both are reached.",
           ],
           example: {
@@ -334,7 +334,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "The Feed Watching Itself",
-        teaches: "Reading an Activity Feed export: telling the collector's own compliance_api_accessed stream from other activity by matching actor.api_key_id and address to the asset register, and finding the id a file lookup needs. It practises reading rules 3 and 4 of the second reading. On the job it is the first filter on every Claude Enterprise alert.",
+        teaches: "Reading an Activity Feed export: telling the collector's own compliance_api_accessed stream from other activity by matching actor.api_key_id and address to the asset register, and finding the id a file lookup needs. It practices reading rules 3 and 4 of the second reading. On the job it is the first filter on every Claude Enterprise alert.",
         hints: [
           "Compare each api_actor row's key id and address with the register line above the export.",
           "File activities leave the name column empty. The value the metadata endpoint needs is in the column beside it.",
@@ -354,7 +354,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             ],
           },
         },
-        prompt: "20 October, the week before the SOC platform team rotated the collector's key. Register at the time: apikey_01Lr8WcNq5TzKd… = SIEM collector, running from the old data centre at 198.51.100.30. Read the export, then answer from the lines.",
+        prompt: "20 October, the week before the SOC platform team rotated the collector's key. Register at the time: apikey_01Lr8WcNq5TzKd… = SIEM collector, running from the old data center at 198.51.100.30. Read the export, then answer from the lines.",
         source: "Claude Enterprise Activity Feed export · 20 Oct 2026 03:00 to 03:20 UTC",
         header: ["created_at, type, actor.type, actor id, actor.ip_address, claude_file_id, filename"],
         lines: [
@@ -386,7 +386,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "deduce",
         title: "Which Account Is It?",
-        teaches: "Attributing a Claude Enterprise activity to one account from its actor fields: actor.type first, then context, then the stable actor.user_id rather than an email that may have changed. It practises the actor table and the join-key rule of the second reading. On the job it decides whose history you pull before any interview.",
+        teaches: "Attributing a Claude Enterprise activity to one account from its actor fields: actor.type first, then context, then the stable actor.user_id rather than an email that may have changed. It practices the actor table and the join-key rule of the second reading. On the job it decides whose history you pull before any interview.",
         hints: [
           "Each clue is a field from the activity. Strike out every account that field rules out before you ask for the next.",
           "An email in an old activity is the address the account had then. Check the column that shows each account's earlier address.",
@@ -432,19 +432,19 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
     "aiua-ac1": [
       {
         kind: "queue",
-        title: "The Labelled-File Rule, Three Alerts",
-        teaches: "Separating three outcomes of one rule on assistant activity: a true positive to escalate, a benign true positive that is authorised, and a false positive where the rule matched something it was never meant to. It practises applying the reading's fields to triage. On the job the label decides whether someone tunes the rule, closes the alert or wakes the on-call.",
+        title: "The Labeled-File Rule, Three Alerts",
+        teaches: "Separating three outcomes of one rule on assistant activity: a true positive to escalate, a benign true positive that is authorized, and a false positive where the rule matched something it was never meant to. It practices applying the reading's fields to triage. On the job the label decides whether someone tunes the rule, closes the alert or wakes the on-call.",
         hints: [
-          "First ask whether the record really is what the rule looks for: a successful read of a labelled file. Read the Status of the entry that matched.",
-          "If the rule fired correctly, the question becomes authorisation. Use Verify with IT to reach the owner and compare the sign-in log with ClientIP.",
+          "First ask whether the record really is what the rule looks for: a successful read of a labeled file. Read the Status of the entry that matched.",
+          "If the rule fired correctly, the question becomes authorization. Use Verify with IT to reach the owner and compare the sign-in log with ClientIP.",
         ],
         primer: {
           title: "Three labels, three meanings",
           points: [
-            "**True positive**: the rule caught what it looks for, and nothing authorises it. Escalate.",
-            "**Benign true positive**: the rule caught what it looks for, and it is authorised. Close with the reason, keep the rule, and narrow it only around that exact known case.",
+            "**True positive**: the rule caught what it looks for, and nothing authorizes it. Escalate.",
+            "**Benign true positive**: the rule caught what it looks for, and it is authorized. Close with the reason, keep the rule, and narrow it only around that exact known case.",
             "**False positive**: the rule matched something it should not. The rule is at fault and needs tuning.",
-            "A missing name or an odd hour is not a verdict. Ownership and authorisation are.",
+            "A missing name or an odd hour is not a verdict. Ownership and authorization are.",
           ],
           example: {
             label: "Worked example (another rule)",
@@ -454,7 +454,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             ],
           },
         },
-        prompt: "Harbourline's rule \"Copilot read a labelled file from an address outside Harbourline\" fired three times this week. Open each alert, read the fields, and close or escalate it the way Dana would.",
+        prompt: "Harbourline's rule \"Copilot read a labeled file from an address outside Harbourline\" fired three times this week. Open each alert, read the fields, and close or escalate it the way Dana would.",
         console: "SIEM · Incidents",
         actions: [
           { id: "btp", label: "Close: benign true positive", tone: "close" },
@@ -463,7 +463,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
         ],
         alerts: [
           {
-            id: "a1", time: "6 Nov 19:20", severity: "Medium", rule: "Copilot labelled file read off network", entity: "j.farrant@harbourline.example",
+            id: "a1", time: "6 Nov 19:20", severity: "Medium", rule: "Copilot labeled file read off network", entity: "j.farrant@harbourline.example",
             fields: [
               { k: "Operation", v: "CopilotInteraction" },
               { k: "AppHost", v: "Teams" },
@@ -473,13 +473,13 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
               { k: "AccessedResources.Status", v: "success" },
               { k: "SigninLogs, same hour", v: "198.51.100.140, Manchester, MFA satisfied, known device" },
             ],
-            context: "HL-50812 is one of Jude's own claims. The rule looks for any labelled file read from an address outside Harbourline's ranges.",
+            context: "HL-50812 is one of Jude's own claims. The rule looks for any labeled file read from an address outside Harbourline's ranges.",
             verify: { result: "confirmed", message: "Claims manager: Jude is at the loss adjusters' conference in Manchester from 5 to 7 November, travel logged, and works his own claims from the hotel." },
             answer: "btp",
-            why: "The rule fired correctly: a real, successful read of a labelled file from outside. The owner confirms the travel and the sign-in log agrees. Benign true positive: close with the reason and keep the rule.",
+            why: "The rule fired correctly: a real, successful read of a labeled file from outside. The owner confirms the travel and the sign-in log agrees. Benign true positive: close with the reason and keep the rule.",
           },
           {
-            id: "a2", time: "8 Nov 10:05", severity: "Medium", rule: "Copilot labelled file read off network", entity: "r.kerrigan@harbourline.example",
+            id: "a2", time: "8 Nov 10:05", severity: "Medium", rule: "Copilot labeled file read off network", entity: "r.kerrigan@harbourline.example",
             fields: [
               { k: "Operation", v: "CopilotInteraction" },
               { k: "AppHost", v: "BizChat" },
@@ -493,19 +493,19 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
             why: "Status failure: Copilot was refused, so nothing was read. The rule was written for reads and matched an attempt that never happened. False positive: add Status == success to the rule.",
           },
           {
-            id: "a3", time: "9 Nov 02:47", severity: "High", rule: "Copilot labelled file read off network", entity: "c.northam@harbourline.example",
+            id: "a3", time: "9 Nov 02:47", severity: "High", rule: "Copilot labeled file read off network", entity: "c.northam@harbourline.example",
             fields: [
               { k: "Operation", v: "CopilotInteraction" },
               { k: "AppHost", v: "BizChat" },
               { k: "ClientIP", v: "198.51.100.205 (hosting provider range)" },
-              { k: "AccessedResources", v: "14 labelled claim files in one ThreadId" },
+              { k: "AccessedResources", v: "14 labeled claim files in one ThreadId" },
               { k: "AccessedResources.Status", v: "success on all 14" },
               { k: "SigninLogs, same hour", v: "198.51.100.205, new device, single-factor sign-in" },
             ],
-            context: "Callie Northam is a claims handler. Fourteen labelled claim files in one conversation is several times anything she did before.",
+            context: "Callie Northam is a claims handler. Fourteen labeled claim files in one conversation is several times anything she did before.",
             verify: { result: "unverified", message: "Line manager: Callie has been on parental leave since 1 November with no remote work agreed, and nobody has been in touch with her." },
             answer: "esc",
-            why: "The rule fired correctly, and nothing authorises it: an account on leave, a hosting address, a new device and fourteen labelled files read in one conversation. True positive. Escalate and have the sessions revoked.",
+            why: "The rule fired correctly, and nothing authorizes it: an account on leave, a hosting address, a new device and fourteen labeled files read in one conversation. True positive. Escalate and have the sessions revoked.",
           },
         ],
         fieldNote: "In Microsoft Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. Benign positive is the portal's name for a benign true positive; record the reason in the closing comment.",
@@ -517,7 +517,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "trace",
         title: "From Record to File to Sign-in",
-        teaches: "Pivoting out of the AI log: from a CopilotInteraction record to the file's own SharePoint audit history by its full path, and to the identity provider's sign-in log to test ClientIP. It practises the chain and the SharePoint ObjectId rule of the third reading. On the job this is how a record becomes an explanation.",
+        teaches: "Pivoting out of the AI log: from a CopilotInteraction record to the file's own SharePoint audit history by its full path, and to the identity provider's sign-in log to test ClientIP. It practices the chain and the SharePoint ObjectId rule of the third reading. On the job this is how a record becomes an explanation.",
         hints: [
           "In the Copilot table, the file name and the conversation are on the same row. In SharePoint, ObjectId is the full path, so compare the whole path, not the file name.",
           "In the sign-in log, a sign-in only places a person somewhere if it succeeded. Read ResultType as well as the address.",
@@ -592,7 +592,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "sort",
         title: "What the Trail Lets You Say",
-        teaches: "Separating statements the assistant audit trail supports from those that need another source or more time: prompt text, location, viewed counts, empty searches and expired records. It practises the limits table and the \"what not to conclude\" list of the third reading. On the job it keeps your case notes from claiming more than the logs hold.",
+        teaches: "Separating statements the assistant audit trail supports from those that need another source or more time: prompt text, location, viewed counts, empty searches and expired records. It practices the limits table and the \"what not to conclude\" list of the third reading. On the job it keeps your case notes from claiming more than the logs hold.",
         hints: [
           "Ask of each statement which field would prove it. If no field in the activity record holds it, it needs another source.",
           "Silence is the trickiest kind: a missing record may be late, expired, or never written. Check the time since the event and the retention period.",
@@ -639,7 +639,7 @@ export const AI_USER_ACTIVITY_MONITORING: RoomExperience = {
       {
         kind: "worksheet",
         title: "Group the Morning by Thread",
-        teaches: "Grouping CopilotInteraction records into conversations by ThreadId, whatever order the rows arrive in, and counting what each conversation read. It practises step 3 and step 4 of the third reading's chain. On the job it turns a flat list of records into the answer \"what did the assistant read in that conversation\".",
+        teaches: "Grouping CopilotInteraction records into conversations by ThreadId, whatever order the rows arrive in, and counting what each conversation read. It practices step 3 and step 4 of the third reading's chain. On the job it turns a flat list of records into the answer \"what did the assistant read in that conversation\".",
         hints: [
           "Ignore the order of the rows and the application for a moment. Read only the ThreadId column and mark which rows share a value.",
           "Rows next to each other in time can belong to different conversations, and one conversation can run across a whole morning. Count per ThreadId.",
