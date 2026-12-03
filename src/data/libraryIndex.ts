@@ -43,7 +43,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
   {
     "id": "local-lesson-36",
     "slug": "hashing-encryption-and-certificates-for-analysts",
-    "title": "Hashing, Encryption, and Certificates: The Maths You Actually Meet in the SOC",
+    "title": "Hashing, Encryption, and Certificates: The Math You Actually Meet in the SOC",
     "topic": "Cryptography Fundamentals",
     "difficulty": "beginner",
     "sectionCount": 13,
@@ -192,7 +192,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
   {
     "id": "local-lesson-29",
     "slug": "firewall-and-network-defence",
-    "title": "Firewalls and Network Defence: Reading the Traffic That Reaches You",
+    "title": "Firewalls and Network Defense: Reading the Traffic That Reaches You",
     "topic": "Networking",
     "difficulty": "intermediate",
     "xp": 260,
@@ -352,7 +352,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 260,
     "estimatedMinutes": 60,
     "sectionCount": 13,
-    "blurb": "Every technical control you will ever learn about (firewalls, EDR, MFA, network segmentation) exists to protect systems. None of them directly protects the one component every organisation depends on and cannot patch: the person who answers the phone, opens the email, or"
+    "blurb": "Every technical control you will ever learn about (firewalls, EDR, MFA, network segmentation) exists to protect systems. None of them directly protects the one component every organization depends on and cannot patch: the person who answers the phone, opens the email, or"
   },
   {
     "id": "attack-lesson-5",
@@ -374,7 +374,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 280,
     "estimatedMinutes": 68,
     "sectionCount": 11,
-    "blurb": "Of every incident category a SOC handles, insider threat is the one where getting the classification wrong has the highest cost to a real person, not just to the organisation. A workstation exfiltrating gigabytes of sensitive data to a personal cloud account could mean a"
+    "blurb": "Of every incident category a SOC handles, insider threat is the one where getting the classification wrong has the highest cost to a real person, not just to the organization. A workstation exfiltrating gigabytes of sensitive data to a personal cloud account could mean a"
   },
   {
     "id": "local-lesson-30",
@@ -586,7 +586,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 340,
     "estimatedMinutes": 70,
     "sectionCount": 10,
-    "blurb": "When an account signs in from Tel Aviv and then from São Paulo eleven minutes later, no human made that trip. Impossible travel is one of the most reliable behavioural signals that credentials have been stolen. This lesson covers impossible travel and the family of cloud sign-in",
+    "blurb": "When an account signs in from Tel Aviv and then from São Paulo eleven minutes later, no human made that trip. Impossible travel is one of the most reliable behavioral signals that credentials have been stolen. This lesson covers impossible travel and the family of cloud sign-in",
     "researchUsed": true
   },
   {
@@ -688,7 +688,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 285,
     "estimatedMinutes": 61,
     "sectionCount": 11,
-    "blurb": "More and more of the systems a SOC defends no longer live in a server room down the hall. They live in someone else's data centre, rented by the minute, reached over the internet, and configured entirely through software. That is the cloud, and it changes what an analyst watches"
+    "blurb": "More and more of the systems a SOC defends no longer live in a server room down the hall. They live in someone else's data center, rented by the minute, reached over the internet, and configured entirely through software. That is the cloud, and it changes what an analyst watches"
   },
   {
     "id": "topic-lesson-cloud-authentication-access-keys",
@@ -732,7 +732,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 320,
     "estimatedMinutes": 68,
     "sectionCount": 8,
-    "blurb": "Email is still the number-one way attackers get in, so the layer that inspects email before it reaches a user is one of the most important defences a Microsoft shop runs. Microsoft Defender for Office 365 (MDO) is that layer, and it sits on top of Exchange Online Protection"
+    "blurb": "Email is still the number-one way attackers get in, so the layer that inspects email before it reaches a user is one of the most important defenses a Microsoft shop runs. Microsoft Defender for Office 365 (MDO) is that layer, and it sits on top of Exchange Online Protection"
   },
   {
     "id": "topic-lesson-defender-xdr-alerts-incidents-timeline",
@@ -766,7 +766,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 340,
     "estimatedMinutes": 76,
     "sectionCount": 6,
-    "blurb": "For most organisations, the crown jewels now live in Microsoft 365: the email, the documents, the chats, the identities. That makes M365 both the thing a SOC most needs to protect and one of the richest sources of investigation data available. Underneath the familiar apps sits a",
+    "blurb": "For most organizations, the crown jewels now live in Microsoft 365: the email, the documents, the chats, the identities. That makes M365 both the thing a SOC most needs to protect and one of the richest sources of investigation data available. Underneath the familiar apps sits a",
     "researchUsed": true
   },
   {
@@ -778,7 +778,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 360,
     "estimatedMinutes": 82,
     "sectionCount": 13,
-    "blurb": "Walk into almost any organisation running Windows and you will find Active Directory at its centre. It decides who every employee is, what they are allowed to touch, and which computer belongs to whom, for tens of thousands of people at once. And running that entire system is a",
+    "blurb": "Walk into almost any organization running Windows and you will find Active Directory at its center. It decides who every employee is, what they are allowed to touch, and which computer belongs to whom, for tens of thousands of people at once. And running that entire system is a",
     "researchUsed": true
   },
   {
@@ -846,7 +846,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 260,
     "estimatedMinutes": 56,
     "sectionCount": 8,
-    "blurb": "A firewall is the oldest and most familiar network defence, the gatekeeper that decides which traffic is allowed to pass and which is turned away. Yet many analysts use firewall logs every day without a clear picture of how a firewall actually makes those decisions. This"
+    "blurb": "A firewall is the oldest and most familiar network defense, the gatekeeper that decides which traffic is allowed to pass and which is turned away. Yet many analysts use firewall logs every day without a clear picture of how a firewall actually makes those decisions. This"
   },
   {
     "id": "topic-lesson-antivirus-fundamentals",
@@ -934,7 +934,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 305,
     "estimatedMinutes": 67,
     "sectionCount": 8,
-    "blurb": "Every day, administrators manage thousands of servers they will never physically touch, typing commands into machines in data centres and clouds around the world. The protocol that makes this safe is SSH. This focused lesson covers SSH end to end: what it is and why it replaced"
+    "blurb": "Every day, administrators manage thousands of servers they will never physically touch, typing commands into machines in data centers and clouds around the world. The protocol that makes this safe is SSH. This focused lesson covers SSH end to end: what it is and why it replaced"
   },
   {
     "id": "topic-lesson-smb-explained",
@@ -992,7 +992,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 300,
     "estimatedMinutes": 60,
     "sectionCount": 10,
-    "blurb": "RDP gives you the full graphical desktop of a Windows machine from anywhere: an enormously useful tool, and one of the most common ways ransomware gangs break into organisations. This focused lesson covers RDP thoroughly: what it is and why it is used, how it works and on which",
+    "blurb": "RDP gives you the full graphical desktop of a Windows machine from anywhere: an enormously useful tool, and one of the most common ways ransomware gangs break into organizations. This focused lesson covers RDP thoroughly: what it is and why it is used, how it works and on which",
     "researchUsed": true
   },
   {
@@ -1004,7 +1004,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 240,
     "estimatedMinutes": 50,
     "sectionCount": 7,
-    "blurb": "Networking looks impossibly complex until you see the one idea that organises all of it: layers. The OSI model and the TCP/IP model are two ways of dividing network communication into stacked layers, each doing one job and handing off to the next. This focused lesson explains"
+    "blurb": "Networking looks impossibly complex until you see the one idea that organizes all of it: layers. The OSI model and the TCP/IP model are two ways of dividing network communication into stacked layers, each doing one job and handing off to the next. This focused lesson explains"
   },
   {
     "id": "topic-lesson-splunk-for-soc-analysts",
@@ -1015,7 +1015,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 300,
     "estimatedMinutes": 80,
     "sectionCount": 11,
-    "blurb": "This lesson is about Splunk and only Splunk. It assumes you already know what a SIEM does and why a SOC centralises its logs, so we skip that and spend the time on what decides whether you are fast or slow on shift: how to work inside the product. We begin with the Search &",
+    "blurb": "This lesson is about Splunk and only Splunk. It assumes you already know what a SIEM does and why a SOC centralizes its logs, so we skip that and spend the time on what decides whether you are fast or slow on shift: how to work inside the product. We begin with the Search &",
     "researchUsed": true
   },
   {
@@ -1027,7 +1027,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "xp": 300,
     "estimatedMinutes": 80,
     "sectionCount": 12,
-    "blurb": "This lesson is about IBM QRadar and only QRadar. It assumes you already know what a SIEM does and why a SOC centralises its logs, so we spend the time on the thing that decides whether you are fast or slow on shift: how to work inside the product. QRadar is correlation first.",
+    "blurb": "This lesson is about IBM QRadar and only QRadar. It assumes you already know what a SIEM does and why a SOC centralizes its logs, so we spend the time on the thing that decides whether you are fast or slow on shift: how to work inside the product. QRadar is correlation first.",
     "researchUsed": true
   },
   {
@@ -1427,7 +1427,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 30,
     "sectionCount": 8,
-    "blurb": "Shadow AI is the use of artificial intelligence (AI) tools for work without the organisation's approval or knowledge. After this lesson you will be able to find that use in web gateway, DNS, endpoint and identity logs, tell an approved use from an unapproved one, and turn what",
+    "blurb": "Shadow AI is the use of artificial intelligence (AI) tools for work without the organization's approval or knowledge. After this lesson you will be able to find that use in web gateway, DNS, endpoint and identity logs, tell an approved use from an unapproved one, and turn what",
     "researchUsed": true
   },
   {
@@ -1438,7 +1438,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 28,
     "sectionCount": 8,
-    "blurb": "Anomalous use of an enterprise AI (artificial intelligence) system is activity in the organisation's own AI assistant that does not fit the way that account, its team or its administrators normally behave. After this lesson you will be able to take the audit records of a",
+    "blurb": "Anomalous use of an enterprise AI (artificial intelligence) system is activity in the organization's own AI assistant that does not fit the way that account, its team or its administrators normally behave. After this lesson you will be able to take the audit records of a",
     "researchUsed": true
   },
   {
@@ -1526,7 +1526,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 32,
     "sectionCount": 8,
-    "blurb": "A detection use case for an AI threat is a documented agreement that says which adversary behaviour against an AI system the SOC (security operations centre) will look for, in which log, with which logic, and what the analyst does when it fires. After this lesson you will be",
+    "blurb": "A detection use case for an AI threat is a documented agreement that says which adversary behavior against an AI system the SOC (security operations center) will look for, in which log, with which logic, and what the analyst does when it fires. After this lesson you will be able",
     "researchUsed": true
   },
   {
@@ -1570,7 +1570,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 30,
     "sectionCount": 8,
-    "blurb": "An incident response process for artificial intelligence (AI) incidents is the agreed set of roles, decisions and steps an organisation follows when one of its AI systems is attacked, abused or starts causing harm. After this lesson you will be able to map an AI incident onto",
+    "blurb": "An incident response process for artificial intelligence (AI) incidents is the agreed set of roles, decisions and steps an organization follows when one of its AI systems is attacked, abused or starts causing harm. After this lesson you will be able to map an AI incident onto",
     "researchUsed": true
   }
 ];

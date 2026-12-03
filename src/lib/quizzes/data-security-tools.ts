@@ -62,13 +62,13 @@ export const QUIZZES_SECURITY_TOOLS: Quiz[] = [
         id: "st_04",
         question: "What is the core function of a SIEM?",
         options: [
-          "It centralises logs from many sources and correlates them to surface security alerts for analysts.",
+          "It centralizes logs from many sources and correlates them to surface security alerts for analysts.",
           "It isolates a single compromised endpoint from the rest of the network on demand.",
           "It filters which websites employees are allowed to browse to from the office network.",
           "It stores encrypted backups of critical servers so they can be restored after an outage.",
         ],
         answer: 0,
-        explanation: "A SIEM (Security Information and Event Management) ingests logs from firewalls, endpoints, cloud, identity providers and more, normalises them, and runs correlation rules to raise alerts a human can triage. It is the SOC's central nervous system. Endpoint isolation is EDR, web filtering is a proxy, and backups are a DR function.",
+        explanation: "A SIEM (Security Information and Event Management) ingests logs from firewalls, endpoints, cloud, identity providers and more, normalizes them, and runs correlation rules to raise alerts a human can triage. It is the SOC's central nervous system. Endpoint isolation is EDR, web filtering is a proxy, and backups are a DR function.",
         xp: 10,
       },
       {
@@ -76,12 +76,12 @@ export const QUIZZES_SECURITY_TOOLS: Quiz[] = [
         question: "A SOC adopts a SOAR platform primarily to…",
         options: [
           "…replace its human analysts entirely with a fully autonomous decision-making engine.",
-          "…store external threat-intelligence feeds and share indicators with other organisations.",
+          "…store external threat-intelligence feeds and share indicators with other organizations.",
           "…automate and orchestrate repetitive response steps across its tools using playbooks.",
           "…provide a perimeter appliance that inspects and filters traffic at the network edge.",
         ],
         answer: 2,
-        explanation: "SOAR (Security Orchestration, Automation and Response) runs playbooks that stitch tools together — e.g. on a phishing alert, automatically detonate the URL, pull the sender's other emails, block the domain, and open a ticket. It speeds up and standardises response; it augments analysts rather than replacing them.",
+        explanation: "SOAR (Security Orchestration, Automation and Response) runs playbooks that stitch tools together — e.g. on a phishing alert, automatically detonate the URL, pull the sender's other emails, block the domain, and open a ticket. It speeds up and standardizes response; it augments analysts rather than replacing them.",
         xp: 15,
       },
       {
@@ -104,10 +104,10 @@ export const QUIZZES_SECURITY_TOOLS: Quiz[] = [
           "To recover files after a ransomware attack has already encrypted them on the network.",
           "To detect and remove malware that is hidden inside documents and spreadsheets.",
           "To back up sensitive databases to an offsite location on a nightly schedule.",
-          "To detect and block sensitive data — like ID numbers or card data — from leaving the organisation.",
+          "To detect and block sensitive data — like ID numbers or card data — from leaving the organization.",
         ],
         answer: 3,
-        explanation: "DLP inspects data in motion (email, web uploads, USB) and at rest for sensitive patterns — PII, payment card numbers, source code — and blocks or alerts when it would leave the organisation. It's about exfiltration and accidental leakage, not recovery, malware removal, or backups.",
+        explanation: "DLP inspects data in motion (email, web uploads, USB) and at rest for sensitive patterns — PII, payment card numbers, source code — and blocks or alerts when it would leave the organization. It's about exfiltration and accidental leakage, not recovery, malware removal, or backups.",
         xp: 10,
       },
       {
@@ -128,7 +128,7 @@ export const QUIZZES_SECURITY_TOOLS: Quiz[] = [
         question: "A Secure Web Gateway (web proxy) is mainly used to…",
         options: [
           "…authenticate users against Active Directory using Kerberos tickets.",
-          "…detect lateral movement between servers inside the data centre.",
+          "…detect lateral movement between servers inside the data center.",
           "…inspect and filter users' outbound web traffic, blocking malicious or disallowed sites.",
           "…encrypt the data stored at rest on employee laptops and mobile phones.",
         ],
@@ -168,7 +168,7 @@ export const QUIZZES_SECURITY_TOOLS: Quiz[] = [
         options: [
           "EDR — it records endpoint process, file, and network activity for investigation and response.",
           "WAF — it inspects inbound HTTP requests aimed at a public web application.",
-          "DLP — it detects and blocks sensitive data from leaving the organisation.",
+          "DLP — it detects and blocks sensitive data from leaving the organization.",
           "NAC — it decides whether a device is allowed to join the network.",
         ],
         answer: 0,
