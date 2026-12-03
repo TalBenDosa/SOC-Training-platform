@@ -873,6 +873,17 @@ const REBOOKED: HallConfig = {
   ],
 };
 
+const WRONGPAYEE: CampusConfig = {
+  seed: 5183,
+  hub: { title: "Larkspur Bank", sub: "LEDGERLINE HUB" },
+  buildings: [
+    { icon: "monitor", sign: ["Round", "Trip"], color: "#fde68a", x: -17, z: -7, rot: 0.34 },
+    { icon: "filter", sign: ["Wrong", "Call"], color: "#a5b4fc", x: -6, z: 8.5, rot: 0.12 },
+    { icon: "wire", sign: ["Other", "Ledger"], color: "#67e8f9", x: 7, z: -9, rot: -0.14 },
+    { icon: "siren", sign: ["Wrong", "Payee"], color: "#ef4444", x: 18, z: 5, rot: -0.36 },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1566,6 +1577,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityWrongPayee(props: WorldProps) { return <CampusWorld cfg={WRONGPAYEE} props={props} />; }
 export function FacilityRebooked(props: WorldProps) { return <HallWorld cfg={REBOOKED} props={props} />; }
 export function FacilityHiddenLine(props: WorldProps) { return <CampusWorld cfg={HIDDENLINE} props={props} />; }
 export function FacilityOpenTab(props: WorldProps) { return <HallWorld cfg={OPENTAB} props={props} />; }
