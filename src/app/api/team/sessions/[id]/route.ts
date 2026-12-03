@@ -1,4 +1,5 @@
 import { isolationPolicyFromConfig } from "@/lib/team/isolationApproval";
+import { slaOf } from "@/lib/team/sla";
 import { NextResponse } from "next/server";
 import { tenantFromConfig } from "@/lib/team/tenant";
 import { envFromConfig } from "@/lib/team/environment";
@@ -111,6 +112,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       // Staff only: the attack plan (count + chosen storylines) — players never learn it.
       ...(iAmStaff ? { attack_plan: planFromConfig((sess as { config?: unknown }).config, (sess as { scenario_id?: string | null }).scenario_id) } : {}),
       shift_min: sanitizeShiftMinutes(((sess as { config?: { shift_min?: unknown } }).config ?? {}).shift_min),
+      // The response SLA the admin set (not a spoiler: it is the target every analyst works to).
+      sla: slaOf((sess as { config?: unknown }).config),
       // The planned length: the exercise admin's choice, else the size the server built the shift for.
       clock: sessionClock(sess as Parameters<typeof sessionClock>[0],
         sanitizeShiftMinutes(((sess as { config?: { shift_min?: unknown } }).config ?? {}).shift_min)

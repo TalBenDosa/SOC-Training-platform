@@ -9,6 +9,7 @@ import { ROLE_LABEL } from "./shared";
 import { AddMemberPanel } from "./AddMemberPanel";
 import { AnswerKeyPanel } from "./AnswerKeyPanel";
 import { AttackSchedule } from "./AttackSchedule";
+import { PaceDial } from "./PaceDial";
 import { RemoveMemberButton } from "./RemoveMemberButton";
 import { requestIsolation } from "@/lib/team/useIsolationRequest";
 import { isolationState } from "@/lib/team/projections";
@@ -75,6 +76,7 @@ export function InstructorPanel({ sessionId, roster, online, events, act, isStaf
     <>
     {/* Live answer key vs team — staff only (RLS enforces it server-side too) */}
     {isStaff && <AttackSchedule sessionId={sessionId} onError={onError} />}
+    {isStaff && <PaceDial sessionId={sessionId} onError={onError} />}
     {isStaff && <AnswerKeyPanel sessionId={sessionId} events={events} nameOf={nameOf} />}
     <Card>
       <h3 className="flex items-center gap-2 text-sm font-bold text-white"><ShieldCheck className="h-4 w-4 text-cyber-300" /> Exercise admin view</h3>

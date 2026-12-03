@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { tenantFromConfig } from "@/lib/team/tenant";
+import { paceOf, applyPaceToTimeline, gapForPace, rngFrom } from "@/lib/team/pace";
 import { envFromConfig } from "@/lib/team/environment";
 import { planFromConfig, pinnedIds, loadWithPlan } from "@/lib/team/attackPlan";
 import { requireTeamAdmin } from "@/lib/auth/apiGuard";
@@ -131,9 +132,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     if (!timeline.length) return NextResponse.json({ error: "Couldn't build the exercise feed — nothing was started. Try again." }, { status: 500 });
     // The fitted pace is stored on the session so the DB refill (replenish_feed, 0081) keeps it.
     // …with what this session drew (staff-only memory for the next exercises).
-    const config = { ...((sess.config as Record<string, unknown> | null) ?? {}), ...(variety ? { variety } : {}) };
+    // The log pace dial (pace.ts): the level the admin picked moves only the routine noise; level 3 is the sized pace.
+    const pace = paceOf(sess.config);
+    timeline = applyPaceToTimeline(timeline, pace, rngFrom(`${sess.seed}~pace`));
+    const paced = gapForPace(load.baseGapMs, load.jitterMs, pace);
+    const config = { ...((sess.config as Record<string, unknown> | null) ?? {}), ...(variety ? { variety } : {}), pace, pace_base: { gap: load.baseGapMs, jitter: load.jitterMs } };
     const { error: paceErr } = await admin.from("team_sessions")
-      .update({ feed_gap_ms: load.baseGapMs, feed_jitter_ms: load.jitterMs, config }).eq("id", id).eq("status", "lobby");
+      .update({ feed_gap_ms: paced.gap, feed_jitter_ms: paced.jitter, config }).eq("id", id).eq("status", "lobby");
     if (paceErr) { console.error("[team start] set pace:", paceErr.message); return NextResponse.json({ error: "Couldn't start the session." }, { status: 500 }); }
     // Stage C (Tier-3 interface spec): an open lead for the Tier-3 from the first minutes, when the team has one.
     const lead = pickShiftLead(timeline, { seed: sess.seed, difficulty: sess.difficulty, hasTier3: (members ?? []).some(m => (m as { role?: unknown }).role === "t3") });

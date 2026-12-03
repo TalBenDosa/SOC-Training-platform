@@ -12,6 +12,7 @@ import type { Ev, RosterMember } from "@/lib/team/types";
 import { asStr, hostKey } from "@/lib/team/format";
 import { activeMs, pausedSpans } from "@/lib/team/pauses";
 import { techniqueById, tacticById, TACTICS } from "@/lib/mitre/attack";
+import { DEFAULT_SLA, type SlaTargets } from "@/lib/team/sla";
 
 export type Outcome = "right" | "partial" | "wrong" | "info";
 export interface PlayerAction { tS: number | null; what: string; target: string; outcome: Outcome; note?: string }
@@ -37,6 +38,18 @@ export interface AttackDetail {
   steps: { tS: number | null; label: string; acted: boolean }[];
   isolated: string[];
   outcome: "contained" | "caught" | "missed";
+  /** Time to detect (first log → the team's first action on it) and to respond (first log → first
+   *  containment of one of its hosts, a report or a resolved escalation on one of its logs), seconds. */
+  detectS: number | null; respondS: number | null;
+  /** Against the admin's SLA: met, breached, or breached because it never happened. */
+  detectSla: "met" | "breached"; respondSla: "met" | "breached";
+}
+/** Team response metrics against the SLA the exercise admin set (Tal, 2026-12-03). */
+export interface SlaSummary {
+  targets: SlaTargets;
+  /** Mean time to detect / respond over the attacks that were detected / responded to (seconds). */
+  mttdS: number | null; mttrS: number | null;
+  detectMet: number; respondMet: number; total: number;
 }
 export interface OutsideRequest { tS: number | null; kind: string; from: string; text: string; answeredBy: string | null; answeredById?: string | null; answeredS: number | null; outcome: Outcome; note?: string }
 export interface DetailedReport {
@@ -47,6 +60,7 @@ export interface DetailedReport {
   conclusions: { good: string[]; improve: string[] };
   /** Every log the feed showed in the shift, attack and background together. */
   logsInFeed: number;
+  sla: SlaSummary;
 }
 
 const ATTACK = new Set(["tp", "escalate"]);
@@ -70,8 +84,9 @@ const tacticName = (t: string) => tacticById(t)?.name ?? TACTICS.find(x => x.nam
  * (who caught an attack, who answered a request, the conclusions) is shown as "a teammate". A team
  * admin (org admin of the session's org, or the platform owner) gets the full report (no viewer).
  */
-export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: { viewer?: string } = {}): DetailedReport {
+export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: { viewer?: string; sla?: SlaTargets } = {}): DetailedReport {
   const viewer = opts.viewer;
+  const targets = opts.sla ?? DEFAULT_SLA;
   const started = events.find(e => e.type === "session.started");
   const ended = [...events].reverse().find(e => e.type === "session.ended");
   const t0 = started ? ms(started) : NaN;
@@ -102,11 +117,15 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
   const firstAct = new Map<string, { s: number | null; who: string | null }>();
   const touch = (eid: string, e: Ev) => { if (eid && !firstAct.has(eid)) firstAct.set(eid, { s: rel(e), who: e.actor_id }); };
   const isolated = new Set<string>();
+  // Responses: the first containment per host, and the first report / resolved escalation per log.
+  const isoAt = new Map<string, number>(), resolvedAt = new Map<string, number>();
+  const first = (m: Map<string, number>, k: string, e: Ev) => { const s = rel(e); if (k && s != null && !m.has(k)) m.set(k, s); };
   for (const e of events) {
     const q = p(e), eid = asStr(q.event_id);
     if (e.type === "escalation.requested" || e.type === "elevation.requested" || e.type === "evidence.pinned" || e.type === "report.submitted") touch(eid, e);
     else if (e.type === "disposition.set" && MALICIOUS_VERDICTS.has(asStr(q.verdict))) touch(eid, e);
-    else if (e.type === "edr.host_isolated" || e.type === "containment.executed") { const h = asStr(q.host) || asStr(q.target); if (h) isolated.add(hostKey(h)); }
+    else if (e.type === "edr.host_isolated" || e.type === "containment.executed") { const h = asStr(q.host) || asStr(q.target); if (h) { isolated.add(hostKey(h)); first(isoAt, hostKey(h), e); } }
+    if (e.type === "report.submitted" || e.type === "escalation.resolved") first(resolvedAt, eid, e);
   }
   const attacks: AttackDetail[] = [];
   for (const [incident, logs] of byInc) {
@@ -127,6 +146,10 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
     for (const l of logs) { const h = asStr(p(l).hostname); if (h && !hosts.some(x => hostKey(x) === hostKey(h))) hosts.push(h); }
     const acts = logs.map(l => firstAct.get(asStr(p(l).id))).filter((x): x is { s: number | null; who: string | null } => !!x).sort((a, b) => (a.s ?? Infinity) - (b.s ?? Infinity));
     const iso = hosts.filter(h => isolated.has(hostKey(h)));
+    const firstLogS = rel(logs[0]);
+    const responses = [...hosts.map(h => isoAt.get(hostKey(h))), ...logs.map(l => resolvedAt.get(asStr(p(l).id)))].filter((x): x is number => x != null);
+    const since = (t: number | null | undefined) => (t == null || firstLogS == null ? null : Math.max(0, t - firstLogS));
+    const detectS = since(acts[0]?.s), respondS = since(responses.length ? Math.min(...responses) : null);
     attacks.push({
       incident, name: asStr(p(logs[0]).attack_name) || label(asStr(p(logs[0]).id)), stages, techniques,
       patientZero: hosts[0] ?? null, hosts, firstLogS: rel(logs[0]),
@@ -134,6 +157,9 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
       logs: logs.length, logsActedOn: acts.length,
       steps: logs.map(l => ({ tS: rel(l), label: label(asStr(p(l).id)), acted: firstAct.has(asStr(p(l).id)) })),
       isolated: iso, outcome: iso.length ? "contained" : acts.length ? "caught" : "missed",
+      detectS, respondS,
+      detectSla: detectS != null && detectS <= targets.detectMin * 60 ? "met" : "breached",
+      respondSla: respondS != null && respondS <= targets.respondMin * 60 ? "met" : "breached",
     });
   }
   attacks.sort((a, b) => (a.firstLogS ?? Infinity) - (b.firstLogS ?? Infinity));
@@ -286,6 +312,14 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
   const evid = allActs.filter(a => a.what.startsWith("Collected evidence") && a.outcome === "right");
   if (evid.length) good.push(`Evidence was preserved from the compromised host (${evid.map(a => a.what.replace(/^Collected evidence \((.*)\)$/, "$1")).join(", ")}) before any rebuild.`);
 
+  // SLA (the admin's targets): an attack that was detected or answered late is a lesson of its own.
+  for (const a of attacks) {
+    if (a.detectS != null && a.detectSla === "breached") improve.push(`${a.name} was detected ${fmt(a.detectS)} after its first log, over the ${targets.detectMin}-minute detection SLA.`);
+    // No response at all is already said below ("caught but never contained").
+    if (a.respondS != null && a.respondSla === "breached") improve.push(`${a.name} got its first response ${fmt(a.respondS)} after its first log, over the ${targets.respondMin}-minute response SLA.`);
+  }
+  const met = attacks.filter(a => a.detectSla === "met" && a.respondSla === "met");
+  if (attacks.length && met.length === attacks.length) good.push(`Every attack was detected within ${targets.detectMin} minutes and answered within ${targets.respondMin}: the team met its SLA.`);
   for (const a of attacks.filter(x => x.outcome === "missed")) improve.push(`Missed attack: ${a.name}. Its first log arrived at ${fmt(a.firstLogS)}${a.patientZero ? ` on ${a.patientZero}` : ""}, and nobody escalated any of its ${a.logs} logs.`);
   const caughtOnly = attacks.filter(a => a.outcome === "caught");
   for (const a of caughtOnly) improve.push(`${a.name} was caught but never contained${a.hosts.length ? ` (${a.hosts.join(", ")} stayed online)` : ""}.`);
@@ -311,13 +345,22 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
   if (idle.length) improve.push(`Slow start: ${idle.map(pl => `${shown(pl.userId)} (${pl.firstActionS == null ? "no action" : `first action ${fmt(pl.firstActionS)}`})`).join(", ")}. Every seat should be working the queue in the first five minutes.`);
 
   for (const o of outside) delete o.answeredById;
-  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve }, logsInFeed: feedLogs };
+  const mean = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+  const sla: SlaSummary = {
+    targets,
+    mttdS: mean(attacks.map(a => a.detectS).filter((x): x is number => x != null)),
+    mttrS: mean(attacks.map(a => a.respondS).filter((x): x is number => x != null)),
+    detectMet: attacks.filter(a => a.detectSla === "met").length,
+    respondMet: attacks.filter(a => a.respondSla === "met").length,
+    total: attacks.length,
+  };
+  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve }, logsInFeed: feedLogs, sla };
 }
 
 export const fmtClock = fmt;
 
 /** What the session was set up as; every field is optional (older sessions carry less). */
-export interface ScenarioSetup { org?: string | null; industry?: string | null; difficulty?: string | null; console?: string | null }
+export interface ScenarioSetup { org?: string | null; industry?: string | null; difficulty?: string | null; console?: string | null; sla?: SlaTargets | null }
 
 const CONSOLE_LABEL: Record<string, string> = { edr: "the EDR console", sentinel: "the Sentinel console" };
 const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");

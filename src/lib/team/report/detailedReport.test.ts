@@ -104,6 +104,43 @@ describe("buildDetailedReport", () => {
     expect(scenarioOverview(r, {}, 1).lead.startsWith("1 player ran a shift.")).toBe(true);
   });
 
+  it("measures MTTD and MTTR per attack against the admin's SLA, pauses cut out", () => {
+    seq = 1000;
+    const t = (s: number) => new Date(Date.UTC(2026, 0, 1, 10, 0, 0) + s * 1000).toISOString();
+    const A = "u-a", B = "u-b";
+    const roster = [{ user_id: A, name: "Avi", role: "t1" }, { user_id: B, name: "Bea", role: "t2" }] as RosterMember[];
+    const evs = [
+      ev("session.started", null, {}, t(0)),
+      // Attack 1 on WS-1: first log at 1:00, detected at 3:00, host isolated at 4:00 → met / met.
+      ev("feed.event", null, { id: "a1", hostname: "WS-1", expected_verdict: "tp", incident_id: "i1", attack_name: "Loader" }, t(60)),
+      ev("escalation.requested", A, { event_id: "a1" }, t(180)),
+      ev("edr.host_isolated", B, { host: "WS-1" }, t(240)),
+      // Attack 2: first log at 2:00, detected at 14:00 (12 min, over 10), resolved at 30:00 (28 min, over 20).
+      ev("feed.event", null, { id: "b1", hostname: "SRV-2", expected_verdict: "tp", incident_id: "i2", attack_name: "Exfil" }, t(120)),
+      ev("session.paused", null, {}, t(300)),
+      ev("session.resumed", null, {}, t(900)),          // a 10-minute pause never counts
+      ev("disposition.set", A, { event_id: "b1", verdict: "suspicious" }, t(1440)),
+      ev("escalation.resolved", B, { event_id: "b1" }, t(2400)),
+      // Attack 3: never touched.
+      ev("feed.event", null, { id: "c1", hostname: "WS-9", expected_verdict: "tp", incident_id: "i3", attack_name: "Spray" }, t(200)),
+      ev("session.ended", null, {}, t(2500)),
+    ];
+    const r = buildDetailedReport(evs, roster, { sla: { detectMin: 10, respondMin: 20 } });
+    const by = (n: string) => r.attacks.find(x => x.name === n)!;
+    expect(by("Loader")).toMatchObject({ detectS: 120, respondS: 180, detectSla: "met", respondSla: "met" });
+    expect(by("Exfil")).toMatchObject({ detectS: 720, respondS: 1680, detectSla: "breached", respondSla: "breached" });
+    expect(by("Spray")).toMatchObject({ detectS: null, respondS: null, detectSla: "breached", respondSla: "breached" });
+    expect(r.sla).toEqual({ targets: { detectMin: 10, respondMin: 20 }, mttdS: 420, mttrS: 930, detectMet: 1, respondMet: 1, total: 3 });
+    expect(r.conclusions.improve.some(x => x.startsWith("Exfil was detected 12:00 after its first log, over the 10-minute detection SLA"))).toBe(true);
+    expect(r.conclusions.improve.some(x => x.startsWith("Exfil got its first response 28:00"))).toBe(true);
+    // A looser SLA turns the same shift green.
+    const loose = buildDetailedReport(evs, roster, { sla: { detectMin: 15, respondMin: 30 } });
+    expect(loose.sla.detectMet).toBe(2);
+    expect(loose.sla.respondMet).toBe(2);
+    // No SLA set: the default (10 / 20).
+    expect(buildDetailedReport(evs, roster).sla.targets).toEqual({ detectMin: 10, respondMin: 20 });
+  });
+
   it("formats running time as m:ss", () => {
     expect(fmtClock(null)).toBe("-");
     expect(fmtClock(65)).toBe("1:05");

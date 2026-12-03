@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Ev, RosterMember } from "@/lib/team/types";
-import { buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail } from "@/lib/team/report/detailedReport";
+import { buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail, type SlaSummary } from "@/lib/team/report/detailedReport";
 import { ROLE_LABEL } from "./shared";
 
 const OUTCOME: Record<Outcome, [string, string]> = {
@@ -97,6 +97,31 @@ function StepSummary({ steps }: { steps: AttackDetail["steps"] }) {
   );
 }
 
+function SlaTag({ state }: { state: "met" | "breached" }) {
+  return state === "met"
+    ? <span className="ms-1 rounded border border-neon-green/40 px-1 text-[10px] font-bold uppercase text-neon-green">SLA met</span>
+    : <span className="ms-1 rounded border border-severity-high/40 px-1 text-[10px] font-bold uppercase text-severity-high">SLA breached</span>;
+}
+
+function SlaRow({ s }: { s: SlaSummary }) {
+  const cell = (label: string, value: string, target: string, ok: boolean | null) => (
+    <div className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
+      <p className="text-[11px] text-slate-400">{label}</p>
+      <p className={`pt-1 font-mono text-lg font-bold ${ok == null ? "text-white" : ok ? "text-neon-green" : "text-severity-high"}`}>{value}</p>
+      <p className="text-[11px] text-slate-500">{target}</p>
+    </div>
+  );
+  const none = s.total === 0;
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {cell("MTTD (mean time to detect)", s.mttdS != null ? fmtClock(s.mttdS) : "-", `SLA ${s.targets.detectMin} min`, s.mttdS == null ? (none ? null : false) : s.mttdS <= s.targets.detectMin * 60)}
+      {cell("MTTR (mean time to respond)", s.mttrS != null ? fmtClock(s.mttrS) : "-", `SLA ${s.targets.respondMin} min`, s.mttrS == null ? (none ? null : false) : s.mttrS <= s.targets.respondMin * 60)}
+      {cell("Detected within SLA", `${s.detectMet} of ${s.total}`, "attacks", none ? null : s.detectMet === s.total)}
+      {cell("Responded within SLA", `${s.respondMet} of ${s.total}`, "attacks", none ? null : s.respondMet === s.total)}
+    </div>
+  );
+}
+
 function AttackCard({ a }: { a: AttackDetail }) {
   const [label, tone] = ATTACK_OUTCOME[a.outcome];
   return (
@@ -110,6 +135,8 @@ function AttackCard({ a }: { a: AttackDetail }) {
         <div><dt className="text-slate-500">First attack log</dt><dd className="font-mono text-slate-200">{fmtClock(a.firstLogS)}</dd></div>
         <div><dt className="text-slate-500">First caught</dt><dd className="font-mono text-slate-200">{a.firstCatchS != null ? `${fmtClock(a.firstCatchS)} by ${a.caughtBy ?? "someone"}` : "never"}</dd></div>
         <div><dt className="text-slate-500">Attack logs acted on</dt><dd className="font-mono text-slate-200">{a.logsActedOn} of {a.logs}</dd></div>
+        <div><dt className="text-slate-500">Time to detect</dt><dd className="font-mono text-slate-200">{a.detectS != null ? fmtClock(a.detectS) : "not detected"} <SlaTag state={a.detectSla} /></dd></div>
+        <div><dt className="text-slate-500">Time to respond</dt><dd className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "no response"} <SlaTag state={a.respondSla} /></dd></div>
       </dl>
       {a.hosts.length > 1 && <p className="mt-1.5 text-xs text-slate-400">Hosts touched: <bdi className="font-mono text-slate-300">{a.hosts.join(", ")}</bdi>{a.isolated.length > 0 && <> · isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></>}</p>}
       {a.hosts.length <= 1 && a.isolated.length > 0 && <p className="mt-1.5 text-xs text-slate-400">Isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></p>}
@@ -182,7 +209,8 @@ function PlayerCard({ p }: { p: PlayerDetail }) {
 
 /** `viewer` set = a player's own copy: their own actions plus the team data, other players unnamed. */
 export function DetailedReportView({ events, roster, viewer, setup = {}, onExit }: { events: Ev[]; roster: RosterMember[]; viewer?: string; setup?: ScenarioSetup; onExit: () => void }) {
-  const r = useMemo(() => buildDetailedReport(events, roster, { viewer }), [events, roster, viewer]);
+  const sla = setup.sla ?? undefined;
+  const r = useMemo(() => buildDetailedReport(events, roster, { viewer, sla }), [events, roster, viewer, sla]);
   const playerCount = roster.filter(m => m.role !== "instructor" && m.role !== "observer").length;
   const overview = scenarioOverview(r, setup, playerCount);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -222,6 +250,7 @@ export function DetailedReportView({ events, roster, viewer, setup = {}, onExit 
             </div>
           ))}
         </div>
+        <SlaRow s={r.sla} />
         <div className="mt-3 rounded border border-border/60 bg-bg-panel/40 px-3 py-2">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">The scenario</p>
           <p className="mt-1 text-xs leading-snug text-slate-300">{overview.lead}</p>

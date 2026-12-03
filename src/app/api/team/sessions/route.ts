@@ -1,4 +1,6 @@
 import { teamQuotaFor, quotaExhausted, quotaMessage } from "@/lib/team/quota";
+import { sanitizePace, DEFAULT_PACE } from "@/lib/team/pace";
+import { sanitizeSla } from "@/lib/team/sla";
 import { NextResponse } from "next/server";
 import { parseTenant, tenantFromConfig, TENANT_TEMPLATE, type Tenant } from "@/lib/team/tenant";
 import { asObject } from "@/lib/http/body";
@@ -75,6 +77,9 @@ export async function POST(req: Request) {
   const env = envForConsole(tenant ? sanitizeEnv(body.env) : null, investigationConsole);
   // The shift length the exercise admin picked (20 / 30 / 45 min); the timeline is built to fit it.
   const shift_min = sanitizeShiftMinutes(body.shift_min);
+  // The log pace dial (pace.ts, 3 = the sized pace) and the response targets the report measures (sla.ts).
+  const pace = sanitizePace(body.pace);
+  const sla = sanitizeSla(body.sla);
   // Who may isolate a host: the senior on shift (default) or every analyst (0125 reads the same key).
   const isolation = sanitizeIsolationPolicy(body.isolation);
   const fits = pinnedIds(plan).length ? teamStoryFilter(company_id, stack, env) : null;
@@ -127,7 +132,7 @@ export async function POST(req: Request) {
 
   const { data: sess, error } = await admin
     .from("team_sessions")
-    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), ...(isolation === "anyone" ? { isolation } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
+    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), ...(pace && pace !== DEFAULT_PACE ? { pace } : {}), ...(sla ? { sla } : {}), ...(isolation === "anyone" ? { isolation } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
     .select("id").single();
   if (error || !sess) {
     if (error) console.error("[team create] session insert:", error.message);   // no raw DB text to the client (S12)
