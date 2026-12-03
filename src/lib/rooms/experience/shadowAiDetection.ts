@@ -6,7 +6,7 @@ import type { RoomExperience } from "./types";
 //
 // The room's own world: Northwick Logistics, a freight company with no written AI policy and one approved
 // AI tool (Loadwise Assist, for a Customer Service pilot group). The readings name no lead, so the handler
-// is Joel Halloway, IT Security Lead at Northwick (name checked unused).
+// is Lennox Tolliver, IT Security Lead at Northwick (both names checked unused).
 // Signature mechanic: hunting unsanctioned AI in secure web gateway (Zscaler) rows: sanctioned against
 // unsanctioned destinations, uploads against browsing, read in the order who, where, which direction,
 // what the gateway did.
@@ -21,23 +21,25 @@ import type { RoomExperience } from "./types";
 // the approved tool; its other alerts are a rule written on the wrong size field and a Legal upload to an
 // unapproved translator. The consent lab is an admin consent (AllPrincipals) for the approved tool with
 // Sites.Read.All; the graded record is a single-user consent (Principal) with Mail.Read and Files.Read.All
-// (la2). The trace follows a desktop meeting-notes app across DNS, endpoint, extension and consent logs,
-// showing each source as data without asking which log answers which question (m1). The header lab uses
+// (la2); the remediation sort works on a tenant-wide grant to another app (Fleet Brief AI) and never
+// lists la2's four options together. The trace follows a desktop meeting-notes app across DNS, endpoint, extension and consent logs,
+// with asks about the data, never which log answers which question (m1). The header lab uses
 // Google's sign-in, not an approved AI service (q2). The DNS labs teach registered domains and a
 // substring rule on other names; the graded misfire is never shown (ac2). The worksheet ranks October
-// hosts; the graded flag ranks a different week (f1). The decision sort uses other tools and never
-// mentions discipline or waiting for a policy (q3); no lab asks the inventory order (o1).
+// hosts; the graded flag ranks a different week (f1). The decision sort uses other tools and
+// has no team relying on a tool and no approved AI replacement (q3); no lab asks the inventory
+// order, which appears only as data in the worksheet fieldNote, on a 2025 file-sharing clean-up (o1).
 
 export const SHADOW_AI_DETECTION: RoomExperience = {
   roomId: "shadow-ai-detection",
   codename: "Operation Off the Books",
   theme: "offthebooks",
-  handler: { name: "Joel Halloway", role: "IT Security Lead, Northwick Logistics" },
+  handler: { name: "Lennox Tolliver", role: "IT Security Lead, Northwick Logistics" },
   briefing: [
     "Northwick Logistics. Freight for retailers across the north of England, and not one written line on AI.",
     "IT approved a single AI tool for a single pilot group. The gateway says people use a lot more than that.",
     "Some of it is browsing. Some of it is files leaving the building. Some of it never touches the gateway at all.",
-    "Joel Halloway wants every tool found, named and given a decision before Friday.",
+    "Lennox Tolliver wants every tool found, named and given a decision before Friday.",
   ],
   mission: "Read a gateway row in the right order, tell uploads from visits and sanctioned from unsanctioned use, follow a tool past the gateway into DNS, endpoint and consent logs, catch a rule that misfires, and turn the week into an inventory with a decision for each tool.",
   estimate: "~50 min",
@@ -88,16 +90,16 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
     },
   ],
   personas: {
-    "shai-q1": { name: "Joel Halloway", role: "IT Security Lead", line: "Four rows from Monday. Which one do we chase?" },
-    "shai-la1": { name: "Joel Halloway", role: "IT Security Lead", line: "Nobody here knows that host. Read the row in order and tell me what it says." },
-    "shai-ac1": { name: "Joel Halloway", role: "IT Security Lead", line: "The upload rule fired on a Customer Service laptop. Work it through before you label it." },
-    "shai-la2": { name: "Joel Halloway", role: "IT Security Lead", line: "The identity team sent this over. What did he agree to, and what do we do first?" },
-    "shai-q2": { name: "Joel Halloway", role: "IT Security Lead", line: "The board wants company accounts only on approved tools. How do we enforce that on our network?" },
-    "shai-m1": { name: "Joel Halloway", role: "IT Security Lead", line: "Five questions, five logs. Put each where it is answered." },
-    "shai-ac2": { name: "Joel Halloway", role: "IT Security Lead", line: "A DNS alert from the warehouse, just after six in the morning. What is it really?" },
-    "shai-o1": { name: "Joel Halloway", role: "IT Security Lead", line: "I want this to run every quarter without you. Give me the steps in order." },
-    "shai-q3": { name: "Joel Halloway", role: "IT Security Lead", line: "Dispatch has a habit and the supplier failed review. What do we decide?" },
-    "shai-f1": { name: "Joel Halloway", role: "IT Security Lead", line: "Here is the weekly summary. Which name goes to the top of the register?" },
+    "shai-q1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Four rows from Monday. Which one do we chase?" },
+    "shai-la1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Nobody here knows that host. Read the row in order and tell me what it says." },
+    "shai-ac1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "The upload rule fired on a Customer Service laptop. Work it through before you label it." },
+    "shai-la2": { name: "Lennox Tolliver", role: "IT Security Lead", line: "The identity team sent this over. What did he agree to, and what do we do first?" },
+    "shai-q2": { name: "Lennox Tolliver", role: "IT Security Lead", line: "The board wants company accounts only on approved tools. How do we enforce that on our network?" },
+    "shai-m1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Five questions, five logs. Put each where it is answered." },
+    "shai-ac2": { name: "Lennox Tolliver", role: "IT Security Lead", line: "A DNS alert from the warehouse, just after six in the morning. What is it really?" },
+    "shai-o1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "I want this to run every quarter without you. Give me the steps in order." },
+    "shai-q3": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Dispatch has a habit and the supplier failed review. What do we decide?" },
+    "shai-f1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Here is the weekly summary. Which name goes to the top of the register?" },
   },
   briefings: {
     // ── Reading 1: the gateway row ──
@@ -126,7 +128,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Joel pulls one row from Wednesday's AI and ML Applications report: a Procurement laptop at the Doncaster depot and a site nobody approved. Read it in order, then answer each objective from the row itself.",
+        prompt: "Lennox pulls one row from Wednesday's AI and ML Applications report: a Procurement laptop at the Doncaster depot and a site nobody approved. Read it in order, then answer each objective from the row itself.",
         source: "Zscaler web log (NSS feed, JSON) · AI and ML Applications · 18 Nov 2026",
         header: ["{"],
         lines: [
@@ -238,7 +240,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Northwick's rule \"Upload over 1 MB to the AI and ML category\" fired three times on Wednesday afternoon. Open each alert, read the fields, and close or escalate it the way Joel would.",
+        prompt: "Northwick's rule \"Upload over 1 MB to the AI and ML category\" fired three times on Wednesday afternoon. Open each alert, read the fields, and close or escalate it the way Lennox would.",
         console: "SIEM · Incidents",
         actions: [
           { id: "btp", label: "Close: benign true positive", tone: "close" },
@@ -306,16 +308,16 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
         title: "One Tool, Four Surfaces",
         teaches: "Following one AI tool across the four places the gateway cannot see: the DNS resolver log, endpoint network events, the browser extension inventory and the identity provider's audit log. It practises the second reading section by section. On the job this is how an analyst finds the whole footprint of a tool, not just its web rows.",
         hints: [
-          "Each step shows one log. Read the columns first: a resolver log has no user, an endpoint log names the process, an inventory lists add-ons, an audit log names who clicked Accept.",
+          "Read the column headers of each step before the rows, then look for the address, device, account or app you learned in the step before.",
           "Keep the laptop and the person from the earlier steps in mind, and match on the tool's own registered domain, never on letters that merely look alike.",
         ],
         primer: {
-          title: "Four surfaces, four logs",
+          title: "What each row holds",
           points: [
-            "**DNS:** every device that looked a name up, even without the gateway agent. No user, no size, no path. Match on the registered domain.",
-            "**Endpoint network events:** the process that opened the connection. A browser process means the web app; any other process means an installed client.",
-            "**Extension inventory:** add-ons inside the browser that can read pages. They make few connections, so you find them here, not in network logs.",
-            "**Consent event:** after someone clicks Accept, the supplier reads data cloud to cloud. Only the identity provider records it.",
+            "A **resolver row** holds a client address, a name and an answer, nothing more. Judge the name by its owner, the registered domain.",
+            "An **endpoint network row** holds the device, the account and the process file. chrome.exe or msedge.exe is a browser; a vendor's own .exe is an installed program, which may skip the gateway.",
+            "An **extension row** holds the add-on, its browser, its permissions text and its install date.",
+            "A **Consent to application row** holds the initiator, the target app and the grant. After Accept, the supplier reads data cloud to cloud.",
           ],
           example: {
             label: "Worked example (another tool)",
@@ -325,13 +327,13 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Wednesday 18 November. A Sales manager found a meeting summary with a VoxNote footer in a shared folder, yet the gateway has no VoxNote row from Sales this week. Joel wants the tool's whole footprint. Click the row that answers each step.",
+        prompt: "Wednesday 18 November. A Sales manager found a meeting summary with a VoxNote footer in a shared folder, yet the gateway has no VoxNote row from Sales this week. Lennox wants the tool's whole footprint. Click the row that answers each step.",
         lead: "VoxNote, a meeting-notes AI (registered domain voxnote.example), Wednesday morning, no gateway rows from Sales",
         steps: [
           {
             id: "s1",
-            ask: "Which internal client looked up a name that really belongs to VoxNote?",
-            source: "DNS resolver log (Infoblox)",
+            ask: "Which row's name is owned by voxnote.example?",
+            source: "Infoblox query log",
             columns: ["@timestamp", "source.ip", "dns.question.name", "dns.question.type", "dns.response_code"],
             rows: [
               ["08:52:10", "10.44.31.77", "voxnotes.palletline.example", "A", "NOERROR"],
@@ -346,7 +348,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           },
           {
             id: "s2",
-            ask: "On the device that held 10.44.18.23 at 08:58, which process opened the connection to VoxNote?",
+            ask: "Find the 08:58 connection to api.voxnote.example from the device that held 10.44.18.23 at that time.",
             source: "DeviceNetworkEvents",
             columns: ["Timestamp", "DeviceName", "LocalIP", "InitiatingProcessFileName", "InitiatingProcessAccountName", "RemoteUrl"],
             rows: [
@@ -357,12 +359,12 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
             answer: 2,
             why: "VoxNote.exe, not a browser, opened the connection: an installed desktop app, which is why the gateway has no row. The 07:12 row is another laptop that held the same address earlier, before its lease ended. Always join on the device and the time, not the IP alone.",
-            learned: "NWL-LT-0519 (g.pryce, Sales) runs the VoxNote desktop app",
+            learned: "NWL-LT-0519 belongs to Gareth Pryce (g.pryce, Sales) and runs the VoxNote desktop app",
           },
           {
             id: "s3",
-            ask: "Does the same laptop also carry an AI add-on that can read the pages it visits?",
-            source: "Browser extension inventory",
+            ask: "Which add-on on NWL-LT-0519 holds access to all websites?",
+            source: "Vulnerability management · Browser extensions",
             columns: ["DeviceName", "Browser", "ExtensionName", "Permissions", "Installed"],
             rows: [
               ["NWL-LT-0519", "Chrome", "Northwick Password Vault", "Read and change data on northwick-logistics.example", "2025-03-02"],
@@ -376,7 +378,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           },
           {
             id: "s4",
-            ask: "Did Gareth also connect VoxNote to his work account? Pick the record where he clicked Accept for it.",
+            ask: "Which record shows g.pryce granting a VoxNote app?",
             source: "AuditLogs (Entra ID)",
             columns: ["TimeGenerated", "OperationName", "InitiatedBy", "TargetResources", "ConsentAction.Permissions"],
             rows: [
@@ -398,7 +400,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
         teaches: "Reading an Entra Consent to application record: who clicked Accept, which app received the grant, whether one user or the whole tenancy, and which scopes reach content. It practises the consent section of the second reading on an admin grant. On the job this is how every connected-app alert is read.",
         hints: [
           "Who sits under initiatedBy, the app under targetResources displayName. The grant itself is inside the ConsentAction.Permissions value.",
-          "ConsentType says one user or everyone; the two ConsentContext lines confirm it. In the scope list, User.Read is only sign-in and profile.",
+          "ConsentType says one user or everyone; the IsAdminConsent and OnBehalfOfAll lines confirm it. In the scope list, User.Read is only sign-in and profile.",
         ],
         primer: {
           title: "Three parts of a consent record",
@@ -415,7 +417,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Before the pilot started, Northwick's identity admin connected the approved tool to the company's SharePoint knowledge base. Joel wants you to read that record cold, so that the next one is easy. Answer each objective from the record.",
+        prompt: "Before the pilot started, Northwick's identity admin connected the approved tool to the company's SharePoint knowledge base. Lennox wants you to read that record cold, so that the next one is easy. Answer each objective from the record.",
         source: "Entra audit log · ApplicationManagement · fields shown without the azure.auditlogs.properties prefix",
         header: ["{"],
         lines: [
@@ -428,11 +430,15 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           '  "targetResources[0].type": "ServicePrincipal",',
           '  "targetResources[0].displayName": "Loadwise Assist",',
           '  "targetResources[0].modifiedProperties[0].displayName": "ConsentContext.IsAdminConsent",',
-          '  "targetResources[0].modifiedProperties[0].newValue": "True",',
-          '  "targetResources[0].modifiedProperties[1].displayName": "ConsentContext.OnBehalfOfAll",',
-          '  "targetResources[0].modifiedProperties[1].newValue": "True",',
-          '  "targetResources[0].modifiedProperties[2].displayName": "ConsentAction.Permissions",',
-          '  "targetResources[0].modifiedProperties[2].newValue": "ConsentType: AllPrincipals, Scope: User.Read Sites.Read.All, CreatedDateTime: 2026-11-10T09:32:18Z",',
+          '  "targetResources[0].modifiedProperties[0].newValue": "\\"True\\"",',
+          '  "targetResources[0].modifiedProperties[1].displayName": "ConsentContext.IsAppOnly",',
+          '  "targetResources[0].modifiedProperties[1].newValue": "\\"False\\"",',
+          '  "targetResources[0].modifiedProperties[2].displayName": "ConsentContext.OnBehalfOfAll",',
+          '  "targetResources[0].modifiedProperties[2].newValue": "\\"True\\"",',
+          '  "targetResources[0].modifiedProperties[3].displayName": "ConsentContext.Tags",',
+          '  "targetResources[0].modifiedProperties[3].newValue": "\\"WindowsAzureActiveDirectoryIntegratedApp\\"",',
+          '  "targetResources[0].modifiedProperties[4].displayName": "ConsentAction.Permissions",',
+          '  "targetResources[0].modifiedProperties[4].newValue": "\\"ConsentType: AllPrincipals, Scope: User.Read Sites.Read.All, CreatedDateTime: 2026-11-10T09:32:18Z\\"",',
           '  "loggedByService": "Core Directory"',
         ],
         notes: {
@@ -442,22 +448,65 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           3: "result: the grant succeeded. A failed consent would still be worth a look.",
           5: "ipAddress: Northwick's public egress address. It says from where, not who.",
           6: "type: ServicePrincipal, the app's identity inside Northwick's tenant.",
-          14: "loggedByService: the directory service that wrote the record.",
+          10: "IsAppOnly: the line that names the setting. Its value sits on the next line.",
+          11: "IsAppOnly False: the app acts on behalf of signed-in users (delegated permissions), not as itself.",
+          14: "Tags: a label the directory adds to the app. It says nothing about who may use it.",
+          15: "The Tags value: the app is integrated with the directory. Not a grant.",
+          18: "loggedByService: the directory service that wrote the record.",
         },
         objectives: [
           { id: "o1", type: "line", answer: [4], task: "Tap the line that names the person who clicked Accept.", hint: "Look under initiatedBy.", why: "initiatedBy.user.userPrincipalName: an admin account (adm.) of the identity team." },
           { id: "o2", type: "line", answer: [7], task: "Tap the line that names the app that received the grant.", hint: "The target, not the initiator.", why: "targetResources[0].displayName: Loadwise Assist, the one approved tool." },
           { id: "o3", type: "value", answer: ["AllPrincipals"], task: "Type the ConsentType value.", hint: "It is inside the ConsentAction.Permissions value.", why: "AllPrincipals: an administrator granted it for every user in the tenancy. A single user's grant would read Principal." },
-          { id: "o4", type: "line", answer: [9, 11], task: "Tap a line that confirms this was an administrator's grant for everyone.", hint: "Two ConsentContext lines answer it.", why: "IsAdminConsent True and OnBehalfOfAll True agree with the ConsentType." },
+          { id: "o4", type: "line", answer: [9, 13], task: "Tap a line that confirms this was an administrator's grant for everyone.", hint: "Two ConsentContext lines answer it.", why: "IsAdminConsent True and OnBehalfOfAll True agree with the ConsentType." },
           { id: "o5", type: "value", answer: ["Sites.Read.All"], task: "Type the one scope in the list that reaches content, not only the profile.", hint: "The scope list has two entries; one is sign-in and profile.", why: "Sites.Read.All lets the app read SharePoint sites across the tenancy. User.Read is only sign-in and profile." },
         ],
         lesson: "Read every consent the same way: who, which app, one user or everyone, which scopes. An admin grant to the approved tool is expected; the same shape for an unknown app would be a serious finding. No offline_access here, so the app's access depends on live sessions.",
-        fieldNote: "In the Entra admin center this sits under Enterprise applications > the app > Permissions (admin and user consent tabs). To stop an app for everyone, set Enabled for users to sign in to No on its Properties page; it then gets no new tokens.",
+        fieldNote: "In the Entra admin center this sits under Enterprise applications > the app > Permissions (admin and user consent tabs). The ConsentType and the scopes are what an analyst copies into the inventory entry for the app.",
+      },
+      {
+        kind: "sort",
+        title: "Cut Off a Connected App",
+        teaches: "Telling a step that ends a connected app's access, and keeps it ended, from one that only pauses it or does not touch it at all. It practises the connected apps section of the second reading on a tenant-wide grant. On the job it decides the first remediation for an unwanted connected app.",
+        hints: [
+          "Ask where the grant lives. The supplier reads cloud to cloud, so only a change in the identity provider touches its access.",
+          "Then ask what happens tomorrow: as long as users may still consent to apps, anything removed can simply be granted again.",
+        ],
+        primer: {
+          title: "Two questions for every remediation",
+          points: [
+            "Does it end the app's access **now**? Only changes to the app or its grant in the identity provider do.",
+            "Does it keep the access **ended**? If users may still consent, an app that was removed can come back with the next Accept.",
+            "Tags and clean-ups of what the app already wrote change nothing about what it can still read.",
+          ],
+          example: {
+            label: "Worked example (a chat platform)",
+            lines: [
+              "A workspace admin uninstalls an unwanted bot while every member may still add apps. A member adds it again the next morning.",
+              "The admin blocks the bot in the app directory instead: it stays installed nowhere and cannot be added.",
+            ],
+          },
+        },
+        prompt: "During a vendor demo last month an admin consented Fleet Brief AI for everyone (ConsentType AllPrincipals, Sites.Read.All with offline_access). The supplier failed review since. Sort each proposed step by what it really does to the app's access.",
+        buckets: [
+          { id: "keep", label: "Ends access and keeps it ended" },
+          { id: "pause", label: "Ends access for now only" },
+          { id: "none", label: "Leaves access untouched" },
+        ],
+        items: [
+          { id: "f1", text: "Set the Fleet Brief AI enterprise app so that users cannot sign in to it, and leave the app in place", bucket: "keep", why: "The app object stays, switched off: no new tokens for anyone, and with sign-in disabled a fresh Accept by a user cannot bring it back to life." },
+          { id: "f2", text: "Remove Fleet Brief AI from the tenant while users may still consent to apps", bucket: "pause", why: "Access ends today, but the next user who clicks Accept on its prompt creates it again, with a fresh grant." },
+          { id: "f3", text: "Revoke the tenant-wide permission grant while user consent stays open", bucket: "pause", why: "The grant is gone, but any user can consent for their own data again tomorrow." },
+          { id: "f4", text: "Revoke the grant and require admin approval for every new consent", bucket: "keep", why: "Access ends, and a new grant now needs an administrator to say yes." },
+          { id: "f5", text: "Tag Fleet Brief AI Unsanctioned in the CASB, with no integration connected", bucket: "none", why: "A discovery tag with nothing enforcing it blocks nothing, and the grant lives in the identity provider anyway." },
+          { id: "f6", text: "Delete the summaries Fleet Brief AI already saved to SharePoint", bucket: "none", why: "It cleans up the output, not the access: the app can still read every site tomorrow." },
+        ],
+        fieldNote: "In the Entra admin center these live under Enterprise applications (the app's Properties and Permissions pages) and under Enterprise applications > Consent and permissions for the user consent setting. Record the step taken and its time in the inventory entry.",
       },
       {
         kind: "inspect",
         title: "The Header the Gateway Adds",
-        teaches: "How a tenant restriction lets staff reach only the company's own account on a service: the gateway opens the encrypted request and inserts a header naming the allowed organisation. It practises the personal or corporate account section of the second reading on Google's sign-in. On the job it is the control behind company accounts only.",
+        teaches: "How a service can be told which organisation may sign in from a company network, and what the gateway has to be able to do to the traffic for that to work. It practises the personal or corporate account section of the second reading on Google's sign-in. On the job it is the control behind company accounts only.",
         hints: [
           "Open the line that the gateway added. It names an organisation, and the service enforces it.",
           "Then open the line that explains how the gateway could add anything to an encrypted request at all.",
@@ -477,7 +526,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Northwick also uses Google services with two large retail customers. Joel shows you one sign-in request as the gateway forwards it to Google. Open each line to see what it does.",
+        prompt: "Northwick also uses Google services with two large retail customers. Lennox shows you one sign-in request as the gateway forwards it to Google. Open each line to see what it does.",
         artifact: "Sign-in request after the gateway · TLS inspection on · NWL-LT-0298",
         items: [
           { id: "h1", text: "POST /signin/v2/identifier  Host: accounts.google.example", tag: "The service's sign-in", tone: "info", note: "The provider's sign-in page. In this lab every domain ends in .example; on the job it is the provider's real host." },
@@ -515,12 +564,12 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Joel reads you lines from Northwick's resolver log. For each, type the registered domain without the .example ending.",
+        prompt: "Lennox reads you lines from Northwick's resolver log. For each, type the registered domain without the .example ending.",
         tries: 6,
         rounds: [
           { id: "c1", clue: "api.eu.sheetsage.example", answer: "SHEETSAGE", why: "Drop the subdomains api and eu: the name belongs to sheetsage.example, the spreadsheet assistant." },
           { id: "c2", clue: "sheetsage.example.edgehub.example", answer: "EDGEHUB", why: "The AI brand comes first, but it is only a subdomain. The owner is edgehub.example, not the AI supplier." },
-          { id: "c3", clue: "voxnotes.palletline.example, seen from a warehouse scanner", answer: "PALLETLINE", why: "palletline.example owns it. voxnotes is a label on its ordering site, nothing to do with the meeting-notes tool." },
+          { id: "c3", clue: "voxnotes.palletline.example", answer: "PALLETLINE", why: "palletline.example owns it. voxnotes is a label on its ordering site, nothing to do with the meeting-notes tool." },
           { id: "c4", clue: "static.cdn.voxnote.example", answer: "VOXNOTE", why: "Two subdomains, one owner: voxnote.example, the meeting-notes AI. A watch list holds this, not every name with the letters in it." },
         ],
         lesson: "Judge a DNS hit by its registered domain. A familiar word anywhere else in the name proves nothing about who you were talking to.",
@@ -622,7 +671,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Joel shares October's summary for the AI and ML Applications category. Work out each answer from the table.",
+        prompt: "Lennox shares October's summary for the AI and ML Applications category. Work out each answer from the table.",
         caption: "Zscaler summary · AI and ML Applications · October 2026 · approved tool: assist.loadwise.example",
         columns: ["hostname", "users", "POST requests", "sum of requestsize", "sum of responsesize"],
         rows: [
@@ -639,7 +688,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           { id: "w3", q: "How many hosts other than the approved tool received more than 5,000,000 bytes?", hint: "Count request sums above five million, first row excluded.", answer: ["4"], why: "lingoport, sheetsage, tidyprompt and copyloom. The news site received only 280,000 bytes." },
           { id: "w4", q: "chat.tidyprompt.example has the most POST requests. Roughly how many bytes per POST is that? Type the nearest thousand.", hint: "Divide its request sum by its POST count.", answer: ["14000", "14,000"], why: "9,800,000 / 702 is about 14,000 bytes: short typed prompts, not files. Many POSTs do not mean much data." },
         ],
-        fieldNote: "In Zscaler this summary comes from Web Insights grouped by URL and summed on Request Size. In a SIEM: filter the category, then summarize sum(requestsize) by hostname and sort descending, with the approved host excluded.",
+        fieldNote: "In Zscaler this summary comes from Web Insights grouped by URL and summed on Request Size. In a SIEM: filter the category, then summarize sum(requestsize) by hostname and sort descending, with the approved host excluded. Northwick's 2025 SaaS clean-up ran the same cycle for file-sharing apps: discover, attribute, assess, decide, enforce and replace, review each quarter.",
       },
       {
         kind: "sort",
@@ -655,7 +704,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             "**Sanction:** the supplier passes review and the need is real. Buy company accounts and add a tenant restriction where the service supports one.",
             "**Allow with limits:** people may read, but uploads are controlled, for example with a caution page.",
             "**Block:** the supplier fails review or there is no need. If people relied on the tool, give them the approved replacement with the block.",
-            "Decide only once you know who uses the tool, what they send, and what the review found. Shadow use is rarely malicious, so no blame.",
+            "Decide only once you know who uses the tool, what they send, and what the review found.",
           ],
           example: {
             label: "Worked example (another company)",
@@ -665,7 +714,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             ],
           },
         },
-        prompt: "Friday. Joel lays out this week's tools with what the reviews found. Put each in the decision it should get.",
+        prompt: "Friday. Lennox lays out this week's tools with what the reviews found. Put each in the decision it should get.",
         buckets: [
           { id: "sanction", label: "Sanction" },
           { id: "limit", label: "Allow with limits" },
@@ -674,7 +723,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
         items: [
           { id: "t1", text: "Lingoport Translate: Legal and Customer Service use it daily for customs letters. The supplier passes review and offers company accounts with a tenant header.", bucket: "sanction", why: "Real need, a supplier that passes, and a way to enforce company accounts. Sanction it, buy accounts, add the restriction." },
           { id: "t2", text: "news.promptdigest.example: an AI news site 31 people read. No uploads, no sign-in.", bucket: "limit", why: "Reading is harmless and useful. Allow it, with a caution page in front of any upload." },
-          { id: "t3", text: "SheetSage: two Finance analysts used it weekly for formula help. The supplier keeps uploaded files to train its models and fails review. Loadwise Assist can explain formulas.", bucket: "block", why: "The supplier fails, so block it, and move Finance to Loadwise Assist at the same time, or the habit just moves somewhere you cannot see." },
+          { id: "t3", text: "SheetSage: two Finance analysts tried it twice this month. The supplier keeps uploaded files to train its models and fails review. Formula help is already covered by the company template library and the spreadsheet course.", bucket: "block", why: "The supplier fails and there is no habit to replace: block it, and point the two analysts to the template library and the course they already have." },
           { id: "t4", text: "VoxNote: one person in Sales installed the app and extension. The supplier fails review, and the Sales manager says the team does not need it.", bucket: "block", why: "Fails review and no need: block the app, the extension and the connected app grant. With no reliance there is no replacement to arrange." },
           { id: "t5", text: "A coding help site: IT staff read its answers; its paste box sits behind a caution page. The supplier review is still open.", bucket: "limit", why: "Reading continues while the review finishes; uploads stay controlled. Revisit the decision when the review closes." },
           { id: "t6", text: "A route-planning assistant from a freight partner: Dispatch needs it for multi-drop runs, it passes review, and the contract includes a company workspace.", bucket: "sanction", why: "Passes review and meets a real operational need. Sanction it and put it in the inventory with an owner and a review date." },
