@@ -162,6 +162,34 @@
       "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
       "publisher": "Microsoft",
       "used_for": "DeviceInfo columns incl. OnboardingStatus, SensorHealthState, OSBuild, OsBuildRevision."
+    },
+    {
+      "id": "S24",
+      "title": "AD Forest Recovery: Reset the krbtgt password",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password",
+      "publisher": "Microsoft Learn",
+      "used_for": "KRBTGT reset twice, 10 hours between resets"
+    },
+    {
+      "id": "S25",
+      "title": "AD Forest Recovery: Identify the problem",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-identify-the-problem",
+      "publisher": "Microsoft Learn",
+      "used_for": "Exposed DC backup: reset all passwords of users, computers, trusts and (g)MSA accounts"
+    },
+    {
+      "id": "S26",
+      "title": "No More Ransom project home page",
+      "url": "https://www.nomoreransom.org/en/index.html",
+      "publisher": "No More Ransom (law enforcement and IT security companies)",
+      "used_for": "Free decryption tools"
+    },
+    {
+      "id": "S27",
+      "title": "OFAC Updated Advisory on Potential Sanctions Risks for Facilitating Ransomware Payments (21 September 2021)",
+      "url": "https://ofac.treasury.gov/media/912981/download?inline",
+      "publisher": "US Department of the Treasury, OFAC",
+      "used_for": "Government strongly discourages paying ransom; sanctions risk"
     }
   ],
   "claims": [
@@ -460,13 +488,13 @@
       "locator": "Eradication and recovery checklist"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "Regularly update senior leadership on recovery status and restoration progress; explain the steps being taken to recover and to prevent a recurrence",
       "source": "S3",
       "locator": "RC.CO-03 R2, RC.CO-04 R2"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "RC.RP-06: The end of incident recovery is declared based on criteria",
       "source": "S2",
       "locator": "RC.RP-06"
@@ -500,6 +528,60 @@
       "claim": "Users restore their files only after you are confident the attacker is evicted",
       "source": "S16",
       "locator": "Steps to take before an attack table, OneDrive row"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "A DC backup exposed to an external party: \"You may need to reset all password of users, computers, trusts and (g)MSA accounts.\"",
+      "source": "S25",
+      "locator": "Identify the problem"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "KRBTGT: \"You should perform this operation twice. You must wait 10 hours between password resets.\"",
+      "source": "S24",
+      "locator": "Reset the krbtgt password, step note"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Require out-of-band steps, such as MFA or a security PIN, before permitting modification or erasure of an online backup",
+      "source": "S16",
+      "locator": "Protect backups against deliberate erasure and encryption"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "CISA checklist: \"Update customer-managed encryption keys as needed\"",
+      "source": "S1",
+      "locator": "Containment and eradication checklist"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "SP 800-184 data breach example: business owners and analysts conduct user acceptance testing to confirm restored systems meet service level agreements before public access",
+      "source": "S4",
+      "locator": "Appendix example, recovery of a data breach"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "CISA: consult federal law enforcement regarding possible decryptors available",
+      "source": "S1",
+      "locator": "Detection and analysis checklist"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "No More Ransom publishes free decryption tools",
+      "source": "S26",
+      "locator": "Decryption Tools"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "OFAC strongly discourages all private companies and citizens from paying ransom or extortion demands; payments may risk violating OFAC regulations",
+      "source": "S27",
+      "locator": "page 1"
+    },
+    {
+      "where": "room:irrec-r1",
+      "claim": "Restored domain controllers keep secrets as of the copy date; credential reset plan before reconnecting",
+      "source": "S25",
+      "locator": "Identify the problem"
     }
   ],
   "log_fields": [
@@ -799,8 +881,8 @@
     },
     {
       "q": "lesson:q3",
-      "taught_in": "lesson:s3",
-      "support": "When AWS Backup, the backup service of Amazon Web Services (AWS), restores an Amazon Elastic Compute Cloud (EC2) instance, it \"does not automatically join restored EC2 instances to an Active Directory domain\"."
+      "taught_in": "lesson:s8",
+      "support": "A restored directory stays in the clean room, connected to nothing else, until the credential eradication plan has run against it: the KRBTGT double reset with its wait, privileged and service accounts, trusts, and a forced change for all user accounts."
     },
     {
       "q": "lesson:q4",
@@ -824,7 +906,7 @@
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "That copy is not used, and the finding goes back to the investigation, because the intrusion started earlier than believed and every cutoff must be reviewed."
     },
     {
@@ -835,7 +917,7 @@
     {
       "q": "room:irrec-o1",
       "taught_in": "room:irrec-r1",
-      "support": "That gives the plan's sequence: identity first; then the core network (routes, firewall rules, the recovery network); then security tooling"
+      "support": "so they stay isolated until the credential reset plan has run against them"
     },
     {
       "q": "room:irrec-q2",
@@ -885,7 +967,7 @@
     {
       "q": "room:irrec-la2#3",
       "taught_in": "room:irrec-r3",
-      "support": "A restored server is not joined to the domain, so it rejoins only after CG-DC01 and CG-DC02 are restored and checked."
+      "support": "A restored server is not joined to the domain, so it rejoins only after CG-DC01 and CG-DC02 are restored, checked and through the credential gate."
     },
     {
       "q": "room:irrec-q4",
@@ -945,6 +1027,16 @@
       "item": "The cutoff rule (earlier of first malicious activity and first holding of rights over the system) and the four-field plan format (order, owner, go/no-go, rollback)",
       "why": "Synthesis, not a quoted rule from one source.",
       "handled": "labelled in the text as this lesson's working rule and format"
+    },
+    {
+      "item": "The credential gate wording and its place in the recovery order",
+      "why": "Synthesis of the forest recovery guide (S24, S25) and the track's credential eradication lesson; no single source states it as a recovery gate.",
+      "handled": "labelled in the text as this lesson's gate"
+    },
+    {
+      "item": "Meriden case details (dropper creation time, gate times)",
+      "why": "Fictional worked case.",
+      "handled": "fiction, consistent with the rules taught"
     }
   ]
 }

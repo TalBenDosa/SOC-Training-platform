@@ -250,7 +250,7 @@
     },
     {
       "where": "lesson:s2",
-      "claim": "ATT&CK describes TA0001: 'Initial Access consists of techniques that use various entry vectors to gain their initial foothold within a network.' Techniques include T1566, T1190, T1133, T1078, T1199, T1195.",
+      "claim": "ATT&CK describes TA0001: 'Initial Access consists of techniques that use various entry vectors to gain their initial foothold within a network.' It lists eleven techniques.",
       "source": "S14",
       "locator": "Tactic page description and technique list"
     },
@@ -285,163 +285,163 @@
       "locator": "Table 1: Example Adversary Tactics, Techniques, and Relevant Log and Event Data"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "T1133 mitigations include M1032 Multi-factor Authentication and M1030 Network Segmentation.",
       "source": "S15",
       "locator": "Mitigations table"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "AA23-278A (October 5, 2023) lists the top ten misconfigurations including 'Improper separation of user/administrator privilege', 'Insufficient internal network monitoring', 'Lack of network segmentation' and 'Poor credential hygiene', and advises 'Do not reuse local administrator account passwords across systems.'",
       "source": "S12",
       "locator": "Overview list and Poor credential hygiene mitigation"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "Windows LAPS: 'Local administrator accounts often share the same password across many devices, which bad actors can exploit to move laterally across your environment.'",
       "source": "S28",
       "locator": "Introduction, paragraph 2"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "State detected the intrusion with a custom rule on MailItemsAccessed data available through purchased enhanced logging; Microsoft 'did not have the logs or other forensic data to determine how or when Storm-0558 had stolen the key.'",
       "source": "S4",
       "locator": "1.3.1 How State Department discovered the intrusion; Findings 2.1"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "CSF 2.0 subcategories PR.AA-01 (identities and credentials managed), PR.AA-03 (authenticated), PR.AA-05 (access permissions, least privilege), ID.AM-02 (software, services and systems inventories), PR.PS-04 (log records generated and available).",
       "source": "S2",
       "locator": "PROTECT PR.AA, PR.PS; IDENTIFY ID.AM"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "SP 800-53 Rev. 5: AC-2 account management (h)(2) notify when users are terminated, (l) align with termination; PS-4 personnel termination disables access and revokes authenticators; PS-7(d) external providers notify of terminations; IA-2(1) and (2) MFA; AC-6 least privilege; CM-8 component inventory; AU-6 audit record review.",
       "source": "S3",
       "locator": "Control statements in the OSCAL catalogue"
     },
     {
-      "where": "lesson:s3",
+      "where": "lesson:s4",
       "claim": "IsLocalAdmin is a DeviceLogonEvents column: boolean indicator of whether the user is a local administrator on the device.",
       "source": "S27",
       "locator": "Column table"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Five whys was developed by Sakichi Toyoda and used at Toyota; Ohno called repeating why five times the basis of Toyota's scientific approach.",
       "source": "S11",
       "locator": "Origin section"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "Criticisms: stopping at symptoms, limited to the investigator's knowledge, not repeatable, isolates a single root cause (Minoura); Card 2017: 'The arbitrary depth of the fifth why is unlikely to correlate with the root cause.'",
       "source": "S11",
       "locator": "Criticism section (secondary)"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "RCA2 Five Rules of Causation: 'Human errors must have a preceding cause.'; 'Violations of procedure are not root causes, but must have a preceding cause.'; 'Failure to act is only causal when there is a pre-existing duty to act.'; rule 2 avoids 'Poor; Inadequate; Wrong; Bad; Failed; Careless'. Adapted from the VA and the FAA report by David Marx.",
       "source": "S9",
       "locator": "Appendix 6"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s5",
       "claim": "CMS fishbone: problem at the head; 'Beware of defining the problem in terms of a solution'; five whys often used with the fishbone.",
       "source": "S10",
       "locator": "Directions and Tips"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "DOE E&CF analysis: conditions are 'anything that shapes the outcome and ranges from physical conditions (such as an open valve or noise) to attitude or safety culture'; use 'for multi-faceted problems with long or complex causal factor chain'; 'Time-consuming and requires familiarity with process'; shows 'what is known and what is unknown'.",
       "source": "S8",
       "locator": "5.2.1 and Table 1"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "DOE barrier analysis identifies 'physical, administrative, and procedural barriers or controls that should have prevented the occurrence'; first question 'If there were barriers, did they perform their functions? Why?'",
       "source": "S8",
       "locator": "Introduction list and Appendix F"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "DOE change analysis compares with 'a comparable activity that did not have the undesirable consequences'; disadvantage: 'danger of accepting wrong, \"obvious\" answer'.",
       "source": "S8",
       "locator": "Appendix E and Table 1"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "Fault tree OR gate: 'the output event occurs only if one or more of the input events occur'; AND gate: 'the output fault occurs only if all the input faults occur'; MCS is 'the smallest combination of basic events that result in the top event'; single-event cut sets are 'weak links'; a fault tree 'is not a model of all possible system failures'.",
       "source": "S7",
       "locator": "1.2, 1.3, 4.2 (OR-gate, AND-gate)"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "DOE: effort 'should be commensurate with the significance of the occurrence'.",
       "source": "S8",
       "locator": "5.2 introduction"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "NASA: Evidence is 'Everything used to support or refute a hypothesis or finding.'; 'In the absence of a prevalent organizational factor, the root cause may be identified as undetermined.'",
       "source": "S6",
       "locator": "Appendix A, Evidence; Root Cause"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "RCA2: 'It is important that supporting evidence or rationale be provided in the report to corroborate or substantiate why a contributing factor was selected.'",
       "source": "S9",
       "locator": "III. Contributing factors"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Microsoft's September 6, 2023 blog called a crash dump the most probable source; the Board found Microsoft 'has no evidence or logs showing the stolen key's presence in or exfiltration from a crash dump'; correction March 12, 2024; 'Microsoft does not know how Storm-0558 obtained the 2016 MSA key'.",
       "source": "S4",
       "locator": "1.2.3.1 Storm-0558's Possession of the 2016 MSA Key; Executive Summary item 5"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "NASA corrective action: 'Any change that results in preventing, minimizing, or limiting the potential for occurrence of an incident'.",
       "source": "S6",
       "locator": "Appendix A, Corrective Action"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "RCA2 Action Hierarchy developed by the VA National Center for Patient Safety in 2001, modelled on the hierarchy of controls; categories stronger, intermediate, weaker as listed.",
       "source": "S9",
       "locator": "Actions; Figure 3"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "RCA2: 'at least one stronger or intermediate strength action for each RCA2 review'; training and policy 'when used alone are unlikely to be sufficient to provide sustained patient safety improvements'; 'Human error is inevitable.'",
       "source": "S9",
       "locator": "Actions; box 'Why Is Human Error Not an Acceptable Root Cause?'"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "RCA2: 'An individual, not a committee or group, should be made responsible'; measures 'should identify what is being measured, by whom, what compliance level is expected, and a specific date'; process measures confirm implementation, outcome measures determine effectiveness.",
       "source": "S9",
       "locator": "Measures"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "DOE root cause: corrected, it 'will prevent recurrence of this and similar occurrences throughout the facility and other facilities under your control.'",
       "source": "S8",
       "locator": "Phase II step 1(d)"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "CSRB Log4j: teams 'often could not identify where the vulnerable code could be found in their systems'; one federal cabinet department reported 33,000 hours; Recommendation 6 'Develop the capacity to maintain an accurate IT asset and application inventory.'",
       "source": "S5",
       "locator": "Section 2 findings; Recommendation 6"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "CSF 2.0 ID.IM-03: 'Improvements are identified from execution of operational processes, procedures, and activities'.",
       "source": "S2",
       "locator": "IDENTIFY, Improvement"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "T1190 description: 'Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network.'",
       "source": "S19",
       "locator": "Description"
@@ -517,6 +517,36 @@
       "claim": "ServiceNow Work notes hold information about steps taken; Assignment group is the group that works the incident; Priority is based on impact and urgency.",
       "source": "S25",
       "locator": "Field table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "TA0001 lists 11 techniques: Content Injection T1659, Drive-by Compromise T1189, Exploit Public-Facing Application T1190, External Remote Services T1133, Hardware Additions T1200, Phishing T1566, Replication Through Removable Media T1091, Supply Chain Compromise T1195, Trusted Relationship T1199, Valid Accounts T1078, Wi-Fi Networks T1669",
+      "source": "S14",
+      "locator": "Techniques: 11 (table)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Wi-Fi Networks: accessing secured Wi-Fi networks requires Valid Accounts",
+      "source": "S14",
+      "locator": "T1669 description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AA23-278A: NSA and CISA identified the following 10 most common network misconfigurations (wording of all ten as listed); non-prioritized; systemic weaknesses across many networks",
+      "source": "S12",
+      "locator": "Overview list; Findings intro"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "NASA proximate cause is the event that directly resulted in the outcome; the IR use as first provable intruder action is labelled an adaptation",
+      "source": "S6",
+      "locator": "Appendix A, Proximate Cause"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "RCA2 Action Hierarchy stronger actions: architectural/physical plant changes, new devices with usability testing, engineering control (forcing function), simplify process, standardize on equipment or process, tangible involvement by leadership",
+      "source": "S9",
+      "locator": "Figure 3, Action Hierarchy"
     }
   ],
   "log_fields": [
@@ -846,32 +876,32 @@
     },
     {
       "q": "lesson:q3",
-      "taught_in": "lesson:s3",
+      "taught_in": "lesson:s4",
       "support": "Do not reuse local administrator account passwords across systems."
     },
     {
       "q": "lesson:q4",
-      "taught_in": "lesson:s4",
+      "taught_in": "lesson:s5",
       "support": "is not a root cause; what made forgetting likely is."
     },
     {
       "q": "lesson:q5",
-      "taught_in": "lesson:s5",
+      "taught_in": "lesson:s6",
       "support": "If two causes sit under one AND gate, removing either one breaks that path."
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
+      "taught_in": "lesson:s7",
       "support": "An undetermined item has four parts: what is known, what was ruled out and by which record, what evidence would settle it and who holds it, and why the corrective actions still close the class of cause."
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "Stronger actions need less human memory to work; weaker ones need more."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "The account and the host formed the link values."
     },
     {
@@ -1043,6 +1073,46 @@
         "Lateral Movement"
       ],
       "source": "S20"
+    },
+    {
+      "id": "T1659",
+      "name": "Content Injection",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S14"
+    },
+    {
+      "id": "T1189",
+      "name": "Drive-by Compromise",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S14"
+    },
+    {
+      "id": "T1200",
+      "name": "Hardware Additions",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S14"
+    },
+    {
+      "id": "T1091",
+      "name": "Replication Through Removable Media",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S14"
+    },
+    {
+      "id": "T1669",
+      "name": "Wi-Fi Networks",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S14"
     }
   ],
   "new_vendor": null,
@@ -1112,6 +1182,16 @@
       "item": "Windows 4624 ElevatedToken value codes",
       "why": "The documentation shows %%1842 in the sample but does not state the code-to-Yes mapping",
       "handled": "left out of the room's raw record and text"
+    },
+    {
+      "item": "T1659 Content Injection and T1669 Wi-Fi Networks are not yet in the repo drawer library src/lib/mitre/attack.ts",
+      "why": "Both are listed on the current TA0001 page; attack.ts has the other nine TA0001 techniques.",
+      "handled": "cited; integrator must add both entries to attack.ts (names exactly as on attack.mitre.org, tactic TA0001)"
+    },
+    {
+      "item": "Records-per-technique column and the root cause / contributing tags for the ten misconfigurations",
+      "why": "Analyst guidance, not stated by ATT&CK or AA23-278A.",
+      "handled": "labelled in the text as this lesson's guidance"
     }
   ]
 }

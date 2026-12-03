@@ -218,6 +218,13 @@
       "url": "https://attack.mitre.org/techniques/T1485/",
       "publisher": "MITRE",
       "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S32",
+      "title": "BitLocker recovery overview",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+      "publisher": "Microsoft",
+      "used_for": "Recovery password storage in Microsoft Entra ID or AD DS; recommended backup methods"
     }
   ],
   "claims": [
@@ -616,6 +623,60 @@
       "claim": "Isolation lifted automatically after seven days; offline retry three days.",
       "source": "S1",
       "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "When a device is being isolated, a notification is displayed to inform the user; the notification is not available on non-Windows platforms.",
+      "source": "S1",
+      "locator": "Device user notification for isolation"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Isolating devices is supported on macOS for client version 101.98.84 and above; exclusions such as e-mail and messaging applications are not supported for macOS and Linux isolation.",
+      "source": "S1",
+      "locator": "Isolate devices from the network, important points"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Device isolation is automatically lifted after seven days.",
+      "source": "S1",
+      "locator": "Isolate devices from the network: \"Device isolation is automatically lifted after seven days.\" (page updated 2026-11-04)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "File indicators on Windows need Defender Antivirus in active mode, the Allow or block file feature, and EnableFileHashComputation; disabling it reduces blocking accuracy.",
+      "source": "S9",
+      "locator": "Windows prerequisites; Block files; note on EnableFileHashComputation"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "File indicators support PE files (.exe, .dll) on Windows; ELF and .sh on Linux; Mach-O, POSIX shell scripts and AppleScript on macOS. Blocking prevents the file from being read, written or executed.",
+      "source": "S9",
+      "locator": "Prerequisites notes and introduction"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Conflict order: an allowing Defender Antivirus exclusion is evaluated before block or warn file IoCs; certificate block indicators override file hash allow indicators.",
+      "source": "S9",
+      "locator": "Policy conflict handling for file indicators"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Files blocked by an indicator do not appear in the file Action center but alerts remain in the queue; preview hunting uses threat name EUS:Win32/CustomEnterpriseBlock!cl.",
+      "source": "S9",
+      "locator": "Create a contextual indicator; Advanced hunting capabilities for file indicators (preview)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "BitLocker recovery password can be stored in Microsoft Entra ID for Entra joined devices and in AD DS for domain-joined devices, which Microsoft recommends.",
+      "source": "S32",
+      "locator": "BitLocker recovery password; recommended backup methods"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RTR command list includes memdump and xmemdump; their scope is not described in the public reference read.",
+      "source": "S19",
+      "locator": "Command parameter allowed values"
     }
   ],
   "log_fields": [
@@ -1007,7 +1068,7 @@
     {
       "q": "lesson:q2",
       "taught_in": "lesson:s2",
-      "support": "getfile handles up to 3 GB, so a full memory image of a machine with more than 3 GB of RAM (random access memory) cannot come back through getfile in one piece."
+      "support": "getfile handles up to 3 GB, so a full memory image of a machine with more than 3 GB of RAM (random access memory) cannot come back through it in one piece, and run, which starts the capture script, stops after 30 minutes."
     },
     {
       "q": "lesson:q3",
@@ -1022,7 +1083,7 @@
     {
       "q": "lesson:q5",
       "taught_in": "lesson:s5",
-      "support": "So DeviceNetworkEvents can show ActionType ConnectionSuccess for a site that was in fact blocked, because that table reports from the TCP layer."
+      "support": "A Defender Antivirus exclusion that allows the file beats a block indicator."
     },
     {
       "q": "lesson:q6",
@@ -1143,18 +1204,13 @@
     },
     {
       "item": "Falcon memdump scope (process memory or full physical memory) and arguments",
-      "why": "The PSFalcon page lists the command but does not describe it.",
-      "handled": "named only as an RTR active responder command"
+      "why": "The PSFalcon page lists memdump and xmemdump as allowed RTR commands but does not describe them; a web search found no public CrowdStrike reference describing their scope.",
+      "handled": "Lesson and room say the public references do not document what they capture, and plan memory capture with an approved tool as for Defender"
     },
     {
       "item": "Value spellings in the room records: Protocol 'Tcp', InitiatingProcessAccountName 'system', FortiGate interface names and the devid serial pattern",
       "why": "Column names are documented; these sample values are illustrative and not quoted from a vendor sample.",
       "handled": "kept as illustrative data; no question depends on them"
-    },
-    {
-      "item": "Seven-day automatic lift of device isolation",
-      "why": "Stated once in the manual isolation section of respond-machine-alerts; no other page read confirms whether it applies to every isolation type.",
-      "handled": "stated as Microsoft's page states it, for Defender isolation"
     }
   ]
 }

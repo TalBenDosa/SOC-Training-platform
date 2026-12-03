@@ -309,6 +309,41 @@
       "url": "https://attack.mitre.org/techniques/T1102/",
       "publisher": "MITRE",
       "used_for": "Legitimate web services give cover because hosts already talk to them"
+    },
+    {
+      "id": "S45",
+      "title": "Azure network security groups overview",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+      "publisher": "Microsoft",
+      "used_for": "NSG flow records make rules stateful; removing a rule leaves existing connections uninterrupted; rules affect only new connections"
+    },
+    {
+      "id": "S46",
+      "title": "Use DNS Policy for applying filters on DNS queries",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/deploy/apply-filters-on-dns-queries",
+      "publisher": "Microsoft",
+      "used_for": "Query resolution policy with Action IGNORE drops queries with no response; FQDN criterion with wildcard; client subnet criterion"
+    },
+    {
+      "id": "S47",
+      "title": "DNS logging and diagnostics (Windows Server)",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics",
+      "publisher": "Microsoft",
+      "used_for": "Audit event 577 Create server level policy; analytic event 259 IGNORED_QUERY with QNAME and PolicyName; analytic logs not enabled by default"
+    },
+    {
+      "id": "S48",
+      "title": "Cisco pxGrid: Adaptive Network Control (ANC) Policies",
+      "url": "https://developer.cisco.com/docs/pxgrid/adaptive-network-control-anc-policies/",
+      "publisher": "Cisco",
+      "used_for": "ANC runs on the ISE PAN; SHUTDOWN shuts the port of a wired device, preventing reconnection"
+    },
+    {
+      "id": "S49",
+      "title": "IEEE 802.1X Port-Based Network Access Control",
+      "url": "https://1.ieee802.org/security/802-1x/",
+      "publisher": "IEEE 802.1 Working Group",
+      "used_for": "Port-based network access control regulates access; peers authenticate before communicating through controlled ports"
     }
   ],
   "claims": [
@@ -634,7 +669,7 @@
       "where": "lesson:s7; room:irncon-r3",
       "claim": "Containment duration examples: an emergency workaround removed within hours, a temporary workaround removed within two weeks, or a permanent solution",
       "source": "S1",
-      "locator": "RS.MI-01 N1"
+      "locator": "Table 3 (Incident Response), RS.MI-01, note N1 (page 32)"
     },
     {
       "where": "lesson:s7; room:irncon-r3",
@@ -665,6 +700,42 @@
       "claim": "Value styles action Allowed, ssldecrypted Yes, category Entertainment",
       "source": "S32",
       "locator": "test-web.log records"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "When you remove a security rule that allowed a connection, existing connections remain uninterrupted; NSG rules only affect new connections.",
+      "source": "S45",
+      "locator": "Security rules section"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Action IGNORE drops queries with no response, so the client times out; FQDN criterion supports a wildcard; client subnet criterion available.",
+      "source": "S46",
+      "locator": "Query filter criteria; Block queries from a domain"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit event 577 Create server level policy; analytic event 259 IGNORED_QUERY includes QNAME and PolicyName; analytic logs are not enabled by default.",
+      "source": "S47",
+      "locator": "Audit events table; Analytic events table; Enable analytical event logging"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Cisco ISE ANC SHUTDOWN: for a wired device, shut down the port of the device, preventing reconnection.",
+      "source": "S48",
+      "locator": "ANC actions list"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "IEEE 802.1X is port-based network access control; peers authenticate before communicating through controlled ports.",
+      "source": "S49",
+      "locator": "Standard description"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Access-layer containment row in the enforcement points table (this lesson's grouping).",
+      "source": "S49",
+      "locator": "Port-based network access control"
     }
   ],
   "log_fields": [
@@ -1377,6 +1448,16 @@
       "item": "ATT&CK version: attack.mitre.org showed ATT&CK content v20.1 (T1568 last modified 12 May 2026)",
       "why": "Repo drawer library follows its own fixed version",
       "handled": "all cited IDs and names match src/lib/mitre/attack.ts (T1568, T1568.002, T1102, T1572, T1021.001, T1021.002, T1021.006 present); T1568.001 and T1090.004 were deliberately not cited because they are not in the repo library"
+    },
+    {
+      "item": "Whether a Windows DNS policy with FQDN \"EQ,*.domain\" also matches the bare domain name",
+      "why": "Microsoft's example uses the wildcard form only; no page read states whether the apex matches",
+      "handled": "Left out; the lesson only says the criterion accepts a wildcard"
+    },
+    {
+      "item": "Wireless controller MAC blocking and per-user VPN policy as containment controls",
+      "why": "No vendor documentation was read for these in this run",
+      "handled": "Left out; the lesson covers 802.1X NAC, Cisco ISE ANC SHUTDOWN, manual port shutdown and FortiGate SSL-VPN End Session"
     }
   ]
 }

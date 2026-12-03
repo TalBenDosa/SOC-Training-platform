@@ -176,6 +176,41 @@
       "url": "https://learn.microsoft.com/en-us/graph/api/resources/auditactivityinitiator?view=graph-rest-1.0",
       "publisher": "Microsoft",
       "used_for": "initiatedBy holds user or app"
+    },
+    {
+      "id": "S26",
+      "title": "MITRE ATT&CK T1561 Disk Wipe",
+      "url": "https://attack.mitre.org/techniques/T1561/",
+      "publisher": "MITRE",
+      "used_for": "Wiper row of the other-types map; tactic Impact"
+    },
+    {
+      "id": "S27",
+      "title": "MITRE ATT&CK T1199 Trusted Relationship",
+      "url": "https://attack.mitre.org/techniques/T1199/",
+      "publisher": "MITRE",
+      "used_for": "Supplier and MSP row; mitigations User Account Management and Network Segmentation"
+    },
+    {
+      "id": "S28",
+      "title": "Manage emergency access admin accounts in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "publisher": "Microsoft",
+      "used_for": "Tenant compromise row: emergency access accounts excluded from Conditional Access policies that block sign-in"
+    },
+    {
+      "id": "S29",
+      "title": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+      "publisher": "NIST",
+      "used_for": "OT row: a focused risk assessment should determine the response action"
+    },
+    {
+      "id": "S30",
+      "title": "AWS IAM User Guide, Manage access keys for IAM users",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
+      "publisher": "AWS",
+      "used_for": "Maximum of two access keys per IAM user"
     }
   ],
   "claims": [
@@ -261,7 +296,7 @@
       "where": "lesson:s2",
       "claim": "Revision 3 duration: emergency workaround removed within hours, temporary within two weeks, or permanent.",
       "source": "S2",
-      "locator": "RS.MI-01 note on duration of the containment measure"
+      "locator": "Table 3 (Incident Response), RS.MI-01, note N1: \"an emergency workaround that must be removed within hours, a temporary workaround to be removed within two weeks, or a permanent solution\" (page 32)"
     },
     {
       "where": "lesson:s2",
@@ -337,7 +372,7 @@
     },
     {
       "where": "lesson:s4",
-      "claim": "Long-term access keys begin with AKIA, temporary credentials with ASIA; up to two access keys per principal.",
+      "claim": "Long-term access keys begin with AKIA, temporary credentials with ASIA.",
       "source": "S6",
       "locator": "Technique and access containment, Revoke keys and Revoke temporary security credentials"
     },
@@ -550,6 +585,54 @@
       "claim": "vssadmin.exe delete shadows /all /quiet is the T1490 example.",
       "source": "S19",
       "locator": "Description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "An IAM user can have a maximum of two access keys.",
+      "source": "S30",
+      "locator": "\"You can have a maximum of two access keys per user.\""
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Revision 3 suggests authorising third parties such as internet service providers and cloud service providers to automatically contain certain incidents, for example large-scale DDoS attacks.",
+      "source": "S2",
+      "locator": "Table 3, RS.MI-01, consideration C2 (pages 32 and 33)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1561 Disk Wipe: adversaries may wipe or corrupt raw disk data; tactic Impact.",
+      "source": "S26",
+      "locator": "Technique description, tactic Impact (TA0040)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1199 Trusted Relationship (Initial Access); mitigations include managing the accounts third parties use and network segmentation.",
+      "source": "S27",
+      "locator": "Mitigations M1018 User Account Management, M1030 Network Segmentation"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Emergency access accounts are excluded from Conditional Access policies that block or restrict sign-in.",
+      "source": "S28",
+      "locator": "Conditional Access considerations: \"Exclude emergency access accounts from Conditional Access policies that block or restrict sign-in.\""
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "For OT, a focused risk assessment should be used to determine the response action.",
+      "source": "S29",
+      "locator": "Section on incident response planning: \"A focused risk assessment should be used to determine the response action.\""
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Release from isolation is available from the device page; isolation actions need at least the Active remediation actions role, so an administrator holding such roles can undo an isolation.",
+      "source": "S11",
+      "locator": "Isolate devices from the network: \"You can reconnect the device back to the network at any time... Release from isolation\""
+    },
+    {
+      "where": "room:ircs-r3",
+      "claim": "Same window rule in the room: the administrator account first at T0, hosts in the same minute.",
+      "source": "S11",
+      "locator": "Release from isolation note"
     }
   ],
   "log_fields": [
@@ -779,7 +862,7 @@
     {
       "q": "lesson:q2",
       "taught_in": "lesson:s2",
-      "support": "Revision 3 repeats them as an emergency workaround that must be removed within hours, a temporary workaround removed within two weeks, or a permanent solution."
+      "support": "Revision 3 repeats them, in its notes on outcome RS.MI-01, as an emergency workaround that must be removed within hours, a temporary workaround removed within two weeks, or a permanent solution."
     },
     {
       "q": "lesson:q3",
@@ -854,7 +937,7 @@
     {
       "q": "room:ircs-o1",
       "taught_in": "room:ircs-r3",
-      "support": "Why this order: capture comes before anything changes state."
+      "support": "At T0 the administrator account goes first, because an administrator in the intruder's hands can release an isolation or re-enable an account; the hosts follow in the same minute, because the precursor ran on one of them."
     },
     {
       "q": "room:ircs-ac2",
@@ -901,6 +984,22 @@
         "Collection"
       ],
       "source": "S21"
+    },
+    {
+      "id": "T1561",
+      "name": "Disk Wipe",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1199",
+      "name": "Trusted Relationship",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S27"
     }
   ],
   "new_vendor": null,

@@ -134,6 +134,27 @@
       "url": "https://attack.mitre.org/techniques/T1486/",
       "publisher": "MITRE",
       "used_for": "Technique name, tactic Impact"
+    },
+    {
+      "id": "S20",
+      "title": "PCI DSS v4.0.1 Requirements and Testing Procedures (June 2024), PCI Security Standards Council, copy hosted by Middlebury College",
+      "url": "https://www.middlebury.edu/sites/default/files/2025-01/PCI-DSS-v4_0_1.pdf",
+      "publisher": "PCI Security Standards Council",
+      "used_for": "Requirement 12.10.1: incident response plan includes notification of payment brands and acquirers, and payment brand incident response procedures"
+    },
+    {
+      "id": "S21",
+      "title": "Visa, What To Do If Compromised, Visa Supplemental Requirements v10.0 (effective 25 June 2026)",
+      "url": "https://www.visakorea.com/content/dam/VCOM/download/merchants/cisp-what-to-do-if-compromised.pdf",
+      "publisher": "Visa",
+      "used_for": "Notify Visa within three calendar days of reasonable suspicion or confirmation; preserve evidence: do not turn off, restart or reboot, isolate instead; PFI rules"
+    },
+    {
+      "id": "S22",
+      "title": "Hiscox, Cyber and data insurance policy wording (UK, 19029 CyberClear, December 2024 edition)",
+      "url": "https://www.hiscox.co.uk/sites/default/files/documents/2024-12/19029%20WD-PIP-UK-CCLEAR%286%29_0.pdf",
+      "publisher": "Hiscox",
+      "used_for": "Costs incurred with prior written agreement; insurer right to appoint forensic investigator; 72-hour excess waiver"
     }
   ],
   "claims": [
@@ -424,6 +445,48 @@
       "claim": "vssadmin delete shadows deletes shadow copies (T1490)",
       "source": "S18",
       "locator": "Procedure text"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "PCI DSS v4.0.1 12.10.1: the incident response plan includes roles, responsibilities and communication and contact strategies, including notification of payment brands and acquirers, at a minimum.",
+      "source": "S20",
+      "locator": "Requirement 12.10.1, first bullet"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Visa WTDIC: report the Compromise Event to Visa within three calendar days of discovering evidence sufficient to raise a reasonable suspicion or to confirm it.",
+      "source": "S21",
+      "locator": "Section 1.1 \"Submit Notification to Visa Within Three (3) Calendar Days\""
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Visa WTDIC: do not turn off, restart or reboot the compromised systems; isolate them from the rest of the network.",
+      "source": "S21",
+      "locator": "Section 7.1.2 Preserve Evidence"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Hiscox wording: data recovery and privacy forensic costs are covered when incurred \"with our prior written agreement\".",
+      "source": "S22",
+      "locator": "Definitions: Data recovery costs; Privacy forensic costs"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Hiscox wording: the insurer has the right, but not the obligation, to select and appoint a forensic investigator or cyber security consultant.",
+      "source": "S22",
+      "locator": "Appointment of legal representation clause"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Hiscox wording: if notified within 72 hours of first awareness of an actual or reasonably suspected breach, the excess does not apply (with stated exceptions).",
+      "source": "S22",
+      "locator": "72-hour excess waiver"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Contractual and card-scheme duties as a cost category (this lesson's grouping), grounded in PCI DSS 12.10.1 and Visa WTDIC.",
+      "source": "S20",
+      "locator": "Requirement 12.10.1"
     }
   ],
   "log_fields": [
@@ -727,12 +790,12 @@
     {
       "q": "lesson:q6",
       "taught_in": "lesson:s6",
-      "support": "Escalation generally refers to increasing resources or time frames, while elevation usually indicates involving a higher level of management in the response efforts."
+      "support": "Is there an expiry, or will this \"temporary\" acceptance quietly become permanent?"
     },
     {
       "q": "lesson:q7",
       "taught_in": "lesson:s7",
-      "support": "will use other credentials, create new credentials, or forge tickets"
+      "support": "One published wording, Hiscox's cyber and data policy, pays costs such as forensic and data recovery only when incurred \"with our prior written agreement\", gives the insurer the right to select and appoint the forensic investigator, and waives the excess, the part of a loss the insured pays, when a suspected breach is notified within 72 hours."
     },
     {
       "q": "lesson:q8",
@@ -880,6 +943,16 @@
       "item": "NAO report publication date",
       "why": "The PDF header reads 'HC 414 SESSION 2017-2019 25 APRIL 2018' while the URL path is 2017/10.",
       "handled": "only the attack date (12 May 2017) is stated; no publication date in text"
+    },
+    {
+      "item": "Visa WTDIC regional variants (business days or working days in older or regional versions)",
+      "why": "Search results showed older and regional versions with different day counts; only the v10.0 copy was read",
+      "handled": "Lesson cites v10.0 (three calendar days) and names it as Visa's document"
+    },
+    {
+      "item": "Typical cyber insurance conditions across the market (panel firms, notice periods)",
+      "why": "Only one published policy wording was read; NCSC cyber insurance guidance did not state notification or panel rules",
+      "handled": "Lesson quotes the one wording as an example and tells the lead to check their own policy"
     }
   ]
 }

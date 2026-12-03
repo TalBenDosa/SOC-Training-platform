@@ -323,6 +323,69 @@
       "url": "https://attack.mitre.org/techniques/T1098/001/",
       "publisher": "MITRE ATT&CK",
       "used_for": "Technique id, name, tactics; credentials on service principals"
+    },
+    {
+      "id": "S49",
+      "title": "MS-KILE 3.3.5.7.1 Check Account Policy for Every Session Ticket Request",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/e19be8b8-9130-40a4-9cd1-92d0cbd46a51",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "KDC re-checks account standing when a TGT older than an implementation-specific time is presented; disabled returns KDC_ERR_CLIENT_REVOKED; check only in the user account domain"
+    },
+    {
+      "id": "S50",
+      "title": "MS-KILE Appendix A: Product Behavior",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "Note 73: Windows uses 20 minutes as the TGT age at which good standing is verified"
+    },
+    {
+      "id": "S51",
+      "title": "Enforce user logon restrictions (security policy setting)",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/enforce-user-logon-restrictions",
+      "publisher": "Microsoft",
+      "used_for": "KDC validates every session ticket request; DC effective default Enabled"
+    },
+    {
+      "id": "S52",
+      "title": "4769(S, F): A Kerberos service ticket was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "publisher": "Microsoft",
+      "used_for": "Failure code 0x12 KDC_ERR_CLIENT_REVOKED in the 4769 failure code table"
+    },
+    {
+      "id": "S53",
+      "title": "Assign Microsoft Entra roles in PIM",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user",
+      "publisher": "Microsoft",
+      "used_for": "Eligible versus active assignments; restricted scope to an admin unit; remove eligible assignment via roleEligibilityScheduleRequests with action AdminRemove"
+    },
+    {
+      "id": "S54",
+      "title": "Use Microsoft Entra groups to manage role assignments",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/groups-concept",
+      "publisher": "Microsoft",
+      "used_for": "Roles assigned to role-assignable groups reach members; group nesting not supported; Privileged Role Administrators manage membership by default"
+    },
+    {
+      "id": "S55",
+      "title": "Get-ADGroupMember (ActiveDirectory)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adgroupmember",
+      "publisher": "Microsoft",
+      "used_for": "-Recursive gets all members in the hierarchy of the group"
+    },
+    {
+      "id": "S56",
+      "title": "Respond to a compromised cloud email account",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account",
+      "publisher": "Microsoft",
+      "used_for": "App passwords are not automatically revoked on reset; forwarding and inbox rules removed as separate steps"
+    },
+    {
+      "id": "S57",
+      "title": "MITRE ATT&CK T1114.003 Email Collection: Email Forwarding Rule",
+      "url": "https://attack.mitre.org/techniques/T1114/003/",
+      "publisher": "MITRE",
+      "used_for": "Forwarding rules keep access to mail even after compromised credentials are reset"
     }
   ],
   "claims": [
@@ -745,6 +808,102 @@
       "claim": "Non-interactive sign-ins are performed by a client app on behalf of the user and need no authentication factor",
       "source": "S44",
       "locator": "Non-interactive sign-ins are done on behalf of a user"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "If POLICY_KERBEROS_VALIDATE_CLIENT is set, when a TGT older than an implementation-specific time is presented the account KDC must verify good standing; Disabled returns KDC_ERR_CLIENT_REVOKED; the check cannot be made outside the user account domain.",
+      "source": "S49",
+      "locator": "3.3.5.7.1: \"If Disabled is TRUE, then the KDC MUST return KDC_ERR_CLIENT_REVOKED.\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Windows uses 20 minutes as the TGT age at which good standing is verified.",
+      "source": "S50",
+      "locator": "Note <73>: \"Windows uses 20 minutes as the time value at which a TGT is verified to be in good standing.\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Enforce user logon restrictions makes the KDC validate every session ticket request; DC effective default Enabled.",
+      "source": "S51",
+      "locator": "Default Values table: DC Effective Default Settings, Enabled"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Event 4769 failure codes include 0x12 KDC_ERR_CLIENT_REVOKED (account disabled, expired or locked out).",
+      "source": "S52",
+      "locator": "Table of Kerberos failure codes: 0x12 KDC_ERR_CLIENT_REVOKED"
+    },
+    {
+      "where": "room:iridc-r2",
+      "claim": "Domain controller re-check after 20 minutes refuses a disabled account; failed 4769 with Status 0x12.",
+      "source": "S50",
+      "locator": "Note <73> and 3.3.5.7.1"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Revocation table columns: password-based cookie, password-based token, non-password-based cookie, non-password-based token, confidential client token; admin reset in Entra admin center and M365 admin center leaves the non-password-based cookie alive; admin revoking all refresh tokens revokes every column.",
+      "source": "S4",
+      "locator": "Revocation table rows \"Admin resets password (Microsoft Entra admin center)\", \"Admin resets password (M365 admin center)\", \"Admin revokes all refresh tokens for a user\""
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Eligible assignments require the member to perform an action to use the role, such as an MFA check; active assignments do not.",
+      "source": "S53",
+      "locator": "Assignment type: Eligible / Active"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Role scope can be restricted to a single administrative unit.",
+      "source": "S53",
+      "locator": "Assign a role with restricted scope"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "An eligible assignment is removed with a roleEligibilityScheduleRequests POST whose action is AdminRemove.",
+      "source": "S53",
+      "locator": "Remove eligible assignment via Microsoft Graph API"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Roles assigned to a role-assignable group are assigned indirectly to its members; group nesting is not supported for role-assignable groups.",
+      "source": "S54",
+      "locator": "Why assign roles to groups; How are role-assignable groups protected: \"Group nesting isn't supported.\""
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Audit activities Remove member from role, Remove eligible member from role, Remove scoped member from role, Remove member from group.",
+      "source": "S17",
+      "locator": "RoleManagement and GroupManagement activity lists"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Get-ADGroupMember -Recursive gets all members in the hierarchy of the group.",
+      "source": "S55",
+      "locator": "Description of the Recursive parameter"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "An administrator with the right Defender role can release a device from isolation; disabling users needs User Administrator or Privileged Authentication Administrator roles.",
+      "source": "S2",
+      "locator": "Revoke user access: roles; Defender release from isolation documented on the response-actions page (see track lesson 24)"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "App passwords are not automatically revoked when the password is reset; the user should delete existing app passwords and create new ones.",
+      "source": "S56",
+      "locator": "\"App passwords aren't automatically revoked when you reset the password.\""
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Forwarding rules can allow adversaries to keep access to email even after compromised credentials are reset.",
+      "source": "S57",
+      "locator": "Technique description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Microsoft's guidance removes suspicious mailbox forwarding and reviews inbox rules as separate steps.",
+      "source": "S56",
+      "locator": "\"Remove any suspicious mailbox forwarding that the attacker added.\" and the Inbox rules review step"
     }
   ],
   "log_fields": [
@@ -1065,7 +1224,7 @@
     {
       "q": "lesson:q1",
       "taught_in": "lesson:s1",
-      "support": "Its default lifetime is 90 days, or 24 hours for single-page applications."
+      "support": "Its default lifetime is 90 days, or 24 hours for single-page applications, web apps that run entirely in the browser."
     },
     {
       "q": "lesson:q2",
@@ -1080,7 +1239,7 @@
     {
       "q": "lesson:q4",
       "taught_in": "lesson:s4",
-      "support": "| Admin resets password in the Microsoft Entra admin center | Revoked | Revoked | Revoked |"
+      "support": "| Admin resets password in the Microsoft Entra admin center | Revoked | Revoked | Stays alive | Revoked | Revoked |"
     },
     {
       "q": "lesson:q5",
@@ -1094,12 +1253,12 @@
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "A failure `AADSTS53003`, BlockedByConditionalAccess, therefore means the first factor succeeded: whoever tried holds a working password or session artifact."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "footholds go before re-enabling, as Microsoft's token theft playbook requires."
     },
     {
@@ -1196,6 +1355,14 @@
         "Privilege Escalation"
       ],
       "source": "S48"
+    },
+    {
+      "id": "T1114.003",
+      "name": "Email Collection: Email Forwarding Rule",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S57"
     }
   ],
   "new_vendor": null,
@@ -1234,6 +1401,11 @@
       "item": "Real first-party application names in sign-in rows (AppDisplayName)",
       "why": "No Microsoft application id or display name list was read in this run",
       "handled": "Room sign-in rows omit AppId and AppDisplayName and use only ResourceDisplayName Microsoft Graph"
+    },
+    {
+      "item": "Which audit activity is written when a PIM eligible assignment is removed through roleEligibilityScheduleRequests rather than the portal",
+      "why": "The audit reference lists both \"Remove eligible member from role\" and \"Remove eligible member from role in PIM completed (permanent/timebound)\"; no page tied one to the API path",
+      "handled": "Lesson names \"Remove eligible member from role\" as the activity to read back; the PIM-specific variants were left out"
     }
   ]
 }

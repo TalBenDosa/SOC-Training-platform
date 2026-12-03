@@ -1844,7 +1844,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Identity containment is the set of actions that stop an intruder from using a compromised account, its open sessions and the tokens it was issued, before the wider clean-up of the environment begins. After this lesson you will be able to choose between disabling, resetting and",
     "researchUsed": true
   },
@@ -1876,8 +1876,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Eradication: Sweeping for Persistence and Removing Every Foothold",
     "topic": "Incident Response",
     "difficulty": "advanced",
-    "estimatedMinutes": 29,
-    "sectionCount": 8,
+    "estimatedMinutes": 30,
+    "sectionCount": 9,
     "blurb": "Eradication is the part of incident response that removes everything an intruder left behind so that they cannot come back once containment is lifted: the malware, the persistence mechanisms, the accounts and permissions they created, the configuration changes they made, and the",
     "researchUsed": true
   },
@@ -1887,8 +1887,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Credential Eradication: Reset Order and the KRBTGT Double Reset",
     "topic": "Incident Response",
     "difficulty": "advanced",
-    "estimatedMinutes": 28,
-    "sectionCount": 8,
+    "estimatedMinutes": 30,
+    "sectionCount": 9,
     "blurb": "Credential eradication is the part of incident response that replaces every reusable secret an intruder could have copied, such as passwords, password hashes, Kerberos keys and the credentials of synchronisation accounts, so that the copies stop working. After this lesson you",
     "researchUsed": true
   },
@@ -1899,7 +1899,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Incident recovery is the work of bringing systems and business services back into use from sources you can prove are clean, in an order the business agreed, without letting the intruder back in. After this lesson you will be able to write the recovery part of an incident plan,",
     "researchUsed": true
   },
@@ -1910,7 +1910,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Recovery validation is the set of checks that proves a restored system, the identities around it and its network traffic are clean before the system goes back into production, followed by a period of closer watching for any sign that the intruder has returned. After this lesson",
     "researchUsed": true
   },
@@ -1921,7 +1921,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "Root cause analysis (RCA) in incident response is the evidence-based work of finding how an intruder got in, which weaknesses in your processes and systems let that entry work, and which conditions let the intrusion spread or stay unseen. After this lesson you will be able to",
     "researchUsed": true
   },
@@ -1932,7 +1932,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "The final incident report is the document that tells every reader what happened in an incident, what the response team did about it and what the organisation should do next, and the case file is the complete, indexed set of records that proves each of those statements. After",
     "researchUsed": true
   },
@@ -1943,7 +1943,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "topic": "Incident Response",
     "difficulty": "advanced",
     "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "sectionCount": 9,
     "blurb": "A post-incident review is the meeting and written follow-up in which the people who handled an incident rebuild what happened, measure how well the response worked and agree what must change; closing the incident is the formal decision, made against written criteria, that no",
     "researchUsed": true
   }

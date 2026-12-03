@@ -12623,7 +12623,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "credential-reset-krbtgt",
     "title": "Credential Eradication at Greywell Mutual: Reset Order and the KRBTGT Double Reset",
-    "description": "An intruder ran DCSync against Greywell Mutual's domain, so every password hash, the KRBTGT key included, has to be replaced. Hold the resets until the gates close, match each secret to the way it is rotated, time the second KRBTGT reset, read the reset records and the key version numbers that prove it, judge an outage and a DSRM alarm in the middle of the window, and decide whether the forest needs recovering.",
+    "description": "An intruder ran DCSync against Greywell Mutual's domain, so every password hash, the KRBTGT key included, has to be replaced. Hold the resets until the gates close, match each secret to the way it is rotated, time the second KRBTGT reset, read the reset records and the key version numbers that prove it, spot a forged ticket after the second reset, judge an outage and a DSRM alarm in the middle of the window, and decide whether the forest needs recovering.",
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
@@ -12675,11 +12675,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irkrb-la2",
-        "type": "log_analysis",
-        "xp": 20
-      },
-      {
         "id": "irkrb-r3",
         "type": "reading",
         "xp": 0
@@ -12688,6 +12683,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irkrb-ac1",
         "type": "analyst_choice",
         "xp": 25
+      },
+      {
+        "id": "irkrb-la3",
+        "type": "log_analysis",
+        "xp": 20
       },
       {
         "id": "irkrb-ac2",

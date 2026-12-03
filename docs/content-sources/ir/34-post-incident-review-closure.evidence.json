@@ -183,6 +183,41 @@
       "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/w3ciislog",
       "publisher": "Microsoft Learn",
       "used_for": "Table name for IIS logs in the workspace"
+    },
+    {
+      "id": "S27",
+      "title": "GDPR Article 33, Notification of a personal data breach to the supervisory authority",
+      "url": "https://gdpr-info.eu/art-33-gdpr/",
+      "publisher": "gdpr-info.eu (consolidated text of Regulation (EU) 2016/679)",
+      "used_for": "Article 33(4): information may be provided in phases"
+    },
+    {
+      "id": "S28",
+      "title": "SEC Form 8-K General Instructions (Item 1.05 Material Cybersecurity Incidents)",
+      "url": "https://www.sec.gov/files/form8-k.pdf",
+      "publisher": "US Securities and Exchange Commission",
+      "used_for": "Item 1.05 instruction 2: amendment within four business days for information not determined at filing"
+    },
+    {
+      "id": "S29",
+      "title": "PCI SSC, Responding to a Cardholder Data Breach",
+      "url": "https://www.pcisecuritystandards.org/documents/Responding_to_a_Cardholder_Data_Breach.pdf",
+      "publisher": "PCI Security Standards Council",
+      "used_for": "PFI engagement thresholds, Preliminary and Final PFI Reports, containment validated before final report"
+    },
+    {
+      "id": "S30",
+      "title": "FIRST Traffic Light Protocol (TLP) Version 2.0",
+      "url": "https://www.first.org/tlp/",
+      "publisher": "FIRST",
+      "used_for": "TLP:AMBER+STRICT restricts sharing to the organization only"
+    },
+    {
+      "id": "S31",
+      "title": "PagerDuty Incident Response: Severity Levels",
+      "url": "https://response.pagerduty.com/before/severity_levels/",
+      "publisher": "PagerDuty",
+      "used_for": "SEV-1: critical issue that warrants public notification and liaison with executive teams"
     }
   ],
   "claims": [
@@ -485,6 +520,42 @@
       "claim": "T1059.001 Command and Scripting Interpreter: PowerShell, tactic Execution.",
       "source": "S25",
       "locator": "Technique page header"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "PagerDuty SEV-1: \"Critical issue that warrants public notification and liaison with executive teams\"",
+      "source": "S31",
+      "locator": "Severity levels table"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "GDPR Art. 33(4): information may be provided in phases without undue further delay",
+      "source": "S27",
+      "locator": "Article 33(4)"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Form 8-K Item 1.05 instruction 2: information not determined or unavailable at filing must be filed by amendment within four business days after it is determined or becomes available",
+      "source": "S28",
+      "locator": "Item 1.05, Instruction 2"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Acquirers and payment brands have their own rules and thresholds about when a PFI must be engaged; PFI Preliminary Report and Final PFI Report provided to acquirer and affected payment brands; PFI must validate containment before the final report",
+      "source": "S29",
+      "locator": "Engaging a PFI; PFI investigation"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "TLP:AMBER+STRICT restricts sharing to the organization only",
+      "source": "S30",
+      "locator": "TLP definitions"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Detection defined as the earliest of an alert, a human report or an outside notification; time to alert kept as a separate measure",
+      "source": "S2",
+      "locator": "Revision 2 elapsed time to incident discovery (definition of the end point is this lesson's working rule)"
     }
   ],
   "log_fields": [
@@ -875,7 +946,7 @@
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "The closure check showed FW-PIR-02, the retention change, as Done with no evidence and FW-PIR-04 still Open."
     },
     {
@@ -921,7 +992,7 @@
     {
       "q": "room:irpir-f1",
       "taught_in": "room:irpir-r2",
-      "support": "Dwell time: the minutes from the first action the investigation ties to the intruder to the creation of the first incident."
+      "support": "Nobody at Sandbourne reported anything before the alert, so detection is the creation of the first incident."
     },
     {
       "q": "room:irpir-ac1",
@@ -1004,6 +1075,16 @@
       "item": "Change record number format CHG0031877 in the ac1 scenario text",
       "why": "Not read in a ServiceNow source in this run",
       "handled": "appears only in scenario prose, not in any raw block"
+    },
+    {
+      "item": "Insurer and MSSP/IR firm closure checks, closure authority pattern",
+      "why": "Working practice; no single published standard read in this run.",
+      "handled": "labelled in the text as working practice or a common pattern"
+    },
+    {
+      "item": "Detection as earliest of alert, human report or outside notification",
+      "why": "NIST Rev. 2 names incident discovery but does not fix the end event; the definition is this lesson's rule.",
+      "handled": "stated as the plan's fixed definition, consistent with 'No standard fixes these points'"
     }
   ]
 }

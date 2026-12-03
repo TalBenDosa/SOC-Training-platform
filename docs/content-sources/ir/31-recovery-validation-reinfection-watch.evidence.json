@@ -211,6 +211,97 @@
       "url": "https://attack.mitre.org/techniques/T1685/",
       "publisher": "MITRE",
       "used_for": "T1685 name and tactic"
+    },
+    {
+      "id": "S31",
+      "title": "Responding to a compromised email account (Microsoft Defender for Office 365)",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account",
+      "publisher": "Microsoft Learn",
+      "used_for": "Symptoms: forwarding inbox rules, recently added external forwarding"
+    },
+    {
+      "id": "S32",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "New-InboxRule, Set-InboxRule, UpdateInboxRules, Add-MailboxPermission; Exchange admin audit logging of cmdlets"
+    },
+    {
+      "id": "S33",
+      "title": "Set-Mailbox (Exchange PowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-mailbox",
+      "publisher": "Microsoft Learn",
+      "used_for": "ForwardingSmtpAddress parameter"
+    },
+    {
+      "id": "S34",
+      "title": "New-TransportRule (Exchange PowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-transportrule",
+      "publisher": "Microsoft Learn",
+      "used_for": "Creates transport rules (mail flow rules)"
+    },
+    {
+      "id": "S35",
+      "title": "OfficeActivity table reference (Azure Monitor Logs)",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity",
+      "publisher": "Microsoft Learn",
+      "used_for": "Operation, UserId, ClientIP, Parameters columns"
+    },
+    {
+      "id": "S36",
+      "title": "SecurityEvent table reference (Azure Monitor Logs)",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "EventID, Activity, Computer, SubjectUserName, TargetUserName, MemberName columns"
+    },
+    {
+      "id": "S37",
+      "title": "4720(S): A user account was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event title"
+    },
+    {
+      "id": "S38",
+      "title": "Audit Security Group Management (4728, 4732, 4756)",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event titles 4728, 4732, 4756"
+    },
+    {
+      "id": "S39",
+      "title": "4724(S, F): An attempt was made to reset an account's password",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4724",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event title"
+    },
+    {
+      "id": "S40",
+      "title": "5136(S): A directory service object was modified",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+      "publisher": "Microsoft Learn",
+      "used_for": "AdminSDHolder monitoring recommendation; groupPolicyContainer class"
+    },
+    {
+      "id": "S41",
+      "title": "MITRE ATT&CK T1003.006 OS Credential Dumping: DCSync",
+      "url": "https://attack.mitre.org/techniques/T1003/006/",
+      "publisher": "MITRE",
+      "used_for": "Detection of replication via DRS from non-DC endpoints"
+    },
+    {
+      "id": "S42",
+      "title": "Defender for Identity entity tags (honeytoken)",
+      "url": "https://learn.microsoft.com/en-us/defender-for-identity/entity-tags",
+      "publisher": "Microsoft Learn",
+      "used_for": "Honeytoken accounts: dormant, any sign-in triggers an alert"
+    },
+    {
+      "id": "S43",
+      "title": "arg_max() aggregation function (Kusto)",
+      "url": "https://learn.microsoft.com/en-us/kusto/query/arg-max-aggregation-function",
+      "publisher": "Microsoft Learn",
+      "used_for": "arg_max finds a row that maximizes the expression"
     }
   ],
   "claims": [
@@ -507,6 +598,96 @@
       "claim": "A deny record for a FortiGate forward session carries action deny with policyid and policyname of the matching policy.",
       "source": "S17",
       "locator": "action field: 'deny - Session was denied'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "arg_max finds a row in the table that maximizes the specified expression",
+      "source": "S43",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "TVM is Defender Vulnerability Management; its tables are not ingested into Microsoft Sentinel",
+      "source": "S18",
+      "locator": "Note on the table page"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Compromised account symptoms include rules that automatically forward email to unknown addresses and recently added external email forwarding",
+      "source": "S31",
+      "locator": "Common symptoms"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "New-InboxRule, Set-InboxRule (Outlook web app), UpdateInboxRules (Outlook client), Add-MailboxPermission (FullAccess to a delegate)",
+      "source": "S32",
+      "locator": "Exchange mailbox activities"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Exchange admin audit logging records cmdlets run in Exchange Online PowerShell, not those beginning Get-, Search-, Test-",
+      "source": "S32",
+      "locator": "Exchange admin activities"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ForwardingSmtpAddress specifies a forwarding SMTP address, typically external addresses",
+      "source": "S33",
+      "locator": "-ForwardingSmtpAddress"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "New-TransportRule creates transport rules (mail flow rules)",
+      "source": "S34",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "OfficeActivity columns Operation, UserId, ClientIP, Parameters",
+      "source": "S35",
+      "locator": "Columns"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Entra audit activities and categories: Update Conditional Access policy (Policy), Set federation settings on domain (DirectoryManagement), Add delegated permission grant, Add owner to application, Add app role assignment to service principal (ApplicationManagement)",
+      "source": "S15",
+      "locator": "Activity tables by category"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "4720 A user account was created",
+      "source": "S37",
+      "locator": "title"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "4728, 4732, 4756 member added to security-enabled global, local, universal group",
+      "source": "S38",
+      "locator": "Events list"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "4724 An attempt was made to reset an account's password",
+      "source": "S39",
+      "locator": "title"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "5136: monitor all modifications to CN=AdminSDHolder; groupPolicyContainer for group policy objects",
+      "source": "S40",
+      "locator": "Security monitoring recommendations; objectClass list"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "DCSync detection: replication operations via DRS from non-DC endpoints",
+      "source": "S41",
+      "locator": "Detection strategy"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Honeytoken accounts are usually dormant; any sign-in from a honeytoken account triggers an alert",
+      "source": "S42",
+      "locator": "Honeytoken tags"
     }
   ],
   "log_fields": [
@@ -995,6 +1176,66 @@
       "field": "ReceivedBytes",
       "source": "S24",
       "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Operation",
+      "source": "S35",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "UserId",
+      "source": "S35",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ClientIP",
+      "source": "S35",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Parameters",
+      "source": "S35",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "EventID",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Activity",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Computer",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SubjectUserName",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "TargetUserName",
+      "source": "S36",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "MemberName",
+      "source": "S36",
+      "locator": "Columns"
     }
   ],
   "quiz_map": [
@@ -1035,7 +1276,7 @@
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "The image used for the rebuild had been captured from the infected workstation."
     },
     {
@@ -1152,6 +1393,14 @@
         "Command and Control"
       ],
       "source": "S29"
+    },
+    {
+      "id": "T1003.006",
+      "name": "OS Credential Dumping: DCSync",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S41"
     }
   ],
   "new_vendor": null,
@@ -1230,6 +1479,11 @@
       "item": "MITRE ATT&CK tactic name for T1078.004 on attack.mitre.org ('Stealth').",
       "why": "Checked for consistency with the repo's TA0005 name 'Stealth'.",
       "handled": "Not cited; no difference to report."
+    },
+    {
+      "item": "Forged-ticket signs after a KRBTGT reset",
+      "why": "Owned by the credential eradication lesson (topic 29), under revision in parallel.",
+      "handled": "pointer only; no event IDs or codes stated here"
     }
   ]
 }

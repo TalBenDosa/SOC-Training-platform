@@ -260,6 +260,41 @@
       "url": "https://attack.mitre.org/tactics/TA0005/",
       "publisher": "MITRE",
       "used_for": "Current name of TA0005"
+    },
+    {
+      "id": "S38",
+      "title": "Access tokens in the Microsoft identity platform (Token lifetime)",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens",
+      "publisher": "Microsoft Learn",
+      "used_for": "Default access token lifetime 60-90 minutes, two hours without Conditional Access, CAE long-lived 20 to 28 hours"
+    },
+    {
+      "id": "S39",
+      "title": "Continuous access evaluation in Microsoft Entra",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "publisher": "Microsoft Learn",
+      "used_for": "CAE critical events, latency of up to 15 minutes, token lifetime up to 28 hours"
+    },
+    {
+      "id": "S40",
+      "title": "In re Capital One Consumer Data Security Breach Litigation, MDL No. 1:19md2915, Memorandum Opinion and Order (E.D. Va., 25 June 2020)",
+      "url": "https://www.robinsonbradshaw.com/assets/htmldocuments/Capital_One.pdf",
+      "publisher": "US District Court, Eastern District of Virginia (copy hosted by Robinson Bradshaw)",
+      "used_for": "Forensic report ordered produced; substantially similar form test; distribution to board, regulators, auditor, employees"
+    },
+    {
+      "id": "S41",
+      "title": "GDPR Article 33, Notification of a personal data breach to the supervisory authority",
+      "url": "https://gdpr-info.eu/art-33-gdpr/",
+      "publisher": "gdpr-info.eu (consolidated text of Regulation (EU) 2016/679)",
+      "used_for": "Article 33(5) documentation duty"
+    },
+    {
+      "id": "S42",
+      "title": "The Sedona Conference Commentary on Legal Holds, Second Edition, guidelines",
+      "url": "https://www.thesedonaconference.org/file-download/download/public/5134",
+      "publisher": "The Sedona Conference",
+      "used_for": "Legal hold: auto delete functionality that should be suspended"
     }
   ],
   "claims": [
@@ -306,7 +341,7 @@
       "locator": "1. Introduction c"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s8",
       "claim": "GRS 24 (cited in Rev. 2): incident handling records destroyed 3 years after all necessary follow-up actions completed",
       "source": "S2",
       "locator": "footnote 45"
@@ -463,12 +498,6 @@
     },
     {
       "where": "lesson:s6",
-      "claim": "Revoke sessions revokes the user's Entra ID refresh tokens; by default access tokens issued by Entra ID last 1 hour",
-      "source": "S14",
-      "locator": "Access tokens and refresh tokens; Microsoft Entra environment steps"
-    },
-    {
-      "where": "lesson:s6",
       "claim": "Recommendations: work with system owners to confirm restoration; check restored assets for IOCs and remediate root causes before production use",
       "source": "S1",
       "locator": "RC.RP-05 R2, RC.RP-05/06 R1"
@@ -571,12 +600,6 @@
     },
     {
       "where": "room:irrpt-r3",
-      "claim": "Revoke sessions revokes refresh tokens; access tokens last one hour by default",
-      "source": "S14",
-      "locator": "Access tokens and refresh tokens"
-    },
-    {
-      "where": "room:irrpt-r3",
       "claim": "NIST impact categories and CISA SUSPECTED BUT NOT IDENTIFIED",
       "source": "S2",
       "locator": "Tables 3-2 to 3-4; S9"
@@ -592,6 +615,54 @@
       "claim": "ServiceNow Work notes hold steps taken to resolve the incident",
       "source": "S19",
       "locator": "Incident form fields"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Revoke sessions revokes the user's Entra ID refresh tokens",
+      "source": "S14",
+      "locator": "Access tokens and refresh tokens"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Default access token lifetime is a random value between 60-90 minutes (75 on average); tenants without Conditional Access get two hours for clients such as Microsoft Teams and Microsoft 365",
+      "source": "S38",
+      "locator": "Token lifetime"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CAE: critical events evaluated near real time with latency of up to 15 minutes; token lifetime up to 28 hours in CAE sessions",
+      "source": "S39",
+      "locator": "Critical event evaluation; Token lifetime"
+    },
+    {
+      "where": "room:irrpt-r3",
+      "claim": "Access token stays valid until expiry: 60 to 90 minutes by default, two hours without Conditional Access",
+      "source": "S38",
+      "locator": "Token lifetime"
+    },
+    {
+      "where": "room:irrpt-r3",
+      "claim": "CAE pushes critical events such as revocation to the resource",
+      "source": "S39",
+      "locator": "Critical event evaluation"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Capital One: order of 26 May 2020 affirmed 25 June 2020; test whether the report would not have been prepared in substantially similar form but for the prospect of litigation; pre-breach SOW; report sent to Board, financial regulators, outside auditor, dozens of employees",
+      "source": "S40",
+      "locator": "Background and Analysis; \"the Order is AFFIRMED\""
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "GDPR Art. 33(5): controller shall document any personal data breaches ... shall enable the supervisory authority to verify compliance",
+      "source": "S41",
+      "locator": "Article 33(5)"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Legal hold notice addresses auto delete functionality that should be suspended",
+      "source": "S42",
+      "locator": "Guideline 8(e)"
     }
   ],
   "log_fields": [
@@ -739,7 +810,7 @@
     {
       "q": "lesson:q6",
       "taught_in": "lesson:s6",
-      "support": "The honest row says when refresh tokens were revoked and that an access token issued before then could still work until it expired."
+      "support": "The honest row says when refresh tokens were revoked and that an access token issued before then could remain valid until it expired, normally 60 to 90 minutes after issue, unless the client and resource support CAE."
     },
     {
       "q": "lesson:q7",
@@ -748,7 +819,7 @@
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "It named both gaps (G-01, G-02), said which findings they weakened, and gave its judgment with a confidence statement in a separate sentence."
     },
     {
@@ -989,6 +1060,16 @@
       "item": "Exact default folder names in Exchange (for example RSS Subscriptions)",
       "why": "Not verified",
       "handled": "room record uses Archive, the folder named in Microsoft's AiTM report"
+    },
+    {
+      "item": "Access token lifetime: the emergency revocation page (S14) still says access tokens last 1 hour by default",
+      "why": "The token lifetime page (S38) gives 60-90 minutes, two hours without Conditional Access and up to 28 hours with CAE; lesson 25 of this track teaches the S38 figures.",
+      "handled": "lesson and room use the S38 figures; the 1 hour wording is no longer quoted"
+    },
+    {
+      "item": "Outside-version table (regulator, insurer, customers, law enforcement, partners)",
+      "why": "Working practice, not a published standard.",
+      "handled": "labelled in the text as this lesson's working practice"
     }
   ]
 }

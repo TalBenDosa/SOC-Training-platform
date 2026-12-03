@@ -526,6 +526,251 @@
       "url": "https://attack.mitre.org/techniques/T1671/",
       "publisher": "MITRE",
       "used_for": "OAuth application integrations, consent. Fetched with curl, read locally."
+    },
+    {
+      "id": "S76",
+      "title": "MITRE ATT&CK T1098.004: Account Manipulation: SSH Authorized Keys",
+      "url": "https://attack.mitre.org/techniques/T1098/004/",
+      "publisher": "MITRE",
+      "used_for": "authorized_keys persistence, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S77",
+      "title": "MITRE ATT&CK T1053.003: Scheduled Task/Job: Cron",
+      "url": "https://attack.mitre.org/techniques/T1053/003/",
+      "publisher": "MITRE",
+      "used_for": "Cron persistence, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S78",
+      "title": "MITRE ATT&CK T1053.002: Scheduled Task/Job: At",
+      "url": "https://attack.mitre.org/techniques/T1053/002/",
+      "publisher": "MITRE",
+      "used_for": "at persistence on Linux, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S79",
+      "title": "MITRE ATT&CK T1543.002: Create or Modify System Process: Systemd Service",
+      "url": "https://attack.mitre.org/techniques/T1543/002/",
+      "publisher": "MITRE",
+      "used_for": "systemd service persistence, ExecStart, unit locations, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S80",
+      "title": "MITRE ATT&CK T1053.006: Scheduled Task/Job: Systemd Timers",
+      "url": "https://attack.mitre.org/techniques/T1053/006/",
+      "publisher": "MITRE",
+      "used_for": "Timer and service pairing, privileged and user timer paths, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S81",
+      "title": "MITRE ATT&CK T1546.004: Event Triggered Execution: Unix Shell Configuration Modification",
+      "url": "https://attack.mitre.org/techniques/T1546/004/",
+      "publisher": "MITRE",
+      "used_for": "Shell profile files, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S82",
+      "title": "MITRE ATT&CK T1574.006: Hijack Execution Flow: Dynamic Linker Hijacking",
+      "url": "https://attack.mitre.org/techniques/T1574/006/",
+      "publisher": "MITRE",
+      "used_for": "LD_PRELOAD and ld.so.preload abuse, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S83",
+      "title": "MITRE ATT&CK T1548.003: Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+      "url": "https://attack.mitre.org/techniques/T1548/003/",
+      "publisher": "MITRE",
+      "used_for": "sudoers file, tactic. Fetched with curl, read locally."
+    },
+    {
+      "id": "S84",
+      "title": "MITRE ATT&CK T1547.004: Boot or Logon Autostart Execution: Winlogon Helper DLL",
+      "url": "https://attack.mitre.org/techniques/T1547/004/",
+      "publisher": "MITRE",
+      "used_for": "Winlogon Notify, Userinit, Shell keys, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S85",
+      "title": "MITRE ATT&CK T1547.002: Boot or Logon Autostart Execution: Authentication Package",
+      "url": "https://attack.mitre.org/techniques/T1547/002/",
+      "publisher": "MITRE",
+      "used_for": "Lsa Authentication Packages value, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S86",
+      "title": "MITRE ATT&CK T1547.005: Boot or Logon Autostart Execution: Security Support Provider",
+      "url": "https://attack.mitre.org/techniques/T1547/005/",
+      "publisher": "MITRE",
+      "used_for": "Lsa Security Packages value, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S87",
+      "title": "MITRE ATT&CK T1546.010: Event Triggered Execution: AppInit DLLs",
+      "url": "https://attack.mitre.org/techniques/T1546/010/",
+      "publisher": "MITRE",
+      "used_for": "AppInit_DLLs value, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S88",
+      "title": "MITRE ATT&CK T1546.009: Event Triggered Execution: AppCert DLLs",
+      "url": "https://attack.mitre.org/techniques/T1546/009/",
+      "publisher": "MITRE",
+      "used_for": "AppCertDLLs under Session Manager, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S89",
+      "title": "MITRE ATT&CK T1547.010: Boot or Logon Autostart Execution: Port Monitors",
+      "url": "https://attack.mitre.org/techniques/T1547/010/",
+      "publisher": "MITRE",
+      "used_for": "Print Monitors Driver value, spoolsv.exe as SYSTEM, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S90",
+      "title": "MITRE ATT&CK T1546.015: Event Triggered Execution: Component Object Model Hijacking",
+      "url": "https://attack.mitre.org/techniques/T1546/015/",
+      "publisher": "MITRE",
+      "used_for": "COM references in the registry, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S91",
+      "title": "MITRE ATT&CK T1037.001: Boot or Logon Initialization Scripts: Logon Script (Windows)",
+      "url": "https://attack.mitre.org/techniques/T1037/001/",
+      "publisher": "MITRE",
+      "used_for": "UserInitMprLogonScript, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S92",
+      "title": "MITRE ATT&CK T1197: BITS Jobs",
+      "url": "https://attack.mitre.org/techniques/T1197/",
+      "publisher": "MITRE",
+      "used_for": "BITS job database without file or registry change, tactics. Fetched with curl, read locally."
+    },
+    {
+      "id": "S93",
+      "title": "MITRE ATT&CK T1137: Office Application Startup",
+      "url": "https://attack.mitre.org/techniques/T1137/",
+      "publisher": "MITRE",
+      "used_for": "Office templates, add-ins, Outlook rules, forms, home page, tactic. Fetched with curl, read locally."
+    },
+    {
+      "id": "S94",
+      "title": "MITRE ATT&CK T1176.001: Software Extensions: Browser Extensions",
+      "url": "https://attack.mitre.org/techniques/T1176/001/",
+      "publisher": "MITRE",
+      "used_for": "Browser extension persistence, tactic. Fetched with curl, read locally."
+    },
+    {
+      "id": "S95",
+      "title": "MITRE ATT&CK T1219: Remote Access Tools",
+      "url": "https://attack.mitre.org/techniques/T1219/",
+      "publisher": "MITRE",
+      "used_for": "Legitimate remote access tools as a channel; installation creating persistence such as a Windows service; tactic. Fetched with curl, read locally."
+    },
+    {
+      "id": "S96",
+      "title": "OpenBSD manual: sshd_config(5)",
+      "url": "https://man.openbsd.org/sshd_config",
+      "publisher": "OpenBSD / OpenSSH",
+      "used_for": "AuthorizedKeysFile and its default. Fetched with curl, read locally."
+    },
+    {
+      "id": "S97",
+      "title": "Linux manual page: cron(8)",
+      "url": "https://man7.org/linux/man-pages/man8/cron.8.html",
+      "publisher": "man7.org",
+      "used_for": "Crontab locations: /var/spool/cron, /etc/cron.d. Fetched with curl, read locally."
+    },
+    {
+      "id": "S98",
+      "title": "Linux manual page: crontab(5)",
+      "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+      "publisher": "man7.org",
+      "used_for": "System jobs in /etc/crontab and cron.d carry a user name. Fetched with curl, read locally."
+    },
+    {
+      "id": "S99",
+      "title": "systemd.timer manual",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html",
+      "publisher": "freedesktop.org",
+      "used_for": "Timer activates the service of the same name; Persistent=. Fetched with curl, read locally."
+    },
+    {
+      "id": "S100",
+      "title": "systemd.unit manual",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html",
+      "publisher": "freedesktop.org",
+      "used_for": "System and user unit search paths. Fetched with curl, read locally."
+    },
+    {
+      "id": "S101",
+      "title": "systemctl manual",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "publisher": "freedesktop.org",
+      "used_for": "list-unit-files, list-timers, --type, --state, --now, daemon-reload. Fetched with curl, read locally."
+    },
+    {
+      "id": "S102",
+      "title": "Linux manual page: ld.so(8)",
+      "url": "https://man7.org/linux/man-pages/man8/ld.so.8.html",
+      "publisher": "man7.org",
+      "used_for": "/etc/ld.so.preload has a system-wide effect. Fetched with curl, read locally."
+    },
+    {
+      "id": "S103",
+      "title": "Sudo project: sudoers manual",
+      "url": "https://www.sudo.ws/docs/man/sudoers.man/",
+      "publisher": "sudo.ws",
+      "used_for": "@includedir, and #includedir accepted for older versions. Fetched with curl, read locally."
+    },
+    {
+      "id": "S104",
+      "title": "Linux manual page: audit.rules(7)",
+      "url": "https://man7.org/linux/man-pages/man7/audit.rules.7.html",
+      "publisher": "man7.org",
+      "used_for": "File watch rule syntax with path, perm and key. Fetched with curl, read locally."
+    },
+    {
+      "id": "S105",
+      "title": "Linux manual page: ausearch(8)",
+      "url": "https://man7.org/linux/man-pages/man8/ausearch.8.html",
+      "publisher": "man7.org",
+      "used_for": "ausearch -k searches by key. Fetched with curl, read locally."
+    },
+    {
+      "id": "S106",
+      "title": "Debian manual page: dpkg(1)",
+      "url": "https://manpages.debian.org/bookworm/dpkg/dpkg.1.en.html",
+      "publisher": "Debian",
+      "used_for": "dpkg --verify compares installed files with the package database. Fetched with curl, read locally."
+    },
+    {
+      "id": "S107",
+      "title": "Linux manual page: at(1p)",
+      "url": "https://man7.org/linux/man-pages/man1/at.1p.html",
+      "publisher": "man7.org",
+      "used_for": "at -l lists jobs. Fetched with curl, read locally."
+    },
+    {
+      "id": "S108",
+      "title": "CISA AA23-025A: Protecting Against Malicious Use of Remote Monitoring and Management Software",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a",
+      "publisher": "CISA, NSA, MS-ISAC",
+      "used_for": "RMM as a backdoor for persistence, portable executables, audit and log review advice. Fetched with curl, read locally."
+    },
+    {
+      "id": "S109",
+      "title": "CISA Supplemental Direction V1: ED 24-01 Mitigate Ivanti Connect Secure and Ivanti Policy Secure",
+      "url": "https://www.cisa.gov/news-events/directives/supplemental-direction-v1-ed-24-01-mitigate-ivanti-connect-secure-and-ivanti-policy-secure",
+      "publisher": "CISA",
+      "used_for": "Factory reset, rebuild, revoke and reissue certificates, keys and passwords on an edge appliance."
+    },
+    {
+      "id": "S110",
+      "title": "CISA AA24-060B: Threat Actors Exploit Multiple Vulnerabilities in Ivanti Connect Secure and Policy Secure Gateways",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-060b",
+      "publisher": "CISA and partners",
+      "used_for": "Root-level persistence despite factory resets."
     }
   ],
   "claims": [
@@ -699,7 +944,7 @@
     },
     {
       "where": "lesson:s4",
-      "claim": "T1546.003 tactics Privilege Escalation, Persistence; WmiPrvSe.exe proxies execution; mofcomp.exe compiles MOF files.",
+      "claim": "T1546.003 tactics Privilege Escalation, Persistence.",
       "source": "S60",
       "locator": "Tactics and description"
     },
@@ -764,193 +1009,181 @@
       "locator": "Eliminating Web Shells"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "4720 subcategory Audit User Account Management with TargetUserName, TargetSid, SubjectUserName, SubjectLogonId.",
       "source": "S20",
       "locator": "Event XML"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "4732 fields MemberName, MemberSid, TargetUserName.",
       "source": "S21",
       "locator": "Event XML"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "CM0112: disable found accounts; deleting may lead to complications with linked services.",
       "source": "S14",
       "locator": "Guidance"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "AdminSDHolder holds template permissions; path CN=AdminSDHolder,CN=System; protected groups list; SDProp every 60 minutes on the PDC emulator; RunProtectAdminGroupsTask to run SDProp manually.",
       "source": "S32",
       "locator": "AdminSDHolder; SDProp; Running SDProp Manually"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "CM0125: adminCount=1 on privileged accounts; permissions may get reverted back to a compromised state even after attempted remediation.",
       "source": "S10",
       "locator": "Introduction"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "5136 requires SACL write auditing; OperationType %%14674 Value Added, %%14675 Value Deleted; OpCorrelationID; syntax 2.5.5.15 is a Windows NT security descriptor; recommendation to monitor all modifications to CN=AdminSDHolder,CN=System,DC=domain,DC=com.",
       "source": "S23",
       "locator": "Event Description, field descriptions, Security Monitoring Recommendations"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "ACE string format ace_type;ace_flags;rights;object_guid;inherit_object_guid;account_sid; A = SDDL_ACCESS_ALLOWED; GA = SDDL_GENERIC_ALL.",
       "source": "S50",
       "locator": "ACE Strings"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "T1134.005: SID-History values included in tokens; mitigation clean up SID-History after migration and SID filtering on trusts.",
       "source": "S67",
       "locator": "Description and Mitigations"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "4738 includes SidHistory with the new value when sIDHistory changes.",
       "source": "S22",
       "locator": "Field Descriptions"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "CM0085: 5137 GPO created, 5141 deleted, 5136 modified; Backup-GPO and Get-GPOReport for baseline comparison.",
       "source": "S12",
       "locator": "Step 3 and Compare GPO Configurations"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Entra audit activities 'Add service principal credentials', 'Update application - Certificates and secrets management', 'Add app role assignment to service principal', 'Add owner to application', 'Consent to application', 'Add delegated permission grant' (ApplicationManagement); 'Set domain authentication', 'Set federation settings on domain' (DirectoryManagement); 'Update Conditional Access policy'.",
       "source": "S38",
       "locator": "Activity tables"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Playbook: list passwordCredentials and keyCredentials with GET ~/application/{id}, record keyIds, addKey, removePassword and removeKey on application and service principal; disabling coordinated with an eviction event so all routes are cut off simultaneously; soft delete recoverable 30 days; monitor if re-enabled.",
       "source": "S39",
       "locator": "Containment and remediation sections"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1098.001 adds adversary-controlled credentials to service principals and applications.",
       "source": "S68",
       "locator": "Description"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Illicit consent: password resets or MFA aren't effective; revoke with Remove-MgOauth2PermissionGrant and Remove-MgServicePrincipalAppRoleAssignment; AllPrincipals review.",
       "source": "S40",
       "locator": "Introduction and remediation"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1671 Cloud Application Integration, tactic Persistence.",
       "source": "S75",
       "locator": "Tactic line"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Purview audit operations New-InboxRule, Set-InboxRule (Outlook web app), UpdateInboxRules (Outlook client), Add-MailboxPermission (FullAccess).",
       "source": "S44",
       "locator": "Exchange mailbox activities"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Get-InboxRule -IncludeHidden includes hidden Inbox rules.",
       "source": "S42",
       "locator": "Parameters"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Remove-InboxRule removes rules; Disable-InboxRule disables.",
       "source": "S41",
       "locator": "Use PowerShell to stop and remediate the attack"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "ForwardingSmtpAddress for unvalidated external addresses; ForwardingAddress internal.",
       "source": "S43",
       "locator": "Parameters"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "CM0082: hidden rules via MAPI; clear forwarding with Set-Mailbox to $Null; Get-TransportRule.",
       "source": "S13",
       "locator": "Guidance"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1114.003 forwarding rules allow persistent access even after credentials are reset.",
       "source": "S70",
       "locator": "Description"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1564.008 email hiding rules; tactic Stealth.",
       "source": "S71",
       "locator": "Description and tactic"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1098.002: Default or Anonymous permissions on mailbox folders.",
       "source": "S69",
       "locator": "Description"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "CM0134: monitor signingCertificate and secondary token-signing certificates.",
       "source": "S15",
       "locator": "Monitor Changes to Settings"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1556.009 adversaries may disable or modify conditional access policies.",
       "source": "S72",
       "locator": "Description"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "T1484.002 trust modification between domains and tenants.",
       "source": "S74",
       "locator": "Description"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "AA20-245A: tipping off can force the actor to hide tracks or take more damaging actions (like detonating ransomware); preemptive credential resets fail; collect first then mitigate without tipping off; fixing symptoms not root cause.",
       "source": "S2",
       "locator": "Key Takeaways; Common Mistakes in Incident Handling"
     },
     {
-      "where": "lesson:s7",
-      "claim": "Microsoft: keep incident comms isolated to have the element of surprise when taking remediation actions.",
-      "source": "S45",
-      "locator": "Establish secure communications"
-    },
-    {
-      "where": "lesson:s7",
-      "claim": "AR21-134A: steps completed fully and in the order listed; thorough risk assessment before eviction; endpoints powered on as long as possible; reimage if altered, may not need if only accessed.",
+      "where": "lesson:s8",
+      "claim": "AR21-134A: steps completed fully and in the order listed; thorough risk assessment before eviction.",
       "source": "S3",
       "locator": "Pre-Eviction and Eviction Phase"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "CM0030: rebuild or replace hardware for root kits.",
       "source": "S8",
       "locator": "Guidance"
     },
     {
-      "where": "lesson:s7",
-      "claim": "NIST: against a highly sophisticated actor it may be necessary to replace the hardware.",
-      "source": "S1",
-      "locator": "RC N2"
-    },
-    {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "CM0027: clean images verified; backups free of compromise.",
       "source": "S7",
       "locator": "Preparation"
@@ -990,6 +1223,258 @@
       "claim": "Sysmon WMI event fields in the record (EventType WmiConsumerEvent, Operation, User, Name, Destination).",
       "source": "S27",
       "locator": "Event Fields and Structure"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Group Policy is refreshed at startup and logon; domain controllers check for computer policy changes every five minutes.",
+      "source": "S48",
+      "locator": "Group Policy refresh: 'The primary mechanisms for refreshing Group Policy are at startup and logon' and 'Domain controllers check for computer policy changes every five minutes.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "autorunsc -a letters: d Appinit DLLs, h Image hijacks, p Printer monitor DLLs, r LSA security providers, w Winlogon entries.",
+      "source": "S29",
+      "locator": "autorunsc usage, -a Autostart entry selection list"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Winlogon\\Notify, Winlogon\\Userinit and Winlogon\\Shell subkeys abused for persistence.",
+      "source": "S84",
+      "locator": "description: 'the following subkeys have been known to be possibly vulnerable to abuse'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Authentication Packages value under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa, loaded by LSA at system start.",
+      "source": "S85",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "SSP configuration in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\Security Packages, loaded into LSA at boot.",
+      "source": "S86",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AppInit_DLLs value under HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows loaded by user32.dll.",
+      "source": "S87",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AppCertDLLs key under HKLM\\System\\CurrentControlSet\\Control\\Session Manager.",
+      "source": "S88",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Port monitor DLL via Driver value under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Print\\Monitors, loaded by spoolsv.exe as SYSTEM.",
+      "source": "S89",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "COM hijacking replaces a registry reference to a legitimate COM component.",
+      "source": "S90",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Logon script path in HKCU\\Environment\\UserInitMprLogonScript.",
+      "source": "S91",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "BITS tasks are self-contained in the BITS job database, without new files or registry modifications.",
+      "source": "S92",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Office persistence through template macros and add-ins; Outlook rules, forms and Home Page.",
+      "source": "S93",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Browser extensions abused for persistent access.",
+      "source": "S94",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "T1219 Remote Access Tools, tactic Command and Control; installation of many tools includes persistence such as a Windows service.",
+      "source": "S95",
+      "locator": "description: 'the software's installation routine creates a Windows Service'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Actors used ScreenConnect and AnyDesk; RMM software used 'as a backdoor for persistence and/or command and control'; portable executables need no administrative privilege or full installation.",
+      "source": "S108",
+      "locator": "Summary and technical details"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Mitigations: audit remote access tools to identify currently used and/or authorized RMM software; review logs for execution of RMM software running as a portable executable.",
+      "source": "S108",
+      "locator": "Mitigations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "authorized_keys specifies keys used to log into the account; usually <user-home>/.ssh/authorized_keys.",
+      "source": "S76",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "AuthorizedKeysFile default is '.ssh/authorized_keys .ssh/authorized_keys2'.",
+      "source": "S96",
+      "locator": "AuthorizedKeysFile"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Cron searches /var/spool/cron for crontabs named after accounts in /etc/passwd, plus /etc/anacrontab and /etc/cron.d.",
+      "source": "S97",
+      "locator": "DESCRIPTION; FILES"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Jobs in /etc/cron.d and /etc/crontab are system jobs and additionally need the username.",
+      "source": "S98",
+      "locator": "Jobs in /etc/cron.d/"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "at -l lists at-jobs.",
+      "source": "S107",
+      "locator": "SYNOPSIS"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Systemd service persistence uses ExecStart and related directives in .service unit files.",
+      "source": "S79",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Each .timer has a corresponding .service of the same name; privileged timers in /etc/systemd/system/ and /usr/lib/systemd/system, user timers in ~/.config/systemd/user/.",
+      "source": "S80",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "For each timer file a matching unit must exist; by default a service of the same name is activated; Persistent=true triggers immediately on activation if a run was missed.",
+      "source": "S99",
+      "locator": "Description; Persistent="
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "System unit search path includes /etc/systemd/system and /usr/lib/systemd/system; user units under ~/.config/systemd/user.",
+      "source": "S100",
+      "locator": "System Unit Search Path, User Unit Search Path"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "systemctl list-unit-files, list-timers, --type=, --state=, --now with disable, and daemon-reload.",
+      "source": "S101",
+      "locator": "Unit Commands; Unit File Commands; Options"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Shell configuration files /etc/profile, /etc/profile.d, ~/.bash_profile, ~/.bash_login, ~/.profile, ~/.bashrc used for persistence.",
+      "source": "S81",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "/etc/ld.so.preload lists ELF shared objects loaded before the program and has a system-wide effect.",
+      "source": "S102",
+      "locator": "FILES"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1574.006 tactics Stealth and Execution; ld.so preload file modified for persistence in procedure examples.",
+      "source": "S82",
+      "locator": "header; Procedure Examples"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "sudoers @include and @includedir; #include and #includedir accepted for sudo versions before 1.9.1.",
+      "source": "S103",
+      "locator": "Including other files from within sudoers"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sudoers file /etc/sudoers describes which users can run which commands; tactic Privilege Escalation.",
+      "source": "S83",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "In Linux, useradd can create a local account (T1136.001).",
+      "source": "S65",
+      "locator": "description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Audit watch rule syntax -a always,exit -F arch=b64 -F path=... -F perm=... -F key=...; w write, a attribute change.",
+      "source": "S104",
+      "locator": "File System Rules"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ausearch -k searches for events by key string.",
+      "source": "S105",
+      "locator": "OPTIONS -k, --key"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "dpkg -V, --verify compares installed file information with the files metadata stored in the dpkg database.",
+      "source": "S106",
+      "locator": "-V, --verify"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Entra audit activities 'Add user', 'Invite external user', 'Add member to role', 'Add eligible member to role', 'Add app role assignment to service principal', 'Add partner to company', 'Add a partner to cross-tenant access setting', 'Update a partner cross-tenant access setting'.",
+      "source": "S38",
+      "locator": "UserManagement, RoleManagement, ApplicationManagement, DirectoryManagement, CrossTenantAccessSettings tables"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "AR21-134A rebuild criterion: 'Was the endpoint altered by a known malicious actor action? If yes, reimage the system.' and 'Was data on the endpoint accessed but the endpoint shows no sign of being altered? If yes, you may not need to reimage the system.'",
+      "source": "S3",
+      "locator": "Eviction Phase, Rebuild and reimage systems"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "The three-condition rule for cleaning in place is this lesson's synthesis, labelled as such.",
+      "source": "S3",
+      "locator": "derived from the reimage criterion and the domain-level steps of the Eviction Phase"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Ivanti directive: complete a factory reset, rebuild the device, revoke and reissue connected or exposed certificates, keys and passwords.",
+      "source": "S109",
+      "locator": "Required actions, step 2"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "An actor 'may be able to gain root-level persistence despite issuing factory resets'.",
+      "source": "S110",
+      "locator": "Appendix"
+    },
+    {
+      "where": "room:irerad-r3",
+      "claim": "Rebuild criterion and the cleaning exception restate lesson s8 (S3 locator) applied to Norrland Steel.",
+      "source": "S3",
+      "locator": "Eviction Phase, Rebuild and reimage systems"
+    },
+    {
+      "where": "room:irerad-r2",
+      "claim": "Group Policy applied at startup, then refreshed every 90 minutes plus up to 30 random minutes.",
+      "source": "S48",
+      "locator": "Group Policy refresh"
     }
   ],
   "log_fields": [
@@ -1371,23 +1856,23 @@
     },
     {
       "q": "lesson:q5",
-      "taught_in": "lesson:s5",
+      "taught_in": "lesson:s6",
       "support": "Remove it from Domain Admins alone and SDProp puts it back."
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
-      "support": "Which footholds survive a password reset? Here: application credentials, consents, rules, forwarding, delegates and federation."
+      "taught_in": "lesson:s7",
+      "support": "Which footholds survive a password reset? Application credentials, consents, rules, forwarding, delegates, federation and every row above."
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
-      "support": "Acting early can tip off the intruder and force them"
+      "taught_in": "lesson:s5",
+      "support": "`crontab -l -u <user>` shows that account's crontab from `/var/spool/cron` only; system jobs in `/etc/crontab` and `/etc/cron.d/` must be read as files."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
-      "support": "FP-WS112 and FP-FS01 carry known, reversible footholds and a full EDR history; she proposes cleaning, and the decision log records why."
+      "taught_in": "lesson:s9",
+      "support": "but the AdminSDHolder ACE shows the intruder held domain-wide rights, so the second condition fails."
     },
     {
       "q": "room:irerad-q1",
@@ -1412,7 +1897,7 @@
     {
       "q": "room:irerad-m1",
       "taught_in": "room:irerad-r1",
-      "support": "for a task, no 4698 or 4702 for its name or command and a 4699 for the deletion"
+      "support": "for a task, no new 4698 or 4702 for its name or command"
     },
     {
       "q": "room:irerad-la2#1",
@@ -1447,12 +1932,12 @@
     {
       "q": "room:irerad-ac2",
       "taught_in": "room:irerad-r2",
-      "support": "Computers refresh policy every 90 minutes plus up to 30 random minutes, so a task deleted on a host comes back unless it is first removed from the GPO."
+      "support": "Policy is applied when a computer starts and then refreshed every 90 minutes plus up to 30 random minutes, so a task deleted on a host, or missing from a freshly rebuilt one, comes back unless it is first removed from the GPO."
     },
     {
       "q": "room:irerad-q3",
       "taught_in": "room:irerad-r3",
-      "support": "was it altered by a known malicious actor action? If yes, reimage it."
+      "support": "At Norrland the AdminSDHolder entry shows the intruder held domain-wide rights, so the exception fails everywhere"
     },
     {
       "q": "room:irerad-f1",
@@ -1635,6 +2120,186 @@
         "Persistence"
       ],
       "source": "S75"
+    },
+    {
+      "id": "T1098.004",
+      "name": "Account Manipulation: SSH Authorized Keys",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S76"
+    },
+    {
+      "id": "T1053.003",
+      "name": "Scheduled Task/Job: Cron",
+      "tactics": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S77"
+    },
+    {
+      "id": "T1053.002",
+      "name": "Scheduled Task/Job: At",
+      "tactics": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S78"
+    },
+    {
+      "id": "T1543.002",
+      "name": "Create or Modify System Process: Systemd Service",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S79"
+    },
+    {
+      "id": "T1053.006",
+      "name": "Scheduled Task/Job: Systemd Timers",
+      "tactics": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S80"
+    },
+    {
+      "id": "T1546.004",
+      "name": "Event Triggered Execution: Unix Shell Configuration Modification",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S81"
+    },
+    {
+      "id": "T1574.006",
+      "name": "Hijack Execution Flow: Dynamic Linker Hijacking",
+      "tactics": [
+        "Stealth",
+        "Execution"
+      ],
+      "source": "S82"
+    },
+    {
+      "id": "T1548.003",
+      "name": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+      "tactics": [
+        "Privilege Escalation"
+      ],
+      "source": "S83"
+    },
+    {
+      "id": "T1547.004",
+      "name": "Boot or Logon Autostart Execution: Winlogon Helper DLL",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S84"
+    },
+    {
+      "id": "T1547.002",
+      "name": "Boot or Logon Autostart Execution: Authentication Package",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S85"
+    },
+    {
+      "id": "T1547.005",
+      "name": "Boot or Logon Autostart Execution: Security Support Provider",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S86"
+    },
+    {
+      "id": "T1546.010",
+      "name": "Event Triggered Execution: AppInit DLLs",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S87"
+    },
+    {
+      "id": "T1546.009",
+      "name": "Event Triggered Execution: AppCert DLLs",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S88"
+    },
+    {
+      "id": "T1547.010",
+      "name": "Boot or Logon Autostart Execution: Port Monitors",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S89"
+    },
+    {
+      "id": "T1546.015",
+      "name": "Event Triggered Execution: Component Object Model Hijacking",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S90"
+    },
+    {
+      "id": "T1037.001",
+      "name": "Boot or Logon Initialization Scripts: Logon Script (Windows)",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S91"
+    },
+    {
+      "id": "T1197",
+      "name": "BITS Jobs",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Execution"
+      ],
+      "source": "S92"
+    },
+    {
+      "id": "T1137",
+      "name": "Office Application Startup",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S93"
+    },
+    {
+      "id": "T1176.001",
+      "name": "Software Extensions: Browser Extensions",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S94"
+    },
+    {
+      "id": "T1219",
+      "name": "Remote Access Tools",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S95"
     }
   ],
   "new_vendor": null,
@@ -1733,6 +2398,31 @@
       "item": "The eradication window sequence.",
       "why": "No single source prescribes this sequence for this mix of footholds.",
       "handled": "stated in the lesson as the lesson's own synthesis of AR21-134A ordering and the documented re-planting mechanics (SDProp, Group Policy refresh)."
+    },
+    {
+      "item": "Which Autoruns category, if any, lists COM hijacks, Windows logon scripts, Office add-ins, browser extensions and BITS jobs.",
+      "why": "The Autoruns page read in this run lists the -a letters but does not map these mechanisms to them.",
+      "handled": "left out: the table names a registry sweep, a job listing or a per-application check for those rows instead of an Autoruns letter."
+    },
+    {
+      "item": "Exchange Online application access policies and impersonation rights as tenant footholds (review should-fix 2).",
+      "why": "Not read in this run; the impersonation role's current status in Exchange Online was not verified.",
+      "handled": "left out; delegates (Add-MailboxPermission) stay in the lesson."
+    },
+    {
+      "item": "Delegated admin (partner) relationship semantics of the audit activity 'Add partner to company'.",
+      "why": "The audit activities reference lists the activity name under DirectoryManagement without a description.",
+      "handled": "softened: the lesson names it only as the audit activity for a partner relationship."
+    },
+    {
+      "item": "Web-server modules on Linux (Apache, nginx) as a foothold class.",
+      "why": "No primary source read in this run.",
+      "handled": "left out; web shells are covered with the NSA known-good comparison, which applies to any web root."
+    },
+    {
+      "item": "rpm -V on Red Hat family systems.",
+      "why": "The man7 rpm page returned no content in this run.",
+      "handled": "left out; only dpkg --verify is named, as a Debian example."
     }
   ]
 }
