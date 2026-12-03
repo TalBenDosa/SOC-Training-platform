@@ -34,6 +34,7 @@ const PRINT_CSS = `
   #detailed-report .no-print { display: none !important; }
   #detailed-report .avoid-break { break-inside: avoid-page; }
   #detailed-report h2 { break-after: avoid-page; }
+  #detailed-report section:has(#dr-conclusions), #detailed-report section:has(#dr-players) { break-before: page; }
   #detailed-report details > *:not(summary) { display: block !important; }
 }`;
 
