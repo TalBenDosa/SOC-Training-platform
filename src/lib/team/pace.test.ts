@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planPaceChange, applyPaceToTimeline, isPaceNoise, rngFrom, sanitizePace, paceOf, gapForPace, logsPerMinOf, type PaceRow } from "./pace";
+import { planPaceChange, isPaceNoise, rngFrom, sanitizePace, paceOf, gapForPace, logsPerMinOf, type PaceRow } from "./pace";
 
 const noise = (i: number, due: number): PaceRow => ({ id: `n${i}`, channel: "feed", due_offset_ms: due, status: "pending", body: { id: `b${i}`, description: `routine ${i}` }, expected_action: { origin: "noise", expected_verdict: "benign" } });
 const attack = (i: number, due: number): PaceRow => ({ id: `a${i}`, channel: "feed", due_offset_ms: due, status: "pending", body: { id: `x${i}` }, expected_action: { origin: "story", expected_verdict: "tp", incident_id: "story:s1" } });
@@ -85,21 +85,6 @@ describe("log pace dial", () => {
 
   it("the same level is a no-op", () => {
     expect(planPaceChange(shift(), 0, 3, 3)).toEqual({ skip: [], restore: [], insert: [] });
-  });
-
-  it("applies at /start: level 3 unchanged, 1 thinner, 5 denser, attacks always kept", () => {
-    const tl = shift().map(r => ({ due_offset_ms: r.due_offset_ms, channel: r.channel as "feed" | "inject", body: r.body, answer: r.expected_action ?? undefined }));
-    expect(applyPaceToTimeline(tl, 3, rngFrom("f"))).toBe(tl);
-    const calm = applyPaceToTimeline(tl, 1, rngFrom("f"));
-    const busy = applyPaceToTimeline(tl, 5, rngFrom("f"));
-    const n = (t: typeof tl) => t.filter(r => isPaceNoise({ channel: r.channel, body: r.body, expected_action: r.answer ?? null })).length;
-    const atk = (t: typeof tl) => t.filter(r => r.answer?.expected_verdict === "tp").length;
-    expect(n(calm)).toBe(50);
-    expect(n(busy)).toBe(200);
-    expect(atk(calm)).toBe(6);
-    expect(atk(busy)).toBe(6);
-    expect(calm.some(r => r.channel === "inject")).toBe(true);
-    for (let i = 1; i < busy.length; i++) expect(busy[i].due_offset_ms).toBeGreaterThanOrEqual(busy[i - 1].due_offset_ms);
   });
 
   it("sanitizes levels and scales the refill gap", () => {

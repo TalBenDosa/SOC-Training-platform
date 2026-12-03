@@ -1,6 +1,6 @@
 /**
  * Log pace dial for a team exercise (Tal, 2026-12-03): the exercise admin sets how busy the feed is
- * on five levels, before the shift and live during it. Level 3 is the pace the room is sized to today
+ * on five levels, live during the shift (every shift starts at level 3, the planned pace). Level 3 is the pace the room is sized to today
  * (load.ts + fitTimeline.ts), so it changes nothing.
  *
  * The dial moves ONLY the routine noise (ordinary benign telemetry). Attack rows, MSEL injects, ITSM
@@ -119,20 +119,6 @@ export function planPaceChange(rows: PaceRow[], elapsedMs: number, from: PaceLev
     });
   }
   return plan;
-}
-
-/**
- * The same dial applied to a freshly built timeline at /start (the admin picked the level in the
- * Session Builder). Level 3 returns the timeline unchanged.
- */
-export function applyPaceToTimeline<T extends { due_offset_ms: number; channel: string; body: Record<string, unknown>; answer?: Record<string, unknown> }>(timeline: T[], level: PaceLevel, rng: () => number): T[] {
-  if (level === DEFAULT_PACE) return timeline;
-  const asRow = (t: T, i: number): PaceRow => ({ id: String(i), channel: t.channel, due_offset_ms: t.due_offset_ms, status: "pending", body: t.body, expected_action: t.answer ?? null });
-  const plan = planPaceChange(timeline.map(asRow), -10_000, DEFAULT_PACE, level, rng, 0);
-  const drop = new Set(plan.skip.map(Number));
-  const kept = timeline.filter((_, i) => !drop.has(i));
-  const added = plan.insert.map(x => ({ ...timeline[0], due_offset_ms: x.due_offset_ms, channel: x.channel, body: x.body, answer: x.expected_action ?? undefined }) as T);
-  return [...kept, ...added].sort((a, b) => a.due_offset_ms - b.due_offset_ms);
 }
 
 /** The refill gap (replenish_feed) for a level, from the room's sized gap. */

@@ -19,9 +19,7 @@ import { StackPicker, stackDelta } from "@/components/training/StackPicker";
 import { EnvironmentPicker } from "@/components/training/EnvironmentPicker";
 import { DEFAULT_ENV, type Platform, type TeamEnv } from "@/lib/team/environment";
 import { teamLoad, SHIFT_CHOICES } from "@/lib/team/load";
-import { DEFAULT_PACE, type PaceLevel } from "@/lib/team/pace";
 import { DEFAULT_SLA, DETECT_CHOICES, RESPOND_CHOICES, type SlaTargets } from "@/lib/team/sla";
-import { PaceSteps } from "./[id]/_components/PaceDial";
 import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
 import { CONSOLE_CHOICES, envForConsole, stackForConsole, type InvestigationConsole } from "@/lib/team/investigationConsole";
@@ -117,8 +115,7 @@ export default function TeamIndexPage() {
   const [bonusAttack, setBonusAttack] = useState(true);
   // How long the live shift runs; the timeline is built to fit it (attacks all start in the first half).
   const [shiftMin, setShiftMin] = useState<number>(30);
-  // The log pace dial (3 = the pace sized to the team) and the response targets the report measures.
-  const [pace, setPace] = useState<PaceLevel>(DEFAULT_PACE);
+  // The response targets the report measures (the log pace is set live, once the shift runs).
   const [sla, setSla] = useState<SlaTargets>(DEFAULT_SLA);
   // QA L3: a chosen storyline that stops fitting (environment / difficulty / products changed)
   // falls back to Random — and the builder SAYS so instead of clearing it silently.
@@ -258,7 +255,7 @@ export default function TeamIndexPage() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tenant_name: tenant.name, difficulty, invites, env: chosenEnv, stack: stackDelta(company, chosenStack), console: investigationConsole, isolation,
         // Slots 2–3 untouched → the count stays automatic (sized by whoever is in the lobby at start).
-        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin, pace, sla }),
+        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin, sla }),
     }).catch(() => null);
     setCreating(false);
     if (!res) { setError("Couldn't reach the server — check your connection and try again."); return; }
@@ -327,12 +324,7 @@ export default function TeamIndexPage() {
                 </p>
               </div>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[3fr_2fr]">
-              <div className="text-sm">
-                <span className="mb-1 block text-xs uppercase tracking-wider text-slate-400">Log pace</span>
-                <PaceSteps value={pace} onChange={setPace} idPrefix="team-pace" />
-                <span className="mt-1 block text-[11px] text-slate-500">3 is sized to your team. Moves only the background logs; you can change it live during the shift.</span>
-              </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_3fr]">
               <fieldset className="text-sm">
                 <legend className="mb-1 block text-xs uppercase tracking-wider text-slate-400">Response SLA</legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -353,6 +345,10 @@ export default function TeamIndexPage() {
                 </div>
                 <span className="mt-1 block text-[11px] text-slate-500">Counted from each attack&apos;s first log. The report shows MTTD and MTTR against these.</span>
               </fieldset>
+              <div className="self-end rounded-lg border border-border bg-bg px-3 py-2 text-[11px] text-slate-400">
+                <span className="mb-0.5 block text-xs uppercase tracking-wider text-slate-400">Log pace</span>
+                The shift starts at the pace planned for your team. You can make it calmer or busier live, from the admin panel, once it runs.
+              </div>
             </div>
             <div className="mt-3">
               <EnvironmentPicker value={chosenEnv} onChange={setEnv} storyCount={storylines ? fitting.length : null} defaultOpen idPrefix="team-env" />

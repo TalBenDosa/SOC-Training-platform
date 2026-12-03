@@ -9,7 +9,7 @@ import { paceOf, sanitizePace, planPaceChange, gapForPace, logsPerMinOf, type Pa
  * The log pace dial of a team exercise (Tal, 2026-12-03). Exercise admin only (org admin of the
  * session's org, or the platform owner), like the attack schedule.
  * GET: the current level and the logs per minute it means.
- * POST { level: 1..5 }: in the lobby it is saved for /start; while the shift runs (or is paused) the
+ * POST { level: 1..5 }: every shift starts at the planned pace (3); while it runs (or is paused) the
  * routine noise still to come is re-planned at once (pace.ts). Attacks and injects never move.
  */
 type Cfg = Record<string, unknown> & { pace?: unknown; pace_base?: { gap?: unknown; jitter?: unknown }; pace_log?: unknown };
@@ -58,11 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const from = paceOf(cfg);
   const base = baseOf(sess);
 
-  if (sess.status === "lobby") {
-    const { error } = await admin.from("team_sessions").update({ config: { ...cfg, pace: to } }).eq("id", id).eq("status", "lobby");
-    if (error) return NextResponse.json({ error: "Couldn't save the pace." }, { status: 500 });
-    return NextResponse.json({ ok: true, ...view(to, base, sess.status) });
-  }
+  // Every shift starts at the planned pace; the dial works only while it runs (or is paused).
   if (!["running", "paused"].includes(sess.status)) return NextResponse.json({ error: "The exercise isn't running." }, { status: 409 });
   if (from === to) return NextResponse.json({ ok: true, ...view(to, base, sess.status) });
 
