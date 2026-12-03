@@ -860,6 +860,19 @@ const HIDDENLINE: CampusConfig = {
   ],
 };
 
+const REBOOKED: HallConfig = {
+  title: "Rebooked Hall",
+  sub: "Read the run, find the detour",
+  core: "knot",
+  books: ["Spans", "CloudTrail", "Agent rules"],
+  cards: [
+    { icon: "layers", name: ["The", "Run"], color: "#93c5fd", art: "tree" },
+    { icon: "eye", name: ["Platform", "Record"], color: "#fde68a", art: "axes" },
+    { icon: "pulse", name: ["New", "Tool"], color: "#93c5fd", art: "pulse" },
+    { icon: "siren", name: ["Night", "Runs"], color: "#f43f5e", art: "ghost" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1553,6 +1566,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityRebooked(props: WorldProps) { return <HallWorld cfg={REBOOKED} props={props} />; }
 export function FacilityHiddenLine(props: WorldProps) { return <CampusWorld cfg={HIDDENLINE} props={props} />; }
 export function FacilityOpenTab(props: WorldProps) { return <HallWorld cfg={OPENTAB} props={props} />; }
 export function FacilityLateHours(props: WorldProps) { return <CampusWorld cfg={LATEHOURS} props={props} />; }
