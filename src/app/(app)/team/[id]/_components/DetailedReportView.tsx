@@ -215,9 +215,9 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
         <p className="mt-1 text-xs text-slate-400">{when ? `Started ${when} · ` : ""}Shift length {fmtClock(r.ranS)} (pauses not counted). Times below count from the start of the shift.</p>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {tiles.map(t => (
-            <div key={t.label} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
+            <div key={t.label} className="flex flex-col rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
               <p className="text-[11px] text-slate-400">{t.label}</p>
-              <p className={`font-mono text-lg font-bold ${t.tone}`}>{t.value}</p>
+              <p className={`mt-auto pt-1 font-mono text-lg font-bold ${t.tone}`}>{t.value}</p>
             </div>
           ))}
         </div>
