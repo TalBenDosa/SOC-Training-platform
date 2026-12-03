@@ -16,10 +16,11 @@ import type { RoomExperience } from "./types";
 //   hardship file on Revenues-Benefits. No lab uses Tomasz Wrobel, Adult Social Care or Planning, and no
 //   lab asks about prompt text or the conversation field (both appear in passing as data and notes).
 // - m1, ac3: the deduce sorts five other night and day records (Elections, Licensing, Emergency Duty,
-//   Revenues, Waste), where single odd checks are explained by rota facts.
-// - ac1, ac2, ac4: the queue drills three alerts that are not the graded shapes: a bulk direct download
-//   by script (escalate), a blank department attribute (rule misfire) and an approved internal audit
-//   (authorised). The read-blocked signal of ac4 has its own reader on a Highways pilot policy in early
+//   Revenues, Waste), where single odd checks are explained by rota facts; the culprit has three odd
+//   checks in daytime.
+// - ac1, ac2, ac4: the queue drills four alerts that are not the graded shapes: a bulk direct download
+//   by script (escalate), a blank department attribute (rule misfire), an approved internal audit and a
+//   Legal officer in the Elections-Office owner group reading one file (both authorised). The read-blocked signal of ac4 has its own reader on a Highways pilot policy in early
 //   October, with its own policy name, plus an item with no label ID on a labelled site.
 // - f1: the trace starts from a named file and looks for its direct open, with a same-name decoy and an
 //   earlier office open (Cerys Fanshawe, Communications, 16 October). f1 starts from the address and
@@ -112,7 +113,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         primer: {
           title: "From an answer to its files",
           points: [
-            "The assistant has no rights of its own. The record names the account it worked for; what that account can open is what matters.",
+            "Start from the record's `UserId`: the files on the list are judged against that account.",
             "Each chat writes a **CopilotInteraction** record to the unified audit log. Its **AccessedResources** list names every file the assistant read for that answer, with the file's **SiteUrl** and **SensitivityLabelId**.",
             "The label is stored as an ID. Translate it with the council's label list before you judge the file.",
             "A file that looks out of place raises one question: how does this person reach that site? Look at the site's groups, including the built-in group that holds every internal account.",
@@ -214,7 +215,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             id: "site-standards",
             title: "Members-Standards",
             actions: [{ id: "basic", label: "General" }, { id: "membership", label: "Membership" }, { id: "review", label: "Request review" }],
-            facts: [["URL", `${SP}/Members-Standards`], ["Owner group", "Members-Standards Owners"], ["Site label", "Official-Sensitive"], ["Last opened by f.grieve", "Never"]],
+            facts: [["URL", `${SP}/Members-Standards`], ["Owner group", "Members-Standards Owners"], ["Site label", "Official-Sensitive"]],
             panes: {
               membership: [
                 ["Owners", "Members-Standards Owners: the Monitoring Officer and 3 deputies"],
@@ -238,17 +239,17 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           { id: "labels", ask: "The complaint file carries a label ID. Find out which label that is.", hint: "The council's label list lives under Information protection.", target: "menu:labels", why: "3e8b1c40… is Official-Sensitive, the top tier. The label tells you how sensitive the file is, not who can open it." },
           { id: "sites", ask: "Now find the site the complaint file came from.", hint: "The SharePoint section lists the sites.", target: "menu:sites", why: "Active sites shows each site with the group that owns it." },
           { id: "site", ask: "Open the site the complaint file lives on.", hint: "Match the site name from the resource list.", target: "row:s-standards", why: "Members-Standards belongs to the Standards team. Ffion has never opened it." },
-          { id: "membership", ask: "Find out how Ffion can read this site at all.", hint: "Look at who is in each group on the site.", target: "action:membership", why: "She is in neither named group. Visitors is Everyone except external users, the built-in group that holds every internal account. She never had to visit the site: the assistant searched with her rights, and her rights include it." },
+          { id: "membership", ask: "Find out how Ffion can read this site at all.", hint: "Look at who is in each group on the site.", target: "action:membership", why: "She is in neither named group. Visitors is Everyone except external users, the built-in group that holds every internal account." },
           { id: "review", ask: "Hand the finding to the people who decide access.", hint: "The site record has a tab for it.", target: "action:review", why: "Whether library staff should read the site is the owner's question, not yours. The request names the file, the site and the group that let her in." },
         ],
         traps: {
           "row:a1": "That is SharePoint's own FileAccessed record: Ffion opened the winter hours file herself. The assistant's reads are in its own CopilotInteraction records.",
-          "row:a3": "09:31 is an earlier chat, about room bookings. Its ThreadId differs from the chat in the screenshot.",
+          "row:a3": "09:31 is an earlier, separate chat, well before the screenshot.",
           "row:s-libraries": "Libraries-Services is Ffion's own team's site, where the two ordinary files came from. The odd file lives elsewhere.",
           "action:review": "Not yet. A review request has to name the file, the site and the group that gave her access. Finish the trace first.",
         },
         lesson: "An assistant answer is only as private as the files behind it. The record lists those files; the label list says how sensitive each one is; the site's groups say how the asker reached it. Then the owner decides whether that route should exist.",
-        fieldNote: "In the Purview audit search these are CopilotInteraction records (RecordType 261). In Microsoft Sentinel the same records arrive through the Microsoft 365 connector. Site groups live in the SharePoint admin center, under the site's Membership.",
+        fieldNote: "In the Purview audit search these are CopilotInteraction records (RecordType 261). In Microsoft Sentinel the same records arrive through the Microsoft Copilot connector, in the CopilotActivity table. Site groups live in the SharePoint admin center, under the site's Membership.",
       },
       {
         kind: "reader",
@@ -299,22 +300,20 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         ],
         notes: {
           0: "CreationTime: when the chat turn happened, in UTC. It says nothing about who.",
-          1: "Id: the identifier of this one audit record. Every record has its own.",
           2: "Operation: CopilotInteraction, the assistant's record type.",
           7: "ClientRegion: the region the user was in. GB matches Mirefield.",
-          10: "ThreadId: identifies the conversation. Every record of the same chat carries this same value.",
-          11: "Messages: one identifier per message and a flag for which one was the prompt. Identifiers only: the words are not kept here. Reading them needs an authorised eDiscovery search.",
+          11: "Messages: message identifiers.",
           13: "An Elections-Office file with the Official label: Declan's own team, ordinary work.",
           14: "Another Elections-Office file, Official label. Ordinary work.",
         },
         objectives: [
           { id: "o1", type: "line", answer: [5], task: "Whose permissions did the assistant read these files with? Tap the line.", hint: "Look for the account, near the top.", why: "UserId. The assistant has no rights of its own: every read in this record ran under Declan's account." },
-          { id: "o2", type: "value", answer: ["Outlook"], task: "Type the application that hosted this chat.", hint: "A field inside CopilotEventData.", why: "AppHost names the application. Every user of that application shares the value, so it narrows nothing to one chat." },
+          { id: "o2", type: "value", answer: ["Outlook"], task: "Type the application that hosted this chat.", hint: "A field inside CopilotEventData.", why: "AppHost names the application that hosted the chat." },
           { id: "o3", type: "count", answer: 3, match: "listItemUniqueId", task: "How many files did the assistant read for this answer?", hint: "Count the entries in the resource list.", why: "Three entries, three files. Each carries its own listItemUniqueId." },
           { id: "o4", type: "line", answer: [15], task: "Declan works in Elections. Tap the entry that needs a closer look.", hint: "Compare each entry's site with his team, and its label ID with the primer's list.", why: "Revenues-Benefits is not his team's site, and the label ID is Official-Sensitive. The next question is how an elections officer reaches that site." },
         ],
         lesson: "The record shows which shelves the assistant went to, for whom, from where and in which application. It does not show the words. Judge each entry by two facts together: whose site it is, and what its label ID says.",
-        fieldNote: "In Microsoft Sentinel's OfficeActivity table these records show Operation CopilotInteraction; the resource list sits in the record's CopilotEventData. Export to CSV flattens it into AuditData, so keep the JSON when you investigate.",
+        fieldNote: "In Microsoft Sentinel these records arrive through the Microsoft Copilot connector in the CopilotActivity table; the resource list sits in the record's CopilotEventData. Export to CSV flattens it into AuditData, so keep the JSON when you investigate.",
       },
     ],
 
@@ -326,14 +325,14 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         teaches: "Reading the two extra properties an AccessedResources entry can carry, Status and PolicyDetails, and telling a file the assistant used from one a policy kept out of its hands. It also shows an item on a labelled site with no label of its own. It practises the label section of the second reading.",
         hints: [
           "Two of the entries look alike. Read to the end of each line: one carries two properties the others do not.",
-          "The Highways-Complaints site is labelled, but labels on a site do not flow down to the files inside it. Look for an entry with no SensitivityLabelId at all.",
+          "The Highways-Complaints site carries a label. Check whether the entry from that site carries one of its own.",
         ],
         primer: {
           title: "Two extra properties",
           points: [
             "`PolicyDetails` appears on an entry when a policy stepped in on the assistant's access to that resource. It names the policy.",
             "`Status` says whether the action on that resource worked. Read the two together.",
-            "An entry can have no `SensitivityLabelId` at all. Before you call it harmless, look at the site it sits on and who owns that site.",
+            "An entry can have no `SensitivityLabelId` at all, even on a site that carries a label.",
           ],
           example: {
             label: "Worked example (another council)",
@@ -353,12 +352,12 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         ],
         notes: {
           0: "A Highways-Network file with the Official label, read for the answer. Gwilym's own team, ordinary work.",
-          2: "Highways-Complaints is labelled Official-Sensitive at site level, yet this entry has no label ID. The site's label did not flow down to the file. Highways-Complaints belongs to Gwilym's own department.",
+          2: "Highways-Complaints · site label Official-Sensitive · owner group Highways Managers (Gwilym's department). This entry has no label ID.",
         },
         objectives: [
           { id: "o1", type: "line", answer: [1], task: "Tap the entry whose content the assistant never had.", hint: "Read each line to its very end.", why: "PolicyDetails names the pilot policy, and the action did not work. The assistant could list the file but not use what is in it." },
           { id: "o2", type: "value", answer: ["failure"], task: "Type the Status value on that entry.", hint: "The property sits after listItemUniqueId.", why: "That value is what turns a scary file name into a non-event: the read did not happen." },
-          { id: "o3", type: "line", answer: [2], task: "Tap the entry that carries no label ID of its own.", hint: "Look for the line without SensitivityLabelId.", why: "A missing label ID does not mean a harmless file. Judge it by its site and who owns that site, here Gwilym's own department." },
+          { id: "o3", type: "line", answer: [2], task: "Tap the entry that carries no label ID of its own.", hint: "Look for the line without SensitivityLabelId.", why: "No label ID on the entry, though its site carries Official-Sensitive. The site's owner group is Highways Managers, Gwilym's own department." },
           { id: "o4", type: "count", answer: 2, match: "^(?!.*failure).*listItemUniqueId", task: "How many of these files did the assistant really use?", hint: "Leave out any entry where the action did not work.", why: "Two. The settlements file is listed, but the policy kept its content away from the answer." },
         ],
         lesson: "Read every entry to its last property. A failed status with a policy beside it means the assistant never had the content; a missing label ID means nothing on its own. Both change what an alert means.",
@@ -385,7 +384,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             label: "Worked example (another council)",
             lines: [
               "A planner at 23:00 from home, two chats on one application: one odd check, explained by a deadline.",
-              "A clerk at 04:00 from abroad, twelve chats across six departments: four odd checks. Hand it on.",
+              "A buyer on contracts in office hours from the usual address, but on a new phone: one odd check, explained by a replacement handset.",
             ],
           },
         },
@@ -397,16 +396,15 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           { id: "d2", name: "Bethan Lloyd (Licensing)", cells: ["New address, region IE", "11:15, within hours", "One theme: licensing", "2 chats"] },
           { id: "d3", name: "Kwame Mensforth (Emergency Duty)", cells: ["Office address, GB", "02:30", "One theme: child placements", "2 chats"] },
           { id: "d4", name: "Zainab Yusuf (Revenues)", cells: ["Office address, GB", "10:20, within hours", "One theme: council tax", "14 chats in the hour"] },
-          { id: "d5", name: "Radek Kowalik (Waste)", cells: ["New address, region SG", "03:05, works 07:00 to 15:30", "Five unrelated departments", "9 chats close together"] },
+          { id: "d5", name: "Radek Kowalik (Waste)", cells: ["New address, region PT", "13:10, works 07:00 to 15:30", "HR, Legal and ICT files", "17 chats in the hour"] },
         ],
         clues: [
           "The duty rota shows Kwame on the emergency night team all week.",
           "Bethan is at a licensing conference in Dublin, booked through HR. Zainab's team is running the annual council tax billing this week.",
           "The election count is on Thursday. Declan's manager confirms late work from home on the count plan, with Legal.",
-          "The account you want disagrees with its owner on every check, and nobody can explain any of them.",
         ],
         culprit: "d5",
-        why: "Radek Kowalik's record is the only one where all four checks disagree with its owner: a region he has never used, an hour far outside his early shift, five unrelated departments and a run of chats. Every other user has one or two odd checks, and each has an ordinary reason: a night rota, a conference, a billing week, a count deadline. Radek's account goes to incident response.",
+        why: "Radek Kowalik is the only one left with odd checks that nothing explains: a region he has never used, files from HR, Legal and ICT that have nothing to do with waste collection, and seventeen chats in one hour. His time of day looks normal, which is why time alone is a poor guide. Every other user's odd check has an ordinary reason: a night rota, a conference, a billing week, a count deadline.",
         fieldNote: "The origin check comes from ClientIP and ClientRegion in the record, the time from CreationTime against the person's pattern, breadth from the SiteUrl values across records, and pace from counting distinct ThreadId values in a window.",
       },
     ],
@@ -415,8 +413,8 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
     "aidat-ac1": [
       {
         kind: "queue",
-        title: "Three Alerts, Three Reasons",
-        teaches: "Applying the room's verdicts to alerts from other rules and other causes: a script pulling files under a person's account, a rule fed bad directory data, and approved access by someone outside the owning team. It practises the verdict list at the end of the second reading. On the job the label decides who acts next.",
+        title: "Four Alerts, Four Reasons",
+        teaches: "Applying the room's verdicts to alerts from other rules and other causes: a script pulling files under a person's account, a rule fed bad directory data, an approved audit, and a read by a member of the group that owns the site. It practises the verdict list at the end of the second reading. On the job the label decides who acts next.",
         hints: [
           "Ask first whether the rule did what it says. If its input was wrong, the rule misfired, whatever the file was.",
           "If the rule worked, ask who is behind the account and whether anyone authorised the access. Verify with IT reaches the person who knows.",
@@ -437,7 +435,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             ],
           },
         },
-        prompt: "Friday 16 October. Three alerts wait in Mirefield's queue. Open each one, read the fields, use Verify with IT where it helps, and close or escalate it the way Rhiannon would.",
+        prompt: "Friday 16 October. Four alerts wait in Mirefield's queue. Open each one, read the fields, use Verify with IT where it helps, and close or escalate it the way Rhiannon would.",
         console: "SIEM · Incidents",
         actions: [
           { id: "tp", label: "True positive: permission fix", tone: "close" },
@@ -470,7 +468,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
               { k: "User's department attribute", v: "(blank)" },
               { k: "Revenues-Benefits Members", v: "includes i.wyndham since 12 Oct" },
             ],
-            context: "The rule compares the resource's site with the user's department attribute from the directory. Idris Wyndham joined Revenues on 12 October; HR has not yet filled in his department.",
+            context: "The rule compares the resource's site with the user's department attribute from the directory. Idris Wyndham joined Revenues on 12 October; HR has not yet filled in his department. The blank attribute alone is what made the rule fire.",
             answer: "fp",
             why: "The rule misfired: with a blank department every site looks outside the user's department. Idris read his own team's site. Ask HR to fill the attribute, and make the rule skip users whose department is blank.",
           },
@@ -488,6 +486,21 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             verify: { result: "confirmed", message: "Head of Revenues: audit IA-2026-07 on hardship payments is under way, and read access to the site was granted to Morwenna for October." },
             answer: "btp",
             why: "The rule worked: a real read of top-tier content from outside Revenues. The access is authorised for this audit, so it is a benign true positive. Note the audit reference on the alert; the rule stays as it is.",
+          },
+          {
+            id: "q4", time: "15:55", severity: "Medium", rule: "Copilot read of Official-Sensitive outside the user's department", entity: "t.leith (Senior Lawyer)",
+            fields: [
+              { k: "Operation", v: "CopilotInteraction" },
+              { k: "Resource site", v: "Elections-Office" },
+              { k: "Resource", v: "Count-Venue-Security-Plan.docx" },
+              { k: "SensitivityLabelId", v: `${LABEL_SENSITIVE} (Official-Sensitive)` },
+              { k: "User's department attribute", v: "Legal" },
+              { k: "Elections-Office Owners", v: "includes t.leith (Deputy Returning Officer)" },
+              { k: "ClientIP", v: "203.0.113.18 (office)" },
+            ],
+            context: "Teodora Leith works in Legal and is also the Deputy Returning Officer for Thursday's count.",
+            answer: "btp",
+            why: "The rule worked: the site is outside her department and the file is top tier. But she is in the group that owns the site, so the read is authorised. Benign true positive: note her role on the alert.",
           },
         ],
         fieldNote: "In Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. An escalation moves the incident to the incident response queue with its owner and severity changed.",
@@ -558,10 +571,10 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             source: "SharePoint · FileAccessed · c.fanshawe@mirefield.example",
             columns: ["CreationTime (UTC)", "ClientIP", "UserAgent", "SourceFileName", "ListItemUniqueId"],
             rows: [
-              ["2026-10-15 14:20:37", "203.0.113.18", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/141.0", "Councillor-Home-Addresses.xlsx", "6d2a9f71-3c48-4e05-b9a2-8f1e4c7d0b36"],
-              ["2026-10-16 01:58:12", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Firefox/131.0", "Councillor-Home-Addresses.xlsx", "e40c7b28-5f19-4d6a-93b0-1a8e2c6f7d45"],
-              ["2026-10-16 02:01:46", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Firefox/131.0", "Councillor-Home-Addresses.xlsx", "6d2a9f71-3c48-4e05-b9a2-8f1e4c7d0b36"],
-              ["2026-10-16 02:03:29", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Firefox/131.0", "Remote-Desktop-Gateway-Guide.docx", "f0c3e6b9-8d21-4a57-b6f4-2e9a1d7c5b80"],
+              ["2026-10-15 14:20:37", "203.0.113.18", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0", "Councillor-Home-Addresses.xlsx", "6d2a9f71-3c48-4e05-b9a2-8f1e4c7d0b36"],
+              ["2026-10-16 01:58:12", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "Councillor-Home-Addresses.xlsx", "e40c7b28-5f19-4d6a-93b0-1a8e2c6f7d45"],
+              ["2026-10-16 02:01:46", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "Councillor-Home-Addresses.xlsx", "6d2a9f71-3c48-4e05-b9a2-8f1e4c7d0b36"],
+              ["2026-10-16 02:03:29", "198.51.100.140", "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "Remote-Desktop-Gateway-Guide.docx", "f0c3e6b9-8d21-4a57-b6f4-2e9a1d7c5b80"],
             ],
             answer: 2,
             why: "Same identifier and the night's address. The 15 October row is the same item, opened from the office in Cerys's working hours. The 01:58 row shares the name but not the identifier: it is an older copy on another site.",
@@ -600,14 +613,14 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         caption: "Case log · Members-Standards oversharing · Mirefield Council (times UTC)",
         columns: ["Time (UTC)", "Case step", "Result"],
         rows: [
-          ["15 Oct 10:20", "Read the AccessedResources list of f.grieve's chat", "3 files; 1 on Members-Standards, Official-Sensitive"],
-          ["15 Oct 10:41", "Checked origin, time, breadth and pace", "Office address, GB, working hours, one chat: her own use"],
-          ["15 Oct 11:05", "Asked the SharePoint administrator and the site owner", "Library staff should not read the site"],
-          ["15 Oct 14:30", "Restricted Content Discovery switched on for Members-Standards", "Site no longer appears in search or assistant answers"],
-          ["19 Oct 09:00", "Owner's review: site usage report since the change", "Assistant reads by non-owners 0 · direct opens by non-owners 3"],
-          ["20 Oct 16:10", "Owner removed Everyone except external users from Visitors", "Owners and Members groups kept"],
-          ["21 Oct 11:30", "Restricted access control set: Standards team group only", "Old shared link tried by a non-member: access denied"],
-          ["22 Oct 09:00", "Hunt re-run, looking back to the summer", "Assistant reads 0 · direct opens 0 · 6 other non-owners reached the site before 15 Oct"],
+          ["15 Oct 10:20", "Opened f.grieve's 10:06 assistant record: 3 resources listed", "Standards-Complaint-Review-0917.docx on Members-Standards, label 3e8b1c40"],
+          ["15 Oct 10:41", "Compared 203.0.113.18 and GB with her last 30 days; one ThreadId that morning", "Her usual address and region, shift hours, one conversation"],
+          ["15 Oct 11:05", "Ticket to the Monitoring Officer and SharePoint admin: should library staff read Members-Standards?", "Reply: no"],
+          ["15 Oct 14:30", "SharePoint admin turned on Restricted Content Discovery for Members-Standards", "Site no longer appears in search or assistant answers"],
+          ["19 Oct 09:00", "Monitoring Officer pulled the site usage report since 15 Oct 14:30", "Assistant reads by non-owners 0 · direct opens by non-owners 3"],
+          ["20 Oct 16:10", "Monitoring Officer deleted Everyone except external users from Visitors", "Owners and Members groups kept"],
+          ["21 Oct 11:30", "SharePoint admin set restricted access control to grp-standards-team", "Old shared link tried by a non-member: access denied"],
+          ["22 Oct 09:00", "Ran the FileAccessed and CopilotInteraction query again for non-owners, back to 1 July", "Assistant reads 0 · direct opens 0 · 6 other non-owners reached the site before 15 Oct"],
         ],
         questions: [
           { id: "w1", q: "After the discovery limit and before the owner's change, how many times did non-owners still open files on the site directly?", hint: "The owner's review row.", answer: ["3"], why: "Three. The site vanished from answers and search, but anyone with access could still open its files directly." },
