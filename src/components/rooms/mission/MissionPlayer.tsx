@@ -24,6 +24,8 @@ import { loadMissionState, newId, saveMissionState, useNotebook } from "./notebo
 import { useMissionDataset } from "./useDataset";
 import { ConsoleBench } from "./ConsoleBench";
 import { useMissionConsole } from "./useMissionConsole";
+import { KIND_LABEL, captureMission } from "./caseFile";
+import { loadCaseMission, saveCaseMission } from "./caseFileStore";
 
 type Submit = (roomId: string, taskId: string, body: unknown) => Promise<{ correct: boolean; xpEarned: number; reveal: Record<string, unknown> }>;
 
@@ -55,10 +57,6 @@ function Md({ text }: { text: string }) {
     </div>
   );
 }
-
-const KIND_LABEL: Record<SanitizedStep["kind"], string> = {
-  kql: "Query", fields: "Evidence form", iocs: "Collect indicators", strings: "Strings", rule: "Rule", report: "Finding", console: "Console",
-};
 
 export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord, submit }: {
   roomId: string;
@@ -97,6 +95,13 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
     }
   }, [roomId, task.id, task.steps.length]);
   useEffect(() => { saveMissionState(roomId, task.id, states); }, [roomId, task.id, states]);
+  // The room's case file (Notebook tab): the learner's own facts of each PASSED step, copied from the
+  // drafts above and from the learner's console actions. Never the check's reveal (worked answers, debriefs).
+  const snapshotsRef = useRef(consoleH.snapshots);
+  snapshotsRef.current = consoleH.snapshots;
+  useEffect(() => {
+    saveCaseMission(roomId, captureMission(task, states, snapshotsRef.current(), loadCaseMission(roomId, task.id)));
+  }, [roomId, task, states]);
 
   const done = states.every(s => s.status !== "open");
   const unfinished = states.filter(s => s.status === "worked" || s.status === "skipped").length;

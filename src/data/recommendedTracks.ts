@@ -1105,6 +1105,15 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
           lesson("incident-responder--postmortems"),
         ],
       },
+      {
+        id: "ir3-capstone",
+        title: "Capstone: run the whole incident",
+        goal: "Run one incident end to end, from the first alert to the case file and the briefing for the directors.",
+        skills: ["Opening and linking incidents", "Investigation plan", "Timeline from raw logs", "Scoping", "Containment, eradication and recovery plans", "Incident report", "Executive briefing"],
+        steps: [
+          room("ir-capstone-case-file"),
+        ],
+      },
     ],
   },
 ];
