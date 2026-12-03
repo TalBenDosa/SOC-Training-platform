@@ -3,7 +3,7 @@
  *
  * Four rooms closing a coverage gap found by audit: Vulnerability Management
  * had zero rooms, Forensics had one, Incident Response had two, and several
- * techniques the scenarios make students practise were taught nowhere —
+ * techniques the scenarios make students practice were taught nowhere —
  * notably T1114.002 (remote email collection), T1496 (resource hijacking is
  * referenced but not this batch's focus), T1621 (MFA request generation) and
  * T1550.004 (web session cookie theft).

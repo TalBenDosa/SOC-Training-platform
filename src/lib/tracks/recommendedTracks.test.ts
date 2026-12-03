@@ -95,7 +95,7 @@ describe("recommended tracks: content", () => {
     expect(shifts).toEqual([...SHIFT_COMPANY_ORDER]);
   });
 
-  it("every stage practises: at least one room, scenario or shift in its core", () => {
+  it("every stage practices: at least one room, scenario or shift in its core", () => {
     const idle = RECOMMENDED_TRACKS.flatMap(t => t.stages)
       .filter(st => !st.steps.some(s => s.kind === "room" || s.kind === "scenario" || s.kind === "shift"))
       .map(st => st.id);

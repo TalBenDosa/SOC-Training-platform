@@ -2,7 +2,7 @@
  * Recommended Tracks: our recommended route through the whole platform, one track per level.
  *
  * A track is an ordered list of stages. Each stage teaches one area the way an analyst
- * meets it at work: read the lesson (with its slide deck and video), practise it in a
+ * meets it at work: read the lesson (with its slide deck and video), practice it in a
  * room, check it with a quiz, then work a scenario or a live SOC shift on it. `steps`
  * are the recommended core; `deeper` are optional extras on the same topic.
  *

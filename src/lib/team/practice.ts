@@ -8,7 +8,7 @@ import { ROOMS_META } from "@/data/roomsMeta";
 
 const base = (t: string) => t.trim().toUpperCase().split(".")[0];
 
-/** technique (exact or parent) → rooms that practise it, exact matches first. */
+/** technique (exact or parent) → rooms that practice it, exact matches first. */
 let index: Map<string, { id: string; title: string; exact: boolean }[]> | null = null;
 function build() {
   const m = new Map<string, { id: string; title: string; exact: boolean }[]>();

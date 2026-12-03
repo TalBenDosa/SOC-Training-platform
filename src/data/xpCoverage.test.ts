@@ -1,7 +1,7 @@
 /**
  * XP coverage gate: every graded piece of built-in content must carry points the
  * server actually awards — no question, task or lesson may be worth 0 by mistake.
- * (Audit 2026-09-28: learners reported practising "without getting points".)
+ * (Audit 2026-09-28: learners reported practicing "without getting points".)
  */
 import { describe, it, expect, vi } from "vitest";
 

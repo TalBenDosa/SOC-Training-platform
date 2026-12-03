@@ -137,7 +137,7 @@ export interface ReportedItem {
 export interface MissItem { label: string; severity: string; arrivedS: number | null; detail?: string;
   /** The log's MITRE technique (answer key, revealed after the shift): links the miss to a practice room. */
   technique?: string;
-  /** Server-added (practiceLinks.ts): the room that practises this technique. */
+  /** Server-added (practiceLinks.ts): the room that practices this technique. */
   practice?: { id: string; title: string } }
 /** An attack (incident) nobody caught, shown by its main log (Tal, 2026-10-27): the team is measured
  *  per attack, not per log, and escalating any one of its logs would have caught it. */

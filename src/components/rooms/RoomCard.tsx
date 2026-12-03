@@ -103,7 +103,7 @@ export function RoomCard({ room, progress, locked, href, assigned, suggestAfter 
         </div>
       )}
 
-      {/* Cover: an isometric scene of what the room practises, lit in the room's difficulty colour */}
+      {/* Cover: an isometric scene of what the room practices, lit in the room's difficulty colour */}
       <div aria-hidden className="-mx-5 -mt-5 mb-4 flex h-40 items-center justify-center border-b border-border bg-bg/40">
         <IsoScene kind={isoSceneFor(room.title, room.category)} accent={ISO_ACCENT[room.difficulty]} className="h-full w-full max-w-[260px]" />
       </div>

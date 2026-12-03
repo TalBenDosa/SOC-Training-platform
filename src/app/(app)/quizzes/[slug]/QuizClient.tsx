@@ -383,7 +383,7 @@ export function QuizClient({ quiz: initialQuiz, slug }: { quiz: ClientQuiz; slug
                 <ScoreRing score={scorePercent} />
               </div>
               <h2 className="text-xl font-bold text-white mb-1">
-                {scorePercent >= 80 ? "Excellent work!" : scorePercent >= 60 ? "Good effort!" : "Keep practising!"}
+                {scorePercent >= 80 ? "Excellent work!" : scorePercent >= 60 ? "Good effort!" : "Keep practicing!"}
               </h2>
               <p className="text-sm text-slate-400">
                 {correctCount}/{totalQ} correct · {formatTime(elapsed)} · +{shownXp} XP earned

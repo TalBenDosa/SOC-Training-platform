@@ -1,7 +1,7 @@
 /**
  * Learning Rooms — Batch 27
  *
- * Two rooms closing a documented MITRE ATT&CK coverage gap: students practise
+ * Two rooms closing a documented MITRE ATT&CK coverage gap: students practice
  * these exact sub-techniques inside scenario packs (aitmTokenTheft.ts fires
  * T1114 mailbox access and a T1098.005 device-registration persistence step)
  * but no room ever taught the mechanics behind either one.

@@ -2,7 +2,7 @@
  * Learning Rooms — Batch 44
  *
  * Closes a P1 coverage gap: MITRE ATT&CK's T1219 (Remote Access Tools,
- * Command and Control tactic, TA0011) is practised in the "Callback Vishing —
+ * Command and Control tactic, TA0011) is practiced in the "Callback Vishing —
  * RMM Install to Hands-on-Keyboard Discovery" scenario pack
  * (src/lib/sim/scenario-packs/vishingRmm.ts) but was never taught as its own
  * subject in any room or lesson. There is no separate theory lesson for this

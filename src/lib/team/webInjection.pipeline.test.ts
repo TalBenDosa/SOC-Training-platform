@@ -1,7 +1,7 @@
 // The web injection round (Tal, 2026-11-12) through both engines. Every family is a parametric template
 // of two or more variants that differ in app, entry, server platform and look-alike. The engines never share
 // a story, so each family gives the single-player dashboard one variant and Team Training another: both
-// practise every attack class, never on the same incident. Variants are dealt family first, every web row
+// practice every attack class, never on the same incident. Variants are dealt family first, every web row
 // renders natively and lands in the XDR table its product really fills.
 import { describe, expect, it } from "vitest";
 import { WEB_INJECTION_STORIES } from "@/app/(app)/dashboard/web-stories/injection";

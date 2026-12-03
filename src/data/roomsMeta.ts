@@ -8105,7 +8105,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "discovery-and-enumeration",
     "title": "Discovery & Enumeration in the Logs: The Recon Before the Breach",
-    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practised in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
+    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 75,

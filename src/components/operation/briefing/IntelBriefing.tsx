@@ -20,7 +20,7 @@ export const LAB_ICON: Record<BriefingLab["kind"], string> = {
 
 /**
  * reading → Intel Briefing. The learner studies the full reading first, then
- * practises it in the labs with the reading still open beside them. The same
+ * practices it in the labs with the reading still open beside them. The same
  * completion rule as ReadingPlayer applies: the checkpoint must be answered
  * correctly (server-graded, ungraded for score) before the briefing is filed.
  * Working every lab replaces ReadingPlayer's scroll/dwell gate.
@@ -128,7 +128,7 @@ export function IntelBriefing({ roomId, task, isCompleted, onComplete, labs }: M
 
       {studying ? (
         <motion.section key="study" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-white/10 bg-[#060b16]/80 p-4 sm:p-6">
-          <p className="mb-4 text-sm text-slate-300">Start here. Read this first, then practise it in the labs. It stays open beside you there.</p>
+          <p className="mb-4 text-sm text-slate-300">Start here. Read this first, then practice it in the labs. It stays open beside you there.</p>
           <div className="mx-auto max-w-3xl space-y-4"><ReadingBody task={task} roomId={roomId} /></div>
           <button onClick={() => setStudying(false)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyber-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-bg hover:brightness-110">
             Start the labs <ChevronRight className="h-4 w-4" />

@@ -197,7 +197,7 @@ export function reportNarrative(
       : "No topic needs strengthening right now.";
     if (s.recommendations.length) skills += ` Recommended next: ${list(s.recommendations.map(r => `the room "${r.title}"`))}.`;
     const untouched = s.skills.filter(a => a.items === 0).map(a => a.label);
-    if (untouched.length) skills += ` Not practised yet: ${list(untouched.slice(0, 4))}${untouched.length > 4 ? " and more" : ""}.`;
+    if (untouched.length) skills += ` Not practiced yet: ${list(untouched.slice(0, 4))}${untouched.length > 4 ? " and more" : ""}.`;
   }
   paragraphs.push({ title: "Strengths and topics to strengthen", text: skills });
 

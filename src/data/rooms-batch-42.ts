@@ -2,7 +2,7 @@
  * Learning Rooms — Batch 42
  *
  * Closes a P0 coverage gap: MITRE ATT&CK's Discovery tactic (TA0007) is
- * practised in nearly every scenario on this platform -- host recon, domain
+ * practiced in nearly every scenario on this platform -- host recon, domain
  * enumeration, cloud API sweeps, share discovery -- yet it was never taught
  * as its own subject in any room. Companion to the theory lesson "Discovery &
  * Enumeration in the Logs" in newTopicLessons.ts -- every task here is built
@@ -145,7 +145,7 @@ const discoveryEnumerationRoom = {
   id: "discovery-and-enumeration",
   title: "Discovery & Enumeration in the Logs: The Recon Before the Breach",
   description:
-    "MITRE ATT&CK's Discovery tactic (TA0007) is practised in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
+    "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
   difficulty: "intermediate" as const,
   category: "Threat Detection",
   estimatedMinutes: 75,
@@ -172,7 +172,7 @@ const discoveryEnumerationRoom = {
       heading: "Discovery: The Recon Every Intrusion Practices",
       content:
         "Every named attack this platform teaches -- a Kerberoasting run, a DCSync, a ransomware deployment, an AWS account takeover -- assumes the attacker already knows something about the environment: which accounts have SPNs, which account holds replication rights, which S3 bucket is worth stealing. That knowledge doesn't appear by magic. MITRE ATT&CK calls the phase that produces it **Discovery** (tactic **TA0007**), and describes its purpose in one sentence: \"the adversary is trying to figure out your environment.\" It sits right after Initial Access and Execution in almost every real intrusion, because an attacker who has just landed genuinely does not know what they are looking at -- is this a developer laptop or a domain controller, does this stolen account have any real privilege, which of a thousand cloud resources actually matters.\n\n" +
-        "Discovery is one of the most universally practised tactics in the whole framework, and one of the least explicitly taught, for a specific reason: almost every command that performs it -- whoami, net user, an AWS DescribeInstances call -- is a completely ordinary, built-in feature that legitimate IT staff and automation run constantly. There is no single malicious-looking \"discovery virus.\" There is only a PATTERN that separates an attacker's reconnaissance sweep from a Tuesday-afternoon helpdesk script.\n\n" +
+        "Discovery is one of the most universally practiced tactics in the whole framework, and one of the least explicitly taught, for a specific reason: almost every command that performs it -- whoami, net user, an AWS DescribeInstances call -- is a completely ordinary, built-in feature that legitimate IT staff and automation run constantly. There is no single malicious-looking \"discovery virus.\" There is only a PATTERN that separates an attacker's reconnaissance sweep from a Tuesday-afternoon helpdesk script.\n\n" +
         "This room builds that pattern-recognition skill layer by layer: what an attacker checks the moment they land on one host, how enumeration scales up to a whole Windows domain, the cloud-native version of the same questions asked through API calls, the point where \"looking\" becomes \"taking\" via network shares, and the detection discipline -- baselining, volume, benign-versus-malicious judgment -- that applies identically across every layer.",
       checkpoint: {
         question: "Why is Discovery one of the hardest ATT&CK tactics to build a reliable detection rule for?",

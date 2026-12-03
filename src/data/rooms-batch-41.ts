@@ -4,7 +4,7 @@
  * Closes a P0 coverage gap: MFA fatigue/push bombing (T1621), AiTM
  * reverse-proxy session-cookie theft (T1539 + T1550.004), Windows OS
  * access-token impersonation (T1134.001), stolen OAuth application tokens
- * (T1528), and Golden SAML forgery (T1606.002) are practised repeatedly across
+ * (T1528), and Golden SAML forgery (T1606.002) are practiced repeatedly across
  * this platform's scenarios but were never taught in any room. Companion to
  * the theory lesson "MFA Attacks & Session/Token Theft" in newTopicLessons.ts
  * — every task here is built on that lesson's reading, not on outside
@@ -330,7 +330,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-r2",
       heading: "MFA Fatigue / Push Bombing (T1621): Wearing Down the Human",
       content:
-        "MITRE ATT&CK tracks this as **T1621, Multi-Factor Authentication Request Generation**, filed under the **Credential Access** tactic. It is the most-practised technique in this room's family because it needs no exploit at all, just a password the attacker already has, and a human tired or distracted enough to tap 'Approve.'\n\n" +
+        "MITRE ATT&CK tracks this as **T1621, Multi-Factor Authentication Request Generation**, filed under the **Credential Access** tactic. It is the most-practiced technique in this room's family because it needs no exploit at all, just a password the attacker already has, and a human tired or distracted enough to tap 'Approve.'\n\n" +
         "### How it's executed\n\n" +
         "The attacker already holds a valid username and password, typically from credential stuffing (trying passwords leaked from unrelated breaches), a phishing kit, or a purchased infostealer log. Push-based MFA (Okta Verify, Microsoft Authenticator, Duo) normally sends one push per login attempt and waits for Approve/Deny. The exploit is a simple asymmetry: **the attacker can trigger a fresh push as many times as they like, for free, with no lockout, the victim only has to make one mistake, ever.**\n\n" +
         "1. Resubmit the known-correct password repeatedly, generating a fresh push each time.\n" +

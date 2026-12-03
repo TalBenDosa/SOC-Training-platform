@@ -105,7 +105,7 @@ export const LINUX_LOG_ANALYSIS: RoomExperience = {
       {
         kind: "terminal",
         title: "Query the Journal",
-        prompt: "Before the graded question, practise asking systemd's journal for exactly what you need.",
+        prompt: "Before the graded question, practice asking systemd's journal for exactly what you need.",
         shell: "bash",
         host: "arjun@pw-web-114:~$",
         commands: [

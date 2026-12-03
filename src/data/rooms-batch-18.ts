@@ -2,7 +2,7 @@
  * Learning Rooms — Batch 18
  *
  * Closes a coverage gap found in an ATT&CK audit: Kerberoasting, AS-REP
- * roasting, Golden Ticket/DCSync, and NTLM relay were all practised in
+ * roasting, Golden Ticket/DCSync, and NTLM relay were all practiced in
  * scenarios with no room ever teaching Kerberos itself. These four rooms
  * teach the techniques the platform already asks students to investigate:
  *

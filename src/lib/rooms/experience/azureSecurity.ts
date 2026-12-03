@@ -888,7 +888,7 @@ export const AZURE_SECURITY: RoomExperience = {
       {
         kind: "worksheet",
         title: "Decode the Tuple",
-        prompt: "Back on the desk at NexaCorp, the next entry on this timeline carries a flow record. Linnea sends four tuples from nsg-outagemap to practise on. Each string is one flow. Read them field by field.",
+        prompt: "Back on the desk at NexaCorp, the next entry on this timeline carries a flow record. Linnea sends four tuples from nsg-outagemap to practice on. Each string is one flow. Read them field by field.",
         caption: "NSG flow log, version 2 · nsg-outagemap · flowTuples",
         columns: ["Tuple", "flowTuples"],
         rows: [

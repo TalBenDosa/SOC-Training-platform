@@ -815,7 +815,7 @@ export default function LearnPage() {
             <p className="text-[12px] text-slate-400 leading-relaxed">
               For the recommended order, follow a{" "}
               <span className="font-semibold text-cyber-200">Recommended Track</span>: each one puts these lessons and their
-              slide decks together with the rooms, quizzes and scenarios that practise them, stage by stage.
+              slide decks together with the rooms, quizzes and scenarios that practice them, stage by stage.
             </p>
           </div>
           <ArrowRight className="h-4 w-4 shrink-0 text-cyber-400 transition-transform group-hover:translate-x-0.5" />

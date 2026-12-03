@@ -23,7 +23,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     "Lena will make you form competing stories, predict what each one leaves behind, check it against what's normal, and catch your own brain cutting corners.",
     "Same alerts as everyone else. Different thinking.",
   ],
-  mission: "Practise the analyst's habits: test theories with evidence that could disprove them, chain 'so what?' into checkable predictions, run the six questions, measure normal with SIEM searches, catch biases in real case notes, and separate fact from assumption before you close.",
+  mission: "Practice the analyst's habits: test theories with evidence that could disprove them, chain 'so what?' into checkable predictions, run the six questions, measure normal with SIEM searches, catch biases in real case notes, and separate fact from assumption before you close.",
   estimate: "~55 min",
   look: { primary: "#c084fc", secondary: "#2dd4bf", warn: "#f43f5e" },
   scene: "facilityanalystmindset",

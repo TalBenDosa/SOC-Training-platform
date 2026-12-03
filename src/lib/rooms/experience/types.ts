@@ -636,7 +636,7 @@ export type BriefingLab = ({
       winTitle?: string;
     }) & {
   /** Why this lab exists, shown first above every lab: one or two sentences naming the skill it
-   *  trains, the part of the reading it practises, and where an analyst uses it on the job.
+   *  trains, the part of the reading it practices, and where an analyst uses it on the job.
    *  Required on every lab of a room listed in labClarityRooms.ts (labClarity.test.ts). */
   teaches?: string;
   /** Progressive hints, revealed one at a time by "Need a hint?" (Tal, 2026-11-24: hints are

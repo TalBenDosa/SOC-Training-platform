@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 /** The four moves every stage repeats, in this order. */
 const METHOD = [
   { icon: BookOpen, title: "Learn", text: "A lesson with its slide deck, and a video where there is one." },
-  { icon: DoorOpen, title: "Practise", text: "A Learning Room where you work the same topic on real logs." },
+  { icon: DoorOpen, title: "Practice", text: "A Learning Room where you work the same topic on real logs." },
   { icon: ClipboardList, title: "Check", text: "A quiz. 70% or more counts as passed." },
   { icon: Target, title: "Investigate", text: "A scenario or a live SOC shift, start to finish, on your own." },
 ];
@@ -54,7 +54,7 @@ export default function TracksPage() {
           <p className="text-[14px] leading-relaxed text-slate-300">
             Each track gathers the lessons, slide decks, videos, rooms, quizzes, scenarios and live shifts for one level
             into a single ordered route. Every stage teaches one area and ends with real investigation work, so you
-            practise each skill right after you learn it.
+            practice each skill right after you learn it.
           </p>
         </section>
 

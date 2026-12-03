@@ -19,7 +19,7 @@ const RANK_STYLE: Record<string, string> = {
 };
 const RANK_LABEL: Record<string, string> = { great: "Best", good: "Good", okay: "Acceptable", weak: "Costly" };
 // No-fault wording for the levels (labels are mapped here, so older cached reports read the same).
-const LEVEL_LABEL: Record<string, string> = { command_ready: "Ready to command", proficient: "Proficient", developing: "Developing", needs_coaching: "Keep practising" };
+const LEVEL_LABEL: Record<string, string> = { command_ready: "Ready to command", proficient: "Proficient", developing: "Developing", needs_coaching: "Keep practicing" };
 const LEVEL_TONE: Record<string, string> = { command_ready: "text-neon-green", proficient: "text-cyber-200", developing: "text-neon-amber", needs_coaching: "text-severity-critical" };
 const LANE_LABEL: Record<TimelineMark["lane"], string> = { attacker: "Attacker", manager: "You", pressure: "Pressure" };
 const IND_LABEL = { continuity: "Business continuity", trust: "Stakeholder trust", capacity: "Team capacity", regulatory: "Regulatory exposure" } as const;
