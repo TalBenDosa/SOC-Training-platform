@@ -213,6 +213,7 @@ Breaking this down:
 - **dkim=none**: No DKIM signature was present at all. Legitimate email from Microsoft 365 always has DKIM.
 - **dmarc=fail**: Because both SPF and DKIM failed, DMARC also fails.
 - **action=none**: The DMARC policy is \`p=none\`, so the email was delivered anyway (just monitored). That policy is the one published by the domain in the visible From: header, not by the company receiving the mail, so an attacker who owns the sending domain sets it themselves.
+- **Other values of action=** you will meet in Exchange Online: \`action=quarantine\` and \`action=reject\` follow the domain's \`p=quarantine\` and \`p=reject\`. \`action=oreject\` (sometimes written \`o.reject\`) means **override reject**: the domain publishes \`p=reject\`, but by default Microsoft 365 does not throw the message away; it delivers it to the **Junk Email** folder instead. So a message with \`action=oreject\` still exists in the mailbox and a user can open it from Junk. \`pct.quarantine\` and \`pct.reject\` mean the domain applies its policy to only a percentage of failing mail (the DMARC record carries a \`pct=\` tag lower than 100), and this message fell outside that percentage, so the policy was not applied.
 
 **Key insight for analysts**: An email with \`dmarc=fail action=none\` was delivered to the inbox despite failing authentication. This is a critical finding, especially if the "From:" domain appears to be a trusted organisation like your CEO's company.
 
