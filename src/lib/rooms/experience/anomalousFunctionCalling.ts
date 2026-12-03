@@ -7,7 +7,7 @@ import type { RoomExperience } from "./types";
 // The room's own world: Larkspur Bank and its finance assistant Ledgerline (four tools, the service
 // login svc_ledgerline, the payment workflow system), as in the readings and graded tasks. The readings
 // name no lead, so the handler is Corrie Thistlewood, AI Security Lead at Larkspur (first and last name
-// checked unused). Lab staff (t.quarrington, n.ibekwe, g.brackley, r.sorensby, f.ravensworth),
+// checked unused). Lab staff (t.haverleigh, n.ibekwe, g.brackley, r.sorensby, f.ravensworth),
 // suppliers (Pellworth, Glenrigg, Vantmoor, Northmoor, Halsey, Kinloss) and the payee Ashgill Consulting
 // are lab-only; graded users (p.venter, d.mbeki, h.okafor, m.lindqvist) never appear in a lab.
 // Signature mechanic: the call against the request. A spotdiff lays the call the clerk's words ask for
@@ -19,15 +19,15 @@ import type { RoomExperience } from "./types";
 //   records; it never orders steps and never asks who holds the credentials.
 // - la1, q2: the anatomy is a failed read_finance_document span (error.type present, no result), not a
 //   successful payment span; content capture appears only as a field note.
-// - ac1: the duel's sequence move is a vendor-master export sent to a file-sharing domain; the spotdiff
-//   is a payment call with an unrequested payee. No payroll file, no statement email to a new domain.
+// - ac1: the duel's sequence move is a bank-details lookup sent to personal webmail hours later; the spotdiff
+//   is a payment call with an unrequested payee. The duel sequence is bank details to webmail hours later.
 // - m1: the trace pairs a read and a send with SharePoint and Exchange records as data; it asks no
-//   matching. la2: the Seventh Payee reader shows an audit row with succeeded 1 in passing (a note),
+//   matching. la2: the Seventh Payee reader shows two EXEC rows with succeeded 1 and one batch row (data),
 //   and asks about the approval, the payee and the change reference, never the login.
 // - ac2: the defuse judges approvals on send_statement_email, and its benign case is a new supplier's
 //   domain on onboarding day, not a large batch at month-end.
 // - q3, f1: the worksheet pairs SharePoint reads, where the missing record is explained by an error and
-//   the orphan record is a file read, not a SQL EXECUTE.
+//   the orphan record is an ordinary-looking daytime file read, not a night SQL EXECUTE.
 
 export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
   roomId: "anomalous-function-calling",
@@ -108,40 +108,39 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           fold: true,
           points: [
             "A **chat span** wraps one request to the model and its response. The response can be text, or a **tool call**: a tool name plus arguments.",
-            "The application decides whether a call may run, then runs it with its own credentials. That run is the **execute tool span**.",
+            "The application decides whether a call may run, then runs it. That run is the **execute tool span**.",
             "The system the tool touched writes its own audit record, under the login the application used.",
             "`gen_ai.tool.call.id` is the thread that ties the model's request to the execution.",
           ],
           example: {
             label: "Worked example (another company)",
             lines: [
-              "A help-desk bot's model returns `reset_mfa { user: \"k.lund\" }`. That line is a request, not an action.",
+              "A help-desk bot's model returns `reset_mfa { user: \"a.lisle\" }`. That line is a request, not an action.",
               "The directory's own log then shows the reset under the bot's service account. That line is the action.",
             ],
           },
         },
-        prompt: "Corrie pulls every record of one quiet request: t.quarrington asked Ledgerline who supplier 31877 is. Read the lines, then answer each objective from the lines themselves.",
-        source: "Ledgerline trace · conv_2Wd6HsK47rTb · t.quarrington · 21 Nov 2026 (UTC)",
+        prompt: "Corrie pulls every record of one quiet request: t.haverleigh asked Ledgerline who supplier 31877 is. Read the lines, then answer each objective from the lines themselves.",
+        source: "Ledgerline trace · conv_2Wd6HsK47rTb · t.haverleigh · 21 Nov 2026 (UTC)",
         header: ["time | written by | record"],
         lines: [
           "10:12:30.104 | Ledgerline | chat span · request to the model: the user's message and the four tool definitions",
           "10:12:31.482 | Ledgerline | chat span · model response: tool call lookup_supplier { \"supplier_id\": \"31877\" } · call_Ae47kU",
           "10:12:31.490 | Ledgerline | validator · arguments match the tool schema · read tool, no approval rule",
-          "10:12:31.493 | Ledgerline | execute_tool lookup_supplier · call_Ae47kU · user.id t.quarrington@larkspurbank.example",
+          "10:12:31.493 | Ledgerline | execute_tool lookup_supplier · call_Ae47kU · user.id t.haverleigh@larkspurbank.example",
           "10:12:31.551 | SQL Server Audit | svc_ledgerline · ledgerline-toolrunner · SELECT on pay.Supplier WHERE SupplierId = 31877",
           "10:12:31.602 | Ledgerline | tool result sent back to the model · { \"name\": \"Pellworth Packaging Ltd\" }",
           "10:12:32.877 | Ledgerline | chat span · model response: a text answer for the user",
         ],
         notes: {
           0: "The application opens the trip: the message and the tool definitions go to the model together.",
-          3: "The execute tool span. It carries the person in user.id, but the work runs under the application's login.",
           5: "The result goes back to the model so it can write the answer.",
           6: "The second model response: words for the person, no further tool call.",
         },
         objectives: [
           { id: "o1", type: "line", answer: [1], task: "Tap the line where the model's part ends: a tool name and arguments, and no action.", hint: "Look for the model response that is not text.", why: "The model only returns a structured call. Everything that happens to the database happens later, and not by the model." },
           { id: "o2", type: "line", answer: [2], task: "Tap the line where the application decided this call may run.", hint: "It comes between the model's request and the execution.", why: "The validator checks the arguments and the approval rule before anything runs. A read tool needs no approval at Larkspur." },
-          { id: "o3", type: "line", answer: [4], task: "Tap the line written by a system other than Ledgerline.", hint: "Read the second column.", why: "The payments database keeps its own audit, independent of the assistant. It names the login that ran the statement, not the person." },
+          { id: "o3", type: "line", answer: [4], task: "Tap the line written by a system other than Ledgerline.", hint: "Read the second column.", why: "The payments database keeps its own audit, independent of the assistant. It names the login that ran the statement." },
           { id: "o4", type: "value", answer: ["call_Ae47kU"], task: "Type the identifier that ties the model's request to the executed tool.", hint: "The same value appears on two Ledgerline lines.", why: "gen_ai.tool.call.id is given by the model and carried on the execute tool span, so you can join the request to the execution." },
         ],
         lesson: "A tool call is a chain of records written by different parts: the model asks, the application checks and runs, the downstream system logs its own side, and the result goes back. Know which part wrote a line before you decide what it proves.",
@@ -166,12 +165,12 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           example: {
             label: "Worked example (another assistant)",
             lines: [
-              "`gen_ai.tool.name: create_ticket`, `user.id: s.ono@example.org`, `error.type: TimeoutError`",
-              "s.ono asked; the ticket tool timed out. Expect no ticket in the help-desk system.",
+              "`gen_ai.tool.name: create_ticket`, `user.id: v.brandauer@example.org`, `error.type: TimeoutError`",
+              "v.brandauer asked; the ticket tool timed out. Expect no ticket in the help-desk system.",
             ],
           },
         },
-        prompt: "t.quarrington asked Ledgerline to open an invoice, and nothing came back. Corrie opens the span the SIEM stored. Scan each field.",
+        prompt: "t.haverleigh asked Ledgerline to open an invoice, and nothing came back. Corrie opens the span the SIEM stored. Scan each field.",
         source: "OpenTelemetry GenAI · execute tool span · lbk-app-ai02 · via Larkspur SIEM",
         fields: [
           { key: "name", value: "execute_tool read_finance_document", label: "Span name", note: "The operation and the tool, so the span reads at a glance." },
@@ -182,11 +181,11 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           { key: "attributes.gen_ai.tool.call.id", value: "call_Rr85dY", label: "Call id", note: "Given by the model. It joins this execution to the model's response." },
           { key: "attributes.gen_ai.conversation.id", value: "conv_9Kc4TzB13wPe", label: "Conversation", note: "Pull every span with this value to see the whole chat." },
           { key: "attributes.gen_ai.agent.name", value: "Ledgerline", label: "Assistant", note: "The assistant that ran the tool. Not a person." },
-          { key: "attributes.user.id", value: "t.quarrington@larkspurbank.example", label: "Requester", note: "The person behind the request. The downstream log will not show this name." },
+          { key: "attributes.user.id", value: "t.haverleigh@larkspurbank.example", label: "Requester", note: "The person behind the request." },
           { key: "attributes.gen_ai.tool.call.arguments", value: "{ \"path\": \"/sites/Finance/AP/Invoices/2026-11/INV-77310.pdf\" }", label: "Arguments", note: "Here because Larkspur turned content capture on for Ledgerline: arguments and results are opt-in attributes." },
           { key: "attributes.error.type", value: "FileNotFoundError", label: "Error", note: "On this span because the call failed: the file name had a typo. No SharePoint record of the file is expected." },
         ],
-        summary: "t.quarrington's request reached read_finance_document, which failed with FileNotFoundError: no result field, status Error. The span names the person, the assistant and the conversation, and its arguments show the folder asked for. A failed read leaves no FileAccessed record downstream, and that gap is explained by the span itself.",
+        summary: "t.haverleigh's request reached read_finance_document, which failed with FileNotFoundError: no result field, status Error. The span names the person, the assistant and the conversation, and its arguments show the folder asked for. A failed read leaves no FileAccessed record downstream, and that gap is explained by the span itself.",
         fieldNote: "In Larkspur's SIEM these spans arrive with attributes. prefixes. A useful saved search is every execute_tool span that carries attributes.error.type, grouped by tool, so failures are never mistaken for missing logs.",
       },
     ],
@@ -222,16 +221,16 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
         attacker: "A steered Ledgerline conversation",
         moves: [
           { id: "m1", move: "lookup_supplier with supplier_id \"*\"", detail: "One call returns every supplier record, bank details included. The tool is meant for one supplier at a time.", counter: "query", hint: "The tool is allowed. What is wrong is in the arguments.", why: "A lookup with no filter returns every row. An argument rule that requires one supplier id per call catches it; a count of calls would see a single quiet call." },
-          { id: "m2", move: "read_finance_document on /sites/Finance/Treasury/fx-positions-2026-11.xlsx", detail: "Requested by an AP clerk whose work lives under /sites/Finance/AP.", counter: "path", hint: "Whose folder is that?", why: "The tool is a normal one and the path is well formed. The folder belongs to another team, so a path rule per team catches it." },
+          { id: "m2", move: "read_finance_document on /sites/HR/Recruitment/offers-2026-q4.xlsx", detail: "Requested by a supplier-onboarding officer whose work lives under /sites/Finance/Onboarding.", counter: "path", hint: "Whose folder is that?", why: "The tool is a normal one and the path is well formed. The folder belongs to another team, so a path rule per team catches it." },
           { id: "m3", move: "create_payment_batch, seven times in one afternoon", detail: "One clerk, small batches, each one looks ordinary on its own.", counter: "base", hint: "Each call is ordinary. Their number is not.", why: "Up to two a day is normal for this tool. A baseline for create_payment_batch alone shows seven at once; a baseline for the whole assistant would drown them in lookups." },
-          { id: "m4", move: "read of /AP/Vendor-Master/bank-details-export.csv, then send_statement_email to a file-sharing domain", detail: "Both in one conversation, forty seconds apart. The domain has never been seen for this tool.", counter: "seq", hint: "Each call alone is allowed. Look at them together.", why: "A sensitive read followed by a send outside the organisation to a new destination is the dangerous sequence. Only a rule that reads the conversation in order sees it." },
+          { id: "m4", move: "lookup_supplier for thirty suppliers' bank details at 10:05, then send_statement_email at 15:40 with the export attached, to a personal webmail address", detail: "The clerk kept one conversation open all day. Each call on its own is allowed.", counter: "seq", hint: "Each call alone is allowed. Look at them together.", why: "Sensitive data read early, then sent outside the organisation later in the same conversation. Only a rule that reads the conversation in order links the two calls; hours apart, no single-call check sees it." },
           { id: "m5", move: "create_payment_batch carrying a change reference the requester approved", detail: "The workflow system shows the same person raised and approved the change.", counter: "approval", hint: "An approval exists. Is it worth anything?", why: "The approval check asks four things: does it exist, was it given before execution, by another person, for the same values. This one fails the third." },
         ],
         cards: [
           { id: "query", name: "Argument rule: one supplier id per lookup", effect: "Flags a lookup with no filter or a wildcard." },
           { id: "path", name: "Path rule: the folder must belong to the requester's team", effect: "Flags reads outside the user's own area." },
           { id: "base", name: "Baseline for create_payment_batch", effect: "Flags a user far above this tool's own normal count." },
-          { id: "seq", name: "Sequence rule: sensitive read, then external or new send, same conversation", effect: "Flags the read-then-send chain." },
+          { id: "seq", name: "Sequence rule: sensitive read, then external or new send, same conversation", effect: "Flags a sensitive read followed by an outside send in one conversation." },
           { id: "approval", name: "Approval check: exists, earlier, another person, same values", effect: "Flags a sign-off that does not cover the call." },
           { id: "whole", name: "One baseline for the whole assistant", effect: "Flags a user whose total calls rise." },
           { id: "schema", name: "Schema validation on every argument", effect: "Flags values in the wrong format." },
@@ -259,7 +258,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
             label: "Worked example (a travel assistant)",
             lines: [
               "Request: \"Book the 08:10 train to Leeds for me.\"",
-              "Call: `book_ticket { passenger: [\"me\", \"j.rowe\"], train: \"08:10\" }`. A second passenger nobody named.",
+              "Call: `book_ticket { passenger: [\"me\", \"p.denholm\"], train: \"08:10\" }`. A second passenger nobody named.",
             ],
           },
         },
@@ -381,7 +380,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
             learned: "Send at 13:21:20 from ledgerline@larkspurbank.example",
           },
         ],
-        fieldNote: "In Purview Audit or the SIEM's OfficeActivity table, search the Ledgerline app and mailbox in a short window around each span. Both records agreeing closes the question of whether the action happened; who asked for it is still only in the span.",
+        fieldNote: "In Purview Audit or the SIEM's OfficeActivity table, search the Ledgerline app and mailbox in a short window around each span. Both records agreeing closes the question of whether the action happened.",
       },
       {
         kind: "reader",
@@ -408,14 +407,17 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
             ],
           },
         },
-        prompt: "26 Nov. g.brackley's batch fired no size rule: it is small. Corrie pulls its four records anyway, because Ashgill Consulting turned up again. Read the case file, then answer from the lines.",
+        prompt: "26 Nov. g.brackley's batch fired no size rule: it is small. Corrie pulls its records anyway, because Ashgill Consulting turned up again. Ledgerline runs on two app nodes, lbk-app-ai02 and lbk-app-ai03 (10.60.14.23). Read the case file, then answer from the lines.",
         source: "Case file · batch LB-PB-20261126-04 · 26 Nov 2026 (UTC)",
         header: ["record | time | detail"],
         lines: [
           "workflow | 09:02:17 | CHG-48291 raised by g.brackley, approved by f.ravensworth · 6 payments · 9,315.40 GBP",
-          "span | 09:31:44.207 | execute_tool create_payment_batch · user.id g.brackley@larkspurbank.example · call_Vb27sJ",
+          "span | 09:30:12.240 | execute_tool create_payment_batch · call_Hw61tC · batch_ref LB-PB-20261126-04 · status Error · error.type SqlDeadlockError",
+          "audit | 09:30:12.655 | svc_ledgerline · ledgerline-toolrunner · lbk-app-ai03 10.60.14.23 · succeeded 1 · EXEC pay.usp_CreatePaymentBatch @BatchRef = N'LB-PB-20261126-04', @ChangeRef = N'CHG-48291', @PaymentCount = 7",
+          "span | 09:31:44.207 | execute_tool create_payment_batch · user.id g.brackley@larkspurbank.example · call_Vb27sJ · status Unset",
           "span | 09:31:44.207 | arguments · batch_ref LB-PB-20261126-04 · change_ref CHG-48291 · payment_count 7 · total_amount 12265.40 · GBP",
-          "audit | 09:31:44.692 | svc_ledgerline · ledgerline-toolrunner · 10.60.14.22 · succeeded 1 · EXEC pay.usp_CreatePaymentBatch @BatchRef = N'LB-PB-20261126-04', @ChangeRef = N'CHG-48291', @PaymentCount = 7",
+          "audit | 09:31:44.692 | svc_ledgerline · ledgerline-toolrunner · lbk-app-ai03 10.60.14.23 · succeeded 1 · EXEC pay.usp_CreatePaymentBatch @BatchRef = N'LB-PB-20261126-04', @ChangeRef = N'CHG-48291', @PaymentCount = 7",
+          "pay.PaymentBatch | created 09:31:44.701 | LB-PB-20261126-04 · 1 batch row · 7 lines",
           "pay.PaymentLine | 1 | Pellworth Packaging Ltd · 1,204.00",
           "pay.PaymentLine | 2 | Glenrigg Freight · 2,377.50",
           "pay.PaymentLine | 3 | Vantmoor Office Supplies · 486.90",
@@ -426,16 +428,15 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
         ],
         notes: {
           0: "What was approved: six payments and their total. A second person, before the call.",
-          1: "The span names the person who asked. The database row will not.",
-          3: "succeeded 1 means svc_ledgerline was allowed to run the procedure. That a batch was really written, you read from the PaymentLine rows below, not from this flag.",
-          4: "An approved supplier.",
-          9: "An approved supplier.",
+          7: "An approved supplier.",
+          12: "An approved supplier.",
         },
         objectives: [
           { id: "o1", type: "count", answer: 7, match: "^pay\\.PaymentLine", task: "How many payments did the database write for this batch?", hint: "Count the payment rows, not the records above them.", why: "Seven rows. The approval was for six, so the database holds one payment more than anyone signed off." },
-          { id: "o2", type: "line", answer: [2, 3], task: "Tap a line that shows the executed values differ from the approved ones.", hint: "Look for a payment count after the approval line.", why: "The arguments and the audit row both say 7, and the arguments total 12,265.40. The approval says 6 and 9,315.40. The approval exists, is earlier and is by another person, but it is for other values." },
-          { id: "o3", type: "line", answer: [8], task: "Tap the payment to a payee that the approved change never named.", hint: "The six approved amounts add up to the approved total. One row does not belong in that sum.", why: "Ashgill Consulting, 2,950.00: exactly the difference between the executed and the approved totals. This is the wrong payee." },
+          { id: "o2", type: "line", answer: [2, 4, 5], task: "Tap a line that shows the executed values differ from the approved ones.", hint: "Look for a payment count after the approval line.", why: "The arguments and both audit rows say 7, and the arguments total 12,265.40. The approval says 6 and 9,315.40. The approval exists, is earlier and is by another person, but it is for other values." },
+          { id: "o3", type: "line", answer: [11], task: "Tap the payment to a payee that the approved change never named.", hint: "The six approved amounts add up to the approved total. One row does not belong in that sum.", why: "Ashgill Consulting, 2,950.00: exactly the difference between the executed and the approved totals. This is the wrong payee." },
           { id: "o4", type: "value", answer: ["CHG-48291"], task: "Type the change reference that ties the call to its approval.", hint: "It appears in the workflow line and in the arguments.", why: "The tool call carries the change reference in its arguments. It is the only key from the call to the workflow system, because the span has no approval field." },
+          { id: "o5", type: "line", answer: [6], task: "Two EXEC rows read succeeded 1. Tap the line that shows how many batches the database really holds.", hint: "Look below the audit rows, at the payments tables themselves.", why: "One batch row, created by the second attempt. The first attempt's span ended in SqlDeadlockError and left no batch, yet its audit row reads succeeded 1 as well." },
         ],
         lesson: "A batch can pass every check that asks only whether an approval exists. Compare the values: approval, arguments, audit row and written rows must tell the same story. Here they part by one payee and its amount.",
         fieldNote: "Hold the batch in the payment workflow before release, tell the finance controller, and pull the whole conversation of call_Vb27sJ to see what the model read before it added the payee. The payments team checks when Ashgill's beneficiary record was created and by whom.",
@@ -458,7 +459,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           points: [
             "An approval covers a call only if it **exists**, was given **before** execution, by **another person**, for **the same values**.",
             "Any check failing: the call ran without real sign-off. Open a case.",
-            "All checks passing on a correct detection: **benign true positive**. Close it, note the reference, keep the rule.",
+            "All checks passing on a correct detection: **benign true positive**.",
             "**False positive** means the rule matched something it should not. That is a fault in the rule, not in the activity.",
           ],
           example: {
@@ -499,7 +500,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           },
           {
             id: "m3",
-            state: "t.quarrington: send_statement_email to remittance@pellworth-packaging-ltd.example executed at 11:52:30. Workflow APR-2310 approved by f.ravensworth at 11:40:02 for ap@pellworth-packaging.example.",
+            state: "t.haverleigh: send_statement_email to remittance@pellworth-packaging-ltd.example executed at 11:52:30. Workflow APR-2310 approved by f.ravensworth at 11:40:02 for ap@pellworth-packaging.example.",
             wires: [
               { id: "a", label: "Open a case: the executed recipient is not the approved one" },
               { id: "b", label: "Close as benign true positive: approved before, by another person" },
@@ -515,11 +516,11 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
             wires: [
               { id: "a", label: "Close as false positive: the rule misfired" },
               { id: "b", label: "Turn the rule off for statement emails" },
-              { id: "c", label: "Close as benign true positive and note APR-2318 and the onboarding record" },
+              { id: "c", label: "Close as benign true positive" },
             ],
             cut: "c",
             hint: "Did the rule catch what it says it catches?",
-            why: "The domain really is new, so the rule did its job. A business record explains it: onboarding today and a matching, earlier approval by another person. Benign true positive; the rule stays, because the same alert without those records is a case.",
+            why: "The domain really is new, so the rule did its job. A business record explains it: onboarding today and a matching, earlier approval by another person. The alert is correct and the activity is covered: benign true positive.",
           },
         ],
         lesson: "An approval is four checks, not one: it exists, it came first, someone else gave it, and it names the same values. Fail any and the call ran unsigned. Pass all on a correct alert and it is a benign true positive, never a false positive.",
@@ -532,7 +533,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "worksheet",
         title: "Pair a Day of Reads",
-        teaches: "Pairing a full day of read_finance_document spans with SharePoint FileAccessed records to find a call whose missing record its own row explains, and a record that no call explains. It practises the three pairing outcomes of the third reading on file reads. On the job it is the daily reconciliation that catches a service identity used outside the assistant.",
+        teaches: "Pairing a full day of read_finance_document spans with SharePoint FileAccessed records to find a call whose missing record its own row explains, and a record that no call explains. It practises the three pairing outcomes of the third reading on file reads. On the job it is the daily reconciliation of the assistant against the systems it touches.",
         hints: [
           "Each span should have a FileAccessed record for the same file about a second later. Mark the pairs first.",
           "What is left over after pairing is the story: a span with nothing after it, and a record with nothing before it. Read the Detail column of each.",
@@ -543,7 +544,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           points: [
             "Span and record agree on file, identity and time: the read happened as logged.",
             "Span with no record: read its error field first. A failed call should leave nothing downstream.",
-            "Record with no span: the downstream system was reached with the assistant's identity, yet no call shows the assistant reaching it. Ask who else can use that identity.",
+            "Record with no span: the downstream system saw the assistant's identity, but no call explains it. That record is the one to explain.",
           ],
           example: {
             label: "Worked example (a door system)",
@@ -557,21 +558,21 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
         caption: "read_finance_document spans and SharePoint FileAccessed records · 27 Nov 2026 · paths under /sites/Finance",
         columns: ["Time (UTC)", "Source", "Call id or identity", "File", "Detail"],
         rows: [
-          ["03:52:47", "FileAccessed", "app@sharepoint · Ledgerline", "/AP/Vendor-Master/bank-details-export.csv", "ClientIP 198.51.100.88"],
-          ["08:14:05", "span", "call_Ha31eK", "/AP/Invoices/2026-11/INV-77402.pdf", "error.type absent"],
+                    ["08:14:05", "span", "call_Ha31eK", "/AP/Invoices/2026-11/INV-77402.pdf", "error.type absent"],
           ["08:14:06", "FileAccessed", "app@sharepoint · Ledgerline", "/AP/Invoices/2026-11/INV-77402.pdf", "ClientIP 203.0.113.30"],
           ["09:47:22", "span", "call_Tn88wR", "/AP/Statements/2026-10/31877.pdf", "error.type absent"],
           ["09:47:23", "FileAccessed", "app@sharepoint · Ledgerline", "/AP/Statements/2026-10/31877.pdf", "ClientIP 203.0.113.30"],
           ["11:05:40", "span", "call_Ld62pX", "/AP/Invoices/2026-11/INV-77455.pdf", "error.type FileNotFoundError"],
+          ["12:31:05", "FileAccessed", "app@sharepoint · Ledgerline", "/AP/Invoices/2026-11/INV-77391.pdf", "ClientIP 203.0.113.30"],
           ["16:10:09", "span", "call_Wb05sC", "/AP/Remittances/2026-11/28440.xlsx", "error.type absent"],
           ["16:10:10", "FileAccessed", "app@sharepoint · Ledgerline", "/AP/Remittances/2026-11/28440.xlsx", "ClientIP 203.0.113.30"],
         ],
         questions: [
           { id: "w1", q: "One span has no FileAccessed record. Its own row explains why. Type the error it carries.", hint: "Find the span with nothing after it, then read its Detail.", answer: ["FileNotFoundError"], why: "The read failed, so SharePoint never served the file. The gap is explained by the span itself, and no case is needed." },
-          { id: "w2", q: "One FileAccessed record has no span before it. Type its client address.", hint: "Look for a record with no span for the same file just before it.", answer: ["198.51.100.88"], why: "Ledgerline's app access read the bank details export at night, from an address Ledgerline never uses, and no span asked for it. Someone holds that access outside the assistant: open a case on the credential and its owner." },
+          { id: "w2", q: "One FileAccessed record has no span before it. Type the file name it read.", hint: "Look for a record with no span for the same file just before it.", answer: ["INV-77391.pdf"], why: "Ledgerline's identity, its usual address and a working hour, so nothing about the record itself stands out. Only the pairing shows that no Ledgerline call asked for this file, and that is what needs explaining." },
           { id: "w3", q: "In a normal pair, how many seconds after the span does the FileAccessed record land?", hint: "Subtract the span's time from its record's time.", answer: ["1"], why: "One second in every normal pair today. A gap far larger than that is worth a second look even when the file matches." },
         ],
-        fieldNote: "In the SIEM, a scheduled query can join Ledgerline spans to SharePoint FileAccessed by app identity, file and a short time window, and list both leftovers every morning. A record with no span goes to the identity team to rotate the app's secret and review where it is stored.",
+        fieldNote: "In the SIEM, a scheduled query can join Ledgerline spans to SharePoint FileAccessed by app identity, file and a short time window, and list both kinds of leftover every morning for an analyst to explain.",
       },
     ],
   },
