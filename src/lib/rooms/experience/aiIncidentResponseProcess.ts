@@ -7,39 +7,49 @@ import type { RoomExperience } from "./types";
 // The room's own world: Solvane Airlines and Ines Okafor (SOC lead), as in the readings and graded tasks.
 // Signature: running the response to an AI incident from the first page onward: who to call, what to
 // contain first without destroying evidence, and what to tell whom.
-// Game mix: chat + defuse + duel (arcade), plus match, worksheet x2, reader, queue and trace.
+// Game mix: chat + defuse + duel (arcade), plus match, worksheet x2, reader, queue, anatomy and trace.
 // Lab data differs from the graded tasks. The graded tasks use Skydesk (March key leak, INC-4398),
 // Rebooker and the staff assistant's Drive connector (June, INC-4471), m.tanaka and d.marchetti, the
-// HQ egress 203.0.113.40 and account 444455556666. The labs use two systems Solvane added to its
-// inventory later: BagTrace (Ground Operations, Bedrock via IAM user svc-bagtrace, a claim-form trigger
-// that feeds it) and Crewline (a Bedrock agent with a roster tool), plus Fareguard (a knowledge base),
-// account 731905224618, the operations centre egress 203.0.113.72, and the people Sunniva Ferrand,
-// Joost Wieland, Casimir Brannigan and Odile Delacroix.
+// HQ egress 203.0.113.40 and account 444455556666. The labs use systems Solvane added later: BagTrace
+// (Bedrock via IAM user svc-bagtrace, fed by a claim-form queue trigger), Crewline (a Bedrock agent with a
+// roster tool) and Fareguard (a knowledge base), account 731905224618, the operations centre egress
+// 203.0.113.72, and the people Sunniva Ferrand, Joost Wieland, Casimir Brannigan, Odile Delacroix and
+// Wilhelmina Pelletier.
 //  - q1: the function match never shows an inventory entry; Identify is a risk ranking.
-//  - q2: the severity worksheet uses other score sets and asks scores and dimensions, not labels; the
-//    level names appear only as logged data on other rows.
-//  - m1: the defuse modules are other systems with concrete wires; no wire uses the m1 wording.
+//  - q2: the severity worksheet asks scores and dimensions on other score sets; level names are only
+//    logged data on other rows.
+//  - m1: the defuse modules have other symptoms (mass cancellations, a billing spike, a sync log, a DLP
+//    alert, links in replies) and concrete wires; no wire uses the m1 wording.
 //  - la1/f1: the reader is a DeleteAccessKey record (eradication, April), never UpdateAccessKey; the
 //    verification worksheet is BagTrace's April window, not Skydesk's March one.
-//  - ac1: the queue's true positive is an outside key re-enabling a trigger, its benign one an approved
-//    re-enable after eradication, plus a rule misfire. No colleague re-enables without approval.
-//  - o1: the procedure appears only as labelled ticket entries on Crewline (trace) and in the chat.
-//  - ac2: the trace proves an agent tool switch (UpdateAgentActionGroup), never a Drive integration.
-//  - q3, q4, q5: shown as data on BagTrace's incident (a ticket roles entry, a named watch plan, a
-//    tabletop finding about trace locations), never in the graded wording.
+//  - ac1: queue true positives are an outside key re-enabling a trigger, and an owner re-enabling with
+//    approval while eradication is open; plus an approved re-enable after eradication and a rule misfire.
+//    No re-enable without approval by a colleague.
+//  - o1: the procedure appears only as labelled data: INC-5108's ticket fields (anatomy) and the chat.
+//  - ac2: the trace proves an agent tool switch through an emergency change record with an approver
+//    field, never a Drive integration and never a ticket entry.
+//  - q3, q4, q5: shown only as fields on INC-5108's ticket (roles, watch plan WP-5108, finding TT-07).
 
 const ACCOUNT = "731905224618";
 
-/** Words that negate what follows in the same clause. */
-const NEG = "\\b(?:don.?t|do not|didn.?t|did not|won.?t|will not|can.?t|cannot|shouldn.?t|should not|not|never|no|without|before|instead of|rather than)\\b";
-/** `phrase`, only when nothing earlier in its own clause negates it. */
-const said = (phrase: string) => `(?:^|[.!?;,]\\s*|\\b(?:but|and|because|so|then)\\s+)(?:(?!${NEG})[^.!?;,])*?(?:${phrase})`;
+/** Words that negate or put off what follows in the same clause. */
+const NEG = "\\b(?:don.?t|do not|didn.?t|did not|won.?t|will not|can.?t|cannot|shouldn.?t|should not|isn.?t|aren.?t|wasn.?t|doesn.?t|does not|needn.?t|haven.?t|hasn.?t|not|never|no|nothing|nobody|skip|without|before|instead of|rather than)\\b";
+/** `phrase`, only when nothing earlier in its own clause negates it (`also` adds more blockers). */
+const said = (phrase: string, also = "") => `(?:^|[.!?;,]\\s*|\\b(?:but|and|because|so)\\s+)(?:(?!${NEG}${also})[^.!?;,])*?(?:${phrase})`;
 /** All of `parts`, anywhere in the text. */
 const has = (...parts: string[]) => `^${parts.map(p => `(?=.*(?:${p}))`).join("")}`;
+/** Inside one sentence: `phrase` in a clause with no negation before it. */
+const clause = (phrase: string, also = "") => `(?:[^.!?]*?(?:[;,]\\s*|\\b(?:but|and|because|so)\\s+))?(?:(?!${NEG}${also})[^.!?;,])*?(?:${phrase})`;
+/** Inside one sentence: `phrase` anywhere. */
+const plain = (phrase: string) => `[^.!?]*?(?:${phrase})`;
+/** One sentence holding every part, so a win never adds up across messages or sentences. */
+const sentence = (...parts: string[]) => `(?:^|[.!?]\\s*)${parts.map(p => `(?=${p})`).join("")}`;
 
-const COPY = "cop(?:y|ies|ied)|export\\w*|sav(?:e|ing)|snapshot\\w*|preserv\\w*|captur\\w*|collect\\w*|keep";
-const RECORDS = "trace|lambda|cloudtrail|log";
-const SWITCH_OFF = "disabl\\w*|switch\\w* (?:\\w+ )?off|turn\\w* (?:\\w+ )?off|set\\w*[^.!?]{0,60}disabled|deactivat\\w*";
+const COPY = "\\b(?:cop(?:y|ies|ied)|export\\w*|sav(?:e|ing)|snapshot\\w*|preserv\\w*|captur\\w*|collect\\w*)\\b";
+/** Copying that comes after the switch does not count. */
+const LATER = "|\\bthen\\b|\\bafter\\w*|\\blater\\b|\\bonce\\b";
+const RECORDS = "\\btraces?\\b|\\blambda\\b|\\bcloudtrail\\b|\\blogs?\\b";
+const SWITCH_OFF = "disabl\\w*|switch\\w*(?: [\\w']+){0,4} off|turn\\w*(?: [\\w']+){0,4} off|set\\w*[^.!?]{0,60}disabled|deactivat\\w*";
 const CHECK = "check\\w*|search\\w*|look\\w*|quer(?:y|ies)|watch\\w*|confirm\\w*|verif\\w*|review\\w*";
 
 export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
@@ -147,7 +157,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           { id: "gv", left: "The executive committee approves a rule naming who may pull each AI kill switch", right: "Govern · preparation", why: "Deciding who holds authority is policy and roles, which is Govern. It happens long before any incident." },
           { id: "id", left: "Ground Operations IT ranks which AI systems touch passenger data, and how badly a failure would hurt", right: "Identify · preparation", why: "Understanding assets and their risk is Identify. It decides where response effort goes first." },
           { id: "pr", left: "Staff take a short course on what may and may not be shared into AI tools", right: "Protect · preparation", why: "Awareness and training is a safeguard, which is Protect." },
-          { id: "de", left: "An analyst triages an alert: BagTrace's model key signed calls from a network nobody recognises", right: "Detect · response", why: "Finding and analysing a possible incident is Detect, the first function of the response." },
+          { id: "de", left: "An analyst triages an alert: BagTrace's model spend tripled within an hour", right: "Detect · response", why: "Finding and analysing a possible incident is Detect, the first function of the response." },
           { id: "rs", left: "During a declared incident, a responder switches off Crewline's roster tool", right: "Respond · response", why: "Acting on a declared incident, containment included, is Respond." },
           { id: "rc", left: "BagTrace returns to service in stages once the fix is in", right: "Recover · response", why: "Restoring normal operations is Recover, the last function of the response." },
         ],
@@ -192,7 +202,6 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           { id: "w1", q: "What overall score does INC-4960 get? Type the number.", hint: "One number in that row is bigger than the rest.", answer: ["3"], why: "Functional impact scored 3, the highest in the row. The other scores of 1 and 2 do not pull it down." },
           { id: "w2", q: "INC-5014 scored 3 in all four dimensions. What is its overall score?", hint: "The scores do not add up.", answer: ["3"], why: "The worst dimension scored 3. Four threes are not a 12, and not a 4: the method takes the worst dimension, not the total." },
           { id: "w3", q: "Which dimension sets the overall score of INC-5061? Type its column name.", hint: "Look for the biggest number in that row.", answer: ["Reputational"], why: "Reputational scored 3, the highest in the row, so it alone sets the overall score of 3." },
-          { id: "w4", q: "INC-4991 averages 2.5. What overall score did the log record for it?", hint: "Read the Logged overall column for that row.", answer: ["4"], why: "Functional scored 4, its worst dimension, so the log records 4. An average of 2.5 would have hidden the worst dimension." },
         ],
         fieldNote: "In most ticketing tools severity is a field on the incident record, set at declaration and revised as facts arrive. Write the dimension scores next to it, so whoever revises it can see which dimension drove it.",
       },
@@ -231,55 +240,55 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
         rounds: [
           {
             id: "d1",
-            state: "Crewline, a Bedrock agent, keeps calling its roster tool to swap crews no planner asked for. Category: agent or tool misuse. The agent's traces are already in the case.",
+            state: "In ten minutes Crewline's roster tool has cancelled 31 standby crew assignments at the Lisbon base. Crew Control did not ask for any of them. Category: agent or tool misuse. The agent's traces are already in the case.",
             wires: [
-              { id: "a", label: "Delete the Crewline agent" },
+              { id: "a", label: "Delete the Crewline agent and its aliases" },
               { id: "b", label: "Change the roster-swap action group's state to DISABLED in the agent console" },
-              { id: "c", label: "Revoke every planner's access to the roster system" },
+              { id: "c", label: "Lock every planner out of the roster system" },
             ],
             cut: "b",
             hint: "Which part of Crewline is doing the harm?",
-            why: "The roster tool is the misused capability, and its action group can be switched back on later. Deleting the agent destroys its versions and configuration. Revoking planners stops the people, not the agent.",
+            why: "The roster tool is the capability being misused, and its action group can be switched back on later. Deleting the agent destroys its versions and configuration. Locking out planners stops the people, not the agent.",
           },
           {
             id: "d2",
-            state: "BagTrace's long-term access key (IAM user svc-bagtrace) signed model calls from 198.51.100.23, a network Solvane has never used. Category: credential or key abuse. The CloudTrail window is exported.",
+            state: "Finance flags the Bedrock bill: svc-bagtrace's spend went from about 40 dollars a day to 2,300 overnight, on a model BagTrace never uses. Category: credential or key abuse. The CloudTrail window is exported.",
             wires: [
-              { id: "a", label: "Shut down BagTrace's web front end" },
-              { id: "b", label: "Delete svc-bagtrace's access key" },
+              { id: "a", label: "Take BagTrace's web front end offline" },
+              { id: "b", label: "Run aws iam delete-access-key on svc-bagtrace's key" },
               { id: "c", label: "Run aws iam update-access-key --status Inactive on svc-bagtrace's key" },
             ],
             cut: "c",
-            hint: "The stranger holds the key, not the front end.",
-            why: "Inactive stops every call the key signs at once, and Active is one command away if the wrong key was picked. Deletion is final and belongs to eradication, after a new key is issued. Closing the front end leaves the key working from outside.",
+            hint: "Whoever runs up the bill holds the key, not the front end.",
+            why: "Inactive stops every call the key signs at once, and Active is one command away if the wrong key was picked. Deletion is final and belongs to eradication, after a new key is issued. Taking the front end offline leaves the key working from anywhere.",
           },
           {
             id: "d3",
-            state: "Fareguard answers fare questions from a Bedrock knowledge base. A planted page in its S3 source quotes a change fee nobody approved. Category: poisoned knowledge source. Nobody has copied the page or noted its object version.",
+            state: "Fareguard's knowledge base sync log shows 40 new objects added to its S3 source at 03:10 by a role that is not in Solvane's role register. Since the next sync, its answers about baggage allowance have changed. Category: poisoned knowledge source. Nothing has been copied yet.",
             wires: [
-              { id: "a", label: "Copy the page and its version ID to the case, then move it to a prefix outside Fareguard's data source" },
-              { id: "b", label: "Delete the page from the bucket" },
+              { id: "a", label: "Copy the 40 objects with their version IDs to the case, then move them to a prefix outside Fareguard's data source" },
+              { id: "b", label: "Delete the 40 objects from the bucket" },
               { id: "c", label: "Rebuild the whole knowledge base from scratch tonight" },
             ],
             cut: "a",
             hint: "Nothing is in the case yet.",
-            why: "The page is the evidence of who planted what, and when. Copy it with its version, then take it out of what Fareguard reads. Deleting destroys it. A full rebuild is slow and may pull the same page back in.",
+            why: "The objects are the evidence of who planted what, and when. Copy them with their versions, then take them out of what Fareguard reads. Deleting destroys them. A full rebuild is slow and can pull the same objects back in.",
           },
           {
             id: "d4",
-            state: "Crewline's chat answers start to include crew members' home addresses, read from a roster export folder it was never meant to see. Category: data exposure through the assistant.",
+            state: "A DLP alert: twelve of Crewline's chat replies this morning carried crew passport numbers. They come from a document library that Crewline's data role can read. Category: data exposure through the assistant.",
             wires: [
-              { id: "a", label: "Delete the roster export folder" },
-              { id: "b", label: "Drop the export folder from the policy of Crewline's data role" },
+              { id: "a", label: "Delete the document library" },
+              { id: "b", label: "Drop that library from the policy of Crewline's data role" },
               { id: "c", label: "Turn off Crewline for the whole of Solvane" },
             ],
             cut: "b",
-            hint: "Stop the reading, keep the folder.",
-            why: "Removing Crewline's access to that one location stops the exposure, and the folder with its access history stays for the investigation. Deleting it destroys that history. Turning off all of Crewline stops far more than the problem.",
+            hint: "Stop the reading, keep the library.",
+            why: "Removing the data role's access to that one library stops the exposure, and the library with its access history stays for the investigation. Deleting it destroys that history. Turning off all of Crewline stops far more than the problem.",
           },
           {
             id: "d5",
-            state: "BagTrace reads lost-baggage claim forms that arrive on a queue trigger. One form carries hidden text telling BagTrace to approve compensation, and more like it keep arriving. Category: prompt injection through content.",
+            state: "Since 06:00 BagTrace's replies to passengers carry a link to an outside site. Every one follows a claim form that arrived through the claim-form queue trigger, and forms are still arriving. Category: prompt injection through content.",
             wires: [
               { id: "a", label: "Block the one passenger address that sent the first form" },
               { id: "b", label: "Delete every claim form waiting in the queue" },
@@ -328,41 +337,42 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           // Failure rules: read only the last message, fire on any goal.
           { match: said("delet\\w*|destroy\\w*|wip(?:e|ing)|rebuild\\w*"), reply: "Deleting is final: nothing to switch back on, and nothing left to examine. Give me a move we can undo." },
           { match: said("(?:wait|leave it|hold off|until|till)[^.!?]{0,20}(?:morning|day shift)|in the morning"), reply: "Waiting until morning leaves the whole night unchecked. What can we do, or check, right now?" },
-          { match: said("\\bpress\\b|journalist|reporter|media|public statement"), reply: "The SOC never speaks to the press. Communications owns anything public. Who has to act tonight?" },
-          { match: said("regulator|supervisory|\\bdpa\\b|gdpr|72 hours"), reply: "That isn't a call the SOC makes. If personal data turns out to be involved, that's Odile Delacroix in legal, and we feed legal what we know. Tonight, stay with the incident." },
+          { match: said("\\bpress\\b|journalist|reporter|\\bmedia\\b|public statement"), reply: "The SOC never speaks to the press. Communications owns anything public. Who has to act tonight?" },
+          { match: said("regulator|supervisory|\\bdpa\\b|gdpr|72 hours"), reply: "That isn't a call the SOC makes tonight. If personal data turns out to be involved, Odile Delacroix in legal owns that question. Stay with the incident." },
 
-          // Goal 1: declare.
-          { match: has("crewline", said("swap\\w*|roster"), "declar\\w*|incident lead|lead (?:it|this|the incident)|an incident"), goal: "declare", wins: true, reply: "Declared: INC-5032, agent or tool misuse, and I'm the incident lead. Before anyone touches Crewline, what do we copy?" },
-          { match: has("crewline", "swap\\w*|roster"), goal: "declare", reply: "Understood, Crewline is swapping crews. Do you want this declared, and who leads it?" },
+          // Goal 1: declare. Every winning term must be said, not negated.
+          { match: has(said("crewline"), said("swap\\w*|roster"), said("declar\\w*|incident lead|lead (?:it|this|the incident)|open (?:an|the) incident")), goal: "declare", wins: true, reply: "Declared: INC-5032, agent or tool misuse, and I'm the incident lead. Before anyone touches Crewline, what do we copy?" },
+          { match: has("crewline", "swap\\w*|roster"), goal: "declare", reply: "Tell me plainly: is Crewline swapping crews? If so, do you want this declared, and who leads it?" },
           { match: "declar\\w*|incident", goal: "declare", reply: "Declare what? Which AI system, and what is it doing?" },
           { match: "swap\\w*|roster|crew", goal: "declare", reply: "Which system is doing that? Name it, so I can find it in the inventory." },
           { match: ".", goal: "declare", reply: "Slow down. Which AI system, what is it doing, and what do you want from me?" },
 
-          // Goal 2: copy before the switch.
-          { match: has(said(COPY), RECORDS), goal: "preserve", wins: true, reply: "Good. Casimir has them in the case at 02:09. Now the switch: which one, and on which part of Crewline?" },
+          // Goal 2: copy before the switch. Copy and records in one sentence; copying after the switch does not count.
+          { match: `(?:${SWITCH_OFF}|shut\\w*|pull\\w*)[^.!?]*\\b(?:then|after\\w*|later|once)\\b[^.!?]*(?:${COPY})`, goal: "preserve", reply: "The other way round. Once the switch moves, some of that may be gone. What goes into the case first?" },
+          { match: sentence(clause(COPY, LATER), plain(RECORDS)), goal: "preserve", wins: true, reply: "Good. Casimir has them in the case at 02:09. Now the switch: which one, and on which part of Crewline?" },
           { match: said(`${SWITCH_OFF}|shut\\w*|pull the switch|kill`), goal: "preserve", reply: "That's the switch, and it comes next. If we pull it first, what could we lose? Tell me what goes into the case." },
           { match: said(COPY), goal: "preserve", reply: "Copy what, exactly? Name the records, so Casimir knows what to grab." },
           { match: RECORDS, goal: "preserve", reply: "Those matter. What do we do with them before anyone touches Crewline?" },
           { match: ".", goal: "preserve", reply: "If we pull the switch first, what might we lose? Tell me what goes into the case before anyone touches Crewline." },
 
-          // Goal 3: the right switch.
-          { match: has(said(SWITCH_OFF), "action group|roster tool|tool"), goal: "contain", wins: true, reply: "Sunniva can do that from the console. The planners keep their lookups and the swaps stop." },
-          { match: "(?:shut\\w*|turn\\w* off|switch\\w* off|disabl\\w*|stop\\w*|kill\\w*)[^.!?]{0,30}(?:crewline|agent|everything|completely)|(?:crewline|agent)[^.!?]{0,20}(?:off|down)", goal: "contain", reply: "The whole agent? Planners use Crewline for roster lookups all night. Which one capability is misbehaving? Switch off only that." },
+          // Goal 3: the right switch. Anything wider than the tool is coached before the win can match.
+          { match: "whole (?:agent|of crewline|thing)|entire\\w*|completely|not just|everything|all of crewline|(?:shut|turn|switch|take)\\w*\\s+(?:down\\s+|off\\s+)?(?:crewline|the agent)(?:\\s+(?:down|off))?\\s*[.!?]*$", goal: "contain", reply: "The whole agent? Planners use Crewline for roster lookups all night. Which one capability is misbehaving? Switch off only that." },
+          { match: sentence(clause(SWITCH_OFF), plain("action group|roster tool|\\btool\\b")), goal: "contain", wins: true, reply: "Sunniva can do that from the console. The planners keep their lookups and the swaps stop." },
           { match: "key|credential|connector|password", goal: "contain", reply: "Crewline's problem isn't a stolen key or a feed of content. What is the agent misusing?" },
           { match: "tool|action group", goal: "contain", reply: "Right part. What do we do to it?" },
           { match: ".", goal: "contain", reply: "Which switch does AI-IR-01 give for this category, and on which part of Crewline?" },
 
-          // Goal 4: check it held.
-          { match: has(said(CHECK), RECORDS, "after|since|from 02|no (?:new|more|further)|none|any (?:call|swap)"), goal: "verify", wins: true, reply: "Right. Casimir is running it now. One more thing before we breathe." },
+          // Goal 4: check it held. The search, the log and the time scope in one sentence.
+          { match: sentence(clause(CHECK), plain(RECORDS), plain("\\bafter\\b|\\bsince\\b|later than|from 02")), goal: "verify", wins: true, reply: "Right. Casimir is running it now. One more thing before we breathe." },
           { match: "it.?s (?:done|fine|off|contained|handled)|we.?re (?:fine|good|done)|should be fine|trust", goal: "verify", reply: "A switch nobody has checked is a hope. Where would we see whether it held?" },
           { match: has(said(CHECK), RECORDS), goal: "verify", reply: "Search it for what, and from when?" },
           { match: "planner|\\bask\\b|call", goal: "verify", reply: "People will notice eventually. Which log proves it tonight?" },
           { match: ".", goal: "verify", reply: "The switch is pulled. What do we search, and for what, to know it held?" },
 
-          // Goal 5: who hears from us.
-          { match: has("crew control|duty manager|crew planning|planners?", "swap\\w*|check\\w*|revers\\w*|by hand|manual\\w*|undo|roster"), goal: "tell", wins: true, reply: "That's it. Crew Control can put the swaps right before the first departures. Write it in the ticket as you send it." },
+          // Goal 5: who hears from us. Telling, the right people and what they must do, in one sentence.
           { match: "all.?staff|everyone|whole company|all employees|company.?wide", goal: "tell", reply: "A company-wide message at two in the morning wakes everyone and helps nobody. Who has to act before 05:30?" },
-          { match: "crew control|duty manager|planners?", goal: "tell", reply: "Right people. What do they need to do, and by when?" },
+          { match: sentence(clause("tell\\w*|call\\w*|ring|phone|page|message|brief\\w*|inform\\w*|let\\b|warn\\w*|wake|alert\\w*|ask\\w*"), plain("crew control|duty manager|crew planning|planners?"), plain("swap\\w*|check\\w*|revers\\w*|by hand|manual\\w*|undo|roster")), goal: "tell", wins: true, reply: "That's it. Crew Control can put the swaps right before the first departures. Write it in the ticket as you send it." },
+          { match: "crew control|duty manager|planners?", goal: "tell", reply: "Right people. Are we telling them, and what do they need to do, by when?" },
           { match: "sunniva|owner|crew systems", goal: "tell", reply: "Sunniva is already on the bridge. Who outside the response has to act before 05:30?" },
           { match: ".", goal: "tell", reply: "Who has to act on this tonight, and what do they need from us?" },
         ],
@@ -445,8 +455,8 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           example: {
             label: "Worked example (another company)",
             lines: [
-              "`arn:aws:sts::111122223333:assumed-role/helpdesk/j.ruiz`, signed with `ASIA...`, ran `UpdateLoginProfile`.",
-              "`requestParameters.userName: contractor-07`. Actor: the helpdesk session of j.ruiz. Target: contractor-07.",
+              "`arn:aws:sts::111122223333:assumed-role/helpdesk/p.vasko`, signed with `ASIA...`, ran `UpdateLoginProfile`.",
+              "`requestParameters.userName: contractor-07`. Actor: the helpdesk session of p.vasko. Target: contractor-07.",
             ],
           },
         },
@@ -562,7 +572,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             ],
           },
         },
-        prompt: "Solvane's rule \"Contained AI capability re-enabled\" fired three times this month. Open each alert, read it, check with the owner, and close or escalate it.",
+        prompt: "Solvane's rule \"Contained AI capability re-enabled\" fired four times this month. Open each alert, read it, check with the owner, and close or escalate it.",
         console: "SIEM · Incidents",
         actions: [
           { id: "btp", label: "Close: benign true positive", tone: "close" },
@@ -571,7 +581,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
         ],
         alerts: [
           {
-            id: "q1", time: "03:18", severity: "High", rule: "Contained AI capability re-enabled", entity: "bagtrace-claims-ingest (queue trigger)",
+            id: "q1", time: "23:18", severity: "High", rule: "Contained AI capability re-enabled", entity: "bagtrace-claims-ingest (queue trigger)",
             fields: [
               { k: "eventSource", v: "lambda.amazonaws.com" },
               { k: "eventName", v: "UpdateEventSourceMapping20150331" },
@@ -581,7 +591,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
               { k: "sourceIPAddress", v: "198.51.100.23 (not a Solvane range)" },
               { k: "userAgent", v: "Boto3/1.34.84 md/Botocore#1.34.84 ua/2.0 os/linux" },
             ],
-            context: "INC-5108 is in containment: the SOC disabled this trigger at 02:40 to stop planted claim forms reaching BagTrace. Eradication has not started. Playbook clause: a contained item goes back on only once eradication is closed and the incident lead's approval is in the ticket.",
+            context: "1 September. INC-5108 is in containment: the SOC disabled this trigger at 06:38 to stop planted claim forms reaching BagTrace. Eradication has not started. Playbook clause: a contained item goes back on only once eradication is closed and the incident lead's approval is in the ticket.",
             verify: { result: "unverified", message: "Incident lead Ines Okafor: nobody asked for a re-enable and none was approved. Ground Operations IT: nobody signs in as svc-bagtrace-ingest; only the claims service uses it." },
             answer: "esc",
             why: "A contained trigger was switched back on with eradication not begun and no approval, by a service user's long-term key from the same outside network seen in April. True positive: disable the trigger again, tell the incident lead, and set that key to Inactive.",
@@ -615,6 +625,20 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             answer: "btp",
             why: "The rule worked: a contained tool really was switched back on. Both conditions of the clause hold: eradication closed, and the incident lead's approval is in the ticket. Benign true positive: close it with the ticket entry linked.",
           },
+          {
+            id: "q4", time: "09:02", severity: "Medium", rule: "Contained AI capability re-enabled", entity: "fareguard-nightly-sync (scheduled rule)",
+            fields: [
+              { k: "eventSource", v: "events.amazonaws.com" },
+              { k: "eventName", v: "EnableRule" },
+              { k: "requestParameters.name", v: "fareguard-nightly-sync" },
+              { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/revenue-ai-admin/w.pelletier` },
+              { k: "sourceIPAddress", v: "203.0.113.72 (operations centre egress)" },
+            ],
+            context: "INC-5150, the planted objects in Fareguard's knowledge base source. The SOC disabled this sync rule during containment. Ticket: eradication in progress (how a role outside the register wrote to the bucket is not yet known, and its access has not been removed). w.pelletier is Wilhelmina Pelletier, Fareguard's owner. Playbook clause: a contained item goes back on only once eradication is closed and the incident lead's approval is in the ticket.",
+            verify: { result: "confirmed", message: "Incident lead Ines Okafor: yes, approval is in INC-5150 at 08:55; Revenue asked for tonight's fares to be loaded. Eradication is still open." },
+            answer: "esc",
+            why: "The approval is real, but the clause needs both conditions and eradication is still open: the unknown role may still write to the bucket, and the sync would pull its objects straight back in. Escalate to the incident lead and disable the rule again until eradication closes.",
+          },
         ],
         fieldNote: "In Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. Re-enable rules are usually scoped with a watchlist of contained items, and responders must remove an item from it when it is released.",
       },
@@ -625,7 +649,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "duel",
         title: "The Incident Fights Back",
-        teaches: "Answering what an incident throws at you after containment with the right block of the playbook: eradicate the way in, hold recovery until it is gone, watch before closing, send each audience to its owner, and leave a detection behind. It practises reading 3. On the job these are the days after the night.",
+        teaches: "Answering what an incident throws at you after containment with the right block of the playbook: eradicate the way in, hold recovery until it is gone, check what you restore, send each audience to its owner, and leave a detection behind. It practises reading 3. On the job these are the days after the night.",
         hints: [
           "Name the block of the playbook each move attacks: eradicate, recover, communicate or learn.",
           "The spare cards are shortcuts the playbook forbids. Each attack has exactly one card that answers it in the playbook's own terms.",
@@ -652,24 +676,65 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
         moves: [
           { id: "m1", move: "\"We need BagTrace back tonight\"", detail: "Ground Operations wants the trigger on again. The planted forms are still sitting in the queue.", counter: "c2", hint: "What has to be finished before any return to service?", why: "Turning the trigger back on now feeds the same planted forms straight into BagTrace and reopens the incident. Recovery waits until the way in is closed." },
           { id: "m2", move: "Still open at the source", detail: "The trigger is off, but the claims queue still accepts any form from anyone, unchecked.", counter: "c1", hint: "Containment stopped the flow. What stops it starting again?", why: "That is the root cause. Removing the planted forms and checking what may enter the queue is eradication." },
-          { id: "m3", move: "\"One test came back clean\"", detail: "After the fix, Ground Operations sends one test form, gets a normal reply, and asks to close.", counter: "c3", hint: "How much does one answer from a model prove?", why: "A model's reply to the same form varies from run to run, so one reply is a sample of one. A written plan of many differently worded tests over days, with exit criteria fixed first, is what closes an AI incident." },
-          { id: "m6", move: "Tabletop finding TT-07", detail: "In the INC-5108 tabletop on 2 September, nobody could say where BagTrace's incoming claim forms are logged.", counter: "c9", hint: "An exercise finding is a lesson like any other. When does it change the playbook?", why: "What an exercise reveals counts like a lesson from a real incident. Left for later, the same gap is found again on a real night." },
-          { id: "m4", move: "A reporter's email", detail: "A travel reporter writes to the SOC asking whether passengers' claims were read by an attacker.", counter: "c4", hint: "Which kind of communication is this, and who owns it?", why: "This is public communication, and Communications owns it. The SOC gives Communications the facts. Whether any regulator or passenger must be notified is a separate question, and INC-5108's roles entry assigns it to legal." },
+          { id: "m3", move: "Restored from last week's image", detail: "Ground Operations rebuilds the claims service from an image taken before the incident and wants it live straight away. Nobody has looked inside the image.", counter: "c3", hint: "What must be checked in anything restored before it goes back into production?", why: "An image from before the incident can still carry what the attacker left: a planted form in a cache, a changed setting, the outside address in an allow list. Restored assets are checked for indicators of compromise before production use." },
+          { id: "m6", move: "The help desk is guessing", detail: "Ground Operations staff keep calling the help desk to ask why claims are paused, and the help desk is making up answers.", counter: "c6", hint: "Which kind of communication is this: among responders, to regulators, to the public, or voluntary?", why: "This is coordination among the people working the incident. The incident lead gives the help desk one agreed status line, so nobody invents a story." },
+          { id: "m4", move: "A reporter's email", detail: "A travel reporter writes to the SOC asking whether passengers' claims were read by an attacker.", counter: "c4", hint: "Which kind of communication is this, and who owns it?", why: "This is public communication, and Communications owns it. The SOC gives Communications the facts. Whether any regulator or passenger must be notified is a separate question, with its own owner named on the INC-5108 ticket." },
           { id: "m5", move: "Nothing would catch it next time", detail: "The after-action report is drafted, and no rule or detection changed because of the incident.", counter: "c5", hint: "What must every AI incident at Solvane leave behind?", why: "An incident that changes no detection will be found the slow way next time. This one leaves an alert on claim forms carrying hidden instructions." },
         ],
         cards: [
           { id: "c1", name: "Close the way in", effect: "Remove the planted forms and check every form before it reaches the queue." },
           { id: "c2", name: "Eradication first", effect: "No return to service while the root cause is still in place." },
-          { id: "c3", name: "Watch plan WP-5108", effect: "60 test forms in varied wording over five days, extra alerts, exit criteria agreed before day one." },
+          { id: "c3", name: "IOC sweep before go-live", effect: "Scan the restored image and its settings for the planted forms' markers and the outside address before production." },
           { id: "c4", name: "Route it to Communications", effect: "Communications answers the press; the SOC hands them the facts and says nothing outside." },
           { id: "c5", name: "Ship a detection", effect: "New rule DET-AI-112: alert on claim forms whose text carries instructions to the model." },
-          { id: "c6", name: "Close on the clean test", effect: "One normal answer shows the fix works. Close the ticket today." },
+          { id: "c6", name: "One status line", effect: "The incident lead sends the help desk what is paused, why in one sentence, and when the next update comes." },
           { id: "c7", name: "Wipe the incident logs", effect: "Delete INC-5108's exported logs now the fix is in, to save storage." },
-          { id: "c9", name: "AI-IR-01 v1.3", effect: "TT-07 filed under Improvement (ID.IM) on 2 Sep; v1.3, issued 4 Sep, names the claim-form log in the preserve step." },
+          { id: "c9", name: "Go live from backup", effect: "Restore the claims service from the latest backup and switch the trigger on in one step." },
           { id: "c8", name: "SOC statement", effect: "The SOC replies to the reporter with the facts, to get ahead of the story." },
         ],
-        lesson: "Containment buys time; the blocks after it decide whether the incident comes back. Close the way in before recovery, watch before closing, send each audience to its owner, and leave a detection behind.",
+        lesson: "Containment buys time; the blocks after it decide whether the incident comes back. Close the way in before recovery, check what you restore, send each audience to its owner, and leave a detection behind.",
         fieldNote: "These steps live in the incident ticket as tasks with owners and due dates. The after-action report links the detection change (a rule ID or pull request), so anyone can check later that the lesson really shipped.",
+      },
+      {
+        kind: "anatomy",
+        title: "The INC-5108 Ticket, Three Weeks On",
+        teaches: "Reading an AI incident ticket after containment: which steps are closed, which are running, who owns each kind of communication, and where exercise findings and the watch plan are recorded. It practises the last blocks of reading 3 on BagTrace's ticket. On the job this is the record an auditor and the next on-call read.",
+        hints: [
+          "Read the step fields from top to bottom and note which are closed and which are still running.",
+          "The roles, watch plan and exercise fields each name an owner or a date. Those are what the rest of the company relies on.",
+        ],
+        primer: {
+          title: "What a closing ticket holds",
+          fold: true,
+          points: [
+            "One field per playbook step, with its state and time.",
+            "Named owners for each kind of communication.",
+            "The recovery plan and its exit criteria, written before recovery starts.",
+            "Links to what the incident and its exercises changed: playbook versions, detections.",
+          ],
+          example: {
+            label: "Worked example (a port operator's ticket)",
+            lines: [
+              "Step 5, eradicate: closed 12 May, exposed token removed. Step 6, recover: 10% of berths for a week.",
+              "Public statement owner: Corporate Affairs. Detection: DET-114 shipped 15 May.",
+            ],
+          },
+        },
+        prompt: "Ines opens INC-5108 three weeks after the night the claim-form trigger was switched off. Scan each field to see what it tells the next reader, then read the summary.",
+        source: "INC-5108 · BagTrace claim-form injection · Solvane incident record",
+        fields: [
+          { key: "Step 1, declare", value: "1 Sep 06:21, incident lead I. Okafor", label: "Who owns it", note: "Declaring first gives the incident an owner and starts every clock." },
+          { key: "Step 2, preserve", value: "1 Sep 06:33, queue messages and trigger config copied to case", label: "Evidence", note: "Copied before the switch moved, because disabling a trigger changes what the queue holds next." },
+          { key: "Step 3, contain", value: "1 Sep 06:38, claim-form event source mapping Enabled: false", label: "The switch" },
+          { key: "Step 4, verify", value: "1 Sep 06:52, no BagTrace invocations from the trigger after 06:38", label: "Proof", note: "Straight after the switch: the search for what was meant to stop." },
+          { key: "Step 5, eradicate", value: "3 Sep 17:05, closed: planted forms removed, form check added to the queue", label: "Root cause" },
+          { key: "Step 6, recover", value: "Running: watch plan WP-5108, 60 test forms in varied wording over five days, extra alerts, exit criteria set on 3 Sep", label: "Recovery", note: "Started only after step 5 closed. The exit criteria were fixed before the first test form." },
+          { key: "Step 7, close", value: "Open: after-action report drafted, detection DET-AI-112 in review", label: "Closure" },
+          { key: "Roles", value: "Notification decision: O. Delacroix (Legal). Public statements: Communications. Sent by the SOC to Legal on 1 Sep 09:10: evidence summary, first alert 06:02, declared 06:21", label: "Communication", note: "Each kind of communication has its own owner. The SOC's part goes into the record with the times." },
+          { key: "Exercise finding TT-07", value: "Tabletop 2 Sep: nobody knew where incoming claim forms are logged. Filed under Improvement (ID.IM) 2 Sep. AI-IR-01 v1.3 issued 4 Sep, preserve step now names the claim-form log", label: "Lessons", note: "The finding changed the playbook two days after the exercise." },
+        ],
+        summary: "Steps 1 to 5 are closed in order, recovery runs on a plan fixed in advance, each audience has an owner, and an exercise has already changed the playbook. The ticket closes when the watch plan's exit criteria are met and DET-AI-112 ships.",
+        fieldNote: "In ServiceNow-style tools these are the incident's tasks, its related records and its work notes. Auditors read the times and owners, and the next on-call reads the roles field before calling anyone.",
       },
     ],
 
@@ -678,24 +743,24 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "trace",
         title: "Whose Hand on the Switch?",
-        teaches: "Proving whether a kill-switch alert is the responders' own recorded step: matching the audit record to the ticket entry that assigned it, and the address to the company's own. It practises the kill-switch rule in reading 2 on an agent tool. On the job it settles alerts that fire in the middle of an incident.",
+        teaches: "Proving whether a kill-switch alert is the responders' own recorded step: matching the audit record to the change record behind it, and the address to the company's own. It practises the kill-switch rule in reading 2 on an agent tool. On the job it settles alerts that fire in the middle of an incident.",
         hints: [
           "In CloudTrail, read eventName and the state in each row. A Get call is a read and changes nothing.",
-          "In the ticket, an offer is not an approval. Look for an entry that names the step, the person and the incident lead's approval.",
+          "A change record counts in the state it had before the change, and only for the agent it names. Compare state, time and agent.",
         ],
         primer: {
           title: "Three places, one story",
           fold: true,
           points: [
             "The **audit record**: the change, its actor (`userIdentity.arn`) and its source address.",
-            "The **ticket entry** written before it: which step, assigned to whom, and approved by whom.",
+            "The **change record** behind it: what change, on which resource, the implementer, the approver, and its state at the time.",
             "The **network register**: whether the address belongs to the company.",
           ],
           example: {
             label: "Worked example (a hospital, not Solvane)",
             lines: [
-              "Firewall rule removed at 04:10 by n.kaur from the hospital's VPN address.",
-              "Ticket entry at 04:02: contain, remove the rule, assigned to n.kaur, approved by the incident lead.",
+              "Firewall rule removed at 04:10 by r.deverell from the hospital's VPN address.",
+              "Change record CR-88 at 04:02: remove that rule, implementer r.deverell, approver the incident lead, state Approved.",
             ],
           },
         },
@@ -709,7 +774,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             columns: ["eventTime", "eventName", "userIdentity.arn", "requestParameters", "sourceIPAddress"],
             rows: [
               ["02:03:44", "GetAgentActionGroup", `arn:aws:sts::${ACCOUNT}:assumed-role/crew-systems-admin/s.ferrand`, "actionGroupName roster-swap", "203.0.113.72"],
-              ["02:12:19", "UpdateAgentActionGroup", `arn:aws:sts::${ACCOUNT}:assumed-role/crew-systems-admin/s.ferrand`, "actionGroupName roster-swap, actionGroupState DISABLED", "203.0.113.72"],
+              ["02:12:19", "UpdateAgentActionGroup", `arn:aws:sts::${ACCOUNT}:assumed-role/crew-systems-admin/s.ferrand`, "agent crewline-prod, actionGroupName roster-swap, actionGroupState DISABLED", "203.0.113.72"],
               ["02:17:06", "GetAgentActionGroup", `arn:aws:sts::${ACCOUNT}:assumed-role/soc-responder/c.brannigan`, "actionGroupName roster-swap", "203.0.113.72"],
               ["02:26:38", "GetAgent", `arn:aws:sts::${ACCOUNT}:assumed-role/soc-responder/c.brannigan`, "agentName crewline", "203.0.113.72"],
             ],
@@ -719,20 +784,18 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           },
           {
             id: "s2",
-            ask: "Which ticket entry authorises that change?",
-            source: "INC-5032 · ticket timeline (UTC)",
-            columns: ["Time", "Author", "Entry"],
+            ask: "Which change record authorises that change?",
+            source: "Emergency change records linked to INC-5032 (UTC)",
+            columns: ["Time", "Record", "Change", "Implementer", "Approver", "State"],
             rows: [
-              ["01:46", "I. Okafor", "Step 1, declare: Crewline swaps no planner requested. Category: agent or tool misuse. Incident lead: I. Okafor."],
-              ["02:05", "S. Ferrand", "Comment: I can switch the roster tool off whenever you want."],
-              ["02:09", "C. Brannigan", "Step 2, preserve: agent traces, roster tool Lambda log and CloudTrail window copied to the case."],
-              ["02:10", "I. Okafor", "Step 3, contain: set the roster tool action group to DISABLED. Assigned to S. Ferrand. Approved by the incident lead."],
-              ["02:20", "C. Brannigan", "Step 4, verify: Lambda log search for roster tool calls after the switch. Result: none."],
-              ["02:34", "I. Okafor", "Roles: notification decision, O. Delacroix (Legal). SOC input to Legal: facts so far and the awareness time, 01:46."],
+              ["02:07", "ECR-7731", "roster-swap action group on crewline-prod: state DISABLED", "S. Ferrand", "(none yet)", "Requested"],
+              ["02:09", "ECR-7730", "Copy agent traces, roster tool Lambda log and CloudTrail window to the case", "C. Brannigan", "I. Okafor", "Implemented"],
+              ["02:10", "ECR-7731", "roster-swap action group on crewline-prod: state DISABLED", "S. Ferrand", "I. Okafor", "Approved"],
+              ["02:11", "ECR-7729", "roster-swap action group on crewline-staging: state DISABLED", "S. Ferrand", "I. Okafor", "Approved"],
             ],
-            answer: 3,
-            why: "The step 3 entry names the action, the person and the incident lead's approval, and it was written before the change. The 02:05 comment is an offer, not an approval.",
-            learned: "Step 3 entry: assigned to S. Ferrand, approved by the incident lead",
+            answer: 2,
+            why: "ECR-7731 at 02:10 is the approved version of the record for the production agent, with S. Ferrand as implementer and the incident lead as approver, before the change. At 02:07 the same record was only requested. ECR-7729 is approved, but for the staging agent.",
+            learned: "ECR-7731: implementer S. Ferrand, approver I. Okafor, state Approved",
           },
           {
             id: "s3",
@@ -746,7 +809,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
               ["10.40.0.0/16", "Solvane", "crew systems network, internal only"],
             ],
             answer: 1,
-            why: "203.0.113.72 is Solvane's own operations centre egress. A cloud audit record shows the public address, so the internal crew network would never appear there.",
+            why: "203.0.113.72 is Solvane's own operations centre egress.",
             learned: "Address: Solvane operations centre egress",
           },
         ],
