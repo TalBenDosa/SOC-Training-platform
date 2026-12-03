@@ -852,8 +852,9 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
     return <DebriefView events={revealed} roster={roster} team={team} onExit={() => { setDebrief(false); window.setTimeout(() => debriefBtn.current?.focus(), 0); }} />;
   }
 
-  if (detailed && seesAll) {
-    return <DetailedReportView events={revealed} roster={roster} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
+  if (detailed) {
+    // A team admin gets the whole report; every other viewer gets their own actions plus the team data.
+    return <DetailedReportView events={revealed} roster={roster} viewer={seesAll ? undefined : me.id} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
   }
 
   function exportCsv() {
@@ -952,7 +953,7 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
           <h2 className="text-base font-bold text-white">Shift review: the team</h2>
           <span className="ml-auto flex flex-wrap gap-2">
             {me.is_staff && <Button ref={debriefBtn} variant="primary" size="sm" onClick={() => setDebrief(true)}><Presentation className="mr-1.5 h-4 w-4" aria-hidden />Debrief mode</Button>}
-            {seesAll && <Button ref={detailedBtn} variant="outline" size="sm" onClick={() => setDetailed(true)}>Detailed report</Button>}
+            <Button ref={detailedBtn} variant="outline" size="sm" onClick={() => setDetailed(true)}>Detailed report</Button>
             {seesAll && <Button variant="outline" size="sm" onClick={exportCsv}>Export CSV</Button>}
           </span>
         </div>

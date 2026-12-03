@@ -171,8 +171,10 @@ function PlayerCard({ p }: { p: PlayerDetail }) {
   );
 }
 
-export function DetailedReportView({ events, roster, onExit }: { events: Ev[]; roster: RosterMember[]; onExit: () => void }) {
-  const r = useMemo(() => buildDetailedReport(events, roster), [events, roster]);
+/** `viewer` set = a player's own copy: their own actions plus the team data, other players unnamed. */
+export function DetailedReportView({ events, roster, viewer, onExit }: { events: Ev[]; roster: RosterMember[]; viewer?: string; onExit: () => void }) {
+  const r = useMemo(() => buildDetailedReport(events, roster, { viewer }), [events, roster, viewer]);
+  const playerCount = roster.filter(m => m.role !== "instructor" && m.role !== "observer").length;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, []);
   const startedAt = events.find(e => e.type === "session.started")?.occurred_at;
@@ -197,7 +199,7 @@ export function DetailedReportView({ events, roster, onExit }: { events: Ev[]; r
             ["Attacks in the shift", String(r.attacks.length)],
             ["Caught", `${caught} of ${r.attacks.length}`],
             ["Contained", `${contained} of ${r.attacks.length}`],
-            ["Players", String(r.players.length)],
+            ["Players", String(playerCount)],
           ].map(([k, v]) => (
             <div key={k} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
               <p className="text-[11px] text-slate-400">{k}</p>
@@ -230,7 +232,7 @@ export function DetailedReportView({ events, roster, onExit }: { events: Ev[]; r
         </div>
       </Section>
 
-      <Section id="dr-players" icon={<Users className="h-4 w-4 text-cyber-300" aria-hidden />} title="What each player did" sub="Every action in order, judged against the answer key. 'Partly' means a reasonable step that was not the best one.">
+      <Section id="dr-players" icon={<Users className="h-4 w-4 text-cyber-300" aria-hidden />} title={viewer ? "What you did" : "What each player did"} sub={`Every action in order, judged against the answer key. 'Partly' means a reasonable step that was not the best one.${viewer ? " Your teammates see their own actions only, as you do." : ""}`}>
         <div className="space-y-3">{r.players.map(p => <PlayerCard key={p.userId} p={p} />)}</div>
       </Section>
 

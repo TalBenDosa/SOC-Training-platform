@@ -70,6 +70,24 @@ describe("buildDetailedReport", () => {
     expect(r.conclusions.improve.some(g => g.includes("SRV-9") || g.includes("judged"))).toBe(false);
   });
 
+  it("a player's copy shows only their own actions and never names a teammate", () => {
+    const fullRoster = roster;
+    const players = fullRoster.filter(m => m.role !== "instructor" && m.role !== "observer");
+    for (const me of players) {
+      const r = buildDetailedReport(events, fullRoster, { viewer: me.user_id });
+      expect(r.players.map(p => p.userId)).toEqual([me.user_id]);
+      const others = players.filter(m => m.user_id !== me.user_id);
+      const teamParts = JSON.stringify({ attacks: r.attacks, outside: r.outside, conclusions: r.conclusions });
+      for (const o of others) {
+        expect(teamParts).not.toContain(o.name);
+        expect(teamParts).not.toContain(o.user_id);
+      }
+    }
+    // The admin copy still names people and lists everyone.
+    const full = buildDetailedReport(events, fullRoster);
+    expect(full.players).toHaveLength(players.length);
+  });
+
   it("formats running time as m:ss", () => {
     expect(fmtClock(null)).toBe("-");
     expect(fmtClock(65)).toBe("1:05");

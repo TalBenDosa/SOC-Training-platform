@@ -38,7 +38,7 @@ export interface AttackDetail {
   isolated: string[];
   outcome: "contained" | "caught" | "missed";
 }
-export interface OutsideRequest { tS: number | null; kind: string; from: string; text: string; answeredBy: string | null; answeredS: number | null; outcome: Outcome; note?: string }
+export interface OutsideRequest { tS: number | null; kind: string; from: string; text: string; answeredBy: string | null; answeredById?: string | null; answeredS: number | null; outcome: Outcome; note?: string }
 export interface DetailedReport {
   ranS: number | null;
   attacks: AttackDetail[];
@@ -62,13 +62,23 @@ const RANK_OUTCOME: Record<string, Outcome> = { great: "right", good: "partial",
 const RANK_WORD: Record<string, string> = { great: "the best answer", good: "a good answer, not the best", okay: "an acceptable answer", weak: "a weak answer" };
 const tacticName = (t: string) => tacticById(t)?.name ?? TACTICS.find(x => x.name.toLowerCase() === t.toLowerCase())?.name ?? t;
 
-export function buildDetailedReport(events: Ev[], roster: RosterMember[]): DetailedReport {
+/**
+ * `viewer` set = a player's own copy (owner rule 2026-12-03: "each user sees only themselves and the
+ * team data"): only the viewer's own player card, and every other player in the team-level parts
+ * (who caught an attack, who answered a request, the conclusions) is shown as "a teammate". A team
+ * admin (org admin of the session's org, or the platform owner) gets the full report (no viewer).
+ */
+export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: { viewer?: string } = {}): DetailedReport {
+  const viewer = opts.viewer;
   const started = events.find(e => e.type === "session.started");
   const ended = [...events].reverse().find(e => e.type === "session.ended");
   const t0 = started ? ms(started) : NaN;
   const spans = pausedSpans(events);
   const rel = (e: Ev) => { const m = ms(e); return Number.isFinite(m) && Number.isFinite(t0) ? Math.max(0, Math.round(activeMs(t0, m, spans) / 1000)) : null; };
   const nameOf = (u: string | null | undefined) => roster.find(r => r.user_id === u)?.name ?? "Someone";
+  /** A person's name in the team-level parts: the real name for a team admin, "you" / "a teammate" for a player. */
+  const shown = (u: string | null | undefined) => !viewer ? nameOf(u) : u === viewer ? "you" : "a teammate";
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
   // ── The feed: every log by id, with its truth ──
   const feed = new Map<string, Ev>();
@@ -118,7 +128,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
     attacks.push({
       incident, name: asStr(p(logs[0]).attack_name) || label(asStr(p(logs[0]).id)), stages, techniques,
       patientZero: hosts[0] ?? null, hosts, firstLogS: rel(logs[0]),
-      firstCatchS: acts[0]?.s ?? null, caughtBy: acts[0] ? nameOf(acts[0].who) : null,
+      firstCatchS: acts[0]?.s ?? null, caughtBy: acts[0] ? shown(acts[0].who) : null,
       logs: logs.length, logsActedOn: acts.length,
       steps: logs.map(l => ({ tS: rel(l), label: label(asStr(p(l).id)), acted: firstAct.has(asStr(p(l).id)) })),
       isolated: iso, outcome: iso.length ? "contained" : acts.length ? "caught" : "missed",
@@ -162,7 +172,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
     const from = (q.from ?? {}) as { name?: string; role?: string };
     outside.push({
       tS: rel(e), kind: KIND_LABEL[kind] ?? "Update", from: from.name ? `${from.name}${from.role ? `, ${from.role}` : ""}` : "",
-      text: cut(asStr(q.text), 220), answeredBy: a ? nameOf(a.actor_id) : null, answeredS: a ? rel(a) : null, outcome, note,
+      text: cut(asStr(q.text), 220), answeredBy: a ? shown(a.actor_id) : null, answeredById: a ? a.actor_id : null, answeredS: a ? rel(a) : null, outcome, note,
     });
   }
   outside.sort((a, b) => (a.tS ?? Infinity) - (b.tS ?? Infinity));
@@ -217,7 +227,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
         case "consult.asked": actions.push({ tS: t, what: "Asked Tier-3 for a consult", target: cut(asStr(q.question) || asStr(q.text)), outcome: "info" }); break;
         case "consult.answered": actions.push({ tS: t, what: "Answered a consult", target: cut(asStr(q.reason) || asStr(q.answer)), outcome: "info" }); break;
         case "decision.answered": case "ticket.answered": case "inject.responded": case "stakeholder.replied": case "stakeholder.report_sent": {
-          const o = outside.find(x => x.answeredBy === m.name && x.answeredS === t);
+          const o = outside.find(x => x.answeredById === m.user_id && x.answeredS === t);
           actions.push({ tS: t, what: e.type === "stakeholder.report_sent" ? "Sent a stakeholder report" : `Answered: ${o?.kind ?? "a request"}`, target: cut(o?.text ?? asStr(q.text) ?? "", 120), outcome: o?.outcome ?? "info", note: o?.note });
           break;
         }
@@ -261,7 +271,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
   }
   if (caught.length) good.push(`${caught.length} of ${attacks.length} attacks were caught: ${caught.map(a => a.name).join("; ")}.`);
   const contained = attacks.filter(a => a.outcome === "contained");
-  const allActs = players.flatMap(pl => pl.actions.map(a => ({ ...a, who: pl.name, role: pl.role })));
+  const allActs = players.flatMap(pl => pl.actions.map(a => ({ ...a, who: shown(pl.userId), role: pl.role })));
   const wrongIso = allActs.filter(a => /^(Isolated a host|Approved an isolation|Asked to isolate)/.test(a.what) && a.outcome === "wrong");
   if (contained.length) good.push(`Containment on the right asset: ${contained.flatMap(a => a.isolated).join(", ")} was isolated${wrongIso.length ? "" : ", and no clean host was isolated"}.`);
   if (wrongIso.length) improve.push(`Isolation of a clean host: ${[...new Set(wrongIso.map(a => a.target))].join(", ")} had no attack activity. Isolate only what the evidence scopes in.`);
@@ -283,7 +293,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
   const feedLogs = feed.size;
   if (feedLogs && totalDecisions < feedLogs * 0.2) improve.push(`Low triage volume: the team recorded ${totalDecisions} verdict${totalDecisions === 1 ? "" : "s"} on ${feedLogs} logs. Tier-1 should clear the queue, not only watch it.`);
   const undecidedPlayers = players.filter(pl => pl.counts.undecided >= 2);
-  for (const pl of undecidedPlayers) improve.push(`${pl.name} took ${pl.counts.undecided} logs and released them without a verdict. A log you take should leave with a decision or an escalation.`);
+  for (const pl of undecidedPlayers) improve.push(`${cap(shown(pl.userId))} took ${pl.counts.undecided} logs and released them without a verdict. A log you take should leave with a decision or an escalation.`);
   // Hand-offs: cases opened and taken by the same person never reached Tier-2.
   const t2 = roster.filter(r => r.role === "t2").map(r => r.user_id);
   const opened = events.filter(e => e.type === "escalation.requested");
@@ -296,9 +306,10 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
   if (unanswered.length) improve.push(`${unanswered.length} outside request${unanswered.length === 1 ? " was" : "s were"} never answered: ${unanswered.map(o => `${o.kind} at ${fmt(o.tS)}`).join(", ")}.`);
   // The SOC Manager waits for cases by design, so a late first action is not a slow start there.
   const idle = players.filter(pl => pl.role !== "mgr" && (pl.firstActionS == null || pl.firstActionS > 600));
-  if (idle.length) improve.push(`Slow start: ${idle.map(pl => `${pl.name} (${pl.firstActionS == null ? "no action" : `first action ${fmt(pl.firstActionS)}`})`).join(", ")}. Every seat should be working the queue in the first five minutes.`);
+  if (idle.length) improve.push(`Slow start: ${idle.map(pl => `${shown(pl.userId)} (${pl.firstActionS == null ? "no action" : `first action ${fmt(pl.firstActionS)}`})`).join(", ")}. Every seat should be working the queue in the first five minutes.`);
 
-  return { ranS: ended ? rel(ended) : null, attacks, players, outside, conclusions: { good, improve } };
+  for (const o of outside) delete o.answeredById;
+  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve } };
 }
 
 export const fmtClock = fmt;
