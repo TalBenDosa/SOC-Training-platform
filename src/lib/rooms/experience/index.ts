@@ -111,6 +111,7 @@ import { UNSECURED_CREDENTIALS_PRACTICE } from "./unsecuredCredentialsPractice";
 import { CLOUD_ATTACKER_DEFENSE_EVASION } from "./cloudAttackerDefenseEvasion";
 import { GOOGLE_SECOPS_FUNDAMENTALS } from "./googleSecopsFundamentals";
 import { LLM_API_ACCESS_MONITORING } from "./llmApiAccessMonitoring";
+import { AI_DATA_LEAKAGE_ANALYSIS } from "./aiDataLeakageAnalysis";
 import { AI_UNAUTHORIZED_DATA_ACCESS } from "./aiUnauthorizedDataAccess";
 import { ANOMALOUS_FUNCTION_CALLING } from "./anomalousFunctionCalling";
 import { AI_AGENT_ACTIVITY_MONITORING } from "./aiAgentActivityMonitoring";
@@ -236,6 +237,7 @@ const EXPERIENCES: Record<string, RoomExperience> = {
   [CLOUD_ATTACKER_DEFENSE_EVASION.roomId]: CLOUD_ATTACKER_DEFENSE_EVASION,
   [GOOGLE_SECOPS_FUNDAMENTALS.roomId]: GOOGLE_SECOPS_FUNDAMENTALS,
   [LLM_API_ACCESS_MONITORING.roomId]: LLM_API_ACCESS_MONITORING,
+  [AI_DATA_LEAKAGE_ANALYSIS.roomId]: AI_DATA_LEAKAGE_ANALYSIS,
   [AI_UNAUTHORIZED_DATA_ACCESS.roomId]: AI_UNAUTHORIZED_DATA_ACCESS,
   [ANOMALOUS_FUNCTION_CALLING.roomId]: ANOMALOUS_FUNCTION_CALLING,
   [AI_AGENT_ACTIVITY_MONITORING.roomId]: AI_AGENT_ACTIVITY_MONITORING,

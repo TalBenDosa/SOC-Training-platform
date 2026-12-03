@@ -897,6 +897,18 @@ const NEEDTOKNOW: HallConfig = {
   ],
 };
 
+const COPYSHOP: CampusConfig = {
+  seed: 120,
+  hub: { title: "Tessaly Pharma", sub: "AI DATA LEAKAGE" },
+  buildings: [
+    { icon: "monitor", sign: ["The", "Paste"], color: "#f9a8d4", x: -17, z: -4, rot: 0.3 },
+    { icon: "siren", sign: ["The", "Upload"], color: "#f97316", x: -8, z: 5, rot: 0.15 },
+    { icon: "filter", sign: ["Three", "Guards"], color: "#93c5fd", x: 0, z: -7, rot: 0 },
+    { icon: "target", sign: ["Test", "Data"], color: "#f9a8d4", x: 8, z: 5, rot: -0.15 },
+    { icon: "shield", sign: ["Line", "Four"], color: "#93c5fd", x: 17, z: -3, rot: -0.3 },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1590,6 +1602,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityCopyShop(props: WorldProps) { return <CampusWorld cfg={COPYSHOP} props={props} />; }
 export function FacilityNeedToKnow(props: WorldProps) { return <HallWorld cfg={NEEDTOKNOW} props={props} />; }
 export function FacilityWrongPayee(props: WorldProps) { return <CampusWorld cfg={WRONGPAYEE} props={props} />; }
 export function FacilityRebooked(props: WorldProps) { return <HallWorld cfg={REBOOKED} props={props} />; }
