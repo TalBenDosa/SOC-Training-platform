@@ -884,6 +884,19 @@ const WRONGPAYEE: CampusConfig = {
   ],
 };
 
+const NEEDTOKNOW: HallConfig = {
+  title: "Need to Know Hall",
+  sub: "Mirefield Council AI assistant access",
+  core: "knot",
+  books: ["AccessedResources", "Who was asking", "Access, not discovery"],
+  cards: [
+    { icon: "compass", name: ["Answer", "Sources"], color: "#a5f3fc", art: "tree" },
+    { icon: "users", name: ["Who", "Asked"], color: "#f0abfc", art: "axes" },
+    { icon: "siren", name: ["Night", "Session"], color: "#fb7185", art: "ghost" },
+    { icon: "lock", name: ["Close", "Gap"], color: "#a5f3fc", art: "lock" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1577,6 +1590,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityNeedToKnow(props: WorldProps) { return <HallWorld cfg={NEEDTOKNOW} props={props} />; }
 export function FacilityWrongPayee(props: WorldProps) { return <CampusWorld cfg={WRONGPAYEE} props={props} />; }
 export function FacilityRebooked(props: WorldProps) { return <HallWorld cfg={REBOOKED} props={props} />; }
 export function FacilityHiddenLine(props: WorldProps) { return <CampusWorld cfg={HIDDENLINE} props={props} />; }
