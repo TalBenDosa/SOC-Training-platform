@@ -909,6 +909,20 @@ const COPYSHOP: CampusConfig = {
   ],
 };
 
+const FOURLINKS: HallConfig = {
+  title: "Four Links Hall",
+  sub: "Vantor Energy AI detection roadmap",
+  core: "chain",
+  books: ["Detection Engineering", "AI Security", "SOC"],
+  cards: [
+    { icon: "compass", name: ["The Four", "Links"], color: "#bbf7d0", art: "tree" },
+    { icon: "layers", name: ["The", "Matrix"], color: "#fcd34d", art: "axes" },
+    { icon: "target", name: ["The", "Backlog"], color: "#86efac", art: "loot" },
+    { icon: "check", name: ["The", "Card"], color: "#fde68a", art: "lock" },
+    { icon: "siren", name: ["First", "Alerts"], color: "#f43f5e", art: "pulse" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -1602,6 +1616,7 @@ export function FacilityStolenSession(props: WorldProps) { return <CampusWorld c
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
 export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityFourLinks(props: WorldProps) { return <HallWorld cfg={FOURLINKS} props={props} />; }
 export function FacilityCopyShop(props: WorldProps) { return <CampusWorld cfg={COPYSHOP} props={props} />; }
 export function FacilityNeedToKnow(props: WorldProps) { return <HallWorld cfg={NEEDTOKNOW} props={props} />; }
 export function FacilityWrongPayee(props: WorldProps) { return <CampusWorld cfg={WRONGPAYEE} props={props} />; }
