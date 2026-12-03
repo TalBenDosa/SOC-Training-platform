@@ -207,6 +207,7 @@ const WORLDS: Record<string, React.ComponentType<WorldProps>> = {
   facilityplaintext: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityPlaintext), { ssr: false }),
   facilitylastcloud: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityLastCloud), { ssr: false }),
   facilityotherhalf: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityOtherHalf), { ssr: false }),
+  facilityoffthebooks: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilityOffTheBooks), { ssr: false }),
   facilityseconddraft: dynamic(() => import("./scenes/facility/rooms").then(m => m.FacilitySecondDraft), { ssr: false }),
 };
 
