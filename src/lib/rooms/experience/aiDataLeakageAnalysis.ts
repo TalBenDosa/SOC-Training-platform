@@ -15,17 +15,19 @@ import type { RoomExperience } from "./types";
 // trial results to a statistician (q1). The audit record lab is a finance clerk's IBAN paste with
 // EnforcementMode 4 on 12 November; the graded record is a subject ID paste with mode 3 (la1), and the
 // lab never asks where the destination is. The queue's three alerts are a compound synthesis route to an
-// AI translation site, a Copilot listing under an approved plan and freezer asset tags; the graded case
+// AI translation site, a Copilot listing under an approved plan, freezer asset tags, and an advisers' fee file uploaded to an AI slide maker with the
+// built-in workflow reason, refuted by the owner; the graded case
 // is a subject workbook upload to chatgpt.com (ac1). The route-out pathway follows an onboarded laptop in
 // Chrome with TLS inspection on; the graded question is an un-onboarded contractor laptop with no
 // decryption (q2), which no lab shows. The gateway lab reads a Regulatory Affairs upload to
-// aiscribe.example on 19 November and asks method, site, inspection and action, never the bytes or the
-// account (la2 asks those on M. Osei's chatgpt.com rows; requestsize appears only as a labelled note). The live or
+// aiscribe.example on 19 November and asks method, site, inspection, action and whose session it was, never the bytes or the
+// AI-site account (la2 asks those on M. Osei's chatgpt.com rows; requestsize appears only as a labelled note). The live or
 // sample sort reads signs in the content only (copied site numbers, a 1970 date of birth, PLACEHOLDER
 // doses); it has no file names, no test card numbers, no placeholder names and no owner statement (ac2).
-// The worksheet counts employee IDs sent to quillpad.example on 24 November by deduplicating a file
-// against an earlier paste; the graded flag counts trial subject IDs to chatgpt.com from a given
-// new-unique column (f1). The recall rush rotates or not rotates leaked items; it never judges a deleted
+// The worksheet is a web gateway export (not Activity explorer) of employee IDs sent to
+// quillpad.example on 24 November; its decoys are a GET page read, another user's row, a SharePoint
+// upload and a Blocked request, and the learner dedupes a file against an earlier request; the graded
+// flag counts trial subject IDs to chatgpt.com from Activity explorer rows (f1). The recall rush rotates or not rotates leaked items; it never judges a deleted
 // conversation (q3). The worksheet primer shows a closed six-line worksheet from another company as data; no lab asks the
 // order (o1) or the source-to-question matching (m1). Primers give definitions and data, not the graded
 // rules in graded wording.
@@ -185,10 +187,10 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
           '  "PolicyDetails.PolicyName": "Tessaly - Finance data to AI sites",',
           '  "PolicyDetails.Rules.RuleName": "Bank details to Generative AI Websites",',
           '  "PolicyDetails.Rules.Severity": "Medium",',
-          '  "SensitiveInformation.SensitiveInformationTypeName": "International Banking Account Number (IBAN)",',
-          '  "SensitiveInformation.Count": 29,',
-          '  "SensitiveInformation.UniqueCount": 11,',
-          '  "SensitiveInformation.Confidence": 85',
+          '  "PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName": "International Banking Account Number (IBAN)",',
+          '  "PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count": 29,',
+          '  "PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.UniqueCount": 11,',
+          '  "PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Confidence": 85',
         ],
         notes: {
           0: "CreationTime: when the match was recorded, in UTC.",
@@ -212,7 +214,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
     "ailk-ac1": [
       {
         kind: "queue",
-        title: "Three Matches, Three Verdicts",
+        title: "Four Matches, Three Verdicts",
         teaches: "Separating a true positive, a benign true positive and a false positive on AI data loss alerts, using the Activity explorer row, the Justification, the content and the destination's status. It practises the verdict language of the first two readings. On the job the verdict decides whether a case opens or a rule gets tuned.",
         hints: [
           "Ask two questions in order: is the matched content the real kind of data the rule is for, and where did it go?",
@@ -233,7 +235,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
             ],
           },
         },
-        prompt: "Three Tessaly alerts from earlier in the week sit in Marit's training queue. Open each one, read the row and the context, use Verify with IT where you need the owner, and close or escalate it.",
+        prompt: "Four Tessaly alerts from earlier in the week sit in Marit's training queue. Open each one, read the row and the context, use Verify with IT where you need the owner, and close or escalate it.",
         console: "SIEM · Incidents",
         actions: [
           { id: "esc", label: "Escalate: real data left", tone: "escalate" },
@@ -257,7 +259,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
             why: "Audit mode stopped nothing, the content is real and unpublished, and it reached a site outside Tessaly's control. True positive: escalate, and ask for the rule to move out of audit mode.",
           },
           {
-            id: "a2", time: "11:30", severity: "Medium", rule: "Subject data in AI prompts (audit)", entity: "s.ilunga (Biostatistics)",
+            id: "a2", time: "11:30", severity: "Medium", rule: "Subject data in AI prompts (audit)", entity: "s.okwuosa (Biostatistics)",
             fields: [
               { k: "Activity", v: "PastedToBrowser" },
               { k: "TargetDomain", v: "Microsoft 365 Copilot (Tessaly tenant)" },
@@ -267,7 +269,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
               { k: "UniqueCount", v: "17" },
             ],
             context: "Copilot is Tessaly's sanctioned assistant, inside the company's own tenant. The rule runs in audit mode to measure how subject data is used with it.",
-            verify: { result: "confirmed", message: "Clinical data management: reformatting subject listings in Copilot is step 4 of the approved data review plan, and S. Ilunga is on that study team." },
+            verify: { result: "confirmed", message: "Clinical data management: reformatting subject listings in Copilot is step 4 of the approved data review plan, and S. Okwuosa is on that study team." },
             answer: "btp",
             why: "The rule matched real subject IDs, so it worked. The destination is Tessaly's own sanctioned assistant and the owner confirms an approved workflow. Benign true positive: close and record the plan reference.",
           },
@@ -285,6 +287,21 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
             verify: { result: "confirmed", message: "Facilities: these are asset tags from the lab equipment register. They identify freezers, not people." },
             answer: "fp",
             why: "The tags name machines, not trial subjects, so the type matched look-alikes. False positive: close it and tune the type, for example by requiring a nearby keyword such as a study code.",
+          },
+          {
+            id: "a4", time: "16:05", severity: "High", rule: "Confidential business data to Generative AI Websites", entity: "j.kirwan (Medical Affairs)",
+            fields: [
+              { k: "Activity", v: "FileUploadedToCloud" },
+              { k: "TargetDomain", v: "slidemaker.example (AI slide maker)" },
+              { k: "EnforcementMode", v: "2 (warn, block with override)" },
+              { k: "Justification", v: "This is part of an established business workflow" },
+              { k: "Sensitive information type", v: "Tessaly Confidential label" },
+              { k: "File", v: "advisory_board_fees_2027.xlsx" },
+            ],
+            context: "The user was warned on the device and chose to continue, picking the built-in reason. The file lists the fees agreed with external advisers for next year.",
+            verify: { result: "unverified", message: "Medical Affairs operations: no Tessaly process uses slidemaker.example, and fee lists may only be shared in the contract system. The workflow named in the override does not exist." },
+            answer: "esc",
+            why: "The override reason is the user's own pick from a list, and the owner says no such workflow exists. Real confidential content went to a site outside Tessaly's control: true positive, escalate.",
           },
         ],
         fieldNote: "In Microsoft Defender XDR the verdict is the alert's Classification: True positive, Informational, expected activity (the benign case), or False positive. Purview keeps the DLP alert itself for 30 days, so attach the evidence before you close.",
@@ -396,6 +413,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
           { id: "i7", text: "POST Microsoft 365 Copilot", sub: "Tessaly tenant · dictionary: Medical Information · pharmacovigilance team", bad: false, why: "Sensitive, but going to the sanctioned assistant in Tessaly's tenant. That is a case for the workflow owner, not a block at the exit." },
           { id: "i8", text: "POST aiscribe.example", sub: "96,230 bytes up · dictionary: Medical Information · same user, second upload", bad: true, why: "A second medical data upload to the same outside site. Each one is a separate transaction to stop." },
           { id: "i9", text: "GET learnhub.example", sub: "1,044 bytes up · no dictionary · category Education", bad: false, why: "A read of a training site. Nothing left." },
+          { id: "i11", text: "POST updates.labsoft.example", sub: "3,180 bytes up · category Software Updates · TLS not inspected: certificate-pinned app", bad: false, why: "The lab software's updater checking in with its vendor. Not an AI site, and Tessaly's IT runs it on every lab PC." },
           { id: "i10", text: "POST transl8.example", sub: "38,114 bytes up · dictionary: Source Code · decrypted", bad: true, why: "Code pasted into an outside AI translation site. The site's purpose does not change what left." },
         ],
         lesson: "What leaves is in a POST, and what it carried is in the dictionary match. Sensitive content to an outside AI site is the one to stop; reads, requests with no match and the sanctioned tenant pass.",
@@ -456,6 +474,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
           { id: "o2", type: "value", answer: ["aiscribe.example"], task: "Type the site the request went to.", hint: "The field that holds a domain name, not the application name.", why: "hostname names the site. appname is the gateway's name for the cloud application." },
           { id: "o3", type: "line", answer: [14], task: "Tap the line that tells you the encrypted session was opened for inspection.", hint: "A yes or no field near the end.", why: "ssldecrypted Yes: the gateway opened the session, so its dictionaries ran on the request itself." },
           { id: "o4", type: "line", answer: [12], task: "Tap the line that says what the policy did with the transaction.", hint: "Not the HTTP code.", why: "action Allowed: the gateway let the upload through. With a dictionary match beside it, the data left." },
+          { id: "o5", type: "line", answer: [1], task: "Tap the line that says whose session passed the gateway.", hint: "An address in the company's own domain.", why: "user is the account that authenticated to the gateway. It does not say which account was signed in on aiscribe.example; that takes a contract fact and the user's own answer." },
         ],
         lesson: "Read the method, the site, the inspection flag, the match and the action, in that order. Together they say whether sensitive content went out.",
         fieldNote: "In a SIEM these rows arrive through the gateway's log streaming feed. Pivot from the row to the same device and minute in the endpoint DLP records.",
@@ -514,15 +533,15 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "worksheet",
         title: "Count What Really Left",
-        teaches: "Measuring a leak across a whole session: keeping only completed actions to the outside destination, and counting each person once when a file repeats what was pasted before. It practises line four of the scoping worksheet in the third reading. On the job this number goes to the privacy function.",
+        teaches: "Measuring a leak from a web gateway export: keeping only one user's transactions that really sent content to the outside site, and counting each person once when a later file repeats IDs that already went out. It practises line four of the scoping worksheet in the third reading. On the job this number goes to the privacy function.",
         hints: [
-          "First mark the rows that do not count: other destinations, copies with no destination, and actions that were blocked or cancelled.",
-          "Then look at the caption again: one later action repeats IDs that an earlier completed action already sent. Count those people once.",
+          "First strike every row that is not this user's content reaching quillpad.example: check the user, the site, the method and the action of each row.",
+          "Then read the caption again: one file that reached the site repeats IDs that an earlier row had already sent. Count those people once.",
         ],
         primer: {
           title: "Line four on a closed case",
           points: [
-            "A **blocked** action (EnforcementMode 4) stopped on the device.",
+            "In a gateway row, `requestmethod` GET reads a page and `action` Blocked means the gateway stopped the transaction.",
             "The example below is a closed worksheet from another company. Read how its line four was worked out.",
           ],
           example: {
@@ -536,24 +555,24 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
             ],
           },
         },
-        prompt: "An HR assistant, L. Varnholt, worked on a staff survey at quillpad.example, an AI writing site Tessaly has no agreement with. The DLP administrator exported the session. Work out line four from the rows.",
-        caption: "Activity explorer export · L. Varnholt · TSL-LT-2508 · 24 Nov 2026. The evidence copies show the IDs in each row are all different from every other row, except that the 14:20 file repeats the 22 IDs pasted at 14:05.",
-        columns: ["time (UTC)", "Activity", "TargetDomain", "Justification", "employee IDs in the action", "note"],
+        prompt: "An HR assistant, L. Varnholt, worked on a staff survey with quillpad.example, an AI writing site Tessaly has no agreement with. Marit pulled the web gateway rows for that afternoon. Work out line four for L. Varnholt from the rows.",
+        caption: "Web gateway export · quillpad.example and the HR intranet site · 24 Nov 2026. The DLP administrator added the last column from the evidence copies. Different rows hold different IDs, except that the 14:16 and 14:20 rows carry the same survey file, which repeats the 22 IDs sent at 14:05.",
+        columns: ["time (UTC)", "user", "hostname", "requestmethod", "requestsize", "action", "employee IDs (evidence copy)"],
         rows: [
-          ["14:05", "PastedToBrowser", "quillpad.example", "filled", "22", "paste completed"],
-          ["14:09", "FileUploadedToCloud", "quillpad.example", "empty", "40", "blocked on the device, EnforcementMode 4"],
-          ["14:12", "PastedToBrowser", "Microsoft 365 Copilot (sanctioned)", "none needed", "35", "audit only rule"],
-          ["14:20", "FileUploadedToCloud", "quillpad.example", "filled", "53", "survey file, upload completed"],
-          ["14:26", "FileCopiedToClipboard", "none", "none", "9", "copy only, no destination"],
-          ["14:33", "PastedToBrowser", "quillpad.example", "empty", "12", "user cancelled at the warning"],
-          ["14:41", "PastedToBrowser", "quillpad.example", "filled", "6", "contractor list, paste completed"],
+          ["14:05:12", "l.varnholt", "quillpad.example", "POST", "41870", "Allowed", "22"],
+          ["14:08:40", "l.varnholt", "quillpad.example", "GET", "1204", "Allowed", "0"],
+          ["14:12:03", "p.lisowski", "quillpad.example", "POST", "66310", "Allowed", "18"],
+          ["14:16:27", "l.varnholt", "hr.tessalypharma.sharepoint.example", "POST", "2811004", "Allowed", "53"],
+          ["14:20:51", "l.varnholt", "quillpad.example", "POST", "2794330", "Allowed", "53"],
+          ["14:29:15", "l.varnholt", "quillpad.example", "POST", "503117", "Blocked", "40"],
+          ["14:41:38", "l.varnholt", "quillpad.example", "POST", "9620", "Allowed", "6"],
         ],
         questions: [
-          { id: "q1", q: "How many rows to quillpad.example were attempts that never left?", hint: "Read the note column for the rows to that site.", answer: ["2"], why: "The blocked upload and the cancelled paste. Both stopped before the content left." },
-          { id: "q2", q: "How many unique employees' IDs reached quillpad.example?", hint: "Completed rows to that site only, and count the repeated IDs once.", answer: ["59"], why: "22 from the first paste, 31 new from the survey file (53 minus the 22 already sent) and 6 from the contractor list." },
-          { id: "q3", q: "A colleague adds the action column of the completed quillpad.example rows as it stands. What total do they report?", hint: "Add the three completed rows without removing anything.", answer: ["81"], why: "22 + 53 + 6 = 81. It counts the 22 pasted people twice, so it overstates the people affected." },
+          { id: "q1", q: "How many of L. Varnholt's rows to quillpad.example sent no employee IDs out?", hint: "Check the method and the action of each of that user's rows to the site.", answer: ["2"], why: "The GET only loaded the editor page, and the gateway stopped the Blocked upload. Neither sent anyone's ID out." },
+          { id: "q2", q: "How many unique employees' IDs did L. Varnholt send to quillpad.example?", hint: "Allowed POST rows of that user to that site only, and count the repeated IDs once.", answer: ["59"], why: "22 from the first request, 31 new from the survey file (53 minus the 22 already sent) and 6 from the last request. The SharePoint upload stayed inside Tessaly." },
+          { id: "q3", q: "A colleague adds the IDs column of every Allowed POST to quillpad.example in the export. What total do they report?", hint: "Add every Allowed POST row to that site, whoever sent it, without removing anything.", answer: ["99"], why: "22 + 18 + 53 + 6 = 99. It counts the 22 people twice and adds another user's 18, which belong to a separate case." },
         ],
-        fieldNote: "In Activity explorer, filter on the user, the TargetDomain and the date, then export. Read the evidence copies for overlap before you add anything, and write the method next to the number in the case.",
+        fieldNote: "In the gateway's logs, filter on the user and the hostname for the session, keep requestmethod POST and action Allowed, then read the evidence copies for overlap before you add anything. Write the method next to the number in the case.",
       },
       {
         kind: "rush",
