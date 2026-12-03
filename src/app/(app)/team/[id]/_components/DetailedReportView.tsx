@@ -189,6 +189,7 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
   const when = startedAt ? new Date(startedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" }) : null;
   const contained = r.attacks.filter(a => a.outcome === "contained").length;
   const caught = r.attacks.filter(a => a.outcome !== "missed").length;
+  const missed = r.attacks.length - caught;
 
   return (
     <div id="detailed-report" className="mx-auto max-w-5xl space-y-4 p-1">
@@ -202,16 +203,17 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyber-300">Team Training · Detailed shift report</p>
         <h1 ref={heading} tabIndex={-1} className="mt-1 text-xl font-bold text-white focus:outline-none">What happened in the shift, and who did what</h1>
         <p className="mt-1 text-xs text-slate-400">{when ? `${when} · ` : ""}ran {fmtClock(r.ranS)} (pauses left out). Every time below is running time from the start of the shift.</p>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
             ["Attacks in the shift", String(r.attacks.length)],
             ["Caught", `${caught} of ${r.attacks.length}`],
             ["Contained", `${contained} of ${r.attacks.length}`],
+            ["Missed", `${missed} of ${r.attacks.length}`],
             ["Players", String(playerCount)],
           ].map(([k, v]) => (
             <div key={k} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
               <p className="text-[11px] text-slate-400">{k}</p>
-              <p className="font-mono text-lg font-bold text-white">{v}</p>
+              <p className={`font-mono text-lg font-bold ${k === "Missed" && missed > 0 ? "text-severity-high" : "text-white"}`}>{v}</p>
             </div>
           ))}
         </div>
