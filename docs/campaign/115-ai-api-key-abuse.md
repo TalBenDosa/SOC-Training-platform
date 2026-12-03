@@ -34,16 +34,16 @@ r1, q1, la1, q2 | r2, la2, m1 | ac1, o1 | r3 | ac2, f1, q3
 | 5 (בוס) | Close the Tab | ac2, f1, q3 | **Three Spikes, Three Answers** (queue, תרגול לפני ההחלטה) |
 
 **הפרדה מהשאלות הנבחנות:**
-- **q1** (מה אומרת הקידומת AKIA): ב-**Anatomy of a Secret Scanning Alert** הקידומת מוצגת כערך עם תווית והסבר, ובפרימר שתי הקידומות כנתון. אף מעבדה לא שואלת אותה. שונה: מפתח אחר (AKIAQF7SHDR8EXAMPLE) בריפוזיטורי אחר.
+- **q1** (מה אומרת הקידומת AKIA): ב-**Anatomy of a Secret Scanning Alert** הקידומת מוצגת כערך עם תווית והסבר, ובפרימר שתי הקידומות כנתון. אף מעבדה לא שואלת אותה. שונה: מפתח אחר (AKIAQF7SHDRB8EXAMPLE) בריפוזיטורי אחר.
 - **la1** (מה משנה repo.access, ולמה validity active דחוף): **The Trail of a Second Repository** מלמד לקרוא repo.access עם previous_visibility, ו-**Anatomy** מלמד state מול validity. שונה: הריפוזיטורי shader-snippets, 6 בנובמבר, נפתח ונסגר שוב באותו ערב, וההתראה שם inactive ולא active.
 - **q2** (מחיקת הקובץ לא מספיקה): ה-note של locations ב-**Anatomy** מציג כנתון שהקומיט הישן נשאר בהיסטוריה אחרי שקומיט מאוחר מחק את הקובץ. לא נשאל. שונה: tools/bake/config.ini, לא tools/loadtest/.env.
-- **la2** (משמעות ValidationException, אילו שדות שונים, על מה מחפשים): ה-primer של **Arm the Bedrock Rule Pack** מלמד את קודי השגיאה, והמודול של AccessDeniedException מלמד שחתימה תקפה מוכיחה מפתח עובד. **One Row per Key** מלמד כתובת, Region ו-user agent מול הבסיס של הסטודיו, וקיבוץ לפי מפתח. שונה: אף מעבדה לא מציגה רשומת ValidationException; המפתחות הם של svc-art-tools ו-svc-qa-bot ב-10 בנובמבר.
+- **la2** (משמעות ValidationException, אילו שדות שונים, על מה מחפשים): ה-primer של **Arm the Bedrock Rule Pack** מלמד את קודי השגיאה, והמודול של AccessDeniedException מלמד שחתימה תקפה מוכיחה מפתח עובד. **One Row per Key** מלמד כתובת, Region ו-user agent מול הבסיס של הסטודיו, וקיבוץ לפי מפתח. מודול m6 מציג שתי שגיאות ValidationException על פרמטר temperature ב-nova-lite, אחת באג של האפליקציה אחרי deploy ואחת probe ממפתח אחר וכתובת זרה, והלומד מבדיל לפי מי ומאיפה. שונה: פרמטר אחר, מודל אחר, Converse ולא InvokeModel, ומפתחות של svc-art-tools, svc-build-cache ו-svc-qa-bot ב-10 בנובמבר.
 - **m1** (התאמת שם אירוע למשמעות): כל חמשת השמות מופיעים כנתונים במודולים וב-hunt. אף מעבדה לא שואלת את ההתאמה, והניסוח שונה.
 - **ac1** (PutFoundationModelEntitlement בלי כרטיס): מודול m4 ב-defuse מלמד שאותו אירוע נשפט לפי מי ומאיפה. שונה: role של אדמין, מהסטודיו, ב-eu-west-1, עם כרטיס QF-2275, והתשובה שם היא סגירה.
 - **o1** (סדר השלבים): אין מעבדה ששואלת את הסדר. ה-primer של ה-defuse מציג את סדר הדפוס כנתון כללי, בלי אירועי המקרה.
 - **ac2** (ספייק מאושר, benign true positive): **Three Spikes, Three Answers** מלמד את שלוש התוויות. שונה: batch תרגום לילי של loc-batch-runner מחוות הבנייה (198.51.100.20) עם QF-2310, אותו role מכתובת זרה (escalate), וחוק שספר רשומות סיום stream כקריאות (false positive). רשומת AwsServiceEvent מוסברת ב-**How the Bill Grows**.
 - **f1** (pivot על מזהה המפתח): השורה האחרונה ב-**One Row per Key** מלמדת לקבץ לפי מפתח ולא לפי משתמש. שונה: svc-qa-bot ושני מפתחות שלו, כתובות 203.0.113.140/.141, לא svc-npc-dialogue ו-198.51.100.44/.61.
-- **q3** (למה Inactive לפני מחיקה): **Close the Tab in Order** מלמד את סדר הבלימה, והמלכודת של "Delete the key now" מסבירה למה. שונה: מפתח Amazon Polly של svc-voice-lines שנמצא בפוסט בפורום מודינג.
+- **q3** (למה Inactive לפני מחיקה): **Close the Tab in Order** מלמד את סדר הבלימה; המלכודת של "Delete the key now" מסבירה דרך תור הרינדור של הקולות שנופל, ומגבלת שני המפתחות למשתמש מופיעה כנתון. ההסבר של q3 (הפיכות) לא מנוסח במעבדה. שונה: מפתח Amazon Polly של svc-voice-lines שנמצא בפוסט בפורום מודינג.
 
 ## סרטונים (כל אחד מסתיים בכרטיס NEXT MISSION עם הפעולה הראשונה, ולא חושף את תשובות התרגול שאחריו)
 | סרטון | מתי | הפניה |

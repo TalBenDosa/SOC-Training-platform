@@ -16,8 +16,9 @@ import type { RoomExperience } from "./types";
 //   tools/bake/config.ini, made public on 6 November and private again the same evening; the graded tasks
 //   follow npc-dialogue-proto, tools/loadtest/.env and 17 November (la1, q2). The alert in the anatomy is
 //   inactive, the graded one is active. The AKIA prefix is shown as a labelled value, never asked (q1).
-// - The rule pack never shows a ValidationException record: it contrasts AccessDeniedException, the
-//   Converse trap, the logging delete, an approved entitlement and catalogue reads (la2, m1, ac1). The
+// - The rule pack contrasts AccessDeniedException, the Converse trap, the logging delete, an approved
+//   entitlement, catalogue reads, and two Converse ValidationExceptions on temperature on nova-lite (an
+//   app bug from 192.0.2.10 against a probe by another key); la2 is InvokeModel on claude-v2 (la2, m1, ac1). The
 //   approved entitlement is an admin role with a ticket in the home Region; the graded one is a service
 //   user with no ticket in us-west-2 (ac1).
 // - The hunt runs on 10 November over svc-art-tools and svc-qa-bot, whose second key calls from
@@ -186,7 +187,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           { key: "number", value: "3", label: "Alert" },
           { key: "state", value: "open", label: "Workflow", note: "Nobody has resolved the alert yet. This says nothing about whether the key works." },
           { key: "secret_type_display_name", value: "Amazon AWS Access Key ID", label: "What was found" },
-          { key: "secret", value: "AKIAQF7SHDR8EXAMPLE", label: "The key ID", note: "AKIA: a long-term key of an IAM user. It works until a person deactivates it; it never expires by itself." },
+          { key: "secret", value: "AKIAQF7SHDRB8EXAMPLE", label: "The key ID", note: "AKIA: a long-term key of an IAM user. It works until a person deactivates it; it never expires by itself." },
           { key: "validity", value: "inactive", label: "Does it work?", note: "Inactive: the key no longer works. m-castell's lead deactivated it on 6 Nov at 18:40. Active would have made this an incident." },
           { key: "publicly_leaked", value: "true", label: "Seen in public", note: "It was in a public repository for about two hours. Assume it was copied." },
           { key: "push_protection_bypassed", value: "true", note: "Push protection blocked the push and a person overrode it." },
@@ -213,7 +214,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           title: "What the error and the name tell you",
           points: [
             "The published pattern runs: list models, test access with a call built to fail, check prompt logging, enable models, invoke at volume. The bill comes last.",
-            "**AccessDeniedException**: this key may not do this here. **ValidationException**: the key may invoke, but the request was malformed, so no tokens ran. **ThrottlingException**: too many requests.",
+            "**AccessDeniedException**: not permitted. **ValidationException**: a request parameter is invalid. **ThrottlingException**: too many requests.",
             "Any error that is not about the signature still proves the caller holds a **working** key: AWS checked the signature before it checked permissions.",
             "Converse and ConverseStream write their own event names. DeleteModelInvocationLoggingConfiguration stops prompt logging, while CloudTrail keeps recording the calls.",
           ],
@@ -227,7 +228,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
         },
         prompt: "Wren's Bedrock rule pack is going live. Each module shows one situation from a week of studio logs. Cut the one wire that is the right reading of it before the clock runs out.",
         device: "Rule pack · Bedrock misuse · Quillfeather SIEM",
-        seconds: 110,
+        seconds: 130,
         rounds: [
           {
             id: "m1",
@@ -289,6 +290,18 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             hint: "Where in the pattern do catalogue reads sit, and what comes after them?",
             why: "Catalogue reads cost nothing, which is why they come first. A build-cache key has no reason to list models, and the address is not the studio's. Acting before the first paid call is the cheapest moment you will get.",
           },
+          {
+            id: "m6",
+            state: "Two Converse calls with errorCode ValidationException, both on amazon.nova-lite-v1:0 and both saying temperature must be at most 1. One: the dialogue tool's key, 192.0.2.10, Boto3, right after a deploy, with a temperature of 3.0. Two: the key of svc-build-cache, 198.51.100.73, Python/3.12 aiohttp/3.10.1, with no deploy anywhere.",
+            wires: [
+              { id: "a", label: "File both as bugs: the same error on the same model" },
+              { id: "b", label: "Fix the deploy's setting, and treat the second call as an access probe" },
+              { id: "c", label: "Treat both as probes and deactivate both keys" },
+            ],
+            cut: "b",
+            hint: "The error is the same. Compare who sent each call, from where, with what client, and after what.",
+            why: "The first call is the studio's own app, from its own address and client, broken by a new setting. The second is a key that never invokes models, from an outside address and client: a call shaped to fail tells its sender the key works. Same error, different caller.",
+          },
         ],
         lesson: "The expensive stage is the last one. Every stage before it is cheap for the caller and visible to you: a refused call still proves a working key, a deleted logging setting hides content but not calls, and an entitlement is judged by who made it and from where.",
         fieldNote: "These are CloudTrail events with eventSource bedrock.amazonaws.com. Abusing a stolen key to run paid models is ATT&CK T1496.004 (Cloud Service Hijacking). Next step for any hit: search the key ID across every service.",
@@ -305,7 +318,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           title: "Filter, filter, group",
           points: [
             "In Microsoft Sentinel, CloudTrail lands in the table `AWSCloudTrail`. The key that signed a call is `UserIdentityAccessKeyId`; the address is `SourceIpAddress`.",
-            "`where Column in (\"a\", \"b\")` keeps rows whose value is one of the list. `has` matches part of a word, so it can keep more or less than you meant.",
+            "`where Column in (\"a\", \"b\")` keeps rows whose value is one of the list. `contains` matches part of a word; `has` matches whole terms only.",
             "`EventTypeName` is `AwsApiCall` for a call and `AwsServiceEvent` for a record AWS writes by itself, such as the end of a stream.",
             "`summarize count() by A, B` gives one row per distinct pair of A and B.",
           ],
@@ -319,7 +332,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             ],
           },
         },
-        prompt: "Wren runs this hunt every Monday. This is the export for 10 November: which keys ran models, from which addresses? The studio calls from 192.0.2.10 and its build farm from 198.51.100.20. Build the query a line at a time. Every result is what that line really returns.",
+        prompt: "Wren runs this hunt every Monday. On 10 November it ran at 10:35 over the morning so far: which keys ran models, from which addresses? The studio calls from 192.0.2.10 and its build farm from 198.51.100.20. Build the query a line at a time. Every result is what that line really returns.",
         language: "KQL",
         console: "Logs",
         start: "AWSCloudTrail",
@@ -330,17 +343,17 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             note: "CloudTrail records, Bedrock only, 10 Nov 2026 (UTC).",
             columns: ["TimeGenerated", "EventName", "EventTypeName", "UserIdentityUserName", "UserIdentityAccessKeyId", "SourceIpAddress", "AWSRegion", "UserAgent"],
             rows: [
-              ["08:55:12", "ListFoundationModels", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTT2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
-              ["08:58:40", "Converse", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTT2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
-              ["09:20:03", "InvokeModel", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT1EXAMPLE", "198.51.100.20", "eu-west-1", "Boto3/1.35.2"],
-              ["09:40:27", "GetModelInvocationLoggingConfiguration", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.140", "us-east-1", "python-requests/2.32.3"],
-              ["09:46:05", "Converse", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.140", "eu-west-1", "python-requests/2.32.3"],
-              ["09:47:11", "ConverseStream", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
-              ["09:47:19", "ConverseStream", "AwsServiceEvent", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
-              ["10:02:44", "InvokeModel", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT1EXAMPLE", "198.51.100.20", "eu-west-1", "Boto3/1.35.2"],
-              ["10:15:30", "InvokeModelWithResponseStream", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
-              ["10:15:38", "InvokeModelWithResponseStream", "AwsServiceEvent", "svc-qa-bot", "AKIAQF7QABT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
-              ["10:30:02", "Converse", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTT2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
+              ["08:55:12", "ListFoundationModels", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTTS2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
+              ["08:58:40", "Converse", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTTS2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
+              ["09:20:03", "InvokeModel", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT1EXAMPLE", "198.51.100.20", "eu-west-1", "Boto3/1.35.2"],
+              ["09:40:27", "GetModelInvocationLoggingConfiguration", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.140", "us-east-1", "python-requests/2.32.3"],
+              ["09:46:05", "Converse", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.140", "eu-west-1", "python-requests/2.32.3"],
+              ["09:47:11", "ConverseStream", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
+              ["09:47:19", "ConverseStream", "AwsServiceEvent", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
+              ["10:02:44", "InvokeModel", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT1EXAMPLE", "198.51.100.20", "eu-west-1", "Boto3/1.35.2"],
+              ["10:15:30", "InvokeModelWithResponseStream", "AwsApiCall", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
+              ["10:15:38", "InvokeModelWithResponseStream", "AwsServiceEvent", "svc-qa-bot", "AKIAQF7QABOT4EXAMPLE", "203.0.113.141", "us-east-1", "python-requests/2.32.3"],
+              ["10:30:02", "Converse", "AwsApiCall", "svc-art-tools", "AKIAQF7ARTTS2EXAMPLE", "192.0.2.10", "eu-west-1", "Boto3/1.35.2"],
             ],
           },
         ],
@@ -350,7 +363,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             choices: [
               { id: "a", text: '| where EventName == "InvokeModel"', why: "Two rows. Converse, ConverseStream and the stream variant of InvokeModel write their own names, so most of the model use is gone.", apply: { op: "where", col: "EventName", test: "eq", value: "InvokeModel" } },
               { id: "b", text: '| where EventName in ("InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream")', right: true, why: "All four invocation operations, nine rows. The catalogue read and the logging check drop out.", apply: { op: "where", col: "EventName", test: "in", value: ["InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream"] } },
-              { id: "c", text: '| where EventName has "Model"', why: "It keeps ListFoundationModels and GetModelInvocationLoggingConfiguration, which run nothing, and it drops every Converse row, because Converse does not contain the word.", apply: { op: "where", col: "EventName", test: "has", value: "Model" } },
+              { id: "c", text: '| where EventName contains "Model"', why: "It keeps ListFoundationModels and GetModelInvocationLoggingConfiguration, which run nothing, and it drops every Converse row, because Converse does not contain the word.", apply: { op: "where", col: "EventName", test: "has", value: "Model" } },
             ],
           },
           {
@@ -402,21 +415,21 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           },
         },
         prompt: "The hunt found a key calling from outside the studio. Before anyone argues about urgency, Wren wants a number: what does this key spend while it runs? Work it out from five minutes of its records.",
-        caption: "CloudTrail export · Bedrock ConverseStream · key AKIAQF7QABT4EXAMPLE · 10 Nov 2026 10:40 to 10:45 UTC · price sheet for this exercise: input 0.015 USD, output 0.075 USD per 1,000 tokens",
+        caption: "CloudTrail export · Bedrock ConverseStream · key AKIAQF7QABOT4EXAMPLE · 10 Nov 2026 10:40 to 10:45 UTC · price sheet for this exercise: input 0.015 USD, output 0.075 USD per 1,000 tokens",
         columns: ["eventTime", "eventType", "requestID", "parentRequestId", "inputTokens", "outputTokens"],
         rows: [
           ["10:40:02", "AwsApiCall", "q-7701", "-", "-", "-"],
-          ["10:40:09", "AwsServiceEvent", "-", "q-7701", "2400", "1800"],
+          ["10:40:09", "AwsServiceEvent", "s-8801", "q-7701", "2400", "1800"],
           ["10:40:31", "AwsApiCall", "q-7702", "-", "-", "-"],
           ["10:40:58", "AwsApiCall", "q-7703", "-", "-", "-"],
-          ["10:41:04", "AwsServiceEvent", "-", "q-7702", "2200", "2000"],
-          ["10:41:20", "AwsServiceEvent", "-", "q-7703", "2600", "1900"],
+          ["10:41:04", "AwsServiceEvent", "s-8802", "q-7702", "2200", "2000"],
+          ["10:41:20", "AwsServiceEvent", "s-8803", "q-7703", "2600", "1900"],
           ["10:42:11", "AwsApiCall", "q-7704", "-", "-", "-"],
-          ["10:42:19", "AwsServiceEvent", "-", "q-7704", "2500", "2100"],
+          ["10:42:19", "AwsServiceEvent", "s-8804", "q-7704", "2500", "2100"],
           ["10:43:40", "AwsApiCall", "q-7705", "-", "-", "-"],
           ["10:43:47", "AwsApiCall", "q-7706", "-", "-", "-"],
-          ["10:44:02", "AwsServiceEvent", "-", "q-7705", "2300", "1700"],
-          ["10:44:15", "AwsServiceEvent", "-", "q-7706", "2000", "2500"],
+          ["10:44:02", "AwsServiceEvent", "s-8805", "q-7705", "2300", "1700"],
+          ["10:44:15", "AwsServiceEvent", "s-8806", "q-7706", "2000", "2500"],
         ],
         questions: [
           { id: "w1", q: "How many model invocations are in these five minutes?", hint: "Count one kind of record only.", answer: ["6"], why: "Six AwsApiCall records. Counting all twelve rows would double the volume." },
@@ -431,14 +444,14 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
         title: "Close the Tab in Order",
         teaches: "Containing a leaked long-term key in an order you can undo: deactivate, create a replacement, move and confirm, delete the old key, then narrow its rights and cap its spend. It practises the response order in the third reading. On the job a wrong first move either leaves the key working or breaks a workload with no way back.",
         hints: [
-          "Start with the one move that stops every holder of the key at once and can still be reversed.",
-          "A step that cannot be undone belongs after the step that proves nothing honest still depends on the old key.",
+          "Start with the move that makes the copy in the forum post useless, before anything else changes.",
+          "Removing the old key belongs after the step that proves the voice tool and its render queue run without it.",
         ],
         primer: {
           title: "Revoke, rotate, scope, quota",
           points: [
-            "**Revoke**: set the key Inactive with UpdateAccessKey. Nobody can use it, and it can be switched back to Active.",
-            "**Rotate**: create a new key, move the application to it, confirm it works. Delete the old key last, because deleting is final.",
+            "**Revoke**: set the key Inactive with UpdateAccessKey. Calls signed with it are refused from that moment.",
+            "**Rotate**: create a new key, move the application to it, confirm it works. An IAM user holds at most two keys, so the old one comes off last.",
             "**Scope**: only the operations the identity needs, only from the networks it uses. A role with temporary credentials beats a long-term key.",
             "**Quota**: a usage ceiling and a budget alarm, so a stolen key cannot spend without limit.",
           ],
@@ -446,7 +459,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             label: "Worked example (a door, not a key)",
             lines: [
               "A badge is reported lost: switch it off at the desk first, issue the new badge, check it opens the right doors, then shred the old one.",
-              "Shredding first would not stop a copy, and a switched-off badge can be turned back on if it was not lost after all.",
+              "Shredding first does not stop a copy that is already in someone's pocket.",
             ],
           },
         },
@@ -476,20 +489,20 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
         route: ["report", "deact", "newkey", "move", "delold", "scope", "ceiling"],
         notes: {
           report: "The key is long-term (AKIA) and in a public post. Assume it has been copied.",
-          deact: "Inactive: every copy of the key stops working at once, and the setting can be reversed if an honest job breaks.",
-          newkey: "A replacement exists before anything is removed.",
+          deact: "Inactive: the forum copy is useless now. The voice tool goes quiet with it, which you expected.",
+          newkey: "A replacement exists before anything is removed. svc-voice-lines now holds two keys, the most CreateAccessKey allows one IAM user.",
           move: "The voice tool runs on the new key, and you checked it. Nothing honest depends on the old one now.",
           delold: "Now deletion is safe. The old key is gone for good.",
           scope: "The new key may only synthesise speech, only from the studio's networks.",
           ceiling: "A ceiling and an alarm: the next leak, if there is one, has a limit and a bell.",
         },
         traps: {
-          purge: "Deleting is final. If an unknown job depended on the key, a deleted key cannot be brought back while you move it. Deactivate first.",
+          purge: "Too early. The nightly voice render queue also signs with this key; delete it now and the queue fails with nothing to fall back on until a new key is built and tested. Deactivate first.",
           post: "Worth doing, but a removed post does not stop a key someone already copied. Kill the key first, then clean up.",
           bill: "The bill arrives after the damage. Waiting for it means finding the abuse at its most expensive point.",
-          delold: "Not yet. Delete only after the tool runs on the new key and you have confirmed it. Until then the Inactive key is your way back.",
+          delold: "Not yet. Delete only after the voice tool and its render queue run on the new key and you have checked them.",
         },
-        lesson: "Revoke, rotate, scope, quota. Deactivate first because it is total and reversible; delete last because it is neither reversible nor needed until the replacement is proven.",
+        lesson: "Revoke, rotate, scope, quota. Stop the key first, prove the replacement works, and only then remove the old key, then narrow what the new one may do and how much it may spend.",
         fieldNote: "In IAM the key's status shows Active or Inactive, with its last-used date and service. UpdateAccessKey, CreateAccessKey and DeleteAccessKey each write a CloudTrail record. Next step: check the key's last successful call before it went Inactive.",
       },
     ],
@@ -501,7 +514,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
         title: "Three Spikes, Three Answers",
         teaches: "Separating an authorised spike, a spike by the right principal from the wrong place, and a rule that counted records instead of calls. It practises the look-alikes part of the third reading. On the job the label decides whether you close with a note, escalate, or tune the rule.",
         hints: [
-          "Check who and from where before how much: principal, key prefix, source address, Region and model, against what the owner planned.",
+          "Compare the principal, key prefix, source address, Region and model of each alert with what the owner says was scheduled.",
           "If the numbers themselves are wrong, the rule is at fault. Compare the records counted with the calls actually made.",
         ],
         primer: {
@@ -520,7 +533,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             ],
           },
         },
-        prompt: "Three Bedrock alerts from Thursday night. Open each one, read the fields and the context, use Verify with IT where you need the owner, and close or escalate it the way Wren would.",
+        prompt: "Three Bedrock alerts from Thursday. Open each one, read the fields and the context, use Verify with IT where you need the owner, and close or escalate it the way Wren would.",
         console: "SIEM · Incidents",
         actions: [
           { id: "btp", label: "Close: benign true positive", tone: "close" },
@@ -532,7 +545,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             id: "a1", time: "02:35", severity: "Medium", rule: "Hourly output tokens far above the principal's usual hour", entity: "loc-batch-runner (role)",
             fields: [
               { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/loc-batch-runner/night-0418` },
-              { k: "accessKeyId", v: "ASIAQF7LOCB6EXAMPLE" },
+              { k: "accessKeyId", v: "ASIAQF7LOCBT6EXAMPLE" },
               { k: "sourceIPAddress", v: "198.51.100.20 (Quillfeather build farm egress)" },
               { k: "awsRegion", v: "eu-west-1" },
               { k: "requestParameters.modelId", v: "amazon.nova-lite-v1:0" },
@@ -541,13 +554,13 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             context: "The localization team translates quest text into eleven languages before the content patch. The role normally runs small checks during the day.",
             verify: { result: "confirmed", message: "Localization producer: the full translation batch is scheduled tonight 02:00 to 04:00 from the build farm, on the usual model, under ticket QF-2310." },
             answer: "btp",
-            why: "The rule measured a real spike, and every attribute matches the plan: the batch role, a temporary key, the build farm, the home Region, the usual model, the scheduled window. Close as benign true positive, note QF-2310, keep the rule.",
+            why: "The batch role on a temporary key, from the build farm, in eu-west-1, on nova-lite, inside the 02:00 to 04:00 window the producer confirmed. The volume is real and it was planned: benign true positive. Attach QF-2310 to the case.",
           },
           {
             id: "a2", time: "03:10", severity: "High", rule: "Hourly output tokens far above the principal's usual hour", entity: "loc-batch-runner (role)",
             fields: [
               { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/loc-batch-runner/night-0418` },
-              { k: "accessKeyId", v: "ASIAQF7LOCB6EXAMPLE" },
+              { k: "accessKeyId", v: "ASIAQF7LOCBT6EXAMPLE" },
               { k: "sourceIPAddress", v: "203.0.113.88 (not a Quillfeather range)" },
               { k: "awsRegion", v: "us-east-1" },
               { k: "requestParameters.modelId", v: "anthropic.claude-3-5-sonnet-20240620-v1:0" },
