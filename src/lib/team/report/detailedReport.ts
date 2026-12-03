@@ -174,7 +174,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
     const mine = events.filter(e => e.actor_id === m.user_id);
     const actions: PlayerAction[] = [];
     const decided = new Set<string>();
-    for (const e of mine) if (e.type === "disposition.set" || e.type === "escalation.requested") decided.add(asStr(p(e).event_id));
+    for (const e of mine) if (e.type === "disposition.set" || e.type === "escalation.requested" || e.type === "evidence.pinned") decided.add(asStr(p(e).event_id));
     const claims = new Map<string, { n: number; tS: number | null }>();
     for (const e of mine) if (e.type === "alert.claimed") { const id = asStr(p(e).event_id); const c = claims.get(id); claims.set(id, { n: (c?.n ?? 0) + 1, tS: c?.tS ?? rel(e) }); }
     let decisions = 0, right = 0, wrong = 0, cases = 0, escalations = 0;
@@ -210,7 +210,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
         case "forensic.report": actions.push({ tS: t, what: "Sent a report to the SOC Manager", target: cut(asStr(q.summary)), outcome: "info" }); break;
         case "hunt.logged": actions.push({ tS: t, what: "Logged a hunt", target: cut(asStr(q.hypothesis) || asStr(q.summary) || asStr(q.query)), outcome: "info" }); break;
         case "scope.set": case "scope.confirmed": actions.push({ tS: t, what: e.type === "scope.set" ? "Set the incident scope" : "Confirmed the scope", target: cut(((q.hosts as string[] | undefined) ?? []).join(", ")), outcome: "info" }); break;
-        case "incident.declared": actions.push({ tS: t, what: `Declared an incident (severity ${asStr(q.severity) || "?"})`, target: cut(asStr((q.case as { summary?: string } | undefined)?.summary) || asStr((q.case as { host?: string } | undefined)?.host)), outcome: "info" }); break;
+        case "incident.declared": actions.push({ tS: t, what: `Declared an incident (severity ${q.severity != null && q.severity !== "" ? String(q.severity) : "not set"})`, target: cut(asStr((q.case as { summary?: string } | undefined)?.summary) || asStr((q.case as { host?: string } | undefined)?.host)), outcome: "info" }); break;
         case "sitrep.sent": actions.push({ tS: t, what: "Sent a SITREP", target: cut(asStr(q.situation)), outcome: "info" }); break;
         case "decision.logged": actions.push({ tS: t, what: "Logged a decision", target: cut(asStr(q.decision) || asStr(q.text)), outcome: "info" }); break;
         case "coordination.nudge": actions.push({ tS: t, what: "Flagged a teammate as overloaded", target: nameOf(asStr(q.target)), outcome: "info" }); break;
@@ -270,9 +270,9 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
   const cases = allActs.filter(a => a.what.startsWith("Opened a case"));
   if (cases.length && cases.every(a => a.outcome === "right")) good.push(`Every case opened (${cases.length}) was a real attack: no false alarms were escalated.`);
   const best = outside.filter(o => o.outcome === "right" && o.answeredBy);
-  if (best.length) good.push(`Handled well under pressure: ${best.map(o => `${o.kind.toLowerCase()} at ${fmt(o.tS)}`).join(", ")}.`);
+  if (best.length) good.push(`Handled well under pressure: ${best.map(o => `${o.kind} at ${fmt(o.tS)}`).join(", ")}.`);
   const evid = allActs.filter(a => a.what.startsWith("Collected evidence") && a.outcome === "right");
-  if (evid.length) good.push(`Evidence was preserved from the compromised host (${evid.map(a => a.what.replace("Collected evidence ", "")).join(", ")}) before any rebuild.`);
+  if (evid.length) good.push(`Evidence was preserved from the compromised host (${evid.map(a => a.what.replace(/^Collected evidence \((.*)\)$/, "$1")).join(", ")}) before any rebuild.`);
 
   for (const a of attacks.filter(x => x.outcome === "missed")) improve.push(`Missed attack: ${a.name}. Its first log arrived at ${fmt(a.firstLogS)}${a.patientZero ? ` on ${a.patientZero}` : ""}, and nobody escalated any of its ${a.logs} logs.`);
   const caughtOnly = attacks.filter(a => a.outcome === "caught");
@@ -293,8 +293,9 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[]): Detai
   const declared = events.find(e => e.type === "incident.declared"), firstIso = events.find(e => e.type === "edr.host_isolated" || e.type === "containment.executed");
   if (declared && firstIso && (rel(declared) ?? 0) - (rel(firstIso) ?? 0) > 180) improve.push(`The incident was declared at ${fmt(rel(declared))}, ${fmt((rel(declared) ?? 0) - (rel(firstIso) ?? 0))} after a host was already isolated. Declare as soon as the first real case is confirmed.`);
   const unanswered = outside.filter(o => !o.answeredBy);
-  if (unanswered.length) improve.push(`${unanswered.length} outside request${unanswered.length === 1 ? " was" : "s were"} never answered: ${unanswered.map(o => `${o.kind.toLowerCase()} at ${fmt(o.tS)}`).join(", ")}.`);
-  const idle = players.filter(pl => pl.firstActionS == null || pl.firstActionS > 600);
+  if (unanswered.length) improve.push(`${unanswered.length} outside request${unanswered.length === 1 ? " was" : "s were"} never answered: ${unanswered.map(o => `${o.kind} at ${fmt(o.tS)}`).join(", ")}.`);
+  // The SOC Manager waits for cases by design, so a late first action is not a slow start there.
+  const idle = players.filter(pl => pl.role !== "mgr" && (pl.firstActionS == null || pl.firstActionS > 600));
   if (idle.length) improve.push(`Slow start: ${idle.map(pl => `${pl.name} (${pl.firstActionS == null ? "no action" : `first action ${fmt(pl.firstActionS)}`})`).join(", ")}. Every seat should be working the queue in the first five minutes.`);
 
   return { ranS: ended ? rel(ended) : null, attacks, players, outside, conclusions: { good, improve } };

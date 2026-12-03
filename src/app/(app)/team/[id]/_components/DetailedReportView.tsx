@@ -32,7 +32,8 @@ const PRINT_CSS = `
   #detailed-report, #detailed-report * { visibility: visible; }
   #detailed-report { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0 !important; }
   #detailed-report .no-print { display: none !important; }
-  #detailed-report section, #detailed-report .avoid-break { break-inside: avoid-page; }
+  #detailed-report .avoid-break { break-inside: avoid-page; }
+  #detailed-report h2 { break-after: avoid-page; }
   #detailed-report details > *:not(summary) { display: block !important; }
 }`;
 
@@ -48,6 +49,17 @@ function Section({ id, icon, title, sub, children }: { id: string; icon: React.R
       <div className="mt-3">{children}</div>
     </section>
   );
+}
+
+/** Consecutive identical attack logs (a spray of failed logons) read as one row with a count. */
+function groupSteps(steps: AttackDetail["steps"]) {
+  const out: (AttackDetail["steps"][number] & { n: number; lastS: number | null })[] = [];
+  for (const st of steps) {
+    const last = out[out.length - 1];
+    if (last && last.label === st.label && last.acted === st.acted) { last.n++; last.lastS = st.tS; }
+    else out.push({ ...st, n: 1, lastS: st.tS });
+  }
+  return out;
 }
 
 function AttackCard({ a }: { a: AttackDetail }) {
@@ -96,10 +108,10 @@ function AttackCard({ a }: { a: AttackDetail }) {
         <details className="mt-2" open>
           <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-500">The attack step by step ({a.steps.length} logs)</summary>
           <ol className="mt-1 space-y-0.5">
-            {a.steps.map((s, i) => (
+            {groupSteps(a.steps).map((s, i) => (
               <li key={i} className="flex gap-2 text-xs">
-                <span className="w-10 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}</span>
-                <bdi className={`min-w-0 flex-1 ${s.acted ? "text-slate-200" : "text-slate-400"}`}>{s.label}</bdi>
+                <span className="w-20 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}{s.n > 1 ? `-${fmtClock(s.lastS)}` : ""}</span>
+                <bdi className={`min-w-0 flex-1 ${s.acted ? "text-slate-200" : "text-slate-400"}`}>{s.label}{s.n > 1 && <span className="ms-1 font-mono text-cyber-300">x{s.n}</span>}</bdi>
                 <span className={`shrink-0 text-[10px] font-bold uppercase ${s.acted ? "text-neon-green" : "text-severity-high/80"}`}>{s.acted ? "acted on" : "not acted on"}</span>
               </li>
             ))}
@@ -124,7 +136,7 @@ function PlayerCard({ p }: { p: PlayerDetail }) {
         <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.decisions} decisions</span>
         <span className="rounded bg-neon-green/10 px-1.5 py-0.5 text-neon-green">{c.right} right</span>
         <span className="rounded bg-severity-high/10 px-1.5 py-0.5 text-severity-high">{c.wrong} wrong</span>
-        {c.undecided > 0 && <span className="rounded bg-neon-amber/10 px-1.5 py-0.5 text-neon-amber">{c.undecided} logs left without a verdict</span>}
+        {c.undecided > 0 && <span className="rounded bg-neon-amber/10 px-1.5 py-0.5 text-neon-amber">{c.undecided} log{c.undecided === 1 ? "" : "s"} left without a verdict</span>}
         {c.cases > 0 && <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.cases} cases</span>}
         {c.escalations > 0 && <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.escalations} escalations</span>}
       </div>
@@ -232,11 +244,11 @@ export function DetailedReportView({ events, roster, onExit }: { events: Ev[]; r
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-slate-500">{fmtClock(o.tS)}</span>
                     <span className="font-semibold text-white">{o.kind}</span>
-                    <span className="text-slate-400">from <bdi>{o.from}</bdi></span>
+                    {o.from && <span className="text-slate-400">from <bdi>{o.from}</bdi></span>}
                     <span className="ml-auto"><Badge tone={o.answeredBy ? tone : OUTCOME.wrong[1]}>{o.answeredBy ? label : "unanswered"}</Badge></span>
                   </div>
                   <p className="mt-1 text-slate-300"><bdi>{o.text}</bdi></p>
-                  <p className="mt-0.5 text-slate-400">{o.answeredBy ? `Answered by ${o.answeredBy} at ${fmtClock(o.answeredS)}` : "Nobody answered."}{o.note ? ` ${o.note}` : ""}</p>
+                  <p className="mt-0.5 text-slate-400">{o.answeredBy ? `Answered by ${o.answeredBy} at ${fmtClock(o.answeredS)}.` : "Nobody answered."}{o.note ? ` ${o.note}` : ""}</p>
                 </li>
               );
             })}
