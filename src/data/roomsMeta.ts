@@ -12790,7 +12790,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "recovery-validation-reinfection-watch",
     "title": "Penmarric Wind Farms: Prove the Recovery, Then Watch for the Return",
-    "description": "Seven systems are back at Penmarric Wind Farms after an intrusion. Run the validation gate on each one: sensor coverage and device group, protection mode, the entry point and the sweeps, identities against the baseline and traffic in the quarantine window. Then build the watch from the incident's own indicators and techniques, tell a planned re-enrolment from a return, and decide when the watch may end.",
+    "description": "Seven systems are back at Penmarric Wind Farms after an intrusion. Run the validation gate on each one: sensor coverage and device group, protection mode, the entry point and the sweeps, identities against the baseline and traffic in the quarantine window. Then build the watch from the incident's own indicators and techniques, tell a planned re-enrollment from a return, and decide when the watch may end.",
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
