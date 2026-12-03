@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Ev, RosterMember } from "@/lib/team/types";
-import { buildDetailedReport, fmtClock } from "./detailedReport";
+import { buildDetailedReport, fmtClock, scenarioOverview } from "./detailedReport";
 import endedSession from "./__fixtures__/ended-session.json";
 
 const { events, roster } = endedSession as unknown as { events: Ev[]; roster: RosterMember[] };
@@ -91,6 +91,17 @@ describe("buildDetailedReport", () => {
     // The admin copy still names people and lists everyone.
     const full = buildDetailedReport(events, fullRoster);
     expect(full.players).toHaveLength(players.length);
+  });
+
+  it("gives a short scenario overview that names no player", () => {
+    const r = buildDetailedReport(events, roster, { viewer: roster[0].user_id });
+    const o = scenarioOverview(r, { org: "Contoso", industry: "Healthcare", difficulty: "hard", console: "sentinel" }, 4);
+    expect(o.lead).toContain("4 players ran a hard shift as the SOC of Contoso (Healthcare), investigating in the Sentinel console.");
+    expect(o.lead).toContain(`${r.logsInFeed} logs in all`);
+    expect(o.attacks).toHaveLength(r.attacks.length);
+    for (const m of roster) expect(JSON.stringify(o)).not.toContain(m.name);
+    // An older session with no setup still reads.
+    expect(scenarioOverview(r, {}, 1).lead.startsWith("1 player ran a shift.")).toBe(true);
   });
 
   it("formats running time as m:ss", () => {

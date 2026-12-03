@@ -45,6 +45,8 @@ export interface DetailedReport {
   players: PlayerDetail[];
   outside: OutsideRequest[];
   conclusions: { good: string[]; improve: string[] };
+  /** Every log the feed showed in the shift, attack and background together. */
+  logsInFeed: number;
 }
 
 const ATTACK = new Set(["tp", "escalate"]);
@@ -309,7 +311,36 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
   if (idle.length) improve.push(`Slow start: ${idle.map(pl => `${shown(pl.userId)} (${pl.firstActionS == null ? "no action" : `first action ${fmt(pl.firstActionS)}`})`).join(", ")}. Every seat should be working the queue in the first five minutes.`);
 
   for (const o of outside) delete o.answeredById;
-  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve } };
+  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve }, logsInFeed: feedLogs };
 }
 
 export const fmtClock = fmt;
+
+/** What the session was set up as; every field is optional (older sessions carry less). */
+export interface ScenarioSetup { org?: string | null; industry?: string | null; difficulty?: string | null; console?: string | null }
+
+const CONSOLE_LABEL: Record<string, string> = { edr: "the EDR console", sentinel: "the Sentinel console" };
+const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");
+
+/** A short overview of the scenario: who the team played, what ran, what else pressed on them. Names no player. */
+export function scenarioOverview(r: DetailedReport, setup: ScenarioSetup, players: number): { lead: string; attacks: string[] } {
+  const level = setup.difficulty ? `${setup.difficulty} ` : "";
+  const org = setup.org ? ` as the SOC of ${setup.org}${setup.industry && setup.industry !== "general" ? ` (${setup.industry})` : ""}` : "";
+  const where = setup.console && CONSOLE_LABEL[setup.console] ? `, investigating in ${CONSOLE_LABEL[setup.console]}` : "";
+  const shift = level ? `${article(level)} ${level}shift` : "a shift";
+  const parts = [`${players} player${players === 1 ? "" : "s"} ran ${shift}${org}${where}.`];
+  const n = r.attacks.length;
+  parts.push(n === 0
+    ? `No attack reached the feed; the ${r.logsInFeed} logs were ordinary background activity.`
+    : `${n === 1 ? "One attack" : `${n} attacks`} ran at the same time as ordinary background activity, ${r.logsInFeed} logs in all.`);
+  if (r.outside.length) {
+    const who = [...new Set(r.outside.map(o => (o.from.includes(",") ? o.from.split(",").pop()!.trim() : "")).filter(Boolean))];
+    parts.push(`${r.outside.length} request${r.outside.length === 1 ? "" : "s"} from outside the SOC${who.length ? ` (${who.join(", ")})` : ""} added pressure during the shift.`);
+  }
+  const attacks = r.attacks.map(a => {
+    const where = a.patientZero ?? a.hosts[0];
+    const first = a.steps[0]?.label;
+    return `${a.name}${where ? ` on ${where}` : ""}${first ? `, starting with "${cut(first, 90)}"` : ""}.`;
+  });
+  return { lead: parts.join(" "), attacks };
+}

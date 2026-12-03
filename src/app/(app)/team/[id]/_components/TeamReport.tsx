@@ -17,6 +17,7 @@ import { ForensicTeamCard, ForensicUserSection } from "./ForensicReviewPanel";
 import type { ManagerReview } from "@/lib/team/report/managerReview";
 import { attackStories, fmtDur, type AttackStory } from "./debriefStory";
 import { DetailedReportView } from "./DetailedReportView";
+import type { ScenarioSetup } from "@/lib/team/report/detailedReport";
 
 /** One duration format across the report (review 2026-11): 40s, 1m 05s. Never raw seconds. */
 const dur = fmtDur;
@@ -786,7 +787,7 @@ function StoryCard({ s, inc }: { s: AttackStory; inc?: IncidentReport }) {
 /** Quiet retries while another request builds the report (~30 s at 2 s apart). */
 export const REPORT_BUILD_RETRIES = 15;
 
-export function TeamReport({ sessionId, events, roster, me }: { sessionId: string; events: Ev[]; roster: RosterMember[]; me: Me }) {
+export function TeamReport({ sessionId, events, roster, me, setup }: { sessionId: string; events: Ev[]; roster: RosterMember[]; me: Me; setup?: ScenarioSetup }) {
   const [report, setReport] = useState<Report | null>(null);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [seesAll, setSeesAll] = useState(false);
@@ -854,7 +855,7 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
 
   if (detailed) {
     // A team admin gets the whole report; every other viewer gets their own actions plus the team data.
-    return <DetailedReportView events={revealed} roster={roster} viewer={seesAll ? undefined : me.id} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
+    return <DetailedReportView events={revealed} roster={roster} viewer={seesAll ? undefined : me.id} setup={setup} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
   }
 
   function exportCsv() {

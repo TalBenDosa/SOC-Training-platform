@@ -1837,7 +1837,7 @@ export default function TeamRoomPage() {
                 </ul>
               </Card>
             )}
-            <TeamReport sessionId={id} events={events} roster={roster} me={me} />
+            <TeamReport sessionId={id} events={events} roster={roster} me={me} setup={session ? { org: session.tenant?.name ?? null, industry: session.env?.industry && session.env.industry !== "general" ? INDUSTRY_CHOICES.find(i => i.id === session.env?.industry)?.label ?? null : null, difficulty: session.difficulty, console: session.console ?? null } : undefined} />
           </>
         )}
       </div>

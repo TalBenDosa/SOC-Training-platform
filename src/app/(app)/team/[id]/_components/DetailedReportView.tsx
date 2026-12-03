@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Ev, RosterMember } from "@/lib/team/types";
-import { buildDetailedReport, fmtClock, type Outcome, type AttackDetail, type PlayerDetail } from "@/lib/team/report/detailedReport";
+import { buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail } from "@/lib/team/report/detailedReport";
 import { ROLE_LABEL } from "./shared";
 
 const OUTCOME: Record<Outcome, [string, string]> = {
@@ -181,9 +181,10 @@ function PlayerCard({ p }: { p: PlayerDetail }) {
 }
 
 /** `viewer` set = a player's own copy: their own actions plus the team data, other players unnamed. */
-export function DetailedReportView({ events, roster, viewer, onExit }: { events: Ev[]; roster: RosterMember[]; viewer?: string; onExit: () => void }) {
+export function DetailedReportView({ events, roster, viewer, setup = {}, onExit }: { events: Ev[]; roster: RosterMember[]; viewer?: string; setup?: ScenarioSetup; onExit: () => void }) {
   const r = useMemo(() => buildDetailedReport(events, roster, { viewer }), [events, roster, viewer]);
   const playerCount = roster.filter(m => m.role !== "instructor" && m.role !== "observer").length;
+  const overview = scenarioOverview(r, setup, playerCount);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, []);
   const startedAt = events.find(e => e.type === "session.started")?.occurred_at;
@@ -220,6 +221,11 @@ export function DetailedReportView({ events, roster, viewer, onExit }: { events:
               <p className={`mt-auto pt-1 font-mono text-lg font-bold ${t.tone}`}>{t.value}</p>
             </div>
           ))}
+        </div>
+        <div className="mt-3 rounded border border-border/60 bg-bg-panel/40 px-3 py-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">The scenario</p>
+          <p className="mt-1 text-xs leading-snug text-slate-300">{overview.lead}</p>
+          {overview.attacks.length > 0 && <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs leading-snug text-slate-300">{overview.attacks.map((x, i) => <li key={i}><bdi>{x}</bdi></li>)}</ul>}
         </div>
       </header>
 
