@@ -1,0 +1,248 @@
+"use client";
+/**
+ * The detailed shift report (owner request 2026-12-03): a full page for the team admin that says
+ * which attacks ran and what each one is, the team's operational conclusions, every action each
+ * player took and whether it was right, and what reached the team from outside. "Download PDF"
+ * prints this page alone, in the platform's dark colours.
+ */
+import { useEffect, useMemo, useRef } from "react";
+import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import type { Ev, RosterMember } from "@/lib/team/types";
+import { buildDetailedReport, fmtClock, type Outcome, type AttackDetail, type PlayerDetail } from "@/lib/team/report/detailedReport";
+import { ROLE_LABEL } from "./shared";
+
+const OUTCOME: Record<Outcome, [string, string]> = {
+  right: ["right", "border-neon-green/40 bg-neon-green/10 text-neon-green"],
+  partial: ["partly", "border-neon-amber/40 bg-neon-amber/10 text-neon-amber"],
+  wrong: ["wrong", "border-severity-high/50 bg-severity-high/15 text-severity-high"],
+  info: ["done", "border-border bg-bg-panel text-slate-300"],
+};
+const ATTACK_OUTCOME: Record<AttackDetail["outcome"], [string, string]> = {
+  contained: ["caught and contained", "border-neon-green/40 bg-neon-green/10 text-neon-green"],
+  caught: ["caught, not contained", "border-neon-amber/40 bg-neon-amber/10 text-neon-amber"],
+  missed: ["missed", "border-severity-high/50 bg-severity-high/15 text-severity-high"],
+};
+
+const PRINT_CSS = `
+@media print {
+  @page { size: A4; margin: 10mm; }
+  html, body { background: rgb(var(--bg)) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body * { visibility: hidden; }
+  #detailed-report, #detailed-report * { visibility: visible; }
+  #detailed-report { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0 !important; }
+  #detailed-report .no-print { display: none !important; }
+  #detailed-report section, #detailed-report .avoid-break { break-inside: avoid-page; }
+  #detailed-report details > *:not(summary) { display: block !important; }
+}`;
+
+function Badge({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return <span className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${tone}`}>{children}</span>;
+}
+
+function Section({ id, icon, title, sub, children }: { id: string; icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="rounded-lg border border-border bg-bg-elevated/60 p-4">
+      <h2 id={id} className="flex items-center gap-2 text-base font-bold text-white">{icon}{title}</h2>
+      {sub && <p className="mt-0.5 text-xs text-slate-400">{sub}</p>}
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function AttackCard({ a }: { a: AttackDetail }) {
+  const [label, tone] = ATTACK_OUTCOME[a.outcome];
+  return (
+    <article className="avoid-break rounded-lg border border-border/70 bg-bg-panel/60 p-3">
+      <div className="flex flex-wrap items-start gap-2">
+        <h3 className="min-w-0 flex-1 text-sm font-bold text-white"><bdi>{a.name}</bdi></h3>
+        <Badge tone={tone}>{label}</Badge>
+      </div>
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+        <div><dt className="text-slate-500">Patient zero</dt><dd className="font-mono text-slate-200"><bdi>{a.patientZero ?? "-"}</bdi></dd></div>
+        <div><dt className="text-slate-500">First attack log</dt><dd className="font-mono text-slate-200">{fmtClock(a.firstLogS)}</dd></div>
+        <div><dt className="text-slate-500">First caught</dt><dd className="font-mono text-slate-200">{a.firstCatchS != null ? `${fmtClock(a.firstCatchS)} by ${a.caughtBy ?? "someone"}` : "never"}</dd></div>
+        <div><dt className="text-slate-500">Attack logs acted on</dt><dd className="font-mono text-slate-200">{a.logsActedOn} of {a.logs}</dd></div>
+      </dl>
+      {a.hosts.length > 1 && <p className="mt-1.5 text-xs text-slate-400">Hosts touched: <bdi className="font-mono text-slate-300">{a.hosts.join(", ")}</bdi>{a.isolated.length > 0 && <> · isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></>}</p>}
+      {a.hosts.length <= 1 && a.isolated.length > 0 && <p className="mt-1.5 text-xs text-slate-400">Isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></p>}
+      {a.stages.length > 0 && (
+        <div className="mt-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">How the attack moved</p>
+          <ol className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+            {a.stages.map((s, i) => (
+              <li key={s} className="flex items-center gap-1">
+                {i > 0 && <ChevronRight className="h-3 w-3 text-slate-500" aria-hidden />}
+                <span className="rounded bg-severity-high/10 px-1.5 py-0.5 text-severity-high/90">{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {a.techniques.length > 0 && (
+        <div className="mt-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Attack techniques (MITRE ATT&amp;CK)</p>
+          <ul className="mt-1 space-y-1">
+            {a.techniques.map(t => (
+              <li key={t.id} className="text-xs leading-snug text-slate-300">
+                <span className="font-mono text-cyber-300">{t.id}</span> <b className="text-white">{t.name}</b>{t.tactic && <span className="text-slate-500"> · {t.tactic}</span>}
+                {t.what && <span className="block text-slate-400">{t.what}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {a.steps.length > 0 && (
+        <details className="mt-2" open>
+          <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-500">The attack step by step ({a.steps.length} logs)</summary>
+          <ol className="mt-1 space-y-0.5">
+            {a.steps.map((s, i) => (
+              <li key={i} className="flex gap-2 text-xs">
+                <span className="w-10 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}</span>
+                <bdi className={`min-w-0 flex-1 ${s.acted ? "text-slate-200" : "text-slate-400"}`}>{s.label}</bdi>
+                <span className={`shrink-0 text-[10px] font-bold uppercase ${s.acted ? "text-neon-green" : "text-severity-high/80"}`}>{s.acted ? "acted on" : "not acted on"}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </article>
+  );
+}
+
+function PlayerCard({ p }: { p: PlayerDetail }) {
+  const c = p.counts;
+  return (
+    <article className="avoid-break rounded-lg border border-border/70 bg-bg-panel/60 p-3">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h3 className="text-sm font-bold text-white"><bdi>{p.name}</bdi></h3>
+        <span className="text-xs text-cyber-300">{ROLE_LABEL[p.role] ?? p.role}</span>
+        <span className="ml-auto font-mono text-[11px] text-slate-400">first action {fmtClock(p.firstActionS)}</span>
+      </div>
+      <p className="mt-1 text-xs leading-snug text-slate-300">{p.summary}</p>
+      <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+        <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.decisions} decisions</span>
+        <span className="rounded bg-neon-green/10 px-1.5 py-0.5 text-neon-green">{c.right} right</span>
+        <span className="rounded bg-severity-high/10 px-1.5 py-0.5 text-severity-high">{c.wrong} wrong</span>
+        {c.undecided > 0 && <span className="rounded bg-neon-amber/10 px-1.5 py-0.5 text-neon-amber">{c.undecided} logs left without a verdict</span>}
+        {c.cases > 0 && <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.cases} cases</span>}
+        {c.escalations > 0 && <span className="rounded bg-bg-elevated px-1.5 py-0.5 text-slate-300">{c.escalations} escalations</span>}
+      </div>
+      {p.actions.length === 0
+        ? <p className="mt-2 text-xs italic text-slate-400">No actions recorded in this shift.</p>
+        : (
+          <table className="mt-2 w-full table-fixed border-collapse text-xs">
+            <thead>
+              <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500">
+                <th className="w-11 py-1 font-semibold">Time</th>
+                <th className="w-[30%] py-1 font-semibold">Action</th>
+                <th className="py-1 font-semibold">On</th>
+                <th className="w-16 py-1 text-right font-semibold">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.actions.map((a, i) => {
+                const [label, tone] = OUTCOME[a.outcome];
+                return (
+                  <tr key={i} className="border-t border-border/40 align-top">
+                    <td className="py-1 font-mono text-slate-500">{fmtClock(a.tS)}</td>
+                    <td className="py-1 pr-2 text-slate-200">{a.what}</td>
+                    <td className="py-1 pr-2 text-slate-300"><bdi className="break-words">{a.target}</bdi>{a.note && <span className="block text-slate-500">{a.note}</span>}</td>
+                    <td className="py-1 text-right"><Badge tone={tone}>{label}</Badge></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+    </article>
+  );
+}
+
+export function DetailedReportView({ events, roster, onExit }: { events: Ev[]; roster: RosterMember[]; onExit: () => void }) {
+  const r = useMemo(() => buildDetailedReport(events, roster), [events, roster]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, []);
+  const startedAt = events.find(e => e.type === "session.started")?.occurred_at;
+  const when = startedAt ? new Date(startedAt).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" }) : null;
+  const contained = r.attacks.filter(a => a.outcome === "contained").length;
+  const caught = r.attacks.filter(a => a.outcome !== "missed").length;
+
+  return (
+    <div id="detailed-report" className="mx-auto max-w-5xl space-y-4 p-1">
+      <style>{PRINT_CSS}</style>
+      <div className="no-print flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" onClick={onExit}><ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />Back to the report</Button>
+        <Button variant="primary" size="sm" className="ml-auto" onClick={() => window.print()}><Download className="mr-1.5 h-4 w-4" aria-hidden />Download PDF</Button>
+      </div>
+
+      <header className="rounded-lg border border-cyber-500/30 bg-bg-elevated/60 p-4">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyber-300">Team Training · Detailed shift report</p>
+        <h1 ref={heading} tabIndex={-1} className="mt-1 text-xl font-bold text-white focus:outline-none">What happened in the shift, and who did what</h1>
+        <p className="mt-1 text-xs text-slate-400">{when ? `${when} · ` : ""}ran {fmtClock(r.ranS)} (pauses left out). Every time below is running time from the start of the shift.</p>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["Attacks in the shift", String(r.attacks.length)],
+            ["Caught", `${caught} of ${r.attacks.length}`],
+            ["Contained", `${contained} of ${r.attacks.length}`],
+            ["Players", String(r.players.length)],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded border border-border/60 bg-bg-panel/60 px-3 py-2">
+              <p className="text-[11px] text-slate-400">{k}</p>
+              <p className="font-mono text-lg font-bold text-white">{v}</p>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      <Section id="dr-attacks" icon={<ShieldAlert className="h-4 w-4 text-severity-high" aria-hidden />} title="The attacks in this shift" sub="What each attack is, how it moved through the stages, and how far the team got with it.">
+        {r.attacks.length === 0
+          ? <p className="text-xs italic text-slate-400">No attack reached the feed in this shift.</p>
+          : <div className="space-y-3">{r.attacks.map(a => <AttackCard key={a.incident} a={a} />)}</div>}
+      </Section>
+
+      <Section id="dr-conclusions" icon={<Wrench className="h-4 w-4 text-cyber-300" aria-hidden />} title="Team conclusions" sub="Operational lessons for the team as a whole, drawn from what happened in the log.">
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="avoid-break rounded-lg border border-neon-green/30 bg-neon-green/[0.04] p-3">
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-neon-green"><ThumbsUp className="h-4 w-4" aria-hidden />What went well</h3>
+            {r.conclusions.good.length
+              ? <ul className="mt-2 list-disc space-y-1 ps-4 text-xs leading-snug text-slate-200">{r.conclusions.good.map((g, i) => <li key={i}>{g}</li>)}</ul>
+              : <p className="mt-2 text-xs italic text-slate-400">Nothing stood out on the good side this time.</p>}
+          </div>
+          <div className="avoid-break rounded-lg border border-neon-amber/30 bg-neon-amber/[0.04] p-3">
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-neon-amber"><Wrench className="h-4 w-4" aria-hidden />What to improve</h3>
+            {r.conclusions.improve.length
+              ? <ul className="mt-2 list-disc space-y-1 ps-4 text-xs leading-snug text-slate-200">{r.conclusions.improve.map((g, i) => <li key={i}>{g}</li>)}</ul>
+              : <p className="mt-2 text-xs italic text-slate-400">No gaps found in this shift.</p>}
+          </div>
+        </div>
+      </Section>
+
+      <Section id="dr-players" icon={<Users className="h-4 w-4 text-cyber-300" aria-hidden />} title="What each player did" sub="Every action in order, judged against the answer key. 'Partly' means a reasonable step that was not the best one.">
+        <div className="space-y-3">{r.players.map(p => <PlayerCard key={p.userId} p={p} />)}</div>
+      </Section>
+
+      {r.outside.length > 0 && (
+        <Section id="dr-outside" icon={<Inbox className="h-4 w-4 text-cyber-300" aria-hidden />} title="Requests from outside the SOC" sub="Calls, tickets and decisions that reached the team during the shift, and who answered them.">
+          <ul className="space-y-2">
+            {r.outside.map((o, i) => {
+              const [label, tone] = OUTCOME[o.outcome];
+              return (
+                <li key={i} className="avoid-break rounded border border-border/60 bg-bg-panel/60 px-3 py-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-slate-500">{fmtClock(o.tS)}</span>
+                    <span className="font-semibold text-white">{o.kind}</span>
+                    <span className="text-slate-400">from <bdi>{o.from}</bdi></span>
+                    <span className="ml-auto"><Badge tone={o.answeredBy ? tone : OUTCOME.wrong[1]}>{o.answeredBy ? label : "unanswered"}</Badge></span>
+                  </div>
+                  <p className="mt-1 text-slate-300"><bdi>{o.text}</bdi></p>
+                  <p className="mt-0.5 text-slate-400">{o.answeredBy ? `Answered by ${o.answeredBy} at ${fmtClock(o.answeredS)}` : "Nobody answered."}{o.note ? ` ${o.note}` : ""}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
+    </div>
+  );
+}

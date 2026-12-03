@@ -16,6 +16,7 @@ import { CommandReview } from "./CommandReview";
 import { ForensicTeamCard, ForensicUserSection } from "./ForensicReviewPanel";
 import type { ManagerReview } from "@/lib/team/report/managerReview";
 import { attackStories, fmtDur, type AttackStory } from "./debriefStory";
+import { DetailedReportView } from "./DetailedReportView";
 
 /** One duration format across the report (review 2026-11): 40s, 1m 05s. Never raw seconds. */
 const dur = fmtDur;
@@ -795,6 +796,8 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
   const [attempt, setAttempt] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [debrief, setDebrief] = useState(false);
+  const [detailed, setDetailed] = useState(false);
+  const detailedBtn = useRef<HTMLButtonElement>(null);
   const debriefBtn = useRef<HTMLButtonElement>(null);
   // QA M5: another viewer's request may be building the report (single-flight):
   // the route answers 503 `building`; retry quietly instead of showing an error.
@@ -847,6 +850,10 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
 
   if (debrief && me.is_staff) {
     return <DebriefView events={revealed} roster={roster} team={team} onExit={() => { setDebrief(false); window.setTimeout(() => debriefBtn.current?.focus(), 0); }} />;
+  }
+
+  if (detailed && seesAll) {
+    return <DetailedReportView events={revealed} roster={roster} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
   }
 
   function exportCsv() {
@@ -945,6 +952,7 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
           <h2 className="text-base font-bold text-white">Shift review: the team</h2>
           <span className="ml-auto flex flex-wrap gap-2">
             {me.is_staff && <Button ref={debriefBtn} variant="primary" size="sm" onClick={() => setDebrief(true)}><Presentation className="mr-1.5 h-4 w-4" aria-hidden />Debrief mode</Button>}
+            {seesAll && <Button ref={detailedBtn} variant="outline" size="sm" onClick={() => setDetailed(true)}>Detailed report</Button>}
             {seesAll && <Button variant="outline" size="sm" onClick={exportCsv}>Export CSV</Button>}
           </span>
         </div>
