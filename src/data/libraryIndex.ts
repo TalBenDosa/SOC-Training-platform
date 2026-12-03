@@ -1581,7 +1581,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 31,
     "sectionCount": 8,
-    "blurb": "The incident response lifecycle is the agreed order of outcomes an organisation works through when a cybersecurity incident happens: noticing it, deciding that it really is an incident, managing and analysing it, containing and removing it, restoring service, and learning from",
+    "blurb": "The incident response lifecycle is the agreed order of outcomes an organization works through when a cybersecurity incident happens: noticing it, deciding that it really is an incident, managing and analyzing it, containing and removing it, restoring service, and learning from",
     "researchUsed": true
   },
   {
@@ -1592,7 +1592,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 29,
     "sectionCount": 8,
-    "blurb": "An incident response (IR) plan is the document, approved by senior leadership, that says how an organisation will handle a security incident: who is on the team, who may decide what, who must be told, and how those people will be reached when normal systems are down. After this",
+    "blurb": "An incident response (IR) plan is the document, approved by senior leadership, that says how an organization will handle a security incident: who is on the team, who may decide what, who must be told, and how those people will be reached when normal systems are down. After this",
     "researchUsed": true
   },
   {
@@ -1625,7 +1625,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 29,
     "sectionCount": 8,
-    "blurb": "Declaring an incident is the formal decision that observed activity has crossed a line your organisation drew in advance, so incident response starts, a record is opened and a named person owns it. After this lesson you will be able to apply written declaration criteria to a",
+    "blurb": "Declaring an incident is the formal decision that observed activity has crossed a line your organization drew in advance, so incident response starts, a record is opened and a named person owns it. After this lesson you will be able to apply written declaration criteria to a",
     "researchUsed": true
   },
   {
@@ -1669,7 +1669,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "intermediate",
     "estimatedMinutes": 26,
     "sectionCount": 8,
-    "blurb": "Validating an alert before closing it means proving, with evidence, whether the alert caught real malicious activity, real but authorised activity, or nothing at all. After this lesson you will be able to tell a false positive from a benign true positive and a true positive,",
+    "blurb": "Validating an alert before closing it means proving, with evidence, whether the alert caught real malicious activity, real but authorized activity, or nothing at all. After this lesson you will be able to tell a false positive from a benign true positive and a true positive,",
     "researchUsed": true
   },
   {
@@ -1801,7 +1801,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 30,
     "sectionCount": 8,
-    "blurb": "Impact assessment is the part of incident response (IR) that turns a known scope, meaning the accounts, hosts and services an intruder reached, into a measured statement of what data was touched, what left the organisation and what that means for the business. After this lesson",
+    "blurb": "Impact assessment is the part of incident response (IR) that turns a known scope, meaning the accounts, hosts and services an intruder reached, into a measured statement of what data was touched, what left the organization and what that means for the business. After this lesson",
     "researchUsed": true
   },
   {
@@ -1812,7 +1812,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 32,
     "sectionCount": 8,
-    "blurb": "A legal hold is an instruction from counsel to stop deleting information that may be needed in a dispute or an investigation, and a notification duty is a legal rule that says whom an organisation must tell about an incident, and by when. After this lesson you will be able to",
+    "blurb": "A legal hold is an instruction from counsel to stop deleting information that may be needed in a dispute or an investigation, and a notification duty is a legal rule that says whom an organization must tell about an incident, and by when. After this lesson you will be able to",
     "researchUsed": true
   },
   {
@@ -1867,7 +1867,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 31,
     "sectionCount": 8,
-    "blurb": "Containment decisions under business pressure are the choices a responder helps the organisation make when stopping an intruder would also stop something the business needs, such as a payment service, a production line or a hospital system. After this lesson you will be able to",
+    "blurb": "Containment decisions under business pressure are the choices a responder helps the organization make when stopping an intruder would also stop something the business needs, such as a payment service, a production line or a hospital system. After this lesson you will be able to",
     "researchUsed": true
   },
   {
@@ -1889,7 +1889,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 30,
     "sectionCount": 9,
-    "blurb": "Credential eradication is the part of incident response that replaces every reusable secret an intruder could have copied, such as passwords, password hashes, Kerberos keys and the credentials of synchronisation accounts, so that the copies stop working. After this lesson you",
+    "blurb": "Credential eradication is the part of incident response that replaces every reusable secret an intruder could have copied, such as passwords, password hashes, Kerberos keys and the credentials of synchronization accounts, so that the copies stop working. After this lesson you",
     "researchUsed": true
   },
   {
@@ -1933,7 +1933,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "difficulty": "advanced",
     "estimatedMinutes": 30,
     "sectionCount": 9,
-    "blurb": "The final incident report is the document that tells every reader what happened in an incident, what the response team did about it and what the organisation should do next, and the case file is the complete, indexed set of records that proves each of those statements. After",
+    "blurb": "The final incident report is the document that tells every reader what happened in an incident, what the response team did about it and what the organization should do next, and the case file is the complete, indexed set of records that proves each of those statements. After",
     "researchUsed": true
   },
   {

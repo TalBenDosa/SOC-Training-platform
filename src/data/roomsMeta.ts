@@ -10777,7 +10777,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ir-case-notes-documentation",
     "title": "IR Documentation: Rebuilding the Record for Counsel",
-    "description": "Counsel sends an architecture firm's incident notes back. Relabel statements, convert Chicago times to UTC, check notes against Defender machine actions, tell an authorised partner action from an unapproved release, file queries that can be re-run, record a playbook deviation, and find the evidence item whose hash no longer matches.",
+    "description": "Counsel sends an architecture firm's incident notes back. Relabel statements, convert Chicago times to UTC, check notes against Defender machine actions, tell an authorized partner action from an unapproved release, file queries that can be re-run, record a playbook deviation, and find the evidence item whose hash no longer matches.",
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
@@ -11196,7 +11196,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "windows-event-log-collection",
     "title": "Silverbirch Logistics: Collecting Windows Logs From Every Depot",
-    "description": "A scheduled task nobody recognises on a depot server starts the collection. Choose the channels and the hosts that hold each half of a remote action, prove what the audit policy never wrote, work out how far back each log still reaches, find the archive files a channel export misses, collect over the network without damaging the source, test the forwarded copy for holes, and keep every offline host as an open item.",
+    "description": "A scheduled task nobody recognizes on a depot server starts the collection. Choose the channels and the hosts that hold each half of a remote action, prove what the audit policy never wrote, work out how far back each log still reaches, find the archive files a channel export misses, collect over the network without damaging the source, test the forwarded copy for holes, and keep every offline host as an open item.",
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
@@ -12030,7 +12030,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ir-legal-hold-and-notification",
     "title": "Legal Hold and Notification Clocks at Arbel Diagnostics",
-    "description": "An Israeli imaging company with patients in the EU confirms a portal export. Turn counsel's legal hold into retention settings, catch an offboarding run that lifts a custodian's hold, tell an authorised hold change from a risky one, match each rule to its clock, read the deadlines off the incident record, and keep notification decisions with counsel.",
+    "description": "An Israeli imaging company with patients in the EU confirms a portal export. Turn counsel's legal hold into retention settings, catch an offboarding run that lifts a custodian's hold, tell an authorized hold change from a risky one, match each rule to its clock, read the deadlines off the incident record, and keep notification decisions with counsel.",
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
@@ -13042,7 +13042,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "post-incident-review-closure",
     "title": "Sandbourne Airport: The Review, the Numbers and the Decision to Close",
-    "description": "A web shell on Sandbourne Airport's car park booking site led an intruder to a flight information server. The incident is recovered; now run the review. Choose the facilitator and the questions, order the meeting, compute dwell time and response times from the incident record, sort each gap into its kind of fix, judge an alert from the new rule during an authorised test, and decide whether the incident is ready to close or must be reopened.",
+    "description": "A web shell on Sandbourne Airport's car park booking site led an intruder to a flight information server. The incident is recovered; now run the review. Choose the facilitator and the questions, order the meeting, compute dwell time and response times from the incident record, sort each gap into its kind of fix, judge an alert from the new rule during an authorized test, and decide whether the incident is ready to close or must be reopened.",
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,

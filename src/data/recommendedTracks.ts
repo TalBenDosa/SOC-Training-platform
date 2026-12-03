@@ -951,7 +951,7 @@ export const RECOMMENDED_TRACKS: RecommendedTrack[] = [
     role: "Incident responder: evidence and investigation",
     summary:
       "How a responder collects the evidence of an incident and turns it into facts. Log exports and API pulls with hashes and a manifest, Windows event log collection, rebuilding a logon session, Active Directory change evidence, tracing a compromised account, EDR evidence, tying a network address to a host and a user, Entra and Microsoft 365 evidence, one timeline across sources, scoping the intrusion, assessing impact, and legal hold and notification duties.",
-    startHere: "You finished Incident Response I, or you already run incident triage and now collect and analyse the evidence yourself.",
+    startHere: "You finished Incident Response I, or you already run incident triage and now collect and analyze the evidence yourself.",
     outcomes: [
       "Acquire log evidence by export and API with hashes and a manifest that shows it is complete",
       "Collect Windows and domain controller logs and rebuild what a user and an account did from them",
