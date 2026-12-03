@@ -13,7 +13,7 @@ import type { RoomExperience } from "./types";
 // Game mix: pathway + codebreak + duel, plus sort x2, reader, worksheet, queue and trace.
 // Lab data differs from the graded tasks. The pathway walks direct Retrieve calls on FieldDesk's
 // knowledge base, never manual poisoning (q1) and never the m1 technique-to-source pairs. The first sort
-// uses a manuals bucket, a work-order API log, a guardrail delete and public outage maps, not a document
+// uses a tariff archive bucket, a work-order API log, a guardrail delete and public outage maps, not a document
 // store with no change history (q1). The defaults sort teaches Retrieve, RetrieveAndGenerate,
 // CreateKnowledgeBase, InvokeModelWithResponseStream and S3 GetObject, never InvokeAgent, Converse or
 // InvokeModel (q2). The reader is a Copilot record from Word by a customer service lead with three files
@@ -88,7 +88,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
     },
   ],
   personas: {
-    "aiuc-q1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "Two links on the page, a third missing. Tell me what goes on the roadmap." },
+    "aiuc-q1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "One roadmap item, half written. Tell me what goes on it." },
     "aiuc-m1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "A technique is only useful when it points at a log. Point each one." },
     "aiuc-q2": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "The platform team has a view on Bedrock coverage. Check it against the reading." },
     "aiuc-la1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "One record. Tell me what it can carry and what it never will." },
@@ -208,12 +208,12 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
         ],
         items: [
           { id: "s1", text: "An IAM user's key creates a new Bedrock agent. The default trail is on and collected.", bucket: "card", why: "Creating an agent is a control-plane call, recorded as a management event. Threat, trace, log and fields all exist." },
-          { id: "s2", text: "A developer reads FieldDesk's manuals bucket object by object. S3 data events are not enabled for that bucket.", bucket: "logreq", why: "The trace is clear (GetObject calls), but object reads are data events and nobody switched them on. Next: a ticket to the bucket owner to enable them." },
+          { id: "s2", text: "A developer reads the tariff archive bucket object by object. S3 data events are not enabled for that bucket.", bucket: "logreq", why: "The trace is clear (GetObject calls), but object reads are data events and nobody switched them on. Next: a ticket to the bucket owner to enable them." },
           { id: "s3", text: "A competitor trains its own model on Vantor's public outage maps.", bucket: "none", why: "It happens on the competitor's systems. No Vantor log will ever see it, so it is a decision to prevent (what is published) or accept." },
           { id: "s4", text: "FieldDesk's role creates work orders through a tool. The work-order system keeps an API log, but it is not forwarded to the SIEM.", bucket: "logreq", why: "The log exists, it just does not reach the analysts. The first deliverable is forwarding, then the card." },
           { id: "s5", text: "A role session deletes a Bedrock guardrail with DeleteGuardrail. The default trail is on and collected.", bucket: "card", why: "Removing a guardrail is a configuration change, a management event in a trail Vantor already reads." },
           { id: "s6", text: "A researcher publishes a jailbreak for the model family GridAssist uses.", bucket: "none", why: "The publication happens outside Vantor. There is nothing to detect in Vantor's logs; the response is prevention, such as testing guardrails against it." },
-          { id: "s7", text: "A staff member's Copilot session is used from a stolen laptop. CopilotInteraction records are collected.", bucket: "card", why: "The interaction is recorded automatically and collected. The logic can compare the session's device and address with the user's normal ones." },
+          { id: "s7", text: "A staff member's Copilot session is used from a stolen laptop. CopilotInteraction records are collected.", bucket: "card", why: "The interaction is recorded automatically and collected. The logic can compare the session's ClientIP with the addresses the user normally works from." },
         ],
         fieldNote: "On a real roadmap the ticket for a missing source names the log, the destination and the use case it would unlock, and detection engineers track those tickets beside the cards, because they are the work that unblocks them.",
       },
@@ -294,7 +294,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           { id: "d5", text: "A CopilotInteraction audit record", bucket: "default", why: "Microsoft 365 writes it automatically for each Copilot interaction." },
           { id: "d6", text: "InvokeModelWithResponseStream in CloudTrail", bucket: "default", why: "Bedrock logs streaming model calls as management events." },
           { id: "d7", text: "PutModelInvocationLoggingConfiguration in CloudTrail", bucket: "default", why: "Changing the logging configuration is a management event, so the switch itself is always on record." },
-          { id: "d8", text: "GetObject on FieldDesk's manuals bucket, in CloudTrail", bucket: "switch", why: "S3 object reads are data events." },
+          { id: "d8", text: "GetObject on the tariff archive bucket, in CloudTrail", bucket: "switch", why: "S3 object reads are data events." },
         ],
         fieldNote: "In the CloudTrail console, data events appear under the trail's Data events section with one selector per resource type. Invocation logging lives in the Bedrock console under Settings, with an S3 or CloudWatch Logs destination.",
       },
@@ -343,12 +343,14 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           '      { "Action": "Read", "Name": "Complaints-Q3-Summary.xlsx", "Type": "xlsx", "SiteUrl": "https://sharepoint.vantor-energy.example/sites/CustomerService/Shared%20Documents/Complaints-Q3-Summary.xlsx" }',
           "    ]",
           "  }",
+          "}",
         ],
         notes: {
           0: "CreationTime: when the interaction was recorded, in UTC.",
           2: "Operation: CopilotInteraction. RecordType 261 is the same thing as a number.",
           6: "ClientIP: an internal address, as expected for an office user.",
           9: "Contexts: the document open in Word at the time.",
+          10: "Messages: one Id and an isPrompt flag per message.",
         },
         objectives: [
           { id: "o1", type: "line", answer: [8], task: "Tap the line that names the Microsoft 365 app Copilot ran in.", hint: "It sits inside CopilotEventData.", why: "AppHost: Word. A use case can scope on it, for example Copilot use in Teams meetings only." },
@@ -502,8 +504,8 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
               { k: "sourceIPAddress", v: "192.0.2.17 (Vantor egress)" },
               { k: "requestParameters.agentName", v: "fielddesk-crews" },
             ],
-            context: "Change calendar: CHG-2291, FieldDesk instruction update, today 10:00 to 11:00. FieldDesk's inventory row names Femke Aalders as owner.",
-            verify: { result: "confirmed", message: "Femke Aalders: the instruction update is ours. Pieter Vos deployed it under CHG-2291 as planned." },
+            context: "Change calendar: CHG-6043, FieldDesk instruction update, today 10:00 to 11:00. FieldDesk's inventory row names Femke Aalders as owner.",
+            verify: { result: "confirmed", message: "Femke Aalders: the instruction update is ours. Pieter Vos deployed it under CHG-6043 as planned." },
             answer: "btp",
             why: "The rule caught exactly what it watches, an agent change, and the change is authorised by a calendar entry and its owner. Benign true positive: close it with the change reference on the incident.",
           },
@@ -567,7 +569,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           },
           fold: true,
         },
-        prompt: "Tariff Writer, the tool that drafts tariff notices, streams its answers. Kasia wants one request traced end to end and a counting condition she can trust. Click the row that answers each step.",
+        prompt: "Tariff Writer, the tool that drafts tariff notices, streams its answers. Kasia wants one request traced end to end and a counting condition Kasia can trust. Click the row that answers each step.",
         lead: "Tariff Writer (role app-tariffwriter-prod), one request at about 10:14:20 UTC on 30 October",
         steps: [
           {

@@ -33,9 +33,9 @@ r1, q1, m1 | r2, q2, la1, q3 | f1 | r3, o1, ac1 | ac2, q4
 | 5 (בוס) | The First Alerts | ac2, q4 | **Call or Completion?** (trace, תרגול לפני ההחלטה) |
 
 **הפרדה מהשאלות הנבחנות:**
-- **q1** (איום ו-observable בלי היסטוריית שינויים: מה נכנס למפה): **Where Does the Chain Break?** ממיין פריטים לפי החוליה שבה השרשרת נשברת. שונה: קריאות מ-bucket, API של הזמנות עבודה, מחיקת guardrail ומפות תקלות ציבוריות; אין הרעלת מסמכים, והמונח "logging request" לא מופיע כתווית או ככלל.
+- **q1** (איום ו-observable בלי היסטוריית שינויים: מה נכנס למפה): **Where Does the Chain Break?** ממיין פריטים לפי החוליה שבה השרשרת נשברת. שונה: קריאות מ-bucket של ארכיון התעריפים (לא של FieldDesk), API של הזמנות עבודה, מחיקת guardrail ומפות תקלות ציבוריות; אין הרעלת מסמכים, והמונח "logging request" לא מופיע כתווית או ככלל.
 - **m1** (התאמת טכניקת ATLAS למקור נתונים): **Walk the Four Links** מלמד את ההליכה מאיום למקור על Retrieve ישיר מה-knowledge base. שונה: אף אחד מחמשת הזוגות של m1 לא מופיע.
-- **q2** (InvokeAgent הוא data event): **Logged Today, or Switched On First?** מלמד את ההבחנה על Retrieve, RetrieveAndGenerate, CreateKnowledgeBase, InvokeModelWithResponseStream ו-GetObject. שונה: InvokeAgent, Converse ו-InvokeModel לא ממוינים.
+- **q2** (InvokeAgent הוא data event): **Logged Today, or Switched On First?** מלמד את ההבחנה על Retrieve, RetrieveAndGenerate, CreateKnowledgeBase, InvokeModelWithResponseStream ו-GetObject על ארכיון התעריפים. שונה: InvokeAgent, Converse ו-InvokeModel לא ממוינים.
 - **la1** (מה רשומת Copilot יכולה לשאת, למה אין טקסט, איזו העשרה): **Read a Copilot Record** קורא רשומה מ-Word של ראש צוות שירות לקוחות עם שלושה קבצים. שונה: אף מטרה לא שואלת על טקסט הפרומפט או על טבלת התוויות; שורת Messages מופיעה רק כנתון.
 - **q3** (תא התוכן של GridAssist): פריט במיון מראה כנתון שטקסט הפרומפט נשמר רק ב-invocation logging, על Tariff Writer. שונה: מערכת אחרת, בלי מטריצה ובלי תא.
 - **f1** (איזה use case נבנה ראשון): **Score Five Inventory Rows** מנקד חמש מערכות אחרות (INV-11 עד INV-15), והכלל מופיע כפתק על הקיר בכותרת הטבלה. שונה: אף שאלה לא מבקשת את המזהה שנבנה ראשון.
