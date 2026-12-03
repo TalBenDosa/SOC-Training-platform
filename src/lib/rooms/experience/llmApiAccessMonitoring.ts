@@ -13,7 +13,7 @@ import type { RoomExperience } from "./types";
 // (la2) and Triage Chat (f1) on Claude Sonnet 4, cloud to gateway. The record-reading lab is a Secrets
 // Manager call by a role session, never a Bedrock call (la1). The rush teaches the plane split on S3,
 // Lambda, DynamoDB, IAM, KMS and Secrets Manager, never on Bedrock invocation or Bedrock logging (q1,
-// q2); Bedrock's event category appears only as labelled data in the record reader's fieldNote. The queue's benign alert is an on-call smoke test confirmed through Verify, not a change ticket
+// q2); Bedrock's event category appears only as labeled data in the record reader's fieldNote. The queue's benign alert is an on-call smoke test confirmed through Verify, not a change ticket
 // for an evaluation role (ac1); its other alerts are a rule misfire and an orphaned user key. The hunt
 // counts gpt-4o requests per application; the graded query sums tokens (qf1). The logging-switch lab
 // blocks trail, event-selector, retention and Azure diagnostic changes; the Bedrock invocation logging
@@ -100,7 +100,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "rush",
         title: "Logged Out of the Box?",
-        teaches: "Telling control-plane operations (management events, logged by a default trail) from data-plane operations (data events, logged only after you add a selector). It practises the first half of the reading. On the job it tells you, before you search, whether the trail can hold the event at all.",
+        teaches: "Telling control-plane operations (management events, logged by a default trail) from data-plane operations (data events, logged only after you add a selector). It practices the first half of the reading. On the job it tells you, before you search, whether the trail can hold the event at all.",
         hints: [
           "Ask whether the operation manages a resource (creates, changes, deletes, grants) or uses what is inside it (reads an object, runs a function, fetches an item).",
           "Object reads and writes in S3, item reads and writes in DynamoDB, and Lambda Invoke are the classic data events. Watch the services that break the pattern: some operations that use a resource are still management events.",
@@ -147,7 +147,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "Read One Audit Record",
-        teaches: "Reading a CloudTrail record field by field: the service, the operation, the principal, the kind of key, the resource asked for, the source address, and what the record leaves out. It practises the second half of the reading on a record from another service. On the job this is how every cloud alert starts.",
+        teaches: "Reading a CloudTrail record field by field: the service, the operation, the principal, the kind of key, the resource asked for, the source address, and what the record leaves out. It practices the second half of the reading on a record from another service. On the job this is how every cloud alert starts.",
         hints: [
           "The principal is in userIdentity: arn names it, type says whether it is an IAM user or a role session.",
           "The first four characters of accessKeyId tell you the kind of key; the primer lists the two prefixes. The resource asked for sits under requestParameters.",
@@ -216,7 +216,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "trace",
         title: "Both Halves of One Call",
-        teaches: "Walking one model call from the gateway request row, to the gateway's token table, to the cloud audit record. It practises the reading's two gateway tables, the CorrelationId join, and pairing a gateway row with a CloudTrail record that shares no ID with it. On the job this is how you name the application behind any Bedrock call.",
+        teaches: "Walking one model call from the gateway request row, to the gateway's token table, to the cloud audit record. It practices the reading's two gateway tables, the CorrelationId join, and pairing a gateway row with a CloudTrail record that shares no ID with it. On the job this is how you name the application behind any Bedrock call.",
         hints: [
           "Step one is in the gateway table: the subscription names the application, and the time narrows it down.",
           "Compare each column of the CloudTrail row with what steps 1 and 2 gave you.",
@@ -296,16 +296,16 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "queue",
         title: "The Gateway Rule, Three Times",
-        teaches: "Separating three outcomes of one detection rule: a true positive to escalate, a benign true positive that is authorised, and a false positive where the rule itself misfired. It practises the end of the second reading. On the job, the label you pick decides whether someone tunes the rule, closes the alert, or wakes the on-call.",
+        teaches: "Separating three outcomes of one detection rule: a true positive to escalate, a benign true positive that is authorized, and a false positive where the rule itself misfired. It practices the end of the second reading. On the job, the label you pick decides whether someone tunes the rule, closes the alert, or wakes the on-call.",
         hints: [
           "First ask whether the rule did what it says: a Bedrock invocation by a principal other than svc-apim-gateway. If the event is not an invocation, the rule misfired.",
-          "If the rule did fire correctly, the question becomes authorisation. Use Verify with IT to reach the owner; a confirmed owner makes it benign, an unknown long-term key with no owner makes it an escalation.",
+          "If the rule did fire correctly, the question becomes authorization. Use Verify with IT to reach the owner; a confirmed owner makes it benign, an unknown long-term key with no owner makes it an escalation.",
         ],
         primer: {
           title: "Three labels, three meanings",
           points: [
-            "**True positive**: the rule caught what it looks for, and it is not authorised. Escalate.",
-            "**Benign true positive**: the rule caught what it looks for, and the activity is authorised. Close, note why, keep the rule.",
+            "**True positive**: the rule caught what it looks for, and it is not authorized. Escalate.",
+            "**Benign true positive**: the rule caught what it looks for, and the activity is authorized. Close, note why, keep the rule.",
             "**False positive**: the rule fired on something it should not match. The rule is at fault, so it needs tuning.",
           ],
           example: {
@@ -339,7 +339,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
             context: "At 00:40 the gateway had a 25-minute outage. platform-oncall is the role the on-call engineer uses, and three calls is a smoke test, not a workload.",
             verify: { result: "confirmed", message: "Platform on-call rota: d.achterberg was on call and ran the post-outage smoke test straight against Bedrock, as the outage runbook says. Logged in the incident record." },
             answer: "btp",
-            why: "The rule fired correctly: a real invocation by another principal, with no gateway row. The on-call record confirms it was authorised, so it is a benign true positive. Note the record on the alert and keep the rule.",
+            why: "The rule fired correctly: a real invocation by another principal, with no gateway row. The on-call record confirms it was authorized, so it is a benign true positive. Note the record on the alert and keep the rule.",
           },
           {
             id: "a2", time: "03:40", severity: "Medium", rule: "Bedrock call outside the gateway", entity: "j.ferrante (console user)",
@@ -353,7 +353,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
             ],
             context: "The rule's query matches eventSource bedrock.amazonaws.com and a principal other than svc-apim-gateway. It does not filter on eventName.",
             answer: "fp",
-            why: "ListFoundationModels lists the catalogue. It is not a model invocation, so the rule matched something it was never meant to. That is a false positive: scope the rule to the invocation operations.",
+            why: "ListFoundationModels lists the catalog. It is not a model invocation, so the rule matched something it was never meant to. That is a false positive: scope the rule to the invocation operations.",
           },
           {
             id: "a3", time: "04:58", severity: "High", rule: "Bedrock call outside the gateway", entity: "contractor-qa (IAM user)",
@@ -369,7 +369,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
             context: "contractor-qa belonged to a testing firm whose contract ended in September.",
             verify: { result: "unverified", message: "Vendor management: the testing contract closed on 30 September. Nobody owns this user now." },
             answer: "esc",
-            why: "The rule fired correctly, and nothing authorises it: a long-term AKIA key of a user nobody owns, from an outside address. True positive. Escalate and have the key deactivated.",
+            why: "The rule fired correctly, and nothing authorizes it: a long-term AKIA key of a user nobody owns, from an outside address. True positive. Escalate and have the key deactivated.",
           },
         ],
         fieldNote: "In Sentinel the verdict is the incident's Classification: True positive, Benign positive, or False positive. Benign positive is the portal's name for a benign true positive.",
@@ -381,7 +381,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "hunt",
         title: "Requests per Application",
-        teaches: "Building a gateway query that joins the token table to the request table on CorrelationId and groups by the application, not by a server or an endpoint. It practises the first part of the third reading. On the job this is the query behind every \"who is using which model\" question.",
+        teaches: "Building a gateway query that joins the token table to the request table on CorrelationId and groups by the application, not by a server or an endpoint. It practices the first part of the third reading. On the job this is the query behind every \"who is using which model\" question.",
         hints: [
           "The model lives in ApiManagementGatewayLlmLog, the application in ApiManagementGatewayLogs. You need both, so the join must use the column they share.",
           "Group by the column that names the application. An application can run on more than one server, and every request through one gateway API goes to the same endpoint.",
@@ -471,7 +471,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "Count Calls, Not Records",
-        teaches: "Counting streaming model calls in CloudTrail without counting each one twice, and linking a stream-completion event to the call that produced it. It practises the streaming trap in the third reading. On the job it keeps a usage dashboard honest.",
+        teaches: "Counting streaming model calls in CloudTrail without counting each one twice, and linking a stream-completion event to the call that produced it. It practices the streaming trap in the third reading. On the job it keeps a usage dashboard honest.",
         hints: [
           "Both events of one streaming call share eventName, user, address and user agent. Only one field differs between them.",
           "eventType AwsApiCall is the call itself. The stream-completion event has eventType AwsServiceEvent, and its parentRequestId holds the requestID of the call it belongs to.",
@@ -521,7 +521,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "intercept",
         title: "Who Switches Off the Record?",
-        teaches: "Recognising changes that switch off a security record (impairing a defence, MITRE ATT&CK T1685.002 Disable or Modify Cloud Log) and letting the ordinary ones through. It practises the logging-switch trap in the third reading on other logs. On the job these are the events to alert on every time.",
+        teaches: "Recognizing changes that switch off a security record (impairing a defense, MITRE ATT&CK T1685.002 Disable or Modify Cloud Log) and letting the ordinary ones through. It practices the logging-switch trap in the third reading on other logs. On the job these are the events to alert on every time.",
         hints: [
           "Ask of each event: after it, is something no longer written down, or written somewhere nobody reads?",
           "A ticket or a new destination that replaces an old one makes a logging change ordinary. A stop, a delete or a narrowing with nothing after it is the pattern to block.",
@@ -559,7 +559,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
           { id: "i9", text: "cloudtrail:DeleteTrail", sub: "regional trail · user contractor-ops · 02:14", bad: true, why: "Deleting a trail removes the record outright. A contractor at two in the morning makes it worse." },
           { id: "i10", text: "cloudtrail:LookupEvents", sub: "SOC analyst · investigating an alert", bad: false, why: "A search of the event history. Reading the record never harms it." },
         ],
-        lesson: "Any change that leaves less on record (stop, delete, narrow, expire) is a defence being switched off. The question that settles it is always the same: is there an approval, and did logging come back?",
+        lesson: "Any change that leaves less on record (stop, delete, narrow, expire) is a defense being switched off. The question that settles it is always the same: is there an approval, and did logging come back?",
         fieldNote: "These events are in CloudTrail under eventSource cloudtrail.amazonaws.com and s3.amazonaws.com, and in Azure in the AzureActivity table as Microsoft.Insights/diagnosticSettings/delete. Most SOCs alert on every one of them.",
       },
     ],
@@ -569,7 +569,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       {
         kind: "sequence",
         title: "The Trail Rule, Step by Step",
-        teaches: "Ordering the triage of a logging-change alert: first everything the record in hand can tell you, then the searches and people outside it, and the verdict last. It practises the triage habit of the third reading on a different rule. On the job it stops you paging an owner about a record you have not finished reading.",
+        teaches: "Ordering the triage of a logging-change alert: first everything the record in hand can tell you, then the searches and people outside it, and the verdict last. It practices the triage habit of the third reading on a different rule. On the job it stops you paging an owner about a record you have not finished reading.",
         hints: [
           "Start with the question that can end the triage at once: is this event a change at all, or a harmless read the rule caught by mistake?",
           "Use up the record before you leave it. Other events and other people come after, and the decision comes once an approval, or its absence, is on the table.",
