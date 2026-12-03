@@ -16,7 +16,7 @@
  *              02:06-02:14  nltest, net group, setspn discovery
  *              02:31:40     Kerberoast: RC4 (0x17) ticket for svc_sqlbak, 4769 on KC-DC02 (Telford's DC)
  *              02:44:10     tunnel down. The ticket is cracked offline (nothing logs that)
- *   Tue 10 Nov 22:47:12     back from 198.51.100.163, tunnel 10.73.250.41; 22:49:30 RDP to SUP01
+ *   Tue 10 Nov 22:47:12     back from 198.51.100.163, tunnel 10.73.250.41 (up until 04:14 Wednesday); 22:49:30 RDP to SUP01
  *              22:51        two Entra sign-ins as m.hesketh stop at MFA (50074)
  *              22:53-22:55  SoftPerfect NetScan over the two server subnets (38 live hosts)
  *              22:56:10     runas svc_sqlbak (4648 localhost, 4624 type 2); 22:57:31 mstsc to KC-DC01
@@ -28,8 +28,9 @@
  *              23:41:15     AnyDesk installed as a service on SUP01 from m.hesketh's session (4697)
  *              23:52:20     kc.support RDP to KC-FS02; 23:58:47 comsvcs.dll MiniDump of LSASS (PID 708)
  *   Wed 11 Nov 00:12-00:38  WinRAR staging: e.part1-8.rar (33.9 GB) and h.rar (0.71 GB)
- *              00:41-03:52  rclone to s3.drift-store.example (203.0.113.191), 16 sessions, 35.1 GB
- *              04:05:33     archives and the dump deleted
+ *              00:41-03:52  rclone to s3.drift-store.example (198.51.100.156), 16 sessions in two waves of 8, 35.1 GB;
+ *                           the last close record is 03:52:16
+ *              04:05:33     archives and the dump deleted (kc.support's RDP session on KC-FS02, still open from SUP01)
  *              06:41:09     AnyDesk session (outbound ConnectionSuccess to the vendor's relay)
  *              07:55:12     the real Mel Hesketh signs in from home with MFA (the look-alike)
  *
@@ -42,9 +43,13 @@
  * value a step's prompt names stays the same in both (KC-FS02, KC-P2-SUP01, 10.73.32.14, 10.73.250.41,
  * 198.51.100.149, m.hesketh); what each pivot RETURNS changes, so a query that types in values read
  * on the screen fails the shadow. Shadow differences: night-1 tunnel 10.73.250.53, night-2 public
- * address 198.51.100.158, Mel's Monday from a hotel (203.0.113.230, tunnel .19), adm.k.lisle on KC-FS02
- * at 22:05, 17 sprayed names, kc.support listing a share on KC-SQL01, exfiltration split over
- * 203.0.113.191 and 203.0.113.198 (34.8 GB), the Veeam copy 20 minutes later, the scan an hour later.
+ * address 198.51.100.158, Mel's Monday from a hotel (192.0.2.142, tunnel .19), adm.k.lisle on KC-FS02
+ * at 22:05, 17 sprayed names, kc.support listing a share on KC-SQL01, exfiltration of 34.8 GB in 15
+ * sessions to the same destination, the Veeam copy 20 minutes later, the scan an hour later.
+ *
+ * Address plan: 192.0.2.0/24 holds home connections and providers (Microsoft, Cobbold, AnyDesk's relay),
+ * 198.51.100.0/24 only the actor's addresses, 203.0.113.234 is Kittering's own egress. VPN pools:
+ * 10.73.250.0/24 (field service), 10.73.251.0/24 (staff portal).
  *
  * Collection framing (taught in reading 2): SecurityEvent from every DC and server; MDE devices on
  * the server and Plant 2 subnets only; MDE tables carry TimeGenerated and Timestamp; FortiGate long-lived
@@ -69,6 +74,22 @@ function rng(seed: number) {
 }
 
 const p2 = (n: number) => String(n).padStart(2, "0");
+/** Deterministic hex of length n from a string: the same binary keeps the same hash on every row and copy. */
+function hashOf(text: string, n: number): string {
+  let out = "";
+  let h = 2166136261 >>> 0;
+  for (let round = 0; out.length < n; round++) {
+    for (const ch of `${round}|${text}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+    out += h.toString(16).padStart(8, "0");
+  }
+  return out.slice(0, n);
+}
+/** A stable object id (GUID form) for a user, group, device or app name. */
+function guidOf(text: string): string {
+  const x = hashOf(`guid:${text}`, 32);
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-${"89ab"[parseInt(x[16], 16) % 4]}${x.slice(17, 20)}-${x.slice(20, 32)}`;
+}
 /** ISO time on day `d` of November 2026 (UTC). Minutes and seconds may overflow; Date normalises them. */
 function at(d: number, h: number, m: number, s = 0): string {
   return new Date(Date.UTC(2026, 10, d, h, m, s)).toISOString().replace(".000Z", "Z");
@@ -95,10 +116,10 @@ const WORKSTATIONS = [
 ] as [string, string][];
 
 const FW_IN = "10.73.0.1";
-const FW_OUT = "198.51.100.169";
-const MEL_HOME = "203.0.113.199";
+const FW_OUT = "203.0.113.234";
+const MEL_HOME = "192.0.2.89";
 const SPRAY_IP = "198.51.100.149";
-const EXFIL_IP = "203.0.113.191";
+const EXFIL_IP = "198.51.100.156";
 const EXFIL_HOST = "s3.drift-store.example";
 const VEEAM_IP = "192.0.2.157";
 const ANYDESK_RELAY = "192.0.2.66";
@@ -150,18 +171,18 @@ interface Cast {
 
 const GB = 1_000_000_000;
 
-/** 16 sessions to 203.0.113.191: 35,103,417,856 bytes in all (the archives, protocol overhead, two retried parts). */
+/** 16 sessions to 198.51.100.156: 35,103,417,856 bytes in all (the archives, protocol overhead, two retried parts). */
 const VISIBLE_EXFIL: [string, number][] = [
   2_201_337_812, 2_188_904_551, 2_196_455_903, 2_179_820_117, 2_204_116_389, 2_190_377_042, 2_185_663_918, 2_199_012_734,
   2_193_548_201, 2_187_299_465, 2_202_871_356, 2_189_944_078, 2_194_706_623, 2_183_515_290, 2_197_628_377, 2_208_235_800,
 ].map(b => [EXFIL_IP, b]);
 export const EXFIL_TOTAL_BYTES = VISIBLE_EXFIL.reduce((s, [, b]) => s + b, 0);
 
+/** Shadow: the same destination, other sessions and another total (34.8 GB in 15 sessions). */
 const SHADOW_EXFIL: [string, number][] = [
-  ...[2_271_004_118, 2_266_315_440, 2_279_118_902, 2_262_847_371, 2_270_563_014, 2_268_904_355, 2_274_119_886,
-    2_265_438_207, 2_277_802_563, 2_263_271_930, 2_272_640_118, 2_269_355_741, 2_275_917_026, 2_267_201_328].map(b => [EXFIL_IP, b] as [string, number]),
-  ["203.0.113.198", 1_497_220_455], ["203.0.113.198", 1_502_884_190],
-];
+  2_331_004_118, 2_326_315_440, 2_319_118_902, 2_322_847_371, 2_310_563_014, 2_318_904_355, 2_324_119_886, 2_315_438_207,
+  2_317_802_563, 2_313_271_930, 2_322_640_118, 2_309_355_741, 2_325_917_026, 2_317_201_328, 2_329_602_655,
+].map(b => [EXFIL_IP, b]);
 
 const VISIBLE: Cast = {
   seed: 3501,
@@ -181,7 +202,7 @@ const SHADOW: Cast = {
   seed: 9077,
   tunnel1: "10.73.250.53",
   night2Ip: "198.51.100.158",
-  melDays: [[9, "203.0.113.230", "10.73.250.19"], [10, MEL_HOME, "10.73.250.12"]],
+  melDays: [[9, "192.0.2.142", "10.73.250.19"], [10, MEL_HOME, "10.73.250.12"]],
   sprayReal: ["t.gwilliam", "c.gilbart", "e.mildren", "g.rodda", "i.teague", "k.hichens", "o.glasson", "m.hesketh"],
   sprayFake: ["k.penberthy", "b.hambly", "f.retallick", "o.spargo", "v.tonkin", "i.vosper", "y.woolcock", "u.chegwidden", "q.coad"],
   lisleOnFs02: true,
@@ -209,6 +230,7 @@ const ACTIVITY: Record<number, string> = {
   4728: "4728 - A member was added to a security-enabled global group.",
   4738: "4738 - A user account was changed.",
   4740: "4740 - A user account was locked out.",
+  4768: "4768 - A Kerberos authentication ticket (TGT) was requested.",
   4769: "4769 - A Kerberos service ticket was requested.",
   4771: "4771 - Kerberos pre-authentication failed.",
 };
@@ -225,14 +247,18 @@ class Builder {
   csl: Row[] = [];
   sign: Row[] = [];
   audit: Row[] = [];
-  private sess = 0;
+  private tun = 0;
+  /** The newest logon id per host and account: the SubjectLogonId of what that session runs. */
+  sessions = new Map<string, string>();
   constructor(public c: Cast) { this.r = rng(c.seed); }
+  sessionOf(host: string, user: string) { return this.sessions.get(`${host}|${user}`.toLowerCase()) ?? (user === "system" ? "0x3e7" : ""); }
 
   int(n: number) { return Math.floor(this.r() * n); }
   pick<T>(a: T[]): T { return a[this.int(a.length)]; }
   hex(n: number) { return Array.from({ length: n }, () => "0123456789abcdef"[this.int(16)]).join(""); }
   guid() { return `${this.hex(8)}-${this.hex(4)}-4${this.hex(3)}-${"89ab"[this.int(4)]}${this.hex(3)}-${this.hex(12)}`; }
   logonId() { return `0x${(0x100000 + this.int(0xeffffff)).toString(16)}`; }
+  pid() { return 4 * (120 + this.int(3900)); }
   port() { return 49152 + this.int(16000); }
 
   // SecurityEvent
@@ -243,8 +269,9 @@ class Builder {
   }
 
   /** 4624 (plus 4672 for admins) and, on an MDE device, the matching DeviceLogonEvents row. */
-  logon(time: string, host: string, user: string, type: number, ip: string, o: { ws?: string; admin?: boolean; machine?: boolean; mdeOnly?: boolean; seOnly?: boolean; domain?: string } = {}): string {
-    const id = this.logonId();
+  logon(time: string, host: string, user: string, type: number, ip: string, o: { ws?: string; admin?: boolean; machine?: boolean; mdeOnly?: boolean; seOnly?: boolean; domain?: string; id?: string } = {}): string {
+    const id = o.id ?? this.logonId();
+    if (type === 2 || type === 10 || type === 4 || type === 5) this.sessions.set(`${host}|${user}`.toLowerCase(), id);
     const domain = o.domain ?? NB;
     const proc = type === 10 ? "User32 " : type === 2 ? "seclogo" : type === 3 ? (this.r() < 0.7 ? "Kerberos" : "NtLmSsp ") : "Advapi  ";
     const pkg = type === 3 ? (proc === "Kerberos" ? "Kerberos" : "NTLM") : type === 8 ? "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0" : "Negotiate";
@@ -269,24 +296,42 @@ class Builder {
   }
 
   /** An RDP logon with Network Level Authentication: type 3 just before type 10. */
-  rdp(time: string, host: string, user: string, ip: string, ws: string, admin = false): string {
+  rdp(time: string, host: string, user: string, ip: string, ws: string, admin = false, id?: string): string {
+    // A domain-joined client asks its site DC for a TERMSRV ticket first (Kerberos); a client from the VPN pool uses NTLM.
+    if (/^10\.73\.(1|32|10|12|14|33)\./.test(ip)) {
+      const dc = ip.startsWith("10.73.32.") || ip.startsWith("10.73.33.") ? "KC-DC02" : "KC-DC01";
+      this.ev(addSec(time, -2), dc, 4769, {
+        Account: `${user}@${DOMAIN.toUpperCase()}`, AccountType: "User", TargetUserName: `${user}@${DOMAIN.toUpperCase()}`, TargetDomainName: DOMAIN.toUpperCase(),
+        ServiceName: `${host}$`, TicketEncryptionType: "0x12", TicketOptions: "0x40810010", Status: "0x0", IpAddress: `::ffff:${ip}`, IpPort: String(this.port()),
+      });
+    }
     this.logon(addSec(time, -1), host, user, 3, ip, { ws, seOnly: true });
-    return this.logon(time, host, user, 10, ip, { ws, admin });
+    return this.logon(time, host, user, 10, ip, { ws, admin, id });
+  }
+
+  /** A TGT request on the site DC (4768). */
+  tgt(time: string, dc: string, user: string, ip: string) {
+    this.ev(time, dc, 4768, {
+      Account: `${NB}\\${user}`, AccountType: "User", TargetUserName: user, TargetDomainName: NB, TargetSid: sidOf(user), ServiceName: "krbtgt",
+      TicketEncryptionType: "0x12", TicketOptions: "0x40810010", Status: "0x0", IpAddress: `::ffff:${ip}`, IpPort: String(this.port()),
+    });
   }
 
   proc(time: string, host: string, user: string, file: string, folder: string, cmd: string, parent: string, parentCmd: string, o: { pid?: number; ppid?: number; grand?: string; integrity?: string; sha?: string; domain?: string; se4688?: boolean } = {}) {
-    const pid = o.pid ?? 1000 + this.int(14000);
+    const pid = o.pid ?? this.pid();
+    const grand = o.grand ?? (parent === "explorer.exe" ? "userinit.exe" : parent === "svchost.exe" || parent === "services.exe" ? "wininit.exe" : parent === "cmd.exe" ? "explorer.exe" : "");
     const row: Row = {
       TimeGenerated: time, Timestamp: time, DeviceName: mde(host), ActionType: "ProcessCreated", AccountDomain: (o.domain ?? NB).toLowerCase(), AccountName: user,
-      FileName: file, FolderPath: `${folder}\\${file}`, ProcessCommandLine: cmd, ProcessId: pid, SHA256: o.sha ?? this.hex(64),
+      FileName: file, FolderPath: `${folder}\\${file}`, ProcessCommandLine: cmd, ProcessId: pid, SHA256: o.sha ?? hashOf(`${folder}\\${file}`.toLowerCase(), 64),
       ProcessIntegrityLevel: o.integrity ?? "High", InitiatingProcessFileName: parent, InitiatingProcessCommandLine: parentCmd,
-      InitiatingProcessId: o.ppid ?? 1000 + this.int(14000), InitiatingProcessAccountName: user, InitiatingProcessParentFileName: o.grand ?? "",
+      InitiatingProcessId: o.ppid ?? this.pid(), InitiatingProcessAccountName: user, InitiatingProcessParentFileName: grand,
     };
     this.dpe.push(row);
-    if (o.se4688) {
+    // Windows Security 4688 is collected from every DC and server (not the HMIs).
+    if (o.se4688 ?? SERVERS.includes(host)) {
       this.ev(time, host, 4688, {
-        Account: `${o.domain ?? NB}\\${user}`, AccountType: "User", SubjectUserName: user, NewProcessName: `${folder}\\${file}`,
-        CommandLine: cmd, ParentProcessName: parent.includes("\\") ? parent : `C:\\Windows\\System32\\${parent}`,
+        Account: `${o.domain ?? NB}\\${user}`, AccountType: "User", SubjectUserName: user === "system" ? `${host}$` : user, SubjectLogonId: this.sessionOf(host, user),
+        NewProcessName: `${folder}\\${file}`, CommandLine: cmd, ParentProcessName: parent.includes("\\") ? parent : `C:\\Windows\\System32\\${parent}`,
       });
     }
     return pid;
@@ -295,18 +340,20 @@ class Builder {
   file(time: string, host: string, action: string, name: string, folder: string, size: number | null, proc: string, cmd: string, user: string, o: { smb?: { ip: string; account: string; share: string } } = {}) {
     this.dfe.push({
       TimeGenerated: time, Timestamp: time, DeviceName: mde(host), ActionType: action, FileName: name, FolderPath: `${folder}\\${name}`,
-      FileSize: size, SHA1: action === "FileDeleted" ? "" : this.hex(40), InitiatingProcessFileName: o.smb ? "System" : proc,
+      FileSize: size, SHA1: action === "FileDeleted" ? "" : hashOf(`${name}|${size}`.toLowerCase(), 40), InitiatingProcessFileName: o.smb ? "System" : proc,
       InitiatingProcessCommandLine: o.smb ? "" : cmd, InitiatingProcessAccountName: o.smb ? "system" : user,
       RequestProtocol: o.smb ? "SMB" : "Local", RequestSourceIP: o.smb?.ip ?? "", RequestAccountName: o.smb?.account ?? "", ShareName: o.smb?.share ?? "",
     });
   }
 
-  net(time: string, host: string, rip: string, rport: number, proc: string, cmd: string, user: string, o: { url?: string; action?: string; proto?: string; lport?: number } = {}) {
+  net(time: string, host: string, rip: string, rport: number, proc: string, cmd: string, user: string, o: { url?: string; action?: string; proto?: string; lport?: number } = {}): number {
+    const lport = o.lport ?? this.port();
     this.dne.push({
       TimeGenerated: time, Timestamp: time, DeviceName: mde(host), ActionType: o.action ?? "ConnectionSuccess", RemoteIP: rip, RemotePort: rport,
-      RemoteUrl: o.url ?? "", LocalIP: HOST_IP[host], LocalPort: o.lport ?? this.port(), Protocol: o.proto ?? "Tcp",
+      RemoteUrl: o.url ?? "", LocalIP: HOST_IP[host], LocalPort: lport, Protocol: o.proto ?? "Tcp",
       InitiatingProcessFileName: proc, InitiatingProcessCommandLine: cmd, InitiatingProcessAccountName: user,
     });
+    return lport;
   }
 
   // CommonSecurityLog (FortiGate over CEF)
@@ -326,21 +373,22 @@ class Builder {
   }
 
   /** One SSL VPN session: two tunnel-up rows (web login, then the tunnel), later a tunnel-down with bytes. Returns the session id. */
-  vpn(user: string, rem: string, tunnel: string, start: string, durSec: number, realm = "field-service") {
-    const sid = 1_284_000 + ++this.sess * 7 + this.int(5);
+  vpn(user: string, rem: string, tunnel: string, start: string, durSec: number, realm = "field-service", bytes?: [number, number]) {
+    // Tunnel ids grow with time, as a FortiGate's do.
+    const sid = 1_284_000 + Math.floor((Date.parse(start) - Date.parse("2026-11-08T00:00:00Z")) / 60000) * 3 + (++this.tun % 3);
     const ext = (logid: string, extra = "") => `FTNTFGTlogid=${logid};FTNTFGTremip=${rem};${extra}FTNTFGTrealm=${realm};FTNTFGTtunnelid=${sid}`;
     this.fgt(start, "39424", { DestinationUserName: user, SourceIP: "", Reason: "login successfully", Message: "SSL tunnel established", AdditionalExtensions: ext("0101039424", "FTNTFGTtunneltype=ssl-web;") });
     this.fgt(addSec(start, 2), "39947", { DestinationUserName: user, SourceIP: "", Reason: "tunnel established", Message: "SSL tunnel established", AdditionalExtensions: ext("0101039947", `FTNTFGTtunnelip=${tunnel};FTNTFGTtunneltype=ssl-tunnel;`) });
-    const sent = 2_000_000 + this.int(60_000_000), rcvd = 10_000_000 + this.int(300_000_000);
+    const [sent, rcvd] = bytes ?? [2_000_000 + this.int(60_000_000), 10_000_000 + this.int(300_000_000)];
     this.fgt(addSec(start, durSec), "39425", { DestinationUserName: user, SourceIP: "", Reason: "tunnel closed", Message: "SSL tunnel shutdown", SentBytes: sent, ReceivedBytes: rcvd, AdditionalExtensions: ext("0101039425", `FTNTFGTtunnelip=${tunnel};FTNTFGTtunneltype=ssl-tunnel;FTNTFGTduration=${durSec};`) });
     return sid;
   }
 
   /** A forward-traffic close record (00013). */
-  fwd(time: string, src: string, dst: string, dport: number, sent: number, rcvd: number, dur: number, o: { host?: string; app?: string; policy?: string } = {}) {
+  fwd(time: string, src: string, dst: string, dport: number, sent: number, rcvd: number, dur: number, o: { host?: string; app?: string; policy?: string; sport?: number } = {}) {
     const sid = 90_000_000 + this.int(9_000_000);
     this.fgt(time, "00013", {
-      SourceIP: src, DestinationIP: dst, DestinationPort: dport, SentBytes: sent, ReceivedBytes: rcvd, DestinationUserName: "",
+      SourceIP: src, SourcePort: o.sport ?? this.port(), DestinationIP: dst, DestinationPort: dport, SentBytes: sent, ReceivedBytes: rcvd, DestinationUserName: "",
       Message: "", Reason: "", ExternalID: String(sid),
       AdditionalExtensions: `FTNTFGTlogid=0000000013;FTNTFGTduration=${dur};FTNTFGTpolicyname=${o.policy ?? "srv-egress"};${o.host ? `FTNTFGThostname=${o.host};` : ""}FTNTFGTapp=${o.app ?? "HTTPS.BROWSER"}`,
     });
@@ -368,10 +416,7 @@ function displayName(user: string): string {
   return `${i.toUpperCase()}. ${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 }
 function deviceId(user: string): string {
-  let h = 2166136261;
-  for (const ch of user) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const x = h.toString(16).padStart(8, "0");
-  return `${x}-7c1e-4a${x.slice(0, 2)}-9d3b-${x}${x.slice(0, 4)}`;
+  return guidOf(`device:${user}`);
 }
 
 // ─── Baseline: a normal working week ──────────────────────────────────────────
@@ -432,8 +477,8 @@ function baseline(b: Builder) {
     });
   }
   // Two lockouts on Monday morning, and j.rourke's on Tuesday (then her help-desk reset, INC0093847).
-  for (const [who, t] of [["u.oates", at(9, 8, 3, 12)], ["k.ivey", at(9, 9, 41, 50)], ["j.rourke", at(10, 7, 58, 4)]] as [string, string][]) {
-    b.ev(t, "KC-DC01", 4740, { Account: `${NB}\\${who}`, AccountType: "User", SubjectUserName: "KC-DC01$", TargetUserName: who, TargetDomainName: "KC-FIN-WS03", TargetSid: sidOf(who) });
+  for (const [who, t, caller] of [["u.oates", at(9, 8, 3, 12), "KC-ENG-WS07"], ["k.ivey", at(9, 9, 41, 50), "KC-HR-WS02"], ["j.rourke", at(10, 7, 58, 4), "KC-FIN-WS03"]] as [string, string, string][]) {
+    b.ev(t, "KC-DC01", 4740, { Account: `${NB}\\${who}`, AccountType: "User", SubjectUserName: "KC-DC01$", TargetUserName: who, TargetDomainName: caller, TargetSid: sidOf(who) });
   }
   b.ev(at(10, 8, 14, 22), "KC-DC01", 4724, { Account: `${NB}\\adm.k.lisle`, AccountType: "User", SubjectUserName: "adm.k.lisle", TargetUserName: "j.rourke", TargetDomainName: NB, TargetSid: sidOf("j.rourke") });
   b.ev(at(10, 8, 14, 22), "KC-DC01", 4738, { Account: `${NB}\\adm.k.lisle`, AccountType: "User", SubjectUserName: "adm.k.lisle", TargetUserName: "j.rourke", TargetDomainName: NB, TargetSid: sidOf("j.rourke") });
@@ -460,7 +505,7 @@ function baseline(b: Builder) {
     for (let i = 0; i < 14; i++) {
       const e = others[(i * 3 + d) % others.length];
       const start = at(d, 7 + b.int(9), b.int(60), b.int(60));
-      const tun = `10.73.250.${60 + b.int(40)}`;
+      const tun = `10.73.250.${60 + i * 2 + (d - 9) * 30}`;
       b.vpn(e, engHome(e), tun, start, 1800 + b.int(14000));
       b.logon(addSec(start, -1), "KC-DC01", e, 8, FW_IN, { seOnly: true });
     }
@@ -473,7 +518,7 @@ function baseline(b: Builder) {
   b.vpn("f.prowse", engHome("f.prowse"), "10.73.250.91", at(10, 10, 9, 33), 9101);
   for (const [d, rem, tun] of c.melDays) {
     const start = at(d, 7, 14 + d, 20);
-    b.vpn("m.hesketh", rem, tun, start, 9 * 3600 + 1200);
+    b.vpn("m.hesketh", rem, tun, start, 9 * 3600 + 1200, "field-service", [52_000_000 + b.int(9_000_000), 1_010_000_000 + b.int(90_000_000)]);
     b.logon(addSec(start, -1), "KC-DC01", "m.hesketh", 8, FW_IN, { seOnly: true });
     const r1 = addSec(start, 600 + b.int(300));
     b.rdp(r1, "KC-P2-SUP01", "m.hesketh", tun, "KC-LT-MHESKETH", true);
@@ -487,7 +532,7 @@ function baseline(b: Builder) {
   // Staff portal (Entra ID SAML, MFA): office staff working from home.
   for (const d of WORKDAYS) for (let i = 0; i < 4; i++) {
     const who = STAFF[(i * 5 + d) % STAFF.length];
-    b.vpn(who, `192.0.2.${34 + i + d}`, `10.73.251.${20 + b.int(60)}`, at(d, 8 + b.int(8), b.int(60), b.int(60)), 3600 + b.int(12000), "staff");
+    b.vpn(who, `192.0.2.${34 + i + d}`, `10.73.251.${20 + i + (d - 9) * 10}`, at(d, 8 + b.int(8), b.int(60), b.int(60)), 3600 + b.int(12000), "staff");
   }
 
   // Cloud sign-ins: inside the plants (single factor, CA satisfied), from home or phones (MFA), typos.
@@ -498,11 +543,12 @@ function baseline(b: Builder) {
       const inside = d !== 8 && b.r() < 0.75;
       const hour = d === 11 ? 6 + b.int(2) : d === 8 ? 9 + b.int(10) : inside ? 7 + b.int(10) : 6 + b.int(16);
       const app = b.pick(["Microsoft Teams", "Office 365 Exchange Online", "Office 365 SharePoint Online", "Microsoft Office", "OneDrive SyncEngine"]);
-      if (inside) b.signin(at(d, hour, b.int(60), b.int(60)), who, FW_OUT, { AppDisplayName: app });
+      const desktop = app === "Microsoft Office" || app === "OneDrive SyncEngine";
+      if (inside) b.signin(at(d, hour, b.int(60), b.int(60)), who, FW_OUT, { AppDisplayName: app, ClientAppUsed: desktop ? "Mobile Apps and Desktop clients" : "Browser" });
       else {
         const phone = b.r() < 0.5;
         b.signin(at(d, hour, b.int(60), b.int(60)), who, `192.0.2.${45 + (STAFF.indexOf(who) % 14)}`, {
-          AppDisplayName: app, AuthenticationRequirement: "multiFactorAuthentication", ClientAppUsed: phone ? "Mobile Apps and Desktop clients" : "Browser",
+          AppDisplayName: app, AuthenticationRequirement: "multiFactorAuthentication", ClientAppUsed: phone || desktop ? "Mobile Apps and Desktop clients" : "Browser",
           UserAgent: phone ? UA_IOS : UA_EDGE, DeviceDetail: { deviceId: deviceId(who + (phone ? "-phone" : "")), operatingSystem: phone ? "Ios 18.1" : "Windows 11", browser: phone ? "Mobile Safari" : "Edge 130.0.0", isCompliant: true, isManaged: true },
         });
       }
@@ -515,19 +561,18 @@ function baseline(b: Builder) {
     b.signin(addSec(t, 40 + b.int(60)), who, FW_OUT, { AppDisplayName: "Office 365 Exchange Online" });
   }
   // j.rourke's Tuesday: locked out, reset by the help desk, signs in again.
-  b.signin(at(10, 8, 21, 7), "j.rourke", FW_OUT, { AppDisplayName: "Microsoft Office" });
+  b.signin(at(10, 8, 21, 7), "j.rourke", FW_OUT, { AppDisplayName: "Microsoft Office", ClientAppUsed: "Mobile Apps and Desktop clients" });
 
   // Directory changes in Entra ID (AuditLogs).
   const auditRow = (time: string, op: string, cat: string, by: Row, target: string, type: string, props: Row[] = []) => b.audit.push({
     TimeGenerated: time, OperationName: op, Category: cat, Result: "success", InitiatedBy: by,
-    TargetResources: [{ displayName: target, userPrincipalName: type === "User" ? target : undefined, type, id: b.guid(), modifiedProperties: props }],
-    LoggedByService: "Core Directory", CorrelationId: b.guid(),
+    TargetResources: [{ displayName: target, userPrincipalName: type === "User" ? target : undefined, type, id: guidOf(`${type}:${target}`), modifiedProperties: props }],
+    LoggedByService: op === "User registered security info" ? "Authentication Methods" : "Core Directory", CorrelationId: b.guid(),
   });
-  const admin = (who: string) => ({ user: { userPrincipalName: `${who}@${DOMAIN}`, displayName: displayName(who), ipAddress: FW_OUT, id: b.guid() } });
+  const admin = (who: string) => ({ user: { userPrincipalName: `${who}@${DOMAIN}`, displayName: displayName(who), ipAddress: FW_OUT, id: guidOf(`User:${who}@${DOMAIN}`) } });
   const syncApp = { app: { displayName: "ConnectSyncProvisioning_KC-SYNC01_5d1c07e2", appId: "6c1f4a2e-93b7-4d05-a8f1-2b9e7c40d318", servicePrincipalId: "0e8d3b51-27c4-4f6a-9b12-7a4c5e90f163" } };
   auditRow(at(9, 10, 52, 31), "Add user", "UserManagement", syncApp, `y.treharne@${DOMAIN}`, "User", [{ displayName: "OnPremisesSecurityIdentifier", newValue: `"${sidOf("y.treharne")}"` }]);
   auditRow(at(9, 11, 2, 14), "Add member to group", "GroupManagement", syncApp, "Engineering-RW", "Group");
-  auditRow(at(10, 8, 14, 51), "Reset user password", "UserManagement", admin("adm.k.lisle"), `j.rourke@${DOMAIN}`, "User");
   for (let i = 0; i < 30; i++) {
     const d = b.pick(WORKDAYS);
     const kind = b.int(5);
@@ -536,7 +581,7 @@ function baseline(b: Builder) {
     if (kind === 0) auditRow(t, "Update user", "UserManagement", syncApp, `${who}@${DOMAIN}`, "User");
     else if (kind === 1) auditRow(t, "Add member to group", "GroupManagement", admin("adm.k.lisle"), b.pick(["Teams-Plant2-Shift", "M365-Licensing-E3", "Quality-Readers"]), "Group");
     else if (kind === 2) auditRow(t, "Update device", "Device", { app: { displayName: "Microsoft Intune", appId: "0000000a-0000-0000-c000-000000000000" } }, `KC-ENG-WS${p2(1 + b.int(18))}`, "Device");
-    else if (kind === 3) auditRow(t, "User registered security info", "UserManagement", { user: { userPrincipalName: `${who}@${DOMAIN}`, displayName: displayName(who), id: b.guid() } }, `${who}@${DOMAIN}`, "User");
+    else if (kind === 3) auditRow(t, "User registered security info", "UserManagement", { user: { userPrincipalName: `${who}@${DOMAIN}`, displayName: displayName(who), id: guidOf(`User:${who}@${DOMAIN}`) } }, `${who}@${DOMAIN}`, "User");
     else auditRow(t, "Update group", "GroupManagement", admin("adm.r.okonedo"), b.pick(["VPN-Staff-SAML", "Plant2-Operators", "Finance-RW"]), "Group");
   }
 
@@ -549,17 +594,30 @@ function baseline(b: Builder) {
     b.proc(addSec(t, 120), b.pick(HMIS), "p2.operator", "LineView.exe", "C:\\Program Files\\Kettlewell Automation\\LineView", "\"LineView.exe\" /kiosk /line 2", "explorer.exe", "C:\\Windows\\Explorer.EXE", { integrity: "Medium" });
   }
   for (const d of [8, 9, 10, 11]) {
+    b.logon(at(d, 0, 30, 2), "KC-MES01", "svc_mesapp", 4, "-", {});
     b.proc(at(d, 0, 30, 4), "KC-MES01", "svc_mesapp", "7z.exe", "C:\\Program Files\\7-Zip", `"7z.exe" a -tzip D:\\MES\\Archive\\mes-log-2026110${d - 1}.zip D:\\MES\\Logs\\*.log`, "cmd.exe", "cmd.exe /c D:\\MES\\Scripts\\rotate.cmd", { integrity: "High" });
   }
   for (let i = 0; i < 24; i++) {
     const d = b.pick(WORKDAYS);
     const host = b.pick(HMIS);
-    b.proc(at(d, 6 + b.int(12), b.int(60), b.int(60)), host, "p2.operator", b.pick(["msedge.exe", "LineView.exe", "notepad.exe"]), "C:\\Program Files (x86)\\Microsoft\\Edge\\Application", "\"msedge.exe\" --kiosk http://kc-mes01.kittering.example/line2", "explorer.exe", "C:\\Windows\\Explorer.EXE", { integrity: "Medium" });
+    const [f, dir, cl] = b.pick([
+      ["msedge.exe", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application", "\"msedge.exe\" --kiosk http://kc-mes01.kittering.example/line2"],
+      ["LineView.exe", "C:\\Program Files\\Kettlewell Automation\\LineView", "\"LineView.exe\" /kiosk /line 2"],
+      ["notepad.exe", "C:\\Windows\\System32", "\"C:\\Windows\\system32\\notepad.exe\" D:\\Line2\\shift-notes.txt"],
+    ]);
+    b.proc(at(d, 6 + b.int(12), b.int(60), b.int(60)), host, "p2.operator", f, dir, cl, "explorer.exe", "C:\\Windows\\Explorer.EXE", { integrity: "Medium" });
   }
   for (const d of WORKDAYS) for (let i = 0; i < 6; i++) {
     const host = b.pick(["KC-SQL01", "KC-APP01", "KC-PRN01", "KC-WSUS01", "KC-SYNC01", "KC-DC01"]);
     const who = b.pick(ADMINS);
-    b.proc(at(d, 8 + b.int(8), b.int(60), b.int(60)), host, who, b.pick(["mmc.exe", "powershell.exe", "ServerManager.exe"]), "C:\\Windows\\System32", "\"C:\\Windows\\System32\\mmc.exe\" C:\\Windows\\System32\\services.msc", "explorer.exe", "C:\\Windows\\Explorer.EXE", {});
+    const t = at(d, 8 + b.int(8), b.int(60), b.int(60));
+    b.rdp(addSec(t, -60), host, who, HOST_IP["KC-JMP01"], "KC-JMP01", true);
+    const [f, dir, cl] = b.pick([
+      ["mmc.exe", "C:\\Windows\\System32", "\"C:\\Windows\\System32\\mmc.exe\" C:\\Windows\\System32\\services.msc"],
+      ["powershell.exe", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0", "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\""],
+      ["ServerManager.exe", "C:\\Windows\\System32", "\"C:\\Windows\\system32\\ServerManager.exe\""],
+    ]);
+    b.proc(t, host, who, f, dir, cl, "explorer.exe", "C:\\Windows\\Explorer.EXE", {});
   }
 
   // Normal network: Windows Update and Defender cloud (Microsoft domains), SMB to the file server.
@@ -595,17 +653,21 @@ function baseline(b: Builder) {
 function routines(b: Builder) {
   const { c } = b;
   // svc_sqlbak: nightly batch at 01:00 on its two hosts (type 4), service starts after the patch reboot (type 5).
-  for (const d of [8, 9, 10, 11]) for (const host of ["KC-SQL01", "KC-BKP01"]) b.logon(at(d, 1, 0, 2 + b.int(20)), host, "svc_sqlbak", 4, "-", {});
+  for (const d of [8, 9, 10, 11]) for (const host of ["KC-SQL01", "KC-BKP01"]) {
+    const t = at(d, 1, 0, 2 + b.int(20));
+    b.logon(t, host, "svc_sqlbak", 4, "-", {});
+    b.proc(addSec(t, 3), host, "svc_sqlbak", "SQLCMD.EXE", "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn", "SQLCMD.EXE -S KC-SQL01 -E -i D:\\Jobs\\nightly-backup.sql", "taskeng.exe", "taskeng.exe {6A3F0C21-8D4B-4E7A-9C15-2F7B3D9E1A40}", { grand: "svchost.exe" });
+  }
   // Veeam offsite copy to Cobbold Hosting: 5 sessions of about 8.2 GB a night, VeeamAgent.exe to port 6180.
   for (const d of [8, 9, 10, 11]) {
     const base = 60 + c.veeamShift;
     for (let s = 0; s < 5; s++) {
       const start = at(d, 0, base + s * 2, 10 + b.int(40));
-      b.net(start, "KC-BKP01", VEEAM_IP, 6180, "VeeamAgent.exe", "\"C:\\Program Files (x86)\\Veeam\\Backup Transport\\x64\\VeeamAgent.exe\" -l startbackupclient", "svc_veeam");
+      const sport = b.net(start, "KC-BKP01", VEEAM_IP, 6180, "VeeamAgent.exe", "\"C:\\Program Files (x86)\\Veeam\\Backup Transport\\x64\\VeeamAgent.exe\" -l startbackupclient", "svc_veeam");
       const dur = 7000 + s * 900 + b.int(400);
-      b.fwd(addSec(start, dur), HOST_IP["KC-BKP01"], VEEAM_IP, 6180, 8_120_000_000 + b.int(180_000_000), 40_000_000 + b.int(9_000_000), dur, { app: "Veeam.Cloud.Connect", policy: "bkp-offsite-cobbold" });
+      b.fwd(addSec(start, dur), HOST_IP["KC-BKP01"], VEEAM_IP, 6180, 8_120_000_000 + b.int(180_000_000), 40_000_000 + b.int(9_000_000), dur, { app: "Veeam.Cloud.Connect", policy: "bkp-offsite-cobbold", sport });
     }
-    for (const ext of ["vbk", "vib"]) b.file(at(d, 0, 58, 40), "KC-BKP01", "FileCreated", `KC-FS02-2026-11-${p2(d)}T010000.${ext}`, "E:\\Backups\\Daily", ext === "vbk" ? 612_000_000_000 : 9_800_000_000 + b.int(900_000_000), "VeeamAgent.exe", "", "svc_veeam");
+    for (const ext of ["vbk", "vib"]) b.file(at(d, 0, 58, 40), "KC-BKP01", "FileCreated", `KC-FS02-2026-11-${p2(d)}T003000.${ext}`, "E:\\Backups\\Daily", ext === "vbk" ? 612_000_000_000 : 9_800_000_000 + b.int(900_000_000), "VeeamAgent.exe", "", "svc_veeam");
   }
 
   // Patch Tuesday night, adm.r.okonedo from KC-JMP01 (change CHG0041187). SUP01 is patched by WSUS, no RDP.
@@ -642,7 +704,8 @@ function routines(b: Builder) {
     b.net(at(10, 0, s0 + 1, 5 + i * 9), "KC-SCAN01", ip, [445, 135, 22, 3389, 5985, 443][i % 6], "nessusd.exe", "\"C:\\Program Files\\Tenable\\Nessus\\nessusd.exe\" --scan kc-weekly-auth", "system", { action: i % 3 === 0 ? "ConnectionFailed" : "ConnectionSuccess" });
   });
   // A printer driver install on the print server (Tuesday morning): benign service install.
-  b.ev(at(10, 9, 22, 47), "KC-PRN01", 4697, { Account: `${NB}\\adm.k.lisle`, AccountType: "User", SubjectUserName: "adm.k.lisle", ServiceName: "PrintDriverIsolationHost", ServiceFileName: "C:\\Windows\\System32\\spool\\drivers\\x64\\3\\PrintIsolationHost.exe", ServiceType: "0x10", ServiceStartType: "3", ServiceAccount: "LocalSystem" });
+  const prnId = b.rdp(at(10, 9, 18, 5), "KC-PRN01", "adm.k.lisle", HOST_IP["KC-JMP01"], "KC-JMP01", true);
+  b.ev(at(10, 9, 22, 47), "KC-PRN01", 4697, { Account: `${NB}\\adm.k.lisle`, AccountType: "User", SubjectUserName: "adm.k.lisle", SubjectLogonId: prnId, ServiceName: "PrintDriverIsolationHost", ServiceFileName: "C:\\Windows\\System32\\spool\\drivers\\x64\\3\\PrintIsolationHost.exe", ServiceType: "0x10", ServiceStartType: "3", ServiceAccount: "LocalSystem" });
 }
 
 // ─── The intrusion ────────────────────────────────────────────────────────────
@@ -673,7 +736,7 @@ function intrusion(b: Builder) {
   // A2: the success is the pair of tunnel-up rows.
   const a2 = at(9, 1, 58, 41);
   b.logon(addSec(a2, -1), "KC-DC01", "m.hesketh", 8, FW_IN, { seOnly: true });
-  b.vpn("m.hesketh", SPRAY_IP, c.tunnel1, a2, 2729);
+  b.vpn("m.hesketh", SPRAY_IP, c.tunnel1, a2, 2729, "field-service", [6_911_402, 93_118_655]);
   // A3: RDP to the support server (his usual target), from the actor's own machine name.
   const a3 = at(9, 2, 3, 15);
   b.rdp(a3, SUP, "m.hesketh", c.tunnel1, "WIN-8J3QK2TP1LS", true);
@@ -702,10 +765,10 @@ function intrusion(b: Builder) {
   // B1, B2: night two.
   const b1 = at(10, 22, 47, 12);
   b.logon(addSec(b1, -1), "KC-DC01", "m.hesketh", 8, FW_IN, { seOnly: true });
-  b.vpn("m.hesketh", c.night2Ip, "10.73.250.41", b1, 4 * 3600 + 1503);
+  b.vpn("m.hesketh", c.night2Ip, "10.73.250.41", b1, 19_620, "field-service", [19_204_377, 301_558_102]);
   const b2 = at(10, 22, 49, 30);
-  b.rdp(b2, SUP, "m.hesketh", "10.73.250.41", "WIN-8J3QK2TP1LS", true);
-  b.fwd(at(11, 3, 12, 21), "10.73.250.41", SUP_IP, 3389, 14_882_605, 241_330_918, 15_771, { app: "RDP", policy: "sslvpn-to-plant2" });
+  b.rdp(b2, SUP, "m.hesketh", "10.73.250.41", "WIN-8J3QK2TP1LS", true, "0x2f41c7a");
+  b.fwd(at(11, 4, 14, 8), "10.73.250.41", SUP_IP, 3389, 18_440_916, 287_903_355, 19_478, { app: "RDP", policy: "sslvpn-to-plant2" });
   // B3: the password works in the cloud, MFA holds.
   for (const t of [at(10, 22, 51, 3), at(10, 22, 51, 40)]) {
     b.signin(t, "m.hesketh", c.night2Ip, {
@@ -720,7 +783,7 @@ function intrusion(b: Builder) {
   const live = [...SERVERS.map(s => HOST_IP[s]).filter(ip => ip !== SUP_IP), ...Array.from({ length: 26 }, (_, i) => i < 14 ? `10.73.1.${60 + i * 3}` : `10.73.32.${40 + (i - 14)}`)].slice(0, 38);
   for (let i = 0; i < 60; i++) {
     const ip = live[i % live.length];
-    b.net(addSec(at(10, 22, 53, 22), Math.round(i * 2.4)), SUP, ip, [445, 135, 3389, 5985][Math.floor(i / live.length) + (i % 2)], "netscan.exe", "C:\\ProgramData\\ns\\netscan.exe /hide /auto:C:\\ProgramData\\ns\\o.xml", "m.hesketh", { action: i % 5 === 4 ? "ConnectionFailed" : "ConnectionSuccess" });
+    b.net(addSec(at(10, 22, 53, 22), Math.round(i * 2.4)), SUP, ip, [445, 135, 3389, 5985][Math.floor(i / live.length) + (i % 2)], "netscan.exe", "C:\\ProgramData\\ns\\netscan.exe /hide /auto:C:\\ProgramData\\ns\\o.xml /range:10.73.1.1-10.73.1.254 /range:10.73.32.1-10.73.32.254", "m.hesketh", { action: i % 5 === 4 ? "ConnectionFailed" : "ConnectionSuccess" });
   }
   b.file(at(10, 22, 55, 48), SUP, "FileCreated", "o.xml", "C:\\ProgramData\\ns", 88_314, "netscan.exe", "C:\\ProgramData\\ns\\netscan.exe /hide /auto:C:\\ProgramData\\ns\\o.xml", "m.hesketh");
 
@@ -729,6 +792,7 @@ function intrusion(b: Builder) {
     Account: `${NB}\\m.hesketh`, AccountType: "User", SubjectUserName: "m.hesketh", TargetUserName: "svc_sqlbak", TargetDomainName: NB, TargetServerName: "localhost",
     ProcessName: "C:\\Windows\\System32\\svchost.exe", IpAddress: "::1", IpPort: "0",
   });
+  b.tgt(at(10, 22, 56, 9), "KC-DC02", "svc_sqlbak", SUP_IP);
   b.logon(at(10, 22, 56, 10), SUP, "svc_sqlbak", 2, "::1", { ws: SUP, admin: true });
   const rshell = b.proc(at(10, 22, 56, 11), SUP, "svc_sqlbak", "cmd.exe", "C:\\Windows\\System32", "cmd.exe", "runas.exe", "runas  /user:KITTERING\\svc_sqlbak cmd.exe", { grand: "cmd.exe", se4688: true });
   b.proc(at(10, 22, 56, 9), SUP, "m.hesketh", "runas.exe", "C:\\Windows\\System32", "runas  /user:KITTERING\\svc_sqlbak cmd.exe", "cmd.exe", "\"C:\\Windows\\system32\\cmd.exe\"", { ppid: shell2, grand: "explorer.exe", se4688: true });
@@ -769,6 +833,7 @@ function intrusion(b: Builder) {
 
   // B9: kc.support to the backup server, Veeam's stored credentials read.
   b.ev(at(10, 23, 24, 20), SUP, 4648, { Account: `${NB}\\svc_sqlbak`, AccountType: "User", SubjectUserName: "svc_sqlbak", TargetUserName: "kc.support", TargetDomainName: NB, TargetServerName: "KC-BKP01", ProcessName: "C:\\Windows\\System32\\mstsc.exe", IpAddress: "-", IpPort: "-" });
+  b.tgt(at(10, 23, 24, 33), "KC-DC02", "kc.support", SUP_IP);
   b.rdp(at(10, 23, 24, 37), "KC-BKP01", "kc.support", SUP_IP, SUP, true);
   b.file(at(10, 23, 26, 2), "KC-BKP01", "FileCreated", "vb.ps1", "C:\\ProgramData", 4_812, "rdpclip.exe", "rdpclip", "kc.support");
   b.proc(at(10, 23, 27, 14), "KC-BKP01", "kc.support", "powershell.exe", "C:\\Windows\\System32\\WindowsPowerShell\\v1.0", "powershell.exe  -ep bypass -f C:\\ProgramData\\vb.ps1", "cmd.exe", "\"C:\\Windows\\system32\\cmd.exe\"", { grand: "explorer.exe", se4688: true });
@@ -785,11 +850,12 @@ function intrusion(b: Builder) {
   b.proc(at(10, 23, 41, 9), SUP, "m.hesketh", "AnyDesk.exe", "C:\\ProgramData\\ad", adCmd, "cmd.exe", "\"C:\\Windows\\system32\\cmd.exe\"", { ppid: shell2, grand: "explorer.exe", se4688: true });
   b.file(at(10, 23, 41, 13), SUP, "FileCreated", "AnyDesk.exe", "C:\\ProgramData\\AnyDesk", 5_312_568, "AnyDesk.exe", adCmd, "m.hesketh");
   b.ev(at(10, 23, 41, 15), SUP, 4697, {
-    Account: `${NB}\\m.hesketh`, AccountType: "User", SubjectUserName: "m.hesketh", ServiceName: "AnyDesk", ServiceFileName: "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service",
+    Account: `${NB}\\m.hesketh`, AccountType: "User", SubjectUserName: "m.hesketh", SubjectLogonId: b.sessionOf(SUP, "m.hesketh"), ServiceName: "AnyDesk", ServiceFileName: "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service",
     ServiceType: "0x10", ServiceStartType: "2", ServiceAccount: "LocalSystem",
   });
   b.proc(at(10, 23, 41, 16), SUP, "system", "AnyDesk.exe", "C:\\ProgramData\\AnyDesk", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "services.exe", "C:\\Windows\\system32\\services.exe", { domain: "NT AUTHORITY", integrity: "System", grand: "wininit.exe" });
-  b.net(at(10, 23, 41, 22), SUP, ANYDESK_RELAY, 443, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system");
+  const adPort1 = b.net(at(10, 23, 41, 22), SUP, ANYDESK_RELAY, 443, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system", { url: "relay-4c1f0a9e.anydesk.example" });
+  b.fwd(at(11, 6, 40, 51), SUP_IP, ANYDESK_RELAY, 443, 1_904_512, 2_377_018, 25_169, { host: "relay-4c1f0a9e.anydesk.example", app: "AnyDesk", policy: "plant2-egress", sport: adPort1 });
   // B12, B13: kc.support to the file server, LSASS dumped (the ASR rule is in audit mode on servers).
   b.ev(at(10, 23, 52, 4), SUP, 4648, { Account: `${NB}\\svc_sqlbak`, AccountType: "User", SubjectUserName: "svc_sqlbak", TargetUserName: "kc.support", TargetDomainName: NB, TargetServerName: "KC-FS02", ProcessName: "C:\\Windows\\System32\\mstsc.exe", IpAddress: "-", IpPort: "-" });
   b.rdp(at(10, 23, 52, 20), "KC-FS02", "kc.support", SUP_IP, SUP, true);
@@ -811,7 +877,7 @@ function intrusion(b: Builder) {
     b.file(at(11, 0, 12 + i * 3, 10 + i * 4), "KC-FS02", "FileCreated", `e.part${i}.rar`, "C:\\ProgramData\\s", size, "Rar.exe", rarE, "kc.support");
   }
   b.proc(at(11, 0, 37, 2), "KC-FS02", "kc.support", "Rar.exe", "C:\\ProgramData\\wr", rarH, "cmd.exe", "\"C:\\Windows\\system32\\cmd.exe\"", { ppid: fsShell, grand: "explorer.exe", se4688: true });
-  b.file(at(11, 0, 38, 55), "KC-FS02", "FileCreated", "h.rar", "C:\\ProgramData\\s", 710_000_000, "Rar.exe", rarH, "kc.support");
+  b.file(at(11, 0, 38, 55), "KC-FS02", "FileCreated", "h.rar", "C:\\ProgramData\\s", 709_882_417, "Rar.exe", rarH, "kc.support");
   // C2: rclone to the actor's S3-compatible storage. One connection per session; the firewall's close record carries the bytes.
   b.file(at(11, 0, 39, 30), "KC-FS02", "FileCreated", "rclone.exe", "C:\\ProgramData\\rc", 61_755_904, "rdpclip.exe", "rdpclip", "kc.support");
   b.file(at(11, 0, 39, 44), "KC-FS02", "FileCreated", "rc.conf", "C:\\ProgramData\\rc", 214, "rdpclip.exe", "rdpclip", "kc.support");
@@ -820,10 +886,10 @@ function intrusion(b: Builder) {
   const startC2 = Date.parse(at(11, 0, 41, 2)), endC2 = Date.parse(at(11, 3, 52, 16));
   c.exfil.forEach(([dst, bytes], i) => {
     const wave = Math.floor(i / 8);
-    const start = new Date(startC2 + (wave * 5_800 + (i % 8) * 9) * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
-    const end = i === c.exfil.length - 1 ? new Date(endC2).toISOString().replace(/\.\d{3}Z$/, "Z") : addSec(start, 5_400 + (i % 8) * 140 + b.int(60));
-    b.net(start, "KC-FS02", dst, 443, "rclone.exe", rc, "kc.support", { url: EXFIL_HOST });
-    b.fwd(end, HOST_IP["KC-FS02"], dst, 443, bytes, Math.round(bytes / 180), Math.round((Date.parse(end) - Date.parse(start)) / 1000), { host: EXFIL_HOST, app: "HTTPS.BROWSER" });
+    const start = new Date(startC2 + (wave * 7_800 + (i % 8) * 9) * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const end = i === c.exfil.length - 1 ? new Date(endC2).toISOString().replace(/\.\d{3}Z$/, "Z") : addSec(start, (wave ? 2_500 : 5_400) + (i % 8) * (wave ? 80 : 140) + b.int(60));
+    const sport = b.net(start, "KC-FS02", dst, 443, "rclone.exe", rc, "kc.support", { url: EXFIL_HOST });
+    b.fwd(end, HOST_IP["KC-FS02"], dst, 443, bytes, Math.round(bytes / 180), Math.round((Date.parse(end) - Date.parse(start)) / 1000), { host: EXFIL_HOST, app: "HTTPS.BROWSER", sport });
   });
   // C3: cleanup.
   const del = "cmd.exe /c del /q C:\\ProgramData\\s\\*.rar C:\\ProgramData\\lsass.dmp";
@@ -831,7 +897,8 @@ function intrusion(b: Builder) {
   [...Array.from({ length: 8 }, (_, i) => `e.part${i + 1}.rar`), "h.rar"].forEach((n, i) => b.file(at(11, 4, 5, 34 + i), "KC-FS02", "FileDeleted", n, "C:\\ProgramData\\s", null, "cmd.exe", del, "kc.support"));
   b.file(at(11, 4, 5, 44), "KC-FS02", "FileDeleted", "lsass.dmp", "C:\\ProgramData", null, "cmd.exe", del, "kc.support");
   // C4: the AnyDesk session the next morning (start and end are in connection_trace.txt).
-  b.net(at(11, 6, 41, 9), SUP, ANYDESK_RELAY, 443, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system");
+  const adPort2 = b.net(at(11, 6, 41, 9), SUP, ANYDESK_RELAY, 443, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system", { url: "relay-4c1f0a9e.anydesk.example" });
+  b.fwd(at(11, 7, 12, 44), SUP_IP, ANYDESK_RELAY, 443, 38_204_771, 6_118_904, 1_895, { host: "relay-4c1f0a9e.anydesk.example", app: "AnyDesk", policy: "plant2-egress", sport: adPort2 });
   b.file(at(11, 6, 41, 12), SUP, "FileModified", "connection_trace.txt", "C:\\ProgramData\\AnyDesk", 412, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system");
   b.file(at(11, 7, 12, 40), SUP, "FileModified", "connection_trace.txt", "C:\\ProgramData\\AnyDesk", 498, "AnyDesk.exe", "\"C:\\ProgramData\\AnyDesk\\AnyDesk.exe\" --service", "system");
   // C5: the real Mel, from home, with MFA.
@@ -870,7 +937,7 @@ const COLUMNS: Record<string, MissionTable["columns"]> = {
   ],
   CommonSecurityLog: [
     col("TimeGenerated", "datetime"), col("DeviceVendor"), col("DeviceProduct"), col("DeviceEventClassID"), col("Activity"), col("LogSeverity"), col("DeviceAction"),
-    col("DeviceEventCategory"), col("SourceIP"), col("DestinationUserName"), col("DestinationIP"), col("DestinationPort", "int"), col("SentBytes", "long"),
+    col("DeviceEventCategory"), col("SourceIP"), col("SourcePort", "int"), col("DestinationUserName"), col("DestinationIP"), col("DestinationPort", "int"), col("SentBytes", "long"),
     col("ReceivedBytes", "long"), col("Reason"), col("Message"), col("ExternalID"), col("AdditionalExtensions"),
   ],
   SigninLogs: [

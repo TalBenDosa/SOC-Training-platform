@@ -6,9 +6,9 @@
  *
  * The queue at 08:00 on Wednesday 11 November 2026:
  *   7302 High   New     Credential dumping on one endpoint (KC-FS02, kc.support): the brief
- *   7301 Medium New     User added to sensitive group + ntdsutil IFM on KC-DC01: same intrusion
+ *   7301 High   New     User added to sensitive group + ntdsutil IFM on KC-DC01: same intrusion
  *   7303 Low    New     AnyDesk installed as a service on KC-P2-SUP01: same intrusion
- *   7304 Medium New     Internal sweep from KC-SCAN01 (svc_vulnscan): the weekly authenticated scan
+ *   7304 Medium New     Internal sweep from KC-SCAN01 (svc_vulnscan) on Tuesday 21:12: the weekly authenticated scan
  *   7305 Low    New     Large upload from KC-BKP01 to 192.0.2.157: the Veeam offsite copy
  *   7298 Medium Closed  Password spray against the VPN portal, closed by G. Pryor as Benign Positive:
  *                       wrongly (m.hesketh's tunnel came up at 01:58)
@@ -23,7 +23,7 @@ import { NIGHT_SHIFT_FACTS } from "../datasets/nightShift";
 import type { MissionTable } from "../types";
 import type { MissionConsole } from "./types";
 
-const { at, fqdn, sprayIp, sprayNames, veeamIp } = NIGHT_SHIFT_FACTS;
+const { at, fqdn, sprayIp, sprayNames, sprayFake, veeamIp } = NIGHT_SHIFT_FACTS;
 
 const entity = (kind: SentinelEntity["kind"], name: string, info: Record<string, string>): SentinelEntity =>
   ({ id: `${kind}:${name.toLowerCase()}`, kind, name, info });
@@ -48,7 +48,8 @@ const ENTITIES: SentinelEntity[] = [
   entity("file", "AnyDesk.exe", { "File name": "AnyDesk.exe", Path: "C:\\ProgramData\\AnyDesk\\AnyDesk.exe", "Service name": "AnyDesk" }),
   entity("ip", sprayIp, { Address: sprayIp }),
   entity("ip", veeamIp, { Address: veeamIp }),
-  ...sprayNames.map(n => acct(n, {})),
+  ...sprayNames.filter(n => !sprayFake.includes(n)).map(n => acct(n, {})),
+  ...sprayFake.map(n => entity("account", n, { "User name tried": n, "In Active Directory": "No" })),
 ];
 
 // ─── Detections ──────────────────────────────────────────────────────────────
@@ -190,7 +191,7 @@ const veeamQuery = (d: number) => `CommonSecurityLog\n| where DeviceEventClassID
 const veeamAlert = (id: string, d: number): SentinelAlert => ({
   id, name: "Large upload to an external address", severity: "Low", product: SENTINEL,
   description: `A single firewall session from 10.73.1.30 (KC-BKP01) sent more than 3 GB to ${veeamIp}.`,
-  time: at(d, 3, 6, 41), tactics: ["Exfiltration"], techniques: ["T1048"],
+  time: at(d, 3, 6, [41, 17, 53, 29][d - 8]), tactics: ["Exfiltration"], techniques: ["T1048"],
   entityIds: [E("host", "KC-BKP01"), E("ip", veeamIp)], ruleId: "rule-large-upload", query: veeamQuery(d),
 });
 
@@ -226,7 +227,7 @@ const ALERTS: SentinelAlert[] = [
   {
     id: "a7304001-4e7b-4a4f-a18d-7304000000a5", name: "Internal host sweeping many hosts", severity: "Medium", product: SENTINEL,
     description: "KC-SCAN01 connected to more than 50 different internal addresses within ten minutes.",
-    time: at(10, 21, 6, 30), tactics: ["Discovery"], techniques: ["T1046"],
+    time: at(10, 21, 11, 30), tactics: ["Discovery"], techniques: ["T1046"],
     entityIds: [E("host", "KC-SCAN01"), E("account", "svc_vulnscan")], ruleId: "rule-internal-sweep",
     query: "DeviceNetworkEvents\n| where DeviceName startswith \"kc-scan01\" and RemoteIP startswith \"10.\"\n| summarize Hosts = dcount(RemoteIP), Ports = make_set(RemotePort), First = min(Timestamp), Last = max(Timestamp) by DeviceName, InitiatingProcessFileName",
   },
@@ -253,20 +254,21 @@ const incident = (number: number, title: string, severity: SentinelIncident["sev
   products: [...new Set(alerts.map(a => a.product))], description, eventsQuery, eventCount,
 });
 
-const veeamIncident = (number: number, d: number, alert: SentinelAlert) => incident(number, "Large outbound transfer from a server", "Low", at(d, 3, 10, 10), [alert],
+const veeamCreated = (d: number) => at(d, 3, 9, [58, 34, 12, 47][d - 8]);
+const veeamIncident = (number: number, d: number, alert: SentinelAlert) => incident(number, "Large outbound transfer from a server", "Low", veeamCreated(d), [alert],
   "One firewall session sent more than 3 GB to one external address.", veeamQuery(d), 5);
 
 const INCIDENTS: SentinelIncident[] = [
   incident(7302, "Credential dumping on one endpoint", "High", at(10, 23, 59, 31), [A("a7302001")],
     "Defender for Endpoint detected a memory dump of LSASS on KC-FS02.",
     "DeviceProcessEvents\n| where DeviceName startswith \"kc-fs02\" and Timestamp between (datetime(2026-11-10T23:50:00Z) .. datetime(2026-11-11T00:00:00Z))\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine", 2),
-  incident(7301, "Possible theft of the Active Directory database", "Medium", at(10, 23, 10, 4), [A("a7301001"), A("a7301002")],
+  incident(7301, "Possible theft of the Active Directory database", "High", at(10, 23, 10, 4), [A("a7301001"), A("a7301002")],
     "Two detections on KC-DC01 within five minutes: a member added to Domain Admins, and an ntdsutil install-from-media copy.",
     "union (SecurityEvent | where Computer startswith \"KC-DC01\" and EventID in (4720, 4728)), (DeviceProcessEvents | where DeviceName startswith \"kc-dc01\" and FileName =~ \"ntdsutil.exe\")\n| project TimeGenerated, Computer, DeviceName, EventID, SubjectUserName, TargetUserName, ProcessCommandLine", 3),
   incident(7303, "Remote access software installed as a service", "Low", at(11, 0, 5, 40), [A("a7303001")],
     "A remote access tool not approved at Kittering was installed as a service.",
     "SecurityEvent\n| where EventID == 4697 and ServiceFileName has \"AnyDesk\"", 1),
-  incident(7304, "Port sweep from an internal host", "Medium", at(11, 0, 10, 22), [A("a7304001")],
+  incident(7304, "Port sweep from an internal host", "Medium", at(10, 21, 12, 4), [A("a7304001")],
     "One internal device connected to more than 50 internal addresses within ten minutes.",
     "DeviceNetworkEvents\n| where DeviceName startswith \"kc-scan01\" and RemoteIP startswith \"10.\"\n| project Timestamp, DeviceName, RemoteIP, RemotePort, ActionType, InitiatingProcessFileName", 56),
   veeamIncident(7305, 11, A("a7305001")),
@@ -284,7 +286,7 @@ const backupClosed = (d: number, comment: string): IncidentState => ({
   closingComment: comment,
   comments: [], bookmarks: [], tasks: [],
   activity: [
-    { at: at(d, 3, 10, 10), actor: "XDR", text: "Incident created" },
+    { at: veeamCreated(d), actor: "XDR", text: "Incident created" },
     { at: at(d === 8 ? 9 : d, 8, 12), actor: "G. Pryor", text: "Closed as Benign Positive - suspicious but expected" },
   ],
 });

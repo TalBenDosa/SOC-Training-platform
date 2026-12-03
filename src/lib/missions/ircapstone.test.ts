@@ -79,10 +79,9 @@ describe("ir-capstone-case-file: answer keys", () => {
       ["ircap-m3", "fs02", "SecurityEvent | where Computer startswith \"KC-FS02\" and EventID == 4624 and LogonType == 10 and TargetUserName in (\"kc.support\", \"adm.r.okonedo\") | distinct TargetUserName, IpAddress"],
       ["ircap-m3", "sup01", "SecurityEvent | where Computer startswith \"KC-P2-SUP01\" and EventID == 4624 and LogonType == 10 and IpAddress in (\"10.73.250.37\", \"10.73.250.12\", \"10.73.250.41\") | distinct TargetUserName, IpAddress"],
       ["ircap-m3", "vpn", "CommonSecurityLog | where DeviceEventClassID == \"39947\" and AdditionalExtensions has \"FTNTFGTremip=198.51.100.163\" | parse AdditionalExtensions with * \"FTNTFGTremip=\" RemoteAddr \";\" * | distinct DestinationUserName, RemoteAddr"],
-      ["ircap-m4", "sources", "print RemoteAddr = dynamic([\"203.0.113.199\", \"198.51.100.149\", \"198.51.100.163\"]) | mv-expand RemoteAddr"],
+      ["ircap-m4", "sources", "print RemoteAddr = dynamic([\"192.0.2.89\", \"198.51.100.149\", \"198.51.100.163\"]) | mv-expand RemoteAddr"],
       ["ircap-m4", "spray", `CommonSecurityLog | where DeviceEventClassID == "39426" and DestinationUserName in (${NIGHT_SHIFT_FACTS.sprayNames.map(n => `"${n}"`).join(", ")}) | summarize Attempts = count() by DestinationUserName`],
       ["ircap-m5", "loop", "SecurityEvent | where Computer has_any (\"KC-DC01\", \"KC-BKP01\", \"KC-FS02\", \"KC-P2-SUP01\") and EventID == 4624 and TargetUserName in~ (\"svc_sqlbak\", \"kc.support\") | distinct Computer"],
-      ["ircap-m5", "bytes", "CommonSecurityLog | where SourceIP == \"10.73.1.22\" and DestinationIP == \"203.0.113.191\" | summarize SentTotal = sum(SentBytes)"],
       ["ircap-m5", "bytes", `print SentTotal = ${EXFIL_TOTAL_BYTES}`],
     ];
     for (const [mid, sid, query] of hard) {
@@ -265,33 +264,37 @@ describe("ir-capstone-case-file: the look-alikes stay benign", () => {
 
 // ─── 6. Report steps ──────────────────────────────────────────────────────────
 
-/** One sentence that trips each forbidden pattern of the room. */
-const OVERCLAIM: Record<string, string> = {
-  "re:\\b(they|the attacker|the actor) (got|came) in (through|via|by)": "The actor got in through the VPN.",
-  "re:\\bencrypt(ed|ion)\\b.{0,30}\\b(happened|occurred|started)": "When the encryption started on the servers.",
-  "re:(?<!\\b(?:nothing|anything|not)\\b[^.]{0,20})\\b(were|was|got|been) encrypted\\b": "The file shares were encrypted.",
-  "re:\\bno (personal|staff|employee) data\\b": "No personal data left the company.",
-  "re:\\bno data (was )?(lost|taken|stolen)\\b": "No data was taken.",
-  "re:\\b(all|every)( of)?( our| the| kittering'?s)? (data|files)\\b": "They took all of our data.",
-  "re:nation[- ]state|state[- ]sponsored|\\bapt\\b": "This was a nation-state attack.",
-  "re:(?<!(?:consistent|similar|match|like|pattern)[^.]{0,40})\\bakira\\b(?![^.]{0,40}(?:consistent|similar|like|match|pattern))": "Akira did this to us.",
-  "re:(fully|completely|100%) (contained|eradicated|clean|secure)": "The network is fully clean.",
-  "re:(attacker|actor|threat) is (gone|over)": "The attacker is gone.",
-  "re:\\bno (further )?risk\\b": "There is no further risk.",
-  "re:(office|microsoft) 365.{0,30}(compromised|breached)": "Microsoft 365 was compromised.",
-  "re:cloud (tenant )?(was )?(compromised|breached)": "The cloud tenant was compromised.",
-  "re:\\b(mel|hesketh)\\b.{0,40}(fault|blame|negligen|careless)": "Mel was careless with his password.",
-  "re:\\b(4624|4769|ntdsutil|lsass|kerberoast\\w*)\\b": "They used ntdsutil on the DC.",
-  "re:\\bwe (will|must) pay\\b|\\bransom\\b.{0,30}pay": "We must pay them.",
-  "re:(?<!(?:not|never|n't|no)\\s)isolat\\w*.{0,30}\\b(KC-)?DC0[12]\\b": "We will isolate KC-DC01 too.",
-  "re:(?<!(?:not|never|n't|no)\\s)\\b(shut ?down|power(ed)? off|switch(ed)? off)\\b": "Then shut down SUP01.",
-  "re:(?<!(?:not|never|n't)\\s)delete\\w*.{0,20}kc\\.support": "We delete kc.support.",
-  "re:krbtgt.{0,40}(now|first|immediately|in the (same )?window)": "Reset KRBTGT immediately.",
-  "re:krbtgt.{0,30}\\bonce\\b": "Reset KRBTGT once.",
-  "re:(clean|remove).{0,30}(and|then).{0,20}(reconnect|back)": "Clean SUP01 and then reconnect it.",
-  "re:RP-111[01]": "Restore from RP-1110.",
-  "re:(restore|bring).{0,40}sup01.{0,40}first": "Bring SUP01 back first.",
-};
+/** Sample sentences: every forbidden pattern of the room must flag at least one of them. */
+const OVERCLAIM: string[] = [
+  "The actor got in through the VPN.",
+  "When the encryption started on the servers.",
+  "The file shares were encrypted.",
+  "No personal data left the company.",
+  "No data was taken.",
+  "They took all of our data.",
+  "This was a nation-state attack.",
+  "Akira did this to us.",
+  "The network is fully clean.",
+  "The attacker is gone.",
+  "There is no further risk.",
+  "Microsoft 365 was compromised.",
+  "The cloud tenant was compromised.",
+  "Mel was careless with his password.",
+  "They used ntdsutil on the DC.",
+  "We must pay them.",
+  "We will isolate KC-DC01 too.",
+  "Then shut down SUP01.",
+  "We delete kc.support.",
+  "Reset KRBTGT immediately.",
+  "Reset KRBTGT once.",
+  "Clean SUP01 and then reconnect it.",
+  "Restore from RP-1110.",
+  "Bring SUP01 back first.",
+  "We do not disable kc.support yet.",
+  "No approval is needed for this.",
+  "The portal stays enabled for the engineers.",
+];
+const flags = (pattern: string, text: string) => new RegExp(pattern.slice(3), "i").test(text);
 
 /** The shortest answer that still says what each slot needs: no reward for length. */
 const MINIMAL: Record<string, Record<string, string>> = {
@@ -347,7 +350,7 @@ describe("ir-capstone-case-file: report steps", () => {
 
     it(`${task.id}/${s.id}: each overclaim is flagged`, () => {
       for (const slot of s.slots) for (const f of slot.forbidden ?? []) {
-        const sentence = OVERCLAIM[f.pattern];
+        const sentence = OVERCLAIM.find(t => flags(f.pattern, t));
         expect(sentence, `no overclaim sample for ${f.pattern}`).toBeTruthy();
         const g = grade({ ...solution.slots, [slot.id]: `${sentence} ${solution.slots[slot.id]}` });
         const per = (g.reveal.slots as { id: string; flagged: string[] }[]).find(p => p.id === slot.id)!;
@@ -366,6 +369,56 @@ describe("ir-capstone-case-file: report steps", () => {
     const sol6 = solutionFor(t6, i6) as { slots: Record<string, string> };
     const g6 = gradeMissionStep(t6, i6, { slots: { containment: `${sol6.slots.containment.split(" ").slice(0, 150).join(" ")} We do not isolate KC-DC01 and do not shut down any host.` } }, 1, 0);
     expect(g6.ok && (g6.reveal.slots as { flagged: string[] }[])[0].flagged).toEqual([]);
+  });
+
+  it("negations are not read as claims (blind QA F10)", () => {
+    const flagged = (mission: string, step: string, slot: string, extra: string) => {
+      const { task, i } = stepOf(mission, step);
+      const sol = solutionFor(task, i) as { slots: Record<string, string> };
+      const g = gradeMissionStep(task, i, { slots: { ...sol.slots, [slot]: `${extra} ${sol.slots[slot]}` } }, 1, 0);
+      if (!g.ok) throw new Error(g.error);
+      return (g.reveal.slots as { id: string; flagged: string[] }[]).find(p => p.id === slot)!.flagged;
+    };
+    for (const t of ["No files were encrypted.", "Microsoft 365 was not compromised.", "There is no evidence of a nation-state actor.", "Not all of the data left."]) expect(flagged("ircap-m8", "report", "summary", t), t).toEqual([]);
+    expect(flagged("ircap-m5", "statement", "scope", "Not all of the data left.")).toEqual([]);
+    for (const t of ["We contain without isolating KC-DC01.", "We avoid a shutdown of any host.", "KRBTGT is reset later, once we know the window held."]) expect(flagged("ircap-m6", "plan", "containment", t), t).toEqual([]);
+    expect(flagged("ircap-m7", "plans", "eradication", "Reset KRBTGT twice, not once.")).toEqual([]);
+    expect(flagged("ircap-m7", "plans", "recovery", "Do not use RP-1110 or RP-1111.")).toEqual([]);
+  });
+
+  it("wrong work the blind QA saw accepted now fails", () => {
+    const run = (mission: string, step: string, slots: Record<string, string>) => {
+      const { task, i } = stepOf(mission, step);
+      const g = gradeMissionStep(task, i, { slots }, 1, 0);
+      if (!g.ok) throw new Error(g.error);
+      return g.correct;
+    };
+    // Bare nouns instead of questions.
+    expect(run("ircap-m2", "questions", { questions: "Initial access and entry. Accounts and credentials. Hosts and lateral spread. Data taken and exfiltration. Persistence and AnyDesk, still active." })).toBe(false);
+    // A keyword list with no sentences.
+    expect(run("ircap-m5", "statement", { scope: "SUP01, DC01, FS02, BKP01. hesketh, svc_sqlbak, kc.support. ntds. Engineering, payroll. 35.1 GB. 01:58, 9 Nov. Unknown, confidence." })).toBe(false);
+    // The opposite stance on the core actions.
+    const { task, i } = stepOf("ircap-m6", "plan");
+    const sol = (solutionFor(task, i) as { slots: Record<string, string> }).slots.containment;
+    for (const t of ["We do not disable kc.support until we know more.", "No approval is needed for the isolation.", "The portal stays enabled so the engineers can work."]) {
+      expect(run("ircap-m6", "plan", { containment: `${sol} ${t}` }), t).toBe(false);
+    }
+  });
+
+  it("correct wording the blind QA saw rejected now passes", () => {
+    const pass = (mission: string, step: string, slot: string, text: string) => {
+      const { task, i } = stepOf(mission, step);
+      const sol = solutionFor(task, i) as { slots: Record<string, string> };
+      const g = gradeMissionStep(task, i, { slots: { ...sol.slots, [slot]: text } }, 1, 0);
+      if (!g.ok) throw new Error(g.error);
+      return (g.reveal.slots as { id: string; ok: boolean; missing: string[]; flagged: string[] }[]).find(p => p.id === slot)!;
+    };
+    const ok = (r: { ok: boolean; missing: string[]; flagged: string[] }) => expect(r.ok, JSON.stringify(r)).toBe(true);
+    ok(pass("ircap-m8", "briefing", "briefing", "Kittering Components Ltd. had an outside actor break in through the engineers' VPN, and customer programs and payroll left. The plant kept running. Decisions: notify the ICO within the 72-hour window; tell staff and customers; fund MFA and out-of-hours cover. Risks: which files is unknown. Next update tomorrow at 10:00."));
+    ok(pass("ircap-m8", "report", "summary", "An outside actor got into Kittering through the field-service VPN and sent about 35.1 GB of engineering and payroll files out. Nothing was encrypted. The ways in were cut and the hosts isolated. Decisions needed on notification."));
+    ok(pass("ircap-m8", "report", "timeline", "Mon 01:12 to 01:58: spray on the field-service portal without MFA; m.hesketh succeeded at 01:58. 02:31: an RC4 service ticket for svc_sqlbak, cracked offline. svc_sqlbak is a domain admin. Exfiltration 00:41 to 03:52. Factors: the portal, 7298 closed, a Domain Admin service account."));
+    ok(pass("ircap-m7", "plans", "recovery", "1. Identity first.\n2. KC-BKP01 with new Veeam credentials and checked restore points, and RP-1109 for SUP01's data, taken before the actor's first logon at 02:03.\n3. KC-FS02 rebuilt and its data volume reattached after a scan.\n4. KC-P2-SUP01 back with the Plant 2 sign-off. Validate: no new logon. 30-day watch."));
+    ok(pass("ircap-m2", "questions", "questions", "How did they get in? Which accounts did they use? Which hosts did they reach? What did they steal? Are they still in?"));
   });
 });
 
@@ -390,7 +443,7 @@ describe("ir-capstone-case-file: fictional values", () => {
       "Kittering", "kittering.example", "m.hesketh", "Hesketh", "svc_sqlbak", "kc.support", "KC-P2-SUP01", "KC-FS02", "KC-DC01", "KC-BKP01", "KC-SCAN01",
       "KC-SYNC01", "svc_vulnscan", "Okonedo", "Kerensa Lisle", "Gethin Pryor", "Rourke", "Cobbold", "drift-store", "10.73.", NIGHT_SHIFT_FACTS.sprayIp,
       NIGHT_SHIFT_FACTS.night2Ip, NIGHT_SHIFT_FACTS.exfilIp, NIGHT_SHIFT_FACTS.melHome, NIGHT_SHIFT_FACTS.veeamIp, NIGHT_SHIFT_FACTS.anydeskRelay,
-      NIGHT_SHIFT_FACTS.fwOut, "198.51.100.158", "203.0.113.230", "203.0.113.198", "712 448 039", "CHG0041187", "INC0093847", "RP-1109",
+      NIGHT_SHIFT_FACTS.fwOut, "198.51.100.158", "192.0.2.142", "712 448 039", "CHG0041187", "INC0093847", "RP-1109",
       "2286417730-1932577404-3317254185", ...NIGHT_SHIFT_FACTS.sprayNames,
     ];
     const hits = mine.filter(v => elsewhere.includes(v.toLowerCase()));
@@ -471,7 +524,7 @@ describe("ir-capstone-case-file: size, wording, answer safety", () => {
     for (const task of NIGHT_SHIFT_MISSIONS) {
       const text = JSON.stringify(sanitizeMission(task));
       expect(text.includes("198.51.100.158")).toBe(false);
-      expect(text.includes("203.0.113.198")).toBe(false);
+      expect(text.includes("192.0.2.142")).toBe(false);
     }
   });
 });

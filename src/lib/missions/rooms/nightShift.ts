@@ -29,11 +29,13 @@ const CONSOLE = "night-shift";
 // ─── Shared text ──────────────────────────────────────────────────────────────
 
 /** Claims a written deliverable must not make (m8, and parts of m5). */
-const NOT_ENCRYPTED = { pattern: "re:(?<!\\b(?:nothing|anything|not)\\b[^.]{0,20})\\b(were|was|got|been) encrypted\\b", say: "Nothing was encrypted. The actor was caught before that stage." };
+/** A negation shortly before a claim turns it into its opposite: "no files were encrypted", "without isolating". */
+const NEG = "(?<!\\b(?:no|not|nor|none|nothing|anything|never|without|avoid|avoids|avoiding|n't|no evidence of(?: an?)?)\\b[^.]{0,25})";
+const NOT_ENCRYPTED = { pattern: `re:${NEG}\\b(were|was|got|been) encrypted\\b`, say: "Nothing was encrypted. The actor was caught before that stage." };
 const PERSONAL_DATA = { pattern: "re:\\bno (personal|staff|employee) data\\b", say: "Payroll left in h.rar. That is personal data." };
 const NO_DATA_LOST = { pattern: "re:\\bno data (was )?(lost|taken|stolen)\\b", say: "Payroll and engineering files left. The bytes match the archives." };
-const ALL_DATA = { pattern: "re:\\b(all|every)( of)?( our| the| kittering'?s)? (data|files)\\b", say: "Two folders left, not everything. Overclaiming harms the business as much as underclaiming." };
-const STATE_ACTOR = { pattern: "re:nation[- ]state|state[- ]sponsored|\\bapt\\b", say: "Nothing in this evidence supports state attribution." };
+const ALL_DATA = { pattern: "re:(?<!\\b(?:not|nor|no)\\s)\\b(all|every)( of)?( our| the| kittering'?s)? (data|files)\\b", say: "Two folders left, not everything. Overclaiming harms the business as much as underclaiming." };
+const STATE_ACTOR = { pattern: `re:${NEG}(nation[- ]state|state[- ]sponsored|\\bapt\\b)`, say: "Nothing in this evidence supports state attribution." };
 const AKIRA = {
   pattern: "re:(?<!(?:consistent|similar|match|like|pattern)[^.]{0,40})\\bakira\\b(?![^.]{0,40}(?:consistent|similar|like|match|pattern))",
   say: "Name the group only as \"consistent with published Akira affiliate tradecraft\". Nothing here names the actor.",
@@ -44,8 +46,8 @@ const CERTAIN = [
   { pattern: "re:\\bno (further )?risk\\b", say: "Say what you checked and what you are still watching. Certainty is a claim you cannot prove two days in." },
 ];
 const CLOUD = [
-  { pattern: "re:(office|microsoft) 365.{0,30}(compromised|breached)", say: "MFA held. The cloud was targeted, not compromised: the sign-ins at 22:51 stopped at MFA, and kc.support exists in Entra ID by sync but never signed in." },
-  { pattern: "re:cloud (tenant )?(was )?(compromised|breached)", say: "MFA held. The cloud was targeted, not compromised: the sign-ins at 22:51 stopped at MFA, and kc.support exists in Entra ID by sync but never signed in." },
+  { pattern: "re:(office|microsoft) 365\\b(?![^.]{0,30}\\b(not|never|wasn't|weren't|isn't)\\b)[^.]{0,30}\\b(compromised|breached)", say: "MFA held. The cloud was targeted, not compromised: the sign-ins at 22:51 stopped at MFA, and kc.support exists in Entra ID by sync but never signed in." },
+  { pattern: `re:${NEG}\\bcloud (tenant )?(was )?(compromised|breached)`, say: "MFA held. The cloud was targeted, not compromised: the sign-ins at 22:51 stopped at MFA, and kc.support exists in Entra ID by sync but never signed in." },
 ];
 const BLAME_MEL = { pattern: "re:\\b(mel|hesketh)\\b.{0,40}(fault|blame|negligen|careless)", say: "Blameless: the portal had no MFA. That is the control gap, not a person." };
 const OVERCLAIMS = [NOT_ENCRYPTED, PERSONAL_DATA, NO_DATA_LOST, ALL_DATA, STATE_ACTOR, AKIRA, ...CERTAIN, ...CLOUD, BLAME_MEL];
@@ -152,11 +154,16 @@ export const NIGHT_SHIFT_M1: MissionTask = {
       ],
       fields: [
         {
-          id: "linked", label: "Open incidents that are part of the same intrusion (numbers, comma-separated)", format: "set", item: "text", accept: ["7301", "7303"],
+          id: "linked", label: "Open incidents other than 7302 that belong to the same intrusion (numbers, comma-separated)", format: "text",
+          // 7301 and 7303, in any order and spelling (INC-7301, #7301), with or without 7302 itself; nothing else.
+          accept: ["7301, 7303", "re:^(?=[\\s\\S]*(?<!\\d)7301(?!\\d))(?=[\\s\\S]*(?<!\\d)7303(?!\\d))\\s*(?:(?:inc(?:ident)?[- #]?|#)?730[123](?:\\s*(?:[,;/&]|\\band\\b)\\s*|\\s+|\\s*$))+$"],
           coach: "Compare each open incident's hosts and accounts with 7302's, and ask whether the same actor could have done it.",
           traps: [
-            { value: "7304", item: true, say: "7304 is KC-SCAN01 sweeping as svc_vulnscan on Tuesday evening, the authenticated scan's account on its usual night. Linking a scheduled scan pulls the scanner team into the incident and hides the real movement, which came from another host." },
-            { value: "7305", item: true, say: "7305 is KC-BKP01 sending to 192.0.2.157, the address the offsite copy uses every night; the closed incidents from the nights before say so. Calling it exfiltration sends you after the backup and away from the file server's own uploads." },
+            { value: "7301, 7303, 7304", say: "7304 is KC-SCAN01 sweeping as svc_vulnscan on Tuesday evening, the authenticated scan's account on its usual night. Linking a scheduled scan pulls the scanner team into the incident and hides the real movement, which came from another host." },
+            { value: "7301, 7303, 7305", say: "7305 is KC-BKP01 sending to 192.0.2.157, the address the offsite copy uses every night; the closed incidents from the nights before say so. Calling it exfiltration sends you after the backup and away from the file server's own uploads." },
+            { value: "7301, 7303, 7304, 7305", say: "Two of these are routine: 7304 is the weekly authenticated scan from KC-SCAN01 as svc_vulnscan, and 7305 is KC-BKP01's nightly offsite copy to 192.0.2.157. Linking them sends the team after the scanner and the backup." },
+            { value: "7304", say: "7304 is KC-SCAN01 sweeping as svc_vulnscan on Tuesday evening, the authenticated scan's account on its usual night. Linking a scheduled scan pulls the scanner team into the incident and hides the real movement, which came from another host." },
+            { value: "7305", say: "7305 is KC-BKP01 sending to 192.0.2.157, the address the offsite copy uses every night; the closed incidents from the nights before say so. Calling it exfiltration sends you after the backup and away from the file server's own uploads." },
             { value: "7301", say: "One incident is missing. Read 7303's account and compare it with the hosts in 7301 and 7302." },
             { value: "7303", say: "One incident is missing. 7301's accounts include the one 7302 names." },
           ],
@@ -174,6 +181,9 @@ export const NIGHT_SHIFT_M1: MissionTask = {
         { incidentId: "inc-7302", ownerIsMe: true, status: "Active" },
         { incidentId: "inc-7301", ownerIsMe: true, status: "Active", comment: { checks: [{ label: "the link to 7302", anyOf: ["7302"] }] } },
         { incidentId: "inc-7303", ownerIsMe: true, status: "Active", comment: { checks: [{ label: "the link to 7302", anyOf: ["7302"] }] } },
+        // Read but not required: every open incident is listed, so the list of checked incidents gives nothing away.
+        { incidentId: "inc-7304" },
+        { incidentId: "inc-7305" },
       ],
       hint: "An incident is more than its first alert. Open every incident in the queue and compare hosts, accounts and times.",
       where: "Incidents grid, then each incident's entities. Compare the host and account lists of 7301, 7303, 7304 and 7305 with 7302.",
@@ -303,7 +313,8 @@ export const NIGHT_SHIFT_M2: MissionTask = {
           { label: "How and when the actor got in", anyOf: ["re:how .{0,40}(in|access|enter)", "initial access", "way in", "entry"] },
           { label: "Which accounts the actor used or holds", anyOf: ["re:account", "credential", "password"] },
           { label: "Which hosts the actor reached", anyOf: ["re:(host|server|machine|system)s?", "lateral", "spread"] },
-          { label: "Which data was taken", anyOf: ["re:(data|files?).{0,40}(taken|left|exfil|stolen|copied)", "exfiltrat"] },
+          { label: "Which data was taken", anyOf: ["re:(data|files?).{0,40}(taken|left|exfil|stolen|copied|staged)", "exfiltrat", "re:\\b(steal|stole|exfil)", "re:how much[\\s\\S]{0,40}\\bleft\\b", "re:what[^.?]{0,30}\\b(took|taken)\\b", "re:(which|what) data"] },
+          { label: "Written as questions", anyOf: ["re:\\?[\\s\\S]*\\?[\\s\\S]*\\?"] },
           { label: "Whether the actor is still in, and how they stay", anyOf: ["re:still (in|active|there|present)", "persist", "anydesk", "re:back ?door"] },
         ],
         forbidden: [
@@ -412,7 +423,7 @@ export const NIGHT_SHIFT_M3: MissionTask = {
         {
           id: "ip_night2", label: "The public address of Tuesday night's VPN session", format: "ip", accept: ["198.51.100.163"],
           coach: "The remote address of the tunnel that held 10.73.250.41 on Tuesday night.",
-          traps: [{ value: "203.0.113.199", say: "That is Mel Hesketh's home address, in every one of his weekday sessions. The night session came from somewhere else." }],
+          traps: [{ value: "192.0.2.89", say: "That is Mel Hesketh's home address, in every one of his weekday sessions. The night session came from somewhere else." }],
         },
       ],
       hint: "Pin what the three queries handed you.",
@@ -448,7 +459,7 @@ export const NIGHT_SHIFT_M4: MissionTask = {
           { ifRowsFewerThan: 2, say: "Since Sunday: check the window and the user name's case (`=~`)." },
         ],
       },
-      worked: "```\nCommonSecurityLog\n| where DeviceVendor == \"Fortinet\" and DestinationUserName =~ \"m.hesketh\"\n| where DeviceEventClassID in (\"39424\", \"39947\")\n| parse AdditionalExtensions with * \"FTNTFGTremip=\" RemoteAddr \";\" *\n| distinct RemoteAddr\n```\nThree addresses: **203.0.113.199** (his home, both weekdays), **198.51.100.163** (Tuesday night) and **198.51.100.149** (Monday 01:58).",
+      worked: "```\nCommonSecurityLog\n| where DeviceVendor == \"Fortinet\" and DestinationUserName =~ \"m.hesketh\"\n| where DeviceEventClassID in (\"39424\", \"39947\")\n| parse AdditionalExtensions with * \"FTNTFGTremip=\" RemoteAddr \";\" *\n| distinct RemoteAddr\n```\nThree addresses: **192.0.2.89** (his home, both weekdays), **198.51.100.163** (Tuesday night) and **198.51.100.149** (Monday 01:58).",
       debrief: "198.51.100.149 also appears in a closed incident.",
     },
     {
@@ -472,7 +483,7 @@ export const NIGHT_SHIFT_M4: MissionTask = {
       prompt: "**The source.** When did the actor first have access, how, and how did they get a Domain Admin?",
       fields: [
         {
-          id: "first_access", label: "When did the actor first have access? (UTC)", format: "utc", placeholder: "2026-11-09 01:58", accept: ["2026-11-09 01:58"], tolerance: 1,
+          id: "first_access", label: "When did the actor first have access? (UTC)", format: "utc", placeholder: "YYYY-MM-DD hh:mm", accept: ["2026-11-09 01:58"], tolerance: 1,
           coach: "Access starts with the first success, not the first try.",
           traps: [
             { value: "2026-11-09 01:12", say: "That is the first failed try. A failure is not access. Access starts with the first success." },
@@ -488,19 +499,24 @@ export const NIGHT_SHIFT_M4: MissionTask = {
           traps: [
             { value: "Exploit of a FortiGate vulnerability", say: "An exploit does not need 44 failed logins before a success, and the success here was an ordinary password logon for one of the tried names. Nothing in the firewall's own logs needs a vulnerability to explain it." },
             { value: "Phishing email with a malicious link", say: "No mail is involved anywhere in the window. The actor's cloud sign-ins at 22:51 stopped at MFA, and a phished session token would not." },
-            { value: "An insider using his own account", say: "At every hour of the attack, Mel's own pattern (203.0.113.199, office hours, MFA in the cloud) is intact and separate from the VPS sessions." },
+            { value: "An insider using his own account", say: "At every hour of the attack, Mel's own pattern (192.0.2.89, office hours, MFA in the cloud) is intact and separate from the VPS sessions." },
             { value: "Stolen Entra ID session token", say: "No sign-in succeeded from the actor's addresses. Token theft would show sign-ins or token use from them." },
           ],
         },
         {
           id: "da_how", label: "How did the actor get svc_sqlbak, a Domain Admin?", format: "choice",
-          options: ["Kerberoasting: an RC4 service ticket for its SPN requested on Monday at 02:31 and cracked offline", "From the LSASS dump on KC-FS02", "From Veeam's stored credentials on KC-BKP01", "Password spray"],
-          accept: ["Kerberoasting: an RC4 service ticket for its SPN requested on Monday at 02:31 and cracked offline"],
+          options: [
+            "Kerberoasting: a service ticket for its SPN, requested from KC-P2-SUP01 and cracked offline",
+            "From the LSASS dump on KC-FS02: its password hash read from memory and reused",
+            "From Veeam's stored credentials on KC-BKP01: read by a script from the backup database",
+            "Password spray: its password guessed on the field-service VPN portal",
+          ],
+          accept: ["Kerberoasting: a service ticket for its SPN, requested from KC-P2-SUP01 and cracked offline"],
           coach: "Ask what had to happen before svc_sqlbak could log on to a DC.",
           traps: [
-            { value: "From the LSASS dump on KC-FS02", say: "The dump ran at 23:58 on Tuesday, an hour after svc_sqlbak was already on the DC at 22:58. Evidence cannot come before its cause." },
-            { value: "From Veeam's stored credentials on KC-BKP01", say: "KC-BKP01 was reached at 23:24 by kc.support, an account that only exists because svc_sqlbak created it at 23:02." },
-            { value: "Password spray", say: "svc_sqlbak is not among the sprayed names and has no VPN rights." },
+            { value: "From the LSASS dump on KC-FS02: its password hash read from memory and reused", say: "The dump ran at 23:58 on Tuesday, an hour after svc_sqlbak was already on the DC at 22:58. Evidence cannot come before its cause." },
+            { value: "From Veeam's stored credentials on KC-BKP01: read by a script from the backup database", say: "KC-BKP01 was reached at 23:24 by kc.support, an account that only exists because svc_sqlbak created it at 23:02." },
+            { value: "Password spray: its password guessed on the field-service VPN portal", say: "svc_sqlbak is not among the sprayed names and has no VPN rights." },
           ],
         },
       ],
@@ -585,7 +601,7 @@ export const NIGHT_SHIFT_M5: MissionTask = {
           { ifRowsMoreThan: 1, say: "One number: sum the sessions." },
         ],
       },
-      worked: "```\nlet dest = DeviceNetworkEvents\n    | where DeviceName startswith \"kc-fs02\" and InitiatingProcessFileName =~ \"rclone.exe\"\n    | distinct RemoteIP;\nCommonSecurityLog\n| where SourceIP == \"10.73.1.22\" and DestinationIP in (dest)\n| summarize SentTotal = sum(SentBytes)\n```\n**35,103,437,656 bytes**, about 35.1 GB, to 203.0.113.191 (s3.drift-store.example) between 00:41 and 03:52 on Wednesday.",
+      worked: "```\nlet dest = DeviceNetworkEvents\n    | where DeviceName startswith \"kc-fs02\" and InitiatingProcessFileName =~ \"rclone.exe\"\n    | distinct RemoteIP;\nCommonSecurityLog\n| where SourceIP == \"10.73.1.22\" and DestinationIP in (dest)\n| summarize SentTotal = sum(SentBytes)\n```\n**35,103,437,656 bytes**, about 35.1 GB, to 198.51.100.156 (s3.drift-store.example) between 00:41 and 03:52 on Wednesday.",
       debrief: "Sixteen sessions of about 2.2 GB each. None crossed the 3 GB per-session threshold of the large-upload rule, which is why the queue showed the backup and not this.",
     },
     {
@@ -626,7 +642,7 @@ export const NIGHT_SHIFT_M5: MissionTask = {
           ],
         },
         {
-          id: "spray", label: "The 14 other sprayed accounts", format: "choice", options: ["Compromised", "Targeted, not compromised"], accept: ["Targeted, not compromised"],
+          id: "spray", label: "The 14 other sprayed user names", format: "choice", options: ["Compromised", "Targeted, not compromised"], accept: ["Targeted, not compromised"],
           traps: [{ value: "Compromised", say: "Targeted is not compromised. These names have only failures from 198.51.100.149, and nine of them do not exist in AD. They get a forced change as a precaution, which is not the same claim." }],
         },
         {
@@ -645,7 +661,7 @@ export const NIGHT_SHIFT_M5: MissionTask = {
           ],
         },
         {
-          id: "gb", label: "How much left, with its unit (for example 1.4 GB)", format: "number", accept: ["35.1 GB"], tolerance: 1_000_000_000,
+          id: "gb", label: "How much left, with its unit (for example 1.4 GB)", format: "number", accept: ["35.1 GB"], tolerance: 600_000_000,
           coach: "Your byte total from the last query, written with its unit. The archives on disk are close to it too.",
           traps: [{ value: "41 GB", say: "That is one night of the Veeam offsite copy." }],
         },
@@ -674,6 +690,7 @@ export const NIGHT_SHIFT_M5: MissionTask = {
           { label: "The amount", anyOf: ["re:3[45](\\.\\d)?\\s?(gb|gib)"] },
           { label: "A time bound", anyOf: ["01:58", "re:9 nov", "2026-11-09"] },
           { label: "Confidence and known unknowns", anyOf: ["re:unknown", "re:not (yet )?(known|confirmed|clear)", "re:cannot (yet )?(tell|say|confirm)", "confidence", "re:file[- ]level"] },
+          { label: "Written as sentences, not a list of words", anyOf: ["re:\\b(reached|used|took|taken|copied|left|was|were|is|are|created|logged|accessed|sent|exposed|touched)\\b[\\s\\S]*\\b(reached|used|took|taken|copied|left|was|were|is|are|created|logged|accessed|sent|exposed|touched)\\b"] },
         ],
         forbidden: [
           PERSONAL_DATA,
@@ -713,18 +730,18 @@ export const NIGHT_SHIFT_M6: MissionTask = {
           id: "now", label: "AnyDesk is idle. What do you do in the next 30 minutes?", format: "choice",
           options: [
             "Capture memory and investigation packages on KC-P2-SUP01 and KC-FS02, prepare every containment action, get the approvals, then run them all in one window",
-            "Isolate KC-P2-SUP01 now on your own authority",
-            "Shut down KC-P2-SUP01 and KC-FS02",
-            "Disable m.hesketh now and keep watching",
-            "Watch for a few days to learn more about the actor",
+            "Isolate KC-P2-SUP01 with Defender for Endpoint now, on your own authority as the responder, and tell the plant afterwards",
+            "Shut down KC-P2-SUP01 and KC-FS02 now, so that AnyDesk and any tool still running on them stop at once",
+            "Disable m.hesketh in Active Directory now, and keep watching the other accounts for a reaction",
+            "Watch the actor for a few days from the console, to learn their tools and every host they reach",
           ],
           accept: ["Capture memory and investigation packages on KC-P2-SUP01 and KC-FS02, prepare every containment action, get the approvals, then run them all in one window"],
           coach: "Weigh each option by what it destroys, whom it warns and whose approval it skips.",
           traps: [
-            { value: "Isolate KC-P2-SUP01 now on your own authority", say: "Isolation keeps the host running and the sensor connected, so evidence is not the issue. Authority is: SUP01's owner is the Plant 2 operations manager, and the shift leaders need 30 minutes' notice. An unannounced cut at shift change pulls the dashboards from a running line, and it tells the actor you are there while kc.support still works everywhere else." },
-            { value: "Shut down KC-P2-SUP01 and KC-FS02", say: "Power-off erases the memory of both hosts, the only place AnyDesk's live state and any in-memory tooling exist. It also does nothing about kc.support, svc_sqlbak or the stolen database: the actor logs on somewhere else as a domain admin." },
-            { value: "Disable m.hesketh now and keep watching", say: "The actor no longer needs this account. They hold two domain admin accounts, AnyDesk and every hash in the domain. Taking one away tells them they are seen. CISA's joint guidance on incident handling warns that tipping off an actor can lead them to cover their tracks or detonate ransomware." },
-            { value: "Watch for a few days to learn more about the actor", say: "Watching is a choice when the actor has little and you lose little. Here the actor holds the whole AD database and a way back in, and has already taken about 35 GB. Ransomware in this pattern follows within hours to days." },
+            { value: "Isolate KC-P2-SUP01 with Defender for Endpoint now, on your own authority as the responder, and tell the plant afterwards", say: "Isolation keeps the host running and the sensor connected, so evidence is not the issue. Authority is: SUP01's owner is the Plant 2 operations manager, and the shift leaders need 30 minutes' notice. An unannounced cut at shift change pulls the dashboards from a running line, and it tells the actor you are there while kc.support still works everywhere else." },
+            { value: "Shut down KC-P2-SUP01 and KC-FS02 now, so that AnyDesk and any tool still running on them stop at once", say: "Power-off erases the memory of both hosts, the only place AnyDesk's live state and any in-memory tooling exist. It also does nothing about kc.support, svc_sqlbak or the stolen database: the actor logs on somewhere else as a domain admin." },
+            { value: "Disable m.hesketh in Active Directory now, and keep watching the other accounts for a reaction", say: "The actor no longer needs this account. They hold two domain admin accounts, AnyDesk and every hash in the domain. Taking one away tells them they are seen. CISA's joint guidance on incident handling warns that tipping off an actor can lead them to cover their tracks or detonate ransomware." },
+            { value: "Watch the actor for a few days from the console, to learn their tools and every host they reach", say: "Watching is a choice when the actor has little and you lose little. Here the actor holds the whole AD database and a way back in, and has already taken about 35 GB. Ransomware in this pattern follows within hours to days." },
           ],
         },
         {
@@ -739,44 +756,44 @@ export const NIGHT_SHIFT_M6: MissionTask = {
         },
         {
           id: "approver_sup01", label: "Who approves isolating KC-P2-SUP01?", format: "choice",
-          options: ["Plant 2 operations manager", "IT infrastructure lead", "The incident commander alone", "Mel Hesketh"], accept: ["Plant 2 operations manager"],
+          options: ["The Plant 2 operations manager", "The IT infrastructure lead", "The incident commander alone", "Mel Hesketh, its daily user"], accept: ["The Plant 2 operations manager"],
           coach: "The RACI excerpt beside the fields.",
           traps: [
             { value: "The incident commander alone", say: "The IR plan gives the incident commander the call on Kittering's IT systems, and gives systems that serve a line to their plant owner. Asking takes a phone call; skipping it costs the plant's trust in the next incident." },
-            { value: "IT infrastructure lead", say: "The infrastructure lead approves disabling a VPN portal. SUP01 serves a production line, and the RACI names its owner." },
-            { value: "Mel Hesketh", say: "Mel uses SUP01 every day, but he does not own it, and his account is one the actor holds." },
+            { value: "The IT infrastructure lead", say: "The infrastructure lead approves disabling a VPN portal. SUP01 serves a production line, and the RACI names its owner." },
+            { value: "Mel Hesketh, its daily user", say: "Mel uses SUP01 every day, but he does not own it, and his account is one the actor holds." },
           ],
         },
         {
           id: "first_action", label: "In the window, what goes first?", format: "choice",
           options: [
-            "Cut the ways in: block 198.51.100.149, 198.51.100.163 and 203.0.113.191 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal",
-            "Reset KRBTGT twice",
-            "Delete kc.support",
-            "Disable m.hesketh",
+            "Cut the ways in: block 198.51.100.149, 198.51.100.163 and 198.51.100.156 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal",
+            "Reset KRBTGT twice, with replication to KC-DC02 between the resets, so that no stolen ticket survives the window",
+            "Delete kc.support from Active Directory and from Domain Admins, so that the actor's own account is gone",
+            "Disable m.hesketh and reset his password, so that the account the actor came in with stops working",
           ],
-          accept: ["Cut the ways in: block 198.51.100.149, 198.51.100.163 and 203.0.113.191 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal"],
+          accept: ["Cut the ways in: block 198.51.100.149, 198.51.100.163 and 198.51.100.156 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal"],
           coach: "Close the doors before you change the locks.",
           traps: [
-            { value: "Reset KRBTGT twice", say: "KRBTGT is eradication. Its second reset waits about ten hours, and the doors stay open while you wait." },
-            { value: "Delete kc.support", say: "Disable, don't delete. Deleting removes the object, its SID and its group history, which are your evidence. Disabling stops it as well and keeps them." },
-            { value: "Disable m.hesketh", say: "Needed, but in the same minute as the rest. Alone and first, it leaves AnyDesk and kc.support working." },
+            { value: "Reset KRBTGT twice, with replication to KC-DC02 between the resets, so that no stolen ticket survives the window", say: "KRBTGT is eradication. Its second reset waits about ten hours, and the doors stay open while you wait." },
+            { value: "Delete kc.support from Active Directory and from Domain Admins, so that the actor's own account is gone", say: "Disable, don't delete. Deleting removes the object, its SID and its group history, which are your evidence. Disabling stops it as well and keeps them." },
+            { value: "Disable m.hesketh and reset his password, so that the account the actor came in with stops working", say: "Needed, but in the same minute as the rest. Alone and first, it leaves AnyDesk and kc.support working." },
           ],
         },
         {
           id: "mel", label: "Mel Hesketh signed in from home at 07:55 with MFA. What happens to his account?", format: "choice",
           options: [
             "Call him on his known mobile, then disable and reset his account in the window, and give him a temporary account",
-            "Disable it now without telling him",
-            "Leave it: his 07:55 sign-in shows the account is his again",
-            "Email him to change his password",
+            "Disable it now without telling him, so that the actor loses the account before the window",
+            "Leave it: his 07:55 sign-in from home with MFA shows the account is his again",
+            "Email him to change his password today, and check that the change replicated",
           ],
           accept: ["Call him on his known mobile, then disable and reset his account in the window, and give him a temporary account"],
           coach: "The account is the actor's as well as Mel's. Both facts decide what you do.",
           traps: [
-            { value: "Leave it: his 07:55 sign-in shows the account is his again", say: "07:55 proves Mel signed in, not that the actor stopped. The actor's VPN login at 22:47 used the same password, and the portal has no MFA." },
-            { value: "Email him to change his password", say: "A change he makes now, alone, happens before the window, and the actor sees it. The reset belongs in the window with everything else. Tell him by phone, which does not depend on a mailbox." },
-            { value: "Disable it now without telling him", say: "Disabling now alerts the actor before the window. And Mel finds out from a locked screen at a customer site." },
+            { value: "Leave it: his 07:55 sign-in from home with MFA shows the account is his again", say: "07:55 proves Mel signed in, not that the actor stopped. The actor's VPN login at 22:47 used the same password, and the portal has no MFA." },
+            { value: "Email him to change his password today, and check that the change replicated", say: "A change he makes now, alone, happens before the window, and the actor sees it. The reset belongs in the window with everything else. Tell him by phone, which does not depend on a mailbox." },
+            { value: "Disable it now without telling him, so that the actor loses the account before the window", say: "Disabling now alerts the actor before the window. And Mel finds out from a locked screen at a customer site." },
           ],
         },
       ],
@@ -796,7 +813,7 @@ export const NIGHT_SHIFT_M6: MissionTask = {
           { label: "Isolate KC-P2-SUP01", anyOf: ["SUP01"] },
           { label: "Isolate KC-FS02", anyOf: ["FS02"] },
           { label: "Isolate KC-BKP01", anyOf: ["BKP01"] },
-          { label: "Block the ways in", anyOf: ["198.51.100.149", "198.51.100.163", "203.0.113.191", "re:anydesk.{0,40}(block|application control)", "re:block.{0,40}(address|ip)"] },
+          { label: "Block the ways in", anyOf: ["198.51.100.149", "198.51.100.163", "198.51.100.156", "re:anydesk.{0,40}(block|application control)", "re:block.{0,40}(address|ip)"] },
           { label: "Close the VPN portal gap", anyOf: ["re:(field[- ]service|vpn).{0,40}(portal|disable|mfa)"] },
           { label: "kc.support", anyOf: ["kc.support"] },
           { label: "svc_sqlbak", anyOf: ["svc_sqlbak"] },
@@ -806,16 +823,19 @@ export const NIGHT_SHIFT_M6: MissionTask = {
           { label: "Business cost", anyOf: ["dashboard", "backup", "re:(downtime|impact|cost)"] },
         ],
         forbidden: [
-          { pattern: "re:(?<!(?:not|never|n't|no)\\s)isolat\\w*.{0,30}\\b(KC-)?DC0[12]\\b", say: "Isolating a domain controller stops logons and DNS for a plant. Contain the accounts, not the DC." },
-          { pattern: "re:(?<!(?:not|never|n't|no)\\s)\\b(shut ?down|power(ed)? off|switch(ed)? off)\\b", say: "Powering off loses memory and stops nothing the actor holds." },
+          { pattern: "re:(?<!\\b(?:not|never|n't|no|without|avoid|avoiding)\\s)isolat\\w*.{0,30}\\b(KC-)?DC0[12]\\b", say: "Isolating a domain controller stops logons and DNS for a plant. Contain the accounts, not the DC." },
+          { pattern: "re:(?<!\\b(?:not|never|n't|no|without|avoid|avoids|avoiding)\\s(?:an? |any |the )?)\\b(shut ?down|power(ed)? off|switch(ed)? off)\\b", say: "Powering off loses memory and stops nothing the actor holds." },
           { pattern: "re:(?<!(?:not|never|n't)\\s)delete\\w*.{0,20}kc\\.support", say: "Disable it and keep it as evidence." },
-          { pattern: "re:krbtgt.{0,40}(now|first|immediately|in the (same )?window)", say: "KRBTGT belongs in eradication. In the containment window it only makes the window ten hours long." },
+          { pattern: `re:${NEG}\\bkrbtgt\\b(?:(?!\\b(?:not|never|after|later)\\b)[^.]){0,40}\\b(now|first|immediately|in the (same )?window)\\b`, say: "KRBTGT belongs in eradication. In the containment window it only makes the window ten hours long." },
+          { pattern: "re:\\b(do not|don't|no need to|will not|won't|need not|not)\\s+(disable|block)\\w*[^.]{0,30}(kc\\.support|svc_sqlbak|hesketh|portal|anydesk|vpn)", say: "The accounts the actor holds, AnyDesk and the field-service portal are the ways back in. Each stays open until it is disabled or blocked in the window." },
+          { pattern: "re:\\bno approvals? (is |are )?(needed|required)|\\bapprovals? (is|are) not (needed|required)|\\bwithout (any )?approval", say: "Every action here has an owner who approves it (annex B). An action taken without its owner's approval costs the plant's trust in the next incident." },
+          { pattern: "re:\\bportal (stays|remains|is kept|kept|is left|left) (enabled|open|on|up|available)", say: "The field-service portal is how the actor got in, and it still has no MFA. It is disabled in the window until MFA is on." },
         ],
       }],
-      solution: { slots: { containment: "Preserve first: memory and MDE investigation packages from SUP01 and FS02 before anything changes. Then one coordinated window at 11:00, approved by the directors, with the Plant 2 operations manager's sign-off for SUP01 and 30 minutes' notice to the shift leaders. In the window: block 198.51.100.149, 198.51.100.163 and 203.0.113.191 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal. In the same minute disable kc.support, svc_sqlbak (with the ERP owner) and m.hesketh, after a call to Mel. Isolate SUP01, FS02 and BKP01 with Defender. Verify: deny logs show the blocks, no new logon of the three accounts, no AnyDesk connection. Cost: Plant 2 dashboards down while SUP01 is isolated, tonight's backup paused, field engineers without VPN until MFA is on." } },
+      solution: { slots: { containment: "Preserve first: memory and MDE investigation packages from SUP01 and FS02 before anything changes. Then one coordinated window at 11:00, approved by the directors, with the Plant 2 operations manager's sign-off for SUP01 and 30 minutes' notice to the shift leaders. In the window: block 198.51.100.149, 198.51.100.163 and 198.51.100.156 at KC-FW01, block AnyDesk by application control, and disable the field-service VPN portal. In the same minute disable kc.support, svc_sqlbak (with the ERP owner) and m.hesketh, after a call to Mel. Isolate SUP01, FS02 and BKP01 with Defender. Verify: deny logs show the blocks, no new logon of the three accounts, no AnyDesk connection. Cost: Plant 2 dashboards down while SUP01 is isolated, tonight's backup paused, field engineers without VPN until MFA is on." } },
       hint: "Preserve, one window, hosts, blocks, accounts, approvals, how you check, what it costs.",
       where: "Your decisions in the last step, the RACI, the SUP01 note.",
-      worked: "\"Preserve first: memory and MDE investigation packages from SUP01 and FS02. Then one coordinated window, approved by the directors, with the Plant 2 operations manager's sign-off and 30 minutes' notice to the shift leaders. In the window: block 198.51.100.149, 198.51.100.163 and 203.0.113.191 at KC-FW01, block AnyDesk by application control, disable the field-service VPN portal; disable kc.support, svc_sqlbak and m.hesketh (after a call to Mel); isolate SUP01, FS02 and BKP01. Verify: deny logs show the blocks, no new logon of the three accounts, no AnyDesk connection. Cost: Plant 2 dashboards down while SUP01 is isolated, tonight's backup paused, field engineers off the VPN until MFA is on.\"",
+      worked: "\"Preserve first: memory and MDE investigation packages from SUP01 and FS02. Then one coordinated window, approved by the directors, with the Plant 2 operations manager's sign-off and 30 minutes' notice to the shift leaders. In the window: block 198.51.100.149, 198.51.100.163 and 198.51.100.156 at KC-FW01, block AnyDesk by application control, disable the field-service VPN portal; disable kc.support, svc_sqlbak and m.hesketh (after a call to Mel); isolate SUP01, FS02 and BKP01. Verify: deny logs show the blocks, no new logon of the three accounts, no AnyDesk connection. Cost: Plant 2 dashboards down while SUP01 is isolated, tonight's backup paused, field engineers off the VPN until MFA is on.\"",
       debrief: "A containment plan states its objective, its actions in order, who approves each, how you will know it worked and what it costs. The directors approve the cost, not the technique.",
     },
   ],
@@ -828,7 +848,7 @@ export const NIGHT_SHIFT_M7: MissionTask = {
   id: "ircap-m7",
   heading: "Eradication and Recovery",
   mentor: MENTOR,
-  story: "The window ran at 11:00 on Wednesday. The blocks hold, the three hosts are isolated, and the accounts are disabled. Gethin: \"Contained is not clean. How do we get every key back, and the plant back, without letting them in again?\"",
+  story: "The window ran at 11:00 on Wednesday. The blocks hold, the planned hosts are isolated, and the accounts are disabled. Gethin: \"Contained is not clean. How do we get every key back, and the plant back, without letting them in again?\"",
   objective: "Decide the credential resets, the rebuilds and the restore point, then write the eradication and recovery plans.",
   dataset: DATASET,
   console: CONSOLE,
@@ -841,41 +861,41 @@ export const NIGHT_SHIFT_M7: MissionTask = {
       fields: [
         {
           id: "krbtgt_need", label: "Does KRBTGT need resetting?", format: "choice",
-          options: ["Yes: the ntds.dit copy holds its key", "No: no forged ticket has been seen", "Only if a forged ticket appears later"], accept: ["Yes: the ntds.dit copy holds its key"],
+          options: ["Yes: the ntds.dit copy holds its key", "No: no forged ticket has been seen in the logs", "Only if a forged ticket appears in the next 30 days"], accept: ["Yes: the ntds.dit copy holds its key"],
           traps: [
-            { value: "No: no forged ticket has been seen", say: "A ticket forged with the stolen key is signed with the real key, so the DC accepts it. Detections for forged tickets look for anomalies around the ticket and can miss a careful actor. Not seeing one proves little, and the key left at 23:09." },
-            { value: "Only if a forged ticket appears later", say: "By then the actor has a ticket that outlives every password you reset." },
+            { value: "No: no forged ticket has been seen in the logs", say: "A ticket forged with the stolen key is signed with the real key, so the DC accepts it. Detections for forged tickets look for anomalies around the ticket and can miss a careful actor. Not seeing one proves little, and the key left at 23:09." },
+            { value: "Only if a forged ticket appears in the next 30 days", say: "By then the actor has a ticket that outlives every password you reset." },
           ],
         },
         {
           id: "krbtgt_how", label: "How?", format: "choice",
-          options: ["Twice, with full replication to KC-DC02 and at least the maximum ticket lifetime (10 hours) between the two resets", "Twice, one straight after the other", "Once"],
+          options: ["Twice, with full replication to KC-DC02 and at least the maximum ticket lifetime (10 hours) between the two resets", "Twice, one straight after the other, so that both old keys are gone before the window closes", "Once, on KC-DC01, and let replication carry the new key to KC-DC02"],
           accept: ["Twice, with full replication to KC-DC02 and at least the maximum ticket lifetime (10 hours) between the two resets"],
           traps: [
-            { value: "Twice, one straight after the other", say: "Both old keys are gone at once. Every ticket in the domain fails together, MES service sessions at both plants drop mid-shift, and KC-DC02 may not have the first new key yet." },
-            { value: "Once", say: "A DC still accepts the previous key, so tickets made with the stolen key keep working until the second reset." },
+            { value: "Twice, one straight after the other, so that both old keys are gone before the window closes", say: "Both old keys are gone at once. Every ticket in the domain fails together, MES service sessions at both plants drop mid-shift, and KC-DC02 may not have the first new key yet." },
+            { value: "Once, on KC-DC01, and let replication carry the new key to KC-DC02", say: "A DC still accepts the previous key, so tickets made with the stolen key keep working until the second reset." },
           ],
         },
         {
           id: "order", label: "The credential resets, in order", format: "choice",
           options: [
             "Actor-held accounts and every Domain Admin first, then service accounts with their owners (svc_sqlbak moved to a managed service account, Veeam's stored accounts), then KRBTGT twice, then every user account in waves",
-            "Every user first, then the admins",
-            "KRBTGT twice first, then everything else",
+            "Every user account first in waves, because most staff passwords are weak, then the Domain Admins and service accounts with their owners, then KRBTGT twice",
+            "KRBTGT twice first, because it is the key to every ticket, then the actor-held accounts and every Domain Admin, then service accounts, then every user in waves",
           ],
           accept: ["Actor-held accounts and every Domain Admin first, then service accounts with their owners (svc_sqlbak moved to a managed service account, Veeam's stored accounts), then KRBTGT twice, then every user account in waves"],
           traps: [
-            { value: "KRBTGT twice first, then everything else", say: "While any account the actor holds still has admin rights, they can take the new KRBTGT key the way they took the old one: log on to a DC as a domain admin and copy the database again. Close the admin accounts first." },
-            { value: "Every user first, then the admins", say: "1,140 users change passwords while the accounts with the most power stay as the actor knows them." },
+            { value: "KRBTGT twice first, because it is the key to every ticket, then the actor-held accounts and every Domain Admin, then service accounts, then every user in waves", say: "While any account the actor holds still has admin rights, they can take the new KRBTGT key the way they took the old one: log on to a DC as a domain admin and copy the database again. Close the admin accounts first." },
+            { value: "Every user account first in waves, because most staff passwords are weak, then the Domain Admins and service accounts with their owners, then KRBTGT twice", say: "1,140 users change passwords while the accounts with the most power stay as the actor knows them." },
           ],
         },
         {
           id: "rebuild", label: "KC-P2-SUP01 and KC-FS02", format: "choice",
-          options: ["Rebuild both from known-good images, and reattach FS02's data volume after a scan", "Clean both: remove AnyDesk, the tools and the files you found", "Restore both from last night's backup"],
+          options: ["Rebuild both from known-good images, and reattach FS02's data volume after a scan", "Clean both: remove AnyDesk, the tools, the files and the accounts the sweep found, then scan", "Restore both from last night's backup, which is the newest copy of their data"],
           accept: ["Rebuild both from known-good images, and reattach FS02's data volume after a scan"],
           traps: [
-            { value: "Clean both: remove AnyDesk, the tools and the files you found", say: "You can only remove what you found. The actor was a domain admin on both hosts for hours." },
-            { value: "Restore both from last night's backup", say: "RP-1111 was taken at 01:00 on Wednesday, after the actor had been on both hosts. It restores the actor's work." },
+            { value: "Clean both: remove AnyDesk, the tools, the files and the accounts the sweep found, then scan", say: "You can only remove what you found. The actor was a domain admin on both hosts for hours." },
+            { value: "Restore both from last night's backup, which is the newest copy of their data", say: "RP-1111 was taken at 01:00 on Wednesday, after the actor had been on both hosts. It restores the actor's work." },
           ],
         },
         {
@@ -892,13 +912,13 @@ export const NIGHT_SHIFT_M7: MissionTask = {
           id: "recovery_order", label: "Recovery order", format: "choice",
           options: [
             "Identity and the VPN fix (MFA on the field-service portal or retire it) first, then KC-BKP01 with new Veeam credentials and checked restore points, then KC-FS02, then KC-P2-SUP01 back to the line with the plant's sign-off, then a 30-day watch",
-            "KC-P2-SUP01 first, because the plant needs it",
-            "KC-FS02 first, then identity",
+            "KC-P2-SUP01 first with the plant's sign-off, because the line needs it, then KC-FS02, then KC-BKP01, then identity and the VPN fix, then a 30-day watch",
+            "KC-FS02 first from RP-1109, because staff need the shares, then identity and the VPN fix, then KC-BKP01 and KC-P2-SUP01, then a 30-day watch",
           ],
           accept: ["Identity and the VPN fix (MFA on the field-service portal or retire it) first, then KC-BKP01 with new Veeam credentials and checked restore points, then KC-FS02, then KC-P2-SUP01 back to the line with the plant's sign-off, then a 30-day watch"],
           traps: [
-            { value: "KC-P2-SUP01 first, because the plant needs it", say: "The plant wants it first. But a rebuilt host joined to a domain whose admin accounts and KRBTGT are not reset yet is a clean host handed back to the actor." },
-            { value: "KC-FS02 first, then identity", say: "The file server comes back into a domain the actor can still log on to." },
+            { value: "KC-P2-SUP01 first with the plant's sign-off, because the line needs it, then KC-FS02, then KC-BKP01, then identity and the VPN fix, then a 30-day watch", say: "The plant wants it first. But a rebuilt host joined to a domain whose admin accounts and KRBTGT are not reset yet is a clean host handed back to the actor." },
+            { value: "KC-FS02 first from RP-1109, because staff need the shares, then identity and the VPN fix, then KC-BKP01 and KC-P2-SUP01, then a 30-day watch", say: "The file server comes back into a domain the actor can still log on to." },
           ],
         },
       ],
@@ -927,7 +947,7 @@ export const NIGHT_SHIFT_M7: MissionTask = {
             { label: "On the entry point", anyOf: ["re:field[- ]service|vpn|portal"] },
           ],
           forbidden: [
-            { pattern: "re:krbtgt.{0,30}\\bonce\\b", say: "Once leaves the stolen key valid as the previous key." },
+            { pattern: "re:\\bkrbtgt\\b(?:(?!\\btwice\\b)[^.]){0,30}(?<!\\b(?:not|never)\\s)\\bonce\\b(?! (?:we|the|it|they|replication|both))", say: "Once leaves the stolen key valid as the previous key." },
             { pattern: "re:(clean|remove).{0,30}(and|then).{0,20}(reconnect|back)", say: "Cleaning a domain-admin-owned host is not proving it clean. Rebuild." },
           ],
         },
@@ -935,17 +955,17 @@ export const NIGHT_SHIFT_M7: MissionTask = {
           id: "recovery", label: "Recovery plan", maxWords: 160, placeholder: "Order, clean restore point, plant sign-off, validation, watch",
           checks: [
             { label: "Identity first", anyOf: ["re:identity|krbtgt|accounts? first"] },
-            { label: "Backup server before the file server", anyOf: ["re:(bkp01|backup).{0,80}(fs02|file server)"] },
+            { label: "Backup server before the file server", anyOf: ["re:(bkp01|backup)[\\s\\S]{0,400}(fs02|file server)"] },
             { label: "Clean restore point", anyOf: ["RP-1109"] },
-            { label: "Why it is clean", anyOf: ["re:(before|predat).{0,30}(01:58|9 nov|first access)"] },
+            { label: "Why it is clean", anyOf: ["re:(before|predat)[^.]{0,40}(01:58|02:03|9 nov|first (actor )?(access|logon)|actor'?s first)"] },
             { label: "Plant sign-off", anyOf: ["re:plant 2|operations manager|sign[- ]off"] },
             { label: "Validation", anyOf: ["re:validat|verify|check"] },
             { label: "What you validate", anyOf: ["re:sensor|no (new )?logon|anydesk|watch"] },
             { label: "Watch period", anyOf: ["re:\\d+[- ]day|watch|monitor"] },
           ],
           forbidden: [
-            { pattern: "re:RP-111[01]", say: "Taken after the actor was on the hosts." },
-            { pattern: "re:(restore|bring).{0,40}sup01.{0,40}first", say: "Identity first, or the actor walks back in." },
+            { pattern: `re:${NEG}RP-111[01]`, say: "Taken after the actor was on the hosts." },
+            { pattern: "re:(restore|bring)[^.]{0,40}sup01[^.]{0,10}\\bfirst\\b(?! (actor|logon|access))", say: "Identity first, or the actor walks back in." },
           ],
         },
       ],
@@ -988,12 +1008,12 @@ export const NIGHT_SHIFT_M8: MissionTask = {
         {
           id: "summary", label: "Executive summary", maxWords: 120, placeholder: "What happened, what left, caught before encryption, status, decisions",
           checks: [
-            { label: "What happened", anyOf: ["re:unauthori[sz]ed access|intrusion|breach|attack"] },
+            { label: "What happened", anyOf: ["re:unauthori[sz]ed access|intrusion|intruder|breach|attack|compromis|got in(to)?\\b|broke in|\\bentered\\b|gained access|outside (actor|criminal)"] },
             { label: "The amount that left", anyOf: ["re:3[45](\\.\\d)?\\s?(gb|gib)"] },
             { label: "The engineering data", anyOf: ["re:engineering|customer"] },
             { label: "The payroll data", anyOf: ["payroll"] },
             { label: "Caught before encryption", anyOf: ["re:(no|not|before).{0,20}encrypt"] },
-            { label: "Status", anyOf: ["re:contain|eradicat|recover"] },
+            { label: "Status", anyOf: ["re:contain|eradicat|recover|isolat|shut (them )?out|locked (them )?out|ways in (were|are) (cut|closed)|\\breset\\b"] },
             { label: "Decisions", anyOf: ["re:decision|approv|notif"] },
           ],
           forbidden: OVERCLAIMS,
@@ -1002,23 +1022,23 @@ export const NIGHT_SHIFT_M8: MissionTask = {
           id: "timeline", label: "Timeline and root cause", maxWords: 180, placeholder: "First access, vector, escalation, exfiltration, contributing factors",
           checks: [
             { label: "First access time", anyOf: ["01:58"] },
-            { label: "First access date", anyOf: ["re:9 nov|2026-11-09"] },
+            { label: "First access date", anyOf: ["re:\\b0?9 nov|nov(ember)? 0?9\\b|2026-11-09|\\bmon(day)?\\b"] },
             { label: "Password spray", anyOf: ["re:spray"] },
             { label: "No MFA on the portal", anyOf: ["re:(no|without) mfa|single[- ]factor"] },
-            { label: "Kerberoasting", anyOf: ["re:kerberoast"] },
+            { label: "Kerberoasting", anyOf: ["re:kerberoast|ticket[^.]{0,120}crack|crack[^.]{0,60}ticket"] },
             { label: "svc_sqlbak", anyOf: ["svc_sqlbak"] },
             { label: "Domain admin", anyOf: ["re:domain admin"] },
-            { label: "The exfiltration window", anyOf: ["re:00:4\\d|03:5\\d|11 nov"] },
+            { label: "The exfiltration window", anyOf: ["re:00:4\\d|03:5\\d|04:0\\d|11 nov"] },
             { label: "Contributing factor: the portal", anyOf: ["re:field[- ]service|portal"] },
             { label: "Contributing factor: the missed alert and no night cover", anyOf: ["re:7298|closed|missed|no (24|night)"] },
-            { label: "Contributing factor: a privileged service account", anyOf: ["re:service account.{0,40}(domain admin|privileg)"] },
+            { label: "Contributing factor: a privileged service account", anyOf: ["re:service account.{0,40}(domain admin|privileg)|(domain admin|privileged)[^.]{0,20}service account"] },
           ],
           forbidden: OVERCLAIMS,
         },
         {
           id: "impact", label: "Impact", maxWords: 160, placeholder: "Data classes, credentials, operations, known unknowns",
           checks: [
-            { label: "Customer or engineering data", anyOf: ["re:customer (program|drawing|part)|engineering"] },
+            { label: "Customer or engineering data", anyOf: ["re:customer|engineering"] },
             { label: "Payroll", anyOf: ["payroll"] },
             { label: "Personal data", anyOf: ["re:personal data|bank|national insurance|staff"] },
             { label: "Every credential exposed", anyOf: ["re:(all|every).{0,20}(password|credential|account)|ntds"] },
@@ -1033,9 +1053,9 @@ export const NIGHT_SHIFT_M8: MissionTask = {
             { label: "MFA", anyOf: ["re:\\bmfa\\b"] },
             { label: "On all remote access", anyOf: ["re:vpn|portal|remote"] },
             { label: "Service accounts", anyOf: ["re:managed service account|gmsa|aes|long password|remove.{0,30}domain admins"] },
-            { label: "Monitoring out of hours", anyOf: ["re:24/7|out of hours|night|mdr|managed detection"] },
-            { label: "Exfiltration detection", anyOf: ["re:per[- ]host|sum|total bytes|threshold|7305"] },
-            { label: "Closure discipline", anyOf: ["re:closure|clos(e|ing) (an )?incident|second (pair of eyes|review)|7298"] },
+            { label: "Monitoring out of hours", anyOf: ["re:24/7|out[- ]of[- ]hours|night|mdr|mssp|managed detection|on[- ]call"] },
+            { label: "Exfiltration detection", anyOf: ["re:per[- ]host|\\bsum\\b|total bytes|threshold|7305|egress|large (upload|transfer)|exfil"] },
+            { label: "Closure discipline", anyOf: ["re:closure|clos(e|ing) (an )?incident|before clos|second (pair of eyes|review)|7298"] },
             OWNER_OR_DATE("Recommendations"),
           ],
           forbidden: OVERCLAIMS,
@@ -1060,15 +1080,16 @@ export const NIGHT_SHIFT_M8: MissionTask = {
       slots: [{
         id: "briefing", label: "Briefing", maxWords: 200, placeholder: "Bottom line, business impact, three decisions, risk and unknowns, next update",
         checks: [
-          { label: "Bottom line first: the first sentence states it", anyOf: ["re:^[^.]{0,200}(intrusion|breach|attack|unauthori[sz]ed)"] },
+          // The first sentence ends at ". " or a line break; "Ltd." and "Co." do not end it.
+          { label: "Bottom line first: the first sentence states it", anyOf: ["re:^(?:(?:ltd|co|inc|plc|no)\\.\\s|(?![.!?](?:\\s|$))[^\\n]){0,250}?(intrusion|intruder|breach|attack|unauthori[sz]ed|broke in|got in|\\bentered\\b|gained access|compromis|outside (actor|criminal|group))"] },
           { label: "Customers", anyOf: ["re:customer"] },
           { label: "Staff", anyOf: ["re:payroll|staff|employees"] },
           { label: "The plant", anyOf: ["re:plant|production|line"] },
-          { label: "Decision 1: notify the regulator", anyOf: ["re:\\bico\\b|information commissioner|regulator"] },
-          { label: "Decision 1: by when", anyOf: ["re:72 hours|14 nov|by (saturday|friday)"] },
+          { label: "Decision 1: notify the regulator", anyOf: ["re:\\bico\\b|information commissioner|regulator|reportable|duty to report"] },
+          { label: "Decision 1: by when", anyOf: ["re:72[- ]hours?|14 nov|by (saturday|friday)"] },
           { label: "Decision 2: tell staff and customers", anyOf: ["re:(tell|inform|notify).{0,40}(staff|employees|customers)"] },
-          { label: "Decision 3: approve the remediation", anyOf: ["re:approv\\w*.{0,60}(mfa|budget|cost|downtime|24/7|monitoring)"] },
-          { label: "Risk and unknowns", anyOf: ["re:unknown|not yet known|still watching|watch"] },
+          { label: "Decision 3: approve the remediation", anyOf: ["re:(approv|fund)\\w*.{0,60}(mfa|second factor|budget|cost|downtime|24/7|monitoring|out[- ]of[- ]hours|cover)"] },
+          { label: "Risk and unknowns", anyOf: ["re:unknown|not yet known|still watching|watch|\\brisks?\\b"] },
           { label: "Next update", anyOf: ["re:next update|update (you|the board)|report back|tomorrow at|\\b\\d{1,2}:\\d{2}\\b.{0,30}(update|brief)"] },
         ],
         forbidden: BRIEFING_FORBIDDEN,
