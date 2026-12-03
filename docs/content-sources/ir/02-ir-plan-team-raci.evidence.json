@@ -28,7 +28,7 @@
       "title": "NIST SP 800-53 Rev. 5 control catalogue, OSCAL JSON (downloaded with curl, controls IR-1, IR-7, IR-8, IR-8(1) extracted locally)",
       "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
       "publisher": "NIST",
-      "used_for": "IR-8 statement items a.1 to a.10, b to e; IR-8(1) breach items"
+      "used_for": "IR-8 statement items a.1 to a.10, b to e; IR-8(1) breach items; IR-8 item c re-read in the revision run (problems encountered during plan implementation, execution, or testing)"
     },
     {
       "id": "S5",
@@ -91,14 +91,14 @@
       "title": "Microsoft Learn, Microsoft Entra built-in roles (permissions reference, downloaded with curl and searched locally)",
       "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference",
       "publisher": "Microsoft",
-      "used_for": "Security Operator description: manage alerts, identity containment actions during security incidents; privileged role"
+      "used_for": "Security Operator description: manage alerts, identity containment actions during security incidents; privileged role; re-read in the revision run (curl): Security Operator detail table (ID Protection exceptions) and actions list (users/disable, users/enable, users/invalidateAllRefreshTokens)"
     },
     {
       "id": "S14",
       "title": "Microsoft Learn, Microsoft Entra audit log categories and activities (downloaded with curl and searched locally)",
       "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
       "publisher": "Microsoft",
-      "used_for": "'Add member to role' under Core Directory, category RoleManagement; PIM activity names such as 'Add member to role completed (PIM activation)'"
+      "used_for": "'Add member to role' under Core Directory, category RoleManagement; PIM activity names such as 'Add member to role completed (PIM activation)'; Core Directory service description re-read in the revision run"
     },
     {
       "id": "S15",
@@ -169,6 +169,48 @@
       "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
       "publisher": "ServiceNow",
       "used_for": "Field meanings: assignment group (the group that works the incident), assigned to (the individual), configuration item, work notes (steps taken), impact, urgency, priority"
+    },
+    {
+      "id": "S25",
+      "title": "Microsoft Learn, What is Microsoft Defender Experts MDR?",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/dex-xdr-overview",
+      "publisher": "Microsoft",
+      "used_for": "Example of an MDR service: manages the incident queue, triages, investigates, takes action or guides; augments a SOC; not an incident response engagement for an active compromise (URL redirects to defender-experts-mdr-overview)"
+    },
+    {
+      "id": "S26",
+      "title": "Marsh, A CISO's guide to cyber risk: Responding to a cyber incident (19 April 2024)",
+      "url": "https://www.marsh.com/en-gb/services/cyber-risk/insights/cisos-guide-to-cyber-risk-responding-to-cyber-incident.html",
+      "publisher": "Marsh (insurance broker)",
+      "used_for": "Insurer panel of advisers vetted and approved by insurers; prior approval almost always required for non-panel vendors"
+    },
+    {
+      "id": "S27",
+      "title": "NCSC, Cyber insurance: what you need to know, What to do during an incident",
+      "url": "https://www.ncsc.gov.uk/collection/cyber-insurance-what-you-need-to-know/what-to-do-during-an-incident",
+      "publisher": "UK NCSC",
+      "used_for": "Contact the insurer as soon as possible after discovery; the policy names the route; keep a paper copy of the policy"
+    },
+    {
+      "id": "S28",
+      "title": "Microsoft Security Blog, Advice for incident responders on recovery from systemic identity compromises (21 December 2020)",
+      "url": "https://www.microsoft.com/security/blog/2020/12/21/advice-for-incident-responders-on-recovery-from-systemic-identity-compromises/",
+      "publisher": "Microsoft",
+      "used_for": "Isolated response tenant: accounts only for key personnel and IR partners, no trusts with outside applications or vendors"
+    },
+    {
+      "id": "S29",
+      "title": "CISA, Mobile Communications Best Practice Guidance (v2.0, November 2025)",
+      "url": "https://www.cisa.gov/sites/default/files/2025-12/guidance-mobile-communications-best-practices_508c.pdf",
+      "publisher": "CISA",
+      "used_for": "End-to-end encrypted messaging such as Signal; verify group invitations through separate channels; message expiry versus records retention (fetched with curl and pdftotext)"
+    },
+    {
+      "id": "S30",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (2024 re-hosted PDF)",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Out-of-band email protocol, war room, phone bridge or chat room (re-read in the revision run, curl and pdftotext)"
     }
   ],
   "claims": [
@@ -293,7 +335,7 @@
       "locator": "DURING A CYBERSECURITY INCIDENT"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s4 (role named; detail in the command lesson)",
       "claim": "Microsoft roles: Technical Incident Leader, Communications Liaison, Incident Recorder, Forward Planner (24, 48, 72, 96 hours or more), Public Relations",
       "source": "S9",
       "locator": "Incident roles and responsibilities playbook row"
@@ -347,10 +389,10 @@
       "locator": "Terminology; Who can do what?"
     },
     {
-      "where": "lesson:s6",
-      "claim": "Security Operator can manage alerts and perform identity containment actions during security incidents",
+      "where": "lesson:s6 lesson:s8 room:irraci-r3",
+      "claim": "Security Operator: manage alerts, perform identity containment actions; in Microsoft Entra ID Protection, all ID Protection operations except configuring or changing risk-based policies, resetting passwords, and configuring alert e-mails; actions include microsoft.directory/users/disable, users/enable and users/invalidateAllRefreshTokens (force sign-out)",
       "source": "S13",
-      "locator": "Security Operator entry"
+      "locator": "Security Operator: role description, Microsoft Entra ID Protection row, Actions table"
     },
     {
       "where": "lesson:s6",
@@ -365,7 +407,7 @@
       "locator": "HTTP request; Permissions; Optional query parameters"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s7 (selection: contacts with backup and verification, on-call and escalation, war room, multiple separate mechanisms)",
       "claim": "Rev. 2 communications facilities list (contacts with backup, verification instructions, on-call, anonymous reporting, issue tracking, smartphones, encryption, war room, secure storage, multiple separate mechanisms)",
       "source": "S2",
       "locator": "3.1.1 Incident Handler Communications and Facilities"
@@ -395,7 +437,7 @@
       "locator": "RS.CO-02 R2"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s7 (named only; detail in the readiness lesson)",
       "claim": "Emergency access accounts: two or more, cloud-only onmicrosoft.com, passkey or CBA different from normal admins, excluded from blocking CA, monitored, validated at least every 90 days and after IT staff change",
       "source": "S18",
       "locator": "Security guardrails summary; Validate accounts regularly"
@@ -507,6 +549,54 @@
       "claim": "impact 2, urgency 1 and priority 2 are consistent with the sample priority lookup",
       "source": "S23",
       "locator": "row '2 - Medium | 1 - High | 2 - High'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "IR-8 c: update the plan to address system and organizational changes or problems encountered during plan implementation, execution, or testing; b distribute copies; d communicate changes",
+      "source": "S4",
+      "locator": "IR-8 statement items b, c, d"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Defender Experts MDR is a managed detection and response service: analysts manage the incident queue around the clock, triage and investigate, and either take action or guide the team; it augments the SOC rather than replacing it; neither plan is an incident response engagement for an active compromise",
+      "source": "S25",
+      "locator": "Opening paragraph; Service boundaries"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Cyber insurance policies come with a panel of advisers vetted and approved by insurers; prior approval is almost always required for vendors not on the panel",
+      "source": "S26",
+      "locator": "Panel of advisers paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Contact the insurer as soon as possible once an incident is discovered; the policy says how to contact the claims and incident response team; keep a paper copy of the policy with the contact details",
+      "source": "S27",
+      "locator": "What to do during an incident"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Core Directory service logs cover changes to service principals and applications, company settings and many other directory related details",
+      "source": "S14",
+      "locator": "Core Directory section intro"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Isolated response tenant: create a new Office 365 tenant completely isolated from production, accounts only for key personnel and IR vendors or partners, no trusts with outside applications or vendors",
+      "source": "S28",
+      "locator": "Secure communications for responders"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Use end-to-end encrypted messaging such as Signal; verify group invitations by contacting the group creator or administrator through separate communication channels; check records retention before enabling message expiration on employer devices",
+      "source": "S29",
+      "locator": "General Recommendation 1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA playbook preparation: out-of-band email communication protocol, war room, comm channel (phone bridge or chat room); notify users of compromised systems via phone rather than email",
+      "source": "S30",
+      "locator": "Preparation checklist 6a and 7"
     }
   ],
   "log_fields": [
@@ -845,6 +935,16 @@
       "item": "Fictional phone numbers in the lesson contact sheet (+1 555 0100 01xx)",
       "why": "Not a sourced fact; chosen from the 555-01xx block commonly used for fiction. No claim about the block is made in the text.",
       "handled": "data only"
+    },
+    {
+      "item": "Which Entra roles a Security Operator can disable, sign out or reset (sensitive-action limits by target role)",
+      "why": "The permissions reference lists users/password/update for the role while its ID Protection row excludes resetting passwords; the per-target limits were not read",
+      "handled": "left out: the lesson names only the documented capabilities and tells the reader to test each action on a test account; password resets stay with IT operations in the room"
+    },
+    {
+      "item": "Review note: Security Operator lacks disable/revoke permissions",
+      "why": "The depth review suggested disabling users and revoking sessions need User or Authentication Administrator; the current permissions reference lists users/disable, users/enable and users/invalidateAllRefreshTokens for Security Operator",
+      "handled": "followed the current reference, not the review note"
     }
   ]
 }

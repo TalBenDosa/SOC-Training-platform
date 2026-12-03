@@ -7,14 +7,14 @@
       "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
       "publisher": "NIST",
-      "used_for": "Definitions of event, adverse event and incident; policy contents; DE.AE and RS.MA recommendations (declaration method, risk evaluation factors, incident types, prioritisation, incident lead, tracking contents, escalation vs elevation). Downloaded with curl and searched locally with pdftotext."
+      "used_for": "Definitions of event, adverse event and incident; policy contents; DE.AE and RS.MA recommendations (declaration method, risk evaluation factors, incident types, prioritisation, incident lead, tracking contents, escalation vs elevation). Downloaded with curl and searched locally with pdftotext.; re-read in the revision run (curl and pdftotext)"
     },
     {
       "id": "S2",
       "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
       "publisher": "NIST",
-      "used_for": "Attack vectors, judgement in declaring, issue tracking contents, Tables 3-2/3-3/3-4, prioritisation text, escalation timing, notification parties, Appendix B data elements. Downloaded with curl and searched locally."
+      "used_for": "Attack vectors, judgement in declaring, issue tracking contents, Tables 3-2/3-3/3-4, prioritisation text, escalation timing, notification parties, Appendix B data elements. Downloaded with curl and searched locally.; re-read in the revision run (curl and pdftotext)"
     },
     {
       "id": "S3",
@@ -35,14 +35,14 @@
       "title": "CISA National Cyber Incident Scoring System (NCISS)",
       "url": "https://www.cisa.gov/topics/cyber-threats-and-response/incident-response/cisa-national-cyber-incident-scoring-system-nciss",
       "publisher": "CISA",
-      "used_for": "Score range and method, eight categories, Observed Activity and Location levels, priority levels, campaign rule, not absolute risk, planned methodology update."
+      "used_for": "Score range and method, eight categories, Observed Activity and Location levels, priority levels, campaign rule, not absolute risk, planned methodology update.; re-read in the revision run: Location of Observed Activity Levels 0 to 7 and Unknown with descriptions; NCISS aligns with CISS; new methodology forthcoming"
     },
     {
       "id": "S6",
       "title": "CISA Federal Incident Notification Guidelines",
       "url": "https://www.cisa.gov/federal-incident-notification-guidelines",
       "publisher": "CISA",
-      "used_for": "Functional and information impact values (SUSPECTED BUT NOT IDENTIFIED, CORE CREDENTIAL COMPROMISE), recoverability, attack vectors taxonomy, one-hour reporting."
+      "used_for": "Functional and information impact values (SUSPECTED BUT NOT IDENTIFIED, CORE CREDENTIAL COMPROMISE), recoverability, attack vectors taxonomy, one-hour reporting.; re-read in the revision run: complete functional impact, information impact and recoverability value lists, one-hour reporting, civilian Executive Branch scope, 2017 guidelines being updated to FIRR"
     },
     {
       "id": "S7",
@@ -91,7 +91,7 @@
       "title": "ServiceNow: Define priority lookup rules",
       "url": "https://www.servicenow.com/docs/r/zurich/it-service-management/incident-management/def-prio-lookup-rules.html",
       "publisher": "ServiceNow",
-      "used_for": "Priority read-only, set from Impact and Urgency by lookup rules; sample 3x3 rules 1 Critical to 5 Planning; work notes mandatory when impact or urgency change on a saved incident."
+      "used_for": "Priority read-only, set from Impact and Urgency by lookup rules; sample 3x3 rules 1 Critical to 5 Planning; work notes mandatory when impact or urgency change on a saved incident.; re-read in the revision run: UI policy \"Priority is managed by Data Lookup - set as read-only\"; sample rules labelled 1 - High, 2 - Medium, 3 - Low and 1 - Critical to 5 - Planning"
     },
     {
       "id": "S14",
@@ -134,23 +134,65 @@
       "url": "https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/blob/master/working_copy/humanv1.md",
       "publisher": "Reference Security Incident Taxonomy Working Group (ENISA-hosted repository)",
       "used_for": "Classes and incident types used in the category section and the room."
+    },
+    {
+      "id": "S20",
+      "title": "Reference Security Incident Taxonomy, human readable version 1003 (raw file)",
+      "url": "https://raw.githubusercontent.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/master/working_copy/humanv1.md",
+      "publisher": "Reference Security Incident Taxonomy Working Group (ENISA-hosted repository)",
+      "used_for": "Full class and type list; class mandatory, type optional but desired (fetched with curl)"
+    },
+    {
+      "id": "S21",
+      "title": "GDPR Article 33, Notification of a personal data breach to the supervisory authority (gdpr-info.eu)",
+      "url": "https://gdpr-info.eu/art-33-gdpr/",
+      "publisher": "Intersoft Consulting (text of Regulation (EU) 2016/679)",
+      "used_for": "72 hours after becoming aware"
+    },
+    {
+      "id": "S22",
+      "title": "NIS 2 Directive, Article 23 Reporting obligations (unofficial consolidated text)",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_23.html",
+      "publisher": "nis-2-directive.com (text of Directive (EU) 2022/2555; EUR-Lex returned an empty page)",
+      "used_for": "Early warning within 24 hours, notification within 72 hours of becoming aware of a significant incident (fetched with curl)"
+    },
+    {
+      "id": "S23",
+      "title": "NCSC, Cyber insurance: what you need to know, What to do during an incident",
+      "url": "https://www.ncsc.gov.uk/collection/cyber-insurance-what-you-need-to-know/what-to-do-during-an-incident",
+      "publisher": "UK NCSC",
+      "used_for": "Policy tells you how to contact the insurer; contact as soon as possible once an incident is discovered"
+    },
+    {
+      "id": "S24",
+      "title": "Microsoft Learn, Detect and respond to ransomware attacks",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/ransomware-detect-respond",
+      "publisher": "Microsoft",
+      "used_for": "Incident declaration: check open tickets for a related incident and update it; declare a new incident if none fits (fetched with curl)"
+    },
+    {
+      "id": "S25",
+      "title": "Microsoft Learn, arg_max() (aggregation function)",
+      "url": "https://learn.microsoft.com/en-us/kusto/query/arg-max-aggregation-function",
+      "publisher": "Microsoft",
+      "used_for": "arg_max finds the row that maximizes an expression, used with summarize (fetched with curl)"
     }
   ],
   "claims": [
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "Rev. 3 defines an event as any observable occurrence that involves computing assets, with login attempts, software updates and transaction responses as examples.",
       "source": "S1",
       "locator": "1. Introduction: 'an event is any observable occurrence that involves computing assets'"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "Adverse events are events associated with a negative consequence regardless of cause, including natural disasters and power failures; the guide addresses only adverse cybersecurity events.",
       "source": "S1",
       "locator": "1. Introduction"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "Rev. 3 uses the FISMA 2014 definition of a cybersecurity incident.",
       "source": "S1",
       "locator": "1. Introduction, quoted [FISMA2014] definition"
@@ -174,19 +216,19 @@
       "locator": "RS.MA-01"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "A Sentinel incident record contains alerts, entities, insights, comments and logs of actions taken.",
       "source": "S11",
       "locator": "Opening paragraph: 'Incidents are Microsoft Sentinel records that contain a complete and constantly updated chronology'"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "Sentinel incidents are created by analytics rules.",
       "source": "S11",
       "locator": "Similar incidents table: 'Similar rule ... both created by the same analytics rule'"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (moved to the lifecycle lesson; no longer stated here)",
       "claim": "Rev. 2 says a server crash or modification of critical files can have causes other than an incident, and determining whether an event is an incident is sometimes a matter of judgment.",
       "source": "S2",
       "locator": "3.2.4 Incident Analysis"
@@ -234,7 +276,7 @@
       "locator": "RS.MA-03 R1"
     },
     {
-      "where": "lesson:s3 room:irdecl-m1",
+      "where": "room:irdecl-m1 (selection superseded in the lesson by the full list)",
       "claim": "RSIT classes and types: Intrusions (Privileged/Unprivileged Account Compromise, Application Compromise, System Compromise), Information Content Security (Unauthorised Access/Modification, Data Loss, Leak of Confidential Information), Fraud (Phishing, Masquerade), Availability (Denial of Service, Misconfiguration, Outage), Other (Uncategorised, Undetermined), Intrusion Attempts (Login Attempts).",
       "source": "S19",
       "locator": "Taxonomy table"
@@ -288,7 +330,7 @@
       "locator": "3.2.6 Incident Prioritization"
     },
     {
-      "where": "lesson:s4",
+      "where": "not used in this lesson after revision (taught in the lifecycle lesson)",
       "claim": "Rev. 3 risk evaluation factors: asset criticality, functional impact, data impact, stage of observed activity, threat actor characterization, recoverability.",
       "source": "S1",
       "locator": "RS.MA N2"
@@ -319,7 +361,7 @@
     },
     {
       "where": "lesson:s5",
-      "claim": "CISA plans to transition to an updated NCISS methodology aligned with the Cyber Incident Severity Schema.",
+      "claim": "NCISS aligns with the Cyber Incident Severity Schema (CISS) so its levels map directly to CISS levels; CISA plans to transition to an updated NCISS methodology and says more information is forthcoming",
       "source": "S5",
       "locator": "Note on CISS and updated methodology"
     },
@@ -384,7 +426,7 @@
       "locator": "Reporting timeframe"
     },
     {
-      "where": "lesson:s6",
+      "where": "removed from the lesson in revision",
       "claim": "Rev. 2 escalation process: duplicate the initial contact, wait perhaps 15 minutes, escalate to a higher level such as the IR team manager, and repeat.",
       "source": "S2",
       "locator": "End of 3.2.6"
@@ -414,7 +456,7 @@
       "locator": "RS.MA R3 and C1"
     },
     {
-      "where": "lesson:s7 room:irdecl-r1 room:irdecl-r3",
+      "where": "lesson:s7 (status values only) room:irdecl-r1 (Benign Positive only) room:irdecl-r3",
       "claim": "Sentinel status values New, Active, Closed; closing requires a classification: True Positive suspicious activity, Benign Positive suspicious but expected, False Positive incorrect alert logic, False Positive incorrect data, Undetermined.",
       "source": "S9",
       "locator": "Navigate and triage incidents; Close an incident"
@@ -426,13 +468,13 @@
       "locator": "Use the security incidents table"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s1 lesson:s7",
       "claim": "ServiceNow states New, In Progress, On Hold, Resolved, Closed, Canceled; Canceled when triage finds a duplicate, unnecessary or not an incident.",
       "source": "S14",
       "locator": "Incident states"
     },
     {
-      "where": "lesson:s7 room:irdecl-r3 room:irdecl-q3",
+      "where": "lesson:s7 lesson:s8 room:irdecl-r3 (one-line reminder; owner is the lifecycle lesson)",
       "claim": "Escalation generally refers to increasing resources or time frames, while elevation usually indicates involving a higher level of management.",
       "source": "S1",
       "locator": "RS.MA-04 N1"
@@ -472,6 +514,84 @@
       "claim": "ServiceNow records the channel of a report in contact_type, e.g. phone.",
       "source": "S15",
       "locator": "GET example: \"contact_type\": \"phone\""
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rev. 3 policy elements include definitions of events, cybersecurity incidents, investigations, and related terms; and roles, responsibilities, and authorities",
+      "source": "S1",
+      "locator": "Section 3.1 policy key elements list"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A single employee, with one or more designated alternates, should be in charge of incident response",
+      "source": "S2",
+      "locator": "Section 2.4.3 Incident Response Personnel"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Verify whether a confirmed incident is new or related to an existing incident; if related, update the current ticket; if new, declare an incident in the ticketing system and escalate",
+      "source": "S24",
+      "locator": "Responding to ransomware attacks, Incident declaration"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "GDPR Art. 33(1): notify the supervisory authority without undue delay and, where feasible, not later than 72 hours after having become aware of a personal data breach",
+      "source": "S21",
+      "locator": "Article 33(1)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "NIS2 Art. 23(4)(a) and (b): early warning within 24 hours and incident notification within 72 hours of becoming aware of the significant incident",
+      "source": "S22",
+      "locator": "Article 23(4)(a), (b)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The policy tells you how to contact the insurer claims and incident response team; contact them as soon as possible once an incident is discovered",
+      "source": "S23",
+      "locator": "What to do during an incident"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Reference Security Incident Taxonomy full list: Abusive Content (Spam, Harmful Speech, (Child) Sexual Exploitation/Sexual/Violent Content); Malicious Code (Infected System, C2 Server, Malware Distribution, Malware Configuration); Information Gathering (Scanning, Sniffing, Social Engineering); Intrusion Attempts (Exploitation of Known Vulnerabilities, Login Attempts, New Attack Signature); Intrusions (Privileged Account Compromise, Unprivileged Account Compromise, Application Compromise, System Compromise, Burglary); Availability (Denial of Service, Distributed Denial of Service, Misconfiguration, Sabotage, Outage); Information Content Security (Unauthorised Access to Information, Unauthorised Modification of Information, Data Loss, Leak of Confidential Information); Fraud (Unauthorised Use of Resources, Copyright, Masquerade, Phishing); Vulnerable (Weak Cryptography, DDoS Amplifier, Potentially Unwanted Accessible Services, Information disclosure, Vulnerable System); Other (Uncategorised, Undetermined); Test (Test). First column mandatory, second optional but desired; Vulnerable examples include publicly accessible RDP; Test is meant for testing",
+      "source": "S20",
+      "locator": "Taxonomy table, version 1003"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA functional impact values: NO IMPACT; NO IMPACT TO SERVICES; MINIMAL IMPACT TO NON-CRITICAL SERVICES; MINIMAL IMPACT TO CRITICAL SERVICES (e.g. email or active directory); SIGNIFICANT IMPACT TO NON-CRITICAL SERVICES; DENIAL OF NON-CRITICAL SERVICES; SIGNIFICANT IMPACT TO CRITICAL SERVICES (e.g. local administrative account compromise); DENIAL OF CRITICAL SERVICES/LOSS OF CONTROL",
+      "source": "S6",
+      "locator": "Functional Impact Classifications table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA information impact values: NO IMPACT; SUSPECTED BUT NOT IDENTIFIED; PRIVACY DATA BREACH (PII or PHI); PROPRIETARY INFORMATION BREACH (e.g. PCII, intellectual property, trade secrets); DESTRUCTION OF NON-CRITICAL SYSTEMS (e.g. MBR overwrite); CRITICAL SYSTEMS DATA BREACH; CORE CREDENTIAL COMPROMISE; DESTRUCTION OF CRITICAL SYSTEM",
+      "source": "S6",
+      "locator": "Information Impact Classifications table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA recoverability values REGULAR, SUPPLEMENTED, EXTENDED, NOT RECOVERABLE with definitions; the 2017 guidelines apply to federal civilian Executive Branch agencies and are being updated to the Federal Incident Reporting Requirements",
+      "source": "S6",
+      "locator": "Recoverability Classifications table; page note on FIRR; scope paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NCISS Location of Observed Activity: Level 0 Unsuccessful, 1 Business DMZ, 2 Business Network, 3 Business Network Management (administrative workstations, active directory servers, other trust stores), 4 Critical System DMZ (e.g. jump boxes into critical systems), 5 Critical System Management (e.g. HMIs), 6 Critical Systems (e.g. PLCs), 7 Safety Systems (e.g. fire suppression), Unknown",
+      "source": "S5",
+      "locator": "Location of Observed Activity table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "The read-only priority comes from the UI policy \"Priority is managed by Data Lookup - set as read-only\", which can be disabled to use other business logic; sample rules use 1 - High, 2 - Medium, 3 - Low for impact and urgency",
+      "source": "S13",
+      "locator": "Notes and sample data lookup rules"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "arg_max finds a row in the table that maximizes the specified expression and is used in conjunction with summarize",
+      "source": "S25",
+      "locator": "Opening description"
     }
   ],
   "log_fields": [
@@ -702,7 +822,7 @@
     {
       "q": "lesson:q1",
       "taught_in": "lesson:s1",
-      "support": "A Sentinel incident with severity High can still be closed as a false positive, so the Sentinel record is the place where the signal is handled, and the organisation's declaration is a separate decision that the analyst writes into it."
+      "support": "Withdraw the declaration in the record; do not erase it."
     },
     {
       "q": "lesson:q2",
@@ -732,12 +852,12 @@
     {
       "q": "lesson:q7",
       "taught_in": "lesson:s7",
-      "support": "The table is a history, not a snapshot. To see the current state, take the latest row per IncidentNumber with arg_max."
+      "support": "The table is a history, not a snapshot."
     },
     {
       "q": "lesson:q8",
       "taught_in": "lesson:s8",
-      "support": "Ruth elevates to the head of information security, because the policy requires management for SEV-2 and above."
+      "support": "Information impact now includes a suspected proprietary breach, and the scope is two servers."
     },
     {
       "q": "room:irdecl-q1",
@@ -802,7 +922,7 @@
     {
       "q": "room:irdecl-q3",
       "taught_in": "room:irdecl-r3",
-      "support": "Paging the identity team is escalation. Informing the CISO (chief information security officer) is elevation."
+      "support": "If the priority changes and the start condition no longer matches, the SLA is canceled by default, and a reset condition can attach a new one."
     },
     {
       "q": "room:irdecl-f1",
@@ -814,11 +934,6 @@
   "new_vendor": null,
   "registry_additions": [],
   "unverified": [
-    {
-      "item": "Meaning of ServiceNow numeric impact, urgency and priority codes (1 = High for impact and urgency, 1 = Critical for priority)",
-      "why": "No ServiceNow page read in this run lists the numeric codes; they are inferred from the Table API example (impact 1, urgency 3, priority 3), which matches the documented lookup only if 1 = High and 3 = Low",
-      "handled": "used with the labels in parentheses, e.g. 1 (High); the lookup table in the room uses the same pairing; flag for review by someone with a ServiceNow instance"
-    },
     {
       "item": "Time zone of ServiceNow date-time values returned by the Table API (opened_at)",
       "why": "The Table API page shows the format but not the time zone",
@@ -863,6 +978,16 @@
       "item": "ServiceNow category and subcategory values (security, privileged account compromise)",
       "why": "Choice lists are defined per instance",
       "handled": "presented as the fictional organisation's own values; the lesson says values are defined by each organisation"
+    },
+    {
+      "item": "CISS level names and date",
+      "why": "The NCISS page says NCISS aligns with CISS and that a new methodology is forthcoming, but the CISS levels were not read",
+      "handled": "only the alignment and the forthcoming methodology are stated"
+    },
+    {
+      "item": "Expansion of CMDB (configuration management database)",
+      "why": "Standard ServiceNow term, but no ServiceNow page read in this run expands it",
+      "handled": "kept as a plain acronym expansion in lesson:s7; no claim depends on it"
     }
   ]
 }

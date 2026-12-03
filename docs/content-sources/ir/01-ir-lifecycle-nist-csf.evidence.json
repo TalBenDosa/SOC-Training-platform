@@ -21,14 +21,14 @@
       "title": "The NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29 (PDF; downloaded with curl and searched locally)",
       "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
       "publisher": "NIST",
-      "used_for": "Function definitions, Category identifiers, Subcategory wording, numbering gaps note, publication date February 26, 2024"
+      "used_for": "Function definitions, Category identifiers, Subcategory wording, numbering gaps note, publication date February 26, 2024; re-fetched in the revision run (curl and pdftotext) for Table 3-5 numbering and the CSF Core hierarchy and DE.CM list"
     },
     {
       "id": "S4",
       "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (PDF; downloaded with curl and searched locally)",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
       "publisher": "NIST",
-      "used_for": "Four phases, cycle-back sentence, attack vectors, precursor and indicator, impact categories (Tables 3-2 to 3-4), Incident Handling Checklist Table 3-5, team models"
+      "used_for": "Four phases, cycle-back sentence, attack vectors, precursor and indicator, impact categories (Tables 3-2 to 3-4), Incident Handling Checklist Table 3-5, team models; re-fetched in the revision run (curl and pdftotext) for Table 3-5 numbering and the CSF Core hierarchy and DE.CM list"
     },
     {
       "id": "S5",
@@ -232,6 +232,27 @@
       "url": "https://learn.microsoft.com/en-us/kusto/query/arg-max-aggregation-function",
       "publisher": "Microsoft Learn",
       "used_for": "arg_max(Expr, *) by key returns the whole row with the maximum value"
+    },
+    {
+      "id": "S34",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (November 2021), 2024 re-hosted PDF",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Scope: written for FCEB agencies; future iterations may help organisations outside the FCEB (fetched and searched locally with curl and pdftotext)"
+    },
+    {
+      "id": "S35",
+      "title": "Microsoft Learn, Scheduled analytics rules in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview",
+      "publisher": "Microsoft",
+      "used_for": "Definition of a scheduled analytics rule (interval, lookback, threshold)"
+    },
+    {
+      "id": "S36",
+      "title": "SANS Institute, Incident Handler's Handbook (Patrick Kral, 2012)",
+      "url": "https://www.sans.org/white-papers/33901",
+      "publisher": "SANS Institute",
+      "used_for": "SANS as the publisher of a six-phase incident handling model (named in the intro only)"
     }
   ],
   "claims": [
@@ -284,7 +305,7 @@
       "locator": "Table 3, RS.MA-03 R1"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s1 (named only; list taught in the declaration lesson)",
       "claim": "Revision 2 attack vectors: External/Removable Media, Attrition, Web, Email, Impersonation, Improper Usage, Loss or Theft of Equipment, Other; not a definitive classification",
       "source": "S4",
       "locator": "Section 3.2.1 Attack Vectors"
@@ -308,7 +329,7 @@
       "locator": "Table 3, DE.AE-06"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s2 (AlertName, IsIncident) and lesson:s2 code",
       "claim": "Scheduled rule alerts: AlertName from the rule name, AlertType from the rule ID; StartTime and EndTime are the TimeGenerated of the first and last event captured; Status New/InProgress/Resolved/Dismissed/Unknown; IsIncident deprecated, always false",
       "source": "S13",
       "locator": "Schema definitions table"
@@ -362,10 +383,10 @@
       "locator": "Section 3 Handling an Incident, Figure 3-1"
     },
     {
-      "where": "lesson:s3",
-      "claim": "Incident Handling Checklist steps 1 to 9; lessons learned meeting mandatory for major incidents, optional otherwise; checklist does not dictate the exact sequence",
+      "where": "lesson:s3 lesson:s4 room:irlc-r3 room:irlc-o1",
+      "claim": "Table 3-5 numbering: 1 Determine whether an incident has occurred (1.1 analyze precursors and indicators, 1.2 look for correlating information, 1.3 perform research, 1.4 begin documenting and gathering evidence), 2 Prioritize, 3 Report, 4 Acquire/preserve evidence, 5 Contain, 6 Eradicate (6.1 mitigate vulnerabilities, 6.2 remove malware, 6.3 repeat 1.1 and 1.2 for newly found hosts then contain (5) and eradicate (6)), 7 Recover (7.1 to 7.3), 8 Create a follow-up report, 9 Hold a lessons learned meeting (mandatory for major incidents, optional otherwise); section headers group 1-3 Detection and Analysis, 4-7 Containment, Eradication and Recovery, 8-9 Post-Incident Activity; steps 1.2 and 1.3 may be unnecessary if 1.1 shows what happened; the checklist does not dictate the exact sequence",
       "source": "S4",
-      "locator": "Section 3.5, Table 3-5"
+      "locator": "Section 3.5 and Table 3-5, Incident Handling Checklist"
     },
     {
       "where": "lesson:s3",
@@ -588,6 +609,48 @@
       "claim": "NIST Stateful and the Revision 2 handling checklist as the runbook order",
       "source": "S4",
       "locator": "Table 3-5"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CSF Core hierarchy: each Function is divided into Categories; Subcategories further divide each Category into more specific outcomes; Function and Category have alphabetic identifiers",
+      "source": "S3",
+      "locator": "Section 2 Introduction to the CSF Core; Appendix A Table 1 \"unique alphabetic identifiers\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Detect has two Categories: Continuous Monitoring (DE.CM) \"Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events\" and Adverse Event Analysis (DE.AE); DE.CM-01 networks and network services, DE.CM-02 physical environment, DE.CM-03 personnel activity and technology usage, DE.CM-06 external service provider activities and services, DE.CM-09 computing hardware and software, runtime environments, and their data",
+      "source": "S3",
+      "locator": "Appendix A, DETECT (DE)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Scheduled rules are Kusto queries configured to run at regular intervals over a lookback period; if the number of results passes the configured threshold, the rule produces an alert",
+      "source": "S35",
+      "locator": "Opening paragraph"
+    },
+    {
+      "where": "lesson:s1 code",
+      "claim": "Logon types 3 Network and 10 RemoteInteractive; Source Network Address 127.0.0.1 or ::1 means localhost",
+      "source": "S21",
+      "locator": "Table 11 Windows Logon Types; Network Information"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Assigning the Owner and updating the Status (for example New to Active) are separate actions on a Sentinel incident",
+      "source": "S17",
+      "locator": "Navigate and triage incidents, step 3: Assign ownership; Update the incident's status"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The CISA playbooks were directed by EO 14028 for FCEB information systems; future iterations may be useful for organizations outside of the FCEB",
+      "source": "S34",
+      "locator": "Introduction and Overview"
+    },
+    {
+      "where": "lesson:intro",
+      "claim": "The SANS Institute publishes the Incident Handler's Handbook covering six phases of the incident handling process",
+      "source": "S36",
+      "locator": "Paper abstract"
     }
   ],
   "log_fields": [
@@ -960,7 +1023,7 @@
     {
       "q": "lesson:q3",
       "taught_in": "lesson:s3",
-      "support": "During containment, eradication and recovery, activity often cycles back to detection and analysis, for example to see whether more hosts are infected while a malware incident is being eradicated."
+      "support": "6.3 If more affected hosts are discovered, repeat steps 1.1 and 1.2 for them, then contain (5) and eradicate (6)"
     },
     {
       "q": "lesson:q4",
@@ -1030,7 +1093,7 @@
     {
       "q": "room:irlc-o1",
       "taught_in": "room:irlc-r3",
-      "support": "The Incident Handling Checklist of Revision 2 (its Table 3-5) remains the clearest order of work, and Brackenford's runbook follows it:"
+      "support": "Evidence still comes before containment in the list, because many containment actions change the state of the system you need to examine."
     },
     {
       "q": "room:irlc-ac2",

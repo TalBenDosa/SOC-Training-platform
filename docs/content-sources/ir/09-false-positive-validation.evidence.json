@@ -204,6 +204,34 @@
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy",
       "publisher": "Microsoft",
       "used_for": "Options /mir, /copyall, /mt, /r, /w, /log and their descriptions; syntax."
+    },
+    {
+      "id": "S30",
+      "title": "Microsoft Learn, Investigate files in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/investigate-files",
+      "publisher": "Microsoft",
+      "used_for": "File page prevalence: devices in the organisation in the last 30 days, first and last seen in the organisation, prevalence outside the organisation. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S31",
+      "title": "Microsoft Learn, FileProfile() function in advanced hunting",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-fileprofile-function",
+      "publisher": "Microsoft",
+      "used_for": "GlobalPrevalence and GlobalFirstSeen columns. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S32",
+      "title": "Microsoft Learn, Watchlists in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/watchlists",
+      "publisher": "Microsoft",
+      "used_for": "What a watchlist is (reference data used in rules, hunting and allowlists). Downloaded with curl and read locally."
+    },
+    {
+      "id": "S33",
+      "title": "ServiceNow Docs (Australia), Associated CIs on a change request",
+      "url": "https://www.servicenow.com/docs/r/QykF2iRSIs6VXztArCSo3w/mGIgnQbkoaECjBvd8FLMBA",
+      "publisher": "ServiceNow",
+      "used_for": "Several affected CIs can be associated with a single change request through the Affected CIs list. Read with WebFetch."
     }
   ],
   "claims": [
@@ -286,13 +314,7 @@
       "locator": "3.2.4 Incident Analysis, first two paragraphs"
     },
     {
-      "where": "lesson:s3",
-      "claim": "Rev. 3: anomalies may have benign or malicious foundations.",
-      "source": "S2",
-      "locator": "DE.AE N2"
-    },
-    {
-      "where": "lesson:s3",
+      "where": "lesson:s6",
       "claim": "Sysmon events: rare doesn't mean malicious; common doesn't mean safe.",
       "source": "S19",
       "locator": "Events as evidence, not alerts"
@@ -334,12 +356,6 @@
       "locator": "Change request form fields table"
     },
     {
-      "where": "lesson:s4",
-      "claim": "Maintenance work might trigger false positives that outside the maintenance timeframe would be true incidents.",
-      "source": "S10",
-      "locator": "Method characteristics table, Automation rules"
-    },
-    {
       "where": "lesson:s5",
       "claim": "Scattered Spider actors pose as company IT and/or helpdesk staff using phone calls or SMS, search Slack, Microsoft Teams and Exchange Online to determine whether they have been detected, and frequently join incident remediation and response calls.",
       "source": "S6",
@@ -365,13 +381,13 @@
     },
     {
       "where": "lesson:s6",
-      "claim": "Portable RMM executables launch within the user's context without installation, and RMM use generally does not trigger antivirus or antimalware defenses.",
+      "claim": "Portable RMM executables launch within the user's context without installation.",
       "source": "S5",
       "locator": "Technical details"
     },
     {
       "where": "lesson:s6",
-      "claim": "Baseline privileged accounts: tools, commands, active timeframes, devices, sequence of use; automated tools bounded by time of day, source/destination hosts and accounts.",
+      "claim": "Baseline privileged accounts: tools, commands, active timeframes, devices, sequence of use.",
       "source": "S4",
       "locator": "Best practice 2d and 2e"
     },
@@ -482,6 +498,42 @@
       "claim": "Robocopy command line /MIR /COPYALL /R:1 /W:5 /MT:32 /LOG uses documented options (/r retries, /w wait seconds, /mt threads 1 to 128).",
       "source": "S29",
       "locator": "Retry options; Copy options"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The closing standard (two independent proving sources, no contradiction) is the lesson's own working standard; no framework sets the number.",
+      "source": "S1",
+      "locator": "Own standard, stated as such in the text; Rev. 2 3.2.4 only says each indicator ideally should be evaluated"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Multiple impacted or affected CIs can be associated with a single change request.",
+      "source": "S33",
+      "locator": "'You can associate multiple impacted or affected CIs with a single change request.'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "The Defender for Endpoint file page shows the number of devices where the file was seen in the last 30 days, first and last seen dates in the organisation, and prevalence outside the organisation.",
+      "source": "S30",
+      "locator": "File view: file prevalence card"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "FileProfile() returns GlobalPrevalence (instances observed by Microsoft globally) and GlobalFirstSeen.",
+      "source": "S31",
+      "locator": "Available columns table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ReportId is an event identifier based on a repeating counter; unique only together with DeviceName and Timestamp.",
+      "source": "S15",
+      "locator": "ReportId column description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Watchlists hold reference data in Sentinel used in detection rules, hunting and response, including allowlists.",
+      "source": "S32",
+      "locator": "Watchlists in Microsoft Sentinel, introduction and scenarios"
     }
   ],
   "log_fields": [
@@ -838,6 +890,18 @@
       "field": "TimeGenerated",
       "source": "S17",
       "locator": "SigninLogs columns table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "GlobalPrevalence",
+      "source": "S31",
+      "locator": "FileProfile() output column (named in lesson s6)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "GlobalFirstSeen",
+      "source": "S31",
+      "locator": "FileProfile() output column (named in lesson s6)"
     }
   ],
   "quiz_map": [
@@ -1041,6 +1105,11 @@
       "item": "ATT&CK tactic names",
       "why": "attack.mitre.org (v19) lists Stealth for T1078.002, matching the repo's attack.ts (TA0005 Stealth)",
       "handled": "no difference to note; IDs exist in src/lib/mitre/attack.ts"
+    },
+    {
+      "item": "cmdb_ci value FM-APP-01 as the primary CI of a multi-server patch change",
+      "why": "ServiceNow documents one Configuration item field plus an Affected CIs list; which CI a team puts in the primary field is local practice",
+      "handled": "shown as one server CI with the 40 servers in the Affected CIs list, as the review suggested"
     }
   ]
 }

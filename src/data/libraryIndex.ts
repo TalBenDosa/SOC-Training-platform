@@ -1601,7 +1601,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Preparation II: Access, Tools and Log Readiness",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 29,
+    "estimatedMinutes": 30,
     "sectionCount": 8,
     "blurb": "Incident response readiness is the state in which, before any incident begins, responders already hold the access they need, their tools are tested, the logs they will need are recorded, forwarded and kept long enough, and the clocks that stamp those logs agree. After this",
     "researchUsed": true
@@ -1656,8 +1656,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Incident Intake: Reading the First Signal From Any Channel",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 30,
-    "sectionCount": 8,
+    "estimatedMinutes": 29,
+    "sectionCount": 9,
     "blurb": "Incident intake is the first handling of any signal that might be an incident: it is received, recorded in UTC (Coordinated Universal Time), checked against the channel it came through, and turned into facts someone can act on. After this lesson you will be able to read a first",
     "researchUsed": true
   },
@@ -1667,7 +1667,7 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "Proving It Is Legitimate: Validation Before Closing",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 29,
+    "estimatedMinutes": 26,
     "sectionCount": 8,
     "blurb": "Validating an alert before closing it means proving, with evidence, whether the alert caught real malicious activity, real but authorised activity, or nothing at all. After this lesson you will be able to tell a false positive from a benign true positive and a true positive,",
     "researchUsed": true
@@ -1678,8 +1678,8 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "title": "The Investigation and Collection Plan: Key Questions, the Collection Window and Evidence That Expires",
     "topic": "Incident Response",
     "difficulty": "intermediate",
-    "estimatedMinutes": 26,
-    "sectionCount": 8,
+    "estimatedMinutes": 30,
+    "sectionCount": 9,
     "blurb": "An investigation and collection plan is a short written document that says what an incident investigation must establish, which questions will establish it, which records answer each question, over which time window, and in which order those records must be collected before they",
     "researchUsed": true
   },

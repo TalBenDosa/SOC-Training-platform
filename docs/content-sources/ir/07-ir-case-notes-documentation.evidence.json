@@ -49,14 +49,14 @@
       "title": "ACPO Good Practice Guide for Digital Evidence, Version 5",
       "url": "https://training-on-eppo.era.int/EPPO/kiosk/pdf/ACPO_Good_Practice_Guide.pdf",
       "publisher": "Association of Chief Police Officers (UK)",
-      "used_for": "Principle 3 audit trail and independent third party; 6.7 contemporaneous notes disclosed to the defence (PDF fetched with curl)"
+      "used_for": "Principle 3 audit trail and independent third party; 6.7 contemporaneous notes disclosed to the defence (PDF fetched with curl); website capture: video capture or screenshots as a visual record, then also capture the pages themselves so the code is secured; audit trail of all activity in a log (PDF re-read 2026-12-03)."
     },
     {
       "id": "S8",
       "title": "Intelligence Community Directive 203, Analytic Standards",
       "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
       "publisher": "US Office of the Director of National Intelligence",
-      "used_for": "Definitions of assumption and judgment, stating assumptions, likelihood terms and ranges, not combining confidence and likelihood"
+      "used_for": "Definitions of assumption and judgment, stating assumptions, likelihood terms and ranges, not combining confidence and likelihood; full likelihood scale: almost no chance/remote 01-05%, very unlikely/highly improbable 05-20%, unlikely/improbable 20-45%, roughly even chance/roughly even odds 45-55%, likely/probable 55-80%, very likely/highly probable 80-95%, almost certain(ly)/nearly certain 95-99%; do not mix rows (PDF re-read with curl and pdftotext 2026-12-03)."
     },
     {
       "id": "S9",
@@ -141,6 +141,13 @@
       "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table",
       "publisher": "Microsoft Learn",
       "used_for": "Column names Timestamp, AccountName used in the query example"
+    },
+    {
+      "id": "S21",
+      "title": "Best Practices for Victim Response and Reporting of Cyber Incidents, Version 2.0",
+      "url": "https://www.justice.gov/criminal/criminal-ccips/file/1096971/dl",
+      "publisher": "US Department of Justice, Criminal Division, Cybersecurity Unit (September 2018)",
+      "used_for": "A forensic report prepared at the direction of the organisation's attorneys may be withheld under a claim of attorney-client communications or attorney work product privileges, setting aside the legal viability of such claims. PDF read with curl and pdftotext 2026-12-03."
     }
   ],
   "claims": [
@@ -497,6 +504,42 @@
       "claim": "DeviceNetworkEvents columns Timestamp and DeviceName (FQDN).",
       "source": "S19",
       "locator": "Column table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "ICD 203 likelihood terms and ranges, two sets of terms, analysts strongly encouraged not to mix terms from different rows",
+      "source": "S8",
+      "locator": "Section D.6.e(2)(a) table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A confidence level must not be combined with a degree of likelihood in the same sentence",
+      "source": "S8",
+      "locator": "Section D.6.e(2)(b)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Screenshots serve as a visual record; capturing the pages themselves as well secures the underlying content",
+      "source": "S7",
+      "locator": "Website evidence capture paragraph"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "A forensic report prepared at the direction of an organisation's attorneys may be withheld under a claim of attorney-client or work product privilege, setting aside whether such claims are legally viable",
+      "source": "S21",
+      "locator": "Page 13, incident response firm paragraph"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "An eDiscovery hold preserves content until the content location is removed from the hold or the hold is deleted or released",
+      "source": "S17",
+      "locator": "Existing locator (paraphrased in revision)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Investigation package collection might fail on a low battery level or a metered connection",
+      "source": "S11",
+      "locator": "Collect investigation package (paraphrased in revision)"
     }
   ],
   "log_fields": [
@@ -813,6 +856,21 @@
       "item": "Sentinel copies of Defender tables and the Timestamp column",
       "why": "Column names were confirmed in the Defender advanced hunting schema pages, not in a Sentinel table reference.",
       "handled": "queries use the advanced hunting column names as documented"
+    },
+    {
+      "item": "Companion confidence words low, moderate and high",
+      "why": "ICD 203 gives only \"high confidence\" as an example of a confidence level and does not list a confidence scale",
+      "handled": "left out; the lesson keeps the rule that a confidence level and a likelihood term are not combined in one sentence"
+    },
+    {
+      "item": "That the privilege marking decision belongs to counsel and the organisation rather than the analyst",
+      "why": "DOJ describes the organisation seeking to withhold counsel-directed reports; it does not state who decides markings",
+      "handled": "Stated as the organisation's and counsel's decision, consistent with DOJ wording; the law is deferred to the legal and notification lesson"
+    },
+    {
+      "item": "Screenshot register fields (incident and item ID in file name, UTC time of capture, page shown, hash at capture)",
+      "why": "Applies the lesson's own register fields and ACPO audit-trail principle; no source lists these exact fields for screenshots",
+      "handled": "Presented as applying the register fields taught in the section"
     }
   ]
 }

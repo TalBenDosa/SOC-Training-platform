@@ -112,7 +112,7 @@
       "title": "Microsoft Learn, What are risk detections? Microsoft Entra ID Protection",
       "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks",
       "publisher": "Microsoft",
-      "used_for": "riskEventType values, timing, licence, passwordSpray meaning, unfamiliar sign-in properties learning mode, leaked credentials always high"
+      "used_for": "Complete riskEventType tables (19 sign-in, 11 user detections) with timing and licence, detection descriptions (password spray, unfamiliar sign-in properties, attacker in the middle). Re-read in full with curl during the revision (page updated 2026-10-21); the riskEventType tables live on this page, not on Risk detection types and levels."
     },
     {
       "id": "S17",
@@ -211,6 +211,76 @@
       "url": "https://raw.githubusercontent.com/SigmaHQ/sigma-specification/main/specification/sigma-correlation-rules-specification.md",
       "publisher": "SigmaHQ",
       "used_for": "Correlation types, group-by, timespan, condition, static time boundary warning (downloaded with curl and read locally)"
+    },
+    {
+      "id": "S31",
+      "title": "Microsoft Learn, Security alerts and incidents in Microsoft Defender for Cloud",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-overview",
+      "publisher": "Microsoft",
+      "used_for": "Defender for Cloud alert severity levels and their meaning, 90-day portal visibility after resource deletion, workload protection plans. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S32",
+      "title": "Microsoft Learn, Alerts schemas, Microsoft Defender for Cloud",
+      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-schemas",
+      "publisher": "Microsoft",
+      "used_for": "Sentinel schema of Defender for Cloud alerts (ResourceId, StartTime, EndTime, ProductName constant Azure Security Center); Activity Log compromisedEntity. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S33",
+      "title": "Microsoft Learn, Alert policies in the Microsoft Defender portal",
+      "url": "https://learn.microsoft.com/en-us/purview/alert-policies",
+      "publisher": "Microsoft",
+      "used_for": "What an alert policy is; default alert policies such as Creation of forwarding/redirect rule. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S34",
+      "title": "Microsoft Learn, Get started with data loss prevention alerts",
+      "url": "https://learn.microsoft.com/en-us/purview/dlp-alerts-get-started",
+      "publisher": "Microsoft",
+      "used_for": "DLP policies generate alerts when rule conditions match. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S35",
+      "title": "CISA, Known Exploited Vulnerabilities Catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "publisher": "CISA",
+      "used_for": "KEV catalog as the authoritative source of vulnerabilities exploited in the wild. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S36",
+      "title": "CISA, MS-ISAC, NSA and FBI, #StopRansomware Guide",
+      "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+      "publisher": "CISA",
+      "used_for": "Double extortion and data extortion without encryption. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S37",
+      "title": "US Department of Justice CCIPS, Best Practices for Victim Response and Reporting of Cyber Incidents, Version 2.0 (September 2018)",
+      "url": "https://www.justice.gov/criminal/criminal-ccips/file/1096971/download",
+      "publisher": "US Department of Justice",
+      "used_for": "Preserve existing log files immediately; share press statements with investigators. Downloaded with curl, read with pdftotext."
+    },
+    {
+      "id": "S38",
+      "title": "FBI, Cyber Investigative Response: Key Considerations (handout hosted by CISA)",
+      "url": "https://www.cisa.gov/sites/default/files/Cyber%20Investigation%20Prep%20-%20Key%20Considerations%20for%20Trusted%20%20Partners%20or%20a%20General%20Audience%20(Handout).pdf",
+      "publisher": "FBI",
+      "used_for": "Quote on limited detail shared with victims. Downloaded with curl, read with pdftotext."
+    },
+    {
+      "id": "S39",
+      "title": "RFC 4648, The Base16, Base32, and Base64 Data Encodings",
+      "url": "https://www.rfc-editor.org/rfc/rfc4648.html",
+      "publisher": "IETF",
+      "used_for": "Definition of base64 as a text representation of arbitrary octets. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S40",
+      "title": "SigmaHQ, Sigma Backends",
+      "url": "https://sigmahq.io/docs/digging-deeper/backends.html",
+      "publisher": "SigmaHQ",
+      "used_for": "Definition of a Sigma backend as the converter from a Sigma rule to a SIEM query. Downloaded with curl and read locally."
     }
   ],
   "claims": [
@@ -228,12 +298,6 @@
     },
     {
       "where": "lesson:s1",
-      "claim": "The most common sources of precursors and indicators are computer security software alerts, logs, publicly available information, and people",
-      "source": "S1",
-      "locator": "3.2.3 Sources of Precursors and Indicators"
-    },
-    {
-      "where": "lesson:s1",
       "claim": "User-provided indicators such as a complaint of a server being unavailable are often incorrect; intrusion detection systems may produce false positives",
       "source": "S1",
       "locator": "3.2.4 Incident Analysis"
@@ -246,18 +310,18 @@
     },
     {
       "where": "lesson:s1",
-      "claim": "CSF outcome RS.MA-02 reads 'Incident reports are triaged and validated'; R1 recommends a preliminary review of a new incident report to verify that a cybersecurity incident has occurred",
+      "claim": "CSF outcome RS.MA-02 reads 'Incident reports are triaged and validated'",
       "source": "S2",
       "locator": "Table, RS.MA-02 and its R1"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s7",
       "claim": "ServiceNow Channel field: communication method used to create the incident; options Chat, Email, Phone, Monitoring, Self-service, Virtual agent, Walk-in",
       "source": "S24",
       "locator": "Create an incident, Channel"
     },
     {
-      "where": "lesson:s1",
+      "where": "lesson:s7",
       "claim": "Table API sample incident returns contact_type value 'phone'",
       "source": "S25",
       "locator": "Sample response, retrieve a record"
@@ -408,12 +472,6 @@
     },
     {
       "where": "lesson:s5",
-      "claim": "riskEventType values and timing: unfamiliarFeatures real-time, anonymizedIPAddress real-time, unlikelyTravel real-time, passwordSpray real-time or offline, leakedCredentials offline",
-      "source": "S16",
-      "locator": "Sign-in and user risk detection tables"
-    },
-    {
-      "where": "lesson:s5",
       "claim": "Without P2, premium detections appear as Additional risk detected with riskEventType generic",
       "source": "S16",
       "locator": "Opening notes and table footnote"
@@ -429,12 +487,6 @@
       "claim": "Unfamiliar sign-in properties considers IP, ASN, location, device, browser and tenant IP subnet; learning mode minimum five days",
       "source": "S16",
       "locator": "Unfamiliar sign-in properties"
-    },
-    {
-      "where": "lesson:s5",
-      "claim": "Leaked credentials detection is always high risk",
-      "source": "S16",
-      "locator": "Leaked credentials"
     },
     {
       "where": "lesson:s5",
@@ -456,90 +508,90 @@
     },
     {
       "where": "lesson:s5",
-      "claim": "detectionTimingType values notDefined, realtime, nearRealtime, offline; activityDateTime and detectedDateTime are in UTC; correlationId and requestId null if not associated with a sign-in",
+      "claim": "activityDateTime and detectedDateTime are in UTC; correlationId and requestId identify the sign-in associated with a detection",
       "source": "S18",
       "locator": "Properties table"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "GuardDuty finding type format ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact; Recon:EC2/PortProbeUnprotectedPort example; Pentest purpose meaning",
       "source": "S22",
       "locator": "Finding format; Threat Purposes"
     },
     {
-      "where": "lesson:s5",
+      "where": "lesson:s6",
       "claim": "GuardDuty Count, Created at vs Updated at meaning ongoing activity, resource role TARGET or ACTOR, console local time zone vs UTC in JSON exports and CLI",
       "source": "S23",
       "locator": "Finding overview; Resource role"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Users, system administrators, network administrators, security staff may report signs; validate all such reports; ask how confident they are and record the estimate",
       "source": "S1",
       "locator": "3.2.3, People"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Caller: 'User who contacted you with an issue'",
       "source": "S24",
       "locator": "Create an incident, Caller"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "sysparm_display_value default false returns database values; date fields' database value is in UTC, display value in the user's time zone",
       "source": "S25",
       "locator": "Query parameters; Date fields"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Reporting mailbox, built-in Report button, User reported tab on Submissions page; reports to Microsoft, mailbox, or both",
       "source": "S21",
       "locator": "Opening section"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Third-party tools must attach the message unmodified as uncompressed .EML or .MSG; do not forward, forwarding strips required headers including X-Ms-Exchange-Organization-Network-Message-Id; multiple attached messages discarded",
       "source": "S21",
       "locator": "Message submission format for non-Microsoft reporting tools"
     },
     {
-      "where": "lesson:s6",
+      "where": "lesson:s7",
       "claim": "Reporting mailbox must be a SecOps mailbox, otherwise a simulation product may assign training on a user reported message",
       "source": "S21",
       "locator": "Configuration requirements for the reporting mailbox"
     },
     {
-      "where": "lesson:s7",
-      "claim": "Reports of incidents that originate externally should be taken seriously; mechanism can be as simple as a phone number and email address forwarded to the help desk",
+      "where": "lesson:s8",
+      "claim": "Reports of incidents that originate externally should be taken seriously",
       "source": "S1",
       "locator": "3.2.3, People from other organizations"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "RS.MA-02 R2: have mechanisms in place for third parties to report possible incidents; examples include a party claiming attack from your system, unavailable service, other IR teams",
       "source": "S2",
       "locator": "Table, RS.MA-02 R2"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "PRNI tips come from the cybersecurity research community, infrastructure providers and cyber threat intelligence companies; field personnel notify victims with specific mitigation guidance; window often lasts from hours to days",
       "source": "S28",
       "locator": "Article body"
     },
     {
-      "where": "lesson:s7",
-      "claim": "RVWP: regional staff notify by phone call or email; verify identity through CISA Central; notification not indicative of a compromise; compliance not mandatory",
+      "where": "lesson:s8",
+      "claim": "RVWP recipients can verify the identity of the CISA staff member through CISA Central",
       "source": "S29",
       "locator": "FAQ"
     },
     {
-      "where": "lesson:s7",
-      "claim": "security.txt under /.well-known/; Contact and Expires required; Expires recommended less than a year; OpenPGP cleartext signature recommended",
+      "where": "lesson:s8",
+      "claim": "security.txt is placed under /.well-known/; an OpenPGP cleartext signature is recommended",
       "source": "S26",
       "locator": "Sections 2.3, 2.5.3, 2.5.5, 3"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "TLP 2.0 definitions RED, AMBER+STRICT, AMBER, GREEN, CLEAR; label should be in email subject; need explicit permission from the source to share wider; authoritative from August 2022",
       "source": "S27",
       "locator": "Definitions; Usage; Introduction"
@@ -591,6 +643,96 @@
       "claim": "ServiceNow Table API returns database date values in UTC by default, so opened_at is UTC",
       "source": "S25",
       "locator": "Date fields"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Alert policies generate alerts when user or admin activity matches the conditions of an alert policy; default alert policies exist",
+      "source": "S33",
+      "locator": "'view the alerts that are generated when users perform activities that match the conditions of an alert policy'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "DLP policies can be configured to generate alerts when the conditions in a rule are matched",
+      "source": "S34",
+      "locator": "'Your Microsoft Purview Data Loss Prevention (DLP) policies can be configured to generate alerts when the conditions in a rule are matched.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA maintains the KEV catalog as the authoritative source of vulnerabilities exploited in the wild",
+      "source": "S35",
+      "locator": "'CISA maintains the authoritative source of vulnerabilities that have been exploited in the wild'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Base64 represents arbitrary sequences of octets as text characters",
+      "source": "S39",
+      "locator": "Section 4: 'The Base 64 encoding is designed to represent arbitrary sequences of octets'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AddressScope holds the name of the host, subnet or private network for private, non-global IP addresses",
+      "source": "S8",
+      "locator": "IP entity: 'Name of the host, subnet, or private network for private, non-global IP addresses.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A Sigma backend converts each Sigma rule into a SIEM compatible query",
+      "source": "S40",
+      "locator": "'implements the conversion capability that converts each Sigma rule file into a SIEM compatible query'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ID Protection lists 19 sign-in and 11 user risk detections; the lesson lists each with display name, riskEventType, timing (real-time, offline or both) and licence (nonpremium, P2, or P2 plus Defender for Cloud Apps or Microsoft 365 E5 with EMS E5; attackerinTheMiddle Microsoft 365 E5 with EMS E5)",
+      "source": "S16",
+      "locator": "Sign-in risk detections mapped to riskEventType; User risk detections mapped to riskEventType; per-detection License requirement lines"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Attacker in the Middle is triggered when an authentication session is linked to a malicious reverse proxy; the adversary can intercept credentials including tokens issued to the user",
+      "source": "S16",
+      "locator": "Attacker in the Middle: 'triggered when an authentication session is linked to a malicious reverse proxy'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Customers without P2 receive premium detections as Additional risk detected, riskEventType generic, without details",
+      "source": "S16",
+      "locator": "'The riskEventType for Additional risk detected detection is generic for tenants with Microsoft Entra ID Free or Microsoft Entra ID P1.'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Defender for Cloud alert severities High, Medium, Low, Informational with their documented meaning; severity based on the trigger and confidence of malicious intent; alerts shown in the portal for 90 days even if the resource was deleted",
+      "source": "S31",
+      "locator": "How are alerts classified?; What are security alerts?"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "In the Sentinel schema of Defender for Cloud alerts, ResourceId is the full identifier of the affected resource, StartTime and EndTime the first and last contributing event, ProductName the constant Azure Security Center; in the Activity Log record compromisedEntity is the name of the compromised resource",
+      "source": "S32",
+      "locator": "The schemas: Microsoft Sentinel tab; Azure Activity Log tab"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Ransomware actors exfiltrate data and threaten to release it; some exfiltrate and threaten release without ransomware",
+      "source": "S36",
+      "locator": "'The application of both tactics is known as double extortion.'"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "FBI: 'We may not be able to tell you who did it, but we can tell you how, when, and where it occurred.'",
+      "source": "S38",
+      "locator": "Handout page 1, quoted exactly"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Victim organisations should take immediate steps to preserve existing log files",
+      "source": "S37",
+      "locator": "Step 3: 'A victim organization should take immediate steps to preserve existing log files.'"
+    },
+    {
+      "where": "lesson:s9",
+      "claim": "Offline risk detections can take up to 48 hours to appear",
+      "source": "S17",
+      "locator": "Risk detection types and levels: offline detections"
     }
   ],
   "log_fields": [
@@ -983,6 +1125,24 @@
       "field": "Count, Created at, Updated at, Resource role (console overview fields named in the lesson)",
       "source": "S23",
       "locator": "Finding overview"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "ResourceId",
+      "source": "S32",
+      "locator": "Sentinel schema of Defender for Cloud alerts: Full identifier of the affected resource (named in lesson s6)"
+    },
+    {
+      "vendor": "Microsoft Sentinel",
+      "field": "ProductName",
+      "source": "S32",
+      "locator": "Sentinel schema: constant ('Azure Security Center') (named in lesson s6)"
+    },
+    {
+      "vendor": "Azure Activity Log",
+      "field": "compromisedEntity",
+      "source": "S32",
+      "locator": "Azure Activity Log tab: compromisedEntity, The name of the compromised resource (named in lesson s6)"
     }
   ],
   "quiz_map": [
@@ -1013,17 +1173,17 @@
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
+      "taught_in": "lesson:s7",
       "support": "So never ask a user to forward a suspicious email to security. Ask them to use the Report button."
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "Confirm the sender on a number you already hold, from your incident response plan's contact list or the agency's published contact, never the number, address or link in the message."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "The two colleagues who received the text are listed under unknowns, because nobody has yet checked whether they replied, clicked or signed in."
     },
     {
@@ -1188,6 +1348,16 @@
       "item": "Fictional organisations and services (Greystoke Community College, NHE-CERT, Halverick Logistics, Ledgerline Payroll Services, the custom detection rule title, the Sentinel rule name)",
       "why": "Story elements, not facts",
       "handled": "invented for the story; domains end in .example and addresses use documentation ranges"
+    },
+    {
+      "item": "A documented procedure for verifying a notifying FBI agent",
+      "why": "The FBI field office list page returned HTTP 403 to both curl and WebFetch; no FBI or DOJ page read describes a verification step",
+      "handled": "softened to 'verify through the agency's published number or local field office' with no named procedure"
+    },
+    {
+      "item": "That Azure Security Center is the former name of Defender for Cloud",
+      "why": "Not stated on the pages read; the schema only gives the constant",
+      "handled": "left out; the lesson states only the constant value"
     }
   ]
 }

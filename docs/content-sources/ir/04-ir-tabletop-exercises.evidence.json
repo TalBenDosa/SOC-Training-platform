@@ -7,7 +7,7 @@
       "title": "Homeland Security Exercise and Evaluation Program (HSEEP), January 2020 (Doctrine 2020 Revision 2-2-25)",
       "url": "https://www.fema.gov/sites/default/files/2020-04/Homeland-Security-Exercise-and-Evaluation-Program-Doctrine-2020-Revision-2-2-25.pdf",
       "publisher": "FEMA",
-      "used_for": "Exercise types and definitions, planning meetings, scope, SMART objectives, scenario, MSEL fields and event types, roles, briefings, hotwash, EEG, capability targets, AAR/IP, improvement planning. Direct curl returned 403; the PDF was fetched with WebFetch (binary saved) and its text extracted locally with pdftotext and searched."
+      "used_for": "Exercise types and definitions, planning meetings, scope, SMART objectives, scenario, MSEL fields and event types, roles, briefings, hotwash, EEG, capability targets, AAR/IP, improvement planning. Direct curl returned 403; the PDF was fetched with WebFetch (binary saved) and its text extracted locally with pdftotext and searched.; core capabilities: NPG describes 32 core capabilities; organisations not using them should use their relevant capabilities (re-read 2026-12-03 with curl and pdftotext)."
     },
     {
       "id": "S2",
@@ -56,7 +56,7 @@
       "title": "CISA Tabletop Exercise Package: Exercise Planner Handbook (2021)",
       "url": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
       "publisher": "CISA",
-      "used_for": "TTX basics, 14 steps and timeline, planners not players, player authority, observers, plenary and multi-table formats, backup questions, facilitator skills, hot wash, AAR/IP timing, document adaptation, agenda"
+      "used_for": "TTX basics, 14 steps and timeline, planners not players, player authority, observers, plenary and multi-table formats, backup questions, facilitator skills, hot wash, AAR/IP timing, document adaptation, agenda; Step 13 AAM: discuss sensitivities and decide distribution; Step 14 final AAR/IP distributed per that plan (re-read 2026-12-03)."
     },
     {
       "id": "S9",
@@ -70,7 +70,7 @@
       "title": "CISA Tabletop Exercise Package: AAR/IP Template (2020)",
       "url": "https://www.cisa.gov/sites/default/files/2023-01/8_-_ctep_aar-ip_template_2020_final_508.pdf",
       "publisher": "CISA",
-      "used_for": "Area for improvement structure (observation, reference, analysis, recommendation), improvement plan columns, capability elements"
+      "used_for": "Area for improvement structure (observation, reference, analysis, recommendation), improvement plan columns, capability elements; [INSERT CAVEAT] marking on every page; core capability selection list incl. Cybersecurity, Operational Coordination, Operational Communications, Public Information and Warning, Intelligence and Information Sharing (re-read 2026-12-03)."
     },
     {
       "id": "S11",
@@ -91,7 +91,7 @@
       "title": "Ransomware CTEP Situation Manual (September 2023, updated June 2024)",
       "url": "https://www.cisa.gov/sites/default/files/2025-01/Ransomware-CTEP-Situation-Manual-092023-508.docx",
       "publisher": "CISA",
-      "used_for": "SitMan structure, agenda, participant roles, exercise guidelines, module injects and discussion questions. Downloaded with curl, text extracted locally."
+      "used_for": "SitMan structure, agenda, participant roles, exercise guidelines, module injects and discussion questions. Downloaded with curl, text extracted locally.; Module events used as inject palette (Day 1 CISA alert, Day 4 stolen laptop, Day 6 suspicious finance email, Day 7 IDS DNS alert, Day 9 ransom screen with 48 hours, Day 10 researcher on dark web posts, Day 11 news outlets); questions on response partners incl. cyber insurance provider, vendor contract language, surge support agreements (docx extracted locally 2026-12-03)."
     },
     {
       "id": "S14",
@@ -112,7 +112,7 @@
       "title": "Effective steps to cyber exercise creation",
       "url": "https://www.ncsc.gov.uk/guidance/effective-steps-to-cyber-exercise-creation",
       "publisher": "UK National Cyber Security Centre",
-      "used_for": "Inject purpose and credibility, EXERCISE-EXERCISE-EXERCISE marking, incomplete information, do not fight the scenario, hot-wash, recommendations to owners before next exercise"
+      "used_for": "Inject purpose and credibility, EXERCISE-EXERCISE-EXERCISE marking, incomplete information, do not fight the scenario, hot-wash, recommendations to owners before next exercise; include external stakeholders such as contractors and third parties; injects written or verbal (re-fetched 2026-12-03)."
     },
     {
       "id": "S17",
@@ -133,7 +133,7 @@
       "title": "Run a detection test on a device recently onboarded to Microsoft Defender for Endpoint",
       "url": "https://learn.microsoft.com/en-us/defender-endpoint/run-detection-test",
       "publisher": "Microsoft Learn",
-      "used_for": "Exact detection test command, its purpose, alert timing"
+      "used_for": "Exact detection test command, its purpose, alert timing; command simulates a malicious download-and-execute pattern on a newly onboarded device (re-fetched 2026-12-03)."
     },
     {
       "id": "S20",
@@ -155,6 +155,13 @@
       "url": "https://attack.mitre.org/techniques/T1486/",
       "publisher": "MITRE",
       "used_for": "Technique name and tactic for the scenario anchor"
+    },
+    {
+      "id": "S23",
+      "title": "Traffic Light Protocol (TLP) version 2.0",
+      "url": "https://www.first.org/tlp/",
+      "publisher": "FIRST",
+      "used_for": "TLP 2.0 current version; TLP:AMBER need-to-know within the organisation and its clients; TLP:AMBER+STRICT organisation only."
     }
   ],
   "claims": [
@@ -619,6 +626,60 @@
       "claim": "Channel records how the user reported the incident; work notes are internal notes",
       "source": "S21",
       "locator": "Incident form field table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Core capabilities: the National Preparedness Goal describes 32 core capabilities; organisations that do not use them should use their relevant capabilities",
+      "source": "S1",
+      "locator": "Glossary (National Preparedness Goal); Applicability and Scope"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The CISA AAR/IP template lists the core capabilities for selection, including Cybersecurity, Operational Coordination, Operational Communications, Public Information and Warning, Intelligence and Information Sharing",
+      "source": "S10",
+      "locator": "Exercise Overview, Core Capabilities row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Inject examples: CISA alert on a new ransomware variant; finance staff call the VP about an email in her name; IDS flags off-hours DNS traffic and logs show data sent out; ransom message with 48-hour deadline; security researcher reports dark web posts; news outlets ask for comment",
+      "source": "S13",
+      "locator": "Module 1 Days 1 and 6; Module 2 Days 7, 9, 10, 11"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "The Defender for Endpoint detection test command simulates a malicious download-and-execute pattern on a newly onboarded device",
+      "source": "S19",
+      "locator": "Verify onboarding using a PowerShell detection test, step 2"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "NCSC: include external stakeholders (such as contractors and third parties) that you might call upon during a cyber incident",
+      "source": "S16",
+      "locator": "Selecting participants"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CISA ransomware SitMan questions on response partners such as a cyber insurance provider or third-party vendors, cybersecurity language in vendor contracts, and MOU/MOA or contract mechanisms for surge support",
+      "source": "S13",
+      "locator": "Discussion questions and Appendix A"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AAR/IP template carries an [INSERT CAVEAT] marking on every page",
+      "source": "S10",
+      "locator": "Page headers and footers"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "At the after-action meeting the planning team discusses sensitivities and decides how the AAR/IP will be distributed; the final AAR/IP is distributed in accordance with that plan",
+      "source": "S8",
+      "locator": "Step 13 and Step 14"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "TLP:AMBER: need-to-know within the organisation and its clients; TLP:AMBER+STRICT: organisation only; TLP 2.0 is current",
+      "source": "S23",
+      "locator": "TLP definitions"
     }
   ],
   "log_fields": [
@@ -973,6 +1034,31 @@
       "item": "FEMA HSEEP PDF retrieval",
       "why": "Direct curl download returned HTTP 403 from the FEMA CDN.",
       "handled": "read through WebFetch (binary saved) and extracted locally with pdftotext"
+    },
+    {
+      "item": "Complication injects such as a key person being unreachable, email down or backups found encrypted",
+      "why": "Suggested by the depth review; not found as an inject category in the CISA package, NIST SP 800-84 or NCSC guidance read in this run",
+      "handled": "left out; the palette lists only forms shown in the CISA ransomware SitMan"
+    },
+    {
+      "item": "Routing the after-action report through legal counsel and where to store it",
+      "why": "No primary source read in this run states it",
+      "handled": "left out; the lesson keeps the CISA distribution decision and an optional TLP label"
+    },
+    {
+      "item": "Facilitator parking lot",
+      "why": "Not found in HSEEP, the CISA handbooks or NIST SP 800-84 text searched in this run",
+      "handled": "left out"
+    },
+    {
+      "item": "Audience column (senior or operational) in the inject palette",
+      "why": "The CISA package does not assign audiences to its events",
+      "handled": "Labelled in the lesson as this lesson's suggestion"
+    },
+    {
+      "item": "Choice of core capabilities for a cyber tabletop",
+      "why": "The AAR template lists all capabilities for selection; it does not name a cyber subset",
+      "handled": "Labelled in the lesson as this lesson's suggestion"
     }
   ]
 }

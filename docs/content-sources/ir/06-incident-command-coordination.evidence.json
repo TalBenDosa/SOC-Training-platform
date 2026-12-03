@@ -21,7 +21,7 @@
       "title": "National Incident Management System, Third Edition, October 2017",
       "url": "https://training.fema.gov/EMIWeb/IS/IS700b/Handouts/National_Incident_Management%20System_Third%20Edition_October_2017.pdf",
       "publisher": "FEMA",
-      "used_for": "ICS principles (establishment and transfer of command, unity of command, management by objectives, span of control 1:5), Command Staff, SITREP and status report, operational period, IAP and Planning P, incident complex, Area Command. PDF downloaded with curl from the FEMA training site (the fema.gov copy returned Access Denied)."
+      "used_for": "ICS principles (establishment and transfer of command, unity of command, management by objectives, span of control 1:5), Command Staff, SITREP and status report, operational period, IAP and Planning P, incident complex, Area Command. PDF downloaded with curl from the FEMA training site (the fema.gov copy returned Access Denied).; re-read in the revision run (curl and pdftotext): Planning P leg and cycle steps (Initial Response and Assessment, Incident Briefing, Objectives, Strategy Meeting, Tactics Meeting, Planning Meeting, IAP Preparation and Approval, Operational Period Briefing)"
     },
     {
       "id": "S4",
@@ -70,7 +70,7 @@
       "title": "PagerDuty Incident Response Documentation: Different Roles",
       "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles",
       "publisher": "PagerDuty",
-      "used_for": "IC, deputy, scribe, SME, customer and internal liaison definitions; IC is not a resolver."
+      "used_for": "IC, deputy, scribe, SME, customer and internal liaison definitions; IC is not a resolver.; re-read in the revision run: Internal Liaison keeps the primary call distraction free; Deputy may remove people from the call"
     },
     {
       "id": "S11",
@@ -133,7 +133,7 @@
       "title": "Alert correlation and incident merging in the Microsoft Defender portal",
       "url": "https://learn.microsoft.com/en-us/defender-xdr/alerts-incidents-correlation",
       "publisher": "Microsoft",
-      "used_for": "Merge criteria (entities, artifacts, time frames, sequences), source and target, Redirected tag, conditions that block a merge. Fetched with curl and searched locally."
+      "used_for": "Merge criteria (entities, artifacts, time frames, sequences), source and target, Redirected tag, conditions that block a merge. Fetched with curl and searched locally.; re-read in the revision run: merge criteria and the cases where Defender does not merge"
     },
     {
       "id": "S20",
@@ -183,6 +183,34 @@
       "url": "https://www.servicenow.com/docs/r/api-reference/rest-api-explorer/t_GetStartedCreateInt.html",
       "publisher": "ServiceNow",
       "used_for": "Table API endpoint for the incident table and the short_description field name in a sample body."
+    },
+    {
+      "id": "S27",
+      "title": "CISA, Scattered Spider, Cybersecurity Advisory AA23-320A (revised 29 July 2025)",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+      "publisher": "CISA and partners",
+      "used_for": "Actors search Slack, Teams and Exchange Online for conversations about the intrusion and response, and frequently join incident remediation and response calls"
+    },
+    {
+      "id": "S28",
+      "title": "RFC 3022, Traditional IP Network Address Translator (Traditional NAT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc3022",
+      "publisher": "IETF",
+      "used_for": "NAPT translates many network addresses into a single address: why a shared egress address is weak merge evidence"
+    },
+    {
+      "id": "S29",
+      "title": "Microsoft Learn, Application Pools <applicationPools>",
+      "url": "https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/applicationpools/",
+      "publisher": "Microsoft",
+      "used_for": "IIS expansion; an application pool is a group of one or more worker processes serving its applications"
+    },
+    {
+      "id": "S30",
+      "title": "Microsoft Learn, Recycling Settings for an Application Pool <recycling>",
+      "url": "https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/applicationpools/add/recycling/",
+      "publisher": "Microsoft",
+      "used_for": "Recycling restarts an application pool; another worker process replaces the existing one while it shuts down"
     }
   ],
   "claims": [
@@ -283,7 +311,7 @@
       "locator": "Incident roles and responsibilities playbook row"
     },
     {
-      "where": "lesson:s2",
+      "where": "lesson:s2 (named only; catalogue in the plan lesson)",
       "claim": "NIST Rev. 3 role list: leadership, incident handlers, technology professionals, legal, public affairs, human resources, physical security, asset owners",
       "source": "S1",
       "locator": "2.2 Incident Response Roles and Responsibilities"
@@ -319,13 +347,13 @@
       "locator": "Incident Commander page"
     },
     {
-      "where": "lesson:s3",
+      "where": "removed from lesson:s3 in revision (owner: documentation lesson)",
       "claim": "RS.AN-06: Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved",
       "source": "S1",
       "locator": "RS.AN-06 row"
     },
     {
-      "where": "lesson:s3",
+      "where": "removed from lesson:s3 in revision (owner: documentation lesson)",
       "claim": "Every step taken should be documented and timestamped",
       "source": "S2",
       "locator": "3.2.5 Incident Documentation"
@@ -355,7 +383,7 @@
       "locator": "RS.CO-02 R2; RS.CO-03 R2"
     },
     {
-      "where": "lesson:s4",
+      "where": "removed from lesson:s4 in revision",
       "claim": "Status tracked per incident: summary, indicators of compromise, status and expected time frame for each assigned action, next steps",
       "source": "S1",
       "locator": "RS.MA R3"
@@ -373,7 +401,7 @@
       "locator": "Tailor alerts and communications; Part 2"
     },
     {
-      "where": "lesson:s4",
+      "where": "removed from lesson:s4 in revision",
       "claim": "PagerDuty: maintain a cadence and provide regular updates; example next update ten minutes out",
       "source": "S11",
       "locator": "Incident Commander page"
@@ -487,7 +515,7 @@
       "locator": "3.2.6 Incident Prioritization"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s7 (prioritisation factors only; tracking sentence removed in revision)",
       "claim": "Prioritise based on scope, likely impact, time-critical nature and resource availability; track and validate status of all ongoing incidents",
       "source": "S1",
       "locator": "RS.MA-03 R2; RS.MA-04 R1"
@@ -605,6 +633,48 @@
       "claim": "IC rotated every four hours in a long incident",
       "source": "S9",
       "locator": "Case Study 4"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Planning P: the leg (initial stages, performed once: initial response and assessment, incident briefing) and a cycle repeated each operational period: objectives development/update, strategy meeting, preparing for and holding the tactics meeting, preparing for and holding the planning meeting, IAP preparation and approval, operational period briefing",
+      "source": "S3",
+      "locator": "ICS Tab 8, Planning \"P\", Figure A-12 and step headings"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Internal Liaison: interact with internal stakeholders to answer their questions, to keep the primary call distraction free; the Deputy is prepared to remove people from the call if instructed by the IC",
+      "source": "S10",
+      "locator": "Internal Liaison; Deputy"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Scattered Spider actors search Slack, Microsoft Teams and Microsoft Exchange Online for emails or conversations regarding the intrusion and any security response, and frequently join incident remediation and response calls and teleconferences",
+      "source": "S27",
+      "locator": "Technical details"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NAPT is a method by which many network addresses and their TCP/UDP ports are translated into a single network address and its TCP/UDP ports",
+      "source": "S28",
+      "locator": "Abstract"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender merges incidents on common elements: entities, artifacts, time frames, sequences of events; does not merge when one incident is closed, when assigned to two different people, or when classifications or determinations differ",
+      "source": "S19",
+      "locator": "Criteria for merging incidents; When incidents are not merged"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "IIS (Internet Information Services); an application pool defines a group of one or more worker processes that serve requests to its applications",
+      "source": "S29",
+      "locator": "Overview"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Recycling conditions trigger IIS to restart an application pool; the WWW Service can start another worker process to replace the existing one while that process is shutting down",
+      "source": "S30",
+      "locator": "Overview; disallowOverlappingRotation attribute"
     }
   ],
   "log_fields": [
@@ -865,12 +935,12 @@
     {
       "q": "lesson:q7",
       "taught_in": "lesson:s7",
-      "support": "Treat that list as a test: two incidents that share an entity or an artifact, or that form one sequence, are probably one incident."
+      "support": "Arriving on the same night is not evidence either."
     },
     {
       "q": "lesson:q8",
       "taught_in": "lesson:s8",
-      "support": "Osei applies the merge test: a shared artifact (the address) and a plausible sequence (web shell, then credentials found on the server, then VPN)."
+      "support": "Osei applies the merge test: a shared artifact (the address, which appears nowhere else in the council's logs, so it is no shared proxy) and a plausible sequence (web shell, then credentials found on the server, then VPN)."
     },
     {
       "q": "room:ircmd-m1",
@@ -994,6 +1064,11 @@
       "item": "Microsoft Learn URLs S14 and S15",
       "why": "Both redirect to pages under /security/zero-trust/ (security-operations-incident-response-readiness and security-adoption-discipline-security-operations-incidents)",
       "handled": "recorded the fetched URL; content quoted from the page that loaded"
+    },
+    {
+      "item": "Bridge PIN rotation, roll call by name, call-back joining, and a separate leadership bridge",
+      "why": "No source read in this run prescribes these steps; the CISA advisory documents the threat they answer (actors joining response calls) and PagerDuty separates stakeholders from the primary call",
+      "handled": "presented as this lesson's recommended practice, not attributed to a source"
     }
   ]
 }

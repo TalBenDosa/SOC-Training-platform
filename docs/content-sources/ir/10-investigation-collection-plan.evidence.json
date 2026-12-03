@@ -52,25 +52,18 @@
       "used_for": "Common mistakes in incident handling: mitigating before data is protected, touching adversary infrastructure, preemptive blocking, preemptive credential resets."
     },
     {
-      "id": "S8",
-      "title": "ASD's ACSC, CISA and partners, Best Practices for Event Logging and Threat Detection (August 2024)",
-      "url": "https://www.ic3.gov/CSA/2024/240822.pdf",
-      "publisher": "ASD's ACSC, CISA, FBI, NSA and partners",
-      "used_for": "Retention: up to 18 months to discover, 70 to 200 days dwell, default retention often insufficient; UTC and ISO 8601 preference. Downloaded with curl, pdftotext."
-    },
-    {
       "id": "S9",
       "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
       "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
       "publisher": "IETF",
-      "used_for": "Note the difference between system clock and UTC; state UTC or local per timestamp."
+      "used_for": "Note the difference between system clock and UTC; state UTC or local per timestamp. Re-read in the revision: example order of volatility (section 2.1)."
     },
     {
       "id": "S10",
       "title": "Microsoft Learn, Microsoft Entra data retention",
       "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention",
       "publisher": "Microsoft",
-      "used_for": "Sign-in and audit retention by licence (7/30/30), risky sign-ins (7/30/90), changes not retroactive."
+      "used_for": "Sign-in and audit retention by licence (7/30/30), risky sign-ins (7/30/90), changes not retroactive. Re-read in the revision: expired data cannot be recovered unless previously archived; routing to storage through Azure Monitor keeps logs longer."
     },
     {
       "id": "S11",
@@ -98,7 +91,7 @@
       "title": "Microsoft Learn, 4624(S) An account was successfully logged on",
       "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
       "publisher": "Microsoft",
-      "used_for": "4624 fields, logon types, generated on the accessed computer, Kerberos/NTLM blind spots, TimeCreated SystemTime Z."
+      "used_for": "4624 fields, logon types, generated on the accessed computer, Kerberos/NTLM blind spots, TimeCreated SystemTime Z. Re-read in the revision with curl: full LogonType table (0, 2 to 5, 7 to 13) and the note that address and workstation fields depend on authentication context and protocol."
     },
     {
       "id": "S15",
@@ -119,14 +112,7 @@
       "title": "Microsoft Learn, Manage data retention in a Log Analytics workspace",
       "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure",
       "publisher": "Microsoft",
-      "used_for": "Default 30 days analytics retention; configurable up to two years analytics and 12 years total."
-    },
-    {
-      "id": "S18",
-      "title": "Microsoft Learn, Microsoft Defender for Endpoint data storage and privacy",
-      "url": "https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",
-      "publisher": "Microsoft",
-      "used_for": "180 days retention in the portal; 30 days in advanced hunting."
+      "used_for": "Default 30 days analytics retention; configurable up to two years analytics and 12 years total. Re-read in the revision: increasing total retention applies to data already ingested and not yet removed; total retention up to 12 years."
     },
     {
       "id": "S19",
@@ -204,6 +190,34 @@
       "url": "https://community.fortinet.com/t5/Support-Forum/VPN-logs/m-p/303947",
       "publisher": "Fortinet",
       "used_for": "39947 action tunnel-up and msg SSL tunnel established; 39948 tunnel-down."
+    },
+    {
+      "id": "S30",
+      "title": "US Department of Justice CCIPS, Best Practices for Victim Response and Reporting of Cyber Incidents, Version 2.0 (September 2018)",
+      "url": "https://www.justice.gov/criminal/criminal-ccips/file/1096971/download",
+      "publisher": "US Department of Justice",
+      "used_for": "Preserve existing log files immediately and consider increasing default log size; cloud provider contracts that anticipate access for law enforcement and IR firms. Downloaded with curl, read with pdftotext."
+    },
+    {
+      "id": "S31",
+      "title": "18 U.S. Code 2703, Required disclosure of customer communications or records (Cornell LII)",
+      "url": "https://www.law.cornell.edu/uscode/text/18/2703",
+      "publisher": "Cornell Legal Information Institute (US Code text)",
+      "used_for": "Subsection (f): provider preservation on request of a governmental entity, 90 days plus a further 90 days on renewed request. Downloaded with curl and read locally."
+    },
+    {
+      "id": "S32",
+      "title": "Microsoft Learn, wevtutil",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil",
+      "publisher": "Microsoft",
+      "used_for": "set-log options /ms (maximum size), /rt (retention: keep old events, discard new), /ab (automatic backup, requires /rt true). Downloaded with curl and read locally."
+    },
+    {
+      "id": "S33",
+      "title": "Microsoft Learn, Configure Microsoft Entra diagnostic settings for activity logs",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-configure-diagnostic-settings",
+      "publisher": "Microsoft",
+      "used_for": "Diagnostic settings send Entra logs to a Log Analytics workspace, an event hub or a storage account. Downloaded with curl and read locally."
     }
   ],
   "claims": [
@@ -293,15 +307,15 @@
     },
     {
       "where": "lesson:s4",
-      "claim": "4624 fields TargetUserName, LogonType, IpAddress, WorkstationName, TargetLogonId; LogonType 2, 3, 10 meanings.",
+      "claim": "4624 fields TargetUserName, LogonType, IpAddress, WorkstationName, TargetLogonId; LogonType values 0 System, 2 Interactive, 3 Network, 4 Batch, 5 Service, 7 Unlock, 8 NetworkCleartext, 9 NewCredentials, 10 RemoteInteractive, 11 CachedInteractive (domain controller not contacted), 12 CachedRemoteInteractive, 13 CachedUnlock; 9 uses new credentials for outbound connections.",
       "source": "S14",
-      "locator": "Event XML and Logon types table"
+      "locator": "Logon Type table"
     },
     {
       "where": "lesson:s4",
-      "claim": "Kerberos network logons likely have no workstation information; NTLM logons have no TCP/IP details.",
+      "claim": "Address, port and workstation fields are populated depending on the authentication context and protocol; Kerberos network logons likely have no workstation information; NTLM logons have no TCP/IP details.",
       "source": "S14",
-      "locator": "Note under Network Information"
+      "locator": "Network Information note: 'The fields for IP address/port and workstation name are populated depending on the authentication context and protocol used.'"
     },
     {
       "where": "lesson:s4",
@@ -310,7 +324,7 @@
       "locator": "Properties table"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s8",
       "claim": "Downloading sign-in logs through Microsoft Graph requires Entra ID P1 or P2.",
       "source": "S15",
       "locator": "'You must have a Microsoft Entra ID P1 or P2 license to download sign-in logs by using the Microsoft Graph API.'"
@@ -365,24 +379,6 @@
     },
     {
       "where": "lesson:s5",
-      "claim": "Up to 18 months to discover an incident; malware dwell 70 to 200 days.",
-      "source": "S8",
-      "locator": "Event log retention"
-    },
-    {
-      "where": "lesson:s5",
-      "claim": "UTC preferred, ISO 8601 example 2024-07-25T20:54:59.649Z.",
-      "source": "S8",
-      "locator": "Timestamp consistency"
-    },
-    {
-      "where": "lesson:s5",
-      "claim": "RFC 3227: note difference between system clock and UTC; indicate UTC or local per timestamp.",
-      "source": "S9",
-      "locator": "Section 2, guiding principles"
-    },
-    {
-      "where": "lesson:s5",
       "claim": "Windows event TimeCreated SystemTime ends with Z.",
       "source": "S14",
       "locator": "Event XML: TimeCreated SystemTime=\"2015-11-12T00:24:35.079785200Z\""
@@ -395,7 +391,7 @@
     },
     {
       "where": "lesson:s6",
-      "claim": "Volatile data is lost through passage of time; log files overwritten as new events occur are dynamic.",
+      "claim": "Non-volatile data can be dynamic, for example log files overwritten as new events occur.",
       "source": "S1",
       "locator": "3.1.2 Volatility bullet"
     },
@@ -425,7 +421,7 @@
     },
     {
       "where": "lesson:s6",
-      "claim": "Entra sign-in and audit logs: Free 7 days, P1 and P2 30 days; risky sign-ins 7/30/90.",
+      "claim": "Entra sign-in and audit logs: Free 7 days, P1 and P2 30 days.",
       "source": "S10",
       "locator": "Activity reports and Security signals tables"
     },
@@ -443,25 +439,13 @@
     },
     {
       "where": "lesson:s6",
-      "claim": "Audit (Premium) default policy: one year for Exchange, SharePoint, OneDrive and Entra records of E5-licensed users.",
-      "source": "S11",
-      "locator": "Default audit log retention policy in Audit (Premium)"
-    },
-    {
-      "where": "lesson:s6",
       "claim": "Retention policy changes do not update previously committed items.",
       "source": "S11",
       "locator": "'These changes don't update any previously committed items.'"
     },
     {
       "where": "lesson:s6",
-      "claim": "Defender for Endpoint: 180 days in the portal, 30 days in advanced hunting.",
-      "source": "S18",
-      "locator": "Data retention"
-    },
-    {
-      "where": "lesson:s6",
-      "claim": "CloudTrail event history: 90 days of management events per Region.",
+      "claim": "CloudTrail event history: 90 days of management events, recorded in the Region where the event happened.",
       "source": "S19",
       "locator": "Intro and Limitations"
     },
@@ -478,37 +462,31 @@
       "locator": "Examples 1 and 3; -Oldest and -ComputerName parameters"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Prioritisation factors: likely value, volatility, amount of effort.",
       "source": "S1",
       "locator": "3.1.2 step 1 bullets"
     },
     {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "Common mistakes: mitigating before data is protected, touching adversary infrastructure, preemptive blocking, preemptive credential resets.",
       "source": "S7",
       "locator": "Common Mistakes in Incident Handling"
     },
     {
-      "where": "lesson:s7",
-      "claim": "Enabling auditing after discovery can alter evidence and alert the attacker; consider impact and document.",
-      "source": "S1",
-      "locator": "Footnote 12"
-    },
-    {
-      "where": "lesson:s7",
+      "where": "lesson:s8",
       "claim": "An incident is scoped over time.",
       "source": "S6",
       "locator": "'Validate and Refine Investigation Scope': 'In this way, an incident is scoped over time.'"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "Audit log record type AzureActiveDirectoryStsLogon with operation UserLoggedIn exists.",
       "source": "S11",
       "locator": "New-UnifiedAuditLogRetentionPolicy example"
     },
     {
-      "where": "lesson:s8",
+      "where": "lesson:s9",
       "claim": "Entra P1 holds sign-ins 30 days; Audit (Standard) 180 days.",
       "source": "S10",
       "locator": "Activity reports table (with S11 for 180 days)"
@@ -580,12 +558,6 @@
       "locator": "Common Mistakes in Incident Handling"
     },
     {
-      "where": "room:ircol-r3",
-      "claim": "Enabling auditing after discovery can alter evidence and alert the attacker.",
-      "source": "S1",
-      "locator": "Footnote 12"
-    },
-    {
       "where": "room:ircol-la1",
       "claim": "Record values action tunnel-up, msg SSL tunnel established, tunneltype ssl-tunnel, reason tunnel established for log ID 0101039947.",
       "source": "S21",
@@ -608,6 +580,90 @@
       "claim": "Benign true positive: the rule caught exactly its target on authorised activity.",
       "source": "S6",
       "locator": "Story judgement based on reading r3; no product claim"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "RFC 3227 example order of volatility: registers, cache; routing table, arp cache, process table, kernel statistics, memory; temporary file systems; disk; remote logging and monitoring data; physical configuration, network topology; archival media.",
+      "source": "S9",
+      "locator": "2.1 Order of Volatility"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Victims should take immediate steps to preserve existing log files and consider increasing the default size of log files on servers to prevent information from being overwritten.",
+      "source": "S30",
+      "locator": "Step 3, Keep Logs, Notes, Records, and Data"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Contracts with cloud service providers should anticipate furnishing law enforcement and incident response firms with access to the organisation's information during a cyber incident.",
+      "source": "S30",
+      "locator": "Part on procuring technology and services before an incident (cloud storage)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "wevtutil sl /ms sets the maximum log size in bytes; /rt true keeps existing events and discards incoming events when full; /ab true backs the log up automatically when full and requires /rt true.",
+      "source": "S32",
+      "locator": "set-log options table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Security log maximum size policy allows 20 MB to 2 TB; when the Event Log behaviour policy is enabled and the log is full, new events are not written and are lost.",
+      "source": "S12",
+      "locator": "SpecifyMaximumFileSizeSecurityLog; ControlEventLogBehavior"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "FortiGate maximum-log-age ranges 0 to 3650 days, default 7; upload enables uploading log files when they are rolled.",
+      "source": "S22",
+      "locator": "config log disk setting parameter table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Increasing a Log Analytics table's total retention applies to data already ingested and not yet removed; total retention up to 12 years.",
+      "source": "S17",
+      "locator": "'When you increase total retention, the new retention period applies to all data that was already ingested into the table and wasn't yet removed.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Audit retention policies require Audit (Premium); changes to retention policies do not update previously committed items.",
+      "source": "S11",
+      "locator": "'These changes don't update any previously committed items.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Entra diagnostic settings can send logs to a Log Analytics workspace, an event hub or a storage account.",
+      "source": "S33",
+      "locator": "Configure diagnostic settings"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Expired Entra data cannot be recovered unless it was previously archived.",
+      "source": "S10",
+      "locator": "'Data that has already expired can't be recovered unless it was previously archived.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CloudTrail event history is separate from trails; changes to trails do not affect event history.",
+      "source": "S19",
+      "locator": "'Changes you make to your event data stores or trails do not affect the event history.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "A provider must preserve records upon the request of a governmental entity for 90 days, extended for another 90 days upon renewed request.",
+      "source": "S31",
+      "locator": "18 U.S.C. 2703(f)(1) and (2)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Enabling auditing after discovery can alter evidence and alert the attacker; consider impact and document.",
+      "source": "S1",
+      "locator": "Footnote on enabling auditing after an event is discovered"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "A network administrator should not read users' e-mail unless specifically authorized; legal advisors help ensure forensic actions are performed lawfully.",
+      "source": "S1",
+      "locator": "Section 2.3 and 2.4 (policies; legal advisors)"
     }
   ],
   "log_fields": [
@@ -964,17 +1020,17 @@
     },
     {
       "q": "lesson:q6",
-      "taught_in": "lesson:s6",
-      "support": "Entra ID log retention changes are not retroactive: upgrading from Free to P1 today does not bring back records older than seven days."
+      "taught_in": "lesson:s7",
+      "support": "Expired Entra records cannot be recovered unless they were archived earlier, so export what Entra holds now and route new records onward with a diagnostic setting."
     },
     {
       "q": "lesson:q7",
-      "taught_in": "lesson:s7",
+      "taught_in": "lesson:s8",
       "support": "Collect in order of headroom, then adjust: a high-value source with long headroom can wait an hour, a low-value source with no headroom is still collected first if it is cheap."
     },
     {
       "q": "lesson:q8",
-      "taught_in": "lesson:s8",
+      "taught_in": "lesson:s9",
       "support": "Entra holds his sign-ins only back to 15 August."
     },
     {
@@ -1127,6 +1183,21 @@
       "item": "A common or recommended margin length",
       "why": "No source read gives a standard margin.",
       "handled": "lesson says the margin is a team choice, not a standard; examples use 7 and 14 days as the organisations' own choices"
+    },
+    {
+      "item": "Works council or other employee-body approval for reading employee content",
+      "why": "The EU GDPR text (Article 88) could not be fetched (EUR-Lex returned empty responses); no other primary source read covers it",
+      "handled": "softened to 'local law and policy may require more' with SP 800-86's authorisation example"
+    },
+    {
+      "item": "Whether a private organisation's preservation request binds an ISP, VPN or SaaS provider",
+      "why": "Only the US statute for governmental requests and DOJ contract advice were read",
+      "handled": "lesson says a provider answers under its own terms and the contract; the statutory 90-day rule is attributed to governmental requests only"
+    },
+    {
+      "item": "That NTLM network logons usually do carry IpAddress in practice",
+      "why": "Raised by the depth review from practice; Microsoft's page only says fields depend on authentication context and protocol",
+      "handled": "softened to 'plan for each field to be present or empty, and read no meaning into either'"
     }
   ]
 }

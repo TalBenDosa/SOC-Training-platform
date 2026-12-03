@@ -14,7 +14,7 @@
       "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
       "publisher": "NIST",
-      "used_for": "Jump kit, two computing devices, kit contents, log retention policy, keep host clocks synchronized (PDF read with curl and pdftotext)"
+      "used_for": "Jump kit, two computing devices, kit contents, log retention policy, keep host clocks synchronized (PDF read with curl and pdftotext); digital forensic workstation definition (footnote 21). Re-read 2026-12-03."
     },
     {
       "id": "S3",
@@ -182,7 +182,7 @@
       "title": "AWS Security Incident Response Guide (AWS Technical Guide, PDF)",
       "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.pdf",
       "publisher": "Amazon Web Services",
-      "used_for": "Prepare access to AWS accounts, CloudTrail 90-day event history, CloudTrail Lake seven years, logging trifecta (PDF read with curl and pdftotext)"
+      "used_for": "Prepare access to AWS accounts, CloudTrail 90-day event history, CloudTrail Lake seven years, logging trifecta (PDF read with curl and pdftotext); CloudTrail tracks API calls made against an AWS account; forensics OU with accounts created well ahead of an incident; responder credentials restricted and monitored. Re-read 2026-12-03 (its seven-year Lake figure is superseded by S36)."
     },
     {
       "id": "S27",
@@ -246,6 +246,132 @@
       "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
       "publisher": "Microsoft",
       "used_for": "SecurityEvent columns Computer, TimeGenerated, AuditPolicyChanges, SubcategoryGuid, PreviousTime, NewTime"
+    },
+    {
+      "id": "S36",
+      "title": "Managing CloudTrail Lake costs",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-manage-costs.html",
+      "publisher": "AWS",
+      "used_for": "Event data store pricing options: one-year extendable retention (default 366 days, maximum 3,653 days); seven-year retention (2,557 days fixed). Fetched 2026-12-03."
+    },
+    {
+      "id": "S37",
+      "title": "AWS CloudTrail Lake announces a pricing option optimized for flexible retention",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2023/11/aws-cloudtrail-lake-pricing-option-optimized-flexible-retention",
+      "publisher": "AWS",
+      "used_for": "Launch of the one-year extendable option, posted 15 November 2023; retention extendable to a maximum of 10 years."
+    },
+    {
+      "id": "S38",
+      "title": "Microsoft Entra data retention",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit and sign-in logs: Free 7 days, P1 30, P2 30; risky sign-ins 7/30/90; routing to storage through Azure Monitor; changes not retroactive."
+    },
+    {
+      "id": "S39",
+      "title": "EventLogService Policy CSP",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-eventlogservice",
+      "publisher": "Microsoft Learn",
+      "used_for": "Security log maximum size: 20 MB default, 20 MB to 2 TB; policy path Windows Components > Event Log Service > Security; ControlEventLogBehavior: enabled means new events are lost, default overwrites old events; Backup log automatically when full."
+    },
+    {
+      "id": "S40",
+      "title": "EventLogMode Enum (System.Diagnostics.Eventing.Reader)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogmode",
+      "publisher": "Microsoft Learn",
+      "used_for": "Three full-log modes: Circular (new event replaces oldest), AutoBackup (archive the log when full, do not overwrite events), Retain (do not overwrite events, clear manually)."
+    },
+    {
+      "id": "S41",
+      "title": "1104(S) The security log is now full",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1104",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 1104 is generated when the Security log is full, for example with retention method Do not overwrite events (Clear logs manually)."
+    },
+    {
+      "id": "S42",
+      "title": "Enable DNS Logging and Diagnostics in Windows Server",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics",
+      "publisher": "Microsoft Learn",
+      "used_for": "DNS audit logs enabled by default; analytical logs not enabled by default; analytic event 257 Response success; debug logging options disabled by default; Event Viewer wording Overwrite as needed (oldest events first)."
+    },
+    {
+      "id": "S43",
+      "title": "config log disk setting (FortiOS 7.2.3 CLI reference)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.2.3/cli-reference/477620",
+      "publisher": "Fortinet",
+      "used_for": "maximum-log-age: delete log files older than (days), default 7, range 0 to 3650; diskfull: overwrite (default) or nolog. Fetched with curl and stripped locally."
+    },
+    {
+      "id": "S44",
+      "title": "39947 - LOG_ID_EVENT_SSL_VPN_SESSION_TUNNEL_UP (FortiOS 7.4.0 log message reference)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.0/fortios-log-message-reference/39947",
+      "publisher": "Fortinet",
+      "used_for": "Message meaning SSL VPN tunnel up; Type Event; Category vpn. Fetched with curl and stripped locally."
+    },
+    {
+      "id": "S45",
+      "title": "Plan costs and understand pricing and billing - Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/billing",
+      "publisher": "Microsoft Learn",
+      "used_for": "After Sentinel is enabled on a workspace, data is retained at no charge for the first 90 days."
+    },
+    {
+      "id": "S46",
+      "title": "Microsoft Defender for Endpoint data storage and privacy",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",
+      "publisher": "Microsoft Learn",
+      "used_for": "Data retained 180 days in the portal; 30 days in advanced hunting."
+    },
+    {
+      "id": "S47",
+      "title": "Microsoft Entra built-in roles",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "Security Reader: read-only on security features incl. ID Protection and sign-in and audit reports; read-only roles lose Defender for Endpoint access when its RBAC is on; Global Reader read-only counterpart of Global Administrator. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S48",
+      "title": "Azure built-in roles for Monitor",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/monitor",
+      "publisher": "Microsoft Learn",
+      "used_for": "Log Analytics Reader can view and search all monitoring data. Fetched with curl and searched locally."
+    },
+    {
+      "id": "S49",
+      "title": "AWS managed policies for job functions",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_job-functions.html",
+      "publisher": "AWS",
+      "used_for": "SecurityAudit: view configuration data and review logs; ReadOnlyAccess: read-only to every resource, including data in S3 buckets and DynamoDB tables."
+    },
+    {
+      "id": "S50",
+      "title": "Create and manage device groups in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/machine-groups",
+      "publisher": "Microsoft Learn",
+      "used_for": "Device groups limit access to alerts and data to Entra user groups with RBAC roles; matching by device name, domain, tags and OS platform."
+    },
+    {
+      "id": "S51",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "Write-blocker definition; message digest of each tool stored, licensing and version documented; exact commands documented, script on tool media; forensic workstations and supplies prepared beforehand. PDF read with curl and pdftotext."
+    },
+    {
+      "id": "S52",
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "publisher": "MITRE",
+      "used_for": "Definition: globally-accessible knowledge base of adversary tactics and techniques based on real-world observations."
+    },
+    {
+      "id": "S53",
+      "title": "MITRE ATT&CK DET0187 Detect Disabled Windows Event Log",
+      "url": "https://attack.mitre.org/detectionstrategies/DET0187/",
+      "publisher": "MITRE",
+      "used_for": "Detection strategy name and description; detects T1685.001."
     }
   ],
   "claims": [
@@ -280,8 +406,8 @@
       "locator": "Appendix C items 2a, 2b, 7a, 7c, 9a, 9c"
     },
     {
-      "where": "lesson:s1",
-      "claim": "Microsoft readiness checklist lists out-of-band communications for email and collaboration impairment, ransom of documentation repositories, unavailability of personnel phone numbers, and suggests immutable log files",
+      "where": "lesson:s3",
+      "claim": "Microsoft readiness checklist suggests immutable log files",
       "source": "S6",
       "locator": "Rows 'Out-of-band communications' and 'Hardening, hygiene, and lifecycle management'"
     },
@@ -389,15 +515,9 @@
     },
     {
       "where": "lesson:s3",
-      "claim": "CISA OPSEC: manage sensors out-of-band, notify users by phone, hardened workstations, do not submit malware samples to a public analysis service",
+      "claim": "CISA OPSEC: manage sensors and security devices out-of-band; hardened workstations for monitoring and response",
       "source": "S3",
       "locator": "Operational Security (OPSEC) and Appendix C 7a to 7e"
-    },
-    {
-      "where": "lesson:s3",
-      "claim": "Microsoft: store phone numbers, topologies, build documents and IT restoration procedures immutably in offline devices",
-      "source": "S6",
-      "locator": "Out-of-band communications row, Benefit column"
     },
     {
       "where": "lesson:s3",
@@ -412,31 +532,31 @@
       "locator": "Search job details dashboard"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s1",
       "claim": "Joint guidance: logging policy should include events logged, facilities, monitoring, retention durations, when to reassess",
       "source": "S5",
       "locator": "Enterprise-approved event logging policy"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s1",
       "claim": "Enterprise priority list: 1 critical systems, 2 internet-facing services, 3 identity and domain management servers, 12 web proxies, 13 DNS, 14 email servers, 15 DHCP servers",
       "source": "S5",
       "locator": "Logging priorities for enterprise networks"
     },
     {
-      "where": "lesson:s4",
-      "claim": "Windows LOTL logging: command execution, script block and module logging, detailed tracking of administrative tasks; cloud: all control plane operations incl. API calls and logins, read and write",
+      "where": "lesson:s5",
+      "claim": "Windows LOTL logging: command execution, script block and module logging, detailed tracking of administrative tasks",
       "source": "S5",
       "locator": "Event log quality, LOTL considerations"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s1",
       "claim": "M-21-31 dated August 27, 2021 defines EL0 Not Effective, EL1 Basic, EL2 Intermediate, EL3 Advanced",
       "source": "S4",
       "locator": "Table 1: Summary of Event Logging Tiers"
     },
     {
-      "where": "lesson:s4",
+      "where": "lesson:s1",
       "claim": "EL1 includes minimum logging data, time standard, event forwarding, protecting and validating log information",
       "source": "S4",
       "locator": "Tier EL1 list; Table 2"
@@ -461,7 +581,7 @@
     },
     {
       "where": "lesson:s4",
-      "claim": "CloudTrail event history 90 days of management events; trail to S3 for longer; CloudTrail Lake up to seven years; logging trifecta CloudTrail, VPC Flow Logs, Route 53 resolver query logs",
+      "claim": "CloudTrail event history 90 days of management events; trail to S3 for longer; logging trifecta CloudTrail, VPC Flow Logs, Route 53 resolver query logs (Lake retention now taken from S36)",
       "source": "S26",
       "locator": "Select and enable log sources"
     },
@@ -686,6 +806,156 @@
       "claim": "Heartbeat and SecurityEvent queries use documented tables and columns; replacement rule for TimeGenerated",
       "source": "S21",
       "locator": "Resources that stop responding; Check ingestion time"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CloudTrail Lake: up to 3,653 days with the one-year extendable retention pricing option; 2,557 days fixed with the seven-year retention pricing option",
+      "source": "S36",
+      "locator": "Event data store pricing options table: Maximum retention period 3,653 days; 2,557 days"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The one-year extendable option was launched in November 2023 and extends to a maximum of 10 years",
+      "source": "S37",
+      "locator": "'extend the retention period to a maximum of 10 years'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Entra sign-in and audit logs: Free 7 days, P1 and P2 30 days; risky sign-ins 7/30/90 days; changes not retroactive",
+      "source": "S38",
+      "locator": "Activity reports and Security signals tables; note: Log retention changes are not retroactive"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit and sign-in data can be kept longer by routing to an Azure storage account using Azure Monitor",
+      "source": "S38",
+      "locator": "How long does Microsoft Entra ID store the data?"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Security log maximum size defaults to 20 MB; policy allows 20 MB to 2 TB; policy path Windows Components > Event Log Service > Security",
+      "source": "S39",
+      "locator": "SpecifyMaximumFileSizeSecurityLog; ADMX mapping"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "If Control Event Log behavior is enabled, new events are not written and are lost when the log is full; otherwise new events overwrite old events (the default)",
+      "source": "S39",
+      "locator": "ControlEventLogBehavior description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Full-log modes: Circular, AutoBackup (Archive the log when full, do not overwrite events), Retain (Do not overwrite events, clear manually)",
+      "source": "S40",
+      "locator": "Fields table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Event 1104 is generated when the Security log is full, for example with Do not overwrite events (Clear logs manually)",
+      "source": "S41",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Windows DNS audit events are on by default; analytical logs are not; 257 is Response success; debug logging options are disabled by default",
+      "source": "S42",
+      "locator": "'DNS audit logs are enabled by default'; 'DNS analytical logs aren't enabled by default'; Analytic events table; 'By default, all debug logging options are disabled.'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FortiGate maximum-log-age default 7 days (0 to 3650); diskfull default overwrite, alternative nolog",
+      "source": "S43",
+      "locator": "config log disk setting parameter table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FortiGate 39947 SSL VPN tunnel up is Type Event, Category vpn",
+      "source": "S44",
+      "locator": "Message ID 39947 header"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "A workspace with Sentinel enabled retains data at no charge for the first 90 days",
+      "source": "S45",
+      "locator": "Interactive and total data retention costs: 'Retain all data ingested into the workspace at no charge for the first 90 days.'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Defender for Endpoint data: 180 days in the portal, 30 days in advanced hunting",
+      "source": "S46",
+      "locator": "Data retention"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CloudTrail tracks API calls made against an AWS account; event history 90 days of management events",
+      "source": "S26",
+      "locator": "Select and enable log sources"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Security Reader reads security information incl. ID Protection, sign-in reports and audit logs; Global Reader is the read-only counterpart to Global Administrator",
+      "source": "S47",
+      "locator": "Security Reader and Global Reader role descriptions"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "With Defender for Endpoint RBAC turned on, read-only roles such as Security Reader lose access until assigned a Defender for Endpoint role",
+      "source": "S47",
+      "locator": "Security Reader, Microsoft Defender for Endpoint row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Log Analytics Reader can view and search all monitoring data",
+      "source": "S48",
+      "locator": "Log Analytics Reader description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SecurityAudit grants permissions to view configuration data and review logs; ReadOnlyAccess also reads data in S3 buckets and DynamoDB tables",
+      "source": "S49",
+      "locator": "Security auditor job function; Read-only access, Important note"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Device groups are matched by device name, domain, tags and OS platform and limit access to Entra user groups with RBAC roles",
+      "source": "S50",
+      "locator": "Overview"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A digital forensic workstation is specially designed to assist handlers in acquiring and analysing data, typically with removable hard drives for evidence storage",
+      "source": "S2",
+      "locator": "Footnote 21"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Write-blocker prevents a computer from writing to storage media connected to it; tool digests stored, licensing and version documented; exact commands documented; resources prepared beforehand",
+      "source": "S51",
+      "locator": "Sections 3.1.2, 4.2.2 and 5.2.2 (pdftotext lines on write-blockers and tool collections)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AWS recommends a forensics OU with accounts created and instrumented well ahead of an incident because provisioning takes time",
+      "source": "S26",
+      "locator": "Develop AWS account structure"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ATT&CK is a globally-accessible knowledge base of adversary tactics and techniques based on real-world observations",
+      "source": "S52",
+      "locator": "Home page"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Workspace kept 30 days, the Log Analytics default, rather than the 90 days Sentinel includes at no charge",
+      "source": "S45",
+      "locator": "Interactive and total data retention costs (with S22 for the 30-day default)"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "DET0187 Detect Disabled Windows Event Log: detection of attempts to disable or tamper with Windows Event Logging",
+      "source": "S53",
+      "locator": "Detection strategy page"
     }
   ],
   "log_fields": [
@@ -922,6 +1192,18 @@
       "field": "Machine Name, Policy Target, Subcategory, Subcategory GUID, Inclusion Setting, Exclusion Setting, Setting Value",
       "source": "S31",
       "locator": "MS-GPAC example"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "maximum-log-age",
+      "source": "S43",
+      "locator": "config log disk setting (CLI setting named in lesson s4, not a raw log field)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "diskfull",
+      "source": "S43",
+      "locator": "config log disk setting (CLI setting named in lesson s4, not a raw log field)"
     }
   ],
   "quiz_map": [
@@ -943,7 +1225,7 @@
     {
       "q": "lesson:q4",
       "taught_in": "lesson:s4",
-      "support": "For many log categories its retention is 12 months in active storage plus 18 months in cold storage; full packet capture needs only 72 hours."
+      "support": "**Entra ID** sign-in and audit logs: 7 days on Free, 30 days on P1 or P2; risky sign-ins 7, 30 or 90 days."
     },
     {
       "q": "lesson:q5",
@@ -1066,11 +1348,6 @@
   "registry_additions": [],
   "unverified": [
     {
-      "item": "T1685.001 is missing from src/lib/mitre/attack.ts (the file has T1685, T1685.002, T1685.005)",
-      "why": "Repo drawer library does not yet list this v19 sub-technique; docs/mitre-attack-v19-mapping.md maps T1562.002 to it",
-      "handled": "Cited with the name from the repo mapping doc and attack.mitre.org; integrate must add the attack.ts entry (tactic TA0112)"
-    },
-    {
       "item": "Exact column header text of auditpol /get /r output",
       "why": "The auditpol get page describes the report columns but shows no sample output",
       "handled": "Lesson shows the CSV format documented in MS-GPAC and labels it as such; no auditpol output is shown"
@@ -1119,6 +1396,36 @@
       "item": "Microsoft readiness checklist URL",
       "why": "The fetched URL is served with canonical path /security/zero-trust/security-operations-incident-response-readiness",
       "handled": "Cited the URL that was fetched"
+    },
+    {
+      "item": "AWS Security Incident Response Guide still says CloudTrail Lake retains logs for up to seven years",
+      "why": "The current CloudTrail Lake cost page (S36) lists a one-year extendable option up to 3,653 days",
+      "handled": "Lesson uses S36 figures for both options; the guide is cited only for event history, trails and the trifecta"
+    },
+    {
+      "item": "A forensic workstation with its own clean admin credentials and no domain trust to the compromised forest",
+      "why": "Suggested by the depth review; no primary source read in this run states it",
+      "handled": "left out"
+    },
+    {
+      "item": "Typical VPN appliance retention beyond FortiGate local disk settings",
+      "why": "No vendor-neutral primary source gives a typical VPN log retention",
+      "handled": "left out; the lesson states only that FortiGate SSL VPN events are Event logs on the same device"
+    },
+    {
+      "item": "Windows DNS analytic event 256 (query received)",
+      "why": "The fetched Microsoft analytic event table starts at 257",
+      "handled": "left out; only 257 Response success is named"
+    },
+    {
+      "item": "Azure Reader role on subscriptions for responders",
+      "why": "General Azure built-in roles page not fetched in this run",
+      "handled": "left out of the access matrix"
+    },
+    {
+      "item": "Sizing arithmetic for the Security log (6 hours in 20 MB means about 80 MB for 24 hours)",
+      "why": "Worked arithmetic, not a vendor figure; event sizes vary",
+      "handled": "Shown as an illustrative calculation from a measured span, with no average event size claimed"
     }
   ]
 }
