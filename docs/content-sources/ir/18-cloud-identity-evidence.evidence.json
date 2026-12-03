@@ -1,0 +1,1499 @@
+{
+  "topic": "Cloud and identity evidence: Entra sign-in and audit logs, the Unified Audit Log and Azure Activity",
+  "slug": "cloud-identity-evidence",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Sign-in logs in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins",
+      "publisher": "Microsoft Learn",
+      "used_for": "four sign-in log types; legacy view interactive only; Reports Reader; entries cannot be changed"
+    },
+    {
+      "id": "S2",
+      "title": "Learn about the sign-in log activity details",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details",
+      "publisher": "Microsoft Learn",
+      "used_for": "who/how/what; correlation id, unique token id; time zone of viewer; TimeGenerated vs CreatedDateTime; CA status meaning; MFA rows; signInEventTypes values"
+    },
+    {
+      "id": "S3",
+      "title": "signIn resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "P1/P2 needed to download via Graph; fields; UPN lowercase"
+    },
+    {
+      "id": "S4",
+      "title": "signIn resource type (Microsoft Graph beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "signInEventTypes; only interactive unless explicit filter; no user+SP combined filter; uniqueTokenIdentifier"
+    },
+    {
+      "id": "S5",
+      "title": "List signIns (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/signin-list?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "GET /auditLogs/signIns; AuditLog.Read.All; 1,000 page; interactive and successful federated only; Graph resource id in sample"
+    },
+    {
+      "id": "S6",
+      "title": "SigninLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "column names and meanings: ResultType, IsInteractive, ClientAppUsed, SessionId, ServicePrincipalId, LocationDetails dynamic"
+    },
+    {
+      "id": "S7",
+      "title": "AADNonInteractiveUserSignInLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "non-interactive table columns"
+    },
+    {
+      "id": "S8",
+      "title": "AADServicePrincipalSignInLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "service principal table; ServicePrincipalCredentialKeyId and Thumbprint; LocationDetails string"
+    },
+    {
+      "id": "S9",
+      "title": "AADManagedIdentitySignInLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadmanagedidentitysigninlogs",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "managed identity table; LocationDetails string"
+    },
+    {
+      "id": "S10",
+      "title": "What are Microsoft Entra audit logs?",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-audit-logs",
+      "publisher": "Microsoft Learn",
+      "used_for": "audit log scope; cannot be changed; IP is OAuth client TCP peer"
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Entra audit log categories and activities",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "exact activity names and categories"
+    },
+    {
+      "id": "S12",
+      "title": "directoryAudit resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "directoryAudit fields and value sets"
+    },
+    {
+      "id": "S13",
+      "title": "AuditLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "AuditLogs table columns"
+    },
+    {
+      "id": "S14",
+      "title": "Microsoft Entra data retention",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention",
+      "publisher": "Microsoft Learn",
+      "used_for": "7/30 day retention; Graph activity logs P1/P2 and not retained; not retroactive"
+    },
+    {
+      "id": "S15",
+      "title": "App consent grant investigation",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-app-consent",
+      "publisher": "Microsoft Learn (Microsoft incident response playbooks)",
+      "used_for": "delegated vs application permissions; user consent default; AllPrincipals/Principal; risky application status reason; disable rather than delete"
+    },
+    {
+      "id": "S16",
+      "title": "Detect and remediate illicit consent grants in Microsoft 365",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants",
+      "publisher": "Microsoft Learn",
+      "used_for": "search Consent to application in Purview audit; 30 minutes to 24 hours; IsAdminConsent; Remove-MgServicePrincipalAppRoleAssignment"
+    },
+    {
+      "id": "S17",
+      "title": "oAuth2PermissionGrant resource type",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/oauth2permissiongrant?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "clientId is the service principal object id, not appId; consentType; scope"
+    },
+    {
+      "id": "S18",
+      "title": "Application and service principal objects in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals",
+      "publisher": "Microsoft Learn",
+      "used_for": "app object global, service principal local per tenant; app/client id globally unique"
+    },
+    {
+      "id": "S19",
+      "title": "Azure Sentinel analytic rule: End-user consent to app with mailbox and offline access delegated scopes",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/EndUserConsentMailboxOfflineAccess.yaml",
+      "publisher": "Microsoft (Azure-Sentinel GitHub repository)",
+      "used_for": "ConsentAction.Permissions parsing; offline_access long-lived refresh token; User-Agent in AdditionalDetails"
+    },
+    {
+      "id": "S20",
+      "title": "Azure Sentinel analytic rule: Credential added after admin consented to Application",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/CredentialAddedAfterAdminConsent.yaml",
+      "publisher": "Microsoft (Azure-Sentinel GitHub repository)",
+      "used_for": "ConsentContext.IsAdminConsent, TargetId.ServicePrincipalNames, Add service principal credentials"
+    },
+    {
+      "id": "S21",
+      "title": "Azure Sentinel analytic rule: full_access_as_app Granted To Application",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/ExchangeFullAccessGrantedToApp.yaml",
+      "publisher": "Microsoft (Azure-Sentinel GitHub repository)",
+      "used_for": "TargetId.ServicePrincipalNames extracted as AppId"
+    },
+    {
+      "id": "S22",
+      "title": "Azure Sentinel analytic rule: Rare application consent",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Microsoft%20Entra%20ID/Analytic%20Rules/RareApplicationConsent.yaml",
+      "publisher": "Microsoft (Azure-Sentinel GitHub repository)",
+      "used_for": "Consent to application in AuditLogs with ServicePrincipal target"
+    },
+    {
+      "id": "S23",
+      "title": "Search the audit log (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-search",
+      "publisher": "Microsoft Learn",
+      "used_for": "roles; UAL retention by licence; 17 Oct 2023 change; 60-90 minute availability; 180-day range; 10 jobs; export caps; ingestion check cmdlet; Entra events in UAL"
+    },
+    {
+      "id": "S24",
+      "title": "Learn about auditing solutions in Microsoft Purview",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Standard 180 days, Premium 1 year for Entra/Exchange/OneDrive/SharePoint, 10-year add-on, non-user entities 1 year, not retroactive"
+    },
+    {
+      "id": "S25",
+      "title": "Search-UnifiedAuditLog",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/search-unifiedauditlog",
+      "publisher": "Microsoft Learn",
+      "used_for": "ResultSize 100 default 5,000 max; ReturnLargeSet 50,000; unsorted; UTC default"
+    },
+    {
+      "id": "S26",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "common schema, RecordType values, UserType note, ClientIP null for Entra, ResultStatus STS note, Exchange mailbox fields, LogonType enum, aggregated record fields, AppAccessContext"
+    },
+    {
+      "id": "S27",
+      "title": "Office 365 Management Activity API reference",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "content types; content older than 7 days cannot be retrieved"
+    },
+    {
+      "id": "S28",
+      "title": "Use MailItemsAccessed to investigate compromised accounts",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts",
+      "publisher": "Microsoft Learn",
+      "used_for": "MailItemsAccessed licence and default; protocols; sync vs bind; 2-minute aggregation; OperationCount; dedup rules; assume more compromised"
+    },
+    {
+      "id": "S29",
+      "title": "Microsoft Expanded Cloud Logs Implementation Playbook",
+      "url": "https://www.cisa.gov/sites/default/files/2025-01/microsoft-expanded-cloud-logs-implementation-playbook-508c.pdf",
+      "publisher": "CISA (fetched with curl, converted with pdftotext, searched locally)",
+      "used_for": "unexpected ClientAppID and AppID in 2023 intrusion; throttling over 1,000 records in 24 hours; IsThrottled; fewer than one percent; field list"
+    },
+    {
+      "id": "S30",
+      "title": "Activity log in Azure Monitor",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+      "publisher": "Microsoft Learn",
+      "used_for": "control vs data plane; no reads; not an auth audit log; 3-20 minutes; 90 days; diagnostic setting; AzureActivity table; 12 years; subscription-level setting"
+    },
+    {
+      "id": "S31",
+      "title": "Azure activity log event schema",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "categories; Administrative includes RBAC; resource-log export fields and sample"
+    },
+    {
+      "id": "S32",
+      "title": "AzureActivity table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azureactivity",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "AzureActivity columns"
+    },
+    {
+      "id": "S33",
+      "title": "Integrate Microsoft Entra logs with Azure Monitor logs",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-integrate-activity-logs-with-azure-monitor-logs",
+      "publisher": "Microsoft Learn",
+      "used_for": "diagnostic setting needs Security Administrator"
+    },
+    {
+      "id": "S34",
+      "title": "What are the identity logs you can stream to an endpoint?",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options",
+      "publisher": "Microsoft Learn",
+      "used_for": "diagnostic categories SignInLogs, NonInteractiveUserSignInLogs, ServicePrincipalSignInLogs, ManagedIdentitySignInLogs; definitions"
+    },
+    {
+      "id": "S35",
+      "title": "View activity logs for Azure RBAC changes",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/change-history-report",
+      "publisher": "Microsoft Learn",
+      "used_for": "Microsoft.Authorization/roleAssignments/write; requestbody fields; Caller is service principal object id"
+    },
+    {
+      "id": "S36",
+      "title": "Azure built-in roles",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles",
+      "publisher": "Microsoft Learn",
+      "used_for": "Reader role id acdd72a7-3385-48ef-bd42-f606fba81ae7"
+    },
+    {
+      "id": "S37",
+      "title": "OfficeActivity table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "OfficeActivity columns AppId, ClientAppId, Client_IPAddress, OperationProperties, Folders, MailboxOwnerUPN"
+    },
+    {
+      "id": "S38",
+      "title": "MITRE ATT&CK T1528 Steal Application Access Token",
+      "url": "https://attack.mitre.org/techniques/T1528/",
+      "publisher": "MITRE",
+      "used_for": "technique and tactic"
+    },
+    {
+      "id": "S39",
+      "title": "MITRE ATT&CK T1114.002 Email Collection: Remote Email Collection",
+      "url": "https://attack.mitre.org/techniques/T1114/002/",
+      "publisher": "MITRE",
+      "used_for": "technique and tactic"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Sign-in log entries are system generated and cannot be changed or deleted; viewing them needs at least Reports Reader.",
+      "source": "S1",
+      "locator": "Note: Entries in the sign-in logs are system generated...; Sign in ... as at least a Reports Reader"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Searching the UAL needs the Audit Logs or View-Only Audit Logs role.",
+      "source": "S23",
+      "locator": "You must be assigned the Audit Logs or View-Only Audit Logs roles"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Activity log records control plane operations; data plane operations go to resource logs, not collected by default.",
+      "source": "S30",
+      "locator": "These management operations are also called control plane operations... Resource logs aren't collected by default"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Microsoft Graph activity logs are only available with P1/P2 and are not retained unless routed.",
+      "source": "S14",
+      "locator": "Microsoft Graph activity logs are only available for Microsoft Entra ID P1 and P2 licenses. Data isn't retained unless..."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "There are four sign-in log types: interactive user, non-interactive user, service principal, managed identity; the legacy experience shows only interactive.",
+      "source": "S1",
+      "locator": "What are the types of sign-in logs?"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Interactive sign-in: user provides a factor (password, MFA response, biometric, QR code); non-interactive: client app uses a token or code on the user's behalf.",
+      "source": "S6",
+      "locator": "IsInteractive column description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Service principal sign-ins use certificates or client secrets; managed identities are those where Azure manages the secrets.",
+      "source": "S34",
+      "locator": "Service principal sign-in logs; Managed identity sign-in logs"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Sign-in is described by who, how (client application) and what (target resource).",
+      "source": "S2",
+      "locator": "Sign-in activity components"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "userPrincipalName in sign-in logs is always lowercase.",
+      "source": "S3",
+      "locator": "userPrincipalName: This value is always in lowercase"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft Graph appears as resource id 00000003-0000-0000-c000-000000000000.",
+      "source": "S5",
+      "locator": "sample response resourceDisplayName Microsoft Graph, resourceId 00000003-0000-0000-c000-000000000000"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ResultType is a 5-6 digit code, 0 indicates success.",
+      "source": "S6",
+      "locator": "ResultType: Provides the 5-6 digit error code... 0 indicates success"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ClientAppUsed values include Browser, Exchange ActiveSync, Modern clients, IMAP, MAPI, SMTP, POP.",
+      "source": "S6",
+      "locator": "ClientAppUsed description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ConditionalAccessStatus success can mean a policy was evaluated even if it did not apply.",
+      "source": "S2",
+      "locator": "Even though a Conditional Access policy might not apply, if it was evaluated, the Conditional Access status shows Success."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A previous MFA claim can satisfy the authentication requirement without enforcing again.",
+      "source": "S2",
+      "locator": "if the requirement is already fulfilled from a previous MFA claim the resource provider doesn't ask to enforce it"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CorrelationId groups sign-ins from the same session and is client supplied, so not guaranteed.",
+      "source": "S2",
+      "locator": "Correlation ID: The correlation ID groups sign-ins from the same sign-in session..."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Unique token identifier correlates the sign-in with the token request; uniqueTokenIdentifier tracks tokens redeemed at resource providers.",
+      "source": "S4",
+      "locator": "uniqueTokenIdentifier: A unique base64-encoded request identifier used to track tokens..."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Service principal table has ServicePrincipalCredentialKeyId and ServicePrincipalCredentialThumbprint.",
+      "source": "S8",
+      "locator": "columns list"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "TimeGenerated is ingestion time; CreatedDateTime is when Entra processed the authentication.",
+      "source": "S2",
+      "locator": "TimeGenerated and CreatedDateTime"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The admin center localizes sign-in time to the viewer's time zone.",
+      "source": "S2",
+      "locator": "Date and time: ... localized to the time zone for the person signed into the Microsoft Entra admin center"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Downloading sign-in logs through Graph requires P1 or P2.",
+      "source": "S3",
+      "locator": "You must have a Microsoft Entra ID P1 or P2 license to download sign-in logs by using the Microsoft Graph API."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "List signIns uses AuditLog.Read.All, page size max and default 1,000, newest first; filter with a time range to avoid timeout.",
+      "source": "S5",
+      "locator": "Permissions; Optional query parameters"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "v1.0 currently includes interactive and successful federated sign-ins.",
+      "source": "S5",
+      "locator": "Sign-ins that are interactive in nature ... and successful federated sign-ins are currently included"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Beta returns only interactive sign-ins unless explicit signInEventTypes filter; user and service principal types cannot be combined in one filter.",
+      "source": "S4",
+      "locator": "NOTE: Only interactive sign-ins are returned unless you set an explicit filter... the filter for getting both user and service principal sign-in even types is not supported"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Diagnostic categories SignInLogs, NonInteractiveUserSignInLogs, ServicePrincipalSignInLogs, ManagedIdentitySignInLogs.",
+      "source": "S34",
+      "locator": "Activity log options"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "LocationDetails is dynamic in SigninLogs and string in the service principal and managed identity tables.",
+      "source": "S8",
+      "locator": "LocationDetails | string (S8, S9) vs dynamic (S6)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "MFA sign-in shows as one line in the portal but several rows in Azure Monitor with the same correlationId.",
+      "source": "S2",
+      "locator": "Multifactor authentication: ... appears as multiple line items. These events all have the same correlationId."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit logs capture changes to applications, groups, users and licenses; entries cannot be changed or deleted.",
+      "source": "S10",
+      "locator": "What are Microsoft Entra audit logs?"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit and sign-in retention: 7 days Free, 30 days P1/P2.",
+      "source": "S14",
+      "locator": "Activity reports table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "directoryAudit fields, categories, loggedByService examples, operationType values, result values.",
+      "source": "S12",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "IP address in audit log reflects the OAuth client's IP, the TCP peer of the service endpoint.",
+      "source": "S10",
+      "locator": "Note: In the audit log details, the IP address reflects the OAuth client's IP address."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Activity names: Add service principal, Consent to application, Add delegated permission grant, Add app role assignment to service principal, Add service principal credentials (ApplicationManagement); Reset password, Change user password, Update user, Disable account, Update StsRefreshTokenValidFrom Timestamp (UserManagement).",
+      "source": "S11",
+      "locator": "Core Directory table"
+    },
+    {
+      "where": "room:ircld-r2",
+      "claim": "Reset password (by admin) and Reset password (self-service) are logged by Self-service password management.",
+      "source": "S11",
+      "locator": "Self-service password management table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Delegated permissions need a signed-in user; application permissions run without a user and only admins can consent; by default users can consent to permissions not requiring admin consent.",
+      "source": "S15",
+      "locator": "Delegated permissions vs. application permissions; By default, all users are allowed to consent..."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Application permissions are app role assignments on the service principal (removed with Remove-MgServicePrincipalAppRoleAssignment).",
+      "source": "S16",
+      "locator": "You can revoke the Service App Role Assignment with PowerShell..."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ConsentContext.IsAdminConsent, ConsentAction.Permissions (ConsentType, Scope) and TargetId.ServicePrincipalNames are read from modifiedProperties of the ServicePrincipal target.",
+      "source": "S20",
+      "locator": "mv-apply Property = targetModifiedProp ... ConsentContext.IsAdminConsent / ConsentAction.Permissions / TargetId.ServicePrincipalNames"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "TargetId.ServicePrincipalNames carries the app id.",
+      "source": "S21",
+      "locator": "where Property.displayName =~ \"TargetId.ServicePrincipalNames\" | extend AppId = ..."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ConsentType AllPrincipals is tenant-wide; Principal is one user.",
+      "source": "S15",
+      "locator": "Accepted values AllPrincipals / Principal"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Risk-based step-up writes Consent to application with Status Reason Risky application detected.",
+      "source": "S15",
+      "locator": "an audit event will also be logged with a Category of ApplicationManagement..."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "UAL contains Entra user, group, application, domain and directory activities.",
+      "source": "S23",
+      "locator": "The unified audit log contains user, group, application, domain, and directory activities"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Common schema fields and RecordType values 1, 2, 8, 15, 50.",
+      "source": "S26",
+      "locator": "Common schema; AuditLogRecordType"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "For Entra-related events ClientIP is null; admin Entra activity shows UserType 0; STS ResultStatus Succeeded means HTTP success.",
+      "source": "S26",
+      "locator": "ClientIP description; User Type note; ResultStatus Important note"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Core services typically 60 to 90 minutes availability, no guarantee.",
+      "source": "S23",
+      "locator": "audit record availability is typically 60 to 90 minutes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Consent record may take 30 minutes to 24 hours to appear.",
+      "source": "S16",
+      "locator": "It can take from 30 minutes up to 24 hours"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Standard 180 days (records since 17 Oct 2023); Premium 1 year for Entra, Exchange, OneDrive, SharePoint; 10-year add-on; non-user entities fixed 1 year; changes not retroactive.",
+      "source": "S24",
+      "locator": "Comparison; Long-term retention; Important: audit item lifetime"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Purview search: UTC, max 180-day range, 10 jobs, jobs kept 30 days, export 50,000 / 1,000,000 rows, up to 48 hours.",
+      "source": "S23",
+      "locator": "Get started with search; Search job details dashboard"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Search-UnifiedAuditLog: ResultSize default 100, max 5,000; ReturnLargeSet up to 50,000 unsorted; no time zone means UTC.",
+      "source": "S25",
+      "locator": "Description; -ResultSize; -SessionCommand; -StartDate"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Management Activity API content older than 7 days cannot be retrieved.",
+      "source": "S27",
+      "locator": "Content older than 7 days cannot be retrieved."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Get-AdminAuditLogConfig | Format-List UnifiedAuditLogIngestionEnabled in Exchange Online PowerShell; True means on.",
+      "source": "S23",
+      "locator": "Before you search the audit log"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "MailItemsAccessed is part of Audit (Standard), on by default for E3/E5; covers POP, IMAP, MAPI, EWS, EAS, REST; recorded even with no indication the item was read.",
+      "source": "S28",
+      "locator": "The MailItemsAccessed mailbox-auditing action"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "RecordType 50 ExchangeItemAggregated relates to MailItemsAccessed.",
+      "source": "S26",
+      "locator": "AuditLogRecordType 50"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sync only from Outlook desktop for Windows/Mac, one record per folder, all items assumed compromised; bind records InternetMessageId; 2-minute aggregation; OperationCount.",
+      "source": "S28",
+      "locator": "Auditing sync access; Auditing bind access"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Dedup within an hour unless listed properties differ.",
+      "source": "S28",
+      "locator": "Filter duplicate audit records"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "LogonType 0 Owner, 1 Admin, 2 Delegated.",
+      "source": "S26",
+      "locator": "Enum: LogonType"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Microsoft used MailItemsAccessed with unexpected ClientAppID and AppID to identify 2023 victims.",
+      "source": "S29",
+      "locator": "Microsoft Internal Investigation"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Throttling after more than 1,000 records in under 24 hours; not logged for 24 hours; fewer than one percent of mailboxes; IsThrottled field.",
+      "source": "S29",
+      "locator": "2.3.1 Microsoft Exchange"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Assume more mail data is compromised than the trace shows; offline access after sync not audited.",
+      "source": "S28",
+      "locator": "intro paragraph; Check for sync activities"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Activity log: collected by default, entries cannot be changed or deleted, no reads typically, not an authentication audit log, 3 to 20 minutes, 90 days.",
+      "source": "S30",
+      "locator": "Activity log entries; Retention period"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Administrative category includes RBAC changes and records start and final result; Security holds Defender for Cloud alerts; Policy holds Azure Policy actions.",
+      "source": "S31",
+      "locator": "Categories table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Resource-log export fields time, resourceId, operationName, category, resultType, resultSignature, callerIpAddress, correlationId, identity, level, properties.",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AzureActivity columns Caller, CallerIpAddress, OperationNameValue, ActivityStatusValue, Authorization_d, Claims_d, CorrelationId; events sharing CorrelationId belong to one uber action.",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Role assignment operation Microsoft.Authorization/roleAssignments/write; requestbody has PrincipalId, PrincipalType, RoleDefinitionId, Scope; Caller is the service principal object id when an SP creates the assignment.",
+      "source": "S35",
+      "locator": "Azure PowerShell sample output; note on service principals"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Reader built-in role id acdd72a7-3385-48ef-bd42-f606fba81ae7.",
+      "source": "S36",
+      "locator": "Reader row"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Workspace retention can be increased up to 12 years; subscription-level events without hierarchy do not reach management group settings.",
+      "source": "S30",
+      "locator": "Retention; Export management group activity logs"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Retention changes not retroactive: after upgrade from Free, only data within 7 days remains.",
+      "source": "S14",
+      "locator": "Note: Log retention changes aren't retroactive."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Creating an Entra diagnostic setting needs at least Security Administrator.",
+      "source": "S33",
+      "locator": "Prerequisites: At least the Security Administrator role"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Microsoft recommends disabling a malicious app rather than deleting it, since deleted apps can return if another user consents.",
+      "source": "S15",
+      "locator": "How to stop and remediate an illicit consent grant attack"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "T1528 Steal Application Access Token is under Credential Access; OAuth consent applications are a procedure.",
+      "source": "S38",
+      "locator": "Tactic: Credential Access; description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "T1114.002 Remote Email Collection is under Collection and covers Office 365 access with credentials or tokens.",
+      "source": "S39",
+      "locator": "Tactic: Collection; description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A service principal is the local representation of an application in one tenant; the app (client) id is globally unique.",
+      "source": "S18",
+      "locator": "Relationship between application objects and service principals"
+    },
+    {
+      "where": "room:ircld-r2",
+      "claim": "The grant's ClientId is the service principal object id, not the appId.",
+      "source": "S17",
+      "locator": "clientId: The object id (not appId) of the client service principal"
+    },
+    {
+      "where": "room:ircld-r2",
+      "claim": "offline_access returns a long-lived refresh token.",
+      "source": "S19",
+      "locator": "description: offline_access returns a long-lived refresh token"
+    },
+    {
+      "where": "room:ircld-r3",
+      "claim": "MailItemsAccessed AppId is the unique identifier for the application that performed the access on behalf of the user.",
+      "source": "S29",
+      "locator": "AppId field description"
+    },
+    {
+      "where": "room:ircld-r3",
+      "claim": "Search-UnifiedAuditLog 5,000 per call and 50,000 with ReturnLargeSet.",
+      "source": "S25",
+      "locator": "-ResultSize; -SessionCommand"
+    },
+    {
+      "where": "room:ircld-r3",
+      "claim": "Activity log values may differ in case (exports may show capitals).",
+      "source": "S30",
+      "locator": "values in fields of AzureActivity might have different case"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "id",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "category",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "correlationId",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "result",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "activityDisplayName",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "activityDateTime",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "loggedByService",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "operationType",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "initiatedBy",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "targetResources",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "additionalDetails",
+      "source": "S12",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Id",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.CreationTime",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Operation",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.RecordType",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Workload",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OrganizationId",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserType",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserId",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ResultStatus",
+      "source": "S26",
+      "locator": "Common schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ClientIPAddress",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.AppId",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.MailboxGuid",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.MailboxOwnerUPN",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.LogonType",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ExternalAccess",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.SessionId",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OperationProperties",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OperationCount",
+      "source": "S26",
+      "locator": "ExchangeAggregatedMailboxAuditRecord schema; ExchangeAggregatedFolder complex type (Id, Path, FolderItems)"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Folders",
+      "source": "S26",
+      "locator": "ExchangeAggregatedMailboxAuditRecord schema; ExchangeAggregatedFolder complex type (Id, Path, FolderItems)"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "OperationProperties.MailAccessType",
+      "source": "S28",
+      "locator": "Where {$_.AuditData -like '*\"MailAccessType\",\"Value\":\"Bind\"*'}"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "IsThrottled",
+      "source": "S29",
+      "locator": "IsThrottled: This is useful for investigators to see if there was throttling."
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "InternetMessageId",
+      "source": "S28",
+      "locator": "Each message that was accessed is identified by its InternetMessageId"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "ClientAppId",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema: ClientAppId"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "ClientInfoString",
+      "source": "S26",
+      "locator": "Exchange Mailbox schema: ClientInfoString"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "UserKey",
+      "source": "S26",
+      "locator": "Common schema: UserKey"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "ClientIP",
+      "source": "S26",
+      "locator": "Common schema: ClientIP"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "AppAccessContext (ClientAppId, UniqueTokenId, AADSessionId)",
+      "source": "S26",
+      "locator": "Complex Type AppAccessContext"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "LogonError",
+      "source": "S26",
+      "locator": "Azure Active Directory STS Logon schema"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "time",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "resourceId",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "operationName",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "category",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "resultType",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "resultSignature",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "callerIpAddress",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "correlationId",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "level",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "identity",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "properties",
+      "source": "S31",
+      "locator": "Schema from storage account and event hubs: mapping table and example"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "identity.authorization.evidence.principalId / principalType / role",
+      "source": "S31",
+      "locator": "example: evidence { role, roleAssignmentScope, roleAssignmentId, roleDefinitionId, principalId, principalType }"
+    },
+    {
+      "vendor": "Azure Activity Log (resource-log export)",
+      "field": "identity.claims.appid",
+      "source": "S31",
+      "locator": "example claims appid"
+    },
+    {
+      "vendor": "Azure Activity Log",
+      "field": "properties.requestbody (PrincipalId, PrincipalType, RoleDefinitionId, Scope)",
+      "source": "S35",
+      "locator": "Properties: requestbody : {\"Id\":..., \"Properties\":{\"PrincipalId\"...}}"
+    },
+    {
+      "vendor": "Azure Activity Log",
+      "field": "properties.statusCode",
+      "source": "S31",
+      "locator": "example properties statusCode Created"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "TimeGenerated",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "CreatedDateTime",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "UserPrincipalName",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "UserId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "AppId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "AppDisplayName",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ResourceDisplayName",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ResourceId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "IPAddress",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "LocationDetails",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ResultType",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ConditionalAccessStatus",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "AuthenticationRequirement",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ClientAppUsed",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "SessionId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "UniqueTokenIdentifier",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "CorrelationId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "IsInteractive",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ServicePrincipalId",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (SigninLogs)",
+      "field": "ServicePrincipalName",
+      "source": "S6",
+      "locator": "SigninLogs Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (AADServicePrincipalSignInLogs)",
+      "field": "ServicePrincipalCredentialKeyId",
+      "source": "S8",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (AADServicePrincipalSignInLogs)",
+      "field": "ServicePrincipalCredentialThumbprint",
+      "source": "S8",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Graph beta signIn)",
+      "field": "signInEventTypes",
+      "source": "S4",
+      "locator": "signInEventTypes property"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Consent to application modifiedProperties)",
+      "field": "ConsentContext.IsAdminConsent",
+      "source": "S20",
+      "locator": "mv-apply Property ... displayName =~"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Consent to application modifiedProperties)",
+      "field": "ConsentAction.Permissions",
+      "source": "S20",
+      "locator": "mv-apply Property ... displayName =~"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Consent to application modifiedProperties)",
+      "field": "TargetId.ServicePrincipalNames",
+      "source": "S20",
+      "locator": "mv-apply Property ... displayName =~"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "Operation",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "MailboxOwnerUPN",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "AppId",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "ClientAppId",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "Client_IPAddress",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "OperationProperties",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "Folders",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (OfficeActivity)",
+      "field": "UserId",
+      "source": "S37",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "OperationNameValue",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "ActivityStatusValue",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "Caller",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "CallerIpAddress",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "Authorization_d",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "Claims_d",
+      "source": "S32",
+      "locator": "Columns"
+    },
+    {
+      "vendor": "Microsoft Sentinel (AzureActivity)",
+      "field": "ResourceGroup",
+      "source": "S32",
+      "locator": "Columns"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Mail follows the same split: a sign-in record shows that a token was issued for Exchange Online, but only the UAL shows which messages were opened with it."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "A client app used a token or code to reach a resource on the user's behalf, with nothing typed"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Microsoft states that the version 1.0 endpoint currently includes interactive sign-ins and successful federated sign-ins."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "ConsentType Principal means one user's data; AllPrincipals means consent for every user in the tenant."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "For Entra-related records, ClientIP is not logged and is null."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "One record per folder; every item in that folder is assumed compromised"
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "7 days with Free, 30 days with P1 or P2"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "That is the value sign-in and mailbox records call AppId, so it goes into the case notes as the pivot."
+    },
+    {
+      "q": "room:ircld-q1",
+      "taught_in": "room:ircld-r1",
+      "support": "So when an app keeps working with a user's mail while she sleeps, its sign-ins land in AADNonInteractiveUserSignInLogs, not in SigninLogs."
+    },
+    {
+      "q": "room:ircld-q2",
+      "taught_in": "room:ircld-r1",
+      "support": "Microsoft states that the version 1.0 endpoint currently includes interactive sign-ins and successful federated sign-ins."
+    },
+    {
+      "q": "room:ircld-la1#1",
+      "taught_in": "room:ircld-r2",
+      "support": "ConsentType Principal means one user's data; AllPrincipals means every user in the tenant."
+    },
+    {
+      "q": "room:ircld-la1#2",
+      "taught_in": "room:ircld-r2",
+      "support": "offline_access gives the app a long-lived refresh token, so it keeps access without asking again, and Mail.Read lets it read mail."
+    },
+    {
+      "q": "room:ircld-la1#3",
+      "taught_in": "room:ircld-r2",
+      "support": "Microsoft notes that the address in an audit record is the address of the OAuth client, the browser or program that talked to the service."
+    },
+    {
+      "q": "room:ircld-f1",
+      "taught_in": "room:ircld-r2",
+      "support": "TargetId.ServicePrincipalNames: contains the application id, the value that sign-in and mailbox records call AppId."
+    },
+    {
+      "q": "room:ircld-qf1",
+      "taught_in": "room:ircld-r1",
+      "support": "ResultType 0 means success; any other code is a failure."
+    },
+    {
+      "q": "room:ircld-ac1",
+      "taught_in": "room:ircld-r3",
+      "support": "Other fields scope the access: AppId (the application that performed the access for the user), ClientIPAddress, SessionId, MailboxOwnerUPN and LogonType (0 Owner, 1 Admin, 2 Delegated)."
+    },
+    {
+      "q": "room:ircld-ac2",
+      "taught_in": "room:ircld-r3",
+      "support": "A role change is authorised when the identity, the time, the role and the scope all match an approved change record."
+    },
+    {
+      "q": "room:ircld-m1",
+      "taught_in": "room:ircld-r2",
+      "support": "Add service principal credentials shows a secret or certificate added to an app."
+    },
+    {
+      "q": "room:ircld-o1",
+      "taught_in": "room:ircld-r3",
+      "support": "Second, take the application id from TargetId.ServicePrincipalNames."
+    },
+    {
+      "q": "room:ircld-q3",
+      "taught_in": "room:ircld-r2",
+      "support": "With Audit (Standard) it keeps records for 180 days, so a consent older than the admin center's 30 days can still be found there."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1528",
+      "name": "Steal Application Access Token",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S38"
+    },
+    {
+      "id": "T1114.002",
+      "name": "Email Collection: Remote Email Collection",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S39"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "azure-monitor",
+      "field": "resultType",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "resultSignature",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "callerIpAddress",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "correlationId",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "level",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "identity",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "properties",
+      "source": "S31",
+      "locator": "Azure activity log event schema, 'Schema from storage account and event hubs': resource log property mapping table and example record (also used by src/lib/logs/native/sources/azure_activity.ts ActivityLog kind)"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Exact string layout of the ConsentAction.Permissions newValue (bracketing, and the ClientId, PrincipalId and ResourceId keys inside it)",
+      "why": "Microsoft's Sentinel rules confirm only the sequence 'ConsentType: <value>, Scope: <value>, CreatedDateTime' inside the value; the other keys are the documented oAuth2PermissionGrant properties, but their rendering in the audit string was not seen in a Microsoft sample",
+      "handled": "kept as an illustrative rendering in the lesson code example and the room record; no question depends on anything but ConsentType, Scope and the separate TargetId.ServicePrincipalNames property"
+    },
+    {
+      "item": "Folder Path format in MailItemsAccessed Folders (shown as \\Inbox) and the Folders[].Id value shape",
+      "why": "the schema says Path is 'the path of the aggregated folder' and Id 'the guid of the aggregated folder' without a sample value",
+      "handled": "kept as illustrative values; no question depends on the format"
+    },
+    {
+      "item": "LogonType value on a MailItemsAccessed record written when an app reads mail under a delegated grant",
+      "why": "the LogonType enum is documented, but no Microsoft page read in this run shows the value for delegated app access",
+      "handled": "the room explanation reasons from the delegated permission definition (the app acts as the user) and the verdict does not depend on LogonType"
+    },
+    {
+      "item": "That a consented app's refresh-token use appears in the user's non-interactive sign-ins with the app's AppId",
+      "why": "follows from Microsoft's definition of non-interactive sign-ins (client app uses a token on behalf of a user) but no page read shows a consent-phishing example row",
+      "handled": "taught through the definition; the worked case and room present it as what the query returned"
+    },
+    {
+      "item": "Meaning of the activity 'Update StsRefreshTokenValidFrom Timestamp'",
+      "why": "only the activity name was read (audit activity reference)",
+      "handled": "softened to 'as the name says, the refresh token valid-from time of the account changed'"
+    },
+    {
+      "item": "ClientInfoString value for Graph or REST mail access",
+      "why": "no Microsoft sample value read",
+      "handled": "left out of the room record; the lesson names the field without a value"
+    },
+    {
+      "item": "Whether Azure Activity resource-log export always carries identity.authorization.evidence.principalId for service principal callers",
+      "why": "Microsoft's export sample shows evidence.principalId and principalType for a service principal; not confirmed for every operation",
+      "handled": "used as in the sample; the benign verdict also rests on identity.claims.appid, request body, time and address"
+    }
+  ]
+}

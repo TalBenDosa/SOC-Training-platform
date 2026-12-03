@@ -1,0 +1,930 @@
+{
+  "topic": "Legal hold, regulators and notification duties",
+  "slug": "ir-legal-hold-and-notification",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "GDPR Article 33, Notification of a personal data breach to the supervisory authority (consolidated text)",
+      "url": "https://gdpr-info.eu/art-33-gdpr/",
+      "publisher": "Regulation (EU) 2016/679 text as reproduced by gdpr-info.eu (EUR-Lex blocked automated fetch)",
+      "used_for": "GDPR Art. 33(1)-(5) text"
+    },
+    {
+      "id": "S2",
+      "title": "GDPR Article 34, Communication of a personal data breach to the data subject",
+      "url": "https://gdpr-info.eu/art-34-gdpr/",
+      "publisher": "Regulation (EU) 2016/679 text as reproduced by gdpr-info.eu",
+      "used_for": "GDPR Art. 34(1)-(4) text"
+    },
+    {
+      "id": "S3",
+      "title": "GDPR Article 4, Definitions",
+      "url": "https://gdpr-info.eu/art-4-gdpr/",
+      "publisher": "Regulation (EU) 2016/679 text as reproduced by gdpr-info.eu",
+      "used_for": "Art. 4(12) breach definition"
+    },
+    {
+      "id": "S4",
+      "title": "EDPB Guidelines 9/2022 on personal data breach notification under GDPR, version 2.0",
+      "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf",
+      "publisher": "European Data Protection Board",
+      "used_for": "awareness, short investigation, breach types, risk factors, encryption, non-EU controller notification, documentation"
+    },
+    {
+      "id": "S5",
+      "title": "NIS2 Directive, Article 23, Reporting obligations",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_23.html",
+      "publisher": "Directive (EU) 2022/2555 text as reproduced by nis-2-directive.com (EUR-Lex blocked automated fetch)",
+      "used_for": "NIS2 Art. 23(1), (3), (4), (5) text"
+    },
+    {
+      "id": "S6",
+      "title": "NIS2 Directive, Article 2, Scope",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_2.html",
+      "publisher": "Directive (EU) 2022/2555 text as reproduced by nis-2-directive.com",
+      "used_for": "NIS2 Art. 2(1) scope"
+    },
+    {
+      "id": "S7",
+      "title": "NIS2 Directive, Article 26, Jurisdiction and territoriality",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_26.html",
+      "publisher": "Directive (EU) 2022/2555 text as reproduced by nis-2-directive.com",
+      "used_for": "NIS2 Art. 26(1) jurisdiction"
+    },
+    {
+      "id": "S8",
+      "title": "NIS2 Directive, Article 41, Transposition",
+      "url": "https://www.nis-2-directive.com/NIS_2_Directive_Article_41.html",
+      "publisher": "Directive (EU) 2022/2555 text as reproduced by nis-2-directive.com",
+      "used_for": "NIS2 Art. 41 transposition dates"
+    },
+    {
+      "id": "S9",
+      "title": "European Commission, NIS2 Directive policy page",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive",
+      "publisher": "European Commission",
+      "used_for": "sectors named by the Commission, including healthcare"
+    },
+    {
+      "id": "S10",
+      "title": "SEC Form 8-K and General Instructions (Item 1.05 Material Cybersecurity Incidents)",
+      "url": "https://www.sec.gov/files/form8-k.pdf",
+      "publisher": "US Securities and Exchange Commission",
+      "used_for": "Form 8-K General Instruction B.1 and Item 1.05 with instructions"
+    },
+    {
+      "id": "S11",
+      "title": "SEC press release 2023-139, cybersecurity disclosure rules",
+      "url": "https://www.sec.gov/newsroom/press-releases/2023-139",
+      "publisher": "US Securities and Exchange Commission",
+      "used_for": "Item 1.05 summary, four business days, Attorney General delay"
+    },
+    {
+      "id": "S12",
+      "title": "Erik Gerding, Disclosure of Cybersecurity Incidents Determined To Be Material and Other Cybersecurity Incidents (21 May 2024)",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/gerding-cybersecurity-incidents-05212024",
+      "publisher": "US Securities and Exchange Commission",
+      "used_for": "Item 1.05 vs Item 8.01, qualitative factors"
+    },
+    {
+      "id": "S13",
+      "title": "Protection of Privacy Regulations (Data Security), 5777-2017, Hebrew text (Wikisource)",
+      "url": "https://he.wikisource.org/w/index.php?title=%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%94%D7%92%D7%A0%D7%AA_%D7%94%D7%A4%D7%A8%D7%98%D7%99%D7%95%D7%AA_(%D7%90%D7%91%D7%98%D7%97%D7%AA_%D7%9E%D7%99%D7%93%D7%A2)&action=raw",
+      "publisher": "Hebrew Wikisource reproduction of the regulations (gov.il blocked automated fetch)",
+      "used_for": "Regulations 1, 10, 11, schedules (Hebrew text)"
+    },
+    {
+      "id": "S14",
+      "title": "Kovetz HaTakanot 7809 (8 May 2017): Protection of Privacy Regulations (Data Security), official gazette",
+      "url": "https://olaw.org.il/takanot/takanot-7809.pdf",
+      "publisher": "Reshumot, official gazette of Israel, mirrored by olaw.org.il",
+      "used_for": "official gazette text, publication date 8 May 2017, Reg. 11(d), Reg. 22 commencement"
+    },
+    {
+      "id": "S15",
+      "title": "Protection of Privacy Law, 5741-1981, consolidated Hebrew text including Amendment 13 (Wikisource)",
+      "url": "https://he.wikisource.org/w/index.php?title=%D7%97%D7%95%D7%A7_%D7%94%D7%92%D7%A0%D7%AA_%D7%94%D7%A4%D7%A8%D7%98%D7%99%D7%95%D7%AA&action=raw",
+      "publisher": "Hebrew Wikisource consolidation",
+      "used_for": "consolidated Law after Amendment 13: special sensitivity definition, Head of the Authority, third schedule fines and level tests"
+    },
+    {
+      "id": "S16",
+      "title": "Protection of Privacy Law (Amendment No. 13), 5784-2024, Sefer HaChukim 3287",
+      "url": "https://fs.knesset.gov.il/25/law/25_lsr_4810658.pdf",
+      "publisher": "Knesset, official publication",
+      "used_for": "Amendment 13 publication 14 Aug 2024, sec. 74(a) commencement, schedule item 21 amounts"
+    },
+    {
+      "id": "S17",
+      "title": "Federal Rules of Civil Procedure, Rule 37 and 2015 Committee Notes",
+      "url": "https://www.law.cornell.edu/rules/frcp/rule_37",
+      "publisher": "Legal Information Institute, Cornell Law School",
+      "used_for": "Rule 37(e) text and 2015 committee note"
+    },
+    {
+      "id": "S18",
+      "title": "The Sedona Conference Commentary on Legal Holds, Second Edition (June 2019), guidelines handout",
+      "url": "https://www.thesedonaconference.org/file-download/download/public/5134",
+      "publisher": "The Sedona Conference",
+      "used_for": "Sedona guidelines 1 to 12 text"
+    },
+    {
+      "id": "S19",
+      "title": "The Sedona Conference, Commentary on Legal Holds publication page",
+      "url": "https://thesedonaconference.org/publication/Commentary_on_Legal_Holds",
+      "publisher": "The Sedona Conference",
+      "used_for": "Sedona publication page, edition and date"
+    },
+    {
+      "id": "S20",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "legal guidance, RS.CO-02 notification recommendations, RS.AN records safeguarding"
+    },
+    {
+      "id": "S21",
+      "title": "Place a mailbox on Litigation Hold (Exchange)",
+      "url": "https://learn.microsoft.com/en-us/exchange/policy-and-compliance/holds/litigation-holds",
+      "publisher": "Microsoft Learn",
+      "used_for": "Litigation Hold mechanics: Set-Mailbox, duration, Recoverable Items, Purges, archive"
+    },
+    {
+      "id": "S22",
+      "title": "Create holds in eDiscovery (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+      "publisher": "Microsoft Learn",
+      "used_for": "eDiscovery hold: 24 hours, snapshot of group membership, licensing"
+    },
+    {
+      "id": "S23",
+      "title": "How to identify the type of hold placed on an Exchange Online mailbox",
+      "url": "https://learn.microsoft.com/en-us/purview/ediscovery-identify-a-hold-on-an-exchange-online-mailbox",
+      "publisher": "Microsoft Learn",
+      "used_for": "Get-Mailbox LitigationHoldEnabled and InPlaceHolds, UniH prefix"
+    },
+    {
+      "id": "S24",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "eDiscovery hold operations, Exchange admin audit behaviour"
+    },
+    {
+      "id": "S25",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "audit record common schema and Exchange admin schema"
+    },
+    {
+      "id": "S26",
+      "title": "Manage audit log retention policies",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-retention-policies",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit (Standard) and Premium retention"
+    },
+    {
+      "id": "S27",
+      "title": "Learn about auditing solutions in Microsoft Purview",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-solutions-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit (Standard) 180 days, Premium defaults"
+    },
+    {
+      "id": "S28",
+      "title": "Learn about inactive mailboxes",
+      "url": "https://learn.microsoft.com/en-us/purview/inactive-mailboxes-in-office-365",
+      "publisher": "Microsoft Learn",
+      "used_for": "30-day retention after account removal, inactive mailbox deletion on hold release"
+    },
+    {
+      "id": "S29",
+      "title": "Manage data retention in a Log Analytics workspace",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure",
+      "publisher": "Microsoft Learn",
+      "used_for": "Log Analytics retention mechanics"
+    },
+    {
+      "id": "S30",
+      "title": "Microsoft Defender for Endpoint data storage and privacy",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",
+      "publisher": "Microsoft Learn",
+      "used_for": "Defender for Endpoint 180-day retention"
+    },
+    {
+      "id": "S31",
+      "title": "Overview: Advanced hunting in Microsoft Defender",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "advanced hunting 30-day reach"
+    },
+    {
+      "id": "S32",
+      "title": "In re Capital One Consumer Data Security Breach Litigation, MDL No. 1:19md2915, Memorandum Opinion and Order (E.D. Va., 25 June 2020)",
+      "url": "https://www.robinsonbradshaw.com/assets/htmldocuments/Capital_One.pdf",
+      "publisher": "US District Court, Eastern District of Virginia (copy hosted by Robinson Bradshaw)",
+      "used_for": "Capital One work product ruling facts and test"
+    },
+    {
+      "id": "S33",
+      "title": "ServiceNow Table API (incident record examples)",
+      "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "ServiceNow incident fields in the Table API examples"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Sedona: duty to preserve arises when litigation is reasonably anticipated; same principle when an investigation is reasonably anticipated",
+      "source": "S18",
+      "locator": "opening paragraph: 'The same preservation principle applies when an investigation is reasonably anticipated.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Guideline 1 trigger wording",
+      "source": "S18",
+      "locator": "Guideline 1: 'on notice of a credible probability that it will become involved in litigation'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Guideline 3 reporting to a responsible decision maker",
+      "source": "S18",
+      "locator": "Guideline 3"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Guideline 7 scope factors; Guideline 8 notice elements including auto delete to suspend; Guidelines 9-11 document, monitor, release",
+      "source": "S18",
+      "locator": "handout page 2, guidelines in reading order"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Commentary Second Edition dated June 2019",
+      "source": "S19",
+      "locator": "'June 2019'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Rule 37(e) text: lost ESI, reasonable steps, measures to cure prejudice, intent to deprive remedies",
+      "source": "S17",
+      "locator": "Rule 37(e)(1) and (2)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Committee note: intervening in routine operation; reasonable steps, not perfection",
+      "source": "S17",
+      "locator": "Committee Notes on Rules, 2015 Amendment, subdivision (e)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Audit (Standard) retains 180 days; logs before 17 Oct 2023 kept 90 days",
+      "source": "S27",
+      "locator": "'The default retention period for Audit (Standard) changed from 90 days to 180 days'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Audit (Premium) default policy: Exchange, SharePoint, OneDrive, Entra one year for E5 users; others 180 days; 10 years with add-on",
+      "source": "S26",
+      "locator": "Default audit log retention policy in Audit (Premium)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Custom audit log retention policies take priority over the default policy",
+      "source": "S26",
+      "locator": "'All custom audit log retention policies ... take priority over the default retention policy'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Log Analytics tables retain 30 days by default, some 90; analytics up to two years; total up to 12 years",
+      "source": "S29",
+      "locator": "Analytics, long-term, and total retention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Increasing total retention applies to data already ingested and not yet removed; shortening waits 30 days; 30-day workspaces might keep 31 days",
+      "source": "S29",
+      "locator": "same section and 'Workspaces with 30-day retention might keep data for 31 days'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Defender for Endpoint retains data 180 days",
+      "source": "S30",
+      "locator": "Data retention: 'retained for 180 days'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Advanced hunting explores up to 30 days of raw Defender data",
+      "source": "S31",
+      "locator": "overview first paragraph"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Removed account's mailbox data retained 30 days then permanently removed",
+      "source": "S28",
+      "locator": "'The employee's mailbox data is retained for 30 days after the account is removed.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Israel Reg. 10(d): access-control log data kept at least 24 months for medium/high databases",
+      "source": "S13",
+      "locator": "Regulation 10(a) and 10(d)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Litigation Hold preserves deleted items and original versions of modified items; archive also held; duration in days from received/created date; indefinite shows Unlimited",
+      "source": "S21",
+      "locator": "introduction and Exchange Management Shell section"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Purges subfolder items preserved under hold; Managed Folder Assistant purge otherwise",
+      "source": "S21",
+      "locator": "More information section"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Litigation Hold applies to user mailboxes in Exchange Online",
+      "source": "S23",
+      "locator": "list of hold types"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "eDiscovery hold may take up to 24 hours; group membership snapshot; licence required, F1/F3 cannot be target",
+      "source": "S22",
+      "locator": "Important notes at top and Create a hold steps"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Get-Mailbox FL LitigationHoldEnabled,InPlaceHolds; eDiscovery hold GUID starts UniH; In-Place Hold no prefix or cld",
+      "source": "S23",
+      "locator": "hold identification table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Exchange admin records: RecordType 1 ExchangeAdmin; Operation is cmdlet name; Parameters name/value; ObjectId object modified; ResultStatus True/False; ExternalAccess false = run by someone in org",
+      "source": "S25",
+      "locator": "common schema and Exchange Admin schema"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Get-, Search-, Test- cmdlets not recorded; up to 30 minutes to appear; Search-UnifiedAuditLog -RecordType ExchangeAdmin",
+      "source": "S24",
+      "locator": "Exchange admin activities"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "HoldCreated, HoldUpdated, HoldRemoved; deleting a hold releases all content locations",
+      "source": "S24",
+      "locator": "eDiscovery activity reference"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Releasing an eDiscovery hold on an inactive mailbox permanently deletes it",
+      "source": "S28",
+      "locator": "'the inactive mailbox is permanently deleted'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Art. 4(12) definition of personal data breach",
+      "source": "S3",
+      "locator": "Art. 4(12)"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Guidelines 9/2022 version 2.0 adopted 28 March 2023",
+      "source": "S4",
+      "locator": "title page"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Awareness = reasonable degree of certainty; short period of investigation; begin as soon as possible",
+      "source": "S4",
+      "locator": "paras 31 and 34"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Confidentiality, integrity, availability breach types",
+      "source": "S4",
+      "locator": "para 17"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Art. 33(1)-(5) elements",
+      "source": "S1",
+      "locator": "Art. 33"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Processor need not assess risk before notifying the controller",
+      "source": "S4",
+      "locator": "para 44"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Art. 34(1) high risk; 34(3) three exemptions",
+      "source": "S2",
+      "locator": "Art. 34"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Encryption helps only if key not compromised; risk factors; health data; 'If in doubt ... notify'",
+      "source": "S4",
+      "locator": "paras 76-79, section IV.B, para 108, para 119"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Non-EU controller under Art. 3(2): notify every SA where affected data subjects reside",
+      "source": "S4",
+      "locator": "para 73"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Document reasoning when not notifying",
+      "source": "S4",
+      "locator": "para 125"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "NIS2 transposition by 17 Oct 2024, apply from 18 Oct 2024",
+      "source": "S8",
+      "locator": "Art. 41(1)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Scope: Annex I/II types, medium-sized or larger, services in the Union",
+      "source": "S6",
+      "locator": "Art. 2(1)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Jurisdiction of member state where established",
+      "source": "S7",
+      "locator": "Art. 26(1)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sectors named include energy, transport, healthcare, finance",
+      "source": "S9",
+      "locator": "policy page sector list"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Significant incident definition and 24h/72h/on request/one month/progress report deadlines",
+      "source": "S5",
+      "locator": "Art. 23(3) and 23(4)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Mere act of notification shall not subject entity to increased liability",
+      "source": "S5",
+      "locator": "Art. 23(1)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Item 1.05(a) wording; General Instruction B.1 four business days after determination; Instructions 1, 2, 4; AG delay 30/30/60",
+      "source": "S10",
+      "locator": "Item 1.05 and General Instruction B.1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Item 1.05 due four business days after materiality determination; AG delay",
+      "source": "S11",
+      "locator": "press release"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Gerding 21 May 2024: Item 1.05 for material incidents; Item 8.01 for others; qualitative factors",
+      "source": "S12",
+      "locator": "statement"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Regulations published 8 May 2017, Kovetz HaTakanot 7809; in force one year after publication (Reg. 22)",
+      "source": "S14",
+      "locator": "gazette cover and Reg. 22"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Severe security incident definition by level (Reg. 1)",
+      "source": "S13",
+      "locator": "Reg. 1 definition"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Second schedule high level: types in first schedule items 1(1)/(3) with 100,000+ people or more than 100 authorised users",
+      "source": "S13",
+      "locator": "second schedule"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Reg. 11(a), 11(c), 11(d)(1), 11(d)(2)",
+      "source": "S14",
+      "locator": "Reg. 11 in gazette text"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Reg. 10(a) logged fields and 10(d) 24 months",
+      "source": "S13",
+      "locator": "Reg. 10"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Amendment 13 published 14 Aug 2024 (Sefer HaChukim 3287, p. 1430); in force one year after publication (sec. 74(a))",
+      "source": "S16",
+      "locator": "cover and sec. 74(a)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Special sensitivity includes health information; Head of the Authority definition; controller term",
+      "source": "S15",
+      "locator": "sec. 3 definitions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Third schedule item 21: NIS 80,000 (medium) / 320,000 (high); item 19: 40,000 / 160,000; level tests in schedule",
+      "source": "S16",
+      "locator": "third schedule items 19 and 21, columns D and E"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NIST 800-61r3: legal guidance; notify in compliance with laws for sectors, locations, customer locations; regulators per IR plan criteria and management approval; records accessible to authorised personnel only",
+      "source": "S20",
+      "locator": "Legal bullet; RS.CO-02 R3; RS.CO-03 R5; RS.AN-06 R1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Capital One: order 26 May 2020 affirmed 25 June 2020; report ordered produced; pre-breach SOW virtually identical; business critical fund; distribution; 'because of' test",
+      "source": "S32",
+      "locator": "Background, Analysis and footnote 6, Conclusion"
+    },
+    {
+      "where": "room:irlegal-r1",
+      "claim": "Audit (Standard) 180 days; Log Analytics default 30 days and retention raise saves not-yet-removed rows; MDE 180 days; account removal 30 days; Reg. 10(d) 24 months",
+      "source": "S27",
+      "locator": "see lesson claims; same sources S26, S29, S30, S28, S13"
+    },
+    {
+      "where": "room:irlegal-r1",
+      "claim": "eDiscovery hold up to 24 hours",
+      "source": "S22",
+      "locator": "Important note"
+    },
+    {
+      "where": "room:irlegal-r2",
+      "claim": "High level for special-sensitivity data about 100,000+ people; severe incident any unauthorised use; immediate notice; Head of PPA since Amendment 13",
+      "source": "S15",
+      "locator": "third schedule definitions; S16 item 21; S14 Reg. 11(d)"
+    },
+    {
+      "where": "room:irlegal-r2",
+      "claim": "Art. 3(2) applies to controllers not established in the Union offering goods or services to data subjects in the Union",
+      "source": "S4",
+      "locator": "para 70 quoting Art. 3(2)"
+    },
+    {
+      "where": "room:irlegal-r3",
+      "claim": "HTTPS/TLS reasoning: encryption in transit does not make data unintelligible to the receiving end (author's reasoning applied to EDPB encryption criteria)",
+      "source": "S4",
+      "locator": "paras 76-80 on encryption and key confidentiality"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Id",
+      "source": "S25",
+      "locator": "Common schema: Id, unique identifier of an audit record"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.CreationTime",
+      "source": "S25",
+      "locator": "Common schema: CreationTime in UTC"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.RecordType",
+      "source": "S25",
+      "locator": "AuditLogRecordType 1 = ExchangeAdmin"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Operation",
+      "source": "S25",
+      "locator": "Common schema: for Exchange admin activity, the name of the cmdlet"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Workload",
+      "source": "S25",
+      "locator": "Common schema: the Office 365 service"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OrganizationId",
+      "source": "S25",
+      "locator": "Common schema: GUID of the tenant"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserType",
+      "source": "S25",
+      "locator": "UserType enum: 2 = Admin"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserId",
+      "source": "S25",
+      "locator": "Common schema: UPN of the user who performed the action"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ClientIP",
+      "source": "S25",
+      "locator": "Common schema: ClientIP"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ObjectId",
+      "source": "S25",
+      "locator": "Common schema: for Exchange admin audit logging, the name of the object modified"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ResultStatus",
+      "source": "S25",
+      "locator": "Common schema: for Exchange admin activity, True or False"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ExternalAccess",
+      "source": "S25",
+      "locator": "Exchange Admin schema: False = run by someone in your organization"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Parameters",
+      "source": "S25",
+      "locator": "Exchange Admin schema: name and value for all parameters used with the cmdlet"
+    },
+    {
+      "vendor": "Microsoft Exchange Online",
+      "field": "LitigationHoldEnabled (Set-Mailbox parameter / mailbox property)",
+      "source": "S21",
+      "locator": "Set-Mailbox ... -LitigationHoldEnabled $true; S23 Get-Mailbox FL LitigationHoldEnabled"
+    },
+    {
+      "vendor": "Microsoft Exchange Online",
+      "field": "LitigationHoldDuration",
+      "source": "S21",
+      "locator": "-LitigationHoldDuration 2555; Unlimited when indefinite"
+    },
+    {
+      "vendor": "Microsoft Exchange Online",
+      "field": "InPlaceHolds (UniH prefix)",
+      "source": "S23",
+      "locator": "eDiscovery hold GUID starts with UniH"
+    },
+    {
+      "vendor": "Microsoft Purview Audit",
+      "field": "HoldCreated / HoldUpdated / HoldRemoved operations",
+      "source": "S24",
+      "locator": "eDiscovery activity reference table"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S33",
+      "locator": "incident example: \"number\": \"INC0000046\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_at",
+      "source": "S33",
+      "locator": "incident example: \"opened_at\": \"2015-11-02 22:04:15\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.opened_by",
+      "source": "S33",
+      "locator": "incident example key opened_by"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S33",
+      "locator": "incident example key short_description"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.category",
+      "source": "S33",
+      "locator": "incident example: \"category\": \"software\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.cmdb_ci",
+      "source": "S33",
+      "locator": "incident example key cmdb_ci"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.priority",
+      "source": "S33",
+      "locator": "incident example: \"priority\": \"3\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S33",
+      "locator": "incident example key assignment_group"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assigned_to",
+      "source": "S33",
+      "locator": "incident example key assigned_to"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.sys_updated_on",
+      "source": "S33",
+      "locator": "incident example: \"sys_updated_on\": \"2015-11-01 22:37:27\""
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S33",
+      "locator": "incident example key work_notes"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Routine operation means retention timers and deletion jobs."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Rows already removed are gone for good."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "An eDiscovery hold shows in `InPlaceHolds` as a GUID (globally unique identifier) that starts with the prefix `UniH`."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "So the analyst records three timestamps, each with its source record: first signal, start of investigation, and the moment of reasonable certainty."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "The report is due \"within four business days after the registrant determines that it has experienced a material cybersecurity incident\" (General Instruction B.1)."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "on a severe security incident, notify the Registrar \"immediately\" and report the steps taken after the incident."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Capital One had a pre-breach statement of work with the same firm and \"virtually identical\" scope"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The early warning went to the Dutch CSIRT on Tuesday at 09:40Z, before its deadline."
+    },
+    {
+      "q": "room:irlegal-q1",
+      "taught_in": "room:irlegal-r1",
+      "support": "Raising it saves only rows still present: Microsoft's documentation says a longer period applies to data already ingested \"and wasn't yet removed\"."
+    },
+    {
+      "q": "room:irlegal-la1#1",
+      "taught_in": "room:irlegal-r1",
+      "support": "An administrator sets it with the Set-Mailbox cmdlet and the parameter LitigationHoldEnabled set to True."
+    },
+    {
+      "q": "room:irlegal-la1#2",
+      "taught_in": "room:irlegal-r1",
+      "support": "When a Microsoft 365 account is removed, its mailbox is kept for 30 days and then permanently removed, unless a hold keeps it."
+    },
+    {
+      "q": "room:irlegal-la1#3",
+      "taught_in": "room:irlegal-r1",
+      "support": "To prove it, run Get-Mailbox for the user and read LitigationHoldEnabled and InPlaceHolds."
+    },
+    {
+      "q": "room:irlegal-o1",
+      "taught_in": "room:irlegal-r1",
+      "support": "First, counsel confirms the hold and names scope and custodians."
+    },
+    {
+      "q": "room:irlegal-ac1",
+      "taught_in": "room:irlegal-r1",
+      "support": "A firing is not a verdict: check it against the hold notice and the change ticket."
+    },
+    {
+      "q": "room:irlegal-m1",
+      "taught_in": "room:irlegal-r2",
+      "support": "Regulation 11(d)(1) requires notifying the regulator immediately, then reporting the steps taken."
+    },
+    {
+      "q": "room:irlegal-q2",
+      "taught_in": "room:irlegal-r2",
+      "support": "The EDPB says it must notify every supervisory authority of a member state where affected data subjects reside."
+    },
+    {
+      "q": "room:irlegal-la2#1",
+      "taught_in": "room:irlegal-r2",
+      "support": "After a first alert it may run \"a short period of investigation\" during which it is not yet aware, but that investigation should begin as soon as possible."
+    },
+    {
+      "q": "room:irlegal-la2#2",
+      "taught_in": "room:irlegal-r2",
+      "support": "Article 33(1): notify the supervisory authority, a national data protection regulator, without undue delay and, where feasible, within 72 hours of awareness."
+    },
+    {
+      "q": "room:irlegal-la2#3",
+      "taught_in": "room:irlegal-r2",
+      "support": "At the high level, any use of data without authorisation or beyond authorisation is a severe security incident (Regulation 1 of the data security regulations)."
+    },
+    {
+      "q": "room:irlegal-ac2",
+      "taught_in": "room:irlegal-r3",
+      "support": "So \"it was sent over HTTPS\" does not show the data was unintelligible to the person who downloaded it."
+    },
+    {
+      "q": "room:irlegal-q3",
+      "taught_in": "room:irlegal-r3",
+      "support": "Send any request for the report to counsel."
+    },
+    {
+      "q": "room:irlegal-f1",
+      "taught_in": "room:irlegal-r1",
+      "support": "To rank the work, add each source's retention to its oldest relevant record."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Israel National Cyber Directorate reporting channels (for example the 119 line) and any sector duty to report incidents to the INCD",
+      "why": "gov.il pages returned HTTP 403 to every fetch, including the archived copy (rate-limited); only news articles mention the 119 centre",
+      "handled": "left out; the only INCD fact used is the consultation step in Regulation 11(d)(2), read in the primary Hebrew text; the lesson says sector duties are a question for counsel"
+    },
+    {
+      "item": "Official English translation of the Data Security Regulations published by the Privacy Protection Authority",
+      "why": "gov.il PDF blocked (403); Wayback copy rate-limited (429)",
+      "handled": "used the Hebrew primary text (official gazette 7809 via olaw.org.il and the Wikisource reproduction); the lesson states that English renderings are its own translations"
+    },
+    {
+      "item": "Whether the text of Regulation 11(d) itself was amended to replace 'Registrar' with 'Head of the Authority'",
+      "why": "the Wikisource regulations text still says Registrar; Amendment 13's third schedule item 21 ties a failure under Reg. 11(d)(1) to not notifying the Head of the Authority",
+      "handled": "softened to 'notify the Registrar ... Under the amended Law that role belongs to the Head of the Privacy Protection Authority'"
+    },
+    {
+      "item": "Indexed 2026 amounts of the Amendment 13 fines",
+      "why": "Wikisource shows bracketed updated amounts (for example 81,890 / 327,560) from an update notice that was not read in the primary source",
+      "handled": "used the statutory amounts read in the Knesset publication (80,000 / 320,000; 40,000 / 160,000)"
+    },
+    {
+      "item": "EUR-Lex official text of GDPR and NIS2",
+      "why": "eur-lex.europa.eu returned empty responses (bot challenge) to curl and WebFetch",
+      "handled": "read the articles from gdpr-info.eu and nis-2-directive.com reproductions; GDPR Art. 33 and 34 wording cross-checked against EDPB Guidelines 9/2022, which quote them"
+    },
+    {
+      "item": "NIS2 Annex I sector list (whether healthcare providers are named and how)",
+      "why": "annex page on the reproduction site returned 404",
+      "handled": "the lesson cites the European Commission policy page for sectors and makes no claim about annex wording"
+    },
+    {
+      "item": "Exchange Online 'up to 60 minutes' for Litigation Hold to take effect",
+      "why": "only stated on the Exchange Server 2016/2019/Subscription Edition page to which the Purview URL now redirects",
+      "handled": "left out; the Litigation Hold mechanics used (Set-Mailbox, duration, Recoverable Items, archive) are attributed to Microsoft's Exchange documentation, and Exchange Online applicability is confirmed by the Purview hold-identification page"
+    },
+    {
+      "item": "Netherlands transposition status of NIS2 (worked case)",
+      "why": "not researched in this run",
+      "handled": "the worked case says counsel treats the subsidiary as in scope 'subject to the national law of the Netherlands' and makes no claim about the Dutch statute"
+    },
+    {
+      "item": "Full Sedona Commentary text beyond the guidelines handout",
+      "why": "the full publication download was not fetched; the public handout lists all twelve guidelines",
+      "handled": "only guideline wording from the handout is used; guideline numbers 6 to 11 follow the handout's reading order (pdftotext without layout)"
+    },
+    {
+      "item": "Capital One magistrate judge's order of 26 May 2020",
+      "why": "only the district judge's opinion of 25 June 2020 (which adopts the magistrate's findings) was read",
+      "handled": "facts are taken from the 25 June 2020 opinion and its footnote 6 quoting the order"
+    }
+  ]
+}

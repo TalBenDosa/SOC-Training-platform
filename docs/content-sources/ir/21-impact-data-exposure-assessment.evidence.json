@@ -1,0 +1,1274 @@
+{
+  "topic": "Impact and data exposure assessment",
+  "slug": "impact-data-exposure-assessment",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "SharePoint and OneDrive file and sharing operations; read with WebFetch and curl, rows extracted locally"
+    },
+    {
+      "id": "S2",
+      "title": "Use MailItemsAccessed to investigate compromised accounts",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Sync and bind semantics, assume-more-compromised guidance"
+    },
+    {
+      "id": "S3",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "UAL record fields for SharePoint file operations; fetched with curl and searched locally"
+    },
+    {
+      "id": "S4",
+      "title": "5145(S, F) A network share object was checked to see whether client can be granted desired access",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 5145 fields and access codes"
+    },
+    {
+      "id": "S5",
+      "title": "4663(S) An attempt was made to access an object",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 4663 SACL requirement, no failure events, access codes"
+    },
+    {
+      "id": "S6",
+      "title": "Audit Detailed File Share",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-detailed-file-share",
+      "publisher": "Microsoft Learn",
+      "used_for": "Policy scope, volume, Audit File System lacks client IP"
+    },
+    {
+      "id": "S7",
+      "title": "sys.fn_get_audit_file (Transact-SQL)",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit record columns and platform applicability"
+    },
+    {
+      "id": "S8",
+      "title": "SQL Server Audit Action Groups and Actions",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-action-groups-and-actions",
+      "publisher": "Microsoft Learn",
+      "used_for": "SELECT action, SCHEMA_OBJECT_ACCESS_GROUP, BATCH_COMPLETED_GROUP, column and parameterisation caveats"
+    },
+    {
+      "id": "S9",
+      "title": "SQL Server Audit (Database Engine)",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit components, disabled at creation, targets, sys.dm_server_audit_status"
+    },
+    {
+      "id": "S10",
+      "title": "FortiOS 7.4.4 Log Message Reference: 13 - LOG_ID_TRAFFIC_END_FORWARD",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.4/fortios-log-message-reference/13/13-log-id-traffic-end-forward",
+      "publisher": "Fortinet",
+      "used_for": "Traffic log field names; fetched with WebFetch at offset and with curl, searched locally"
+    },
+    {
+      "id": "S11",
+      "title": "Technical Tip: Notes on traffic log generation and logging support for ongoing sessions",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-notes-on-traffic-log-generation-and-logging-support-for-ongoing-sessions-92488",
+      "publisher": "Fortinet Community",
+      "used_for": "logid 13 final log, logid 20 statistics every two minutes, sentdelta and rcvddelta"
+    },
+    {
+      "id": "S12",
+      "title": "Technical Tip: Firewall Policy bandwidth usage is higher in syslog server than in FortiGate",
+      "url": "https://community.fortinet.com/t5/FortiGate/Technical-Tip-Firewall-Policy-bandwidth-usage-is-higher-in/ta-p/346387",
+      "publisher": "Fortinet Community",
+      "used_for": "Interim logs logid=20 action=accept; syslog sums overcount; per-session calculation"
+    },
+    {
+      "id": "S13",
+      "title": "Interpreting bytes telemetry in Log99 of FortiProxy (staff answer)",
+      "url": "https://community.fortinet.com/t5/Support-Forum/Interpreting-bytes-telemetry-in-Log99-of-fortiproxy/m-p/367984",
+      "publisher": "Fortinet Community",
+      "used_for": "sentbyte is bytes sent by the initiator, rcvdbyte bytes received for the initiator"
+    },
+    {
+      "id": "S14",
+      "title": "NIST SP 800-122, Guide to Protecting the Confidentiality of Personally Identifiable Information (PII)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-122.pdf",
+      "publisher": "NIST",
+      "used_for": "PII definition and the six confidentiality impact factors; PDF fetched with curl and read with pdftotext"
+    },
+    {
+      "id": "S15",
+      "title": "Federal Incident Notification Guidelines",
+      "url": "https://www.cisa.gov/federal-incident-notification-guidelines",
+      "publisher": "CISA",
+      "used_for": "Information impact and recoverability values"
+    },
+    {
+      "id": "S16",
+      "title": "NIST SP 800-61 Revision 3",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN-08 notes; PDF fetched with curl and read with pdftotext"
+    },
+    {
+      "id": "S17",
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN-08 outcome text; PDF read with pdftotext"
+    },
+    {
+      "id": "S18",
+      "title": "NIST IR 8286D, Using Business Impact Analysis to Inform Risk Prioritization and Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286D.pdf",
+      "publisher": "NIST",
+      "used_for": "Business impact dimensions of unauthorised disclosure; PDF read with pdftotext"
+    },
+    {
+      "id": "S19",
+      "title": "Search-UnifiedAuditLog (ExchangePowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/search-unifiedauditlog",
+      "publisher": "Microsoft Learn",
+      "used_for": "Result limits, ReturnLargeSet, ObjectIds, UTC dates"
+    },
+    {
+      "id": "S20",
+      "title": "Azure Monitor Logs reference - OfficeActivity",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity",
+      "publisher": "Microsoft Learn",
+      "used_for": "OfficeActivity columns including IsManagedDevice and OfficeObjectId"
+    },
+    {
+      "id": "S21",
+      "title": "45 CFR 164.402 - Definitions (breach risk assessment factors)",
+      "url": "https://www.law.cornell.edu/cfr/text/45/164.402",
+      "publisher": "Legal Information Institute, Cornell Law School",
+      "used_for": "Risk assessment factor: actually acquired or viewed (HHS page returned 403; regulation text read here)"
+    },
+    {
+      "id": "S22",
+      "title": "DeviceFileEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "FileName, FolderPath, FileSize, SHA1; SHA256 usually not populated"
+    },
+    {
+      "id": "S23",
+      "title": "MITRE ATT&CK T1213.002 Data from Information Repositories: Sharepoint",
+      "url": "https://attack.mitre.org/techniques/T1213/002/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S24",
+      "title": "MITRE ATT&CK T1039 Data from Network Shared Drive",
+      "url": "https://attack.mitre.org/techniques/T1039/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S25",
+      "title": "MITRE ATT&CK T1567.002 Exfiltration to Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1567/002/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S26",
+      "title": "MITRE ATT&CK T1560.001 Archive via Utility",
+      "url": "https://attack.mitre.org/techniques/T1560/001/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic, 7-Zip, WinRAR, WinZip"
+    },
+    {
+      "id": "S27",
+      "title": "MITRE ATT&CK T1114.002 Remote Email Collection",
+      "url": "https://attack.mitre.org/techniques/T1114/002/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 outcome RS.AN-08 is 'An incident's magnitude is estimated and validated'",
+      "source": "S17",
+      "locator": "RS.AN list: RS.AN-08"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Superficial magnitude work may cause underestimation of the incident's magnitude",
+      "source": "S16",
+      "locator": "RS.AN-08 notes: 'performing it in a superficial way may cause underestimation'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft: assume that more mail data is compromised than tracing the attacker's presence indicates; fines unless you can prove sensitive information wasn't exposed",
+      "source": "S2",
+      "locator": "Introduction"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "HIPAA breach risk assessment factor (iii): whether the PHI was actually acquired or viewed",
+      "source": "S21",
+      "locator": "Breach definition, paragraph (2)(iii)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "5145 is generated every time a network share object (file or folder) is accessed; subcategory Audit Detailed File Share",
+      "source": "S4",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "There are no SACLs for shared folders; with Audit Detailed File Share on, access to all shared files and folders is audited; volume high on file servers",
+      "source": "S6",
+      "locator": "Description and Event volume"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4663 generates only if the object's SACL has the required ACE; shows the right was used; no failure events",
+      "source": "S5",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "ReadData 0x1 %%4416, WriteData 0x2 %%4417, AppendData 0x4 %%4418, DELETE 0x10000 %%1537, READ_CONTROL 0x20000, SYNCHRONIZE 0x100000, ReadEA 0x8, ReadAttributes 0x80",
+      "source": "S4",
+      "locator": "Table of file access codes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Audit File System excludes some information in Audit Detailed File Share, for example the client's IP address",
+      "source": "S6",
+      "locator": "Member Server row"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Source Port 0 for local access attempts",
+      "source": "S4",
+      "locator": "Network Information: Source Port"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FileAccessed is not logged again for the same user and file for the next five minutes",
+      "source": "S1",
+      "locator": "File and page activities: FileAccessed"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FileAccessedExtended: same person continually accesses a file for an extended period (up to three hours)",
+      "source": "S1",
+      "locator": "File and page activities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FilePreviewed events typically occur in high volumes from a single activity such as viewing an image gallery",
+      "source": "S1",
+      "locator": "File and page activities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FileSyncDownloadedFull: user downloaded a file to their computer using OneDrive sync app (OneDrive.exe)",
+      "source": "S1",
+      "locator": "File and page activities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AnonymousLinkUsed: anonymous user accessed a resource; identity might be unknown but IP address available",
+      "source": "S1",
+      "locator": "Sharing and access request activities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "SiteURL + SourceRelativeURL + SourceFileName equals ObjectID, the full path name of the file",
+      "source": "S3",
+      "locator": "SharePoint file operations: SourceRelativeUrl"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ClientIP may be the IP of a trusted application such as Office on the web acting for the user",
+      "source": "S3",
+      "locator": "Common schema: ClientIP"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CreationTime is UTC; RecordType 6 is SharePointFileOperation",
+      "source": "S3",
+      "locator": "Common schema; AuditLogRecordType"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "OfficeActivity has IsManagedDevice: indicates if operation was created by a device managed by the organization",
+      "source": "S20",
+      "locator": "Columns"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Sync: all mail items in the synced folder are assumed compromised; Bind records InternetMessageId",
+      "source": "S2",
+      "locator": "Auditing sync access; Auditing bind access"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Search-UnifiedAuditLog returns up to 100 records by default; ResultSize max 5,000; ReturnLargeSet up to 50,000 unsorted; ObjectIds filter",
+      "source": "S19",
+      "locator": "Note; ResultSize; SessionCommand; ObjectIds"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Technique names T1213.002 Data from Information Repositories: Sharepoint and T1114.002 Remote Email Collection, tactic Collection",
+      "source": "S23",
+      "locator": "Technique pages (T1114.002 from S27)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "An audit is created in a disabled state; targets are a file, the Windows Security event log or the Application log",
+      "source": "S9",
+      "locator": "SQL Server Audit; Target"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Server Audit state change ON/OFF is intrinsically audited; AUDIT_CHANGE_GROUP: any change to an audit is audited in that audit",
+      "source": "S8",
+      "locator": "Intrinsically audited actions"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SELECT action raised whenever a SELECT is issued; SCHEMA_OBJECT_ACCESS_GROUP raised whenever an object permission has been used",
+      "source": "S8",
+      "locator": "Database-level audit actions and groups"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "BATCH_COMPLETED_GROUP audits batch text including the result; database level SQL Server 2019+, server level SQL Server 2022+",
+      "source": "S8",
+      "locator": "Server-level and database-level tables"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Database-level audit actions don't apply to columns; parameterised queries may show the parameter",
+      "source": "S8",
+      "locator": "Database-level audit actions: Considerations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "event_time UTC; statement nvarchar(4000); succeeded only reports permission check for non-login events; client_ip from SQL Server 2017; response_rows Azure SQL DB and MI only; affected_rows Azure SQL DB only",
+      "source": "S7",
+      "locator": "Tables returned"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1560.001 names 7-Zip, WinRAR and WinZip; T1567.002 Exfiltration to Cloud Storage",
+      "source": "S26",
+      "locator": "Description (T1567.002 from S25)"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "DeviceFileEvents FileSize is size in bytes; SHA256 usually not populated, use SHA1",
+      "source": "S22",
+      "locator": "Columns"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Final traffic log logid 0000000013 after session close; statistics log logid 0000000020 every two minutes starting two minutes after establishment, only if traffic flows; sentdelta/rcvddelta bytes since previous statistic log",
+      "source": "S11",
+      "locator": "Article body and examples"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Interim logs identified by logid=20 and action=accept; syslog server sums all messages; FortiGate excludes interim entries and calculates per session ID",
+      "source": "S12",
+      "locator": "Article body"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "sentbyte is bytes sent by the initiator; rcvdbyte bytes received for the initiator",
+      "source": "S13",
+      "locator": "Staff answer"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "PII definition: information to distinguish or trace identity, and information linked or linkable to an individual",
+      "source": "S14",
+      "locator": "Section 2.1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Six factors: identifiability, quantity of PII, data field sensitivity, context of use, obligation to protect confidentiality, access to and location of PII; 25 vs 25 million records; should not set lower impact for small datasets",
+      "source": "S14",
+      "locator": "Section 3.2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Obligation decisions should be made in consultation with legal counsel and privacy officer",
+      "source": "S14",
+      "locator": "Section 3.2.5"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Unauthorized disclosure from a key resource is likely to cause financial, reputational, and operational implications with potential fiscal, regulatory, or competition consequences",
+      "source": "S18",
+      "locator": "Section 2 (page 7)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "SUSPECTED BUT NOT IDENTIFIED, PRIVACY DATA BREACH, CRITICAL SYSTEMS DATA BREACH, NOT RECOVERABLE definitions",
+      "source": "S15",
+      "locator": "Information Impact; Recoverability tables"
+    },
+    {
+      "where": "room:irimp-r1",
+      "claim": "FileAccessed five-minute rule, FileAccessedExtended, FilePreviewed, FileDownloaded, FileSyncDownloadedFull",
+      "source": "S1",
+      "locator": "File and page activities"
+    },
+    {
+      "where": "room:irimp-r1",
+      "claim": "ObjectId composition and ClientIP caveat",
+      "source": "S3",
+      "locator": "SharePoint file operations; Common schema"
+    },
+    {
+      "where": "room:irimp-r2",
+      "claim": "5145 per access; no SACLs for shares; high volume; 4663 lacks client IP; ReadData %%4416, WriteData %%4417",
+      "source": "S6",
+      "locator": "Audit Detailed File Share; S4 table of access codes"
+    },
+    {
+      "where": "room:irimp-r2",
+      "claim": "FortiGate logid 13 close, logid 20 accept statistics every two minutes, sentdelta, per-session calculation",
+      "source": "S11",
+      "locator": "Article; also S12"
+    },
+    {
+      "where": "room:irimp-r2",
+      "claim": "sentbyte is bytes sent by the initiator",
+      "source": "S13",
+      "locator": "Staff answer"
+    },
+    {
+      "where": "room:irimp-r3",
+      "claim": "NIST SP 800-122 factors; IR 8286D business impact; CISA information impact values",
+      "source": "S14",
+      "locator": "Section 3.2; S18 page 7; S15 tables"
+    },
+    {
+      "where": "room:irimp-q3",
+      "claim": "CISA PRIVACY DATA BREACH vs CRITICAL SYSTEMS DATA BREACH vs NOT RECOVERABLE",
+      "source": "S15",
+      "locator": "Information Impact; Recoverability"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.Id",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: Id"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.RecordType",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: RecordType"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.CreationTime",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: CreationTime"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.Operation",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: Operation"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.OrganizationId",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: OrganizationId"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.UserType",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: UserType"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.Workload",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: Workload"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.UserId",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: UserId"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.ClientIP",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: ClientIP"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.ObjectId",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: ObjectId"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.ItemType",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: ItemType"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.EventSource",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: EventSource"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.Site",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: Site"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.SiteUrl",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: SiteUrl"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.SourceRelativeUrl",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: SourceRelativeUrl"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.SourceFileName",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: SourceFileName"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.SourceFileExtension",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: SourceFileExtension"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "data.office365.UserAgent",
+      "source": "S3",
+      "locator": "Management Activity API schema, common schema or SharePoint schema: UserAgent"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_id",
+      "source": "S4",
+      "locator": "Event XML System section (EventID, Channel, Computer, Provider Name, EventRecordID)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.channel",
+      "source": "S4",
+      "locator": "Event XML System section (EventID, Channel, Computer, Provider Name, EventRecordID)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.computer_name",
+      "source": "S4",
+      "locator": "Event XML System section (EventID, Channel, Computer, Provider Name, EventRecordID)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.provider_name",
+      "source": "S4",
+      "locator": "Event XML System section (EventID, Channel, Computer, Provider Name, EventRecordID)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.record_id",
+      "source": "S4",
+      "locator": "Event XML System section (EventID, Channel, Computer, Provider Name, EventRecordID)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.SubjectUserSid",
+      "source": "S4",
+      "locator": "Event XML EventData: SubjectUserSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.SubjectUserName",
+      "source": "S4",
+      "locator": "Event XML EventData: SubjectUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.SubjectDomainName",
+      "source": "S4",
+      "locator": "Event XML EventData: SubjectDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.SubjectLogonId",
+      "source": "S4",
+      "locator": "Event XML EventData: SubjectLogonId"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.ObjectType",
+      "source": "S4",
+      "locator": "Event XML EventData: ObjectType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.IpAddress",
+      "source": "S4",
+      "locator": "Event XML EventData: IpAddress"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.IpPort",
+      "source": "S4",
+      "locator": "Event XML EventData: IpPort"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.ShareName",
+      "source": "S4",
+      "locator": "Event XML EventData: ShareName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.ShareLocalPath",
+      "source": "S4",
+      "locator": "Event XML EventData: ShareLocalPath"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.RelativeTargetName",
+      "source": "S4",
+      "locator": "Event XML EventData: RelativeTargetName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.AccessMask",
+      "source": "S4",
+      "locator": "Event XML EventData: AccessMask"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "winlog.event_data.AccessList",
+      "source": "S4",
+      "locator": "Event XML EventData: AccessList"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "date",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: date"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "time",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: time"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "eventtime",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: eventtime"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tz",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: tz"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logid",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: logid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "type",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: type"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "subtype",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: subtype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "level",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: level"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "vd",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: vd"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devid",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: devid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcip",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcport",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintf",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintfrole",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstip",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstport",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintf",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintfrole",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sessionid",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sessionid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "proto",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: proto"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "action",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: action"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyid",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: policyid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "service",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: service"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "trandisp",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: trandisp"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transip",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: transip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transport",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: transport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "duration",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: duration"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentbyte",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sentbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdbyte",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: rcvdbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentpkt",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sentpkt"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdpkt",
+      "source": "S10",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: rcvdpkt"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentdelta",
+      "source": "S10",
+      "locator": "Field table: Delta Sent/Received Bytes (lesson text only)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvddelta",
+      "source": "S10",
+      "locator": "Field table: Delta Sent/Received Bytes (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "TimeGenerated",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "UserId",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "Operation",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "OfficeObjectId",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "ClientIP",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "UserAgent",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Sentinel OfficeActivity",
+      "field": "IsManagedDevice",
+      "source": "S20",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "Timestamp",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "DeviceName",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "ActionType",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "FolderPath",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "FileName",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "FileSize",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "SHA1",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "InitiatingProcessFileName",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceFileEvents",
+      "field": "InitiatingProcessAccountName",
+      "source": "S22",
+      "locator": "Columns (lesson KQL only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "event_time",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "server_principal_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "database_principal_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "client_ip",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "application_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "host_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "database_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "schema_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "object_name",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "succeeded",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "statement",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "response_rows",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft SQL Server Audit",
+      "field": "affected_rows",
+      "source": "S7",
+      "locator": "Tables returned (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "MailAccessType",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "InternetMessageId",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "SessionId",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "ClientIPAddress",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "ClientInfoString",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    },
+    {
+      "vendor": "Microsoft 365",
+      "field": "OperationCount",
+      "source": "S2",
+      "locator": "MailItemsAccessed properties (lesson text only)"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "plus one case scoping can miss: service accounts whose secrets sat in files the intruder read."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "the logs that would record use were on and complete for the window, and hold nothing for the intruder."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A mask of 0x120089 is READ_CONTROL plus SYNCHRONIZE plus ReadAttributes plus ReadEA plus ReadData: an ordinary open for reading."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "A user or system account accesses a file; not logged again for the same user and file for the next five minutes"
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "For actions other than logins, only whether the permission check passed, not whether the query finished"
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "A session that carried a whole file cannot have sent fewer bytes than the file holds."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Merge the sets and remove duplicates across them, keeping the highest label each person reached"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "KSBS-FS02 file server | none | No: share auditing off"
+    },
+    {
+      "q": "room:irimp-q1",
+      "taught_in": "room:irimp-r1",
+      "support": "A record shows the intruder opened or read the data. The content reached their screen, but no record shows a copy kept."
+    },
+    {
+      "q": "room:irimp-la1#1",
+      "taught_in": "room:irimp-r1",
+      "support": "A record shows a copy left Elmstead's control: a download to a device Elmstead does not manage, or bytes sent to an outside address that can be tied to the data."
+    },
+    {
+      "q": "room:irimp-la1#2",
+      "taught_in": "room:irimp-r1",
+      "support": "Together they equal ObjectId, the full path of the file: the value to search on when you want every event for that one file."
+    },
+    {
+      "q": "room:irimp-la1#3",
+      "taught_in": "room:irimp-r1",
+      "support": "It is not logged again for the same user and file for the next five minutes."
+    },
+    {
+      "q": "room:irimp-m1",
+      "taught_in": "room:irimp-r1",
+      "support": "two sources that fit together only one way, such as an archive written on a server and, minutes later, outbound bytes from that server of matching size."
+    },
+    {
+      "q": "room:irimp-ac1",
+      "taught_in": "room:irimp-r2",
+      "support": "Before counting the intruder's files, filter on the intruder's SubjectLogonId and IpAddress, not only on the share or the account name."
+    },
+    {
+      "q": "room:irimp-la2#1",
+      "taught_in": "room:irimp-r2",
+      "support": "For an upload from ELM-FS02 to an outside server, ELM-FS02 is the initiator, so sentbyte is the volume that left Elmstead."
+    },
+    {
+      "q": "room:irimp-la2#2",
+      "taught_in": "room:irimp-r2",
+      "support": "A total well below an archive's size means the archive did not leave in that session alone, so look for more sessions to the same destination."
+    },
+    {
+      "q": "room:irimp-la2#3",
+      "taught_in": "room:irimp-r2",
+      "support": "A syslog server or SIEM (security information and event management system) that adds sentbyte across every record of a session reports more than really left."
+    },
+    {
+      "q": "room:irimp-q2",
+      "taught_in": "room:irimp-r2",
+      "support": "Use the final close record for each sessionid, then add sessions."
+    },
+    {
+      "q": "room:irimp-q3",
+      "taught_in": "room:irimp-r3",
+      "support": "Once records show patient data left, the value becomes PRIVACY DATA BREACH."
+    },
+    {
+      "q": "room:irimp-f1",
+      "taught_in": "room:irimp-r3",
+      "support": "Count distinct MRNs in the first data set, then add from each further set only the MRNs that no earlier set already holds."
+    },
+    {
+      "q": "room:irimp-o1",
+      "taught_in": "room:irimp-r3",
+      "support": "Pull access records per system and keep only the intruder's sessions."
+    },
+    {
+      "q": "room:irimp-q4",
+      "taught_in": "room:irimp-r3",
+      "support": "A finding sentence names the data, the record that proves it and the count."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1039",
+      "name": "Data from Network Shared Drive",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "T1213.002",
+      "name": "Data from Information Repositories: Sharepoint",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S23"
+    },
+    {
+      "id": "T1114.002",
+      "name": "Email Collection: Remote Email Collection",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "source": "S25"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "The accessed / exfiltrated / exposed scheme and the confirmed / supported / possible / not supported strength ladder",
+      "why": "No source defines these terms this way; they are the lesson's own working scheme",
+      "handled": "stated in the lesson and room as a working scheme, not a legal or framework definition"
+    },
+    {
+      "item": "Deriving a row count on on-premises SQL Server by re-running the logged statement against a restored backup",
+      "why": "Method, not a documented product behaviour",
+      "handled": "presented as one way, with its limit (rows changed between backup and event make it an estimate)"
+    },
+    {
+      "item": "Whether FortiGate interim sentbyte values are running totals",
+      "why": "Fortinet sources show examples consistent with running totals but do not state it",
+      "handled": "left out; the text only says summing every record overcounts and the final close record is used"
+    },
+    {
+      "item": "FortiGate devname field on the 13 - LOG_ID_TRAFFIC_END_FORWARD page",
+      "why": "Not found in the field table read in this run",
+      "handled": "left out of the raw block; device named in hostname only"
+    },
+    {
+      "item": "sentbyte direction semantics in an official Fortinet field definition",
+      "why": "The log reference only says 'Sent Bytes'; the initiator wording comes from a Fortinet staff answer in the community forum (FortiProxy thread)",
+      "handled": "used, with S13 cited as the source"
+    },
+    {
+      "item": "HHS breach notification page",
+      "why": "hhs.gov returned 403",
+      "handled": "regulation text read at Cornell LII (S21); the analyst-not-lawyer framing defers the legal decision to the legal hold and notification lesson"
+    }
+  ]
+}

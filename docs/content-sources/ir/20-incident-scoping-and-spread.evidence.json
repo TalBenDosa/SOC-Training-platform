@@ -1,0 +1,1067 @@
+{
+  "topic": "Scoping an Intrusion: Boundaries, the Pivot Loop and Following Lateral Movement",
+  "slug": "incident-scoping-and-spread",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN-08 magnitude estimated and validated, its N1 and R1; DE.AE-02/03 N3 signs more obvious later in the life cycle; DE.AE-04 impact and scope. Downloaded with curl and read locally with pdftotext."
+    },
+    {
+      "id": "S2",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Determine Investigation Scope, Validate and Refine Investigation Scope, terminating condition 4d, step 4bb common operating picture, 7m re-scope, key questions on lateral movement. Downloaded with curl and read locally with pdftotext."
+    },
+    {
+      "id": "S3",
+      "title": "CISA AA20-245A: Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA with ACSC, CCCS, NCSC-NZ, CERT NZ, NCSC-UK",
+      "used_for": "Common mistakes: touching adversary infrastructure, preemptive blocking; authoring agencies"
+    },
+    {
+      "id": "S4",
+      "title": "DeviceLogonEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Columns LogonType (values Interactive, Network, Batch, Service, remote interactive), RemoteIP, RemoteDeviceName, IsLocalAdmin, LogonId, ReportId, AdditionalFields TokenHasDomainAdminSid; not collected on Windows 7 / 2008 R2"
+    },
+    {
+      "id": "S5",
+      "title": "DeviceFileEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "SHA1, SHA256 usually not populated, MD5, RequestProtocol values, RequestSourceIP, RequestSourcePort, RequestAccountName, RequestAccountDomain, ShareName, empty hash reasons"
+    },
+    {
+      "id": "S6",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "RemoteIP, RemoteUrl, LocalIP columns for address and domain sweeps"
+    },
+    {
+      "id": "S7",
+      "title": "DeviceInfo table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "OnboardingStatus and SensorHealthState columns"
+    },
+    {
+      "id": "S8",
+      "title": "Device inventory in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/machines-view-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Onboarding status filter Can be onboarded; Sensor health state Inactive or Misconfigured"
+    },
+    {
+      "id": "S9",
+      "title": "Proactively hunt for threats with advanced hunting in Microsoft Defender",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "30 days of raw Defender data by default, 90 days with eligible licence; quotas 100,000 rows, 10 minutes, 64 MB partial results"
+    },
+    {
+      "id": "S10",
+      "title": "Advanced hunting query best practices",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-best-practices",
+      "publisher": "Microsoft Learn",
+      "used_for": "Has beats contains; case-insensitive =~ and in~; ActionType LogonFailed example; kind=inner joins"
+    },
+    {
+      "id": "S11",
+      "title": "4624(S): An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft Learn",
+      "used_for": "Logon types table, IpAddress and WorkstationName population note, ElevatedToken, TargetLogonId, generated on the computer accessed"
+    },
+    {
+      "id": "S12",
+      "title": "4648(S): A logon was attempted using explicit credentials",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4648",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event meaning, Target Server Name field"
+    },
+    {
+      "id": "S13",
+      "title": "4672(S): Special privileges assigned to new logon",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4672",
+      "publisher": "Microsoft Learn",
+      "used_for": "Sensitive privileges list, every SYSTEM logon triggers it"
+    },
+    {
+      "id": "S14",
+      "title": "5140(S, F): A network share object was accessed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5140",
+      "publisher": "Microsoft Learn",
+      "used_for": "Generated once per session at first access; ShareName, IpAddress fields"
+    },
+    {
+      "id": "S15",
+      "title": "5145(S, F): A network share object was checked to see whether client can be granted desired access",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145",
+      "publisher": "Microsoft Learn",
+      "used_for": "Generated every time a file or folder on a share is accessed; RelativeTargetName"
+    },
+    {
+      "id": "S16",
+      "title": "4697(S): A service was installed in the system",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697",
+      "publisher": "Microsoft Learn",
+      "used_for": "Security log service install event and its ServiceName, ServiceFileName fields"
+    },
+    {
+      "id": "S17",
+      "title": "4769(S, F): A Kerberos service ticket was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "publisher": "Microsoft Learn",
+      "used_for": "Generated only on domain controllers; ServiceName is account or computer for which ticket requested; Client Address; Status 0x0; failure code 0x20 expired ticket; field names TargetUserName, TargetDomainName, ServiceSid, TicketOptions, TicketEncryptionType, IpAddress, IpPort, LogonGuid"
+    },
+    {
+      "id": "S18",
+      "title": "Administrative tools and logon types reference",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types",
+      "publisher": "Microsoft Learn",
+      "used_for": "Credential exposure per logon type and per tool; reusable credentials definition"
+    },
+    {
+      "id": "S19",
+      "title": "Securing privileged access intermediaries",
+      "url": "https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-intermediaries",
+      "publisher": "Microsoft Learn",
+      "used_for": "Jump servers as high-value targets where sensitive sessions pass through"
+    },
+    {
+      "id": "S20",
+      "title": "Investigate incidents in the Microsoft Defender portal",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/investigate-incidents",
+      "publisher": "Microsoft Learn",
+      "used_for": "Incident graph shows scope and spread; blast radius possible paths, hop limits; Summary Scope counts"
+    },
+    {
+      "id": "S21",
+      "title": "JPCERT/CC: Detecting Lateral Movement through Tracking Event Logs (2017)",
+      "url": "https://www.jpcert.or.jp/english/pub/sr/20170612ac-ir_research_en.pdf",
+      "publisher": "JPCERT/CC",
+      "used_for": "PsExec 7045 PSEXESVC %SystemRoot%\\PSEXESVC.exe; RDP 4624 type 10, LocalSessionManager 21 and 24 with user and source address, mstsc.exe on source; WinRM 4624 type 3 on destination; WinRS winrshost.exe and 4648 Target Server Name. Downloaded with curl, read with pdftotext."
+    },
+    {
+      "id": "S22",
+      "title": "MITRE ATT&CK Tactic TA0008 Lateral Movement",
+      "url": "https://attack.mitre.org/tactics/TA0008/",
+      "publisher": "MITRE",
+      "used_for": "Tactic name and summary sentence"
+    },
+    {
+      "id": "S23",
+      "title": "MITRE ATT&CK T1021.002 Remote Services: SMB/Windows Admin Shares",
+      "url": "https://attack.mitre.org/techniques/T1021/002/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic"
+    },
+    {
+      "id": "S24",
+      "title": "MITRE ATT&CK T1021.001 Remote Services: Remote Desktop Protocol",
+      "url": "https://attack.mitre.org/techniques/T1021/001/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic"
+    },
+    {
+      "id": "S25",
+      "title": "MITRE ATT&CK T1021.006 Remote Services: Windows Remote Management",
+      "url": "https://attack.mitre.org/techniques/T1021/006/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic"
+    },
+    {
+      "id": "S26",
+      "title": "MITRE ATT&CK T1047 Windows Management Instrumentation",
+      "url": "https://attack.mitre.org/techniques/T1047/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic; remote WMI over DCOM uses TCP 135; WinRM 5985/5986; wmiprvse.exe in campaign C0018"
+    },
+    {
+      "id": "S27",
+      "title": "MITRE ATT&CK T1569.002 System Services: Service Execution",
+      "url": "https://attack.mitre.org/techniques/T1569/002/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic; detection sentence on services.exe spawning non-standard binaries"
+    },
+    {
+      "id": "S28",
+      "title": "Cyber Triage: TerminalServices LocalSessionManager Operational Event 21",
+      "url": "https://www.cybertriage.com/artifact/terminalservices_localsessionmanager_log/terminalservices_localsessionmanager_operational_21/",
+      "publisher": "Cyber Triage",
+      "used_for": "Event 21 meaning, Address holds remote IP or LOCAL, reconnect logs 25 instead"
+    },
+    {
+      "id": "S29",
+      "title": "Detection wiki: Microsoft-Windows-TerminalServices-LocalSessionManager Event 21",
+      "url": "https://detection-wiki-dev.pages.dev/microsoft-windows-terminalservices-localsessionmanager/21",
+      "publisher": "Detection wiki (community)",
+      "used_for": "Channel and provider names; EventXML fields User, SessionID, Address"
+    },
+    {
+      "id": "S30",
+      "title": "SecurityEvent table reference (Azure Monitor Logs)",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "Columns EventID, LogonType, TargetUserName, Computer, IpAddress, ServiceName, ElevatedToken, TimeGenerated used in queries"
+    },
+    {
+      "id": "S31",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "SHA1 column for hash-ran sweeps; parent and child process columns"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST SP 800-61r3 places magnitude under RS.AN-08 'An incident's magnitude is estimated and validated'; published April 2025.",
+      "source": "S1",
+      "locator": "Table 2, RS.AN-08; title page April 2025"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "NIST: 'Determining the incident's magnitude is often one of the most challenging aspects of incident response.' R1: look for IOCs, evidence of persistence and other signs on both the assets known to be targeted and other potential targets.",
+      "source": "S1",
+      "locator": "RS.AN-08 N1 and R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA describes initial scoping as using available data to identify the type of access, the extent to which assets have been affected, the level of privilege attained by the adversary, and the operational or informational impact.",
+      "source": "S2",
+      "locator": "Detection & Analysis, Determine Investigation Scope"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "NIST: 'Signs of an incident may be more obvious later in the attack life cycle, but the incident's impact and scope may be much larger.'",
+      "source": "S1",
+      "locator": "DE.AE-02/03 N3"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "DeviceFileEvents RequestProtocol values: Unknown, Local, SMB, or NFS; RequestSourceIP is the remote device that initiated the activity; RequestAccountName the account used to remotely initiate it; ShareName the shared folder containing the file.",
+      "source": "S5",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Advanced hunting explores up to 30 days of raw Defender data by default, or up to 90 days of supported data with an eligible ISOC licence.",
+      "source": "S9",
+      "locator": "Overview first paragraph; data retention section"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SHA256 in DeviceFileEvents is usually not populated; use SHA1 when available. Hashes appear empty when the file is in remote storage, locked by another process, compressed or marked as virtual.",
+      "source": "S5",
+      "locator": "SHA256 column; Note at end"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA Validate and Refine Investigation Scope: identify any additional potentially impacted systems, devices and associated accounts; new IOCs and TTPs feed detection tools; 'In this way, an incident is scoped over time.'",
+      "source": "S2",
+      "locator": "Validate and Refine Investigation Scope"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA terminating condition 4d: technical analysis is complete when the incident has been verified, the scope determined, persistent access methods identified, impact assessed, and a hypothesis for the narrative cultivated.",
+      "source": "S2",
+      "locator": "Step 4d Terminating condition"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA containment: if new signs of compromise are found, return to the technical analysis step to re-scope the incident.",
+      "source": "S2",
+      "locator": "Containment Activities; step 7m"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AA20-245A common mistakes include 'Touching adversary infrastructure (Pinging, NSlookup, Browsing, etc.)' and 'Preemptively blocking adversary infrastructure'; authored by CISA with Australia, Canada, New Zealand and UK agencies.",
+      "source": "S3",
+      "locator": "Common mistakes; header"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Advanced hunting quotas: up to 100,000 records per query, 10 minutes per query, 64 MB result size with partial results shown when exceeded.",
+      "source": "S9",
+      "locator": "Quotas and usage parameters"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Query best practice: 'Has beats contains'; use case-insensitive matches such as =~ and in~.",
+      "source": "S10",
+      "locator": "Optimize; case insensitive matches"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "MITRE T1569.002 detection: 'Defenders observe process creation of services.exe spawning non-standard binaries.'",
+      "source": "S27",
+      "locator": "Detection strategy DET0421"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "DeviceInfo has OnboardingStatus (whether the device is onboarded to Defender for Endpoint or not supported) and SensorHealthState (health of the EDR sensor).",
+      "source": "S7",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Device inventory: Onboarding status 'Can be onboarded' finds discovered devices ready for agent deployment; Sensor health state 'Inactive' or 'Misconfigured' finds problem devices.",
+      "source": "S8",
+      "locator": "Common tasks table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "DeviceLogonEvents collection isn't supported on Windows 7 or Windows Server 2008 R2 devices.",
+      "source": "S4",
+      "locator": "Note at end"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "TA0008 Lateral Movement summary: 'The adversary is trying to move through your environment.'",
+      "source": "S22",
+      "locator": "Tactic page"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4624 logon types: 2 Interactive, 3 Network, 4 Batch, 5 Service, 7 Unlock, 8 NetworkCleartext, 9 NewCredentials, 10 RemoteInteractive, 11 CachedInteractive; generated on the computer that was accessed.",
+      "source": "S11",
+      "locator": "Logon types table; Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4624: 'network logons with Kerberos likely have no workstation information, and NTLM logons have no TCP/IP details.'",
+      "source": "S11",
+      "locator": "Network Information note"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "5140 generates once per session, when first access attempt was made.",
+      "source": "S14",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "5145 generates every time a network share object (file or folder) is accessed; Relative Target Name is the path relative to the share.",
+      "source": "S15",
+      "locator": "Event Description; Relative Target Name"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4697 is generated when a new service was installed in the system (Security log).",
+      "source": "S16",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "PsExec on the destination: System log 7045 'A service was installed in the system', service PSEXESVC, path %SystemRoot%\\PSEXESVC.exe; destination requires 135/tcp and 445/tcp.",
+      "source": "S21",
+      "locator": "3.2.1 PsExec"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RDP destination evidence: 4624 logon type 10; LocalSessionManager Operational events 21 (session logon succeeded) and 24 (session has been disconnected) with user and source network address; mstsc.exe on the source.",
+      "source": "S21",
+      "locator": "RDP section; Appendix B"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Event 25 is logged instead of 21 when the user reconnects to an existing session.",
+      "source": "S28",
+      "locator": "Event 21 article"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "WinRM destination: 4624 logon type 3; WinRS commands run under winrshost.exe on the destination; source 4648 records Target Server Name; ports 5985/tcp HTTP and 5986/tcp HTTPS.",
+      "source": "S21",
+      "locator": "3.2.6 WinRM, 3.2.7 WinRS"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Remote WMI over DCOM uses TCP port 135; WMI Provider Host (wmiprvse.exe) appears in a documented campaign running PowerShell.",
+      "source": "S26",
+      "locator": "T1047 description and campaign C0018"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4648 'is generated when a process attempts an account logon by explicitly specifying that account's credentials'; Target Server Name is the server on which the new process was run.",
+      "source": "S12",
+      "locator": "Event Description; Target Server"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4769 'generates only on domain controllers' each time the KDC gets a TGS ticket request; Service Name is the account or computer for which the ticket was requested; Client Address is the IP of the requesting computer; failure code 0x0 is success.",
+      "source": "S17",
+      "locator": "Event Description; field descriptions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "In a remote administration scenario credentials are always exposed on the source computer; exposure on the target depends primarily on the logon type.",
+      "source": "S18",
+      "locator": "Introduction"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Reusable credentials in LSA session: Interactive 2 Yes; Network 3 No (except Kerberos tickets if delegation enabled); Batch 4 Yes (password as LSA secret); Service 5 Yes (LSA secret); NetworkCleartext 8 Yes; NewCredentials 9 Yes; RemoteInteractive 10 Yes. Reusable credentials = LM and NT hashes, Kerberos TGTs, plaintext password if applicable, in LSASS memory.",
+      "source": "S18",
+      "locator": "Logon types table; column definitions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Tools: Remote Desktop success exposes credentials; PowerShell WinRM (Enter-PSSession) network, not exposed; PsExec without explicit credentials not exposed; PsExec with explicit credentials Network + Interactive, exposed.",
+      "source": "S18",
+      "locator": "Connection method table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4672 is generated when sensitive privileges such as SeDebugPrivilege are assigned to a new logon; every SYSTEM logon triggers it.",
+      "source": "S13",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4624 Elevated Token 'Yes' means the session is elevated and has administrator privileges.",
+      "source": "S11",
+      "locator": "Elevated Token field"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "DeviceLogonEvents IsLocalAdmin; AdditionalFields TokenHasDomainAdminSid for token creation events where InitiatingProcessFileName is lsass.exe; token context might not match the current directory state.",
+      "source": "S4",
+      "locator": "Column table; Access-token context fields"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Jump servers used by administrators provide a host where many or all sensitive sessions pass through, enabling credential theft and reuse.",
+      "source": "S19",
+      "locator": "Intermediaries attacker value"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender incident graph shows the full scope of the attack and how it spread over time; blast radius shows possible paths, doesn't guarantee the attacker takes every path, bounded up to seven hops.",
+      "source": "S20",
+      "locator": "Attack story; Blast radius limitations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Incident Summary page 'Scope' displays the number of impacted devices, users and mailboxes.",
+      "source": "S20",
+      "locator": "Summary table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA: communicate the scope to all stakeholders to ensure a common operating picture; update scope as investigation progresses and information evolves.",
+      "source": "S2",
+      "locator": "Validate and Refine Investigation Scope; step 4c and 4bb"
+    },
+    {
+      "where": "room:irscope-r1",
+      "claim": "Advanced hunting keeps 30 days of raw data by default.",
+      "source": "S9",
+      "locator": "Overview"
+    },
+    {
+      "where": "room:irscope-r2",
+      "claim": "Event 21 of Microsoft-Windows-TerminalServices-LocalSessionManager/Operational carries User, SessionID and Address; Address is the remote IP for a remote interactive session or LOCAL for a local one.",
+      "source": "S29",
+      "locator": "Sample EventXML; also S28 fields of interest"
+    },
+    {
+      "where": "room:irscope-r2",
+      "claim": "4769 TargetUserName is in UPN syntax user@FULL_DOMAIN_NAME; computer account names end with $.",
+      "source": "S17",
+      "locator": "Account Name field"
+    },
+    {
+      "where": "room:irscope-la2",
+      "claim": "TicketOptions 0x40810000 and TicketEncryptionType 0x12 appear in Microsoft's 4769 sample event.",
+      "source": "S17",
+      "locator": "Event XML sample"
+    },
+    {
+      "where": "room:irscope-ac2",
+      "claim": "DeviceLogonEvents LogonType value Network: session initiated when the device is accessed using PsExec or shared resources.",
+      "source": "S4",
+      "locator": "LogonType column"
+    },
+    {
+      "where": "room:irscope-r3",
+      "claim": "Batch and service logon passwords are stored as LSA secrets on disk.",
+      "source": "S18",
+      "locator": "Scheduled task / Run tools as a service rows"
+    },
+    {
+      "where": "room:irscope-r3",
+      "claim": "Jump servers are hosts where 'many or all sensitive sessions pass through'.",
+      "source": "S19",
+      "locator": "Remote Desktop / Jump servers paragraph"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Timestamp",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceId",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceName",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FileName",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FolderPath",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SHA1",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "MD5",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FileSize",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RequestProtocol",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RequestSourceIP",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RequestSourcePort",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RequestAccountName",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RequestAccountDomain",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ShareName",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ReportId",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SHA256",
+      "source": "S5",
+      "locator": "DeviceFileEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LogonType",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountDomain",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountName",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountSid",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsLocalAdmin",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LogonId",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteDeviceName",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteIP",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteIPType",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AdditionalFields",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S4",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteUrl",
+      "source": "S6",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "OnboardingStatus",
+      "source": "S7",
+      "locator": "DeviceInfo column table (lesson text only)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SensorHealthState",
+      "source": "S7",
+      "locator": "DeviceInfo column table (lesson text only)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventID",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Provider",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Channel",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Computer",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventRecordID",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TimeCreated",
+      "source": "S17",
+      "locator": "4769 Event XML System section"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetUserName",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetDomainName",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceName",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceSid",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TicketOptions",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TicketEncryptionType",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "IpAddress",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "IpPort",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Status",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "LogonGuid",
+      "source": "S17",
+      "locator": "4769 Event XML EventData"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ElevatedToken",
+      "source": "S11",
+      "locator": "4624 Event XML (lesson text)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "RelativeTargetName",
+      "source": "S15",
+      "locator": "5145 Event XML (lesson text)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetServerName",
+      "source": "S12",
+      "locator": "4648 Event XML (lesson text)"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "@timestamp",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "host.name",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "source.ip",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "event.code",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "winlog.channel",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "winlog.provider_name",
+      "source": "S29",
+      "locator": "Event 21 provider and channel; registry common fields for @timestamp and host.name; event.code carries the Windows event id"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "winlog.event_data.User",
+      "source": "S29",
+      "locator": "EventXML.User, EventXML.SessionID, EventXML.Address; Address meaning from S28"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "winlog.event_data.SessionID",
+      "source": "S29",
+      "locator": "EventXML.User, EventXML.SessionID, EventXML.Address; Address meaning from S28"
+    },
+    {
+      "vendor": "windows-terminalservices",
+      "field": "winlog.event_data.Address",
+      "source": "S29",
+      "locator": "EventXML.User, EventXML.SessionID, EventXML.Address; Address meaning from S28"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A row without an evidence reference is a rumour, and a rumour cannot be contained, eradicated or reported."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "That remote device is upstream, so it, not the device where the file landed, is the better patient zero candidate."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Treat their results as under investigation, never as compromised, until a second fact confirms the link: the intruder's file, execution, or a session by an account already in scope."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Microsoft's quotas for advanced hunting: each query can return up to 100,000 records, run for up to 10 minutes, and return results up to 64 MB."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "It proves the request, not a logon, but it finds destinations that have no sensor at all."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Every account with a reusable-credential logon on a compromised host, between the earliest compromise of that host and its containment, goes into the register as credentials exposed."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "The first sentence tells the reader where you looked; the second claims more than any log can prove."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "TEMP02's log shows a network logon by adm.kerrigan from WS09 and a read on one share, but no new process and no service."
+    },
+    {
+      "q": "room:irscope-q1",
+      "taught_in": "room:irscope-r1",
+      "support": "Ysolde writes earliest observed and patient zero as separate lines: earliest observed is a fact about her data, while patient zero is a conclusion that stays a candidate until the arrival path ends."
+    },
+    {
+      "q": "room:irscope-la1#1",
+      "taught_in": "room:irscope-r1",
+      "support": "When it reads SMB (Server Message Block, Windows file sharing), RequestSourceIP and RequestAccountName name the remote device and the account that wrote the file."
+    },
+    {
+      "q": "room:irscope-la1#2",
+      "taught_in": "room:irscope-r1",
+      "support": "A device with no Defender sensor never appears in a sweep, so an address that no sweep returns may be an unmonitored device; its host name comes from the address-attribution records, such as DHCP (Dynamic Host Configuration Protocol) leases."
+    },
+    {
+      "q": "room:irscope-o1",
+      "taught_in": "room:irscope-r1",
+      "support": "The loop runs like this: write each seed into the register with a status and evidence; ask each new entity the pivot question for its type across every source; add each result as a row marked under investigation; confirm or clear each such row with a second, independent fact; then repeat with the entities that pass added."
+    },
+    {
+      "q": "room:irscope-m1",
+      "taught_in": "room:irscope-r2",
+      "support": "Their pivot results enter as under investigation, never as compromised, until a second fact links them: the intruder's file, execution, or a session by an account already in scope."
+    },
+    {
+      "q": "room:irscope-qf1",
+      "taught_in": "room:irscope-r2",
+      "support": "Each advanced hunting query returns at most 100,000 records, so Ysolde summarises instead of exporting raw rows: summarize FirstSeen = min(Timestamp) by DeviceName gives one row per device with its first sighting."
+    },
+    {
+      "q": "room:irscope-la2#1",
+      "taught_in": "room:irscope-r2",
+      "support": "TargetUserName is the account asking, ServiceName is the account or computer the ticket is for (a computer name ends in $), IpAddress is the computer that asked, and Status 0x0 means the ticket was issued."
+    },
+    {
+      "q": "room:irscope-la2#2",
+      "taught_in": "room:irscope-r2",
+      "support": "That destination enters as under investigation, and its own Security log is collected to settle its status."
+    },
+    {
+      "q": "room:irscope-la2#3",
+      "taught_in": "room:irscope-r2",
+      "support": "In the Defender device inventory, the Onboarding status filter \"Can be onboarded\" lists devices discovered on the network that carry no agent, and the Sensor health state \"Inactive\" or \"Misconfigured\" lists sensors that are not reporting properly."
+    },
+    {
+      "q": "room:irscope-ac1",
+      "taught_in": "room:irscope-r2",
+      "support": "Event 21 carries User (domain and account), SessionID and Address, which holds the source IP address of a remote session, or LOCAL at the console."
+    },
+    {
+      "q": "room:irscope-q2",
+      "taught_in": "room:irscope-r3",
+      "support": "Reusable credentials (password hashes, Kerberos tickets and sometimes the password itself) stay in the session's memory for these types: 2 interactive, 4 batch (scheduled tasks), 5 service, 8 network cleartext, 9 new credentials and 10 remote interactive."
+    },
+    {
+      "q": "room:irscope-ac2",
+      "taught_in": "room:irscope-r3",
+      "support": "If sweeps find nothing, meaning no file, no process from it and no logon from a scoped host or account, the jump host is recorded as cleared with that evidence, and its routine logons into scoped hosts do not expand scope."
+    },
+    {
+      "q": "room:irscope-q3",
+      "taught_in": "room:irscope-r3",
+      "support": "It is written at a fixed time and says what is known as of then; it does not wait for the end."
+    },
+    {
+      "q": "room:irscope-f1",
+      "taught_in": "room:irscope-r1",
+      "support": "Compromised: the intruder ran code or held a session on the host, or used the account."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "TA0008",
+      "name": "Lateral Movement",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S22"
+    },
+    {
+      "id": "T1021.002",
+      "name": "Remote Services: SMB/Windows Admin Shares",
+      "tactics": [
+        "Lateral Movement (TA0008)"
+      ],
+      "source": "S23"
+    },
+    {
+      "id": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactics": [
+        "Lateral Movement (TA0008)"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "T1021.006",
+      "name": "Remote Services: Windows Remote Management",
+      "tactics": [
+        "Lateral Movement (TA0008)"
+      ],
+      "source": "S25"
+    },
+    {
+      "id": "T1047",
+      "name": "Windows Management Instrumentation",
+      "tactics": [
+        "Execution (TA0002)"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1569.002",
+      "name": "System Services: Service Execution",
+      "tactics": [
+        "Execution (TA0002)"
+      ],
+      "source": "S27"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "DeviceLogonEvents and DeviceFileEvents ActionType values (LogonSuccess, FileCreated).",
+      "why": "Microsoft points to the in-portal schema reference for ActionType values; only LogonFailed appears in a Learn page read (S10). Community posts were not treated as sources.",
+      "handled": "left out of every raw block and every query; sweeps filter on SHA1, RemoteIP and LogonType instead."
+    },
+    {
+      "item": "Exact LogonType string for Remote Desktop in DeviceLogonEvents (RemoteInteractive).",
+      "why": "S4 describes the value as 'Remote interactive (RDP) logons' without the literal string.",
+      "handled": "lesson queries on logon type use SecurityEvent numeric LogonType (S30, S11); the only MDE LogonType value used in a record is Network, which S4 lists literally."
+    },
+    {
+      "item": "FolderPath content in DeviceFileEvents (folder only or full path).",
+      "why": "S5 describes FolderPath as the folder containing the file; product data is often seen with the file name included, but no page read says so.",
+      "handled": "the room record follows S5: FolderPath C:\\Windows with FileName separate."
+    },
+    {
+      "item": "Side on which WinRM Operational events 6 and 169 are written.",
+      "why": "S21 lists them in Appendix B without a per-side statement in the text read.",
+      "handled": "left out; WinRM evidence taught as 4624 type 3 on the destination, winrshost.exe for WinRS, and 4648 on the source (all per S21)."
+    },
+    {
+      "item": "wmiprvse.exe as the parent of every WMI remote command.",
+      "why": "S26 mentions wmiprvse.exe only in campaign C0018; its detection text does not name the parent.",
+      "handled": "softened to 'commands can appear as children of the WMI Provider Host, wmiprvse.exe'."
+    },
+    {
+      "item": "TerminalServices LocalSessionManager event 21 field names.",
+      "why": "No Microsoft page documenting the EventXML was found; field names taken from the community detection wiki (S29) and Cyber Triage (S28), consistent with each other and with the repo's existing windows-terminalservices registry entry.",
+      "handled": "used User, SessionID, Address as in S29 under the registry's winlog.event_data. prefix rendering."
+    },
+    {
+      "item": "Event 1149 (RemoteConnectionManager) and its Param fields.",
+      "why": "No primary source read in this run.",
+      "handled": "left out."
+    },
+    {
+      "item": "ATT&CK version: attack.mitre.org shows content v20.1; the repo library src/lib/mitre/attack.ts follows v19.",
+      "why": "Checked every cited ID in attack.ts: TA0008, T1021.001, T1021.002, T1021.006, T1047, T1569.002 exist with the same names and tactics as on the site.",
+      "handled": "no difference to report; repo names used."
+    },
+    {
+      "item": "Scope statuses (compromised, accessed, credentials exposed, under investigation, cleared), the entity classes table, the stop rule and the three-level confidence scheme.",
+      "why": "These are the lesson's own structure, built on NIST RS.AN-08, CISA's scoping steps and Microsoft's logon type reference; no source defines these exact labels.",
+      "handled": "stated in the text as this lesson's own scheme, not attributed to a source."
+    }
+  ]
+}

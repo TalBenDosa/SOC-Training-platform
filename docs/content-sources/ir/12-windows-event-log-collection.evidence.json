@@ -1,0 +1,951 @@
+{
+  "topic": "Windows event log collection across the estate",
+  "slug": "windows-event-log-collection",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "wevtutil",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil",
+      "publisher": "Microsoft Learn",
+      "used_for": "epl, gl, sl options; /rt retention semantics; /ms minimum and 64 KB multiple; /ow overwrite; cl /bu; /r remote; gl XML config elements"
+    },
+    {
+      "id": "S2",
+      "title": "Get-WinEvent (PowerShell 5.1)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "-ComputerName one computer, no remoting, firewall port; -ListLog properties (LogMode, MaximumSizeInBytes, RecordCount, IsEnabled, OldestRecordNumber); -Oldest; -MaxEvents; -Path; Administrator note; RecordCount may be null"
+    },
+    {
+      "id": "S3",
+      "title": "auditpol get",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-get",
+      "publisher": "Microsoft Learn",
+      "used_for": "/category:* , /r CSV report contents, permissions to read policy"
+    },
+    {
+      "id": "S4",
+      "title": "Eventlog Key",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/eventlog/eventlog-key",
+      "publisher": "Microsoft Learn (Win32)",
+      "used_for": "AutoBackupLogFiles honoured only with Retention -1 (0xFFFFFFFF); Retention semantics"
+    },
+    {
+      "id": "S5",
+      "title": "EventLogMode Enum",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogmode",
+      "publisher": "Microsoft Learn (.NET API)",
+      "used_for": "Circular, AutoBackup, Retain definitions"
+    },
+    {
+      "id": "S6",
+      "title": "1105(S) Event log automatic backup",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1105",
+      "publisher": "Microsoft Learn (archived Windows 10 auditing reference)",
+      "used_for": "1105 XML, BackupPath, Archive file name pattern, UTC time"
+    },
+    {
+      "id": "S7",
+      "title": "1104(S) The security log is now full",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1104",
+      "publisher": "Microsoft Learn (archived Windows 10 auditing reference)",
+      "used_for": "1104 meaning with Do not overwrite events"
+    },
+    {
+      "id": "S8",
+      "title": "1102(S) The audit log was cleared",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102",
+      "publisher": "Microsoft Learn (archived Windows 10 auditing reference)",
+      "used_for": "1102 XML, SubjectUserSid, SubjectUserName, SubjectDomainName, SubjectLogonId, Provider Microsoft-Windows-Eventlog"
+    },
+    {
+      "id": "S9",
+      "title": "4719(S) System audit policy was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4719",
+      "publisher": "Microsoft Learn (archived Windows 10 auditing reference)",
+      "used_for": "4719 always logged; fields; Changes values; Provider Microsoft-Windows-Security-Auditing"
+    },
+    {
+      "id": "S10",
+      "title": "Use Windows Event Forwarding to help with intrusion detection",
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection",
+      "publisher": "Microsoft Learn",
+      "used_for": "WEF passive; read existing events; silent loss; heartbeat and bookmarks; event IDs per channel in the annotated subscription queries (TaskScheduler 106/141/142, System 104, 7045, Kernel-General 12/13, USER32 1074, Application Error 1000, User Profiles 1511/1518, Windows PowerShell 800, PowerShell/Operational 4103/4104, Defender 1116-1119, RDPClient 1024, Sysmon channel name)"
+    },
+    {
+      "id": "S11",
+      "title": "wecutil",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wecutil",
+      "publisher": "Microsoft Learn",
+      "used_for": "gr runtime status with event source; /ree read existing events; qc enables ForwardedEvents"
+    },
+    {
+      "id": "S12",
+      "title": "about_Logging_Windows (PowerShell 7.5)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows?view=powershell-7.5",
+      "publisher": "Microsoft Learn",
+      "used_for": "PowerShell 7 logs 4104 to PowerShellCore/Operational"
+    },
+    {
+      "id": "S13",
+      "title": "about_Logging (Windows PowerShell 5.1)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "Windows PowerShell 5.1 logs 4104 to Microsoft-Windows-PowerShell/Operational"
+    },
+    {
+      "id": "S14",
+      "title": "Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Learn (Sysinternals)",
+      "used_for": "channel location, event 3 and 7 disabled by default, sysmon -c dumps configuration, event 16 configuration change, ProcessGuid, UtcTime, ProcessId, Image and CommandLine field names"
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Defender Antivirus event IDs and error codes",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus",
+      "publisher": "Microsoft Learn",
+      "used_for": "Windows Defender/Operational channel; 1116, 1117, 5001, 5007"
+    },
+    {
+      "id": "S16",
+      "title": "Active Directory security groups",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event Log Readers S-1-5-32-573; Remote Management Users"
+    },
+    {
+      "id": "S17",
+      "title": "Work with Event Logs on a Remote Computer",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc766438(v=ws.11)",
+      "publisher": "Microsoft Learn (archived Windows Server 2008 R2)",
+      "used_for": "Remote Event Log Management exception; wevtutil /r; Event Viewer remote caveats"
+    },
+    {
+      "id": "S18",
+      "title": "about_Remote_Requirements",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_requirements?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "Administrators or Remote Management Users; Windows Server 2012 and later remoting enabled by default; Enable-PSRemoting"
+    },
+    {
+      "id": "S19",
+      "title": "Invoke-Command",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/invoke-command?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "multiple computers; ThrottleLimit default 32; PSComputerName; second hop needs CredSSP delegation"
+    },
+    {
+      "id": "S20",
+      "title": "Security event log forwarding fails with Error 0x138C and 5004",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/security-event-log-forwarding-fails-error-0x138c-5004",
+      "publisher": "Microsoft Learn (support)",
+      "used_for": "5004 subscription cannot be created; Network Service permission on Security log"
+    },
+    {
+      "id": "S21",
+      "title": "Event collector doesn't forward events",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/events-not-forwarded-by-windows-server-collector",
+      "publisher": "Microsoft Learn (support)",
+      "used_for": "event 105 in Microsoft-Windows-Forwarding/Operational and its message text"
+    },
+    {
+      "id": "S22",
+      "title": "Describe advanced categories (Microsoft Learn training)",
+      "url": "https://learn.microsoft.com/en-us/training/modules/implement-windows-server-auditing-diagnostics/3-describe-advanced-auditing-categories",
+      "publisher": "Microsoft Learn",
+      "used_for": "credential validation logged on DCs; Logon/Logoff on destination; do not mix basic and advanced audit policy"
+    },
+    {
+      "id": "S23",
+      "title": "[MS-GPAC] Example Involving System Audit Subcategory Settings",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/f2b42f67-98d0-4900-8b66-e9e7db31698a",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "audit policy CSV header and setting strings No Auditing, Success, Success and Failure, Not specified"
+    },
+    {
+      "id": "S24",
+      "title": "[MS-GPAC] Subcategory and SubcategoryGUID",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "GUIDs: Logon 0CCE9215, Process Creation 0CCE922B, Security Group Management 0CCE9237. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S25",
+      "title": "Velociraptor: Hunting",
+      "url": "https://docs.velociraptor.app/docs/hunting/",
+      "publisher": "Velocidex (Velociraptor docs)",
+      "used_for": "hunt definition, Paused start, label targeting, late clients, 1 week default expiry, upload volume example"
+    },
+    {
+      "id": "S26",
+      "title": "Velociraptor artifact Windows.EventLogs.EvtxHunter",
+      "url": "https://docs.velociraptor.app/artifact_references/pages/windows.eventlogs.evtxhunter/",
+      "publisher": "Velocidex (Velociraptor docs)",
+      "used_for": "parameters EvtxGlob, ChannelRegex, IdRegex, IocRegex, DateAfter, DateBefore, VSSAnalysisAge; output columns"
+    },
+    {
+      "id": "S27",
+      "title": "Velociraptor: Event Logs",
+      "url": "https://docs.velociraptor.app/docs/forensic/event_logs/",
+      "publisher": "Velocidex (Velociraptor docs)",
+      "used_for": "System and EventData/UserData; messages not stored in EVTX"
+    },
+    {
+      "id": "S28",
+      "title": "Velociraptor blog: Disabled Event Log files",
+      "url": "https://docs.velociraptor.app/blog/2021/2021-01-29-disabled-event-log-files-a3529a08adbe",
+      "publisher": "Velocidex (Velociraptor docs)",
+      "used_for": "channel Enabled registry value 0, no events recorded; stacking outliers"
+    },
+    {
+      "id": "S29",
+      "title": "KapeFiles target EventLogs.tkape",
+      "url": "https://raw.githubusercontent.com/EricZimmerman/KapeFiles/master/Targets/Windows/EventLogs.tkape",
+      "publisher": "KapeFiles project (GitHub)",
+      "used_for": "event log target paths including Windows.old. Downloaded with curl."
+    },
+    {
+      "id": "S30",
+      "title": "KapeFiles target EventLogs-RDP.tkape",
+      "url": "https://raw.githubusercontent.com/EricZimmerman/KapeFiles/master/Targets/Windows/EventLogs-RDP.tkape",
+      "publisher": "KapeFiles project (GitHub)",
+      "used_for": "%4 file naming of TerminalServices channels; RDP channel set. Downloaded with curl."
+    },
+    {
+      "id": "S31",
+      "title": "JPCERT/CC Tool Analysis Result Sheet: RDP (mstsc)",
+      "url": "https://jpcertcc.github.io/ToolAnalysisResultSheet/details/mstsc.htm",
+      "publisher": "JPCERT/CC",
+      "used_for": "source and destination RDP records"
+    },
+    {
+      "id": "S32",
+      "title": "JPCERT/CC Tool Analysis Result Sheet: WinRM",
+      "url": "https://jpcertcc.github.io/ToolAnalysisResultSheet/details/WinRM.htm",
+      "publisher": "JPCERT/CC",
+      "used_for": "source and destination WinRM records; 4624 and 4672 on destination"
+    },
+    {
+      "id": "S33",
+      "title": "MITRE ATT&CK T1685.005 Clear Windows Event Logs",
+      "url": "https://attack.mitre.org/techniques/T1685/005/",
+      "publisher": "MITRE",
+      "used_for": "technique name, tactic Defense Impairment (TA0112)"
+    },
+    {
+      "id": "S34",
+      "title": "MITRE ATT&CK T1685.001 Disable or Modify Windows Event Log",
+      "url": "https://attack.mitre.org/techniques/T1685/001/",
+      "publisher": "MITRE",
+      "used_for": "technique name, tactic, auditpol /clear /y example, wevtutil can disable logs"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Channel files live in %SystemRoot%\\System32\\winevt\\Logs; Security.evtx path shown by -ListLog",
+      "source": "S2",
+      "locator": "Example 3 output: LogFilePath : %SystemRoot%\\System32\\Winevt\\Logs\\Setup.evtx / Security.evtx"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A slash in a channel name appears as %4 in the EVTX file name",
+      "source": "S30",
+      "locator": "FileMask: Microsoft-Windows-TerminalServices-RDPClient%4Operational.evtx"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "System part common to all events; EventData or UserData application specific",
+      "source": "S27",
+      "locator": "'The System column is a JSON object representing the event metadata that is common to all events'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The message is not stored in the EVTX file; it comes from provider DLL message tables",
+      "source": "S27",
+      "locator": "'does NOT store the event message in the evtx file'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "TaskScheduler 106 registered, 141 registration deleted, 142 deleted",
+      "source": "S10",
+      "locator": "Appendix E Query Id 3 comment"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "System 104 other log cleared; Security 1102 cleared; 1100 Event Log service shutdown",
+      "source": "S10",
+      "locator": "Appendix E Query Id 16 and 17 comments"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Kernel-General 12 and 13 startup and shutdown; USER32 1074 shutdown requests",
+      "source": "S10",
+      "locator": "Appendix E Query Id 4 and 9"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "7045 from Service Control Manager in System is selected for service install",
+      "source": "S10",
+      "locator": "Appendix E Query Id 5 select"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Application Error 1000; User Profiles Service 1511 and 1518",
+      "source": "S10",
+      "locator": "Appendix E Query Id 40 and 37"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Windows PowerShell classic channel event 800 pipeline execution details",
+      "source": "S10",
+      "locator": "Appendix F Query Id 14 comment"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Windows PowerShell 5.1 writes 4104 to Microsoft-Windows-PowerShell/Operational",
+      "source": "S13",
+      "locator": "Viewing the PowerShell event log entries on Windows table"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "PowerShell 7 writes 4104 to PowerShellCore/Operational",
+      "source": "S12",
+      "locator": "'PowerShell logs the following events to the PowerShellCore/Operational log'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Defender events are in Windows Defender > Operational; 1116 detected, 1117 action taken, 5001 RTP disabled, 5007 config changed",
+      "source": "S15",
+      "locator": "Event ID 1116, 1117, 5001, 5007 sections"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Get-WinEvent -ComputerName accepts one computer at a time; RecordCount can be null or zero; non-admin may see errors",
+      "source": "S2",
+      "locator": "-ComputerName parameter; Example 1; Description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RDP source: RDPClient/Operational 1024, 1025, 1026, Security 4648; destination: RemoteConnectionManager 261 and 1149, LocalSessionManager 21, 24, 25, Security 4624 type 10, 4778, 4779",
+      "source": "S31",
+      "locator": "Source Host and Destination Host tables"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "WinRM source: WinRM/Operational 80, 132, 143, 166; destination: WMI-Activity 5857, Security 4624 network logon and 4672; no WinRM/Operational on destination listed",
+      "source": "S32",
+      "locator": "Source Host and Destination Host lists"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Credential validation in a domain occurs on domain controllers; Logon/Logoff events logged on the destination server",
+      "source": "S22",
+      "locator": "Advanced audit policy category table, Account Logon and Logon/Logoff rows"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "auditpol /get /r prints CSV with computer name, policy target, subcategory, GUID, inclusion and exclusion settings",
+      "source": "S3",
+      "locator": "Examples, /r description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Read permission or Manage auditing and security log right needed for get",
+      "source": "S3",
+      "locator": "First paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Setting strings No Auditing, Success, Success and Failure, Not specified in audit policy CSV",
+      "source": "S23",
+      "locator": "Example CSV"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Process Creation GUID {0CCE922B-...}; Logon {0CCE9215-...}; Security Group Management {0CCE9237-...}",
+      "source": "S24",
+      "locator": "Subcategory GUID table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Basic and advanced audit settings should not be mixed; applying advanced settings via GPO clears existing settings first",
+      "source": "S22",
+      "locator": "Warning and Important notes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4719 is always logged regardless of the Audit Policy Change subcategory; Changes values Success removed, Failure removed, Success added, Failure added",
+      "source": "S9",
+      "locator": "Event Description; Field Descriptions, Changes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Disabling a channel sets Enabled to 0 under WINEVT\\Channels and no events are recorded",
+      "source": "S28",
+      "locator": "'when the log file is disabled, no events are recorded in the event log at all!'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1685.001 Disable or Modify Windows Event Log, auditpol /clear /y example, wevtutil can disable logs",
+      "source": "S34",
+      "locator": "Description and procedure examples"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sysmon network connection event 3 disabled by default; image load 7 disabled by default; sysmon -c dumps configuration; event 16 config change",
+      "source": "S14",
+      "locator": "Event ID 3, Event ID 7, Usage -c, Event ID 16"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Circular, AutoBackup, Retain meanings",
+      "source": "S5",
+      "locator": "Fields table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Retention true: existing retained, incoming discarded; /ms minimum 1048576 bytes, multiples of 64KB",
+      "source": "S1",
+      "locator": "/rt and /ms options"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "gl /f:xml output format holds retention, autoBackup and maxSize",
+      "source": "S1",
+      "locator": "Remarks: configuration file same format as wevtutil gl output"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "-Oldest returns oldest first; -MaxEvents limits count",
+      "source": "S2",
+      "locator": "-Oldest and -MaxEvents parameters"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "WEF uses the client local log as buffer; overwritten events produce no notification and no gap indicator",
+      "source": "S10",
+      "locator": "Do WEF Clients have a separate buffer for events?"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "AutoBackupLogFiles is honoured only when Retention is -1 (0xFFFFFFFF)",
+      "source": "S4",
+      "locator": "AutoBackupLogFiles row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "1105 on Security archive; BackupPath; file name Archive-LOG-YYYY-MM-DD-hh-mm-ss-nnn.evtx; time always UTC",
+      "source": "S6",
+      "locator": "Event XML and Field Descriptions"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "1104 when Security log full with Do not overwrite events",
+      "source": "S7",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "1102 names SubjectUserName and SubjectLogonId",
+      "source": "S8",
+      "locator": "Event XML UserData LogFileCleared"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Clearing Windows event logs is T1685.005 under Defense Impairment",
+      "source": "S33",
+      "locator": "Technique header"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "EvtxHunter VSSAnalysisAge above zero analyses VSS snapshots",
+      "source": "S26",
+      "locator": "Parameters table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "KAPE event log target includes C:\\Windows.old\\Windows\\System32\\winevt\\logs\\*.evtx",
+      "source": "S29",
+      "locator": "Targets list"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Get-WinEvent -ComputerName does not rely on PowerShell remoting; firewall port for event log service needed",
+      "source": "S2",
+      "locator": "-ComputerName parameter"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Remote Event Log Management exception must be enabled on the remote computer; wevtutil /r; Custom Views local; saved events need display information",
+      "source": "S17",
+      "locator": "Additional considerations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Event Log Readers S-1-5-32-573, members can read event logs from local computers",
+      "source": "S16",
+      "locator": "Event Log Readers section"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Remoting needs Administrators or Remote Management Users; Windows Server 2012 and newer enabled by default",
+      "source": "S18",
+      "locator": "User permissions; How to configure your computer for remoting"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ThrottleLimit default 32; PSComputerName on output; second hop needs CredSSP delegation",
+      "source": "S19",
+      "locator": "-ThrottleLimit; HideComputerName example; second hop example"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "wevtutil cl empties the log even with /bu; /ow overwrites without confirmation",
+      "source": "S1",
+      "locator": "cl and /ow rows"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "WinRM collection produced 4624 network logon and 4672 on destination",
+      "source": "S32",
+      "locator": "Destination Host Security list"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "WEF can't change sizes, enable channels, change permissions or audit policy",
+      "source": "S10",
+      "locator": "'WEF is a passive system regarding the event log'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Subscriptions forward only events after the client received them unless read existing events",
+      "source": "S10",
+      "locator": "'By default, WEF subscriptions will only forward events generated after...'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "/ree true reads all existing events; default false when not specified",
+      "source": "S11",
+      "locator": "/ree option"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "WEC keeps bookmark and last heartbeat per source; heartbeat sent when nothing to send",
+      "source": "S10",
+      "locator": "How is client progress tracked?"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "wecutil gr shows runtime status for a subscription and optional event sources",
+      "source": "S11",
+      "locator": "gr parameter"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Event 105 in Microsoft-Windows-Forwarding/Operational: forwarder has a problem communicating with subscription manager",
+      "source": "S21",
+      "locator": "Symptoms"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Error 5004 subscription cannot be created when Network Service lacks permission to Security log",
+      "source": "S20",
+      "locator": "Symptoms and Cause"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Hunt definition; Paused; label; late clients; each client once; default expiry 1 week; 100 MB x 10,000 > 1 TB",
+      "source": "S25",
+      "locator": "Hunting page"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "EvtxHunter parameters and output columns",
+      "source": "S26",
+      "locator": "Parameters and output columns"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ForwardedEvents channel exists and wecutil qc enables it",
+      "source": "S11",
+      "locator": "qc description"
+    },
+    {
+      "where": "room:irevtx-r1",
+      "claim": "RDPClient 1024 on source; RemoteConnectionManager 1149 user authentication succeeded on destination",
+      "source": "S31",
+      "locator": "tables"
+    },
+    {
+      "where": "room:irevtx-r1",
+      "claim": "Defender 1116 detection, 1117 action taken",
+      "source": "S15",
+      "locator": "Event ID 1116 and 1117"
+    },
+    {
+      "where": "room:irevtx-r2",
+      "claim": "4719 SubcategoryGuid {0CCE922B-...} identifies Process Creation",
+      "source": "S24",
+      "locator": "GUID table"
+    },
+    {
+      "where": "room:irevtx-r2",
+      "claim": "wevtutil sl /e:false disables a log",
+      "source": "S1",
+      "locator": "/e option"
+    },
+    {
+      "where": "room:irevtx-r2",
+      "claim": "Archive file name in UTC with BackupPath",
+      "source": "S6",
+      "locator": "Field Descriptions"
+    },
+    {
+      "where": "room:irevtx-r3",
+      "claim": "Velociraptor hunts expire after 1 week by default",
+      "source": "S25",
+      "locator": "'by default hunts expire after 1 week'"
+    },
+    {
+      "where": "room:irevtx-r3",
+      "claim": "Old logs may be in C:\\Windows.old\\Windows\\System32\\winevt\\logs",
+      "source": "S29",
+      "locator": "Targets list"
+    },
+    {
+      "where": "room:irevtx-ac2",
+      "claim": "wevtutil can be used to disable specific event logs (T1685.001)",
+      "source": "S34",
+      "locator": "procedure examples"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Standard logs are Application, Security and System; custom logs exist",
+      "source": "S4",
+      "locator": "The event log contains the following standard logs as well as custom logs"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TimeCreated",
+      "source": "S8",
+      "locator": "System TimeCreated SystemTime in event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Provider",
+      "source": "S8",
+      "locator": "System Provider Name Microsoft-Windows-Eventlog"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventID",
+      "source": "S8",
+      "locator": "System EventID"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventRecordID",
+      "source": "S8",
+      "locator": "System EventRecordID"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Channel",
+      "source": "S8",
+      "locator": "System Channel Security"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Computer",
+      "source": "S8",
+      "locator": "System Computer"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserSid",
+      "source": "S8",
+      "locator": "UserData LogFileCleared SubjectUserSid; also 4719 EventData (S9)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserName",
+      "source": "S8",
+      "locator": "UserData LogFileCleared SubjectUserName; also 4719 EventData (S9)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectDomainName",
+      "source": "S8",
+      "locator": "UserData LogFileCleared SubjectDomainName"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectLogonId",
+      "source": "S8",
+      "locator": "UserData LogFileCleared SubjectLogonId"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubcategoryGuid",
+      "source": "S9",
+      "locator": "4719 EventData Data Name SubcategoryGuid"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "BackupPath",
+      "source": "S6",
+      "locator": "1105 UserData AutoBackup BackupPath"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "UtcTime",
+      "source": "S14",
+      "locator": "Event ID 5: 'It provides the UtcTime, ProcessGuid and ProcessId'"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProcessGuid",
+      "source": "S14",
+      "locator": "Event ID 1 and 5; RawAccessRead schema data name ProcessGuid"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProcessId",
+      "source": "S14",
+      "locator": "Event ID 3 and 5; schema data name ProcessId"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Image",
+      "source": "S14",
+      "locator": "schema data name Image; filter field Image under ProcessCreate rule group example"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "CommandLine",
+      "source": "S14",
+      "locator": "filter field CommandLine under ProcessCreate in the rule group example (tags are field names from the event)"
+    }
+  ],
+  "registry_additions": [
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "BackupPath",
+      "source": "S6",
+      "locator": "Event 1105 UserData AutoBackup BackupPath (native EVTX data name)",
+      "note": "Native EVTX UserData name of event 1105, Event log automatic backup"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A host with PowerShell 7 installed writes its script blocks to PowerShellCore/Operational, not to Microsoft-Windows-PowerShell/Operational."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "The source keeps what the user tried to reach; the destination keeps who arrived and with which account."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "If Process Creation auditing was off, there is no 4688 to find, however carefully you collect."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Margin = the start of your collection window minus the oldest record time."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "First, the older events are not lost; they are in archive files beside the live log."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "The event log service port open in the remote firewall; one computer per call"
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "The record-number test for completeness works only when the subscription selected every event of that channel."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "KILN01's margin is hours, so it is exported first."
+    },
+    {
+      "q": "room:irevtx-m1",
+      "taught_in": "room:irevtx-r1",
+      "support": "PowerShell 7 writes its script blocks to this separate channel, so a host with PowerShell 7 needs both."
+    },
+    {
+      "q": "room:irevtx-q1",
+      "taught_in": "room:irevtx-r1",
+      "support": "PowerShell 7 writes its script blocks to this separate channel, so a host with PowerShell 7 needs both."
+    },
+    {
+      "q": "room:irevtx-q2",
+      "taught_in": "room:irevtx-r1",
+      "support": "For a domain account, credential validation happens on the domain controllers, so those audit entries are logged on the domain controllers, not on the server the user reached."
+    },
+    {
+      "q": "room:irevtx-la1#1",
+      "taught_in": "room:irevtx-r2",
+      "support": "If Success was removed from Process Creation, 4688 records stop at that moment."
+    },
+    {
+      "q": "room:irevtx-la1#2",
+      "taught_in": "room:irevtx-r2",
+      "support": "Wrenna saves this output for every host as proof of what the Security channel could hold."
+    },
+    {
+      "q": "room:irevtx-la1#3",
+      "taught_in": "room:irevtx-r2",
+      "support": "Sysmon can fill the gap only if its configuration includes process creation; sysmon -c with no other argument dumps the configuration, so save it too."
+    },
+    {
+      "q": "room:irevtx-q3",
+      "taught_in": "room:irevtx-r2",
+      "support": "margin: the window start minus the oldest record time."
+    },
+    {
+      "q": "room:irevtx-ac1",
+      "taught_in": "room:irevtx-r2",
+      "support": "The older events are not lost: they sit in those archive files."
+    },
+    {
+      "q": "room:irevtx-o1",
+      "taught_in": "room:irevtx-r3",
+      "support": "1. Record the channel state: IsEnabled, LogMode and RecordCount from -ListLog, and the oldest record."
+    },
+    {
+      "q": "room:irevtx-la2#1",
+      "taught_in": "room:irevtx-r3",
+      "support": "Everything before the clear is gone from the live log, but may survive in the forwarded copy."
+    },
+    {
+      "q": "room:irevtx-la2#2",
+      "taught_in": "room:irevtx-r3",
+      "support": "names the account in SubjectUserName and its session in SubjectLogonId, the value later analysis joins on."
+    },
+    {
+      "q": "room:irevtx-la2#3",
+      "taught_in": "room:irevtx-r3",
+      "support": "SB-Depot-Full selects every Security event from the depot servers, so there consecutive records should have consecutive EventRecordID values, and a jump means records the collector never received."
+    },
+    {
+      "q": "room:irevtx-ac2",
+      "taught_in": "room:irevtx-r2",
+      "support": "A disabled channel records no events at all."
+    },
+    {
+      "q": "room:irevtx-q4",
+      "taught_in": "room:irevtx-r3",
+      "support": "by default hunts expire after 1 week, so a laptop that stays off longer is never collected by that hunt."
+    },
+    {
+      "q": "room:irevtx-f1",
+      "taught_in": "room:irevtx-r3",
+      "support": "SB-Depot-Full selects every Security event from the depot servers, so there consecutive records should have consecutive EventRecordID values, and a jump means records the collector never received."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1685.005",
+      "name": "Clear Windows Event Logs",
+      "tactics": [
+        "Defense Impairment (TA0112)"
+      ],
+      "source": "S33"
+    },
+    {
+      "id": "T1685.001",
+      "name": "Disable or Modify Windows Event Log",
+      "tactics": [
+        "Defense Impairment (TA0112)"
+      ],
+      "source": "S34"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Default maximum sizes of the Security, System and other channels on current Windows versions",
+      "why": "Only an archived Windows Server 2003 page and third-party audit pages were found; no current Microsoft page read in this run",
+      "handled": "left out; the lesson teaches measuring MaximumSizeInBytes, the oldest record and the fill rate instead"
+    },
+    {
+      "item": "Exact header line printed by auditpol /get /r",
+      "why": "S3 describes the report columns in words; the header text shown comes from the audit policy CSV format in S23 (which adds a Setting Value column)",
+      "handled": "softened: the code example is labelled as the audit policy CSV format Microsoft documents"
+    },
+    {
+      "item": "Mapping of 4719 AuditPolicyChanges codes (%%8448 and so on) to Success removed and the other change strings",
+      "why": "S9 lists the change strings and shows codes in the XML but does not map codes to strings",
+      "handled": "left out of the raw block; the room gives the rendered change in the task context"
+    },
+    {
+      "item": "What the Microsoft-Windows-Bits-Client/Operational channel records",
+      "why": "No source describing its contents was read; S28 only uses it as the example of a channel that can be disabled",
+      "handled": "left out"
+    },
+    {
+      "item": "Meaning of LocalSessionManager event 21",
+      "why": "JPCERT lists it without a description (S31); only third-party pages describe it",
+      "handled": "listed by ID only, no meaning stated"
+    },
+    {
+      "item": "Velociraptor Windows.KapeFiles.Targets artifact description (collection only, no parsing)",
+      "why": "The artifact reference page returned 404 at every URL tried; the claim was seen only in a search snippet",
+      "handled": "left out; the lesson cites the KAPE target files themselves (S29, S30)"
+    },
+    {
+      "item": "Expansion of the acronym KAPE",
+      "why": "No fetched source expands it",
+      "handled": "not expanded; described as a triage collection tool"
+    },
+    {
+      "item": "Whether EventRecordID numbering continues or restarts after a Security log is cleared",
+      "why": "Not stated in S8; Microsoft's 1104 and 1102 examples show consecutive numbers but do not state the rule",
+      "handled": "not taught; the flag uses a gap before the clearing only, and the 1102 record ID is not used in any question"
+    },
+    {
+      "item": "Whether a wevtutil epl export of a channel includes events already moved to Archive files",
+      "why": "Not stated directly; S6 says a new file is created and the previous log archived",
+      "handled": "softened: the lesson says epl reads the live channel and the archives are separate files to collect as files or read with Get-WinEvent -Path"
+    },
+    {
+      "item": "Channel name of the forwarding client log",
+      "why": "S10 calls it Eventlog-forwardingPlugin/Operational; S21 shows Log Name Microsoft-Windows-Forwarding/Operational for event 105",
+      "handled": "the lesson and room use the log name from S21 together with event 105"
+    },
+    {
+      "item": "Exact value formats of Sysmon UtcTime and ProcessGuid",
+      "why": "S14 names the fields but does not show rendered values",
+      "handled": "values written in the common rendered form (date time with milliseconds; braced GUID); no question depends on the format"
+    },
+    {
+      "item": "ASD/CISA Best practices for event logging and threat detection (August 2024) PDF",
+      "why": "The CISA page was read but the PDF could not be downloaded (curl returned no file and a 404 at the alternate URL)",
+      "handled": "not used as a source"
+    },
+    {
+      "item": "Microsoft's annotated subscription comment 'Service Install (7000), service start failure (7045)'",
+      "why": "The comment in S10 contradicts its own section text and common usage of 7045 as service installed",
+      "handled": "the lesson cites only that 7045 from Service Control Manager is selected, and uses S10's 'Service install' section for its meaning"
+    },
+    {
+      "item": "Velociraptor hunt UI field names (Target label, Expires) in the lesson's code example",
+      "why": "S25 describes label targeting and expiry but not the UI field labels",
+      "handled": "the code example is a written parameter record, not a screen; EvtxHunter parameter names are exact from S26"
+    }
+  ]
+}

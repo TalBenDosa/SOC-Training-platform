@@ -1,0 +1,1307 @@
+{
+  "topic": "Tracing a compromised account through authentication evidence",
+  "slug": "compromised-account-authentication",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "4768(S, F): A Kerberos authentication ticket (TGT) was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+      "publisher": "Microsoft Learn",
+      "used_for": "4768 fields, result codes table, pre-authentication types, encryption types, monitoring advice (fetched with curl and searched locally)"
+    },
+    {
+      "id": "S2",
+      "title": "4769(S, F): A Kerberos service ticket was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "publisher": "Microsoft Learn",
+      "used_for": "4769 fields, 0x20 noise, LogonGuid correlation, new encryption fields (curl)"
+    },
+    {
+      "id": "S3",
+      "title": "4771(F): Kerberos pre-authentication failed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+      "publisher": "Microsoft Learn",
+      "used_for": "4771 fields and failure codes 0x10, 0x12, 0x17, 0x18, 0x25 (curl)"
+    },
+    {
+      "id": "S4",
+      "title": "4776(S, F): The computer attempted to validate the credentials for an account",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4776",
+      "publisher": "Microsoft Learn",
+      "used_for": "4776 fields, where written, Workstation semantics, error codes (curl)"
+    },
+    {
+      "id": "S5",
+      "title": "4625(F): An account failed to log on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625",
+      "publisher": "Microsoft Learn",
+      "used_for": "4625 Status and SubStatus, logon types, Negotiate, LmPackageName, KeyLength (curl)"
+    },
+    {
+      "id": "S6",
+      "title": "4624(S): An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft Learn",
+      "used_for": "4624 where written, AuthenticationPackageName, LmPackageName, KeyLength, LogonGuid, WorkstationName (curl)"
+    },
+    {
+      "id": "S7",
+      "title": "4740(S): A user account was locked out",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740",
+      "publisher": "Microsoft Learn",
+      "used_for": "4740 where written, Caller Computer Name (curl)"
+    },
+    {
+      "id": "S8",
+      "title": "Audit Credential Validation",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-credential-validation",
+      "publisher": "Microsoft Learn",
+      "used_for": "Authoritative computer for 4776, success auditing marked IF on DCs (curl)"
+    },
+    {
+      "id": "S9",
+      "title": "Audit Kerberos Authentication Service",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-kerberos-authentication-service",
+      "publisher": "Microsoft Learn",
+      "used_for": "TGT requests part of domain account logons; DC only (curl)"
+    },
+    {
+      "id": "S10",
+      "title": "Audit Kerberos Service Ticket Operations",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-kerberos-service-ticket-operations",
+      "publisher": "Microsoft Learn",
+      "used_for": "4769 volume very high; success auditing IF (curl)"
+    },
+    {
+      "id": "S11",
+      "title": "Maximum tolerance for computer clock synchronization",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
+      "publisher": "Microsoft Learn",
+      "used_for": "Default 5 minutes in Default Domain Policy (curl)"
+    },
+    {
+      "id": "S12",
+      "title": "[MS-ERREF] NTSTATUS Values",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "NTSTATUS names for 0xC0000064, 0xC000006A, 0xC000006D, 0xC0000071, 0xC0000072, 0xC000015B, 0xC0000234 (curl)"
+    },
+    {
+      "id": "S13",
+      "title": "Detect and remediate RC4 usage in Kerberos",
+      "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos",
+      "publisher": "Microsoft Learn",
+      "used_for": "RC4 fields in 4768/4769, January 2025 update, Kerberoasting abuse of RC4, legacy devices (curl)"
+    },
+    {
+      "id": "S14",
+      "title": "Kerberoasting Revisited",
+      "url": "https://blog.harmj0y.net/redteaming/kerberoasting-revisited/",
+      "publisher": "harmj0y (Will Schroeder), practitioner blog",
+      "used_for": "Test result: RC4-only request still returned RC4 ticket for AES-enabled account (WebFetch)"
+    },
+    {
+      "id": "S15",
+      "title": "Password spray investigation",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-password-spray",
+      "publisher": "Microsoft Learn",
+      "used_for": "Low and slow indicators, password vs account compromise, prioritisation, federated vs managed failures, Entra codes (curl)"
+    },
+    {
+      "id": "S16",
+      "title": "SigninLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "SigninLogs columns, ResultType, MfaDetail deprecated, RiskLevelDuringSignIn hidden (curl)"
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Entra authentication and authorization error codes",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
+      "publisher": "Microsoft Learn",
+      "used_for": "AADSTS 50126, 50034, 50053, 50074, 50076, 53003 (curl)"
+    },
+    {
+      "id": "S18",
+      "title": "Sign-in log activity details",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details",
+      "publisher": "Microsoft Learn",
+      "used_for": "AuthenticationRequirement semantics, location caveat, TimeGenerated vs CreatedDateTime, Authentication Details tab (curl)"
+    },
+    {
+      "id": "S19",
+      "title": "What are risk detections?",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks",
+      "publisher": "Microsoft Learn",
+      "used_for": "Password spray detection fires only on validated password; P2 (curl)"
+    },
+    {
+      "id": "S20",
+      "title": "SecurityEvent table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "SecurityEvent columns EventID, Status, TargetUserName, IpAddress, TimeGenerated (curl)"
+    },
+    {
+      "id": "S21",
+      "title": "Get-WinEvent",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-7.5",
+      "publisher": "Microsoft Learn",
+      "used_for": "FilterHashtable keys incl. named-data, ComputerName one at a time (curl)"
+    },
+    {
+      "id": "S22",
+      "title": "Active Directory Domain Services tier model",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/tier-model",
+      "publisher": "Microsoft Learn",
+      "used_for": "Tier 0/1/2 contents, rule against higher-tier credentials on lower-tier systems, PAW per tier (curl)"
+    },
+    {
+      "id": "S23",
+      "title": "Administrative tools and logon types reference",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types",
+      "publisher": "Microsoft Learn",
+      "used_for": "Scheduled task = Batch logon; password saved as LSA secret on disk (curl)"
+    },
+    {
+      "id": "S24",
+      "title": "Cisco ASA Series Syslog Messages, 101001 to 199021",
+      "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/syslog/asa-syslog/syslog-messages-101001-to-199021.html",
+      "publisher": "Cisco",
+      "used_for": "113005, 113019, 113039 formats (WebFetch with offset; curl blocked)"
+    },
+    {
+      "id": "S25",
+      "title": "Cisco ASA Series Syslog Messages, 722001 to 776020",
+      "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/syslog/asa-syslog/syslog-messages-722001-to-776020.html",
+      "publisher": "Cisco",
+      "used_for": "722051 format and variables (WebFetch)"
+    },
+    {
+      "id": "S26",
+      "title": "Brute Force: Password Guessing, T1110.001",
+      "url": "https://attack.mitre.org/techniques/T1110/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Definition; LDAP and Kerberos less likely to trigger 4625"
+    },
+    {
+      "id": "S27",
+      "title": "Brute Force: Password Spraying, T1110.003",
+      "url": "https://attack.mitre.org/techniques/T1110/003/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Definition; Kerberos and LDAP less likely to trigger 4625"
+    },
+    {
+      "id": "S28",
+      "title": "Brute Force: Credential Stuffing, T1110.004",
+      "url": "https://attack.mitre.org/techniques/T1110/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Definition"
+    },
+    {
+      "id": "S29",
+      "title": "Valid Accounts: Domain Accounts, T1078.002",
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Definition and tactics"
+    },
+    {
+      "id": "S30",
+      "title": "Use Alternate Authentication Material: Pass the Hash, T1550.002",
+      "url": "https://attack.mitre.org/techniques/T1550/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Definition; analytic AN1144 NTLM LogonType 3 without domain logon events"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "4768 is generated only on domain controllers",
+      "source": "S1",
+      "locator": "This event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4771 is generated only on domain controllers",
+      "source": "S3",
+      "locator": "This event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4769 is generated only on domain controllers",
+      "source": "S2",
+      "locator": "This event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4776 is written on the computer authoritative for the credentials: DC for domain accounts, local computer for local accounts",
+      "source": "S4",
+      "locator": "For domain accounts, the domain controller is authoritative. For local accounts, the local computer is authoritative."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4624 is generated on the computer that was accessed",
+      "source": "S6",
+      "locator": "It generates on the computer that was accessed, where the session was created."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4625 is generated on the computer where the logon attempt was made, on DCs, member servers and workstations",
+      "source": "S5",
+      "locator": "It generates on the computer where logon attempt was made"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4740 generates on domain controllers, member servers and workstations",
+      "source": "S7",
+      "locator": "For user accounts, this event generates on domain controllers, member servers, and workstations."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Audit subcategories: Kerberos Authentication Service (4768, 4771), Kerberos Service Ticket Operations (4769), Credential Validation (4776), Logon (4624/4625), User Account Management (4740)",
+      "source": "S1",
+      "locator": "Subcategory: Audit Kerberos Authentication Service (also S2, S3, S4, S5, S6, S7 subcategory lines)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Success auditing for 4769 and for credential validation on DCs is marked IF (conditional); volume very high/high",
+      "source": "S10",
+      "locator": "Domain Controller | IF ... Expected volume is very high on domain controllers (S8: IF on DCs, high volume)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "4769 Account Name is an implicit UPN built from sAMAccountName and domain, not the UserPrincipalName attribute",
+      "source": "S2",
+      "locator": "It is the \"normalized\" name or implicit UPN. It is built from the user SamAccountName and the Active Directory domain name."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Get-WinEvent -ComputerName accepts only one computer name at a time; FilterHashtable accepts named-data keys",
+      "source": "S21",
+      "locator": "This parameter accepts only one computer name at a time. / <named-data> key represents a named event data field."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "TGT requests are a part of domain account logons",
+      "source": "S9",
+      "locator": "you will see all Kerberos Authentication requests (TGT requests), which are a part of domain account logons"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "PreAuthType 2 PA-ENC-TIMESTAMP standard password; 15 smart card; 138 FAST armoring; 0 no pre-authentication",
+      "source": "S1",
+      "locator": "Table 5. Kerberos Pre-Authentication types"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4768 is not generated for result codes 0x10 and 0x18; 4771 is generated instead",
+      "source": "S1",
+      "locator": "This event doesn't generate for Result Codes: 0x10 and 0x18. Event \"4771: Kerberos pre-authentication failed.\" generates instead."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Client Address formats ::ffff:IPv4 and ::1 localhost; port 0 for local requests; examine ports >0 and <1024",
+      "source": "S1",
+      "locator": "Client Address ... ::ffff:IPv4_address. ::1 - localhost. / All 4768 events with Client Port field value > 0 and < 1024 should be examined"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ServiceName in 4768 is krbtgt on success, krbtgt/REALM on failures; NULL SID on failures",
+      "source": "S1",
+      "locator": "For Failure events Service Name typically has the following format: krbtgt/REALM_NAME. / NULL SID - this value shows in 4768 Failure events."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4769 ServiceName is the name of the account or computer for which the service ticket was requested; computer names end in $",
+      "source": "S2",
+      "locator": "Service Name [Type = UnicodeString]: the name of the account or computer for which the service ticket was requested."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Many 4769 failures with 0x20 mean a service ticket expired and have little security relevance",
+      "source": "S2",
+      "locator": "You'll typically see many Failure events with Failure Code \"0x20\", which simply means that a service ticket has expired."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4769 LogonGuid correlates with 4624, 4648 on the target computer",
+      "source": "S2",
+      "locator": "Logon GUID ... correlate this event (on a domain controller) with other events (on the target computer for which the TGS was issued)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Monitor 4769 for account and service pairs that should never occur",
+      "source": "S2",
+      "locator": "If you know that Account Name should never request any tickets for (that is, never get access to) a particular computer account or service account, monitor for 4769 events"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Kerberos result codes 0x6, 0x12, 0x17, 0x18, 0x25, 0x20 names and meanings",
+      "source": "S1",
+      "locator": "Table 3. TGT/TGS issue error codes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "0x18 cannot occur in 4768; it occurs in 4771",
+      "source": "S1",
+      "locator": "This error code cannot occur in event \"4768... It occurs in \"4771. Kerberos pre-authentication failed\" event."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "0x6 many in N minutes can indicate account enumeration",
+      "source": "S1",
+      "locator": "0x6 (The username doesn't exist), if you see, for example N events in last N minutes. This can be an indicator of account enumeration attack"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Default clock tolerance is 5 minutes in the Default Domain Policy",
+      "source": "S11",
+      "locator": "Default Domain Policy | 5 minutes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4776 error codes 0xC0000064, 0xC000006A, 0xC000006D, 0xC000006F, 0xC0000070, 0xC0000071, 0xC0000072, 0xC0000234",
+      "source": "S4",
+      "locator": "Table 1. Winlogon Error Codes."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "NTSTATUS names STATUS_NO_SUCH_USER, STATUS_WRONG_PASSWORD, STATUS_LOGON_FAILURE, STATUS_ACCOUNT_LOCKED_OUT, STATUS_ACCOUNT_DISABLED, STATUS_PASSWORD_EXPIRED, STATUS_LOGON_TYPE_NOT_GRANTED",
+      "source": "S12",
+      "locator": "NTSTATUS Values table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "STATUS_LOGON_FAILURE: either due to a bad username or authentication information",
+      "source": "S12",
+      "locator": "The attempted logon is invalid. This is either due to a bad username or authentication information."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4625 Status is the reason; Sub Status is additional information",
+      "source": "S5",
+      "locator": "Status [Type = HexInt32]: the reason why logon failed. / Sub Status [Type = HexInt32]: additional information about logon failure."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "0xC000015B: user has not been granted the requested logon type at this machine",
+      "source": "S5",
+      "locator": "0XC000015B - \"The user has not been granted the requested logon type (aka logon right) at this machine\"."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4776 shows all NTLM authentication attempts for domain accounts on DCs",
+      "source": "S4",
+      "locator": "on domain controllers you can see all authentication attempts for domain accounts when NTLM authentication was used"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4776 shows only the source workstation, not the destination",
+      "source": "S4",
+      "locator": "It shows only the computer name (Source Workstation) from which the authentication attempt was performed"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4776 PackageName is always MICROSOFT_AUTHENTICATION_PACKAGE_V1_0",
+      "source": "S4",
+      "locator": "It's always \"MICROSOFT_AUTHENTICATION_PACKAGE_V1_0\" for 4776 event."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4776 also generates on workstation unlock and not when a domain account logs on locally to a DC",
+      "source": "S4",
+      "locator": "This event also generates when a workstation unlock event occurs."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Negotiate selects Kerberos unless it cannot be used",
+      "source": "S5",
+      "locator": "Negotiate selects Kerberos unless it cannot be used by one of the systems involved in the authentication or the calling application did not provide sufficient information to use Kerberos."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "LmPackageName NTLM V1, NTLM V2, LM only for NTLM; KeyLength 128 or 56, 0 for Kerberos; monitor KeyLength not 128",
+      "source": "S6",
+      "locator": "Package Name (NTLM only) ... Key Length ... monitor for Key Length not equal to 128"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Local logon always uses NTLM if the account is stored on the device",
+      "source": "S4",
+      "locator": "local logon will always use NTLM authentication if an account logs on to a device where its user account is stored"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ATT&CK pass-the-hash analytic: anomalous NTLM LogonType 3 authentications without accompanying domain logon events",
+      "source": "S30",
+      "locator": "Analytic AN1144: Detects anomalous NTLM LogonType 3 authentications that occur without accompanying domain logon events."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Password guessing, spraying and stuffing definitions",
+      "source": "S27",
+      "locator": "T1110.003 description (also S26, S28)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Low and slow indicators: failures in GAL order, repetitive attributes, regular timing",
+      "source": "S15",
+      "locator": "Failures in GAL order / Failures with repetitive attributes (UA, target AppID, IP block/location) / Timing - automated sprays tend to have a more regular time interval between attempts."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "LDAP and Kerberos attempts are less likely to trigger 4625",
+      "source": "S26",
+      "locator": "In default environments, LDAP and Kerberos connection attempts are less likely to trigger ... event ID 4625"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Password compromise versus account compromise",
+      "source": "S15",
+      "locator": "Password compromise: An attacker guessed the user's password but hasn't been able to access the account due to other controls such as multifactor authentication (MFA)."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Prioritise successful, then interrupted, then unsuccessful sign-ins by attacker IP, then other unknown IP successes",
+      "source": "S15",
+      "locator": "Prioritize findings"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Expected TicketEncryptionType values 0x11 and 0x12 since Vista/2008; monitor others; 0x17 is RC4-HMAC",
+      "source": "S1",
+      "locator": "Starting with Windows Vista and Windows Server 2008, monitor for values other than 0x11 and 0x12."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "January 2025 update adds new fields to 4768/4769 on Windows Server 2016 and later",
+      "source": "S1",
+      "locator": "Windows Server 2016 and later OSs will display an updated version of Event 4768 after getting the January 14th, 2025 or later Security Cumulative Update."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Windows clients advertise encryption types based on their Kerberos encryption policy",
+      "source": "S1",
+      "locator": "Windows clients and servers advertise a \"set\" of encryption types based on the Kerberos Encryption Policy that's deployed on the machines."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "RC4 can be abused for Kerberoasting; RC4 still used for legacy devices and accounts without AES",
+      "source": "S13",
+      "locator": "The Kerberos RC4 default encryption type can be abused to carry out an attack method known as Kerberoasting"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Advertized Etypes or msDS-SupportedEncryptionTypes show whether a client only supports RC4",
+      "source": "S13",
+      "locator": "You can use the msDS-SupportedEncryptionTypes or the Advertized Etypes fields to determine if a client or target machine doesn't support AES-SHA1 or only supports RC4."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "A request offering only RC4 still returned an RC4 ticket for an AES-enabled account in the author's tests",
+      "source": "S14",
+      "locator": "We still get an RC4 (type 23) encrypted ticket that we can crack!"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Signing in with stolen domain credentials is Valid Accounts: Domain Accounts",
+      "source": "S29",
+      "locator": "T1078.002 description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ResultType 0 success, other values failures",
+      "source": "S16",
+      "locator": "ResultType ... 0 indicates success; other values are failures."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AuthenticationRequirement singleFactor when primary failed and MFA required; multiFactor when primary succeeded and MFA required",
+      "source": "S18",
+      "locator": "For sign-in attempts where MFA is required but primary authentication failed, value is singleFactorAuthentication"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ConditionalAccessStatus values success, failure, notApplied",
+      "source": "S16",
+      "locator": "Possible values: success, failure, or notApplied."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "MfaDetail is deprecated",
+      "source": "S16",
+      "locator": "MfaDetail | dynamic | This property is deprecated."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "RiskLevelDuringSignIn hidden without P2",
+      "source": "S16",
+      "locator": "All other customers are returned hidden."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Error codes 50126, 50034, 50053, 50074, 50076, 53003",
+      "source": "S17",
+      "locator": "AADSTS50126 InvalidUserNameOrPassword ... AADSTS53003 BlockedByConditionalAccess"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "No definitive connection between an IP address and physical location",
+      "source": "S18",
+      "locator": "There's no definitive connection between an IP address and where the computer with that address is physically located."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "TimeGenerated is ingestion time; CreatedDateTime is when Entra processed the sign-in",
+      "source": "S18",
+      "locator": "TimeGenerated and CreatedDateTime"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Federated: successes in Entra, failures at the IdP",
+      "source": "S15",
+      "locator": "If the authentication is federated, then successful sign-ins are stored in Microsoft Entra ID. The failed sign-ins are in their Identity Provider (IDP)."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Password spray risk detection only triggered on successful credential validation; P2",
+      "source": "S19",
+      "locator": "The risk detection is only triggered when an attacker successfully validates a user's password."
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ASA 113005 AAA user authentication Rejected format",
+      "source": "S24",
+      "locator": "%ASA-6-113005: AAA user authentication Rejected : reason = reason : server = ip_address : user = user_name : user IP = ip_address"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ASA 113039 AnyConnect parent session started",
+      "source": "S24",
+      "locator": "%ASA-6-113039: Group group User user IP ipaddr AnyConnect parent session started."
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ASA 722051 address assigned to session",
+      "source": "S25",
+      "locator": "%ASA-6-722051: Group group-policy User username IP public-ip IPv4 Address assigned-ip IPv6 address assigned-ip assigned to session"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ASA 113019 session disconnected with duration and bytes",
+      "source": "S24",
+      "locator": "%ASA-4-113019: Group = group, Username = username, IP = peer_address, Session disconnected. Session Type ... Duration ... Bytes xmt ... Bytes rcv ... Reason"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Tier model: Tier 0, 1, 2 and the rule that admins never use higher-tier credentials on lower-tier systems",
+      "source": "S22",
+      "locator": "ensuring administrators never use higher-tier credentials on lower-tier systems"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Scheduled task logs on as Batch; password saved as LSA secret on disk",
+      "source": "S23",
+      "locator": "Scheduled task | Batch | v | Password is also saved as LSA secret on disk."
+    },
+    {
+      "where": "lesson:s9",
+      "claim": "4740 Caller Computer Name is the computer the logon attempt came from",
+      "source": "S7",
+      "locator": "Caller Computer Name: the name of computer account from which logon attempt was received and after which target account was locked out."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SecurityEvent columns EventID, Status, TargetUserName, IpAddress, TimeGenerated",
+      "source": "S20",
+      "locator": "SecurityEvent table columns"
+    },
+    {
+      "where": "room:iracct-r1",
+      "claim": "Kerberos events only on DCs; 4768 codes 0x0, 0x6; PreAuthType 2; 4771 codes 0x18, 0x12, 0x25; 4769 fields; 0x20 noise",
+      "source": "S1",
+      "locator": "see lesson claims; S2, S3 same locators"
+    },
+    {
+      "where": "room:iracct-r2",
+      "claim": "4776 Workstation semantics and codes; 4624 package; Negotiate; RC4 fields; Kerberoasting abuse of RC4",
+      "source": "S4",
+      "locator": "see lesson claims; S5, S6, S13, S14 same locators"
+    },
+    {
+      "where": "room:iracct-r3",
+      "claim": "Entra ResultType codes and AuthenticationRequirement; ASA messages; tier rule; batch logon LSA secret",
+      "source": "S17",
+      "locator": "see lesson claims; S16, S18, S22, S23, S24, S25 same locators"
+    },
+    {
+      "where": "room:iracct-ac2",
+      "claim": "LogonType 4 is Batch",
+      "source": "S5",
+      "locator": "Table 11: Windows Logon Types | 4 | Batch"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventID",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Provider",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Channel",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Computer",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventRecordID",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TimeCreated",
+      "source": "S3",
+      "locator": "Event XML System section"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetUserName",
+      "source": "S3",
+      "locator": "4771 EventData TargetUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetSid",
+      "source": "S3",
+      "locator": "4771 EventData TargetSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceName",
+      "source": "S3",
+      "locator": "4771 EventData ServiceName krbtgt/REALM"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TicketOptions",
+      "source": "S3",
+      "locator": "4771 EventData TicketOptions"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Status",
+      "source": "S3",
+      "locator": "4771 EventData Status (Failure Code)"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PreAuthType",
+      "source": "S3",
+      "locator": "4771 EventData PreAuthType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "IpAddress",
+      "source": "S3",
+      "locator": "4771 EventData IpAddress"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "IpPort",
+      "source": "S3",
+      "locator": "4771 EventData IpPort"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetDomainName",
+      "source": "S2",
+      "locator": "4769 EventData TargetDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceSid",
+      "source": "S2",
+      "locator": "4769 EventData ServiceSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TicketEncryptionType",
+      "source": "S2",
+      "locator": "4769 EventData TicketEncryptionType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonGuid",
+      "source": "S2",
+      "locator": "4769 EventData LogonGuid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TransmittedServices",
+      "source": "S2",
+      "locator": "4769 EventData TransmittedServices"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceAvailableKeys",
+      "source": "S2",
+      "locator": "4769 updated event EventData ServiceAvailableKeys"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ClientAdvertizedEncryptionTypes",
+      "source": "S2",
+      "locator": "4769 updated event EventData ClientAdvertizedEncryptionTypes"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SessionKeyEncryptionType",
+      "source": "S2",
+      "locator": "4769 updated event EventData SessionKeyEncryptionType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AccountAvailableKeys",
+      "source": "S1",
+      "locator": "4768 updated event EventData AccountAvailableKeys"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserSid",
+      "source": "S6",
+      "locator": "4624 EventData SubjectUserSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserName",
+      "source": "S6",
+      "locator": "4624 EventData SubjectUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectDomainName",
+      "source": "S6",
+      "locator": "4624 EventData SubjectDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetUserSid",
+      "source": "S6",
+      "locator": "4624 EventData TargetUserSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetLogonId",
+      "source": "S6",
+      "locator": "4624 EventData TargetLogonId"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonType",
+      "source": "S6",
+      "locator": "4624 EventData LogonType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AuthenticationPackageName",
+      "source": "S6",
+      "locator": "4624 EventData AuthenticationPackageName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LmPackageName",
+      "source": "S6",
+      "locator": "4624 EventData LmPackageName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "KeyLength",
+      "source": "S6",
+      "locator": "4624 EventData KeyLength"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "WorkstationName",
+      "source": "S6",
+      "locator": "4624 EventData WorkstationName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubStatus",
+      "source": "S5",
+      "locator": "4625 EventData SubStatus"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PackageName",
+      "source": "S4",
+      "locator": "4776 EventData PackageName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Workstation",
+      "source": "S4",
+      "locator": "4776 EventData Workstation"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Caller Computer Name (TargetDomainName in 4740 XML)",
+      "source": "S7",
+      "locator": "4740 Caller Computer Name"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "TimeGenerated",
+      "source": "S16",
+      "locator": "SigninLogs column TimeGenerated"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "CreatedDateTime",
+      "source": "S16",
+      "locator": "SigninLogs column CreatedDateTime"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Type",
+      "source": "S16",
+      "locator": "SigninLogs column Type"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "Id",
+      "source": "S16",
+      "locator": "SigninLogs column Id"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserPrincipalName",
+      "source": "S16",
+      "locator": "SigninLogs column UserPrincipalName"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserId",
+      "source": "S16",
+      "locator": "SigninLogs column UserId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "IPAddress",
+      "source": "S16",
+      "locator": "SigninLogs column IPAddress"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "AutonomousSystemNumber",
+      "source": "S16",
+      "locator": "SigninLogs column AutonomousSystemNumber"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ResultType",
+      "source": "S16",
+      "locator": "SigninLogs column ResultType"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "AuthenticationRequirement",
+      "source": "S16",
+      "locator": "SigninLogs column AuthenticationRequirement"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "IsInteractive",
+      "source": "S16",
+      "locator": "SigninLogs column IsInteractive"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ClientAppUsed",
+      "source": "S16",
+      "locator": "SigninLogs column ClientAppUsed"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "UserAgent",
+      "source": "S16",
+      "locator": "SigninLogs column UserAgent"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "LocationDetails",
+      "source": "S16",
+      "locator": "SigninLogs column LocationDetails"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "DeviceDetail",
+      "source": "S16",
+      "locator": "SigninLogs column DeviceDetail"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskLevelDuringSignIn",
+      "source": "S16",
+      "locator": "SigninLogs column RiskLevelDuringSignIn"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "CorrelationId",
+      "source": "S16",
+      "locator": "SigninLogs column CorrelationId"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "ConditionalAccessStatus",
+      "source": "S16",
+      "locator": "SigninLogs column ConditionalAccessStatus"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "RiskEventTypes_V2",
+      "source": "S16",
+      "locator": "SigninLogs column RiskEventTypes_V2"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "MfaDetail",
+      "source": "S16",
+      "locator": "SigninLogs column MfaDetail"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "AuthenticationDetails",
+      "source": "S16",
+      "locator": "SigninLogs column AuthenticationDetails"
+    },
+    {
+      "vendor": "Microsoft Sentinel / Log Analytics SecurityEvent",
+      "field": "EventID",
+      "source": "S20",
+      "locator": "SecurityEvent column EventID"
+    },
+    {
+      "vendor": "Microsoft Sentinel / Log Analytics SecurityEvent",
+      "field": "Status",
+      "source": "S20",
+      "locator": "SecurityEvent column Status"
+    },
+    {
+      "vendor": "Microsoft Sentinel / Log Analytics SecurityEvent",
+      "field": "TargetUserName",
+      "source": "S20",
+      "locator": "SecurityEvent column TargetUserName"
+    },
+    {
+      "vendor": "Microsoft Sentinel / Log Analytics SecurityEvent",
+      "field": "IpAddress",
+      "source": "S20",
+      "locator": "SecurityEvent column IpAddress"
+    },
+    {
+      "vendor": "Microsoft Sentinel / Log Analytics SecurityEvent",
+      "field": "TimeGenerated",
+      "source": "S20",
+      "locator": "SecurityEvent column TimeGenerated"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Group",
+      "source": "S25",
+      "locator": "722051 variables (Group)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "User",
+      "source": "S25",
+      "locator": "722051 variables (User)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "IP",
+      "source": "S25",
+      "locator": "722051 variables (IP)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "IPv4 Address",
+      "source": "S25",
+      "locator": "722051 variables (IPv4 Address)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "reason",
+      "source": "S24",
+      "locator": "113005 / 113019 format (reason)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "server",
+      "source": "S24",
+      "locator": "113005 / 113019 format (server)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "user",
+      "source": "S24",
+      "locator": "113005 / 113019 format (user)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "user IP",
+      "source": "S24",
+      "locator": "113005 / 113019 format (user IP)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Username",
+      "source": "S24",
+      "locator": "113005 / 113019 format (Username)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Duration",
+      "source": "S24",
+      "locator": "113005 / 113019 format (Duration)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Bytes xmt",
+      "source": "S24",
+      "locator": "113005 / 113019 format (Bytes xmt)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Bytes rcv",
+      "source": "S24",
+      "locator": "113005 / 113019 format (Bytes rcv)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Reason",
+      "source": "S24",
+      "locator": "113005 / 113019 format (Reason)"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Each DC writes only the requests it handled."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "A 4769 proves that a ticket was requested, not that a logon happened. The target's own 4624 settles that."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "The account locked out and the attempts carried on against the locked account."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "It names the source computer but not the destination: if CLIENT-1 authenticates to SERVER-1, you see CLIENT-1 and nothing about SERVER-1."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "Password spraying (T1110.003) tries one password, or a few common ones, against many accounts so that no single account locks out."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "When the same account's normal requests from its own workstation advertise AES and get 0x12, a request that advertises only RC4 comes from a different client."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A 50074 with AuthenticationRequirement multiFactorAuthentication means the password was right."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Its rule is that administrators never use higher-tier credentials on lower-tier systems."
+    },
+    {
+      "q": "room:iracct-q1",
+      "taught_in": "room:iracct-r1",
+      "support": "Kerberos events are written only on DCs, and each DC writes only the requests it handled itself, so Bryony collects from all three."
+    },
+    {
+      "q": "room:iracct-la1#1",
+      "taught_in": "room:iracct-r1",
+      "support": "Its Status tells why: 0x18 means the wrong password was provided"
+    },
+    {
+      "q": "room:iracct-la1#2",
+      "taught_in": "room:iracct-r1",
+      "support": "so an address from that range belongs to whoever held that VPN session at that moment, and the VPN gateway's records say who."
+    },
+    {
+      "q": "room:iracct-m1",
+      "taught_in": "room:iracct-r1",
+      "support": "0x12 means the credentials are revoked, for example the account is disabled, expired or locked out"
+    },
+    {
+      "q": "room:iracct-q2",
+      "taught_in": "room:iracct-r2",
+      "support": "The trace follows the accounts whose password was accepted."
+    },
+    {
+      "q": "room:iracct-la2#1",
+      "taught_in": "room:iracct-r1",
+      "support": "IpAddress is the computer that asked, and Status 0x0 means the ticket was issued."
+    },
+    {
+      "q": "room:iracct-la2#2",
+      "taught_in": "room:iracct-r2",
+      "support": "A request that offers only RC4 therefore comes from a different client."
+    },
+    {
+      "q": "room:iracct-la2#3",
+      "taught_in": "room:iracct-r2",
+      "support": "So when the ticket is for a user-type service account, that account enters the trace with its credentials at risk."
+    },
+    {
+      "q": "room:iracct-q3",
+      "taught_in": "room:iracct-r2",
+      "support": "Workstation names the computer the attempt came from, but the event says nothing about the destination, and it carries no IP address."
+    },
+    {
+      "q": "room:iracct-ac1",
+      "taught_in": "room:iracct-r3",
+      "support": "So 50074 with multiFactorAuthentication means the password was right."
+    },
+    {
+      "q": "room:iracct-ac2",
+      "taught_in": "room:iracct-r3",
+      "support": "A scheduled task that runs under a person's account logs on as a batch logon, LogonType 4, on the server where it runs, at the scheduled time."
+    },
+    {
+      "q": "room:iracct-o1",
+      "taught_in": "room:iracct-r1",
+      "support": "An account first gets a TGT, then asks for a service ticket for each service it reaches."
+    },
+    {
+      "q": "room:iracct-q4",
+      "taught_in": "room:iracct-r3",
+      "support": "its rule is that administrators never use higher-tier credentials on lower-tier systems."
+    },
+    {
+      "q": "room:iracct-f1",
+      "taught_in": "room:iracct-r3",
+      "support": "To pivot, take the internal address from a DC record, find the 722051 that assigned it, and check that the session was still open at that moment."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1110.001",
+      "name": "Brute Force: Password Guessing",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1110.003",
+      "name": "Brute Force: Password Spraying",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1110.004",
+      "name": "Brute Force: Credential Stuffing",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S28"
+    },
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S29"
+    },
+    {
+      "id": "T1550.002",
+      "name": "Use Alternate Authentication Material: Pass the Hash",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S30"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "A failed logon for a wrong password shows Status 0xC000006D with SubStatus 0xC000006A",
+      "why": "The 4625 page lists the codes and says Status is the reason and Sub Status adds detail, and MS-ERREF defines both codes, but no page read states this exact pair",
+      "handled": "softened to 'The Status can be the generic 0xC000006D while the SubStatus names which part was wrong'"
+    },
+    {
+      "item": "SecurityEvent.Status is populated for 4771 events",
+      "why": "The SecurityEvent column description is written for 4625; the mapping for 4771 is not stated",
+      "handled": "query kept as an example over a documented column; noted here"
+    },
+    {
+      "item": "A client offering only RC4 receives an RC4 service ticket for an account with AES keys",
+      "why": "Only a practitioner test (S14), whose author states uncertainty; no Microsoft statement read",
+      "handled": "softened to 'A published test by a security researcher found...'"
+    },
+    {
+      "item": "Exact ResultDescription strings and AppDisplayName values in SigninLogs",
+      "why": "Not read in a source as emitted values",
+      "handled": "left out of raw blocks"
+    },
+    {
+      "item": "113005 reason string for a bad password on ASA",
+      "why": "Variable described only as 'Why the request was rejected', values not listed",
+      "handled": "flag table shows only 'AAA user authentication Rejected'"
+    },
+    {
+      "item": "DeviceDetail value formats (operatingSystem 'Windows10', browser 'Chrome 131.0.0') and AutonomousSystemNumber 64500",
+      "why": "Column documented as containing OS and browser, value format not shown; ASN taken from the documentation range by convention, not read this run",
+      "handled": "used as illustrative data only, no question depends on the format"
+    },
+    {
+      "item": "4624 batch-logon field values other than LogonType (LogonProcessName, AuthenticationPackageName, IpAddress for LogonType 4)",
+      "why": "Not documented for batch logons in pages read",
+      "handled": "left out of the ac2 raw block"
+    },
+    {
+      "item": "T1078.002 tactic list",
+      "why": "attack.mitre.org lists Stealth, Persistence, Privilege Escalation, Initial Access; repo attack.ts uses primary TA0001 with the same four tactics",
+      "handled": "no difference; text does not name tactics"
+    },
+    {
+      "item": "Cisco ASA pages via curl",
+      "why": "curl returned Access Denied; pages were read with WebFetch (second half with offset)",
+      "handled": "formats quoted from WebFetch output"
+    }
+  ]
+}

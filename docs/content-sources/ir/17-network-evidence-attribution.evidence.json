@@ -1,0 +1,1249 @@
+{
+  "topic": "Network evidence for IR: tying an IP address to a host and a user over time",
+  "slug": "network-evidence-attribution",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Analyze DHCP Server Log Files (Windows Server 2008)",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd183591(v=ws.10)",
+      "publisher": "Microsoft Learn",
+      "used_for": "DHCP audit log columns, event IDs 00-20, 30-32, 50-64, default path"
+    },
+    {
+      "id": "S2",
+      "title": "Audit logging: Dynamic Host Configuration Protocol (DHCP), Windows Server 2003",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc758251(v=ws.10)",
+      "publisher": "Microsoft Learn",
+      "used_for": "Day-of-week file naming, overwrite after a day unmodified, midnight local rollover, 7 files, 1 MB, 20 MB minimum disk"
+    },
+    {
+      "id": "S3",
+      "title": "More About DHCP Audit and Event Logging (Windows Server 2008 R2)",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd759178(v=ws.11)",
+      "publisher": "Microsoft Learn",
+      "used_for": "Enabling DHCP audit logging, field list confirmation"
+    },
+    {
+      "id": "S4",
+      "title": "Collect logs from Windows DHCP Server",
+      "url": "https://docs.nxlog.com/integrate/windows-dhcp-server.html",
+      "publisher": "NXLog",
+      "used_for": "Full current audit log header, event IDs 16-18 and 24-36, QResult values, DhcpSrvLog-<DAY>.log naming; read in full via WebFetch"
+    },
+    {
+      "id": "S5",
+      "title": "Set-DhcpServerAuditLog (DhcpServer)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverauditlog",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit log Path, MaxMBFileSize, MinMBDiskSpace (20 MB when 0 or unset)"
+    },
+    {
+      "id": "S6",
+      "title": "Add-DhcpServerv4Scope (DhcpServer)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4scope",
+      "publisher": "Microsoft Learn",
+      "used_for": "LeaseDuration default 8.00:00:00"
+    },
+    {
+      "id": "S7",
+      "title": "Get-DhcpServerv4Lease (DhcpServer)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/get-dhcpserverv4lease",
+      "publisher": "Microsoft Learn",
+      "used_for": "Lease table returns only active leases by default; AllLeases includes Active, Offered, Declined, Expired. Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S8",
+      "title": "The Advanced Security Information Model (ASIM) DHCP normalization schema reference",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-dhcp",
+      "publisher": "Microsoft Learn",
+      "used_for": "Windows DHCP server logs MAC address without colons; EventType values Assign, Renew, Release"
+    },
+    {
+      "id": "S9",
+      "title": "DNS logging and diagnostics in Windows Server",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit events on by default, analytic off by default, .etl path, event 257 RESPONSE_SUCCESS fields, performance figures, circular logging. Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S10",
+      "title": "Cisco Secure Firewall ASA Series Syslog Messages: 722001 to 776020",
+      "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/syslog/asa-syslog/syslog-messages-722001-to-776020.html",
+      "publisher": "Cisco",
+      "used_for": "722022, 722023, 722028, 722037, 722051, 722055 message text"
+    },
+    {
+      "id": "S11",
+      "title": "Cisco Secure Firewall ASA Series Syslog Messages: 101001 to 199021",
+      "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/syslog/asa-syslog/syslog-messages-101001-to-199021.html",
+      "publisher": "Cisco",
+      "used_for": "113019 fields and Reason values, 113039 AnyConnect parent session started"
+    },
+    {
+      "id": "S12",
+      "title": "FortiOS 7.4.6 Log Message Reference: 13 - LOG_ID_TRAFFIC_END_FORWARD",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/13",
+      "publisher": "Fortinet",
+      "used_for": "Forward traffic field table: transip, transport, tranip, tranport, srcmac, eventtime, tz, duration, sentbyte, rcvdbyte, action values, trandisp. Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S13",
+      "title": "Technical Tip: Log ID definitions",
+      "url": "https://community.fortinet.com/t5/FortiGate/Technical-Tip-Log-ID-definitions/ta-p/191334",
+      "publisher": "Fortinet Community",
+      "used_for": "Ten-digit logid structure: type, subtype, message ID; 0000000013 forward traffic"
+    },
+    {
+      "id": "S14",
+      "title": "Collect Zscaler Webproxy logs (Google Security Operations)",
+      "url": "https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/collect-zscaler-webproxy-logs",
+      "publisher": "Google Cloud",
+      "used_for": "NSS JSON feed output format for web logs with field names and Zscaler variables (user=elogin, ClientIP=cip, clientpublicIP=cintip, devicehostname, deviceowner, hostname=ehost, url=eurl, serverip=sip). Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S15",
+      "title": "Zscaler ZIA integration",
+      "url": "https://www.elastic.co/docs/reference/integrations/zscaler_zia",
+      "publisher": "Elastic",
+      "used_for": "Field descriptions: login name in email format, IP address of the user, client's Internet (NATed public) IP, hostname and owner of the device; Nanolog Streaming Service name. Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S16",
+      "title": "RFC 6302: Logging Recommendations for Internet-Facing Servers (BCP 162)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6302",
+      "publisher": "IETF / RFC Editor",
+      "used_for": "Log source port and UTC timestamp accurate to the second; public address alone insufficient under address sharing"
+    },
+    {
+      "id": "S17",
+      "title": "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc3022",
+      "publisher": "IETF / RFC Editor",
+      "used_for": "Definition of NAPT; tuple mapping"
+    },
+    {
+      "id": "S18",
+      "title": "RFC 3580: IEEE 802.1X RADIUS Usage Guidelines",
+      "url": "https://www.rfc-editor.org/rfc/rfc3580",
+      "publisher": "IETF / RFC Editor",
+      "used_for": "Calling-Station-Id holds supplicant MAC upper case with hyphens; User-Name; 802.1X has no IP assignment mechanism"
+    },
+    {
+      "id": "S19",
+      "title": "NIST SP 800-86: Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "NAT apparent address used by hundreds or thousands of hosts; DHCP logs MAC/IP/time; spoofing; MAC rewritten per hop. Downloaded with curl, converted with pdftotext and searched locally"
+    },
+    {
+      "id": "S20",
+      "title": "NIST SP 800-92: Guide to Computer Security Log Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf",
+      "publisher": "NIST",
+      "used_for": "Inconsistent timestamps example, single time zone, NTP. Downloaded with curl, converted with pdftotext and searched locally"
+    },
+    {
+      "id": "S21",
+      "title": "Connect to a Wi-Fi network in Windows (random hardware addresses)",
+      "url": "https://support.microsoft.com/windows/060ad2e9-526e-4f1c-9f3d-fe6a842640ed",
+      "publisher": "Microsoft Support",
+      "used_for": "Random hardware addresses for all networks or one network"
+    },
+    {
+      "id": "S22",
+      "title": "Application Layer Protocol: Web Protocols, Sub-technique T1071.001",
+      "url": "https://attack.mitre.org/techniques/T1071/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name, Command and Control tactic, analytic AN0076 beacon-like patterns. Downloaded with curl and searched locally"
+    },
+    {
+      "id": "S23",
+      "title": "Encrypted Channel, Technique T1573",
+      "url": "https://attack.mitre.org/techniques/T1573/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name, tactic, analytic AN0759"
+    },
+    {
+      "id": "S24",
+      "title": "Network Beaconing Identification",
+      "url": "https://www.elastic.co/docs/reference/integrations/beaconing",
+      "publisher": "Elastic",
+      "used_for": "Beacon signals: periodicity, low byte variation, jitter as fraction of period, 6-hour default window, legitimate processes beacon"
+    },
+    {
+      "id": "S25",
+      "title": "Consequences of IP blocking",
+      "url": "https://blog.cloudflare.com/consequences-of-ip-blocking",
+      "publisher": "Cloudflare (Marwan Fayed, 16 December 2022)",
+      "used_for": "43.7 percent of addresses had one name; collateral damage of blocking shared addresses"
+    },
+    {
+      "id": "S26",
+      "title": "streamstats (Splunk SPL search reference)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.0/search-commands/streamstats",
+      "publisher": "Splunk",
+      "used_for": "streamstats current=f with last(_time) gives the previous event's value"
+    },
+    {
+      "id": "S27",
+      "title": "Configure AnyConnect Secure Mobility Client with Split Tunneling on an ASA",
+      "url": "https://www.cisco.com/c/en/us/support/docs/security/anyconnect-secure-mobility-client/119006-configure-anyconnect-00.html",
+      "publisher": "Cisco",
+      "used_for": "Tunnelall sends all traffic including web over the tunnel; tunnel-specified forwards other traffic via the client's own Internet circuit"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "With NAT, the apparent IP address of an attacker or a victim might actually have been used by hundreds or thousands of hosts; analysts usually can review logs to determine which internal address was in use.",
+      "source": "S19",
+      "locator": "Section 6.3, network traffic data sources: 'the apparent IP address of an attacker or a victim might actually have been used by hundreds or thousands of hosts'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RFC 6302 is BCP 162 and recommends logging the source port and a UTC timestamp accurate to the second from a traceable time source.",
+      "source": "S16",
+      "locator": "Section 2, Recommendations"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Under address sharing, only providing the external public address is no longer sufficient to identify customers.",
+      "source": "S16",
+      "locator": "Section 1, Introduction"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Attackers on internal networks may falsify MAC or IP addresses (spoofing), so DHCP evidence must be weighed accordingly.",
+      "source": "S19",
+      "locator": "Section 6.3, DHCP Servers bullet"
+    },
+    {
+      "where": "lesson:s1; room:irnet-r1",
+      "claim": "As a frame passes routers and firewalls, MAC addresses are updated to refer to the local source and destination.",
+      "source": "S19",
+      "locator": "Section 6.1.4, hardware layer"
+    },
+    {
+      "where": "lesson:s2; room:irnet-r2",
+      "claim": "NAPT translates many network addresses and their TCP/UDP ports into a single network address and its TCP/UDP ports.",
+      "source": "S17",
+      "locator": "Abstract and Section 2.2"
+    },
+    {
+      "where": "lesson:s2; room:irnet-r1",
+      "claim": "FortiGate forward traffic is log ID 0000000013, message LOG_ID_TRAFFIC_END_FORWARD, type traffic, category forward.",
+      "source": "S12",
+      "locator": "Message ID: 13, Message Description: LOG_ID_TRAFFIC_END_FORWARD"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The ten-digit FortiGate logid is two digits of log type, two of subtype, six of message ID.",
+      "source": "S13",
+      "locator": "Log ID structure breakdown"
+    },
+    {
+      "where": "lesson:s2; room:irnet-r1",
+      "claim": "transip is NAT Source IP, transport is NAT Source Protocol Port, tranip and tranport are NAT Destination IP and Port.",
+      "source": "S12",
+      "locator": "Field table rows transip, transport, tranip, tranport"
+    },
+    {
+      "where": "lesson:s2; room:irnet-r1",
+      "claim": "eventtime is epoch time in nanoseconds; tz is time zone; date and time are separate fields.",
+      "source": "S12",
+      "locator": "Field table rows eventtime, tz, date, time"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "action values include deny, accept, start, dns, ip-conn, close, timeout, client-rst, server-rst; start means the log was created when the session was created.",
+      "source": "S12",
+      "locator": "Field table row action"
+    },
+    {
+      "where": "lesson:s2; room:irnet-r1",
+      "claim": "srcmac is defined as the MAC address associated with the Source IP.",
+      "source": "S12",
+      "locator": "Field table row srcmac"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "trandisp is the NAT translation type.",
+      "source": "S12",
+      "locator": "Field table row trandisp"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1",
+      "claim": "Get-DhcpServerv4Lease returns only active leases by default; AllLeases is needed to get Active, Offered, Declined and Expired.",
+      "source": "S7",
+      "locator": "Description and AllLeases parameter"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1",
+      "claim": "DHCP audit logs are located by default at %windir%\\System32\\Dhcp; fields ID, Date, Time, Description, IP Address, Host Name, MAC Address.",
+      "source": "S1",
+      "locator": "DHCP server log file format"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Current audit header adds User Name, TransactionID, QResult, Probationtime, CorrelationID, Dhcid, VendorClass and UserClass columns, RelayAgentInformation, DnsRegError.",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4)"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1",
+      "claim": "Event IDs: 10 new lease, 11 renewed, 12 released, 16 deleted, 17 and 18 expired (18 with DNS records deleted), 30-32 DNS dynamic update.",
+      "source": "S4",
+      "locator": "IPv4 event IDs table; IDs 10-12 and 30-32 also in S1"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1",
+      "claim": "The Windows DHCP server logs the MAC address without colons.",
+      "source": "S8",
+      "locator": "SrcMacAddr note"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1",
+      "claim": "Audit file is named by the day of the week (DhcpSrvLog-Mon); a new file starts at 12:00 A.M. local time.",
+      "source": "S2",
+      "locator": "Naming audit log files; Ending a daily audit log"
+    },
+    {
+      "where": "lesson:s3; room:irnet-r1; room:irnet-la1",
+      "claim": "If the file already existed without modification for more than a day, it is overwritten.",
+      "source": "S2",
+      "locator": "Starting a daily audit log"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Add-DhcpServerv4Scope LeaseDuration default is 8.00:00:00.",
+      "source": "S6",
+      "locator": "-LeaseDuration parameter properties"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Windows can use random hardware addresses for all Wi-Fi networks or for a specific network.",
+      "source": "S21",
+      "locator": "Two controls for random hardware addresses"
+    },
+    {
+      "where": "lesson:s4; room:irnet-r2",
+      "claim": "113039: Group group User user IP ipaddr AnyConnect parent session started.",
+      "source": "S11",
+      "locator": "113039 entry"
+    },
+    {
+      "where": "lesson:s4; room:irnet-r2",
+      "claim": "722051: Group group-policy User username IP public-ip IPv4 Address assigned-ip assigned to session; the specified address has been assigned to the given user.",
+      "source": "S10",
+      "locator": "722051 entry"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "722022 SVC connection established, 722023 SVC connection terminated, 722037 SVC closing connection: reason.",
+      "source": "S10",
+      "locator": "722022, 722023, 722037 entries"
+    },
+    {
+      "where": "lesson:s4; room:irnet-r2; room:irnet-la2",
+      "claim": "113019 carries Group, Username, IP, Session Type, Duration (hours, minutes, seconds), Bytes xmt, Bytes rcv, Reason; reasons include User Requested, Idle Timeout, Max time exceeded, Administrator Reset, Peer Address Changed, Connection preempted.",
+      "source": "S11",
+      "locator": "113019 entry and Possible Reason values"
+    },
+    {
+      "where": "lesson:s4; room:irnet-r2",
+      "claim": "With Tunnelall, all traffic including web traffic is sent over the tunnel; with a split tunnel other traffic goes via the client's own Internet circuit.",
+      "source": "S27",
+      "locator": "Split tunnel policy description"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "Zscaler NSS web JSON feed maps user to elogin, ClientIP to cip, clientpublicIP to cintip, hostname to ehost, url to eurl, serverip to sip, plus devicehostname and deviceowner.",
+      "source": "S14",
+      "locator": "Feed output format, step 17"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "Zscaler field meanings: login name in email address format; IP address of the user; client's Internet (NATed Public) IP; hostname of the device; owner of the device.",
+      "source": "S15",
+      "locator": "zscaler_zia.web field descriptions"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "NSS stands for Nanolog Streaming Service.",
+      "source": "S15",
+      "locator": "Administration > Nanolog Streaming Service"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "DNS audit events are enabled by default; analytic events are not; analytic log is written to Microsoft-Windows-DNSServer%4Analytical.etl.",
+      "source": "S9",
+      "locator": "Enable analytical event logging"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "Event 257 RESPONSE_SUCCESS fields: TCP, InterfaceIP, Destination, AA, AD, QNAME, QTYPE, XID, DNSSEC, RCODE, Port, Flags, Scope, Zone, PolicyName, PacketData.",
+      "source": "S9",
+      "locator": "Analytic events table, 257"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "At 100,000 QPS analytic logging can cause about 5 percent degradation; no apparent impact at 50,000 QPS or lower.",
+      "source": "S9",
+      "locator": "Enable analytical event logging paragraph"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "In 802.1X, Calling-Station-Id stores the supplicant MAC in upper case ASCII with hyphens, for example 00-10-A4-23-19-C0; User-Name may hold the identity; 802.1X provides no IP address assignment mechanism.",
+      "source": "S18",
+      "locator": "Sections 3.21, 3.1, 3.7"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Inaccurate clocks can make event A appear 45 seconds before event B when it happened two minutes after.",
+      "source": "S20",
+      "locator": "Section 2.3, Inconsistent Timestamps"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Organisations should use NTP to keep clocks consistent and may need to add or subtract time for out-of-sync sources; convert to a single time zone.",
+      "source": "S20",
+      "locator": "Section 3, footnote 24"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "UTC is preferred to local time with an offset because the offset can be lost in the reporting chain.",
+      "source": "S16",
+      "locator": "Section 2"
+    },
+    {
+      "where": "lesson:s6; room:irnet-r3",
+      "claim": "Circular DNS analytic logging is enabled by choosing Overwrite as needed.",
+      "source": "S9",
+      "locator": "Enable analytical event logging, step 'Overwrite as needed (oldest events first)'"
+    },
+    {
+      "where": "lesson:s7; room:irnet-r3",
+      "claim": "Fewer than half, 7.1M (43.7%), of the addresses in the dataset had one name.",
+      "source": "S25",
+      "locator": "Consequences of IP blocking"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "T1071.001 Application Layer Protocol: Web Protocols, tactic Command and Control; analytic AN0076 mentions repetitive or beacon-like patterns to rare domains.",
+      "source": "S22",
+      "locator": "Detection strategy DET0027"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "T1573 Encrypted Channel analytic AN0759: processes that normally do not initiate network connections establishing outbound encrypted TLS/SSL sessions.",
+      "source": "S23",
+      "locator": "Detection strategy DET0273"
+    },
+    {
+      "where": "lesson:s7; room:irnet-r3",
+      "claim": "Beaconing signals: repeating at regular intervals with minor variation, low variation of bytes both ways, max_jitter as fraction of period; default 6-hour range; many legitimate processes exhibit beacon-like activity.",
+      "source": "S24",
+      "locator": "Network Beaconing Identification overview"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "streamstats current=f uses the previous event's value; last(_time) gives the previous event's time.",
+      "source": "S26",
+      "locator": "current argument; DHCP example"
+    },
+    {
+      "where": "lesson:s5; room:irnet-r3",
+      "claim": "If a DNS server forwards, the upstream server sees the forwarder as its client (Destination is the client that received the answer).",
+      "source": "S9",
+      "locator": "Event 257 Destination field (author's application of the field to a forwarding chain)"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "date",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: date"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "time",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: time"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "eventtime",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: eventtime"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tz",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: tz"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logid",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: logid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "type",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: type"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "subtype",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: subtype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "level",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: level"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "vd",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: vd"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devname",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: devname"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devid",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: devid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcip",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcport",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintf",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintfrole",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcmac",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcmac"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstip",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstport",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintf",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintfrole",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sessionid",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: sessionid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "proto",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: proto"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "action",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: action"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyid",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: policyid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "service",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: service"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "trandisp",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: trandisp"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transip",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: transip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transport",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: transport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "duration",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: duration"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentbyte",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: sentbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdbyte",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: rcvdbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentpkt",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: sentpkt"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdpkt",
+      "source": "S12",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: rcvdpkt"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "timestamp",
+      "source": "S10",
+      "locator": "syslog timestamp of the message (rendered by the SIEM)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "hostname",
+      "source": "S10",
+      "locator": "sending device name (rendered by the SIEM)"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "severity",
+      "source": "S10",
+      "locator": "the digit in %ASA-6-722051"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "message_id",
+      "source": "S10",
+      "locator": "722051"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "Group",
+      "source": "S10",
+      "locator": "722051 'Group group-policy'"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "User",
+      "source": "S10",
+      "locator": "722051 'User username'"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "IP",
+      "source": "S10",
+      "locator": "722051 'IP public-ip'"
+    },
+    {
+      "vendor": "Cisco AnyConnect",
+      "field": "IPv4 Address",
+      "source": "S10",
+      "locator": "722051 'IPv4 Address assigned-ip'"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "datetime",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key datetime"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "user",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key user"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "ClientIP",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key ClientIP"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "clientpublicIP",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key clientpublicIP"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "devicehostname",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key devicehostname"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "deviceowner",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key deviceowner"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "location",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key location"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "department",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key department"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "hostname",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key hostname"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "url",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key url"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "serverip",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key serverip"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "requestmethod",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key requestmethod"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "status",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key status"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "action",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key action"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "requestsize",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key requestsize"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "responsesize",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key responsesize"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "transactionsize",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key transactionsize"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "useragent",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key useragent"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "event_id",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key event_id"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "product",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key product"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "vendor",
+      "source": "S14",
+      "locator": "NSS web feed output format JSON key vendor"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "ID",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Date",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Time",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Description",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "IP Address",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Host Name",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "MAC Address",
+      "source": "S1",
+      "locator": "DHCP server log file format (lesson text and room flag prompt only, not a raw block)"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "User Name",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "TransactionID",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "QResult",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Probationtime",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "CorrelationID",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "Dhcid",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "RelayAgentInformation",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DHCP Server",
+      "field": "DnsRegError",
+      "source": "S4",
+      "locator": "DHCP audit log header (IPv4); lesson text only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "TCP",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "InterfaceIP",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "Destination",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "AA",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "AD",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "QNAME",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "QTYPE",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "XID",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "DNSSEC",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "RCODE",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "Port",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "Flags",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "Scope",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "Zone",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "PolicyName",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "Windows DNS Server",
+      "field": "PacketData",
+      "source": "S9",
+      "locator": "Event 257 RESPONSE_SUCCESS text; lesson text and room reading only"
+    },
+    {
+      "vendor": "RADIUS (802.1X)",
+      "field": "Calling-Station-Id",
+      "source": "S18",
+      "locator": "RFC 3580 sections 3.21, 3.1, 3.7; lesson text only"
+    },
+    {
+      "vendor": "RADIUS (802.1X)",
+      "field": "User-Name",
+      "source": "S18",
+      "locator": "RFC 3580 sections 3.21, 3.1, 3.7; lesson text only"
+    },
+    {
+      "vendor": "RADIUS (802.1X)",
+      "field": "Framed-IP-Address",
+      "source": "S18",
+      "locator": "RFC 3580 sections 3.21, 3.1, 3.7; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "elogin",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "cip",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "cintip",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "ehost",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "eurl",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "sip",
+      "source": "S14",
+      "locator": "Feed variable in the NSS web output format; lesson text only"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "servers should also log the source port and a UTC (Coordinated Universal Time) timestamp accurate to the second."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "NAT Source IP and NAT Source Protocol Port"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "It closes at the first of: ID 12, 16, 17 or 18 for that address, or an ID 10 giving the address to a different MAC."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "The `IP` value in 722051 is the user's public address, the home or hotel connection."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "If a DNS server forwards to another one, the second server sees the first as its client: always collect at the server the endpoint asked."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Date and time from the server's local clock, file per local day"
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Periodicity tells you where to look; the destination's name, its owner and the process behind it decide the verdict."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "He recommends isolating CRB-LT-0217 through the endpoint tool, which works wherever the laptop is, rather than blocking 10.30.8.41, which now belongs to nobody, or the VPN pool address, which the next user will get."
+    },
+    {
+      "q": "room:irnet-q1",
+      "taught_in": "room:irnet-r1",
+      "support": "The lease table shows who holds an address now."
+    },
+    {
+      "q": "room:irnet-la1#1",
+      "taught_in": "room:irnet-r1",
+      "support": "It describes a finished session, so its time is the end: subtract duration to get the start."
+    },
+    {
+      "q": "room:irnet-la1#2",
+      "taught_in": "room:irnet-r1",
+      "support": "explains that MAC addresses are rewritten at every router, so srcmac here is the router's, not the store device's."
+    },
+    {
+      "q": "room:irnet-la1#3",
+      "taught_in": "room:irnet-r1",
+      "support": "And when a new day begins, a file not modified for more than a day is overwritten, so Monday's file survives only until next Monday starts."
+    },
+    {
+      "q": "room:irnet-o1",
+      "taught_in": "room:irnet-r1",
+      "support": "Pull the firewall session record for the earliest connection."
+    },
+    {
+      "q": "room:irnet-f1",
+      "taught_in": "room:irnet-r1",
+      "support": "A lease window opens at ID 10 for a MAC, stays open through its ID 11 lines, and closes at the first 12, 16, 17 or 18, or at an ID 10 giving the address to another MAC."
+    },
+    {
+      "q": "room:irnet-la2#1",
+      "taught_in": "room:irnet-r2",
+      "support": "Cisco's IP is the user's public address, such as a home line."
+    },
+    {
+      "q": "room:irnet-la2#2",
+      "taught_in": "room:irnet-r2",
+      "support": "A pool address belongs to one user from the 722051 line until the 113019 line for the same user and peer."
+    },
+    {
+      "q": "room:irnet-ac1",
+      "taught_in": "room:irnet-r2",
+      "support": "When its device moves, the same destination and interval reappear from the new address."
+    },
+    {
+      "q": "room:irnet-q2",
+      "taught_in": "room:irnet-r2",
+      "support": "The right target is the device itself, isolated through the endpoint tool wherever it connects."
+    },
+    {
+      "q": "room:irnet-ac2",
+      "taught_in": "room:irnet-r3",
+      "support": "A benign true positive means the rule caught exactly its target, and the activity was authorised."
+    },
+    {
+      "q": "room:irnet-m1",
+      "taught_in": "room:irnet-r3",
+      "support": "Event 257, RESPONSE_SUCCESS, carries Destination, the client that received the answer, and QNAME, the name it asked for."
+    },
+    {
+      "q": "room:irnet-q3",
+      "taught_in": "room:irnet-r3",
+      "support": "Those two go to the top of the list: copy all seven DHCP files, because renewals before the event belong to the same window, and export the DNS analytic file."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S22"
+    },
+    {
+      "id": "T1573",
+      "name": "Encrypted Channel",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S23"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Exact rendering of ASA syslog lines (angle brackets around values, the IPv6 part of 722051 when no IPv6 address is assigned, the Duration punctuation such as 11h:45m:25s, the Session Type value AnyConnect-Parent)",
+      "why": "Cisco's reference gives the message pattern with placeholders and defines Duration as hours, minutes and seconds, but shows no rendered example",
+      "handled": "Values are only shown as examples in the lesson code block and the room log context; no question depends on the punctuation; the IPv6 part is omitted from rendered lines"
+    },
+    {
+      "item": "Description words Assign, Renew, Release in Windows DHCP audit lines",
+      "why": "Microsoft's audit-log pages show sample lines only for service events (Started, Authorized(servicing)); Assign, Renew and Release are confirmed as the ASIM DHCP EventType values, not as the raw Description text",
+      "handled": "Used as sample data only; every question keys on the numeric ID, never on the Description word"
+    },
+    {
+      "item": "A FortiGate forward traffic record's date and time mark the end of the session",
+      "why": "Inferred from the message name LOG_ID_TRAFFIC_END_FORWARD and the action values (close, timeout; start is the special case logged at session creation); Fortinet does not state it in one sentence",
+      "handled": "Taught as 'the record describes a finished session'; with duration 1 the one-second difference is the only consequence in the room"
+    },
+    {
+      "item": "DHCP audit file overwrite behaviour on current Windows Server",
+      "why": "The day-of-week naming and the overwrite-after-a-day-unmodified rule are documented on the Windows Server 2003 audit logging page; NXLog confirms the DhcpSrvLog-<DAY>.log naming for current servers; no current Microsoft page restates the overwrite rule",
+      "handled": "Kept, attributed to Microsoft's audit logging documentation; collectors are told to copy all seven files"
+    },
+    {
+      "item": "FortiGate srcmac shows the last router's MAC when the client is routed",
+      "why": "Fortinet defines srcmac only as the MAC associated with the source IP; the router behaviour comes from NIST SP 800-86 on MAC rewriting per hop",
+      "handled": "Stated as following from SP 800-86's explanation, not as a Fortinet statement"
+    },
+    {
+      "item": "Time zone used by Zscaler NSS feed datetime and by ASA syslog timestamps",
+      "why": "Not confirmed in a vendor page read in this run",
+      "handled": "Lesson says the zone is whatever the feed or device stamps and must be checked; room states Trailmere's ASA times are UTC as a story fact"
+    },
+    {
+      "item": "QNAME trailing dot and other DNS 257 values (Scope, Zone, PolicyName contents)",
+      "why": "Microsoft lists the field names only",
+      "handled": "Left out; the example ends with '(remaining fields omitted)'"
+    },
+    {
+      "item": "attack.mitre.org field names versus the repo library",
+      "why": "Both IDs used (T1071.001, T1573) exist in src/lib/mitre/attack.ts with tactic TA0011 and the same names",
+      "handled": "No difference found"
+    },
+    {
+      "item": "Sibling topic 10 FortiGate VPN rendering (log 0101039947, tunnelip)",
+      "why": "Coordinator consistency note",
+      "handled": "Not applicable: this topic renders VPN evidence from Cisco ASA AnyConnect syslog and FortiGate only as forward traffic log 0000000013"
+    }
+  ]
+}

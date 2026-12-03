@@ -1,0 +1,1480 @@
+{
+  "topic": "One timeline across sources: join keys, ATT&CK mapping and gaps",
+  "slug": "cross-source-timeline-correlation",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "DeviceLogonEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "LogonId type and uniqueness, RemoteDeviceName forms, RemoteIP, AccountSid"
+    },
+    {
+      "id": "S2",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "LogonId, InitiatingProcessLogonId, ProcessUniqueId, AccountObjectId, AccountName with Entra name, ReportId"
+    },
+    {
+      "id": "S3",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Network columns, no byte or logon ID columns, remote session fields"
+    },
+    {
+      "id": "S4",
+      "title": "DeviceInfo table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceId, AadDeviceId, PublicIP, MergedDeviceIds, MergedToDeviceId"
+    },
+    {
+      "id": "S5",
+      "title": "Use network protection to help prevent connections to malicious or suspicious sites",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/network-protection",
+      "publisher": "Microsoft Learn",
+      "used_for": "ConnectionSuccess logged at the TCP layer even when a site is then blocked"
+    },
+    {
+      "id": "S6",
+      "title": "4624(S) An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft Learn",
+      "used_for": "Logon ID HexInt64, Linked Logon ID, Logon GUID, domain formats, SID never reused, workstation and IP population note, sample XML"
+    },
+    {
+      "id": "S7",
+      "title": "4769(S, F) A Kerberos service ticket was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+      "publisher": "Microsoft Learn",
+      "used_for": "Implicit UPN in Account Name, Logon GUID cross-host correlation, Client Address ::ffff: form, computer accounts end in $"
+    },
+    {
+      "id": "S8",
+      "title": "Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Sysinternals",
+      "used_for": "ProcessGuid unique across a domain, session GUID, UTC timestamps"
+    },
+    {
+      "id": "S9",
+      "title": "Azure Monitor Logs reference: SigninLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "SigninLogs columns: CorrelationId, Id, OriginalRequestId, SessionId, UniqueTokenIdentifier, UserId, CreatedDateTime UTC, IPAddress, DeviceDetail, ResultType 0 = success"
+    },
+    {
+      "id": "S10",
+      "title": "Learn about the sign-in log activity details",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details",
+      "publisher": "Microsoft Learn",
+      "used_for": "Correlation ID, Request ID, unique token identifier; MFA rows share correlationId; portal time localized; TimeGenerated vs CreatedDateTime; IP location best effort"
+    },
+    {
+      "id": "S11",
+      "title": "user resource type, Microsoft Graph v1.0",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/user?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "id opaque, onPremisesSecurityIdentifier, onPremisesSamAccountName, onPremisesUserPrincipalName"
+    },
+    {
+      "id": "S12",
+      "title": "Better know a data source: Logon sessions (Red Canary, now on zscaler.com)",
+      "url": "https://www.zscaler.com/blogs/cybersecurity-best-practices/logon-sessions",
+      "publisher": "Red Canary / Zscaler",
+      "used_for": "LogonId is the token LUID; MDE outputs LogonId as an integer rather than hex"
+    },
+    {
+      "id": "S13",
+      "title": "FortiOS 7.4.6 Log Message Reference: 13 - LOG_ID_TRAFFIC_END_FORWARD (downloaded with curl and searched locally)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/13",
+      "publisher": "Fortinet",
+      "used_for": "Field table of log ID 13: eventtime nanoseconds, transip/transport, tranip/tranport, sessionid, sentbyte, rcvdbyte, duration, action values, tz; list of log ID names incl. 39426"
+    },
+    {
+      "id": "S14",
+      "title": "FortiOS 7.4.6 Log Message Reference: Log message fields (downloaded with curl and searched locally)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/357866/log-message-fields",
+      "publisher": "Fortinet",
+      "used_for": "Raw traffic log example and field meanings (transip NAT source IP, transport NAT source port, duration in seconds, sessionid)"
+    },
+    {
+      "id": "S15",
+      "title": "FortiOS 7.4.6 Log Message Reference: Log ID numbers (downloaded with curl)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/34314/log-id-numbers",
+      "publisher": "Fortinet",
+      "used_for": "10-digit logid structure: 00 traffic, 01 event, 0101 VPN event series"
+    },
+    {
+      "id": "S16",
+      "title": "FortiOS 7.4.6 Log Message Reference: 39947 - LOG_ID_EVENT_SSL_VPN_SESSION_TUNNEL_UP (downloaded with curl)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/39947/39947-log-id-event-ssl-vpn-session-tunnel-up",
+      "publisher": "Fortinet",
+      "used_for": "Tunnel-up field table: remip, tunnelid, tunneltype, user, group, tz, eventtime"
+    },
+    {
+      "id": "S17",
+      "title": "FortiOS 7.4.6 Log Message Reference: 39948 - LOG_ID_EVENT_SSL_VPN_SESSION_TUNNEL_DOWN (downloaded with curl)",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/39948/39948-log-id-event-ssl-vpn-session-tunnel-down",
+      "publisher": "Fortinet",
+      "used_for": "Tunnel-down record exists with duration and byte counts"
+    },
+    {
+      "id": "S18",
+      "title": "FortiOS 6.2.1 New Features: Extend log timestamp to nanoseconds",
+      "url": "https://docs.fortinet.com/document/fortigate/6.2.1/new-features/274515/extend-log-timestamp-to-nanoseconds",
+      "publisher": "Fortinet",
+      "used_for": "eventtime nanoseconds since 6.2.1; older logs in seconds; nanosecond filter misses second-based logs"
+    },
+    {
+      "id": "S19",
+      "title": "Technical Tip: SSL VPN event logs when successfully connected",
+      "url": "https://community.fortinet.com/t5/FortiGate/Technical-Tip-SSL-VPN-event-logs-when-successfully-connected/ta-p/331206",
+      "publisher": "Fortinet Community",
+      "used_for": "Real 0101039947 values: action tunnel-up, tunneltype ssl-tunnel, tunnelip, reason tunnel established, msg SSL tunnel established, tz -0400 with time 17:19:52 and eventtime 1721855993..."
+    },
+    {
+      "id": "S20",
+      "title": "Troubleshooting Tip: FortiNAC and FortiGate SSL VPN log example",
+      "url": "https://community.fortinet.com/t5/FortiNAC-F/Troubleshooting-Tip-FortiNAC-and-FortiGate-SSL-VPN-log-example/ta-p/315719",
+      "publisher": "Fortinet Community",
+      "used_for": "remip holds a public client address and tunnelip the address the remote user received"
+    },
+    {
+      "id": "S21",
+      "title": "Technical Tip: Event time display in the logs",
+      "url": "https://community.fortinet.com/t5/FortiGate/Technical-Tip-Event-time-display-in-the-logs/ta-p/191531",
+      "publisher": "Fortinet Community",
+      "used_for": "Example traffic logs: date/time beside a nanosecond eventtime that decodes to a different UTC hour"
+    },
+    {
+      "id": "S22",
+      "title": "Technical Tip: Time zone information tz +0000 is missing in the FortiGate logs when the time zone is set to GMT/UTC",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-time-zone-information-tz-0000-is-missing-in-the-fortigate-logs-when-the-time-zone-is-set-to-gmt-utc-224624",
+      "publisher": "Fortinet Community",
+      "used_for": "tz format +0000; known issue 1180038 on 7.4.7 build 2731 and later"
+    },
+    {
+      "id": "S23",
+      "title": "Best Practices for MITRE ATT&CK Mapping (CISA, January 2023; PDF downloaded with curl and converted to text)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/Best%20Practices%20for%20MITRE%20ATTCK%20Mapping.pdf",
+      "publisher": "CISA",
+      "used_for": "Tactics are the why; not linear; not all tactics needed; tactic-level mapping when detail is insufficient; VPN maps to T1133 and possibly T1078; note gaps for expected tactics; leaping to conclusions"
+    },
+    {
+      "id": "S24",
+      "title": "Enterprise Tactics, MITRE ATT&CK",
+      "url": "https://attack.mitre.org/tactics/enterprise/",
+      "publisher": "MITRE",
+      "used_for": "Tactic names and IDs (site content v20.1)"
+    },
+    {
+      "id": "S25",
+      "title": "External Remote Services, T1133",
+      "url": "https://attack.mitre.org/techniques/T1133/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactics"
+    },
+    {
+      "id": "S26",
+      "title": "Valid Accounts, T1078",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactics"
+    },
+    {
+      "id": "S27",
+      "title": "Valid Accounts: Domain Accounts, T1078.002",
+      "url": "https://attack.mitre.org/techniques/T1078/002/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactics"
+    },
+    {
+      "id": "S28",
+      "title": "Valid Accounts: Cloud Accounts, T1078.004",
+      "url": "https://attack.mitre.org/techniques/T1078/004/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactics"
+    },
+    {
+      "id": "S29",
+      "title": "Remote Services: Remote Desktop Protocol, T1021.001",
+      "url": "https://attack.mitre.org/techniques/T1021/001/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S30",
+      "title": "Archive Collected Data: Archive via Utility, T1560.001",
+      "url": "https://attack.mitre.org/techniques/T1560/001/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic, 7-Zip named"
+    },
+    {
+      "id": "S31",
+      "title": "Exfiltration Over Web Service: Exfiltration to Cloud Storage, T1567.002",
+      "url": "https://attack.mitre.org/techniques/T1567/002/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic, Rclone in procedure examples"
+    },
+    {
+      "id": "S32",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response (PDF downloaded and converted)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "Correlating data among sources (IDS to host to account); NAT apparent address used by many hosts; time sync"
+    },
+    {
+      "id": "S33",
+      "title": "NIST SP 800-61 Revision 3 (PDF downloaded and converted)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.AN-03 R1: determine the sequence of events and the assets involved; DE.AE-03 correlation"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Correlation can link an event to a host via an IDS log, to a user account via host audit logs, and to actions via another log",
+      "source": "S32",
+      "locator": "Section 3.3 Analysis: 'a network intrusion detection system (IDS) log may link an event to a host, the host audit logs may link the event to a specific user account'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A SID is never reused for another user or group",
+      "source": "S6",
+      "locator": "Note on SID: 'it can't ever be used again to identify another user or group'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The MDE logon ID is unique on one device only between restarts",
+      "source": "S1",
+      "locator": "LogonId: 'unique on the same device only between restarts'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4769 Account Name is an implicit UPN built from sAMAccountName and the AD domain name, not the userPrincipalName attribute",
+      "source": "S7",
+      "locator": "Account Name note: 'It is the \"normalized\" name or implicit UPN'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4624 domain fields appear as NetBIOS name, lowercase full name or uppercase full name",
+      "source": "S6",
+      "locator": "Account Domain: 'Formats vary'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Graph user id is the unique identifier and should be treated as opaque",
+      "source": "S11",
+      "locator": "id property row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "onPremisesSecurityIdentifier holds the on-premises SID synchronized to the cloud",
+      "source": "S11",
+      "locator": "onPremisesSecurityIdentifier row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "onPremisesSamAccountName and onPremisesUserPrincipalName are populated only with Microsoft Entra Connect synchronization",
+      "source": "S11",
+      "locator": "property rows: 'only populated for customers who are synchronizing ... via Microsoft Entra Connect'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "MDE AccountObjectId is the account's unique identifier in Entra ID",
+      "source": "S2",
+      "locator": "AccountObjectId row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "MDE AccountName may show the Entra ID user name if the device is registered in Entra ID",
+      "source": "S2",
+      "locator": "AccountName row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Computer account names in 4769 end with the $ character",
+      "source": "S7",
+      "locator": "Account Name: 'Computer account name ends with $ character'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "FortiGate user field is the user name of the authenticated user",
+      "source": "S16",
+      "locator": "user: 'User name of authenticated user'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "MDE DeviceName is the FQDN of the device; DeviceId is the unique identifier in the service",
+      "source": "S1",
+      "locator": "DeviceId and DeviceName rows"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "RemoteDeviceName may be an FQDN, a NetBIOS name or a host name without domain information",
+      "source": "S1",
+      "locator": "RemoteDeviceName row"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Kerberos network logons likely have no workstation information and NTLM logons have no TCP/IP details",
+      "source": "S6",
+      "locator": "Note under Network Information"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AadDeviceId is the device's unique identifier in Entra ID; MergedDeviceIds lists previous device IDs; MergedToDeviceId the most recent",
+      "source": "S4",
+      "locator": "DeviceInfo column rows"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "PublicIP may be the device itself, a NAT device or a proxy",
+      "source": "S4",
+      "locator": "PublicIP row"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "SigninLogs DeviceDetail includes deviceId, OS and browser",
+      "source": "S9",
+      "locator": "DeviceDetail row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4624 Logon ID is HexInt64 and correlates with recent events containing the same logon ID such as 4672",
+      "source": "S6",
+      "locator": "Logon ID field description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "TargetLinkedLogonId is the paired session, 0x0 when none",
+      "source": "S6",
+      "locator": "Linked Logon ID"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "MDE LogonId and InitiatingProcessLogonId are of type long",
+      "source": "S2",
+      "locator": "LogonId and InitiatingProcessLogonId rows"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "MDE outputs LogonId values as integers rather than in hex",
+      "source": "S12",
+      "locator": "'MDE's LogonId values are output in an integer rather than a hex format'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "DeviceNetworkEvents has no LogonId or InitiatingProcessLogonId column (only LogonID inside AdditionalFields for POSIX users)",
+      "source": "S3",
+      "locator": "full column list"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The 4769 Logon GUID correlates with 4624, 4648 and 4964 on the target computer; may be all zeros if not captured",
+      "source": "S7",
+      "locator": "Logon GUID description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4769 Client Address can be written as ::ffff: followed by an IPv4 address",
+      "source": "S7",
+      "locator": "Client Address formats"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ProcessUniqueId and InitiatingProcessUniqueId equal the Process Start Key on Windows devices",
+      "source": "S2",
+      "locator": "ProcessUniqueId row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Sysmon ProcessGuid is unique for the process across a domain",
+      "source": "S8",
+      "locator": "Event ID 1: 'The ProcessGUID field is a unique value for this process across a domain'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "IsInitiatingProcessRemoteSession, InitiatingProcessRemoteSessionIP and InitiatingProcessRemoteSessionDeviceName describe the RDP session of the initiating process",
+      "source": "S3",
+      "locator": "remote session rows"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ReportId is a repeating counter that must be used with DeviceName and Timestamp to identify a unique event",
+      "source": "S2",
+      "locator": "ReportId row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Log ID 13 is LOG_ID_TRAFFIC_END_FORWARD",
+      "source": "S13",
+      "locator": "Message ID: 13, Message Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "transip/transport are NAT source IP and port; tranip/tranport NAT destination IP and port",
+      "source": "S13",
+      "locator": "field table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "duration is in seconds; sessionid is the ID for the session",
+      "source": "S14",
+      "locator": "GUI field table: 'Duration (seconds)'; 'Session ID (sessionid) ID for the session'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "action values include close, timeout, client-rst, server-rst, deny",
+      "source": "S13",
+      "locator": "action field description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "eventtime counts nanoseconds since FortiOS 6.2.1; older logs keep seconds; nanosecond range filters miss second-based logs",
+      "source": "S18",
+      "locator": "feature description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Published example: time 17:19:52 with tz -0400 and eventtime 1721855992 (21:19:52 UTC)",
+      "source": "S19",
+      "locator": "Log 1/Log 2 values; decoded with node Date"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Known issue 1180038: tz missing when FortiGate set to UTC on FortiOS 7.4.7 build 2731 and later",
+      "source": "S22",
+      "locator": "article text"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DeviceNetworkEvents has no byte-count column",
+      "source": "S3",
+      "locator": "full column list"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ConnectionSuccess can appear for a site that network protection then blocks; events come from the TCP layer",
+      "source": "S5",
+      "locator": "Network protection and the TCP three-way handshake"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "An apparent address behind NAT might have been used by hundreds or thousands of hosts",
+      "source": "S32",
+      "locator": "Section 6.3: 'address mapping (e.g., NAT) ... used by hundreds or thousands of hosts'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Correlation ID groups sign-ins from the same session and is client-supplied so not guaranteed; Request ID corresponds to an issued token; unique token identifier correlates sign-in with token request",
+      "source": "S10",
+      "locator": "Unique identifiers"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SessionId is the session generated during sign-in; OriginalRequestId the first request in the authentication sequence; Id identifies the sign-in",
+      "source": "S9",
+      "locator": "column rows"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "MFA sign-in events appear as one portal line but several Azure Monitor rows with the same correlationId",
+      "source": "S10",
+      "locator": "Multifactor authentication consideration"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Converting an IP address to a physical location is best effort",
+      "source": "S10",
+      "locator": "IP address and location"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CreatedDateTime is always UTC; TimeGenerated is ingestion time; admin center localizes to the viewer's time zone",
+      "source": "S9",
+      "locator": "CreatedDateTime row; S10 TimeGenerated and CreatedDateTime; Date and time"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Windows event TimeCreated SystemTime is written in UTC with a trailing Z",
+      "source": "S6",
+      "locator": "sample XML TimeCreated SystemTime=\"2015-11-12T00:24:35.079785200Z\""
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sysmon event timestamps are in UTC",
+      "source": "S8",
+      "locator": "Events: 'Event timestamps are in UTC standard time'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Responders determine the sequence of events and the assets involved in each",
+      "source": "S33",
+      "locator": "RS.AN-03 R1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Tactics represent the why; ATT&CK is not linear; adversaries need not use all tactics",
+      "source": "S23",
+      "locator": "ATT&CK Levels, item 1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Map only to tactic level when detail is insufficient for a technique",
+      "source": "S23",
+      "locator": "Raw data tips, item 3"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Access via an external VPN maps to T1133 and potentially T1078 when legitimate credentials were abused",
+      "source": "S23",
+      "locator": "Missed Opportunities example"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Note when there is no information for an expected tactic such as initial access; this represents a gap",
+      "source": "S23",
+      "locator": "footnote 6"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ResultType 0 indicates success",
+      "source": "S9",
+      "locator": "ResultType row"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Rclone appears in procedure examples for T1567.002",
+      "source": "S31",
+      "locator": "procedure examples"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Leaping to conclusions: mapping on insufficient evidence",
+      "source": "S23",
+      "locator": "Common mistakes"
+    },
+    {
+      "where": "room:irtl-r1",
+      "claim": "remip is the address the client connected from (public in Fortinet examples); tunnelip the address the tunnel was given",
+      "source": "S20",
+      "locator": "remip=89.128.41.7, tunnelip=10.1.250.2, 'Remote user ... just received an IP = 10.1.250.2'"
+    },
+    {
+      "where": "room:irtl-r1",
+      "claim": "Tunnel-up records carry logid 0101039947, action tunnel-up, tunneltype ssl-tunnel, reason tunnel established, msg SSL tunnel established",
+      "source": "S19",
+      "locator": "Log 3 values"
+    },
+    {
+      "where": "room:irtl-r1",
+      "claim": "VPN event logids start with 0101",
+      "source": "S15",
+      "locator": "Log ID number components"
+    },
+    {
+      "where": "room:irtl-r2",
+      "claim": "Log ID 13 carries duration; record describes the end of the session (message name END_FORWARD)",
+      "source": "S13",
+      "locator": "Message description and duration field"
+    },
+    {
+      "where": "room:irtl-r3",
+      "claim": "T1560.001 Archive via Utility is under Collection and names 7-Zip",
+      "source": "S30",
+      "locator": "technique page"
+    },
+    {
+      "where": "room:irtl-f1",
+      "claim": "Log ID 39426 is LOG_ID_EVENT_SSL_VPN_USER_SSL_LOGIN_FAIL",
+      "source": "S13",
+      "locator": "log ID list on the reference page"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "fortigate",
+      "field": "date",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "time",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "eventtime",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tz",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "logid",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "type",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "subtype",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "level",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "vd",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "logdesc",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "action",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelid",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunneltype",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "remip",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "user",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "group",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "reason",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "msg",
+      "source": "S16",
+      "locator": "39947 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelip",
+      "source": "S19",
+      "locator": "Log 3 example field tunnelip (not in the 7.4.6 field table)"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcip",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcport",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstip",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstport",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "proto",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "sessionid",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "policyid",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "trandisp",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "transip",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "transport",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tranip",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tranport",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "duration",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "sentbyte",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "rcvdbyte",
+      "source": "S13",
+      "locator": "log ID 13 field table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Timestamp",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceId",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceName",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ActionType",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LocalIP",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LocalPort",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteIP",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemotePort",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteUrl",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Protocol",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessUniqueId",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsInitiatingProcessRemoteSession",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessRemoteSessionIP",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessRemoteSessionDeviceName",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ReportId",
+      "source": "S3",
+      "locator": "DeviceNetworkEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LogonId",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessLogonId",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessUniqueId",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountSid",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountUpn",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountObjectId",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountName",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AccountDomain",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ProcessCreationTime",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessCreationTime",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "FileName",
+      "source": "S2",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LogonType",
+      "source": "S1",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteDeviceName",
+      "source": "S1",
+      "locator": "DeviceLogonEvents column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AadDeviceId",
+      "source": "S4",
+      "locator": "DeviceInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "PublicIP",
+      "source": "S4",
+      "locator": "DeviceInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "MergedDeviceIds",
+      "source": "S4",
+      "locator": "DeviceInfo column table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "MergedToDeviceId",
+      "source": "S4",
+      "locator": "DeviceInfo column table"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventID",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TimeCreated",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Computer",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Channel",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventRecordID",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectLogonId",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetUserSid",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetUserName",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetDomainName",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetLogonId",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetLinkedLogonId",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "LogonType",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "AuthenticationPackageName",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "WorkstationName",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "IpAddress",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "LogonGuid",
+      "source": "S6",
+      "locator": "4624 sample XML and field descriptions"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceName",
+      "source": "S7",
+      "locator": "4769 sample XML"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UserPrincipalName",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UserId",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "SignInIdentifier",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "IPAddress",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "CorrelationId",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "Id",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UniqueTokenIdentifier",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "SessionId",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "OriginalRequestId",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "CreatedDateTime",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "TimeGenerated",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "DeviceDetail",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "ResultType",
+      "source": "S9",
+      "locator": "SigninLogs column table"
+    },
+    {
+      "vendor": "microsoft-graph-user",
+      "field": "id",
+      "source": "S11",
+      "locator": "user properties table"
+    },
+    {
+      "vendor": "microsoft-graph-user",
+      "field": "onPremisesSecurityIdentifier",
+      "source": "S11",
+      "locator": "user properties table"
+    },
+    {
+      "vendor": "microsoft-graph-user",
+      "field": "onPremisesSamAccountName",
+      "source": "S11",
+      "locator": "user properties table"
+    },
+    {
+      "vendor": "microsoft-graph-user",
+      "field": "onPremisesUserPrincipalName",
+      "source": "S11",
+      "locator": "user properties table"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "ProcessGuid",
+      "source": "S8",
+      "locator": "capabilities list and Event ID 1"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "LogonGuid",
+      "source": "S8",
+      "locator": "capabilities list and Event ID 1"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "An internal address handed out from a pool, a source port and a Windows process ID all behave this way."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Microsoft calls it the implicit UPN, built from the user's sAMAccountName and the Active Directory domain name."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A blank WorkstationName on a Kerberos network logon is normal, not a sign of tampering; find the source machine through IpAddress instead."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Its type is long, an integer, and Microsoft states that it is unique on the same device only between restarts."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "The message name says END: the record describes a session that has finished, so its start is the record time minus duration."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "The rule: the master timeline uses the event time converted to UTC and keeps the original string beside it."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "In an investigation, every gap becomes a collection question with an owner and a source to check, never an invented row."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Rhiannon moves the collection window back before 12 October for that address and every account that used it"
+    },
+    {
+      "q": "room:irtl-q1",
+      "taught_in": "room:irtl-r1",
+      "support": "Microsoft states that once a SID has identified a user or group, it can never be used again to identify another one."
+    },
+    {
+      "q": "room:irtl-la1#1",
+      "taught_in": "room:irtl-r1",
+      "support": "Marrick's firewall runs on Rotterdam time, which is +0100 in November, so a time of 22:47:03 with tz +0100 is 21:47:03 UTC (Coordinated Universal Time)."
+    },
+    {
+      "q": "room:irtl-la1#2",
+      "taught_in": "room:irtl-r1",
+      "support": "The public address joins to the IPAddress column of the Entra sign-in log; the tunnel address joins to the IpAddress field of logon events on internal servers."
+    },
+    {
+      "q": "room:irtl-m1",
+      "taught_in": "room:irtl-r2",
+      "support": "To get from a network row to a session, take its InitiatingProcessUniqueId, find the DeviceProcessEvents row whose ProcessUniqueId has the same value, and read that row's LogonId."
+    },
+    {
+      "q": "room:irtl-q2",
+      "taught_in": "room:irtl-r2",
+      "support": "MDE records the same session as LogonId in its DeviceProcessEvents rows, written as an integer: 0x2a7f31c in hexadecimal is 44561180 in decimal."
+    },
+    {
+      "q": "room:irtl-la2#1",
+      "taught_in": "room:irtl-r2",
+      "support": "A port means something only together with the addresses and the time, so the join is all five values within a short window."
+    },
+    {
+      "q": "room:irtl-la2#2",
+      "taught_in": "room:irtl-r2",
+      "support": "ConnectionSuccess means the TCP (Transmission Control Protocol) handshake was recorded, not that data moved"
+    },
+    {
+      "q": "room:irtl-la2#3",
+      "taught_in": "room:irtl-r2",
+      "support": "The record describes a session that has ended, so the start is the record time minus the duration."
+    },
+    {
+      "q": "room:irtl-ac1",
+      "taught_in": "room:irtl-r2",
+      "support": "A rule or query that treats that address as Declan's after 23:20:15 UTC is joining on a key whose window has closed."
+    },
+    {
+      "q": "room:irtl-o1",
+      "taught_in": "room:irtl-r3",
+      "support": "Convert every source to UTC first, because a firewall time written in local time can look later than a cloud time while being earlier."
+    },
+    {
+      "q": "room:irtl-q3",
+      "taught_in": "room:irtl-r3",
+      "support": "Read the rows as a chain: someone used the dhaverly password, so it reached them before its first use, yet no row shows how."
+    },
+    {
+      "q": "room:irtl-q4",
+      "taught_in": "room:irtl-r3",
+      "support": "Rows name accounts, not people: the evidence shows that a session of the dhaverly account ran 7z.exe, not that Declan sat at a keyboard."
+    },
+    {
+      "q": "room:irtl-f1",
+      "taught_in": "room:irtl-r3",
+      "support": "Use the event time, not the ingest time: in the Entra sign-in log, CreatedDateTime is when the sign-in was processed"
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1133",
+      "name": "External Remote Services",
+      "tactics": [
+        "Persistence",
+        "Initial Access"
+      ],
+      "source": "S25"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactics": [
+        "Stealth",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "source": "S28"
+    },
+    {
+      "id": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S29"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S30"
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "source": "S31"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "fortigate",
+      "field": "remip",
+      "source": "S16",
+      "locator": "39947 field table: remip (described there as 'IPsec VPN remote gateway IP address'); S20 shows a public client address"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelid",
+      "source": "S16",
+      "locator": "39947 field table: tunnelid uint32"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunneltype",
+      "source": "S16",
+      "locator": "39947 field table: tunneltype string; S19 value ssl-tunnel"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "tunnelip",
+      "source": "S19",
+      "locator": "Fortinet Community example of logid 0101039947: tunnelip=10.212.134.200; also S20. Not listed in the 7.4.6 reference field table"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "FortiGate tunnelip field",
+      "why": "Not in the FortiOS 7.4.6 reference field table for 39947; present in two Fortinet Community example logs (S19, S20)",
+      "handled": "Used in the room record and text; registry addition cites the community examples"
+    },
+    {
+      "item": "Meaning of remip in SSL VPN records",
+      "why": "The reference describes remip as 'IPsec VPN remote gateway IP address'; Fortinet Community examples show the client's public address",
+      "handled": "Softened to 'the address the client connected from'"
+    },
+    {
+      "item": "FortiGate date/time follow the configured time zone",
+      "why": "No Fortinet page states it in words; derived from published examples where time and tz sit beside an eventtime that decodes to a different UTC hour (S19: 17:19:52, tz -0400, eventtime 21:19:52 UTC; S21 likewise)",
+      "handled": "Stated with the published example as the evidence"
+    },
+    {
+      "item": "Log ID 13 record time is the session end, start = time minus duration",
+      "why": "Inferred from the message name LOG_ID_TRAFFIC_END_FORWARD and the duration field; no Fortinet sentence states the arithmetic",
+      "handled": "Taught as a reading of the message name; the room numbers are internally consistent"
+    },
+    {
+      "item": "MDE LogonId equals the Windows 4624 TargetLogonId after hex to decimal conversion",
+      "why": "Microsoft does not publish this as a join rule; Red Canary states MDE outputs LogonId as an integer and both describe the logon session identifier",
+      "handled": "Taught with a confirm step (same device, account and time) rather than as a bare equality"
+    },
+    {
+      "item": "MDE AadDeviceId equals SigninLogs DeviceDetail.deviceId for the same device",
+      "why": "Both are documented as the device's Entra ID identifier; no page states the join",
+      "handled": "Taught as the bridge with the field descriptions; no further claim"
+    },
+    {
+      "item": "AuthenticationPackageName Negotiate and WorkstationName on an RDP (type 10) 4624",
+      "why": "Values follow the 4624 sample (type 2) and field descriptions; no page lists the exact values for type 10",
+      "handled": "Used as record data only; no question depends on them"
+    },
+    {
+      "item": "ATT&CK version",
+      "why": "attack.mitre.org shows content v20.1; the repo drawer library follows v19. Tactic names used here (Initial Access, Persistence, Privilege Escalation, Stealth, Lateral Movement, Collection, Exfiltration, Credential Access, Discovery) are the same in both",
+      "handled": "Repo tactic names used"
+    },
+    {
+      "item": "FortiGate tz value +0100 for a firewall in Rotterdam",
+      "why": "Format +HHMM confirmed by S19 (-0400) and S22 (+0000); the offset is the story's configuration",
+      "handled": "Story data"
+    }
+  ]
+}

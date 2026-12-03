@@ -2151,13 +2151,21 @@
         "user.role",
         "user.sid",
         "user.target.name",
-        "user.type"
+        "user.type",
+        "resultType",
+        "resultSignature",
+        "callerIpAddress",
+        "correlationId",
+        "level",
+        "identity",
+        "properties"
       ],
       "prefixes": [
         "azure.",
         "azure.activitylogs.",
         "azure.monitor."
-      ]
+      ],
+      "sourceNote": "resultType, resultSignature, callerIpAddress, correlationId, level, identity, properties added 2026-12-03 for IR track topic 18. Sources: Azure activity log event schema https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema"
     },
     "azure-sql-audit": {
       "label": "Azure SQL Auditing",
@@ -3831,7 +3839,7 @@
     },
     "crowdstrike-falcon": {
       "label": "CrowdStrike Falcon",
-      "sourceNote": "CommandLine/ComputerName/ContextProcessName/ParentProcessName/FileName/FilePath/UserName/OperationType/aid and the *_decimal PID fields are genuine CrowdStrike Falcon Detection Summary / FDR (Falcon Data Replicator) raw sensor-event field names; FDR stores both a hex PID and a matching '<Field>_decimal' companion (ContextProcessId_decimal, TargetProcessId_decimal). Added 2026-07-25 replacing an invented 'cs.*' namespace with this codebase's established 'crowdstrike.*' prefix (already used pervasively elsewhere in the corpus, e.g. crowdstrike.HostName, crowdstrike.CommandLine in src/data/rooms-batch-06/07/09.ts).",
+      "sourceNote": "CommandLine/ComputerName/ContextProcessName/ParentProcessName/FileName/FilePath/UserName/OperationType/aid and the *_decimal PID fields are genuine CrowdStrike Falcon Detection Summary / FDR (Falcon Data Replicator) raw sensor-event field names; FDR stores both a hex PID and a matching '<Field>_decimal' companion (ContextProcessId_decimal, TargetProcessId_decimal). Added 2026-07-25 replacing an invented 'cs.*' namespace with this codebase's established 'crowdstrike.*' prefix (already used pervasively elsewhere in the corpus, e.g. crowdstrike.HostName, crowdstrike.CommandLine in src/data/rooms-batch-06/07/09.ts). RawProcessId, IntegrityLevel, ProcessStartTime added 2026-12-03 for IR track topic 16. Sources: Splunk Security Content: Data Source CrowdStrike ProcessRollup2 https://research.splunk.com/sources/cbb06880-9dd9-4542-ac60-bd6e5d3c3e4e/",
       "aliases": [
         "CrowdStrike",
         "CrowdStrike EDR",
@@ -4084,7 +4092,10 @@
         "ParentProcessId",
         "SHA256HashData",
         "UserSid",
-        "timestamp"
+        "timestamp",
+        "RawProcessId",
+        "IntegrityLevel",
+        "ProcessStartTime"
       ],
       "prefixes": [
         "crowdstrike.",
@@ -8044,13 +8055,14 @@
         "AttributeLDAPDisplayName",
         "AttributeSyntaxOID",
         "AttributeValue",
-        "AccessList"
+        "AccessList",
+        "BackupPath"
       ],
       "prefixes": [
         "winlog.",
         "winlog.event_data."
       ],
-      "sourceNote": "Top-level SubjectUserName/TargetUserName/IpAddress/LogonType/EventID/Computer and the rest are the documented Microsoft Sentinel / Log Analytics SecurityEvent table columns (learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent), how Windows Security events look once ingested by the Azure Monitor Agent. Added 2026-11-09. Native EVTX names added 2026-11-15 (field-labs wave 1) from docs/log-schemas/windows-security.md: the System keys the card keeps (TimeCreated, Provider, EventRecordID), the 4673 (Service), 4698 (TaskName, TaskContent; v1 ClientProcessStartKey, ClientProcessId, ParentProcessId, RpcCallClientLocality, FQDN) and 1102 fields per learn.microsoft.com event-4673/4698/4723/1102, and the Kerberos / 7045 / 5136 / 4662 Data Names already documented in the card. Note: the registry is per vendor, not per event; ParentProcessId is real on 4698 v1 but does NOT exist on 4688."
+      "sourceNote": "Top-level SubjectUserName/TargetUserName/IpAddress/LogonType/EventID/Computer and the rest are the documented Microsoft Sentinel / Log Analytics SecurityEvent table columns (learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent), how Windows Security events look once ingested by the Azure Monitor Agent. Added 2026-11-09. Native EVTX names added 2026-11-15 (field-labs wave 1) from docs/log-schemas/windows-security.md: the System keys the card keeps (TimeCreated, Provider, EventRecordID), the 4673 (Service), 4698 (TaskName, TaskContent; v1 ClientProcessStartKey, ClientProcessId, ParentProcessId, RpcCallClientLocality, FQDN) and 1102 fields per learn.microsoft.com event-4673/4698/4723/1102, and the Kerberos / 7045 / 5136 / 4662 Data Names already documented in the card. Note: the registry is per vendor, not per event; ParentProcessId is real on 4698 v1 but does NOT exist on 4688. BackupPath added 2026-12-03 for IR track topic 12. Sources: 1105(S) Event log automatic backup https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1105"
     },
     "microsoft-defender-endpoint": {
       "label": "Microsoft Defender for Endpoint",
@@ -13744,10 +13756,17 @@
         "Timestamp",
         "Reason",
         "Filename",
-        "_FileMFTID"
+        "_FileMFTID",
+        "Name",
+        "Size",
+        "Mode",
+        "Mtime",
+        "Upload.Path",
+        "Upload.sha256",
+        "Upload.md5"
       ],
       "prefixes": [],
-      "sourceNote": "usn.* are a joined summary of the first and last Windows.Forensics.Usn rows (Timestamp and Reason columns), used where the event says the MFT and USN artifacts were joined."
+      "sourceNote": "usn.* are a joined summary of the first and last Windows.Forensics.Usn rows (Timestamp and Reason columns), used where the event says the MFT and USN artifacts were joined. Name, Size, Mode, Mtime, Upload.Path, Upload.sha256, Upload.md5 added 2026-12-03 for IR track topic 11. Sources: Velociraptor: The fs command group https://docs.velociraptor.app/docs/cli/commands/fs/"
     },
     "vmware-esxi": {
       "label": "VMware ESXi",

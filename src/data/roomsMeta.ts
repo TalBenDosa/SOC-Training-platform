@@ -11106,5 +11106,1006 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       }
     ]
+  },
+  {
+    "id": "log-evidence-acquisition",
+    "title": "Log Evidence Acquisition: Oakhaven Legal's Delivery to Counsel",
+    "description": "A law firm expects a court case. Export Windows channels without losing a record, copy a locked log through an endpoint agent, check completeness with record numbers, export the SIEM's central copy with a fixed range, pull from APIs within their windows, validate CloudTrail in place, tell an approved evidence-retention change from tampering, and find the manifest item that misses the window.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 200,
+    "icon": "🗄️",
+    "prerequisites": [
+      "ir-case-notes-documentation",
+      "digital-forensics-basics"
+    ],
+    "tasks": [
+      {
+        "id": "iracq-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracq-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "iracq-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "iracq-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "iracq-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "iracq-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracq-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "iracq-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iracq-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iracq-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracq-la3",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iracq-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iracq-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iracq-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "windows-event-log-collection",
+    "title": "Silverbirch Logistics: Collecting Windows Logs From Every Depot",
+    "description": "A scheduled task nobody recognises on a depot server starts the collection. Choose the channels and the hosts that hold each half of a remote action, prove what the audit policy never wrote, work out how far back each log still reaches, find the archive files a channel export misses, collect over the network without damaging the source, test the forwarded copy for holes, and keep every offline host as an open item.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 195,
+    "icon": "🗂️",
+    "prerequisites": [
+      "windows-event-logs",
+      "log-evidence-acquisition"
+    ],
+    "tasks": [
+      {
+        "id": "irevtx-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irevtx-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irevtx-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irevtx-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irevtx-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irevtx-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irevtx-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irevtx-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irevtx-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irevtx-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irevtx-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irevtx-ac2",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irevtx-q4",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irevtx-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "windows-logon-session-reconstruction",
+    "title": "Lochbray Hotels: Rebuilding the Night Session on the Reservations Server",
+    "description": "A guest export appeared overnight on Lochbray Hotels' reservations server. Rebuild one Remote Desktop session from Windows logs alone: read the opening 4624, separate the session from an approved night job, follow the logon ID through every record, find the child session opened with borrowed Administrator credentials, place Sysmon and PowerShell records that carry no logon ID, and decide what a reconnect into a session that never logged off means.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 205,
+    "icon": "🛎️",
+    "prerequisites": [
+      "windows-event-log-collection"
+    ],
+    "tasks": [
+      {
+        "id": "irsess-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irsess-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irsess-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irsess-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irsess-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irsess-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irsess-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irsess-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irsess-la3",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irsess-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irsess-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irsess-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irsess-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irsess-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "ad-change-evidence",
+    "title": "Tolland Water Board: Tracing a Policy Push Through Every Domain Controller",
+    "description": "A scheduled task appears on every workstation of Tolland Water Board at once, pushed through Group Policy. Find which domain controller recorded each change, pull the one the SIEM never collected, read the account, group and directory change events, decode the policy's version, and use replication metadata and deleted objects where the logs have already rolled over.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 195,
+    "icon": "🗂️",
+    "prerequisites": [
+      "active-directory",
+      "privileged-access-monitoring"
+    ],
+    "tasks": [
+      {
+        "id": "iradc-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iradc-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "iradc-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "iradc-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iradc-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iradc-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "iradc-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iradc-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "iradc-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iradc-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iradc-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "iradc-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "iradc-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iradc-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "compromised-account-authentication",
+    "title": "Fairlight Telecom: Trace One Account Through the Domain and the Cloud",
+    "description": "An RC4 ticket request for a billing service account, made by a network engineer's account at 02:03. Collect from every domain controller, read Kerberos and NTLM result codes, separate a spray's targets from the accounts it broke, find the first success, follow the account through the VPN gateway and Entra ID, judge a midnight cloud sign-in and a night-time scheduled task, and pivot from a pool address to the public address behind the intrusion.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 200,
+    "icon": "🔑",
+    "prerequisites": [
+      "auth-identity-monitoring",
+      "kerberos-authentication"
+    ],
+    "tasks": [
+      {
+        "id": "iracct-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracct-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "iracct-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iracct-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "iracct-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracct-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iracct-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "iracct-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iracct-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iracct-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iracct-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iracct-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "iracct-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iracct-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "edr-evidence-collection",
+    "title": "EDR as Evidence: Securing a CAD Workstation and a Render Node",
+    "description": "A hidden PowerShell process on Coldharbour Engineering's render farm traces back to a CAD workstation whose Defender sensor went into Critical mode at the wrong moment. Work out which retention clock has already run out, plan timeline exports in seven-day slices, collect an investigation package and a file in a defensible order, verify an RTR archive by its SHA-256, read a Falcon ProcessRollup2 record by its process keys and integrity number, and classify a plot-tool alert.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 160,
+    "icon": "🧾",
+    "prerequisites": [
+      "edr-detection-investigation"
+    ],
+    "tasks": [
+      {
+        "id": "iredr-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iredr-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iredr-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "iredr-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iredr-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iredr-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "iredr-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "iredr-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iredr-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iredr-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "iredr-q5",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "iredr-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "iredr-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "network-evidence-attribution",
+    "title": "Who Held the Address? Tying a Beacon to a Host and a User",
+    "description": "An outdoor retailer's store address beacons to an unknown server, and today that address belongs to a till. Reverse the NAT, read DHCP lease history on the right clock, follow the device into the VPN pool and back, and decide which periodic traffic is a beacon and which is an approved agent.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 175,
+    "icon": "🧭",
+    "prerequisites": [
+      "firewall-log-analysis",
+      "dns-investigation",
+      "vpn-monitoring"
+    ],
+    "tasks": [
+      {
+        "id": "irnet-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irnet-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irnet-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irnet-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irnet-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irnet-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irnet-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irnet-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irnet-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irnet-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irnet-ac2",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irnet-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irnet-q3",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "cloud-identity-evidence",
+    "title": "Cloud and Identity Evidence: Entra, the Unified Audit Log and Azure Activity",
+    "description": "Vesper Health Insurance: a claims lead accepted an app that asked to read her mail. Follow the grant through Entra sign-in and audit logs, prove which messages the app opened with MailItemsAccessed, check an Azure role change on the same night, and beat each source's retention clock.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 45,
+    "xp": 175,
+    "icon": "☁️",
+    "prerequisites": [
+      "entra-id",
+      "microsoft-365-security"
+    ],
+    "tasks": [
+      {
+        "id": "ircld-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircld-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircld-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ircld-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircld-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "ircld-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "ircld-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "ircld-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircld-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "ircld-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircld-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "ircld-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "ircld-q3",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "cross-source-timeline-correlation",
+    "title": "Marrick Freight: One Timeline From Four Sources",
+    "description": "A file server at Marrick Freight sent a large upload to an outside host overnight. Tie a cloud sign-in, a FortiGate SSL VPN tunnel, a Windows RDP logon and Defender process and network rows into one UTC timeline: pick the right join key for each pair of sources, convert a hexadecimal logon ID, match a connection to its firewall record, rule on a watchlist hit from a reassigned pool address, and find the first sighting and the missing tactic.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 170,
+    "icon": "🧩",
+    "prerequisites": [
+      "timestamps-and-timelines",
+      "windows-logon-session-reconstruction"
+    ],
+    "tasks": [
+      {
+        "id": "irtl-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irtl-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irtl-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irtl-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irtl-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irtl-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irtl-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irtl-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irtl-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irtl-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irtl-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irtl-q4",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irtl-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "incident-scoping-and-spread",
+    "title": "Sorrelstone Mining: Scope the Intrusion Before Anyone Isolates a Host",
+    "description": "One alert on a mining company's file server. Find patient zero upstream of the earliest sighting, run the pivot loop, sweep the fleet by hash, follow a Kerberos ticket to a server with no sensor, judge a Remote Desktop session on the payroll server and a jump host's logon into a scoped host, decide which accounts had their credentials exposed, and count what is really compromised.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 205,
+    "icon": "🕸️",
+    "prerequisites": [
+      "lateral-movement-practice",
+      "cross-source-timeline-correlation"
+    ],
+    "tasks": [
+      {
+        "id": "irscope-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irscope-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irscope-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irscope-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irscope-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irscope-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irscope-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irscope-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irscope-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irscope-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irscope-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irscope-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irscope-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irscope-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "impact-data-exposure-assessment",
+    "title": "What Left Elmstead? Proving Access, Exfiltration and Impact",
+    "description": "A clinic group's billing account was used overnight. Separate the intruder's reads from the nightly backup, measure what left through the firewall, count unique patients across the stolen files and write a finding whose every word the evidence supports.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 180,
+    "icon": "🧮",
+    "prerequisites": [
+      "incident-scoping-and-spread",
+      "data-staging-exfiltration-channels"
+    ],
+    "tasks": [
+      {
+        "id": "irimp-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irimp-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irimp-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irimp-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irimp-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irimp-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irimp-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irimp-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irimp-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irimp-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irimp-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irimp-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irimp-q4",
+        "type": "question",
+        "xp": 10
+      }
+    ]
+  },
+  {
+    "id": "ir-legal-hold-and-notification",
+    "title": "Legal Hold and Notification Clocks at Arbel Diagnostics",
+    "description": "An Israeli imaging company with patients in the EU confirms a portal export. Turn counsel's legal hold into retention settings, catch an offboarding run that lifts a custodian's hold, tell an authorised hold change from a risky one, match each rule to its clock, read the deadlines off the incident record, and keep notification decisions with counsel.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 185,
+    "icon": "⚖️",
+    "prerequisites": [
+      "impact-data-exposure-assessment",
+      "customer-communication"
+    ],
+    "tasks": [
+      {
+        "id": "irlegal-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlegal-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irlegal-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irlegal-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irlegal-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irlegal-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlegal-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irlegal-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irlegal-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irlegal-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irlegal-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irlegal-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irlegal-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
   }
 ];

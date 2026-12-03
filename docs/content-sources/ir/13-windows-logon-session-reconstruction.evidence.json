@@ -1,0 +1,1590 @@
+{
+  "topic": "Reconstructing one Windows logon session on one host from Windows logs alone",
+  "slug": "windows-logon-session-reconstruction",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "4624(S): An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft Learn",
+      "used_for": "4624 fields, Subject vs New Logon, logon types, LogonGuid, network field caveat, v2 fields, monitoring advice"
+    },
+    {
+      "id": "S2",
+      "title": "4634(S): An account was logged off",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4634",
+      "publisher": "Microsoft Learn",
+      "used_for": "4634 meaning and fields; logon IDs unique only between reboots"
+    },
+    {
+      "id": "S3",
+      "title": "4647(S): User initiated logoff",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4647",
+      "publisher": "Microsoft Learn",
+      "used_for": "4647 meaning and fields; both 4647 and 4634 on user logoff"
+    },
+    {
+      "id": "S4",
+      "title": "4648(S): A logon was attempted using explicit credentials",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4648",
+      "publisher": "Microsoft Learn",
+      "used_for": "4648 meaning, fields, TargetServerName localhost, monitoring advice"
+    },
+    {
+      "id": "S5",
+      "title": "4672(S): Special privileges assigned to new logon",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4672",
+      "publisher": "Microsoft Learn",
+      "used_for": "4672 privileges list, SYSTEM triggers it, fields"
+    },
+    {
+      "id": "S6",
+      "title": "4688(S): A new process has been created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688",
+      "publisher": "Microsoft Learn",
+      "used_for": "Creator and Target Subject, TokenElevationType values, MandatoryLabel, command line policy"
+    },
+    {
+      "id": "S7",
+      "title": "4698(S): A scheduled task was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698",
+      "publisher": "Microsoft Learn",
+      "used_for": "4698 fields, TaskName format, root node advice"
+    },
+    {
+      "id": "S8",
+      "title": "4702(S): A scheduled task was updated",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4702",
+      "publisher": "Microsoft Learn",
+      "used_for": "TaskContentNew, LogonType Password advice"
+    },
+    {
+      "id": "S9",
+      "title": "4697(S): A service was installed in the system",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697",
+      "publisher": "Microsoft Learn",
+      "used_for": "4697 fields and minimum OS version; example SubjectLogonId 0x3e7 with S-1-5-18"
+    },
+    {
+      "id": "S10",
+      "title": "4720(S): A user account was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720",
+      "publisher": "Microsoft Learn",
+      "used_for": "4720 fields; generated on DCs, member servers, workstations"
+    },
+    {
+      "id": "S11",
+      "title": "4732(S): A member was added to a security-enabled local group",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732",
+      "publisher": "Microsoft Learn",
+      "used_for": "4732 fields; one event per member; 4735 before it"
+    },
+    {
+      "id": "S12",
+      "title": "4778(S): A session was reconnected to a Window Station",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778",
+      "publisher": "Microsoft Learn",
+      "used_for": "4778 fields LogonID, SessionName, ClientName, ClientAddress"
+    },
+    {
+      "id": "S13",
+      "title": "4779(S): A session was disconnected from a Window Station",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4779",
+      "publisher": "Microsoft Learn",
+      "used_for": "4779 fields"
+    },
+    {
+      "id": "S14",
+      "title": "5140(S, F): A network share object was accessed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5140",
+      "publisher": "Microsoft Learn",
+      "used_for": "5140 once per session; fields"
+    },
+    {
+      "id": "S15",
+      "title": "5145(S, F): A network share object was checked to see whether client can be granted desired access",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145",
+      "publisher": "Microsoft Learn",
+      "used_for": "5145 per file or folder; RelativeTargetName"
+    },
+    {
+      "id": "S16",
+      "title": "4663(S): An attempt was made to access an object",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663",
+      "publisher": "Microsoft Learn",
+      "used_for": "4663 needs SACL; fields"
+    },
+    {
+      "id": "S17",
+      "title": "Audit Logoff",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-logoff",
+      "publisher": "Microsoft Learn",
+      "used_for": "logoff events not 100 percent reliable; no failure event"
+    },
+    {
+      "id": "S18",
+      "title": "Command line process auditing",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/command-line-process-auditing",
+      "publisher": "Microsoft Learn",
+      "used_for": "Audit Process Creation and the command line policy, default off"
+    },
+    {
+      "id": "S19",
+      "title": "How User Account Control works",
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works",
+      "publisher": "Microsoft Learn",
+      "used_for": "two access tokens for administrators; explorer.exe uses the standard token"
+    },
+    {
+      "id": "S20",
+      "title": "Event ID 4624: Linked Sessions, Integrity Level, and UAC (Blue Team Cookbook)",
+      "url": "https://vasilisa-l.gitbook.io/blue-team-cookbook/windows/top-events-to-monitor/eventid-4624",
+      "publisher": "Blue Team Cookbook (community)",
+      "used_for": "%%1842 Yes and %%1843 No; two linked 4624 events; order claims (conflicting)"
+    },
+    {
+      "id": "S21",
+      "title": "Administrative tools and logon types",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types",
+      "publisher": "Microsoft Learn",
+      "used_for": "tool to logon type mapping: RUNAS Interactive, RUNAS /NETWORK NewCredentials, scheduled task Batch, service Service, CredSSP and Basic NetworkCleartext"
+    },
+    {
+      "id": "S22",
+      "title": "Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Sysinternals",
+      "used_for": "ProcessGUID unique across a domain; session GUID in events; event 3 linked by ProcessId and ProcessGuid; timestamps UTC"
+    },
+    {
+      "id": "S23",
+      "title": "Sysmon Community Guide: Process Creation",
+      "url": "https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/process-creation.md",
+      "publisher": "TrustedSec",
+      "used_for": "event 1 fields LogonGuid, LogonId, TerminalSessionId, ProcessGuid, User"
+    },
+    {
+      "id": "S24",
+      "title": "Sysmon Community Guide: Network Connections",
+      "url": "https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/network-connections.md",
+      "publisher": "TrustedSec",
+      "used_for": "event 3 field list (no logon field)"
+    },
+    {
+      "id": "S25",
+      "title": "Sysmon Community Guide: File Create",
+      "url": "https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/file-create.md",
+      "publisher": "TrustedSec",
+      "used_for": "event 11 field list (no logon field)"
+    },
+    {
+      "id": "S26",
+      "title": "about_Logging (Windows PowerShell 5.1)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "4104 in Microsoft-Windows-PowerShell/Operational; enabling script block logging"
+    },
+    {
+      "id": "S27",
+      "title": "Greater Visibility Through PowerShell Logging",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/greater-visibility",
+      "publisher": "Mandiant (Google Cloud blog)",
+      "used_for": "4103 module logging, 4104 fragmentation, warning-level suspicious blocks"
+    },
+    {
+      "id": "S28",
+      "title": "Investigating PowerShell Attacks (Black Hat USA 2014 white paper)",
+      "url": "https://www.blackhat.com/docs/us-14/materials/us-14-Kazanciyan-Investigating-Powershell-Attacks-WP.pdf",
+      "publisher": "Mandiant (Kazanciyan, Hastings)",
+      "used_for": "events 400 and 403, HostName ConsoleHost and ServerRemoteHost, no user account recorded (PDF fetched, text extracted locally with pdftotext)"
+    },
+    {
+      "id": "S29",
+      "title": "OSSEM data dictionary: PowerShell event 4104",
+      "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-4104.md",
+      "publisher": "OTRF OSSEM",
+      "used_for": "4104 field names"
+    },
+    {
+      "id": "S30",
+      "title": "OSSEM data dictionary: PowerShell event 400",
+      "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-400.md",
+      "publisher": "OTRF OSSEM",
+      "used_for": "400 field names"
+    },
+    {
+      "id": "S31",
+      "title": "OSSEM data dictionary: PowerShell event 600",
+      "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-600.md",
+      "publisher": "OTRF OSSEM",
+      "used_for": "600 provider lifecycle; WSMan indicates remoting"
+    },
+    {
+      "id": "S32",
+      "title": "SystemPropertiesType complex type",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-systempropertiestype-complextype",
+      "publisher": "Microsoft Learn",
+      "used_for": "Execution ProcessID identifies the process that generated the event; Security identifies the user"
+    },
+    {
+      "id": "S33",
+      "title": "Windows RDP-Related Event Logs: Identification, Tracking, and Investigation",
+      "url": "https://ponderthebits.com/2018/02/windows-rdp-related-event-logs-identification-tracking-and-investigation/",
+      "publisher": "Ponder The Bits (Jonathon Poling)",
+      "used_for": "1149 meaning, LSM 21 to 25 and 23, type 3 before type 10 with NLA, type 7 on reconnect, LOCAL at boot"
+    },
+    {
+      "id": "S34",
+      "title": "TerminalServices-LocalSessionManager event 21",
+      "url": "https://detection-wiki-dev.pages.dev/microsoft-windows-terminalservices-localsessionmanager/21",
+      "publisher": "Detection Wiki",
+      "used_for": "event 21 field names User, SessionID, Address; channel"
+    },
+    {
+      "id": "S35",
+      "title": "Using SCOM to Detect Service Creation",
+      "url": "https://learn.microsoft.com/en-nz/archive/blogs/nathangau/using-scom-to-detect-service-creation",
+      "publisher": "Microsoft archive blog (Nathan Gau)",
+      "used_for": "7045 in the System log, not a security event"
+    },
+    {
+      "id": "S36",
+      "title": "Suspicious Service was Installed in the System (Elastic prebuilt rule)",
+      "url": "https://www.elastic.co/guide/en/security/8.19/prebuilt-rule-8-19-29-suspicious-service-was-installed-in-the-system.html",
+      "publisher": "Elastic",
+      "used_for": "7045 fields ImagePath, ServiceName; AccountName in the investigation guide; 4697 ServiceFileName"
+    },
+    {
+      "id": "S37",
+      "title": "SecurityEvent table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn (Azure Monitor)",
+      "used_for": "SecurityEvent columns SubjectLogonId, TargetLogonId, TargetLinkedLogonId, LogonID, ElevatedToken, TokenElevationType, Activity, Computer, TimeGenerated"
+    },
+    {
+      "id": "S38",
+      "title": "Elastic integrations: Sysmon operational pipeline test events",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/windows/data_stream/sysmon_operational/_dev/test/pipeline/test-events.json",
+      "publisher": "Elastic",
+      "used_for": "real Sysmon event 1 values show LogonId in hexadecimal (0x39df7e) and LogonGuid format; event 3 field set and UtcTime format"
+    },
+    {
+      "id": "S39",
+      "title": "LocalSessionManager Operational event 21 (Cyber Triage artifact page)",
+      "url": "https://www.cybertriage.com/artifact/terminalservices_localsessionmanager_log/terminalservices_localsessionmanager_operational_21/",
+      "publisher": "Cyber Triage",
+      "used_for": "event 21 is session logon succeeded; LOCAL for local sessions; 22 follows 21"
+    },
+    {
+      "id": "S40",
+      "title": "OSSEM data dictionary: PowerShell event 4103",
+      "url": "https://raw.githubusercontent.com/OTRF/OSSEM/schema-tables/data_dictionaries/windows/powershell/events/event-4103.md",
+      "publisher": "OTRF OSSEM",
+      "used_for": "4103 module logging fields"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "4624 is generated on the computer that was accessed, where the session was created",
+      "source": "S1",
+      "locator": "Event Description: 'It generates on the computer that was accessed, where the session was created.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Microsoft's example 4624 has SubjectUserSid S-1-5-18 with SubjectLogonId 0x3e7",
+      "source": "S1",
+      "locator": "Event XML: SubjectUserSid S-1-5-18, SubjectLogonId 0x3e7"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Logon ID fields are HexInt64, 'hexadecimal value that can help you correlate this event with recent events that might contain the same Logon ID'",
+      "source": "S1",
+      "locator": "Subject: Logon ID [Type = HexInt64]"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A SID once used for an account can never identify another account",
+      "source": "S1",
+      "locator": "Note: 'it can't ever be used again to identify another user or group'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Logon IDs are only unique between reboots on the same computer",
+      "source": "S2",
+      "locator": "Event Description: 'Logon IDs are only unique between reboots on the same computer.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "LogonGuid correlates 4624 with 4769 on a DC and with 4648 and 4964 on the same computer; all zeros when not captured",
+      "source": "S1",
+      "locator": "New Logon: Logon GUID"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Sysmon event 1 records LogonGuid and LogonId",
+      "source": "S23",
+      "locator": "fields on a process creation event: LogonGuid, LogonId"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Logon types 0, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13 and their descriptions",
+      "source": "S1",
+      "locator": "Logon types and descriptions table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RUNAS gives Interactive, RUNAS /NETWORK NewCredentials, scheduled task Batch, run as a service Service, WinRM with CredSSP NetworkClearText, IIS Basic NetworkCleartext",
+      "source": "S21",
+      "locator": "connection method table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft's example interactive 4624 shows LogonProcessName User32",
+      "source": "S1",
+      "locator": "Event XML: LogonProcessName User32"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Negotiate selects Kerberos unless it cannot be used",
+      "source": "S1",
+      "locator": "Authentication Package: Negotiate"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "LmPackageName values NTLM V1, NTLM V2, LM, only populated when the package is NTLM",
+      "source": "S1",
+      "locator": "Package Name (NTLM only)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "KeyLength is always 0 for Kerberos",
+      "source": "S1",
+      "locator": "Key Length"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "::1 or 127.0.0.1 means localhost; source port 0 for interactive logons",
+      "source": "S1",
+      "locator": "Network Information"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "'network logons with Kerberos likely have no workstation information, and NTLM logons have no TCP/IP details'",
+      "source": "S1",
+      "locator": "Network Information note"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "TargetOutboundUserName valid only for NewCredentials; RestrictedAdminMode only for RemoteInteractive; VirtualAccount flag",
+      "source": "S1",
+      "locator": "Logon Information and New Logon fields (Version 2)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ProcessId of 4624 can be correlated with 4688 New Process ID",
+      "source": "S1",
+      "locator": "Process Information: Process ID"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Monitor logon type mismatch such as Batch or Service used by a member of a domain administrative group",
+      "source": "S1",
+      "locator": "Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4672 is generated when a new logon is assigned sensitive privileges including SeDebugPrivilege, SeBackupPrivilege, SeTcbPrivilege, SeImpersonatePrivilege, SeLoadDriverPrivilege",
+      "source": "S5",
+      "locator": "Event Description list"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "every logon of SYSTEM (Local System) account triggers 4672",
+      "source": "S5",
+      "locator": "'You typically will see many of these events in the event log, because every logon of SYSTEM (Local System) account triggers this event.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4672 fields SubjectLogonId and PrivilegeList",
+      "source": "S5",
+      "locator": "Event XML"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "When an administrator logs on, two separate access tokens are created; the standard token runs explorer.exe and children inherit it",
+      "source": "S19",
+      "locator": "How UAC works: access tokens"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "ElevatedToken 'Yes' means the session is elevated and has administrator privileges",
+      "source": "S1",
+      "locator": "Elevated Token [Version 2]"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Linked Logon ID is the hexadecimal value of the paired logon session, 0x0 when none",
+      "source": "S1",
+      "locator": "Linked Logon ID [Version 2]"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "%%1842 maps to Yes (high integrity) and %%1843 to No (medium integrity); a logon can produce two linked 4624 events that reference each other",
+      "source": "S20",
+      "locator": "'%%1842 - Yes - High Integrity', '%%1843 - No - Medium Integrity'; 'Each session will reference the other in the TargetLinkedLogonId field.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "TokenElevationType %%1936 full, %%1937 elevated, %%1938 limited, with Microsoft's meanings",
+      "source": "S6",
+      "locator": "Token Elevation Type"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "MandatoryLabel S-1-16-8192 medium, S-1-16-12288 high, S-1-16-16384 system",
+      "source": "S6",
+      "locator": "Mandatory Label table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Monitor %%1937 on standard workstations for real users (a user ran a program with administrative privileges) and %%1936 for real users (UAC disabled)",
+      "source": "S6",
+      "locator": "Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4648 is generated when a process attempts an account logon by explicitly specifying credentials; commonly scheduled tasks or RUNAS; also routine",
+      "source": "S4",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "TargetServerName is the server on which the new process was run, localhost if local",
+      "source": "S4",
+      "locator": "Target Server Name"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4648 fields SubjectLogonId, LogonGuid, TargetUserName, TargetDomainName, TargetLogonGuid, TargetServerName, TargetInfo, ProcessId, ProcessName, IpAddress, IpPort",
+      "source": "S4",
+      "locator": "Event XML"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "NewCredentials: 'The new logon session has the same local identity, but uses different credentials for other network connections.'",
+      "source": "S1",
+      "locator": "Logon type 9"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Monitor when Subject should not know or use credentials for the account whose credentials were used",
+      "source": "S4",
+      "locator": "Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4688 generates every time a new process starts",
+      "source": "S6",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Target Subject is included when the creator and target do not share the same logon; example SubjectLogonId 0x3e7 and TargetLogonId 0x4a5af0, ParentProcessName explorer.exe",
+      "source": "S6",
+      "locator": "Target Subject [Version 2] note and Event XML"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Command line is empty by default; needs 'Include command line in process creation events'",
+      "source": "S6",
+      "locator": "Process Command Line"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Audit Process Creation must be enabled to see 4688; command line policy default Not Configured",
+      "source": "S18",
+      "locator": "Configuration"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4698 fields SubjectLogonId, TaskName, TaskContent; TaskName format \\task_path\\task_name; tasks created manually or by malware often in root node",
+      "source": "S7",
+      "locator": "Field Descriptions and Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4702 carries TaskContentNew; alert on <LogonType>Password</LogonType> because the password is saved in Credential Manager",
+      "source": "S8",
+      "locator": "Event XML and recommendations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4697 fields SubjectLogonId, ServiceName, ServiceFileName, ServiceType, ServiceStartType, ServiceAccount; minimum Windows Server 2016 / Windows 10",
+      "source": "S9",
+      "locator": "Event XML, Minimum OS Version"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "7045 is generated in the System log when a service is created and is not a security event",
+      "source": "S35",
+      "locator": "'event ID 7045 is generated in the system log. Note that this is not on its own a security event'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "7045 fields ImagePath and ServiceName; AccountName mentioned for 7045",
+      "source": "S36",
+      "locator": "Rule query and investigation guide"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SecurityEvent has columns SubjectLogonId, TargetLogonId, TargetLinkedLogonId, LogonID, TokenElevationType, NewProcessName, CommandLine, Activity, Computer, TimeGenerated (string types for the ID columns)",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4720 generates on domain controllers, member servers and workstations; fields TargetUserName, TargetSid, SamAccountName, UserAccountControl, SubjectLogonId",
+      "source": "S10",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4732: one event per added member; MemberSid, TargetUserName group",
+      "source": "S11",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "5140 generates once per session when first access attempt was made; fields ShareName, IpAddress, SubjectLogonId",
+      "source": "S14",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "5145 generates every time a share object (file or folder) was accessed; RelativeTargetName, AccessMask",
+      "source": "S15",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4663 generates only if the object's SACL has the required ACE; ObjectName, AccessList, ProcessName",
+      "source": "S16",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ProcessGUID is a unique value for this process across a domain",
+      "source": "S22",
+      "locator": "Event ID 1: Process creation"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sysmon event 3 fields: ProcessGuid, ProcessId, Image, User, Protocol, Initiated, SourceIp, SourcePort, DestinationIp, DestinationHostname, DestinationPort (no logon field)",
+      "source": "S24",
+      "locator": "The fields for the event are"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sysmon event 11 fields: ProcessGuid, ProcessId, Image, TargetFilename, CreationUtcTime (no logon field)",
+      "source": "S25",
+      "locator": "field list"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sysmon event timestamps are in UTC",
+      "source": "S22",
+      "locator": "'Event timestamps are in UTC standard time.'"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4104 is written to Microsoft-Windows-PowerShell/Operational when script block logging is enabled",
+      "source": "S26",
+      "locator": "Viewing the PowerShell event log entries on Windows"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "4104 fields ScriptBlockText, ScriptBlockId, MessageNumber, MessageTotal, Path",
+      "source": "S29",
+      "locator": "Data Dictionary"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Script blocks exceeding the maximum length are fragmented into multiple entries; PowerShell 5 logs suspicious blocks at warning level in 4104 unless script block logging is explicitly disabled; 4103 is module logging",
+      "source": "S27",
+      "locator": "Script Block Logging and Module Logging sections"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Execution ProcessID 'Identifies the process that generated the event'; Security 'Identifies the user that logged the event'",
+      "source": "S32",
+      "locator": "Elements and Attributes tables"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "400 on engine start, 403 on stop; HostName ConsoleHost locally and ServerRemoteHost on a remoting target; 'Neither message records the user account'",
+      "source": "S28",
+      "locator": "Windows PowerShell.evtx section, page 10"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "600 logs provider start; WSMan provider indicates remoting",
+      "source": "S31",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "1149 'User authentication succeeded' indicates a successful RDP network connection, not a successful authentication",
+      "source": "S33",
+      "locator": "Event ID 1149 notes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "With NLA a type 3 logon often precedes the type 10; reconnecting to a session not logged off can give a type 7 logon from a remote IP",
+      "source": "S33",
+      "locator": "Event ID 4624 notes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "LocalSessionManager 21 session logon succeeded, 22 shell start, 24 disconnected, 25 reconnection succeeded, 23 logoff succeeded; LOCAL means a local logon and 21/22 with LOCAL appear at boot",
+      "source": "S33",
+      "locator": "LocalSessionManager sections and comment replies"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Event 21 data fields User, SessionID, Address; channel Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+      "source": "S34",
+      "locator": "Event data field names"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "4778 and 4779 fields AccountName, AccountDomain, LogonID, SessionName (RDP-Tcp#N), ClientName, ClientAddress; LogonID correlates with 4624",
+      "source": "S12",
+      "locator": "Event XML and Field Descriptions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "4779 is generated when a user disconnects from an existing Terminal Services session",
+      "source": "S13",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "4647 generated when logoff is initiated, typical for Interactive and RemoteInteractive; both 4647 and 4634 appear on user logoff; 4647 carries TargetLogonId only",
+      "source": "S3",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "4634 shows that the session was terminated and no longer exists; fields TargetLogonId and LogonType",
+      "source": "S2",
+      "locator": "Event Description and Event XML"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Logoff events are not 100 percent reliable; computer turned off without a proper logoff generates none; no failure event",
+      "source": "S17",
+      "locator": "Audit Logoff description"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "ServiceAccount value localSystem in Microsoft's 4697 example (used in the worked case)",
+      "source": "S9",
+      "locator": "Event XML"
+    },
+    {
+      "where": "room:irsess-r1",
+      "claim": "Subject block of 4624 usually the computer itself, S-1-5-18 with 0x3e7",
+      "source": "S1",
+      "locator": "Event XML example"
+    },
+    {
+      "where": "room:irsess-r1",
+      "claim": "LogonType 2 interactive and RUNAS; 3 network; 4 batch scheduled task; 5 service; 10 RemoteInteractive",
+      "source": "S21",
+      "locator": "connection method table; S1 logon types"
+    },
+    {
+      "where": "room:irsess-r1",
+      "claim": "NLA: type 3 logon before the type 10",
+      "source": "S33",
+      "locator": "Event ID 4624 notes"
+    },
+    {
+      "where": "room:irsess-r1",
+      "claim": "%%1842 Yes, %%1843 No",
+      "source": "S20",
+      "locator": "ElevatedToken values"
+    },
+    {
+      "where": "room:irsess-r1",
+      "claim": "logon IDs are only unique between reboots on the same computer",
+      "source": "S2",
+      "locator": "Event Description"
+    },
+    {
+      "where": "room:irsess-r2",
+      "claim": "4688 Creator and Target Subject; TokenElevationType values; NewProcessId hexadecimal",
+      "source": "S6",
+      "locator": "Field Descriptions"
+    },
+    {
+      "where": "room:irsess-r2",
+      "claim": "RUNAS produces an Interactive logon",
+      "source": "S21",
+      "locator": "RUNAS row"
+    },
+    {
+      "where": "room:irsess-r2",
+      "claim": "7045 written by the Service Control Manager in the System log with ServiceName and ImagePath",
+      "source": "S36",
+      "locator": "rule query"
+    },
+    {
+      "where": "room:irsess-r2",
+      "claim": "4104 holds ScriptBlockText and no logon ID field",
+      "source": "S29",
+      "locator": "Data Dictionary"
+    },
+    {
+      "where": "room:irsess-r2",
+      "claim": "SecurityEvent has SubjectLogonId, TargetLogonId and LogonID columns, type string",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "where": "room:irsess-r3",
+      "claim": "1149 is written for a successful RDP network connection, which can be before credentials are typed",
+      "source": "S33",
+      "locator": "Event ID 1149 notes"
+    },
+    {
+      "where": "room:irsess-r3",
+      "claim": "a reconnect can produce a 4624 of type 7 from a remote address",
+      "source": "S33",
+      "locator": "Event ID 4624 notes"
+    },
+    {
+      "where": "room:irsess-r3",
+      "claim": "Logoff events are not 100 percent reliable",
+      "source": "S17",
+      "locator": "Audit Logoff"
+    },
+    {
+      "where": "room:irsess-la2",
+      "claim": "4648 example layout: ProcessName svchost.exe, TargetServerName localhost, IpAddress ::1, IpPort 0, zero LogonGuid",
+      "source": "S4",
+      "locator": "Event XML example"
+    },
+    {
+      "where": "room:irsess-la3",
+      "claim": "Sysmon event 3 UtcTime format and field names; User field form DOMAIN\\user",
+      "source": "S38",
+      "locator": "test-events.json event 3 and event 1 samples"
+    },
+    {
+      "where": "room:irsess-la1",
+      "claim": "Sysmon-style and Security LogonId written as hexadecimal 0x... values",
+      "source": "S38",
+      "locator": "event 1 sample LogonId 0x39df7e"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventID",
+      "source": "S1",
+      "locator": "Event XML System element"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TimeCreated",
+      "source": "S1",
+      "locator": "Event XML System element"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Computer",
+      "source": "S1",
+      "locator": "Event XML System element"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Channel",
+      "source": "S1",
+      "locator": "Event XML System element"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventRecordID",
+      "source": "S1",
+      "locator": "Event XML System element"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserSid",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectDomainName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectLogonId",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetUserSid",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetUserName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetDomainName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetLogonId",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonType",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AuthenticationPackageName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "WorkstationName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonGuid",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "IpAddress",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "IpPort",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "VirtualAccount",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetLinkedLogonId",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ElevatedToken",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonProcessName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LmPackageName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "KeyLength",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ProcessId",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ProcessName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "RestrictedAdminMode",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetOutboundUserName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetOutboundDomainName",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ImpersonationLevel",
+      "source": "S1",
+      "locator": "4624 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetLogonGuid",
+      "source": "S4",
+      "locator": "4648 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetServerName",
+      "source": "S4",
+      "locator": "4648 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetInfo",
+      "source": "S4",
+      "locator": "4648 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AccountName",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AccountDomain",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "LogonID",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SessionName",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ClientName",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ClientAddress",
+      "source": "S12",
+      "locator": "4778 Event XML EventData"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PrivilegeList",
+      "source": "S5",
+      "locator": "4672 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewProcessId",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewProcessName",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TokenElevationType",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "CommandLine",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ParentProcessName",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "MandatoryLabel",
+      "source": "S6",
+      "locator": "4688 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TaskName",
+      "source": "S7",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TaskContent",
+      "source": "S7",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TaskContentNew",
+      "source": "S8",
+      "locator": "4702 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceName",
+      "source": "S9",
+      "locator": "4697 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceFileName",
+      "source": "S9",
+      "locator": "4697 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceType",
+      "source": "S9",
+      "locator": "4697 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceStartType",
+      "source": "S9",
+      "locator": "4697 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServiceAccount",
+      "source": "S9",
+      "locator": "4697 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetSid",
+      "source": "S10",
+      "locator": "4720 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SamAccountName",
+      "source": "S10",
+      "locator": "4720 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "UserAccountControl",
+      "source": "S10",
+      "locator": "4720 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "MemberSid",
+      "source": "S11",
+      "locator": "4732 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ShareName",
+      "source": "S14",
+      "locator": "5140 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ShareLocalPath",
+      "source": "S14",
+      "locator": "5140 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "RelativeTargetName",
+      "source": "S15",
+      "locator": "5145 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AccessMask",
+      "source": "S15",
+      "locator": "5145 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ObjectName",
+      "source": "S16",
+      "locator": "4663 Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AccessList",
+      "source": "S16",
+      "locator": "4663 Event XML"
+    },
+    {
+      "vendor": "Windows System (Service Control Manager)",
+      "field": "ImagePath",
+      "source": "S36",
+      "locator": "7045 rule query winlog.event_data.ImagePath"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "EventID",
+      "source": "S38",
+      "locator": "winlog event_id, channel, computer_name, record_id in Sysmon test events"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Channel",
+      "source": "S38",
+      "locator": "winlog event_id, channel, computer_name, record_id in Sysmon test events"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Computer",
+      "source": "S38",
+      "locator": "winlog event_id, channel, computer_name, record_id in Sysmon test events"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "EventRecordID",
+      "source": "S38",
+      "locator": "winlog event_id, channel, computer_name, record_id in Sysmon test events"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "UtcTime",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "ProcessGuid",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "ProcessId",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Image",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "User",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Protocol",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "Initiated",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "SourceIp",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "SourcePort",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "DestinationIp",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "DestinationHostname",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "DestinationPort",
+      "source": "S24",
+      "locator": "Network connection field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "LogonGuid",
+      "source": "S23",
+      "locator": "Process creation field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "LogonId",
+      "source": "S23",
+      "locator": "Process creation field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "TerminalSessionId",
+      "source": "S23",
+      "locator": "Process creation field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "TargetFilename",
+      "source": "S25",
+      "locator": "File create field list"
+    },
+    {
+      "vendor": "Microsoft Sysmon",
+      "field": "CreationUtcTime",
+      "source": "S25",
+      "locator": "File create field list"
+    },
+    {
+      "vendor": "Windows PowerShell Operational",
+      "field": "ScriptBlockText",
+      "source": "S29",
+      "locator": "4104 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell Operational",
+      "field": "ScriptBlockId",
+      "source": "S29",
+      "locator": "4104 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell Operational",
+      "field": "MessageNumber",
+      "source": "S29",
+      "locator": "4104 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell Operational",
+      "field": "MessageTotal",
+      "source": "S29",
+      "locator": "4104 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell Operational",
+      "field": "Path",
+      "source": "S29",
+      "locator": "4104 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell",
+      "field": "HostName",
+      "source": "S30",
+      "locator": "400 Data Dictionary"
+    },
+    {
+      "vendor": "Windows PowerShell",
+      "field": "HostApplication",
+      "source": "S30",
+      "locator": "400 Data Dictionary"
+    },
+    {
+      "vendor": "Windows TerminalServices",
+      "field": "User",
+      "source": "S34",
+      "locator": "event 21 data field names"
+    },
+    {
+      "vendor": "Windows TerminalServices",
+      "field": "SessionID",
+      "source": "S34",
+      "locator": "event 21 data field names"
+    },
+    {
+      "vendor": "Windows TerminalServices",
+      "field": "Address",
+      "source": "S34",
+      "locator": "event 21 data field names"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "SubjectLogonId",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "TargetLogonId",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "TargetLinkedLogonId",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "LogonID",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "TokenElevationType",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "Activity",
+      "source": "S37",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "TimeGenerated",
+      "source": "S37",
+      "locator": "Columns table"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "That pair is the reporter, not the person."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Same local identity, different credentials for outbound connections"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "treat a linked pair as one session. Search for both logon IDs, and list both in the session table."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Record each child session with its parent: the parent's logon ID, the 4648 that bridged them, the child's 4624 and the child's logon ID."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "alone misses that process. Search both columns."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "To place a connection or a file in a session, join it by"
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A computer turned off without a proper logoff writes none, and there is no failure event for logoff."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "That process runs as SYSTEM, started by the service, so it is not in the session."
+    },
+    {
+      "q": "room:irsess-q1",
+      "taught_in": "room:irsess-r1",
+      "support": "The type 10 is the desktop session to follow."
+    },
+    {
+      "q": "room:irsess-la1#1",
+      "taught_in": "room:irsess-r1",
+      "support": "The Subject block (SubjectUserSid, SubjectLogonId) is the account that reported the logon, usually the computer itself: SID S-1-5-18, Local System, with logon ID 0x3e7."
+    },
+    {
+      "q": "room:irsess-la1#2",
+      "taught_in": "room:irsess-r1",
+      "support": "A value of 0x0 means there is no pair."
+    },
+    {
+      "q": "room:irsess-la1#3",
+      "taught_in": "room:irsess-r1",
+      "support": "So the key of a session is the host, the logon ID and the boot it lived in."
+    },
+    {
+      "q": "room:irsess-ac1",
+      "taught_in": "room:irsess-r1",
+      "support": "Type 4 is batch, the type a scheduled task uses."
+    },
+    {
+      "q": "room:irsess-m1",
+      "taught_in": "room:irsess-r2",
+      "support": "Join them by ProcessGuid to the event 1 of their process."
+    },
+    {
+      "q": "room:irsess-qf1",
+      "taught_in": "room:irsess-r2",
+      "support": "It has SubjectLogonId, TargetLogonId and LogonID columns, all stored as text."
+    },
+    {
+      "q": "room:irsess-la2#1",
+      "taught_in": "room:irsess-r2",
+      "support": "Its SubjectLogonId is the session that supplied it, TargetUserName is the account whose credentials were used, and TargetServerName reads localhost when the new process ran on this computer."
+    },
+    {
+      "q": "room:irsess-la2#2",
+      "taught_in": "room:irsess-r2",
+      "support": "RUNAS produces an Interactive logon, type 2, so look for a 4624 type 2 for that account in the same second."
+    },
+    {
+      "q": "room:irsess-la3#1",
+      "taught_in": "room:irsess-r2",
+      "support": "carry ProcessGuid, ProcessId, Image and User, but no logon field."
+    },
+    {
+      "q": "room:irsess-la3#2",
+      "taught_in": "room:irsess-r2",
+      "support": "User names an account, and one account can hold several sessions."
+    },
+    {
+      "q": "room:irsess-o1",
+      "taught_in": "room:irsess-r3",
+      "support": "A 4778 can arrive hours later with the same LogonID and a different ClientAddress and ClientName: the same session, now driven from another machine."
+    },
+    {
+      "q": "room:irsess-ac2",
+      "taught_in": "room:irsess-r3",
+      "support": "Every client address of a session goes into its row, and every one of those machines joins the investigation."
+    },
+    {
+      "q": "room:irsess-q3",
+      "taught_in": "room:irsess-r3",
+      "support": "A logon ID seen before that restart belongs to a different boot, so the same number there is a different session, whoever it belongs to."
+    },
+    {
+      "q": "room:irsess-f1",
+      "taught_in": "room:irsess-r2",
+      "support": "That logon has its own new logon ID: a child session."
+    }
+  ],
+  "mitre_ids": [],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Which logon ID of a UAC linked pair a given later event (an elevated 4688, a 4672, an admin action such as 4720) carries",
+      "why": "No fetched Microsoft page states it; a community question observed 4672 on the non-elevated session, unanswered; sources also disagree on which 4624 of the pair is written first (S20 says the medium-integrity one first)",
+      "handled": "left out: the lesson and room teach only that the pair is one session and both IDs must be searched; the room's admin actions run in a RUNAS session of the built-in Administrator (full token %%1936, no linked pair) so no record asserts which half an elevated action carries"
+    },
+    {
+      "item": "%%1842 = Yes and %%1843 = No for ElevatedToken (and VirtualAccount) in raw XML",
+      "why": "Read only in a community reference (S20); consistent with Microsoft's 4624 example (built-in Administrator, ElevatedToken %%1842, VirtualAccount %%1843) but Microsoft does not state the mapping",
+      "handled": "taught with attribution to a community reference in the lesson; room readings state it plainly as the raw value mapping"
+    },
+    {
+      "item": "That the SecurityEvent LogonID column is where 4778 and 4779 LogonID values land",
+      "why": "S37 lists a LogonID column described as a hexadecimal logon ID, and S12 names the event field LogonID, but no fetched page states the mapping",
+      "handled": "softened: texts say the events spell the field LogonID and the table has a LogonID column; the query searches it alongside SubjectLogonId and TargetLogonId"
+    },
+    {
+      "item": "LogonProcessName values for RDP, RUNAS and network logons (User32, Advapi, NtLmSsp, Kerberos, seclogo)",
+      "why": "Only User32 appears in a fetched Microsoft example (type 2)",
+      "handled": "left out of all room records; the lesson names User32 only as Microsoft's interactive example"
+    },
+    {
+      "item": "RestrictedAdminMode raw value for RDP logons and ImpersonationLevel codes such as %%1833",
+      "why": "Microsoft documents Yes/No and level names, not the raw codes for these fields",
+      "handled": "left out of the room records"
+    },
+    {
+      "item": "That a type 3 network logon commonly has no matching 4634",
+      "why": "No fetched source states it for network logons specifically",
+      "handled": "softened: the texts rely on the Audit Logoff statement that logoff events are not 100 percent reliable and list the checks"
+    },
+    {
+      "item": "1149 timing: before or only after successful credentials",
+      "why": "S33's author found 1149 before credentials; a commenter on the same page saw it only after success on Windows 10",
+      "handled": "taught as 'a connection reached the login stage; not proof of a logon', which holds under both observations; 1149 kept out of the ordering task"
+    },
+    {
+      "item": "Order of LocalSessionManager 21 relative to the type 10 4624",
+      "why": "No fetched source states the order",
+      "handled": "the ordering task uses event 22 (shell start), which S33 places after 21, and the lesson's code example is illustrative"
+    },
+    {
+      "item": "SubjectLogonId of a 4697 created remotely through the Service Control Manager, and of a NewCredentials 4624",
+      "why": "Microsoft's 4697 example shows SYSTEM; remote installs and type 9 Subject values are not documented in the fetched pages",
+      "handled": "the worked case uses a 4697 whose Subject is the remote network session as scenario data; the lesson joins type 9 children by the 4648, time and TargetOutboundUserName rather than by SubjectLogonId"
+    },
+    {
+      "item": "Sysmon LogonGuid embedding the logon ID",
+      "why": "Pattern visible in Elastic test data (S38) but not documented",
+      "handled": "left out"
+    }
+  ]
+}

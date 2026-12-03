@@ -1682,5 +1682,137 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "sectionCount": 8,
     "blurb": "An investigation and collection plan is a short written document that says what an incident investigation must establish, which questions will establish it, which records answer each question, over which time window, and in which order those records must be collected before they",
     "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-log-evidence-acquisition",
+    "slug": "log-evidence-acquisition",
+    "title": "Acquiring Log Evidence That Holds Up: Exports, APIs, Hashes and Manifests",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Log evidence acquisition is the work of copying log records out of the systems that hold them so that someone else can later check that the copy is complete, unchanged and correctly dated. After this lesson you will be able to export Windows event logs as EVTX (Windows event log",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-windows-event-log-collection",
+    "slug": "windows-event-log-collection",
+    "title": "Collecting Windows Event Logs Across the Estate: Channels, Audit Policy, Rollover and Fleet Collection",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 28,
+    "sectionCount": 8,
+    "blurb": "Windows event log collection is the work of finding which Windows logs on which machines hold the records an incident needs, and getting complete copies of them from every relevant host before they are overwritten. After this lesson you will be able to choose the channels to",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-windows-logon-session-reconstruction",
+    "slug": "windows-logon-session-reconstruction",
+    "title": "Reconstructing One Windows Logon Session: Logon IDs, Linked Tokens and Every Event In Between",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 31,
+    "sectionCount": 8,
+    "blurb": "Logon session reconstruction is the work of finding every Windows record that belongs to one logon session on one computer and putting those records in order, from the logon that opened the session to the record that closed it. After this lesson you will be able to start from a",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ad-change-evidence",
+    "slug": "ad-change-evidence",
+    "title": "Active Directory Change Evidence From Every Domain Controller",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Active Directory change evidence is the set of records that show who changed an account, a group, a permission or a Group Policy Object in a Windows domain, when, and through which domain controller. After this lesson you will be able to collect those records from every domain",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-compromised-account-authentication",
+    "slug": "compromised-account-authentication",
+    "title": "Tracing a Compromised Account Through Authentication Evidence",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 31,
+    "sectionCount": 9,
+    "blurb": "Tracing a compromised account means following one identity through every authentication record it left, on every domain controller, server, remote-access gateway and cloud sign-in log, until you know where it was used, from where, against which services and when. After this",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-edr-evidence-collection",
+    "slug": "edr-evidence-collection",
+    "title": "EDR as Evidence: Device Timeline, Process Trees, Investigation Packages and Live Response",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "EDR evidence collection is the work of getting what an endpoint detection and response (EDR) sensor recorded about a computer out of the vendor's cloud and off the live device, in a form you can keep, verify and defend later. After this lesson you will be able to tell how long",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-network-evidence-attribution",
+    "slug": "network-evidence-attribution",
+    "title": "Network Evidence for IR: Tying an Address to a Host and a User Over Time",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 28,
+    "sectionCount": 8,
+    "blurb": "Network attribution is the work of turning an address seen in a log into the device that used it and the person who used that device, at one exact moment. By the end of this lesson you can take a public address and port, or an internal address and a time, and follow it through",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-cloud-identity-evidence",
+    "slug": "cloud-identity-evidence",
+    "title": "Cloud and Identity Evidence: Entra Logs, the Unified Audit Log and Azure Activity",
+    "topic": "Incident Response",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Cloud and identity evidence is the set of records that Microsoft Entra ID, Microsoft 365 and Azure keep about who signed in, what changed in the directory, what was done inside mail and files, and what was changed in cloud resources. After this lesson you will be able to name",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-cross-source-timeline-correlation",
+    "slug": "cross-source-timeline-correlation",
+    "title": "One Incident Timeline From Many Sources: Join Keys, First Seen and ATT&CK Gaps",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "A cross-source incident timeline is one table, in one time zone, that places the records of every log source about an incident in the order they happened, tied together by values those sources share. After this lesson you will be able to find those shared values, called join",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-incident-scoping-and-spread",
+    "slug": "incident-scoping-and-spread",
+    "title": "Scoping an Intrusion: Boundaries, the Pivot Loop and Following Lateral Movement",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Incident scoping is the work of finding every host, account, application and data store an intruder touched, and drawing the boundary of the incident around them with evidence for each one. After this lesson you will be able to find patient zero instead of assuming it, run the",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-impact-data-exposure-assessment",
+    "slug": "impact-data-exposure-assessment",
+    "title": "Impact Assessment: What Was Touched, What Left and What It Means",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Impact assessment is the part of incident response (IR) that turns a known scope, meaning the accounts, hosts and services an intruder reached, into a measured statement of what data was touched, what left the organisation and what that means for the business. After this lesson",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-legal-hold-and-notification",
+    "slug": "ir-legal-hold-and-notification",
+    "title": "Legal Hold, Regulators and Notification Duties",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 32,
+    "sectionCount": 8,
+    "blurb": "A legal hold is an instruction from counsel to stop deleting information that may be needed in a dispute or an investigation, and a notification duty is a legal rule that says whom an organisation must tell about an incident, and by when. After this lesson you will be able to",
+    "researchUsed": true
   }
 ];

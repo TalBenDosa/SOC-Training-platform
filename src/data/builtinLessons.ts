@@ -989,6 +989,7 @@ import { CURRICULUM_EXPANSION_LESSONS } from "./curriculumExpansionLessons";
 import { TRACK_GAP_LESSONS } from "./trackGapLessons";
 import { AI_SOC_TRACK_LESSONS } from "./aiSocTrackLessons";
 import { IR_WAVE1_TRACK_LESSONS } from "./irWave1TrackLessons";
+import { IR_WAVE2_TRACK_LESSONS } from "./irWave2TrackLessons";
 import { LESSON_VIDEOS } from "./lessonVideos";
 import { SECTION_VIDEOS } from "./sectionVideos";
 import { LESSON_SLIDES } from "./lessonSlides";
@@ -1080,6 +1081,9 @@ export const BUILTIN_LESSONS = [
   // Incident Response I (prepare, lead and triage): one lesson per topic, each paired
   // with a room in rooms-batch-52.ts (soc-track-builder agent).
   ...IR_WAVE1_TRACK_LESSONS,
+  // Incident Response II (collect, investigate and scope): one lesson per topic, each paired
+  // with a room in rooms-batch-53.ts (soc-track-builder agent).
+  ...IR_WAVE2_TRACK_LESSONS,
 ];
 
 // Attach self-hosted explainer videos (Supabase Storage) to the first section of

@@ -65,6 +65,7 @@ import { roomsBatch49 } from "./rooms-batch-49";
 import { roomsBatch50 } from "./rooms-batch-50";
 import { roomsBatch51 } from "./rooms-batch-51";
 import { roomsBatch52 } from "./rooms-batch-52";
+import { roomsBatch53 } from "./rooms-batch-53";
 
 import roomsBatch01 from "@/data/rooms-batch-01";
 import roomsBatch02 from "@/data/rooms-batch-02";
@@ -357,4 +358,5 @@ export const ROOMS: Room[] = [
   ...cast(roomsBatch50), // google-secops-fundamentals
   ...cast(roomsBatch51), // AI security monitoring, detection and response track (15 rooms)
   ...cast(roomsBatch52), // Incident Response I: prepare, lead and triage (10 rooms)
+  ...cast(roomsBatch53), // Incident Response II: collect, investigate and scope (12 rooms)
 ];

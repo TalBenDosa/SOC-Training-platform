@@ -1,0 +1,1071 @@
+{
+  "topic": "EDR as Evidence: Device Timeline, Process Trees, Investigation Packages and Live Response",
+  "slug": "edr-evidence-collection",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Investigation package procedure, Windows and macOS/Linux contents, CollectionSummaryReport, battery and metered failure, Action center"
+    },
+    {
+      "id": "S2",
+      "title": "Investigate devices in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/investigate-machines",
+      "publisher": "Microsoft Learn",
+      "used_for": "Device timeline: 30-day default, export up to seven days, flags, Hunt for related events, techniques, Additional information, Critical mode, Last seen caveat, 90-day timeline retention statement"
+    },
+    {
+      "id": "S3",
+      "title": "Investigate entities on devices using live response",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/live-response",
+      "publisher": "Microsoft Learn",
+      "used_for": "Live response basic and advanced commands, limits, command log, output options, Ctrl+C caveat"
+    },
+    {
+      "id": "S4",
+      "title": "Microsoft Defender for Endpoint data storage and privacy",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",
+      "publisher": "Microsoft Learn",
+      "used_for": "What the sensor collects, 180-day retention, 30-day advanced hunting statement, inactive devices kept up to 180 days"
+    },
+    {
+      "id": "S5",
+      "title": "Advanced hunting overview in Microsoft Defender",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "30 and 90 day ranges, ISOC licences, quotas (100,000 rows, 64 MB, 10 minutes, CPU 15-minute cycle), UTC, result time zone, streaming retention start, Data sources: Kusto"
+    },
+    {
+      "id": "S6",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Column names and meanings: ProcessUniqueId, InitiatingProcess*, ReportId, LogonId, SHA1 and SHA256, ProcessTokenElevation values, signer note"
+    },
+    {
+      "id": "S7",
+      "title": "Data tables in the Microsoft Defender advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables",
+      "publisher": "Microsoft Learn",
+      "used_for": "Device table names and descriptions"
+    },
+    {
+      "id": "S8",
+      "title": "DeviceFileCertificateInfo table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefilecertificateinfo-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "IsSigned, IsTrusted, Signer, Issuer columns"
+    },
+    {
+      "id": "S9",
+      "title": "Collect investigation package API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/collect-investigation-package",
+      "publisher": "Microsoft Learn",
+      "used_for": "POST collectInvestigationPackage, Comment required, 201 and 400 responses"
+    },
+    {
+      "id": "S10",
+      "title": "Get package SAS URI API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/get-package-sas-uri",
+      "publisher": "Microsoft Learn",
+      "used_for": "Short-lived link, 404 while not complete"
+    },
+    {
+      "id": "S11",
+      "title": "machineAction resource type",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/machineaction",
+      "publisher": "Microsoft Learn",
+      "used_for": "Machine action properties and status values"
+    },
+    {
+      "id": "S12",
+      "title": "Run live response commands on a device (API)",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/run-live-response",
+      "publisher": "Microsoft Learn",
+      "used_for": "PutFile, RunScript, GetFile order; queue up to 2 hours; failed command stops the rest"
+    },
+    {
+      "id": "S13",
+      "title": "Fix unhealthy sensors in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/fix-unhealthy-sensors",
+      "publisher": "Microsoft Learn",
+      "used_for": "Inactive, No sensor data, Impaired communications, new entity on reinstall or rename, macOS 48-hour sleep"
+    },
+    {
+      "id": "S14",
+      "title": "Tamper protection overview",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection",
+      "publisher": "Microsoft Learn",
+      "used_for": "Protected settings, TamperingAttempt in DeviceEvents, alert titles, uncorrelated tampering may not alert"
+    },
+    {
+      "id": "S15",
+      "title": "GetProcessId function",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessid",
+      "publisher": "Microsoft Learn",
+      "used_for": "A PID uniquely identifies a process only until it terminates"
+    },
+    {
+      "id": "S16",
+      "title": "Well-known SIDs",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/well-known-sids",
+      "publisher": "Microsoft Learn",
+      "used_for": "Mandatory integrity RIDs 0x2000 Medium, 0x3000 High, 0x4000 System (page fetched with curl and searched locally)"
+    },
+    {
+      "id": "S17",
+      "title": "Get-FileHash",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+      "publisher": "Microsoft Learn",
+      "used_for": "SHA256 default algorithm, hash compares content"
+    },
+    {
+      "id": "S18",
+      "title": "RFC 3227 Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227",
+      "publisher": "IETF",
+      "used_for": "Order of volatility, minimise changes, note clock difference from UTC"
+    },
+    {
+      "id": "S19",
+      "title": "MITRE ATT&CK T1685 Disable or Modify Tools",
+      "url": "https://attack.mitre.org/techniques/T1685/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic Defense Impairment TA0112, description"
+    },
+    {
+      "id": "S20",
+      "title": "CrowdStrike Real Time Response API collection",
+      "url": "https://developer.crowdstrike.com/api-reference/collections/real-time-response/",
+      "publisher": "CrowdStrike Developer Center",
+      "used_for": "queue_offline, GetExtractedFileContents by session and sha256 (page fetched with curl and searched locally)"
+    },
+    {
+      "id": "S21",
+      "title": "PSFalcon wiki: Invoke-FalconCommand",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Invoke-FalconCommand.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "Read-only RTR command list (fetched with curl)"
+    },
+    {
+      "id": "S22",
+      "title": "PSFalcon wiki: Invoke-FalconResponderCommand",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Invoke-FalconResponderCommand.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "Active responder RTR command list, Real time response: Write (fetched with curl)"
+    },
+    {
+      "id": "S23",
+      "title": "PSFalcon wiki: Receive-FalconGetFile",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Receive-FalconGetFile.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "get file delivered as password-protected 7z, password infected, retrieved by Sha256 and SessionId (fetched with curl)"
+    },
+    {
+      "id": "S24",
+      "title": "PSFalcon wiki: Invoke-FalconRtr",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Invoke-FalconRtr.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "Three RTR permission levels; QueueOffline adds non-responsive hosts to the offline queue (fetched with curl)"
+    },
+    {
+      "id": "S25",
+      "title": "Splunk Security Content: Data Source CrowdStrike ProcessRollup2",
+      "url": "https://research.splunk.com/sources/cbb06880-9dd9-4542-ac60-bd6e5d3c3e4e/",
+      "publisher": "Splunk",
+      "used_for": "Real ProcessRollup2 example record and field names (fetched with curl and searched locally)"
+    },
+    {
+      "id": "S26",
+      "title": "Google SecOps adoption guide: process aliasing enrichment part 2",
+      "url": "https://security.googlecloudcommunity.com/google-security-operations-66/adoption-guide-process-aliasing-enrichment-in-google-secops-part-2-6322",
+      "publisher": "Google Cloud Community",
+      "used_for": "Parser mapping: RawProcessId to process pid, TargetProcessId and ParentProcessId to product-specific process ids; EDR assigns a vendor-specific process id"
+    },
+    {
+      "id": "S27",
+      "title": "Elastic CrowdStrike integration reference",
+      "url": "https://www.elastic.co/docs/reference/integrations/crowdstrike",
+      "publisher": "Elastic",
+      "used_for": "FDR field names RawProcessId, IntegrityLevel, SHA256HashData, aid, cid, event_simpleName (fetched with curl and searched locally)"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "MDE collects file data (names, sizes, hashes), process data (running processes, hashes), registry data, network connection data (host IPs and ports) and device details.",
+      "source": "S4",
+      "locator": "What are we collecting?"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Device tables and their descriptions: DeviceProcessEvents, DeviceNetworkEvents, DeviceFileEvents, DeviceRegistryEvents, DeviceLogonEvents, DeviceImageLoadEvents (DLL loading events), DeviceEvents, DeviceInfo.",
+      "source": "S7",
+      "locator": "Learn the schema tables"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ReportId is an event identifier based on a repeating counter and must be used with DeviceName and Timestamp to identify unique events.",
+      "source": "S6",
+      "locator": "ReportId column description"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "DeviceId is the unique identifier for the device in the service; DeviceName is the FQDN.",
+      "source": "S6",
+      "locator": "DeviceId, DeviceName rows"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "A reinstalled or renamed device gets a new device entity; the previous one remains with an Inactive status.",
+      "source": "S13",
+      "locator": "Device was reinstalled or renamed"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Falcon records carry event_simpleName (ProcessRollup2 for process start), aid and cid.",
+      "source": "S25",
+      "locator": "Example Log: \"event_simpleName\":\"ProcessRollup2\" ... \"aid\" ... \"cid\""
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Data from Microsoft Defender for Endpoint is retained for 180 days, visible across the portal.",
+      "source": "S4",
+      "locator": "Data retention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Advanced hunting explores up to 30 days of raw Defender data, or up to 90 days of supported data with an eligible ISOC licence; eligible licences named are Microsoft Defender Suite, Microsoft 365 E5, Microsoft 365 E7.",
+      "source": "S5",
+      "locator": "Extend data retention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Device timeline events are retained for 90 days by default, and can be available longer in a connected Sentinel or Log Analytics workspace.",
+      "source": "S2",
+      "locator": "Timeline data retention"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Defender for Endpoint retains data on inactive devices for up to 180 days for compliance and forensics.",
+      "source": "S4",
+      "locator": "Data visibility for Defender Vulnerability Management, Inactive devices row"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Streaming API sends to Event Hubs or Azure storage; data retention starts from the first day you enable the streaming API.",
+      "source": "S5",
+      "locator": "Extend data retention, Note"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Queries over 30 days show Data sources: Kusto instead of Log Analytics and Age of processed data.",
+      "source": "S5",
+      "locator": "Extend data retention"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The device timeline displays events from the past 30 days by default; calendar options past day, week, 30 days, custom.",
+      "source": "S2",
+      "locator": "Search, filter, and export events"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Export detailed device timeline events for the current date or a specified date range up to seven days.",
+      "source": "S2",
+      "locator": "Search, filter, and export events"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Hunt for related events returns the selected event and other events around the same time on the same endpoint.",
+      "source": "S2",
+      "locator": "Event details"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Techniques appear as bold text with a blue icon; Additional information values include Remediation unsuccessful, Active threat detected, Warning bypassed by user.",
+      "source": "S2",
+      "locator": "MITRE ATT&CK techniques in the device timeline; Search, filter, and export events"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "The Last seen value on the device page may show an older time frame than data in the timeline.",
+      "source": "S2",
+      "locator": "Note under Ways to access device investigation"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Advanced hunting uses UTC for all data; results are converted to the time zone you set.",
+      "source": "S5",
+      "locator": "Time zone"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Quotas: result set 100,000 rows, results size 64 MB with partial results message, timeout 10 minutes, CPU per tenant every 15 minutes; API has separate quotas.",
+      "source": "S5",
+      "locator": "Quotas and usage parameters"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Windows investigation package folders: Autoruns, Installed programs, Network connections (ActiveNetConnections.txt, Arp.txt, DnsCache.txt, IpConfig.txt, FirewallExecutionLog.txt, pfirewall.log), Prefetch files, Processes, Scheduled tasks, Security event log, Services, SMB sessions, System Information, Temp Directories, Users and Groups, WdSupportLogs, CollectionSummaryReport.xls.",
+      "source": "S1",
+      "locator": "Investigation package contents for Windows devices"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CollectionSummaryReport.xls contains the list of data points, the command used, the execution status and the error code if there is a failure.",
+      "source": "S1",
+      "locator": "CollectionSummaryReport.xls row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "pfirewall.log must exist in %windir%\\system32\\logfiles\\firewall\\pfirewall.log to be included.",
+      "source": "S1",
+      "locator": "Network connections row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Collection of the investigation package might fail if the target device has a low battery level or is on a metered connection.",
+      "source": "S1",
+      "locator": "Note under Collect investigation package"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "POST /api/machines/{id}/collectInvestigationPackage needs a Comment; returns 201 Created with a Machine Action; returns 400 if a collection is already running.",
+      "source": "S9",
+      "locator": "HTTP request, Request body, Response"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "getPackageUri link is valid for a short time and should be used immediately; returns 404 if the collection is not complete.",
+      "source": "S10",
+      "locator": "Response"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Machine action status values: Pending, InProgress, Succeeded, Failed, TimeOut, Cancelled; properties include requestor, requestorComment, creationDateTimeUtc, lastUpdateDateTimeUtc.",
+      "source": "S11",
+      "locator": "Properties"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Live response basic commands include connections, drivers, fileinfo, findfile, getfile, persistence, processes, registry, scheduledtasks, services, startupfolders; advanced include analyze, collect (macOS and Linux), run, putfile, remediate.",
+      "source": "S3",
+      "locator": "Basic commands; Advanced commands"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Limits: getfile 3 GB, fileinfo 30 GB; commands 10 minutes except getfile, findfile and run at 30 minutes; inactive timeout 30 minutes; 50 sessions at a time, five per user, one per device.",
+      "source": "S3",
+      "locator": "Limitations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "A getfile can fail on low bandwidth before the timeout even within the size limit.",
+      "source": "S3",
+      "locator": "Limitations note"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Ctrl+C cancels only in the portal; changing operations may continue on the agent.",
+      "source": "S3",
+      "locator": "Cancel a command"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "The Command log tab tracks each command with ID, command line, duration and status.",
+      "source": "S3",
+      "locator": "View the command log"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "-output json shows more fields; output can be piped to a file with > filename.txt.",
+      "source": "S3",
+      "locator": "Supported output types; Supported output pipes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "runliveresponse accepts PutFile, RunScript, GetFile in that order; if the machine is unavailable the session is queued up to 2 hours; a failed command stops subsequent ones.",
+      "source": "S12",
+      "locator": "Request body; Limitations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RTR permission levels: Real time response: Read, Real time response: Write, Real time response (admin): Write.",
+      "source": "S24",
+      "locator": "DESCRIPTION"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Read-only RTR commands include cat, cd, eventlog backup/export/list/view, filehash, getsid, ipconfig, ls, netstat, ps, reg query, users.",
+      "source": "S21",
+      "locator": "Command Allowed values"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Active responder commands add get, memdump, kill, rm, zip and others; requires Real time response: Write.",
+      "source": "S22",
+      "locator": "Command Allowed values; DESCRIPTION"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "A get file is downloaded as a password protected .7z archive, password infected, using Sha256 and SessionId.",
+      "source": "S23",
+      "locator": "SYNOPSIS; PARAMETERS"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "queue_offline: command queued for execution when the host returns online.",
+      "source": "S20",
+      "locator": "BatchInitSessions queue_offline body parameter"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RFC 3227: minimise changes to data while collecting; collect from volatile to less volatile (process table before disk); note the difference between system clock and UTC.",
+      "source": "S18",
+      "locator": "Sections 2 and 2.1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Get-FileHash uses SHA256 by default.",
+      "source": "S17",
+      "locator": "Description; -Algorithm"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Until a process terminates, its process identifier uniquely identifies it on the system.",
+      "source": "S15",
+      "locator": "Remarks"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ProcessUniqueId and InitiatingProcessUniqueId equal the Process Start Key on Windows devices.",
+      "source": "S6",
+      "locator": "ProcessUniqueId, InitiatingProcessUniqueId rows"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "InitiatingProcessParentId, InitiatingProcessParentFileName, InitiatingProcessParentCreationTime describe the parent of the initiating process.",
+      "source": "S6",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SHA256 in DeviceProcessEvents is usually not populated; use SHA1.",
+      "source": "S6",
+      "locator": "SHA256 row"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ProcessTokenElevation values: TokenElevationTypeLimited, TokenElevationTypeDefault, TokenElevationTypeFull.",
+      "source": "S6",
+      "locator": "ProcessTokenElevation row"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "InitiatingProcessSignerType and InitiatingProcessSignatureStatus describe the initiating process; ProcessVersionInfo* columns do not indicate whether the created process is signed; join SHA1 with DeviceFileCertificateInfo.",
+      "source": "S6",
+      "locator": "Note at top of page"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "DeviceFileCertificateInfo has IsSigned, IsTrusted (WinVerifyTrust), Signer, Issuer.",
+      "source": "S8",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "LogonId is unique on the same device only between restarts.",
+      "source": "S6",
+      "locator": "LogonId row"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "In ProcessRollup2, RawProcessId is the Windows PID while TargetProcessId and ParentProcessId are the sensor's process identifiers (ParentProcessId pointing at the parent).",
+      "source": "S26",
+      "locator": "Example mapping: RawProcessId to target.process.pid; TargetProcessId and ParentProcessId inside product_specific_process_id of target and principal"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Real PR2 values: RawProcessId small (5012), TargetProcessId and ParentProcessId large (5642133882, 5459598860), timestamp in milliseconds (1713805173418), ProcessStartTime in seconds with decimals, IntegrityLevel 12288.",
+      "source": "S25",
+      "locator": "Example Log"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Integrity RIDs: 0x2000 Medium, 0x3000 High, 0x4000 System.",
+      "source": "S16",
+      "locator": "SECURITY_MANDATORY_*_RID rows"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "When the EDR client runs low on resources it enters critical mode and does not process new events until it returns to normal; a timeline event marks the switch.",
+      "source": "S2",
+      "locator": "EDR client (MsSense.exe) Resource Manager"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "No sensor data: communicates but reports partial sensor data; Impaired communications: limited communication; Inactive after more than seven days without signals.",
+      "source": "S13",
+      "locator": "Misconfigured devices; Inactive devices"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "macOS devices asleep more than about 48 hours send CnC channel data but not Cyber channel data.",
+      "source": "S13",
+      "locator": "No sensor data"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "T1685 Disable or Modify Tools, tactic Defense Impairment (TA0112): stopping services, killing processes, modifying configuration files and registry keys, blocking updates.",
+      "source": "S19",
+      "locator": "Technique page header and description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Tamper protection keeps real-time protection, behavior monitoring and other settings from being changed on Windows.",
+      "source": "S14",
+      "locator": "Tamper protection modes on Windows devices"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Tampering events are in DeviceEvents with ActionType TamperingAttempt; alert titles Tamper Protection bypass and Tampering with the Microsoft Defender for Endpoint sensor; uncorrelated tampering might not generate an alert but is in the timeline and advanced hunting.",
+      "source": "S14",
+      "locator": "View information about tampering attempts; Query tampering attempts"
+    },
+    {
+      "where": "room:iredr-r1",
+      "claim": "Coldharbour without ISOC: advanced hunting 30 days; 26 October to 1 December is 36 days.",
+      "source": "S5",
+      "locator": "Date range quota; arithmetic"
+    },
+    {
+      "where": "room:iredr-r2",
+      "claim": "Live response basic commands are read-only commands plus download; getfile 3 GB and 30 minutes.",
+      "source": "S3",
+      "locator": "Basic commands; Limitations"
+    },
+    {
+      "where": "room:iredr-r2",
+      "claim": "RTR get arrives as password-protected 7z (password infected), retrieved by session ID and SHA-256; offline hosts can be queued.",
+      "source": "S23",
+      "locator": "SYNOPSIS"
+    },
+    {
+      "where": "room:iredr-r3",
+      "claim": "Falcon IntegrityLevel 12288 corresponds to the Windows High integrity RID 0x3000.",
+      "source": "S16",
+      "locator": "SECURITY_MANDATORY_HIGH_RID 0X00003000"
+    },
+    {
+      "where": "room:iredr-la1",
+      "claim": "ProcessRollup2 record shape (event_simpleName, timestamp ms, aid, cid, RawProcessId, TargetProcessId, ParentProcessId, ParentBaseFileName, ImageFileName as device path, CommandLine, SHA256HashData, UserSid, IntegrityLevel, ProcessStartTime).",
+      "source": "S25",
+      "locator": "Example Log"
+    },
+    {
+      "where": "room:iredr-ac1",
+      "claim": "DeviceProcessEvents columns used in the analyst_choice record.",
+      "source": "S6",
+      "locator": "Column table"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column Timestamp"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column DeviceId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column DeviceName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FileName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column FileName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FolderPath",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column FolderPath"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "SHA1",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column SHA1"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessUniqueId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessUniqueId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessCommandLine"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessIntegrityLevel",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessIntegrityLevel"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessTokenElevation",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessTokenElevation"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountDomain",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column AccountDomain"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column AccountName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessFileName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFolderPath",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessFolderPath"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessSHA1",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessSHA1"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessUniqueId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessUniqueId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ReportId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ReportId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "SHA256",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column SHA256 (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCreationTime",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessCreationTime (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessCommandLine (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessCreationTime",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessCreationTime (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessParentId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessParentId (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessParentFileName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessParentFileName (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessParentCreationTime",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessParentCreationTime (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessSignerType",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessSignerType (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessSignatureStatus",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column InitiatingProcessSignatureStatus (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LogonId",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column LogonId (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "MD5",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column MD5 (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessVersionInfoCompanyName",
+      "source": "S6",
+      "locator": "DeviceProcessEvents column ProcessVersionInfoCompanyName (named in lesson)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "IsSigned",
+      "source": "S8",
+      "locator": "DeviceFileCertificateInfo column IsSigned (named in lesson and room)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "IsTrusted",
+      "source": "S8",
+      "locator": "DeviceFileCertificateInfo column IsTrusted (named in lesson and room)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Signer",
+      "source": "S8",
+      "locator": "DeviceFileCertificateInfo column Signer (named in lesson and room)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Issuer",
+      "source": "S8",
+      "locator": "DeviceFileCertificateInfo column Issuer (named in lesson and room)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ActionType",
+      "source": "S14",
+      "locator": "DeviceEvents ActionType == \"TamperingAttempt\" (lesson s7 query)"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "event_simpleName",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"event_simpleName\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "timestamp",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"timestamp\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "aid",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"aid\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "cid",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"cid\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "RawProcessId",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"RawProcessId\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "TargetProcessId",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"TargetProcessId\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "ParentProcessId",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"ParentProcessId\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "ParentBaseFileName",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"ParentBaseFileName\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "ImageFileName",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"ImageFileName\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "CommandLine",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"CommandLine\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "SHA256HashData",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"SHA256HashData\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "UserSid",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"UserSid\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "IntegrityLevel",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"IntegrityLevel\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "ProcessStartTime",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key \"ProcessStartTime\""
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "MD5HashData",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key MD5HashData (named in lesson s6 table)"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Microsoft states that it must be used together with `DeviceName` and `Timestamp` to identify a unique event, so cite all three."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "| Advanced hunting, native Defender data | 30 days by default |"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "You can **export detailed device timeline events for the current date or a date range of up to seven days**, so a 21-day window takes three exports."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s8",
+      "support": "She records that Prefetch evidence is missing from the package, rather than reading the empty folder as \"nothing ran\"."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "A file fetched with `get` is downloaded as a **password-protected 7z archive (password: infected)** and is retrieved by session ID and SHA-256."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "To get the signer of the new process, join its `SHA1` to the `DeviceFileCertificateInfo` table and read `IsSigned`, `IsTrusted`, `Signer` and `Issuer`."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "The rule for all of them: **absence of events during a gap is not evidence of absence of activity.**"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s4",
+      "support": "It returns **404** while the collection is not complete."
+    },
+    {
+      "q": "room:iredr-q1",
+      "taught_in": "room:iredr-r1",
+      "support": "Advanced hunting keeps 30 days of native Defender data by default, or up to 90 days for supported data with an eligible Integrated Security Operations Center (ISOC) licence."
+    },
+    {
+      "q": "room:iredr-q2",
+      "taught_in": "room:iredr-r1",
+      "support": "One timeline export covers the current date or a range of up to seven days."
+    },
+    {
+      "q": "room:iredr-q3",
+      "taught_in": "room:iredr-r1",
+      "support": "Absence of events during a gap is not evidence of absence of activity."
+    },
+    {
+      "q": "room:iredr-m1",
+      "taught_in": "room:iredr-r2",
+      "support": "| Prefetch files | Which programs ran recently, even ones since deleted |"
+    },
+    {
+      "q": "room:iredr-o1",
+      "taught_in": "room:iredr-r2",
+      "support": "4. Read CollectionSummaryReport.xls for failed data points before trusting any folder."
+    },
+    {
+      "q": "room:iredr-q4",
+      "taught_in": "room:iredr-r2",
+      "support": "A file taken with get arrives as a password-protected 7z archive (password: infected) and is retrieved by session ID and its SHA-256 hash, a fingerprint computed from the file's content."
+    },
+    {
+      "q": "room:iredr-la1#1",
+      "taught_in": "room:iredr-r3",
+      "support": "To find the children of a process, search ParentProcessId for its TargetProcessId."
+    },
+    {
+      "q": "room:iredr-la1#2",
+      "taught_in": "room:iredr-r3",
+      "support": "Falcon writes it as the Windows identifier: 8192 (0x2000) is Medium, 12288 (0x3000) is High and 16384 (0x4000) is System."
+    },
+    {
+      "q": "room:iredr-la1#3",
+      "taught_in": "room:iredr-r3",
+      "support": "Until a process terminates, its PID uniquely identifies it; after that, Windows can give the number to a new process."
+    },
+    {
+      "q": "room:iredr-q5",
+      "taught_in": "room:iredr-r3",
+      "support": "| Hash | SHA1, while SHA256 is usually empty | SHA256HashData |"
+    },
+    {
+      "q": "room:iredr-ac1",
+      "taught_in": "room:iredr-r3",
+      "support": "When a rule catches exactly the behaviour it was written for and the activity turns out to be approved, the verdict is a benign true positive, not a false positive."
+    },
+    {
+      "q": "room:iredr-f1",
+      "taught_in": "room:iredr-r3",
+      "support": "To find the parent's own record, search TargetProcessId for the child's ParentProcessId."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1685",
+      "name": "Disable or Modify Tools",
+      "tactics": [
+        "Defense Impairment (TA0112)"
+      ],
+      "source": "S19"
+    },
+    {
+      "id": "TA0112",
+      "name": "Defense Impairment",
+      "tactics": [
+        "Defense Impairment"
+      ],
+      "source": "S19"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "crowdstrike-falcon",
+      "field": "RawProcessId",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key RawProcessId (bare FDR name; registry already has crowdstrike.RawProcessId via prefix); also S27 field list"
+    },
+    {
+      "vendor": "crowdstrike-falcon",
+      "field": "IntegrityLevel",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key IntegrityLevel; also S27 crowdstrike.IntegrityLevel"
+    },
+    {
+      "vendor": "crowdstrike-falcon",
+      "field": "ProcessStartTime",
+      "source": "S25",
+      "locator": "ProcessRollup2 Example Log key ProcessStartTime"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Device timeline retention: S4 says Defender data is retained 180 days across the portal; S2 says timeline events are retained 90 days by default.",
+      "why": "Two Microsoft pages conflict.",
+      "handled": "Both figures stated with their page; learners told to plan on the shorter one."
+    },
+    {
+      "item": "CrowdStrike Falcon event retention period.",
+      "why": "Falcon documentation is behind a customer login; no public primary figure read.",
+      "handled": "left out; lesson tells the reader to find it in their own contract or tenant settings."
+    },
+    {
+      "item": "Meaning of Falcon RawProcessId, TargetProcessId and ParentProcessId.",
+      "why": "CrowdStrike's own event dictionary is behind a login. Meaning derived from the public Splunk example record (S25) and Google SecOps parser mapping (S26).",
+      "handled": "stated as RawProcessId = Windows PID, TargetProcessId = sensor process key, ParentProcessId = parent's TargetProcessId; consistent across both sources."
+    },
+    {
+      "item": "Falcon IntegrityLevel numbers map to Windows mandatory integrity RIDs.",
+      "why": "Inferred: the S25 example shows 12288 for an administrator PowerShell, and S16 gives 0x3000 = High. No CrowdStrike page read states the mapping.",
+      "handled": "taught as the Windows identifier with the RID table from S16."
+    },
+    {
+      "item": "String values of ProcessIntegrityLevel in DeviceProcessEvents (Medium, High, System).",
+      "why": "S6 documents the column but does not enumerate its values.",
+      "handled": "used the Windows level name Medium in one record; no question depends on the exact string."
+    },
+    {
+      "item": "DeviceProcessEvents ActionType value for process creation.",
+      "why": "S6 points to the in-portal schema reference for ActionType values; not read.",
+      "handled": "left out of every raw block."
+    },
+    {
+      "item": "What the RTR filehash command outputs (which algorithms).",
+      "why": "Command listed in S21 without output description.",
+      "handled": "verification taught through the SHA-256 that the get record carries (S23) and Get-FileHash on receipt (S17)."
+    },
+    {
+      "item": "MDE live response working-folder path and process tree of library scripts.",
+      "why": "Not documented in pages read.",
+      "handled": "left out."
+    },
+    {
+      "item": "ATT&CK naming: repo library src/lib/mitre/attack.ts uses T1685 Disable or Modify Tools, tactic TA0112, matching attack.mitre.org (S19).",
+      "why": "Checked for consistency; no difference.",
+      "handled": "T1685 used as in the repo."
+    }
+  ]
+}

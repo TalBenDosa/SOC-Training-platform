@@ -1,0 +1,1316 @@
+{
+  "topic": "Acquiring Log Evidence That Holds Up: Exports, APIs, Hashes and Manifests",
+  "slug": "log-evidence-acquisition",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "Three-step acquisition, digest comparison, master and working copy, log volatility, digests on write-once media, tool log. Downloaded with curl and searched locally (pdftotext)."
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf",
+      "publisher": "NIST",
+      "used_for": "Original, centralized and interpreted log copies as evidence; log conversion; log preservation; log file integrity checking. Downloaded with curl and searched locally."
+    },
+    {
+      "id": "S3",
+      "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
+      "publisher": "IETF",
+      "used_for": "UTC or local per timestamp, transparent and reproducible methods, analysis alters access times. Downloaded with curl."
+    },
+    {
+      "id": "S4",
+      "title": "wevtutil",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil",
+      "publisher": "Microsoft Learn",
+      "used_for": "epl, al, cl /bu, /q, /ow, /rt retention behaviour, gli, qe."
+    },
+    {
+      "id": "S5",
+      "title": "Get-WinEvent",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "-ListLog properties, -Path file types, -Oldest, FilterHashtable keys, -ComputerName without remoting, Security.evtx path."
+    },
+    {
+      "id": "S6",
+      "title": "Get-FileHash",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash",
+      "publisher": "Microsoft Learn",
+      "used_for": "SHA256 default, MD5 and SHA1 only for simple change validation, pipeline input."
+    },
+    {
+      "id": "S7",
+      "title": "1102(S) The audit log was cleared",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102",
+      "publisher": "Microsoft Learn",
+      "used_for": "1102 meaning, Provider, fields SubjectUserSid, SubjectUserName, SubjectDomainName, SubjectLogonId, SystemTime with Z."
+    },
+    {
+      "id": "S8",
+      "title": "1104(S) The security log is now full",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1104",
+      "publisher": "Microsoft Learn",
+      "used_for": "1104 meaning and the Do not overwrite events condition; record numbers 1087728 then 1087729 in the 1104 and 1102 examples."
+    },
+    {
+      "id": "S9",
+      "title": "SystemPropertiesType complex type",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-systempropertiestype-complextype",
+      "publisher": "Microsoft Learn",
+      "used_for": "EventRecordID, TimeCreated SystemTime, Channel, Computer, Provider definitions."
+    },
+    {
+      "id": "S10",
+      "title": "EventRecord.RecordId property",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventrecord.recordid",
+      "publisher": "Microsoft Learn",
+      "used_for": "RecordId property used in the Get-WinEvent code example. Fetched with curl as markdown (view=net-9.0-pp)."
+    },
+    {
+      "id": "S11",
+      "title": "Consuming Events (Windows Event Log)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events",
+      "publisher": "Microsoft Learn",
+      "used_for": "XPath support in Windows Event Log (timediff only documented for time); used to decide not to teach absolute-time XPath. Fetched with curl as markdown."
+    },
+    {
+      "id": "S12",
+      "title": "SecurityEvent table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "EventRecordId, Computer, TimeGenerated, Channel columns. Fetched with curl as markdown."
+    },
+    {
+      "id": "S13",
+      "title": "Azure Monitor service limits",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/service-limits",
+      "publisher": "Microsoft Learn",
+      "used_for": "500,000 records, ~100 MiB (64 MB compressed), 10 minutes, 200 requests per 30 seconds. Fetched with curl as markdown."
+    },
+    {
+      "id": "S14",
+      "title": "Overview of Log Analytics in Azure Monitor",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Time picker overridden by a query range; settings include time zone; Share menu exports. Fetched with curl as markdown."
+    },
+    {
+      "id": "S15",
+      "title": "Log Analytics tutorial",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-tutorial",
+      "publisher": "Microsoft Learn",
+      "used_for": "Export to CSV - all columns / displayed columns; time range union statement. Fetched with curl as markdown."
+    },
+    {
+      "id": "S16",
+      "title": "Run search jobs in Azure Monitor",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/search-jobs",
+      "publisher": "Microsoft Learn",
+      "used_for": "_SRCH tables, 100 million records, partial success, _OriginalTimeGenerated, _OriginalType. Fetched with curl as markdown."
+    },
+    {
+      "id": "S17",
+      "title": "Splunk: Export search results (9.4)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/9.4/export-search-results",
+      "publisher": "Splunk",
+      "used_for": "Export methods table."
+    },
+    {
+      "id": "S18",
+      "title": "Splunk: Export data using Splunk Web (9.4)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/9.4/export-search-results/export-data-using-splunk-web",
+      "publisher": "Splunk",
+      "used_for": "Number of Results blank exports all; rerun when not all results stored; session timeout."
+    },
+    {
+      "id": "S19",
+      "title": "Splunk: Export data using the Splunk REST API (9.4)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/9.4/export-search-results/export-data-using-the-splunk-rest-api",
+      "publisher": "Splunk",
+      "used_for": "output_mode values; jobs and results endpoints."
+    },
+    {
+      "id": "S20",
+      "title": "Splunk: Time modifiers (9.4)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/9.4/time-format-variables-and-modifiers/time-modifiers",
+      "publisher": "Splunk",
+      "used_for": "earliest, latest, default timeformat, epoch values."
+    },
+    {
+      "id": "S21",
+      "title": "Splunk: How time zones are processed by the Splunk platform (10.0)",
+      "url": "https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.0/specify-time-ranges/how-time-zones-are-processed-by-the-splunk-platform",
+      "publisher": "Splunk",
+      "used_for": "_time stored as UNIX time; snap-to times follow the user's time zone."
+    },
+    {
+      "id": "S22",
+      "title": "Paging Microsoft Graph data in your app",
+      "url": "https://learn.microsoft.com/en-us/graph/paging",
+      "publisher": "Microsoft Learn",
+      "used_for": "@odata.nextLink, use the entire URL, zero-result pages, DirectoryPageTokenNotFoundException."
+    },
+    {
+      "id": "S23",
+      "title": "Microsoft Graph throttling guidance",
+      "url": "https://learn.microsoft.com/en-us/graph/throttling",
+      "publisher": "Microsoft Learn",
+      "used_for": "HTTP 429 and Retry-After."
+    },
+    {
+      "id": "S24",
+      "title": "List directoryAudits (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/directoryaudit-list?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "$filter eq/ge/le/startswith, $top, $orderby, skiptoken; activityDateTime. Fetched with curl as markdown."
+    },
+    {
+      "id": "S25",
+      "title": "Office 365 Management Activity API reference",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference",
+      "publisher": "Microsoft Learn",
+      "used_for": "Content types, contentCreated windows, 24 hours, 7 days, NextPageUri, AF20030, AF20051, 12 hours, stopped subscription. Fetched with curl as markdown."
+    },
+    {
+      "id": "S26",
+      "title": "LookupEvents - AWS CloudTrail API Reference",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html",
+      "publisher": "AWS",
+      "used_for": "90 days, 50 results, two requests per second, NextToken with same parameters, newest first, one attribute. Downloaded with curl."
+    },
+    {
+      "id": "S27",
+      "title": "Working with CloudTrail event history",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html",
+      "publisher": "AWS",
+      "used_for": "90 days of management events, no data events, 200,000 events per downloaded file. Downloaded with curl."
+    },
+    {
+      "id": "S28",
+      "title": "Validating CloudTrail log file integrity",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html",
+      "publisher": "AWS",
+      "used_for": "SHA-256 and SHA-256 with RSA, hourly digest, chain of digests. Downloaded with curl."
+    },
+    {
+      "id": "S29",
+      "title": "Validating CloudTrail log file integrity with the AWS CLI",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html",
+      "publisher": "AWS",
+      "used_for": "validate-logs syntax, files must stay in original location, downloaded files cannot be validated, output format. Downloaded with curl."
+    },
+    {
+      "id": "S30",
+      "title": "CloudTrail digest file structure",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-digest-file-structure.html",
+      "publisher": "AWS",
+      "used_for": "logFiles.hashValue of uncompressed content; empty digests; digest fields. Downloaded with curl."
+    },
+    {
+      "id": "S31",
+      "title": "CloudTrail record contents",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html",
+      "publisher": "AWS",
+      "used_for": "eventTime UTC, eventVersion 1.11, readOnly, eventCategory Data, managementEvent, requestID, eventID, recipientAccountId. Downloaded with curl."
+    },
+    {
+      "id": "S32",
+      "title": "CloudTrail userIdentity element",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html",
+      "publisher": "AWS",
+      "used_for": "AssumedRole type and assumed-role ARN with session name. Downloaded with curl."
+    },
+    {
+      "id": "S33",
+      "title": "CloudTrail log file examples",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-examples.html",
+      "publisher": "AWS",
+      "used_for": "Log file name format with delivery time in UTC; file can contain records from any earlier time. Downloaded with curl."
+    },
+    {
+      "id": "S34",
+      "title": "Amazon S3 CloudTrail events",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html",
+      "publisher": "AWS",
+      "used_for": "S3 data events not logged by default, GetObject is a data event, PutObjectRetention recorded as PutObjectLockRetention. Downloaded with curl."
+    },
+    {
+      "id": "S35",
+      "title": "CloudTrail log file entries for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-understanding-s3-entries.html",
+      "publisher": "AWS",
+      "used_for": "eventSource s3.amazonaws.com; requestParameters.bucketName; events not in any specific order. Downloaded with curl."
+    },
+    {
+      "id": "S36",
+      "title": "CloudTrail log file examples for directory buckets",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-log-files.html",
+      "publisher": "AWS",
+      "used_for": "GetObject data event example with requestParameters.key, additionalEventData.bytesTransferredOut, readOnly true, managementEvent false, eventCategory Data. Downloaded with curl."
+    },
+    {
+      "id": "S37",
+      "title": "Locking objects with Object Lock",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+      "publisher": "AWS",
+      "used_for": "WORM, versioning, retention period and legal hold, compliance and governance modes, bypass permission. Downloaded with curl."
+    },
+    {
+      "id": "S38",
+      "title": "Immutable storage for Azure Blob Storage",
+      "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Time-based retention 1 to 146,000 days, legal hold, locked and unlocked policies. Fetched with curl as markdown."
+    },
+    {
+      "id": "S39",
+      "title": "Velociraptor: File Acquisition",
+      "url": "https://docs.velociraptor.app/docs/file_collection/",
+      "publisher": "Velociraptor (Rapid7)",
+      "used_for": "Collections vs file acquisition, query first then copy .evtx, disk images gold standard, upload into the flow, ntfs accessor, terminology. Downloaded with curl."
+    },
+    {
+      "id": "S40",
+      "title": "Velociraptor: Bulk File Acquisition",
+      "url": "https://docs.velociraptor.app/docs/file_collection/bulk/",
+      "publisher": "Velociraptor (Rapid7)",
+      "used_for": "Windows.KapeFiles.Targets, Offline Collectors. Downloaded with curl."
+    },
+    {
+      "id": "S41",
+      "title": "Velociraptor: Exporting Bulk File Collections",
+      "url": "https://docs.velociraptor.app/docs/file_collection/exporting/",
+      "publisher": "Velociraptor (Rapid7)",
+      "used_for": "Collection container, sparse padding default, password zip with _locked suffix, 10-minute export timeout. Downloaded with curl."
+    },
+    {
+      "id": "S42",
+      "title": "Velociraptor VQL reference: upload",
+      "url": "https://docs.velociraptor.app/vql_reference/popular/upload/",
+      "publisher": "Velociraptor (Rapid7)",
+      "used_for": "upload() arguments, resumable uploads since 0.75 return no hash. Downloaded with curl."
+    },
+    {
+      "id": "S43",
+      "title": "Velociraptor: The fs command group",
+      "url": "https://docs.velociraptor.app/docs/cli/commands/fs/",
+      "publisher": "Velociraptor (Rapid7)",
+      "used_for": "Upload result fields Path, Size, UploadId, sha256, md5, Components and Name, Size, Mode, Mtime in the copy result. Downloaded with curl."
+    },
+    {
+      "id": "S44",
+      "title": "MITRE ATT&CK T1685.005 Clear Windows Event Logs",
+      "url": "https://attack.mitre.org/techniques/T1685/005/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic Defense Impairment (TA0112)."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Acquisition is a three-step process: plan, acquire, verify integrity.",
+      "source": "S1",
+      "locator": "3.1.2 Acquiring the Data: 'developing a plan to acquire the data, acquiring the data, and verifying the integrity of the acquired data'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Integrity verification compares message digests of original and copy.",
+      "source": "S1",
+      "locator": "3.1.2 step 3, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Acquire copies of the original log files, the centralized log files, and interpreted log data.",
+      "source": "S2",
+      "locator": "Section 2 policy text, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Log conversion definition, including filtering, aggregation and normalization.",
+      "source": "S2",
+      "locator": "3.1 log conversion bullet, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Make a master copy and a working copy; master generates new working copies.",
+      "source": "S1",
+      "locator": "4.2 Collecting Files and footnote 27"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Analysis will almost certainly alter file access times.",
+      "source": "S3",
+      "locator": "Section 2, bit-level copy bullet, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Non-volatile data may change, e.g. log files overwritten as new events occur.",
+      "source": "S1",
+      "locator": "3.1.2 Volatility bullet, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Methods should be transparent and reproducible; indicate UTC or local per timestamp.",
+      "source": "S3",
+      "locator": "3.1 Transparency; Section 2 guiding principles, quoted"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Keep a log of every collection step including each tool used.",
+      "source": "S1",
+      "locator": "3.1.2 'including information about each tool used in the process'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Security channel path %SystemRoot%\\System32\\Winevt\\Logs\\Security.evtx.",
+      "source": "S5",
+      "locator": "Example 3 output LogFilePath"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "wevtutil epl exports events from a log, a log file or a structured query; without /q all events are exported.",
+      "source": "S4",
+      "locator": "Parameters table epl; Options /q"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "/ow:true overwrites an existing export file without confirmation.",
+      "source": "S4",
+      "locator": "Options /ow"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "wevtutil al creates a LocaleMetaData subdirectory; events readable whether publisher is installed or not.",
+      "source": "S4",
+      "locator": "Parameters table al; example archive-log"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "wevtutil cl clears a log; /bu backs up cleared events.",
+      "source": "S4",
+      "locator": "Parameters table cl; Options /bu"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Event message text comes from the publisher's resources on the source host (DLLs that translate raw event codes into human-readable messages).",
+      "source": "S39",
+      "locator": "Understanding Collections vs. File Acquisition: 'query the Registry API to find specific DLLs that translate raw event codes into human-readable messages'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Get-WinEvent -ListLog returns LogMode, MaximumSizeInBytes, RecordCount, OldestRecordNumber, IsLogFull, LogFilePath.",
+      "source": "S5",
+      "locator": "Examples 2 and 3 output"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Retention true: existing events retained, incoming discarded; false: incoming overwrite oldest.",
+      "source": "S4",
+      "locator": "Options /rt, quoted"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Get-WinEvent -Path accepts .evt, .evtx, .etl; newest first by default; -Oldest reverses.",
+      "source": "S5",
+      "locator": "Parameters -Path, -Oldest; Description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "FilterHashtable keys include Path, StartTime, EndTime.",
+      "source": "S5",
+      "locator": "-FilterHashtable valid key/value pairs"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "-ComputerName does not rely on PowerShell remoting, accepts one computer, needs the event log firewall port.",
+      "source": "S5",
+      "locator": "Parameters -ComputerName"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "EventRecordID is the record number assigned to the event when it was logged.",
+      "source": "S9",
+      "locator": "Child elements table, EventRecordID"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SecurityEvent column EventRecordId carries the same definition.",
+      "source": "S12",
+      "locator": "Columns table, EventRecordId"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "1102 'The audit log was cleared' with SubjectUserName and SubjectLogonId.",
+      "source": "S7",
+      "locator": "Event description and XML"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "1104 'The security log is now full' when retention is Do not overwrite events.",
+      "source": "S8",
+      "locator": "Event description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RecordId property gets the event record identifier of the event in the log.",
+      "source": "S10",
+      "locator": "Property description, quoted"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Velociraptor collections usually return parsed data; file acquisition is primarily for preserving evidence.",
+      "source": "S39",
+      "locator": "Understanding Collections vs. File Acquisition"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Recommended: query live, copy the .evtx file only if the events are found; disk images remain the gold standard for wholesale preservation.",
+      "source": "S39",
+      "locator": "Why collect files? recommended approach, quoted"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Upload means client to server; download/export means server to workstation; upload() stores into the flow on the filestore.",
+      "source": "S39",
+      "locator": "Terminology note; The VQL upload function"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "ntfs accessor reads locked in-use files.",
+      "source": "S39",
+      "locator": "Filesystem Accessors bullet"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Windows.KapeFiles.Targets performs bulk collection; Offline Collectors run without an installed client.",
+      "source": "S40",
+      "locator": "Using the Windows.KapeFiles.Targets artifact; Offline Collectors"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Upload result fields Path, Size, UploadId, sha256, md5, Components.",
+      "source": "S43",
+      "locator": "fs cp example output"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "MD5 and SHA1 should only be used for simple change validation.",
+      "source": "S6",
+      "locator": "-Algorithm, quoted"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Since 0.75, resumable uploads return an object without a hash.",
+      "source": "S42",
+      "locator": "Resumable Uploads, quoted"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Prepare Download creates a collection container zip with all JSON collection data, optional CSV.",
+      "source": "S41",
+      "locator": "The export process"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sparse files padded by default; password exports get _locked suffix; default export timeout 10 minutes.",
+      "source": "S41",
+      "locator": "Keeping sparse files sparse; Password-protecting exports; Default export timeout"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Query time range overrides the time picker (overview) while the tutorial describes a union of the two.",
+      "source": "S14",
+      "locator": "Time range row: 'the time range you set in the time picker is overridden'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Tutorial: if both methods are used, Log Analytics applies the union of the two time ranges.",
+      "source": "S15",
+      "locator": "Set the query time range, quoted"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Portal and Query API: max 500,000 records, ~104 MB (~100 MiB), 64 MB compressed; 10 minutes; 200 requests per 30 seconds.",
+      "source": "S13",
+      "locator": "Azure portal and Query API tables"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Export to CSV - all columns / displayed columns.",
+      "source": "S15",
+      "locator": "Export and copy results"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Log Analytics settings include time zone.",
+      "source": "S14",
+      "locator": "Tools context menu row"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Search jobs write to _SRCH tables, up to 100 million records, partial success, _OriginalTimeGenerated and _OriginalType.",
+      "source": "S16",
+      "locator": "Results table columns; limitations"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Splunk stores _time as UNIX time; snap-to follows user time zone.",
+      "source": "S21",
+      "locator": "Storage of timestamps; snap-to exception"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Default timeformat %m/%d/%Y:%H:%M:%S; epoch values accepted.",
+      "source": "S20",
+      "locator": "timeformat row; earliest=1 example"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Number of Results empty exports all events; search may rerun; session timeout.",
+      "source": "S18",
+      "locator": "Steps and notes"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "REST output_mode includes csv, json, raw.",
+      "source": "S19",
+      "locator": "Output formats"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "directoryAudits supports $filter (eq, ge, le, startswith), $top, $orderby, skiptoken; activityDateTime.",
+      "source": "S24",
+      "locator": "Optional query parameters; response example"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Use the entire URL in @odata.nextLink; do not extract $skiptoken; continue until no nextLink; pages may contain zero results.",
+      "source": "S22",
+      "locator": "How paging works; client-side paging notes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Use the token from the last successful response to avoid DirectoryPageTokenNotFoundException.",
+      "source": "S22",
+      "locator": "Error handling"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Throttling returns 429 Too Many Requests with Retry-After; wait and retry.",
+      "source": "S23",
+      "locator": "What happens; best practices"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Content types Audit.AzureActiveDirectory, Audit.Exchange, Audit.SharePoint, Audit.General, DLP.All.",
+      "source": "S25",
+      "locator": "Working with the API"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "startTime/endTime based on contentCreated; start inclusive, end exclusive; at most 24 hours apart; start no more than 7 days back.",
+      "source": "S25",
+      "locator": "List available content, startTime endTime row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Truncated lists carry NextPageUri; events in aggregations not guaranteed sequential.",
+      "source": "S25",
+      "locator": "List available content; pagination"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "AF20030 and AF20051 error texts.",
+      "source": "S25",
+      "locator": "Errors table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "First blobs up to 12 hours after subscription; stopped-period content not retrievable.",
+      "source": "S25",
+      "locator": "Subscription text; stop subscription"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Event history: 90 days of management events per Region; no data events; download up to 200,000 events per file.",
+      "source": "S27",
+      "locator": "Opening paragraph; Limitations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "LookupEvents: max 50 results, NextToken with same parameters, two requests per second per account per Region, one attribute, newest first.",
+      "source": "S26",
+      "locator": "Description, NextToken, Events response element"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Log file name format with delivery time in UTC; a file can contain records written before that time.",
+      "source": "S33",
+      "locator": "CloudTrail log file name format, quoted"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CloudTrail log files are not an ordered stack trace; events don't appear in any specific order.",
+      "source": "S35",
+      "locator": "Introductory paragraph"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "eventTime is in UTC.",
+      "source": "S31",
+      "locator": "eventTime"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "By default CloudTrail doesn't log data events; S3 object reads are data events.",
+      "source": "S34",
+      "locator": "Amazon S3 data events in CloudTrail"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Validation: SHA-256 hashing, SHA-256 with RSA signing, hourly digest, signature of previous digest.",
+      "source": "S28",
+      "locator": "How it works"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Digests delivered even with no activity, to assert no log files were delivered.",
+      "source": "S30",
+      "locator": "'Empty' digest files"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "logFiles.hashValue is the hash of the uncompressed log file content.",
+      "source": "S30",
+      "locator": "Digest file field descriptions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Downloaded log files cannot be validated with the AWS CLI; files must stay in the original S3 location.",
+      "source": "S29",
+      "locator": "Prerequisites, Note"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "validate-logs output summary format 'X/Y digest files valid'.",
+      "source": "S29",
+      "locator": "Example outputs"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Message digests should cover all acquired data including log files; digests stored on read-only or write-once media or printed.",
+      "source": "S1",
+      "locator": "4.2.2 footnote 39 and text"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ATT&CK T1685.005 Clear Windows Event Logs, Defense Impairment.",
+      "source": "S44",
+      "locator": "Technique page"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Object Lock: WORM, retention period and legal hold per object version, needs versioning.",
+      "source": "S37",
+      "locator": "Opening section"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Compliance mode: cannot be overwritten or deleted by any user including root; retention cannot be shortened. Governance: s3:BypassGovernanceRetention plus header.",
+      "source": "S37",
+      "locator": "Retention modes"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Azure time-based retention 1 to 146,000 days; legal hold; unlocked policy can be shortened or deleted, locked cannot be deleted or decreased.",
+      "source": "S38",
+      "locator": "Time-based retention policies; Locked versus unlocked"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Get-FileHash accepts paths from the pipeline and defaults to SHA256.",
+      "source": "S6",
+      "locator": "-Path pipeline input; -Algorithm default"
+    },
+    {
+      "where": "room:iracq-r1",
+      "claim": "wevtutil epl without /q exports all events; /ow overwrites without confirmation; al LocaleMetaData; cl clears even with /bu.",
+      "source": "S4",
+      "locator": "Parameters and options tables"
+    },
+    {
+      "where": "room:iracq-r1",
+      "claim": "Velociraptor ntfs accessor reads locked files; result shows Path, sha256, md5, Mtime.",
+      "source": "S39",
+      "locator": "Filesystem Accessors; S43 fs cp example"
+    },
+    {
+      "where": "room:iracq-r1",
+      "claim": "Resumable uploads carry no hash.",
+      "source": "S42",
+      "locator": "Resumable Uploads"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "EventRecordID definition and -ListLog fields.",
+      "source": "S9",
+      "locator": "Child elements table; S5 examples"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "1102 and 1104 meanings and Subject fields.",
+      "source": "S7",
+      "locator": "1102 page; S8 1104 page"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "SecurityEvent EventRecordId column.",
+      "source": "S12",
+      "locator": "Columns table"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "500,000 records and ~100 MiB per query.",
+      "source": "S13",
+      "locator": "Azure portal and Query API tables"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "Graph nextLink and 429 Retry-After behaviour.",
+      "source": "S22",
+      "locator": "Paging; S23 throttling"
+    },
+    {
+      "where": "room:iracq-r2",
+      "claim": "Management Activity API window rules and AF20030.",
+      "source": "S25",
+      "locator": "List available content; Errors"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "Event history 90 days of management events; data events off by default.",
+      "source": "S27",
+      "locator": "Opening; S34 data events"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "Log file name carries delivery time in UTC; file can contain earlier records; eventTime UTC.",
+      "source": "S33",
+      "locator": "Name format; S31 eventTime"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "Digest hourly, SHA-256 per log file of uncompressed content, validate-logs needs original location.",
+      "source": "S30",
+      "locator": "Digest fields; S28 How it works; S29 Prerequisites"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "GetObject data event record fields: requestParameters bucketName and key, readOnly true, eventCategory Data, managementEvent false.",
+      "source": "S36",
+      "locator": "GetObject example"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "Object Lock compliance and governance; PutObjectRetention recorded as PutObjectLockRetention.",
+      "source": "S37",
+      "locator": "Retention modes; S34 PutObjectRetention note"
+    },
+    {
+      "where": "room:iracq-r3",
+      "claim": "UTC offset conversion rule (arithmetic of the offset notation).",
+      "source": "S3",
+      "locator": "Section 2: indicate whether UTC or local time is used (conversion arithmetic is the author's)"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "velociraptor",
+      "field": "Name",
+      "source": "S43",
+      "locator": "fs cp example output: \"Name\" : \"SRUDB.dat\""
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Size",
+      "source": "S43",
+      "locator": "fs cp example output: \"Size\" :9568256"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Mode",
+      "source": "S43",
+      "locator": "fs cp example output: \"Mode\" : \"-rw-rw-rw-\""
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Mtime",
+      "source": "S43",
+      "locator": "fs cp example output: \"Mtime\" : \"2026-03-23T05:18:02.2159378Z\"; S42 upload() argument mtime 'Modified time to record'"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.Path",
+      "source": "S43",
+      "locator": "fs cp example output: \"Upload\" : { \"Path\" : ..."
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.sha256",
+      "source": "S43",
+      "locator": "fs cp example output: \"sha256\" inside Upload"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.md5",
+      "source": "S43",
+      "locator": "fs cp example output: \"md5\" inside Upload"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventID",
+      "source": "S7",
+      "locator": "Event XML <EventID>1102</EventID>"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Provider",
+      "source": "S7",
+      "locator": "Event XML <Provider Name=\"Microsoft-Windows-Eventlog\" ...>"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Channel",
+      "source": "S7",
+      "locator": "Event XML <Channel>Security</Channel>"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Computer",
+      "source": "S7",
+      "locator": "Event XML <Computer>DC01.contoso.local</Computer>"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventRecordID",
+      "source": "S7",
+      "locator": "Event XML <EventRecordID>1087729</EventRecordID>"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TimeCreated",
+      "source": "S7",
+      "locator": "Event XML <TimeCreated SystemTime=\"2015-10-16T00:39:58.656871200Z\" />"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserName",
+      "source": "S7",
+      "locator": "UserData LogFileCleared SubjectUserName"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectDomainName",
+      "source": "S7",
+      "locator": "UserData LogFileCleared SubjectDomainName"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserSid",
+      "source": "S7",
+      "locator": "UserData LogFileCleared SubjectUserSid"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectLogonId",
+      "source": "S7",
+      "locator": "UserData LogFileCleared SubjectLogonId"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventVersion",
+      "source": "S31",
+      "locator": "eventVersion: 'The current version is 1.11'"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventTime",
+      "source": "S31",
+      "locator": "eventTime, UTC"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventSource",
+      "source": "S35",
+      "locator": "\"eventSource\": \"s3.amazonaws.com\""
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventName",
+      "source": "S36",
+      "locator": "\"eventName\": \"GetObject\"; S34 PutObjectLockRetention"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.awsRegion",
+      "source": "S36",
+      "locator": "\"awsRegion\": \"us-west-2\""
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.sourceIPAddress",
+      "source": "S31",
+      "locator": "sourceIPAddress"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.userIdentity.type",
+      "source": "S32",
+      "locator": "\"type\": \"AssumedRole\""
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.userIdentity.arn",
+      "source": "S32",
+      "locator": "\"arn\": \"arn:aws:sts::123456789012:assumed-role/RoleToBeAssumed/MySessionName\""
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.requestParameters.bucketName",
+      "source": "S36",
+      "locator": "requestParameters.bucketName"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.requestParameters.key",
+      "source": "S36",
+      "locator": "requestParameters.key"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.additionalEventData.bytesTransferredOut",
+      "source": "S36",
+      "locator": "additionalEventData.bytesTransferredOut"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.readOnly",
+      "source": "S31",
+      "locator": "readOnly true/false"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventCategory",
+      "source": "S31",
+      "locator": "eventCategory: 'For data events, the value is Data'"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.managementEvent",
+      "source": "S31",
+      "locator": "managementEvent boolean; S36 example false"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.requestID",
+      "source": "S31",
+      "locator": "requestID"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.eventID",
+      "source": "S31",
+      "locator": "eventID GUID"
+    },
+    {
+      "vendor": "aws-cloudtrail",
+      "field": "aws.cloudtrail.recipientAccountId",
+      "source": "S31",
+      "locator": "recipientAccountId"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityEvent.EventRecordId",
+      "source": "S12",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityEvent.TimeGenerated",
+      "source": "S12",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SecurityEvent.Computer",
+      "source": "S12",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "azure-monitor",
+      "field": "_OriginalTimeGenerated, _OriginalType (search job results)",
+      "source": "S16",
+      "locator": "Search job results table columns"
+    },
+    {
+      "vendor": "microsoft-graph",
+      "field": "activityDateTime, @odata.nextLink",
+      "source": "S24",
+      "locator": "Response example; S22 paging"
+    },
+    {
+      "vendor": "office-365-management-activity-api",
+      "field": "contentType, contentId, contentUri, contentCreated, contentExpiration, NextPageUri header",
+      "source": "S25",
+      "locator": "List available content response"
+    },
+    {
+      "vendor": "aws-cloudtrail-digest",
+      "field": "logFiles.s3Object, logFiles.hashValue, logFiles.hashAlgorithm, oldestEventTime, newestEventTime",
+      "source": "S30",
+      "locator": "Sample digest file contents"
+    },
+    {
+      "vendor": "windows-get-winevent",
+      "field": "LogMode, MaximumSizeInBytes, RecordCount, OldestRecordNumber, IsLogFull, LogFilePath, RecordId",
+      "source": "S5",
+      "locator": "Examples 2 and 3; S10 RecordId"
+    }
+  ],
+  "registry_additions": [
+    {
+      "vendor": "velociraptor",
+      "field": "Name",
+      "source": "S43",
+      "locator": "fs cp example output",
+      "note": "Copy result of velociraptor fs cp (documented JSON)"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Size",
+      "source": "S43",
+      "locator": "fs cp example output"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Mode",
+      "source": "S43",
+      "locator": "fs cp example output"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Mtime",
+      "source": "S43",
+      "locator": "fs cp example output"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.Path",
+      "source": "S43",
+      "locator": "fs cp example output, Upload object"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.sha256",
+      "source": "S43",
+      "locator": "fs cp example output, Upload object"
+    },
+    {
+      "vendor": "velociraptor",
+      "field": "Upload.md5",
+      "source": "S43",
+      "locator": "fs cp example output, Upload object"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "organizations may wish to \"acquire copies of the original log files, the centralized log files, and interpreted log data\"."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Event 1102, \"The audit log was cleared,\" names the account in"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "If your collection used resumable uploads, compute SHA-256 on the stored copy yourself and write in the manifest that the hash was taken on arrival, not at the source."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "An export with exactly 500,000 rows is a truncated export."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "when content became available | A window does not select events by event time"
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Hashing the .json.gz file gives a different value, which is not a sign of tampering."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Convert every range to UTC before comparing it with the window."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Decision: deliver to counsel with the manifest and the validate-logs output, and state the KR-FS01 gap in the cover note rather than leave the examiner to find it."
+    },
+    {
+      "q": "room:iracq-q1",
+      "taught_in": "room:iracq-r1",
+      "support": "The command wevtutil al <file> saves the message text in a LocaleMetaData folder beside the export, after which the events can be read whether the publisher is installed or not."
+    },
+    {
+      "q": "room:iracq-m1",
+      "taught_in": "room:iracq-r1",
+      "support": "The command wevtutil cl clears a log, even when /bu saves a backup first, so it is never part of acquisition."
+    },
+    {
+      "q": "room:iracq-la1#1",
+      "taught_in": "room:iracq-r1",
+      "support": "Copy the sha256 value into the manifest; MD5 and SHA1 should only be used for simple change validation."
+    },
+    {
+      "q": "room:iracq-la1#2",
+      "taught_in": "room:iracq-r1",
+      "support": "The result also shows Mtime, which is the file's last modified time on the host, not the time Torben collected it, so the collection time comes from his notes."
+    },
+    {
+      "q": "room:iracq-la1#3",
+      "taught_in": "room:iracq-r1",
+      "support": "A hash proves that a copy matches what was read; it does not prove that the log held every event for the window."
+    },
+    {
+      "q": "room:iracq-o1",
+      "taught_in": "room:iracq-r1",
+      "support": "Write the source, window, method and tool into the notes first."
+    },
+    {
+      "q": "room:iracq-qf1",
+      "taught_in": "room:iracq-r2",
+      "support": "A SIEM export is evidence only if its range is fixed in the query text, for example: where TimeGenerated between (datetime(2026-11-08T00:00:00Z) .. datetime(2026-11-12T00:00:00Z))."
+    },
+    {
+      "q": "room:iracq-la2#1",
+      "taught_in": "room:iracq-r2",
+      "support": "Records older than a 1102 at the start of a file are gone from the original."
+    },
+    {
+      "q": "room:iracq-la2#2",
+      "taught_in": "room:iracq-r2",
+      "support": "For one exported file, take the first and last record numbers: if the file's count equals last minus first plus one, no record is missing between them."
+    },
+    {
+      "q": "room:iracq-q2",
+      "taught_in": "room:iracq-r2",
+      "support": "The two values must be no more than 24 hours apart, and the start no more than 7 days in the past; breaking that rule returns error AF20030."
+    },
+    {
+      "q": "room:iracq-la3#1",
+      "taught_in": "room:iracq-r3",
+      "support": "That is AWS's own record of who copied which file and when."
+    },
+    {
+      "q": "room:iracq-la3#2",
+      "taught_in": "room:iracq-r3",
+      "support": "A file delivered at a given time can contain records written at any point before that time, and records inside a file are not in order, so sort by eventTime, which is always UTC."
+    },
+    {
+      "q": "room:iracq-ac1",
+      "taught_in": "room:iracq-r3",
+      "support": "When someone sets retention on an object, CloudTrail records a data event named PutObjectLockRetention, not PutObjectRetention."
+    },
+    {
+      "q": "room:iracq-q3",
+      "taught_in": "room:iracq-r3",
+      "support": "The digest's hashValue is the hash of the uncompressed log file content, so hashing a .json.gz file gives a different value without any tampering."
+    },
+    {
+      "q": "room:iracq-f1",
+      "taught_in": "room:iracq-r3",
+      "support": "A time written at UTC-05:00 is five hours behind UTC, so add five hours: 00:00 at UTC-05:00 is 05:00 UTC."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1685.005",
+      "name": "Clear Windows Event Logs",
+      "tactics": [
+        "Defense Impairment (TA0112)"
+      ],
+      "source": "S44"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Absolute-time XPath filters for wevtutil /q and Get-WinEvent -FilterXPath (for example @SystemTime>= a fixed timestamp)",
+      "why": "The Windows Event Log XPath documentation read in this run (S11) documents only timediff for time comparisons",
+      "handled": "left out; the lesson exports whole channels and filters working copies, and shows only documented FilterHashtable keys"
+    },
+    {
+      "item": "Whether wevtutil al modifies the exported .evtx file itself",
+      "why": "S4 says a LocaleMetaData subdirectory is created but does not say whether the .evtx content changes",
+      "handled": "left out of the ordering task; the lesson does not say when to hash relative to al"
+    },
+    {
+      "item": "Whether Get-WinEvent's TimeCreated is rendered in local time",
+      "why": "EventRecord.TimeCreated documentation only says 'the time, in DateTime format'",
+      "handled": "left out; the lesson relies on the XML SystemTime ending in Z (S7, S8 examples)"
+    },
+    {
+      "item": "Whether EventRecordID always increments by exactly one within a channel",
+      "why": "Documented as 'the record number assigned to the event when it was logged'; consecutive numbering is observed in the 1104/1102 examples (1087728 then 1087729) but not stated as a rule",
+      "handled": "softened to a check: count against last minus first plus one, a shortfall means records were dropped"
+    },
+    {
+      "item": "How Log Analytics combines the time picker with a range in the query",
+      "why": "S14 says the picker is overridden; S15 says the union is applied",
+      "handled": "lesson states that Microsoft documents more than one rule and tells the analyst to write the range in the query text"
+    },
+    {
+      "item": "Whether Splunk absolute earliest/latest strings are read in the user's time zone",
+      "why": "S20 and S21 do not say; only snap-to behaviour is documented",
+      "handled": "softened: the lesson recommends epoch seconds and says only that snap-to follows the user's time zone"
+    },
+    {
+      "item": "Time zone used by a Log Analytics CSV export",
+      "why": "S14 documents a time zone setting but no page read says whether exports follow it",
+      "handled": "softened to 'record the setting in force when the file was produced'"
+    },
+    {
+      "item": "Whether CloudTrail records LookupEvents calls themselves",
+      "why": "The CloudTrail page on logging its own API calls did not render (JavaScript shell) and no other page read states it",
+      "handled": "left out; the room uses S3 GetObject data events for the collection record instead"
+    },
+    {
+      "item": "Subfields of additionalEventData.objectRetentionInfo for PutObjectLockRetention",
+      "why": "S34 names the field and its content in prose only",
+      "handled": "left out of the raw block; the scenario carries the mode and the ticket"
+    },
+    {
+      "item": "Why Size and Upload.Size differ in the Velociraptor fs cp example",
+      "why": "S43 shows different values without explanation",
+      "handled": "Upload.Size left out of the raw block; no question relies on size"
+    },
+    {
+      "item": "Default Microsoft Graph page size for directoryAudits",
+      "why": "Not stated in S24 or S22",
+      "handled": "left out"
+    }
+  ]
+}

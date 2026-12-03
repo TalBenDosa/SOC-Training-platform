@@ -1,0 +1,1184 @@
+{
+  "topic": "Active Directory change evidence from every domain controller",
+  "slug": "ad-change-evidence",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "How the Active Directory Replication Model Works",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc772726(v=ws.10)",
+      "publisher": "Microsoft Learn",
+      "used_for": "Originating and replicated updates, stamp (version, originating time, originating DC), USNs, linked attributes, tombstones and Deleted Objects"
+    },
+    {
+      "id": "S2",
+      "title": "Active Directory Replication Metadata (TechNet Wiki)",
+      "url": "https://learn.microsoft.com/en-us/archive/technet-wiki/51185.active-directory-replication-metadata",
+      "publisher": "Microsoft Learn archive",
+      "used_for": "Metadata gives what, when, where but not who; go to the DC where the change occurred; forward links only; read the group not the user"
+    },
+    {
+      "id": "S3",
+      "title": "Hunting With Active Directory Replication Metadata",
+      "url": "https://specterops.io/blog/2017/09/06/hunting-with-active-directory-replication-metadata/",
+      "publisher": "SpecterOps",
+      "used_for": "msDS-ReplValueMetaData for member, version parity reading, collecting the originating DC's logs, GPO versionNumber and SYSVOL file time correlation"
+    },
+    {
+      "id": "S4",
+      "title": "Metadata #0 - Metadata, what is it and why do we care?",
+      "url": "https://learn.microsoft.com/en-us/archive/blogs/pie/metadata-0-metadata-what-is-it-and-why-do-we-care",
+      "publisher": "Microsoft Learn archive (blog)",
+      "used_for": "msDS-ReplAttributeMetaData XML format, repadmin /showobjmeta columns, Get-ADReplicationAttributeMetadata property names, metadata exists without auditing"
+    },
+    {
+      "id": "S5",
+      "title": "Get-ADReplicationAttributeMetadata",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adreplicationattributemetadata?view=windowsserver2025-ps",
+      "publisher": "Microsoft Learn",
+      "used_for": "Cmdlet syntax, -ShowAllLinkedValues, -IncludeDeletedObjects, msDS-ReplAttributeMetaData and msDS-ReplValueMetaData, filter example on lastoriginatingchangetime"
+    },
+    {
+      "id": "S6",
+      "title": "Repadmin /showobjmeta",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc742104(v=ws.11)",
+      "publisher": "Microsoft Learn",
+      "used_for": "Syntax with DSA_LIST and /linked; comparing metadata across DCs"
+    },
+    {
+      "id": "S7",
+      "title": "DS_REPL_VALUE_META_DATA_2 structure (ntdsapi.h)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ntdsapi/ns-ntdsapi-ds_repl_value_meta_data_2",
+      "publisher": "Microsoft Learn",
+      "used_for": "Value metadata fields including pszLastOriginatingDsaDN"
+    },
+    {
+      "id": "S8",
+      "title": "DS_REPL_VALUE_META_DATA structure (ntdsapi.h)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ntdsapi/ns-ntdsapi-ds_repl_value_meta_data",
+      "publisher": "Microsoft Learn",
+      "used_for": "ftimeCreated, ftimeDeleted, dwVersion, ftimeLastOriginatingChange, uuidLastOriginatingDsaInvocationID, usnOriginatingChange, usnLocalChange meanings"
+    },
+    {
+      "id": "S9",
+      "title": "AD DS Auditing Step-by-Step Guide",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc731607(v=ws.10)",
+      "publisher": "Microsoft Learn",
+      "used_for": "SACL requirement quote, searchFlags bit 8 (256), old and new values, multi-valued logging, member/description example, subcategories not on by default"
+    },
+    {
+      "id": "S10",
+      "title": "Audit Directory Service Changes",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes",
+      "publisher": "Microsoft Learn",
+      "used_for": "DC-only, high volume, SACL needed, schema exceptions, event list 5136 to 5141"
+    },
+    {
+      "id": "S11",
+      "title": "5136(S): A directory service object was modified",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+      "publisher": "Microsoft Learn",
+      "used_for": "5136 fields, %%14674/%%14675, Deleted then Added pairs, OpCorrelationID, AppCorrelationID, DSType, syntax OIDs"
+    },
+    {
+      "id": "S12",
+      "title": "5137(S): A directory service object was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5137",
+      "publisher": "Microsoft Learn",
+      "used_for": "Create ACE on the parent object"
+    },
+    {
+      "id": "S13",
+      "title": "5138(S): A directory service object was undeleted",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5138",
+      "publisher": "Microsoft Learn",
+      "used_for": "OldObjectDN with \\0ADEL in Deleted Objects, NewObjectDN, Recycle Bin restore"
+    },
+    {
+      "id": "S14",
+      "title": "5139(S): A directory service object was moved",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5139",
+      "publisher": "Microsoft Learn",
+      "used_for": "OldObjectDN and NewObjectDN"
+    },
+    {
+      "id": "S15",
+      "title": "5141(S): A directory service object was deleted",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5141",
+      "publisher": "Microsoft Learn",
+      "used_for": "Delete ACE, TreeDelete field"
+    },
+    {
+      "id": "S16",
+      "title": "Audit Security Group Management",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event list and scope mapping (4727 to 4737, 4754 to 4758, 4764), low volume"
+    },
+    {
+      "id": "S17",
+      "title": "4732(S): A member was added to a security-enabled local group",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732",
+      "publisher": "Microsoft Learn",
+      "used_for": "MemberName DN and '-' for local groups, one event per member, 4735 before 4732, fields"
+    },
+    {
+      "id": "S18",
+      "title": "4764(S): A group's type was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4764",
+      "publisher": "Microsoft Learn",
+      "used_for": "Only on DCs, security and distribution groups"
+    },
+    {
+      "id": "S19",
+      "title": "Audit User Account Management",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-user-account-management",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event list of the subcategory"
+    },
+    {
+      "id": "S20",
+      "title": "Audit Computer Account Management",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-computer-account-management",
+      "publisher": "Microsoft Learn",
+      "used_for": "4741, 4742, 4743; events only on DCs"
+    },
+    {
+      "id": "S21",
+      "title": "4720(S): A user account was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720",
+      "publisher": "Microsoft Learn",
+      "used_for": "4720 fields and normal values (OldUacValue 0x0, PrimaryGroupId 513, AllowedToDelegateTo and SidHistory '-')"
+    },
+    {
+      "id": "S22",
+      "title": "4738(S): A user account was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4738",
+      "publisher": "Microsoft Learn",
+      "used_for": "One event per change, all '-' when unlisted attribute such as DACL changes, some changes do not invoke 4738"
+    },
+    {
+      "id": "S23",
+      "title": "4740(S): A user account was locked out",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740",
+      "publisher": "Microsoft Learn",
+      "used_for": "Caller Computer Name meaning"
+    },
+    {
+      "id": "S24",
+      "title": "4781(S): The name of an account was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4781",
+      "publisher": "Microsoft Learn",
+      "used_for": "OldTargetUserName, NewTargetUserName, sAMAccountName"
+    },
+    {
+      "id": "S25",
+      "title": "4741(S): A computer account was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4741",
+      "publisher": "Microsoft Learn",
+      "used_for": "Only on DCs; DnsHostName and ServicePrincipalNames fields"
+    },
+    {
+      "id": "S26",
+      "title": "4722(S): A user account was enabled",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4722",
+      "publisher": "Microsoft Learn",
+      "used_for": "Computer account enable only on DCs"
+    },
+    {
+      "id": "S27",
+      "title": "4724(S, F): An attempt was made to reset an account's password",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4724",
+      "publisher": "Microsoft Learn",
+      "used_for": "4724 meaning and fields for the help desk reset record"
+    },
+    {
+      "id": "S28",
+      "title": "4726(S): A user account was deleted",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4726",
+      "publisher": "Microsoft Learn",
+      "used_for": "4726 fields"
+    },
+    {
+      "id": "S29",
+      "title": "4662(S, F): An operation was performed on an object",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662",
+      "publisher": "Microsoft Learn",
+      "used_for": "4662 belongs to Directory Service Access and needs a SACL"
+    },
+    {
+      "id": "S30",
+      "title": "Appendix B: Privileged Accounts and Groups in Active Directory",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-b--privileged-accounts-and-groups-in-active-directory",
+      "publisher": "Microsoft Learn",
+      "used_for": "Scope and container of Domain Admins, Enterprise Admins, Schema Admins, Administrators, Account, Backup and Server Operators, DnsAdmins, Group Policy Creator Owners, and their descriptions"
+    },
+    {
+      "id": "S31",
+      "title": "Appendix L: Events to Monitor",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor",
+      "publisher": "Microsoft Learn",
+      "used_for": "Potential criticality Low for 4728, 4732, 4756, 4720, 5136; meaning of Low"
+    },
+    {
+      "id": "S32",
+      "title": "Security identifiers",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers",
+      "publisher": "Microsoft Learn",
+      "used_for": "Domain Admins RID 512 in the room records"
+    },
+    {
+      "id": "S33",
+      "title": "Active Directory Recycle Bin",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin",
+      "publisher": "Microsoft Learn",
+      "used_for": "All attributes preserved, memberships regained, not enabled by default, irreversible, prerequisites"
+    },
+    {
+      "id": "S34",
+      "title": "Advanced AD DS Management Using Active Directory Administrative Center (Level 200)",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-",
+      "publisher": "Microsoft Learn",
+      "used_for": "msDS-deletedObjectLifetime matches tombstoneLifetime, 180 days default (60 for older forests), recycled objects"
+    },
+    {
+      "id": "S35",
+      "title": "Get-ADObject",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adobject?view=windowsserver2025-ps",
+      "publisher": "Microsoft Learn",
+      "used_for": "-IncludeDeletedObjects query with whenChanged, isDeleted, isRecycled and lastKnownParent; \\0ADEL distinguished name"
+    },
+    {
+      "id": "S36",
+      "title": "Understanding the GPO version number",
+      "url": "https://learn.microsoft.com/en-us/archive/blogs/grouppolicy/understanding-the-gpo-version-number",
+      "publisher": "Microsoft Learn archive (Group Policy team blog)",
+      "used_for": "Top 16 bits user version, lower 16 bits computer version, worked example 1376303"
+    },
+    {
+      "id": "S37",
+      "title": "[MS-GPOL] 3.3.4.5 Version Number Update",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/70fd86b1-926a-4dcf-9ce7-6f9d2149c20d",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "Container and file system versions MUST be incremented per half"
+    },
+    {
+      "id": "S38",
+      "title": "[MS-GPOL] 2.2.4 GPO Search",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/b0e5c9e8-e858-4a7a-a94a-4a3d0a9d87a2",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "GPO attributes (displayName, gPCFileSysPath, versionNumber, extension names, flags), cn is a braced GUID, LDAP:// prefix on GPO paths"
+    },
+    {
+      "id": "S39",
+      "title": "[MS-GPOL] Domain SOM Search",
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/08090b22-bc16-49f4-8e10-f27a8fb16d18",
+      "publisher": "Microsoft Open Specifications",
+      "used_for": "gpLink format and options 0, 1, 2, link order, gpOptions 1 blocks inheritance"
+    },
+    {
+      "id": "S40",
+      "title": "Group Policy Modification, Technique T1484.001",
+      "url": "https://attack.mitre.org/techniques/T1484/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "SYSVOL Policies path, ScheduledTasks.xml path, tactics"
+    },
+    {
+      "id": "S41",
+      "title": "Additional Local or Domain Groups, Technique T1098.007",
+      "url": "https://attack.mitre.org/techniques/T1098/007/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name and tactics"
+    },
+    {
+      "id": "S42",
+      "title": "Domain Account, Technique T1136.002",
+      "url": "https://attack.mitre.org/techniques/T1136/002/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S43",
+      "title": "Scheduled Task Execution at Scale via GPO",
+      "url": "https://www.elastic.co/guide/en/security/current/scheduled-task-execution-at-scale-via-gpo.html",
+      "publisher": "Elastic",
+      "used_for": "5136 on gPCMachineExtensionNames with GUIDs CAB54552 and AADCED64, 5145 on ScheduledTasks.xml, Audit Detailed File Share"
+    },
+    {
+      "id": "S44",
+      "title": "SecurityEvent table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft Learn",
+      "used_for": "Columns Computer, EventID, TargetUserName, MemberName, MemberSid, SubjectUserName, SubjectLogonId, EventData"
+    },
+    {
+      "id": "S45",
+      "title": "Get-ADDomainController",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomaincontroller?view=windowsserver2025-ps",
+      "publisher": "Microsoft Learn",
+      "used_for": "-Filter parameter set and HostName property"
+    },
+    {
+      "id": "S46",
+      "title": "Get-WinEvent",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1",
+      "publisher": "Microsoft Learn",
+      "used_for": "-ComputerName, -FilterHashtable keys LogName, ID, StartTime, EndTime"
+    },
+    {
+      "id": "S47",
+      "title": "Get-ADReplicationAttributeMetadata (ITmedia @IT PowerShell Tips 27)",
+      "url": "https://atmarkit.itmedia.co.jp/ait/articles/2111/25/news007.html",
+      "publisher": "ITmedia",
+      "used_for": "Output property LastOriginatingChangeDirectoryServerIdentity alongside AttributeName and AttributeValue"
+    },
+    {
+      "id": "S48",
+      "title": "gPCMachineExtensionNames attribute",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/a-gpcmachineextensionnames",
+      "publisher": "Microsoft Learn",
+      "used_for": "Attribute syntax String(Unicode)"
+    },
+    {
+      "id": "S49",
+      "title": "Version-Number attribute",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/a-versionnumber",
+      "publisher": "Microsoft Learn",
+      "used_for": "versionNumber syntax Enumeration, matching 5136 syntax OID 2.5.5.9 (Integer, Enumeration)"
+    },
+    {
+      "id": "S50",
+      "title": "Appendix C: Protected Accounts and Groups in Active Directory",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory",
+      "publisher": "Microsoft Learn",
+      "used_for": "Protected groups list (Account, Backup, Server Operators among them); context for the sensitive group list"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "A write that commits on one DC is an originating update and is replicated to other DCs, which record it as a replicated update",
+      "source": "S1",
+      "locator": "Each originating update is replicated to one or more other domain controllers, which record it as a replicated update."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "All DCs accept LDAP change requests for objects for which they are authoritative",
+      "source": "S1",
+      "locator": "All domain controllers accept LDAP requests for changes to attributes of Active Directory objects for which they are authoritative"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "To find who made a change, log in to the DC where the change occurred and search its events for that date and time, if the log is available",
+      "source": "S2",
+      "locator": "we have to log in to appropriate Domain Controller where the change occurred, search for the events on that date-time (if the log is available)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SpecterOps' hunting process: collect detailed event logs from the domain controller linked to the change",
+      "source": "S3",
+      "locator": "Collect detailed event logs from the domain controller linked to the change (as indicated by the metadata)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The stamp has a version, the originating time per the clock of the DC that performed the write, and the originating DC's invocationID",
+      "source": "S1",
+      "locator": "Conflict Resolution Stamp: The originating time is the time of the originating write, to a one-second resolution, according to the system clock of the domain controller that performed the write. The originating DC is the invocationID"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SecurityEvent Computer column is the computer on which the event occurred",
+      "source": "S44",
+      "locator": "Computer | string | The name of the computer on which the event occurred."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Get-ADDomainController has a -Filter parameter set; with -Filter, HostName is the DNSHostName of the DC object",
+      "source": "S45",
+      "locator": "If the Identity or the Filter parameter is used, HostName is the DNSHostName attribute of the Domain Controller object"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Get-WinEvent supports -ComputerName and FilterHashtable keys LogName, ID, StartTime, EndTime",
+      "source": "S46",
+      "locator": "The valid Get-WinEvent key/value pairs are as follows: LogName=<String[]> ... ID=<Int32[]> ... StartTime=<DateTime> EndTime=<DateTime>"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Audit Computer Account Management (4741, 4742, 4743) generates events only on domain controllers",
+      "source": "S20",
+      "locator": "This subcategory generates events only on domain controllers."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Audit User Account Management event list includes 4720, 4722, 4723, 4724, 4725, 4726, 4738, 4740, 4765, 4767, 4781, 4794",
+      "source": "S19",
+      "locator": "Events List"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4722/4725 for computer accounts are generated only on domain controllers",
+      "source": "S26",
+      "locator": "For computer accounts, this event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4738: a separate event per change; all changed attributes '-' when an unlisted attribute such as the DACL changes; some changes do not invoke 4738",
+      "source": "S22",
+      "locator": "For each change, a separate 4738 event will be generated. ... For example, if the discretionary access control list (DACL) is changed, a 4738 event will generate, but all attributes will be -."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4740 Caller Computer Name is the computer from which the logon attempt was received",
+      "source": "S23",
+      "locator": "Caller Computer Name [Type = UnicodeString]: the name of computer account from which logon attempt was received and after which target account was locked out."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4781 carries OldTargetUserName and NewTargetUserName and is generated when sAMAccountName changes",
+      "source": "S24",
+      "locator": "This event generates every time a user or computer account name (sAMAccountName attribute) is changed."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4741 is generated only on DCs and carries DnsHostName and ServicePrincipalNames",
+      "source": "S25",
+      "locator": "This event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4720 normal values: OldUacValue 0x0, PrimaryGroupId typically 513, AllowedToDelegateTo '-' for new accounts, SidHistory '-' unless migrated",
+      "source": "S21",
+      "locator": "Typically this field is 0x0 for new user accounts. Other values might indicate an anomaly and should be monitored. / Typically, the Primary Group value is 513"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Audit Security Group Management event volume is Low",
+      "source": "S16",
+      "locator": "Event volume: Low."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4728 is the same as 4732 but for a global group; 4756 the same for a universal group; full scope mapping of create, change, add, remove, delete",
+      "source": "S16",
+      "locator": "4728(S): A member was added to a security-enabled global group. See event 4732 ... Event 4728 is the same, but it is generated for a global security group instead of a local security group."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "4764 is generated only on DCs, for security and distribution groups",
+      "source": "S18",
+      "locator": "This event generates for both security and distribution groups. This event generates only on domain controllers."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "One 4732 per added member; an empty 4735 typically precedes it; MemberName '-' for local groups",
+      "source": "S17",
+      "locator": "For every added member you will get separate 4732 event. You will typically see '4735: A security-enabled local group was changed.' event without any changes in it prior to 4732 event."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Domain Admins is a global group in the Users container; Enterprise Admins and Schema Admins universal in the forest root; Administrators, Account, Backup, Server Operators domain local in Builtin; DnsAdmins domain local in Users; Group Policy Creator Owners global in Users",
+      "source": "S30",
+      "locator": "Default Container, Group Scope and Type"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Account Operators can administer domain user and group accounts; Server Operators can administer domain controllers; Group Policy Creator Owners can create and modify GPOs",
+      "source": "S30",
+      "locator": "Members can administer domain user and group accounts. / Members of this group can administer domain controllers. / Members of this group can create and modify Group Policy Objects in the domain."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Appendix L rates 4728, 4732, 4756 as Low potential criticality, investigated only if unexpected",
+      "source": "S31",
+      "locator": "Potential criticality of Medium or Low means that these events should only be investigated if they occur unexpectedly"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit Directory Service Changes logs only on DCs, high volume, only for objects with SACLs; some attributes excluded by schema",
+      "source": "S10",
+      "locator": "Audit events are generated only for objects with configured system access control lists (SACLs) ... This subcategory only logs events on domain controllers."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "No ACE in the SACL requiring the write to be audited means no change events, even with the subcategory enabled",
+      "source": "S9",
+      "locator": "If there is no access control entry (ACE) in the SACL requiring attribute modifications to be logged, even if the Directory Service Changes subcategory is enabled, no change auditing events are logged."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "searchFlags bit 8 (value 256) disables change events for the attribute",
+      "source": "S9",
+      "locator": "If bit 8 (zero-based indexing, value 256) is set for an attribute, AD DS will not log change events when modifications are made to the attribute."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "For multi-valued attributes only the changed values are logged",
+      "source": "S9",
+      "locator": "If the attribute has more than one value, only the values that change as a result of the modify operation are logged."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "%%14674 Value Added, %%14675 Value Deleted; change gives Deleted then Added; OpCorrelationID correlates events of one operation; AppCorrelationID always '-'",
+      "source": "S11",
+      "locator": "Value Added - new value added ('%%14674') Value Deleted - value deleted ('%%14675' ...)"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "5137 requires a Create ACE on the parent",
+      "source": "S12",
+      "locator": "This event only generates if the parent object has a particular entry in its SACL: the 'Create' action"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "5138 OldObjectDN is the \\0ADEL name in Deleted Objects; generated e.g. on Recycle Bin restore",
+      "source": "S13",
+      "locator": "It happens, for example, when an Active Directory object was restored from the Active Directory Recycle Bin."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "5141 TreeDelete says whether Delete Subtree was used",
+      "source": "S15",
+      "locator": "Yes - 'Delete Subtree' operation was performed."
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "4662 belongs to Directory Service Access and needs a SACL",
+      "source": "S29",
+      "locator": "This event generates only if appropriate SACL was set for Active Directory object and performed operation meets this SACL."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "GPO container attributes include displayName, gPCFileSysPath, versionNumber, gPCMachineExtensionNames, gPCUserExtensionNames, flags; cn is a braced GUID",
+      "source": "S38",
+      "locator": "all GPO common names are curly braced GUID strings of the form {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "versionNumber is a 32-bit integer of 16 bits user and 16 bits machine version",
+      "source": "S38",
+      "locator": "versionNumber | A GPO container version. It is a 32-bit integer which consists of 16 bits of user GPO version and 16 bits of machine GPO version."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Top 16 bits user, lower 16 bits computer; 1376303 = 0x0015002F = user 21, computer 47",
+      "source": "S36",
+      "locator": "The top 16 bits of the version number corresponds to the user configuration version. The lower 16 bits of the version number corresponds to the computer configuration version."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Each edit MUST increment the matching half in container and file system versions",
+      "source": "S37",
+      "locator": "The machine GPO version part of GPO container version MUST be incremented if computer policy settings are being modified."
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "gpLink format [<GPO DN>;<GPLinkOptions>]; 0 default, 1 ignored, 2 enforced; order is link order; gpOptions 1 blocks inheritance",
+      "source": "S39",
+      "locator": "0x00000001 | The GPO Link preceding the <GPLinkOptions> field MUST be ignored. | 0x00000002 | The GPO Link preceding this <GPLinkOptions> is an enforced GPO."
+    },
+    {
+      "where": "room:iradc-r2",
+      "claim": "GPO DNs in gPLink carry the LDAP:// prefix",
+      "source": "S38",
+      "locator": "are the GPO DNs (as specified in sections 2.2.2 and 2.2.3) without the prefix \"LDAP://\""
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "GPO files are stored under \\<DOMAIN>\\SYSVOL\\<DOMAIN>\\Policies\\; a scheduled task preference is written to <GPO_PATH>\\Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml",
+      "source": "S40",
+      "locator": "modifying <GPO_PATH>\\Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Elastic rule: 5136 on gPCMachineExtensionNames or gPCUserExtensionNames containing CAB54552-DEEA-4691-817E-ED4A4D1AFC72 and AADCED64-746C-4633-A97C-D61349046527, or 5145 on SYSVOL ScheduledTasks.xml; needs Audit Detailed File Share",
+      "source": "S43",
+      "locator": "Query and setup sections"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "SpecterOps: correlate the versionNumber last originating change with SYSVOL files written within +/- 20 seconds",
+      "source": "S3",
+      "locator": "enumerate all files in the GPO edited +/- 20 seconds from the 'versionNumber' modification time"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Metadata gives what, when and where but not who; every object has replication metadata",
+      "source": "S2",
+      "locator": "It provides us with the information 'what', 'When' and 'Where' the change occurred, but not 'Who' changed it."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Metadata exists without audit configured",
+      "source": "S4",
+      "locator": "And everything without having the audit configured!"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Version incremented for each originating write, first is 1; originating USN replicates; local USN and uSNChanged unique per DC",
+      "source": "S1",
+      "locator": "The version of the first originating write is 1. ... the per-attribute local USN and per-object uSNChanged are unique to DC2."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Only forward links replicate; memberOf is a back link; read the group's member metadata",
+      "source": "S2",
+      "locator": "Only forward links attributes are replicated, not backward links."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Value metadata fields ftimeCreated, ftimeDeleted, dwVersion, ftimeLastOriginatingChange, uuidLastOriginatingDsaInvocationID, usnOriginatingChange, usnLocalChange, pszLastOriginatingDsaDN",
+      "source": "S8",
+      "locator": "typedef struct _DS_REPL_VALUE_META_DATA"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "pszLastOriginatingDsaDN is the DN of the DSA server that originated the last change",
+      "source": "S7",
+      "locator": "pszLastOriginatingDsaDN Pointer to a null-terminated Unicode string that contains the distinguished name of the directory system agent server that originated the last replication."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SpecterOps lab reading: version 3 = added, deleted, re-added; even version with non-epoch TimeDeleted = removed",
+      "source": "S3",
+      "locator": "Version being 3 means that the EvilUser was originally added at TimeCreated, deleted at some point, and then readded ... The Version being even, as well as the non-epoch TimeDeleted value, means that this user is no longer present"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "repadmin /showobjmeta [DSA_LIST] <Object DN> [/nocache] [/linked]; comparing metadata across DCs shows whether replication occurred or which DC changed it",
+      "source": "S6",
+      "locator": "By comparing the replication metadata for the same object on different domain controllers, you can determine whether replication has occurred or which domain controller added, modified, or deleted an attribute or object."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "repadmin output columns Loc.USN, Originating DSA, Org.USN, Org.Time/Date, Ver, Attribute",
+      "source": "S4",
+      "locator": "repadmin /showobjmeta output sample"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Get-ADReplicationAttributeMetadata: -ShowAllLinkedValues, -IncludeDeletedObjects (deleted objects and deactivated links)",
+      "source": "S5",
+      "locator": "Specifies to retrieve deleted objects and the deactivated forward and backward links."
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Output properties AttributeName, AttributeValue, LastOriginatingChangeTime, LastOriginatingChangeDirectoryServerIdentity",
+      "source": "S47",
+      "locator": "Example 2 Format-Table AttributeName, AttributeValue, LastOriginatingChangeDirectoryServerIdentity; S4 Select-Object AttributeName, AttributeValue, LastOriginatingChangeTime"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Changes not yet replicated to the queried DC are not shown",
+      "source": "S2",
+      "locator": "If any attribute of this object has been changed very recently in any other Domain Controller which has not yet replicated to DC1, then that modification would not be captured."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Tombstone: isDeleted TRUE, strips attributes, keeps objectGUID, objectSid, distinguishedName, nTSecurityDescriptor, uSNChanged; moved to Deleted Objects",
+      "source": "S1",
+      "locator": "Sets the isDeleted attribute to TRUE ... A few important attributes (including objectGUID, objectSid, distinguishedName, nTSecurityDescriptor, and uSNChanged) are preserved on the tombstone."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Recycle Bin preserves all attributes, restored users regain memberships, not enabled by default, irreversible",
+      "source": "S33",
+      "locator": "Active Directory Recycle Bin isn't enabled by default. The process of enabling Active Directory Recycle Bin is irreversible."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "msDS-deletedObjectLifetime defaults to tombstoneLifetime: 180 days for forests created with 2003 SP1 or later, 60 days otherwise; older objects are recycled",
+      "source": "S34",
+      "locator": "In any forest created using Windows Server 2003 SP1 or later, the value of tombstoneLifetime is set to 180 days by default."
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Get-ADObject -IncludeDeletedObjects filter example with whenChanged, isDeleted, isRecycled, lastKnownParent; \\0ADEL DN",
+      "source": "S35",
+      "locator": "Get-ADObject -Filter 'whenChanged -gt $ChangeDate -and isDeleted -eq $True -and -not (isRecycled -eq $True) -and name -ne \"Deleted Objects\"' -IncludeDeletedObjects"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "objectGUID never changes",
+      "source": "S11",
+      "locator": "The values of other object properties can change, but the Object-GUID never changes."
+    },
+    {
+      "where": "room:iradc-la1",
+      "claim": "Domain Admins RID is 512",
+      "source": "S32",
+      "locator": "S-1-5-domain-512 | Domain Admins"
+    },
+    {
+      "where": "room:iradc-ac1",
+      "claim": "4724 records an attempt to reset another account's password",
+      "source": "S27",
+      "locator": "This event generates every time an account attempted to reset the password for another account."
+    },
+    {
+      "where": "room:iradc-la2",
+      "claim": "versionNumber syntax Enumeration, 5136 syntax OID 2.5.5.9 Integer, Enumeration; DSType %%14676",
+      "source": "S49",
+      "locator": "Syntax | Enumeration"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "T1136.002 Create Account: Domain Account",
+      "source": "S42",
+      "locator": "Domain Account, Technique T1136.002"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1098.007 Account Manipulation: Additional Local or Domain Groups",
+      "source": "S41",
+      "locator": "Additional Local or Domain Groups"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1484.001 Domain or Tenant Policy Modification: Group Policy Modification",
+      "source": "S40",
+      "locator": "Group Policy Modification, Sub-technique of T1484"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventID",
+      "source": "S17",
+      "locator": "Event XML <EventID>"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Provider",
+      "source": "S17",
+      "locator": "Event XML <Provider Name=\"Microsoft-Windows-Security-Auditing\">"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Channel",
+      "source": "S17",
+      "locator": "Event XML <Channel>Security</Channel>"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "Computer",
+      "source": "S17",
+      "locator": "Event XML <Computer>"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "EventRecordID",
+      "source": "S17",
+      "locator": "Event XML <EventRecordID>"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TimeCreated",
+      "source": "S17",
+      "locator": "Event XML <TimeCreated SystemTime>"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "MemberName",
+      "source": "S17",
+      "locator": "Data Name=MemberName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "MemberSid",
+      "source": "S17",
+      "locator": "Data Name=MemberSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetUserName",
+      "source": "S17",
+      "locator": "Data Name=TargetUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetDomainName",
+      "source": "S17",
+      "locator": "Data Name=TargetDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TargetSid",
+      "source": "S17",
+      "locator": "Data Name=TargetSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserSid",
+      "source": "S17",
+      "locator": "Data Name=SubjectUserSid"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectUserName",
+      "source": "S17",
+      "locator": "Data Name=SubjectUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectDomainName",
+      "source": "S17",
+      "locator": "Data Name=SubjectDomainName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SubjectLogonId",
+      "source": "S17",
+      "locator": "Data Name=SubjectLogonId"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PrivilegeList",
+      "source": "S17",
+      "locator": "Data Name=PrivilegeList"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "OpCorrelationID",
+      "source": "S11",
+      "locator": "Data Name=OpCorrelationID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AppCorrelationID",
+      "source": "S11",
+      "locator": "Data Name=AppCorrelationID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "DSName",
+      "source": "S11",
+      "locator": "Data Name=DSName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "DSType",
+      "source": "S11",
+      "locator": "Data Name=DSType %%14676"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ObjectDN",
+      "source": "S11",
+      "locator": "Data Name=ObjectDN"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ObjectGUID",
+      "source": "S11",
+      "locator": "Data Name=ObjectGUID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ObjectClass",
+      "source": "S11",
+      "locator": "Data Name=ObjectClass; groupPolicyContainer listed as a class"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AttributeLDAPDisplayName",
+      "source": "S11",
+      "locator": "Data Name=AttributeLDAPDisplayName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AttributeSyntaxOID",
+      "source": "S11",
+      "locator": "Data Name=AttributeSyntaxOID"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AttributeValue",
+      "source": "S11",
+      "locator": "Data Name=AttributeValue"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "OperationType",
+      "source": "S11",
+      "locator": "Data Name=OperationType"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SamAccountName",
+      "source": "S21",
+      "locator": "Data Name=SamAccountName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "UserPrincipalName",
+      "source": "S21",
+      "locator": "Data Name=UserPrincipalName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "OldUacValue",
+      "source": "S21",
+      "locator": "Data Name=OldUacValue"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewUacValue",
+      "source": "S21",
+      "locator": "Data Name=NewUacValue"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "PrimaryGroupId",
+      "source": "S21",
+      "locator": "Data Name=PrimaryGroupId"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "AllowedToDelegateTo",
+      "source": "S21",
+      "locator": "Data Name=AllowedToDelegateTo"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "SidHistory",
+      "source": "S21",
+      "locator": "Data Name=SidHistory"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "OldTargetUserName",
+      "source": "S24",
+      "locator": "Data Name=OldTargetUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewTargetUserName",
+      "source": "S24",
+      "locator": "Data Name=NewTargetUserName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "DnsHostName",
+      "source": "S25",
+      "locator": "Data Name=DnsHostName"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "ServicePrincipalNames",
+      "source": "S25",
+      "locator": "Data Name=ServicePrincipalNames"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "OldObjectDN",
+      "source": "S13",
+      "locator": "Data Name=OldObjectDN"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "NewObjectDN",
+      "source": "S13",
+      "locator": "Data Name=NewObjectDN"
+    },
+    {
+      "vendor": "Microsoft Windows Security",
+      "field": "TreeDelete",
+      "source": "S15",
+      "locator": "Data Name=TreeDelete"
+    },
+    {
+      "vendor": "Microsoft Sentinel SecurityEvent",
+      "field": "EventData",
+      "source": "S44",
+      "locator": "SecurityEvent column EventData"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "If one DC never forwarded its log, its changes are simply absent from every search, and nothing in the results warns you."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "A 4738 full of dashes is therefore not \"nothing changed\"; it is \"something not shown here changed\", and the Directory Service Changes events of the next sections are where you look."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "| Backup Operators | Domain local (Builtin) | 4732 |"
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Microsoft's auditing guide is explicit: \"If there is no access control entry (ACE) in the SACL requiring attribute modifications to be logged, even if the Directory Service Changes subcategory is enabled, no change auditing events are logged.\""
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "A jump in the low half means someone edited computer settings."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "SpecterOps read these records in a lab: version 3 meant the member was added, removed and added again, so present; an even version with a real deletion time meant the member had been removed."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "With the **AD Recycle Bin** enabled, \"all link-valued and non-link-valued attributes of the deleted Active Directory objects are preserved\", so a restored user regains its group memberships."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Every row points the same way. This is not a benign true positive."
+    },
+    {
+      "q": "room:iradc-q1",
+      "taught_in": "room:iradc-r1",
+      "support": "TWB-DC03 was added in 2025 and was never put into log forwarding."
+    },
+    {
+      "q": "room:iradc-m1",
+      "taught_in": "room:iradc-r1",
+      "support": "A domain local group writes 4732 when a member is added and 4733 when one is removed."
+    },
+    {
+      "q": "room:iradc-la1#1",
+      "taught_in": "room:iradc-r1",
+      "support": "The Member fields (MemberName, MemberSid) name the account that was added."
+    },
+    {
+      "q": "room:iradc-la1#2",
+      "taught_in": "room:iradc-r1",
+      "support": "The Subject fields (SubjectUserName, SubjectLogonId) name the account that made the change and its logon session on that DC."
+    },
+    {
+      "q": "room:iradc-la2#1",
+      "taught_in": "room:iradc-r2",
+      "support": "The top 16 bits are the user configuration version; the lower 16 bits are the computer configuration version."
+    },
+    {
+      "q": "room:iradc-la2#2",
+      "taught_in": "room:iradc-r2",
+      "support": "TWB-DC01 and TWB-DC03 received the new version through replication and hold no record of who made it."
+    },
+    {
+      "q": "room:iradc-la2#3",
+      "taught_in": "room:iradc-r2",
+      "support": "A scheduled task setting lands in that folder at Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml."
+    },
+    {
+      "q": "room:iradc-q2",
+      "taught_in": "room:iradc-r2",
+      "support": "To know which computers a GPO reaches, read gPLink on the OUs."
+    },
+    {
+      "q": "room:iradc-f1",
+      "taught_in": "room:iradc-r2",
+      "support": "The options number after the semicolon is 0 for a normal link, 1 for a link that is ignored (disabled) and 2 for an enforced link."
+    },
+    {
+      "q": "room:iradc-q3",
+      "taught_in": "room:iradc-r3",
+      "support": "An even version with a real deletion time means the member was removed; an odd version means the member is present."
+    },
+    {
+      "q": "room:iradc-o1",
+      "taught_in": "room:iradc-r3",
+      "support": "List every DC from AD and check each one's SIEM coverage."
+    },
+    {
+      "q": "room:iradc-ac1",
+      "taught_in": "room:iradc-r3",
+      "support": "A rule that fires on authorised work did its job: that is a benign true positive, not a false positive."
+    },
+    {
+      "q": "room:iradc-ac2",
+      "taught_in": "room:iradc-r3",
+      "support": "What happened next: did the change stay as planned, or was it undone within hours?"
+    },
+    {
+      "q": "room:iradc-q4",
+      "taught_in": "room:iradc-r3",
+      "support": "Tolland enabled the AD Recycle Bin in 2024, so a deleted object keeps all its attributes, including group memberships, in the Deleted Objects container for msDS-deletedObjectLifetime, which by default matches the forest's tombstoneLifetime of 180 days."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1136.002",
+      "name": "Create Account: Domain Account",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S42"
+    },
+    {
+      "id": "T1098.007",
+      "name": "Account Manipulation: Additional Local or Domain Groups",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S41"
+    },
+    {
+      "id": "T1484.001",
+      "name": "Domain or Tenant Policy Modification: Group Policy Modification",
+      "tactics": [
+        "Defense Impairment",
+        "Privilege Escalation"
+      ],
+      "source": "S40"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "That a replicated update never produces 5136 or account management events on the receiving DC",
+      "why": "No fetched Microsoft page states the negative explicitly; sources say to go to the DC where the change occurred for who made it (S2, S3)",
+      "handled": "softened to: the record of who made the change is searched for on the DC where it occurred; replication copies the data, not the audit record"
+    },
+    {
+      "item": "Version parity rule (odd = present, even = removed) for msDS-ReplValueMetaData",
+      "why": "Stated from SpecterOps lab observation (S3), not from a Microsoft specification page read in this run",
+      "handled": "lesson attributes it to SpecterOps' lab reading; room states it as a reading aid beside ftimeDeleted"
+    },
+    {
+      "item": "Get-ADReplicationAttributeMetadata output properties Version, FirstOriginatingCreateTime, LastOriginatingDeleteTime, IsLinkValue",
+      "why": "Not shown in the official cmdlet page; only third-party scripts",
+      "handled": "left out; only AttributeName, AttributeValue, LastOriginatingChangeTime, LastOriginatingChangeDirectoryServerIdentity are used"
+    },
+    {
+      "item": "repadmin /showobjmeta /linked column layout for linked values (Type, Deleted, Created, PRESENT/ABSENT)",
+      "why": "No fetched page shows the /linked output",
+      "handled": "left out; only the documented switch and the ordinary column set are named"
+    },
+    {
+      "item": "Which of the two Elastic GUIDs (CAB54552..., AADCED64...) is the client-side extension and which is the tool extension",
+      "why": "Elastic lists both without roles; MS-GPPREF page with the GUID table was not read",
+      "handled": "left out; the lesson only says Elastic's rule looks for both GUIDs"
+    },
+    {
+      "item": "Meaning of access code %%4417 in 5145 on ScheduledTasks.xml",
+      "why": "Elastic summary names the code but the meaning was not read in a Microsoft page",
+      "handled": "left out of the lesson text"
+    },
+    {
+      "item": "ATT&CK tactic for T1484.001",
+      "why": "attack.mitre.org now lists Defense Impairment and Privilege Escalation; the repo library src/lib/mitre/attack.ts maps it to TA0005 (named Stealth after the v19 split)",
+      "handled": "no tactic name is stated for T1484.001 in learner text; ledger lists the website's tactics; integrator should keep the repo entry"
+    },
+    {
+      "item": "Microsoft's statement that Directory Service Changes is not enabled by default",
+      "why": "Read in the Windows Server 2008 step-by-step guide (S9), which is old; newer defaults were not checked",
+      "handled": "left out of learner text; the lesson tells the analyst to check whether the subcategory was on for that DC"
+    },
+    {
+      "item": "Title of S34",
+      "why": "The fetched URL for the Level 100 page returned a page titled 'Advanced AD DS Management Using Active Directory Administrative Center (Level 200)'",
+      "handled": "ledger and references use the title actually returned"
+    }
+  ]
+}
