@@ -1,0 +1,1738 @@
+{
+  "topic": "Eradication: Sweeping for Persistence and Removing Every Foothold",
+  "slug": "eradication-persistence-removal",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.MI-02 'Incidents are eradicated', its N1 and R1; RC N2 on rebuilding and replacing hardware. Downloaded with curl, read locally with pdftotext."
+    },
+    {
+      "id": "S2",
+      "title": "CISA AA20-245A: Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA and partners",
+      "used_for": "Key takeaways order (collect first, then mitigate without tipping off), host artefacts list, common mistakes (tipping off, preemptive credential resets, symptoms not root cause), reimage guidance. Fetched with curl and read locally."
+    },
+    {
+      "id": "S3",
+      "title": "CISA AR21-134A: Eviction Guidance for Networks Affected by the SolarWinds and Active Directory/M365 Compromise",
+      "url": "https://www.cisa.gov/news-events/analysis-reports/ar21-134a",
+      "publisher": "CISA",
+      "used_for": "Three eviction phases, order requirement, risk assessment, endpoints powered on, reimage criterion (altered vs accessed), federation review, token revocation after privileged identities. Fetched with curl and read locally."
+    },
+    {
+      "id": "S4",
+      "title": "CISA Eviction Strategies Tool: About",
+      "url": "https://www.cisa.gov/eviction-strategies-tool/about",
+      "publisher": "CISA",
+      "used_for": "Eradication vs eviction terminology; COUN7ER and Playbook-NG."
+    },
+    {
+      "id": "S5",
+      "title": "CISA COUN7ER CM0038: Remove Windows Management Instrumentation (WMI) Event Subscription",
+      "url": "https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0038",
+      "publisher": "CISA",
+      "used_for": "WMI subscription review and removal, risk of breaking legitimate applications."
+    },
+    {
+      "id": "S6",
+      "title": "CISA COUN7ER CM0147: Remove Suspicious Scheduled Tasks",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0147_RemoveSuspiciousScheduledTasks.md",
+      "publisher": "CISA",
+      "used_for": "Hidden tasks via security descriptors, collect artifacts before deletion, baseline comparison, schtasks /delete."
+    },
+    {
+      "id": "S7",
+      "title": "CISA COUN7ER CM0027: Rebuild Compromised Host",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0027_RebuildCompromisedHost.md",
+      "publisher": "CISA",
+      "used_for": "Scope before rebuild, 'drawn out and reactionary' engagement, clean images, backups free of compromise."
+    },
+    {
+      "id": "S8",
+      "title": "CISA COUN7ER CM0030: Remove Known Malware",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0030_RemoveKnownMalware.md",
+      "publisher": "CISA",
+      "used_for": "Rebuild or replace hardware for rootkits; patch; monitor to verify eradication."
+    },
+    {
+      "id": "S9",
+      "title": "CISA COUN7ER CM0106: Eliminate Web Shells",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0106_EliminateWebShells.md",
+      "publisher": "CISA",
+      "used_for": "Web shell elimination steps: isolate, preserve, delete, change passwords, investigate vulnerability, restore, patch."
+    },
+    {
+      "id": "S10",
+      "title": "CISA COUN7ER CM0125: Reset and Monitor adminCount Attribute",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0125_ResetAndMonitorAdmincountAttribute.md",
+      "publisher": "CISA",
+      "used_for": "adminCount and AdminSDHolder; SDProp hourly; permissions reverted to a compromised state."
+    },
+    {
+      "id": "S11",
+      "title": "CISA COUN7ER CM0129: Eliminate Hidden Registry Keys",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0129_EliminateHiddenRegistryKeys.md",
+      "publisher": "CISA",
+      "used_for": "Run key paths to watch, NULL-byte hidden keys, regedit/reg.exe limitation, RegDelNull."
+    },
+    {
+      "id": "S12",
+      "title": "CISA COUN7ER CM0085: Audit Group Policy Objects in Active Directory",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0085_AuditGroupPolicyObjectsInActiveDirectory.md",
+      "publisher": "CISA",
+      "used_for": "GPO events 5137, 5141, 5136; Backup-GPO and Get-GPOReport baseline comparison."
+    },
+    {
+      "id": "S13",
+      "title": "CISA COUN7ER CM0082: Identify and Remove Suspicious Email Forwarding Rules",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0082_IdentifyAndRemoveSuspiciousEmailForwardingRules.md",
+      "publisher": "CISA",
+      "used_for": "ForwardingSmtpAddress and ForwardingAddress cleared with Set-Mailbox to $null; -includehidden; Get-TransportRule; hidden MAPI rules."
+    },
+    {
+      "id": "S14",
+      "title": "CISA COUN7ER CM0112: Remove Extraneous and Stale Accounts",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0112_RemoveExtraneousAndStaleAccounts.md",
+      "publisher": "CISA",
+      "used_for": "Disable first, deletion may complicate linked services."
+    },
+    {
+      "id": "S15",
+      "title": "CISA COUN7ER CM0134: Audit Federated Systems Trust Settings",
+      "url": "https://raw.githubusercontent.com/cisagov/coun7er/HEAD/countermeasures/CM0134_AuditFederatedSystemsTrustSettings.md",
+      "publisher": "CISA",
+      "used_for": "AuditLogs query on ActivityDisplayName, signingCertificate monitoring, extra token-signing certificates."
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Learn: 4698(S) A scheduled task was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698",
+      "publisher": "Microsoft",
+      "used_for": "Event description, subcategory, XML and fields incl. 1903 additions."
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Learn: 4702(S) A scheduled task was updated",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4702",
+      "publisher": "Microsoft",
+      "used_for": "TaskContentNew field."
+    },
+    {
+      "id": "S18",
+      "title": "Microsoft Learn: 4699(S) A scheduled task was deleted",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4699",
+      "publisher": "Microsoft",
+      "used_for": "Event generated when a task is deleted."
+    },
+    {
+      "id": "S19",
+      "title": "Microsoft Learn: 4697(S) A service was installed in the system",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697",
+      "publisher": "Microsoft",
+      "used_for": "Fields, subcategory, monitoring recommendations, account change not logged, SYSTEM sample."
+    },
+    {
+      "id": "S20",
+      "title": "Microsoft Learn: 4720(S) A user account was created",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720",
+      "publisher": "Microsoft",
+      "used_for": "Fields and subcategory."
+    },
+    {
+      "id": "S21",
+      "title": "Microsoft Learn: 4732(S) A member was added to a security-enabled local group",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732",
+      "publisher": "Microsoft",
+      "used_for": "MemberName, MemberSid, TargetUserName."
+    },
+    {
+      "id": "S22",
+      "title": "Microsoft Learn: 4738(S) A user account was changed",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4738",
+      "publisher": "Microsoft",
+      "used_for": "SidHistory field."
+    },
+    {
+      "id": "S23",
+      "title": "Microsoft Learn: 5136(S) A directory service object was modified",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+      "publisher": "Microsoft",
+      "used_for": "SACL requirement, fields, OperationType codes, syntax OID 2.5.5.15, AdminSDHolder monitoring recommendation."
+    },
+    {
+      "id": "S24",
+      "title": "Microsoft Learn archive: Using SCOM to Detect Service Creation",
+      "url": "https://learn.microsoft.com/en-nz/archive/blogs/nathangau/using-scom-to-detect-service-creation",
+      "publisher": "Microsoft (archived blog)",
+      "used_for": "7045 in the System log, not a security event."
+    },
+    {
+      "id": "S25",
+      "title": "Elastic prebuilt rule: Suspicious Service was Installed in the System",
+      "url": "https://www.elastic.co/guide/en/security/8.19/prebuilt-rule-8-19-29-suspicious-service-was-installed-in-the-system.html",
+      "publisher": "Elastic",
+      "used_for": "7045 data fields ImagePath and ServiceName; 4697 ServiceFileName."
+    },
+    {
+      "id": "S26",
+      "title": "Microsoft Sysinternals: Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft",
+      "used_for": "Event IDs 7, 12, 13, 14, 19, 20, 21 and hive abbreviations."
+    },
+    {
+      "id": "S27",
+      "title": "Sysmon Community Guide: WMI Events",
+      "url": "https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/WMI-events.md",
+      "publisher": "TrustedSec (community guide)",
+      "used_for": "Fields of events 19 to 21, SYSTEM execution, root\\subscription and consumer-type limits, event 5861."
+    },
+    {
+      "id": "S28",
+      "title": "Sysmon Community Guide: Registry Actions",
+      "url": "https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/registry-actions.md",
+      "publisher": "TrustedSec (community guide)",
+      "used_for": "Event 12/13/14 fields EventType, TargetObject, Details."
+    },
+    {
+      "id": "S29",
+      "title": "Microsoft Sysinternals: Autoruns",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+      "publisher": "Microsoft",
+      "used_for": "Autorunsc switches -a, -c, -h, -m, -s, -t, -v and VirusTotal upload."
+    },
+    {
+      "id": "S30",
+      "title": "Microsoft Defender XDR: DeviceRegistryEvents table",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Column names; ActionType values only in the in-portal schema."
+    },
+    {
+      "id": "S31",
+      "title": "Azure Monitor Logs reference: SecurityEvent",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityevent",
+      "publisher": "Microsoft",
+      "used_for": "Columns EventID, Computer, EventData, ServiceName, ServiceFileName, SubjectUserName, SubjectLogonId, TimeGenerated."
+    },
+    {
+      "id": "S32",
+      "title": "Microsoft Learn: Appendix C, Protected Accounts and Groups in Active Directory",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory",
+      "publisher": "Microsoft",
+      "used_for": "Protected groups, AdminSDHolder path, SDProp 60 minutes on PDCE, RunProtectAdminGroupsTask."
+    },
+    {
+      "id": "S33",
+      "title": "Microsoft Learn: Receiving Events at All Times (WMI)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/receiving-events-at-all-times",
+      "publisher": "Microsoft",
+      "used_for": "Permanent event consumer until registration is canceled; ActiveScriptEventConsumer."
+    },
+    {
+      "id": "S34",
+      "title": "Microsoft Learn: __FilterToConsumerBinding class",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/--filtertoconsumerbinding",
+      "publisher": "Microsoft",
+      "used_for": "Binding relates consumer and filter."
+    },
+    {
+      "id": "S35",
+      "title": "Microsoft Learn: CommandLineEventConsumer class",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/commandlineeventconsumer",
+      "publisher": "Microsoft",
+      "used_for": "CommandLineTemplate, ExecutablePath."
+    },
+    {
+      "id": "S36",
+      "title": "Microsoft Learn: __EventFilter class",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmisdk/--eventfilter",
+      "publisher": "Microsoft",
+      "used_for": "Name, Query, CreatorSID, EventNamespace; WQL."
+    },
+    {
+      "id": "S37",
+      "title": "Microsoft Learn: Remove-CimInstance",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/remove-ciminstance",
+      "publisher": "Microsoft",
+      "used_for": "Removing CIM instances retrieved with Get-CimInstance."
+    },
+    {
+      "id": "S38",
+      "title": "Microsoft Entra audit log activities reference",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft",
+      "used_for": "ApplicationManagement and DirectoryManagement activity names; Conditional Access activities."
+    },
+    {
+      "id": "S39",
+      "title": "Microsoft incident response playbook: compromised and malicious applications",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-compromised-malicious-app",
+      "publisher": "Microsoft",
+      "used_for": "Credential listing and removal, coordinated eviction event, soft delete 30 days, monitoring for re-enable."
+    },
+    {
+      "id": "S40",
+      "title": "Microsoft Learn: Detect and remediate illicit consent grants",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants",
+      "publisher": "Microsoft",
+      "used_for": "Password reset and MFA not effective; Remove-MgOauth2PermissionGrant; Remove-MgServicePrincipalAppRoleAssignment; AllPrincipals."
+    },
+    {
+      "id": "S41",
+      "title": "Microsoft Learn: Detect and remediate Outlook rules and custom forms injection attacks",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-outlook-rules-forms-attack",
+      "publisher": "Microsoft",
+      "used_for": "Get-InboxRule, Remove-InboxRule, Disable-InboxRule."
+    },
+    {
+      "id": "S42",
+      "title": "Microsoft Learn: Get-InboxRule",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-inboxrule",
+      "publisher": "Microsoft",
+      "used_for": "-IncludeHidden switch."
+    },
+    {
+      "id": "S43",
+      "title": "Microsoft Learn: Set-Mailbox",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-mailbox",
+      "publisher": "Microsoft",
+      "used_for": "ForwardingSmtpAddress, ForwardingAddress, DeliverToMailboxAndForward."
+    },
+    {
+      "id": "S44",
+      "title": "Microsoft Purview: Audit log activities",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft",
+      "used_for": "New-InboxRule, Set-InboxRule, UpdateInboxRules, Add-MailboxPermission operations. Fetched with curl, searched locally."
+    },
+    {
+      "id": "S45",
+      "title": "Microsoft Security blog: Advice for incident responders on recovery from systemic identity compromises",
+      "url": "https://www.microsoft.com/en-us/security/blog/2020/12/21/advice-for-incident-responders-on-recovery-from-systemic-identity-compromises/",
+      "publisher": "Microsoft",
+      "used_for": "Isolated communications and element of surprise; Set domain authentication; credentials added to service principals; rebuild compromised systems."
+    },
+    {
+      "id": "S46",
+      "title": "CISA TA15-314A: Compromised Web Servers and Web Shells",
+      "url": "https://www.cisa.gov/news-events/alerts/2015/11/10/compromised-web-servers-and-web-shells-threat-awareness-and-guidance",
+      "publisher": "CISA and partners",
+      "used_for": "Web shell indicators."
+    },
+    {
+      "id": "S47",
+      "title": "NSA Cybersecurity: Mitigating Web Shells",
+      "url": "https://github.com/nsacyber/Mitigating-Web-Shells",
+      "publisher": "US National Security Agency",
+      "used_for": "Known-good comparison as the most effective method; diff -r -q."
+    },
+    {
+      "id": "S48",
+      "title": "Microsoft Learn: Group Policy processing",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing",
+      "publisher": "Microsoft",
+      "used_for": "Refresh 90 minutes plus up to 30; DCs 5 minutes; scripts run at startup/logon only."
+    },
+    {
+      "id": "S49",
+      "title": "Microsoft Learn: schtasks delete",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-delete",
+      "publisher": "Microsoft",
+      "used_for": "schtasks /delete /tn /f /s syntax."
+    },
+    {
+      "id": "S50",
+      "title": "Microsoft Learn: ACE Strings",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings",
+      "publisher": "Microsoft",
+      "used_for": "ACE string fields; A = access allowed; GA = generic all."
+    },
+    {
+      "id": "S51",
+      "title": "Microsoft Learn: SID Strings",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings",
+      "publisher": "Microsoft",
+      "used_for": "AU, BA, DA, SY abbreviations used in the 5136 value."
+    },
+    {
+      "id": "S52",
+      "title": "Microsoft Learn: Security Descriptor String Format",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format",
+      "publisher": "Microsoft",
+      "used_for": "O:, G:, D: components of the SDDL value."
+    },
+    {
+      "id": "S53",
+      "title": "Microsoft Learn: Time Trigger Example (XML)",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/taskschd/time-trigger-example--xml-",
+      "publisher": "Microsoft",
+      "used_for": "Task XML elements TimeTrigger, StartBoundary, Principal, UserId, Exec, Command used in TaskContent."
+    },
+    {
+      "id": "S54",
+      "title": "Microsoft Learn: Arguments (execType) Element",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/TaskSchd/taskschedulerschema-arguments-exectype-element",
+      "publisher": "Microsoft",
+      "used_for": "Arguments child of Exec."
+    },
+    {
+      "id": "S55",
+      "title": "CISA COUN7ER CM0039: Monitor Windows Management Instrumentation (WMI) Events",
+      "url": "https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0039",
+      "publisher": "CISA",
+      "used_for": "Sysmon events 19, 20, 21 for WMI; PowerShell collection."
+    },
+    {
+      "id": "S56",
+      "title": "MITRE ATT&CK: Persistence (TA0003)",
+      "url": "https://attack.mitre.org/tactics/TA0003/",
+      "publisher": "MITRE",
+      "used_for": "Definition of the Persistence tactic."
+    },
+    {
+      "id": "S57",
+      "title": "MITRE ATT&CK T1053.005: Scheduled Task/Job: Scheduled Task",
+      "url": "https://attack.mitre.org/techniques/T1053/005/",
+      "publisher": "MITRE",
+      "used_for": "Hidden tasks via SD registry value deletion. Fetched with curl, read locally."
+    },
+    {
+      "id": "S58",
+      "title": "MITRE ATT&CK T1543.003: Create or Modify System Process: Windows Service",
+      "url": "https://attack.mitre.org/techniques/T1543/003/",
+      "publisher": "MITRE",
+      "used_for": "ImagePath replacement, sc.exe, hidden services via sc sdset. Fetched with curl, read locally."
+    },
+    {
+      "id": "S59",
+      "title": "MITRE ATT&CK T1547.001: Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+      "url": "https://attack.mitre.org/techniques/T1547/001/",
+      "publisher": "MITRE",
+      "used_for": "Startup folder paths, RunOnceEx. Fetched with curl, read locally."
+    },
+    {
+      "id": "S60",
+      "title": "MITRE ATT&CK T1546.003: Event Triggered Execution: Windows Management Instrumentation Event Subscription",
+      "url": "https://attack.mitre.org/techniques/T1546/003/",
+      "publisher": "MITRE",
+      "used_for": "Filters, consumers, bindings; mofcomp.exe; WmiPrvSe.exe. Fetched with curl, read locally."
+    },
+    {
+      "id": "S61",
+      "title": "MITRE ATT&CK T1546.008: Event Triggered Execution: Accessibility Features",
+      "url": "https://attack.mitre.org/techniques/T1546/008/",
+      "publisher": "MITRE",
+      "used_for": "sethc.exe, utilman.exe, osk.exe; SYSTEM at the logon screen and over RDP. Fetched with curl, read locally."
+    },
+    {
+      "id": "S62",
+      "title": "MITRE ATT&CK T1546.012: Event Triggered Execution: Image File Execution Options Injection",
+      "url": "https://attack.mitre.org/techniques/T1546/012/",
+      "publisher": "MITRE",
+      "used_for": "Debugger value path; SilentProcessExit. Fetched with curl, read locally."
+    },
+    {
+      "id": "S63",
+      "title": "MITRE ATT&CK T1574.001: Hijack Execution Flow: DLL",
+      "url": "https://attack.mitre.org/techniques/T1574/001/",
+      "publisher": "MITRE",
+      "used_for": "Search order hijacking, side-loading, phantom DLL; 'to achieve persistence'. Fetched with curl, read locally."
+    },
+    {
+      "id": "S64",
+      "title": "MITRE ATT&CK T1484.001: Domain or Tenant Policy Modification: Group Policy Modification",
+      "url": "https://attack.mitre.org/techniques/T1484/001/",
+      "publisher": "MITRE",
+      "used_for": "ScheduledTasks.xml and GptTmpl.inf in the GPO path. Fetched with curl, read locally."
+    },
+    {
+      "id": "S65",
+      "title": "MITRE ATT&CK T1136.001: Create Account: Local Account",
+      "url": "https://attack.mitre.org/techniques/T1136/001/",
+      "publisher": "MITRE",
+      "used_for": "Local account creation. Fetched with curl, read locally."
+    },
+    {
+      "id": "S66",
+      "title": "MITRE ATT&CK T1136.002: Create Account: Domain Account",
+      "url": "https://attack.mitre.org/techniques/T1136/002/",
+      "publisher": "MITRE",
+      "used_for": "Domain account creation, event 4720. Fetched with curl, read locally."
+    },
+    {
+      "id": "S67",
+      "title": "MITRE ATT&CK T1134.005: Access Token Manipulation: SID-History Injection",
+      "url": "https://attack.mitre.org/techniques/T1134/005/",
+      "publisher": "MITRE",
+      "used_for": "SID-History in tokens; cleanup and SID filtering mitigations. Fetched with curl, read locally."
+    },
+    {
+      "id": "S68",
+      "title": "MITRE ATT&CK T1098.001: Account Manipulation: Additional Cloud Credentials",
+      "url": "https://attack.mitre.org/techniques/T1098/001/",
+      "publisher": "MITRE",
+      "used_for": "Credentials added to service principals and applications. Fetched with curl, read locally."
+    },
+    {
+      "id": "S69",
+      "title": "MITRE ATT&CK T1098.002: Account Manipulation: Additional Email Delegate Permissions",
+      "url": "https://attack.mitre.org/techniques/T1098/002/",
+      "publisher": "MITRE",
+      "used_for": "Add-MailboxPermission and folder permissions to Default or Anonymous. Fetched with curl, read locally."
+    },
+    {
+      "id": "S70",
+      "title": "MITRE ATT&CK T1114.003: Email Collection: Email Forwarding Rule",
+      "url": "https://attack.mitre.org/techniques/T1114/003/",
+      "publisher": "MITRE",
+      "used_for": "Forwarding rules keep access after credential reset. Fetched with curl, read locally."
+    },
+    {
+      "id": "S71",
+      "title": "MITRE ATT&CK T1564.008: Hide Artifacts: Email Hiding Rules",
+      "url": "https://attack.mitre.org/techniques/T1564/008/",
+      "publisher": "MITRE",
+      "used_for": "Rules that move or delete mail. Fetched with curl, read locally."
+    },
+    {
+      "id": "S72",
+      "title": "MITRE ATT&CK T1556.009: Modify Authentication Process: Conditional Access Policies",
+      "url": "https://attack.mitre.org/techniques/T1556/009/",
+      "publisher": "MITRE",
+      "used_for": "Disable or modify Conditional Access policies. Fetched with curl, read locally."
+    },
+    {
+      "id": "S73",
+      "title": "MITRE ATT&CK T1505.003: Server Software Component: Web Shell",
+      "url": "https://attack.mitre.org/techniques/T1505/003/",
+      "publisher": "MITRE",
+      "used_for": "Definition of a web shell. Fetched with curl, read locally."
+    },
+    {
+      "id": "S74",
+      "title": "MITRE ATT&CK T1484.002: Domain or Tenant Policy Modification: Trust Modification",
+      "url": "https://attack.mitre.org/techniques/T1484/002/",
+      "publisher": "MITRE",
+      "used_for": "Domain and tenant trust changes. Fetched with curl, read locally."
+    },
+    {
+      "id": "S75",
+      "title": "MITRE ATT&CK T1671: Cloud Application Integration",
+      "url": "https://attack.mitre.org/techniques/T1671/",
+      "publisher": "MITRE",
+      "used_for": "OAuth application integrations, consent. Fetched with curl, read locally."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "NIST SP 800-61r3 (April 2025) places eradication under CSF RS.MI-02 'Incidents are eradicated'; N1 lists eliminating persistence mechanisms and entry points, deleting malware, disabling breached accounts, mitigating exploited vulnerabilities; R1 identify all affected hosts and services.",
+      "source": "S1",
+      "locator": "Table 2, RS.MI-02 N1 and R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ATT&CK Persistence tactic TA0003: techniques adversaries use to keep access across restarts, changed credentials and other interruptions.",
+      "source": "S56",
+      "locator": "Tactic page description"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA: eradication and eviction are used interchangeably; eviction emphasises a coordinated effort to prevent reentry or retaliation.",
+      "source": "S4",
+      "locator": "Note paragraph on About page"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CM0027 warns of a 'drawn out and reactionary' engagement of repeatedly removing an adversary's access without accurate scope.",
+      "source": "S7",
+      "locator": "Preparation"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "AA20-245A host artefacts include Run Key and other AutoRun Persistence, Scheduled Tasks, Local and Domain Users; on Microsoft OSs collect Scheduled Tasks, GPOs and WMI database storage.",
+      "source": "S2",
+      "locator": "Recommended Artifact and Information Collection"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Event 4698 generates every time a new scheduled task is created; subcategory Audit Other Object Access Events; fields SubjectUserName, SubjectLogonId, TaskName (\\task_path\\task_name), TaskContent XML.",
+      "source": "S16",
+      "locator": "Event Description and Field Descriptions"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "From Windows 10 1903, 4698 adds ClientProcessStartKey, ClientProcessId, ParentProcessId, RpcCallClientLocality, FQDN.",
+      "source": "S16",
+      "locator": "Event Version 1 note"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Event 4702 generates when a scheduled task is updated and carries TaskContentNew.",
+      "source": "S17",
+      "locator": "Event XML and Task New Content"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Event 4699 generates every time a scheduled task is deleted.",
+      "source": "S18",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "T1053.005 tactics: Execution, Persistence, Privilege Escalation; hidden tasks by deleting the SD registry value with SYSTEM permissions.",
+      "source": "S57",
+      "locator": "Tactics line and description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CM0147: query security descriptors to detect hidden tasks; grab artifacts before deletion; compare to baseline; remove via schtasks /delete.",
+      "source": "S6",
+      "locator": "Detecting Hidden Tasks; Removing tasks"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "schtasks /delete /tn {<taskname> | *} [/f] [/s <computer>].",
+      "source": "S49",
+      "locator": "Syntax"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "7045 is written in the System log when a service is created and is not on its own a security event.",
+      "source": "S24",
+      "locator": "'event ID 7045 is generated in the system log'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "7045 data includes ServiceName and ImagePath; 4697 uses ServiceFileName.",
+      "source": "S25",
+      "locator": "Rule query"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "4697 subcategory Audit Security System Extension; fields ServiceFileName, ServiceType, ServiceStartType, ServiceAccount; monitoring advice on paths outside %windir%/Program Files, types 0x1/0x2/0x8, start type 4, non-standard accounts; later account change not logged.",
+      "source": "S19",
+      "locator": "Field Descriptions and Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "T1543.003: Sandworm replaced the ImagePath registry value of a service with a backdoor binary; hidden services via sc sdset.",
+      "source": "S58",
+      "locator": "Procedure examples and description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "T1484.001: New-GPOImmediateTask modifying <GPO_PATH>\\Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml.",
+      "source": "S64",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Group Policy refresh every 90 minutes with a random offset of up to 30 minutes; domain controllers every five minutes.",
+      "source": "S48",
+      "locator": "How Group Policy processing works; Group Policy refresh"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Startup folder paths C:\\Users\\[Username]\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup and C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp.",
+      "source": "S59",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CM0129 lists HKLM/HKU Run, WOW6432Node and Policies\\Explorer\\Run keys; NULL-prefixed keys not viewable by regedit or reg.exe; error 'Cannot display: Error reading the value's contents.'; RegDelNull.",
+      "source": "S11",
+      "locator": "Introduction and Guidance"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "IFEO Debugger values under HKLM\\SOFTWARE{\\Wow6432Node}\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\; SilentProcessExit monitor.",
+      "source": "S62",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "sethc.exe launched by pressing shift five times; utilman.exe by Windows+U; replaced or redirected binaries run with SYSTEM at the login screen including over RDP.",
+      "source": "S61",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1574.001 tactics shown as Stealth and Execution; description: DLLs abused to achieve persistence; search order hijacking, side-loading, phantom DLL hijacking.",
+      "source": "S63",
+      "locator": "Tactics line and description"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sysmon events 12, 13, 14 registry; hive abbreviations HKLM, HKU, HKCR; event 7 image load disabled by default.",
+      "source": "S26",
+      "locator": "Event ID sections"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sysmon event 13 fields EventType SetValue, TargetObject, Details.",
+      "source": "S28",
+      "locator": "Registry event fields"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "DeviceRegistryEvents columns RegistryKey, RegistryValueName, RegistryValueData, PreviousRegistryValueData, InitiatingProcess* columns.",
+      "source": "S30",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Autorunsc switches: -a * all, -c CSV, -h hashes, -m hide Microsoft entries, -s verify signatures, -t UTC timestamps; with -v s, files not previously scanned are uploaded to VirusTotal.",
+      "source": "S29",
+      "locator": "Autorunsc Usage table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "A permanent event consumer receives events until its registration is explicitly canceled.",
+      "source": "S33",
+      "locator": "Receiving Events at All Times"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "T1546.003 tactics Privilege Escalation, Persistence; WmiPrvSe.exe proxies execution; mofcomp.exe compiles MOF files.",
+      "source": "S60",
+      "locator": "Tactics and description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "__FilterToConsumerBinding relates an __EventConsumer to an __EventFilter.",
+      "source": "S34",
+      "locator": "Class description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CommandLineEventConsumer properties CommandLineTemplate and ExecutablePath.",
+      "source": "S35",
+      "locator": "Properties"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "__EventFilter properties Name, Query, QueryLanguage, EventNamespace, CreatorSID.",
+      "source": "S36",
+      "locator": "Syntax"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Sysmon 19/20/21 fields; permanent subscriptions always run as SYSTEM; Sysmon logs only ActiveScript and CommandLine consumers and only Root\\Subscription; WMI-Activity/Operational 5861.",
+      "source": "S27",
+      "locator": "How WMI Event Subscriptions Work; Event Fields; Namespace Analysis"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CM0038 guidance (list with PowerShell or AutoRuns, review for interpreter with encoded content, remove) and risk 'Removing a benign WMI Event Subscription may break legitimate applications.'",
+      "source": "S5",
+      "locator": "Risks and Guidance"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Autorunsc -a m selects WMI entries.",
+      "source": "S29",
+      "locator": "Autostart entry selection"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "T1505.003 definition quoted.",
+      "source": "S73",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "TA15-314A web shell indicators: unusual timestamps, files in web root, cmd.exe or eval keywords, shell commands by the web server process.",
+      "source": "S46",
+      "locator": "Detection"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "NSA: comparing production files with a known-good version is 'the most effective method of discovering most web shells'; diff -r -q.",
+      "source": "S47",
+      "locator": "Known-Good file comparison"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CM0106 elimination steps.",
+      "source": "S9",
+      "locator": "Eliminating Web Shells"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4720 subcategory Audit User Account Management with TargetUserName, TargetSid, SubjectUserName, SubjectLogonId.",
+      "source": "S20",
+      "locator": "Event XML"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4732 fields MemberName, MemberSid, TargetUserName.",
+      "source": "S21",
+      "locator": "Event XML"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CM0112: disable found accounts; deleting may lead to complications with linked services.",
+      "source": "S14",
+      "locator": "Guidance"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "AdminSDHolder holds template permissions; path CN=AdminSDHolder,CN=System; protected groups list; SDProp every 60 minutes on the PDC emulator; RunProtectAdminGroupsTask to run SDProp manually.",
+      "source": "S32",
+      "locator": "AdminSDHolder; SDProp; Running SDProp Manually"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CM0125: adminCount=1 on privileged accounts; permissions may get reverted back to a compromised state even after attempted remediation.",
+      "source": "S10",
+      "locator": "Introduction"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "5136 requires SACL write auditing; OperationType %%14674 Value Added, %%14675 Value Deleted; OpCorrelationID; syntax 2.5.5.15 is a Windows NT security descriptor; recommendation to monitor all modifications to CN=AdminSDHolder,CN=System,DC=domain,DC=com.",
+      "source": "S23",
+      "locator": "Event Description, field descriptions, Security Monitoring Recommendations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ACE string format ace_type;ace_flags;rights;object_guid;inherit_object_guid;account_sid; A = SDDL_ACCESS_ALLOWED; GA = SDDL_GENERIC_ALL.",
+      "source": "S50",
+      "locator": "ACE Strings"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1134.005: SID-History values included in tokens; mitigation clean up SID-History after migration and SID filtering on trusts.",
+      "source": "S67",
+      "locator": "Description and Mitigations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4738 includes SidHistory with the new value when sIDHistory changes.",
+      "source": "S22",
+      "locator": "Field Descriptions"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CM0085: 5137 GPO created, 5141 deleted, 5136 modified; Backup-GPO and Get-GPOReport for baseline comparison.",
+      "source": "S12",
+      "locator": "Step 3 and Compare GPO Configurations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Entra audit activities 'Add service principal credentials', 'Update application - Certificates and secrets management', 'Add app role assignment to service principal', 'Add owner to application', 'Consent to application', 'Add delegated permission grant' (ApplicationManagement); 'Set domain authentication', 'Set federation settings on domain' (DirectoryManagement); 'Update Conditional Access policy'.",
+      "source": "S38",
+      "locator": "Activity tables"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Playbook: list passwordCredentials and keyCredentials with GET ~/application/{id}, record keyIds, addKey, removePassword and removeKey on application and service principal; disabling coordinated with an eviction event so all routes are cut off simultaneously; soft delete recoverable 30 days; monitor if re-enabled.",
+      "source": "S39",
+      "locator": "Containment and remediation sections"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1098.001 adds adversary-controlled credentials to service principals and applications.",
+      "source": "S68",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Illicit consent: password resets or MFA aren't effective; revoke with Remove-MgOauth2PermissionGrant and Remove-MgServicePrincipalAppRoleAssignment; AllPrincipals review.",
+      "source": "S40",
+      "locator": "Introduction and remediation"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1671 Cloud Application Integration, tactic Persistence.",
+      "source": "S75",
+      "locator": "Tactic line"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Purview audit operations New-InboxRule, Set-InboxRule (Outlook web app), UpdateInboxRules (Outlook client), Add-MailboxPermission (FullAccess).",
+      "source": "S44",
+      "locator": "Exchange mailbox activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Get-InboxRule -IncludeHidden includes hidden Inbox rules.",
+      "source": "S42",
+      "locator": "Parameters"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Remove-InboxRule removes rules; Disable-InboxRule disables.",
+      "source": "S41",
+      "locator": "Use PowerShell to stop and remediate the attack"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "ForwardingSmtpAddress for unvalidated external addresses; ForwardingAddress internal.",
+      "source": "S43",
+      "locator": "Parameters"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CM0082: hidden rules via MAPI; clear forwarding with Set-Mailbox to $Null; Get-TransportRule.",
+      "source": "S13",
+      "locator": "Guidance"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1114.003 forwarding rules allow persistent access even after credentials are reset.",
+      "source": "S70",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1564.008 email hiding rules; tactic Stealth.",
+      "source": "S71",
+      "locator": "Description and tactic"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1098.002: Default or Anonymous permissions on mailbox folders.",
+      "source": "S69",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CM0134: monitor signingCertificate and secondary token-signing certificates.",
+      "source": "S15",
+      "locator": "Monitor Changes to Settings"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1556.009 adversaries may disable or modify conditional access policies.",
+      "source": "S72",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1484.002 trust modification between domains and tenants.",
+      "source": "S74",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AA20-245A: tipping off can force the actor to hide tracks or take more damaging actions (like detonating ransomware); preemptive credential resets fail; collect first then mitigate without tipping off; fixing symptoms not root cause.",
+      "source": "S2",
+      "locator": "Key Takeaways; Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Microsoft: keep incident comms isolated to have the element of surprise when taking remediation actions.",
+      "source": "S45",
+      "locator": "Establish secure communications"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AR21-134A: steps completed fully and in the order listed; thorough risk assessment before eviction; endpoints powered on as long as possible; reimage if altered, may not need if only accessed.",
+      "source": "S3",
+      "locator": "Pre-Eviction and Eviction Phase"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CM0030: rebuild or replace hardware for root kits.",
+      "source": "S8",
+      "locator": "Guidance"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NIST: against a highly sophisticated actor it may be necessary to replace the hardware.",
+      "source": "S1",
+      "locator": "RC N2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CM0027: clean images verified; backups free of compromise.",
+      "source": "S7",
+      "locator": "Preparation"
+    },
+    {
+      "where": "room:irerad-r1",
+      "claim": "Rundll32 tasks carry a Command and Arguments in the Exec action.",
+      "source": "S54",
+      "locator": "Parent element Exec"
+    },
+    {
+      "where": "room:irerad-r1",
+      "claim": "Task XML uses TimeTrigger with StartBoundary, Principal with UserId, Exec with Command.",
+      "source": "S53",
+      "locator": "Example XML"
+    },
+    {
+      "where": "room:irerad-r2",
+      "claim": "SDDL value parts O:, G:, D: and trustee abbreviations AU, BA, DA, SY used in the 5136 AttributeValue.",
+      "source": "S52",
+      "locator": "Security Descriptor String Format"
+    },
+    {
+      "where": "room:irerad-r2",
+      "claim": "AU, BA, DA, SY SID string abbreviations.",
+      "source": "S51",
+      "locator": "SID Strings table"
+    },
+    {
+      "where": "room:irerad-r3",
+      "claim": "Eviction ordering and re-planting clocks restate S3, S32, S48.",
+      "source": "S3",
+      "locator": "Eviction Phase"
+    },
+    {
+      "where": "room:irerad-la1",
+      "claim": "Sysmon WMI event fields in the record (EventType WmiConsumerEvent, Operation, User, Name, Destination).",
+      "source": "S27",
+      "locator": "Event Fields and Structure"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "sysmon",
+      "field": "EventID",
+      "source": "S26",
+      "locator": "Sysmon writes to the Windows event log (System element of every event)"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Computer",
+      "source": "S26",
+      "locator": "Sysmon writes to the Windows event log (System element of every event)"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "EventRecordID",
+      "source": "S26",
+      "locator": "Sysmon writes to the Windows event log (System element of every event)"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "RuleName",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "EventType",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "UtcTime",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Operation",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "User",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Name",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Destination",
+      "source": "S27",
+      "locator": "Event Fields and Structure, consumer event fields"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventID",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Provider",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Channel",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "Computer",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "EventRecordID",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TimeCreated",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserSid",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectUserName",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectDomainName",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SubjectLogonId",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TaskName",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TaskContent",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ClientProcessId",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ParentProcessId",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "RpcCallClientLocality",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "FQDN",
+      "source": "S16",
+      "locator": "4698 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "OpCorrelationID",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "AppCorrelationID",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "DSName",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "DSType",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ObjectDN",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ObjectGUID",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "AttributeLDAPDisplayName",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "AttributeSyntaxOID",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "AttributeValue",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "OperationType",
+      "source": "S23",
+      "locator": "5136 Event XML"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TaskContentNew",
+      "source": "S17",
+      "locator": "4702 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceFileName",
+      "source": "S19",
+      "locator": "4697 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceType",
+      "source": "S19",
+      "locator": "4697 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceStartType",
+      "source": "S19",
+      "locator": "4697 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceAccount",
+      "source": "S19",
+      "locator": "4697 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ServiceName",
+      "source": "S25",
+      "locator": "7045 fields in rule query (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "ImagePath",
+      "source": "S25",
+      "locator": "7045 fields in rule query (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetUserName",
+      "source": "S21",
+      "locator": "4720/4732 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "TargetSid",
+      "source": "S21",
+      "locator": "4720/4732 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "MemberName",
+      "source": "S21",
+      "locator": "4720/4732 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "MemberSid",
+      "source": "S21",
+      "locator": "4720/4732 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-active-directory",
+      "field": "SidHistory",
+      "source": "S22",
+      "locator": "4738 Event XML (named in lesson)"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "TargetObject",
+      "source": "S28",
+      "locator": "Registry event fields (named in lesson)"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Details",
+      "source": "S28",
+      "locator": "Registry event fields (named in lesson)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Timestamp",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceName",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ActionType",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RegistryKey",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RegistryValueName",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RegistryValueData",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "PreviousRegistryValueData",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S30",
+      "locator": "DeviceRegistryEvents column table (lesson and query_fill)"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Does every row carry a check that can prove removal?"
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "so an intruder who edits a legitimate task's action shows up there, not in 4698."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Two pitfalls: `-m` hides Microsoft entries, and a `cmd.exe` behind an accessibility hijack is a Microsoft file"
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Remove all three objects; a consumer left behind is evidence of an incomplete job."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "Remove it from Domain Admins alone and SDProp puts it back."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Which footholds survive a password reset? Here: application credentials, consents, rules, forwarding, delegates and federation."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Acting early can tip off the intruder and force them"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "FP-WS112 and FP-FS01 carry known, reversible footholds and a full EDR history; she proposes cleaning, and the decision log records why."
+    },
+    {
+      "q": "room:irerad-q1",
+      "taught_in": "room:irerad-r1",
+      "support": "Event 4702 records a change to an existing task in TaskContentNew; event 4699 records a deletion."
+    },
+    {
+      "q": "room:irerad-la1#1",
+      "taught_in": "room:irerad-r1",
+      "support": "Permanent subscriptions always run as SYSTEM. Removal means deleting all three."
+    },
+    {
+      "q": "room:irerad-la1#2",
+      "taught_in": "room:irerad-r1",
+      "support": "and a binding that links them (event 21). Permanent subscriptions always run as SYSTEM. Removal means deleting all three."
+    },
+    {
+      "q": "room:irerad-la1#3",
+      "taught_in": "room:irerad-r1",
+      "support": "Sysmon logs only root\\subscription and only CommandLine and ActiveScript consumers, so Edvin also lists subscriptions with Get-CimInstance and reads event 5861 in the WMI-Activity Operational log."
+    },
+    {
+      "q": "room:irerad-m1",
+      "taught_in": "room:irerad-r1",
+      "support": "for a task, no 4698 or 4702 for its name or command and a 4699 for the deletion"
+    },
+    {
+      "q": "room:irerad-la2#1",
+      "taught_in": "room:irerad-r2",
+      "support": "OperationType the operation: %%14674 means Value Added and %%14675 means Value Deleted."
+    },
+    {
+      "q": "room:irerad-la2#2",
+      "taught_in": "room:irerad-r2",
+      "support": "Removing it from Domain Admins alone does not work, because SDProp copies it back."
+    },
+    {
+      "q": "room:irerad-ac1",
+      "taught_in": "room:irerad-r2",
+      "support": "When the rule caught exactly the behaviour it targets and the change is authorised, with a change record and an owner who confirms it out of band, the verdict is a benign true positive."
+    },
+    {
+      "q": "room:irerad-q2",
+      "taught_in": "room:irerad-r2",
+      "support": "Inbox rules can be hidden from a normal listing, so Ragnhild Holmqvist, the Microsoft 365 administrator, lists them with Get-InboxRule -IncludeHidden and removes them with Remove-InboxRule."
+    },
+    {
+      "q": "room:irerad-qf1",
+      "taught_in": "room:irerad-r1",
+      "support": "keeps the same change in the table DeviceRegistryEvents, in the columns RegistryKey, RegistryValueName and RegistryValueData, with DeviceName for the device."
+    },
+    {
+      "q": "room:irerad-o1",
+      "taught_in": "room:irerad-r3",
+      "support": "Re-planters first: footholds that put others back."
+    },
+    {
+      "q": "room:irerad-ac2",
+      "taught_in": "room:irerad-r2",
+      "support": "Computers refresh policy every 90 minutes plus up to 30 random minutes, so a task deleted on a host comes back unless it is first removed from the GPO."
+    },
+    {
+      "q": "room:irerad-q3",
+      "taught_in": "room:irerad-r3",
+      "support": "was it altered by a known malicious actor action? If yes, reimage it."
+    },
+    {
+      "q": "room:irerad-f1",
+      "taught_in": "room:irerad-r1",
+      "support": "the same payload can sit under different names on other hosts, so he searches every scoped host for a payload's path or hash."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "TA0003",
+      "name": "Persistence",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S56"
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "tactics": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S57"
+    },
+    {
+      "id": "T1543.003",
+      "name": "Create or Modify System Process: Windows Service",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S58"
+    },
+    {
+      "id": "T1547.001",
+      "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S59"
+    },
+    {
+      "id": "T1546.003",
+      "name": "Event Triggered Execution: Windows Management Instrumentation Event Subscription",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S60"
+    },
+    {
+      "id": "T1546.008",
+      "name": "Event Triggered Execution: Accessibility Features",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S61"
+    },
+    {
+      "id": "T1546.012",
+      "name": "Event Triggered Execution: Image File Execution Options Injection",
+      "tactics": [
+        "Privilege Escalation",
+        "Persistence"
+      ],
+      "source": "S62"
+    },
+    {
+      "id": "T1574.001",
+      "name": "Hijack Execution Flow: DLL",
+      "tactics": [
+        "Stealth",
+        "Execution"
+      ],
+      "source": "S63"
+    },
+    {
+      "id": "T1484.001",
+      "name": "Domain or Tenant Policy Modification: Group Policy Modification",
+      "tactics": [
+        "Defense Impairment",
+        "Privilege Escalation"
+      ],
+      "source": "S64"
+    },
+    {
+      "id": "T1136.001",
+      "name": "Create Account: Local Account",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S65"
+    },
+    {
+      "id": "T1136.002",
+      "name": "Create Account: Domain Account",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S66"
+    },
+    {
+      "id": "T1134.005",
+      "name": "Access Token Manipulation: SID-History Injection",
+      "tactics": [
+        "Stealth",
+        "Privilege Escalation"
+      ],
+      "source": "S67"
+    },
+    {
+      "id": "T1098.001",
+      "name": "Account Manipulation: Additional Cloud Credentials",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S68"
+    },
+    {
+      "id": "T1098.002",
+      "name": "Account Manipulation: Additional Email Delegate Permissions",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S69"
+    },
+    {
+      "id": "T1114.003",
+      "name": "Email Collection: Email Forwarding Rule",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S70"
+    },
+    {
+      "id": "T1564.008",
+      "name": "Hide Artifacts: Email Hiding Rules",
+      "tactics": [
+        "Stealth"
+      ],
+      "source": "S71"
+    },
+    {
+      "id": "T1556.009",
+      "name": "Modify Authentication Process: Conditional Access Policies",
+      "tactics": [
+        "Defense Impairment",
+        "Persistence",
+        "Credential Access"
+      ],
+      "source": "S72"
+    },
+    {
+      "id": "T1505.003",
+      "name": "Server Software Component: Web Shell",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S73"
+    },
+    {
+      "id": "T1484.002",
+      "name": "Domain or Tenant Policy Modification: Trust Modification",
+      "tactics": [
+        "Defense Impairment",
+        "Privilege Escalation"
+      ],
+      "source": "S74"
+    },
+    {
+      "id": "T1671",
+      "name": "Cloud Application Integration",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S75"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "sysmon",
+      "field": "Operation",
+      "source": "S27",
+      "locator": "WMI events 19-21 field list: 'Operation: Created, modified or deleted'"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Name",
+      "source": "S27",
+      "locator": "WMI events 19-20 field list: 'Name: Name of the filter / consumer'"
+    },
+    {
+      "vendor": "sysmon",
+      "field": "Destination",
+      "source": "S27",
+      "locator": "WMI event 20 field list: 'Destination: Command or Script being executed'"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Defender for Endpoint ActionType values for DeviceRegistryEvents (for example RegistryValueSet).",
+      "why": "The Learn table page defers ActionType values to the in-portal schema reference; only community posts list them.",
+      "handled": "left out: queries project ActionType but never filter on a value; sweeps filter on RegistryKey and RegistryValueData."
+    },
+    {
+      "item": "Subject fields of a 4698 written when the Group Policy client creates a task (room irerad-ac2).",
+      "why": "No Microsoft page read in this run shows a Group Policy created task's 4698.",
+      "handled": "rendered as SYSTEM (S-1-5-18, computer account, logon ID 0x3e7) following Microsoft's 4697 sample for a SYSTEM-context action; the task never asks the learner to reason from the subject."
+    },
+    {
+      "item": "That 5136 renders nTSecurityDescriptor as an SDDL string in AttributeValue.",
+      "why": "The 5136 page gives the syntax OID 2.5.5.15 (security descriptor) but no sample value for that attribute.",
+      "handled": "softened: value shown in documented SDDL syntax (S50, S51, S52); questions turn on ObjectDN, AttributeLDAPDisplayName and OperationType and on the documented ACE string fields."
+    },
+    {
+      "item": "Exact string Sysmon writes in the Type field of event 20 for a CommandLine consumer, and whether Name is quoted.",
+      "why": "The community guide names the field but gives no value.",
+      "handled": "Type left out of the raw block; Name shown unquoted."
+    },
+    {
+      "item": "Sysmon channel and provider strings.",
+      "why": "The Sysmon page names the log path in Event Viewer form only.",
+      "handled": "left out of the raw block."
+    },
+    {
+      "item": "Tactics of T1574.001 and T1484.001.",
+      "why": "attack.mitre.org (modified 2026) shows T1574.001 under Stealth, Execution and T1484.001 under Defense Impairment, Privilege Escalation; src/lib/mitre/attack.ts lists TA0005 only for both.",
+      "handled": "IDs and names as in attack.ts; the ledger records the live tactics; the lesson says T1574.001 is not filed under Persistence. Integrator to reconcile attack.ts."
+    },
+    {
+      "item": "T1546.003, T1134.005 and T1671 have no entry in src/lib/mitre/attack.ts.",
+      "why": "Checked by grep in the worktree.",
+      "handled": "cited with names and tactics from attack.mitre.org; integrator must add entries (attack.v19.test.ts)."
+    },
+    {
+      "item": "Column headings of autorunsc CSV output.",
+      "why": "The Autoruns page lists switches but not CSV column names.",
+      "handled": "the flag table uses plain descriptive headings (Host, Task, Image path, Signer), not claimed autorunsc headers."
+    },
+    {
+      "item": "Layout of SecurityEvent.EventData in Log Analytics.",
+      "why": "The table reference describes EventData only as event-specific data.",
+      "handled": "the lesson KQL extracts TaskName with a pattern built on the documented 4698 event XML (Data Name=\"TaskName\"); stated as a query, not as a schema fact."
+    },
+    {
+      "item": "7045 fields beyond ServiceName and ImagePath (service type, start type, account).",
+      "why": "Only third-party pages list them.",
+      "handled": "left out; the lesson names only ServiceName and ImagePath for 7045."
+    },
+    {
+      "item": "Exact Entra activity spelling: the playbook writes 'Update Application - Certificates and secrets management' with a typographic dash, the audit reference with a hyphen.",
+      "why": "Two Microsoft pages differ.",
+      "handled": "the KQL matches with has \"Certificates and secrets management\"; text uses the reference page spelling."
+    },
+    {
+      "item": "Velociraptor Windows.NTFS.MFT output for web shell timing (plan listed velociraptor as a log source).",
+      "why": "The artefact outputs OSPath, which the log-field registry lacks, and the meaning of the 0x10 and 0x30 timestamp pairs was not read in a source this run.",
+      "handled": "left out; web shells are found by known-good comparison (S47) instead."
+    },
+    {
+      "item": "Removal order inside one WMI subscription (binding before consumer and filter).",
+      "why": "No source states an order; CISA CM0038 only says to remove malicious subscriptions.",
+      "handled": "softened: the lesson says remove all three objects and shows the binding first as an example, without claiming a required order."
+    },
+    {
+      "item": "Default arguments of the built-in ScheduledDefrag task.",
+      "why": "Not read in a source.",
+      "handled": "left out of the flag table (image path shown without arguments)."
+    },
+    {
+      "item": "The eradication window sequence.",
+      "why": "No single source prescribes this sequence for this mix of footholds.",
+      "handled": "stated in the lesson as the lesson's own synthesis of AR21-134A ordering and the documented re-planting mechanics (SDProp, Group Policy refresh)."
+    }
+  ]
+}

@@ -1,0 +1,1235 @@
+{
+  "topic": "Recovery validation and watching for reinfection",
+  "slug": "recovery-validation-reinfection-watch",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cyber Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "Rev. 3 recovery recommendations (check restored assets for IOCs, verify before online, monitor restored systems)"
+    },
+    {
+      "id": "S2",
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0 (NIST CSWP 29)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "CSF 2.0 RC.RP-05 and RC.RP-06 text"
+    },
+    {
+      "id": "S3",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Eradication and recovery phase, re-entry monitoring, test before production, enhanced vigilance, post-incident detections"
+    },
+    {
+      "id": "S4",
+      "title": "CISA AA20-245A: Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA and partner agencies",
+      "used_for": "Adversary can change C2 infrastructure; follow-up compromises"
+    },
+    {
+      "id": "S5",
+      "title": "CISA AR21-134A: Eviction Guidance for Networks Affected by the SolarWinds and Active Directory/M365 Compromise",
+      "url": "https://www.cisa.gov/news-events/analysis-reports/ar21-134a",
+      "publisher": "CISA",
+      "used_for": "Post-eviction vigilance: hours, days and weeks; extended vigilance"
+    },
+    {
+      "id": "S6",
+      "title": "Microsoft Security blog: Advice for incident responders on recovery from systemic identity compromises",
+      "url": "https://www.microsoft.com/security/blog/2020/12/21/advice-for-incident-responders-on-recovery-from-systemic-identity-compromises/",
+      "publisher": "Microsoft",
+      "used_for": "Continuous monitoring during recovery; app credential activities to watch; validate MFA and SSPR info"
+    },
+    {
+      "id": "S7",
+      "title": "DeviceInfo table in the advanced hunting schema (Microsoft Defender XDR)",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceInfo columns, continuous updates, latest-record query"
+    },
+    {
+      "id": "S8",
+      "title": "Fix unhealthy sensors in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/fix-unhealthy-sensors",
+      "publisher": "Microsoft Learn",
+      "used_for": "Inactive and misconfigured definitions; new entity after reinstall; seven days"
+    },
+    {
+      "id": "S9",
+      "title": "Check the device health at Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/check-sensor-status",
+      "publisher": "Microsoft Learn",
+      "used_for": "Device health states Active, Misconfigured (No sensor data, Impaired communications), Inactive"
+    },
+    {
+      "id": "S10",
+      "title": "Review and assess devices in Microsoft Defender for Endpoint (onboarding status values)",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/assess-devices",
+      "publisher": "Microsoft Learn",
+      "used_for": "Onboarding status values; MergedToDeviceId query"
+    },
+    {
+      "id": "S11",
+      "title": "Create custom detection rules in Microsoft Defender XDR",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules",
+      "publisher": "Microsoft Learn",
+      "used_for": "Custom detection frequencies, lookbacks, NRT conditions, 150 alerts, required columns, scope"
+    },
+    {
+      "id": "S12",
+      "title": "Use watchlists to correlate and enrich event data in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/watchlists",
+      "publisher": "Microsoft Learn",
+      "used_for": "Watchlists: SearchKey, _GetWatchlist, limits, retention, refresh"
+    },
+    {
+      "id": "S13",
+      "title": "Create scheduled analytics rules in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules",
+      "publisher": "Microsoft Learn",
+      "used_for": "Scheduled analytics rule interval and lookback ranges"
+    },
+    {
+      "id": "S14",
+      "title": "Automate threat response in Microsoft Sentinel with automation rules",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/automate-incident-handling-with-automation-rules",
+      "publisher": "Microsoft Learn",
+      "used_for": "Automation rules: assign owner, tags, expiration date"
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Entra audit log activity reference",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "Exact audit activity names, categories and logging services"
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Entra authentication and authorization error codes",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
+      "publisher": "Microsoft Learn",
+      "used_for": "ResultType error codes 50126, 50053, 50057, 53003"
+    },
+    {
+      "id": "S17",
+      "title": "FortiOS 7.4.4 Log Message Reference: 13 - LOG_ID_TRAFFIC_END_FORWARD",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.4/fortios-log-message-reference/13/13-log-id-traffic-end-forward",
+      "publisher": "Fortinet",
+      "used_for": "FortiGate forward traffic log ID 13 field names and action values"
+    },
+    {
+      "id": "S18",
+      "title": "DeviceTvmSoftwareVulnerabilities table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvmsoftwarevulnerabilities-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceTvmSoftwareVulnerabilities columns; not ingested into Sentinel"
+    },
+    {
+      "id": "S19",
+      "title": "Microsoft Defender Antivirus compatibility with other security products",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-compatibility",
+      "publisher": "Microsoft Learn",
+      "used_for": "AMRunningMode values and passive mode capabilities"
+    },
+    {
+      "id": "S20",
+      "title": "Overview of indicators in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/indicators-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "Indicator actions, 15,000 limit, not supported in passive mode, ConnectionSuccess note"
+    },
+    {
+      "id": "S21",
+      "title": "directoryAudit resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit",
+      "publisher": "Microsoft Learn",
+      "used_for": "directoryAudit property names used in the audit record"
+    },
+    {
+      "id": "S22",
+      "title": "Azure Monitor Logs reference: SigninLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "SigninLogs columns"
+    },
+    {
+      "id": "S23",
+      "title": "Azure Monitor Logs reference: AuditLogs",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "AuditLogs columns"
+    },
+    {
+      "id": "S24",
+      "title": "Azure Monitor Logs reference: CommonSecurityLog",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/commonsecuritylog",
+      "publisher": "Microsoft Learn",
+      "used_for": "CommonSecurityLog columns and CEF"
+    },
+    {
+      "id": "S25",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceNetworkEvents columns and RemoteIPType example values"
+    },
+    {
+      "id": "S26",
+      "title": "MITRE ATT&CK T1098.005 Account Manipulation: Device Registration",
+      "url": "https://attack.mitre.org/techniques/T1098/005/",
+      "publisher": "MITRE",
+      "used_for": "T1098.005 name and tactics"
+    },
+    {
+      "id": "S27",
+      "title": "MITRE ATT&CK T1098.001 Account Manipulation: Additional Cloud Credentials",
+      "url": "https://attack.mitre.org/techniques/T1098/001/",
+      "publisher": "MITRE",
+      "used_for": "T1098.001 name and tactics"
+    },
+    {
+      "id": "S28",
+      "title": "MITRE ATT&CK T1098.003 Account Manipulation: Additional Cloud Roles",
+      "url": "https://attack.mitre.org/techniques/T1098/003/",
+      "publisher": "MITRE",
+      "used_for": "T1098.003 name and tactics"
+    },
+    {
+      "id": "S29",
+      "title": "MITRE ATT&CK T1071.001 Application Layer Protocol: Web Protocols",
+      "url": "https://attack.mitre.org/techniques/T1071/001/",
+      "publisher": "MITRE",
+      "used_for": "T1071.001 name and tactic"
+    },
+    {
+      "id": "S30",
+      "title": "MITRE ATT&CK T1685 Disable or Modify Tools",
+      "url": "https://attack.mitre.org/techniques/T1685/",
+      "publisher": "MITRE",
+      "used_for": "T1685 name and tactic"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 RC.RP-05 reads: The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed.",
+      "source": "S2",
+      "locator": "RECOVER, RC.RP-05"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 RC.RP-06 reads: The end of incident recovery is declared based on criteria, and incident-related documentation is completed.",
+      "source": "S2",
+      "locator": "RECOVER, RC.RP-06"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-61r3 recommends checking restored assets for indicators of compromise and remediating root causes before production use, verifying correctness and adequacy of restoration before putting a restored system online, and monitoring performance of restored systems.",
+      "source": "S1",
+      "locator": "Table, RC.RP recommendations: 'Check restored assets for indicators of compromise, and remediate the root causes of the incident before production use'; 'Verify the correctness and adequacy of the restoration actions taken before putting a restored system online'; 'Monitor the performance of restored systems'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA: test systems thoroughly, including security controls assessment, before bringing back online in production; continue detection and analysis after eradication to monitor for signs of adversary re-entry or use of new access methods.",
+      "source": "S3",
+      "locator": "Steps 9g and 8k; Eradication & Recovery narrative"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA: threat actors often have multiple persistent backdoor accesses into systems and networks and can hop back into clean areas.",
+      "source": "S3",
+      "locator": "Execute Eradication Plan: 'Threat actors often have multiple persistent backdoor accesses into systems and networks and can hop back into `clean' areas'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "DeviceInfo columns DeviceId, DeviceName, Timestamp (last date and time recorded for the device), OnboardingStatus, SensorHealthState, MachineGroup, MergedToDeviceId exist with the stated meanings.",
+      "source": "S7",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The DeviceInfo table is updated continuously, and all updates contain the full current device data for that device; latest state via summarize arg_max.",
+      "source": "S7",
+      "locator": "Paragraph after column table and Sample query"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Onboarding status values: Onboarded, Can be onboarded, Unsupported, Insufficient info.",
+      "source": "S10",
+      "locator": "Monitor non-onboarded devices: Value table"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Health states Active, Misconfigured (No sensor data, Impaired communications) and Inactive.",
+      "source": "S9",
+      "locator": "Device inventory filter list"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A device not sending signals for more than seven days can be considered inactive.",
+      "source": "S8",
+      "locator": "Device isn't sending signals"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A new device entity is generated for reinstalled or renamed devices; the previous entity remains with Inactive status.",
+      "source": "S8",
+      "locator": "Device was reinstalled or renamed"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Custom detection scope: all devices or specific device groups; the rule queries data only from devices in the scope.",
+      "source": "S11",
+      "locator": "6. Set the rule scope"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "MachineGroup is used by role-based access control to determine access to the device.",
+      "source": "S7",
+      "locator": "MachineGroup row"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Get-MpComputerStatus AMRunningMode shows Normal, Passive or EDR Block Mode if antivirus protection is enabled.",
+      "source": "S19",
+      "locator": "Use Windows PowerShell to confirm that antivirus protection is running"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "In passive mode, cloud-delivered protection, network protection and attack surface reduction rules are not available, and Defender Antivirus does not remediate threats.",
+      "source": "S19",
+      "locator": "Protection table and note 3"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Indicators aren't supported in Microsoft Defender Antivirus when it is in passive mode.",
+      "source": "S20",
+      "locator": "Note after action table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "DeviceTvmSoftwareVulnerabilities columns CveId, SoftwareName, SoftwareVersion, RecommendedSecurityUpdate; the table isn't ingested into Microsoft Sentinel.",
+      "source": "S18",
+      "locator": "Column table and Important note"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1685 Disable or Modify Tools, tactic Defense Impairment (TA0112).",
+      "source": "S30",
+      "locator": "Technique page"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit activity names and services: User registered security info and Admin registered security info (Authentication Methods, UserManagement); Register device (Device Registration Service); Add service principal credentials, Update application - Certificates and secrets management, Consent to application (Core Directory, ApplicationManagement); Add member to role and Add eligible member to role (Core Directory, RoleManagement); Add registered owner to device; Add user.",
+      "source": "S15",
+      "locator": "Authentication Methods, Core Directory and Device Registration Service sections"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "directoryAudit properties activityDateTime, activityDisplayName, category, loggedByService, initiatedBy, targetResources, result, correlationId, additionalDetails, id.",
+      "source": "S21",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AuditLogs columns OperationName, InitiatedBy, TargetResources, Result, LoggedByService, CorrelationId, TimeGenerated.",
+      "source": "S23",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "SigninLogs ResultType: 0 indicates success; other values are failures. Columns UserPrincipalName, IPAddress, AppDisplayName, UserAgent, ResultDescription.",
+      "source": "S22",
+      "locator": "ResultType row and columns"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Microsoft's identity-compromise recovery advice lists Add service principal credentials and Update application - certificates and secrets management to watch, and asks to validate that MFA and SSPR contact information for all users is correct.",
+      "source": "S6",
+      "locator": "Service principal credentials and MFA paragraphs"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "T1098.005 Device Registration, T1098.001 Additional Cloud Credentials and T1098.003 Additional Cloud Roles are sub-techniques of Account Manipulation with tactics Persistence and Privilege Escalation.",
+      "source": "S26",
+      "locator": "Technique pages T1098.005, T1098.001 (S27), T1098.003 (S28)"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "An adversary can easily change to new command and control infrastructure.",
+      "source": "S4",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "FortiGate message ID 13 is LOG_ID_TRAFFIC_END_FORWARD, meaning Forward traffic, type Traffic, category forward, severity Notice; fields srcip, dstip, dstport, action, policyid, policyname, sentbyte, rcvdbyte, duration, sessionid.",
+      "source": "S17",
+      "locator": "Message ID 13 header and Log Field Name table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "FortiGate action values include deny, accept, start, dns, ip-conn, close (session closed by client or server with a TCP FIN), timeout, client-rst, server-rst.",
+      "source": "S17",
+      "locator": "action field description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CommonSecurityLog collects Common Event Format events from security appliances; columns SourceIP, DestinationIP, DestinationPort, DeviceAction, SentBytes, ReceivedBytes.",
+      "source": "S24",
+      "locator": "Table description and columns"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "With network protection, a blocked site can still show ConnectionSuccess in network events, because the decision is made after the three-way handshake.",
+      "source": "S20",
+      "locator": "IP/URL Indicators: Network protection and the TCP three-way handshake"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DeviceNetworkEvents columns RemoteIP, RemoteUrl, InitiatingProcessFileName, InitiatingProcessCommandLine; RemoteIPType example values include Public and Private.",
+      "source": "S25",
+      "locator": "Column table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1071.001 Application Layer Protocol: Web Protocols, tactic Command and Control.",
+      "source": "S29",
+      "locator": "Technique page"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Microsoft advises establishing continuous monitoring operations during recovery efforts.",
+      "source": "S6",
+      "locator": "Response objectives"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CISA: a key aspect to the recovery is to have enhanced vigilance and controls in place.",
+      "source": "S3",
+      "locator": "Recover System(s) and Services, final paragraph"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Watchlist SearchKey is the column used for joins; _GetWatchlist queries name-value pairs; local upload up to 3.8 MB; 10 million active items per workspace; Watchlist table retention 28 days; refresh every 12 days.",
+      "source": "S12",
+      "locator": "Watchlist limitations table; Watchlists in queries"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Custom detection frequencies and lookbacks: 24 hours/30 days, 12 hours/48 hours, 3 hours/12 hours, hourly/4 hours; Continuous (NRT); new rule checks past 30 days; 150 alerts per run; NRT needs one table, supported operators, no joins, unions or externaldata.",
+      "source": "S11",
+      "locator": "Rule frequency, Lookback, Queries you can run continuously, Important note"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Custom detection queries should return Timestamp, DeviceId and ReportId for Defender for Endpoint tables.",
+      "source": "S11",
+      "locator": "Required columns in the query results"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Sentinel scheduled rule: Run query every 5 minutes to 14 days; Lookup data from the last 5 minutes to 14 days, at least the query interval.",
+      "source": "S13",
+      "locator": "Query scheduling table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Defender indicator actions and the limit of 15,000 indicators per tenant.",
+      "source": "S20",
+      "locator": "Enforcement types; Note"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Automation rules can assign an owner and add tags, with conditions on the analytics rule name, and can have an expiration date after which the rule is disabled.",
+      "source": "S14",
+      "locator": "Actions; Conditions; Expiration date"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CISA post-incident: add enterprise-wide detections to mitigate against adversary TTPs that were successfully executed; identify and address blind spots.",
+      "source": "S3",
+      "locator": "Adjust Sensors, Alerts, and Log Collection"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "50126 InvalidUserNameOrPassword, some expected from user mistakes; 50053 IdsLocked or sign-in blocked from an IP with malicious activity; 50057 UserDisabled; 53003 BlockedByConditionalAccess.",
+      "source": "S16",
+      "locator": "AADSTS error code table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "If adversary activity is discovered after eradication, contain it and return to technical analysis until the true scope and initial infection vectors are identified.",
+      "source": "S3",
+      "locator": "Execute Eradication Plan; step 8l"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA eviction guidance: in the hours, days, and weeks after reconnection; extended vigilance is necessary.",
+      "source": "S5",
+      "locator": "Post Eviction, step 7 Maintain vigilance"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CISA: allow adequate time to ensure all systems are clear of persistence mechanisms, as adversaries often use more than one mechanism.",
+      "source": "S3",
+      "locator": "Execute Eradication Plan bullets; step 8h"
+    },
+    {
+      "where": "room:irval-r1",
+      "claim": "OnboardingStatus values and SensorHealthState states, seven-day Inactive threshold, new entity on reinstall, rule scope by device group, AMRunningMode values, passive mode does not remediate and indicators not supported, TVM table not in Sentinel.",
+      "source": "S8",
+      "locator": "Same locators as lesson s2 and s3 (also S9, S10, S11, S19, S20, S18)"
+    },
+    {
+      "where": "room:irval-r2",
+      "claim": "Entra audit activity names and logging services in the room table.",
+      "source": "S15",
+      "locator": "Authentication Methods, Core Directory, Device Registration Service sections"
+    },
+    {
+      "where": "room:irval-r2",
+      "claim": "FortiGate log ID 13 fields and action values accept, close, deny.",
+      "source": "S17",
+      "locator": "Message ID 13 field table"
+    },
+    {
+      "where": "room:irval-r3",
+      "claim": "SearchKey and _GetWatchlist; SigninLogs columns; ResultType 0 success; 50126, 50053, 50057 meanings; NRT conditions; automation rule owner, tag and expiration date; CISA contain and return to technical analysis.",
+      "source": "S12",
+      "locator": "Also S22, S16, S11, S14, S3 at the locators above"
+    },
+    {
+      "where": "room:irval-la2",
+      "claim": "A deny record for a FortiGate forward session carries action deny with policyid and policyname of the matching policy.",
+      "source": "S17",
+      "locator": "action field: 'deny - Session was denied'"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "Timestamp",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceId",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "DeviceName",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "OnboardingStatus",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SensorHealthState",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "MachineGroup",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsAzureADJoined",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ReportId",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "MergedToDeviceId",
+      "source": "S7",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "ActionType",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteIP",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemotePort",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteUrl",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LocalIP",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "LocalPort",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessFolderPath",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessSHA1",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessAccountDomain",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RemoteIPType",
+      "source": "S25",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "date",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "time",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "eventtime",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "logid",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "subtype",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "level",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "devid",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcip",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcport",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcintf",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "srcintfrole",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstip",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstport",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstintf",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "dstintfrole",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "sessionid",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "proto",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "action",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "policyid",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "policyname",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "policytype",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "poluuid",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "service",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "sentbyte",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "rcvdbyte",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "fortigate",
+      "field": "duration",
+      "source": "S17",
+      "locator": "Message ID 13 Log Field Name table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "id",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "category",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "correlationId",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "result",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "activityDisplayName",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "activityDateTime",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "loggedByService",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "initiatedBy",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "targetResources",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "additionalDetails",
+      "source": "S21",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "AMRunningMode",
+      "source": "S19",
+      "locator": "Get-MpComputerStatus | select AMRunningMode"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "CveId",
+      "source": "S18",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SoftwareName",
+      "source": "S18",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SoftwareVersion",
+      "source": "S18",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "RecommendedSecurityUpdate",
+      "source": "S18",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "OperationName",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "InitiatedBy",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "TargetResources",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "Result",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "LoggedByService",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "CorrelationId",
+      "source": "S23",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UserPrincipalName",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "IPAddress",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "ResultType",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "AppDisplayName",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "UserAgent",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "azure-ad",
+      "field": "ResultDescription",
+      "source": "S22",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SourceIP",
+      "source": "S24",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "DestinationIP",
+      "source": "S24",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "DestinationPort",
+      "source": "S24",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "DeviceAction",
+      "source": "S24",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SentBytes",
+      "source": "S24",
+      "locator": "Column or property table"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ReceivedBytes",
+      "source": "S24",
+      "locator": "Column or property table"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Each row is a question, the evidence that answers it, and a pass or fail."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "After a rebuild, the same name can therefore return two devices: an old one that is Inactive and a new one."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "If the watch plan relies on blocking the incident's file hash, a host in passive mode will not enforce that block."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Application credentials and consents belong to apps, not users."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "The block worked, but something on the host is still trying to reach the intruder."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Near real-time runs need a query on one supported table with no joins or unions."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A run of 50126 errors on several reset accounts from an address in the watchlist means the intruder is trying the old passwords."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The image used for the rebuild had been captured from the infected workstation."
+    },
+    {
+      "q": "room:irval-q1",
+      "taught_in": "room:irval-r1",
+      "support": "A rebuilt or reinstalled device gets a new device entity, and the old entity stays behind as Inactive."
+    },
+    {
+      "q": "room:irval-la1#1",
+      "taught_in": "room:irval-r1",
+      "support": "So a host passes only with a record that is Onboarded and Active and has a Timestamp after its restore time."
+    },
+    {
+      "q": "room:irval-la1#2",
+      "taught_in": "room:irval-r1",
+      "support": "Jory's temporary watch rules are scoped to the group PWF-IR-Watch, and a scoped rule queries data only from devices in its scope."
+    },
+    {
+      "q": "room:irval-f1",
+      "taught_in": "room:irval-r1",
+      "support": "Jory starts from the recovery register, not from DeviceInfo, because a host that never reported has no row at all."
+    },
+    {
+      "q": "room:irval-q2",
+      "taught_in": "room:irval-r1",
+      "support": "That table is queried in Defender advanced hunting, because it is not ingested into Microsoft Sentinel, and an empty result counts only when the device has reported after the patch."
+    },
+    {
+      "q": "room:irval-la2#1",
+      "taught_in": "room:irval-r2",
+      "support": "The FortiGate firewall logs forwarded traffic as log ID 13 with srcip, dstip and dstport, action (for example accept, close or deny), policyid and policyname, and sentbyte and rcvdbyte."
+    },
+    {
+      "q": "room:irval-la2#2",
+      "taught_in": "room:irval-r2",
+      "support": "During the quarantine window, a deny from a restored host to a watched address is a failed gate: the block worked, but something on the host is still trying to reach the intruder."
+    },
+    {
+      "q": "room:irval-la2#3",
+      "taught_in": "room:irval-r2",
+      "support": "The firewall cannot say which program tried, so Jory pivots to DeviceNetworkEvents in Defender for the same device and time, where InitiatingProcessFileName and InitiatingProcessCommandLine name the process."
+    },
+    {
+      "q": "room:irval-m1",
+      "taught_in": "room:irval-r2",
+      "support": "Every row needs a ticket that explains it; a row without one is a finding."
+    },
+    {
+      "q": "room:irval-o1",
+      "taught_in": "room:irval-r2",
+      "support": "Morwenna's gate runs in this order: sensor and group first, because every other check reads the sensor's data; then protection mode and the entry-point vulnerability; then the eradication sweeps; then accounts and memberships against the baseline; then the quarantine-window traffic; and last the owner's sign-off, after which the host reconnects under the watch."
+    },
+    {
+      "q": "room:irval-qf1",
+      "taught_in": "room:irval-r3",
+      "support": "When a watchlist is created, its SearchKey is the column chosen for joins, and a query reads it with _GetWatchlist('alias') followed by project SearchKey."
+    },
+    {
+      "q": "room:irval-ac1",
+      "taught_in": "room:irval-r3",
+      "support": "A re-enrolment inside a booked slot is a benign true positive: the rule caught real activity that is authorised."
+    },
+    {
+      "q": "room:irval-ac2",
+      "taught_in": "room:irval-r3",
+      "support": "A TTP rule hit on an address that is not in the watchlist means new infrastructure with the same technique, which is still the intruder."
+    },
+    {
+      "q": "room:irval-q3",
+      "taught_in": "room:irval-r3",
+      "support": "A confirmed recurrence extends the watch so it again covers a full monthly run."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1685",
+      "name": "Disable or Modify Tools",
+      "tactics": [
+        "Defense Impairment"
+      ],
+      "source": "S30"
+    },
+    {
+      "id": "T1098.005",
+      "name": "Account Manipulation: Device Registration",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1098.001",
+      "name": "Account Manipulation: Additional Cloud Credentials",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Account Manipulation: Additional Cloud Roles",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S28"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S29"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "OnboardingStatus",
+      "source": "S7",
+      "locator": "DeviceInfo column table: OnboardingStatus"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "SensorHealthState",
+      "source": "S7",
+      "locator": "DeviceInfo column table: SensorHealthState"
+    },
+    {
+      "vendor": "microsoft-defender-endpoint",
+      "field": "IsAzureADJoined",
+      "source": "S7",
+      "locator": "DeviceInfo column table: IsAzureADJoined"
+    }
+  ],
+  "unverified": [
+    {
+      "item": "Exact string values of DeviceInfo.SensorHealthState.",
+      "why": "The DeviceInfo reference describes the column but does not enumerate values; the health page names the states Active, Misconfigured, Inactive.",
+      "handled": "Only Active and Inactive appear as values in logs and tables; queries test SensorHealthState != \"Active\" instead of matching other strings."
+    },
+    {
+      "item": "OnboardingStatus value 'Can be onboarded' as a DeviceInfo string.",
+      "why": "Microsoft's own query confirms the string \"Onboarded\"; the other values are documented as device-inventory filter values.",
+      "handled": "Used only in the flag's summary table as the documented filter value; no log raw block carries it."
+    },
+    {
+      "item": "FortiGate fields type, tz, vd and transport for log ID 13.",
+      "why": "The fetched reference page text ended at transip before these rows.",
+      "handled": "Left out of the raw block."
+    },
+    {
+      "item": "FortiGate subtype value 'forward' for log ID 13.",
+      "why": "The reference header states Category: forward and lists subtype as 'Subtype of the traffic' without a value list.",
+      "handled": "Kept in the raw block (consistent with the IR track's other FortiGate renderings); the lesson text says 'forward traffic category' instead of naming the subtype value."
+    },
+    {
+      "item": "A fixed duration for heightened monitoring.",
+      "why": "None of the sources read gives a number: CISA AR21-134A speaks of hours, days and weeks and extended vigilance.",
+      "handled": "The lesson states that no source gives a number and labels its length method as its own reasoning; the room's 30 days is a story decision with written reasons."
+    },
+    {
+      "item": "operationType and id format of the Entra audit record for 'User registered security info'.",
+      "why": "Graph documents the properties but not the value for this activity.",
+      "handled": "operationType left out; id rendered as a plain GUID."
+    },
+    {
+      "item": "DeviceNetworkEvents Protocol value strings.",
+      "why": "The table reference gives no example values for Protocol.",
+      "handled": "Protocol left out of the raw block."
+    },
+    {
+      "item": "Which SP 800-61r3 RC.RP recommendation sits under which subcategory.",
+      "why": "The PDF table layout interleaves the columns, so the R items cannot be tied to RC.RP-04 or RC.RP-05 with certainty.",
+      "handled": "The lesson attributes the recommendations to SP 800-61r3 in general and quotes only CSF subcategory texts by ID."
+    },
+    {
+      "item": "Fortinet-specific path of FortiGate logs into Microsoft Sentinel.",
+      "why": "The Fortinet connector page was not read; CommonSecurityLog is documented as the table for CEF events from security appliances.",
+      "handled": "The lesson says 'when firewall logs are forwarded in CEF' without naming a Fortinet connector."
+    },
+    {
+      "item": "Microsoft Learn page 'Recovering from systemic identity compromise'.",
+      "why": "The English URL now redirects to a ransomware page.",
+      "handled": "The 2020 Microsoft Security blog post on the same guidance was read and cited instead."
+    },
+    {
+      "item": "MITRE ATT&CK tactic name for T1078.004 on attack.mitre.org ('Stealth').",
+      "why": "Checked for consistency with the repo's TA0005 name 'Stealth'.",
+      "handled": "Not cited; no difference to report."
+    }
+  ]
+}

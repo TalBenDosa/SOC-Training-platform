@@ -1,0 +1,949 @@
+{
+  "topic": "Containment strategy and timing",
+  "slug": "containment-strategy-timing",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Section 3.3.1 Choosing a Containment Strategy: six criteria, predetermined strategies, duration examples, delayed containment, sandbox and liability, damage caused by containment (downloaded with curl, text extracted locally)"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.MI-01 Incidents are contained: definition of containment, criteria by incident type, duration classes, sandbox, automatic containment (downloaded with curl, text extracted locally)"
+    },
+    {
+      "id": "S3",
+      "title": "CISA AA20-245A, Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA and partner agencies of Australia, Canada, New Zealand, the United Kingdom",
+      "used_for": "Key takeaways (collect first, avoid tipping off), Common Mistakes in Incident Handling, credential reset guidance"
+    },
+    {
+      "id": "S4",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Containment section (objective, considerations, tipping off, scope) and checklist step 7 (7a to 7n); eradication section"
+    },
+    {
+      "id": "S5",
+      "title": "CISA #StopRansomware Guide",
+      "url": "https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf",
+      "publisher": "CISA, FBI, NSA, MS-ISAC",
+      "used_for": "Ransomware response checklist: isolate, coordinated and out-of-band, power down only if cannot disconnect, precursor tools"
+    },
+    {
+      "id": "S6",
+      "title": "AWS Security Incident Response Guide (PDF)",
+      "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.pdf",
+      "publisher": "Amazon Web Services",
+      "used_for": "Containment chapter: NIST criteria quoted, source, technique and access, destination containment, access keys, temporary credentials, security groups"
+    },
+    {
+      "id": "S7",
+      "title": "AWS re:Post, What can I do if I notice unauthorized activity in my AWS account?",
+      "url": "https://repost.aws/knowledge-center/potential-account-compromise",
+      "publisher": "Amazon Web Services",
+      "used_for": "Exposed access key steps: deactivate, do not delete yet, verify applications, then delete; AWSCompromisedKeyQuarantineV2 check"
+    },
+    {
+      "id": "S8",
+      "title": "Microsoft Incident Response ransomware approach and best practices",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-dart-ransomware-approach",
+      "publisher": "Microsoft",
+      "used_for": "Short-term and tactical containment steps for ransomware; task list with owner, status, findings, date and time"
+    },
+    {
+      "id": "S9",
+      "title": "Respond to a compromised cloud email account",
+      "url": "https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account",
+      "publisher": "Microsoft",
+      "used_for": "BEC containment steps and PowerShell commands; app passwords; forwarding properties"
+    },
+    {
+      "id": "S10",
+      "title": "MachineAction resource type",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/machineaction",
+      "publisher": "Microsoft",
+      "used_for": "Machine action status values and time fields"
+    },
+    {
+      "id": "S11",
+      "title": "Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft",
+      "used_for": "Isolation lifted after seven days; retry for up to three days on offline devices"
+    },
+    {
+      "id": "S12",
+      "title": "Automatic attack disruption in Microsoft Defender",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption",
+      "publisher": "Microsoft",
+      "used_for": "Automatic containment actions, confidence, undo, exclusions"
+    },
+    {
+      "id": "S13",
+      "title": "Microsoft Entra audit log categories and activities",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft",
+      "used_for": "Core Directory activities Add user and Disable account in category UserManagement"
+    },
+    {
+      "id": "S14",
+      "title": "directoryAudit resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "Directory audit record fields"
+    },
+    {
+      "id": "S15",
+      "title": "DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Process event columns used in the room log and lesson queries"
+    },
+    {
+      "id": "S16",
+      "title": "Learn the advanced hunting query language",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-query-language",
+      "publisher": "Microsoft",
+      "used_for": "KQL operators where, in~, has_any, ago, project on DeviceProcessEvents"
+    },
+    {
+      "id": "S17",
+      "title": "CISA Insider Threat Mitigation Guide",
+      "url": "https://cisa.gov/sites/default/files/publications/Insider%20Threat%20Mitigation%20Guide_Final_508.pdf",
+      "publisher": "CISA",
+      "used_for": "Suspensions and terminations: stop physical and logistical access, legal counsel; threat monitoring after termination (downloaded with curl, text extracted locally)"
+    },
+    {
+      "id": "S18",
+      "title": "NSA Mitigating Web Shells repository (README)",
+      "url": "https://raw.githubusercontent.com/nsacyber/Mitigating-Web-Shells/master/README.md",
+      "publisher": "National Security Agency",
+      "used_for": "Known-good comparison; Sysmon query for processes whose parent is w3wp.exe"
+    },
+    {
+      "id": "S19",
+      "title": "MITRE ATT&CK T1490 Inhibit System Recovery",
+      "url": "https://attack.mitre.org/techniques/T1490/",
+      "publisher": "MITRE",
+      "used_for": "Technique description, vssadmin example, tactic Impact"
+    },
+    {
+      "id": "S20",
+      "title": "MITRE ATT&CK T1505.003 Server Software Component: Web Shell",
+      "url": "https://attack.mitre.org/techniques/T1505/003/",
+      "publisher": "MITRE",
+      "used_for": "Web shell definition, tactic Persistence"
+    },
+    {
+      "id": "S21",
+      "title": "MITRE ATT&CK T1114.003 Email Collection: Email Forwarding Rule",
+      "url": "https://attack.mitre.org/techniques/T1114/003/",
+      "publisher": "MITRE",
+      "used_for": "Forwarding rules persist after credential reset, tactic Collection"
+    },
+    {
+      "id": "S22",
+      "title": "userIdentity resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/useridentity?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "initiatedBy.user sub-fields: id, displayName, userPrincipalName, ipAddress"
+    },
+    {
+      "id": "S23",
+      "title": "targetResource resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/targetresource?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "targetResources sub-fields: id, displayName, type, userPrincipalName, modifiedProperties"
+    },
+    {
+      "id": "S24",
+      "title": "has_any operator (Kusto Query Language)",
+      "url": "https://learn.microsoft.com/en-us/kusto/query/has-any-operator",
+      "publisher": "Microsoft",
+      "used_for": "has_any filters for any of a set of case-insensitive strings"
+    },
+    {
+      "id": "S25",
+      "title": "auditActivityInitiator resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/auditactivityinitiator?view=graph-rest-1.0",
+      "publisher": "Microsoft",
+      "used_for": "initiatedBy holds user or app"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Containment refers to preventing the expansion of an incident.",
+      "source": "S2",
+      "locator": "RS.MI-01 note N1: 'Containment refers to preventing the expansion of an incident.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-61 Revision 3 was published in April 2025.",
+      "source": "S2",
+      "locator": "Page header: 'NIST SP 800-61r3 April 2025'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA states the containment objective as preventing further damage and reducing the immediate impact by removing the adversary's access.",
+      "source": "S4",
+      "locator": "Containment: 'The objective is to prevent further damage and reduce the immediate impact of the incident by removing the adversary's access.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Containment provides time for developing a tailored remediation strategy.",
+      "source": "S1",
+      "locator": "3.3.1: 'Containment provides time for developing a tailored remediation strategy.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The six criteria: potential damage to and theft of resources, need for evidence preservation, service availability, time and resources needed, effectiveness, duration.",
+      "source": "S1",
+      "locator": "3.3.1: 'Criteria for determining the appropriate strategy include: ...'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RS.MI-01 is 'Incidents are contained' and criteria could take incident type into account.",
+      "source": "S2",
+      "locator": "Table 3, RS.MI-01 note: 'Criteria could take the incident type into account'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The AWS incident response guide quotes the NIST criteria list.",
+      "source": "S6",
+      "locator": "Containment: 'The NIST SP 800-61 ... outlines several criteria for determining the appropriate containment strategy, which include:'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Decisions are much easier with predetermined strategies; create separate strategies per major incident type with documented criteria.",
+      "source": "S1",
+      "locator": "3.3.1: 'Such decisions are much easier to make if there are predetermined strategies and procedures'; 'Organizations should create separate containment strategies for each major incident type'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA considerations include impact on collection, preservation, securing and documentation of evidence.",
+      "source": "S4",
+      "locator": "Containment, Considerations: 'Any impact on the collection, preservation, securing, and documentation of evidence.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA checklist step 7 is titled Contain Activity (Short-term Mitigations).",
+      "source": "S4",
+      "locator": "Checklist: '7. Contain Activity (Short-term Mitigations)'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft calls its ransomware steps short-term and tactical containment.",
+      "source": "S8",
+      "locator": "Containment: 'The steps outlined below are recommended for short-term and tactical containment.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft lists a Group Policy preventing Domain Admins signing in anywhere but domain controllers and privileged admin workstations.",
+      "source": "S8",
+      "locator": "Other tactical containment actions: 'Deploy a Group Policy to the entire domain(s) that prevents privileged sign in (Domain Admins) to anything but domain controllers and privileged administrative-only workstations'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Duration examples: emergency workaround removed in four hours, temporary workaround removed in two weeks, permanent solution.",
+      "source": "S1",
+      "locator": "3.3.1, Duration of the solution"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Revision 3 duration: emergency workaround removed within hours, temporary within two weeks, or permanent.",
+      "source": "S2",
+      "locator": "RS.MI-01 note on duration of the containment measure"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Defender device isolation is automatically lifted after seven days.",
+      "source": "S11",
+      "locator": "Isolate devices from the network: 'Device isolation is automatically lifted after seven days.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A deactivated access key can be reactivated; a deleted key is not recoverable.",
+      "source": "S6",
+      "locator": "Revoke keys: 'An access key can be reactivated after it has been deactivated.' 'An access key is not recoverable once it has been deleted.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Strategy for email-borne malware is quite different from a network-based DDoS attack.",
+      "source": "S1",
+      "locator": "3.3.1: 'the strategy for containing an email-borne malware infection is quite different from that of a network-based DDoS attack'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA: containment for an active sophisticated adversary using fileless malware differs from ransomware.",
+      "source": "S4",
+      "locator": "Containment intro"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Determine impacted systems and immediately isolate; take the network offline at the switch level if several subnets are impacted; prioritise critical systems.",
+      "source": "S5",
+      "locator": "Detection and Analysis, step 1"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Power down only if unable to disconnect; doing so loses volatile memory evidence.",
+      "source": "S5",
+      "locator": "Step 2 and its note"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Isolate compromised systems but don't turn them off; isolate one, ideally two, known good DCs per domain; disable privileged accounts except a few used by admins.",
+      "source": "S8",
+      "locator": "Step 2: Preserve existing systems"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Forwarding rules can allow adversaries to keep access to email after compromised credentials are reset.",
+      "source": "S21",
+      "locator": "Description: 'email forwarding rules can allow adversaries to maintain persistent access to victim's emails even after compromised credentials are reset by administrators'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Microsoft's compromised mailbox steps: disable, revoke sessions, review MFA devices, review app consents, review admin roles, review forwarders.",
+      "source": "S9",
+      "locator": "Steps 1 to 6"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "App passwords aren't automatically revoked when the password is reset; do not send the new password by email.",
+      "source": "S9",
+      "locator": "Step 1 notes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Update-MgUser -AccountEnabled $false, Revoke-MgUserSignInSession and Get-Mailbox Forwarding properties; ForwardingSmtpAddress nonblank means external forwarding.",
+      "source": "S9",
+      "locator": "Steps 1, 2 and 6"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AA20-245A is a joint advisory of five nations; adversary likely has multiple credentials and will use others, create new ones or forge tickets; privileges can be reduced to avoid alerting.",
+      "source": "S3",
+      "locator": "Summary; Common Mistakes, Preemptive credential resets; Credential Reset and Access Policy Review"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Long-term access keys begin with AKIA, temporary credentials with ASIA; up to two access keys per principal.",
+      "source": "S6",
+      "locator": "Technique and access containment, Revoke keys and Revoke temporary security credentials"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Three containment categories: source, technique and access, destination, with examples (security groups, bucket policies, WAF IP sets, permissions, keys, NACLs).",
+      "source": "S6",
+      "locator": "Containment chapter"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Deactivate the original key, do not delete it during that step, verify the application, then delete it.",
+      "source": "S7",
+      "locator": "Update exposed account access keys"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Temporary credentials created from a compromised key can be revoked with an inline policy by token issue time or by deleting and recreating the user.",
+      "source": "S6",
+      "locator": "Revoke temporary security credentials"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Changing a security group does not shut down existing tracked connections.",
+      "source": "S6",
+      "locator": "Source containment, Security groups"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "A web shell is a web script on an accessible web server giving the adversary access; T1505.003 tactic Persistence.",
+      "source": "S20",
+      "locator": "Description and Tactic field"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "CISA checklist includes temporarily disconnecting public-facing systems from the Internet.",
+      "source": "S4",
+      "locator": "Checklist 7d"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AA20-245A: playing whack-a-mole by blocking without determining what the binary is and how it got there.",
+      "source": "S3",
+      "locator": "Common Mistakes, Only fixing the symptoms"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "NSA recommends comparing production web server files with a known-good version, and queries Sysmon for processes whose parent is w3wp.exe.",
+      "source": "S18",
+      "locator": "Known-Good file comparison; PowerShell script to identify Sysmon entries for IIS"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Insider guide: plan to stop physical and logistical access, seek legal counsel, begin threat monitoring immediately after terminating.",
+      "source": "S17",
+      "locator": "Suspensions and Terminations for Persons of Concern; Monitoring and Closing a Case"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Defenders must be as complete as possible while considering the risk of allowing the adversary to persist.",
+      "source": "S4",
+      "locator": "Containment, Considerations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Delayed containment is dangerous; organisation may be liable; sandbox only after legal discussion.",
+      "source": "S1",
+      "locator": "3.3.1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sandbox redirection is limited to advanced SOCs with mature capabilities.",
+      "source": "S4",
+      "locator": "Key containment activities: 'Note: this containment activity is limited to advanced SOCs with mature capabilities.'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Precursor tools: bcdedit.exe, fsutil.exe (deletejournal), vssadmin.exe, wbadmin.exe, wmic.exe (shadowcopy or shadowstorage).",
+      "source": "S5",
+      "locator": "Step 6, threat hunting"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1490 example: vssadmin.exe delete shadows /all /quiet; augments the effects of Data Destruction and Data Encrypted for Impact; tactic Impact.",
+      "source": "S19",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Malicious process that pings another host may overwrite or encrypt the disk when contained.",
+      "source": "S1",
+      "locator": "3.3.1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Revision 3 suggests automatic containment and allowing manual actions too.",
+      "source": "S2",
+      "locator": "RS.MI considerations C1 and recommendation R1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Attack disruption contains devices, disables users, revokes sessions; 99% confidence for containment actions; actions can be undone; exclusions.",
+      "source": "S12",
+      "locator": "How Defender establishes confidence; Automated response actions"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Some adversaries actively monitor defensive response measures; avoid tipping off.",
+      "source": "S4",
+      "locator": "Containment, Considerations"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "AA20-245A common mistakes table rows and consequences, including hide their tracks or detonate ransomware, and out-of-band communications.",
+      "source": "S3",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Actors may move laterally or deploy ransomware widely if not isolated in a coordinated manner; use out-of-band communication such as phone calls.",
+      "source": "S5",
+      "locator": "Step 1"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Ensure that the containment scope encompasses all related incidents and activity.",
+      "source": "S4",
+      "locator": "Containment Activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "First collect relevant artifacts, logs and data, then mitigate without tipping off.",
+      "source": "S3",
+      "locator": "Key Takeaways"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Document each work item with owner, status, findings, date and time.",
+      "source": "S8",
+      "locator": "Step 3: 'thorough, detailed documentation of each work item (such as the owner, status, findings, date, and time)'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Machine action status values Pending, InProgress, Succeeded, Failed, TimeOut, Cancelled; creationDateTimeUtc and lastUpdateDateTimeUtc meanings.",
+      "source": "S10",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender retries isolation of an offline device for up to three days, then administrators must reissue.",
+      "source": "S11",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Disable account is a UserManagement activity in Core Directory; directoryAudit has activityDateTime, initiatedBy, targetResources.",
+      "source": "S13",
+      "locator": "Core Directory table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Terminating condition: upon successful containment (no new signs of compromise); monitor for threat actor response; re-scope if new signs found.",
+      "source": "S4",
+      "locator": "Checklist 7k, 7m, 7n"
+    },
+    {
+      "where": "room:ircs-r1",
+      "claim": "NIST six criteria and duration classes as stated in the reading.",
+      "source": "S1",
+      "locator": "3.3.1"
+    },
+    {
+      "where": "room:ircs-r2",
+      "claim": "AA20-245A common mistakes as stated in the reading.",
+      "source": "S3",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "room:ircs-r2",
+      "claim": "Directory audit fields activityDisplayName, activityDateTime, category, initiatedBy, targetResources, result (values success, failure, timeout).",
+      "source": "S14",
+      "locator": "Properties table"
+    },
+    {
+      "where": "room:ircs-r2",
+      "claim": "Add user and Disable account are UserManagement activities.",
+      "source": "S13",
+      "locator": "Core Directory table"
+    },
+    {
+      "where": "room:ircs-r2",
+      "claim": "DeviceProcessEvents columns DeviceName, FileName, ProcessCommandLine, AccountDomain, AccountName, InitiatingProcessFileName.",
+      "source": "S15",
+      "locator": "Column table"
+    },
+    {
+      "where": "room:ircs-r3",
+      "claim": "Machine action statuses and the three-day retry.",
+      "source": "S10",
+      "locator": "Properties table; S11 offline retry"
+    },
+    {
+      "where": "room:ircs-r3",
+      "claim": "CISA checklist terminating condition and re-scope rule.",
+      "source": "S4",
+      "locator": "Checklist 7m and 7n"
+    },
+    {
+      "where": "room:ircs-la1",
+      "claim": "vssadmin.exe delete shadows /all /quiet is the T1490 example.",
+      "source": "S19",
+      "locator": "Description"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "id",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "category",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "correlationId",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "result",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "activityDisplayName",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "activityDateTime",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "loggedByService",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "operationType",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "initiatedBy",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "targetResources",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "additionalDetails",
+      "source": "S14",
+      "locator": "directoryAudit Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "initiatedBy.user (id, displayName, userPrincipalName, ipAddress)",
+      "source": "S22",
+      "locator": "userIdentity Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID",
+      "field": "targetResources[] (id, displayName, type, userPrincipalName, modifiedProperties)",
+      "source": "S23",
+      "locator": "targetResource Properties table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FileName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FolderPath",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessId",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessIntegrityLevel",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountDomain",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ReportId",
+      "source": "S15",
+      "locator": "DeviceProcessEvents column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "type",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "scope",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "status",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "requestor",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "requestorComment",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "creationDateTimeUtc",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "lastUpdateDateTimeUtc",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "computerDnsName",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (machine action)",
+      "field": "machineId",
+      "source": "S10",
+      "locator": "MachineAction Properties table (named in lesson text, not used as raw keys)"
+    },
+    {
+      "vendor": "Exchange Online (Get-Mailbox)",
+      "field": "ForwardingSmtpAddress",
+      "source": "S9",
+      "locator": "Step 6: 'ForwardingSmtpAddress: A nonblank value means email is being forwarded to the specified external recipient.'"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "| Service availability | Which service stops for whom? | Payroll, a client portal, the virtual private network (VPN) for remote staff |"
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Revision 3 repeats them as an emergency workaround that must be removed within hours, a temporary workaround removed within two weeks, or a permanent solution."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "MITRE ATT&CK, the public catalogue of attacker techniques, notes under T1114.003 that they \"can allow adversaries to maintain persistent access to victim's emails even after compromised credentials are reset.\""
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Guidance on AWS re:Post, AWS's question-and-answer knowledge site, says not to delete the original key at that step, confirm that the applications still work, and delete it afterwards."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "ATT&CK T1490 gives the typical command line: vssadmin.exe delete shadows /all /quiet."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "| Preemptive credential resets | They use other credentials, create new ones or forge tickets |"
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Until the status reads Succeeded, the register says \"requested\", never \"contained\"."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Kasimir orders ALD-WEB-02 isolated at once with capture first, sends the team back to analysis, and restarts the success-criteria clock."
+    },
+    {
+      "q": "room:ircs-q1",
+      "taught_in": "room:ircs-r1",
+      "support": "The incident response guide of the National Institute of Standards and Technology (NIST) lists six criteria for choosing a strategy: potential damage to and theft of resources; need for evidence preservation; service availability; time and resources needed; effectiveness (partial or full); and duration of the solution."
+    },
+    {
+      "q": "room:ircs-m1",
+      "taught_in": "room:ircs-r1",
+      "support": "Rowan & Pike's runbook, its written response procedure, gives a first short-term move for each incident type:"
+    },
+    {
+      "q": "room:ircs-q2",
+      "taught_in": "room:ircs-r1",
+      "support": "Long-term containment holds the line safely for days or weeks while eradication is prepared, for example by keeping a server in a restricted network segment."
+    },
+    {
+      "q": "room:ircs-ac1",
+      "taught_in": "room:ircs-r2",
+      "support": "The adversary likely has multiple credentials, and will use other credentials, create new credentials or forge tickets."
+    },
+    {
+      "q": "room:ircs-q3",
+      "taught_in": "room:ircs-r2",
+      "support": "Infrastructure is cheap: the adversary moves to new command and control (C2) servers, the servers that send the intruder's tools their instructions, and you lose visibility of their activity."
+    },
+    {
+      "q": "room:ircs-la1#1",
+      "taught_in": "room:ircs-r2",
+      "support": "MITRE ATT&CK, the public catalogue of attacker techniques, files this as T1490, Inhibit System Recovery, with the example vssadmin.exe delete shadows /all /quiet."
+    },
+    {
+      "q": "room:ircs-la1#2",
+      "taught_in": "room:ircs-r2",
+      "support": "DeviceName is the host, FileName the program, ProcessCommandLine the full command, AccountDomain and AccountName the account that ran it, and InitiatingProcessFileName the program that started it."
+    },
+    {
+      "q": "room:ircs-la1#3",
+      "taught_in": "room:ircs-r2",
+      "support": "Rowan & Pike's runbook says: when a contain-now trigger fires and the plan is staged, the whole plan runs at the earliest time its owners can be ready."
+    },
+    {
+      "q": "room:ircs-o1",
+      "taught_in": "room:ircs-r3",
+      "support": "Why this order: capture comes before anything changes state."
+    },
+    {
+      "q": "room:ircs-ac2",
+      "taught_in": "room:ircs-r3",
+      "support": "A rule that catches exactly what it was written for, on authorised activity, gives a benign true positive; a rule that fires on something it was not written for gives a false positive."
+    },
+    {
+      "q": "room:ircs-q4",
+      "taught_in": "room:ircs-r3",
+      "support": "Containment holds when every action shows its success record, no process, sign-in or connection comes from a contained host or account after 13:30, no traffic reaches 203.0.113.88 after the block, and no new account or mail rule appears."
+    },
+    {
+      "q": "room:ircs-f1",
+      "taught_in": "room:ircs-r3",
+      "support": "Until it reads Succeeded, the register says requested, never contained."
+    },
+    {
+      "q": "room:ircs-q5",
+      "taught_in": "room:ircs-r3",
+      "support": "If new signs of compromise are found, the CISA checklist says to return to technical analysis and re-scope the incident."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1490",
+      "name": "Inhibit System Recovery",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S19"
+    },
+    {
+      "id": "T1505.003",
+      "name": "Server Software Component: Web Shell",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S20"
+    },
+    {
+      "id": "T1114.003",
+      "name": "Email Collection: Email Forwarding Rule",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S21"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "The labels short-term and long-term containment",
+      "why": "Not NIST terms; NIST uses duration classes. The CISA checklist and Microsoft use 'short-term'; no fetched source defines 'long-term containment' as a term.",
+      "handled": "Lesson states the split is common practice, not a NIST term, and defines long-term containment in its own words."
+    },
+    {
+      "item": "Contain-now trigger list and the plan headings",
+      "why": "Our own grouping, built from NIST, CISA, the #StopRansomware Guide and Microsoft.",
+      "handled": "Lesson says 'The grouping below is ours' and 'The headings below are our structure'."
+    },
+    {
+      "item": "Which Entra audit activity records a session revocation",
+      "why": "Not read in this run (topic 25 covers it).",
+      "handled": "Left out; only 'Disable account' and 'Add user' are named."
+    },
+    {
+      "item": "DeviceProcessEvents ActionType value for process creation",
+      "why": "Not stated on the fetched table page.",
+      "handled": "ActionType left out of the room's raw record."
+    },
+    {
+      "item": "Disabling a directory-synchronised account in Entra ID",
+      "why": "Hybrid behaviour not read in this run.",
+      "handled": "The room's Entra 'Disable account' record targets svc-scan02, an account created in Entra ID by 'Add user', and the room does not state where adm.rp-it03 is disabled."
+    },
+    {
+      "item": "Defender ActionType ProcessCreated and the real hash of vssadmin.exe",
+      "why": "Not verified.",
+      "handled": "No hash and no ActionType in the record."
+    },
+    {
+      "item": "AWS CLI syntax for deactivating a key",
+      "why": "Only a model summary from a failed WebFetch showed it; the page was not read.",
+      "handled": "Left out; lesson describes the action in words."
+    },
+    {
+      "item": "NSA/ASD 'Detect and Prevent Web Shell Malware' PDF",
+      "why": "media.defense.gov returned Access Denied.",
+      "handled": "Used the NSA repository README instead (S18)."
+    }
+  ]
+}

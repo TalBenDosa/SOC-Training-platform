@@ -1,0 +1,1239 @@
+{
+  "topic": "Identity containment: disable, reset, revoke sessions and tokens",
+  "slug": "identity-containment",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "user: revokeSignInSessions (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "What revocation invalidates, the property it resets, delay, external users, permission"
+    },
+    {
+      "id": "S2",
+      "title": "Revoke user access in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "publisher": "Microsoft Learn",
+      "used_for": "Hybrid and cloud revoke steps, reset twice, roles, when access is revoked, app session tokens"
+    },
+    {
+      "id": "S3",
+      "title": "Continuous access evaluation",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "publisher": "Microsoft Learn",
+      "used_for": "Critical events, 15-minute latency, claim challenge, client support, 28-hour tokens, policy propagation, re-enable delays, guests"
+    },
+    {
+      "id": "S4",
+      "title": "Refresh tokens in the Microsoft identity platform",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens",
+      "publisher": "Microsoft Learn",
+      "used_for": "Refresh token lifetimes, binding, revocation table, B2B"
+    },
+    {
+      "id": "S5",
+      "title": "Access tokens in the Microsoft identity platform",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens",
+      "publisher": "Microsoft Learn",
+      "used_for": "Access token lifetime 60 to 90 minutes, two hours without CA, CAE 20 to 28 hours"
+    },
+    {
+      "id": "S6",
+      "title": "Conditional Access adaptive session lifetime policies",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-session-lifetime",
+      "publisher": "Microsoft Learn",
+      "used_for": "Sign-in frequency default, PRT refresh every four hours"
+    },
+    {
+      "id": "S7",
+      "title": "How does self-service password reset writeback work in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-writeback",
+      "publisher": "Microsoft Learn",
+      "used_for": "Writeback of admin resets, synchronous, protected groups limitation"
+    },
+    {
+      "id": "S8",
+      "title": "Manage user authentication methods for Microsoft Entra multifactor authentication",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-userdevicesettings",
+      "publisher": "Microsoft Learn",
+      "used_for": "Require re-register MFA, Revoke sessions, admin reset temporary password"
+    },
+    {
+      "id": "S9",
+      "title": "Microsoft Entra authentication and authorization error codes",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
+      "publisher": "Microsoft Learn",
+      "used_for": "AADSTS50057, 50133, 50173, 53003, 70043, 135011, 7000112, 7000215"
+    },
+    {
+      "id": "S10",
+      "title": "App consent grant investigation",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-app-consent",
+      "publisher": "Microsoft Learn",
+      "used_for": "Disable rather than delete a malicious application"
+    },
+    {
+      "id": "S11",
+      "title": "Token theft playbook",
+      "url": "https://learn.microsoft.com/en-us/security/operations/token-theft-playbook",
+      "publisher": "Microsoft Learn",
+      "used_for": "Containment and remediation list, delete unknown MFA options before re-enabling, Graph DELETE calls"
+    },
+    {
+      "id": "S12",
+      "title": "Protected Users Security Group",
+      "url": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+      "publisher": "Microsoft Learn",
+      "used_for": "Protections, 240-minute TGT, no service accounts, next sign-in"
+    },
+    {
+      "id": "S13",
+      "title": "4725(S): A user account was disabled",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4725",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 4725 and its fields"
+    },
+    {
+      "id": "S14",
+      "title": "4724(S, F): An attempt was made to reset an account's password",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4724",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 4724 and its fields"
+    },
+    {
+      "id": "S15",
+      "title": "Maximum lifetime for user ticket",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-user-ticket",
+      "publisher": "Microsoft Learn",
+      "used_for": "TGT default 10 hours; disabled users with valid tickets"
+    },
+    {
+      "id": "S16",
+      "title": "Deny log on locally",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/deny-log-on-locally",
+      "publisher": "Microsoft Learn",
+      "used_for": "SeDenyInteractiveLogonRight, supersedes allow, effective at next logon"
+    },
+    {
+      "id": "S17",
+      "title": "Microsoft Entra audit log categories and activities",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "Activity names used in the lesson and room"
+    },
+    {
+      "id": "S18",
+      "title": "signIn resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "Sign-in properties and Graph licence requirement"
+    },
+    {
+      "id": "S19",
+      "title": "Microsoft Entra Connect Sync: Scheduler",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-feature-scheduler",
+      "publisher": "Microsoft Learn",
+      "used_for": "30-minute default cycle, Start-ADSyncSyncCycle -PolicyType Delta"
+    },
+    {
+      "id": "S20",
+      "title": "Disable user sign-in for an application",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/disable-user-sign-in-portal",
+      "publisher": "Microsoft Learn",
+      "used_for": "Service principal accountEnabled false, Enabled for users to sign-in"
+    },
+    {
+      "id": "S21",
+      "title": "Review permissions granted to enterprise applications",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions",
+      "publisher": "Microsoft Learn",
+      "used_for": "Revoking delegated and application permissions, user consent tab, re-consent"
+    },
+    {
+      "id": "S22",
+      "title": "Manage device identities using the Microsoft Entra admin center",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/devices/manage-device-identities",
+      "publisher": "Microsoft Learn",
+      "used_for": "Disabling devices revokes PRT; delete is nonrecoverable"
+    },
+    {
+      "id": "S23",
+      "title": "Implement password hash synchronization with Microsoft Entra Connect Sync",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "publisher": "Microsoft Learn",
+      "used_for": "Every 2 minutes, no effect on signed-in user, accountExpires not synced"
+    },
+    {
+      "id": "S24",
+      "title": "AADNonInteractiveUserSignInLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "Columns of the non-interactive sign-in table"
+    },
+    {
+      "id": "S25",
+      "title": "AADServicePrincipalSignInLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "ServicePrincipalId, ServicePrincipalCredentialKeyId"
+    },
+    {
+      "id": "S26",
+      "title": "SigninLogs table reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+      "publisher": "Microsoft Learn",
+      "used_for": "Columns of the interactive sign-in table, IsInteractive definition"
+    },
+    {
+      "id": "S27",
+      "title": "directoryAudit resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "Fields of the Entra audit record"
+    },
+    {
+      "id": "S28",
+      "title": "servicePrincipal: removePassword (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-removepassword?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "Removing a secret from a service principal"
+    },
+    {
+      "id": "S29",
+      "title": "Overview of Microsoft Entra authentication methods API",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/authenticationmethods-overview?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "Managing and deleting methods through Graph"
+    },
+    {
+      "id": "S30",
+      "title": "Maximum lifetime for service ticket",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-lifetime-for-service-ticket",
+      "publisher": "Microsoft Learn",
+      "used_for": "Service ticket default 600 minutes"
+    },
+    {
+      "id": "S31",
+      "title": "Interactive logon: Number of previous logons to cache",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-number-of-previous-logons-to-cache-in-case-domain-controller-is-not-available",
+      "publisher": "Microsoft Learn",
+      "used_for": "Cached logons default 10"
+    },
+    {
+      "id": "S32",
+      "title": "Manage emergency access admin accounts",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+      "publisher": "Microsoft Learn",
+      "used_for": "Cloud-only Global Administrator break-glass accounts excluded from blocking policies"
+    },
+    {
+      "id": "S33",
+      "title": "Block legacy authentication with Conditional Access",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication",
+      "publisher": "Microsoft Learn",
+      "used_for": "Service principals not blocked by user policies; CA enforced after first factor; report-only"
+    },
+    {
+      "id": "S34",
+      "title": "Conditional Access for workload identities",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity",
+      "publisher": "Microsoft Learn",
+      "used_for": "Licence, scope and Block-only grant for service principals"
+    },
+    {
+      "id": "S35",
+      "title": "Group Managed Service Accounts overview",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview",
+      "publisher": "Microsoft Learn",
+      "used_for": "gMSA password managed by Windows"
+    },
+    {
+      "id": "S36",
+      "title": "Remediation actions in Microsoft Defender for Identity",
+      "url": "https://learn.microsoft.com/en-us/defender-for-identity/remediation-actions",
+      "publisher": "Microsoft Learn",
+      "used_for": "Disable, Revoke session, Mark as compromised, Force password change"
+    },
+    {
+      "id": "S37",
+      "title": "Remediate risks and unblock users in Microsoft Entra ID Protection",
+      "url": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "publisher": "Microsoft Learn",
+      "used_for": "Confirm compromised and follow-up actions"
+    },
+    {
+      "id": "S38",
+      "title": "user resource type (Microsoft Graph v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/user?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "accountEnabled, signInSessionsValidFromDateTime, lastPasswordChangeDateTime, onPremisesSyncEnabled"
+    },
+    {
+      "id": "S39",
+      "title": "Okta Management API: Revoke all user sessions",
+      "url": "https://developer.okta.com/docs/api/openapi/okta-management/management/tags/usersessions/other/revokeusersessions",
+      "publisher": "Okta",
+      "used_for": "DELETE /api/v1/users/{userId}/sessions, oauthTokens and forgetDevices defaults"
+    },
+    {
+      "id": "S40",
+      "title": "Okta Event Types",
+      "url": "https://developer.okta.com/docs/reference/api/event-types/",
+      "publisher": "Okta",
+      "used_for": "user.session.clear"
+    },
+    {
+      "id": "S41",
+      "title": "Monitor and troubleshoot sign-ins with continuous access evaluation",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-continuous-access-evaluation-troubleshoot",
+      "publisher": "Microsoft Learn",
+      "used_for": "Is CAE Token filter, both tabs"
+    },
+    {
+      "id": "S42",
+      "title": "4768(S, F): A Kerberos authentication ticket (TGT) was requested",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+      "publisher": "Microsoft Learn",
+      "used_for": "Fields of 4768, result code 0x12 KDC_ERR_CLIENT_REVOKED"
+    },
+    {
+      "id": "S43",
+      "title": "Configure Temporary Access Pass to register passwordless authentication methods",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-temporary-access-pass",
+      "publisher": "Microsoft Learn",
+      "used_for": "TAP definition and default lifetime of one hour"
+    },
+    {
+      "id": "S44",
+      "title": "What are non-interactive user sign-ins in Microsoft Entra",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-noninteractive-sign-ins",
+      "publisher": "Microsoft Learn",
+      "used_for": "Definition of non-interactive sign-ins"
+    },
+    {
+      "id": "S47",
+      "title": "Account Manipulation: Device Registration, T1098.005",
+      "url": "https://attack.mitre.org/techniques/T1098/005/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique id, name, tactics; covers MFA device enrolment and Entra device registration"
+    },
+    {
+      "id": "S48",
+      "title": "Account Manipulation: Additional Cloud Credentials, T1098.001",
+      "url": "https://attack.mitre.org/techniques/T1098/001/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "Technique id, name, tactics; credentials on service principals"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s2",
+      "claim": "revokeSignInSessions invalidates all refresh tokens issued to applications for a user and browser session cookies by resetting signInSessionsValidFromDateTime to the current date-time",
+      "source": "S1",
+      "locator": "Invalidates all the refresh tokens issued to applications for a user (and session cookies in a user's browser), by resetting the signInSessionsValidFromDateTime user property"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "There might be a delay of a few minutes before tokens are revoked",
+      "source": "S1",
+      "locator": "there might be a small delay of a few minutes before tokens are revoked"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "revokeSignInSessions does not revoke sessions for external users",
+      "source": "S1",
+      "locator": "This API doesn't revoke sign-in sessions for external users"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Least privileged permission User.RevokeSessions.All; POST /users/{id | userPrincipalName}/revokeSignInSessions",
+      "source": "S1",
+      "locator": "Permissions table and HTTP request"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "B2B refresh tokens are revoked in the home tenant, not the resource tenant",
+      "source": "S4",
+      "locator": "Refresh tokens are not revoked for B2B users in their resource tenant"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Access token default lifetime random between 60 and 90 minutes, 75 on average",
+      "source": "S5",
+      "locator": "assigns a random value ranging between 60-90 minutes (75 minutes on average)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Tenants without Conditional Access: two hours for clients such as Teams and Microsoft 365",
+      "source": "S5",
+      "locator": "Tenants that don't use Conditional Access have a default access token lifetime of two hours"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CAE sessions use long-lived tokens up to 28 hours",
+      "source": "S3",
+      "locator": "Token lifetime increases to long-lived, up to 28 hours, in CAE sessions"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Refresh tokens default 90 days, 24 hours for SPAs; bound to user and client, not resource; old token not revoked on use",
+      "source": "S4",
+      "locator": "Token lifetime section"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Entra cannot revoke a session token issued by an application",
+      "source": "S2",
+      "locator": "Microsoft Entra ID can't directly revoke a session token issued by an application"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "PRT refreshed every four hours on unlock or interactive sign-in on joined devices",
+      "source": "S6",
+      "locator": "refreshes the Primary Refresh Token (PRT) every four hours"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Default TGT lifetime 10 hours",
+      "source": "S15",
+      "locator": "Default Domain Policy 10 hours"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Default service ticket lifetime 600 minutes",
+      "source": "S30",
+      "locator": "Default Domain Policy 600 minutes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "For applications using access tokens, the user loses access when the access token expires",
+      "source": "S2",
+      "locator": "When access is revoked"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CAE critical events: account deleted or disabled, password changed or reset, MFA enabled, admin revokes all refresh tokens, high user risk",
+      "source": "S3",
+      "locator": "Critical event evaluation"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CAE latency of up to 15 minutes may be observed",
+      "source": "S3",
+      "locator": "latency of up to 15 minutes might be observed because of event propagation time"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Resource answers with 401 plus claim challenge; client must support claim challenge",
+      "source": "S3",
+      "locator": "User revocation event flow"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Office web apps not supported against Exchange Online; Outlook supported",
+      "source": "S3",
+      "locator": "Client support tables"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CAE does not support guest accounts",
+      "source": "S3",
+      "locator": "Guest users"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Is CAE Token filter; CAE marked true on only one request; check both tabs",
+      "source": "S41",
+      "locator": "Continuous access evaluation sign-in reporting"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CA policy and group membership changes can take up to one day to reach resource providers; revoke sessions to apply immediately",
+      "source": "S3",
+      "locator": "Group membership and Policy update effective time"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Sign-in frequency default is a rolling 90-day window; SIF honoured with or without CAE",
+      "source": "S6",
+      "locator": "User sign-in frequency; CAE and Sign-in Frequency (S3)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AADSTS70043 BadTokenDueToSignInFrequency",
+      "source": "S9",
+      "locator": "AADSTS70043"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Cloud revoke steps: clear Account enabled, then Revoke sessions; roles User Administrator / Privileged Authentication Administrator",
+      "source": "S2",
+      "locator": "Microsoft Entra environment; Prerequisites"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AADSTS50057 UserDisabled",
+      "source": "S9",
+      "locator": "AADSTS50057"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Audit activities Disable account and Enable account in UserManagement",
+      "source": "S17",
+      "locator": "UserManagement activities"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Re-enable delays: SharePoint Online and Teams about 15 minutes, Exchange Online 35 to 40 minutes",
+      "source": "S3",
+      "locator": "Enable after a user is disabled"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Refresh token revocation table by change type",
+      "source": "S4",
+      "locator": "Token revocation"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Admin reset assigns a temporary password that must be changed at next sign-in",
+      "source": "S8",
+      "locator": "Reset password resets the user's password and assigns a temporary password"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "AADSTS50133 SsoArtifactRevoked",
+      "source": "S9",
+      "locator": "AADSTS50133"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Confirm compromised sets risk state Confirmed compromised; listed follow-up actions",
+      "source": "S37",
+      "locator": "Confirm a user to be compromised"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Hybrid steps: Disable-ADAccount, Set-ADAccountPassword twice to mitigate pass-the-hash, once if safely not compromised",
+      "source": "S2",
+      "locator": "On-premises Active Directory environment"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Connect Sync default cycle 30 minutes; Start-ADSyncSyncCycle -PolicyType Delta",
+      "source": "S19",
+      "locator": "The new default synchronization frequency is 30 minutes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Password hash sync every 2 minutes, not modifiable; no effect on a signed-in user",
+      "source": "S23",
+      "locator": "The password hash synchronization process runs every 2 minutes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "accountExpires is not synchronized; expired AD account stays active in Entra",
+      "source": "S23",
+      "locator": "Account expiration"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Admin resets in the Entra admin center for federated or PHS users are written back; writeback synchronous; cannot change passwords for users in protected groups",
+      "source": "S7",
+      "locator": "Password writeback features; Note on protected groups"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4725 generated when a user or computer object is disabled; fields Subject and Target",
+      "source": "S13",
+      "locator": "Event Description and XML"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4724 attempt to reset password; Failure when new password fails policy",
+      "source": "S14",
+      "locator": "Event Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Disabled users may continue to access network services with valid tickets issued before disable",
+      "source": "S15",
+      "locator": "Vulnerability"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "4768 Result Code 0x12 KDC_ERR_CLIENT_REVOKED: account disabled, expired, or locked out",
+      "source": "S42",
+      "locator": "Table 3 TGT/TGS issue error codes"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Cached logons default 10 on clients and member servers",
+      "source": "S31",
+      "locator": "Default values"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Require re-register MFA deactivates hardware OATH and deletes phone numbers, Authenticator apps and software OATH tokens",
+      "source": "S8",
+      "locator": "Manage user authentication options"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Delete unknown MFA options before re-enabling; disable or delete unknown devices; Graph DELETE microsoftAuthenticatorMethods",
+      "source": "S11",
+      "locator": "Remediation task list; Expire and rotate leaked secrets"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Audit activities User registered security info and Admin deleted security info",
+      "source": "S17",
+      "locator": "UserManagement authentication methods activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "TAP: time-limited passcode, single or multiple use; default lifetime 1 hour",
+      "source": "S43",
+      "locator": "TAP policy settings table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Disabling a device revokes PRT and refresh tokens; delete nonrecoverable and removes BitLocker keys",
+      "source": "S22",
+      "locator": "Enable or disable a Microsoft Entra device; Delete a Microsoft Entra device"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "AADSTS135011 device used during authentication is disabled",
+      "source": "S9",
+      "locator": "AADSTS135011"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Delegated grants removed with DELETE /oAuth2PermissionGrants/{id}; user consent tab cannot be revoked in portal; revoking does not stop re-consent",
+      "source": "S21",
+      "locator": "Review and revoke permissions using Microsoft Graph"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Audit activities Remove delegated permission grant, Remove app role assignment from service principal, Add/Remove service principal credentials",
+      "source": "S17",
+      "locator": "ApplicationManagement activities"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Disable rather than delete a malicious app; disabled app cannot obtain new tokens and others cannot consent",
+      "source": "S10",
+      "locator": "How to stop and remediate an illicit consent grant attack"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Disabling user sign-in sets service principal accountEnabled false; Enabled for users to sign-in? No",
+      "source": "S20",
+      "locator": "Note and portal steps"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "AADSTS7000112 application disabled; AADSTS7000215 invalid client secret",
+      "source": "S9",
+      "locator": "AADSTS7000112; AADSTS7000215"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "removePassword removes a password from a servicePrincipal",
+      "source": "S28",
+      "locator": "Remove a password from a servicePrincipal object"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Protected Users protections: no NTLM, no DES/RC4 preauth, no delegation, TGT 240 minutes, no cached verifier; never add service or computer accounts; test with privileged groups; activates at next sign-in",
+      "source": "S12",
+      "locator": "Protections; How the Protected Users group works"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Deny log on locally supersedes Allow log on locally; effective next time the owner logs on",
+      "source": "S16",
+      "locator": "Policy management"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Emergency access accounts: cloud-only, Global Administrator, excluded from blocking CA policies",
+      "source": "S32",
+      "locator": "Conditional Access considerations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "CA enforced after first-factor authentication; service principal calls not blocked by user-scoped policies",
+      "source": "S33",
+      "locator": "Note; User exclusions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "AADSTS53003 BlockedByConditionalAccess",
+      "source": "S9",
+      "locator": "AADSTS53003"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Report-only policies evaluated but not enforced",
+      "source": "S32",
+      "locator": "Report-only policies don't block access"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Workload identity CA: Workload Identities Premium, single-tenant SPs only, no managed identities, Block access only",
+      "source": "S34",
+      "locator": "Overview; Implementation"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "gMSA password managed by Windows; hosts obtain current and preceding passwords from a DC",
+      "source": "S35",
+      "locator": "Feature description"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender identity actions: Disable, Revoke session (Entra ID, Okta), Mark as compromised, Force password change; action center",
+      "source": "S36",
+      "locator": "Supported actions"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Okta DELETE /api/v1/users/{userId}/sessions; oauthTokens default false; forgetDevices default true (false in Classic Engine)",
+      "source": "S39",
+      "locator": "Query parameters"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Okta System Log event user.session.clear: clear all active sessions for a user",
+      "source": "S40",
+      "locator": "user.session.clear"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Audit activity Update StsRefreshTokenValidFrom Timestamp in UserManagement",
+      "source": "S17",
+      "locator": "UserManagement activities"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "AADSTS50173: grant expired due to being revoked; TokensValidFrom",
+      "source": "S9",
+      "locator": "AADSTS50173"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1098.005 covers MFA device enrolment and device registration to Entra ID; tactics Persistence, Privilege Escalation",
+      "source": "S47",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1098.001 covers adding credentials to service principals and applications",
+      "source": "S48",
+      "locator": "Description"
+    },
+    {
+      "where": "room:iridc-r2",
+      "claim": "Interactive sign-in: the user provides an authentication factor; non-interactive: client app uses a token or code",
+      "source": "S26",
+      "locator": "IsInteractive column description"
+    },
+    {
+      "where": "room:iridc-r2",
+      "claim": "Non-interactive sign-ins are performed by a client app on behalf of the user and need no authentication factor",
+      "source": "S44",
+      "locator": "Non-interactive sign-ins are done on behalf of a user"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "id",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "category",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "correlationId",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "result",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "activityDisplayName",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "activityDateTime",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "loggedByService",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "operationType",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "initiatedBy",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "targetResources",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (directoryAudit)",
+      "field": "additionalDetails",
+      "source": "S27",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "TimeGenerated",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "CreatedDateTime",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "Type",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "Id",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "UserPrincipalName",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "UserId",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "IsInteractive",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "ResourceDisplayName",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "IPAddress",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "ResultType",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "ResultDescription",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "ConditionalAccessStatus",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "SessionId",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "UniqueTokenIdentifier",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "CorrelationId",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "AuthenticationRequirement",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Log Analytics sign-in tables)",
+      "field": "AppDisplayName",
+      "source": "S26",
+      "locator": "Columns table (also present in S24)"
+    },
+    {
+      "vendor": "Microsoft Entra ID (AADServicePrincipalSignInLogs)",
+      "field": "ServicePrincipalId",
+      "source": "S25",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (AADServicePrincipalSignInLogs)",
+      "field": "ServicePrincipalCredentialKeyId",
+      "source": "S25",
+      "locator": "Columns table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Graph user)",
+      "field": "accountEnabled",
+      "source": "S38",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Graph user)",
+      "field": "signInSessionsValidFromDateTime",
+      "source": "S38",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Graph user)",
+      "field": "lastPasswordChangeDateTime",
+      "source": "S38",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Entra ID (Graph user)",
+      "field": "onPremisesSyncEnabled",
+      "source": "S38",
+      "locator": "Properties table"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "EventID",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "Provider",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "Channel",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "Computer",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "EventRecordID",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "TimeCreated",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "TargetUserName",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "TargetDomainName",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "ServiceName",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "TicketOptions",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "Status",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "IpAddress",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4768)",
+      "field": "IpPort",
+      "source": "S42",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4724/4725)",
+      "field": "TargetSid",
+      "source": "S14",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4724/4725)",
+      "field": "SubjectUserSid",
+      "source": "S14",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4724/4725)",
+      "field": "SubjectUserName",
+      "source": "S14",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4724/4725)",
+      "field": "SubjectDomainName",
+      "source": "S14",
+      "locator": "Event XML"
+    },
+    {
+      "vendor": "Microsoft Windows Security (4724/4725)",
+      "field": "SubjectLogonId",
+      "source": "S14",
+      "locator": "Event XML"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Its default lifetime is 90 days, or 24 hours for single-page applications."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Its `oauthTokens` parameter defaults to `false`: unless you set it to `true`, OpenID Connect and OAuth refresh and access tokens issued to the user survive."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Microsoft's goal is near real time, but latency of up to 15 minutes can be observed because of event propagation."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "| Admin resets password in the Microsoft Entra admin center | Revoked | Revoked | Revoked |"
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "| `accountExpires` attribute | Not synchronised | An account expired in AD stays active in Entra |"
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "A disabled application cannot obtain new tokens and nobody can consent to it; a deleted one can come back with the next consent."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A failure `AADSTS53003`, BlockedByConditionalAccess, therefore means the first factor succeeded: whoever tried holds a working password or session artifact."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "footholds go before re-enabling, as Microsoft's token theft playbook requires."
+    },
+    {
+      "q": "room:iridc-q1",
+      "taught_in": "room:iridc-r1",
+      "support": "Microsoft gives it a random lifetime of 60 to 90 minutes."
+    },
+    {
+      "q": "room:iridc-la1#1",
+      "taught_in": "room:iridc-r1",
+      "support": "Refresh tokens and session cookies issued before that time stop working, after a delay of a few minutes."
+    },
+    {
+      "q": "room:iridc-la1#2",
+      "taught_in": "room:iridc-r1",
+      "support": "It does not cancel access tokens already issued: for an application using access tokens, the user loses access when the access token expires."
+    },
+    {
+      "q": "room:iridc-la1#3",
+      "taught_in": "room:iridc-r1",
+      "support": "Which sign-ins after that time still succeed, and are they new sign-ins or old tokens being refused?"
+    },
+    {
+      "q": "room:iridc-la2#1",
+      "taught_in": "room:iridc-r1",
+      "support": "When an application later presents an old refresh token, the sign-in fails with result code 50173, which Microsoft describes as a grant that has expired due to it being revoked."
+    },
+    {
+      "q": "room:iridc-la2#2",
+      "taught_in": "room:iridc-r1",
+      "support": "It does not change the password, so whoever knows the password can simply sign in again."
+    },
+    {
+      "q": "room:iridc-ac2",
+      "taught_in": "room:iridc-r2",
+      "support": "An interactive sign-in is one in which a factor, such as a password and a multifactor response, was provided."
+    },
+    {
+      "q": "room:iridc-la3#1",
+      "taught_in": "room:iridc-r2",
+      "support": "a disabled account asking for a new TGT produces a failed event 4768 with Status 0x12, KDC_ERR_CLIENT_REVOKED, meaning the client's credentials have been revoked, for example because the account is disabled, expired or locked out."
+    },
+    {
+      "q": "room:iridc-la3#2",
+      "taught_in": "room:iridc-r2",
+      "support": "Microsoft warns that users whose accounts were disabled might continue to reach network services with valid tickets issued before the disable."
+    },
+    {
+      "q": "room:iridc-f1",
+      "taught_in": "room:iridc-r2",
+      "support": "a disabled account asking for a new TGT produces a failed event 4768 with Status 0x12, KDC_ERR_CLIENT_REVOKED"
+    },
+    {
+      "q": "room:iridc-ac1",
+      "taught_in": "room:iridc-r3",
+      "support": "Containment is to reset it and update the three services inside an agreed window, not to disable it, and never to place it in Protected Users: Microsoft says service and computer accounts must not be added to that group."
+    },
+    {
+      "q": "room:iridc-m1",
+      "taught_in": "room:iridc-r3",
+      "support": "A secret removed from an application is recorded as Remove service principal credentials; a client that keeps presenting it gets error 7000215, invalid client secret."
+    },
+    {
+      "q": "room:iridc-o1",
+      "taught_in": "room:iridc-r3",
+      "support": "Quarrystone's runbook for one account reads: capture, block, reset, revoke, remove footholds, verify, restore."
+    },
+    {
+      "q": "room:iridc-q3",
+      "taught_in": "room:iridc-r3",
+      "support": "cannot be delegated, and get a TGT lifetime of 240 minutes with no renewal beyond it."
+    },
+    {
+      "q": "room:iridc-q4",
+      "taught_in": "room:iridc-r3",
+      "support": "Calls made by service principals are not blocked by Conditional Access policies scoped to users, so a block on Saskia does nothing to QS Release Notifier: its secret must be removed or the service principal disabled."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1098.005",
+      "name": "Account Manipulation: Device Registration",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S47"
+    },
+    {
+      "id": "T1098.001",
+      "name": "Account Manipulation: Additional Cloud Credentials",
+      "tactics": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "source": "S48"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Exact modifiedProperties content of the 'Update StsRefreshTokenValidFrom Timestamp' audit record and its loggedByService value",
+      "why": "The activity name and category were read in the audit activity reference, but no sample record of this activity was read",
+      "handled": "Room record shows modifiedProperties as an empty array and loggedByService Core Directory (a documented example value); no question depends on either"
+    },
+    {
+      "item": "Audit activity names written when a device or a service principal is disabled",
+      "why": "Activities such as 'Update device' and 'Update service principal' exist in the reference, but no source tied them to the disable action",
+      "handled": "Left out; the lesson tells the analyst to read back accountEnabled instead"
+    },
+    {
+      "item": "Which error code Entra returns when an account is both disabled and holds a revoked refresh token",
+      "why": "Precedence between AADSTS50057 and AADSTS50173 is not documented in the pages read",
+      "handled": "Room timeline places the 50173 failure before the disable; the lesson KQL comment lists several possible codes without ranking them"
+    },
+    {
+      "item": "That the AD disabled state is among the attributes Entra Connect Sync carries on its 30-minute cycle",
+      "why": "The scheduler page states objects and attributes sync every 30 minutes and the PHS page recommends disabling expired AD accounts, but no page read lists the attribute explicitly",
+      "handled": "Softened: the lesson table says 'objects and attributes'; the room follows Microsoft's hybrid order (AD disable, delta sync, then Entra revoke)"
+    },
+    {
+      "item": "Which AD groups count as protected groups for password writeback",
+      "why": "The writeback page names protected groups but the AD protected-groups page was not read",
+      "handled": "Softened to 'administrator accounts are the usual members of those groups'"
+    },
+    {
+      "item": "Okta API identifiers in the lesson code example (00u1example)",
+      "why": "Placeholder user id, not a real Okta id format claim",
+      "handled": "Shown only as an illustrative path parameter"
+    },
+    {
+      "item": "Real first-party application names in sign-in rows (AppDisplayName)",
+      "why": "No Microsoft application id or display name list was read in this run",
+      "handled": "Room sign-in rows omit AppId and AppDisplayName and use only ResourceDisplayName Microsoft Graph"
+    }
+  ]
+}

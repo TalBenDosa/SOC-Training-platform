@@ -1814,5 +1814,137 @@ export const LIBRARY_INDEX: LibraryEntry[] = [
     "sectionCount": 8,
     "blurb": "A legal hold is an instruction from counsel to stop deleting information that may be needed in a dispute or an investigation, and a notification duty is a legal rule that says whom an organisation must tell about an incident, and by when. After this lesson you will be able to",
     "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-containment-strategy-timing",
+    "slug": "containment-strategy-timing",
+    "title": "Containment Strategy: Short Term, Long Term, Timing and Coordinated Action",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 28,
+    "sectionCount": 8,
+    "blurb": "Containment is the set of actions that stops an incident from spreading or doing more damage while the team prepares to remove the intruder for good. After this lesson you will be able to choose a containment strategy for a given type of incident, decide whether to act now or",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-endpoint-containment",
+    "slug": "endpoint-containment",
+    "title": "Endpoint Containment: Preserve First, Then Isolate, Stop and Block",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 27,
+    "sectionCount": 8,
+    "blurb": "Endpoint containment is the set of actions that stop one compromised computer from doing more harm: cutting it off from the network, stopping what runs on it and blocking what it may try next. After this lesson you will be able to pick the endpoint action that fits a situation,",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-identity-containment",
+    "slug": "identity-containment",
+    "title": "Identity Containment: Disable, Reset, Revoke Sessions and Tokens",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Identity containment is the set of actions that stop an intruder from using a compromised account, its open sessions and the tokens it was issued, before the wider clean-up of the environment begins. After this lesson you will be able to choose between disabling, resetting and",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-network-containment",
+    "slug": "network-containment",
+    "title": "Network Containment: Blocking Addresses and Domains, Restricting Internal Paths, Proving It Worked",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Network containment is the set of changes you make to firewalls, DNS (Domain Name System) resolvers, web gateways, endpoint agents and cloud network rules so that an intruder's traffic can no longer reach its outside infrastructure or move between your own systems. After this",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-containment-decisions-business",
+    "slug": "containment-decisions-business",
+    "title": "Containment Decisions Under Business Pressure: Options, Owners and Risk Acceptance",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 31,
+    "sectionCount": 8,
+    "blurb": "Containment decisions under business pressure are the choices a responder helps the organisation make when stopping an intruder would also stop something the business needs, such as a payment service, a production line or a hospital system. After this lesson you will be able to",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-eradication-persistence-removal",
+    "slug": "eradication-persistence-removal",
+    "title": "Eradication: Sweeping for Persistence and Removing Every Foothold",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 29,
+    "sectionCount": 8,
+    "blurb": "Eradication is the part of incident response that removes everything an intruder left behind so that they cannot come back once containment is lifted: the malware, the persistence mechanisms, the accounts and permissions they created, the configuration changes they made, and the",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-credential-reset-krbtgt",
+    "slug": "credential-reset-krbtgt",
+    "title": "Credential Eradication: Reset Order and the KRBTGT Double Reset",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 28,
+    "sectionCount": 8,
+    "blurb": "Credential eradication is the part of incident response that replaces every reusable secret an intruder could have copied, such as passwords, password hashes, Kerberos keys and the credentials of synchronisation accounts, so that the copies stop working. After this lesson you",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-recovery-planning-clean-restore",
+    "slug": "recovery-planning-clean-restore",
+    "title": "Recovery Planning: Rebuild or Restore, Clean Backups and Dependency Order",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Incident recovery is the work of bringing systems and business services back into use from sources you can prove are clean, in an order the business agreed, without letting the intruder back in. After this lesson you will be able to write the recovery part of an incident plan,",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-recovery-validation-reinfection-watch",
+    "slug": "recovery-validation-reinfection-watch",
+    "title": "Recovery Validation and Reinfection Watch",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Recovery validation is the set of checks that proves a restored system, the identities around it and its network traffic are clean before the system goes back into production, followed by a period of closer watching for any sign that the intruder has returned. After this lesson",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-root-cause-analysis",
+    "slug": "root-cause-analysis",
+    "title": "Root Cause Analysis: Proving Initial Access and Separating Root Causes From Contributing Factors",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "Root cause analysis (RCA) in incident response is the evidence-based work of finding how an intruder got in, which weaknesses in your processes and systems let that entry work, and which conditions let the intrusion spread or stay unseen. After this lesson you will be able to",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-ir-final-report-and-briefing",
+    "slug": "ir-final-report-and-briefing",
+    "title": "The Final Incident Report, the Case File and the Executive Briefing",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "The final incident report is the document that tells every reader what happened in an incident, what the response team did about it and what the organisation should do next, and the case file is the complete, indexed set of records that proves each of those statements. After",
+    "researchUsed": true
+  },
+  {
+    "id": "topic-lesson-post-incident-review-closure",
+    "slug": "post-incident-review-closure",
+    "title": "Post-Incident Review and Closing the Incident",
+    "topic": "Incident Response",
+    "difficulty": "advanced",
+    "estimatedMinutes": 30,
+    "sectionCount": 8,
+    "blurb": "A post-incident review is the meeting and written follow-up in which the people who handled an incident rebuild what happened, measure how well the response worked and agree what must change; closing the incident is the formal decision, made against written criteria, that no",
+    "researchUsed": true
   }
 ];

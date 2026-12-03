@@ -1,0 +1,885 @@
+{
+  "topic": "Containment decisions under business pressure",
+  "slug": "containment-decisions-business",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (PDF downloaded with curl, read via pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Section 3.3.1 Choosing a Containment Strategy: decision-making, acceptable risks, delayed containment, liability, sandbox, monitoring"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management (PDF, curl + pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "Risk evaluation factors, trade-offs, escalation vs elevation, asset owners, risk responses, RS.MI-01 sandbox note, IR service provider"
+    },
+    {
+      "id": "S3",
+      "title": "NIST SP 800-39, Managing Information Security Risk (PDF, curl + pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-39.pdf",
+      "publisher": "NIST",
+      "used_for": "Risk acceptance definition, time-phased course of action, residual risk, authorizing official"
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-37 Rev. 2, Risk Management Framework (PDF, curl + pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Acceptance of risk cannot be delegated to the designated representative"
+    },
+    {
+      "id": "S5",
+      "title": "NIST IR 8286D, Using Business Impact Analysis to Inform Risk Prioritization and Response (PDF, curl + pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286D.pdf",
+      "publisher": "NIST",
+      "used_for": "Criticality from loss of availability, interdependencies, inherited criticality"
+    },
+    {
+      "id": "S6",
+      "title": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security (PDF, curl + pdftotext)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+      "publisher": "NIST",
+      "used_for": "OT isolation may affect operations or safety; focused risk assessment; transitioning to manual operations"
+    },
+    {
+      "id": "S7",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (PDF, curl + pdftotext)",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Containment considerations: full vs partial, mission needs, monitor actor response, re-scope"
+    },
+    {
+      "id": "S8",
+      "title": "CISA AA20-245A, Technical Approaches to Uncovering and Remediating Malicious Activity (HTML, curl and WebFetch)",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA",
+      "used_for": "Common mistakes, tipping off, preemptive resets and blocks, third-party IR support"
+    },
+    {
+      "id": "S9",
+      "title": "CISA #StopRansomware Guide (HTML, curl and WebFetch)",
+      "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+      "publisher": "CISA",
+      "used_for": "Critical asset list, isolate critical systems, power down only if unable to disconnect and loss of volatile evidence"
+    },
+    {
+      "id": "S10",
+      "title": "National Audit Office, Investigation: WannaCry cyber attack and the NHS (PDF, curl + pdftotext)",
+      "url": "https://www.nao.org.uk/wp-content/uploads/2017/10/Investigation-WannaCry-cyber-attack-and-the-NHS.pdf",
+      "publisher": "UK National Audit Office",
+      "used_for": "Precautionary shutdowns: 46 trusts not infected but disrupted, pen and paper, shared systems"
+    },
+    {
+      "id": "S11",
+      "title": "US Senate Hearing 117-429, Threats to Critical Infrastructure: Examining the Colonial Pipeline Cyber Attack (HTML transcript, curl)",
+      "url": "https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm",
+      "publisher": "US Government Publishing Office",
+      "used_for": "Outside consultants Mandiant, Dragos, Black Hills; Dragos for OT"
+    },
+    {
+      "id": "S12",
+      "title": "Microsoft Learn, Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft",
+      "used_for": "Automatic device isolation on end-user workstations, disruption exclusions, business-critical devices"
+    },
+    {
+      "id": "S13",
+      "title": "Microsoft Learn, machineAction resource type",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/machineaction",
+      "publisher": "Microsoft",
+      "used_for": "Machine action properties and type values including Unisolate"
+    },
+    {
+      "id": "S14",
+      "title": "Microsoft Learn, DeviceProcessEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Process event columns"
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Learn, DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Network event columns"
+    },
+    {
+      "id": "S16",
+      "title": "ServiceNow, Change types (Xanadu)",
+      "url": "https://www.servicenow.com/docs/r/xanadu/it-service-management/change-management/change-types.html",
+      "publisher": "ServiceNow",
+      "used_for": "Emergency change bypasses group and peer review, goes to Authorize for CAB approval group"
+    },
+    {
+      "id": "S17",
+      "title": "ServiceNow, Change Management API (example response bodies, read via WebFetch in two passes)",
+      "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html",
+      "publisher": "ServiceNow",
+      "used_for": "change_request fields: number, type, approval, state, cmdb_ci, justification, implementation_plan, backout_plan, test_plan, work_notes and others"
+    },
+    {
+      "id": "S18",
+      "title": "MITRE ATT&CK, T1490 Inhibit System Recovery",
+      "url": "https://attack.mitre.org/techniques/T1490/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic Impact, vssadmin example"
+    },
+    {
+      "id": "S19",
+      "title": "MITRE ATT&CK, T1486 Data Encrypted for Impact",
+      "url": "https://attack.mitre.org/techniques/T1486/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic Impact"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Containment decision-making quote (shut down a system, disconnect it, disable functions)",
+      "source": "S1",
+      "locator": "3.3.1: 'An essential part of containment is decision-making (e.g., shut down a system, disconnect it from a network, disable certain functions).'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Organizations should define acceptable risks in dealing with incidents",
+      "source": "S1",
+      "locator": "3.3.1: 'Organizations should define acceptable risks in dealing with incidents and develop strategies accordingly.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Every response strategy decision has trade-offs",
+      "source": "S2",
+      "locator": "RS.MA row, N1: 'Every response strategy decision has trade-offs.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Risk evaluation factors: asset criticality, functional impact, data impact, stage of observed activity, threat actor characterization, recoverability",
+      "source": "S2",
+      "locator": "RS.MA N2: 'Examples of possible risk evaluation factors include asset criticality, functional impact of the incident, data impact of the incident, stage of observed activity, threat actor characterization, and recoverability.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Delayed containment is dangerous; continuing compromise may create liability",
+      "source": "S1",
+      "locator": "3.3.1: 'The delayed containment strategy is dangerous because an attacker could escalate unauthorized access or compromise other systems'; 'it may be liable if the attacker uses the compromised system to attack other systems.'"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Tipping off may force the actor to hide tracks or detonate ransomware",
+      "source": "S8",
+      "locator": "'Tipping the threat actor that the victim organization is aware of the compromise and forcing the actor to either hide their tracks or take more damaging actions (like detonating ransomware).'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "BIA criticality calculated from harms of loss of availability; should consider interdependencies",
+      "source": "S5",
+      "locator": "Business Impact Analysis in Terms of Criticality and Sensitivity paragraph"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Assets inherit the criticality/priority of the functions they support",
+      "source": "S5",
+      "locator": "Step A: 'Those assets inherit the criticality/priority of the functions they support.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Predefined critical asset list including systems critical for health and safety, revenue generation, and systems they depend on",
+      "source": "S9",
+      "locator": "'Prioritize restoration and recovery based on a predefined critical asset list that includes information systems critical for health and safety, revenue generation, or other critical services, as well as systems they depend on.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "WannaCry 12 May 2017; at least 80 trusts affected; 46 not infected but reporting disruption; shut down email and other systems as a precaution; pen and paper",
+      "source": "S10",
+      "locator": "Summary paragraphs 1-2 and Part One list: '46 not infected but reporting disruption'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Trusts lost access to records and test results because they shared systems with an infected trust that shut down",
+      "source": "S10",
+      "locator": "Para 1.4 bullet: 'because they shared data or systems with an infected trust which had shut down its systems'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1490 Inhibit System Recovery, example vssadmin.exe delete shadows /all /quiet",
+      "source": "S18",
+      "locator": "Technique page procedure text"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "T1486 Data Encrypted for Impact",
+      "source": "S19",
+      "locator": "Technique page title"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Automatic device isolation works only on end-user workstations",
+      "source": "S12",
+      "locator": "Isolate device - automatic attack disruption section"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Disruption exclusions prevent business-critical devices from being isolated; prioritize rapid validation and stakeholder coordination",
+      "source": "S12",
+      "locator": "Isolation exclusions and automatic attack disruption exclusions section"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Prioritize isolating critical systems that are essential to daily operations",
+      "source": "S9",
+      "locator": "Detection and Analysis checklist"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Asset owners (system, data, business process owners) have insights on priorities and need to be kept up to date",
+      "source": "S2",
+      "locator": "Section 2 roles: 'Asset owners (e.g., system owners, data owners, and business process owners)...'"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Emergency change bypasses group and peer review and approval and goes straight to the Authorization state, for approval from the CAB Approval group",
+      "source": "S16",
+      "locator": "Emergency change definition"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Consider effectiveness full vs partial containment; consider mission or business needs so missions can continue",
+      "source": "S7",
+      "locator": "Containment Considerations and Key containment activities"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Ways of monitoring an attacker's activity other than sandboxing should not be used",
+      "source": "S1",
+      "locator": "3.3.1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Sandbox redirection delays containment and eradication; discuss feasibility with legal first",
+      "source": "S2",
+      "locator": "RS.MI-01 R1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Isolating an OT system may impact operational performance or safety; focused risk assessment; transitioning to manual operations",
+      "source": "S6",
+      "locator": "Incident response planning OT-specific recommendations"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Time-phased course of action: accept unfiltered connection for a limited time, then avoid by cutting it",
+      "source": "S3",
+      "locator": "Task 3-1 supplemental guidance"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Four risk responses: Accept, Mitigate, Transfer, Avoid",
+      "source": "S2",
+      "locator": "ID.RA row N2"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Risk acceptance appropriate when within risk tolerance; may accept moderate/high risk due to compelling mission, business or operational needs",
+      "source": "S3",
+      "locator": "Task 3-1, Risk Acceptance"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Authorizing official: senior official or executive with authority to formally assume responsibility at an acceptable level of risk",
+      "source": "S3",
+      "locator": "Section on authorizing official"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Only activity that cannot be delegated to the designated representative is the authorization decision and signing (acceptance of risk)",
+      "source": "S4",
+      "locator": "Appendix D, Authorizing Official Designated Representative"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Escalation = increasing resources or time frames; elevation = involving a higher level of management",
+      "source": "S2",
+      "locator": "RS.MA-04 N1"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Regardless of the decision, residual risk remains",
+      "source": "S3",
+      "locator": "Task 3-3"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Powering down prevents maintaining artifacts and evidence in volatile memory",
+      "source": "S9",
+      "locator": "'Note: This step will prevent your organization from maintaining ransomware infection artifacts and potential evidence stored in volatile memory.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Preemptive credential resets: adversary will use other credentials, create new credentials, or forge tickets",
+      "source": "S8",
+      "locator": "Common mistakes list"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Preemptively blocking infrastructure: you will lose visibility of their activity",
+      "source": "S8",
+      "locator": "Common mistakes list"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Mitigating the affected systems before responders can protect and recover data is a common mistake",
+      "source": "S8",
+      "locator": "Common mistakes list, first item"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ServiceNow change_request has implementation_plan, backout_plan, test_plan and justification fields",
+      "source": "S17",
+      "locator": "GET change example response"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Unisolate is a machine action type",
+      "source": "S13",
+      "locator": "type enum"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Monitor for signs of threat actor response; if new signs found, re-scope",
+      "source": "S7",
+      "locator": "Steps 7k and 7m"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Contact the organization's incident response service provider to request assistance",
+      "source": "S2",
+      "locator": "RS.MA R2: 'If appropriate, contact the organization's incident response service provider to request assistance.'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Third-party IR support to provide expertise and ensure the actor is eradicated",
+      "source": "S8",
+      "locator": "Summary: 'consider soliciting incident response support from a third-party IT security organization to...'"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Colonial Pipeline CEO thanked Mandiant, Dragos and Black Hills; Dragos 'very good at operational technology (OT) systems'",
+      "source": "S11",
+      "locator": "Hearing transcript, Mr. Blount's statement and answers"
+    },
+    {
+      "where": "room:irdec-r1",
+      "claim": "Interface engine inherits criticality of the clinical work it feeds",
+      "source": "S5",
+      "locator": "Step A, inherited criticality"
+    },
+    {
+      "where": "room:irdec-r2",
+      "claim": "Delayed containment lets an attacker escalate access or compromise other systems; possible liability",
+      "source": "S1",
+      "locator": "3.3.1"
+    },
+    {
+      "where": "room:irdec-r2",
+      "claim": "Escalation vs elevation definitions",
+      "source": "S2",
+      "locator": "RS.MA-04 N1"
+    },
+    {
+      "where": "room:irdec-r3",
+      "claim": "Powering off loses evidence in volatile memory",
+      "source": "S9",
+      "locator": "Power-down note"
+    },
+    {
+      "where": "room:irdec-r3",
+      "claim": "Resetting all admin passwords: intruder will use other credentials, create new ones or forge tickets",
+      "source": "S8",
+      "locator": "Common mistakes"
+    },
+    {
+      "where": "room:irdec-r3",
+      "claim": "Emergency change goes straight to Authorize for CAB approval group",
+      "source": "S16",
+      "locator": "Emergency change definition"
+    },
+    {
+      "where": "room:irdec-r3",
+      "claim": "Machine action records requestor, requestorComment, status, creationDateTimeUtc, lastUpdateDateTimeUtc; type Unisolate",
+      "source": "S13",
+      "locator": "Properties table"
+    },
+    {
+      "where": "room:irdec-r3",
+      "claim": "Contact IR service provider; third party ensures actor eradicated",
+      "source": "S2",
+      "locator": "RS.MA R2 (with S8 summary)"
+    },
+    {
+      "where": "room:irdec-ac1",
+      "claim": "vssadmin delete shadows deletes shadow copies (T1490)",
+      "source": "S18",
+      "locator": "Procedure text"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column Timestamp (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column DeviceId (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column DeviceName (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FileName",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column FileName (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "FolderPath",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column FolderPath (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessId",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column ProcessId (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ProcessCommandLine",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column ProcessCommandLine (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column AccountName (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessFileName (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFolderPath",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessFolderPath (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessCommandLine (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessAccountName (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessSHA1",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessSHA1 (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessId",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column InitiatingProcessId (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ReportId",
+      "source": "S14",
+      "locator": "DeviceProcessEvents column ReportId (also in DeviceNetworkEvents for shared columns, S15)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalIP",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column LocalIP"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalPort",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column LocalPort"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteIP",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column RemoteIP"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemotePort",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column RemotePort"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Protocol",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column Protocol"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.id",
+      "source": "S13",
+      "locator": "machineAction property id; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.type",
+      "source": "S13",
+      "locator": "machineAction property type; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestor",
+      "source": "S13",
+      "locator": "machineAction property requestor; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestorComment",
+      "source": "S13",
+      "locator": "machineAction property requestorComment; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.status",
+      "source": "S13",
+      "locator": "machineAction property status; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.machineId",
+      "source": "S13",
+      "locator": "machineAction property machineId; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.computerDnsName",
+      "source": "S13",
+      "locator": "machineAction property computerDnsName; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.creationDateTimeUtc",
+      "source": "S13",
+      "locator": "machineAction property creationDateTimeUtc; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.lastUpdateDateTimeUtc",
+      "source": "S13",
+      "locator": "machineAction property lastUpdateDateTimeUtc; mde. prefix is the registry's SIEM view of MDE records, same rendering as topics 07 and 24"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S17",
+      "locator": "change_request field number in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.type",
+      "source": "S17",
+      "locator": "change_request field type in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.approval",
+      "source": "S17",
+      "locator": "change_request field approval in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.state",
+      "source": "S17",
+      "locator": "change_request field state in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.cmdb_ci",
+      "source": "S17",
+      "locator": "change_request field cmdb_ci in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S17",
+      "locator": "change_request field short_description in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.requested_by",
+      "source": "S17",
+      "locator": "change_request field requested_by in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S17",
+      "locator": "change_request field assignment_group in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.start_date",
+      "source": "S17",
+      "locator": "change_request field start_date in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.end_date",
+      "source": "S17",
+      "locator": "change_request field end_date in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.justification",
+      "source": "S17",
+      "locator": "change_request field justification in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.implementation_plan",
+      "source": "S17",
+      "locator": "change_request field implementation_plan in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.backout_plan",
+      "source": "S17",
+      "locator": "change_request field backout_plan in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.test_plan",
+      "source": "S17",
+      "locator": "change_request field test_plan in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.sys_updated_on",
+      "source": "S17",
+      "locator": "change_request field sys_updated_on in the Change Management API example responses; servicenow. prefix as used by siblings"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S17",
+      "locator": "change_request field work_notes in the Change Management API example responses; servicenow. prefix as used by siblings"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Every option has two prices, and both are real."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "An interface server that nobody has heard of is as critical as the clinical system it feeds."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "A common sign is deletion of shadow copies, the Windows snapshots used to restore files."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Pitfall: sending three options with no recommendation."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "Watching can be one layer, never the whole answer."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Escalation generally refers to increasing resources or time frames, while elevation usually indicates involving a higher level of management in the response efforts."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "will use other credentials, create new credentials, or forge tickets"
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The IC does not reopen the debate: under the signed acceptance, option A follows."
+    },
+    {
+      "q": "room:irdec-q1",
+      "taught_in": "room:irdec-r1",
+      "support": "the SOC analyst contains on her own authority and records it."
+    },
+    {
+      "q": "room:irdec-m1",
+      "taught_in": "room:irdec-r1",
+      "support": "the IC decides with the CMIO, after a written decision brief."
+    },
+    {
+      "q": "room:irdec-ac1",
+      "taught_in": "room:irdec-r1",
+      "support": "the SOC isolates it at once and informs the IC and the owner within 15 minutes."
+    },
+    {
+      "q": "room:irdec-ac2",
+      "taught_in": "room:irdec-r1",
+      "support": "means the activity is real but the decision belongs to the IC with an owner."
+    },
+    {
+      "q": "room:irdec-o1",
+      "taught_in": "room:irdec-r2",
+      "support": "Price the options with the owner, send the brief with a deadline, record the owner's answer, elevate if the answer leaves a risk the IC cannot support, get the acceptance signed, raise the emergency change for the controls, carry it out, and check that it held."
+    },
+    {
+      "q": "room:irdec-q2",
+      "taught_in": "room:irdec-r2",
+      "support": "Watching removes nothing from the intruder."
+    },
+    {
+      "q": "room:irdec-la1#1",
+      "taught_in": "room:irdec-r3",
+      "support": "the rollback: the trigger, who orders it, and what stays in place."
+    },
+    {
+      "q": "room:irdec-la1#2",
+      "taught_in": "room:irdec-r2",
+      "support": "An expiry means review: when it arrives, the signer renews, changes or ends the acceptance."
+    },
+    {
+      "q": "room:irdec-la1#3",
+      "taught_in": "room:irdec-r3",
+      "support": "how the team proves the change worked."
+    },
+    {
+      "q": "room:irdec-ac3",
+      "taught_in": "room:irdec-r3",
+      "support": "A planned, approved and recorded rollback is the decision working as designed."
+    },
+    {
+      "q": "room:irdec-q3",
+      "taught_in": "room:irdec-r3",
+      "support": "At St. Brendan's only the IC may authorise one, after evidence is captured and with a written reason; on a Clinical Tier A system the CMIO must also agree."
+    },
+    {
+      "q": "room:irdec-q4",
+      "taught_in": "room:irdec-r3",
+      "support": "Haruto's triggers: the intruder holds domain-wide privileges, medical device safety is in question, or two analysts cannot staff containment and investigation at once."
+    },
+    {
+      "q": "room:irdec-f1",
+      "taught_in": "room:irdec-r3",
+      "support": "why the change exists, citing the risk acceptance number."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1490",
+      "name": "Inhibit System Recovery",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S18"
+    },
+    {
+      "id": "T1486",
+      "name": "Data Encrypted for Impact",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S19"
+    }
+  ],
+  "registry_additions": [
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.justification",
+      "source": "S17",
+      "locator": "change_request example response in the Change Management API reference shows \"justification\" (for example backout_plan: \"Due to the limited number of commands in the implementation plan it is not possible to backout the change.\")"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.implementation_plan",
+      "source": "S17",
+      "locator": "change_request example response in the Change Management API reference shows \"implementation_plan\" (for example backout_plan: \"Due to the limited number of commands in the implementation plan it is not possible to backout the change.\")"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.backout_plan",
+      "source": "S17",
+      "locator": "change_request example response in the Change Management API reference shows \"backout_plan\" (for example backout_plan: \"Due to the limited number of commands in the implementation plan it is not possible to backout the change.\")"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.test_plan",
+      "source": "S17",
+      "locator": "change_request example response in the Change Management API reference shows \"test_plan\" (for example backout_plan: \"Due to the limited number of commands in the implementation plan it is not possible to backout the change.\")"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Colonial Pipeline shutdown timeline (times of shutdown, 'absolutely the right decision' quote from the prepared statement)",
+      "why": "The written testimony PDF on hsgac.senate.gov returned Access Denied; the govinfo HTML transcript does not include the appendix statement text.",
+      "handled": "left out; only the transcript's consultant remarks are used"
+    },
+    {
+      "item": "DeviceProcessEvents / DeviceNetworkEvents ActionType values (ProcessCreated, ConnectionSuccess)",
+      "why": "The table pages defer ActionType values to the in-portal schema reference.",
+      "handled": "left out of the raw blocks"
+    },
+    {
+      "item": "DeviceLogonEvents LogonType string for RDP (RemoteInteractive)",
+      "why": "The table page describes the type in prose; the exact string was only in community posts.",
+      "handled": "left out; that table is not used"
+    },
+    {
+      "item": "ServiceNow change state numbers (-3 Authorize etc.) and approval value 'requested' or 'rejected'",
+      "why": "Only New, Implement, Review, Closed, Canceled and approval 'approved' were seen in the API examples read.",
+      "handled": "room uses state 'Implement' and approval 'approved' only"
+    },
+    {
+      "item": "FolderPath containing the full file path in Defender tables",
+      "why": "Microsoft describes FolderPath as the folder containing the file; sibling topic 24 renders the full path with the file name.",
+      "handled": "kept the sibling's rendering for cross-topic consistency; flag for integrate reconciliation"
+    },
+    {
+      "item": "NAO report publication date",
+      "why": "The PDF header reads 'HC 414 SESSION 2017-2019 25 APRIL 2018' while the URL path is 2017/10.",
+      "handled": "only the attack date (12 May 2017) is stated; no publication date in text"
+    }
+  ]
+}

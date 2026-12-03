@@ -12107,5 +12107,1022 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       }
     ]
+  },
+  {
+    "id": "containment-strategy-timing",
+    "title": "Rowan & Pike Accountants: One Containment Window, Not Ten Small Ones",
+    "description": "An intruder holds a payroll mailbox, an IT admin account and two machines at Rowan & Pike Accountants in deadline week. Set the containment objective, match each incident type to its first move, judge what an early account disable set off, read the ransomware precursor that pulls the go time forward, order the coordinated window, classify the alert the plan itself fires, and decide what still counts as contained.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 200,
+    "icon": "🧯",
+    "prerequisites": [
+      "incident-scoping-and-spread",
+      "incident-response-methodology"
+    ],
+    "tasks": [
+      {
+        "id": "ircs-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircs-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircs-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "ircs-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircs-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircs-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircs-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircs-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "ircs-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircs-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "ircs-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircs-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ircs-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "ircs-q5",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "endpoint-containment",
+    "title": "Endpoint Containment: Isolating a Crane Workstation Without Losing the Evidence",
+    "description": "A beacon on Tidewater Ports Authority's quay crane 7 workstation has to be stopped while the crane keeps loading a vessel. Capture the evidence each action would destroy in the right order, choose between Full and Selective isolation and the stop and block actions, judge an alert from the isolated workstation, read the isolation record and the moment it took effect, decide who contains the terminal operating system server, and read a Falcon host record that is still pending.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 50,
+    "xp": 185,
+    "icon": "🔌",
+    "prerequisites": [
+      "edr-evidence-collection",
+      "containment-strategy-timing"
+    ],
+    "tasks": [
+      {
+        "id": "irecon-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irecon-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irecon-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irecon-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irecon-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irecon-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irecon-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irecon-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irecon-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irecon-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irecon-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irecon-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irecon-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "identity-containment",
+    "title": "Identity Containment: Disable, Reset, Revoke Sessions and Tokens",
+    "description": "Contain a hybrid account at Quarrystone Software: read a session revocation in the audit log, tell refused tokens from fresh sign-ins, prove the disable with Kerberos records, remove attacker footholds and handle a service account without stopping the build.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 45,
+    "xp": 210,
+    "icon": "🔐",
+    "prerequisites": [
+      "cloud-identity-evidence",
+      "compromised-account-authentication"
+    ],
+    "tasks": [
+      {
+        "id": "iridc-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iridc-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iridc-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "iridc-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iridc-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iridc-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iridc-la3",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "iridc-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "iridc-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "iridc-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "iridc-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "iridc-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "iridc-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "iridc-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "network-containment",
+    "title": "Blue Heron Media: Block the Beacon, Close the Inside Paths, Prove It",
+    "description": "A design workstation at a video studio beacons to a fast-flux domain. Choose where and what to block, avoid a shared CDN address, find the session that outlived the new firewall rule, follow a deny to a second infected laptop, restrict east-west SMB, RDP and WinRM, and keep every rule in a register with an expiry.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 185,
+    "icon": "🚧",
+    "prerequisites": [
+      "network-evidence-attribution",
+      "containment-strategy-timing"
+    ],
+    "tasks": [
+      {
+        "id": "irncon-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irncon-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irncon-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irncon-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irncon-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irncon-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irncon-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irncon-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irncon-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irncon-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irncon-ac2",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irncon-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irncon-q3",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irncon-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "containment-decisions-business",
+    "title": "St. Brendan's Children's Hospital: Containment Decisions Against the Clock",
+    "description": "An intruder's program is beaconing from three hosts at a children's hospital, one of them the interface engine that carries every lab result to the wards. Decide what the SOC may contain on its own authority, act on a pre-approved trigger when backups are being deleted, hand the clinical decision to the people who own it, follow a refusal through elevation to a signed risk acceptance, read the emergency change that carries the compensating controls, judge a rollback in the middle of the night, and know when to call for outside help.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 210,
+    "icon": "⚖️",
+    "prerequisites": [
+      "endpoint-containment",
+      "identity-containment",
+      "network-containment"
+    ],
+    "tasks": [
+      {
+        "id": "irdec-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdec-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdec-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irdec-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irdec-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdec-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irdec-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irdec-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdec-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irdec-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irdec-ac3",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irdec-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdec-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irdec-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "eradication-persistence-removal",
+    "title": "Norrland Steel: Find Every Foothold, Then Remove Them All at Once",
+    "description": "An intruder left footholds on Norrland Steel's web server, an engineering workstation, a file server, Active Directory and Microsoft 365. Build the persistence inventory over the scoped set, read the Sysmon and directory records that prove each foothold, separate approved change from the intruder's work, and run one eradication window in the right order, with proof that every item is gone.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 205,
+    "icon": "🧹",
+    "prerequisites": [
+      "persistence-mechanisms",
+      "containment-decisions-business"
+    ],
+    "tasks": [
+      {
+        "id": "irerad-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irerad-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irerad-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irerad-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irerad-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irerad-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irerad-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irerad-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irerad-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irerad-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irerad-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irerad-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irerad-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irerad-f1",
+        "type": "flag",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "credential-reset-krbtgt",
+    "title": "Credential Eradication at Greywell Mutual: Reset Order and the KRBTGT Double Reset",
+    "description": "An intruder ran DCSync against Greywell Mutual's domain, so every password hash, the KRBTGT key included, has to be replaced. Hold the resets until the gates close, match each secret to the way it is rotated, time the second KRBTGT reset, read the reset records and the key version numbers that prove it, judge an outage and a DSRM alarm in the middle of the window, and decide whether the forest needs recovering.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 205,
+    "icon": "🔑",
+    "prerequisites": [
+      "kerberos-authentication",
+      "identity-containment"
+    ],
+    "tasks": [
+      {
+        "id": "irkrb-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irkrb-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irkrb-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irkrb-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irkrb-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irkrb-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irkrb-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irkrb-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irkrb-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "recovery-planning-clean-restore",
+    "title": "Cobbleford Grocers: Choose the Clean Restore Point and Bring the Stores Back in Order",
+    "description": "Ransomware encrypted Cobbleford Grocers' servers after 19 days of dwell time, and the backups in the production account were deleted. Rank the systems from the business impact analysis, set the restore order, read the backup API records that show tampering and protection, choose clean restore points from the timeline and the scan results, and bring each service back through the clean room in stages.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 175,
+    "icon": "🛒",
+    "prerequisites": [
+      "eradication-persistence-removal",
+      "ransomware-full-lifecycle"
+    ],
+    "tasks": [
+      {
+        "id": "irrec-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrec-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrec-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irrec-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irrec-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrec-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irrec-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irrec-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrec-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irrec-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrec-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irrec-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irrec-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "recovery-validation-reinfection-watch",
+    "title": "Penmarric Wind Farms: Prove the Recovery, Then Watch for the Return",
+    "description": "Seven systems are back at Penmarric Wind Farms after an intrusion. Run the validation gate on each one: sensor coverage and device group, protection mode, the entry point and the sweeps, identities against the baseline and traffic in the quarantine window. Then build the watch from the incident's own indicators and techniques, tell a planned re-enrolment from a return, and decide when the watch may end.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 205,
+    "icon": "🔭",
+    "prerequisites": [
+      "recovery-planning-clean-restore"
+    ],
+    "tasks": [
+      {
+        "id": "irval-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irval-q1",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irval-la1",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irval-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irval-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irval-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irval-la2",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irval-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irval-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irval-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irval-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irval-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irval-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irval-q3",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "root-cause-analysis",
+    "title": "Ambermoor School District: Proving the Way In and Finding Every Cause",
+    "description": "An intruder reached Ambermoor's student records server through the VPN and stayed nine days. The incident is contained; now prove how it began. Test phishing and password guessing against the records, tie a VPN tunnel to a server logon, separate root causes from contributing factors, order the five whys, send back a draft that blames a teacher, sweep for every other forgotten vendor account and choose actions and measures that will hold.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 195,
+    "icon": "🔍",
+    "prerequisites": [
+      "incident-report-writing",
+      "cross-source-timeline-correlation"
+    ],
+    "tasks": [
+      {
+        "id": "irrca-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrca-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irrca-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irrca-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irrca-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrca-la2",
+        "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "irrca-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irrca-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irrca-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irrca-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrca-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrca-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrca-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irrca-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "ir-final-report-and-briefing",
+    "title": "Ravensworth Asset Management: The Final Report, the Case File and the Committee Briefing",
+    "description": "An adversary-in-the-middle phishing page gave someone two hours in a fund operations analyst's mailbox. The incident is contained; now the IR lead must deliver. Index the case file and label it, match each item to its section and reader, turn audit records into IOC and ATT&CK rows with evidence and review dates, keep a watched-mailbox alert out of the tables, order the committee briefing, and send back a draft summary that overclaims.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 55,
+    "xp": 175,
+    "icon": "📑",
+    "prerequisites": [
+      "incident-report-writing",
+      "root-cause-analysis"
+    ],
+    "tasks": [
+      {
+        "id": "irrpt-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrpt-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irrpt-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irrpt-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrpt-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrpt-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irrpt-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irrpt-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irrpt-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irrpt-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irrpt-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irrpt-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irrpt-q4",
+        "type": "question",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "post-incident-review-closure",
+    "title": "Sandbourne Airport: The Review, the Numbers and the Decision to Close",
+    "description": "A web shell on Sandbourne Airport's car park booking site led an intruder to a flight information server. The incident is recovered; now run the review. Choose the facilitator and the questions, order the meeting, compute dwell time and response times from the incident record, sort each gap into its kind of fix, judge an alert from the new rule during an authorised test, and decide whether the incident is ready to close or must be reopened.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 60,
+    "xp": 180,
+    "icon": "🛬",
+    "prerequisites": [
+      "incident-report-writing",
+      "ir-final-report-and-briefing"
+    ],
+    "tasks": [
+      {
+        "id": "irpir-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irpir-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irpir-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "irpir-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "irpir-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irpir-la1",
+        "type": "log_analysis",
+        "xp": 30
+      },
+      {
+        "id": "irpir-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irpir-m1",
+        "type": "matching",
+        "xp": 15
+      },
+      {
+        "id": "irpir-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "irpir-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "irpir-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "irpir-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "irpir-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "irpir-q5",
+        "type": "question",
+        "xp": 10
+      }
+    ]
   }
 ];

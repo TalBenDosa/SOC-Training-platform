@@ -40,9 +40,15 @@ export const r4: Checker = c => {
       if (Number.isFinite(evMs) && (r.time < evMs - 1000 || r.time > evMs + 3_600_000)) push(r, `TimeGenerated outside the event's hour`, `${r.rowId}: TimeGenerated ${isoOf(r.time)} event ${isoOf(evMs)}`);
     } else if (!r.native && r.surface !== "edr" && r.surface !== "forensic") {
       const prim = ls.filter(([p]) => PRIMARY.has(leaf(p)) && !p.includes("[]") && p.split(".").length <= 3);
+      // Entra sign-in rows (SigninLogs, AADNonInteractiveUserSignInLogs) carry CreatedDateTime, when
+      // Entra processed the sign-in, and TimeGenerated, when the row reached the workspace (Microsoft
+      // Learn, "Sign-in log activity details"). The row time follows CreatedDateTime; TimeGenerated
+      // may trail it by ingestion delay, never precede it.
+      const created = ls.find(([p]) => p === "CreatedDateTime");
       for (const [p, v] of prim) {
         const t = parseInstant(v, p);
         if (!Number.isFinite(t)) continue;
+        if (created && p === "TimeGenerated" && t >= r.time - 2000 && t <= r.time + 3_600_000) continue;
         if (Math.abs(t - r.time) > 2000) { push(r, `${p} differs from row time`, `${r.rowId}: ${p}=${String(v)} row ${isoOf(r.time)}`); break; }
       }
     }

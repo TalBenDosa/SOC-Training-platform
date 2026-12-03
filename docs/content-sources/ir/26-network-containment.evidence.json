@@ -1,0 +1,1382 @@
+{
+  "topic": "Network containment",
+  "slug": "network-containment",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RS.MI-01 notes: containment duration (hours, two weeks, permanent); downloaded with curl, text extracted locally"
+    },
+    {
+      "id": "S2",
+      "title": "CISA, Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Containment phase actions 7d to 7i (perimeter, internal, host; firewall filtering; egress blocking; DNS resolution; internal connections); curl and pdftotext"
+    },
+    {
+      "id": "S3",
+      "title": "CISA, #StopRansomware Guide (2025-03 file)",
+      "url": "https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf",
+      "publisher": "CISA, FBI, NSA, MS-ISAC",
+      "used_for": "Internal SMB guidance, ports 137-139 and 445, RMM ports at perimeter, segmentation; curl and pdftotext"
+    },
+    {
+      "id": "S4",
+      "title": "CISA, Fast Flux: A National Security Threat (AA25-093A)",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-093a",
+      "publisher": "CISA, NSA, FBI and partners",
+      "used_for": "Fast flux definition, 3 to 5 minutes, IP blocking irrelevant, CDN allowlisting"
+    },
+    {
+      "id": "S5",
+      "title": "Fortinet Community, Technical Tip: How policy order works on FortiGate",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-how-policy-order-works-on-fortigate-105307",
+      "publisher": "Fortinet",
+      "used_for": "Top-down, first match, implicit deny policy 0"
+    },
+    {
+      "id": "S6",
+      "title": "Fortinet Community, Technical Tip: Information about firewall-session-dirty",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-information-about-firewall-session-dirty-97625",
+      "publisher": "Fortinet",
+      "used_for": "check-all, check-new, check-policy-option; system setting change does not trigger re-validation"
+    },
+    {
+      "id": "S7",
+      "title": "Fortinet Community, Technical Tip: Dirty session",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-dirty-session-99259",
+      "publisher": "Fortinet",
+      "used_for": "Dirty flag, re-evaluation, block flag, packets dropped"
+    },
+    {
+      "id": "S8",
+      "title": "Fortinet Community, Technical Tip: Using the CLI to change the order of policies",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-using-the-cli-to-change-the-order-of-the-ipv4-traffic-shaping-local-in-and-sd-wan-policy-list-vip-ssl-vpn-authentication-rules-98918",
+      "publisher": "Fortinet",
+      "used_for": "move <id> before <id>; existing sessions not re-evaluated unless cleared"
+    },
+    {
+      "id": "S9",
+      "title": "Fortinet Community, Technical Tip: Using filters to clear sessions on a FortiGate in the CLI",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-using-filters-to-clear-sessions-on-a-fortigate-in-the-cli-93876",
+      "publisher": "Fortinet",
+      "used_for": "Clear without filter clears all sessions; filters only in the CLI session"
+    },
+    {
+      "id": "S10",
+      "title": "Fortinet Community, Technical Tip: Implicit deny logs",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-implicit-deny-logs-96617",
+      "publisher": "Fortinet",
+      "used_for": "Denied traffic not logged by default; fwpolicy-implicit-log"
+    },
+    {
+      "id": "S11",
+      "title": "Fortinet Community, Technical Tip: Configuring a firewall policy with action DENY to log violation traffic",
+      "url": "https://community.fortinet.com/fortigate-3/technical-tip-configuring-a-firewall-policy-with-action-deny-to-log-unauthorized-traffic-also-called-violation-traffic-92897",
+      "publisher": "Fortinet",
+      "used_for": "Deny policy needed to log denied traffic; logtraffic all"
+    },
+    {
+      "id": "S12",
+      "title": "FortiOS 7.4.9 Administration Guide, Using a session table",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.9/administration-guide/562859",
+      "publisher": "Fortinet",
+      "used_for": "diagnose sys session filter options, list, clear; fetched with curl and searched locally"
+    },
+    {
+      "id": "S13",
+      "title": "FortiOS 7.4.0 CLI Reference, config firewall policy",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.0/cli-reference/292620",
+      "publisher": "Fortinet",
+      "used_for": "action, logtraffic (default utm), schedule, schedule-timeout, comments, firewall-session-dirty per policy, srcaddr6/dstaddr6; curl, searched locally"
+    },
+    {
+      "id": "S14",
+      "title": "FortiOS 7.6.4 CLI Reference, config firewall schedule onetime",
+      "url": "https://docs.fortinet.com/document/fortigate/7.6.4/cli-reference/260188243",
+      "publisher": "Fortinet",
+      "used_for": "start, end, expiration-days default 3; curl, searched locally"
+    },
+    {
+      "id": "S15",
+      "title": "FortiOS 7.4.4 Log Message Reference, 13 - LOG_ID_TRAFFIC_END_FORWARD",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.4/fortios-log-message-reference/13/13-log-id-traffic-end-forward",
+      "publisher": "Fortinet",
+      "used_for": "Forward traffic field list and action values; curl, field table searched locally"
+    },
+    {
+      "id": "S16",
+      "title": "FortiOS 7.0.4 Administration Guide, SSL-VPN monitor",
+      "url": "https://docs.fortinet.com/document/fortigate/7.0.4/administration-guide/28104",
+      "publisher": "Fortinet",
+      "used_for": "Disconnect a user with End Session; curl, searched locally"
+    },
+    {
+      "id": "S17",
+      "title": "Palo Alto Networks Knowledge Base, How Session Rematch Works",
+      "url": "https://knowledgebase.paloaltonetworks.com/kcsArticleDetail?id=kA10g000000ClWV",
+      "publisher": "Palo Alto Networks",
+      "used_for": "Rematch Sessions default since PAN-OS 5.0; new rules applied to existing sessions"
+    },
+    {
+      "id": "S18",
+      "title": "AWS, Amazon EC2 security group connection tracking",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "Tracked connections not interrupted; untracked flows cut; NACL breaks existing connections"
+    },
+    {
+      "id": "S19",
+      "title": "AWS, Control subnet traffic with network access control lists",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "Stateless, lowest number first, rule numbers 1 to 32766, Route 53 Resolver limitation"
+    },
+    {
+      "id": "S20",
+      "title": "BIND 9 Administrator Reference Manual, reference (Response Policy Zone Rewriting)",
+      "url": "https://bind9.readthedocs.io/en/latest/reference.html",
+      "publisher": "ISC",
+      "used_for": "RPZ triggers, actions, wildcard example, DISABLED, RD=1 default, max-policy-ttl; curl, searched locally"
+    },
+    {
+      "id": "S21",
+      "title": "Elastic integrations, Infoblox NIOS test log (test-dns.log)",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/infoblox_nios/data_stream/log/_dev/test/pipeline/test-dns.log",
+      "publisher": "Elastic",
+      "used_for": "Real NIOS RPZ CEF lines (format, version string, msg with via); curl"
+    },
+    {
+      "id": "S22",
+      "title": "RFC 1035, Domain Names: Implementation and Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+      "publisher": "IETF",
+      "used_for": "TTL definition (cache interval)"
+    },
+    {
+      "id": "S23",
+      "title": "RFC 7858, Specification for DNS over Transport Layer Security (TLS)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7858",
+      "publisher": "IETF",
+      "used_for": "DoT default port 853"
+    },
+    {
+      "id": "S24",
+      "title": "RFC 8484, DNS Queries over HTTPS (DoH)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8484",
+      "publisher": "IETF",
+      "used_for": "DoH uses https URI scheme, default port 443"
+    },
+    {
+      "id": "S25",
+      "title": "Microsoft Learn, Microsoft Edge policy DnsOverHttpsMode",
+      "url": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/dnsoverhttpsmode",
+      "publisher": "Microsoft",
+      "used_for": "off/automatic/secure; not configured on managed devices: DoH queries not sent"
+    },
+    {
+      "id": "S26",
+      "title": "Microsoft Learn, Create indicators for IPs and URLs/domains",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/indicator-ip-domain",
+      "publisher": "Microsoft",
+      "used_for": "Prerequisites, SmartScreen vs network protection, limits, 48h/2h, Allow > Warn > Block, expiration"
+    },
+    {
+      "id": "S27",
+      "title": "Microsoft Learn, Use network protection to help prevent connections to malicious or suspicious sites",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/network-protection",
+      "publisher": "Microsoft",
+      "used_for": "ExploitGuardNetworkProtectionBlocked/Audited, ResponseCategory CustomBlockList, events 1125/1126, ConnectionSuccess caveat"
+    },
+    {
+      "id": "S28",
+      "title": "Microsoft Learn, DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Columns RemoteIP, RemoteUrl, ActionType, InitiatingProcessFileName, DeviceName, Timestamp"
+    },
+    {
+      "id": "S29",
+      "title": "Zscaler SDK for Python, URL Filtering",
+      "url": "https://zscaler-sdk-python.readthedocs.io/en/latest/zs/zia/url_filtering.html",
+      "publisher": "Zscaler",
+      "used_for": "Rule order defaults to bottom of the list when added through the API; action values"
+    },
+    {
+      "id": "S30",
+      "title": "Zscaler ZIA Ansible collection, zia_url_filtering_rules module",
+      "url": "https://zscaler.github.io/ziacloud-ansible/modules/zia_url_filtering_rules_module.html",
+      "publisher": "Zscaler",
+      "used_for": "Actions incl. ISOLATE, block_override, enforce_time_validity, validity_end_time"
+    },
+    {
+      "id": "S31",
+      "title": "Zscaler and Splunk Deployment Guide (NSS JSON web feed template)",
+      "url": "https://help.zscaler.com/downloads/zscaler-technology-partners/operations/zscaler-and-splunk-deployment-guide/Zscaler-Splunk-Deployment-Guide-FINAL.pdf",
+      "publisher": "Zscaler",
+      "used_for": "Web feed keys used in the room's raw block; curl and pdftotext"
+    },
+    {
+      "id": "S32",
+      "title": "Elastic integrations, Zscaler ZIA web test log (test-web.log)",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/zscaler_zia/data_stream/web/_dev/test/pipeline/test-web.log",
+      "publisher": "Elastic",
+      "used_for": "Value styles: action Allowed/Blocked/Cautioned, ssldecrypted Yes/No, HTTPS protocol, Entertainment category, status 403 on blocks"
+    },
+    {
+      "id": "S33",
+      "title": "Microsoft Learn, Secure SMB Traffic in Windows Server",
+      "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-secure-traffic",
+      "publisher": "Microsoft",
+      "used_for": "Inbound/outbound 445, DCs and file servers need SMB inbound, minimum set of servers"
+    },
+    {
+      "id": "S34",
+      "title": "Microsoft Learn, Service overview and network port requirements for Windows",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements",
+      "publisher": "Microsoft",
+      "used_for": "RDS TCP and UDP 3389; SMB TCP 445; WinRM 5985/5986"
+    },
+    {
+      "id": "S35",
+      "title": "Microsoft Learn, Installation and configuration for Windows Remote Management",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winrm/installation-and-configuration-for-windows-remote-management",
+      "publisher": "Microsoft",
+      "used_for": "WinRM 2.0 default ports 5985 HTTP, 5986 HTTPS"
+    },
+    {
+      "id": "S36",
+      "title": "Cloudflare Docs, Cloudflare IP addresses",
+      "url": "https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/",
+      "publisher": "Cloudflare",
+      "used_for": "IP ranges shared by all proxied hostnames; anycast"
+    },
+    {
+      "id": "S37",
+      "title": "David J. Bianco, The Pyramid of Pain",
+      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "publisher": "Enterprise Detection & Response blog",
+      "used_for": "IP addresses easy to change; domains registered, paid for, hosted"
+    },
+    {
+      "id": "S38",
+      "title": "Salesforce, JA3",
+      "url": "https://github.com/salesforce/ja3",
+      "publisher": "Salesforce",
+      "used_for": "JA3 fields, MD5 32-character fingerprint, project no longer maintained"
+    },
+    {
+      "id": "S39",
+      "title": "FoxIO, JA4+",
+      "url": "https://github.com/FoxIO-LLC/ja4",
+      "publisher": "FoxIO",
+      "used_for": "Chromium extension randomisation in 2023, a_b_c format, values change about once a year"
+    },
+    {
+      "id": "S40",
+      "title": "abuse.ch, SSLBL",
+      "url": "https://sslbl.abuse.ch/",
+      "publisher": "abuse.ch",
+      "used_for": "Blacklisting SSL certificates used by botnet C&C servers"
+    },
+    {
+      "id": "S41",
+      "title": "MITRE ATT&CK, T1568 Dynamic Resolution",
+      "url": "https://attack.mitre.org/techniques/T1568/",
+      "publisher": "MITRE",
+      "used_for": "Technique, sub-techniques incl. T1568.002, tactic Command and Control"
+    },
+    {
+      "id": "S42",
+      "title": "MITRE ATT&CK, T1572 Protocol Tunneling",
+      "url": "https://attack.mitre.org/techniques/T1572/",
+      "publisher": "MITRE",
+      "used_for": "DoH sentence, tactic Command and Control"
+    },
+    {
+      "id": "S43",
+      "title": "MITRE ATT&CK, T1021 Remote Services",
+      "url": "https://attack.mitre.org/techniques/T1021/",
+      "publisher": "MITRE",
+      "used_for": "Sub-technique names T1021.001, .002, .006; tactic Lateral Movement"
+    },
+    {
+      "id": "S44",
+      "title": "MITRE ATT&CK, T1102 Web Service",
+      "url": "https://attack.mitre.org/techniques/T1102/",
+      "publisher": "MITRE",
+      "used_for": "Legitimate web services give cover because hosts already talk to them"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CISA's containment phase includes updating firewall filtering, blocking egress traffic to known attacker IP addresses, preventing DNS resolution of attacker domains and preventing compromised systems from connecting to other systems",
+      "source": "S2",
+      "locator": "Containment checklist 7e, 7g, 7h, 7i"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA names perimeter, internal network and host-based/endpoint containment",
+      "source": "S2",
+      "locator": "7d: Isolate affected systems and networks including: Perimeter containment, Internal network containment, Host-based/Endpoint containment"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Adversaries can change IP addresses whenever it suits them, with very little effort; domains must be registered, paid for and hosted",
+      "source": "S37",
+      "locator": "IP Addresses and Domain Names sections"
+    },
+    {
+      "where": "lesson:s2; room:irncon-r1",
+      "claim": "A typical fast flux domain may change its IP address every 3 to 5 minutes; the rapid turnover renders IP blocking irrelevant",
+      "source": "S4",
+      "locator": "Technical details: 'every 3 to 5 minutes'; 'renders IP blocking irrelevant'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Fast flux and DGA are sub-techniques of T1568 Dynamic Resolution, tactic Command and Control",
+      "source": "S41",
+      "locator": "Sub-techniques list: T1568.001 Fast Flux DNS, T1568.002 Domain Generation Algorithms"
+    },
+    {
+      "where": "lesson:s2; room:irncon-r1",
+      "claim": "Cloudflare has IP address ranges shared by all proxied hostnames",
+      "source": "S36",
+      "locator": "'Cloudflare has several IP address ranges which are shared by all proxied hostnames.'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The fast flux advisory asks defenders to allowlist expected CDN services to avoid blocking legitimate content",
+      "source": "S4",
+      "locator": "Mitigations: 'such as allowlisting expected CDN services'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Legitimate web services give C2 cover because hosts already communicate with them (T1102)",
+      "source": "S44",
+      "locator": "Description: 'significant amount of cover'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "JA3 concatenates SSLVersion, Cipher, SSLExtension, EllipticCurve, EllipticCurvePointFormat from the ClientHello and MD5-hashes it into a 32-character fingerprint",
+      "source": "S38",
+      "locator": "README: field order and 'MD5 hashed to produce ... 32 character fingerprint'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Chromium randomised TLS extension order in 2023, a tactic that prevents JA3 detection; JA4 uses a_b_c format and changes as TLS libraries update about once a year",
+      "source": "S39",
+      "locator": "README: JA4 section"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SSLBL identifies and blacklists SSL certificates used by botnet C&C servers",
+      "source": "S40",
+      "locator": "Home page description"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "FortiGate policies are checked from top to bottom; the first rule that matches is applied and subsequent rules are not evaluated; implicit policy is called Policy 0",
+      "source": "S5",
+      "locator": "Article body"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "Policy order is changed with move <id> before|after <id> inside config firewall policy; existing sessions are not re-evaluated unless sessions are cleared",
+      "source": "S8",
+      "locator": "Article body: 'move 10 <before or after> 30'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "FortiOS firewall policy has separate IPv6 address fields srcaddr6 and dstaddr6",
+      "source": "S13",
+      "locator": "config firewall policy syntax: set srcaddr6, set dstaddr6"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "By default FortiGate does not generate logs for denied traffic",
+      "source": "S10",
+      "locator": "'By default, FortiGate will not generate the logs for denied traffic'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A firewall policy with action DENY is needed to log denied (violation) traffic",
+      "source": "S11",
+      "locator": "Article body"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "logtraffic options are all (log all sessions accepted or denied by this policy), utm and disable; default utm",
+      "source": "S13",
+      "locator": "logtraffic parameter table"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "firewall-session-dirty: check-all (default) re-validates sessions affected by the change; check-new keeps existing sessions and checks new connections only; check-policy-option uses the policy's own setting",
+      "source": "S6",
+      "locator": "Global options list"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "Changing the firewall-session-dirty system setting does not trigger session re-validation",
+      "source": "S6",
+      "locator": "'The session re-validation would not be triggered by changing the firewall-session-dirty system setting.'"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A re-evaluated session no longer allowed is marked with the block flag and packets matching it are dropped",
+      "source": "S7",
+      "locator": "Outcomes of re-evaluation"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "Session filter, list and clear commands: diagnose sys session filter dst <ip>, diagnose sys session list, diagnose sys session clear",
+      "source": "S12",
+      "locator": "Examples: 'To clear all sessions corresponding to a filter'"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "diagnose sys session clear without a filter clears all sessions; filters only apply within the CLI session in which they were applied",
+      "source": "S9",
+      "locator": "Article body"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Palo Alto Rematch Sessions is enabled by default for PAN-OS 5.0 and above and applies new policy to existing matching sessions",
+      "source": "S17",
+      "locator": "KB body"
+    },
+    {
+      "where": "lesson:s3; room:irncon-r2",
+      "claim": "logid 13 is LOG_ID_TRAFFIC_END_FORWARD; action deny means session denied, close means session closed by client or server with a TCP FIN; duration is duration of the session",
+      "source": "S15",
+      "locator": "Message ID 13; action field description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "BIND RPZ triggers: CLIENT-IP, QNAME, RPZ-IP, NSDNAME, NSIP",
+      "source": "S20",
+      "locator": "8.2.13.15 Response Policy Zone (RPZ) Rewriting"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "RPZ actions PASSTHRU, DROP, TCP-Only, NXDOMAIN, NODATA, Local Data",
+      "source": "S20",
+      "locator": "8.2.13.15 policy actions list"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "BIND's example zone lists both nxdomain.domain.com and *.nxdomain.domain.com",
+      "source": "S20",
+      "locator": "Example zone file"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "The DISABLED override causes policy zone records to do nothing but log what they would have done",
+      "source": "S20",
+      "locator": "DISABLED description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "By default RPZ actions apply only to queries that ask for recursion (RD=1)",
+      "source": "S20",
+      "locator": "'applied only to queries that ask for recursion (RD=1)'"
+    },
+    {
+      "where": "lesson:s4; room:irncon-q2",
+      "claim": "NIOS writes RPZ hits as CEF lines: CEF:0|Infoblox|NIOS|<version>|RPZ-QNAME|NXDOMAIN|7|app=DNS dst= src= spt= view= qtype= msg=\"rpz QNAME NXDOMAIN rewrite <name> [A] via <rule>\" CAT=RPZ",
+      "source": "S21",
+      "locator": "test-dns.log line 11"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "TTL is the interval a resource record may be cached before the source should be consulted again",
+      "source": "S22",
+      "locator": "Section 3.2.1 TTL"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "A DNS over TLS server must by default listen on TCP port 853",
+      "source": "S23",
+      "locator": "Section 3.1"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "DoH uses the https URI scheme and the HTTPS default port 443",
+      "source": "S24",
+      "locator": "Sections 5 and 8.1"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "ATT&CK T1572: queries to resolve C2 infrastructure may be encapsulated within encrypted HTTPS packets (DoH)",
+      "source": "S42",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Edge DnsOverHttpsMode off disables DoH; when not configured on managed devices, DoH queries aren't sent",
+      "source": "S25",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ZIA URL filtering actions include ALLOW, CAUTION, BLOCK, ISOLATE; block_override; enforce_time_validity with validity_end_time after which the rule ceases to be valid",
+      "source": "S30",
+      "locator": "Parameters table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "A URL filtering rule added through the API defaults to the bottom of the list",
+      "source": "S29",
+      "locator": "order: 'Defaults to placing rule at the bottom of the list.'"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Edge enforces indicators through SmartScreen; other browsers and processes need network protection in block mode; Custom network indicators must be turned on",
+      "source": "S26",
+      "locator": "Prerequisites"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Only external IPs, only single IPs (no CIDR), HTTPS FQDN only in non-Microsoft browsers, full path only in Edge, FQDN blocking requires QUIC and ECH disabled",
+      "source": "S26",
+      "locator": "Indicator list limitations; Non Microsoft Edge processes"
+    },
+    {
+      "where": "lesson:s5; room:irncon-r1",
+      "claim": "It can take up to 48 hours for an indicator policy to take effect; in most cases under two hours",
+      "source": "S26",
+      "locator": "Important note under Create an indicator"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Conflicting indicator actions resolve Allow > Warn > Block",
+      "source": "S26",
+      "locator": "Policy conflict handling order"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Network protection blocks appear in DeviceEvents as ExploitGuardNetworkProtectionBlocked, audits as ExploitGuardNetworkProtectionAudited; AdditionalFields carries IsAudit, ResponseCategory, DisplayName; CustomBlockList = custom indicators",
+      "source": "S27",
+      "locator": "Advanced hunting section"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Windows events 1125 (audit mode) and 1126 (block mode) for network protection",
+      "source": "S27",
+      "locator": "Review network protection events in Windows Event Viewer"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "DeviceNetworkEvents may show ConnectionSuccess for a site blocked by network protection because the decision follows the handshakes",
+      "source": "S27",
+      "locator": "Network protection and the TCP three-way handshake"
+    },
+    {
+      "where": "lesson:s6; room:irncon-r3",
+      "claim": "RDS uses TCP and UDP 3389; SMB TCP 445; WinRM 2.0 default ports 5985 and 5986",
+      "source": "S34",
+      "locator": "Remote Desktop Services, SMB and WinRM rows"
+    },
+    {
+      "where": "lesson:s6; room:irncon-r3",
+      "claim": "WinRM 2.0 default HTTP port 5985 and HTTPS port 5986",
+      "source": "S35",
+      "locator": "Windows Firewall and WinRM 2.0 ports"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1021.001 Remote Desktop Protocol, T1021.002 SMB/Windows Admin Shares, T1021.006 Windows Remote Management, tactic Lateral Movement",
+      "source": "S43",
+      "locator": "Sub-techniques list"
+    },
+    {
+      "where": "lesson:s6; room:irncon-r3",
+      "claim": "Block or limit internal SMB so communications only occur between systems requiring it; workstations need SMB to domain controllers for group policy but most do not need to access other workstations",
+      "source": "S3",
+      "locator": "Harden SMBv3: Block unnecessary SMB communications"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "File servers and domain controllers require SMB inbound; an outbound policy allowing the minimum set of servers is a lateral defense-in-depth measure; block TCP 445 outbound to the internet",
+      "source": "S33",
+      "locator": "Inventory SMB usage; Configure Windows Defender Firewall; Block outbound SMB access"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Block TCP ports 137, 138, 139 and common RMM ports and protocols at the perimeter",
+      "source": "S3",
+      "locator": "Block unnecessary SMB communications; RMM bullet"
+    },
+    {
+      "where": "lesson:s6; room:irncon-r3",
+      "claim": "The FortiGate SSL-VPN monitor can disconnect a user: right-click the user and click End Session",
+      "source": "S16",
+      "locator": "To disconnect a user"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Security group: when a rule changes, tracked connections are not immediately interrupted; untracked flows are interrupted immediately; NACL deny breaks existing connections",
+      "source": "S18",
+      "locator": "Connection tracking; Untracked connections"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "NACL rules are numbered 1 to 32766, evaluated lowest first, first match; NACLs are stateless; they cannot block DNS to Route 53 Resolver",
+      "source": "S19",
+      "locator": "Network ACL basics; Limitations"
+    },
+    {
+      "where": "lesson:s7; room:irncon-r3",
+      "claim": "Containment duration examples: an emergency workaround removed within hours, a temporary workaround removed within two weeks, or a permanent solution",
+      "source": "S1",
+      "locator": "RS.MI-01 N1"
+    },
+    {
+      "where": "lesson:s7; room:irncon-r3",
+      "claim": "FortiGate onetime schedule has start and end; expiration-days writes an event log message this many days before the schedule expires, default 3",
+      "source": "S14",
+      "locator": "Parameter table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "schedule-timeout forces current sessions to end when the schedule object times out; comments field",
+      "source": "S13",
+      "locator": "schedule-timeout and comments parameters"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "DeviceNetworkEvents columns RemoteIP, RemoteUrl, ActionType, DeviceName, InitiatingProcessFileName, Timestamp",
+      "source": "S28",
+      "locator": "Column table"
+    },
+    {
+      "where": "room:irncon-ac1",
+      "claim": "Zscaler NSS web feed fields datetime, event_id, protocol, action, sizes, urlcategory, serverip, requestmethod, useragent, product NSS, location, ClientIP, status, user, vendor Zscaler, hostname, department, ssldecrypted, devicehostname",
+      "source": "S31",
+      "locator": "Cloud NSS web feed JSON template, p. 63"
+    },
+    {
+      "where": "room:irncon-ac1",
+      "claim": "Value styles action Allowed, ssldecrypted Yes, category Entertainment",
+      "source": "S32",
+      "locator": "test-web.log records"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "date",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: date"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "time",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: time"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "eventtime",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: eventtime"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "tz",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: tz"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logid",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: logid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "type",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: type"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "subtype",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: subtype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "level",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: level"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "vd",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: vd"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devid",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: devid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcip",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcport",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintf",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintfrole",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: srcintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstip",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstport",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintf",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstintf"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintfrole",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: dstintfrole"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sessionid",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sessionid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "proto",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: proto"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "action",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: action"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyid",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: policyid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyname",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: policyname"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policytype",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: policytype"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "poluuid",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: poluuid"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "service",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: service"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "trandisp",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: trandisp"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transip",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: transip"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "transport",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: transport"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "duration",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: duration"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentbyte",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sentbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdbyte",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: rcvdbyte"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentpkt",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: sentpkt"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdpkt",
+      "source": "S15",
+      "locator": "13 - LOG_ID_TRAFFIC_END_FORWARD field table: rcvdpkt"
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "datetime",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"datetime\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "event_id",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"event_id\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "protocol",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"protocol\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "action",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"action\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "transactionsize",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"transactionsize\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "responsesize",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"responsesize\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "requestsize",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"requestsize\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "urlcategory",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"urlcategory\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "serverip",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"serverip\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "requestmethod",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"requestmethod\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "useragent",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"useragent\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "product",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"product\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "location",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"location\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "ClientIP",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"ClientIP\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "status",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"status\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "user",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"user\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "vendor",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"vendor\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "hostname",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"hostname\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "department",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"department\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "ssldecrypted",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"ssldecrypted\""
+    },
+    {
+      "vendor": "Zscaler Internet Access",
+      "field": "devicehostname",
+      "source": "S31",
+      "locator": "NSS JSON web feed template key \"devicehostname\""
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "logtraffic",
+      "source": "S13",
+      "locator": "config firewall policy parameter logtraffic"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "firewall-session-dirty",
+      "source": "S13",
+      "locator": "config firewall policy parameter firewall-session-dirty"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "srcaddr6",
+      "source": "S13",
+      "locator": "config firewall policy parameter srcaddr6"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "dstaddr6",
+      "source": "S13",
+      "locator": "config firewall policy parameter dstaddr6"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "comments",
+      "source": "S13",
+      "locator": "config firewall policy parameter comments"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "schedule-timeout",
+      "source": "S13",
+      "locator": "config firewall policy parameter schedule-timeout"
+    },
+    {
+      "vendor": "Fortinet FortiGate (config)",
+      "field": "expiration-days",
+      "source": "S14",
+      "locator": "config firewall schedule onetime parameter"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "src",
+      "source": "S21",
+      "locator": "CEF extension key src in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "dst",
+      "source": "S21",
+      "locator": "CEF extension key dst in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "spt",
+      "source": "S21",
+      "locator": "CEF extension key spt in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "view",
+      "source": "S21",
+      "locator": "CEF extension key view in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "qtype",
+      "source": "S21",
+      "locator": "CEF extension key qtype in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "msg",
+      "source": "S21",
+      "locator": "CEF extension key msg in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Infoblox NIOS (RPZ CEF)",
+      "field": "CAT",
+      "source": "S21",
+      "locator": "CEF extension key CAT in test-dns.log RPZ line"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "ActionType",
+      "source": "S27",
+      "locator": "Example query projecting ActionType"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "AdditionalFields",
+      "source": "S27",
+      "locator": "Example query projecting AdditionalFields"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "RemoteUrl",
+      "source": "S27",
+      "locator": "Example query projecting RemoteUrl"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "InitiatingProcessFileName",
+      "source": "S27",
+      "locator": "Example query projecting InitiatingProcessFileName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "DeviceName",
+      "source": "S27",
+      "locator": "Example query projecting DeviceName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "Timestamp",
+      "source": "S27",
+      "locator": "Example query projecting Timestamp"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "ResponseCategory",
+      "source": "S27",
+      "locator": "AdditionalFields: IsAudit, ResponseCategory, DisplayName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceEvents",
+      "field": "IsAudit",
+      "source": "S27",
+      "locator": "AdditionalFields: IsAudit, ResponseCategory, DisplayName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint DeviceNetworkEvents",
+      "field": "RemoteIP",
+      "source": "S28",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Zscaler ZIA URL filtering rule (API)",
+      "field": "block_override",
+      "source": "S30",
+      "locator": "Module parameter block_override"
+    },
+    {
+      "vendor": "Zscaler ZIA URL filtering rule (API)",
+      "field": "enforce_time_validity",
+      "source": "S30",
+      "locator": "Module parameter enforce_time_validity"
+    },
+    {
+      "vendor": "Zscaler ZIA URL filtering rule (API)",
+      "field": "validity_end_time",
+      "source": "S30",
+      "locator": "Module parameter validity_end_time"
+    },
+    {
+      "vendor": "Microsoft Edge policy",
+      "field": "DnsOverHttpsMode",
+      "source": "S25",
+      "locator": "Policy name and registry value"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "A block on the perimeter firewall does nothing for a laptop working from a hotel, and a DNS block does nothing for malware that connects straight to an address."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Blocking such an address blocks every site behind it, and shared web hosting behaves the same way."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "Existing sessions are kept; only new connections are checked"
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "A QNAME rule matches the exact name; BIND's own example lists both"
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "For HTTPS in non-Microsoft browsers only the FQDN (fully qualified domain name) can be blocked; a full URL path is blocked only in Edge."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "When you change a security group rule, its tracked connections are not immediately interrupted."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "Search allowed records for the indicator after the change time."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The block works for the known path, but the evidence changed the scope."
+    },
+    {
+      "q": "room:irncon-q1",
+      "taught_in": "room:irncon-r1",
+      "support": "A domain block holds whatever the addresses are, and a wildcard rule for the domain covers every subdomain as well."
+    },
+    {
+      "q": "room:irncon-m1",
+      "taught_in": "room:irncon-r1",
+      "support": "An enforcement point is a device or service in the traffic path that can refuse traffic."
+    },
+    {
+      "q": "room:irncon-ac1",
+      "taught_in": "room:irncon-r1",
+      "support": "Blocking a shared address cuts every site behind it and stops nothing that the domain block does not already stop."
+    },
+    {
+      "q": "room:irncon-la1#1",
+      "taught_in": "room:irncon-r2",
+      "support": "The record's time minus the duration gives the session's start."
+    },
+    {
+      "q": "room:irncon-la1#2",
+      "taught_in": "room:irncon-r2",
+      "support": "With check-new, existing sessions are kept and only new connections are checked."
+    },
+    {
+      "q": "room:irncon-la1#3",
+      "taught_in": "room:irncon-r2",
+      "support": "A clear with no filter set removes every session on the FortiGate, and a filter applies only within the CLI session where it was set."
+    },
+    {
+      "q": "room:irncon-f1",
+      "taught_in": "room:irncon-r2",
+      "support": "policyid: the policy that decided the session."
+    },
+    {
+      "q": "room:irncon-la2#1",
+      "taught_in": "room:irncon-r2",
+      "support": "A deny from policy 87 proves a refusal and names a client that still tries to reach the intruder."
+    },
+    {
+      "q": "room:irncon-la2#2",
+      "taught_in": "room:irncon-r2",
+      "support": "A deny from policy 87 proves a refusal and names a client that still tries to reach the intruder."
+    },
+    {
+      "q": "room:irncon-q2",
+      "taught_in": "room:irncon-r2",
+      "support": "In it, src is the client that asked the resolver, and msg names the rewritten name and, after the word via, the rule that matched."
+    },
+    {
+      "q": "room:irncon-ac2",
+      "taught_in": "room:irncon-r3",
+      "support": "When an authorised flow hits the deny, it gets a narrow accept placed above policy 92, with an owner and an expiry, never a wider hole."
+    },
+    {
+      "q": "room:irncon-o1",
+      "taught_in": "room:irncon-r3",
+      "support": "Check collateral: who else uses this address or name?"
+    },
+    {
+      "q": "room:irncon-q3",
+      "taught_in": "room:irncon-r3",
+      "support": "Windows devices need SMB communications with domain controllers to get group policy, but most Windows workstations do not need to access other Windows workstations."
+    },
+    {
+      "q": "room:irncon-q4",
+      "taught_in": "room:irncon-r3",
+      "support": "an emergency workaround that must be removed within hours, a temporary workaround to be removed within two weeks, or a permanent solution."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1568",
+      "name": "Dynamic Resolution",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S41"
+    },
+    {
+      "id": "T1568.002",
+      "name": "Dynamic Resolution: Domain Generation Algorithms",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S41"
+    },
+    {
+      "id": "T1102",
+      "name": "Web Service",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S44"
+    },
+    {
+      "id": "T1572",
+      "name": "Protocol Tunneling",
+      "tactics": [
+        "Command and Control"
+      ],
+      "source": "S42"
+    },
+    {
+      "id": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S43"
+    },
+    {
+      "id": "T1021.002",
+      "name": "Remote Services: SMB/Windows Admin Shares",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S43"
+    },
+    {
+      "id": "T1021.006",
+      "name": "Remote Services: Windows Remote Management",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S43"
+    }
+  ],
+  "new_vendor": null,
+  "unverified": [
+    {
+      "item": "Two hosts in the same VLAN reach each other without crossing the firewall between VLANs",
+      "why": "Definitional networking behaviour; no fetched source states it for on-premises VLANs (AWS S19 states the same for NACLs within a subnet)",
+      "handled": "kept as a short definitional sentence in lesson s6 and room r3 to justify the host firewall rule; no product-specific claim attached"
+    },
+    {
+      "item": "Whether a FortiGate check-all re-validation of a session that becomes denied writes a deny traffic record",
+      "why": "Fortinet sources describe the block flag and dropped packets but not the logging of that event",
+      "handled": "left out; the text only says such sessions are dropped"
+    },
+    {
+      "item": "Zscaler URL filtering rule evaluation order (first match) and the exact NSS 'url' field format (with or without scheme)",
+      "why": "help.zscaler.com pages are JavaScript-rendered and returned no content to WebFetch or curl",
+      "handled": "left out; the lesson states only the API default placement (S29) and that a broader rule above may match first; the room's raw block omits 'url' and 'reason'"
+    },
+    {
+      "item": "NSA information sheet 'Adopting Encrypted DNS in Enterprise Environments' (designated enterprise resolver, block other resolvers)",
+      "why": "media.defense.gov and nsa.gov returned 403; only CISA's alert pointing to it was read",
+      "handled": "the lesson's advice to allow DNS and DoT only from your own resolvers and to block known DoH resolvers is stated as practice, not attributed to NSA"
+    },
+    {
+      "item": "Mozilla canary domain use-application-dns.net behaviour",
+      "why": "support.mozilla.org returned a client challenge page",
+      "handled": "left out; Microsoft Edge DnsOverHttpsMode (S25) used instead"
+    },
+    {
+      "item": "FortiGate predefined service object names and the 'edit 0' auto-ID behaviour",
+      "why": "Not read in an official reference this run",
+      "handled": "codeExample uses an explicit policy ID (edit 120) and the predefined names ALL and the service labels appear only in a planning table, not as CLI syntax"
+    },
+    {
+      "item": "Infoblox RPZ log 'via' rendering for wildcard rules",
+      "why": "The real NIOS lines read (S21) show exact-name rules only",
+      "handled": "examples show a hit on the exact name with an exact-name 'via' clause"
+    },
+    {
+      "item": "The studio DNS forwarder hiding client addresses in RPZ src",
+      "why": "A story fact derived from how forwarding works; BIND defines CLIENT-IP as the address of the DNS client (S20)",
+      "handled": "stated as Blue Heron's setup in room r2, not as a product rule"
+    },
+    {
+      "item": "ATT&CK version: attack.mitre.org showed ATT&CK content v20.1 (T1568 last modified 12 May 2026)",
+      "why": "Repo drawer library follows its own fixed version",
+      "handled": "all cited IDs and names match src/lib/mitre/attack.ts (T1568, T1568.002, T1102, T1572, T1021.001, T1021.002, T1021.006 present); T1568.001 and T1090.004 were deliberately not cited because they are not in the repo library"
+    }
+  ]
+}

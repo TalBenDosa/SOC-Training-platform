@@ -1,0 +1,950 @@
+{
+  "topic": "Recovery planning and clean restore",
+  "slug": "recovery-planning-clean-restore",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "CISA #StopRansomware Guide",
+      "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+      "publisher": "CISA (with FBI, NSA, MS-ISAC)",
+      "used_for": "Recovery checklist, golden images, IaC, recovery VLAN, dropper malware, prioritised restoration, password reset timing. Read via WebFetch and via curl of the page text."
+    },
+    {
+      "id": "S2",
+      "title": "NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "Recover function, RC.RP-01..06, RC.CO-03/04, ID.AM-05, PR.DS-11 wording. PDF downloaded with curl, text extracted with pdftotext."
+    },
+    {
+      "id": "S3",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RC.RP recommendations (check restoration assets, essential services in order, remediate root causes before production use, verify before online), RS.MI N2 list of recovery operations, RC.CO recommendations. PDF via curl + pdftotext."
+    },
+    {
+      "id": "S4",
+      "title": "NIST SP 800-184, Guide for Cybersecurity Event Recovery",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-184.pdf",
+      "publisher": "NIST",
+      "used_for": "Recovery plan contents, dependencies (identity first, LDAP and mail, manual and security dependencies), initiation criteria, two objectives before recovery, exit criteria, step backward, ransomware example (time of infection, backup inventory). PDF via curl + pdftotext."
+    },
+    {
+      "id": "S5",
+      "title": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+      "publisher": "NIST",
+      "used_for": "MTD, RTO, RPO definitions and relations, POA&M, sequence of recovery activities, concurrent processing, validation testing. PDF via curl + pdftotext."
+    },
+    {
+      "id": "S6",
+      "title": "AWS Backup Developer Guide: AWS Backup Vault Lock",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "Vault Lock governance and compliance modes, grace time minimum 3 days, ChangeableForDays, DescribeBackupVault Locked and LockDate, DeleteBackupVaultLockConfiguration."
+    },
+    {
+      "id": "S7",
+      "title": "AWS Backup Developer Guide: Logging AWS Backup API calls with CloudTrail",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logging-using-cloudtrail.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "CloudTrail captures all AWS Backup API calls; example records for StartBackupJob, StartRestoreJob, DeleteRecoveryPoint, BackupJobCompleted; service event names; Event history 90 days."
+    },
+    {
+      "id": "S8",
+      "title": "AWS Backup Developer Guide: Malware protection in AWS Backup",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/malware-protection.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "GuardDuty Malware Protection for AWS Backup: full vs incremental, on-demand to find last clean backup, full scan before restore, scan states and results."
+    },
+    {
+      "id": "S9",
+      "title": "AWS CloudTrail User Guide: CloudTrail record contents",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "CloudTrail record field definitions incl. errorCode, responseElements, eventType, readOnly, managementEvent, recipientAccountId."
+    },
+    {
+      "id": "S10",
+      "title": "AWS Backup Developer Guide: Restore an Amazon EC2 instance",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-ec2.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "EC2 restore: choose VPC, subnet, security group; metadata keys SubnetId, SecurityGroupIds, InstanceType, IamInstanceProfileName; launch without instance profile; no automatic domain join."
+    },
+    {
+      "id": "S11",
+      "title": "AWS Backup Developer Guide: Access control (resource ARNs)",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/access-control.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "Recovery point ARN formats (EC2 image arn:aws:ec2:region::image/ami-*), backup vault ARN."
+    },
+    {
+      "id": "S12",
+      "title": "AWS Backup Developer Guide: Logically air-gapped vault",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html",
+      "publisher": "Amazon Web Services",
+      "used_for": "Logically air-gapped vault: Vault Lock compliance mode built in, sharing with other accounts through AWS RAM, restore from a different account."
+    },
+    {
+      "id": "S13",
+      "title": "MITRE ATT&CK T1490 Inhibit System Recovery",
+      "url": "https://attack.mitre.org/techniques/T1490/",
+      "publisher": "MITRE",
+      "used_for": "T1490 Inhibit System Recovery, tactic Impact, cloud behaviour (disable versioning and backup policies, delete snapshots)."
+    },
+    {
+      "id": "S14",
+      "title": "MITRE ATT&CK M1053 Data Backup",
+      "url": "https://attack.mitre.org/mitigations/M1053/",
+      "publisher": "MITRE",
+      "used_for": "M1053 Data Backup: isolate backups, copy to other accounts or regions."
+    },
+    {
+      "id": "S15",
+      "title": "Microsoft Learn: Microsoft Incident Response ransomware approach and best practices",
+      "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-dart-ransomware-approach",
+      "publisher": "Microsoft",
+      "used_for": "Human-operated ransomware deletes backups; install missing updates with Threat and Vulnerability Management; does the application require an identity."
+    },
+    {
+      "id": "S16",
+      "title": "Microsoft Learn: Azure backup and restore plan to protect against ransomware",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/backup-plan-to-protect-against-ransomware",
+      "publisher": "Microsoft",
+      "used_for": "Five priority categories, prioritised backup list = restore list, review incident timeline for point-in-time, staging over weeks or months, slow encryption, soft delete 14 extra days, start collecting telemetry as you restore, users restore files only after eviction."
+    },
+    {
+      "id": "S17",
+      "title": "Veeam Backup & Replication 13 User Guide: Hardened Repository",
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/hardened_repository.html",
+      "publisher": "Veeam",
+      "used_for": "Hardened repository immutability (cannot be moved, modified or deleted, can be copied), single-use credentials. Page fetched with curl (WebFetch truncated it), v13 build 13.2.0.193."
+    },
+    {
+      "id": "S18",
+      "title": "Veeam Backup & Replication 13 User Guide: Secure Restore",
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/av_scan_about.html",
+      "publisher": "Veeam",
+      "used_for": "Secure Restore: scan restore points before restore with Veeam Threat Hunter, third-party antivirus or YARA. Fetched with curl."
+    },
+    {
+      "id": "S19",
+      "title": "Veeam Backup & Replication 13 User Guide: How Secure Restore Works",
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/av_scan_hiw.html",
+      "publisher": "Veeam",
+      "used_for": "How Secure Restore works: mount server, abort or restore with restrictions, mark Infected. Fetched with curl."
+    },
+    {
+      "id": "S20",
+      "title": "Veeam Backup & Replication 13 User Guide: SureBackup Job",
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/surebackup_job.html",
+      "publisher": "Veeam",
+      "used_for": "SureBackup: isolated environment from backup, full recoverability testing vs backup verification and content scan only. Fetched with curl."
+    },
+    {
+      "id": "S21",
+      "title": "Veeam Backup & Replication 13 User Guide: Malware Detection",
+      "url": "https://helpcenter.veeam.com/docs/backup/vsphere/malware_detection.html",
+      "publisher": "Veeam",
+      "used_for": "Malware detection overview: Scan Backup, Secure Restore, marking restore points Infected or Clean. Fetched with curl."
+    },
+    {
+      "id": "S22",
+      "title": "Microsoft Defender XDR: DeviceTvmSoftwareVulnerabilities table",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvmsoftwarevulnerabilities-table",
+      "publisher": "Microsoft",
+      "used_for": "DeviceTvmSoftwareVulnerabilities columns."
+    },
+    {
+      "id": "S23",
+      "title": "Microsoft Defender XDR: DeviceInfo table",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
+      "publisher": "Microsoft",
+      "used_for": "DeviceInfo columns incl. OnboardingStatus, SensorHealthState, OSBuild, OsBuildRevision."
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 Recover function: 'Assets and operations affected by a cybersecurity incident are restored'",
+      "source": "S2",
+      "locator": "RECOVER (RC)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RC.RP-01 to RC.RP-06 wording as quoted in the table",
+      "source": "S2",
+      "locator": "Incident Recovery Plan Execution (RC.RP)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "SP 800-184 recovery plan topics: Authority (two or more management staff), recovery team membership, procedures, out of band communications, off-site storage, operational workarounds within RTO, infrastructure incl. recovery network and staging system",
+      "source": "S4",
+      "locator": "2.3.1 Planning Document Development"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Production systems 'are frequently monitored by advanced adversaries'",
+      "source": "S4",
+      "locator": "Out of band communications bullet"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "'well-defined exit criteria for each stage'",
+      "source": "S4",
+      "locator": "2.3.2 Process and Procedure Development"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Starting recovery before understanding the adversary's footprint and objectives may alert the adversary",
+      "source": "S4",
+      "locator": "2.3.3 Determination of Recovery Initiation/Termination Criteria and Goals"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Two objectives before recovery starts in earnest: adversary objective, high confidence in persistence or non-persistent intent; ransomware may impose a deadline",
+      "source": "S4",
+      "locator": "2.3.4 Root Cause and Containment Strategy Determination"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "MTD, RTO and RPO definitions as quoted",
+      "source": "S5",
+      "locator": "Section 3.2.1 downtime definitions"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RTO must normally be shorter than the MTD; RPO is not considered as part of MTD",
+      "source": "S5",
+      "locator": "'Because the RTO must ensure that the MTD is not exceeded'"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "If the RTO cannot be met and the MTD is inflexible, a Plan of Action and Milestone should be initiated",
+      "source": "S5",
+      "locator": "RTO definition paragraph"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A resource may continue operation in a diminished capacity",
+      "source": "S4",
+      "locator": "2.3.3"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Prioritize restoration based on a predefined critical asset list incl. health and safety, revenue generation, and systems they depend on; deprioritize systems not perceived to be impacted",
+      "source": "S1",
+      "locator": "Part 2 checklist, Recovery"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ID.AM-05: Assets are prioritized based on classification, criticality, resources, and impact on the mission",
+      "source": "S2",
+      "locator": "ID.AM-05"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Microsoft five categories in priority order: identity systems, human life, financial systems, product or service enablement, security (minimum); prioritized backup list becomes prioritized restore list",
+      "source": "S16",
+      "locator": "Determine what is most important to you"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "It is frequently necessary to recover an identity or authentication server before files, messaging services and data; mail depends on LDAP example; manual re-keying dependency",
+      "source": "S4",
+      "locator": "2.1 dependencies paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Security dependencies (service account with administrative privileges, forgotten administrative account, management tool with installed agents, PKI component) let an adversary persist; directory recovered but adversary holds an account to manage it",
+      "source": "S4",
+      "locator": "2.2 Recovery Planning Prerequisites"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Procedures first address operating system restoration and verification before the application and its data; critical servers before printers",
+      "source": "S5",
+      "locator": "4.3.1 Sequence of Recovery Activities"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "'As you restore systems, start collecting telemetry data'",
+      "source": "S16",
+      "locator": "Steps to take during an attack"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "AWS Backup does not automatically join restored EC2 instances to an Active Directory domain",
+      "source": "S10",
+      "locator": "Considerations list"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Attackers can stage ransomware over several weeks or months; slow encryption leaves backups of encrypted data",
+      "source": "S16",
+      "locator": "What is ransomware?"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "A ransomware infection may be evidence of a previous, unresolved network compromise; identify dropper malware such as QakBot or Emotet before rebuilding from backups",
+      "source": "S1",
+      "locator": "Detection and analysis checklist"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Carefully review the incident timeline to understand the right point-in-time to restore a backup",
+      "source": "S16",
+      "locator": "Steps to take during an attack"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Playbook updated to include the time of infection so that corresponding backups can be identified and checked for data integrity",
+      "source": "S4",
+      "locator": "7.2.2 Execution"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Recovery actions should take timeliness, precision, and reliability (restoring only the affected files versus all files) into account",
+      "source": "S3",
+      "locator": "RC.RP-02 R1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "RC.RP-03: The integrity of backups and other restoration assets is verified before using them for restoration",
+      "source": "S2",
+      "locator": "RC.RP-03"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Check restoration assets for indicators of compromise, file corruption, and other integrity issues before use",
+      "source": "S3",
+      "locator": "RC.RP-03 R1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1490 Inhibit System Recovery is an Impact technique; in cloud environments adversaries may disable versioning and backup policies and delete snapshots",
+      "source": "S13",
+      "locator": "Description"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Human-operated ransomware locates and corrupts or deletes backups before sending a ransom demand",
+      "source": "S15",
+      "locator": "Opening list"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Governance mode removable by users with sufficient IAM permissions; compliance mode immutable after grace time by any user or AWS; grace time at least 3 days (72 hours); ChangeableForDays creates compliance mode; DescribeBackupVault shows Locked and LockDate",
+      "source": "S6",
+      "locator": "Vault lock modes; Lock a backup vault programmatically; Review a backup vault"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Hardened repository: during the immutability period backup files cannot be moved, modified or deleted, but can be copied; single-use credentials not stored",
+      "source": "S17",
+      "locator": "Hardened Repository feature list"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Azure Backup soft delete keeps backup data for 14 extra days",
+      "source": "S16",
+      "locator": "Validate backups"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "M1053: copy backups to other accounts or regions to isolate them from the original copies",
+      "source": "S14",
+      "locator": "T1490 row"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CloudTrail captures all API calls for AWS Backup as events; Event history covers the past 90 days of management events",
+      "source": "S7",
+      "locator": "Opening paragraphs"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "errorCode is the AWS service error if the request returns an error; some services put error information in responseElements",
+      "source": "S9",
+      "locator": "errorCode / errorMessage"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "API names DeleteRecoveryPoint, UpdateRecoveryPointLifecycle, DeleteBackupVaultLockConfiguration, PutBackupVaultAccessPolicy exist as AWS Backup operations",
+      "source": "S11",
+      "locator": "API permissions table"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "AWS Backup recommends on-demand scans to identify the last clean backup and a full scan before restore; results NO_THREATS_FOUND / THREATS_FOUND; COMPLETED_WITH_ISSUES when objects or volumes skipped",
+      "source": "S8",
+      "locator": "How to use malware scanning; Understanding scan results"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Secure Restore scan engines: Veeam Threat Hunter, third-party antivirus, YARA",
+      "source": "S18",
+      "locator": "Secure Restore intro"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Secure Restore mounts disks to the mount server; on detection aborts or restores with restrictions and marks objects Infected",
+      "source": "S19",
+      "locator": "How Secure Restore works"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SureBackup runs machines in an isolated environment directly from backup; a backup verification and content scan only mode exists",
+      "source": "S20",
+      "locator": "SureBackup Job"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "If a new VLAN has been created for recovery purposes, ensure only clean systems are added",
+      "source": "S1",
+      "locator": "Recovery and Post Incident Activity"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "EC2 restore lets you choose VPC, subnet and security group; option to launch without an instance profile to prevent the possibility of privilege escalations",
+      "source": "S10",
+      "locator": "Console steps; considerations"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Recovery operations include restoring from clean backups, rebuilding, replacing compromised files, installing patches, changing passwords, tightening controls",
+      "source": "S3",
+      "locator": "RS.MI-02 N2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Golden images: templates with preconfigured OS and applications; some images will not install on different hardware; IaC version controlled and audited, templates backed up offline",
+      "source": "S1",
+      "locator": "Part 1 backups"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Remediate root causes before production use; verify correctness and adequacy of restoration actions before putting a restored system online",
+      "source": "S3",
+      "locator": "RC.RP-05 R1, R2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Install all missing security updates; Defender for Endpoint Threat and Vulnerability Management shows exactly what is missing",
+      "source": "S15",
+      "locator": "Containment, other tactical containment actions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Take care not to re-infect clean systems during recovery",
+      "source": "S1",
+      "locator": "Recovery and Post Incident Activity"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Concurrent processing until there is a level of assurance that the recovered system is operating correctly and securely",
+      "source": "S5",
+      "locator": "Reconstitution, validation"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Occasionally a step backward will be needed before achieving other steps forward",
+      "source": "S4",
+      "locator": "2.3.3"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Issue password resets once the environment has been fully cleaned and rebuilt",
+      "source": "S1",
+      "locator": "Eradication and recovery checklist"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "Regularly update senior leadership on recovery status and restoration progress; explain the steps being taken to recover and to prevent a recurrence",
+      "source": "S3",
+      "locator": "RC.CO-03 R2, RC.CO-04 R2"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "RC.RP-06: The end of incident recovery is declared based on criteria",
+      "source": "S2",
+      "locator": "RC.RP-06"
+    },
+    {
+      "where": "room:irrec-r2",
+      "claim": "Logically air-gapped vaults come with Vault Lock compliance mode and can be shared with and restored from another account",
+      "source": "S12",
+      "locator": "Overview of logically air-gapped vaults"
+    },
+    {
+      "where": "room:irrec-r2",
+      "claim": "EC2 recovery point ARN format arn:aws:ec2:region::image/ami-*",
+      "source": "S11",
+      "locator": "AWS Backup resource ARNs table"
+    },
+    {
+      "where": "room:irrec-la1",
+      "claim": "DeleteRecoveryPoint record shape: backupVaultName, recoveryPointArn in requestParameters, responseElements null",
+      "source": "S7",
+      "locator": "Example DeleteRecoveryPoint entry"
+    },
+    {
+      "where": "room:irrec-la2",
+      "claim": "StartRestoreJob record shape: recoveryPointArn, metadata, iamRoleArn, idempotencyToken, resourceType; responseElements.restoreJobId",
+      "source": "S7",
+      "locator": "Example StartRestoreJob entry"
+    },
+    {
+      "where": "room:irrec-r3",
+      "claim": "Users restore their files only after you are confident the attacker is evicted",
+      "source": "S16",
+      "locator": "Steps to take before an attack table, OneDrive row"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventVersion",
+      "source": "S9",
+      "locator": "eventVersion; current version is 1.11"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventTime",
+      "source": "S9",
+      "locator": "eventTime"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventSource",
+      "source": "S9",
+      "locator": "eventSource; backup.amazonaws.com in AWS Backup examples"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventName",
+      "source": "S9",
+      "locator": "eventName"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.awsRegion",
+      "source": "S9",
+      "locator": "awsRegion"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.userIdentity.type",
+      "source": "S7",
+      "locator": "Example entries userIdentity.type"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.userIdentity.arn",
+      "source": "S7",
+      "locator": "Example entries userIdentity.arn"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.userIdentity.principalId",
+      "source": "S7",
+      "locator": "Example entries userIdentity.principalId"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.userIdentity.accountId",
+      "source": "S7",
+      "locator": "Example entries userIdentity.accountId"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.sourceIPAddress",
+      "source": "S9",
+      "locator": "sourceIPAddress"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.userAgent",
+      "source": "S9",
+      "locator": "userAgent; example aws-cli/... Python/..."
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.backupVaultName",
+      "source": "S7",
+      "locator": "DeleteRecoveryPoint example requestParameters.backupVaultName"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.recoveryPointArn",
+      "source": "S7",
+      "locator": "DeleteRecoveryPoint and StartRestoreJob examples"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.resourceType",
+      "source": "S7",
+      "locator": "StartRestoreJob example resourceType"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.iamRoleArn",
+      "source": "S7",
+      "locator": "StartRestoreJob example iamRoleArn"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.idempotencyToken",
+      "source": "S7",
+      "locator": "StartRestoreJob example idempotencyToken"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.metadata.SubnetId",
+      "source": "S10",
+      "locator": "Accepted EC2 restore metadata: SubnetId; nested under requestParameters.metadata per the StartRestoreJob example in the CloudTrail page"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.metadata.InstanceType",
+      "source": "S10",
+      "locator": "Accepted EC2 restore metadata: InstanceType"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.changeableForDays",
+      "source": "S6",
+      "locator": "PutBackupVaultLockConfiguration option ChangeableForDays (CloudTrail key casing: see unverified)"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.minRetentionDays",
+      "source": "S6",
+      "locator": "Option MinRetentionDays (casing: see unverified)"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestParameters.maxRetentionDays",
+      "source": "S6",
+      "locator": "Option MaxRetentionDays (casing: see unverified)"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.responseElements",
+      "source": "S9",
+      "locator": "responseElements; null when the action returns no response elements"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.responseElements.restoreJobId",
+      "source": "S7",
+      "locator": "StartRestoreJob example responseElements.restoreJobId"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.requestID",
+      "source": "S9",
+      "locator": "requestID"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventID",
+      "source": "S9",
+      "locator": "eventID"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.eventType",
+      "source": "S9",
+      "locator": "eventType AwsApiCall"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.readOnly",
+      "source": "S9",
+      "locator": "readOnly"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.managementEvent",
+      "source": "S9",
+      "locator": "managementEvent"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "aws.cloudtrail.recipientAccountId",
+      "source": "S9",
+      "locator": "recipientAccountId"
+    },
+    {
+      "vendor": "AWS CloudTrail",
+      "field": "errorCode",
+      "source": "S9",
+      "locator": "errorCode (lesson s5 text)"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "ChangeableForDays",
+      "source": "S6",
+      "locator": "Lock a backup vault programmatically"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "Locked",
+      "source": "S6",
+      "locator": "DescribeBackupVault Locked"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "LockDate",
+      "source": "S6",
+      "locator": "DescribeBackupVault LockDate"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "SecurityGroupIds",
+      "source": "S10",
+      "locator": "Accepted EC2 restore metadata"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "IamInstanceProfileName",
+      "source": "S10",
+      "locator": "Accepted EC2 restore metadata"
+    },
+    {
+      "vendor": "AWS Backup",
+      "field": "NO_THREATS_FOUND / THREATS_FOUND / COMPLETED_WITH_ISSUES",
+      "source": "S8",
+      "locator": "Scan States; Scan Results"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceTvmSoftwareVulnerabilities)",
+      "field": "DeviceName",
+      "source": "S22",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceTvmSoftwareVulnerabilities)",
+      "field": "CveId",
+      "source": "S22",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceTvmSoftwareVulnerabilities)",
+      "field": "SoftwareName",
+      "source": "S22",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceTvmSoftwareVulnerabilities)",
+      "field": "SoftwareVersion",
+      "source": "S22",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceTvmSoftwareVulnerabilities)",
+      "field": "RecommendedSecurityUpdate",
+      "source": "S22",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "Timestamp",
+      "source": "S23",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "DeviceId",
+      "source": "S23",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "OnboardingStatus",
+      "source": "S23",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "SensorHealthState",
+      "source": "S23",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "OSBuild",
+      "source": "S23",
+      "locator": "Column table"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint (DeviceInfo)",
+      "field": "OsBuildRevision",
+      "source": "S23",
+      "locator": "Column table"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Before recovery starts in earnest it wants two things: basic knowledge of the adversary's objective, and high confidence in either the persistence mechanisms or that there are none."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "For every top system, do three pieces of arithmetic: the RTO deadline counted from the start of the outage, the MTD deadline, and the age of the clean restore point against the RPO."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "When AWS Backup, the backup service of Amazon Web Services (AWS), restores an Amazon Elastic Compute Cloud (EC2) instance, it \"does not automatically join restored EC2 instances to an Active Directory domain\"."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "the moment the intruder held rights that could change the system without a trace you would find, for example domain administrator rights over every domain-joined server."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "In compliance mode, once the grace time is over, \"the vault and its lock are immutable and cannot be changed or deleted by any user or by AWS\"; the grace time must be at least 3 days (72 hours)."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "A scan job can end in the state `COMPLETED_WITH_ISSUES` when objects or volumes were skipped, which means part of that copy was never examined."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "A restore point from before the compromise also predates the fix: it holds the same weakness the intruder used."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "That copy is not used, and the finding goes back to the investigation, because the intrusion started earlier than believed and every cutoff must be reviewed."
+    },
+    {
+      "q": "room:irrec-q1",
+      "taught_in": "room:irrec-r1",
+      "support": "It is normally shorter than the MTD and is counted from the start of the outage."
+    },
+    {
+      "q": "room:irrec-o1",
+      "taught_in": "room:irrec-r1",
+      "support": "That gives the plan's sequence: identity first; then the core network (routes, firewall rules, the recovery network); then security tooling"
+    },
+    {
+      "q": "room:irrec-q2",
+      "taught_in": "room:irrec-r1",
+      "support": "AWS Backup does not join a restored EC2 instance to the domain automatically, so a restored application server cannot serve users until the directory is back and trusted."
+    },
+    {
+      "q": "room:irrec-la1#1",
+      "taught_in": "room:irrec-r2",
+      "support": "A record without an errorCode and with responseElements set to null went through."
+    },
+    {
+      "q": "room:irrec-la1#2",
+      "taught_in": "room:irrec-r2",
+      "support": "A principal that deleted backups is compromised, and the vault it touched is no longer a trusted source."
+    },
+    {
+      "q": "room:irrec-ac1",
+      "taught_in": "room:irrec-r2",
+      "support": "A lock is set with the PutBackupVaultLockConfiguration call; including changeableForDays makes it compliance mode, and the value is the grace time in days."
+    },
+    {
+      "q": "room:irrec-q3",
+      "taught_in": "room:irrec-r2",
+      "support": "The candidate restore point is the newest copy taken before the cutoff."
+    },
+    {
+      "q": "room:irrec-f1",
+      "taught_in": "room:irrec-r2",
+      "support": "A scan state of COMPLETED_WITH_ISSUES means part of the copy was skipped, so a clean result does not cover all of it."
+    },
+    {
+      "q": "room:irrec-m1",
+      "taught_in": "room:irrec-r3",
+      "support": "It is rebuilt from the gold image; release 4.2, which fixes the flaw, is installed before it carries any traffic; its content files are restored only after a scan."
+    },
+    {
+      "q": "room:irrec-la2#1",
+      "taught_in": "room:irrec-r3",
+      "support": "a separate virtual private cloud (VPC) whose subnet subnet-0378b6ccd6c3ed1b0 has no route to the old production subnet subnet-051280ab72d19829c"
+    },
+    {
+      "q": "room:irrec-la2#2",
+      "taught_in": "room:irrec-r3",
+      "support": "AWS allows launching without an instance profile to prevent possible privilege escalation, and the profile is added after the gates."
+    },
+    {
+      "q": "room:irrec-la2#3",
+      "taught_in": "room:irrec-r3",
+      "support": "A restored server is not joined to the domain, so it rejoins only after CG-DC01 and CG-DC02 are restored and checked."
+    },
+    {
+      "q": "room:irrec-q4",
+      "taught_in": "room:irrec-r3",
+      "support": "Each gate is a go/no-go decision, and any failed check is a no-go."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1490",
+      "name": "Inhibit System Recovery",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S13"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "CloudTrail requestParameters key casing for PutBackupVaultLockConfiguration (changeableForDays, minRetentionDays, maxRetentionDays)",
+      "why": "The AWS page documents the API options as ChangeableForDays, MinRetentionDays, MaxRetentionDays; no CloudTrail example for this call was found. The lowerCamel form follows the documented AWS Backup CloudTrail examples (backupVaultName, recoveryPointArn, iamRoleArn).",
+      "handled": "softened to the documented example convention; flagged here for integrate review"
+    },
+    {
+      "item": "CloudTrail rendering of EC2 restore metadata keys (metadata.SubnetId, metadata.InstanceType)",
+      "why": "The restore page documents the metadata key names; the CloudTrail StartRestoreJob example shows a metadata object for EBS only.",
+      "handled": "used the documented EC2 key names under requestParameters.metadata; SecurityGroupIds left out of raw because its value format inside metadata is not documented"
+    },
+    {
+      "item": "Exact errorCode returned when DeleteRecoveryPoint is refused by Vault Lock",
+      "why": "AWS states the operation is denied but no error code was read.",
+      "handled": "left out; no denied record shown"
+    },
+    {
+      "item": "Value formats of DeviceTvmSoftwareVulnerabilities columns (SoftwareVendor, SoftwareName, VulnerabilitySeverityLevel values)",
+      "why": "The table page gives column names and types but no sample values.",
+      "handled": "left out; the lesson query filters only by DeviceName and aggregates CveId"
+    },
+    {
+      "item": "ServiceNow change_request field names for a go/no-go record",
+      "why": "No official ServiceNow table dictionary page could be read in this run.",
+      "handled": "left out; go/no-go shown as a plain worked artefact, no ServiceNow raw record"
+    },
+    {
+      "item": "Veeam secure_restore.html page",
+      "why": "Returned 404.",
+      "handled": "replaced by av_scan_about.html and av_scan_hiw.html, which were read"
+    },
+    {
+      "item": "Default recovery order of security tooling versus Microsoft's business priority list",
+      "why": "Microsoft ranks minimum security fifth by business importance; NIST and CISA do not give a numbered technical sequence.",
+      "handled": "the six-step sequence is stated in the lesson as this lesson's synthesis of SP 800-184 and Microsoft, not attributed to either"
+    },
+    {
+      "item": "The cutoff rule (earlier of first malicious activity and first holding of rights over the system) and the four-field plan format (order, owner, go/no-go, rollback)",
+      "why": "Synthesis, not a quoted rule from one source.",
+      "handled": "labelled in the text as this lesson's working rule and format"
+    }
+  ]
+}

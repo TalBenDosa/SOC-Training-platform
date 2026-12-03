@@ -1,0 +1,994 @@
+{
+  "topic": "The Final Incident Report, the Case File and the Executive Briefing",
+  "slug": "ir-final-report-and-briefing",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "RC.RP-06 and its after-action report recommendation, RS.AN records safeguarding, RC.RP recovery recommendations, RC.CO-03 leadership updates (PDF downloaded with curl, text extracted and searched locally)"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "Incident tracking contents, functional/information/recoverability impact tables, follow-up report (chronology, monetary estimate), GRS 24 retention note (curl + local text)"
+    },
+    {
+      "id": "S3",
+      "title": "Intelligence Community Directive 203, Analytic Standards",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "publisher": "Office of the Director of National Intelligence",
+      "used_for": "Likelihood terms and bands, confidence vs likelihood rule, assumptions and judgments, main message up front, explaining change (PDF saved by WebFetch, text extracted locally)"
+    },
+    {
+      "id": "S4",
+      "title": "FIRST Traffic Light Protocol (TLP) Version 2.0, Definitions and Usage Guidance",
+      "url": "https://www.first.org/tlp/",
+      "publisher": "FIRST",
+      "used_for": "TLP labels, AMBER and AMBER+STRICT, header and footer rule, not a classification scheme (curl + local text)"
+    },
+    {
+      "id": "S5",
+      "title": "CISA, Best Practices for MITRE ATT&CK Mapping (January 2023)",
+      "url": "https://www.cisa.gov/sites/default/files/2023-01/Best%20Practices%20for%20MITRE%20ATTCK%20Mapping.pdf",
+      "publisher": "CISA",
+      "used_for": "Mapping steps, depth rules, three common mistakes and their examples, gap footnote, peer review, ATT&CK description (curl + local text)"
+    },
+    {
+      "id": "S6",
+      "title": "STIX Version 2.1, OASIS Standard",
+      "url": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html",
+      "publisher": "OASIS",
+      "used_for": "Indicator valid_from/valid_until, confidence property and Appendix A scale, indicator-type vocabulary (curl + local text)"
+    },
+    {
+      "id": "S7",
+      "title": "NIST SP 800-150, Guide to Cyber Threat Information Sharing",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-150.pdf",
+      "publisher": "NIST",
+      "used_for": "Indicator definition, knowledgebase fields (sharing rules, validity period), indicator qualities, enrichment and retraction (curl + local text)"
+    },
+    {
+      "id": "S8",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Timeline contents, post-incident report (step-by-step review, who/what/where/why/how), TTP why/what/how (curl + local text)"
+    },
+    {
+      "id": "S9",
+      "title": "CISA Federal Incident Notification Guidelines",
+      "url": "https://www.cisa.gov/federal-incident-notification-guidelines",
+      "publisher": "CISA",
+      "used_for": "Impact categories including SUSPECTED BUT NOT IDENTIFIED; functional/information/recoverability (curl + local text)"
+    },
+    {
+      "id": "S10",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft Learn",
+      "used_for": "Common schema fields (Id, CreationTime, Operation, OrganizationId, UserType, Workload, UserId, ClientIP), Exchange admin Parameters, SessionId description (curl + local text)"
+    },
+    {
+      "id": "S11",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft Learn",
+      "used_for": "New-InboxRule operation: inbox rule created in Outlook web app (curl + local text)"
+    },
+    {
+      "id": "S12",
+      "title": "Use MailItemsAccessed to investigate compromised accounts",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Mail item access is audited (bind and sync), basis for an accessed-items count"
+    },
+    {
+      "id": "S13",
+      "title": "From cookie theft to BEC: Attackers use AiTM phishing sites as entry point to further financial fraud",
+      "url": "https://www.microsoft.com/en-us/security/blog/2022/07/12/from-cookie-theft-to-bec-attackers-use-aitm-phishing-sites-as-entry-point-to-further-financial-fraud/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "How AiTM proxies sign-in and steals the session cookie, OWA use, inbox rule to hide replies, defanged hxxp and [.] style, New-InboxRule SessionId hunting query"
+    },
+    {
+      "id": "S14",
+      "title": "Revoke user access in an emergency in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access",
+      "publisher": "Microsoft Learn",
+      "used_for": "Revoke sessions revokes refresh tokens; access tokens last 1 hour by default"
+    },
+    {
+      "id": "S15",
+      "title": "New-InboxRule (ExchangePowerShell)",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/exchange/new-inboxrule",
+      "publisher": "Microsoft Learn",
+      "used_for": "FromAddressContainsWords, MoveToFolder, MarkAsRead, StopProcessingRules parameters"
+    },
+    {
+      "id": "S16",
+      "title": "The Pyramid of Pain (David J. Bianco)",
+      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "publisher": "David J. Bianco",
+      "used_for": "Cost to adversary of changing IPs and hashes vs TTPs"
+    },
+    {
+      "id": "S17",
+      "title": "NCSC Cyber Security Toolkit for Boards: Planning your response to cyber incidents",
+      "url": "https://www.ncsc.gov.uk/collection/board-toolkit/planning-your-response-to-cyber-incidents",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Responsibility sits with the organisation, no blame, board questions on plans"
+    },
+    {
+      "id": "S18",
+      "title": "NCSC: Engaging with Boards to improve the management of cyber security risk (Communicating clearly)",
+      "url": "https://www.ncsc.gov.uk/guidance/board-level-cyber-discussions-communicating-clearly",
+      "publisher": "UK National Cyber Security Centre",
+      "used_for": "Executive summaries over introductions, plain language, questions boards ask, executives make most decisions"
+    },
+    {
+      "id": "S19",
+      "title": "ServiceNow: Create an incident (Yokohama, IT Service Management)",
+      "url": "https://www.servicenow.com/docs/bundle/yokohama-it-service-management/page/product/incident-management/task/create-an-incident.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident form fields: Number, Caller, Short description, Assignment group, Assigned to, Priority, Work notes"
+    },
+    {
+      "id": "S20",
+      "title": "MITRE ATT&CK home page",
+      "url": "https://attack.mitre.org/",
+      "publisher": "MITRE",
+      "used_for": "ATT&CK self-description"
+    },
+    {
+      "id": "S21",
+      "title": "MITRE ATT&CK versions",
+      "url": "https://attack.mitre.org/resources/versions/",
+      "publisher": "MITRE",
+      "used_for": "ATT&CK is versioned; current v20.1 (2026-10-13)"
+    },
+    {
+      "id": "S22",
+      "title": "T1566.002 Phishing: Spearphishing Link",
+      "url": "https://attack.mitre.org/techniques/T1566/002/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S23",
+      "title": "T1557 Adversary-in-the-Middle",
+      "url": "https://attack.mitre.org/techniques/T1557/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactics, AiTM interception of session cookies"
+    },
+    {
+      "id": "S24",
+      "title": "T1539 Steal Web Session Cookie",
+      "url": "https://attack.mitre.org/techniques/T1539/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic, cookie theft"
+    },
+    {
+      "id": "S25",
+      "title": "T1550.004 Use Alternate Authentication Material: Web Session Cookie",
+      "url": "https://attack.mitre.org/techniques/T1550/004/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic, using stolen cookies"
+    },
+    {
+      "id": "S26",
+      "title": "T1564.008 Hide Artifacts: Email Hiding Rules",
+      "url": "https://attack.mitre.org/techniques/T1564/008/",
+      "publisher": "MITRE",
+      "used_for": "Name, tactic, New-InboxRule abuse"
+    },
+    {
+      "id": "S27",
+      "title": "T1114.002 Email Collection: Remote Email Collection",
+      "url": "https://attack.mitre.org/techniques/T1114/002/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S28",
+      "title": "T1534 Internal Spearphishing",
+      "url": "https://attack.mitre.org/techniques/T1534/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S29",
+      "title": "T1133 External Remote Services",
+      "url": "https://attack.mitre.org/techniques/T1133/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactics"
+    },
+    {
+      "id": "S30",
+      "title": "T1078 Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "publisher": "MITRE",
+      "used_for": "Name and four tactics"
+    },
+    {
+      "id": "S31",
+      "title": "T1021.001 Remote Services: Remote Desktop Protocol",
+      "url": "https://attack.mitre.org/techniques/T1021/001/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S32",
+      "title": "T1560.001 Archive Collected Data: Archive via Utility",
+      "url": "https://attack.mitre.org/techniques/T1560/001/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S33",
+      "title": "T1567.002 Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1567/002/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S34",
+      "title": "T1110.003 Brute Force: Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic"
+    },
+    {
+      "id": "S35",
+      "title": "T1114.003 Email Collection: Email Forwarding Rule",
+      "url": "https://attack.mitre.org/techniques/T1114/003/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic (room distractor)"
+    },
+    {
+      "id": "S36",
+      "title": "T1485 Data Destruction",
+      "url": "https://attack.mitre.org/techniques/T1485/",
+      "publisher": "MITRE",
+      "used_for": "Name and tactic (CISA miscategorization example)"
+    },
+    {
+      "id": "S37",
+      "title": "TA0005 Stealth",
+      "url": "https://attack.mitre.org/tactics/TA0005/",
+      "publisher": "MITRE",
+      "used_for": "Current name of TA0005"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "CSF 2.0 outcome RC.RP-06: end of incident recovery declared based on criteria and incident-related documentation completed",
+      "source": "S1",
+      "locator": "Table 3, RC.RP-06 description"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Recommendation: prepare an after-action report documenting the incident, response and recovery actions, and lessons learned",
+      "source": "S1",
+      "locator": "RC.RP-06 R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "ICD 203: products state how major judgments are consistent with or change from previously published analysis",
+      "source": "S3",
+      "locator": "Standard (7) Explains change to or consistency of analytic judgments"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Incident response records can contain sensitive information on exploited vulnerabilities, breaches and users who acted inappropriately; safeguard and restrict access",
+      "source": "S1",
+      "locator": "RS.AN-06/07 N2 and R1"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "TLP labels must appear in the header and footer of each page of a document",
+      "source": "S4",
+      "locator": "2. Usage, b. How to use TLP in documents"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "TLP:AMBER: need-to-know within the organization and its clients; TLP:AMBER+STRICT restricts sharing to the organization only",
+      "source": "S4",
+      "locator": "Definitions b"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "TLP is not a formal classification scheme",
+      "source": "S4",
+      "locator": "1. Introduction c"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "GRS 24 (cited in Rev. 2): incident handling records destroyed 3 years after all necessary follow-up actions completed",
+      "source": "S2",
+      "locator": "footnote 45"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "ICD 203 standard 3: distinguish underlying information from assumptions and judgments; explain implications if assumptions are wrong",
+      "source": "S3",
+      "locator": "Standard (3)"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Post-incident report: step-by-step review answering Who, What, Where, Why and How",
+      "source": "S8",
+      "locator": "Step 10f"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Timeline records events, description, date-time group (UTC), impacts and data sources",
+      "source": "S8",
+      "locator": "Step 4f"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "A formal chronology of events is important for legal reasons",
+      "source": "S2",
+      "locator": "3.4.1 Lessons Learned, follow-up report"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "ICD 203 requires one of two sets of likelihood terms with bands 01-05, 05-20, 20-45, 45-55, 55-80, 80-95, 95-99 percent",
+      "source": "S3",
+      "locator": "Standard (2)(a) table"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Analysts are strongly encouraged not to mix terms from different rows",
+      "source": "S3",
+      "locator": "Standard (2)(a)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "A confidence level must not be combined with a degree of likelihood in the same sentence",
+      "source": "S3",
+      "locator": "Standard (2)(b)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Products should note causes of uncertainty (type, currency, amount of information, knowledge gaps) and indicators that would alter uncertainty",
+      "source": "S3",
+      "locator": "Standard (2)"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA information impact category SUSPECTED BUT NOT IDENTIFIED: data loss suspected, no direct confirmation",
+      "source": "S9",
+      "locator": "Impact Category Descriptions, Information Impact"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Indicators are technical artifacts or observables that suggest an attack is imminent, underway or that a compromise may have occurred",
+      "source": "S7",
+      "locator": "2.1 Threat information types"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Indicator knowledgebase fields include rules governing use or sharing and length of time an indicator is still valid",
+      "source": "S7",
+      "locator": "4.4 Organize and Store"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Indicators ideally timely, relevant, accurate, specific, actionable; producers provide a mechanism for retracting incorrect submissions",
+      "source": "S7",
+      "locator": "4.3 and 4.5.1"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "STIX indicator valid_from is required; valid_until optional, must be greater than valid_from; omitted means no constraint",
+      "source": "S6",
+      "locator": "4.7 Indicator properties"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "STIX confidence is 0-100; None/Low/Med/High maps to 0, 1-29, 30-69, 70-100",
+      "source": "S6",
+      "locator": "3.2 confidence; Appendix A"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "IP addresses can be changed by a reasonably advanced adversary with very little effort; any change to a file yields an unrelated hash",
+      "source": "S16",
+      "locator": "IP Addresses; Hash Values"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Microsoft's threat report writes URLs defanged with hxxp and [.]",
+      "source": "S13",
+      "locator": "Initial access, redirector URL examples"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "ATT&CK is a globally-accessible knowledge base of adversary tactics and techniques based on real-world observations",
+      "source": "S20",
+      "locator": "home page"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Tactics describe the objective (why), techniques the mechanisms (what), procedures exactly how (how)",
+      "source": "S8",
+      "locator": "Analyze for Common Adversary TTPs"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Map only to the most accurate depth; limit mapping to tactic level only when detail is insufficient",
+      "source": "S5",
+      "locator": "Table 1 Leaping to Conclusions; Helpful Tips for finished reports"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Three common mistakes: leaping to conclusions (80/443 to T1071.001 example), missed opportunities (VPN maps to T1133 and implies T1078), miscategorization (T1485 vs indicator removal file deletion)",
+      "source": "S5",
+      "locator": "Common Mistakes When Mapping"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Note when no information exists for an expected tactic such as initial access: this represents a gap",
+      "source": "S5",
+      "locator": "footnote 6"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Not every adversary behavior is documented in ATT&CK",
+      "source": "S5",
+      "locator": "footnote 1"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "MITRE ATT&CK team conducts at least two reviews of new mapping content before any public release",
+      "source": "S5",
+      "locator": "ATT&CK Mapping is a Team Sport"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "T1078 Valid Accounts is listed under Initial Access, Persistence, Privilege Escalation and Stealth",
+      "source": "S30",
+      "locator": "technique page tactics"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CISA 2023 guidance names TA0005 defense evasion; the current ATT&CK site names TA0005 Stealth",
+      "source": "S37",
+      "locator": "tactic page title; S5 Common Mistakes example text"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Revoke sessions revokes the user's Entra ID refresh tokens; by default access tokens issued by Entra ID last 1 hour",
+      "source": "S14",
+      "locator": "Access tokens and refresh tokens; Microsoft Entra environment steps"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Recommendations: work with system owners to confirm restoration; check restored assets for IOCs and remediate root causes before production use",
+      "source": "S1",
+      "locator": "RC.RP-05 R2, RC.RP-05/06 R1"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Functional impact None/Low/Medium/High (High definition quoted); information impact None/Privacy Breach/Proprietary Breach/Integrity Loss; recoverability Regular/Supplemented/Extended/Not Recoverable",
+      "source": "S2",
+      "locator": "Tables 3-2, 3-3, 3-4"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Follow-up report includes a monetary estimate of damage",
+      "source": "S2",
+      "locator": "3.4.1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "ICD 203: present a clear main analytic message up front",
+      "source": "S3",
+      "locator": "Standard (6)"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NCSC: favour executive summaries (a summary of your whole argument) over introductions; natural language free from jargon and acronyms; describe function not product",
+      "source": "S18",
+      "locator": "Communicating clearly, Less is more"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Most decisions are made by the executive management team; the Board oversees",
+      "source": "S18",
+      "locator": "Engaging strategically"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Regularly update senior leadership on recovery status for major incidents",
+      "source": "S1",
+      "locator": "RC.CO-03 R2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "NCSC questions: what impacts the Board worries about; are responsibilities clear; are incident plans in place and tested",
+      "source": "S18",
+      "locator": "Answer the most important questions first; Expect to be asked about the big picture"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Responsibility for incidents sits with the organisation, not an individual; do not seek to apportion blame",
+      "source": "S17",
+      "locator": "Learn lessons; Indicators of success"
+    },
+    {
+      "where": "room:irrpt-r1",
+      "claim": "AiTM phishing proxies the user's sign-in to the real page and captures the session cookie, bypassing MFA",
+      "source": "S13",
+      "locator": "How AiTM phishing works"
+    },
+    {
+      "where": "room:irrpt-r1",
+      "claim": "TLP 2.0 label definitions for AMBER, AMBER+STRICT and RED; header and footer rule; not a classification scheme",
+      "source": "S4",
+      "locator": "Definitions; Usage"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "CreationTime is the UTC date and time the record was generated; Operation is the cmdlet name for Exchange admin activity; ClientIP may be a trusted application's address",
+      "source": "S10",
+      "locator": "Common schema"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "New-InboxRule is the audited operation for an inbox rule created in Outlook web app",
+      "source": "S11",
+      "locator": "Exchange mailbox activities"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "FromAddressContainsWords matches words in sender address; MoveToFolder moves messages; MarkAsRead marks them read",
+      "source": "S15",
+      "locator": "Parameters"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "SessionId helps differentiate attacker actions from day-to-day user activity on the same account",
+      "source": "S10",
+      "locator": "Exchange mailbox schema, SessionId"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "AiTM phishing site proxied login.microsoftonline.com",
+      "source": "S13",
+      "locator": "Initial access"
+    },
+    {
+      "where": "room:irrpt-r2",
+      "claim": "Technique names and tactics for T1566.002, T1557, T1539, T1550.004, T1564.008, T1114.002, T1534 as on attack.mitre.org",
+      "source": "S26",
+      "locator": "technique pages S22-S28"
+    },
+    {
+      "where": "room:irrpt-r3",
+      "claim": "Revoke sessions revokes refresh tokens; access tokens last one hour by default",
+      "source": "S14",
+      "locator": "Access tokens and refresh tokens"
+    },
+    {
+      "where": "room:irrpt-r3",
+      "claim": "NIST impact categories and CISA SUSPECTED BUT NOT IDENTIFIED",
+      "source": "S2",
+      "locator": "Tables 3-2 to 3-4; S9"
+    },
+    {
+      "where": "room:irrpt-r3",
+      "claim": "Mail item access by an intruder is recorded by MailItemsAccessed audit records",
+      "source": "S12",
+      "locator": "The MailItemsAccessed mailbox-auditing action"
+    },
+    {
+      "where": "room:irrpt-ac2",
+      "claim": "ServiceNow Work notes hold steps taken to resolve the incident",
+      "source": "S19",
+      "locator": "Incident form fields"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Id",
+      "source": "S10",
+      "locator": "Common schema, Id"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.CreationTime",
+      "source": "S10",
+      "locator": "Common schema, CreationTime"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Operation",
+      "source": "S10",
+      "locator": "Common schema, Operation"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Workload",
+      "source": "S10",
+      "locator": "Common schema, Workload"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.OrganizationId",
+      "source": "S10",
+      "locator": "Common schema, OrganizationId"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserType",
+      "source": "S10",
+      "locator": "Common schema, UserType"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.UserId",
+      "source": "S10",
+      "locator": "Common schema, UserId"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.ClientIP",
+      "source": "S10",
+      "locator": "Common schema, ClientIP"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.Parameters",
+      "source": "S10",
+      "locator": "Exchange Admin schema, Parameters (name and value of all parameters used with the cmdlet)"
+    },
+    {
+      "vendor": "Microsoft 365 Unified Audit Log",
+      "field": "data.office365.SessionId",
+      "source": "S13",
+      "locator": "Hunting query: CloudAppEvents ActionType New-InboxRule, RawEventData.SessionId; also S10 Exchange mailbox schema SessionId"
+    },
+    {
+      "vendor": "Exchange Online (New-InboxRule parameters inside Parameters)",
+      "field": "FromAddressContainsWords, MoveToFolder, MarkAsRead, StopProcessingRules, Name",
+      "source": "S15",
+      "locator": "Syntax and Parameters"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.number",
+      "source": "S19",
+      "locator": "Incident form field: Number"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.caller_id",
+      "source": "S19",
+      "locator": "Incident form field: Caller"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.short_description",
+      "source": "S19",
+      "locator": "Incident form field: Short description"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assignment_group",
+      "source": "S19",
+      "locator": "Incident form field: Assignment group"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.assigned_to",
+      "source": "S19",
+      "locator": "Incident form field: Assigned to"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.priority",
+      "source": "S19",
+      "locator": "Incident form field: Priority"
+    },
+    {
+      "vendor": "ServiceNow ITSM",
+      "field": "servicenow.work_notes",
+      "source": "S19",
+      "locator": "Incident form field: Work notes"
+    },
+    {
+      "vendor": "STIX 2.1 (lesson text)",
+      "field": "valid_from, valid_until, confidence, indicator_types",
+      "source": "S6",
+      "locator": "4.7 Indicator; 3.2 Common properties"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "So a version 1.1 that widens the scope names the finding that changed and the record that caused it."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "Did any time come from an alert's creation time instead of the event's own timestamp?"
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "must not combine a confidence level and a degree of likelihood, which refers to an event or development, in the same sentence."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Legitimate services the intruder used, such as a cloud storage provider's domain: blocking it breaks the business."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "\"but also potentially implies valid accounts [T1078]\" when legitimate credentials were abused."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "The honest row says when refresh tokens were revoked and that an access token issued before then could still work until it expired."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "**Bottom line**: what happened, where it stands and the worst confirmed effect, in one or two sentences."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "It named both gaps (G-01, G-02), said which findings they weakened, and gave its judgment with a confidence statement in a separate sentence."
+    },
+    {
+      "q": "room:irrpt-q1",
+      "taught_in": "room:irrpt-r1",
+      "support": "TLP:AMBER+STRICT restricts sharing to the organisation only."
+    },
+    {
+      "q": "room:irrpt-m1",
+      "taught_in": "room:irrpt-r1",
+      "support": "the impact finding: counsel, who needs the facts behind any notification decision"
+    },
+    {
+      "q": "room:irrpt-q2",
+      "taught_in": "room:irrpt-r1",
+      "support": "A sentence with no record is deleted or rewritten as a stated limitation, such as \"the client portal was examined and no access was found (Q-14)\"."
+    },
+    {
+      "q": "room:irrpt-la1#1",
+      "taught_in": "room:irrpt-r2",
+      "support": "the inbox rule: T1564.008 Hide Artifacts: Email Hiding Rules (Stealth)"
+    },
+    {
+      "q": "room:irrpt-la1#2",
+      "taught_in": "room:irrpt-r2",
+      "support": "One caution: for some services ClientIP can be the address of a Microsoft application acting for the user, so confirm an address in the sign-in log before it becomes an indicator."
+    },
+    {
+      "q": "room:irrpt-la1#3",
+      "taught_in": "room:irrpt-r2",
+      "support": "In each record, CreationTime is the date and time in UTC when the record was generated."
+    },
+    {
+      "q": "room:irrpt-q3",
+      "taught_in": "room:irrpt-r2",
+      "support": "Taking a cookie and using it are separate rows."
+    },
+    {
+      "q": "room:irrpt-ac1",
+      "taught_in": "room:irrpt-r2",
+      "support": "And when a watch rule fires on authorised activity it was built to catch, that is a benign true positive: record it in the watch notes and keep it out of the IOC and ATT&CK tables, which describe the intruder only."
+    },
+    {
+      "q": "room:irrpt-f1",
+      "taught_in": "room:irrpt-r2",
+      "support": "so Ravensworth's policy sets the review date for an IP address 30 days after it was last seen"
+    },
+    {
+      "q": "room:irrpt-o1",
+      "taught_in": "room:irrpt-r3",
+      "support": "Bottom line: what happened, where it stands, the worst confirmed effect."
+    },
+    {
+      "q": "room:irrpt-ac2",
+      "taught_in": "room:irrpt-r3",
+      "support": "Three failures sink reports: overclaiming (all, none, fully, with no record), hiding unknowns (a gap left out or folded into \"no evidence of\"), and blame (a person named as the cause instead of the control gap)."
+    },
+    {
+      "q": "room:irrpt-q4",
+      "taught_in": "room:irrpt-r3",
+      "support": "Privacy Breach (sensitive personal data accessed or exfiltrated)"
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1566.002",
+      "name": "Phishing: Spearphishing Link",
+      "tactics": [
+        "Initial Access"
+      ],
+      "source": "S22"
+    },
+    {
+      "id": "T1557",
+      "name": "Adversary-in-the-Middle",
+      "tactics": [
+        "Credential Access",
+        "Collection"
+      ],
+      "source": "S23"
+    },
+    {
+      "id": "T1539",
+      "name": "Steal Web Session Cookie",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "T1550.004",
+      "name": "Use Alternate Authentication Material: Web Session Cookie",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S25"
+    },
+    {
+      "id": "T1564.008",
+      "name": "Hide Artifacts: Email Hiding Rules",
+      "tactics": [
+        "Stealth"
+      ],
+      "source": "S26"
+    },
+    {
+      "id": "T1114.002",
+      "name": "Email Collection: Remote Email Collection",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S27"
+    },
+    {
+      "id": "T1534",
+      "name": "Internal Spearphishing",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S28"
+    },
+    {
+      "id": "T1133",
+      "name": "External Remote Services",
+      "tactics": [
+        "Initial Access",
+        "Persistence"
+      ],
+      "source": "S29"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactics": [
+        "Initial Access",
+        "Persistence",
+        "Privilege Escalation",
+        "Stealth"
+      ],
+      "source": "S30"
+    },
+    {
+      "id": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "source": "S31"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S32"
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "source": "S33"
+    },
+    {
+      "id": "T1110.003",
+      "name": "Brute Force: Password Spraying",
+      "tactics": [
+        "Credential Access"
+      ],
+      "source": "S34"
+    },
+    {
+      "id": "T1114.003",
+      "name": "Email Collection: Email Forwarding Rule",
+      "tactics": [
+        "Collection"
+      ],
+      "source": "S35"
+    },
+    {
+      "id": "T1485",
+      "name": "Data Destruction",
+      "tactics": [
+        "Impact"
+      ],
+      "source": "S36"
+    },
+    {
+      "id": "TA0005",
+      "name": "Stealth (tactic)",
+      "tactics": [
+        "Stealth"
+      ],
+      "source": "S37"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Expansion of the acronym ATT&CK",
+      "why": "Not found in any source read in this run (CISA guidance and the ATT&CK home page do not spell it out)",
+      "handled": "left out; ATT&CK defined by its own home-page description"
+    },
+    {
+      "item": "ATT&CK version followed by the repo drawer library (v19) vs attack.mitre.org current v20.1 (2026-10-13)",
+      "why": "Technique pages were read on the live v20.1 site",
+      "handled": "names and tactics of every cited technique on the live site match src/lib/mitre/attack.ts; no version number stated in learner text"
+    },
+    {
+      "item": "RecordType and ResultStatus values for New-InboxRule audit records",
+      "why": "Schema documents both fields generally, but no page read shows their value for this operation",
+      "handled": "left out of the raw records"
+    },
+    {
+      "item": "SessionId present on New-InboxRule records",
+      "why": "Inferred from Microsoft's hunting query filtering New-InboxRule on RawEventData.SessionId and the schema's SessionId description; no sample record read",
+      "handled": "kept, sourced to S13 and S10"
+    },
+    {
+      "item": "Value format of ServiceNow priority in an exported record",
+      "why": "The form documentation describes the field, not the stored value",
+      "handled": "shown as \"2\" consistent with sibling topics; no claim made about the format"
+    },
+    {
+      "item": "GRS 24 retention period as current US federal rule",
+      "why": "Only read as cited by SP 800-61 Rev. 2 (2012); the current NARA schedule was not read",
+      "handled": "softened to \"NIST's older Revision 2 cites\" and stated as a policy decision"
+    },
+    {
+      "item": "The executive questions list (Is it over? Was customer data taken? Must we tell anyone? What did it cost? Could it happen again?)",
+      "why": "Common practice, not from a published standard",
+      "handled": "labelled in the lesson text as common practice, not a published standard"
+    },
+    {
+      "item": "Exact default folder names in Exchange (for example RSS Subscriptions)",
+      "why": "Not verified",
+      "handled": "room record uses Archive, the folder named in Microsoft's AiTM report"
+    }
+  ]
+}

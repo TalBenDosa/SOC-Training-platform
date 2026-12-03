@@ -1,0 +1,1009 @@
+{
+  "topic": "Post-incident review and closure",
+  "slug": "post-incident-review-closure",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cyber Risk Management (April 2025)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "publisher": "NIST",
+      "used_for": "CSF 2.0 lifecycle figure, ID.IM rows and notes, RC.RP-06 recommendations (PDF downloaded with curl, converted with pdftotext, searched locally)"
+    },
+    {
+      "id": "S2",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (2012)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "3.4.1 Lessons Learned, 3.4.2 Using Collected Incident Data, 3.4.3 Evidence Retention (curl + pdftotext)"
+    },
+    {
+      "id": "S3",
+      "title": "NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "publisher": "NIST",
+      "used_for": "ID.IM-01 to ID.IM-04, RC.RP-06 wording, risk handling options (curl + pdftotext)"
+    },
+    {
+      "id": "S4",
+      "title": "CISA, Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (2024)",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Post-Incident Activities: adjust sensors, alerts and log collection; hotwash objectives; emulation testing (curl + pdftotext)"
+    },
+    {
+      "id": "S5",
+      "title": "NIST SP 800-53 Rev. 5 catalog (OSCAL JSON), controls IR-4 and IR-8",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "publisher": "NIST",
+      "used_for": "IR-4 c lessons learned; IR-8 a.6 metrics, c and d plan update and communication (downloaded with curl, parsed locally)"
+    },
+    {
+      "id": "S6",
+      "title": "Azure Monitor Logs reference: SecurityIncident",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityincident",
+      "publisher": "Microsoft Learn",
+      "used_for": "SecurityIncident column names and descriptions"
+    },
+    {
+      "id": "S7",
+      "title": "Basic incident tasks for Microsoft Sentinel incidents in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage",
+      "publisher": "Microsoft Learn",
+      "used_for": "Close an incident: mandatory classification, list of classifications, comment"
+    },
+    {
+      "id": "S8",
+      "title": "Incidents - Create Or Update, REST API (Microsoft Sentinel), api-version 2025-09-01",
+      "url": "https://learn.microsoft.com/en-us/rest/api/securityinsights/incidents/create-or-update",
+      "publisher": "Microsoft Learn",
+      "used_for": "IncidentClassification, IncidentClassificationReason, IncidentStatus enums; providerName example; owner fields"
+    },
+    {
+      "id": "S9",
+      "title": "Create scheduled analytics rules in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules",
+      "publisher": "Microsoft Learn",
+      "used_for": "Rule settings: MITRE ATT&CK, query scheduling ranges, threshold, entity mapping, results simulation, alert grouping, re-open closed matching incidents"
+    },
+    {
+      "id": "S10",
+      "title": "Manage your SOC better with incident metrics in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/manage-soc-with-incident-metrics",
+      "publisher": "Microsoft Learn",
+      "used_for": "One row per incident update, arg_max, triage and closure time queries, schema descriptions"
+    },
+    {
+      "id": "S11",
+      "title": "Handle false positives in Microsoft Sentinel",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/false-positives",
+      "publisher": "Microsoft Learn",
+      "used_for": "Automation rule exceptions expire after 24 hours by default; watchlist exceptions"
+    },
+    {
+      "id": "S12",
+      "title": "Manage data retention in a Log Analytics workspace",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure",
+      "publisher": "Microsoft Learn",
+      "used_for": "30-day default, analytics retention up to two years, total retention up to 12 years, search jobs"
+    },
+    {
+      "id": "S13",
+      "title": "DeviceProcessEvents table in the advanced hunting schema (Microsoft Defender XDR)",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "Process event columns used in the rule queries"
+    },
+    {
+      "id": "S14",
+      "title": "Azure Monitor Logs reference: DeviceProcessEvents",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/deviceprocessevents",
+      "publisher": "Microsoft Learn",
+      "used_for": "TimeGenerated column in the Sentinel workspace copy of the table"
+    },
+    {
+      "id": "S15",
+      "title": "Azure Monitor Logs reference: SecurityAlert",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/securityalert",
+      "publisher": "Microsoft Learn",
+      "used_for": "SecurityAlert column names used in the alert record"
+    },
+    {
+      "id": "S16",
+      "title": "ServiceNow REST API: Table API (Zurich)",
+      "url": "https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incident record keys close_code, close_notes, closed_at, closed_by, resolved_at, reopen_count, state, opened_at, sys_updated_on"
+    },
+    {
+      "id": "S17",
+      "title": "ServiceNow: Close security incidents (Security Incident Response)",
+      "url": "https://www.servicenow.com/docs/r/security-management/security-incident-response/t_ClosingSecIncidents.html",
+      "publisher": "ServiceNow",
+      "used_for": "Incomplete post incident review assessments block closure; close codes; close notes"
+    },
+    {
+      "id": "S18",
+      "title": "ServiceNow: Perform a questionnaire-based post incident review (Zurich)",
+      "url": "https://www.servicenow.com/docs/r/zwMwt0JEh8FTHmrqXNjCAw/htmQlW7HVwJvYpKYip9YjA",
+      "publisher": "ServiceNow",
+      "used_for": "Review state generates assessments for assigned users and added users; report on the Post Incident Review tab"
+    },
+    {
+      "id": "S19",
+      "title": "Google SRE book, Chapter 15: Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "publisher": "Google",
+      "used_for": "Triggers, blameless definition, unreviewed postmortem, reading clubs"
+    },
+    {
+      "id": "S20",
+      "title": "PagerDuty Incident Response Guide: Postmortem Process",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/postmortem-process",
+      "publisher": "PagerDuty",
+      "used_for": "Meeting timing, attendees, agenda, tickets, timeline citations"
+    },
+    {
+      "id": "S21",
+      "title": "Atlassian Incident Management Handbook: Incident postmortems",
+      "url": "https://www.atlassian.com/incident-management/handbook/postmortems",
+      "publisher": "Atlassian",
+      "used_for": "Severity 1 and 2, priority actions SLO, action tracking, agenda questions, action wording (page downloaded with curl, text extracted locally)"
+    },
+    {
+      "id": "S22",
+      "title": "Etsy, Debriefing Facilitation Guide (2016)",
+      "url": "https://extfiles.etsy.com/DebriefingFacilitationGuide.pdf",
+      "publisher": "Etsy",
+      "used_for": "Facilitator rules, how not why, holding remediation items, time split (curl + pdftotext)"
+    },
+    {
+      "id": "S23",
+      "title": "CISA Tabletop Exercise Packages",
+      "url": "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages",
+      "publisher": "CISA",
+      "used_for": "Packages include an After Action Report"
+    },
+    {
+      "id": "S24",
+      "title": "MITRE ATT&CK T1505.003 Server Software Component: Web Shell",
+      "url": "https://attack.mitre.org/techniques/T1505/003/",
+      "publisher": "MITRE",
+      "used_for": "Technique name, tactic Persistence, analytic for web server processes spawning shells"
+    },
+    {
+      "id": "S25",
+      "title": "MITRE ATT&CK T1059.001 Command and Scripting Interpreter: PowerShell",
+      "url": "https://attack.mitre.org/techniques/T1059/001/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic Execution"
+    },
+    {
+      "id": "S26",
+      "title": "Azure Monitor Logs reference: W3CIISLog",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/w3ciislog",
+      "publisher": "Microsoft Learn",
+      "used_for": "Table name for IIS logs in the workspace"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Revision 3 is dated April 2025 and maps incident response onto CSF 2.0 functions; improvement is category ID.IM in Identify, and lessons learned from all Functions are fed into Improvement.",
+      "source": "S1",
+      "locator": "Section 2, Fig. 2 text: \"Lessons learned from performing all activities in all Functions are fed into Improvement\""
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Wording of ID.IM-01, ID.IM-02, ID.IM-03 and ID.IM-04.",
+      "source": "S3",
+      "locator": "Appendix A core listing, Improvement (ID.IM)"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Improvements are often identified by holding lessons learned meetings when an incident's recovery efforts are concluding, especially if the incident was major.",
+      "source": "S1",
+      "locator": "Table 2, ID.IM-03 N3"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "The lessons learned meeting should be held within several days of the end of the incident; multiple incidents can be covered in a single meeting.",
+      "source": "S2",
+      "locator": "3.4.1 Lessons Learned"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "PagerDuty holds the postmortem meeting within 3 calendar days for SEV-1 and 5 business days for SEV-2 and posts the draft about 24 hours before.",
+      "source": "S20",
+      "locator": "Scheduling the postmortem meeting"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Atlassian carries out postmortems for severity 1 and 2 incidents; otherwise optional.",
+      "source": "S21",
+      "locator": "When is a postmortem needed?"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Google lists postmortem triggers including data loss of any kind and a monitoring failure that usually implies manual incident discovery.",
+      "source": "S19",
+      "locator": "Postmortem triggers list"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Invite people for the purpose of facilitating future cooperation; the owner of an attacked resource is a valuable source on whether handling was efficient.",
+      "source": "S2",
+      "locator": "3.4.1 and 3.4.2 Subjective Assessment of Each Incident"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA calls its lessons-learned analysis a hotwash.",
+      "source": "S4",
+      "locator": "Post-Incident Activities: Perform Hotwash"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Blameless postmortem definition: focus on identifying contributing causes without indicting any individual or team.",
+      "source": "S19",
+      "locator": "Blameless postmortem section"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Facilitator should not be someone directly involved; do not facilitate alone; dedicated note-taker; invite everyone mentioned in the timeline.",
+      "source": "S22",
+      "locator": "Logistical suggestions list"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "One or more moderators skilled in group facilitation yield a high payoff; collect expectations and topics before; rules of order.",
+      "source": "S2",
+      "locator": "3.4.1 paragraph on agenda"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Sample opening: focusing on the HOW of what happened, not the WHY; steer clear of asking why and substitute how.",
+      "source": "S22",
+      "locator": "Sample introduction; It's All About the Questions You Ask"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Remediation ideas are written down and raised after the timeline; 35 to 40 minutes of a 60-minute meeting; remediation items are not a requirement for a good debriefing.",
+      "source": "S22",
+      "locator": "Timeline section and remediation paragraph"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Each timeline entry should cite a metric or third-party source such as a dashboard or log search; agenda includes discussing how the problem could have been caught.",
+      "source": "S20",
+      "locator": "Timeline guidance; meeting agenda"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Atlassian agenda questions: What went well / What could have gone better / Where did we get lucky; thought exercise on cutting time to detection in half.",
+      "source": "S21",
+      "locator": "Postmortem meetings agenda; Detection field"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Revision 2 question list including what information was needed sooner and what precursors or indicators should be watched for.",
+      "source": "S2",
+      "locator": "3.4.1 questions"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "CISA hotwash primary objectives (six bullets quoted).",
+      "source": "S4",
+      "locator": "Perform Hotwash: primary objectives"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Time per incident measures including elapsed time from beginning to discovery and to each stage.",
+      "source": "S2",
+      "locator": "3.4.2 Time Per Incident"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "IR-8 a.6: the plan provides metrics for measuring the incident response capability.",
+      "source": "S5",
+      "locator": "IR-8 statement a.6"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Incident metrics are generally not of value for comparing organisations because each defines key terms differently.",
+      "source": "S2",
+      "locator": "Footnote 46"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Every incident create or update adds a new row to SecurityIncident; use summarize arg_max to keep the latest.",
+      "source": "S10",
+      "locator": "Use the security incidents table"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Triage time = FirstModifiedTime - CreatedTime; closure time = ClosedTime - CreatedTime (Microsoft sample queries).",
+      "source": "S10",
+      "locator": "Sample KQL queries for incident metrics"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "FirstActivityTime: timestamp of when the first activity in the incident occurred; ClosedTime: when the incident was last closed.",
+      "source": "S6",
+      "locator": "Columns table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "All postmortem actions must be tracked in Jira; Priority Action vs Improvement Action; priority actions SLO of 4 or 8 weeks; approvers prioritise.",
+      "source": "S21",
+      "locator": "How are postmortem actions tracked? / Why do we do postmortems?"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Postmortem owner creates tickets but is not responsible for driving them; generally P0/P1 only; be careful with creating too many tickets.",
+      "source": "S20",
+      "locator": "Action items section"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Action wording: actionable, specific, bounded (Lueder and Beyer), with the monitoring example.",
+      "source": "S21",
+      "locator": "Wording postmortem actions"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CSF 2.0 lists accepting risk among ways an organisation may handle risk.",
+      "source": "S3",
+      "locator": "Section 2 paragraph on using the CSF: mitigating, transferring, avoiding, or accepting negative risks"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Document points of agreement and action items and communicate them to parties who could not attend; an unreviewed postmortem might as well never have existed.",
+      "source": "S2",
+      "locator": "3.4.1; S19 Reviewing postmortems"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Add enterprise-wide detections for TTPs executed; identify and address blind spots; emulate adversary TTPs coordinated with blue team.",
+      "source": "S4",
+      "locator": "Adjust Sensors, Alerts, and Log Collection"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Improvements include identifying TTPs not currently blocked by safeguards or flagged by detection technologies.",
+      "source": "S1",
+      "locator": "ID.IM-03 N2"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Scheduled rule settings: MITRE ATT&CK multiple selections; Run query every 5 minutes to 14 days; lookback 5 minutes to 14 days and at least the interval; up to 10 entity mappings; up to 150 alerts per incident; Re-open closed matching incidents; query must return TimeGenerated; Test with current data simulates 50 runs.",
+      "source": "S9",
+      "locator": "General tab, Query scheduling, Results simulation, Alert grouping"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Automation rule exceptions are set to expire automatically after 24 hours by default; watchlists centralise exceptions.",
+      "source": "S11",
+      "locator": "Add exceptions with automation rules, step 6"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "IR-4 c incorporate lessons learned into procedures, training and testing; IR-8 c and d update and communicate the plan.",
+      "source": "S5",
+      "locator": "IR-4, IR-8 statements"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Default table retention 30 days; analytics retention up to two years; total retention up to 12 years; search jobs retrieve older data.",
+      "source": "S12",
+      "locator": "Analytics, long-term, and total retention"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "CISA Tabletop Exercise Packages include an After Action Report.",
+      "source": "S23",
+      "locator": "Package contents"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Lessons learned reports are good material for training new team members; postmortem reading clubs.",
+      "source": "S2",
+      "locator": "3.4.1; S19 reading clubs"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "RC.RP-06 wording; R1 prepare an after-action report.",
+      "source": "S1",
+      "locator": "Table: RC.RP-06 and its R1"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Closing a Sentinel incident requires a classification: True Positive suspicious activity, Benign Positive suspicious but expected, False Positive incorrect alert logic, False Positive incorrect data, Undetermined; add a comment.",
+      "source": "S7",
+      "locator": "Close an incident"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "API values: Classification TruePositive, BenignPositive, FalsePositive, Undetermined; ClassificationReason SuspiciousActivity, SuspiciousButExpected, IncorrectAlertLogic, InaccurateData; Status New, Active, Closed.",
+      "source": "S8",
+      "locator": "Definitions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Review state generates post incident review assessments for assigned users and users added from the Request assessments list.",
+      "source": "S18",
+      "locator": "Procedure"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "If post incident review assessments are incomplete, the security incident can't be closed; close codes include Investigation completed, Threat mitigated, Patched vulnerability, Invalid vulnerability, Not resolved, False positive; close notes.",
+      "source": "S17",
+      "locator": "Procedure step 1 and 2"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Re-open closed matching incidents is not available when Sentinel is onboarded to the Defender portal.",
+      "source": "S9",
+      "locator": "Alert grouping step 3"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "The incident table record includes a reopen_count key.",
+      "source": "S16",
+      "locator": "GET /now/table/{tableName}/{sys_id} incident example"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Evidence retention should follow policy; prosecution may require keeping evidence until legal actions complete.",
+      "source": "S2",
+      "locator": "3.4.3 Evidence Retention"
+    },
+    {
+      "where": "room:irpir-r2",
+      "claim": "SecurityIncident CreatedTime, FirstModifiedTime, FirstActivityTime and ClosedTime meanings; one row per update; arg_max.",
+      "source": "S10",
+      "locator": "Schema table and sample queries"
+    },
+    {
+      "where": "room:irpir-r3",
+      "claim": "Test with current data simulates running the rule 50 times on current data.",
+      "source": "S9",
+      "locator": "Results simulation"
+    },
+    {
+      "where": "room:irpir-ac1",
+      "claim": "T1505.003 Web Shell maps to tactic Persistence; analytic notes web server processes such as w3wp.exe spawning command shells.",
+      "source": "S24",
+      "locator": "Technique page, AN1108"
+    },
+    {
+      "where": "room:irpir-ac2",
+      "claim": "W3CIISLog is the workspace table for IIS logs.",
+      "source": "S26",
+      "locator": "Table description"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "T1059.001 Command and Scripting Interpreter: PowerShell, tactic Execution.",
+      "source": "S25",
+      "locator": "Technique page header"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "TimeGenerated",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: TimeGenerated"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "IncidentNumber",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: IncidentNumber"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "IncidentName",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: IncidentName"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Title",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Title"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Severity",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Severity"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Status",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Status"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Owner",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Owner"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "CreatedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: CreatedTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "FirstActivityTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: FirstActivityTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "LastActivityTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: LastActivityTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "FirstModifiedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: FirstModifiedTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "LastModifiedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: LastModifiedTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ProviderName",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: ProviderName"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Type",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Type"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Classification",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Classification"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ClassificationReason",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: ClassificationReason"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ClassificationComment",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: ClassificationComment"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "ClosedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: ClosedTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "AlertName",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: AlertName"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "AlertSeverity",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: AlertSeverity"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Description",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: Description"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "CompromisedEntity",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: CompromisedEntity"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "StartTime",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: StartTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "EndTime",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: EndTime"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "Tactics",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: Tactics"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "SystemAlertId",
+      "source": "S15",
+      "locator": "SecurityAlert columns table: SystemAlertId"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.number",
+      "source": "S16",
+      "locator": "Table API incident example key number (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.short_description",
+      "source": "S16",
+      "locator": "Table API incident example key short_description (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.state",
+      "source": "S16",
+      "locator": "Table API incident example key state (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assignment_group",
+      "source": "S16",
+      "locator": "Table API incident example key assignment_group (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.assigned_to",
+      "source": "S16",
+      "locator": "Table API incident example key assigned_to (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.opened_at",
+      "source": "S16",
+      "locator": "Table API incident example key opened_at (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.close_code",
+      "source": "S16",
+      "locator": "Table API incident example key close_code (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.close_notes",
+      "source": "S16",
+      "locator": "Table API incident example key close_notes (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.sys_updated_on",
+      "source": "S16",
+      "locator": "Table API incident example key sys_updated_on (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow-itsm",
+      "field": "servicenow.work_notes",
+      "source": "S16",
+      "locator": "Table API incident example key work_notes (servicenow. prefix as used by the registry and sibling topics)"
+    },
+    {
+      "vendor": "servicenow (stated in lesson)",
+      "field": "reopen_count",
+      "source": "S16",
+      "locator": "Table API incident example key reopen_count"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "TimeGenerated",
+      "source": "S14",
+      "locator": "DeviceProcessEvents columns: TimeGenerated"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "DeviceName",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: DeviceName"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "FileName",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: FileName"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "ProcessCommandLine",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: ProcessCommandLine"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "AccountName",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: AccountName"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "InitiatingProcessFileName",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: InitiatingProcessFileName"
+    },
+    {
+      "vendor": "DeviceProcessEvents (stated in lesson and room rule text)",
+      "field": "InitiatingProcessCommandLine",
+      "source": "S13",
+      "locator": "DeviceProcessEvents columns: InitiatingProcessCommandLine"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.TimeGenerated",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: TimeGenerated (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.IncidentNumber",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: IncidentNumber (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.IncidentName",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: IncidentName (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Title",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Title (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Severity",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Severity (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Status",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Status (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Owner",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Owner (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.CreatedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: CreatedTime (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.FirstActivityTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: FirstActivityTime (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.LastActivityTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: LastActivityTime (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.FirstModifiedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: FirstModifiedTime (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.LastModifiedTime",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: LastModifiedTime (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.ProviderName",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: ProviderName (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    },
+    {
+      "vendor": "microsoft-sentinel",
+      "field": "sentinel.incident.Type",
+      "source": "S6",
+      "locator": "SecurityIncident columns table: Type (rendered under the sentinel.incident. prefix, as in topics 01 and 05)"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "The meeting should be held within several days of the end of the incident."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "The facilitator wants descriptions: the cues a person saw, the options they weighed, what they knew and how they knew it."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "PagerDuty's agenda says \"Discuss how the problem could've been caught\", and Atlassian asks, as a thought exercise, \"how would you have cut the time in half?\""
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "It is not the start of the intrusion: the investigation often finds earlier activity that no alert covered."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "each action should be actionable (it starts with a verb and produces an outcome), specific (its scope is clear) and bounded (you can tell when it is finished)."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "In a Log Analytics workspace, the store behind Sentinel, tables keep data for 30 days by default."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "When that authorised test fires the rule, close its incident as Benign Positive (suspicious but expected), with the test reference in the comment."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "The closure check showed FW-PIR-02, the retention change, as Done with no evidence and FW-PIR-04 still Open."
+    },
+    {
+      "q": "room:irpir-q1",
+      "taught_in": "room:irpir-r1",
+      "support": "The facilitator must not be someone who was directly involved in the event."
+    },
+    {
+      "q": "room:irpir-o1",
+      "taught_in": "room:irpir-r1",
+      "support": "The group walks the draft timeline row by row; each row cites its record."
+    },
+    {
+      "q": "room:irpir-q2",
+      "taught_in": "room:irpir-r1",
+      "support": "A how question asks what they saw, which options they had and how they knew."
+    },
+    {
+      "q": "room:irpir-la1#1",
+      "taught_in": "room:irpir-r2",
+      "support": "FirstModifiedTime is when it was first modified, so time to triage is FirstModifiedTime minus CreatedTime."
+    },
+    {
+      "q": "room:irpir-la1#2",
+      "taught_in": "room:irpir-r2",
+      "support": "It is not the start of the intrusion: the upload on 25 October sits in IIS logs that no alert covered, so dwell time starts from the investigation timeline, not from FirstActivityTime."
+    },
+    {
+      "q": "room:irpir-la1#3",
+      "taught_in": "room:irpir-r2",
+      "support": "Each create or update adds a new row, so one incident has many rows, and a query keeps the latest with summarize arg_max(TimeGenerated, *) by IncidentNumber."
+    },
+    {
+      "q": "room:irpir-q3",
+      "taught_in": "room:irpir-r2",
+      "support": "Time to contain: from detection to the completion of the last containment action."
+    },
+    {
+      "q": "room:irpir-m1",
+      "taught_in": "room:irpir-r2",
+      "support": "Rule tuning: a rule exists, but an exception or a threshold hid the activity."
+    },
+    {
+      "q": "room:irpir-f1",
+      "taught_in": "room:irpir-r2",
+      "support": "Dwell time: the minutes from the first action the investigation ties to the intruder to the creation of the first incident."
+    },
+    {
+      "q": "room:irpir-ac1",
+      "taught_in": "room:irpir-r3",
+      "support": "When an authorised test raises the alert, the rule worked and the activity was approved: that is a benign true positive."
+    },
+    {
+      "q": "room:irpir-ac2",
+      "taught_in": "room:irpir-r3",
+      "support": "Sandbourne's closure check, an automated rule on the ServiceNow record, raises an alert when a security incident is moved toward Closed while the tracker shows any action that is neither Verified nor Risk accepted."
+    },
+    {
+      "q": "room:irpir-q4",
+      "taught_in": "room:irpir-r3",
+      "support": "activity tied to the same intruder: an indicator, account or persistence from this incident"
+    },
+    {
+      "q": "room:irpir-q5",
+      "taught_in": "room:irpir-r3",
+      "support": "A real intrusion that was handled is True Positive (suspicious activity), whatever work remains for other teams."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1505.003",
+      "name": "Server Software Component: Web Shell",
+      "tactics": [
+        "Persistence"
+      ],
+      "source": "S24"
+    },
+    {
+      "id": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "tactics": [
+        "Execution"
+      ],
+      "source": "S25"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Value format of the Owner column in a SecurityIncident row (JSON string with assignedTo and userPrincipalName)",
+      "why": "The table reference gives Owner as dynamic and the REST API gives the owner object's fields, but no exported row was read",
+      "handled": "kept as a JSON string with the two documented owner fields, consistent with topic 01"
+    },
+    {
+      "item": "Value format of the SecurityAlert Tactics column for a scheduled rule alert",
+      "why": "The SecurityAlert reference lists the column without a description",
+      "handled": "single tactic name Persistence, matching the AttackTactic enum value in the REST reference; Techniques and SubTechniques left out of the raw block"
+    },
+    {
+      "item": "ServiceNow Security Incident Response record: number prefix SIR and display value Review in the state field",
+      "why": "Docs give SIR0010004 only as an example number in mobile docs (seen in search result, page not fetched) and name the Review state, but no exported record was read",
+      "handled": "kept as SIR0010482 and state Review; record rendered under the registry's single ServiceNow vendor (servicenow-itsm) like sibling topics"
+    },
+    {
+      "item": "ServiceNow ITSM resolution code values and the auto-close property name and default",
+      "why": "The ITSM resolve and close page does not list resolution code values or name the auto-close properties",
+      "handled": "left out; only the documented Security Incident Response close codes are used"
+    },
+    {
+      "item": "Whether SecurityAlert Description for a scheduled rule carries the process command line",
+      "why": "Possible through alert details override, which the rule wizard documents, but no sample alert was read",
+      "handled": "kept as a short description; the scenario states the rule's override is the source"
+    },
+    {
+      "item": "Expansion of the acronym ATT&CK",
+      "why": "Not spelled out in any source read in this run",
+      "handled": "left out; ATT&CK described by what it is"
+    },
+    {
+      "item": "ATT&CK site version read (techniques last modified November 2026) versus the repo drawer library version",
+      "why": "Live site read; repo file follows a fixed version",
+      "handled": "names and tactics of T1505.003 and T1059.001 match src/lib/mitre/attack.ts"
+    },
+    {
+      "item": "Change record number format CHG0031877 in the ac1 scenario text",
+      "why": "Not read in a ServiceNow source in this run",
+      "handled": "appears only in scenario prose, not in any raw block"
+    }
+  ]
+}

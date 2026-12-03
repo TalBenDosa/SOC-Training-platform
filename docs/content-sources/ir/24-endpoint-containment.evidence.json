@@ -1,0 +1,1160 @@
+{
+  "topic": "Endpoint containment: preserve first, then isolate, stop and block",
+  "slug": "endpoint-containment",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Take response actions on a device in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Isolation (Full, Selective, proxies, VPN, Hyper-V, Linux iptables, seven-day lift, three-day retry, force release), restrict app execution, contain device, contain IP, contain user, critical assets, investigation package, high-value asset note"
+    },
+    {
+      "id": "S2",
+      "title": "Isolate machine API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/isolate-machine",
+      "publisher": "Microsoft Learn",
+      "used_for": "POST route, Comment, IsolationType values, rate limits, permission"
+    },
+    {
+      "id": "S3",
+      "title": "Release device from isolation API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/unisolate-machine",
+      "publisher": "Microsoft Learn",
+      "used_for": "Unisolate route, comment, 'Action is already in progress'"
+    },
+    {
+      "id": "S4",
+      "title": "Restrict app execution API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/restrict-code-execution",
+      "publisher": "Microsoft Learn",
+      "used_for": "Restrict code execution prerequisites"
+    },
+    {
+      "id": "S5",
+      "title": "Stop and quarantine file API",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/stop-and-quarantine-file",
+      "publisher": "Microsoft Learn",
+      "used_for": "StopAndQuarantineFile route and Sha1 body parameter"
+    },
+    {
+      "id": "S6",
+      "title": "MachineAction resource type",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/api/machineaction",
+      "publisher": "Microsoft Learn",
+      "used_for": "Machine action fields, type and status values"
+    },
+    {
+      "id": "S7",
+      "title": "Take response actions on a file",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/respond-file-alerts",
+      "publisher": "Microsoft Learn",
+      "used_for": "Stop and quarantine limits, Action center counters, restore command, Collect file vs Download file, 100 MiB backup limit"
+    },
+    {
+      "id": "S8",
+      "title": "Create indicators for IPs and URLs/domains",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/indicator-ip-domain",
+      "publisher": "Microsoft Learn",
+      "used_for": "External IPs only, single IPs, network protection, 48 hours, Allow > Warn > Block, ConnectionSuccess caveat, QUIC and ECH"
+    },
+    {
+      "id": "S9",
+      "title": "Create indicators for files",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/indicator-file",
+      "publisher": "Microsoft Learn",
+      "used_for": "File block enforcement timing, hash precedence, device group precedence"
+    },
+    {
+      "id": "S10",
+      "title": "Overview of indicators in Microsoft Defender for Endpoint",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/manage-indicators",
+      "publisher": "Microsoft Learn",
+      "used_for": "Actions per indicator type, 15,000 limit, passive mode, AV exclusions"
+    },
+    {
+      "id": "S11",
+      "title": "Network isolation exclusions",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/isolation-exclusions",
+      "publisher": "Microsoft Learn",
+      "used_for": "Full vs Selective, exclusion rule fields, logic, child processes, Outlook/Teams defaults, rule changes need re-isolation"
+    },
+    {
+      "id": "S12",
+      "title": "Automatic attack disruption in Microsoft Defender XDR",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption",
+      "publisher": "Microsoft Learn",
+      "used_for": "Contain device, contain IP, isolate device, contain user actions"
+    },
+    {
+      "id": "S13",
+      "title": "Investigate entities on devices using live response",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/live-response",
+      "publisher": "Microsoft Learn",
+      "used_for": "Command list (no memory command), remediate, undo, CTRL+C warning, time limits, getfile 3 GB"
+    },
+    {
+      "id": "S14",
+      "title": "DeviceEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceEvents columns used in the contain user query"
+    },
+    {
+      "id": "S15",
+      "title": "DeviceNetworkEvents table in the advanced hunting schema",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "DeviceNetworkEvents columns used in the room record and lesson query"
+    },
+    {
+      "id": "S16",
+      "title": "CrowdStrike API reference: Hosts collection",
+      "url": "https://developer.crowdstrike.com/api-reference/collections/hosts/",
+      "publisher": "CrowdStrike",
+      "used_for": "PerformActionV2 contain and lift_containment, host fields status, last_seen, modified_timestamp, local_ip, product_type_desc, platform_name, device_id, hostname (page downloaded with curl and searched locally)"
+    },
+    {
+      "id": "S17",
+      "title": "CrowdStrike Terraform provider: network containment allowlist rule",
+      "url": "https://developer.crowdstrike.com/cac/terraform/provider/host-setup-and-management/resources/network-containment-allowlist-rule/",
+      "publisher": "CrowdStrike",
+      "used_for": "Allowlist rule types ip_range, ip_dns, fqdn; fqdn needs ip_dns; allow_subdomains one level"
+    },
+    {
+      "id": "S18",
+      "title": "PSFalcon wiki: Invoke-FalconHostAction",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Invoke-FalconHostAction.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "contain and lift_containment action names and route"
+    },
+    {
+      "id": "S19",
+      "title": "PSFalcon wiki: Invoke-FalconResponderCommand",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/Invoke-FalconResponderCommand.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "RTR active responder commands kill, memdump, get, rm, reg delete, netstat"
+    },
+    {
+      "id": "S20",
+      "title": "PSFalcon wiki: New-FalconIoc",
+      "url": "https://raw.githubusercontent.com/wiki/CrowdStrike/psfalcon/New-FalconIoc.md",
+      "publisher": "CrowdStrike (PSFalcon)",
+      "used_for": "Custom IOC expiration sets the indicator to no_action"
+    },
+    {
+      "id": "S21",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "publisher": "NIST",
+      "used_for": "3.3.1: attacks that cause additional damage when contained (ping example)"
+    },
+    {
+      "id": "S22",
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf",
+      "publisher": "NIST",
+      "used_for": "5.2.1 volatile data order; disconnecting eliminates collection; graceful shutdown; worm disconnect immediately"
+    },
+    {
+      "id": "S23",
+      "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227.txt",
+      "publisher": "IETF",
+      "used_for": "2.1 order of volatility; 2.2 deadman switches; do not shut down before collection"
+    },
+    {
+      "id": "S24",
+      "title": "CISA AA20-245A, Technical Approaches to Uncovering and Remediating Malicious Activity",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-245a",
+      "publisher": "CISA and partner agencies",
+      "used_for": "Common Mistakes in Incident Handling"
+    },
+    {
+      "id": "S25",
+      "title": "CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "publisher": "CISA",
+      "used_for": "Containment considerations and activities (host-based containment, tipping off)"
+    },
+    {
+      "id": "S26",
+      "title": "CISA #StopRansomware Guide",
+      "url": "https://www.cisa.gov/stopransomware/ransomware-guide",
+      "publisher": "CISA",
+      "used_for": "Power down only if unable to disconnect; system image and memory capture of a sample of devices"
+    },
+    {
+      "id": "S27",
+      "title": "FortiOS 7.4.6 Log Message Reference: 3 - LOG_ID_TRAFFIC_DENY",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/3",
+      "publisher": "Fortinet",
+      "used_for": "Traffic deny log and field table including action values and policyid (downloaded with curl, searched locally)"
+    },
+    {
+      "id": "S28",
+      "title": "FortiOS 7.4.6 Log Message Reference: 13 - LOG_ID_TRAFFIC_END_FORWARD",
+      "url": "https://docs.fortinet.com/document/fortigate/7.4.6/fortios-log-message-reference/13",
+      "publisher": "Fortinet",
+      "used_for": "Forward traffic log fields used in the room record (downloaded with curl, searched locally)"
+    },
+    {
+      "id": "S29",
+      "title": "FortiGate 7.4 Best Practices: security policies",
+      "url": "https://docs2.fortinet.com/document/fortigate/7.4.0/best-practices/862226",
+      "publisher": "Fortinet",
+      "used_for": "Policies evaluated in order, first match stops processing"
+    },
+    {
+      "id": "S30",
+      "title": "MITRE ATT&CK T1071.001 Application Layer Protocol: Web Protocols",
+      "url": "https://attack.mitre.org/techniques/T1071/001/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    },
+    {
+      "id": "S31",
+      "title": "MITRE ATT&CK T1485 Data Destruction",
+      "url": "https://attack.mitre.org/techniques/T1485/",
+      "publisher": "MITRE",
+      "used_for": "Technique name and tactic"
+    }
+  ],
+  "claims": [
+    {
+      "where": "lesson:s1",
+      "claim": "Stop and quarantine file stops running processes, quarantines the file and deletes persistent data such as registry keys.",
+      "source": "S7",
+      "locator": "The Stop and Quarantine File action includes stopping running processes, quarantining the files, and deleting persistent data such as registry keys."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Restrict app execution applies a code integrity policy that only allows files signed by a Microsoft-issued certificate to run.",
+      "source": "S1",
+      "locator": "Restrict app execution: This policy only allows files to run if they're signed by a Microsoft-issued certificate."
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "NIST: some attacks may cause additional damage when contained; a process pinging another host may overwrite or encrypt the disk when pings fail; handlers should not assume a disconnected host is safe.",
+      "source": "S21",
+      "locator": "3.3.1 Choosing a Containment Strategy"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "RFC 3227 warns that disconnecting or filtering from the network may trigger deadman switches that wipe evidence.",
+      "source": "S23",
+      "locator": "2.2 Things to avoid"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "CISA lists mitigating affected systems before responders can protect and recover data as a common mistake: loss of volatile data and the adversary may notice and change TTPs.",
+      "source": "S24",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "Organisations may disconnect worm-infected systems immediately instead of collecting host data first.",
+      "source": "S22",
+      "locator": "Worm incidents often necessitate as rapid a response as possible ... may choose to disconnect infected systems from networks immediately"
+    },
+    {
+      "where": "lesson:s1",
+      "claim": "T1485 Data Destruction is an Impact technique.",
+      "source": "S31",
+      "locator": "Tactic: Impact"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RFC 3227 example order of volatility: registers, cache; routing table, arp cache, process table, kernel statistics, memory; temporary file systems; disk; remote logging; physical configuration, network topology; archival media.",
+      "source": "S23",
+      "locator": "2.1 Order of Volatility"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "SP 800-86 recommended volatile data order: network connections, login sessions, contents of memory, running processes, open files, network configuration, operating system time; connections first because they may time out.",
+      "source": "S22",
+      "locator": "5.2.1 Collecting Volatile OS Data"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "The Windows investigation package contains ActiveNetConnections.txt, Arp.txt, DnsCache.txt and SMB session files.",
+      "source": "S1",
+      "locator": "Investigation package contents for Windows devices"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Live response command list has no memory acquisition command; run executes a PowerShell script from the library.",
+      "source": "S13",
+      "locator": "Basic commands and Advanced commands tables"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Individual live response commands have a 10-minute limit except getfile, findfile and run (30 minutes); getfile limit 3 GB.",
+      "source": "S13",
+      "locator": "Individual live response commands have a time limit of 10 minutes, with the exception of getfile, findfile, and run"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "RTR commands include netstat, memdump, get, kill, rm and reg delete.",
+      "source": "S19",
+      "locator": "Command parameter allowed values"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Collect file retrieves the file from its current path; if quarantine removed the original file, collection can fail.",
+      "source": "S7",
+      "locator": "Collect files"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "Download file uses the cloud-backed copy made at quarantine; does not work if sample submission is off; standard cloud backup limit 100 MiB.",
+      "source": "S7",
+      "locator": "Download quarantined files; Backing up quarantined files"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA: take a system image and memory capture of a sample of affected devices; preserve highly volatile evidence such as system memory, Windows Security logs, firewall log buffers.",
+      "source": "S26",
+      "locator": "Detection and Analysis, step on system image and memory capture"
+    },
+    {
+      "where": "lesson:s2",
+      "claim": "CISA: power down devices only if unable to disconnect them; this prevents maintaining evidence in volatile memory.",
+      "source": "S26",
+      "locator": "Power down devices if you are unable to disconnect them from the network"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Full isolation blocks all traffic except essential communications with the Defender agent; exclusions are not applied in full isolation.",
+      "source": "S11",
+      "locator": "Isolation modes"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Exclusion rule parameters: process path (one executable, must exist, child processes not covered), service name, package family name, direction, remote IP (up to 20 per rule, CIDR).",
+      "source": "S11",
+      "locator": "Step 1: Define global exclusions in the settings"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Exclusion logic: all matching rules apply; AND within a rule; undefined conditions mean any.",
+      "source": "S11",
+      "locator": "Exclusion logic"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Global rules at Settings > Endpoints > Advanced features > Isolation Exclusion Rules.",
+      "source": "S11",
+      "locator": "Step 1"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Once isolation exclusions are enabled, previously embedded exclusions for Teams, Outlook and Skype no longer apply.",
+      "source": "S11",
+      "locator": "How to use isolation exclusion, Note"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Changes to exclusion rules only impact new isolation requests; release and reisolate to apply.",
+      "source": "S11",
+      "locator": "Considerations and limitations"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Devices behind web proxies (PAC, WPAD, static) might not recover from isolation; use selective isolation.",
+      "source": "S1",
+      "locator": "Isolate devices from the network, important points"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Devices behind a full VPN tunnel cannot reach the Defender cloud after isolation; split tunnelling recommended.",
+      "source": "S1",
+      "locator": "When isolating a device, only certain processes and destinations are allowed"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Isolating a server running Hyper-V blocks network traffic to all child virtual machines.",
+      "source": "S1",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "On Linux an isolated device is removed from isolation when an administrator modifies or adds an iptables rule; isolation needs iptables.",
+      "source": "S1",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Device isolation is automatically lifted after seven days.",
+      "source": "S1",
+      "locator": "Device isolation is automatically lifted after seven days."
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Isolation requires at least the Active remediation actions role and device group access.",
+      "source": "S1",
+      "locator": "Isolate devices from the network"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Isolate API: POST /api/machines/{id}/isolate; Comment required; IsolationType Full, Selective or UnManagedDevice; 100 calls per minute and 1,500 per hour.",
+      "source": "S2",
+      "locator": "HTTP request; Request body; Limitations"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Falcon contain stops any network communications to locations other than the CrowdStrike cloud and IPs in the containment policy; lift_containment returns communications to normal.",
+      "source": "S16",
+      "locator": "PerformActionV2 action_name"
+    },
+    {
+      "where": "lesson:s3",
+      "claim": "Falcon allowlist rule types ip_range, ip_dns, fqdn; fqdn requires at least one ip_dns rule; allow_subdomains allows one level of subdomains.",
+      "source": "S17",
+      "locator": "Argument reference"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Restrict app execution available on Windows 10 1709 or later, Windows 11 and Windows Server 2019 or later, with Microsoft Defender Antivirus; undo with Remove app restrictions.",
+      "source": "S1",
+      "locator": "Restrict app execution"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Stop and quarantine: devices where the file was observed in the last 30 days; max 1,000 devices; max timeout 3 days; not for Microsoft-signed or trusted publisher files; AV at least passive.",
+      "source": "S7",
+      "locator": "Stop and quarantine files in your network"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Plan 1 includes isolate and stop and quarantine; Defender for Business does not include stop and quarantine.",
+      "source": "S1",
+      "locator": "Note on Plan 1 manual response actions"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Action center shows Success, Failed and Pending counts; Pending can be devices offline; each device gets a timeline event.",
+      "source": "S7",
+      "locator": "Stop and quarantine files"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Restore: MpCmdRun.exe -Restore -Name EUS:Win32/CustomEnterpriseBlock -All restores custom blocked files quarantined in the last 30 days on that device.",
+      "source": "S7",
+      "locator": "Restore file from quarantine"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "StopAndQuarantineFile API body takes Comment and Sha1.",
+      "source": "S5",
+      "locator": "Request body"
+    },
+    {
+      "where": "lesson:s4",
+      "claim": "Live response remediate: process stop and delete image file; service stop and delete image file; registry entry delete; scheduled task remove; undo restores; CTRL+C does not stop changing operations on the agent.",
+      "source": "S13",
+      "locator": "Advanced commands; Cancel a command"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "File indicator actions: Allow, Audit, Warn, Block execution, Block and remediate; IP and URL: Allow, Audit, Warn, Block execution; certificates: Allow, Block and remediate.",
+      "source": "S10",
+      "locator": "Actions per IoC type table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Limit of 15,000 indicators per tenant; indicators not supported in AV passive mode; file and certificate indicators do not block AV exclusions.",
+      "source": "S10",
+      "locator": "Note under the table"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "File blocks typically enforced within 15 minutes, average 30, upwards of 2 hours; SHA-256 over SHA-1 over MD5; device group policy wins.",
+      "source": "S9",
+      "locator": "Important note on enforcement and conflicts"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Only external IPs can be indicators; single IPs only, no CIDR; network protection in block mode; QUIC and ECH disabled for FQDN blocks in non-Microsoft browsers; up to 48 hours; Allow > Warn > Block; ConnectionSuccess may be logged although blocked.",
+      "source": "S8",
+      "locator": "Indicator list limitations; Network protection implementation; Policy conflict handling"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Recommended to create an indicator so a file stays blocked beyond the stop and quarantine timeout or after it completes.",
+      "source": "S7",
+      "locator": "To ensure the file remains blocked beyond the timeout"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "Falcon custom IOC: when an indicator expires it is set to no_action.",
+      "source": "S20",
+      "locator": "Expiration parameter"
+    },
+    {
+      "where": "lesson:s5",
+      "claim": "CISA warns against preemptively blocking adversary infrastructure and whack-a-mole IP blocking.",
+      "source": "S24",
+      "locator": "Common Mistakes in Incident Handling"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Some high-impact response actions can be restricted on high-value assets; live response can be restricted, review selective response actions configuration.",
+      "source": "S1",
+      "locator": "Important; Note under live response"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Contain critical assets via attack disruption blocks only specific ports and directions; supports DCs, DNS and DHCP servers.",
+      "source": "S1",
+      "locator": "Contain critical assets"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Contain device: onboarded Windows 10 and Server 2019+ devices block communication; up to 100 devices recommended; up to 5 minutes; follows IP change; warnings on shared IP and network devices; BFE service.",
+      "source": "S1",
+      "locator": "Contain devices from the network"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "Contain user: blocks network logons, RPC, SMB, RDP; ends remote sessions and logs off RDP; enforced at endpoint, does not disable account; DC GPO update; undo needs Global Administrator; DeviceEvents action types starting with contain; only via attack disruption.",
+      "source": "S1",
+      "locator": "Contain a user from the network"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "FortiGate security policies are evaluated in order; when traffic matches a policy, further policies are not processed.",
+      "source": "S29",
+      "locator": "Security policies"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "FortiGate traffic log action value deny means the session was denied; policyid is the firewall policy ID.",
+      "source": "S27",
+      "locator": "Log field table: action, policyid"
+    },
+    {
+      "where": "lesson:s6",
+      "claim": "SP 800-86: a graceful shutdown can trigger removal of malicious material.",
+      "source": "S22",
+      "locator": "5.2.2 Perform a Graceful OS Shutdown"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Defender retries isolation for up to three days on an inactive or offline device, then it must be reissued.",
+      "source": "S1",
+      "locator": "If a device is inactive or offline when an isolation action is submitted"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Falcon host status values: normal, containment_pending, contained, lift_containment_pending; last_seen is the most recent connection to Falcon; modified_timestamp can include containment status changes.",
+      "source": "S16",
+      "locator": "QueryDevicesByFilter filter field descriptions"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "machineAction fields and values: type values, scope, requestor, requestorComment, status values, creationDateTimeUtc, lastUpdateDateTimeUtc.",
+      "source": "S6",
+      "locator": "Properties table"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Isolation shows in the Action center and the device timeline includes a new event.",
+      "source": "S1",
+      "locator": "Once you have selected Isolate device"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Unisolate API POST /api/machines/{id}/unisolate with Comment; repeated calls return Action is already in progress.",
+      "source": "S3",
+      "locator": "HTTP request; Response"
+    },
+    {
+      "where": "lesson:s7",
+      "claim": "Force-release script: valid for the specific device only, expires in three days.",
+      "source": "S1",
+      "locator": "Forcibly release device from isolation"
+    },
+    {
+      "where": "lesson:s8",
+      "claim": "T1071.001 Application Layer Protocol: Web Protocols is a Command and Control technique.",
+      "source": "S30",
+      "locator": "Tactic: Command and Control"
+    },
+    {
+      "where": "room:irecon-r1",
+      "claim": "Collect file reads from the current path; after quarantine collection can fail.",
+      "source": "S7",
+      "locator": "Collect files"
+    },
+    {
+      "where": "room:irecon-r1",
+      "claim": "Investigation package is a zip of the device's current state including network connections, ARP and DNS caches.",
+      "source": "S1",
+      "locator": "Collect investigation package from devices"
+    },
+    {
+      "where": "room:irecon-r2",
+      "claim": "Selective isolation rules, child process limit and re-isolation for rule changes.",
+      "source": "S11",
+      "locator": "Step 1; Considerations and limitations"
+    },
+    {
+      "where": "room:irecon-r2",
+      "claim": "Stop and quarantine, restrict app execution, remediate, indicator limits as tabulated.",
+      "source": "S7",
+      "locator": "Stop and quarantine files in your network"
+    },
+    {
+      "where": "room:irecon-r3",
+      "claim": "Falcon contain, allowlist rule types and RTR commands memdump, get, kill.",
+      "source": "S16",
+      "locator": "PerformActionV2"
+    },
+    {
+      "where": "room:irecon-q4",
+      "claim": "Isolation lifted automatically after seven days; offline retry three days.",
+      "source": "S1",
+      "locator": "Isolate devices from the network"
+    }
+  ],
+  "log_fields": [
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Timestamp",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column Timestamp"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceId",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column DeviceId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "DeviceName",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column DeviceName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ActionType",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column ActionType"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalIP",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column LocalIP"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "LocalPort",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column LocalPort"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemoteIP",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column RemoteIP"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "RemotePort",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column RemotePort"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Protocol",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column Protocol"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFileName",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessFileName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessFolderPath",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessFolderPath"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessSHA1",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessSHA1"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessId",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessParentFileName",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessParentFileName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "InitiatingProcessAccountName",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column InitiatingProcessAccountName"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "ReportId",
+      "source": "S15",
+      "locator": "DeviceNetworkEvents column ReportId"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.id",
+      "source": "S6",
+      "locator": "machineAction property id; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.type",
+      "source": "S6",
+      "locator": "machineAction property type; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.scope",
+      "source": "S6",
+      "locator": "machineAction property scope; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestor",
+      "source": "S6",
+      "locator": "machineAction property requestor; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.requestorComment",
+      "source": "S6",
+      "locator": "machineAction property requestorComment; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.status",
+      "source": "S6",
+      "locator": "machineAction property status; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.machineId",
+      "source": "S6",
+      "locator": "machineAction property machineId; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.computerDnsName",
+      "source": "S6",
+      "locator": "machineAction property computerDnsName; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.creationDateTimeUtc",
+      "source": "S6",
+      "locator": "machineAction property creationDateTimeUtc; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "mde.lastUpdateDateTimeUtc",
+      "source": "S6",
+      "locator": "machineAction property lastUpdateDateTimeUtc; mde. prefix is the registry's SIEM-ingested view of MDE records, same rendering as topic 07"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "relatedFileInfo",
+      "source": "S6",
+      "locator": "machineAction property relatedFileInfo (lesson s7 code example)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "IsolationType",
+      "source": "S2",
+      "locator": "Request body parameter IsolationType"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Comment",
+      "source": "S2",
+      "locator": "Request body parameter Comment"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "Sha1",
+      "source": "S5",
+      "locator": "StopAndQuarantineFile request body parameter Sha1"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AdditionalFields",
+      "source": "S14",
+      "locator": "DeviceEvents column AdditionalFields (lesson s6 query)"
+    },
+    {
+      "vendor": "Microsoft Defender for Endpoint",
+      "field": "AccountName",
+      "source": "S14",
+      "locator": "DeviceEvents column AccountName (lesson s6 query)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "date",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: date; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "time",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: time; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "logid",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: logid; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "type",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: type; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "subtype",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: subtype; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "level",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: level; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "devid",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: devid; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcip",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcip; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcport",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcport; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "srcintf",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: srcintf; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstip",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstip; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstport",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstport; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "dstintf",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: dstintf; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "proto",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: proto; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "service",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: service; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyid",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: policyid; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "policyname",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: policyname; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "action",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: action; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sessionid",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: sessionid; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "duration",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: duration; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "sentbyte",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: sentbyte; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "Fortinet FortiGate",
+      "field": "rcvdbyte",
+      "source": "S28",
+      "locator": "LOG_ID_TRAFFIC_END_FORWARD field table: rcvdbyte; native top-level FortiOS key (as topics 10, 17, 19 render FortiGate)"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.device_id",
+      "source": "S16",
+      "locator": "Hosts API device field device_id; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.hostname",
+      "source": "S16",
+      "locator": "Hosts API device field hostname; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.status",
+      "source": "S16",
+      "locator": "Hosts API device field status; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.last_seen",
+      "source": "S16",
+      "locator": "Hosts API device field last_seen; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.modified_timestamp",
+      "source": "S16",
+      "locator": "Hosts API device field modified_timestamp; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.local_ip",
+      "source": "S16",
+      "locator": "Hosts API device field local_ip; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.product_type_desc",
+      "source": "S16",
+      "locator": "Hosts API device field product_type_desc; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "crowdstrike.platform_name",
+      "source": "S16",
+      "locator": "Hosts API device field platform_name; crowdstrike. prefix per registry"
+    },
+    {
+      "vendor": "CrowdStrike Falcon",
+      "field": "ip_range / ip_dns / fqdn (allowlist rule type)",
+      "source": "S17",
+      "locator": "Argument type"
+    }
+  ],
+  "quiz_map": [
+    {
+      "q": "lesson:q1",
+      "taught_in": "lesson:s1",
+      "support": "Its example is a malicious process that pings another host: when the host is disconnected, the pings fail, and the process may overwrite or encrypt all the data on the disk."
+    },
+    {
+      "q": "lesson:q2",
+      "taught_in": "lesson:s2",
+      "support": "getfile handles up to 3 GB, so a full memory image of a machine with more than 3 GB of RAM (random access memory) cannot come back through getfile in one piece."
+    },
+    {
+      "q": "lesson:q3",
+      "taught_in": "lesson:s3",
+      "support": "rule changes affect only new isolation requests, so an already isolated device keeps the rules it got and must be released and isolated again to pick up edits."
+    },
+    {
+      "q": "lesson:q4",
+      "taught_in": "lesson:s4",
+      "support": "Pending includes devices that are offline or not connected."
+    },
+    {
+      "q": "lesson:q5",
+      "taught_in": "lesson:s5",
+      "support": "So DeviceNetworkEvents can show ActionType ConnectionSuccess for a site that was in fact blocked, because that table reports from the TCP layer."
+    },
+    {
+      "q": "lesson:q6",
+      "taught_in": "lesson:s6",
+      "support": "Isolating a server running Hyper-V blocks traffic to all of its child virtual machines, so one click can stop every system that host runs."
+    },
+    {
+      "q": "lesson:q7",
+      "taught_in": "lesson:s7",
+      "support": "If last_seen is earlier than your request, the host cannot yet have received it."
+    },
+    {
+      "q": "lesson:q8",
+      "taught_in": "lesson:s8",
+      "support": "Microsoft states that a device behind a full VPN tunnel cannot reach the Defender cloud once isolated, so she would lose live response and every later action."
+    },
+    {
+      "q": "room:irecon-q1",
+      "taught_in": "room:irecon-r1",
+      "support": "The same session, plus the Defender channel itself: no package, no live response, no remote memory capture"
+    },
+    {
+      "q": "room:irecon-o1",
+      "taught_in": "room:irecon-r1",
+      "support": "The image is larger than the 3 GB that the live response getfile command can return, and the write must finish before isolation blocks the share."
+    },
+    {
+      "q": "room:irecon-q2",
+      "taught_in": "room:irecon-r1",
+      "support": "After stop and quarantine has moved the file, collection from the original path can fail."
+    },
+    {
+      "q": "room:irecon-m1",
+      "taught_in": "room:irecon-r2",
+      "support": "Microsoft recommends one to keep a file blocked after stop and quarantine completes."
+    },
+    {
+      "q": "room:irecon-ac1",
+      "taught_in": "room:irecon-r2",
+      "support": "A rule that catches exactly what it was written for, on activity that is authorised, produces a benign true positive."
+    },
+    {
+      "q": "room:irecon-q3",
+      "taught_in": "room:irecon-r2",
+      "support": "So the DeviceNetworkEvents table can show ActionType ConnectionSuccess for a site that was in fact blocked."
+    },
+    {
+      "q": "room:irecon-la1#1",
+      "taught_in": "room:irecon-r2",
+      "support": "Changes to exclusion rules affect only new isolation requests."
+    },
+    {
+      "q": "room:irecon-la1#2",
+      "taught_in": "room:irecon-r3",
+      "support": "On a Succeeded action, lastUpdateDateTimeUtc is the earliest moment the record itself shows the action done."
+    },
+    {
+      "q": "room:irecon-la1#3",
+      "taught_in": "room:irecon-r3",
+      "support": "A record shows what the tool believes, so Tidewater also asks an independent witness: FortiGate sessions from the isolated device's address after that moment should show nothing outside the approved exclusions."
+    },
+    {
+      "q": "room:irecon-ac2",
+      "taught_in": "room:irecon-r3",
+      "support": "Containing a Tier 1 operational server is the incident commander's decision, taken with Maximo Quintal, the terminal operations manager."
+    },
+    {
+      "q": "room:irecon-q4",
+      "taught_in": "room:irecon-r3",
+      "support": "Defender also lifts isolation automatically after seven days, so the date goes into the action log on the day isolation starts."
+    },
+    {
+      "q": "room:irecon-f1",
+      "taught_in": "room:irecon-r3",
+      "support": "Its last_seen field is the time of its most recent connection to Falcon; modified_timestamp is the last time the host record was updated, which can include a containment status change."
+    }
+  ],
+  "mitre_ids": [
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactics": [
+        "Command and Control (TA0011)"
+      ],
+      "source": "S30"
+    },
+    {
+      "id": "T1485",
+      "name": "Data Destruction",
+      "tactics": [
+        "Impact (TA0040)"
+      ],
+      "source": "S31"
+    }
+  ],
+  "new_vendor": null,
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Falcon containment_pending turns into contained when an offline host reconnects",
+      "why": "Only a community forum and third-party pages say so; the CrowdStrike tech-center article on network containment returned 404 and its archived copy could not be fetched (rate limited).",
+      "handled": "softened to: a host whose last_seen is earlier than the request cannot have received it; write 'requested' until status reads contained"
+    },
+    {
+      "item": "Operating system versions for Selective isolation",
+      "why": "Microsoft pages disagree (respond-machine-alerts says Windows 10 1703 or later; the isolate-machine API page says 1709 or later).",
+      "handled": "left out"
+    },
+    {
+      "item": "Restrict response actions on high-value assets (preview page)",
+      "why": "The dedicated Microsoft Learn page was not fetched directly, only seen through search results.",
+      "handled": "softened to the two sentences on respond-machine-alerts (S1) about restricted high-impact actions and live response"
+    },
+    {
+      "item": "Whether connection attempts blocked by Defender isolation are recorded in DeviceNetworkEvents",
+      "why": "Not documented in the pages read.",
+      "handled": "left out; verification is taught through the machine action record and an independent firewall witness"
+    },
+    {
+      "item": "Falcon memdump scope (process memory or full physical memory) and arguments",
+      "why": "The PSFalcon page lists the command but does not describe it.",
+      "handled": "named only as an RTR active responder command"
+    },
+    {
+      "item": "Value spellings in the room records: Protocol 'Tcp', InitiatingProcessAccountName 'system', FortiGate interface names and the devid serial pattern",
+      "why": "Column names are documented; these sample values are illustrative and not quoted from a vendor sample.",
+      "handled": "kept as illustrative data; no question depends on them"
+    },
+    {
+      "item": "Seven-day automatic lift of device isolation",
+      "why": "Stated once in the manual isolation section of respond-machine-alerts; no other page read confirms whether it applies to every isolation type.",
+      "handled": "stated as Microsoft's page states it, for Defender isolation"
+    }
+  ]
+}

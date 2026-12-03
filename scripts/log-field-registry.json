@@ -8066,7 +8066,7 @@
     },
     "microsoft-defender-endpoint": {
       "label": "Microsoft Defender for Endpoint",
-      "sourceNote": "Timestamp/DeviceId/DeviceName/ActionType/FileName/FolderPath/SHA256/FileSize/InitiatingProcess*/ReportId/ProcessCommandLine/ProcessId/ProcessIntegrityLevel/ProcessTokenElevation/AccountDomain/AccountName/AccountSid/LocalIP/LocalPort/RemoteIP/RemotePort/RemoteUrl/Protocol are the genuine native Microsoft Defender for Endpoint Advanced Hunting / Streaming API schema column names (DeviceFileEvents, DeviceProcessEvents, DeviceNetworkEvents tables) — the raw export format as Microsoft itself documents it. This is distinct from the ECS-normalized mde.*/file.*/process.* convention already in this entry, which represents a SIEM-ingested view of the same product; both are legitimate. Added 2026-08-25.",
+      "sourceNote": "Timestamp/DeviceId/DeviceName/ActionType/FileName/FolderPath/SHA256/FileSize/InitiatingProcess*/ReportId/ProcessCommandLine/ProcessId/ProcessIntegrityLevel/ProcessTokenElevation/AccountDomain/AccountName/AccountSid/LocalIP/LocalPort/RemoteIP/RemotePort/RemoteUrl/Protocol are the genuine native Microsoft Defender for Endpoint Advanced Hunting / Streaming API schema column names (DeviceFileEvents, DeviceProcessEvents, DeviceNetworkEvents tables) — the raw export format as Microsoft itself documents it. This is distinct from the ECS-normalized mde.*/file.*/process.* convention already in this entry, which represents a SIEM-ingested view of the same product; both are legitimate. Added 2026-08-25. OnboardingStatus, SensorHealthState, IsAzureADJoined added 2026-12-03 for IR track topic 31. Sources: DeviceInfo table in the advanced hunting schema (Microsoft Defender XDR) https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table",
       "aliases": [
         "Defender for Endpoint",
         "MDE",
@@ -8447,7 +8447,10 @@
         "ProcessVersionInfoProductVersion",
         "ProcessVersionInfoInternalFileName",
         "ProcessVersionInfoOriginalFileName",
-        "ProcessVersionInfoFileDescription"
+        "ProcessVersionInfoFileDescription",
+        "OnboardingStatus",
+        "SensorHealthState",
+        "IsAzureADJoined"
       ],
       "prefixes": [
         "data.ms365.",
@@ -12211,10 +12214,14 @@
         "event.action",
         "servicenow.sys_class_name",
         "servicenow.work_start",
-        "servicenow.work_end"
+        "servicenow.work_end",
+        "servicenow.justification",
+        "servicenow.implementation_plan",
+        "servicenow.backout_plan",
+        "servicenow.test_plan"
       ],
       "prefixes": [],
-      "sourceNote": "servicenow.sys_class_name (incident Table API record) added for IR track topic 01; servicenow.work_start and servicenow.work_end (change_request work start and end, Change Management API) added for IR track topic 09. Checked 2026-12-03. Sources: ServiceNow REST: Table API (Zurich) https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html; Change Management API (ServiceNow) https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html"
+      "sourceNote": "servicenow.sys_class_name (incident Table API record) added for IR track topic 01; servicenow.work_start and servicenow.work_end (change_request work start and end, Change Management API) added for IR track topic 09. Checked 2026-12-03. Sources: ServiceNow REST: Table API (Zurich) https://www.servicenow.com/docs/r/zurich/api-reference/rest-apis/c_TableAPI.html; Change Management API (ServiceNow) https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html servicenow.justification, servicenow.implementation_plan, servicenow.backout_plan, servicenow.test_plan added 2026-12-03 for IR track topic 27. Sources: ServiceNow, Change Management API (example response bodies, read via WebFetch in two passes) https://www.servicenow.com/docs/r/api-reference/rest-apis/change-management-api.html"
     },
     "sophos-intercept-x": {
       "label": "Sophos Intercept X",
@@ -12831,7 +12838,7 @@
     },
     "sysmon": {
       "label": "Microsoft Sysmon",
-      "sourceNote": "Native Sysmon names added 2026-11-15 (field-labs wave 1): the System keys and EventData Data Names exactly as docs/log-schemas/host-sysmon.md renders them (flat, PascalCase), from the Sysmon event templates (EventSentry insertion-string lists, Elastic test events, learn.microsoft.com/sysinternals/downloads/sysmon). Event 15 adds Hash and Contents.",
+      "sourceNote": "Native Sysmon names added 2026-11-15 (field-labs wave 1): the System keys and EventData Data Names exactly as docs/log-schemas/host-sysmon.md renders them (flat, PascalCase), from the Sysmon event templates (EventSentry insertion-string lists, Elastic test events, learn.microsoft.com/sysinternals/downloads/sysmon). Event 15 adds Hash and Contents. Operation, Name, Destination added 2026-12-03 for IR track topic 28. Sources: Sysmon Community Guide: WMI Events https://raw.githubusercontent.com/trustedsec/SysmonCommunityGuide/master/chapters/WMI-events.md",
       "aliases": [
         "Microsoft Sysmon",
         "Sysinternals Sysmon",
@@ -13045,7 +13052,10 @@
         "QueryStatus",
         "QueryResults",
         "IsExecutable",
-        "Archived"
+        "Archived",
+        "Operation",
+        "Name",
+        "Destination"
       ],
       "prefixes": [
         "sysmon.",
