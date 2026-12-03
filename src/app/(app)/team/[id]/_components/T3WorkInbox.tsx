@@ -57,7 +57,7 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
             <p className="flex items-center gap-1.5 font-semibold text-neon-amber"><Flag className="h-3.5 w-3.5" aria-hidden /> Open lead from the previous shift</p>
             <p className="mt-1 text-slate-200">{lead.text}</p>
             {lead.opened
-              ? <p className="mt-1 text-[11px] text-slate-300">In your scope register as a suspect: collect on <span className="font-mono">{lead.host}</span>, then confirm or clear it with evidence.</p>
+              ? <p className="mt-1 text-[11px] text-slate-300">In your case as suspected: collect evidence on <span className="font-mono">{lead.host}</span> (step 2), then mark it compromised or clean, with proof (step 1).</p>
               : <Button variant="primary" size="sm" className="mt-2" disabled={busy === "lead"} onClick={() => void openLead()}>Open the lead</Button>}
           </div>
         )}
