@@ -21,7 +21,7 @@ import type { RoomExperience } from "./types";
 // Chrome with TLS inspection on; the graded question is an un-onboarded contractor laptop with no
 // decryption (q2), which no lab shows. The gateway lab reads a Regulatory Affairs upload to
 // aiscribe.example on 19 November and asks method, site, inspection, action and whose session it was, never the bytes or the
-// AI-site account (la2 asks those on M. Osei's chatgpt.com rows; requestsize appears only as a labelled note). The live or
+// AI-site account (la2 asks those on M. Osei's chatgpt.com rows; requestsize appears only as a labeled note). The live or
 // sample sort reads signs in the content only (copied site numbers, a 1970 date of birth, PLACEHOLDER
 // doses); it has no file names, no test card numbers, no placeholder names and no owner statement (ac2).
 // The worksheet is a web gateway export (not Activity explorer) of employee IDs sent to
@@ -152,7 +152,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "reader",
         title: "Read One DLP Match",
-        teaches: "Reading a Purview endpoint DLP audit record field by field: who acted, what the device did with the action, which sensitive information type matched, and how many distinct values were in it. It practises the second half of the first reading. On the job this is the first record behind every AI paste alert.",
+        teaches: "Reading a Purview endpoint DLP audit record field by field: who acted, what the device did with the action, which sensitive information type matched, and how many distinct values were in it. It practices the second half of the first reading. On the job this is the first record behind every AI paste alert.",
         hints: [
           "Look for the field whose value is a person's address. What the device did sits under EndpointMetaData.",
           "Two numbers sit under SensitiveInformation. Read the primer's worked example again before you choose between them.",
@@ -215,7 +215,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "queue",
         title: "Four Matches, Three Verdicts",
-        teaches: "Separating a true positive, a benign true positive and a false positive on AI data loss alerts, using the Activity explorer row, the Justification, the content and the destination's status. It practises the verdict language of the first two readings. On the job the verdict decides whether a case opens or a rule gets tuned.",
+        teaches: "Separating a true positive, a benign true positive and a false positive on AI data loss alerts, using the Activity explorer row, the Justification, the content and the destination's status. It practices the verdict language of the first two readings. On the job the verdict decides whether a case opens or a rule gets tuned.",
         hints: [
           "Ask two questions in order: is the matched content the real kind of data the rule is for, and where did it go?",
           "Use Verify with IT on each alert. The owner of the data or of the workflow answers what the alert fields cannot.",
@@ -313,7 +313,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "pathway",
         title: "The Route Out",
-        teaches: "Placing endpoint, browser and network DLP on the real route a file takes from a laptop to an AI site, and knowing what each guard can see on the way. It practises the first part of the second reading. On the job it tells you which control should have a record of an upload, and so where to look.",
+        teaches: "Placing endpoint, browser and network DLP on the real route a file takes from a laptop to an AI site, and knowing what each guard can see on the way. It practices the first part of the second reading. On the job it tells you which control should have a record of an upload, and so where to look.",
         hints: [
           "Start from the browser the file was uploaded in: only one desk-side guard works in that browser on an onboarded laptop.",
           "After the laptop, all web traffic passes the gateway, and the gateway runs one more check of its own before its policy acts.",
@@ -378,7 +378,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "intercept",
         title: "At the Exit",
-        teaches: "Judging web gateway transactions to AI sites the way network DLP does: which ones carry sensitive content to a destination outside Tessaly's control, and which are reads, clean requests or sanctioned use. It practises the gateway fields of the second reading. On the job this is the call behind a block rule.",
+        teaches: "Judging web gateway transactions to AI sites the way network DLP does: which ones carry sensitive content to a destination outside Tessaly's control, and which are reads, clean requests or sanctioned use. It practices the gateway fields of the second reading. On the job this is the call behind a block rule.",
         hints: [
           "Look at the method and the bytes up first: a page read sends almost nothing, a prompt or file travels in a POST.",
           "Then weigh two things together: did a dictionary match on the decrypted request, and is the destination Tessaly's own sanctioned assistant or an outside site?",
@@ -422,7 +422,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "reader",
         title: "Read One Gateway Row",
-        teaches: "Reading a web gateway row for an AI upload field by field: the method, the site and its category, whether the session was opened, what matched and what the policy did. It practises the gateway table of the second reading on another user's row. On the job it confirms whether an AI upload really left.",
+        teaches: "Reading a web gateway row for an AI upload field by field: the method, the site and its category, whether the session was opened, what matched and what the policy did. It practices the gateway table of the second reading on another user's row. On the job it confirms whether an AI upload really left.",
         hints: [
           "Each objective names one thing; find the field whose name says it. The primer lists what each field holds.",
           "The policy's decision and the HTTP status are two separate fields. Inspection is a yes or no field.",
@@ -465,7 +465,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
         ],
         notes: {
           3: "devicehostname: the machine the request came from.",
-          6: "appname: the cloud application the gateway recognised.",
+          6: "appname: the cloud application the gateway recognized.",
           9: "requestsize: bytes sent from the client to the server, the upload.",
           10: "responsesize: bytes the server returned.",
         },
@@ -486,7 +486,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "sort",
         title: "Live or Sample?",
-        teaches: "Telling signs of sample data from signs of live data, and spotting the facts that say nothing about the content at all. It practises the false positive part of the second reading. On the job it decides whether a DLP match is a leak or a match on data that belongs to nobody.",
+        teaches: "Telling signs of sample data from signs of live data, and spotting the facts that say nothing about the content at all. It practices the false positive part of the second reading. On the job it decides whether a DLP match is a leak or a match on data that belongs to nobody.",
         hints: [
           "For each fact, ask whether it describes the content itself, or only the alert, the transaction or the sender.",
           "Among the content facts, ask whether the values repeat or hold placeholders, or vary and agree with other real documents.",
@@ -533,7 +533,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "worksheet",
         title: "Count What Really Left",
-        teaches: "Measuring a leak from a web gateway export: keeping only one user's transactions that really sent content to the outside site, and counting each person once when a later file repeats IDs that already went out. It practises line four of the scoping worksheet in the third reading. On the job this number goes to the privacy function.",
+        teaches: "Measuring a leak from a web gateway export: keeping only one user's transactions that really sent content to the outside site, and counting each person once when a later file repeats IDs that already went out. It practices line four of the scoping worksheet in the third reading. On the job this number goes to the privacy function.",
         hints: [
           "First strike every row that is not this user's content reaching quillpad.example: check the user, the site, the method and the action of each row.",
           "Then read the caption again: one file that reached the site repeats IDs that an earlier row had already sent. Count those people once.",
@@ -545,12 +545,12 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
             "The example below is a closed worksheet from another company. Read how its line four was worked out.",
           ],
           example: {
-            label: "Closed case (another company, a support agent and an AI summariser)",
+            label: "Closed case (another company, a support agent and an AI summarizer)",
             lines: [
-              "Line 1, completed? Two pastes went through; one more was cancelled at the warning.",
+              "Line 1, completed? Two pastes went through; one more was canceled at the warning.",
               "Line 2, what left: customer IDs with phone numbers, from the evidence copies.",
               "Line 3, where: a personal account on a site with no company agreement.",
-              "Line 4, total: paste of 10 IDs, then 25 that include those 10. Unique customers: 10 + 15 = 25. The cancelled paste adds nothing.",
+              "Line 4, total: paste of 10 IDs, then 25 that include those 10. Unique customers: 10 + 15 = 25. The canceled paste adds nothing.",
               "Line 5, recall: nothing to rotate. Line 6: handed to the incident lead and privacy at 10:40.",
             ],
           },
@@ -577,7 +577,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       {
         kind: "rush",
         title: "Can It Come Back?",
-        teaches: "Telling which leaked items rotation can recall, because a new value makes the old one useless, and which can never be recalled. It practises the recall part of the third reading. On the job it decides what the case record says about recall and what to rotate first.",
+        teaches: "Telling which leaked items rotation can recall, because a new value makes the old one useless, and which can never be recalled. It practices the recall part of the third reading. On the job it decides what the case record says about recall and what to rotate first.",
         hints: [
           "Ask of each item: can Tessaly issue a new value so the leaked one stops working?",
           "Passwords, keys, tokens and secrets are issued by systems and can be replaced. Facts about people, results and recipes cannot be reissued.",
