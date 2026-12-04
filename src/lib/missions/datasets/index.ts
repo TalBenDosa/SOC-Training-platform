@@ -10,6 +10,7 @@
 import type { MissionDataset } from "../types";
 import { CLEAR_SKY } from "./clearSky";
 import { LOOSE_THREAD } from "./looseThread";
+import { NIGHT_SHIFT } from "./nightShift";
 import { RULE_AND_SIGN } from "./ruleAndSign";
 
 export interface DatasetEntry { visible: () => MissionDataset; shadow: () => MissionDataset }
@@ -17,6 +18,7 @@ export interface DatasetEntry { visible: () => MissionDataset; shadow: () => Mis
 const REGISTRY: Record<string, DatasetEntry> = {
   "clear-sky": CLEAR_SKY,
   "loose-thread": LOOSE_THREAD,
+  "night-shift": NIGHT_SHIFT,
   "rule-and-sign": RULE_AND_SIGN,
 };
 

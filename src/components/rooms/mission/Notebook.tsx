@@ -1,15 +1,19 @@
 "use client";
 /**
  * Case notebook panel: indicators (typed, shown defanged, each with where it was
- * found), pinned evidence rows (sorted by time into a timeline) and free notes.
+ * found), pinned evidence rows (sorted by time into a timeline), free notes, and the
+ * case file (what the learner passed across the room's missions, as one document).
  * One notebook per room, kept for the whole room.
  */
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { NotebookPen, Trash2, Plus } from "lucide-react";
 import { defang, detectIocType } from "@/lib/missions/normalize";
 import type { IocType } from "@/lib/missions/types";
 import { cn } from "@/lib/utils";
 import { newId, useNotebook } from "./notebookStore";
+import { CaseFileView } from "./CaseFileView";
+
+type Tab = "iocs" | "pins" | "notes" | "case";
 
 export const IOC_TYPES: { id: IocType; label: string }[] = [
   { id: "ip", label: "IP" }, { id: "domain", label: "Domain" }, { id: "url", label: "URL" }, { id: "email", label: "Email" },
@@ -31,7 +35,8 @@ export function useAddIoc(roomId: string) {
 
 export function Notebook({ roomId, caseId }: { roomId: string; caseId?: string }) {
   const { nb, update } = useNotebook(roomId);
-  const [tab, setTab] = useState<"iocs" | "pins" | "notes">("iocs");
+  const [tab, setTab] = useState<Tab>("iocs");
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const [draft, setDraft] = useState("");
   const [draftType, setDraftType] = useState<IocType | "">("");
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +53,20 @@ export function Notebook({ roomId, caseId }: { roomId: string; caseId?: string }
     setDraft(""); setDraftType(""); setError(null);
   }
 
+  const tabs: [Tab, string][] = [["iocs", `Indicators (${nb.iocs.length})`], ["pins", `Pinned (${nb.pins.length})`], ["notes", "Notes"], ["case", "Case file"]];
+  // WAI-ARIA tabs: arrows move between tabs (and select), Home and End jump to the ends.
+  function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {
+    const i = tabs.findIndex(([id]) => id === tab);
+    const to = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length
+      : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    const id = tabs[to][0];
+    setTab(id);
+    tabRefs.current[id]?.focus();
+  }
+  const panel = (id: Tab) => ({ role: "tabpanel" as const, id: `${ids}-panel-${id}`, "aria-labelledby": `${ids}-tab-${id}`, tabIndex: 0, className: "focus:outline-none" });
+
   return (
     <aside aria-label="Case notebook" className="rounded-xl border border-border bg-bg-panel/70 p-3 text-sm">
       <div className="mb-2 flex items-center gap-2">
@@ -55,17 +74,18 @@ export function Notebook({ roomId, caseId }: { roomId: string; caseId?: string }
         <h3 className="font-semibold text-white">Case notebook</h3>
         {caseId && <span className="ml-auto font-mono text-[11px] text-slate-500">{caseId}</span>}
       </div>
-      <div role="tablist" aria-label="Notebook sections" className="mb-2 flex gap-1">
-        {([["iocs", `Indicators (${nb.iocs.length})`], ["pins", `Pinned (${nb.pins.length})`], ["notes", "Notes"]] as const).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={cn("rounded-md px-2 py-1 text-xs", tab === id ? "bg-cyber-500/20 text-cyber-100" : "text-slate-400 hover:text-slate-200")}>
+      <div role="tablist" aria-label="Notebook sections" className="mb-2 flex flex-wrap gap-1">
+        {tabs.map(([id, label]) => (
+          <button key={id} ref={el => { tabRefs.current[id] = el; }} type="button" role="tab" id={`${ids}-tab-${id}`} aria-controls={`${ids}-panel-${id}`}
+            aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={onTabKey}
+            className={cn("rounded-md px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-500/40", tab === id ? "bg-cyber-500/20 text-cyber-100" : "text-slate-400 hover:text-slate-200")}>
             {label}
           </button>
         ))}
       </div>
 
       {tab === "iocs" && (
-        <div className="space-y-2">
+        <div {...panel("iocs")} className="space-y-2 focus:outline-none">
           <div className="flex flex-wrap gap-1.5">
             <label htmlFor={`${ids}-v`} className="sr-only">Indicator value</label>
             <input id={`${ids}-v`} value={draft} onChange={e => { setDraft(e.target.value); setError(null); }}
@@ -102,7 +122,7 @@ export function Notebook({ roomId, caseId }: { roomId: string; caseId?: string }
       )}
 
       {tab === "pins" && (
-        pins.length === 0
+        <div {...panel("pins")}>{pins.length === 0
           ? <p className="text-xs text-slate-500">Pin result rows with the pin button. Pinned rows line up here by time: your timeline.</p>
           : (
             <ol className="space-y-1">
@@ -115,16 +135,20 @@ export function Notebook({ roomId, caseId }: { roomId: string; caseId?: string }
                 </li>
               ))}
             </ol>
-          )
+          )}</div>
       )}
 
       {tab === "notes" && (
-        <>
+        <div {...panel("notes")}>
           <label htmlFor={`${ids}-n`} className="sr-only">Case notes</label>
           <textarea id={`${ids}-n`} value={nb.notes} onChange={e => { const v = e.target.value; update(n => ({ ...n, notes: v })); }} rows={8}
             placeholder="Hypotheses, open questions, what you still need to check."
             className="w-full rounded-md border border-border bg-bg-elevated p-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyber-500/30" />
-        </>
+        </div>
+      )}
+
+      {tab === "case" && (
+        <div {...panel("case")}><CaseFileView roomId={roomId} caseId={caseId} /></div>
       )}
     </aside>
   );

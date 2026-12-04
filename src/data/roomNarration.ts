@@ -281,6 +281,8 @@ export const ROOM_NARRATION: Record<string, { h: string; w?: string; v: string }
   "ioc-analysis/ioc-r1": { h: "f0642d36", w: "3330a0ce", v: "en-US-AvaMultilingualNeural" },
   "ioc-analysis/ioc-r2": { h: "8f412438", w: "e1c390a8", v: "en-US-AvaMultilingualNeural" },
   "ioc-analysis/ioc-r3": { h: "e2a63b8c", w: "638629a0", v: "en-US-AvaMultilingualNeural" },
+  "ir-capstone-case-file/ircap-r1": { h: "613440d8", w: "609c584d", v: "en-US-BrianMultilingualNeural" },
+  "ir-capstone-case-file/ircap-r2": { h: "18e4a4a3", w: "4f266e79", v: "en-US-BrianMultilingualNeural" },
   "kerberos-authentication/krb-r1": { h: "4ca7d4cf", w: "ce7988ba", v: "en-US-EmmaMultilingualNeural" },
   "kerberos-authentication/krb-r2": { h: "5aeb3c07", w: "8dde2956", v: "en-US-EmmaMultilingualNeural" },
   "kerberos-authentication/krb-r3": { h: "bac8ccd9", w: "9a64eae3", v: "en-US-EmmaMultilingualNeural" },

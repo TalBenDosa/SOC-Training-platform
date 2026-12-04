@@ -6,7 +6,7 @@
  * team exercises, our own design, loaded with the room's workspace.
  */
 import dynamic from "next/dynamic";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeftRight, ChevronDown, ChevronUp, ListChecks, MonitorUp, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { InlineMd } from "../InlineMd";
 import { FieldsBench } from "./Benches";
 import type { MissionConsoleHandle } from "./useMissionConsole";
+import { openPanelLeft, placeCard, type CardPlacement } from "./cardPlacement";
 
 const SentinelConsole = dynamic(() => import("@/components/sentinel/SentinelConsole").then(m => m.SentinelConsole), {
   ssr: false,
@@ -48,6 +49,35 @@ export function ConsoleBench({ step, stepNo, handle, values, onValues, verdicts,
   const [side, setSide] = useState<"left" | "right">("right");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // Keep the card off the console's slide panels: their Comment, Save and Close buttons sit at the
+  // bottom right, under the card. The card docks beside an open panel (see cardPlacement.ts).
+  const card = useRef<HTMLElement | null>(null);
+  const [place, setPlace] = useState<CardPlacement>({ side: "right", offset: 16 });
+  useLayoutEffect(() => {
+    if (!open || !mounted) return;
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const w = card.current?.getBoundingClientRect().width ?? 0;
+        const next = placeCard(side, openPanelLeft(document), window.innerWidth, w);
+        setPlace(p => (p.side === next.side && p.offset === next.offset ? p : next));
+      });
+    };
+    update();
+    // Panels open and close as the learner works, and slide in with a short animation.
+    const mo = new MutationObserver(update);
+    mo.observe(document.body, { childList: true, subtree: true });
+    const ro = new ResizeObserver(update);
+    if (card.current) ro.observe(card.current);
+    window.addEventListener("resize", update);
+    document.addEventListener("animationend", update, true);
+    return () => {
+      cancelAnimationFrame(frame); mo.disconnect(); ro.disconnect();
+      window.removeEventListener("resize", update);
+      document.removeEventListener("animationend", update, true);
+    };
+  }, [open, mounted, side, folded]);
   const ws = handle.workspace;
   const numbers = step.checksIncidents.map(id => id.replace(/^inc-/, ""));
 
@@ -84,9 +114,10 @@ export function ConsoleBench({ step, stepNo, handle, values, onValues, verdicts,
             initialScreen={step.open?.screen}
           />
           {/* data-sentinel-keep: the console marks everything else on the page inert, but not the mission card. */}
-          <aside data-sentinel-keep aria-label={`Mission card, step ${stepNo}`}
+          <aside ref={card} data-sentinel-keep aria-label={`Mission card, step ${stepNo}`}
+            style={place.side === "right" ? { right: place.offset } : { left: place.offset }}
             className={cn("fixed bottom-4 z-[9500] overflow-hidden rounded-xl border border-violet-400/50 bg-[#0d1424] text-slate-200 shadow-2xl shadow-black/60",
-              side === "right" ? "right-4" : "left-4", folded ? "w-auto" : "w-[min(400px,calc(100vw-2rem))]")}>
+              folded ? "w-auto" : "w-[min(400px,calc(100vw-2rem))]")}>
             <div className={cn("flex items-center gap-2 px-3 py-2", !folded && "border-b border-white/10")}>
               <ListChecks className="h-4 w-4 text-violet-300" aria-hidden />
               <p className="text-sm font-semibold text-white">{folded ? `Step ${stepNo}` : `Mission card: step ${stepNo}`}</p>

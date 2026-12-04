@@ -70,7 +70,20 @@ export interface MissionField {
   /** SERVER-ONLY. Shown when this field is wrong. Explains with the evidence, never the value. */
   coach?: string;
   /** SERVER-ONLY. Specific wrong values with their own coaching ("10.10.1.25 is your own relay"). */
-  traps?: { value: string; say: string }[];
+  traps?: FieldTrap[];
+}
+
+/**
+ * SERVER-ONLY. A wrong value with its own coaching. By default it fires when the learner's whole answer
+ * equals `value` (for a `set`: the whole set). With `item: true` on a `set` field it fires when ONE item of
+ * the learner's set equals `value` under the field's per-item normaliser (engine gap G1): "KC-JMP01 is the
+ * admins' jump host" when a benign host is added to a right list. Whole-set traps are tried first, then
+ * item traps in the order written; the first match is the one shown. `item` has no meaning on other formats.
+ */
+export interface FieldTrap {
+  value: string;
+  say: string;
+  item?: boolean;
 }
 
 // ─── Step kinds ───────────────────────────────────────────────────────────────

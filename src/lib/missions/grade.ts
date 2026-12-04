@@ -17,7 +17,7 @@ import { kqlErrorTip, kqlQueryWarnings, sigmaErrorTip, sigmaFieldWarnings, yaraE
 import { getDataset } from "./datasets";
 import { getConsole } from "./consoles";
 import { iocKey, looseText, normalizeAs, parseNumber, parseUtc, splitList, detectIocType } from "./normalize";
-import { HINT2_FACTOR, WORKED_AFTER_MISSES, type ConsoleExpect, type ConsoleSnapshot, type MissionField, type MissionTask, type ReportStep, type StepWithXp, type IocType, type TextCheck } from "./types";
+import { HINT2_FACTOR, WORKED_AFTER_MISSES, type ConsoleExpect, type ConsoleSnapshot, type FieldTrap, type MissionField, type MissionTask, type ReportStep, type StepWithXp, type IocType, type TextCheck } from "./types";
 import { buildSample, extractStrings } from "./yara/samples";
 import { compileYara, scanYara } from "./yara";
 import { matchSigma, parseSigma } from "./sigma";
@@ -81,7 +81,23 @@ const firstLabel = (v: string) => v.split(".")[0];
 function sameAsTrap(f: MissionField, trapValue: string, raw: string): boolean {
   if (looseText(trapValue) === looseText(raw)) return true;
   if (f.format === "text" || f.format === "choice") return false;
-  return fieldCorrect({ ...f, accept: [trapValue] } as MissionField, raw);
+  // A set trap's value is a whole list ("a, b, c"): compare it as a set, in any order and spelling.
+  const accept = f.format === "set" ? splitList(trapValue) : [trapValue];
+  return fieldCorrect({ ...f, accept } as MissionField, raw);
+}
+
+/**
+ * Engine gap G1: the first item trap whose value is one item of the learner's set, under the field's
+ * per-item comparison. An item that is itself an accepted item never fires a trap (defence in depth:
+ * the integrity gate already forbids a trap value that is accepted).
+ */
+function itemTrap(f: MissionField, raw: string): FieldTrap | undefined {
+  if (f.format !== "set") return undefined;
+  const traps = (f.traps ?? []).filter(t => t.item);
+  if (!traps.length) return undefined;
+  const one = (accept: string[]) => ({ ...f, format: f.item ?? "text", accept }) as MissionField;
+  const items = splitList(raw).slice(0, 200).filter(it => !fieldCorrect(one(f.accept), it));
+  return traps.find(t => items.some(it => looseText(t.value) === looseText(it) || fieldCorrect(one([t.value]), it)));
 }
 
 /**
@@ -135,7 +151,7 @@ function gradeFields(fields: MissionField[], values: Record<string, unknown>) {
   return fields.map(f => {
     const raw = typeof values[f.id] === "string" ? (values[f.id] as string).slice(0, 2000) : "";
     const ok = !!raw.trim() && fieldCorrect(f, raw);
-    const trap = ok ? undefined : f.traps?.find(t => sameAsTrap(f, t.value, raw));
+    const trap = ok ? undefined : (f.traps?.find(t => !(t.item && f.format === "set") && sameAsTrap(f, t.value, raw)) ?? itemTrap(f, raw));
     return { id: f.id, ok, say: ok ? undefined : (trap?.say ?? f.coach) };
   });
 }

@@ -13124,5 +13124,87 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       }
     ]
+  },
+  {
+    "id": "ir-capstone-case-file",
+    "title": "Capstone: Run the Incident and Deliver the Case File",
+    "description": "Operation Night Shift. An alert sat all night in the queue of Kittering Components, a UK manufacturer with no night cover. Run the whole incident on one Sentinel workspace: open and link the incidents, plan the investigation, walk the logons back to a VPN spray, prove how a service account became a domain admin, scope the hosts, accounts and data that left, plan containment the plant can live with, eradicate every stolen key, and deliver the report and the briefing for the directors.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 180,
+    "xp": 825,
+    "icon": "🗂️",
+    "prerequisites": [
+      "post-incident-review-closure",
+      "containment-decisions-business",
+      "credential-reset-krbtgt"
+    ],
+    "tasks": [
+      {
+        "id": "ircap-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircap-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ircap-m1",
+        "type": "mission",
+        "xp": 50
+      },
+      {
+        "id": "ircap-m2",
+        "type": "mission",
+        "xp": 95
+      },
+      {
+        "id": "ircap-m3",
+        "type": "mission",
+        "xp": 95
+      },
+      {
+        "id": "ircap-m4",
+        "type": "mission",
+        "xp": 100
+      },
+      {
+        "id": "ircap-order",
+        "type": "ordering",
+        "xp": 20
+      },
+      {
+        "id": "ircap-m5",
+        "type": "mission",
+        "xp": 135
+      },
+      {
+        "id": "ircap-ac1",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircap-m6",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "ircap-ac2",
+        "type": "analyst_choice",
+        "xp": 25
+      },
+      {
+        "id": "ircap-m7",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "ircap-m8",
+        "type": "mission",
+        "xp": 120
+      }
+    ]
   }
 ];
