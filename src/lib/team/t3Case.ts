@@ -124,6 +124,9 @@ export function buildRegister(events: Ev[]): RegisterEntry[] {
       if (p.state === "removed") { out.delete(key); continue; }
       if (!isState(p.state)) continue;
       const prev = out.get(key);
+      // Taking a case, opening one from the feed or a new IOC hit only ever ADD a host as suspected:
+      // they never send back a host that already has a status (2026-12-04 review). A new finding moves it.
+      if (p.state === "suspected" && prev && prev.state !== "suspected") continue;
       const cites = (Array.isArray(p.cites) ? p.cites : []).map(num).filter((x): x is number => x != null);
       out.set(key, {
         key, entity: prev?.entity ?? entity, kind, state: p.state,
@@ -242,7 +245,7 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
 }
 
 /** The draft for the report to the SOC Manager, written from the register. */
-export function reportDraft(events: Ev[]): { summary: string; ready: Verdict | null; why: string } {
+export function reportDraft(events: Ev[], edrHosts?: Set<string>): { summary: string; ready: Verdict | null; why: string } {
   const register = buildRegister(events);
   const scans = scansOf(events);
   const conf = register.filter(r => r.state === "confirmed").map(r => r.entity);
@@ -256,11 +259,15 @@ export function reportDraft(events: Ev[]): { summary: string; ready: Verdict | n
   if (sus.length) parts.push(`Not yet known: ${sus.join(", ")} still suspected.`);
   if (blind.length) parts.push(`Can't check: ${blind.join(", ")}.`);
   const last = readinessOf(events).pop();
-  const blockers = readinessBlockers(events, register, scans).filter(b => b.severity === "block");
+  const blockers = readinessBlockers(events, register, scans, edrHosts).filter(b => b.severity === "block");
+  // The last answer is offered again only while nothing changed since it: after a new host or search
+  // the analyst has to answer again (2026-12-04 review), so a stale "safe to contain" is never re-sent.
+  const lastChange = Math.max(0, ...register.map(r => r.seq), ...scans.map(s => s.seq));
+  const fresh = !!last && last.seq > lastChange;
   return {
     summary: parts.join(" ").slice(0, 1500),
-    ready: last ? last.verdict : null,
-    why: last?.reason || (blockers.length ? blockers.map(b => b.text).join("; ").slice(0, 400) : ""),
+    ready: fresh ? last!.verdict : null,
+    why: (fresh && last?.reason) || (blockers.length ? blockers.map(b => b.text).join("; ").slice(0, 400) : ""),
   };
 }
 

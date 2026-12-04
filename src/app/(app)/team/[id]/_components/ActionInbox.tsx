@@ -37,11 +37,12 @@ export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { ev
   }, [notes, sessionId, me.id]); // eslint-disable-line react-hooks/exhaustive-deps -- items follow events
   if (items.length === 0) return null;
 
-  async function send(it: InboxItem, type: string, payload: Record<string, unknown>) {
+  async function send(it: InboxItem, type: string, payload: Record<string, unknown>): Promise<boolean> {
     setBusy(it.seq);
     const ok = await act(type, payload);
     setBusy(null);
     if (ok) { setNotes(n => { const c = { ...n }; delete c[it.seq]; return c; }); if (sessionId) saveDraft(sessionId, me.id, `inbox-${it.seq}`, "", ""); }
+    return ok;
   }
 
   return (
@@ -60,8 +61,8 @@ export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { ev
                 {!it.taken
                   ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={async () => {
                       // Same as "Take the case" in the hand-off inbox: the host goes into the Tier-3 case as suspected.
-                      await send(it, "elevation.acknowledged", { event_id: it.eventId });
-                      if (it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2" });
+                      const ok = await send(it, "elevation.acknowledged", { event_id: it.eventId });
+                      if (ok && it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2" });
                     }}>Take the case</Button>
                   : <span className="text-[11px] text-slate-400">Taken: its host is in step 1 (Case).</span>}
                 <Button size="sm" variant="outline" aria-expanded={handoffSeq === it.seq} onClick={() => setHandoffSeq(s => (s === it.seq ? null : it.seq))}>{handoffSeq === it.seq ? "Hide the hand-off" : "See the hand-off"}</Button>

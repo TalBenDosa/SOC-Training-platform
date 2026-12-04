@@ -10,6 +10,7 @@ import { ThreatIntelDrawer, type ThreatQuery } from "@/components/threat-intel/T
 import { CheckCircle2, ShieldCheck, ArrowUpRight, Check, ShieldAlert, Siren, ChevronDown, Search, FileText, Maximize2, X } from "lucide-react";
 import type { Ev, Ioc, ScopeState } from "@/lib/team/types";
 import { asStr, type ActR } from "@/lib/team/format";
+import { buildRegister, entityKey } from "@/lib/team/t3Case";
 import type { ContainmentRequest, EscalationState, ScopeSnapshot } from "@/lib/team/projections";
 import { takeoverAllowed } from "@/lib/team/projections";
 import { enrichSnapshot, slaMinFor, CONTAINMENT_RULE, CONTAINMENT_RULE_SHORT } from "./shared";
@@ -90,6 +91,8 @@ export function T2Console({ events, hasTier3 = true, consoleName = "EDR", canEdr
   const [confirmTake, setConfirmTake] = useState<string | null>(null);
   // scope-first: containment can't be requested until a working scope exists.
   const scopeSet = !!scope && (scope.hosts.length > 0 || scope.users.length > 0 || scope.techniques.length > 0);
+  // A Tier-3 working this queue (no Tier-2 on the shift) scopes in its own step 1: the host is in its case.
+  const t3Case = role === "t3" ? new Set(buildRegister(events ?? []).map(r => r.key)) : null;
   const eidOf = (e: Ev) => String((e.payload as { event_id?: string }).event_id);
   const stOf = (eid: string) => escState.get(eid);
   const isMine = (eid: string) => stOf(eid)?.owner === meId;
@@ -308,11 +311,11 @@ export function T2Console({ events, hasTier3 = true, consoleName = "EDR", canEdr
                     const pendingReq = myReqs.find(r => r.status === "pending");
                     const contained = !!hostIso?.isolated || executed;
                     const hasEndpoint = !!onEdr && (canEdr ? canEdr(host || undefined) : !!host);
-                    const done = [!!pinnedIds?.has(eid) || reported, reported, scopeSet, contained || harmless, false];
+                    const done = [!!pinnedIds?.has(eid) || reported, reported, scopeSet || (!!t3Case && !!host && t3Case.has(entityKey(host, "host"))), contained || harmless, false];
                     const cur = done.findIndex(d => !d);
                     const openContain = () => { setContErr(null); setContainingId(eid); setContForm({ target: lastReq?.status === "denied" ? "" : defTarget, type: host ? "isolate_host" : "disable_account", incident: inc ?? "", criticality: "standard", blast: "", owner: "" }); };
                     const writeReport = () => { setReportFor(eid); setRep({ ...EMPTY_REP, incident: inc ?? "" }); if (typeof document !== "undefined") document.getElementById("t2-report")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-                    const goScope = () => document.querySelector(role === "t2" ? "#team-scope" : "[data-tour=hunt-console]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    const goScope = () => role === "t2" ? document.querySelector("#team-scope")?.scrollIntoView({ behavior: "smooth", block: "start" }) : document.getElementById("t3-tab-case")?.click();
                     const pin = async () => { const label = asStr(p.summary) || asStr(p.what) || "flagged log"; setBusy(e.seq + ""); await act("evidence.pinned", { event_id: eid, label, summary: label, iocs }); setBusy(null); };
                     const steps: { name: string; state: "done" | "current" | "locked"; doneText?: string; lockedText: string; primary?: React.ReactNode }[] = [
                       { name: "Investigate", state: done[0] ? "done" : cur === 0 ? "current" : "locked", doneText: reported ? "done" : "evidence pinned", lockedText: "",

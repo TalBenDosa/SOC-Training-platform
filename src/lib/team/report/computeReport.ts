@@ -564,7 +564,7 @@ function roleRubric(c: RubricCtx): RubricCell[] {
       ...(c.leadOutcome ? [{ label: "Open lead", score: c.leadOutcome === "right" ? 12 : 0, value: c.leadDetail, target: "resolved correctly", note: "the host the previous shift left: confirmed if it was compromised, cleared with evidence if it was clean" }] : []),
       // Stage C: judged consults and closure reviews replace the old note count when there are any.
       c.authorityJudged
-        ? { label: "Professional authority", score: bandHigh(Math.round((100 * c.authorityCorrect) / c.authorityJudged), 85, 65, 40), value: `${c.authorityCorrect} of ${c.authorityJudged} right`, target: "≥ 85%", note: "your consult answers and closure reviews against the truth (reopening a real miss counts; reopening a correct closure does not)" }
+        ? { label: "Professional authority", score: bandHigh(Math.round((100 * c.authorityCorrect) / c.authorityJudged), 85, 65, 40), value: `${c.authorityCorrect} of ${c.authorityJudged} right`, target: "≥ 85%", note: "your consult answers against the truth (shifts before 2026-12-04 also count closure reviews: reopening a real miss counts, reopening a correct closure does not)" }
         : { label: "Guidance to Tier-2", score: c.noteCount ? bandHigh(c.noteCount, 3, 2, 1) : null, value: c.noteCount ? `${c.noteCount} note${c.noteCount === 1 ? "" : "s"}` : undefined, target: "≥ 3" },
       isolationCell(c),
       updatesCell(c),

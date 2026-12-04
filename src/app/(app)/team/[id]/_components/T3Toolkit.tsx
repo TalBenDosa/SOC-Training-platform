@@ -200,7 +200,7 @@ const KIND_LABEL: Record<string, string> = Object.fromEntries(REPORT_KINDS.map(k
 
 export function ForensicReportModal({ events, feed = [], act, onClose, onSent }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void }) {
   // Written once in the scope register, not retyped here (T3 interface spec, stage B).
-  const draft = useMemo(() => reportDraft(events), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const draft = useMemo(() => reportDraft(events, edrHostsOf(feed)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // What still blocks containment, from the affected-hosts list: shown here so the answer is made with it in view.
   const blockers = useMemo(() => readinessBlockers(events, buildRegister(events), scansOf(events), edrHostsOf(feed)).filter(b => b.severity === "block"), [events, feed]);
   const ref = useRef<HTMLDivElement>(null);
@@ -225,11 +225,11 @@ export function ForensicReportModal({ events, feed = [], act, onClose, onSent }:
     setBusy(true);
     // One form, one answer (Tier-3 role spec 2026-12-04): the readiness verdict goes out with the report, so the
     // manager's decision card, the Close-out and the score all read the same answer.
-    const signed = await act("t3.readiness", { verdict: ready, blockers: blockers.map(b => b.text).slice(0, 20), reason: (why.trim() || summary.trim()).slice(0, 400) });
-    if (!signed) { setBusy(false); return; }
     const att = findings.filter(f => attach.has(f.seq)).map(f => { const p = f.payload as Record<string, unknown>; return { seq: f.seq, kind: asStr(p.kind), host: asStr(p.host), summary: asStr(p.summary).slice(0, 300), confidence: asStr(p.confidence) }; });
     const ok = await act("forensic.report", { kind, summary: summary.trim().slice(0, 1500), readiness: ready, readiness_reason: why.trim().slice(0, 400), asks: asks.trim().slice(0, 400), next_update_min: Number(next),
       hosts: [...status.entries()].map(([host, s]) => ({ host, status: s })), findings: att });
+    // The verdict only after the report is in, so a failed send never leaves a verdict behind (or two on a retry).
+    if (ok) await act("t3.readiness", { verdict: ready, blockers: blockers.map(b => b.text).slice(0, 20), reason: (why.trim() || summary.trim()).slice(0, 400) });
     setBusy(false);
     if (ok) { onSent(`Report sent to the SOC Manager. Next update promised by ${new Date(now + Number(next) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`); onClose(); }
   }

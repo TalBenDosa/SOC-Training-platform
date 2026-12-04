@@ -1655,7 +1655,7 @@ export default function TeamRoomPage() {
                         else if (st.target === "evidence") { setT3View("evidence"); setT3EvView("collected"); if (st.host) setT3FocusHost(st.host); }
                         else if (st.target === "readiness") setT3View("update");
                         else if (st.target === "report") setT3ReportOpen(true);
-                        else document.getElementById("t3-inbox")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        else ["t3-inbox", "t3-work"].map(x => document.getElementById(x)).find(el => el && el.offsetHeight > 0)?.scrollIntoView({ behavior: "smooth", block: "start" });
                       };
                       const tabCls = (on: boolean) => `rounded-md px-3 py-1.5 text-left text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${on ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`;
                       return (<>
@@ -1682,9 +1682,10 @@ export default function TeamRoomPage() {
                         intel={<IntelLookup feed={feed} events={events} truth={iocTruth} onSeen={eid => onFeedRowOpened(eid, 0)} />} />
                     ) : me.role === "t3" && t3View === "evidence" ? (
                       <div className="space-y-3" data-tour="workbench">
-                        <div role="tablist" aria-label="Evidence view" className="flex flex-wrap gap-1 rounded-lg border border-border bg-bg-elevated/40 p-1">
+                        <div role="tablist" aria-label="Evidence view" className="flex flex-wrap gap-1 rounded-lg border border-border bg-bg-elevated/40 p-1"
+                          onKeyDown={e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); const to = t3EvView === "collected" ? "logs" : "collected"; setT3EvView(to); requestAnimationFrame(() => document.getElementById(`t3-ev-${to}`)?.focus()); }}>
                           {([["collected", "Collected from hosts", "memory and triage you took"], ["logs", "Logs of hosts in this case", "every log, in time order"]] as const).map(([v, label, hint]) => (
-                            <button key={v} type="button" role="tab" aria-selected={t3EvView === v} onClick={() => setT3EvView(v)}
+                            <button key={v} id={`t3-ev-${v}`} type="button" role="tab" aria-selected={t3EvView === v} tabIndex={t3EvView === v ? 0 : -1} onClick={() => setT3EvView(v)}
                               className={`rounded-md px-3 py-1 text-left text-xs ${t3EvView === v ? "bg-cyber-500/15 text-white" : "text-slate-400 hover:text-slate-200"}`}>
                               <span className="block font-semibold">{label}</span><span className="block text-[10px] text-slate-400">{hint}</span></button>
                           ))}
@@ -1794,7 +1795,7 @@ export default function TeamRoomPage() {
                 {/* T3 interface spec (stages A+B): the readiness verdict, then ONE inbox (hand-offs from
                     Tier-2, containment waiting for a second opinion). Tier-2's queue is read-only for a
                     Tier-3 when the team has a Tier-2; the hunt and scope forms moved to the Case tab. */}
-                {me.role === "t3" && phase === "running" && <T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} onOpenCase={() => setT3View("case")} />}
+                {me.role === "t3" && phase === "running" && <div id="t3-work" className="scroll-mt-24 empty:hidden"><T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} onOpenCase={() => setT3View("case")} /></div>}
                 {me.role === "t2" && phase === "running" && roster.some(m => m.role === "t3" && m.status !== "left") && <ConsultAsk events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} />}
                 {me.role === "t3" && <div data-tour="containment-advice" className="empty:hidden"><ContainmentAdvice events={events} meId={me.id} nameOf={nameOf} act={act} /></div>}
                 {(me.role === "t2" || (me.role === "t3" && !roster.some(m => m.role === "t2" && m.status !== "left"))) && <T3QueueGate readOnly={false}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}

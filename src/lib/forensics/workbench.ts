@@ -23,6 +23,7 @@ import type { EdrInvestigation, EdrModule, EdrProcess } from "@/lib/edr/investig
 import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
 import { hostProcesses, hostAutostarts } from "@/lib/edr/rtr";
 import { processModules } from "@/lib/edr/modules";
+import { isLinuxHost } from "@/lib/edr/hostBaseline";
 import { hostKey } from "@/lib/team/format";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
 
@@ -227,6 +228,9 @@ function registryWriteTime(hostRows: FeedRow[], name: string, data: string): num
 }
 
 function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string, snapshotMs: number, hostRows: FeedRow[] = []): ToolTable[] {
+  // These are Windows structures (PE modules, VADs, registry hives, the service manager): a Linux
+  // image gets none of them, rather than Windows rows that would also leave a lone suspicious hit.
+  if (isLinuxHost(inv.host)) return [];
   const logged = loggedModules(hostRows, procs);
   const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
   const procTime = (p: EdrProcess): number | null => clockToMs(p.startedAt, p.startedMs, snapshotMs);
