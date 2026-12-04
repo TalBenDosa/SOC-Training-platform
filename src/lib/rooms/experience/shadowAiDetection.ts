@@ -107,7 +107,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "reader",
         title: "Read One Gateway Row",
-        teaches: "Reading a secure web gateway row in a fixed order: who, where, which direction, what the gateway did. It practises the field table and the reading order of the first reading on a row from another team. On the job every shadow AI hunt starts with rows like this one.",
+        teaches: "Reading a secure web gateway row in a fixed order: who, where, which direction, what the gateway did. It practices the field table and the reading order of the first reading on a row from another team. On the job every shadow AI hunt starts with rows like this one.",
         hints: [
           "Who sits in user and department. Where sits in hostname, url and urlcategory. Direction sits in requestmethod and the two size fields.",
           "requestsize counts bytes the laptop sent; responsesize counts bytes the site sent back. Compare the two before you decide which way the data went.",
@@ -172,7 +172,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "intercept",
         title: "Upload or Visit?",
-        teaches: "Telling the three kinds of AI row apart at speed: a visit, shadow use (data sent to a host that is not the approved tool), and use the approval does not cover. It practises the three kinds of row in the first reading. On the job this is how an analyst thins a long category report down to the rows worth a finding.",
+        teaches: "Telling the three kinds of AI row apart at speed: a visit, shadow use (data sent to a host that is not the approved tool), and use the approval does not cover. It practices the three kinds of row in the first reading. On the job this is how an analyst thins a long category report down to the rows worth a finding.",
         hints: [
           "Read the method and the request size first: did data leave the laptop, or did a page come back?",
           "If data left, check the host and the team. The approval covers one tool and one pilot group, and nothing else.",
@@ -219,18 +219,18 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "queue",
         title: "One Rule, Three Alerts",
-        teaches: "Separating three outcomes of one detection rule: a true positive to escalate, a benign true positive that is authorised, and a false positive where the rule itself is wrong. It practises the end of the first reading. On the job the label decides whether the rule is tuned, the alert closed, or a finding opened.",
+        teaches: "Separating three outcomes of one detection rule: a true positive to escalate, a benign true positive that is authorized, and a false positive where the rule itself is wrong. It practices the end of the first reading. On the job the label decides whether the rule is tuned, the alert closed, or a finding opened.",
         hints: [
           "First ask whether the rule caught what it was written for: data sent to the AI category. Check which size field the rule really used.",
-          "If the rule caught a real upload, the question becomes authorisation. Ask the owner with Verify with IT before you choose.",
+          "If the rule caught a real upload, the question becomes authorization. Ask the owner with Verify with IT before you choose.",
         ],
         primer: {
           title: "Three labels, three meanings",
           points: [
-            "**True positive:** the rule caught what it looks for and nothing authorises it. Escalate.",
-            "**Benign true positive:** the rule caught what it looks for, and the activity is authorised. Close with the reason, keep the rule.",
+            "**True positive:** the rule caught what it looks for and nothing authorizes it. Escalate.",
+            "**Benign true positive:** the rule caught what it looks for, and the activity is authorized. Close with the reason, keep the rule.",
             "**False positive:** the rule fired on something it was never meant to match. The rule is at fault, so fix the rule.",
-            "The gateway row cannot show approvals. Authorisation comes from outside it: a ticket, a group, an owner.",
+            "The gateway row cannot show approvals. Authorization comes from outside it: a ticket, a group, an owner.",
           ],
           example: {
             label: "Worked example (another rule)",
@@ -262,7 +262,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
             context: "Northwick's supplier reviews include a test upload by the security team, to see what the tool keeps and where it stores it.",
             verify: { result: "confirmed", message: "Review ticket SEC-0412: Ruth Akande is assessing SheetSage today, 14:00 to 16:00, with a test upload of a synthetic spreadsheet that holds no company data." },
             answer: "btp",
-            why: "The rule caught exactly what it was written for: a 3 MB POST to the AI category. The review ticket authorises it and the file is synthetic, so it is a benign true positive. Note the ticket on the alert and keep the rule.",
+            why: "The rule caught exactly what it was written for: a 3 MB POST to the AI category. The review ticket authorizes it and the file is synthetic, so it is a benign true positive. Note the ticket on the alert and keep the rule.",
           },
           {
             id: "a2", time: "15:05", severity: "Low", rule: "Upload over 1 MB to the AI and ML category", entity: "m.leigh (Warehouse)",
@@ -306,7 +306,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "trace",
         title: "One Tool, Four Surfaces",
-        teaches: "Following one AI tool across the four places the gateway cannot see: the DNS resolver log, endpoint network events, the browser extension inventory and the identity provider's audit log. It practises the second reading section by section. On the job this is how an analyst finds the whole footprint of a tool, not just its web rows.",
+        teaches: "Following one AI tool across the four places the gateway cannot see: the DNS resolver log, endpoint network events, the browser extension inventory and the identity provider's audit log. It practices the second reading section by section. On the job this is how an analyst finds the whole footprint of a tool, not just its web rows.",
         hints: [
           "Read the column headers of each step before the rows, then look for the address, device, account or app you learned in the step before.",
           "Keep the laptop and the person from the earlier steps in mind, and match on the tool's own registered domain, never on letters that merely look alike.",
@@ -397,7 +397,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "reader",
         title: "Read a Consent Record",
-        teaches: "Reading an Entra Consent to application record: who clicked Accept, which app received the grant, whether one user or the whole tenancy, and which scopes reach content. It practises the consent section of the second reading on an admin grant. On the job this is how every connected-app alert is read.",
+        teaches: "Reading an Entra Consent to application record: who clicked Accept, which app received the grant, whether one user or the whole tenancy, and which scopes reach content. It practices the consent section of the second reading on an admin grant. On the job this is how every connected-app alert is read.",
         hints: [
           "Who sits under initiatedBy, the app under targetResources displayName. The grant itself is inside the ConsentAction.Permissions value.",
           "ConsentType says one user or everyone; the IsAdminConsent and OnBehalfOfAll lines confirm it. In the scope list, User.Read is only sign-in and profile.",
@@ -467,7 +467,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "sort",
         title: "Cut Off a Connected App",
-        teaches: "Telling a step that ends a connected app's access, and keeps it ended, from one that only pauses it or does not touch it at all. It practises the connected apps section of the second reading on a tenant-wide grant. On the job it decides the first remediation for an unwanted connected app.",
+        teaches: "Telling a step that ends a connected app's access, and keeps it ended, from one that only pauses it or does not touch it at all. It practices the connected apps section of the second reading on a tenant-wide grant. On the job it decides the first remediation for an unwanted connected app.",
         hints: [
           "Ask where the grant lives. The supplier reads cloud to cloud, so only a change in the identity provider touches its access.",
           "Then ask what happens tomorrow: as long as users may still consent to apps, anything removed can simply be granted again.",
@@ -506,16 +506,16 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "inspect",
         title: "The Header the Gateway Adds",
-        teaches: "How a service can be told which organisation may sign in from a company network, and what the gateway has to be able to do to the traffic for that to work. It practises the personal or corporate account section of the second reading on Google's sign-in. On the job it is the control behind company accounts only.",
+        teaches: "How a service can be told which organization may sign in from a company network, and what the gateway has to be able to do to the traffic for that to work. It practices the personal or corporate account section of the second reading on Google's sign-in. On the job it is the control behind company accounts only.",
         hints: [
-          "Open the line that the gateway added. It names an organisation, and the service enforces it.",
+          "Open the line that the gateway added. It names an organization, and the service enforces it.",
           "Then open the line that explains how the gateway could add anything to an encrypted request at all.",
         ],
         primer: {
           title: "Why a row cannot see the account",
           points: [
             "A gateway row to an approved service looks the same for the company workspace and for a private account opened with a personal address.",
-            "Some services accept a header that names the allowed organisation and refuse every other account. Google's is `X-GoogApps-Allowed-Domains`; ChatGPT's is `ChatGPT-Allowed-Workspace-Id`; Claude's is `anthropic-allowed-org-ids`.",
+            "Some services accept a header that names the allowed organization and refuse every other account. Google's is `X-GoogApps-Allowed-Domains`; ChatGPT's is `ChatGPT-Allowed-Workspace-Id`; Claude's is `anthropic-allowed-org-ids`.",
             "**TLS** (Transport Layer Security) encrypts web traffic, so the gateway must decrypt and re-encrypt (TLS inspection) to add the header.",
           ],
           example: {
@@ -532,7 +532,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
           { id: "h1", text: "POST /signin/v2/identifier  Host: accounts.google.example", tag: "The service's sign-in", tone: "info", note: "The provider's sign-in page. In this lab every domain ends in .example; on the job it is the provider's real host." },
           { id: "h2", text: "X-GoogApps-Allowed-Domains: northwick-logistics.example", tag: "Inserted by the gateway", tone: "trust", note: "The laptop never sent this line. The gateway added it, and Google now refuses any account outside northwick-logistics.example. A private account cannot sign in from Northwick's network." },
           { id: "h3", text: "TLS: decrypted and re-encrypted at the gateway", tag: "What makes the header possible", tone: "warn", note: "The request is encrypted. The gateway can add a header only if it opens the request, so the service must be in the TLS inspection policy. A host exempt from inspection gets no header and no restriction." },
-          { id: "h4", text: "Cookie: (session cookie, unchanged)", tag: "Untouched", tone: "info", note: "The header does not read or change the session. It only tells the service which organisation may sign in." },
+          { id: "h4", text: "Cookie: (session cookie, unchanged)", tag: "Untouched", tone: "info", note: "The header does not read or change the session. It only tells the service which organization may sign in." },
           { id: "h5", text: "Client: NWL-LT-0298 via the gateway agent", tag: "Only what the gateway carries", tone: "warn", note: "A laptop on home Wi-Fi without the agent sends no row and gets no header. The restriction is only as wide as the gateway's reach." },
         ],
         fieldNote: "In Zscaler this is configured as a Tenant Profile attached to a Cloud App Control rule, with SSL inspection enabled for the service. Test it from a managed laptop with a private account before announcing it.",
@@ -544,7 +544,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "codebreak",
         title: "Who Owns the Name?",
-        teaches: "Finding the registered domain of a name in a DNS log: the part without subdomains, which tells you who owns the name. It practises the DNS section of the second reading. On the job it is the first check on every DNS hit for a watched service.",
+        teaches: "Finding the registered domain of a name in a DNS log: the part without subdomains, which tells you who owns the name. It practices the DNS section of the second reading. On the job it is the first check on every DNS hit for a watched service.",
         hints: [
           "Read the name from the right. Drop the .example ending; the label just before it is the owner.",
           "A brand name on the left side of a name is only a subdomain. Anyone who owns the right side can write any words on the left.",
@@ -578,7 +578,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "spotdiff",
         title: "Two Versions of the Watch Rule",
-        teaches: "Spotting the changes that turn an exact DNS watch rule into one that fires on unrelated names: matching on a substring instead of the registered domain. It practises the matching caution in the DNS section of the second reading. On the job this is how an analyst reviews a rule after it starts to misfire.",
+        teaches: "Spotting the changes that turn an exact DNS watch rule into one that fires on unrelated names: matching on a substring instead of the registered domain. It practices the matching caution in the DNS section of the second reading. On the job this is how an analyst reviews a rule after it starts to misfire.",
         hints: [
           "Compare the field modifier line first: there is a difference between a name ending in a domain and a name containing some letters.",
           "Then read the values. A short fragment matches far more names than a full registered domain does.",
@@ -651,7 +651,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "worksheet",
         title: "Who Received the Most?",
-        teaches: "Ranking AI services by the data Northwick sent them: the sum of request sizes, with the approved tool set apart and response size ignored. It practises the attribute step of the third reading. On the job it decides which tool goes to the top of the inventory review.",
+        teaches: "Ranking AI services by the data Northwick sent them: the sum of request sizes, with the approved tool set apart and response size ignored. It practices the attribute step of the third reading. On the job it decides which tool goes to the top of the inventory review.",
         hints: [
           "Decide first which column is data that left Northwick and which is data that came back.",
           "Set the approved tool aside before you rank anything else; it is not shadow use however large its number.",
@@ -693,7 +693,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       {
         kind: "sort",
         title: "Sanction, Limit or Block",
-        teaches: "Giving each AI tool one decision, sanction, allow with limits or block, from what the review and the attribution found, and pairing a block with a replacement when people relied on the tool. It practises the decision and people-first sections of the third reading. On the job these are the statuses an inventory entry carries.",
+        teaches: "Giving each AI tool one decision, sanction, allow with limits or block, from what the review and the attribution found, and pairing a block with a replacement when people relied on the tool. It practices the decision and people-first sections of the third reading. On the job these are the statuses an inventory entry carries.",
         hints: [
           "For each tool ask two things: did the supplier pass review, and is there a real business need?",
           "If people rely on a tool that must go, the block only works with an approved tool to move to. Reading-only sites can stay with controls on uploads.",
