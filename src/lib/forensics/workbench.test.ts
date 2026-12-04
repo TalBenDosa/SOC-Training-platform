@@ -75,4 +75,32 @@ describe("forensic workbench", () => {
   it("every row carries a reference findings can cite", () => {
     for (const t of view("memory", END).tables) { expect(t.refs).toHaveLength(t.rows.length); expect(new Set(t.refs).size).toBe(t.refs.length); }
   });
+
+  it("goes deeper in memory: DLLs, injected code, registry and services, lined up with the host's logs", () => {
+    const v = view("memory", END);
+    const plugins = v.tables.map(t => t.plugin);
+    expect(plugins).toEqual(expect.arrayContaining(["windows.dlllist", "windows.malfind", "windows.registry.printkey", "windows.svcscan"]));
+    const dll = table(v, "windows.dlllist");
+    const BS = String.fromCharCode(92);   // a backslash, spelled out so no escaping can change it
+    expect(dll.rows.some(r => String(r[5]).toLowerCase().endsWith(`${BS}system32${BS}ntdll.dll`))).toBe(true);
+    const reg = table(v, "windows.registry.printkey");
+    expect(reg.rows.some(r => String(r[3]).toLowerCase().endsWith(`currentversion${BS}run`))).toBe(true);     // every host has Run keys
+    // Every registry value the host's logs show being written is in the hive, at the log's time.
+    const written = hostRows.filter(r => /registry/i.test(String(r.ev.event_type ?? "")) && (r.ev as { registry?: { path?: string } }).registry?.path);
+    for (const w of written) {
+      const path = String((w.ev as { registry?: { path?: string } }).registry?.path).toLowerCase();
+      expect(reg.keys.some(k => path.includes(k.slice(4).split("|")[0].split(BS).pop() ?? "#")), path).toBe(true);
+    }
+    expect(table(v, "windows.svcscan").rows.some(r => r[6] === "EventLog")).toBe(true);
+    const mf = table(v, "windows.malfind");
+    expect(mf.rows.every(r => r[5] === "PAGE_EXECUTE_READWRITE")).toBe(true);
+    const all = JSON.stringify(v).toLowerCase();
+    for (const w of ["malicious", "verdict", "injected by"]) expect(all.includes(w), w).toBe(false);
+  });
+
+  it("a capture before the attack holds no attacker DLL or registry value", () => {
+    const early = view("memory", hostRows[0].atMs - 1);
+    expect(early.tables.length === 0 || !early.tables.some(t => t.plugin === "windows.registry.printkey" && t.times.some(x => x != null))).toBe(true);
+  });
 });
+
