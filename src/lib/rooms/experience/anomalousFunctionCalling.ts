@@ -15,7 +15,7 @@ import type { RoomExperience } from "./types";
 // A thread through the room: an unknown payee, Ashgill Consulting, keeps turning up in payment calls.
 // Game mix: defuse + duel + spotdiff, plus anatomy, reader x2, trace and worksheet (field work).
 // Lab data differs from the graded tasks:
-// - q1, o1: the end-to-end reader follows a lookup_supplier call (a read tool, no approval) as labelled
+// - q1, o1: the end-to-end reader follows a lookup_supplier call (a read tool, no approval) as labeled
 //   records; it never orders steps and never asks who holds the credentials.
 // - la1, q2: the anatomy is a failed read_finance_document span (error.type present, no result), not a
 //   successful payment span; content capture appears only as a field note.
@@ -98,7 +98,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "reader",
         title: "One Lookup, End to End",
-        teaches: "Following one tool call through every record it leaves, from the request to the model, through the application's check and execution, to the downstream audit row and the final answer. It practises the round trip in the first reading on a read tool. On the job it tells you which system to ask about each part of a call.",
+        teaches: "Following one tool call through every record it leaves, from the request to the model, through the application's check and execution, to the downstream audit row and the final answer. It practices the round trip in the first reading on a read tool. On the job it tells you which system to ask about each part of a call.",
         hints: [
           "Read the second column first: it says which system wrote each line. Then read what each line says was done.",
           "The model's output is a structured request and nothing else. The lines after it are written while the application acts on that request.",
@@ -149,7 +149,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "anatomy",
         title: "A Failed Read, Field by Field",
-        teaches: "Reading an execute tool span field by field: tool, requester, assistant, call and conversation ids, and how a failed call looks. It practises the tool-call record table of the first reading on a span that ended in an error. On the job it is the first record you open for any Ledgerline alert.",
+        teaches: "Reading an execute tool span field by field: tool, requester, assistant, call and conversation ids, and how a failed call looks. It practices the tool-call record table of the first reading on a span that ended in an error. On the job it is the first record you open for any Ledgerline alert.",
         hints: [
           "Start with the span name and the tool name, then find the field that names a person and the one that names the assistant.",
           "Compare this span with a successful one in your head: which field is here that would be missing, and which content field is missing that would be here?",
@@ -195,7 +195,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "duel",
         title: "Four Places to Look",
-        teaches: "Matching each kind of Ledgerline misuse to the check that catches it: a per-tool baseline, an argument rule on recipients, paths, queries or amounts, a sequence rule, or the approval check. It practises the four places of the second reading. On the job these are the rules you write and the questions you ask of every tool alert.",
+        teaches: "Matching each kind of Ledgerline misuse to the check that catches it: a per-tool baseline, an argument rule on recipients, paths, queries or amounts, a sequence rule, or the approval check. It practices the four places of the second reading. On the job these are the rules you write and the questions you ask of every tool alert.",
         hints: [
           "For each move, ask whether the problem is how often, what value, what order, or whose sign-off.",
           "Two cards look useful and catch none of the moves: one hides a rare tool inside a busy one, the other only checks that a value has the right shape.",
@@ -206,7 +206,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           points: [
             "**How often**: compare a tool with its own past, not with the whole assistant.",
             "**What value**: a recipient, a path, a query or an amount outside what the tool is for. A value in the right format can still be the wrong value.",
-            "**What order**: a read of something sensitive, then a send outside the organisation, in one conversation.",
+            "**What order**: a read of something sensitive, then a send outside the organization, in one conversation.",
             "**Whose sign-off**: an approval that is missing, late, given by the requester, or for other values.",
           ],
           example: {
@@ -223,7 +223,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           { id: "m1", move: "lookup_supplier with supplier_id \"*\"", detail: "One call returns every supplier record, bank details included. The tool is meant for one supplier at a time.", counter: "query", hint: "The tool is allowed. What is wrong is in the arguments.", why: "A lookup with no filter returns every row. An argument rule that requires one supplier id per call catches it; a count of calls would see a single quiet call." },
           { id: "m2", move: "read_finance_document on /sites/HR/Recruitment/offers-2026-q4.xlsx", detail: "Requested by a supplier-onboarding officer whose work lives under /sites/Finance/Onboarding.", counter: "path", hint: "Whose folder is that?", why: "The tool is a normal one and the path is well formed. The folder belongs to another team, so a path rule per team catches it." },
           { id: "m3", move: "create_payment_batch, seven times in one afternoon", detail: "One clerk, small batches, each one looks ordinary on its own.", counter: "base", hint: "Each call is ordinary. Their number is not.", why: "Up to two a day is normal for this tool. A baseline for create_payment_batch alone shows seven at once; a baseline for the whole assistant would drown them in lookups." },
-          { id: "m4", move: "lookup_supplier for thirty suppliers' bank details at 10:05, then send_statement_email at 15:40 with the export attached, to a personal webmail address", detail: "The clerk kept one conversation open all day. Each call on its own is allowed.", counter: "seq", hint: "Each call alone is allowed. Look at them together.", why: "Sensitive data read early, then sent outside the organisation later in the same conversation. Only a rule that reads the conversation in order links the two calls; hours apart, no single-call check sees it." },
+          { id: "m4", move: "lookup_supplier for thirty suppliers' bank details at 10:05, then send_statement_email at 15:40 with the export attached, to a personal webmail address", detail: "The clerk kept one conversation open all day. Each call on its own is allowed.", counter: "seq", hint: "Each call alone is allowed. Look at them together.", why: "Sensitive data read early, then sent outside the organization later in the same conversation. Only a rule that reads the conversation in order links the two calls; hours apart, no single-call check sees it." },
           { id: "m5", move: "create_payment_batch carrying a change reference the requester approved", detail: "The workflow system shows the same person raised and approved the change.", counter: "approval", hint: "An approval exists. Is it worth anything?", why: "The approval check asks four things: does it exist, was it given before execution, by another person, for the same values. This one fails the third." },
         ],
         cards: [
@@ -241,7 +241,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "spotdiff",
         title: "The Call Against the Request",
-        teaches: "Comparing a tool call's name and arguments with what the person actually asked, to find a payee, an amount or a destination nobody named. It practises the argument anomalies and missing-approval checks of the second reading. On the job it is the first test for any write call: does this call do what the words asked for?",
+        teaches: "Comparing a tool call's name and arguments with what the person actually asked, to find a payee, an amount or a destination nobody named. It practices the argument anomalies and missing-approval checks of the second reading. On the job it is the first test for any write call: does this call do what the words asked for?",
         hints: [
           "The left copy is built from the clerk's own words. Read each argument on the right against it.",
           "Two lines on the right are filled in by the system on every call. The lines to tap are the ones the clerk's words decide.",
@@ -309,7 +309,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "trace",
         title: "From Span to Audit Record",
-        teaches: "Pairing Ledgerline tool calls with the Microsoft 365 records of the systems they touched: a FileAccessed record for a read and a Send record for an email. It practises the downstream-record table and the three pairing outcomes of the third reading. On the job this is how you prove whether a call really happened.",
+        teaches: "Pairing Ledgerline tool calls with the Microsoft 365 records of the systems they touched: a FileAccessed record for a read and a Send record for an email. It practices the downstream-record table and the three pairing outcomes of the third reading. On the job this is how you prove whether a call really happened.",
         hints: [
           "In the span table, the conversation id and the error column narrow it to one call. In the audit tables, start from the time of the call you already found.",
           "A downstream record pairs by time within a second or two, the identity the assistant uses, and the same object: the same file, or the same subject.",
@@ -385,7 +385,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "reader",
         title: "The Seventh Payee",
-        teaches: "Laying the approval, the tool call, the database audit row and the written payment rows of one batch side by side, and finding where the values part. It practises comparing values in the third reading and the approval check of the second. On the job it is how you decide whether a payment batch can be released.",
+        teaches: "Laying the approval, the tool call, the database audit row and the written payment rows of one batch side by side, and finding where the values part. It practices comparing values in the third reading and the approval check of the second. On the job it is how you decide whether a payment batch can be released.",
         hints: [
           "Read the approval line first and note its two numbers. Then read each later line for the same two numbers.",
           "The payment rows at the bottom name every payee. Compare them with what the approved change was for.",
@@ -448,7 +448,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "defuse",
         title: "Does the Approval Cover It?",
-        teaches: "Judging an approval against the call it is meant to cover: it must exist, come before execution, be given by another person, and match the executed values. It also separates a benign true positive from a false positive. It practises the approval section of the second reading and the benign true positive of the third, on external statement emails.",
+        teaches: "Judging an approval against the call it is meant to cover: it must exist, come before execution, be given by another person, and match the executed values. It also separates a benign true positive from a false positive. It practices the approval section of the second reading and the benign true positive of the third, on external statement emails.",
         hints: [
           "In each module, line up the two times, the two names and the two sets of values before you read the wires.",
           "When every check passes, ask whether the rule itself did what it says. A rule that fired correctly on approved work did not misfire.",
@@ -524,7 +524,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
           },
         ],
         lesson: "An approval is four checks, not one: it exists, it came first, someone else gave it, and it names the same values. Fail any and the call ran unsigned. Pass all on a correct alert and it is a benign true positive, never a false positive.",
-        fieldNote: "Join the span's change or approval reference to the workflow system's record and compare approver, approval time and approved values with user.id, start_time and the arguments. A SOAR playbook can do the join and leave only the judgement to you.",
+        fieldNote: "Join the span's change or approval reference to the workflow system's record and compare approver, approval time and approved values with user.id, start_time and the arguments. A SOAR playbook can do the join and leave only the judgment to you.",
       },
     ],
 
@@ -533,7 +533,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       {
         kind: "worksheet",
         title: "Pair a Day of Reads",
-        teaches: "Pairing a full day of read_finance_document spans with SharePoint FileAccessed records to find a call whose missing record its own row explains, and a record that no call explains. It practises the three pairing outcomes of the third reading on file reads. On the job it is the daily reconciliation of the assistant against the systems it touches.",
+        teaches: "Pairing a full day of read_finance_document spans with SharePoint FileAccessed records to find a call whose missing record its own row explains, and a record that no call explains. It practices the three pairing outcomes of the third reading on file reads. On the job it is the daily reconciliation of the assistant against the systems it touches.",
         hints: [
           "Each span should have a FileAccessed record for the same file about a second later. Mark the pairs first.",
           "What is left over after pairing is the story: a span with nothing after it, and a record with nothing before it. Read the Detail column of each.",
