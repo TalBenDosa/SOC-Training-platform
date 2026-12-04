@@ -31,7 +31,7 @@ import type { RoomExperience } from "./types";
 // q3). The deduce's intruder differs in form from ac3: odd hours, a personal Mac, refused files and a
 // travel claim contradicted by a line manager; no project breadth, no deletions (ac3). The duel covers
 // exports, keys, network limits, retention and integrations, never a compliance feed read (q3). The
-// match takes apart a rule on uploads; the six-step order appears only as labelled data in the queue's
+// match takes apart a rule on uploads; the six-step order appears only as labeled data in the queue's
 // fieldNote, never asked (o1).
 
 export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
@@ -103,7 +103,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "rush",
         title: "Person or App?",
-        teaches: "Telling records a person causes directly from records an app writes on its own, the first step of any volume baseline. It practises the reading's section on counting events a person causes. On the job it decides which event type a behavioural rule may count.",
+        teaches: "Telling records a person causes directly from records an app writes on its own, the first step of any volume baseline. It practices the reading's section on counting events a person causes. On the job it decides which event type a behavioral rule may count.",
         hints: [
           "Ask whether someone had to choose to do it: pick a file, open a matter, send a message, type a password. If yes, a person caused it.",
           "Types ending in _viewed are written when an app loads content, often in the background. A non-interactive sign-in or a folder sync is the client working on its own, too.",
@@ -155,17 +155,17 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "queue",
         title: "Three Alerts, Three Verdicts",
-        teaches: "Separating three outcomes of an anomaly rule: a false positive where the rule misfired, a benign true positive that is real and authorised, and a true positive to escalate. It practises the three verdicts at the end of the first reading. On the job the label decides whether a rule gets fixed, an alert gets closed, or someone gets called.",
+        teaches: "Separating three outcomes of an anomaly rule: a false positive where the rule misfired, a benign true positive that is real and authorized, and a true positive to escalate. It practices the three verdicts at the end of the first reading. On the job the label decides whether a rule gets fixed, an alert gets closed, or someone gets called.",
         hints: [
           "First ask whether the rule caught what it was built to catch. Read the rule's logic in the context line, then compare it with the fields.",
-          "If the rule did its job, the question becomes authorisation. Use Verify with IT: a named owner and a record make it authorised, a missing owner does not.",
+          "If the rule did its job, the question becomes authorization. Use Verify with IT: a named owner and a record make it authorized, a missing owner does not.",
         ],
         primer: {
           title: "Three labels, three meanings",
           points: [
             "**False positive**: the rule fired on something it was never meant to catch. The rule is at fault and needs fixing.",
-            "**Benign true positive**: the rule caught exactly what it targets, and the activity is real and authorised. Close it, note why, keep the rule.",
-            "**True positive**: the rule caught what it targets and nobody authorised it. Escalate.",
+            "**Benign true positive**: the rule caught exactly what it targets, and the activity is real and authorized. Close it, note why, keep the rule.",
+            "**True positive**: the rule caught what it targets and nobody authorized it. Escalate.",
           ],
           example: {
             label: "Worked example (another rule)",
@@ -209,7 +209,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             context: "Cosima Treharne is a knowledge lawyer: the team that keeps the firm's model documents. The rule did what it says: one account uploaded far more than its median.",
             verify: { result: "confirmed", message: "Head of Knowledge: Cosima is loading the firm's precedent bank into the new project this week under change record CHG-2291, approved on 6 November." },
             answer: "btp",
-            why: "The volume is real, so the rule did its job. The upload is also authorised: a named owner and an approved change record, from the usual line and device. Benign true positive: note CHG-2291 on the alert and leave the rule alone.",
+            why: "The volume is real, so the rule did its job. The upload is also authorized: a named owner and an approved change record, from the usual line and device. Benign true positive: note CHG-2291 on the alert and leave the rule alone.",
           },
           {
             id: "a3", time: "19:44", severity: "High", rule: "AI-LVR-01 Activity by a leaver", entity: "jasper.ollerton@calderrowe.example",
@@ -223,7 +223,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             context: "Jasper Ollerton was a trainee in the Banking group. The account should have been disabled when the contract ended.",
             verify: { result: "unverified", message: "HR and the Banking practice manager: nobody approved continued access after Friday, and the trainee has no matter at the firm." },
             answer: "esc",
-            why: "The rule caught exactly what it targets, and nothing authorises it: a former trainee's account, from an outside address and an unknown device. True positive. Escalate so the account and its sessions are shut, and ask what the chats touched.",
+            why: "The rule caught exactly what it targets, and nothing authorizes it: a former trainee's account, from an outside address and an unknown device. True positive. Escalate so the account and its sessions are shut, and ask what the chats touched.",
           },
         ],
         fieldNote: "In Microsoft Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. Benign positive is the portal's name for a benign true positive, and the reason goes in the closing comment. Calder & Rowe's runbook card for these alerts reads: 1 rule and baseline, 2 own baseline and peers, 3 sign-in context, 4 breadth and clean-up, 5 benign explanations by phone, 6 verdict and escalation.",
@@ -235,7 +235,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "worksheet",
         title: "Median, Ratio, Verdict",
-        teaches: "Building a personal baseline from daily counts with the median, then turning today into a ratio the way the firm's rule does. It practises the middle of the first reading on another account and month. On the job it is the first sum you do when a volume alert opens.",
+        teaches: "Building a personal baseline from daily counts with the median, then turning today into a ratio the way the firm's rule does. It practices the middle of the first reading on another account and month. On the job it is the first sum you do when a volume alert opens.",
         hints: [
           "Use only the column a person causes. Write the nine earlier days in order, smallest first, and the middle one is the baseline.",
           "The ratio is today's count divided by that baseline. Then compare the ratio with the firm's threshold of 4.",
@@ -285,7 +285,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "sort",
         title: "Which Question Does It Answer?",
-        teaches: "Filing each observation under the question it answers about an account (from where, when, how much, what kind) and spotting the one that points to a shared cause instead. It practises the four questions and the peer group of the first reading on other observations. On the job it is how you write up an alert so the next analyst sees what is odd.",
+        teaches: "Filing each observation under the question it answers about an account (from where, when, how much, what kind) and spotting the one that points to a shared cause instead. It practices the four questions and the peer group of the first reading on other observations. On the job it is how you write up an alert so the next analyst sees what is odd.",
         hints: [
           "Look for the field each observation comes from: an address or client string, a timestamp, a count, or a type or target.",
           "One observation is about a whole group of accounts, not one person. A group that moves together usually has one reason behind it.",
@@ -333,7 +333,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "reader",
         title: "Read the Sign-in Rows",
-        teaches: "Reading Entra ID sign-in rows field by field: the outcome, whether a person was present, the risk detection, and whether the device is a firm laptop. It practises the sign-in table of the second reading on another account. On the job it is how you learn how a session began before you judge what it did.",
+        teaches: "Reading Entra ID sign-in rows field by field: the outcome, whether a person was present, the risk detection, and whether the device is a firm laptop. It practices the sign-in table of the second reading on another account. On the job it is how you learn how a session began before you judge what it did.",
         hints: [
           "The outcome lives in one numeric column: 0 is the only value that means it worked. IsInteractive tells you whether someone typed.",
           "A firm laptop shows a device ID and true in both device columns. The risk detection is in the last column, as a list.",
@@ -383,7 +383,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "trace",
         title: "From Sign-in to Session to Network",
-        teaches: "Joining the two logs of one session: the Entra sign-in, then the Claude activity by actor.user_id, then the address against the firm's own ranges. It practises the joining section and the first benign explanation of the second reading. On the job it is how you put one session together across three sources before you judge it.",
+        teaches: "Joining the two logs of one session: the Entra sign-in, then the Claude activity by actor.user_id, then the address against the firm's own ranges. It practices the joining section and the first benign explanation of the second reading. On the job it is how you put one session together across three sources before you judge it.",
         hints: [
           "Step one wants a sign-in to the assistant that worked, so check both the application and the outcome code.",
           "In the activity feed, an address can be shared by many people. The user ID is the key. For the last step, work out which listed range the address falls inside.",
@@ -446,7 +446,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
               ["198.51.100.24/30", "IT Networks", "London office internet line"],
               ["203.0.113.0/28", "Facilities", "Guest Wi-Fi, London office"],
               ["198.51.100.48/29", "IT Networks", "Leeds office internet line"],
-              ["203.0.113.192/28", "IT Networks", "Data centre outbound, servers only"],
+              ["203.0.113.192/28", "IT Networks", "Data center outbound, servers only"],
             ],
             answer: 2,
             why: "A /29 starting at .48 covers .48 to .55, so .52 is the Leeds office line. The London line stops at .27, and the other two ranges are a different block. She is working from the Leeds office today, so the colleague on the same address in step one is ordinary too.",
@@ -462,7 +462,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "deduce",
         title: "Six Accounts, One Intruder",
-        teaches: "Telling an innocent anomaly from a compromised account by counting how many of the four questions answer unusual at once and whether the benign explanation held. It practises the search-engine pattern and the benign explanations of the second reading. On the job this is the judgement behind every escalation for containment.",
+        teaches: "Telling an innocent anomaly from a compromised account by counting how many of the four questions answer unusual at once and whether the benign explanation held. It practices the search-engine pattern and the benign explanations of the second reading. On the job this is the judgment behind every escalation for containment.",
         hints: [
           "For each row, count how many columns are unusual for that person. One odd column is a question, not a verdict.",
           "Then read the last column. A benign explanation counts only if someone who can confirm it did so, from outside the account in question.",
@@ -479,7 +479,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             label: "Worked example (a different system)",
             lines: [
               "A finance clerk logs in from Spain: the manager confirms the conference. One deviation, explained.",
-              "Another clerk logs in at 04:00 from an unknown PC, runs every supplier report and is refused on payroll twice. The calendar shows a trip, but the manager says it was cancelled. Many deviations, explanation failed.",
+              "Another clerk logs in at 04:00 from an unknown PC, runs every supplier report and is refused on payroll twice. The calendar shows a trip, but the manager says it was canceled. Many deviations, explanation failed.",
             ],
           },
         },
@@ -490,7 +490,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
           { id: "s1", name: "Bram Hollinshead, Banking trainee", cells: ["Lisbon (PT), hotel network", "Tue 14:10", "Firm laptop, managed", "14 vs 11", "0", "Partner confirms a client visit in Lisbon"] },
           { id: "s2", name: "Petra Vossberg, Employment paralegal", cells: ["London office line", "Wed 09:30", "New firm laptop, enrolled Monday", "10 vs 10", "0", "IT ticket for a laptop swap"] },
           { id: "s3", name: "Silas Brightmore, Real Estate associate", cells: ["Firm VPN egress", "Thu 23:40", "Firm laptop, managed", "31 vs 7", "0", "Partner confirms a completion this week"] },
-          { id: "s4", name: "Nell Ingleby, Banking paralegal", cells: ["Singapore (SG), network never seen", "Sun 03:20", "Personal Mac, unmanaged", "37 vs 9", "9 files", "Auto-reply claims a conference in Singapore; the line manager says the trip was cancelled"] },
+          { id: "s4", name: "Nell Ingleby, Banking paralegal", cells: ["Singapore (SG), network never seen", "Sun 03:20", "Personal Mac, unmanaged", "37 vs 9", "9 files", "Auto-reply claims a conference in Singapore; the line manager says the trip was canceled"] },
           { id: "s5", name: "Corin Tavistock, Private Client associate", cells: ["London office line", "Fri 17:50", "Firm laptop, managed", "8 vs 9", "3 files", "Practice manager confirms the matter closed and access was removed"] },
           { id: "s6", name: "Hester Pendleford, Corporate secretary", cells: ["Two failed attempts, anonymous network", "Mon 02:05", "None recorded", "0 vs 6", "0", "Password reset as a precaution"] },
         ],
@@ -501,7 +501,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
         ],
         culprit: "s4",
         why: "Nell Ingleby's account. A country and network never seen, the middle of a Sunday night, a personal Mac, four times the usual chats and nine refused files, all at once. The only explanation was an auto-reply, which anyone holding the mailbox can write, and the line manager contradicted it. That is a valid account in the wrong hands (MITRE ATT&CK T1078 Valid Accounts, then T1213 Data from Information Repositories). Silas is the near miss: late and busy, but on the firm laptop through the firm VPN, with a partner's confirmation. Corin's refusals belong to a closed matter, and Hester's attempts failed, so a password reset is enough.",
-        fieldNote: "In a SIEM this judgement is an entity page: the account's sign-ins, devices and hours, counts against its median and peer group, and refusals on one screen. A true positive goes to containment: revoke sessions and reset credentials, then work out what the session read.",
+        fieldNote: "In a SIEM this judgment is an entity page: the account's sign-ins, devices and hours, counts against its median and peer group, and refusals on one screen. A true positive goes to containment: revoke sessions and reset credentials, then work out what the session read.",
       },
     ],
 
@@ -510,7 +510,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "duel",
         title: "The Administrator at One in the Morning",
-        teaches: "Matching each rare, powerful administrative event to the check that exposes it: a short list, a change ticket, an owner, or a baseline for a setting. It practises the standing rules and the deletion trap of the third reading. On the job these are the events reviewed every single time, with no statistics.",
+        teaches: "Matching each rare, powerful administrative event to the check that exposes it: a short list, a change ticket, an owner, or a baseline for a setting. It practices the standing rules and the deletion trap of the third reading. On the job these are the events reviewed every single time, with no statistics.",
         hints: [
           "For each move, ask what the firm would need to see for it to be legitimate: a named person on a short list, a ticket, an owner, or an approved source.",
           "One move hides deletions without writing any deletion record. The card that stops it watches the setting itself, not the chats.",
@@ -518,7 +518,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
         primer: {
           title: "Events that need no baseline",
           points: [
-            "Some actions are so rare and so powerful that every occurrence is reviewed: data exports, new keys, sign-in and network limits, integrations, organisation settings.",
+            "Some actions are so rare and so powerful that every occurrence is reviewed: data exports, new keys, sign-in and network limits, integrations, organization settings.",
             "The review is always the same shape: **is the actor on the short list for this action, and is there a change ticket?**",
             "Read **actor.type** first: a user_actor is a signed-in person, an api_actor is a key, named by actor.api_key_id.",
             "A shorter retention period lets the policy remove chats, and the feed writes no claude_chat_deleted for those removals.",
@@ -556,13 +556,13 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       {
         kind: "match",
         title: "Take a Rule Apart",
-        teaches: "Naming the parts every behavioural rule needs, whether a UEBA product builds it or you write the query: entity, signal, baseline, peer group, joined context, exclusions and output. It practises the rule section of the third reading on a rule about uploads. On the job it is the checklist for a rule an analyst can actually triage.",
+        teaches: "Naming the parts every behavioral rule needs, whether a UEBA product builds it or you write the query: entity, signal, baseline, peer group, joined context, exclusions and output. It practices the rule section of the third reading on a rule about uploads. On the job it is the checklist for a rule an analyst can actually triage.",
         hints: [
           "Read each left-hand item and ask what job it does in the rule: who is watched, what is counted, compared with what, or what is shown.",
           "Two items are easy to swap: the colleagues the account is compared with, and the account's own history. One is a group of people, the other a window of days.",
         ],
         primer: {
-          title: "What a behavioural rule needs",
+          title: "What a behavioral rule needs",
           points: [
             "An **entity** to profile and a **signal** to count.",
             "A **baseline** (a window and a median) and a **peer group** of accounts expected to behave alike.",
