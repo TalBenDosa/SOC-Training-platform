@@ -12,7 +12,7 @@ import type { RoomExperience } from "./types";
 // Rebooker and the staff assistant's Drive connector (June, INC-4471), m.tanaka and d.marchetti, the
 // HQ egress 203.0.113.40 and account 444455556666. The labs use systems Solvane added later: BagTrace
 // (Bedrock via IAM user svc-bagtrace, fed by a claim-form queue trigger), Crewline (a Bedrock agent with a
-// roster tool) and Fareguard (a knowledge base), account 731905224618, the operations centre egress
+// roster tool) and Fareguard (a knowledge base), account 731905224618, the operations center egress
 // 203.0.113.72, and the people Sunniva Ferrand, Joost Wieland, Casimir Brannigan, Odile Delacroix and
 // Wilhelmina Pelletier.
 //  - q1: the function match never shows an inventory entry; Identify is a risk ranking.
@@ -25,7 +25,7 @@ import type { RoomExperience } from "./types";
 //  - ac1: queue true positives are an outside key re-enabling a trigger, and an owner re-enabling with
 //    approval while eradication is open; plus an approved re-enable after eradication and a rule misfire.
 //    No re-enable without approval by a colleague.
-//  - o1: the procedure appears only as labelled data: INC-5108's ticket fields (anatomy) and the chat.
+//  - o1: the procedure appears only as labeled data: INC-5108's ticket fields (anatomy) and the chat.
 //  - ac2: the trace proves an agent tool switch through an emergency change record with an approver
 //    field, never a Drive integration and never a ticket entry.
 //  - q3, q4, q5: shown only as fields on INC-5108's ticket (roles, watch plan WP-5108, finding TT-07).
@@ -130,7 +130,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "match",
         title: "Six Functions, Six Jobs",
-        teaches: "Placing a piece of incident work in the right NIST CSF 2.0 function, and knowing which three functions are preparation and which three are the response itself. It practises the first part of reading 1. On the job it tells you whose plan and whose budget a task belongs to.",
+        teaches: "Placing a piece of incident work in the right NIST CSF 2.0 function, and knowing which three functions are preparation and which three are the response itself. It practices the first part of reading 1. On the job it tells you whose plan and whose budget a task belongs to.",
         hints: [
           "Ask first whether the job happens before any incident exists, or during and after a declared one.",
           "Before an incident, authority, knowing your systems and risks, and safeguards each have their own function. During one, the work is finding, acting and restoring.",
@@ -157,7 +157,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           { id: "gv", left: "The executive committee approves a rule naming who may pull each AI kill switch", right: "Govern · preparation", why: "Deciding who holds authority is policy and roles, which is Govern. It happens long before any incident." },
           { id: "id", left: "Ground Operations IT ranks which AI systems touch passenger data, and how badly a failure would hurt", right: "Identify · preparation", why: "Understanding assets and their risk is Identify. It decides where response effort goes first." },
           { id: "pr", left: "Staff take a short course on what may and may not be shared into AI tools", right: "Protect · preparation", why: "Awareness and training is a safeguard, which is Protect." },
-          { id: "de", left: "An analyst triages an alert: BagTrace's model spend tripled within an hour", right: "Detect · response", why: "Finding and analysing a possible incident is Detect, the first function of the response." },
+          { id: "de", left: "An analyst triages an alert: BagTrace's model spend tripled within an hour", right: "Detect · response", why: "Finding and analyzing a possible incident is Detect, the first function of the response." },
           { id: "rs", left: "During a declared incident, a responder switches off Crewline's roster tool", right: "Respond · response", why: "Acting on a declared incident, containment included, is Respond." },
           { id: "rc", left: "BagTrace returns to service in stages once the fix is in", right: "Recover · response", why: "Restoring normal operations is Recover, the last function of the response." },
         ],
@@ -166,7 +166,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "worksheet",
         title: "The Worst Dimension Decides",
-        teaches: "Scoring the overall severity of an AI incident the way AI-IR-01 does: each impact dimension from 1 to 4, and the overall score set by the single worst one. It practises the severity part of reading 1. On the job it sets who gets paged and how fast.",
+        teaches: "Scoring the overall severity of an AI incident the way AI-IR-01 does: each impact dimension from 1 to 4, and the overall score set by the single worst one. It practices the severity part of reading 1. On the job it sets who gets paged and how fast.",
         hints: [
           "Read across each row and ignore how alarming the description sounds. Only the dimension scores count.",
           "Do not add or average. Find the one biggest number in the row; the logged rows show how a score maps to a level.",
@@ -212,7 +212,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "defuse",
         title: "First Move, Nothing Lost",
-        teaches: "Choosing the first containment move for an AI incident: the switch that fits the category, acts on the narrowest part, can be undone, and does not destroy what the investigation needs. It practises the containment table in reading 2. On the job it is the first decision after declaring.",
+        teaches: "Choosing the first containment move for an AI incident: the switch that fits the category, acts on the narrowest part, can be undone, and does not destroy what the investigation needs. It practices the containment table in reading 2. On the job it is the first decision after declaring.",
         hints: [
           "Read the category in each module, then find the wire that acts on exactly that layer and nothing wider.",
           "Rule out any wire that deletes something or stops more than the misuse. If nothing has been copied yet, the right wire copies before it switches.",
@@ -240,7 +240,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
         rounds: [
           {
             id: "d1",
-            state: "In ten minutes Crewline's roster tool has cancelled 31 standby crew assignments at the Lisbon base. Crew Control did not ask for any of them. Category: agent or tool misuse. The agent's traces are already in the case.",
+            state: "In ten minutes Crewline's roster tool has canceled 31 standby crew assignments at the Lisbon base. Crew Control did not ask for any of them. Category: agent or tool misuse. The agent's traces are already in the case.",
             wires: [
               { id: "a", label: "Delete the Crewline agent and its aliases" },
               { id: "b", label: "Change the roster-swap action group's state to DISABLED in the agent console" },
@@ -305,7 +305,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "chat",
         title: "The First Page",
-        teaches: "Running the first hour of an AI incident out loud: asking for a declaration and a lead, copying evidence before the switch, naming the right switch, checking it held, and telling the people who must act. It practises reading 2 in a live call. On the job this is the night call itself.",
+        teaches: "Running the first hour of an AI incident out loud: asking for a declaration and a lead, copying evidence before the switch, naming the right switch, checking it held, and telling the people who must act. It practices reading 2 in a live call. On the job this is the night call itself.",
         hints: [
           "Each goal card holds your notes. Use them, and answer only what Ines has just asked.",
           "Ines can act on a message that names the system, the action and what you need. Short and concrete beats long and alarming.",
@@ -438,7 +438,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "reader",
         title: "Read the Rotation Record",
-        teaches: "Reading an IAM change record field by field: the actor in userIdentity, the key that signed the request, the key that was changed under requestParameters, and what the operation did. It practises the record part of reading 2 on an eradication step. Every kill-switch proof is read this way.",
+        teaches: "Reading an IAM change record field by field: the actor in userIdentity, the key that signed the request, the key that was changed under requestParameters, and what the operation did. It practices the record part of reading 2 on an eradication step. Every kill-switch proof is read this way.",
         hints: [
           "Two parts of the record matter most: userIdentity says who acted, requestParameters says what was acted on.",
           "The first four characters of a key ID tell you what kind of key it is; the primer gives both prefixes.",
@@ -460,7 +460,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             ],
           },
         },
-        prompt: "23 April. BagTrace's key was contained the day before; today Ground Operations IT finished the rotation and removed the old key. Ines wants the record read field by field before it goes into the ticket. 203.0.113.72 is the operations centre egress.",
+        prompt: "23 April. BagTrace's key was contained the day before; today Ground Operations IT finished the rotation and removed the old key. Ines wants the record read field by field before it goes into the ticket. 203.0.113.72 is the operations center egress.",
         source: `CloudTrail record · account ${ACCOUNT} · us-east-1 · 23 Apr 2026 (UTC)`,
         header: ["{"],
         lines: [
@@ -496,15 +496,15 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           { id: "o2", type: "line", answer: [5], task: "Tap the line that names who made the change.", hint: "Look inside userIdentity.", why: "The arn names the role cloud-platform-admin and the session j.wieland: Joost Wieland of Ground Operations IT." },
           { id: "o3", type: "value", answer: ["ASIA"], task: "Type the four-character prefix of the key that signed the request.", hint: "Read the start of userIdentity.accessKeyId.", why: "ASIA: a temporary session key from the role session. It belongs to the admin, not to BagTrace." },
           { id: "o4", type: "value", answer: ["AKIAQ7BAGTRC2EXAMPLE"], task: "Type the ID of the key that was removed.", hint: "The removed key is part of what was asked for.", why: "requestParameters.accessKeyId is the key the request acted on: svc-bagtrace's old long-term key." },
-          { id: "o5", type: "line", answer: [7], task: "Tap the line you would compare with Solvane's known addresses.", hint: "An IP address, not a region.", why: "sourceIPAddress 203.0.113.72 is the operations centre egress, so the change came from inside Solvane." },
+          { id: "o5", type: "line", answer: [7], task: "Tap the line you would compare with Solvane's known addresses.", hint: "An IP address, not a region.", why: "sourceIPAddress 203.0.113.72 is the operations center egress, so the change came from inside Solvane." },
         ],
         lesson: "One record, two keys: the one that signed and the one acted on. Read eventName first, then the actor, then the target, and write both key IDs into the ticket with their labels.",
-        fieldNote: "In Sentinel's AWSCloudTrail table these are EventName, UserIdentityArn, UserIdentityAccessKeyId and RequestParameters (a JSON string you parse for accessKeyId). Labelling both key IDs in the ticket keeps anyone from revoking the responder's own key by mistake.",
+        fieldNote: "In Sentinel's AWSCloudTrail table these are EventName, UserIdentityArn, UserIdentityAccessKeyId and RequestParameters (a JSON string you parse for accessKeyId). Labeling both key IDs in the ticket keeps anyone from revoking the responder's own key by mistake.",
       },
       {
         kind: "worksheet",
         title: "Did the Switch Hold?",
-        teaches: "Verifying containment in CloudTrail: filtering model calls to the contained key and reading only the rows after the switch, without being thrown by other keys or the responder's own calls. It practises the verify rule of reading 2. On the job it is the search that turns a switch into proof.",
+        teaches: "Verifying containment in CloudTrail: filtering model calls to the contained key and reading only the rows after the switch, without being thrown by other keys or the responder's own calls. It practices the verify rule of reading 2. On the job it is the search that turns a switch into proof.",
         hints: [
           "Find the row where the key's status changed, and note its time. Everything before it is the incident; everything after is the test.",
           "Filter on userIdentity.accessKeyId. A row signed by another key, or by the responder's session, says nothing about the contained key.",
@@ -524,7 +524,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             ],
           },
         },
-        prompt: "22 April. BagTrace's key signed model calls from 198.51.100.23, and the SOC set it Inactive. Ines pulls the CloudTrail window around the switch. 203.0.113.75 is BagTrace's own servers; 203.0.113.72 is the operations centre egress.",
+        prompt: "22 April. BagTrace's key signed model calls from 198.51.100.23, and the SOC set it Inactive. Ines pulls the CloudTrail window around the switch. 203.0.113.75 is BagTrace's own servers; 203.0.113.72 is the operations center egress.",
         caption: `CloudTrail · account ${ACCOUNT} · 22 Apr 2026 · Bedrock and IAM events (UTC)`,
         columns: ["eventTime", "eventSource", "eventName", "userIdentity.accessKeyId", "sourceIPAddress", "requestParameters"],
         rows: [
@@ -551,7 +551,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "queue",
         title: "Back On: Allowed or Not?",
-        teaches: "Separating three outcomes of one rule that watches for contained items being switched back on: an unauthorised re-enable to escalate, an authorised one to close, and a rule that matched something never contained. It practises the re-enable rule at the end of reading 2. On the job the label decides who gets woken.",
+        teaches: "Separating three outcomes of one rule that watches for contained items being switched back on: an unauthorised re-enable to escalate, an authorized one to close, and a rule that matched something never contained. It practices the re-enable rule at the end of reading 2. On the job the label decides who gets woken.",
         hints: [
           "First ask whether the thing switched back on was ever contained. If it was not, the problem is the rule, not the activity.",
           "If it was contained, read the playbook clause in the context, then use Verify to see what the ticket really holds.",
@@ -604,7 +604,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
               { k: "requestParameters.userName", v: "svc-loyalty-batch" },
               { k: "requestParameters.status", v: "Active" },
               { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/loyalty-deploy/pipeline-8812` },
-              { k: "sourceIPAddress", v: "203.0.113.72 (operations centre egress)" },
+              { k: "sourceIPAddress", v: "203.0.113.72 (operations center egress)" },
             ],
             context: "svc-loyalty-batch calls no AI service and is not on the contained-items list. The rule's query matches every UpdateAccessKey with status Active in the account. The loyalty pipeline's planned rotation (CHG-3307) switches its keys on and off while it tests.",
             answer: "fp",
@@ -618,7 +618,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
               { k: "requestParameters.actionGroupName", v: "roster-swap" },
               { k: "requestParameters.actionGroupState", v: "ENABLED" },
               { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/crew-systems-admin/s.ferrand` },
-              { k: "sourceIPAddress", v: "203.0.113.72 (operations centre egress)" },
+              { k: "sourceIPAddress", v: "203.0.113.72 (operations center egress)" },
             ],
             context: "INC-5032, two days after the Crewline swaps. Ticket: eradication closed at 10:40 (the roster tool now rejects a swap without a planner's request ID, and the 14 swaps were reversed). Recovery plan: staged return with a watch period. Playbook clause: a contained item goes back on only once eradication is closed and the incident lead's approval is in the ticket.",
             verify: { result: "confirmed", message: "Incident lead Ines Okafor: approval to re-enable the roster tool for the staged recovery is recorded in INC-5032 at 10:52." },
@@ -632,7 +632,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
               { k: "eventName", v: "EnableRule" },
               { k: "requestParameters.name", v: "fareguard-nightly-sync" },
               { k: "userIdentity.arn", v: `arn:aws:sts::${ACCOUNT}:assumed-role/revenue-ai-admin/w.pelletier` },
-              { k: "sourceIPAddress", v: "203.0.113.72 (operations centre egress)" },
+              { k: "sourceIPAddress", v: "203.0.113.72 (operations center egress)" },
             ],
             context: "INC-5150, the planted objects in Fareguard's knowledge base source. The SOC disabled this sync rule during containment. Ticket: eradication in progress (how a role outside the register wrote to the bucket is not yet known, and its access has not been removed). w.pelletier is Wilhelmina Pelletier, Fareguard's owner. Playbook clause: a contained item goes back on only once eradication is closed and the incident lead's approval is in the ticket.",
             verify: { result: "confirmed", message: "Incident lead Ines Okafor: yes, approval is in INC-5150 at 08:55; Revenue asked for tonight's fares to be loaded. Eradication is still open." },
@@ -649,7 +649,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "duel",
         title: "The Incident Fights Back",
-        teaches: "Answering what an incident throws at you after containment with the right block of the playbook: eradicate the way in, hold recovery until it is gone, check what you restore, send each audience to its owner, and leave a detection behind. It practises reading 3. On the job these are the days after the night.",
+        teaches: "Answering what an incident throws at you after containment with the right block of the playbook: eradicate the way in, hold recovery until it is gone, check what you restore, send each audience to its owner, and leave a detection behind. It practices reading 3. On the job these are the days after the night.",
         hints: [
           "Name the block of the playbook each move attacks: eradicate, recover, communicate or learn.",
           "The spare cards are shortcuts the playbook forbids. Each attack has exactly one card that answers it in the playbook's own terms.",
@@ -667,7 +667,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             label: "Worked example (a bank chatbot)",
             lines: [
               "Leaked webhook fixed and old token removed: eradicate.",
-              "Back for 10% of users for a week of varied tests: recover. The call centre told what to say: coordinate. An alert on webhook changes: learn.",
+              "Back for 10% of users for a week of varied tests: recover. The call center told what to say: coordinate. An alert on webhook changes: learn.",
             ],
           },
         },
@@ -698,7 +698,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "anatomy",
         title: "The INC-5108 Ticket, Three Weeks On",
-        teaches: "Reading an AI incident ticket after containment: which steps are closed, which are running, who owns each kind of communication, and where exercise findings and the watch plan are recorded. It practises the last blocks of reading 3 on BagTrace's ticket. On the job this is the record an auditor and the next on-call read.",
+        teaches: "Reading an AI incident ticket after containment: which steps are closed, which are running, who owns each kind of communication, and where exercise findings and the watch plan are recorded. It practices the last blocks of reading 3 on BagTrace's ticket. On the job this is the record an auditor and the next on-call read.",
         hints: [
           "Read the step fields from top to bottom and note which are closed and which are still running.",
           "The roles, watch plan and exercise fields each name an owner or a date. Those are what the rest of the company relies on.",
@@ -743,7 +743,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       {
         kind: "trace",
         title: "Whose Hand on the Switch?",
-        teaches: "Proving whether a kill-switch alert is the responders' own recorded step: matching the audit record to the change record behind it, and the address to the company's own. It practises the kill-switch rule in reading 2 on an agent tool. On the job it settles alerts that fire in the middle of an incident.",
+        teaches: "Proving whether a kill-switch alert is the responders' own recorded step: matching the audit record to the change record behind it, and the address to the company's own. It practices the kill-switch rule in reading 2 on an agent tool. On the job it settles alerts that fire in the middle of an incident.",
         hints: [
           "In CloudTrail, read eventName and the state in each row. A Get call is a read and changes nothing.",
           "A change record counts in the state it had before the change, and only for the agent it names. Compare state, time and agent.",
@@ -784,7 +784,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           },
           {
             id: "s2",
-            ask: "Which change record authorises that change?",
+            ask: "Which change record authorizes that change?",
             source: "Emergency change records linked to INC-5032 (UTC)",
             columns: ["Time", "Record", "Change", "Implementer", "Approver", "State"],
             rows: [
@@ -804,13 +804,13 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
             columns: ["Address", "Owner", "Use"],
             rows: [
               ["198.51.100.23", "unknown", "first seen in the BagTrace key abuse, April"],
-              ["203.0.113.72", "Solvane", "operations centre internet egress"],
+              ["203.0.113.72", "Solvane", "operations center internet egress"],
               ["203.0.113.75", "Solvane", "BagTrace application servers (NAT)"],
               ["10.40.0.0/16", "Solvane", "crew systems network, internal only"],
             ],
             answer: 1,
-            why: "203.0.113.72 is Solvane's own operations centre egress.",
-            learned: "Address: Solvane operations centre egress",
+            why: "203.0.113.72 is Solvane's own operations center egress.",
+            learned: "Address: Solvane operations center egress",
           },
         ],
         fieldNote: "In a SIEM the kill-switch alert is linked to the incident it belongs to, with the record and the ticket entry attached, so whoever reads it later sees who approved the switch and when.",
