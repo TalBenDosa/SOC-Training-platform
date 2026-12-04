@@ -5,20 +5,22 @@ import { Button } from "@/components/ui/Button";
 import { ArrowRight, Clock, Send, ShieldCheck, ShieldAlert, ShieldQuestion } from "lucide-react";
 import type { Ev } from "@/lib/team/types";
 import { useServerNow } from "@/lib/team/clock";
-import { buildRegister, edrHostsOf, nextStep, PHASE_LABEL, PHASE_ORDER, readinessBlockers, readinessOf, scansOf, updateDueMs, type NextStep } from "@/lib/team/t3Case";
+import { buildRegister, edrHostsOf, nextStep, phaseLabel, PHASE_ORDER, readinessBlockers, readinessOf, scansOf, updateDueMs, type NextStep } from "@/lib/team/t3Case";
 import { t3Waiting } from "@/lib/team/t3Work";
 
 /**
  * Tier-3 status bar (T3 interface spec, stage A): where the case stands, the one thing to do
  * next, and how long until the update promised to the SOC Manager is due.
  */
-export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo }: {
+export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, noManager = false }: {
   events: Ev[]; feed?: Ev[]; meId: string; pendingHandoffs: number; onGo: (step: NextStep) => void;
+  /** No SOC Manager on the team: Tier-3 decides containment itself. */
+  noManager?: boolean;
 }) {
   const step = useMemo(() => {
     const w = t3Waiting(events, feed);
-    return nextStep(events, { pendingHandoffs, leadHost: w.lead?.host ?? null, consults: w.consults, edrHosts: edrHostsOf(feed) });
-  }, [events, feed, pendingHandoffs]);
+    return nextStep(events, { pendingHandoffs, leadHost: w.lead?.host ?? null, consults: w.consults, edrHosts: edrHostsOf(feed), noManager });
+  }, [events, feed, pendingHandoffs, noManager]);
   const due = useMemo(() => updateDueMs(events, meId), [events, meId]);
   const now = useServerNow(due ? 5_000 : 30_000);
   const left = due ? Math.round((due - now) / 1000) : null;
@@ -29,7 +31,7 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo }: 
     <div data-tour="t3-status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-bg-elevated/80 px-3 py-2">
       <div className="flex items-center gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Case</span>
-        <span className="text-xs font-semibold text-white">{PHASE_LABEL[step.phase]}</span>
+        <span className="text-xs font-semibold text-white">{phaseLabel(step.phase, noManager)}</span>
         <span className="flex gap-1" aria-hidden>
           {PHASE_ORDER.map((p, i) => <span key={p} className={`h-1.5 w-4 rounded-full ${i <= idx ? "bg-cyber-400" : "bg-slate-700"}`} />)}
         </span>
@@ -40,9 +42,10 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo }: 
         <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </button>
       {left != null && (
-        <span className={`flex items-center gap-1 text-xs tabular-nums ${tone}`} title="The next update you promised the SOC Manager">
+        <span className={`flex items-center gap-1 text-xs tabular-nums ${tone}`} title={noManager ? "When you said you would review your containment decision" : "The next update you promised the SOC Manager"}>
           <Clock className="h-3.5 w-3.5" aria-hidden />
-          {left < 0 ? `Update to the manager overdue by ${mmss(left)}` : `Update to the manager due in ${mmss(left)}`}
+          {noManager ? (left < 0 ? `Decision review overdue by ${mmss(left)}` : `Decision review due in ${mmss(left)}`)
+            : left < 0 ? `Update to the manager overdue by ${mmss(left)}` : `Update to the manager due in ${mmss(left)}`}
         </span>
       )}
     </div>
@@ -55,8 +58,10 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo }: 
  * sent, and one button to the single update form. The separate "Sign verdict" is gone: the form sends both
  * the readiness verdict and the report, so they are judged by one rule.
  */
-export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite }: {
+export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManager = false }: {
   events: Ev[]; feed?: Ev[]; meId: string; nameOf: (u: string | null) => string; onWrite: () => void;
+  /** No SOC Manager on the team: Tier-3 decides containment itself, and the decision goes to the shift log and the report. */
+  noManager?: boolean;
 }) {
   const edr = useMemo(() => edrHostsOf(feed), [feed]);
   const register = useMemo(() => buildRegister(events), [events]);
@@ -73,8 +78,10 @@ export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite }: {
     <Card className={hard.length ? "border-neon-amber/30" : "border-neon-green/30"}>
       <div data-tour="t3-readiness" className="space-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> Update the SOC Manager</h2>
-          <p className="mt-1 text-[11px] text-slate-400">The SOC Manager decides whether to isolate from what you send here. Tell them what you know, what you don&apos;t, and whether it is safe to contain now. If you say &quot;Not yet&quot; while an isolation is waiting, the manager gets a decision card.</p>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? "Decide: is it safe to contain?" : "Update the SOC Manager"}</h2>
+          {noManager
+            ? <p className="mt-1 text-[11px] text-slate-400">No SOC Manager is on this shift, so you decide whether to isolate, and you approve Tier-1&apos;s isolation requests. Record what you know, what you don&apos;t, and your decision. It goes to the shift log (Team activity) and the final report.</p>
+            : <p className="mt-1 text-[11px] text-slate-400">The SOC Manager decides whether to isolate from what you send here. Tell them what you know, what you don&apos;t, and whether it is safe to contain now. If you say &quot;Not yet&quot; while an isolation is waiting, the manager gets a decision card.</p>}
         </div>
         {last && (
           <p className="text-[11px] text-slate-300">Last answer: <strong className="text-white">{word(last.verdict)}</strong>, by <bdi>{nameOf(last.by)}</bdi>{last.reason ? <>: <bdi>{last.reason}</bdi></> : null}
@@ -88,10 +95,10 @@ export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite }: {
             </ul>
           ) : <p className="mt-1 text-[11px] text-neon-green">Nothing: every host and account is decided, and an IOC was searched on every host.</p>}
         </div>
-        <Button variant="primary" size="sm" onClick={onWrite}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> Write the update</Button>
+        <Button variant="primary" size="sm" onClick={onWrite}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision" : "Write the update"}</Button>
         {mine.length > 0 && (
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Updates you sent ({mine.length})</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{noManager ? "Decisions you recorded" : "Updates you sent"} ({mine.length})</p>
             <ul className="mt-1 space-y-1">
               {mine.slice().reverse().slice(0, 5).map(r => { const p = r.payload as Record<string, unknown>; return (
                 <li key={r.seq} className="rounded border border-border bg-bg px-2 py-1 text-[11px] text-slate-300">

@@ -769,6 +769,7 @@ export default function TeamRoomPage() {
   // Who takes Tier-1's escalations on this shift: Tier-3 when no Tier-2 is on the team (Tal, 2026-12-04:
   // a T1+T3 shift labelled every escalation "Tier-2"). And who sent each one: a case Tier-2 or Tier-3 opened
   // is not an escalation to Tier-2.
+  const noManager = !roster.some(m => (m.role === "mgr" || m.role === "lead") && m.status !== "left");
   const caseTier: "Tier-2" | "Tier-3" = roster.some(m => m.role === "t2" && m.status !== "left") ? "Tier-2" : "Tier-3";
   const firstEscalation = useMemo(() => { const m = new Map<string, Ev>(); for (const e of events) if (e.type === "escalation.requested") { const k = String((e.payload as { event_id?: string }).event_id); if (!m.has(k)) m.set(k, e); } return m; }, [events]);
   // QA-TEAM-5: a log Tier-2 bounced back belongs to Tier-1 again. Until someone re-triages
@@ -1538,7 +1539,7 @@ export default function TeamRoomPage() {
                     {canRunSession && !clk.endsAt && <Button variant="outline" size="sm" className="h-7 px-2 text-xs" disabled={busy} onClick={end}>{me.role === "mgr" && !me.is_staff && instructor && online.has(instructor.user_id) ? "Ask to end" : "End shift"}</Button>}
                   </>}
                   team={<div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-                    <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role, caseTier)}>{roleDirective(me.role, caseTier)}</p>
+                    <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role, caseTier, noManager)}>{roleDirective(me.role, caseTier, noManager)}</p>
                     <TeamLine events={events} roster={roster} online={online} now={nowTick} startedAt={startedMs} meId={me.id} />
                   </div>}
                   notices={notices} />
@@ -1629,7 +1630,7 @@ export default function TeamRoomPage() {
                     <T3CloseoutCard events={events} nameOf={nameOf} />
                     {events.some(e => e.type === "forensic.finding") && <FindingsBoard events={events} nameOf={nameOf} compact />}
                     <TeamIntel events={events} nameOf={nameOf} />
-                    <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager}
+                    <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier}
                       onWriteSitrep={() => { setMgrView("reporting"); setTimeout(() => document.querySelector<HTMLInputElement>("#team-sitrep input")?.focus(), 150); }} />
                     <SecondaryPanels activity={activity} nameOf={nameOf} />
                   </>
@@ -1649,7 +1650,7 @@ export default function TeamRoomPage() {
                   <>
                     {me.role === "t3" && (() => {
                       // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
-                      const T3_STEPS = [["case", "1", "Case", "Take and scope"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
+                      const T3_STEPS = [["case", "1", "Case", "Take and scope"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", noManager ? "Decide containment" : "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
                       const T3_SIDE = [["feed", "Live feed"]] as const;
                       const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1668,7 +1669,7 @@ export default function TeamRoomPage() {
                       };
                       const tabCls = (on: boolean) => `rounded-md px-3 py-1.5 text-left text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${on ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`;
                       return (<>
-                        <T3StatusBar events={events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} />
+                        <T3StatusBar events={events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} noManager={noManager} />
                         <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-2 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur">
                           <div role="tablist" aria-label="Tier-3 steps and tools" className="flex flex-wrap items-center gap-1" onKeyDown={onKey}>
                             {T3_STEPS.map(([v, n, label, hint]) => (
@@ -1704,7 +1705,7 @@ export default function TeamRoomPage() {
                           : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={events} bare />}
                       </div>
                     ) : me.role === "t3" && t3View === "update" ? (
-                      <T3UpdateView events={events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} />
+                      <T3UpdateView events={events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} noManager={noManager} />
                     ) : me.role === "t3" && t3View === "closeout" ? (
                       <T3CloseoutTab events={events} feed={feed} nameOf={nameOf} act={act} />
                     ) : (<>
@@ -1828,7 +1829,7 @@ export default function TeamRoomPage() {
                 <div data-tour="chat"><WarRoom sessionId={id} events={events} me={me} nameOf={nameOf} act={act} onOpenLog={openSharedLog} /></div>
                 {/* Team intel — its own visible card (was buried in a folded tab) */}
                 {!(me.role === "lead" || me.role === "mgr") && <TeamIntel events={events} nameOf={nameOf} />}
-                {/* G-14: injects / announcements / help-desk tickets — visible to everyone */}                {!(me.role === "lead" || me.role === "mgr") && <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager} />}
+                {/* G-14: injects / announcements / help-desk tickets — visible to everyone */}                {!(me.role === "lead" || me.role === "mgr") && <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier} />}
                 {/* The team's action log, folded so the role panel stays dominant (chat moved out, left column) */}
 
                 {!(me.role === "lead" || me.role === "mgr") && <SecondaryPanels activity={activity} nameOf={nameOf} />}
@@ -1860,7 +1861,7 @@ export default function TeamRoomPage() {
       </div>
     </div>
       {t3ReportOpen && me?.role === "t3" && (
-        <ForensicReportModal events={events} feed={feed} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} />
+        <ForensicReportModal events={events} feed={feed} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} noManager={noManager} />
       )}
       {reportSeed && (me?.role === "mgr" || me?.role === "lead") && (
         <StakeholderReportModal events={events} seed={reportSeed} onClose={() => setReportSeed(null)} act={act}

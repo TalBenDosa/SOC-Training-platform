@@ -179,7 +179,7 @@ export function readinessBlockers(events: Ev[], register = buildRegister(events)
   for (const r of register) {
     if (r.state === "suspected") out.push({ id: `sus:${r.key}`, text: `${r.entity} is still suspected`, severity: "block", entity: r.entity });
     if (r.kind === "host" && r.state === "confirmed" && !collected.has(r.key)) out.push({ id: `mem:${r.key}`, text: edrHosts && !edrHosts.has(r.key) ? `No evidence collected from ${r.entity}` : `No memory capture from ${r.entity}`, severity: "block", entity: r.entity });
-    if (r.state === "cannot_check") out.push({ id: `blind:${r.key}`, text: `${r.entity} can't be checked: tell the manager`, severity: "warn", entity: r.entity });
+    if (r.state === "cannot_check") out.push({ id: `blind:${r.key}`, text: `${r.entity} can't be checked: say so in your update`, severity: "warn", entity: r.entity });
   }
   if (register.some(r => r.state === "confirmed") && !scans.length) out.push({ id: "noscan", text: "No IOC search yet: search an IOC from the compromised host on every host", severity: "block" });
   if (!register.length) out.push({ id: "empty", text: "Nothing in scope yet", severity: "block" });
@@ -199,6 +199,9 @@ export type Phase = "waiting" | "collecting" | "scoping" | "verdict" | "signed";
 export const PHASE_LABEL: Record<Phase, string> = {
   waiting: "Waiting for a case", collecting: "Collecting evidence", scoping: "Mapping affected hosts", verdict: "Update the manager", signed: "Manager updated",
 };
+/** With no SOC Manager on the team, Tier-3 decides containment itself (Tal, 2026-12-04). */
+export const PHASE_LABEL_NO_MANAGER: Record<Phase, string> = { ...PHASE_LABEL, verdict: "Decide containment", signed: "Decision recorded" };
+export const phaseLabel = (p: Phase, noManager = false) => (noManager ? PHASE_LABEL_NO_MANAGER : PHASE_LABEL)[p];
 export const PHASE_ORDER: Phase[] = ["collecting", "scoping", "verdict", "signed"];
 
 export interface NextStep { phase: Phase; text: string; target: "inbox" | "case" | "evidence" | "readiness" | "report" | "closeout" | null; host?: string }
@@ -207,7 +210,7 @@ export interface NextStep { phase: Phase; text: string; target: "inbox" | "case"
  * The one thing the Tier-3 should do now. `pendingHandoffs` = hand-offs from Tier-2 not taken yet.
  * A verdict signed before the register last changed no longer counts: the case moved on.
  */
-export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHost?: string | null; consults?: number; reviews?: number; edrHosts?: Set<string> } = {}): NextStep {
+export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHost?: string | null; consults?: number; reviews?: number; edrHosts?: Set<string>; noManager?: boolean } = {}): NextStep {
   const register = buildRegister(events);
   const scans = scansOf(events);
   const blockers = readinessBlockers(events, register, scans, opts.edrHosts);
@@ -234,14 +237,14 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
       ? { phase: "scoping", text: `Record a finding on ${h.entity}: compromised, clean or can't check${sus.length > 1 ? ` (${sus.length - 1} more suspected)` : ""}`, target: "evidence", host: h.entity }
       : { phase: "scoping", text: `Decide ${sus.length} suspected account${sus.length === 1 ? "" : "s"}: compromised or clean, with proof`, target: "case" };
   }
-  if (!signedFresh) return { phase: "verdict", text: "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
+  if (!signedFresh) return { phase: "verdict", text: opts.noManager ? "Decide whether it is safe to contain, and record it" : "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
   if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
   // Stage E: once containment started, write the root cause, eradication and one detection.
   const contained = events.some(e => e.type === "edr.host_isolated" || e.type === "containment.executed");
   if (contained && !events.some(e => e.type === "t3.closeout")) return { phase: "signed", text: "Write the close-out: how they got in, what to remove, one detection", target: "closeout" };
   const mine = own();
   if (mine) return { ...mine, phase: "signed" };
-  return { phase: "signed", text: "Keep the manager updated: what changed and what is still unknown", target: "report" };
+  return { phase: "signed", text: opts.noManager ? "Record a new decision when the case changes: what changed and what is still unknown" : "Keep the manager updated: what changed and what is still unknown", target: "report" };
 }
 
 /** The draft for the report to the SOC Manager, written from the register. */

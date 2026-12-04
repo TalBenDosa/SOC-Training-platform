@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Ev } from "./types";
-import { buildRegister, indicatorKind, nextStep, readinessBlockers, reportDraft, scansOf, stateChangeProblem, sweepFeed, updateDueMs } from "./t3Case";
+import { buildRegister, indicatorKind, nextStep, phaseLabel, readinessBlockers, reportDraft, scansOf, stateChangeProblem, sweepFeed, updateDueMs } from "./t3Case";
 
 let seq = 0;
 const at = (min: number) => new Date(Date.UTC(2026, 10, 16, 22, min)).toISOString();
@@ -83,6 +83,11 @@ describe("t3Case: readiness and next step", () => {
     expect(readinessBlockers(e).map(b => b.id)).toContain("sus:ws-2");
     e.push(ev("t3.scope.entity", { entity: "WS-2", state: "cleared", reason: "patch server, change ticket CHG-77" }, 4));
     expect(nextStep(e)).toMatchObject({ phase: "verdict", target: "readiness" });
+    expect(nextStep(e).text).toMatch(/Tell the SOC Manager/);
+    // No SOC Manager on the team: Tier-3 decides containment itself.
+    expect(nextStep(e, { noManager: true }).text).toMatch(/^Decide whether it is safe to contain/);
+    expect(phaseLabel("verdict", true)).toBe("Decide containment");
+    expect(phaseLabel("verdict")).toBe("Update the manager");
     e.push(ev("t3.readiness", { verdict: "ready", blockers: [], reason: "scope confirmed" }, 5));
     expect(nextStep(e).phase).toBe("signed");
     // A new suspect after signing re-opens the case.

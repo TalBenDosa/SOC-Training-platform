@@ -22,7 +22,7 @@ function injectLabel(kind: string, isStaff: boolean): string {
 }
 
 // ── G-14: injects/announcements banner (everyone) + help-desk tickets (Tier-1) ─
-export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = true, onWriteSitrep }: { sessionId: string; events: Ev[]; me: Me; nameOf: (u: string | null) => string; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; hasManager?: boolean; onWriteSitrep?: () => void }) {
+export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = true, mgmtTier = "Tier-2", onWriteSitrep }: { sessionId: string; events: Ev[]; me: Me; nameOf: (u: string | null) => string; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; hasManager?: boolean; /** Who answers management requests with no manager: Tier-2, or Tier-3 when the team has no Tier-2. */ mgmtTier?: "Tier-2" | "Tier-3"; onWriteSitrep?: () => void }) {
   // Answering moved to the Action-required box at the top of each console (2026-10-18 review);
   // this card is the team's record: what came in, who answered, how.
   const injects = useMemo(() => events.filter(e => e.type === "staff.inject"), [events]);
@@ -69,7 +69,7 @@ export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = tr
       {/* Scenario review fix 6: who acts on what was never said. */}
       <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
         <b className="text-neon-amber">Help-desk tickets</b> are answered by <b className="text-slate-300">Tier-1</b>.{" "}
-        <b className="text-neon-purple">Management requests</b> are answered by the <b className="text-slate-300">SOC Manager</b> with a SITREP{hasManager ? "" : " (no Manager on this team: Tier-2 answers them)"}.{" "}
+        <b className="text-neon-purple">Management requests</b> are answered by the <b className="text-slate-300">SOC Manager</b> with a SITREP{hasManager ? "" : ` (no Manager on this team: ${mgmtTier} answers them)`}.{" "}
         <b className="text-slate-300">Updates</b> need a call from every analyst: not an incident, real, or a change to our case. Answer them in <b className="text-neon-amber">Action required</b> at the top of your console.
       </p>
       <div className="mt-2 space-y-1.5">
@@ -118,7 +118,7 @@ export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = tr
               )}
               {isMgmt && !reply && !myResponses.length && !isMgr && (
                 <p className="mt-0.5 text-[11px] text-neon-purple">
-                  {hasManager ? "Waiting for the SOC Manager's SITREP, keep the case notes current so they can report accurately." : "No SOC Manager on this team: Tier-2 answers it from Action required."}
+                  {hasManager ? "Waiting for the SOC Manager's SITREP, keep the case notes current so they can report accurately." : `No SOC Manager on this team: ${mgmtTier} answers it from Action required.`}
                 </p>
               )}
             </div>

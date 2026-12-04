@@ -198,7 +198,7 @@ export const REPORT_KINDS = [
 ] as const;
 const KIND_LABEL: Record<string, string> = Object.fromEntries(REPORT_KINDS.map(k => [k.v, k.label]));
 
-export function ForensicReportModal({ events, feed = [], act, onClose, onSent }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void }) {
+export function ForensicReportModal({ events, feed = [], act, onClose, onSent, noManager = false }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void; noManager?: boolean }) {
   // Written once in the scope register, not retyped here (T3 interface spec, stage B).
   const draft = useMemo(() => reportDraft(events, edrHostsOf(feed)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // What still blocks containment, from the affected-hosts list: shown here so the answer is made with it in view.
@@ -231,16 +231,18 @@ export function ForensicReportModal({ events, feed = [], act, onClose, onSent }:
     // The verdict only after the report is in, so a failed send never leaves a verdict behind (or two on a retry).
     if (ok) await act("t3.readiness", { verdict: ready, blockers: blockers.map(b => b.text).slice(0, 20), reason: (why.trim() || summary.trim()).slice(0, 400) });
     setBusy(false);
-    if (ok) { onSent(`Report sent to the SOC Manager. Next update promised by ${new Date(now + Number(next) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`); onClose(); }
+    if (ok) { onSent(`${noManager ? "Decision recorded in the shift log. Next review by" : "Report sent to the SOC Manager. Next update promised by"} ${new Date(now + Number(next) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`); onClose(); }
   }
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-8">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="t3-report-title" className="w-full max-w-xl space-y-3 rounded-xl border border-border bg-bg-elevated p-4 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> Update the SOC Manager</h2>
+          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? "Record your containment decision" : "Update the SOC Manager"}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
-        <p className="text-[11px] text-slate-400">The manager decides whether to isolate, and reports upward, from what you send. Say what is proven, what is not, and whether it is safe to contain now.</p>
+        <p className="text-[11px] text-slate-400">{noManager
+          ? "No SOC Manager is on this shift: you decide whether to isolate. Say what is proven, what is not, and whether it is safe to contain now. The decision goes to the shift log (Team activity) and the final report."
+          : "The manager decides whether to isolate, and reports upward, from what you send. Say what is proven, what is not, and whether it is safe to contain now."}</p>
         {blockers.length > 0 && (
           <div className="rounded border border-neon-amber/40 bg-neon-amber/[0.05] px-2 py-1.5 text-[11px] text-neon-amber">
             <p className="font-semibold">Still open ({blockers.length}):</p>
@@ -263,10 +265,12 @@ export function ForensicReportModal({ events, feed = [], act, onClose, onSent }:
         <label className="block text-[11px] font-semibold text-slate-300">Why
           <input value={why} onChange={e => setWhy(e.target.value)} maxLength={400} placeholder="e.g. memory captured; scope confirmed to one host" className={`${field} mt-1 w-full`} />
         </label>
+        {!noManager && (
         <label className="block text-[11px] font-semibold text-slate-300">What you need from the manager
           <input value={asks} onChange={e => setAsks(e.target.value)} maxLength={400} placeholder="e.g. approve isolating WS-FIN-2847; ask IT not to reimage it yet" className={`${field} mt-1 w-full`} />
         </label>
-        <ChoiceGroup legend="Next update in" hideLegend={false} size="xs" tone="cyan" value={next} onChange={setNext} options={[{ value: "15", label: "15 min" }, { value: "30", label: "30 min" }, { value: "60", label: "60 min" }]} />
+        )}
+        <ChoiceGroup legend={noManager ? "Review the decision in" : "Next update in"} hideLegend={false} size="xs" tone="cyan" value={next} onChange={setNext} options={[{ value: "15", label: "15 min" }, { value: "30", label: "30 min" }, { value: "60", label: "60 min" }]} />
         {findings.length > 0 && (
           <div className="text-[11px]"><p className="font-semibold text-slate-300">Attach findings</p>
             <div className="mt-1 max-h-32 space-y-0.5 overflow-y-auto">
@@ -279,7 +283,7 @@ export function ForensicReportModal({ events, feed = [], act, onClose, onSent }:
         )}
         {tried && missing.length > 0 && <p className="text-[11px] text-neon-amber" role="alert">Still needed: {missing.join(", ")}.</p>}
         <div className="flex gap-2 border-t border-border/60 pt-3">
-          <Button variant="primary" size="sm" disabled={busy} onClick={send}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> Send to the SOC Manager</Button>
+          <Button variant="primary" size="sm" disabled={busy} onClick={send}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision" : "Send to the SOC Manager"}</Button>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
         </div>
       </div>
