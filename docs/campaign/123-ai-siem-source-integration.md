@@ -28,7 +28,7 @@ r1, q1, q2 | r2, m1 | la1, la2, f1 | r3 | ac1, ac2, o1, q3
 |---|---|---|---|
 | 1 | Five Roads In | r1, q1, q2 | **On Record Already, or Needs a Switch?** (rush), **Keep the Collector from Losing Records** (defuse) |
 | 2 | Keys, Names and Clocks | r2, m1 | **From a Prompt to a Download** (pathway), **Read One Invocation Record** (reader), **Five Clocks, One Test** (worksheet) |
-| 3 | Two Records, One Call | la1, la2, f1 | **Calls, Completions and Catalogue Reads** (reader, תרגול לפני la1) |
+| 3 | Two Records, One Call | la1, la2, f1 | **Calls, Completions and Catalog Reads** (reader, תרגול לפני la1) |
 | 4 | What to Keep | r3 | **Which Plan for Which Table?** (sort), **The Freshness Board** (worksheet) |
 | 5 (בוס) | The Logging Switch | ac1, ac2, o1, q3 | **Three Changes to the Gateway's Logging** (queue, תרגול לפני ההחלטות) |
 
@@ -36,7 +36,7 @@ r1, q1, q2 | r2, m1 | la1, la2, f1 | r3 | ac1, ac2, o1, q3
 - **q1** (אין רשומות invocation מ-Region חדש): ה-rush מלמד "נרשם כברירת מחדל מול צריך מתג" ו"מתג אזורי" על CloudTrail Event history, S3, Lambda, AWS Config, Entra, Key Vault, Activity log, ה-gateway ו-Purview. שונה: אין אף כרטיס של Bedrock, ואף כרטיס לא פוסל אפשרות של השאלה.
 - **q2** (פעילות שנוספה לאינדקס אחרי סגירת החלון): ה-defuse מלמד את הגדרות ה-pull job על קונפיגורציה בלבד. שונה: אין ציר זמן, אין חלון של 15 דקות ואין זמני אינדוקס.
 - **m1** (התאמת פיד לדרך ולמפתח): עמודת "Arrives by" ב-**Five Clocks, One Test** מציגה את דרך ההגעה של כל פיד כנתון עם תווית, ומפתחות ActorName, requestMetadata, CorrelationId ו-actor.user_id מופיעים כנתונים ב-pathway, ב-reader, ב-primer וב-defuse. אף מעבדה לא שואלת את ההתאמה.
-- **la1** (מי ביצע את הקריאה, איפה הטקסט, איך סופרים): **Read One Invocation Record** מלמד קריאת ARN של assumed-role ואת מיקום הגוף ב-input; **Calls, Completions and Catalogue Reads** מראה requestParameters שמכיל רק modelId, ומלמד לספור התחלות של קריאות invocation ולהבדיל session של אדם מזה של אפליקציה. שונה: gm-podcast-transcriber, Converse ו-Nova Lite ב-11 בנובמבר, ולא ה-summariser ב-17 בנובמבר.
+- **la1** (מי ביצע את הקריאה, איפה הטקסט, איך סופרים): **Read One Invocation Record** מלמד קריאת ARN של assumed-role ואת מיקום הגוף ב-input; **Calls, Completions and Catalog Reads** מראה requestParameters שמכיל רק modelId, ומלמד לספור התחלות של קריאות invocation ולהבדיל session של אדם מזה של אפליקציה. שונה: gm-podcast-transcriber, Converse ו-Nova Lite ב-11 בנובמבר, ולא ה-summarizer ב-17 בנובמבר.
 - **la2** (מפתח אדם, אותיות קטנות/גדולות, מפתח workload ל-CloudTrail): ה-reader מראה רשומה שבה requestMetadata לא כולל אדם; ה-pathway מלמד עיצוב שם לצורה אחת בין Copilot ל-OfficeActivity. שונה: זוג המפתחות של workload בין הרשומה ל-CloudTrail לא מוזכר באף מעבדה.
 - **f1** (הצ'אט של אותו אדם, מאותה כתובת, בתוך עשר דקות): ה-pathway מלמד מפתח אדם + כתובת כאישור בלבד + חלון זמן, על prompt והורדת קובץ של Kasper Arendse. שונה: לא טבלת Claude, לא Pia Okafor, ואין רשימת צ'אטים לבחירה.
 - **ac1** (מחיקת invocation logging בלי כרטיס, בלילה, מזהה זר): ה-queue מלמד את ארבע השאלות על diagnostic setting של ה-gateway. שונה: ההתראה שמסלימים היא כיבוי קטגוריה (write ולא delete) עם כרטיס שמכסה משאב אחר; אין משתמש pipeline ואין קריאות Converse.

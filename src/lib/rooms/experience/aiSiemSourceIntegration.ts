@@ -18,9 +18,9 @@ import type { RoomExperience } from "./types";
 // - The pathway joins a Copilot prompt to a SharePoint download in OfficeActivity for Kasper Arendse of the
 //   podcast studio, never an invocation log, never Pia Okafor, never the Claude table (la2, f1).
 // - The readers follow the podcast transcriber role (gm-podcast-transcriber) on 11 November, Converse
-//   and Nova Lite; the graded records are the newsroom summariser, ConverseStream and Claude Sonnet 4 on
+//   and Nova Lite; the graded records are the newsroom summarizer, ConverseStream and Claude Sonnet 4 on
 //   17 November (la1, la2). The role-to-CloudTrail key pair of la2 is never named in any lab.
-// - The clocks worksheet times a test account on 9 November and shows each feed's road as labelled data
+// - The clocks worksheet times a test account on 9 November and shows each feed's road as labeled data
 //   (m1 is recall; shown, never asked). The offset that misleads is +01:00 on the Claude table, not a case
 //   problem (la2 asks about case).
 // - The plan sort uses other tables (sign-ins, gateway tokens, proxy, firewall, debug logs); the graded
@@ -60,7 +60,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
     {
       id: "keys",
       label: "Keys, Names and Clocks",
-      topic: "Normalisation · entity keys · shaping names · event time in UTC · feed delay",
+      topic: "Normalization · entity keys · shaping names · event time in UTC · feed delay",
       tagline: "Same person, five spellings",
       building: "lab",
       taskIds: ["aisiem-r2", "aisiem-m1"],
@@ -109,7 +109,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "rush",
         title: "On Record Already, or Needs a Switch?",
-        teaches: "Telling records a platform writes without any setup from records that exist only after someone turns logging on at the source, and noticing settings that hold for one Region only. It practises the first half of the first reading. On the job it is the first question when a SIEM table is empty.",
+        teaches: "Telling records a platform writes without any setup from records that exist only after someone turns logging on at the source, and noticing settings that hold for one Region only. It practices the first half of the first reading. On the job it is the first question when a SIEM table is empty.",
         hints: [
           "Ask whether the platform writes this record for every customer from day one, or whether someone has to create a setting, a selector or a flow log first.",
           "Platform audit of control-plane changes usually exists by default. Detailed records of use, and copies sent to a workspace, usually need a switch, and many AWS switches are per Region.",
@@ -158,7 +158,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "defuse",
         title: "Keep the Collector from Losing Records",
-        teaches: "Configuring a scheduled API pull so that windows tile with no gap, late-indexed activities are not lost, full pages are followed and retries do not double rows. It practises the pull-job part of the first reading. On the job you review exactly these settings when a pulled feed looks thin.",
+        teaches: "Configuring a scheduled API pull so that windows tile with no gap, late-indexed activities are not lost, full pages are followed and retries do not double rows. It practices the pull-job part of the first reading. On the job you review exactly these settings when a pulled feed looks thin.",
         hints: [
           "Read each module's state for what the job does at a window's edge, or what happens after a full page or a retry.",
           "Ask what the vendor documents about indexing delay, page size, retries and identifiers, and pick the wire that follows that guidance.",
@@ -256,7 +256,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "pathway",
         title: "From a Prompt to a Download",
-        teaches: "Walking one person from a record in one source to an action in another, on a key both sources hold for the same entity, shaped into one form, inside a time window wide enough for both feeds. It practises the entity keys and names and clocks parts of the second reading. On the job it is how every cross-source timeline is built.",
+        teaches: "Walking one person from a record in one source to an action in another, on a key both sources hold for the same entity, shaped into one form, inside a time window wide enough for both feeds. It practices the entity keys and names and clocks parts of the second reading. On the job it is how every cross-source timeline is built.",
         hints: [
           "Start from the field that names a person in the first table. Workload fields and shared addresses cannot single out one person.",
           "Before you compare names from two systems, put them in one form. Then match on a window of time, not on an exact second.",
@@ -324,7 +324,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "reader",
         title: "Read One Invocation Record",
-        teaches: "Reading a Bedrock model invocation log record: which fields Bedrock fills in, which identifies the workload, where the request body sits, and which field the calling application controls. It practises the reading's two Bedrock records part. On the job it tells you whether a model call can ever be tied to a person.",
+        teaches: "Reading a Bedrock model invocation log record: which fields Bedrock fills in, which identifies the workload, where the request body sits, and which field the calling application controls. It practices the reading's two Bedrock records part. On the job it tells you whether a model call can ever be tied to a person.",
         hints: [
           "The caller is inside identity. An assumed-role ARN reads role name first, then session name.",
           "Almost every field here is written by Bedrock itself. Look for the one object whose keys and values were chosen by the transcriber's own developers.",
@@ -345,7 +345,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
             ],
           },
         },
-        prompt: "Ines pulls one record from Garrowby's invocation table: the podcast transcriber summarising an episode on 11 November. Read it, then answer each objective from the record itself.",
+        prompt: "Ines pulls one record from Garrowby's invocation table: the podcast transcriber summarizing an episode on 11 November. Read it, then answer each objective from the record itself.",
         source: `BedrockInvocation_CL · account ${ACCOUNT} · eu-west-1 · 11 Nov 2026 (UTC)`,
         header: ["{"],
         lines: [
@@ -383,7 +383,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "worksheet",
         title: "Five Clocks, One Test",
-        teaches: "Checking that every feed's event time is in UTC and measuring how late each feed arrives, so a correlation window is wide enough. It practises the names and clocks part of the second reading, with each feed's road shown as data. On the job you run this test whenever a feed is added.",
+        teaches: "Checking that every feed's event time is in UTC and measuring how late each feed arrives, so a correlation window is wide enough. It practices the names and clocks part of the second reading, with each feed's road shown as data. On the job you run this test whenever a feed is added.",
         hints: [
           "Read the end of each event time. Z means UTC; a plus or minus offset means local time.",
           "A feed's delay is the gap between its event time, read in UTC, and the time it arrived. The longest delay sets the window's floor.",
@@ -427,8 +427,8 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
     "aisiem-la1": [
       {
         kind: "reader",
-        title: "Calls, Completions and Catalogue Reads",
-        teaches: "Reading a CloudTrail export of Bedrock events: separating model invocations from other Bedrock operations, a streaming call's start from its completion, and a person's session from an application's. It practises the streaming and ARN parts of the second reading. On the job it keeps call counts and caller lists honest.",
+        title: "Calls, Completions and Catalog Reads",
+        teaches: "Reading a CloudTrail export of Bedrock events: separating model invocations from other Bedrock operations, a streaming call's start from its completion, and a person's session from an application's. It practices the streaming and ARN parts of the second reading. On the job it keeps call counts and caller lists honest.",
         hints: [
           "Each line shows eventType, then the operation. Only some operations send text to a model.",
           "A streaming operation writes one line when it starts and another when its stream ends. The role and session at the end of each ARN tell an application from a person.",
@@ -438,14 +438,14 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           fold: true,
           points: [
             "**Invocations** send text to a model: InvokeModel, InvokeModelWithResponseStream, Converse, ConverseStream.",
-            "Other Bedrock operations, such as listing the model catalogue, never touch a model.",
+            "Other Bedrock operations, such as listing the model catalog, never touch a model.",
             "A streaming invocation writes two events with the same eventName. `eventType` tells them apart: `AwsApiCall` and `AwsServiceEvent`.",
           ],
           example: {
             label: "Worked example (made-up lines)",
             lines: [
               "`AwsApiCall, ConverseStream` then `AwsServiceEvent, ConverseStream`: one call, two lines.",
-              "`AwsApiCall, GetFoundationModel`: a catalogue read, no model call.",
+              "`AwsApiCall, GetFoundationModel`: a catalog read, no model call.",
             ],
           },
         },
@@ -465,13 +465,13 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         notes: {
           0: "A Converse call by the transcriber. Not streamed, so it has one line only. Its requestParameters hold the model ID and nothing else: no prompt, no answer.",
           2: "The end of the stream that started at 16:20:44. It closes a call, it is not a new one.",
-          3: "A catalogue read by a person's session. It lists models and sends nothing to any of them.",
+          3: "A catalog read by a person's session. It lists models and sends nothing to any of them.",
           6: "The end of the stream that started at 16:21:30.",
         },
         objectives: [
-          { id: "o1", type: "count", answer: 5, match: "AwsApiCall, (InvokeModel|Converse)", task: "How many model invocations does this export hold?", hint: "Count call starts of operations that send text to a model.", why: "Five: one InvokeModel, two ConverseStream starts and two Converse. The two stream endings close calls already counted, and the catalogue read is not an invocation." },
+          { id: "o1", type: "count", answer: 5, match: "AwsApiCall, (InvokeModel|Converse)", task: "How many model invocations does this export hold?", hint: "Count call starts of operations that send text to a model.", why: "Five: one InvokeModel, two ConverseStream starts and two Converse. The two stream endings close calls already counted, and the catalog read is not an invocation." },
           { id: "o2", type: "count", answer: 2, match: "AwsServiceEvent", task: "How many lines only mark the end of a stream?", hint: "Look at eventType.", why: "Two lines have eventType AwsServiceEvent. Counting them as calls would inflate the transcriber's volume." },
-          { id: "o3", type: "line", answer: [4], task: "Tap the one invocation made in a session named after a person.", hint: "Read the session name at the end of the ARN, and make sure the line is an invocation.", why: "The gm-data-science role in session r.bexley sent a Converse call. The line before it is the same session reading the catalogue, which is not an invocation." },
+          { id: "o3", type: "line", answer: [4], task: "Tap the one invocation made in a session named after a person.", hint: "Read the session name at the end of the ARN, and make sure the line is an invocation.", why: "The gm-data-science role in session r.bexley sent a Converse call. The line before it is the same session reading the catalog, which is not an invocation." },
         ],
         lesson: "Count call starts of invocation operations, and nothing else. Then read the session name: an application's session and a person's session lead to very different owners.",
         fieldNote: "In Microsoft Sentinel's AWSCloudTrail table, filter on EventSource == \"bedrock.amazonaws.com\", EventTypeName == \"AwsApiCall\" and the four invocation EventName values before counting.",
@@ -483,7 +483,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "sort",
         title: "Which Plan for Which Table?",
-        teaches: "Placing log data on the Azure Monitor table plan that fits how it is used: continuous detection, incident searches, or rare compliance reads. It practises the table plans part of the third reading. On the job it is how a SOC cuts its bill without silencing a rule.",
+        teaches: "Placing log data on the Azure Monitor table plan that fits how it is used: continuous detection, incident searches, or rare compliance reads. It practices the table plans part of the third reading. On the job it is how a SOC cuts its bill without silencing a rule.",
         hints: [
           "Ask first whether any detection rule reads the data on a schedule.",
           "If no rule reads it, ask how often a person does: during incidents, or once a year for an audit.",
@@ -517,7 +517,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           { id: "i3", text: "Copilot audit rows read by the rule on use from an unfamiliar country", bucket: "analytics", why: "A detection rule reads them, so they stay where rules run." },
           { id: "i4", text: "Gateway prompt and completion text, opened by the incident response group during cases", bucket: "basic", why: "People search it during incidents, no scheduled rule reads it, and access is limited to the responders." },
           { id: "i5", text: "Web proxy logs searched to scope incidents, with one simple alert on blocked AI domains", bucket: "basic", why: "Medium-touch data used in incident response, with only a simple log alert on it." },
-          { id: "i6", text: "Debug logs of the newsroom summariser, kept in case a developer needs them", bucket: "aux", why: "Verbose and low-touch: nobody watches them and they are rarely opened." },
+          { id: "i6", text: "Debug logs of the newsroom summarizer, kept in case a developer needs them", bucket: "aux", why: "Verbose and low-touch: nobody watches them and they are rarely opened." },
           { id: "i7", text: "Claude admin-change activity kept for a year for the compliance audit, never queried day to day", bucket: "aux", why: "Audit and compliance data, read rarely and on demand." },
           { id: "i8", text: "Firewall flow records kept for the regulator and read about once a year", bucket: "aux", why: "Low-touch compliance data. The cheapest plan fits." },
           { id: "i9", text: "CloudTrail events that the logging-configuration rule watches", bucket: "analytics", why: "A detection rule reads them continuously, so they stay on Analytics." },
@@ -527,7 +527,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "worksheet",
         title: "The Freshness Board",
-        teaches: "Using the age of the newest row and the volume of the last hour to see that a feed has stopped or gone quiet, since a stopped feed raises no alert of its own. It practises the feed health part of the third reading. On the job this board is checked every shift.",
+        teaches: "Using the age of the newest row and the volume of the last hour to see that a feed has stopped or gone quiet, since a stopped feed raises no alert of its own. It practices the feed health part of the third reading. On the job this board is checked every shift.",
         hints: [
           "Compare each table's newest row with the time the board was read. One is far older than the rest.",
           "A fresh table can still be broken. Compare the last hour's rows with the usual hour, table by table.",
@@ -571,7 +571,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
       {
         kind: "queue",
         title: "Three Changes to the Gateway's Logging",
-        teaches: "Judging alerts on a logging configuration change by their context: whether the rule matched what it watches, who made the change, whether an approval covers this exact change, and whether logging came back. It practises the logging switch part of the third reading, MITRE ATT&CK T1685.002 Disable or Modify Cloud Log, on the gateway's diagnostic setting.",
+        teaches: "Judging alerts on a logging configuration change by their context: whether the rule matched what it watches, who made the change, whether an approval covers this exact change, and whether logging came back. It practices the logging switch part of the third reading, MITRE ATT&CK T1685.002 Disable or Modify Cloud Log, on the gateway's diagnostic setting.",
         hints: [
           "First check the rule matched what it is meant to watch: the gateway's diagnostic setting. Then ask whether anything is now missing from the record.",
           "A ticket counts only if it covers this resource and this change. Use Verify with IT, and look at whether gateway rows came back.",
@@ -583,12 +583,12 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
             "Did the rule match what it watches? If it fired on something else, the rule is at fault.",
             "After the change, is anything no longer recorded? Deleting a setting and switching off a category both blind the SOC.",
             "Who made it, from where, and does an approval cover **this** resource and **this** change?",
-            "Did logging come back? Authorised work restores what it moved.",
+            "Did logging come back? Authorized work restores what it moved.",
           ],
           example: {
             label: "Worked example (a firewall, not the gateway)",
             lines: [
-              "Syslog forwarding pointed to a new collector by the firewall team under an approved change, events flowing again: authorised.",
+              "Syslog forwarding pointed to a new collector by the firewall team under an approved change, events flowing again: authorized.",
               "Same change, but the approval was for another firewall and no events arrive: not cleared by the approval.",
             ],
           },
@@ -614,7 +614,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
             context: "Garrowby's platform team assigned this policy so that every gateway keeps sending its logs to the SOC workspace. A remediation task runs after each policy update.",
             verify: { result: "confirmed", message: "Platform team: we updated the policy on Monday morning and its remediation re-wrote the setting with the same values. Recorded in the platform changelog." },
             answer: "btp",
-            why: "The rule matched exactly what it watches, a write to the gateway's diagnostic setting. The writer is the company's own policy, the category stays on, the destination is unchanged and no rows went missing. Authorised and harmless: benign true positive. Keep the rule.",
+            why: "The rule matched exactly what it watches, a write to the gateway's diagnostic setting. The writer is the company's own policy, the category stays on, the destination is unchanged and no rows went missing. Authorized and harmless: benign true positive. Keep the rule.",
           },
           {
             id: "a2", time: "Wed 11:02", severity: "Medium", rule: "AI gateway logging configuration changed", entity: "stgarrowbyarchive (storage account)",
