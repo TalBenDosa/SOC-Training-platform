@@ -112,7 +112,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "reader",
         title: "Read a Sigma Rule Before It Runs",
-        teaches: "Reading a Sigma detection block by block: the selection, its fields and lists, the exclusion block, the condition that joins them and the level. It practises the first reading on another Pellham rule. On the job you read every rule this way before you trust its alerts.",
+        teaches: "Reading a Sigma detection block by block: the selection, its fields and lists, the exclusion block, the condition that joins them and the level. It practices the first reading on another Pellham rule. On the job you read every rule this way before you trust its alerts.",
         hints: [
           "Each named block under detection is a set of field and value pairs. The condition line is the only place that says how the blocks combine.",
           "A value written as a list of lines that start with a dash is a list. The exclusion block trusts one role; the role name sits in the ARN after assumed-role.",
@@ -179,7 +179,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "sort",
         title: "Would the Rule Fire?",
-        teaches: "Running a Sigma rule in your head against real records: does each field match, does the exclusion remove it, and does case matter. It practises the matching rules of the first reading on the IAM rule from the previous lab. On the job this is how you predict noise before a rule goes live.",
+        teaches: "Running a Sigma rule in your head against real records: does each field match, does the exclusion remove it, and does case matter. It practices the matching rules of the first reading on the IAM rule from the previous lab. On the job this is how you predict noise before a rule goes live.",
         hints: [
           "Check the selection first, field by field. Only a record that passes every field of it can raise an alert.",
           "Then check the exclusion: it removes only a record that matches all of its own fields. Remember that letter case never decides a Sigma match.",
@@ -222,7 +222,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "worksheet",
         title: "From Baseline to Threshold",
-        teaches: "Turning a baseline into a threshold: placing the number above every normal busy hour, seeing what a missing event-type filter does to a count, and measuring how much a small identity could grow unseen. It practises the second reading on four other Pellham identities. On the job this is the arithmetic behind every counting rule.",
+        teaches: "Turning a baseline into a threshold: placing the number above every normal busy hour, seeing what a missing event-type filter does to a count, and measuring how much a small identity could grow unseen. It practices the second reading on four other Pellham identities. On the job this is the arithmetic behind every counting rule.",
         hints: [
           "For placement, look at the Highest hour column, not the percentile: the threshold must clear the busiest normal hour of every identity.",
           "A streamed call leaves two records. For headroom, divide the threshold by the identity's own highest hour and keep the whole number.",
@@ -263,7 +263,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "tune",
         title: "Tune the Probing Rule",
-        teaches: "Setting the numbers of a counting rule against labelled hours until it catches every real case without flooding the queue. It practises the second reading's threshold idea on a different count: AccessDenied errors and distinct models per key per hour. On the job this is how a threshold is chosen and checked before a rule goes live.",
+        teaches: "Setting the numbers of a counting rule against labeled hours until it catches every real case without flooding the queue. It practices the second reading's threshold idea on a different count: AccessDenied errors and distinct models per key per hour. On the job this is how a threshold is chosen and checked before a rule goes live.",
         hints: [
           "Deploy once and read which rows fired. Compare the probing hours with the busy normal hours one dial at a time.",
           "No single dial separates them: one normal row has many errors on one model, another tries many models with few errors. Both numbers must be high together.",
@@ -284,7 +284,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
             ],
           },
         },
-        prompt: "Ngozi's probing rule counts Bedrock calls that failed with AccessDeniedException, per key or role session, in one-hour windows. Ten hours from last month are labelled by the incident team. Set the two dials and deploy. You have three deploys.",
+        prompt: "Ngozi's probing rule counts Bedrock calls that failed with AccessDeniedException, per key or role session, in one-hour windows. Ten hours from last month are labeled by the incident team. Set the two dials and deploy. You have three deploys.",
         eventColumn: "Key or session · source · hour (UTC)",
         dials: [
           { id: "errors", label: "AccessDenied errors in the hour", short: "Errors", min: 5, max: 320, step: 5, start: 5 },
@@ -315,7 +315,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "queue",
         title: "Three Credential Alerts, Three Labels",
-        teaches: "Closing alerts from one rule with the right label: escalate what nobody allowed, close as benign what a change record really covers, and send a misfiring rule back for repair. It practises the end of the second reading on the IAM credential rule. On the job the label decides what happens to the rule next.",
+        teaches: "Closing alerts from one rule with the right label: escalate what nobody allowed, close as benign what a change record really covers, and send a misfiring rule back for repair. It practices the end of the second reading on the IAM credential rule. On the job the label decides what happens to the rule next.",
         hints: [
           "First ask whether the record is what the rule describes at all. Read the converted query in the context before you judge the activity.",
           "If the rule fired correctly, use Verify with IT. A change record counts only if it names this admin, this service user and this day.",
@@ -390,7 +390,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
         kind: "portal",
         skin: "azure",
         title: "The Order That Floods the Queue",
-        teaches: "Working an incident from a new rule in the SIEM, proving from its logs what really matched, closing it with the right classification, and going back to the rule itself. It practises the end of the second reading on a rule that misfired. On the job, the classification you choose decides whether anyone repairs the rule.",
+        teaches: "Working an incident from a new rule in the SIEM, proving from its logs what really matched, closing it with the right classification, and going back to the rule itself. It practices the end of the second reading on a rule that misfired. On the job, the classification you choose decides whether anyone repairs the rule.",
         hints: [
           "Start in the incident queue and pick by owner, status and alert count together. Inside the incident, the Logs button shows the records behind it.",
           "Read the source address column of the matched row. A service name there means AWS made the call on someone's behalf, so ask whether the rule's logic or the activity is at fault.",
@@ -534,7 +534,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "reader",
         title: "Read Two Correlation Rules",
-        teaches: "Reading Sigma correlation rules: the type, the rules they refer to, the group-by field that ties the steps to one actor or source, and the timespan. It practises the first part of the third reading on two other Pellham rules. On the job this is how a rule that needs more than one record is written and reviewed.",
+        teaches: "Reading Sigma correlation rules: the type, the rules they refer to, the group-by field that ties the steps to one actor or source, and the timespan. It practices the first part of the third reading on two other Pellham rules. On the job this is how a rule that needs more than one record is written and reviewed.",
         hints: [
           "Each rule starts at its title line. The type line says what kind of correlation it is, and the lines under group-by name the field every step must share.",
           "Only one of the two rules lists two rules of its own, and only its type cares which came first. The window is a number with a unit letter.",
@@ -604,7 +604,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "hunt",
         title: "Why Does the Query Return Nothing?",
-        teaches: "Building a KQL query on the Sentinel CloudTrail table and seeing what three common mistakes really return: a display name instead of the stored value, the wrong letter case, and a raw field name the parser renamed. It practises the silent-rule checklist of the third reading on a draft IAM rule. On the job these are the first things to check when a rule is quiet.",
+        teaches: "Building a KQL query on the Sentinel CloudTrail table and seeing what three common mistakes really return: a display name instead of the stored value, the wrong letter case, and a raw field name the parser renamed. It practices the silent-rule checklist of the third reading on a draft IAM rule. On the job these are the first things to check when a rule is quiet.",
         hints: [
           "Each wrong line here returns something: nothing at all, an error, or too much. Read the result and the message before you move on.",
           "The table stores the full service value and the exact event name with its capitals, under renamed column names that start with a capital letter.",
@@ -685,7 +685,7 @@ export const AI_DETECTION_RULES: RoomExperience = {
       {
         kind: "trace",
         title: "Is It Logged at All?",
-        teaches: "Debugging a rule that never fires in the right order: find the clause that empties the result, check whether the trail records the event at all, then check that the schedule sees a known-bad test. It practises the silent-rule checklist of the third reading on a Lambda rule. On the job this saves hours of rewriting a query that was never the problem.",
+        teaches: "Debugging a rule that never fires in the right order: find the clause that empties the result, check whether the trail records the event at all, then check that the schedule sees a known-bad test. It practices the silent-rule checklist of the third reading on a Lambda rule. On the job this saves hours of rewriting a query that was never the problem.",
         hints: [
           "Start with the clause counts: the row count before a clause shows whether it had anything to filter. Then read the trail's selector settings row by row.",
           "For the last step, compare each run's window with the test call's own time, and remember when the record actually reached the workspace.",
