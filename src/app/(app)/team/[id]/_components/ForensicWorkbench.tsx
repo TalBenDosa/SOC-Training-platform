@@ -252,7 +252,8 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
                 <select value={fk} onChange={e => setFk(e.target.value)} className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200">{FINDING_KINDS.map(k => <option key={k.v} value={k.v}>{k.label}</option>)}</select>
               </label>
               {fk === "host_status" && <ChoiceGroup legend="Host status" hideLegend={false} size="xs" value={status} onChange={setStatus}
-                options={[{ value: "compromised", label: "Compromised" }, { value: "not_compromised", label: "Not compromised" }, { value: "undetermined", label: "Undetermined" }]} />}
+                options={[{ value: "compromised", label: "Compromised" }, { value: "not_compromised", label: "Clean" }, { value: "undetermined", label: "Can't check" }]} />}
+              {fk === "host_status" && <p className="text-[11px] text-slate-400">This sets the host&apos;s status in step 1 (Affected hosts).</p>}
               <label className="block text-[11px] text-slate-300">The finding (what, where, when)
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} maxLength={800} placeholder="e.g. powershell.exe PID 6512 (parent WINWORD.EXE) holds an outbound session to 198.51.100.23:443" className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
               </label>

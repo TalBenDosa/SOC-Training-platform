@@ -49,6 +49,15 @@ describe("t3Case: register", () => {
     ]);
     expect(reg[0].cites).toEqual([events[1].seq]);
   });
+  it("an undetermined host finding marks the host can't check, a clean one clears it", () => {
+    const reg = buildRegister([
+      ev("t3.scope.entity", { entity: "WS-1", state: "suspected" }, 1),
+      ev("t3.scope.entity", { entity: "WS-2", state: "suspected" }, 2),
+      ev("forensic.finding", { kind: "host_status", host: "WS-1", status: "undetermined", summary: "no EDR, no logs" }, 3),
+      ev("forensic.finding", { kind: "host_status", host: "WS-2", status: "not_compromised", confidence: "moderate", summary: "admin change" }, 4),
+    ]);
+    expect(reg.map(r => [r.entity, r.state])).toEqual([["WS-1", "cannot_check"], ["WS-2", "cleared"]]);
+  });
 
   it("demands evidence to confirm or clear", () => {
     expect(stateChangeProblem("confirmed", [], "")).toMatch(/proof/);
@@ -69,7 +78,8 @@ describe("t3Case: readiness and next step", () => {
     expect(nextStep(e).text).toMatch(/Search an IOC/);
     const scan = ev("t3.scan", { indicator: "1.2.3.4", kind: "ip", hosts: [{ host: "WS-1", count: 3 }, { host: "WS-2", count: 1 }], rows: 4 }, 3);
     e.push(scan, ev("t3.scope.entity", { entity: "WS-2", state: "suspected", cites: [scan.seq] }, 3));
-    expect(nextStep(e).text).toMatch(/Decide 1 suspected entry/);
+    expect(nextStep(e)).toMatchObject({ target: "evidence", host: "WS-2" });
+    expect(nextStep(e).text).toMatch(/Record a finding on WS-2/);
     expect(readinessBlockers(e).map(b => b.id)).toContain("sus:ws-2");
     e.push(ev("t3.scope.entity", { entity: "WS-2", state: "cleared", reason: "patch server, change ticket CHG-77" }, 4));
     expect(nextStep(e)).toMatchObject({ phase: "verdict", target: "readiness" });

@@ -75,7 +75,6 @@ import { InstructorPanel } from "./_components/InstructorPanel";
 import { RemoveMemberButton } from "./_components/RemoveMemberButton";
 import { ActionInbox } from "./_components/ActionInbox";
 import { InjectFeed } from "./_components/InjectFeed";
-import { HuntConsole } from "./_components/HuntConsole";
 import { DEConsole } from "./_components/DEConsole";
 import { TIConsole } from "./_components/TIConsole";
 import { MgrConsole } from "./_components/MgrConsole";
@@ -86,7 +85,7 @@ import { StakeholderWindow, openStakeholderQuestions } from "./_components/Stake
 import { StakeholderReportModal, ReportsSent, type ReportSeed, type ReportDraft } from "./_components/StakeholderReportModal";
 import { ContainmentAdvice } from "./_components/ContainmentAdvice";
 import { ForensicWorkbench, FindingsBoard } from "./_components/ForensicWorkbench";
-import { TimelineExplorer, IntelLookup, AttackLookup, ForensicReportModal, ForensicReportsCard } from "./_components/T3Toolkit";
+import { TimelineExplorer, IntelLookup, ForensicReportModal, ForensicReportsCard } from "./_components/T3Toolkit";
 import { T3CaseTab } from "./_components/T3CaseTab";
 import { T3StatusBar, T3UpdateView } from "./_components/T3StatusBar";
 import { T3QueueGate } from "./_components/T3QueueGate";
@@ -200,7 +199,7 @@ export default function TeamRoomPage() {
   const [barH, setBarH] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
   // Tier-3: most of the work is forensics, so the workbench is the default; the live feed is one tab away.
-  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed" | "intel">("case");
+  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed">("case");
   // Step 2 shows either what was collected from a host, or every log of the hosts in the case.
   const [t3EvView, setT3EvView] = useState<"collected" | "logs">("collected");
   // The host the Evidence tab opens on when the Case tab or the status bar sends the analyst there.
@@ -1642,7 +1641,7 @@ export default function TeamRoomPage() {
                     {me.role === "t3" && (() => {
                       // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
                       const T3_STEPS = [["case", "1", "Case", "Take and scope"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
-                      const T3_SIDE = [["feed", "Live feed"], ["intel", "Intel & ATT&CK"]] as const;
+                      const T3_SIDE = [["feed", "Live feed"]] as const;
                       const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
                         const i = order.indexOf(t3View);
@@ -1679,7 +1678,8 @@ export default function TeamRoomPage() {
                       </>);
                     })()}
                     {me.role === "t3" && t3View === "case" ? (
-                      <T3CaseTab events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }} />
+                      <T3CaseTab events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }}
+                        intel={<IntelLookup feed={feed} events={events} truth={iocTruth} onSeen={eid => onFeedRowOpened(eid, 0)} />} />
                     ) : me.role === "t3" && t3View === "evidence" ? (
                       <div className="space-y-3" data-tour="workbench">
                         <div role="tablist" aria-label="Evidence view" className="flex flex-wrap gap-1 rounded-lg border border-border bg-bg-elevated/40 p-1">
@@ -1697,11 +1697,6 @@ export default function TeamRoomPage() {
                       <T3UpdateView events={events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} />
                     ) : me.role === "t3" && t3View === "closeout" ? (
                       <T3CloseoutTab events={events} feed={feed} nameOf={nameOf} act={act} />
-                    ) : me.role === "t3" && t3View === "intel" ? (
-                      <div className="space-y-3">
-                        <IntelLookup feed={feed} events={events} truth={iocTruth} onSeen={eid => onFeedRowOpened(eid, 0)} />
-                        <AttackLookup />
-                      </div>
                     ) : (<>
                     {(me.role === "lead" || me.role === "mgr") && (
                       <p className="rounded-lg border border-border bg-bg-elevated/40 px-3 py-2 text-[11px] text-slate-400">The raw logs, read-only, so you can back up your analysts and check what they report. Triage and escalation stay with the analysts.</p>
@@ -1794,14 +1789,13 @@ export default function TeamRoomPage() {
                 {(me.role === "t3" || me.role === "instructor") && phase === "running" && (
                   <LeadConsole sessionId={id} events={events} nameOf={nameOf} act={act} parts={["approvals"]} canAnswer={canAnswerFor(roster, online, me.id)} hideWhenEmpty />
                 )}
-                {["t1", "t2", "t3", "de", "ti"].includes(me.role ?? "") && phase === "running" && <ActionInbox events={events} me={me} roster={roster} act={act} sessionId={id} />}
+                {["t1", "t2", "t3", "de", "ti"].includes(me.role ?? "") && phase === "running" && <div id={me.role === "t3" ? "t3-inbox" : undefined} className="scroll-mt-24 empty:hidden"><ActionInbox events={events} me={me} roster={roster} act={act} sessionId={id} nameOf={nameOf} /></div>}
                 {me.role === "t1" && <div data-tour="t1-console"><T1Console sessionId={id} feed={feed} dispositions={dispositions} events={events} meId={me.id} iocDraft={iocDraft} setIocDraft={setIocDraft} nameOf={nameOf} act={act} actR={actR} sel={t1Sel} setSel={setT1Sel} reportOpen={t1ReportOpen} setReportOpen={setT1ReportOpen} /></div>}
                 {/* T3 interface spec (stages A+B): the readiness verdict, then ONE inbox (hand-offs from
                     Tier-2, containment waiting for a second opinion). Tier-2's queue is read-only for a
                     Tier-3 when the team has a Tier-2; the hunt and scope forms moved to the Case tab. */}
                 {me.role === "t3" && phase === "running" && <T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} onOpenCase={() => setT3View("case")} />}
                 {me.role === "t2" && phase === "running" && roster.some(m => m.role === "t3" && m.status !== "left") && <ConsultAsk events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} />}
-                {me.role === "t3" && <div id="t3-inbox" data-tour="hunt-console"><HuntConsole elevationsOnly events={events} sessionId={id} consoleName={consoleName} platforms={session?.env?.platforms ?? []} canEdr={canEdr} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} elevations={elevations} elevAcked={elevAcked} nameOf={nameOf} act={act} onEdr={openEdr} onPivot={onFeedPivot} /></div>}
                 {me.role === "t3" && <div data-tour="containment-advice" className="empty:hidden"><ContainmentAdvice events={events} meId={me.id} nameOf={nameOf} act={act} /></div>}
                 {(me.role === "t2" || (me.role === "t3" && !roster.some(m => m.role === "t2" && m.status !== "left"))) && <T3QueueGate readOnly={false}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}
                   pinnedIds={pinnedIds} isolation={isoByHost} isoRequests={isoRequestByHost} approverFor={rid => approverNames(roster, rid, online, sanitizeIsolationPolicy((session as { isolation_policy?: unknown } | null)?.isolation_policy))}

@@ -25,11 +25,13 @@ const STATE_TONE: Record<EntityState, string> = {
 };
 const hhmm = (ms: number | null) => (ms == null ? "" : new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 
-export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
+export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel }: {
   events: Ev[]; feed: Ev[]; meId?: string; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** Open the Evidence tab on this host. */
   onOpenEvidence: (host: string) => void;
+  /** The Threat Intel lookup, folded inside the IOC search card (no separate Intel tab). */
+  intel?: React.ReactNode;
 }) {
   const register = useMemo(() => buildRegister(events), [events]);
   const scans = useMemo(() => scansOf(events), [events]);
@@ -121,7 +123,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
       {/* Sweep */}
       <Card>
         <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Radar className="h-4 w-4 text-cyber-300" aria-hidden /> Search an IOC on every host</h2>
-        <p className="mt-1 text-[11px] text-slate-400">Take an IOC from your evidence (an IP, domain, hash, process or account) and find every host whose logs mention it. This is how you learn how far the attack got. Every search is kept, and a search that finds nothing is proof too. Other Tier-3s see your searches in the team activity.</p>
+        <p className="mt-1 text-[11px] text-slate-400">Take an IOC from the logs or your evidence (an IP, domain, hash, process or account) and see every host whose logs mention it: that is how far the attack got.</p>
         <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void sweep(); }}>
           <label htmlFor="t3-sweep" className="sr-only">IOC to search</label>
           <input id="t3-sweep" value={ind} onChange={e => setInd(e.target.value)} placeholder="e.g. 193.106.191.42 or svchost-update.exe" className={`${field} min-w-0 flex-1 font-mono`} />
@@ -155,6 +157,26 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
             )}
           </div>
         )}
+        {scans.length > 1 && (
+          <details className="mt-2 text-xs">
+            <summary className="cursor-pointer text-[11px] text-slate-400 hover:text-slate-200">Earlier searches ({scans.length - 1})</summary>
+            <ul className="mt-1 space-y-1">
+              {[...scans].reverse().slice(1).map(s => (
+                <li key={s.seq} className="flex flex-wrap gap-2">
+                  <span className="font-mono text-slate-100">{s.indicator}</span>
+                  <span className={s.hosts.length ? "text-slate-200" : "text-neon-green"}>{s.hosts.length ? `${s.hosts.length} host${s.hosts.length === 1 ? "" : "s"}` : "0 hosts (clean)"}</span>
+                  <span className="ml-auto text-slate-400">{nameOf(s.by)} · {hhmm(s.atMs)}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {intel && (
+          <details className="mt-2 text-xs">
+            <summary className="cursor-pointer text-[11px] text-cyber-300 hover:text-cyber-200">Is this IOC known as malicious? Check it in Threat Intel</summary>
+            <div className="mt-2">{intel}</div>
+          </details>
+        )}
       </Card>
 
       {/* Register */}
@@ -163,7 +185,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
           <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" aria-hidden /> Affected hosts and accounts</h2>
           <span className="text-[11px] text-slate-400">{counts("confirmed")} compromised · {counts("suspected")} suspected · {counts("cleared")} clean{counts("cannot_check") ? ` · ${counts("cannot_check")} can't check` : ""}</span>
         </div>
-        <p className="mt-1 text-[11px] text-slate-400">The team&apos;s one answer to &quot;how far did it get&quot;. Mark a host compromised or clean only with proof: a finding from step 2 (Evidence), or an IOC search. Every Tier-3 and the SOC Manager see this list, and the manager decides isolation from it. Isolating while a reached host is still missing here can let the attacker come back from it.</p>
+        <p className="mt-1 text-[11px] text-slate-400">How far the attack got. Click Investigate on a suspected host: in step 2 you collect evidence and record a finding, and the finding marks the host compromised, clean or can&apos;t check. The SOC Manager sees this list and decides isolation from it.</p>
 
         {proposal.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-2 py-1.5 text-[11px]">
@@ -175,12 +197,12 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
         )}
 
         {register.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-400">Nothing in your case yet. Take a hand-off from your inbox, add the host you are working, or search an IOC.</p>
+          <p className="mt-3 text-xs text-slate-400">Nothing in your case yet. Take a hand-off from Action required, or search an IOC above.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-xs">
               <thead className="text-[11px] uppercase tracking-wider text-slate-400">
-                <tr><th className="py-1 pr-2 font-semibold">Host or account</th><th className="py-1 pr-2 font-semibold">Status</th><th className="py-1 pr-2 font-semibold">Proof</th><th className="py-1 pr-2 font-semibold">How sure</th><th className="py-1 font-semibold">By</th></tr>
+                <tr><th className="py-1 pr-2 font-semibold">Host or account</th><th className="py-1 pr-2 font-semibold">Status</th><th className="py-1 pr-2 font-semibold">Proof</th><th className="py-1 font-semibold">By</th></tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {register.map(r => (
@@ -227,22 +249,6 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence }: {
         </form>
       </Card>
 
-      {/* Sweep log */}
-      {scans.length > 0 && (
-        <Card>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">IOC searches ({scans.length})</h3>
-          <ul className="mt-2 space-y-1 text-xs">
-            {[...scans].reverse().map(s => (
-              <li key={s.seq} className="flex flex-wrap gap-2">
-                <span className="font-mono text-slate-100">{s.indicator}</span>
-                <span className="text-slate-400">{s.kind}</span>
-                <span className={s.hosts.length ? "text-slate-200" : "text-neon-green"}>{s.hosts.length ? `${s.hosts.length} host${s.hosts.length === 1 ? "" : "s"}` : "0 hosts (clean)"}</span>
-                <span className="ml-auto text-slate-400">{nameOf(s.by)} · {hhmm(s.atMs)}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
     </div>
   );
 }
@@ -264,17 +270,16 @@ function RegisterRow({ r, nameOf, editing, onEdit, onRemove, onEvidence, childre
       </td>
       <td className="py-2 pr-2">
         <span className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-semibold ${STATE_TONE[r.state]}`}>{STATE_LABEL[r.state]}</span>
-        {!editing && (
+        {!editing && r.kind === "account" && (
           <div className="mt-1 flex flex-wrap gap-1">
             {moves.map(s => <button key={s} type="button" onClick={() => onEdit(s)} className="rounded border border-border px-1 text-[10px] text-slate-300 hover:border-cyber-500/50 hover:text-white">{STATE_LABEL[s]}</button>)}
           </div>
         )}
       </td>
       <td className="py-2 pr-2 text-[11px] text-slate-300">
-        {r.cites.length ? `${r.cites.length} citation${r.cites.length === 1 ? "" : "s"}${r.source === "finding" ? " (finding)" : ""}` : <span className="text-slate-500">none</span>}
-        {onEvidence && <button type="button" onClick={onEvidence} className="mt-1 flex items-center gap-1 text-cyber-300 hover:underline"><Microscope className="h-3 w-3" aria-hidden /> Collect evidence</button>}
+        {r.source === "finding" ? `Finding${r.confidence ? `, ${r.confidence} confidence` : ""}` : r.cites.length ? `${r.cites.length} citation${r.cites.length === 1 ? "" : "s"}` : <span className="text-slate-500">none yet</span>}
+        {onEvidence && <Button variant={r.state === "suspected" ? "primary" : "outline"} size="sm" className="mt-1 flex items-center gap-1" onClick={onEvidence}><Microscope className="h-3 w-3" aria-hidden /> Investigate</Button>}
       </td>
-      <td className="py-2 pr-2 text-[11px] text-slate-300">{r.confidence ?? "-"}</td>
       <td className="py-2 text-[11px] text-slate-400">
         {nameOf(r.by)}
         <button type="button" onClick={onRemove} aria-label={`Remove ${r.entity} from the case`} className="ml-1 rounded p-0.5 text-slate-500 hover:text-white"><X className="h-3 w-3" aria-hidden /></button>

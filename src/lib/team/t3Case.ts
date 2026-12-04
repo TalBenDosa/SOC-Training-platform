@@ -11,7 +11,8 @@
  *   t3.scope.entity  { entity, entity_kind: "host"|"account", state, confidence?, reason?, cites?: number[] }
  *   t3.readiness     { verdict: "ready"|"not_ready"|"unknown", blockers: string[], reason }
  * A Tier-3 host_status finding (forensic.finding) also moves a host: compromised => confirmed,
- * not_compromised => cleared, so the evidence the analyst already wrote counts as a citation.
+ * not_compromised => cleared, undetermined => cannot_check. For hosts this is the only way the
+ * screen changes a status (one place, always backed by a finding); accounts keep the register edit.
  */
 import type { Ev } from "./types";
 import { asStr, hostKey } from "./format";
@@ -132,7 +133,7 @@ export function buildRegister(events: Ev[]): RegisterEntry[] {
     } else if (e.type === "forensic.finding" && p.kind === "host_status") {
       const host = asStr(p.host).trim();
       if (!host) continue;
-      const state: EntityState | null = p.status === "compromised" ? "confirmed" : p.status === "not_compromised" ? "cleared" : null;
+      const state: EntityState | null = p.status === "compromised" ? "confirmed" : p.status === "not_compromised" ? "cleared" : p.status === "undetermined" ? "cannot_check" : null;
       if (!state) continue;
       const key = entityKey(host, "host");
       const prev = out.get(key);
@@ -224,7 +225,12 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
   if (mem) return { phase: "collecting", text: opts.edrHosts && !opts.edrHosts.has(hostKey(mem.entity ?? "")) ? `Collect a triage package from ${mem.entity}` : `Capture memory on ${mem.entity} before anyone isolates it or kills a process`, target: "evidence", host: mem.entity };
   if (blockers.some(b => b.id === "noscan")) return { phase: "scoping", text: "Search an IOC from the compromised host on every host", target: "case" };
   const sus = register.filter(r => r.state === "suspected");
-  if (sus.length) return { phase: "scoping", text: `Decide ${sus.length} suspected ${sus.length === 1 ? "entry" : "entries"}: compromised or clean, with proof`, target: "case" };
+  if (sus.length) {
+    const h = sus.find(r => r.kind === "host");
+    return h
+      ? { phase: "scoping", text: `Record a finding on ${h.entity}: compromised, clean or can't check${sus.length > 1 ? ` (${sus.length - 1} more suspected)` : ""}`, target: "evidence", host: h.entity }
+      : { phase: "scoping", text: `Decide ${sus.length} suspected account${sus.length === 1 ? "" : "s"}: compromised or clean, with proof`, target: "case" };
+  }
   if (!signedFresh) return { phase: "verdict", text: "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
   if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
   // Stage E: once containment started, write the root cause, eradication and one detection.

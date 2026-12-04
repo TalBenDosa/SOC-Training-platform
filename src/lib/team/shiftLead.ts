@@ -21,7 +21,7 @@ const hk = (h: string) => h.trim().toLowerCase().split(".")[0];
 const verdictOf = (e: TimelineEntry) => str(e.answer?.expected_verdict) || str(e.body.expected_verdict);
 
 export function leadText(host: string): string {
-  return `Open lead from the previous shift: ${host} showed activity nobody explained before handover. Tier-3: collect evidence on it, then mark the host compromised or clean in your case, with proof.`;
+  return `Open lead from the previous shift: ${host} showed activity nobody explained before handover. Tier-3: collect evidence on it and record a finding: compromised, clean or can't check.`;
 }
 
 /**

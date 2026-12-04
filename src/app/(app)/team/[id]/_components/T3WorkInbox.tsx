@@ -2,15 +2,16 @@
 import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Flag, MessagesSquare, RotateCcw, Check, HelpCircle } from "lucide-react";
+import { Flag, MessagesSquare, HelpCircle } from "lucide-react";
 import type { Ev } from "@/lib/team/types";
-import { closedCases, consultsOf, shiftLeadOf, CONSULT_LABEL, type ConsultAnswer } from "@/lib/team/t3Work";
+import { consultsOf, shiftLeadOf, CONSULT_LABEL, type ConsultAnswer } from "@/lib/team/t3Work";
 
 /**
  * Tier-3 own work (T3 interface spec, stage C), in the Tier-3 inbox: the open lead from the
- * previous shift, Tier-2's consults, and a second look at alerts the team closed as benign.
+ * previous shift and Tier-2's consults. (The closed-alert second look was taken off the Tier-3
+ * screen on 2026-12-04 to keep the role on one case; review.verdict stays readable in reports.)
  */
-export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
+export function T3WorkInbox({ events, nameOf, act, onOpenCase }: {
   events: Ev[]; feed: Ev[]; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** Show the Case tab (after the lead is opened). */
@@ -18,13 +19,12 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
 }) {
   const lead = useMemo(() => shiftLeadOf(events), [events]);
   const consults = useMemo(() => consultsOf(events).filter(c => !c.answer), [events]);
-  const closed = useMemo(() => closedCases(events, feed).slice(0, 3), [events, feed]);
   const [busy, setBusy] = useState<string | null>(null);
   const [reason, setReason] = useState<Record<string, string>>({});
   const [err, setErr] = useState<Record<string, string>>({});
   const field = "w-full rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none";
 
-  if ((!lead || lead.resolved) && !consults.length && !closed.length) return null;
+  if ((!lead || lead.resolved) && !consults.length) return null;
 
   async function openLead() {
     if (!lead) return;
@@ -40,13 +40,7 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
     await act("consult.answered", { consult_seq: seq, answer: value, reason: r.slice(0, 400) });
     setBusy(null);
   }
-  async function review(eventId: string, decision: "agree" | "reopen") {
-    const k = `r${eventId}`; const r = (reason[k] ?? "").trim();
-    if (decision === "reopen" && r.length < 10) { setErr(e => ({ ...e, [k]: "Say what the closer missed (at least 10 characters)." })); return; }
-    setBusy(k);
-    await act("review.verdict", { event_id: eventId, decision, reason: r.slice(0, 400) || undefined });
-    setBusy(null);
-  }
+
 
   return (
     <Card className="border-cyber-500/30">
@@ -57,7 +51,7 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
             <p className="flex items-center gap-1.5 font-semibold text-neon-amber"><Flag className="h-3.5 w-3.5" aria-hidden /> Open lead from the previous shift</p>
             <p className="mt-1 text-slate-200">{lead.text}</p>
             {lead.opened
-              ? <p className="mt-1 text-[11px] text-slate-300">In your case as suspected: collect evidence on <span className="font-mono">{lead.host}</span> (step 2), then mark it compromised or clean, with proof (step 1).</p>
+              ? <p className="mt-1 text-[11px] text-slate-300">In your case as suspected: collect evidence on <span className="font-mono">{lead.host}</span> (step 2) and record a finding: compromised, clean or can&apos;t check.</p>
               : <Button variant="primary" size="sm" className="mt-2" disabled={busy === "lead"} onClick={() => void openLead()}>Open the lead</Button>}
           </div>
         )}
@@ -79,29 +73,6 @@ export function T3WorkInbox({ events, feed, nameOf, act, onOpenCase }: {
             </div>
           );
         })}
-
-        {closed.length > 0 && (
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Double-check closed alerts</p>
-            <p className="text-[11px] text-slate-400">The team closed these as benign. Agree, or reopen one that was a miss. Who closed it is not shown.</p>
-            <ul className="mt-1.5 space-y-1.5">
-              {closed.map(c => {
-                const k = `r${c.eventId}`;
-                return (
-                  <li key={c.eventId} className="rounded-lg border border-border bg-bg px-2.5 py-2 text-xs">
-                    <p className="text-slate-200"><bdi>{c.summary}</bdi>{c.host && <> <span className="text-slate-400">on</span> <span className="font-mono">{c.host}</span></>} <span className="text-slate-400">closed as {c.verdict.replace("_", " ")}</span></p>
-                    <input aria-label="Reason" value={reason[k] ?? ""} maxLength={400} onChange={e => setReason(m => ({ ...m, [k]: e.target.value }))} placeholder="Reason (required to reopen)" className={`${field} mt-1.5`} />
-                    {err[k] && <p role="alert" className="mt-1 text-[11px] text-neon-amber">{err[k]}</p>}
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      <Button size="sm" variant="outline" disabled={busy === k} onClick={() => void review(c.eventId, "agree")}><Check className="h-3.5 w-3.5" aria-hidden /> Agree</Button>
-                      <Button size="sm" variant="secondary" disabled={busy === k} onClick={() => void review(c.eventId, "reopen")}><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reopen</Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
       </div>
     </Card>
   );

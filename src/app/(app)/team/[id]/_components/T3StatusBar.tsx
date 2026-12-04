@@ -17,7 +17,7 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo }: 
 }) {
   const step = useMemo(() => {
     const w = t3Waiting(events, feed);
-    return nextStep(events, { pendingHandoffs, leadHost: w.lead?.host ?? null, consults: w.consults, reviews: w.reviews, edrHosts: edrHostsOf(feed) });
+    return nextStep(events, { pendingHandoffs, leadHost: w.lead?.host ?? null, consults: w.consults, edrHosts: edrHostsOf(feed) });
   }, [events, feed, pendingHandoffs]);
   const due = useMemo(() => updateDueMs(events, meId), [events, meId]);
   const now = useServerNow(due ? 5_000 : 30_000);
