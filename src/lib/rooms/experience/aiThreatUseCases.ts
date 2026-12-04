@@ -105,7 +105,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "pathway",
         title: "Walk the Four Links",
-        teaches: "Turning one AI threat into a use case by walking its chain: the observable it leaves, the log that records it, the logic that picks it out, and the analyst's first move. It practises the four links of the first reading. On the job this is how a threat on a list becomes a detection someone can run.",
+        teaches: "Turning one AI threat into a use case by walking its chain: the observable it leaves, the log that records it, the logic that picks it out, and the analyst's first move. It practices the four links of the first reading. On the job this is how a threat on a list becomes a detection someone can run.",
         hints: [
           "Start from what the adversary actually does in this threat: they read, they do not write, and they skip the agent entirely.",
           "At each column ask the next link's question: what trace does it leave, which log records that trace, which fields pick it out, who confirms it. A wrong hop explains why it breaks the chain.",
@@ -158,7 +158,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
         ],
         route: ["threat", "obsWho", "srcData", "logicWho", "respAsk"],
         notes: {
-          threat: "One threat, one behaviour: an identity reads the manuals without going through FieldDesk.",
+          threat: "One threat, one behavior: an identity reads the manuals without going through FieldDesk.",
           obsWho: "The trace is the call itself, made by someone who is not on the list of callers. That is what sets it apart from normal use.",
           srcData: "Retrieve is a data event. It appears in CloudTrail only after an advanced event selector for the knowledge-base resource type is in place.",
           logicWho: "The logic asks who, not how many: eventName Retrieve and a userIdentity.arn that the inventory row does not name. A quiet reader is caught as surely as a loud one.",
@@ -173,13 +173,13 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           logicAgent: "InvokeAgent is the normal path: every crew question starts one. This threat never calls it.",
           respDelete: "Deleting first destroys the service crews rely on and the evidence with it. Confirm with the owner, then scope.",
         },
-        lesson: "A use case is a chain, and each link has to follow from the one before: the behaviour, its trace, the log that holds the trace, the fields that pick it out, and a person to ask. Break one link and the detection is a guess.",
+        lesson: "A use case is a chain, and each link has to follow from the one before: the behavior, its trace, the log that holds the trace, the fields that pick it out, and a person to ask. Break one link and the detection is a guess.",
         fieldNote: "In CloudTrail a Retrieve call carries eventSource bedrock.amazonaws.com, eventName Retrieve and the knowledge base under resources. The selector is set in the trail's data events with resource type AWS::Bedrock::KnowledgeBase.",
       },
       {
         kind: "sort",
         title: "Where Does the Chain Break?",
-        teaches: "Finding the link where a roadmap item's chain breaks: nowhere, at the data source (a log that is off or never reaches the SIEM), or at the observable (nothing Vantor could ever see). It practises the opening of the first reading. On the job it tells you whether the next deliverable is a rule, a ticket to a system owner, or a risk decision.",
+        teaches: "Finding the link where a roadmap item's chain breaks: nowhere, at the data source (a log that is off or never reaches the SIEM), or at the observable (nothing Vantor could ever see). It practices the opening of the first reading. On the job it tells you whether the next deliverable is a rule, a ticket to a system owner, or a risk decision.",
         hints: [
           "For each item, find the trace first, then ask whether a log Vantor collects today records it.",
           "If something happens entirely outside Vantor's systems, no log of Vantor's can ever hold it. If the log exists but never reaches the SIEM, a rule has nothing to read yet.",
@@ -187,7 +187,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
         primer: {
           title: "Check the links before you write anything",
           points: [
-            "Walk each item link by link: the behaviour, the trace it leaves, a log that holds the trace, and whether that log reaches the SIEM today.",
+            "Walk each item link by link: the behavior, the trace it leaves, a log that holds the trace, and whether that log reaches the SIEM today.",
             "A rule can only read a log the SOC actually receives. Where the chain stops tells you what the item needs next.",
             "Some threats happen entirely on someone else's systems and leave nothing in yours.",
           ],
@@ -220,7 +220,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "codebreak",
         title: "Words on the Card",
-        teaches: "The vocabulary every Vantor card uses: the name of the second link, the ID prefix of ATLAS techniques, the two NIST AI RMF functions a card cites, and the ATT&CK technique for hijacked resources. It practises the ATLAS, tagging and reason-line parts of the first reading.",
+        teaches: "The vocabulary every Vantor card uses: the name of the second link, the ID prefix of ATLAS techniques, the two NIST AI RMF functions a card cites, and the ATT&CK technique for hijacked resources. It practices the ATLAS, tagging and reason-line parts of the first reading.",
         hints: [
           "Each clue points at one section of the first reading: the four links, the ATLAS table, the warning about tagging from a name, or the reason line.",
           "Letter feedback helps: lock in the letters that turn green and move the others. Technique IDs are one letter and four digits.",
@@ -260,7 +260,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "sort",
         title: "Logged Today, or Switched On First?",
-        teaches: "Knowing which AI records exist with default settings and which have to be switched on: management events, data events behind an advanced selector, model invocation logging, and the Copilot audit record. It practises the defaults section of the second reading. On the job it is how a coverage matrix gets filled honestly.",
+        teaches: "Knowing which AI records exist with default settings and which have to be switched on: management events, data events behind an advanced selector, model invocation logging, and the Copilot audit record. It practices the defaults section of the second reading. On the job it is how a coverage matrix gets filled honestly.",
         hints: [
           "For CloudTrail ask whether the operation changes configuration or uses a resource. The reading names three Bedrock operations that are data events.",
           "For the words sent to a model, think about which Bedrock feature stores content and how it ships. The Copilot record is written without anyone switching it on.",
@@ -301,7 +301,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "reader",
         title: "Read a Copilot Record",
-        teaches: "Reading a Microsoft 365 CopilotInteraction record field by field: the user, the host app, the messages, the files Copilot used and the label on each. It practises the Copilot part of the second reading on another user. On the job it decides which Copilot use cases a SOC can build on this source.",
+        teaches: "Reading a Microsoft 365 CopilotInteraction record field by field: the user, the host app, the messages, the files Copilot used and the label on each. It practices the Copilot part of the second reading on another user. On the job it decides which Copilot use cases a SOC can build on this source.",
         hints: [
           "Everything Copilot-specific sits inside CopilotEventData. Read its keys one at a time.",
           "AccessedResources has one entry per file. Only some entries carry a label identifier, so read each entry to the end.",
@@ -310,14 +310,14 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           title: "What a CopilotInteraction record lists",
           points: [
             "`UserId`: who used Copilot. `AppHost`: the Microsoft 365 app it ran in, such as Word, Teams or BizChat.",
-            "`AccessedResources`: one entry per file Copilot used, with its name, site and, if the file is labelled, a `SensitivityLabelId`.",
+            "`AccessedResources`: one entry per file Copilot used, with its name, site and, if the file is labeled, a `SensitivityLabelId`.",
             "Read the schema for what it lists and for what it does not.",
           ],
           example: {
             label: "Worked example (a Teams meeting)",
             lines: [
               "`\"AppHost\": \"Teams\"`: Copilot ran in Teams.",
-              "`{ \"Name\": \"Budget.xlsx\", \"SensitivityLabelId\": \"…\" }`: Copilot read a labelled file.",
+              "`{ \"Name\": \"Budget.xlsx\", \"SensitivityLabelId\": \"…\" }`: Copilot read a labeled file.",
             ],
           },
           fold: true,
@@ -355,7 +355,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
         objectives: [
           { id: "o1", type: "line", answer: [8], task: "Tap the line that names the Microsoft 365 app Copilot ran in.", hint: "It sits inside CopilotEventData.", why: "AppHost: Word. A use case can scope on it, for example Copilot use in Teams meetings only." },
           { id: "o2", type: "count", answer: 3, match: '"Action": "Read"', task: "How many files did Copilot read for this answer?", hint: "Count the entries under AccessedResources.", why: "Three entries, each with Action Read. A use case about what Copilot reached for a user counts and lists these." },
-          { id: "o3", type: "line", answer: [13], task: "Tap the file that carries a sensitivity label.", hint: "Look for an entry with one field more than the others.", why: "Only the PDF has a SensitivityLabelId. Unlabelled files simply have no such field." },
+          { id: "o3", type: "line", answer: [13], task: "Tap the file that carries a sensitivity label.", hint: "Look for an entry with one field more than the others.", why: "Only the PDF has a SensitivityLabelId. Unlabeled files simply have no such field." },
           { id: "o4", type: "line", answer: [5], task: "Tap the line that names the person whose session this was.", hint: "An address in Vantor's mail domain, outside CopilotEventData.", why: "UserId names the user. Every Copilot use case starts from who." },
         ],
         lesson: "A CopilotInteraction record tells you who, in which app, and which files Copilot reached. Before you build a use case on it, check each property against what the use case needs to read.",
@@ -368,7 +368,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "worksheet",
         title: "Score Five Inventory Rows",
-        teaches: "Scoring AI inventory rows on exposure, data reach and agency, and applying the collected-now rule before the score. It practises the ranking part of the second reading on five other Vantor systems. On the job this decides which detection the team builds this sprint.",
+        teaches: "Scoring AI inventory rows on exposure, data reach and agency, and applying the collected-now rule before the score. It practices the ranking part of the second reading on five other Vantor systems. On the job this decides which detection the team builds this sprint.",
         hints: [
           "The score is the three numbers added together. Work it out for every row before comparing.",
           "Then read the last column. A row whose data source is not collected cannot get a rule yet, whatever it scores.",
@@ -413,7 +413,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "duel",
         title: "Hold the Card",
-        teaches: "What each field of a use-case card is for, by meeting the problem it answers: validation, blind spots, response, metrics, enrichment and the reason line. It practises the card section of the third reading. On the job these fields decide whether a detection survives its first months in production.",
+        teaches: "What each field of a use-case card is for, by meeting the problem it answers: validation, blind spots, response, metrics, enrichment and the reason line. It practices the card section of the third reading. On the job these fields decide whether a detection survives its first months in production.",
         hints: [
           "Read each move as a question someone will ask about the card, then find the field written to answer exactly that question.",
           "Some cards in the hand answer none of these problems. Match the problem to the field whose whole purpose is that question.",
@@ -453,7 +453,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           { id: "enrichment", name: "Enrichment", effect: "Add context the raw record lacks, such as owner and system." },
           { id: "reason", name: "Reason", effect: "The risk and framework line the card serves." },
           { id: "rename", name: "Rename the card", effect: "Give it a clearer title in the SIEM." },
-          { id: "colour", name: "Change the severity colour", effect: "Show the alert in another colour." },
+          { id: "color", name: "Change the severity color", effect: "Show the alert in another color." },
           { id: "copy", name: "Copy a vendor rule", effect: "Replace the logic with a stock rule as it ships." },
         ],
         lesson: "Every field on a card answers a question production will ask. Validation proves the rule can fire, blind spots say where it cannot see, response and enrichment make the alert usable at 03:00, metrics and the reason line justify its cost.",
@@ -466,16 +466,16 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "queue",
         title: "Three Cards, Three Verdicts",
-        teaches: "Giving a new use case's alerts the right verdict: a true positive to escalate, a benign true positive that is authorised, and a false positive where the logic misfired. It practises the verdicts and the logging switch in the third reading, on three other cards. On the job the verdict decides whether the card is tuned, kept, or someone is woken up.",
+        teaches: "Giving a new use case's alerts the right verdict: a true positive to escalate, a benign true positive that is authorized, and a false positive where the logic misfired. It practices the verdicts and the logging switch in the third reading, on three other cards. On the job the verdict decides whether the card is tuned, kept, or someone is woken up.",
         hints: [
-          "First check whether the rule fired on the behaviour it was written for. Compare the field it tests with what that field actually holds.",
-          "If the behaviour is real, authorisation decides: read the context for a change record and use Verify with IT to reach the owner named in the inventory.",
+          "First check whether the rule fired on the behavior it was written for. Compare the field it tests with what that field actually holds.",
+          "If the behavior is real, authorization decides: read the context for a change record and use Verify with IT to reach the owner named in the inventory.",
         ],
         primer: {
           title: "Three verdicts and how to reach them",
           points: [
-            "Question one: did the rule match the behaviour it was built for, or something else that only looks like it?",
-            "Question two: if the behaviour is real, did anyone with the right to approve it do so?",
+            "Question one: did the rule match the behavior it was built for, or something else that only looks like it?",
+            "Question two: if the behavior is real, did anyone with the right to approve it do so?",
             "Escalate when it is real and unapproved. Close as benign when it is real and approved. Close as false when the logic matched the wrong thing, and fix the logic.",
           ],
           example: {
@@ -507,7 +507,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
             context: "Change calendar: CHG-6043, FieldDesk instruction update, today 10:00 to 11:00. FieldDesk's inventory row names Femke Aalders as owner.",
             verify: { result: "confirmed", message: "Femke Aalders: the instruction update is ours. Pieter Vos deployed it under CHG-6043 as planned." },
             answer: "btp",
-            why: "The rule caught exactly what it watches, an agent change, and the change is authorised by a calendar entry and its owner. Benign true positive: close it with the change reference on the incident.",
+            why: "The rule caught exactly what it watches, an agent change, and the change is authorized by a calendar entry and its owner. Benign true positive: close it with the change reference on the incident.",
           },
           {
             id: "a2", time: "13:41", severity: "Low", rule: "AIUC-12 Manuals bucket read from outside the known egress", entity: "kb-fielddesk-sync (role)",
@@ -549,7 +549,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       {
         kind: "trace",
         title: "Call or Completion?",
-        teaches: "Telling a streaming model call from its stream-completion event in CloudTrail, linking them by parentRequestId, and choosing the one condition that counts invocations. It practises the streaming detail of the third reading on another application. On the job it keeps every volume card honest when a team switches to streaming.",
+        teaches: "Telling a streaming model call from its stream-completion event in CloudTrail, linking them by parentRequestId, and choosing the one condition that counts invocations. It practices the streaming detail of the third reading on another application. On the job it keeps every volume card honest when a team switches to streaming.",
         hints: [
           "Both records of one streaming call share eventName, identity and address. Read the column that names the kind of record.",
           "The completion event points back to its call through parentRequestId. Match it to the call's requestID character for character, not by position.",
