@@ -20,8 +20,8 @@ import type { RoomExperience } from "./types";
 //   checks in daytime.
 // - ac1, ac2, ac4: the queue drills four alerts that are not the graded shapes: a bulk direct download
 //   by script (escalate), a blank department attribute (rule misfire), an approved internal audit and a
-//   Legal officer in the Elections-Office owner group reading one file (both authorised). The read-blocked signal of ac4 has its own reader on a Highways pilot policy in early
-//   October, with its own policy name, plus an item with no label ID on a labelled site.
+//   Legal officer in the Elections-Office owner group reading one file (both authorized). The read-blocked signal of ac4 has its own reader on a Highways pilot policy in early
+//   October, with its own policy name, plus an item with no label ID on a labeled site.
 // - f1: the trace starts from a named file and looks for its direct open, with a same-name decoy and an
 //   earlier office open (Cerys Fanshawe, Communications, 16 October). f1 starts from the address and
 //   picks among the assistant's identifiers.
@@ -105,7 +105,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         kind: "portal",
         skin: "entra",
         title: "Trace the Answer to Its Sources",
-        teaches: "Walking one assistant answer back to the files it used: find the CopilotInteraction record, open its AccessedResources, translate the label ID, find the site and check how the asker reaches it. It practises the first reading. On the job this is the first hour of every oversharing report.",
+        teaches: "Walking one assistant answer back to the files it used: find the CopilotInteraction record, open its AccessedResources, translate the label ID, find the site and check how the asker reaches it. It practices the first reading. On the job this is the first hour of every oversharing report.",
         hints: [
           "Start in the audit search and pick the assistant's own record, not SharePoint's. The time of the screenshot narrows it to one chat.",
           "The resource list shows a site for each file. Compare each site with the asker's team, then look at the groups on the site that is not hers.",
@@ -138,7 +138,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           { group: "SharePoint", items: [{ id: "sites", label: "Active sites" }] },
         ],
         pages: {
-          home: { heading: "Home", tiles: [{ label: "Assistant licences", value: "2,140" }, { label: "Audit retention", value: "180 days" }], note: "Tenant overview. Nothing here is about one person." },
+          home: { heading: "Home", tiles: [{ label: "Assistant licenses", value: "2,140" }, { label: "Audit retention", value: "180 days" }], note: "Tenant overview. Nothing here is about one person." },
           audit: {
             heading: "Audit search",
             filters: ["Date: 15 Oct 2026", "Users: f.grieve@mirefield.example", "Record types: All"],
@@ -152,7 +152,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
               ],
             },
           },
-          ediscovery: { heading: "eDiscovery", note: "Reading the words of a chat needs a case and an authorised search. The audit record itself has no prompt or answer text." },
+          ediscovery: { heading: "eDiscovery", note: "Reading the words of a chat needs a case and an authorized search. The audit record itself has no prompt or answer text." },
           dlp: { heading: "Data loss prevention", note: "Policies for mail, sites and the assistant's location. Nothing here tells you which files one answer used." },
           labels: {
             heading: "Sensitivity labels",
@@ -254,7 +254,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "reader",
         title: "Read One Assistant Record",
-        teaches: "Reading a CopilotInteraction record field by field: whose account the reads ran under, where the user was, which application hosted the chat, and each AccessedResources entry with its site and label ID. It practises the record section of the first reading. On the job this is how every assistant alert starts.",
+        teaches: "Reading a CopilotInteraction record field by field: whose account the reads ran under, where the user was, which application hosted the chat, and each AccessedResources entry with its site and label ID. It practices the record section of the first reading. On the job this is how every assistant alert starts.",
         hints: [
           "The account sits near the top, outside CopilotEventData. Region and address sit beside it.",
           "Each AccessedResources entry is one line here. Read its SiteUrl for the site and compare its label ID with the label list in the primer.",
@@ -322,7 +322,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "reader",
         title: "Read or Blocked?",
-        teaches: "Reading the two extra properties an AccessedResources entry can carry, Status and PolicyDetails, and telling a file the assistant used from one a policy kept out of its hands. It also shows an item on a labelled site with no label of its own. It practises the label section of the second reading.",
+        teaches: "Reading the two extra properties an AccessedResources entry can carry, Status and PolicyDetails, and telling a file the assistant used from one a policy kept out of its hands. It also shows an item on a labeled site with no label of its own. It practices the label section of the second reading.",
         hints: [
           "Two of the entries look alike. Read to the end of each line: one carries two properties the others do not.",
           "The Highways-Complaints site carries a label. Check whether the entry from that site carries one of its own.",
@@ -366,7 +366,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "deduce",
         title: "Whose Hands Are on the Account?",
-        teaches: "Using four checks together (origin, time, breadth and pace) to judge whether an assistant user is the account's owner, and learning that one odd check alone is a question, not a verdict. It practises the second reading's table on five other records. On the job it decides between a permission ticket and incident response.",
+        teaches: "Using four checks together (origin, time, breadth and pace) to judge whether an assistant user is the account's owner, and learning that one odd check alone is a question, not a verdict. It practices the second reading's table on five other records. On the job it decides between a permission ticket and incident response.",
         hints: [
           "Each clue explains away some odd-looking records. Strike out each person whose odd check now has an ordinary reason.",
           "Look for the record where every column disagrees with its owner's normal pattern and no rota or manager explains any of it.",
@@ -378,7 +378,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             "**Time**: inside the person's own working pattern, whatever that is?",
             "**Breadth**: one theme, or many unrelated departments?",
             "**Pace**: a few questions, or many conversations close together?",
-            "No single column decides. A night-shift worker at 02:00 is normal; a traveller has a new region. Weigh the four together.",
+            "No single column decides. A night-shift worker at 02:00 is normal; a traveler has a new region. Weigh the four together.",
           ],
           example: {
             label: "Worked example (another council)",
@@ -414,10 +414,10 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "queue",
         title: "Four Alerts, Four Reasons",
-        teaches: "Applying the room's verdicts to alerts from other rules and other causes: a script pulling files under a person's account, a rule fed bad directory data, an approved audit, and a read by a member of the group that owns the site. It practises the verdict list at the end of the second reading. On the job the label decides who acts next.",
+        teaches: "Applying the room's verdicts to alerts from other rules and other causes: a script pulling files under a person's account, a rule fed bad directory data, an approved audit, and a read by a member of the group that owns the site. It practices the verdict list at the end of the second reading. On the job the label decides who acts next.",
         hints: [
           "Ask first whether the rule did what it says. If its input was wrong, the rule misfired, whatever the file was.",
-          "If the rule worked, ask who is behind the account and whether anyone authorised the access. Verify with IT reaches the person who knows.",
+          "If the rule worked, ask who is behind the account and whether anyone authorized the access. Verify with IT reaches the person who knows.",
         ],
         primer: {
           title: "The verdicts in this room",
@@ -482,10 +482,10 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
               { k: "ClientIP", v: "203.0.113.18 (office)" },
               { k: "ClientRegion", v: "GB" },
             ],
-            context: "Morwenna Steele is in Internal Audit, not Revenues. Internal Audit runs a programme of service audits through the year.",
+            context: "Morwenna Steele is in Internal Audit, not Revenues. Internal Audit runs a program of service audits through the year.",
             verify: { result: "confirmed", message: "Head of Revenues: audit IA-2026-07 on hardship payments is under way, and read access to the site was granted to Morwenna for October." },
             answer: "btp",
-            why: "The rule worked: a real read of top-tier content from outside Revenues. The access is authorised for this audit, so it is a benign true positive. Note the audit reference on the alert; the rule stays as it is.",
+            why: "The rule worked: a real read of top-tier content from outside Revenues. The access is authorized for this audit, so it is a benign true positive. Note the audit reference on the alert; the rule stays as it is.",
           },
           {
             id: "q4", time: "15:55", severity: "Medium", rule: "Copilot read of Official-Sensitive outside the user's department", entity: "t.leith (Senior Lawyer)",
@@ -500,7 +500,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
             ],
             context: "Teodora Leith works in Legal and is also the Deputy Returning Officer for Thursday's count.",
             answer: "btp",
-            why: "The rule worked: the site is outside her department and the file is top tier. But she is in the group that owns the site, so the read is authorised. Benign true positive: note her role on the alert.",
+            why: "The rule worked: the site is outside her department and the file is top tier. But she is in the group that owns the site, so the read is authorized. Benign true positive: note her role on the alert.",
           },
         ],
         fieldNote: "In Sentinel the verdict is the incident's Classification: True positive, Benign positive or False positive. An escalation moves the incident to the incident response queue with its owner and severity changed.",
@@ -512,7 +512,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "trace",
         title: "From the Assistant to the Open File",
-        teaches: "Pivoting from an assistant record to SharePoint's own FileAccessed records with the item's unique identifier and the address, not the file name. It practises the SharePoint record part of the second reading. On the job it tells incident response which files an intruder went on to open by hand.",
+        teaches: "Pivoting from an assistant record to SharePoint's own FileAccessed records with the item's unique identifier and the address, not the file name. It practices the SharePoint record part of the second reading. On the job it tells incident response which files an intruder went on to open by hand.",
         hints: [
           "Start from the alert time and the unfamiliar address. In the resource list, carry the identifier forward, not the name.",
           "In the last table two things must match at once: the ListItemUniqueId and the address. A matching name alone proves nothing.",
@@ -590,7 +590,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "worksheet",
         title: "Ffion's Case, Start to Finish",
-        teaches: "Reading a closed case log to see what each control really changed: the discovery limit took the site out of the assistant's answers while direct opens went on, and only changes to access stopped them. It practises the access and discovery table of the third reading. On the job you check the hunt, not the ticket status.",
+        teaches: "Reading a closed case log to see what each control really changed: the discovery limit took the site out of the assistant's answers while direct opens went on, and only changes to access stopped them. It practices the access and discovery table of the third reading. On the job you check the hunt, not the ticket status.",
         hints: [
           "Read the Result column row by row and watch two numbers: assistant reads and direct opens by people outside the site's groups.",
           "Find the first row after which direct opens are zero, and read what the change on that row did to the site's groups.",
@@ -642,7 +642,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           points: [
             "Controls differ in what they change: who can open, what turns up in search and answers, or what the assistant may process.",
             "Home-built assistants work differently: an application searches an index and passes the best matches to the model.",
-            "Tools differ too: the audit log shows activity, a separate authorised search shows words.",
+            "Tools differ too: the audit log shows activity, a separate authorized search shows words.",
           ],
           example: {
             label: "Worked example (another term)",
@@ -655,10 +655,10 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         tries: 6,
         rounds: [
           { id: "dlp", clue: "Three letters. A policy for the assistant's location that keeps the content of items with a chosen label out of its processing. The item may still be cited.", answer: "DLP", why: "Data loss prevention, set for the assistant's location in the compliance portal." },
-          { id: "rcd", clue: "Three letters for the site setting that takes a site out of organisation-wide search and the assistant's answers. People who could open its files still can.", answer: "RCD", why: "Restricted Content Discovery. It is meant as a pause while a review runs." },
+          { id: "rcd", clue: "Three letters for the site setting that takes a site out of organization-wide search and the assistant's answers. People who could open its files still can.", answer: "RCD", why: "Restricted Content Discovery. It is meant as a pause while a review runs." },
           { id: "all", clue: "The first word of the built-in SharePoint group that silently holds every internal account.", answer: "EVERYONE", why: "Everyone except external users. A site shared with it is readable by all staff, and so by the assistant for all staff." },
           { id: "rag", clue: "Three letters. A home-built assistant searches an index of documents and hands the best matches to the model.", answer: "RAG", why: "Retrieval-augmented generation. No vendor enforces permissions here; the application must." },
-          { id: "edisc", clue: "The legal search tool you need, with authorisation, to read the words of a chat.", answer: "EDISCOVERY", why: "The audit record holds no prompt or answer text, only activity." },
+          { id: "edisc", clue: "The legal search tool you need, with authorization, to read the words of a chat.", answer: "EDISCOVERY", why: "The audit record holds no prompt or answer text, only activity." },
         ],
         lesson: "Name each control by what it does, and the ticket reaches the person who owns that change.",
         fieldNote: "These names are what the SharePoint administrator, the compliance team and the developers search for in their own consoles. A ticket that names the right control gets the right owner.",
@@ -666,7 +666,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
       {
         kind: "reader",
         title: "Read a Retrieval Log",
-        teaches: "Reading the retrieval log of a home-built assistant: for each query, the caller, the security filter applied and the documents returned, and spotting queries that ran with no caller filter. It practises the home-built assistant part of the third reading. On the job it is the log you ask developers for.",
+        teaches: "Reading the retrieval log of a home-built assistant: for each query, the caller, the security filter applied and the documents returned, and spotting queries that ran with no caller filter. It practices the home-built assistant part of the third reading. On the job it is the log you ask developers for.",
         hints: [
           "Compare the caller's group with the owning group of every document returned on that line.",
           "A filter that is present limits results to the caller's groups. Look for lines where that column has nothing in it.",
