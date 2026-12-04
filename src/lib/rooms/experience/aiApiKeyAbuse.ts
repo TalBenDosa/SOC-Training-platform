@@ -15,9 +15,9 @@ import type { RoomExperience } from "./types";
 // - The GitHub labs follow a second repository, quillfeather/shader-snippets, and a key in
 //   tools/bake/config.ini, made public on 6 November and private again the same evening; the graded tasks
 //   follow npc-dialogue-proto, tools/loadtest/.env and 17 November (la1, q2). The alert in the anatomy is
-//   inactive, the graded one is active. The AKIA prefix is shown as a labelled value, never asked (q1).
+//   inactive, the graded one is active. The AKIA prefix is shown as a labeled value, never asked (q1).
 // - The rule pack contrasts AccessDeniedException, the Converse trap, the logging delete, an approved
-//   entitlement, catalogue reads, and two Converse ValidationExceptions on temperature on nova-lite (an
+//   entitlement, catalog reads, and two Converse ValidationExceptions on temperature on nova-lite (an
 //   app bug from 192.0.2.10 against a probe by another key); la2 is InvokeModel on claude-v2 (la2, m1, ac1). The
 //   approved entitlement is an admin role with a ticket in the home Region; the graded one is a service
 //   user with no ticket in us-west-2 (ac1).
@@ -110,7 +110,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "reader",
         title: "The Trail of a Second Repository",
-        teaches: "Reading the GitHub audit log of one repository: the push protection bypass, the secret scanning events and the visibility changes, with visibility and previous_visibility. It practises the audit log part of the first reading. On the job it tells you when a secret became readable, and by whom.",
+        teaches: "Reading the GitHub audit log of one repository: the push protection bypass, the secret scanning events and the visibility changes, with visibility and previous_visibility. It practices the audit log part of the first reading. On the job it tells you when a secret became readable, and by whom.",
         hints: [
           "Read the action field of each line first. It names what happened; the other fields say who and to what.",
           "On a repo.access line, compare visibility with previous_visibility. The change runs in the direction from previous_visibility to visibility.",
@@ -124,7 +124,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             "A secret in the **history** stays there after a later commit removes the file. Whoever could read the history while it was open may have copied it.",
           ],
           example: {
-            label: "Worked example (another organisation)",
+            label: "Worked example (another organization)",
             lines: [
               "`\"action\":\"repo.access\", \"previous_visibility\":\"internal\", \"visibility\":\"private\"`",
               "The repository went from internal to private. Fewer readers from now on, but nothing already copied comes back.",
@@ -155,12 +155,12 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           { id: "o4", type: "count", answer: 2, match: "secret_scanning_alert\\.", task: "How many lines did secret scanning write about the alert itself?", hint: "Count the actions that start with the alert's own prefix.", why: "Two: create when the secret was found, public_leak when it became public. The bypass line is push protection, a different part of the feature." },
         ],
         lesson: "The audit log tells you when a secret became readable and who changed it: read repo.access with previous_visibility. Making a repository private again ends the exposure but does not undo it, so the key must die regardless.",
-        fieldNote: "Organisation owners read this under Settings, Audit log, or stream it to a SIEM. Committing a key is ATT&CK T1552.001 (Credentials In Files). Next step: open the secret scanning alert and read its validity.",
+        fieldNote: "Organization owners read this under Settings, Audit log, or stream it to a SIEM. Committing a key is ATT&CK T1552.001 (Credentials In Files). Next step: open the secret scanning alert and read its validity.",
       },
       {
         kind: "anatomy",
         title: "Anatomy of a Secret Scanning Alert",
-        teaches: "Reading a secret scanning alert field by field: state versus validity, publicly_leaked, the push protection fields and the locations that stay in the history. It practises the second half of the first reading. On the job it decides whether an alert is a backlog item or an incident.",
+        teaches: "Reading a secret scanning alert field by field: state versus validity, publicly_leaked, the push protection fields and the locations that stay in the history. It practices the second half of the first reading. On the job it decides whether an alert is a backlog item or an incident.",
         hints: [
           "Two fields sound alike and answer different questions: one is about the alert's workflow, the other about the credential itself.",
           "Read the locations field together with the note on the later commit. A deleted file does not remove an earlier commit.",
@@ -205,7 +205,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "defuse",
         title: "Arm the Bedrock Rule Pack",
-        teaches: "Judging what a Bedrock CloudTrail event means for a stolen-key case: a refused call, the Converse blind spot, a deleted logging setting, an approved entitlement and catalogue reads. It practises the stages and the two detection traps of the second reading. On the job it is how a rule pack is tuned before the next leak.",
+        teaches: "Judging what a Bedrock CloudTrail event means for a stolen-key case: a refused call, the Converse blind spot, a deleted logging setting, an approved entitlement and catalog reads. It practices the stages and the two detection traps of the second reading. On the job it is how a rule pack is tuned before the next leak.",
         hints: [
           "Read each module's state for three things: the event name, the error code if there is one, and whether the address and principal are the studio's own.",
           "Remember what CloudTrail keeps after logging is switched off, and which invocation operations write their own event names rather than InvokeModel.",
@@ -283,12 +283,12 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             state: "Six ListFoundationModels and GetFoundationModelAvailability calls in two minutes, signed by the key of svc-build-cache, from 198.51.100.73. No invocation yet.",
             wires: [
               { id: "a", label: "Wait: nothing has been spent so far" },
-              { id: "b", label: "Close: read-only catalogue calls are harmless" },
-              { id: "c", label: "Act now: a studio key reads the model catalogue from an unknown address" },
+              { id: "b", label: "Close: read-only catalog calls are harmless" },
+              { id: "c", label: "Act now: a studio key reads the model catalog from an unknown address" },
             ],
             cut: "c",
-            hint: "Where in the pattern do catalogue reads sit, and what comes after them?",
-            why: "Catalogue reads cost nothing, which is why they come first. A build-cache key has no reason to list models, and the address is not the studio's. Acting before the first paid call is the cheapest moment you will get.",
+            hint: "Where in the pattern do catalog reads sit, and what comes after them?",
+            why: "Catalog reads cost nothing, which is why they come first. A build-cache key has no reason to list models, and the address is not the studio's. Acting before the first paid call is the cheapest moment you will get.",
           },
           {
             id: "m6",
@@ -309,9 +309,9 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "hunt",
         title: "One Row per Key, Not per User",
-        teaches: "Building a CloudTrail hunt that keeps every invocation operation, counts calls rather than records, and groups by access key ID and source address. It practises the fields part of the second reading. On the job it is the query that shows which key, not which user, is being used from where.",
+        teaches: "Building a CloudTrail hunt that keeps every invocation operation, counts calls rather than records, and groups by access key ID and source address. It practices the fields part of the second reading. On the job it is the query that shows which key, not which user, is being used from where.",
         hints: [
-          "Line 2 must keep all four operations that run a model, and nothing that only reads the catalogue or a setting.",
+          "Line 2 must keep all four operations that run a model, and nothing that only reads the catalog or a setting.",
           "For the last line, remember that one IAM user can hold two keys. Group so that a key, not a name, gets its own row.",
         ],
         primer: {
@@ -362,7 +362,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             id: "ops", ask: "Line 2: keep the operations that run a model.",
             choices: [
               { id: "a", text: '| where EventName == "InvokeModel"', why: "Two rows. Converse, ConverseStream and the stream variant of InvokeModel write their own names, so most of the model use is gone.", apply: { op: "where", col: "EventName", test: "eq", value: "InvokeModel" } },
-              { id: "b", text: '| where EventName in ("InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream")', right: true, why: "All four invocation operations, nine rows. The catalogue read and the logging check drop out.", apply: { op: "where", col: "EventName", test: "in", value: ["InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream"] } },
+              { id: "b", text: '| where EventName in ("InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream")', right: true, why: "All four invocation operations, nine rows. The catalog read and the logging check drop out.", apply: { op: "where", col: "EventName", test: "in", value: ["InvokeModel", "InvokeModelWithResponseStream", "Converse", "ConverseStream"] } },
               { id: "c", text: '| where EventName contains "Model"', why: "It keeps ListFoundationModels and GetModelInvocationLoggingConfiguration, which run nothing, and it drops every Converse row, because Converse does not contain the word.", apply: { op: "where", col: "EventName", test: "has", value: "Model" } },
             ],
           },
@@ -394,7 +394,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "worksheet",
         title: "How the Bill Grows",
-        teaches: "Counting invocations and pricing tokens from CloudTrail: calls from AwsApiCall records, tokens from the stream-completion records, cost from a price sheet. It practises the token counting part of the third reading. On the job it turns a key incident into a figure that finance and the incident lead understand.",
+        teaches: "Counting invocations and pricing tokens from CloudTrail: calls from AwsApiCall records, tokens from the stream-completion records, cost from a price sheet. It practices the token counting part of the third reading. On the job it turns a key incident into a figure that finance and the incident lead understand.",
         hints: [
           "Two kinds of rows share one event name. One kind is the call; the other carries the token counts and points back to its call.",
           "Price input and output tokens separately, per thousand, and add them. A day holds 288 five-minute slices.",
@@ -442,7 +442,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "pathway",
         title: "Close the Tab in Order",
-        teaches: "Containing a leaked long-term key in an order you can undo: deactivate, create a replacement, move and confirm, delete the old key, then narrow its rights and cap its spend. It practises the response order in the third reading. On the job a wrong first move either leaves the key working or breaks a workload with no way back.",
+        teaches: "Containing a leaked long-term key in an order you can undo: deactivate, create a replacement, move and confirm, delete the old key, then narrow its rights and cap its spend. It practices the response order in the third reading. On the job a wrong first move either leaves the key working or breaks a workload with no way back.",
         hints: [
           "Start with the move that makes the copy in the forum post useless, before anything else changes.",
           "Removing the old key belongs after the step that proves the voice tool and its render queue run without it.",
@@ -493,7 +493,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           newkey: "A replacement exists before anything is removed. svc-voice-lines now holds two keys, the most CreateAccessKey allows one IAM user.",
           move: "The voice tool runs on the new key, and you checked it. Nothing honest depends on the old one now.",
           delold: "Now deletion is safe. The old key is gone for good.",
-          scope: "The new key may only synthesise speech, only from the studio's networks.",
+          scope: "The new key may only synthesize speech, only from the studio's networks.",
           ceiling: "A ceiling and an alarm: the next leak, if there is one, has a limit and a bell.",
         },
         traps: {
@@ -512,7 +512,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "queue",
         title: "Three Spikes, Three Answers",
-        teaches: "Separating an authorised spike, a spike by the right principal from the wrong place, and a rule that counted records instead of calls. It practises the look-alikes part of the third reading. On the job the label decides whether you close with a note, escalate, or tune the rule.",
+        teaches: "Separating an authorized spike, a spike by the right principal from the wrong place, and a rule that counted records instead of calls. It practices the look-alikes part of the third reading. On the job the label decides whether you close with a note, escalate, or tune the rule.",
         hints: [
           "Compare the principal, key prefix, source address, Region and model of each alert with what the owner says was scheduled.",
           "If the numbers themselves are wrong, the rule is at fault. Compare the records counted with the calls actually made.",
@@ -520,10 +520,10 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
         primer: {
           title: "Three labels",
           points: [
-            "**Benign true positive**: the rule measured something real, and it was authorised. Close with the evidence, keep the rule.",
-            "**True positive**: real, and not authorised. Escalate.",
+            "**Benign true positive**: the rule measured something real, and it was authorized. Close with the evidence, keep the rule.",
+            "**True positive**: real, and not authorized. Escalate.",
             "**False positive**: the rule's logic misfired; what it reports did not happen. Tune the rule.",
-            "A spike is authorised when the key, the source address, the model and the plan all match. Size never decides it.",
+            "A spike is authorized when the key, the source address, the model and the plan all match. Size never decides it.",
           ],
           example: {
             label: "Worked example (another rule)",
