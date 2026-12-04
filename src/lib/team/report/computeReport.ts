@@ -137,7 +137,7 @@ export interface ReportedItem {
 export interface MissItem { label: string; severity: string; arrivedS: number | null; detail?: string;
   /** The log's MITRE technique (answer key, revealed after the shift): links the miss to a practice room. */
   technique?: string;
-  /** Server-added (practiceLinks.ts): the room that practises this technique. */
+  /** Server-added (practiceLinks.ts): the room that practices this technique. */
   practice?: { id: string; title: string } }
 /** An attack (incident) nobody caught, shown by its main log (Tal, 2026-10-27): the team is measured
  *  per attack, not per log, and escalating any one of its logs would have caught it. */
@@ -547,21 +547,24 @@ function roleRubric(c: RubricCtx): RubricCell[] {
       ...(c.mgmtNoMgrPct != null ? [{ label: "Management requests answered", score: bandHigh(c.mgmtNoMgrPct, 100, 50, 1), value: `${c.mgmtNoMgrPct}%`, target: "100% within 15 min", note: "with no SOC Manager on the team, Tier-2 answers management with a status" }] : []),
       bonus("Backup for a teammate", c.backupCount, "case" + (c.backupCount === 1 ? "" : "s"), "picked up a case while a teammate was overloaded"),
     ];
+    // Tier-3 role spec (2026-12-04): the hunt form is no longer on the Tier-3 screen, so the hunt cells
+    // (hypothesis to conclusion, hunt quality, technique attribution, the old confirmed-scope count) show only
+    // for older sessions that logged hunts; otherwise they were always empty.
     case "t3": return [
-      { label: "Hypothesis to conclusion", score: c.huntToConfirmMin == null ? null : bandLow(c.huntToConfirmMin, 5, 12, 20), value: c.huntToConfirmMin == null ? undefined : `${fmtMin(c.huntToConfirmMin)} (median)`, target: "≤ 5 min", note: "the hunt that led to each scope confirmation → the confirmation (early proactive hunts don't count against you)" },
+      ...(c.huntCount ? [{ label: "Hypothesis to conclusion", score: c.huntToConfirmMin == null ? null : bandLow(c.huntToConfirmMin, 5, 12, 20), value: c.huntToConfirmMin == null ? undefined : `${fmtMin(c.huntToConfirmMin)} (median)`, target: "≤ 5 min", note: "the hunt that led to each scope confirmation → the confirmation (early proactive hunts don't count against you)" }] : []),
       // 0112: the scope register is graded against the truth; the old field count stays for sessions without it.
-      c.scopeAcc != null
-        ? { label: "Scope accuracy", score: bandHigh(c.scopeAcc, 90, 70, 45), value: `${c.scopeAcc}%: found ${c.scopeFound} of ${c.scopeAttack}, ${c.scopeRight} of ${c.scopeConfirmedN} right`, target: "≥ 90%", note: "hosts confirmed in the scope register vs the hosts the attack really reached (found, and confirmed correctly)" }
-        : { label: "Confirmed scope", score: c.scopeConfirmed ? (c.scopeConfirmDims >= 3 ? 12 : c.scopeConfirmDims >= 2 ? 8 : c.scopeConfirmDims >= 1 ? 4 : 0) : null, value: c.scopeConfirmed ? `${c.scopeConfirmDims} of 3` : undefined, target: "3 of 3", note: "hosts, users and techniques confirmed" },
-      { label: "Readiness verdict", score: c.readinessJudged ? bandHigh(Math.round((100 * c.readinessCorrect) / c.readinessJudged), 100, 66, 33) : null, value: c.readinessJudged ? `${c.readinessCorrect} of ${c.readinessJudged} correct` : undefined, target: "all correct", note: "READY only when every host the attack had reached was confirmed; NOT READY while one was still missing" },
-      { label: "Hunt quality", score: c.huntQuality == null ? null : bandHigh(c.huntQuality, 75, 55, 30), value: c.huntQuality == null ? undefined : `${c.huntQuality}%${c.huntCount > 1 ? ` (avg of ${c.huntCount})` : ""}`, target: "≥ 75%", note: "substance + cited evidence + matching technique (sub-technique/parent ok) + backed conclusion" },
-      { label: "Technique attribution", score: c.huntCount ? bandHigh(Math.round((c.huntTech / c.huntCount) * 100), 90, 60, 30) : null, value: c.huntCount ? `${c.huntTech} of ${c.huntCount} hunts` : undefined, target: "≥ 90%", note: "hunts tagged with a valid MITRE technique id" },
-      { label: "Elevations answered", score: c.elevAnsweredPct == null ? null : bandHigh(c.elevAnsweredPct, 100, 66, 33), value: pctVal(c.elevAnsweredPct), target: "100%", note: "a hunt linked to the elevation, or its host worked in the scope register, answers it" },
+      ...(c.scopeAcc != null
+        ? [{ label: "Scope accuracy", score: bandHigh(c.scopeAcc, 90, 70, 45), value: `${c.scopeAcc}%: found ${c.scopeFound} of ${c.scopeAttack}, ${c.scopeRight} of ${c.scopeConfirmedN} right`, target: "≥ 90%", note: "hosts marked compromised in the affected-hosts list vs the hosts the attack really reached (found, and marked correctly)" }]
+        : c.scopeConfirmed ? [{ label: "Confirmed scope", score: c.scopeConfirmDims >= 3 ? 12 : c.scopeConfirmDims >= 2 ? 8 : c.scopeConfirmDims >= 1 ? 4 : 0, value: `${c.scopeConfirmDims} of 3`, target: "3 of 3", note: "hosts, users and techniques confirmed" }] : []),
+      { label: "Readiness verdict", score: c.readinessJudged ? bandHigh(Math.round((100 * c.readinessCorrect) / c.readinessJudged), 100, 66, 33) : null, value: c.readinessJudged ? `${c.readinessCorrect} of ${c.readinessJudged} correct` : undefined, target: "all correct", note: "\"safe to contain\" only when every host the attack had reached was marked compromised; \"not yet\" while one was still missing" },
+      ...(c.huntCount ? [{ label: "Hunt quality", score: c.huntQuality == null ? null : bandHigh(c.huntQuality, 75, 55, 30), value: c.huntQuality == null ? undefined : `${c.huntQuality}%${c.huntCount > 1 ? ` (avg of ${c.huntCount})` : ""}`, target: "≥ 75%", note: "substance + cited evidence + matching technique (sub-technique/parent ok) + backed conclusion" },
+      { label: "Technique attribution", score: c.huntCount ? bandHigh(Math.round((c.huntTech / c.huntCount) * 100), 90, 60, 30) : null, value: c.huntCount ? `${c.huntTech} of ${c.huntCount} hunts` : undefined, target: "≥ 90%", note: "hunts tagged with a valid MITRE technique id" }] : []),
+      { label: "Elevations answered", score: c.elevAnsweredPct == null ? null : bandHigh(c.elevAnsweredPct, 100, 66, 33), value: pctVal(c.elevAnsweredPct), target: "100%", note: "its host decided in the affected-hosts list (compromised, clean or can't check) answers it" },
       ...(c.closeoutPct != null ? [{ label: "Root cause & eradication", score: bandHigh(c.closeoutPct, 80, 60, 35), value: `${c.closeoutPct}%`, target: "≥ 80%", note: c.closeoutDetail }] : []),
       ...(c.leadOutcome ? [{ label: "Open lead", score: c.leadOutcome === "right" ? 12 : 0, value: c.leadDetail, target: "resolved correctly", note: "the host the previous shift left: confirmed if it was compromised, cleared with evidence if it was clean" }] : []),
       // Stage C: judged consults and closure reviews replace the old note count when there are any.
       c.authorityJudged
-        ? { label: "Professional authority", score: bandHigh(Math.round((100 * c.authorityCorrect) / c.authorityJudged), 85, 65, 40), value: `${c.authorityCorrect} of ${c.authorityJudged} right`, target: "≥ 85%", note: "your consult answers and closure reviews against the truth (reopening a real miss counts; reopening a correct closure does not)" }
+        ? { label: "Professional authority", score: bandHigh(Math.round((100 * c.authorityCorrect) / c.authorityJudged), 85, 65, 40), value: `${c.authorityCorrect} of ${c.authorityJudged} right`, target: "≥ 85%", note: "your consult answers against the truth (shifts before 2026-12-04 also count closure reviews: reopening a real miss counts, reopening a correct closure does not)" }
         : { label: "Guidance to Tier-2", score: c.noteCount ? bandHigh(c.noteCount, 3, 2, 1) : null, value: c.noteCount ? `${c.noteCount} note${c.noteCount === 1 ? "" : "s"}` : undefined, target: "≥ 3" },
       isolationCell(c),
       updatesCell(c),
@@ -571,7 +574,7 @@ function roleRubric(c: RubricCtx): RubricCell[] {
     case "lead":
     // In the 4-role model the SOC Manager IS the incident coordinator.
     case "mgr": return [
-      { label: "Time to organise the team", score: c.caseOwnedMin == null ? null : bandLow(c.caseOwnedMin, 3, 8, 15), value: c.caseOwnedMin == null ? undefined : fmtMin(c.caseOwnedMin), target: "≤ 3 min", note: "shift start → the first case assigned to an owner" },
+      { label: "Time to organize the team", score: c.caseOwnedMin == null ? null : bandLow(c.caseOwnedMin, 3, 8, 15), value: c.caseOwnedMin == null ? undefined : fmtMin(c.caseOwnedMin), target: "≤ 3 min", note: "shift start → the first case assigned to an owner" },
       { label: "Time to approve containment", score: c.approvalLatencyMin == null ? null : bandLow(c.approvalLatencyMin, 3, 7, 12), value: c.approvalLatencyMin == null ? undefined : `${fmtMin(c.approvalLatencyMin)} (median)`, target: "≤ 3 min", note: "a containment or isolation request → your answer" },
       ...isolationAnswerCell(c),
       { label: "Decisions with a rationale", score: c.decisionCount === 0 ? null : c.decisionRationaleRate == null ? 4 : bandHigh(c.decisionRationaleRate, 90, 60, 30), value: c.decisionCount ? `${c.decisionRationaleRate ?? 0}% of ${c.decisionCount}` : undefined, target: "≥ 90%" },

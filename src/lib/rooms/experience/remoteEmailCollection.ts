@@ -197,7 +197,7 @@ export const REMOTE_EMAIL_COLLECTION: RoomExperience = {
           { id: "d", text: "A browser on Outlook on the web reads a director's mail from a rented server", bucket: "remote", why: "A browser session on the mail service is remote access too. The victim's laptop can be switched off the whole time." },
           { id: "e", text: "A new phone mail app appears on a chartering manager's account", bucket: "remote", why: "A synced client is a remote channel. Nothing happens on any machine you manage." },
           { id: "f", text: "An inbox rule starts sending bank-detail mail to a lookalike domain", bucket: "rule", why: "Nobody has to read anything live. The rule moves the mail, so ATT&CK gives it its own sub-technique." },
-          { id: "g", text: "A stolen admin account adds an organisation-wide rule that copies all mail", bucket: "rule", why: "Same idea at a larger scale: a configured rule moves the mail with nobody connected." },
+          { id: "g", text: "A stolen admin account adds an organization-wide rule that copies all mail", bucket: "rule", why: "Same idea at a larger scale: a configured rule moves the mail with nobody connected." },
         ],
       },
       {
@@ -208,7 +208,7 @@ export const REMOTE_EMAIL_COLLECTION: RoomExperience = {
           { id: "a", left: "Months of replies between Settlements and a port agent", right: "A writing style good enough to fake the next reply", why: "Intelligence gathering. Fraud works when the message sounds like the person, and old mail teaches exactly that." },
           { id: "b", left: "A live thread about a disbursement account due Friday", right: "A payment to step into, with changed bank details", why: "Direct fraud. The attacker doesn't start a conversation, they join one that is already trusted." },
           { id: "c", left: "An old password reset link and a VPN profile", right: "A way into other systems", why: "Credential harvesting. Mailboxes keep what other systems sent them, sometimes for years." },
-          { id: "d", left: "A director's calendar and contact list", right: "A map of who to target next", why: "Reconnaissance. It shows who approves payments, who is travelling, and who reports to whom." },
+          { id: "d", left: "A director's calendar and contact list", right: "A map of who to target next", why: "Reconnaissance. It shows who approves payments, who is traveling, and who reports to whom." },
         ],
       },
     ],
@@ -314,7 +314,7 @@ export const REMOTE_EMAIL_COLLECTION: RoomExperience = {
           example: {
             label: "A similar question at a building exit",
             lines: [
-              "A parcel labelled for outside is not a parcel outside.",
+              "A parcel labeled for outside is not a parcel outside.",
               "Ask if a rule exists, then ask if the exit let it through.",
               "The second answer tells you what actually left.",
             ],
@@ -504,7 +504,7 @@ export const REMOTE_EMAIL_COLLECTION: RoomExperience = {
         ],
         scenarios: [
           { id: "block", label: "Block sign-in", detail: "Entra: Block sign-in set on i.marchetti, 09:00", results: ["pass", "fail", "fail"], why: ["Entra now refuses this account at the door.", "A token already in hand can still run until it expires.", "The rule doesn't need a sign-in."], verdict: "Fast, and it can be undone. It stops the situation growing, but nothing here has cleaned anything up yet." },
-          { id: "reset", label: "Reset the password", detail: "Admin reset of i.marchetti's password, 09:00", results: ["pass", "fail", "fail"], why: ["The old password stops working for new sign-ins.", "09:40 and the REST client is still pulling mail. Its token was issued before the change, and nothing has told the service to stop honouring it.", "The rule doesn't care about the password."], verdict: "The ticket says fixed, while the log keeps moving. A new password on its own doesn't reach what is already running." },
+          { id: "reset", label: "Reset the password", detail: "Admin reset of i.marchetti's password, 09:00", results: ["pass", "fail", "fail"], why: ["The old password stops working for new sign-ins.", "09:40 and the REST client is still pulling mail. Its token was issued before the change, and nothing has told the service to stop honoring it.", "The rule doesn't care about the password."], verdict: "The ticket says fixed, while the log keeps moving. A new password on its own doesn't reach what is already running." },
           { id: "revoke", label: "Revoke sessions", detail: "Revoke all refresh tokens for i.marchetti, 09:00", results: ["fail", "pass", "fail"], why: ["Anyone holding the password signs straight back in.", "Refresh tokens are dead, and a live access token can't be renewed.", "The rule doesn't use a token."], verdict: "It works, and on its own it lasts minutes. This one and the password change cover each other's gap." },
           { id: "rule", label: "Remove the rule", detail: "Remove-InboxRule on i.marchetti's mailbox, 09:00", results: ["fail", "fail", "fail"], why: ["Nothing changed for sign-ins.", "The session is still live.", "Gone at 09:00, back at 09:06: the session that made it is still there and made it again."], verdict: "Removing persistence while its owner is still inside only tells them you noticed." },
           { id: "scope", label: "Pull the audit trail", detail: "Audit search on session 9d04c7e6, 09:00", results: ["fail", "fail", "fail"], why: ["Reading a log changes nothing.", "Reading a log changes nothing.", "The number you just measured is already out of date, because mail is still leaving."], verdict: "You need this, but a measurement only holds once the thing being measured has stopped moving." },

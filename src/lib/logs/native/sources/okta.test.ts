@@ -61,7 +61,7 @@ describe("okta - a failed sign-in carries what a successful one does", () => {
     for (const v of Object.values(fail)) expect(typeof v).toBe("string");
   });
 
-  it("an attempt on a login the org does not know has no risk or behaviour evaluation", () => {
+  it("an attempt on a login the org does not know has no risk or behavior evaluation", () => {
     const named = oktaAuthFailure({ ...base, id: "t_unknown" });
     // The same request with no account behind it: no user on the event and no actor in its authored record.
     const ev = { ...named, user_email: undefined, user: undefined, raw: Object.fromEntries(Object.entries(named.raw ?? {}).filter(([k]) => !/actor|user.(email|name)|user_email/i.test(k))) };

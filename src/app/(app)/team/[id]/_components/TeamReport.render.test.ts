@@ -40,6 +40,8 @@ describe("TeamReport (shift review) — v3 sections", () => {
   let root: Root | null = null;
   let container: HTMLDivElement | null = null;
   afterEach(() => { act(() => root?.unmount()); container?.remove(); vi.unstubAllGlobals(); });
+  // The shift opens on the detailed report (2026-12-03); these tests read the scores view behind it.
+  const toScores = async (c: HTMLElement) => { const b = [...c.querySelectorAll("button")].find(x => x.textContent === "Scores and XP"); if (b) await act(async () => { b.click(); }); };
 
   it("shows team triage metrics, what the team missed, and per-analyst SLA + misses", async () => {
     const events = shift();
@@ -52,6 +54,7 @@ describe("TeamReport (shift review) — v3 sections", () => {
       root!.render(React.createElement(TeamReport, { sessionId: "s1", events, roster, me: { id: "x", is_staff: true, role: "instructor" } }));
     });
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    await toScores(container);
     const text = container.textContent ?? "";
 
     // team row
@@ -97,6 +100,7 @@ describe("TeamReport (shift review) — v3 sections", () => {
       root!.render(React.createElement(TeamReport, { sessionId: "s1", events, roster, me: { id: "x", is_staff: true, role: "instructor" } }));
     });
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    await toScores(container);
     const text = container.textContent ?? "";
     // Review 2026-11: XDR sessions isolate too, so the section is just "Host isolation".
     expect(text).toContain("Host isolation");
@@ -121,6 +125,7 @@ describe("TeamReport (shift review) — v3 sections", () => {
       root!.render(React.createElement(TeamReport, { sessionId: "s1", events, roster: mgrRoster, me: { id: "x", is_staff: true, role: "instructor" } }));
     });
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    await toScores(container);
     const text = container.textContent ?? "";
     expect(text).toContain("Command Review score");      // Noa's card in the grid
     expect(text).toContain("Time to escalate");           // Dana: a measured timing
@@ -147,19 +152,37 @@ describe("TeamReport (shift review) — v3 sections", () => {
       expect(container.textContent).toContain("Building the shift review");
       expect(container.textContent).not.toContain("still being prepared");
       await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
+      await toScores(container);
       expect(calls).toBe(2);
       expect(container.textContent).toContain("Attack logs within SLA");
     } finally { vi.useRealTimers(); }
   });
-  async function render(events: Ev[], body: Record<string, unknown>, me: { id: string; is_staff: boolean; role: string | null }, r: RosterMember[] = roster) {
+  async function render(events: Ev[], body: Record<string, unknown>, me: { id: string; is_staff: boolean; role: string | null }, r: RosterMember[] = roster, opts: { detailed?: boolean } = {}) {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body })));
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
     await act(async () => { root!.render(React.createElement(TeamReport, { sessionId: "s1", events, roster: r, me })); });
     await act(async () => { await new Promise(res => setTimeout(res, 0)); });
+    if (opts.detailed) return container;
+    // The shift opens on the detailed report; these tests read the scores view behind it.
+    const scores = [...container.querySelectorAll("button")].find(b => b.textContent === "Scores and XP");
+    if (scores) await act(async () => { scores.click(); });
     return container;
   }
+
+  it("owner decision 2026-12-03: every shift opens on the detailed report, scores and XP one click away", async () => {
+    const events = shift();
+    const report = computeReport(events, roster);
+    const c = await render(events, { team: report.team, perUser: report.perUser.filter(u => u.user_id === "a"), answers: {}, seesAll: false }, { id: "a", is_staff: false, role: "t1" }, roster, { detailed: true });
+    expect(c.querySelector("#detailed-report")).not.toBeNull();
+    expect(c.textContent).toContain("The scenario");
+    expect(c.textContent).toContain("What you did");
+    const scores = [...c.querySelectorAll("button")].find(b => b.textContent === "Scores and XP")!;
+    await act(async () => { scores.click(); });
+    expect(c.querySelector("#detailed-report")).toBeNull();
+    expect(c.textContent).toContain("Your shift");
+  });
 
   it("review 2026-11: a player sees their own card first, with one score, a strength, a fix, a practice room and XP", async () => {
     const events = shift();

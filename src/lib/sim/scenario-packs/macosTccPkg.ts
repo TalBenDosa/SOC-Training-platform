@@ -425,7 +425,7 @@ export function buildMacosTccPkgScenario(
       options: [
         { value: "grant_no_prompt", label: "It granted Full Disk Access and Screen Recording by writing approvals straight into TCC.db, so no consent prompt was ever shown" },
         { value: "repair_perms", label: "It ran the disk-permission repair that macOS performs at the end of a package install to fix ownership and ACLs on new files" },
-        { value: "license_db", label: "It stored the app's licence entitlement in a local SQLite database so activation can be validated offline on future launches" },
+        { value: "license_db", label: "It stored the app's license entitlement in a local SQLite database so activation can be validated offline on future launches" },
         { value: "index_files", label: "It rebuilt the Spotlight metadata index for the user's home folder so the newly installed app could search the Documents and Desktop folders" },
       ],
       answer: "grant_no_prompt",
@@ -501,7 +501,7 @@ The root script then did two things that matter. First it ran /usr/bin/sqlite3 a
 launchd started the helper, meetsyncd, which resolved api.meetsync-app.com, connected out over TLS and, using the Full Disk Access it had just been granted, read files under ~/Documents and ~/Desktop, including Q3-Roadmap.pdf. Falcon raised the Critical detection a moment later. The exercise is to reconstruct that chain from the endpoint, proxy and system logs and to scope containment for a case where root code ran, the privacy database was altered, and persistence will outlive a reboot.`,
     learning_objectives: [
       "Tell a benign macOS .pkg install from a malicious one using download origin, the system's signature assessment (notarized Developer ID accepted vs a revoked certificate), the install route (-allowUntrusted from Terminal) and what the install scripts touch, not the fact that an installer ran as root",
-      "Recognise a package preinstall/postinstall running /bin/sh as root under package_script_service as install-script execution with inherited root privilege (T1059.004)",
+      "Recognize a package preinstall/postinstall running /bin/sh as root under package_script_service as install-script execution with inherited root privilege (T1059.004)",
       "Read a root write to ~/Library/Application Support/com.apple.TCC/TCC.db that inserts allow-rows for Full Disk Access and Screen Recording as TCC manipulation that grants protected permissions with no consent prompt (T1548.006)",
       "Distinguish a root LaunchDaemon in /Library/LaunchDaemons from a per-user LaunchAgent, and explain why the former survives a reboot and starts before login (T1543.004)",
       "Scope containment for a root-level macOS compromise: remove the LaunchDaemon and reset the tampered TCC grants, isolate and rebuild because unknown root code ran, and rotate reachable credentials",

@@ -118,12 +118,12 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
           { id: "url", clue: "URL encoding in a web request: %75%6e%69%6f%6e  Each %XX is one character. Which SQL keyword is it?", answer: "UNION", why: "%75 is u, %6e is n, %69 is i, %6f is o. Percent-encoding exists so odd characters survive in a URL, and attackers use it to split a keyword from a signature. Decode before you judge a query string." },
           { id: "ps", clue: "A PowerShell -EncodedCommand blob: aABvAHMAdABuAGEAbQBlAA==  It is Base64 of UTF-16LE, so every letter is followed by a 00 byte. Which command is it?", answer: "HOSTNAME", why: "Plain Base64 decoding gives h.o.s.t.n.a.m.e with a null between every letter. PowerShell reads UTF-16LE, so you must decode as UTF-16LE to get one clean word. That pattern of letters and AA in the blob is the PowerShell fingerprint." },
         ],
-        lesson: "Encoding hides nothing from someone who recognises it. Spot the alphabet first (Base64 mixed case and =, hex only 0-9 and a-f, URL with %), then decode, and remember PowerShell blobs are UTF-16LE.",
+        lesson: "Encoding hides nothing from someone who recognizes it. Spot the alphabet first (Base64 mixed case and =, hex only 0-9 and a-f, URL with %), then decode, and remember PowerShell blobs are UTF-16LE.",
       },
       {
         kind: "sort",
         title: "Spot the Encoding",
-        prompt: "Before you decode, recognise. Which encoding is each string in?",
+        prompt: "Before you decode, recognize. Which encoding is each string in?",
         buckets: [
           { id: "b64", label: "Base64" },
           { id: "hex", label: "Hex" },
@@ -191,7 +191,7 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
         pairs: [
           { id: "det", left: "Deterministic", right: "The same file gives the same hash on every machine, so a hash is a usable identity", why: "Without it, no hash database would work." },
           { id: "ava", left: "Avalanche effect", right: "A hash can only say 'identical' or 'not identical', never 'close'", why: "One recompile and the old hash is useless." },
-          { id: "col", left: "Collision resistance", right: "Nobody can craft a second file with the same hash, so a match can be trusted", why: "Why MD5 and SHA-1 deserve a sceptical read." },
+          { id: "col", left: "Collision resistance", right: "Nobody can craft a second file with the same hash, so a match can be trusted", why: "Why MD5 and SHA-1 deserve a skeptical read." },
           { id: "fix", left: "Fixed length", right: "A hundred million fingerprints fit in a small, searchable index", why: "The economics of threat intelligence." },
         ],
       },
@@ -234,12 +234,12 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
             state: "A hash lookup on Q4_bonus_plan.exe, 20 minutes old and unsigned, returns: no match in any database. The user says it was a normal attachment.",
             wires: [
               { id: "clean", label: "Close it: nothing in the database means it is clean" },
-              { id: "sandbox", label: "Detonate it and watch behaviour; the hash is new, not safe" },
+              { id: "sandbox", label: "Detonate it and watch behavior; the hash is new, not safe" },
               { id: "allow", label: "Add its hash to the allow-list so the alert stops" },
             ],
             cut: "sandbox",
             hint: "A hash only knows files the world has already seen.",
-            why: "No match only means this exact byte sequence is new, and a recompiled payload always looks like this. Behaviour is the next evidence. Allow-listing a hash nobody has vouched for gives an attacker a free pass.",
+            why: "No match only means this exact byte sequence is new, and a recompiled payload always looks like this. Behavior is the next evidence. Allow-listing a hash nobody has vouched for gives an attacker a free pass.",
           },
           {
             id: "tape",
@@ -316,10 +316,10 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
         alerts: [
           { id: "emotet", time: "08:12", severity: "High", rule: "invoice_8812.doc.exe", entity: "WKS-ACC04",
             fields: [{ k: "SHA256", v: "b7628ef8…b5e68309" }, { k: "result", v: "Match: 58 of 71 engines" }, { k: "family", v: "Emotet loader" }, { k: "first seen", v: "9 days ago" }],
-            context: "An exact match to a catalogued malware sample.", answer: "bad", why: "A hash match is strong evidence: this exact file is known malware. Contain the host." },
+            context: "An exact match to a cataloged malware sample.", answer: "bad", why: "A hash match is strong evidence: this exact file is known malware. Contain the host." },
           { id: "fresh", time: "08:40", severity: "Medium", rule: "Q4_bonus_plan.exe", entity: "WKS-HR02",
             fields: [{ k: "SHA256", v: "8dbff4b2…3fe5dc7b" }, { k: "result", v: "No match found" }, { k: "signed", v: "No" }, { k: "arrived", v: "Email attachment, 20 minutes ago" }],
-            context: "Nobody in the world has catalogued this exact file.", answer: "unknown", why: "'Not found' only means this exact byte sequence is new. A fresh or recompiled payload always looks like this: sandbox it and check behaviour." },
+            context: "Nobody in the world has cataloged this exact file.", answer: "unknown", why: "'Not found' only means this exact byte sequence is new. A fresh or recompiled payload always looks like this: sandbox it and check behavior." },
           { id: "nsrl", time: "09:05", severity: "Low", rule: "notepad.exe", entity: "WKS-OPS11",
             fields: [{ k: "path", v: "C:\\Windows\\System32\\notepad.exe" }, { k: "result", v: "NSRL: known Microsoft file" }, { k: "signed", v: "Microsoft Windows" }],
             context: "In the NIST reference set of known legitimate software.", answer: "good", why: "A known-good hash in the right place: filter it out and spend your time on the files nobody has vouched for." },
@@ -342,7 +342,7 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
         items: [
           { id: "aes", text: "AES-256 encrypting a database backup", bucket: "sym", why: "One shared key, fast enough for bulk data." },
           { id: "rsa", text: "RSA key pair on a web server's certificate", bucket: "asym", why: "Public key shared, private key kept." },
-          { id: "ecc", text: "ECDHE agreeing a session key between strangers", bucket: "asym", why: "Elliptic-curve maths solves key exchange." },
+          { id: "ecc", text: "ECDHE agreeing a session key between strangers", bucket: "asym", why: "Elliptic-curve math solves key exchange." },
           { id: "chacha", text: "ChaCha20 encrypting traffic on a phone", bucket: "sym", why: "A fast symmetric stream cipher." },
           { id: "ssh", text: "An SSH public key in authorized_keys", bucket: "asym", why: "The public half of a keypair." },
           { id: "bulk", text: "Every request and response after the TLS handshake", bucket: "sym", why: "Bulk data always moves on the fast symmetric key." },
@@ -368,7 +368,7 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
       {
         kind: "pcap",
         title: "The Beacon You Can't Decrypt",
-        prompt: "A workstation keeps talking to a domain nobody recognises, over TLS. You cannot decrypt it. Find out how much the metadata alone tells you.",
+        prompt: "A workstation keeps talking to a domain nobody recognizes, over TLS. You cannot decrypt it. Find out how much the metadata alone tells you.",
         capture: "WKS-OPS22_tls.pcapng",
         packets: [
           { no: 1, time: "0.000000", src: "10.60.2.44", dst: "198.51.100.140", proto: "TLSv1.3", len: 583, info: "Client Hello (SNI=sync.cdn-update.example)",

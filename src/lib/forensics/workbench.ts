@@ -13,14 +13,17 @@
  * - No answer key: the views never show a verdict or a "malicious" flag. The trainee reads raw
  *   tool output and decides.
  *
- * Column names follow the real tools (Volatility 3 windows.pslist / pstree / cmdline / netscan,
+ * Column names follow the real tools (Volatility 3 windows.pslist / pstree / cmdline / netscan /
+ * dlllist / malfind / registry.printkey / svcscan,
  * Velociraptor-style autoruns and Prefetch, Hayabusa-style event timeline). Values that are not
  * in the telemetry (memory offsets, thread and handle counts) are deterministic placeholders.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
-import type { EdrInvestigation, EdrProcess } from "@/lib/edr/investigations";
+import type { EdrInvestigation, EdrModule, EdrProcess } from "@/lib/edr/investigations";
 import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
 import { hostProcesses, hostAutostarts } from "@/lib/edr/rtr";
+import { processModules } from "@/lib/edr/modules";
+import { isLinuxHost } from "@/lib/edr/hostBaseline";
 import { hostKey } from "@/lib/team/format";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
 
@@ -92,7 +95,7 @@ export function buildEvidenceView(args: { feed: FeedRow[]; host: string; evidenc
   const hostRows = feed.filter(r => r.atMs <= snapshotMs && r.ev.hostname && hostKey(r.ev.hostname) === hostKey(host));
   if (kind === "memory") {
     if (!inv) return { ...base, empty: `No endpoint telemetry from ${host} before this capture: the memory image shows only the operating system.` };
-    base.tables = memoryTables(inv, evidenceId, snapshotMs, state);
+    base.tables = memoryTables(inv, evidenceId, snapshotMs, state, hostRows);
   } else {
     base.tables = triageTables(inv, hostRows, host, evidenceId, snapshotMs);
   }
@@ -100,7 +103,7 @@ export function buildEvidenceView(args: { feed: FeedRow[]; host: string; evidenc
 }
 
 // ── memory (Volatility 3) ───────────────────────────────────────────────────
-function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, state: HostState): ToolTable[] {
+function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, state: HostState, hostRows: FeedRow[] = []): ToolTable[] {
   const killedBefore = state.kills.filter(k => k.atMs <= snapshotMs);
   const killedPids = new Set(killedBefore.map(k => k.pid).filter((x): x is number => typeof x === "number"));
   const procs = hostProcesses(inv, killedPids);
@@ -171,7 +174,151 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
     rows: conns, refs: cRefs, times: cTimes, keys: cKeys,
     notes: isolated ? [`The host was network-isolated at ${hhmmss(state.isolatedAtMs!)} (before this capture): outbound sessions show as CLOSED.`] : [],
   };
-  return [pslist, pstree, cmdline, netscan];
+  return [pslist, pstree, cmdline, netscan, ...deepMemoryTables(inv, procs, id, snapshotMs, hostRows)];
+}
+
+// ── deeper memory views (Tal, 2026-12-04): DLLs, injected code, registry, services ─────────
+// Each one is built from the same endpoint picture as pslist, so what it shows lines up with the
+// host's logs: a DLL here is the Sysmon 7 / image-load row, a registry value is the registry_set
+// row (same path, value and time), a service is the service install row. The normal background is
+// always there too, so nothing stands out by being the only row.
+
+/** Volatility's malfind prints the first bytes of the region; these are the ones that matter. */
+const MZ_DUMP = "4d 5a 90 00 03 00 00 00 04 00 00 00 ff ff 00 00  MZ..............";
+const SHELLCODE_DUMP = "fc 48 83 e4 f0 e8 c8 00 00 00 41 51 41 50 52 51  .H........AQAPRQ";
+const JIT_DUMP = "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................";
+const inMemoryLoader = (p: EdrProcess) => /powershell|pwsh/i.test(p.name) && /(-e(nc(odedcommand)?)?\s|frombase64string|reflection\.assembly|\biex\b|invoke-expression|downloadstring|virtualalloc)/i.test(p.cmdline);
+const isDotNetHost = (p: EdrProcess) => /^(powershell|pwsh)\.exe$/i.test(p.name);
+
+/** Modules the host's own logs say a process loaded: Sysmon 7 image loads, and the DLL a
+ *  rundll32 / regsvr32 command line names. Keyed by PID, with the log's time. */
+function loggedModules(hostRows: FeedRow[], procs: EdrProcess[]): Map<number, (EdrModule & { atMs: number })[]> {
+  const out = new Map<number, (EdrModule & { atMs: number })[]>();
+  const add = (pid: number, m: EdrModule & { atMs: number }) => {
+    const l = out.get(pid) ?? []; if (!l.some(x => x.path.toLowerCase() === m.path.toLowerCase())) l.push(m); out.set(pid, l);
+  };
+  for (const { ev, atMs } of hostRows) {
+    const raw = (ev.raw ?? {}) as Record<string, unknown>;
+    if (String(raw["winlog.event_id"] ?? "") !== "7") continue;
+    const loaded = String(raw["winlog.event_data.ImageLoaded"] ?? "");
+    const pid = Number(ev.process?.pid ?? raw["winlog.event_data.ProcessId"]);
+    if (!loaded || !Number.isFinite(pid)) continue;
+    const signed = String(raw["winlog.event_data.Signed"] ?? "").toLowerCase() === "true";
+    add(pid, { path: loaded, signed, signer: signed ? String(raw["winlog.event_data.Signature"] ?? "") || undefined : undefined, atMs });
+  }
+  for (const p of procs) {
+    if (!/^(rundll32|regsvr32)\.exe$/i.test(p.name)) continue;
+    const m = p.cmdline.match(/(?:rundll32|regsvr32)(?:\.exe)?"?\s+(?:\/s\s+)?"?([A-Za-z]:\\[^",]+)/i);
+    if (!m) continue;
+    const at = p.startedMs ?? null;
+    const system = /^c:\\windows\\system32\\/i.test(m[1]);
+    add(p.pid, { path: m[1].trim(), signed: system, signer: system ? "Microsoft Windows" : undefined, atMs: at ?? NaN });
+  }
+  return out;
+}
+
+/** When the host's logs show a registry value being written: the first row that names it. */
+function registryWriteTime(hostRows: FeedRow[], name: string, data: string): number | null {
+  const n = name.toLowerCase(), d = data.toLowerCase().slice(0, 40);
+  for (const { ev, atMs } of hostRows) {
+    const t = JSON.stringify(ev).toLowerCase();
+    if ((/registry|asepvalueupdate/.test(t) || /(^|[^a-z])reg(\.exe)?\s+add\s/.test(t)) && (n !== "(default)" ? t.includes(n) : d && t.includes(d))) return atMs;
+  }
+  return null;
+}
+
+function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string, snapshotMs: number, hostRows: FeedRow[] = []): ToolTable[] {
+  // These are Windows structures (PE modules, VADs, registry hives, the service manager): a Linux
+  // image gets none of them, rather than Windows rows that would also leave a lone suspicious hit.
+  if (isLinuxHost(inv.host)) return [];
+  const logged = loggedModules(hostRows, procs);
+  const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
+  const procTime = (p: EdrProcess): number | null => clockToMs(p.startedAt, p.startedMs, snapshotMs);
+
+  // dlllist: every module of the user-mode processes (the kernel's own and the session managers skipped).
+  const dRows: (string | number)[][] = []; const dKeys: string[] = []; const dTimes: (number | null)[] = [];
+  for (const p of procs) {
+    if (SYSTEM_NAMES.has(p.name.toLowerCase())) continue;
+    const own = logged.get(p.pid) ?? [];
+    const withLogged: EdrProcess = own.length ? { ...p, modules: [...(p.modules ?? []), ...own.map(({ atMs, ...m }) => ({ ...m, loadedAt: Number.isFinite(atMs) ? `@${atMs}` : undefined }))] } : p;
+    for (const m of processModules(withLogged) as (EdrModule & { _base?: string; _size?: string })[]) {
+      const at = m.loadedAt?.startsWith("@") ? Number(m.loadedAt.slice(1)) : m.loadedAt && m.loadedAt !== "-" ? clockToMs(m.loadedAt, undefined, snapshotMs) : procTime(p);
+      const name = m.path.split("\\").pop() ?? m.path;
+      dRows.push([p.pid, p.name, m._base ?? "", m._size ?? "", name, m.path, at != null ? volTime(at) : "N/A", "Disabled"]);
+      dKeys.push(`dll:${p.pid}|${m.path.toLowerCase()}`); dTimes.push(at);
+    }
+  }
+  const dlllist: ToolTable = {
+    plugin: "windows.dlllist", label: "dlllist", command: `vol -f ${id}.raw windows.dlllist`,
+    columns: ["PID", "Process", "Base", "Size", "Name", "Path", "LoadTime", "File output"],
+    rows: dRows, refs: dRows.map((_, i) => ref("dlllist", i)), times: dTimes, keys: dKeys,
+    notes: ["Look for a module loaded from a folder users can write to (AppData, Temp, ProgramData), or a Windows DLL name loaded from the program's own folder instead of System32."],
+  };
+
+  // malfind: private memory that is both writable and executable. A .NET host always has some
+  // (the JIT compiler writes code there), so an empty-looking region is normal; a region that
+  // starts with a PE header (MZ) or with shellcode is code someone put there.
+  const injected = new Set(inv.detections.filter(d => /^T1055/i.test(d.technique)).map(d => d.pid));
+  const mRows: (string | number)[][] = []; const mKeys: string[] = []; const mTimes: (number | null)[] = [];
+  for (const p of procs) {
+    const seed = `${id}:${p.pid}`;
+    const regions: string[] = [];
+    if (injected.has(p.pid)) regions.push(MZ_DUMP);
+    if (inMemoryLoader(p)) regions.push(SHELLCODE_DUMP);
+    if (isDotNetHost(p) || /^msmpeng\.exe$/i.test(p.name)) regions.push(JIT_DUMP);
+    regions.forEach((dump, i) => {
+      const start = 0x1f0000 + ((hash(`${seed}:${i}`) % 0x7000) << 12);
+      const size = dump === JIT_DUMP ? 0x10000 : 0x3f000 + ((hash(`${seed}:s${i}`) % 8) << 12);
+      mRows.push([p.pid, p.name, `0x${hex(start, 8)}`, `0x${hex(start + size - 1, 8)}`, "VadS", "PAGE_EXECUTE_READWRITE", 1 + (hash(`${seed}:c${i}`) % 60), 1, "Disabled", dump]);
+      mKeys.push(`vad:${p.pid}|${i}`); mTimes.push(procTime(p));
+    });
+  }
+  const malfind: ToolTable = {
+    plugin: "windows.malfind", label: "malfind", command: `vol -f ${id}.raw windows.malfind`,
+    columns: ["PID", "Process", "Start VPN", "End VPN", "Tag", "Protection", "CommitCharge", "PrivateMemory", "File output", "Hexdump"],
+    rows: mRows, refs: mRows.map((_, i) => ref("malfind", i)), times: mTimes, keys: mKeys,
+    notes: ["Writable and executable private memory. Read the first bytes: 4d 5a (MZ) is a whole program loaded into memory; fc 48 83 e4 f0 is the usual start of x64 shellcode; zeros are normal for .NET (JIT) and some security products."],
+  };
+
+  // registry.printkey: the Run keys every host has, plus every value this host's processes wrote.
+  const auto = hostAutostarts(inv);
+  type RegRow = { at: number | null; key: string; name: string; type: string; data: string };
+  // Every value the host has (its normal Run entries and every value its logs show being written),
+  // the written ones stamped with the time of their log.
+  const regs: RegRow[] = auto.runKeys.map(k => ({ at: k.malicious ? registryWriteTime(hostRows, k.name, k.data) : null, key: k.key, name: k.name, type: k.type, data: k.data }));
+  const seenReg = new Set(regs.map(g => `${g.key.toLowerCase()}|${g.name.toLowerCase()}`));
+  for (const p of procs) for (const op of p.registry ?? []) {
+    if (op.action === "DeleteValue") continue;
+    const i = op.path.lastIndexOf("\\");
+    const key = (i > 0 ? op.path.slice(0, i) : op.path).replace(/^HKCU(?=\\)/i, "HKEY_CURRENT_USER").replace(/^HKLM(?=\\)/i, "HKEY_LOCAL_MACHINE");
+    const name = op.action === "CreateKey" ? "(Default)" : i > 0 ? op.path.slice(i + 1) : "(Default)";
+    if (seenReg.has(`${key.toLowerCase()}|${name.toLowerCase()}`)) continue;
+    regs.push({ at: clockToMs(op.ts, undefined, snapshotMs), key, name, type: /^\d+$/.test(op.details ?? "") ? "REG_DWORD" : "REG_SZ", data: op.details ?? "" });
+  }
+  regs.sort((a, b) => a.key.localeCompare(b.key) || (a.at ?? 0) - (b.at ?? 0));
+  const boot = snapshotMs - 3 * 86_400_000 - (hash(`${id}:boot`) % 86_400_000);
+  const printkey: ToolTable = {
+    plugin: "windows.registry.printkey", label: "registry", command: `vol -f ${id}.raw windows.registry.printkey --key "Software\\Microsoft\\Windows\\CurrentVersion\\Run"  (and every key written on this host)`,
+    columns: ["Last Write Time", "Hive Offset", "Type", "Key", "Name", "Data", "Volatile"],
+    rows: regs.map(g => [volTime(g.at ?? boot), offset(`${id}:hive:${g.key.split("\\")[0]}`), g.type, g.key, g.name, g.data, "False"]),
+    refs: regs.map((_, i) => ref("printkey", i)), times: regs.map(g => g.at), keys: regs.map(g => `reg:${g.key.toLowerCase()}|${g.name.toLowerCase()}`),
+    notes: ["Times are UTC, as Volatility prints them. A value written during the shift carries the time of its registry log in the feed; the rest were last written when the host booted."],
+  };
+
+  // svcscan: the services the service manager holds in memory.
+  const svcs = auto.services;
+  const svcscan: ToolTable = {
+    plugin: "windows.svcscan", label: "svcscan", command: `vol -f ${id}.raw windows.svcscan`,
+    columns: ["Offset", "Order", "PID", "Start", "State", "Type", "Name", "Display", "Binary"],
+    rows: svcs.map((v, i) => {
+      const bin = v.binPath.replace(/^"|"$/g, "").split(/\s+-|"\s/)[0].toLowerCase();
+      const pid = v.state === "RUNNING" ? (procs.find(p => p.path && bin.endsWith(p.path.toLowerCase().split("\\").pop() ?? "#") && !/svchost/i.test(p.name))?.pid ?? "N/A") : "N/A";
+      return [offset(`${id}:svc:${v.name}`), 100 + i * 7 + (hash(v.name) % 7), pid, v.start === "AUTO_START" ? "SERVICE_AUTO_START" : "SERVICE_DEMAND_START", v.state === "RUNNING" ? "SERVICE_RUNNING" : "SERVICE_STOPPED", /svchost/i.test(v.binPath) ? "SERVICE_WIN32_SHARE_PROCESS" : "SERVICE_WIN32_OWN_PROCESS", v.name, v.display, v.binPath];
+    }),
+    refs: svcs.map((_, i) => ref("svcscan", i)), times: svcs.map(() => null), keys: svcs.map(v => `svc:${v.name.toLowerCase()}`),
+    notes: ["A service whose binary sits outside Windows and Program Files, or runs a script or an encoded command, deserves a second look."],
+  };
+  return [dlllist, malfind, printkey, svcscan];
 }
 
 // ── triage package (autoruns, Prefetch, event logs) ─────────────────────────

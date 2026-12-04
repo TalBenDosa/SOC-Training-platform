@@ -40,7 +40,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
   const toggle = <T,>(set: Set<T>, v: T, put: (s: Set<T>) => void) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); put(n); };
   async function submit() {
     if (!vector) { setErr("Choose how the attacker got in (or Cannot determine)."); return; }
-    if (!first && vector !== "cannot_determine") { setErr("Choose the first host, from your confirmed scope."); return; }
+    if (!first && vector !== "cannot_determine") { setErr("Choose the first host, from the hosts marked compromised."); return; }
     if (detection.trim().length < 3) { setErr("Propose one detection: a search that would have caught this earlier."); return; }
     setErr(null); setBusy(true);
     await act("t3.closeout", { vector, first_host: first || undefined, remove: [...remove], reset: [...reset], block: [...block], detection: detection.trim().slice(0, 300), notes: notes.trim().slice(0, 1000) || undefined });
@@ -51,9 +51,9 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
   return (
     <Card>
       <div data-tour="t3-closeout">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-cyber-300" aria-hidden /> Close-out: root cause, eradication, detection</h2>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-cyber-300" aria-hidden /> Close-out: root cause and cleanup</h2>
         <p className="mt-1 text-[11px] text-slate-400">Write down what the team needs to make sure the attacker cannot come back: how they got in, where it started, what to remove and reset, what to block, and one search that would have caught it earlier. &quot;Cannot determine&quot; is a right answer when the evidence is gone; a guess is not.</p>
-        {!open && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens after containment starts or you sign a readiness verdict. Until then, keep scoping.</p>}
+        {!open && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens once a host is isolated, or once you tell the manager whether it is safe to contain (step 3). Until then, finish steps 1 to 3.</p>}
         {last && (
           <div className="mt-3 rounded-lg border border-neon-green/40 bg-neon-green/5 px-3 py-2 text-xs text-slate-200">
             <p className="font-semibold text-neon-green">Close-out sent by {nameOf(last.by)}</p>
@@ -72,7 +72,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
           </label>
           <label className="block text-[11px] font-semibold text-slate-300">First host (patient zero)
             <select value={first} onChange={e => setFirst(e.target.value)} className={`${box} mt-1 w-full font-mono text-xs`}>
-              <option value="">{hosts.length ? "Choose from your confirmed scope" : "No confirmed host in the register yet"}</option>
+              <option value="">{hosts.length ? "Choose from the compromised hosts" : "No host marked compromised yet (step 1)"}</option>
               {hosts.map(h => <option key={h.key} value={h.entity}>{h.entity}</option>)}
             </select>
           </label>
@@ -86,18 +86,18 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
                   <span><span className="font-mono">{asStr(p.host)}</span>: {asStr(p.summary).slice(0, 140)}</span>
                 </label>
               );
-            }) : <p className="mt-1 text-[11px] text-slate-400">No persistence finding yet. If you found none, leave it empty; if you did, publish it as a finding in the Evidence tab first.</p>}
+            }) : <p className="mt-1 text-[11px] text-slate-400">No persistence finding yet. If you found none, leave it empty; if you did, record it as a finding in step 2 (Evidence) first.</p>}
           </fieldset>
           <fieldset className="border-0 p-0">
-            <legend className="text-[11px] font-semibold text-slate-300">Accounts to reset (from your register)</legend>
+            <legend className="text-[11px] font-semibold text-slate-300">Accounts to reset (from the affected-hosts list)</legend>
             {accounts.length ? accounts.map(a => (
               <label key={a.key} className="mr-3 mt-1 inline-flex items-center gap-1.5 text-xs text-slate-200">
                 <input type="checkbox" checked={reset.has(a.entity)} onChange={() => toggle(reset, a.entity, setReset)} className="h-3 w-3" /> <span className="font-mono">{a.entity}</span>
               </label>
-            )) : <p className="mt-1 text-[11px] text-slate-400">No account in your register. Add the accounts the attacker used in the Case tab.</p>}
+            )) : <p className="mt-1 text-[11px] text-slate-400">No account in the list. Add the accounts the attacker used in step 1 (Case).</p>}
           </fieldset>
           <fieldset className="border-0 p-0">
-            <legend className="text-[11px] font-semibold text-slate-300">Indicators to block (your sweeps that hit)</legend>
+            <legend className="text-[11px] font-semibold text-slate-300">Indicators to block (your IOC searches that found something)</legend>
             {indicators.length ? indicators.map(i => (
               <label key={i} className="mr-3 mt-1 inline-flex items-center gap-1.5 text-xs text-slate-200">
                 <input type="checkbox" checked={block.has(i)} onChange={() => toggle(block, i, setBlock)} className="h-3 w-3" /> <span className="font-mono">{i}</span>
@@ -108,13 +108,13 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
             <input value={detection} onChange={e => setDetection(e.target.value)} maxLength={300} placeholder="e.g. powershell -enc   or   dst:193.106.191.42   (fields: host: user: dst: src: event: source:)" className={`${box} mt-1 w-full font-mono text-xs`} />
           </label>
           {detection.trim().length >= 3 && (
-            <p className="text-[11px] text-slate-300" aria-live="polite">Matches <strong>{preview.rows}</strong> log{preview.rows === 1 ? "" : "s"} in the feed so far{preview.hosts.length ? ` on ${preview.hosts.slice(0, 5).join(", ")}${preview.hosts.length > 5 ? " and more" : ""}` : ""}. A good rule catches the attack and little else.{preview.hosts.some(h => !hosts.some(c => c.key === hostKey(h))) && " Some hits are outside your confirmed scope: check they are not ordinary activity."}</p>
+            <p className="text-[11px] text-slate-300" aria-live="polite">Matches <strong>{preview.rows}</strong> log{preview.rows === 1 ? "" : "s"} in the feed so far{preview.hosts.length ? ` on ${preview.hosts.slice(0, 5).join(", ")}${preview.hosts.length > 5 ? " and more" : ""}` : ""}. A good rule catches the attack and little else.{preview.hosts.some(h => !hosts.some(c => c.key === hostKey(h))) && " Some hits are on hosts not marked compromised: check they are not ordinary activity."}</p>
           )}
           <label className="block text-[11px] font-semibold text-slate-300">Notes (optional)
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} maxLength={1000} className={`${box} mt-1 w-full text-xs`} placeholder="e.g. memory was lost on WS-047 (process killed before capture), so the loader hash is unknown" />
           </label>
           {err && <p role="alert" className="text-[11px] text-neon-amber">{err}</p>}
-          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>Send close-out</Button>
+          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>Send the close-out to the team and the manager</Button>
         </fieldset>
       </div>
     </Card>

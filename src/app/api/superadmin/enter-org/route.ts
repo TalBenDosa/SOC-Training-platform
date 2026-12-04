@@ -42,7 +42,7 @@ export async function POST(req: Request) {
 
   const { data: org } = await admin
     .from("organizations").select("id, name").eq("id", orgId).maybeSingle();
-  if (!org) return NextResponse.json({ error: "No such organisation." }, { status: 404 });
+  if (!org) return NextResponse.json({ error: "No such organization." }, { status: 404 });
 
   // Membership IS created (org_admin) — the access-token hook derives the JWT
   // org_id claim from org_members, so a membership is REQUIRED for the super-

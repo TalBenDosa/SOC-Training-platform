@@ -28,7 +28,7 @@ describe("scenario EDR cases", () => {
     }
   });
 
-  it("a Mac is labelled macOS and never gets a made-up bash root", () => {
+  it("a Mac is labeled macOS and never gets a made-up bash root", () => {
     for (const s of all) for (const c of s.cases) {
       const macPaths = c.processes.some(p => /^\/(Applications|Users|Library|System|private|Volumes)\//.test(p.path) || /\.app\//.test(p.path));
       if (!macPaths) continue;

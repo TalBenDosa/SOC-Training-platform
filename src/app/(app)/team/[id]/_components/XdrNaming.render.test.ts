@@ -90,6 +90,10 @@ describe("XDR session: the team room", () => {
     const report = computeReport(events, roster);
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ team: report.team, perUser: report.perUser, answers: {}, seesAll: true }) })));
     await mount(React.createElement(TeamReport, { sessionId: "s1", events, roster, me: { id: "x", is_staff: true, role: "instructor" } }));
+    expect(seen()).not.toMatch(NAMES_SENTINEL);
+    // The shift opens on the detailed report; the console line sits in the scores view behind it.
+    const scores = [...el!.querySelectorAll("button")].find(b => b.textContent === "Scores and XP")!;
+    await act(async () => { scores.click(); });
     expect(el!.textContent).toContain("XDR");
     expect(el!.textContent).toContain("1/1 queries");
     expect(seen()).not.toMatch(NAMES_SENTINEL);

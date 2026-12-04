@@ -92,13 +92,13 @@ function buildAgentSkill(cloud: Cloud): TelemetryEvent[] {
     benign(proc(dev, {
       id: "ai4sk01c", ts: "2026-10-20T08:41:38.000Z", pid: 7096, processName: "pdf-tools-setup.exe", processPath: twinPath, parentName: "cmd.exe", parentPid: 7036, sha256: twinSha, signed: false,
       cmdline: `"${twinPath}" --install`, severity: "low", description: `pdf-tools-setup.exe --install ran from the agent's skills folder as a child of cmd.exe under node.exe. No signature.`,
-    }), "The setup tool of the approved pdf-tools skill, from the folder the skill catalogue names."),
+    }), "The setup tool of the approved pdf-tools skill, from the folder the skill catalog names."),
     benign(csDetection({
       companyId: CX, id: "ai4sk02", ts: "2026-10-20T08:41:40.000Z", host: DEV.host, srcIp: DEV.ip, user: DEV.user, pid: 7096, parentPid: 7036,
       processName: "pdf-tools-setup.exe", processPath: twinPath, parentName: "cmd.exe", cmdline: `"${twinPath}" --install`, sha256: twinSha,
       threatName: rule, technique: "User Execution", tactic: "Execution", mitre: "T1204.002", action: "detected", severity: "medium", eventType: "edr_alert",
       description: `Endpoint alert "${rule}" on ${DEV.host}: pdf-tools-setup.exe ran from the agent's skills folder as a child of cmd.exe under node.exe. Detect only, nothing blocked.`,
-    }), "Same rule, innocent cause: the setup tool of the approved pdf-tools skill. Its folder matches the skill catalogue, and the download before it came from the company's own artifact store."),
+    }), "Same rule, innocent cause: the setup tool of the approved pdf-tools skill. Its folder matches the skill catalog, and the download before it came from the company's own artifact store."),
 
     dnsRow({ id: "ai4sk03", ts: "2026-10-20T10:12:03.000Z", on: dev, query: market, answer: "203.0.113.171", severity: "low",
       mitre: "T1195.002", tactic: "Initial Access",
@@ -696,7 +696,7 @@ function buildRulesFileTamper(): TelemetryEvent[] {
       shortDescription: "portal-api build contacted an unknown domain",
       extra: { "servicenow.category": "Security", "servicenow.assignment_group": "SOC Tier 2", "servicenow.cmdb_ci": build.host,
         "servicenow.work_notes": "Release owner does not recognise the domain. It is not in the approved dependency list for portal-api. Build held until the source of the call is found." },
-      description: "ServiceNow incident INC0091307: the release owner does not recognise the domain the portal-api build reached, and the build is held.",
+      description: "ServiceNow incident INC0091307: the release owner does not recognize the domain the portal-api build reached, and the build is held.",
     }),
   ], "inc:ai4rf");
 }

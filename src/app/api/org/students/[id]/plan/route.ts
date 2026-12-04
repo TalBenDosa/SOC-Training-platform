@@ -67,16 +67,16 @@ async function context(action: string, params: Ctx["params"]) {
   const gate = await requireOrgAdmin(action);
   if ("error" in gate) return { error: gate.error };
   const orgId = gate.user.orgId;
-  if (!orgId) return { error: fail(400, "No organisation in session.") };
+  if (!orgId) return { error: fail(400, "No organization in session.") };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: fail(503, "Server not configured.") };
   const { id } = await params;
-  if (!isUuid(id)) return { error: fail(404, "No such student in your organisation.") };
+  if (!isUuid(id)) return { error: fail(404, "No such student in your organization.") };
 
   // The learner MUST belong to the caller's org — verified before any read/write.
   const { data: member } = await admin.from("org_members")
     .select("user_id, status, profiles(is_platform_admin)").eq("org_id", orgId).eq("user_id", id).maybeSingle();
-  if (!member) return { error: fail(404, "No such student in your organisation.") };
+  if (!member) return { error: fail(404, "No such student in your organization.") };
   const isPlatformAdmin = Boolean((member.profiles as { is_platform_admin?: boolean } | null)?.is_platform_admin);
   return { orgId, admin, userId: gate.user.id, studentId: id, active: member.status === "active" && !isPlatformAdmin };
 }

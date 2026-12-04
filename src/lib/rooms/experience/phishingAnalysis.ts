@@ -115,7 +115,7 @@ export const PHISHING_ANALYSIS: RoomExperience = {
       {
         kind: "sequence",
         title: "Trace the route",
-        prompt: "These Received lines appear top to bottom, as in the header. Tap them in the order the email actually travelled, from where it started to the mailbox.",
+        prompt: "These Received lines appear top to bottom, as in the header. Tap them in the order the email actually traveled, from where it started to the mailbox.",
         items: [
           { id: "h3", text: "from mx1.yourco.example by inbox.yourco.example", note: "Internal: your edge server hands it to the mailbox." },
           { id: "h2", text: "from relay7.bulkmailer.example [198.51.100.23] by mx1.yourco.example", note: "Your boundary server receives it. Written by YOUR side: the IP here is the trustworthy origin." },
@@ -143,7 +143,7 @@ export const PHISHING_ANALYSIS: RoomExperience = {
           },
           {
             id: "spoof", label: "Spoofed From",
-            detail: "From and envelope sender both say northwind-bank.example, but the mail comes from a server the bank never authorised.",
+            detail: "From and envelope sender both say northwind-bank.example, but the mail comes from a server the bank never authorized.",
             results: ["fail", "fail", "fail"],
             why: ["The sending server is not on northwind-bank.example's published SPF list.", "No valid northwind-bank.example signature exists.", "Nothing passed for the From domain, so DMARC fails and the bank's published policy (quarantine or reject) decides the message's fate."],
             verdict: "The sender claimed a domain it has no right to use. This is the classic spoof the checks were built to stop.",
@@ -222,12 +222,12 @@ export const PHISHING_ANALYSIS: RoomExperience = {
         title: "Run the playbook",
         prompt: "A suspicious email lands in the queue. Tap the steps in the order a disciplined analyst runs them.",
         items: [
-          { id: "s5", text: "Analyse the attachment", note: "Hash it, check the hash, sandbox it; olevba / pdfid without opening it." },
+          { id: "s5", text: "Analyze the attachment", note: "Hash it, check the hash, sandbox it; olevba / pdfid without opening it." },
           { id: "s2", text: "Extract the headers safely", note: "Export raw headers from the gateway console. Never open the mail yourself." },
           { id: "s8", text: "Contain", note: "Isolate where it ran, purge the copies, block re-delivery, fix credentials, notify." },
           { id: "s9", text: "Close the ticket", note: "What happened, the real indicators, who was hit, what you did, the verdict." },
           { id: "s7", text: "Scope the campaign", note: "Hunt every recipient (EmailEvents), see where each copy sits, and who clicked or opened." },
-          { id: "s1", text: "Triage", note: "Did anyone click or open? Does the sender match the claimed organisation?" },
+          { id: "s1", text: "Triage", note: "Did anyone click or open? Does the sender match the claimed organization?" },
           { id: "s4", text: "Detonate URLs in a sandbox", note: "URLScan / VirusTotal / a sandbox, never your corporate browser." },
           { id: "s6", text: "Document and decide", note: "Benign, spam, phishing, or targeted (spear phishing / BEC)." },
           { id: "s3", text: "Investigate the sender IP", note: "Reputation, abuse reports, what it runs, who owns it." },
@@ -242,7 +242,7 @@ export const PHISHING_ANALYSIS: RoomExperience = {
         pairs: [
           { id: "abuse", left: "Has this IP been reported for abuse?", right: "AbuseIPDB", why: "A community database of abuse reports per IP." },
           { id: "shodan", left: "What services is this IP running?", right: "Shodan", why: "Shows open ports and banners: a mail server, or a VPS that should not be sending mail?" },
-          { id: "whois", left: "Who owns this IP range?", right: "Whois / RIPE / ARIN lookup", why: "Registration data names the provider or organisation behind the range." },
+          { id: "whois", left: "Who owns this IP range?", right: "Whois / RIPE / ARIN lookup", why: "Registration data names the provider or organization behind the range." },
           { id: "urlscan", left: "What does this page look like, without visiting it?", right: "URLScan.io", why: "It loads the page for you and returns a screenshot and analysis." },
           { id: "olevba", left: "What macro code is inside this .xlsm?", right: "olevba (oletools)", why: "Extracts VBA source without executing it." },
           { id: "vt", left: "Do security vendors flag this file hash?", right: "VirusTotal", why: "Checks the hash against dozens of engines." },
@@ -259,7 +259,7 @@ export const PHISHING_ANALYSIS: RoomExperience = {
         items: [
           { id: "q1", text: "'Your mailbox is full' · sent to 300 staff", sub: "Link text 'Keep my mailbox' goes to mail-quota.verify-login.example · sender outside", bad: true, why: "A credential-harvesting campaign: a fake sign-in page behind friendly link text, sent in bulk. Block the sender and URL, purge every copy, and check who clicked." },
           { id: "q2", text: "'Password expires in 3 days' · from the IT notices mailbox", sub: "dmarc pass · link to the company single sign-on page, same as every quarter", bad: false, why: "Reporting was right, but this is the genuine quarterly notice: authenticated sender, real destination, expected timing. Release it and thank the user; reports that turn out safe still train the habit." },
-          { id: "q3", text: "'Quick favour' · from the CFO to the finance lead", sub: "No link, no attachment · Reply-To differs from From · asks for an urgent confidential wire to a new account", bad: true, why: "Spear phishing aimed at money (BEC): nothing technical to scan, just a trusted name, urgency and a changed reply path. Escalate to incident response and tell management." },
+          { id: "q3", text: "'Quick favor' · from the CFO to the finance lead", sub: "No link, no attachment · Reply-To differs from From · asks for an urgent confidential wire to a new account", bad: true, why: "Spear phishing aimed at money (BEC): nothing technical to scan, just a trusted name, urgency and a changed reply path. Escalate to incident response and tell management." },
           { id: "q4", text: "'Autumn offers' · supplier newsletter", sub: "dmarc pass · unsubscribe goes to the supplier's own domain · the user does not remember subscribing", bad: false, why: "Authenticated, honest and unwanted is spam or marketing, not an attack. Unsubscribe or add a gateway rule; nothing to purge or escalate." },
           { id: "q5", text: "'Updated invoice' · reply inside an existing thread with a known supplier", sub: "dmarc pass · Invoice.xlsm · the page asks to 'Enable Content'", bad: true, why: "A real supplier mailbox taken over and used to deliver a macro-enabled file. Authentication passing says the account is real, not that the person is. Contain and check the supplier." },
           { id: "q6", text: "'Mandatory security training' · from the awareness platform", sub: "X-PhishTest header · sender in the gateway allow-list · a simulated phish", bad: false, why: "Your own phishing exercise. The user passed it by reporting; release and record the result so the reporter is counted." },

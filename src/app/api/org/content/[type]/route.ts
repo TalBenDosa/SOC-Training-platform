@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ type: s
   const gate = await requireOrgAdmin("org.content.list");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
 
   const { type } = await params;
   if (!isOrgContentType(type)) return NextResponse.json({ error: "Unknown content type." }, { status: 404 });
@@ -60,7 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ type: s
   const gate = await requireOrgAdmin("org.content.write");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
 
   const { type } = await params;
   if (!isOrgContentType(type)) return NextResponse.json({ error: "Unknown content type." }, { status: 404 });

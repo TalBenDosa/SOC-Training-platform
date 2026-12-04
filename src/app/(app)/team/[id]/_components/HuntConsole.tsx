@@ -54,7 +54,7 @@ export function HuntConsole({ events, sessionId, consoleName = "EDR", canEdr, sc
       {elevations.length > 0 && (
         <Card className="border-neon-amber/30">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white"><ArrowUpRight className="h-4 w-4 text-neon-amber" /> {elevationsOnly ? `Your inbox: hand-offs from Tier-2 (${elevations.length})` : `Elevations for you (${elevations.length})`}</h3>
-          <p className="mt-1 text-[11px] text-slate-400">{elevationsOnly ? "Tier-2 handed these to you. Take one to open it in your Case tab." : "Tier-2 handed these down for a deep hunt."}</p>
+          <p className="mt-1 text-[11px] text-slate-400">{elevationsOnly ? "Tier-2 handed these to you. Take one: its host goes into step 1 (Case) as suspected." : "Tier-2 handed these down for a deep hunt."}</p>
           <div className="mt-2 space-y-2">
             {elevations.slice().reverse().map(e => {
               const p = e.payload as { event_id?: string; summary?: string; severity?: string; hostname?: string; entity?: string; snapshot?: Record<string, unknown>; hunt_ask?: string; t2_verdict?: string; t2_findings?: string; t2_recommendation?: string };

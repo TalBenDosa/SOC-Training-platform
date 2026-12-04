@@ -429,7 +429,7 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
           { id: "c8", text: "After Disable on a device: the device object", answer: true, why: "A disabled device is still listed, with Enabled set to No. It can't authenticate, but the object is there." },
           { id: "c9", text: "After Disable on a device: that device's PRT", answer: false, why: "Disabling a device revokes its PRT and any refresh tokens on it." },
           { id: "c10", text: "After Delete on a device: the device object", answer: false, why: "Delete removes the object and everything attached to it, which is why it comes after you've read it." },
-          { id: "c11", text: "After Require re-register MFA: the user's Authenticator apps", answer: false, why: "It deletes phone numbers and Authenticator apps together, the user's real ones included, so the user must enrol again." },
+          { id: "c11", text: "After Require re-register MFA: the user's Authenticator apps", answer: false, why: "It deletes phone numbers and Authenticator apps together, the user's real ones included, so the user must enroll again." },
           { id: "c12", text: "After Require re-register MFA: the user's password", answer: true, why: "It's an action on methods, and the password is a separate object." },
           { id: "c13", text: "After Block sign-in: the methods on the account", answer: true, why: "Blocking stops the account being used. It doesn't edit what's on it." },
           { id: "c14", text: "After an intruder's own SSPR: the password IT issued", answer: false, why: "SSPR replaces the password, and IT's has stopped working. That's what Gwen found this morning." },
@@ -448,7 +448,7 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
           title: "What surrounds a registration",
           points: [
             "The operation almost never decides it. Most `User registered security info` records are someone with a new phone.",
-            "Look around it in time for three things: a **risky or unfamiliar sign-in** close by, a **ticket or enrolment record** that explains it, and a match with the account's **device history**.",
+            "Look around it in time for three things: a **risky or unfamiliar sign-in** close by, a **ticket or enrollment record** that explains it, and a match with the account's **device history**.",
             "`riskLevelDuringSignIn` is Entra's own rating of a sign-in. How MFA was met, by a fresh approval or by a claim in the token, is recorded in the same log.",
             "None of these works alone. It's the combination that turns a routine record into a containment.",
           ],
@@ -547,9 +547,9 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
         primer: {
           title: "Three ways an alert ends",
           points: [
-            "A **planned refresh** shows up as a wave across many users, with an enrolment or change record that explains the timing.",
+            "A **planned refresh** shows up as a wave across many users, with an enrollment or change record that explains the timing.",
             "**Helpdesk help** for a locked-out user shows a role in `initiatedBy.user.roles`, and a ticket that records the identity check.",
-            "**Benign true positive**: the rule fired on a real event, and the event has an authorised reason. Close it and cite that reason.",
+            "**Benign true positive**: the rule fired on a real event, and the event has an authorized reason. Close it and cite that reason.",
             "**False positive**: the rule misfired, and what it watches for never happened.",
           ],
           example: {
@@ -570,15 +570,15 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
         alerts: [
           {
             id: "wave", time: "09:02", severity: "Medium", rule: "New authentication method registered", entity: "38 accounts, Collections",
-            fields: [{ k: "Activity", v: "User registered security info" }, { k: "initiatedBy.user.roles", v: "[]" }, { k: "Window", v: "08:30 to 10:15, Monday" }, { k: "Source", v: "198.51.100.40 (Aberdeen office)" }, { k: "Change record", v: "CHG-3402 Collections phone refresh, Intune enrolment list attached" }],
-            context: "Every one of the 38 accounts is on the enrolment list, and no sign-in near the window is rated risky.",
+            fields: [{ k: "Activity", v: "User registered security info" }, { k: "initiatedBy.user.roles", v: "[]" }, { k: "Window", v: "08:30 to 10:15, Monday" }, { k: "Source", v: "198.51.100.40 (Aberdeen office)" }, { k: "Change record", v: "CHG-3402 Collections phone refresh, Intune enrollment list attached" }],
+            context: "Every one of the 38 accounts is on the enrollment list, and no sign-in near the window is rated risky.",
             answer: "btp", why: "Real registrations, which is what the rule is for, with a change record that explains the wave. Close it and cite CHG-3402.",
           },
           {
             id: "locked", time: "10:40", severity: "Medium", rule: "New authentication method registered", entity: "l.marchetti",
             fields: [{ k: "Activity", v: "Admin registered security info" }, { k: "initiatedBy.user.userPrincipalName", v: "h.sorel@stonehavencredit.example" }, { k: "initiatedBy.user.roles", v: "[\"Helpdesk Administrator\"]" }, { k: "Ticket", v: "HD-8122: lost all methods, identity checked on a video call" }],
             context: "l.marchetti's only phone is in for repair, and the temporary method matches the ticket.",
-            answer: "btp", why: "An admin acted for someone else, the role says so, and the ticket records how identity was checked. Authorised, so close it and cite HD-8122.",
+            answer: "btp", why: "An admin acted for someone else, the role says so, and the ticket records how identity was checked. Authorized, so close it and cite HD-8122.",
           },
           {
             id: "reviewed", time: "11:15", severity: "Low", rule: "New authentication method registered", entity: "b.ostrowski",
@@ -589,7 +589,7 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
           {
             id: "lookalike", time: "13:27", severity: "Medium", rule: "New authentication method registered", entity: "c.dunmore",
             fields: [{ k: "Activity", v: "User registered security info" }, { k: "initiatedBy.user.roles", v: "[]" }, { k: "Source", v: "203.0.113.141 (new to this account)" }, { k: "Nearest sign-in", v: "13:16, high risk, MFA satisfied by claim in the token" }, { k: "Change record", v: "None. c.dunmore is in Finance, not on CHG-3402" }],
-            context: "It landed in the middle of the refresh, so it looks like one more phone. The enrolment list says otherwise.",
+            context: "It landed in the middle of the refresh, so it looks like one more phone. The enrollment list says otherwise.",
             answer: "contain", why: "Busy week, same activity name, but no change record, an unknown source and nobody asked for MFA eleven minutes earlier. The refresh is a good place to hide.",
           },
         ],

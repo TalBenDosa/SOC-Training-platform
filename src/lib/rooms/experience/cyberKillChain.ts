@@ -55,7 +55,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
     {
       id: "break",
       label: "Break the Chain",
-      topic: "A control at every stage · defence in depth · hunting forward and backward",
+      topic: "A control at every stage · defense in depth · hunting forward and backward",
       tagline: "Trace the intrusion from C2 back to its first email",
       building: "control",
       taskIds: ["ckc-r3", "ckc-q2", "ckc-la1"],
@@ -105,7 +105,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
           { id: "m1", move: "Delivery: a lookalike billing email", detail: "billing@brightwater-payments.example sends a link, not an attachment, to Invoice_4471.iso. The domain is nine days old.", counter: "mailgw", hint: "There is no attachment to open in a sandbox. What looks at the link and the sender's domain?", why: "A gateway that rewrites links and flags lookalike or newly registered domains stops Delivery. An attachment sandbox has nothing to inspect when the mail carries only a link. The sender name joins a real brand to an extra word (brightwater-payments): that is combosquatting. Typosquatting is different, a misspelling of the brand such as brightwatter.example." },
           { id: "m2", move: "Exploitation: the shortcut is double-clicked", detail: "j.okoro mounts the ISO as drive E:, opens the shortcut, and rundll32.exe loads inv.dll from that disc. No CVE is involved.", counter: "appctl", hint: "Nothing is unpatched. The user ran a legitimate binary with a hostile argument.", why: "Application control that blocks rundll32 from loading DLLs off a mounted image breaks Exploitation of trust. Patching cannot help, because no vulnerability was used." },
           { id: "m3", move: "Installation: a new Run value appears", detail: "A value named OneDriveSync is written to HKCU Run, pointing to a DLL in AppData Roaming through rundll32.", counter: "runmon", hint: "The foothold has to be written somewhere that survives a reboot.", why: "Alerting on new autostart values that launch rundll32 from a user profile catches Installation within seconds of the write. A signature scan sees nothing unusual in a registry string." },
-          { id: "m4", move: "Command and Control: a beacon every five minutes", detail: "TXT lookups for a4f.telemetry-node42.example go out through the normal resolver, a nine-day-old domain.", counter: "dnsf", hint: "Blocking the port would break every lookup on the network.", why: "DNS filtering or a sinkhole for newly registered and C2-categorised domains cuts the beacon without breaking DNS. The implant then cannot receive instructions." },
+          { id: "m4", move: "Command and Control: a beacon every five minutes", detail: "TXT lookups for a4f.telemetry-node42.example go out through the normal resolver, a nine-day-old domain.", counter: "dnsf", hint: "Blocking the port would break every lookup on the network.", why: "DNS filtering or a sinkhole for newly registered and C2-categorized domains cuts the beacon without breaking DNS. The implant then cannot receive instructions." },
           { id: "m5", move: "Actions on Objectives: data staged for theft", detail: "SCADA historian exports are zipped into C:\\ProgramData\\tmp and a large outbound transfer is queued.", counter: "egress", hint: "Everything before this has already happened. What stops the data leaving?", why: "Outbound transfer limits and alerts on bulk archive staging stop the objective itself. Encrypting the disk would not matter: the implant reads the files while the user is logged in." },
         ],
         cards: [
@@ -117,7 +117,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
           { id: "sandbox", name: "Attachment sandbox", effect: "Detonates attached files before delivery." },
           { id: "patch", name: "Monthly patch cycle", effect: "Closes known software flaws on a schedule." },
         ],
-        lesson: "Every control belongs to one link. Match the control to the stage's exact behaviour, such as a link instead of an attachment or a DLL loaded by a signed binary. A good control at the wrong link feels safe and breaks nothing.",
+        lesson: "Every control belongs to one link. Match the control to the stage's exact behavior, such as a link instead of an attachment or a DLL loaded by a signed binary. A good control at the wrong link feels safe and breaks nothing.",
       },
       {
         kind: "pathway",
@@ -227,7 +227,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
           { key: "action", value: "sinkhole", label: "What the firewall did", note: "Answered with a sinkhole address instead of the real one: the beacon now talks to nothing, and any host that tries shows up in the logs." },
           { key: "rule", value: "Outbound-DNS" },
         ],
-        summary: "The beacon was cut at the C2 link by a DNS control, exactly where the defence matrix places it. Now read the graded record: same firewall family, a different channel.",
+        summary: "The beacon was cut at the C2 link by a DNS control, exactly where the defense matrix places it. Now read the graded record: same firewall family, a different channel.",
       },
     ],
     // Drill before q4: the Diamond Model beside the chain.
@@ -235,7 +235,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
       {
         kind: "worksheet",
         title: "The Diamond Beside the Chain",
-        prompt: "The kill chain tells you when. The Diamond Model asks who, with what, against whom. Put Brightwater's case on its four corners. Note one limit of the chain: it models an outsider working through the stages, so an insider with authorised access, who can skip most early stages, fits it poorly.",
+        prompt: "The kill chain tells you when. The Diamond Model asks who, with what, against whom. Put Brightwater's case on its four corners. Note one limit of the chain: it models an outsider working through the stages, so an insider with authorized access, who can skip most early stages, fits it poorly.",
         caption: "Brightwater intrusion · Diamond Model worksheet",
         columns: ["evidence", "vertex"],
         rows: [

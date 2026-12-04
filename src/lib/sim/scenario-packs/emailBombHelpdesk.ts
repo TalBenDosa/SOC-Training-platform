@@ -509,14 +509,14 @@ export function buildEmailBombHelpdeskScenario(
       kind: "single",
       options: [
         { value: "context", label: "The malice is in the context: no user-opened ticket, started on an unsolicited caller's word after a mail flood, then straight into host and group enumeration" },
-        { value: "bad_hash", label: "The binary's hash matches a known-malicious sample in threat intel, so despite the Microsoft signature it is confirmed to be a tampered, trojanised build of the tool" },
+        { value: "bad_hash", label: "The binary's hash matches a known-malicious sample in threat intel, so despite the Microsoft signature it is confirmed to be a tampered, trojanized build of the tool" },
         { value: "fake_sig", label: "The code signature is counterfeit, the operator swapped in a lookalike quickassist.exe, and Falcon marking it trusted is a validation failure" },
         { value: "all_remote", label: "Remote-support tools on workstations should be treated as malicious by policy, so the verdict does not depend on the surrounding events at all" },
       ],
       answer: "context",
       xp: 65,
       explanation:
-        "A trusted signature tells you the file is really Microsoft's Quick Assist; it says nothing about whether this use of it is authorised. Every signal that matters here is contextual: there is no ticket the user opened for the session, it began because an unsolicited caller asked for it, it started minutes after the engineered mail flood, and within minutes the session's cmd.exe runs systeminfo, quser and net localgroup administrators. (b) invents intel that is absent: the binary is the real, clean tool, with the same hash on both hosts. (c) is refuted by the record: the signature is genuinely trusted, not forged. (d) over-corrects into a rule that would also condemn the sanctioned Quick Assist session in evt_ebh_00: the control exists precisely to show the same tool can be entirely legitimate when the provenance is accountable.",
+        "A trusted signature tells you the file is really Microsoft's Quick Assist; it says nothing about whether this use of it is authorized. Every signal that matters here is contextual: there is no ticket the user opened for the session, it began because an unsolicited caller asked for it, it started minutes after the engineered mail flood, and within minutes the session's cmd.exe runs systeminfo, quser and net localgroup administrators. (b) invents intel that is absent: the binary is the real, clean tool, with the same hash on both hosts. (c) is refuted by the record: the signature is genuinely trusted, not forged. (d) over-corrects into a rule that would also condemn the sanctioned Quick Assist session in evt_ebh_00: the control exists precisely to show the same tool can be entirely legitimate when the provenance is accountable.",
     },
     {
       id: "q4",
@@ -527,7 +527,7 @@ export function buildEmailBombHelpdeskScenario(
       options: [
         { value: "ticket_tech_noflood", label: "WKS-NW-072 maps to a ticket its own user opened, was run by a known internal technician, and had no mail burst or cold offer; WKS-NW-118 inverts all three" },
         { value: "tls_channel", label: "The benign session was encrypted end to end while the malicious one ran in the clear, and that transport difference is what makes one safe and the other not" },
-        { value: "severity_tag", label: "The benign event is labelled informational and the malicious ones are labelled high, and that severity labelling in the SIEM is what distinguishes them" },
+        { value: "severity_tag", label: "The benign event is labeled informational and the malicious ones are labeled high, and that severity labeling in the SIEM is what distinguishes them" },
         { value: "off_hours", label: "The benign session ran during business hours and the malicious one ran overnight, which is the one meaningful difference between the two sessions" },
       ],
       answer: "ticket_tech_noflood",
@@ -550,7 +550,7 @@ export function buildEmailBombHelpdeskScenario(
       answer: "isolate_reset_hunt",
       xp: 65,
       explanation:
-        "Containment has to address the live channel, the account, the staged file and the way in, not just one artefact. Isolating the host severs the operator's hands-on session immediately; resetting j.mercer and revoking her tokens closes the identity the operator acted through; locating and quarantining the staged installer (C:\\Windows\\Temp\\nw-support-agent.msi) prevents the next step; and because access arrived through a fake Service Desk contact, the external tenant should be blocked in Teams federation and the remote-support workflow tightened. (b) blocks one address but leaves the running session and the staged file untouched. (c) treats the flood as the incident; it was only the bait, and purging it does nothing about the remote session. (d) blocks the tool everywhere yet ignores the live session, the account and the staged installer already on this host.",
+        "Containment has to address the live channel, the account, the staged file and the way in, not just one artifact. Isolating the host severs the operator's hands-on session immediately; resetting j.mercer and revoking her tokens closes the identity the operator acted through; locating and quarantining the staged installer (C:\\Windows\\Temp\\nw-support-agent.msi) prevents the next step; and because access arrived through a fake Service Desk contact, the external tenant should be blocked in Teams federation and the remote-support workflow tightened. (b) blocks one address but leaves the running session and the staged file untouched. (c) treats the flood as the incident; it was only the bait, and purging it does nothing about the remote session. (d) blocks the tool everywhere yet ignores the live session, the account and the staged installer already on this host.",
     },
   ];
 
@@ -571,9 +571,9 @@ Then came the turn. At 09:29 a one-on-one Teams chat was created with her by an 
 
 At 09:33 Quick Assist launched on WKS-NW-118 and connected to Microsoft's remote-assistance service. Falcon recorded quickassist.exe as fully signed and trusted (Microsoft Windows), because it genuinely is Microsoft's own tool, not malware. Nothing about the binary is wrong; everything about the context is. There was no user-opened ticket for the session, and it began on the word of an unsolicited contact, minutes after an engineered mail flood (T1219). Remote-operator input runs inside the user's own session, so the commands that followed were launched from explorer.exe while the Quick Assist session was open: a command prompt at 09:35, then systeminfo (T1082), quser (T1033) and net localgroup administrators (T1069.001), host, session and local-privilege reconnaissance a payments clerk's workstation has no reason to perform. At 09:41 a hidden PowerShell started from that command prompt used Invoke-WebRequest to pull nw-support-agent.msi over plain HTTP from a raw-IP host, 203.0.113.62, into C:\\Windows\\Temp (T1059.001), staging follow-on tooling. Two minutes later Falcon correlated the unsolicited Quick Assist session and the discovery burst into a single High detection.
 
-The case is deliberately uncomfortable for an analyst who trusts signatures and chases the loudest signal. The tool at the centre of it verifies perfectly, and the hundreds of alarming-looking emails are all clean. The verdict comes only from reading the whole chain in order (an engineered flood, an unsolicited external contact, a remote session no one requested) and against the sanctioned Quick Assist session that proves the same shape can be entirely legitimate when the provenance is accountable.`,
+The case is deliberately uncomfortable for an analyst who trusts signatures and chases the loudest signal. The tool at the center of it verifies perfectly, and the hundreds of alarming-looking emails are all clean. The verdict comes only from reading the whole chain in order (an engineered flood, an unsolicited external contact, a remote session no one requested) and against the sanctioned Quick Assist session that proves the same shape can be entirely legitimate when the provenance is accountable.`,
     learning_objectives: [
-      "Recognise an email bomb, a short-window burst of individually-clean subscription and newsletter confirmations from many distinct senders to one mailbox, as a social-engineering setup, not a malware event",
+      "Recognize an email bomb, a short-window burst of individually-clean subscription and newsletter confirmations from many distinct senders to one mailbox, as a social-engineering setup, not a malware event",
       "Explain why a flood of individually-legitimate emails is the opening move and not the attack: it overwhelms the target and manufactures a pretext for a fake help-desk contact",
       "Trace the contact pivot: an unsolicited Teams chat from an external tenant impersonating the Service Desk that talks a user into starting Quick Assist and sharing the code (T1566.003/T1566.004 into T1219)",
       "Judge a signed, built-in Microsoft remote-support tool by its context, no user-opened ticket, unsolicited contact, host enumeration afterward, rather than by its trusted signature",

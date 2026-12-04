@@ -38,7 +38,7 @@ describe("mermaid label contrast", () => {
 // Guard for authored content: a diagram node that sets both a fill and a text colour must keep them
 // readable together (WCAG AA, 4.5:1). A fill without a colour is handled by withReadableLabels.
 describe("lesson diagrams", () => {
-  it("every authored node fill + text colour pair reads (4.5:1)", () => {
+  it("every authored node fill + text color pair reads (4.5:1)", () => {
     const dir = join(process.cwd(), "src", "data");
     const bad: string[] = [];
     for (const f of readdirSync(dir).filter(n => n.endsWith(".ts"))) {

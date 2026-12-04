@@ -89,7 +89,7 @@ export default function LogRiverScene(props: WorldProps) {
     const prism = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), prismMat);
     prism.position.set(-1, 2, 0);
     scene.add(prism);
-    const prismLab = label("NORMALISE → ECS", "#e2e8f0", 360);
+    const prismLab = label("NORMALIZE → ECS", "#e2e8f0", 360);
     prismLab.position.set(-1, 3.9, 0);
     scene.add(prismLab);
     const tiers = [

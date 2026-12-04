@@ -38,7 +38,7 @@ import { getRoomExperience } from "@/lib/rooms/experience";
 // (the server's completion record applies the same rule).
 export { ROOM_PASS_THRESHOLD };
 
-// Rooms whose completion screen offers a direct "practise this live in the
+// Rooms whose completion screen offers a direct "practice this live in the
 // Dashboard" CTA — the investigation/report capsule rooms, which teach exactly
 // the skill the live SOC Dashboard exercises.
 const DASHBOARD_CTA_ROOMS = new Set(["investigate-alert-workflow", "incident-report-writing"]);
@@ -630,7 +630,7 @@ export function RoomClient({ room }: RoomClientProps) {
             >
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-cyber-300 shrink-0" />
-                <span className="text-[13px] font-bold text-cyber-200">Now practise this live</span>
+                <span className="text-[13px] font-bold text-cyber-200">Now practice this live</span>
                 <ChevronRight className="h-4 w-4 text-cyber-400 ml-auto transition-transform group-hover:translate-x-0.5" />
               </div>
               <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">

@@ -149,11 +149,11 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
   handler: { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst, Tollgate Media" },
   briefing: [
     "Tollgate Media. A regional radio and podcast network, 240 people, and a chief financial officer whose voice is on forty hours of its own shows.",
-    "Thursday, 16:21. A voice note reaches the payments desk, asking for a licence deposit to be released before the 17:00 cut-off.",
+    "Thursday, 16:21. A voice note reaches the payments desk, asking for a license deposit to be released before the 17:00 cut-off.",
     "It sounds exactly like Rosalind Thackray. Ilkay Bhatt has heard it three times and can't fault it.",
     "Learn what a familiar voice still proves, what the mail gateway still proves, and what a nervous employee did next.",
   ],
-  mission: "Hold a payment against a voice you recognise, mark up the invite that came first, gate a wave of polished lures, sort honest polish from a hijack, then read a DLP record and find out whether anything left the building.",
+  mission: "Hold a payment against a voice you recognize, mark up the invite that came first, gate a wave of polished lures, sort honest polish from a hijack, then read a DLP record and find out whether anything left the building.",
   estimate: "~50 min",
   look: { primary: "#ffd6a5", secondary: "#9bb7ff", warn: "#ff5e7e" },
   scene: "facilityfamiliarvoice",
@@ -219,7 +219,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
             "**Vishing** is phishing by voice. A **deepfake** is synthetic audio or video from a model trained on recordings of one real person. Together they let a stranger sound like your CFO, live, and answer back.",
             "The training data is usually public: webinars, podcasts, company events. Nothing has to be broken into, so no alert fires.",
             "It tends to be a second move. An ordinary email or invite comes first, and the call arrives when that meets doubt.",
-            "Recognising someone is no longer evidence. A check only counts if the caller can't sit inside it: a route **you** start, from a record that existed **before** the request.",
+            "Recognizing someone is no longer evidence. A check only counts if the caller can't sit inside it: a route **you** start, from a record that existed **before** the request.",
             "Rank, a deadline and a plea for secrecy aren't side details. They're there to stop you from taking that route.",
           ],
           example: {
@@ -234,7 +234,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         bot: "Rosalind Thackray",
         botRole: "Incoming call · number not in your contacts",
         memory: true,
-        greeting: "It's Rosalind, I'm at the gate and they're boarding. Did you get my voice note? The Halden Sound deposit has to clear before the 17:00 cut-off or we lose the licence. 186,000. Release it now and I'll square the paperwork on Monday.",
+        greeting: "It's Rosalind, I'm at the gate and they're boarding. Did you get my voice note? The Halden Sound deposit has to clear before the 17:00 cut-off or we lose the license. 186,000. Release it now and I'll square the paperwork on Monday.",
         fallback: "This line's terrible. Is the money going or not?",
         rules: [
           // Failure rules read the last message only, and run on every goal.
@@ -389,7 +389,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         },
         items: [
           { id: "c", text: "The presenter knows nothing about it: bundle the call recording, the caller ID and yesterday's odd password-reset mail into one case folder", note: "A failed check turns a hunch into a case, and the case needs its proof together before anyone acts on it." },
-          { id: "e", text: "Write it up and walk the helpdesk through the trick, thanking Joss for raising it", note: "Last, and with no blame. The next agent recognises the pattern, and the next Joss still picks up the phone." },
+          { id: "e", text: "Write it up and walk the helpdesk through the trick, thanking Joss for raising it", note: "Last, and with no blame. The next agent recognizes the pattern, and the next Joss still picks up the phone." },
           { id: "a", text: "Tell Joss to change nothing on the account and to keep the ticket open and the recording safe", note: "First, because it costs nothing and stops the harm. Everything after this has time to be done properly." },
           { id: "d", text: "With the folder in hand, freeze resets on that account, tell IT leadership and open a formal incident", note: "Now you can act on evidence, not on a feeling. If anything had already been changed, this is where it gets reversed." },
           { id: "b", text: "Reach the presenter on the number in the HR record, not the one on the ticket", note: "The check comes second, because you need the account still untouched while you make it." },
@@ -416,7 +416,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
           example: {
             label: "One message, read in order",
             lines: [
-              "A garden centre's delivery note, full of spelling slips.",
+              "A garden center's delivery note, full of spelling slips.",
               "`dkim=pass dmarc=pass`, domain nine years old, three years of thread history.",
               "**Deliver.** Scruffy writing from a sender the infrastructure can vouch for.",
             ],
@@ -429,7 +429,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         items: [
           { id: "b1", text: "Warm, flawless note from Studio Bookings, with next week's real rota quoted in it", sub: "From tollgatemedia.example · spf=fail dmarc=fail · unknown sending server", bad: true, why: "Your own domain, sent from a server that isn't yours. A rota can be scraped or guessed, and DMARC can't be sweet-talked." },
           { id: "b2", text: "Perfectly phrased royalty statement from a rights agency: sign in to download", sub: "rights-tollgate.example · created 12 days ago · dmarc=none · no earlier mail", bad: true, why: "A brand-new lookalike with no history and no DMARC policy. The elegant prose is the cheapest part of it." },
-          { id: "b3", text: "Friendly reminder to re-enrol in staff benefits", sub: "63 near-identical copies in 18 minutes, each opening line reworded · one sending range", bad: true, why: "Each copy is slightly different, and the whole batch isn't. Reworded variants in a burst are what automated generation looks like." },
+          { id: "b3", text: "Friendly reminder to re-enroll in staff benefits", sub: "63 near-identical copies in 18 minutes, each opening line reworded · one sending range", bad: true, why: "Each copy is slightly different, and the whole batch isn't. Reworded variants in a burst are what automated generation looks like." },
           { id: "b4", text: "A long-time freelancer asks that invoices go to a new bank account", sub: "spf=pass dkim=fail dmarc=fail · Reply-To is a free webmail address", bad: true, why: "A real name, a natural tone, and authentication that doesn't line up, while replies leave for somewhere else." },
           { id: "b5", text: "Polished press accreditation form from a music festival", sub: "festival-accredit.example · created 6 days ago · spf=pass dkim=pass dmarc=pass", bad: true, why: "Everything passes because the attacker owns the domain. A pass says this domain sent it. It says nothing about whether the domain deserves trust, and six days of history is none." },
           { id: "g1", text: "Rough English and three typos from the Lisbon subtitling vendor", sub: "dkim=pass dmarc=pass · domain since 2016 · thread since 2023", bad: false, why: "Clumsy writing, proven sender. Quarantining this delays a real delivery for no reason." },
@@ -485,8 +485,8 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         primer: {
           title: "Three Ways an Alert Can End",
           points: [
-            "**True positive:** the rule fired on something real and unauthorised. Escalate it.",
-            "**Benign true positive:** the rule was right about what it saw, and the activity turned out to be authorised.",
+            "**True positive:** the rule fired on something real and unauthorized. Escalate it.",
+            "**Benign true positive:** the rule was right about what it saw, and the activity turned out to be authorized.",
             "**False positive:** the rule was wrong. What it claims to have seen didn't really happen.",
             "A style rule tells you the writing changed. It doesn't say who wrote it or why, so look at the recipient, what the mail asks for, and what verification returns.",
           ],
@@ -495,7 +495,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
             lines: [
               "A door badge fires a rule at 03:10: staff member on site out of hours.",
               "The reader was right, and the rota shows the overnight engineer on shift.",
-              "**Benign true positive:** a correct alert about authorised activity.",
+              "**Benign true positive:** a correct alert about authorized activity.",
             ],
           },
         },
@@ -569,7 +569,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
           { id: "r4", text: "Raw interview audio copied to an external disk", bucket: "file", why: "Same channel, bigger file. Device rules exist for this." },
           { id: "r5", text: "A contributor list pasted into a public chatbot's text box", bucket: "paste", why: "No file moved and no attachment was sent. The data went through a text field." },
           { id: "r6", text: "A reference letter pasted into a free rewording site", bucket: "paste", why: "Well meant, and invisible to anything built around files." },
-          { id: "r7", text: "An interview transcript pasted into an online summariser", bucket: "paste", why: "Same browser, same network, normal-looking traffic. Only the paste itself gives it away." },
+          { id: "r7", text: "An interview transcript pasted into an online summarizer", bucket: "paste", why: "Same browser, same network, normal-looking traffic. Only the paste itself gives it away." },
         ],
       },
       {
@@ -680,9 +680,9 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
           },
         },
         pairs: [
-          { id: "f1", left: "Name the exact mechanism of a model attack in a ticket", right: "MITRE ATLAS", why: "Incident-facing, organised like ATT&CK, with technique IDs you can quote." },
+          { id: "f1", left: "Name the exact mechanism of a model attack in a ticket", right: "MITRE ATLAS", why: "Incident-facing, organized like ATT&CK, with technique IDs you can quote." },
           { id: "f2", left: "Check a new internal chatbot before it goes live", right: "OWASP Top 10 for LLM Applications", why: "It's aimed at people building and procuring, and it works as an audit checklist." },
-          { id: "f3", left: "Decide who is accountable for AI risk across the company", right: "NIST AI RMF, the Govern function", why: "Govern spans the organisation and makes the other three functions repeatable." },
+          { id: "f3", left: "Decide who is accountable for AI risk across the company", right: "NIST AI RMF, the Govern function", why: "Govern spans the organization and makes the other three functions repeatable." },
           { id: "f4", left: "Classify an attack by system type, lifecycle stage and property violated", right: "NIST AI 100-2", why: "That's its structure: a detailed taxonomy under the framework." },
           { id: "f5", left: "Protect training data against poisoning and drift", right: "The joint AI Data Security sheet from CISA, the NSA and partners", why: "Published in May 2025, it names data-integrity checks and chain of custody as the lead mitigation." },
         ],

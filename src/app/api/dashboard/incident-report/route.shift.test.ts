@@ -90,7 +90,7 @@ describe("incident-report grader with a server training (Stage B1)", () => {
     expect(recordIncident).not.toHaveBeenCalled();
   });
 
-  it("the incident is recorded under the training's organisation, not the one active now (SEC-011)", async () => {
+  it("the incident is recorded under the training's organization, not the one active now (SEC-011)", async () => {
     const other = "55555555-5555-4555-8555-555555555555";
     shift = { ...baseShift(), org_id: other };
     await send({ summary: GOOD });

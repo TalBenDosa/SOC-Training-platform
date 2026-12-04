@@ -23,20 +23,20 @@ export const QUIZZES_SECURITY_MODELS: Quiz[] = [
         options: [
           "Control, Isolation, Auditing — the three duties of a security operations team.",
           "Confidentiality, Integrity, Availability — the three core goals of information security.",
-          "Compliance, Identity, Access — the three pillars of a governance programme.",
-          "Cryptography, Inspection, Alerting — the three technical layers of a defence stack.",
+          "Compliance, Identity, Access — the three pillars of a governance program.",
+          "Cryptography, Inspection, Alerting — the three technical layers of a defense stack.",
         ],
         answer: 1,
-        explanation: "The CIA triad is the foundation of security: Confidentiality (only authorised parties can read data), Integrity (data isn't altered without authorisation), and Availability (systems and data are accessible when needed). Almost every control maps to protecting one or more of these three.",
+        explanation: "The CIA triad is the foundation of security: Confidentiality (only authorized parties can read data), Integrity (data isn't altered without authorization), and Availability (systems and data are accessible when needed). Almost every control maps to protecting one or more of these three.",
         xp: 10,
       },
       {
         id: "sm_02",
         question: "An attacker encrypts a company's files with ransomware so no one can open them. Which part of the CIA triad is primarily harmed?",
         options: [
-          "Confidentiality: the data has been exposed to an unauthorised party.",
+          "Confidentiality: the data has been exposed to an unauthorized party.",
           "Integrity: the contents of the data have been silently altered.",
-          "Availability: authorised users can no longer access their data.",
+          "Availability: authorized users can no longer access their data.",
           "Non-repudiation: the origin of the data can no longer be proven.",
         ],
         answer: 2,
@@ -66,7 +66,7 @@ export const QUIZZES_SECURITY_MODELS: Quiz[] = [
           "Security is enforced only at the network perimeter, which is treated as the trust boundary.",
         ],
         answer: 2,
-        explanation: "Zero Trust replaces the old 'castle and moat' model (trusted inside, hostile outside) with 'never trust, always verify'. Every access request is authenticated, authorised, and evaluated against context — identity, device health, location, risk — regardless of where it originates.",
+        explanation: "Zero Trust replaces the old 'castle and moat' model (trusted inside, hostile outside) with 'never trust, always verify'. Every access request is authenticated, authorized, and evaluated against context — identity, device health, location, risk — regardless of where it originates.",
         xp: 15,
       },
       {
@@ -110,7 +110,7 @@ export const QUIZZES_SECURITY_MODELS: Quiz[] = [
       },
       {
         id: "sm_08",
-        question: "Why do organisations enforce 'separation of duties' for sensitive processes?",
+        question: "Why do organizations enforce 'separation of duties' for sensitive processes?",
         options: [
           "So that a single person cannot both perform and approve a critical action, preventing fraud.",
           "So that every employee learns to perform every job, improving overall team flexibility.",
@@ -144,7 +144,7 @@ export const QUIZZES_SECURITY_MODELS: Quiz[] = [
           "Risk equals the number of past incidents multiplied by the size of the security team.",
         ],
         answer: 1,
-        explanation: "Risk is commonly framed as threat × vulnerability × impact (or likelihood × impact). A vulnerability with no threat to exploit it, or with negligible impact, is low risk. This is why SOCs prioritise: high-likelihood, high-impact risks first, not raw vulnerability counts.",
+        explanation: "Risk is commonly framed as threat × vulnerability × impact (or likelihood × impact). A vulnerability with no threat to exploit it, or with negligible impact, is low risk. This is why SOCs prioritize: high-likelihood, high-impact risks first, not raw vulnerability counts.",
         xp: 15,
       },
       {

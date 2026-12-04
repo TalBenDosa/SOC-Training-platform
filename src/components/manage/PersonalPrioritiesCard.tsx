@@ -107,7 +107,7 @@ export function PersonalPrioritiesCard({ studentId, studentName }: { studentId: 
 
       {(treeError || (error && !data)) ? (
         <div className="mt-3 flex items-center gap-3 rounded-lg border border-severity-high/40 bg-severity-high/10 px-3 py-2 text-xs text-severity-high">
-          {treeError ? "Could not load the module catalogue." : "Could not load this learner's plan."}
+          {treeError ? "Could not load the module catalog." : "Could not load this learner's plan."}
           <Button variant="outline" size="sm" onClick={load}>Retry</Button>
         </div>
       ) : !data || !tree ? (

@@ -130,7 +130,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
           "NTLM — Kerberos needs an SPN, and a raw IP has none to resolve",
         ],
         answer: 3,
-        explanation: "Kerberos ticket requests are keyed on SPNs, which are hostnames; connecting by literal IP gives the client nothing to ask the KDC for, so Windows falls back to NTLM. Option 1 assumes IPs can be SPNs — they cannot by default. Option 2 invents a referral behaviour; referrals cross realms, not naming schemes. Option 3 has the dependency backwards: off-domain clients often cannot use NTLM to domain resources either.",
+        explanation: "Kerberos ticket requests are keyed on SPNs, which are hostnames; connecting by literal IP gives the client nothing to ask the KDC for, so Windows falls back to NTLM. Option 1 assumes IPs can be SPNs — they cannot by default. Option 2 invents a referral behavior; referrals cross realms, not naming schemes. Option 3 has the dependency backwards: off-domain clients often cannot use NTLM to domain resources either.",
         xp: 15,
       },
       {
@@ -179,7 +179,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
   {
     slug: "endpoint-security-edr",
     title: "Endpoint Security & EDR",
-    description: "Signature vs behavioural detection, process trees, Sysmon telemetry, LOLBins, integrity levels, and the limits of endpoint visibility.",
+    description: "Signature vs behavioral detection, process trees, Sysmon telemetry, LOLBins, integrity levels, and the limits of endpoint visibility.",
     difficulty: "Intermediate",
     category: "Endpoint Security",
     icon: "🛡️",
@@ -190,12 +190,12 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
         question: "What separates traditional antivirus from EDR?",
         options: [
           "AV scans files in a cloud service; EDR scans those same files on the host",
-          "AV watches behaviour; EDR matches known signatures across the network",
-          "AV matches known signatures; EDR watches behaviour and keeps telemetry",
-          "AV and EDR both work from hashes; XDR adds process behaviour on top of them",
+          "AV watches behavior; EDR matches known signatures across the network",
+          "AV matches known signatures; EDR watches behavior and keeps telemetry",
+          "AV and EDR both work from hashes; XDR adds process behavior on top of them",
         ],
         answer: 2,
-        explanation: "AV answers 'have I seen this file before?'; EDR answers 'is this sequence of actions normal?' and retains the telemetry so you can investigate afterwards. Option B reverses the two. Option A is wrong on both halves: AV does not depend on running in the cloud, and EDR records behaviour rather than rescanning files. Option D is wrong because EDR already does behavioural detection; XDR's contribution is correlating across email, identity and network, not adding behaviour.",
+        explanation: "AV answers 'have I seen this file before?'; EDR answers 'is this sequence of actions normal?' and retains the telemetry so you can investigate afterwards. Option B reverses the two. Option A is wrong on both halves: AV does not depend on running in the cloud, and EDR records behavior rather than rescanning files. Option D is wrong because EDR already does behavioral detection; XDR's contribution is correlating across email, identity and network, not adding behavior.",
         xp: 10,
       },
       {
@@ -308,8 +308,8 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
         options: [
           "You keep full telemetry but lose the ability to stop an attack early",
           "You reduce telemetry volume but gain faster automated containment steps",
-          "You block known malware but stop collecting behavioural telemetry",
-          "You lower endpoint CPU cost while keeping all blocking behaviour",
+          "You block known malware but stop collecting behavioral telemetry",
+          "You lower endpoint CPU cost while keeping all blocking behavior",
         ],
         answer: 0,
         explanation: "Detection-only still records everything; what you give up is the automatic block, so dwell time depends on how fast the SOC responds. Option B has it backwards; detection-only does not reduce telemetry and offers no containment. Option C is wrong because telemetry collection is independent of the block decision. Option D is wrong: the agent's sensors, not the blocking, drive most of the CPU cost.",
@@ -358,13 +358,13 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
         id: "esp_01",
         question: "What does an SPF pass actually prove about a message?",
         options: [
-          "The sending IP is authorised for the domain in the envelope sender",
+          "The sending IP is authorized for the domain in the envelope sender",
           "The display name in the From header belongs to a fully verified sender",
           "The message body has not been altered anywhere along the path",
           "The sender's mail server holds a valid certificate for the domain",
         ],
         answer: 0,
-        explanation: "SPF checks the connecting IP against the SPF record of the envelope sender (Return-Path, the SMTP MAIL FROM), nothing more. It never inspects the header From that the user actually sees, so it proves nothing about the display name. Detecting body changes is DKIM's job through its body hash. And a valid TLS certificate only proves the connection was encrypted, not that the server is authorised to send mail for the domain.",
+        explanation: "SPF checks the connecting IP against the SPF record of the envelope sender (Return-Path, the SMTP MAIL FROM), nothing more. It never inspects the header From that the user actually sees, so it proves nothing about the display name. Detecting body changes is DKIM's job through its body hash. And a valid TLS certificate only proves the connection was encrypted, not that the server is authorized to send mail for the domain.",
         xp: 10,
       },
       {
@@ -373,8 +373,8 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
         options: [
           "The sending IP address is listed in the domain's published DNS record",
           "The signed headers and body were not modified after being signed",
-          "The message was scanned for malware by the signing organisation",
-          "The person named in the From header personally authorised the send",
+          "The message was scanned for malware by the signing organization",
+          "The person named in the From header personally authorized the send",
         ],
         answer: 1,
         explanation: "DKIM is a cryptographic signature over selected headers and the body, verified with a public key published in DNS, so it proves integrity and that the signing domain vouched for the message. Checking the sending IP against a DNS record is SPF. Signing is not scanning, so DKIM says nothing about malware checks. And DKIM binds a domain, not a person: an attacker who owns a lookalike domain can sign perfectly valid mail.",
@@ -468,7 +468,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
           "Testing whether the compromised account still has any mail access",
         ],
         answer: 1,
-        explanation: "Moving every message about invoices or payments to RSS Feeds hides the finance team's questions and the bank's confirmations from the real user, so the fraud runs uninterrupted; this is T1564.008, Email Hiding Rules. Collection for bulk export would aim to read or copy mail, whereas a rarely opened folder is chosen for invisibility. Planning to delete the mailbox is speculation with no supporting artefact. And testing access makes no sense, because creating the rule already proves access.",
+        explanation: "Moving every message about invoices or payments to RSS Feeds hides the finance team's questions and the bank's confirmations from the real user, so the fraud runs uninterrupted; this is T1564.008, Email Hiding Rules. Collection for bulk export would aim to read or copy mail, whereas a rarely opened folder is chosen for invisibility. Planning to delete the mailbox is speculation with no supporting artifact. And testing access makes no sense, because creating the rule already proves access.",
         xp: 15,
       },
       {
@@ -494,7 +494,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
           "Gateways scan after delivery, so verdicts always arrive far too late to help",
         ],
         answer: 2,
-        explanation: "Filtering is a negative control: it removes what it recognises, and a link weaponised after delivery or a lure with no payload at all never matches anything. Modern gateways do rewrite and detonate URLs, not only attachments. SPF and DKIM prove where a message came from, not that its content is safe. And inline scanning runs before delivery in most deployments, so the claim that verdicts always arrive too late is wrong.",
+        explanation: "Filtering is a negative control: it removes what it recognizes, and a link weaponized after delivery or a lure with no payload at all never matches anything. Modern gateways do rewrite and detonate URLs, not only attachments. SPF and DKIM prove where a message came from, not that its content is safe. And inline scanning runs before delivery in most deployments, so the claim that verdicts always arrive too late is wrong.",
         xp: 10,
       },
     ],
@@ -572,7 +572,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
           "The image is fine as long as the file size matches the original size",
         ],
         answer: 1,
-        explanation: "A hash mismatch means the bits differ — bad transfer, failing media or modification — and the image must be re-acquired rather than analysed. Option 1 would be visible in the digest length and is a procedural error you would already have caught. Option 3 is wrong: a hash is over content, not media. Option 4 is wrong because size is a far weaker check than a cryptographic digest.",
+        explanation: "A hash mismatch means the bits differ — bad transfer, failing media or modification — and the image must be re-acquired rather than analyzed. Option 1 would be visible in the digest length and is a procedural error you would already have caught. Option 3 is wrong: a hash is over content, not media. Option 4 is wrong because size is a far weaker check than a cryptographic digest.",
         xp: 15,
       },
       {
@@ -585,7 +585,7 @@ export const QUIZZES_ENDPOINT_IDENTITY: Quiz[] = [
           "The complete browser history including every cached page and cookie",
         ],
         answer: 2,
-        explanation: "Fileless payloads, decrypted strings, open sockets and credential material live in RAM and often leave no on-disk artefact at all. Option 1 is a disk strength, not a memory one. Option 2 is wrong because hives are disk files; memory holds only the loaded portion. Option 4 is largely disk-resident too, and memory would give you at best a partial fragment of it.",
+        explanation: "Fileless payloads, decrypted strings, open sockets and credential material live in RAM and often leave no on-disk artifact at all. Option 1 is a disk strength, not a memory one. Option 2 is wrong because hives are disk files; memory holds only the loaded portion. Option 4 is largely disk-resident too, and memory would give you at best a partial fragment of it.",
         xp: 15,
       },
       {

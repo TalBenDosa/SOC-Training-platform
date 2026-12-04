@@ -28,13 +28,13 @@ export async function POST(req: Request, { params }: Ctx) {
   const gate = await requireOrgAdmin("org.student_report");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return fail(400, "No organisation in session.");
+  if (!orgId) return fail(400, "No organization in session.");
   const admin = getSupabaseAdminClient();
   if (!admin) return fail(503, "Server not configured.");
   const { id } = await params;
-  if (!isUuid(id)) return fail(404, "No such student in your organisation.");
+  if (!isUuid(id)) return fail(404, "No such student in your organization.");
   const { data: member } = await admin.from("org_members").select("user_id").eq("org_id", orgId).eq("user_id", id).maybeSingle();
-  if (!member) return fail(404, "No such student in your organisation.");
+  if (!member) return fail(404, "No such student in your organization.");
 
   let raw: unknown;
   try {

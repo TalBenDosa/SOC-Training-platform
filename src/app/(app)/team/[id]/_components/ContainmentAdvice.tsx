@@ -38,13 +38,13 @@ export function ContainmentAdvice({ events, meId, nameOf, act }: { events: Ev[];
           return (
             <div key={c.seq} className="rounded-lg border border-border bg-bg px-2.5 py-2 text-xs">
               <p className="text-slate-200"><bdi>{nameOf(c.request.actor_id)}</bdi> asks to {asStr(p.containment_type) || "isolate"} <bdi className="font-mono">{asStr(p.target)}</bdi>{asStr(p.reason) && <span className="text-slate-400">: &quot;{asStr(p.reason)}&quot;</span>}</p>
-              {done ? <p className={`mt-1 text-[11px] ${done === "object" ? "text-neon-amber" : "text-neon-green"}`}>You {done === "object" ? "objected" : "supported it"}. The SOC Manager can see it.</p> : (
+              {done ? <p className={`mt-1 text-[11px] ${done === "object" ? "text-neon-amber" : "text-neon-green"}`}>You said {done === "object" ? "wait, not yet" : "you agree with isolating"}. The SOC Manager can see it.</p> : (
                 <div className="mt-1.5 space-y-1.5">
                   <input aria-label="Your reason" value={reason[c.seq] ?? ""} maxLength={300} onChange={e => setReason(m => ({ ...m, [c.seq]: e.target.value }))}
-                    placeholder="Why (required to object): e.g. scope not confirmed, two more hosts beaconing" className="w-full rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
+                    placeholder="Why (needed for Wait, not yet): e.g. scope not confirmed, two more hosts beaconing" className="w-full rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
                   <div className="flex gap-1.5">
-                    <Button variant="outline" size="sm" disabled={busy === c.seq} onClick={() => advise(c.seq, "support")}>Support</Button>
-                    <Button variant="outline" size="sm" disabled={busy === c.seq || !(reason[c.seq] ?? "").trim()} onClick={() => advise(c.seq, "object")}>Object, keep watching</Button>
+                    <Button variant="outline" size="sm" disabled={busy === c.seq} onClick={() => advise(c.seq, "support")}>Agree with isolating</Button>
+                    <Button variant="outline" size="sm" disabled={busy === c.seq || !(reason[c.seq] ?? "").trim()} onClick={() => advise(c.seq, "object")}>Wait, not yet</Button>
                   </div>
                 </div>
               )}

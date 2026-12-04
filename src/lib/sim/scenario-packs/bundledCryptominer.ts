@@ -77,7 +77,7 @@ export function buildBundledCryptominerScenario(
       kind: "single",
       options: [
         { value: "stratum_args", label: "The command line, a stratum+tcp pool URL, a wallet identifier and a CPU-thread hint" },
-        { value: "appdata", label: "It runs from a WinHost folder in AppData, a location commodity droppers favour over Program Files" },
+        { value: "appdata", label: "It runs from a WinHost folder in AppData, a location commodity droppers favor over Program Files" },
         { value: "unsigned", label: "It is an unsigned 6.4 MB binary, while the other background processes on the host carry signatures" },
         { value: "parent", label: "Its parent is VideoConvertPro_Setup.exe, a freeware installer pulled from a shareware download site" },
       ],
@@ -108,7 +108,7 @@ export function buildBundledCryptominerScenario(
         "Accounts Touched is 1 and Data Accessed Outside Baseline is 'none'. How should you grade the severity?",
       kind: "single",
       options: [
-        { value: "real_impact", label: "Serious, the impact is stolen compute plus an unauthorised persistent foothold, not stolen data" },
+        { value: "real_impact", label: "Serious, the impact is stolen compute plus an unauthorized persistent foothold, not stolen data" },
         { value: "low", label: "Low, nothing was accessed and no account was compromised, so the business impact is negligible" },
         { value: "critical", label: "Critical, assume data theft occurred and simply was not logged, given the eleven-hour outbound session" },
         { value: "info", label: "Informational, a software-policy violation for IT to clean up rather than a security incident" },
@@ -116,7 +116,7 @@ export function buildBundledCryptominerScenario(
       answer: "real_impact",
       xp: 60,
       explanation:
-        "MITRE puts Resource Hijacking under Impact for a reason: the harm is that the organisation's compute is being spent for someone else's profit, here with the miner tuned to 70% of CPU threads and running through the night on a machine Finance also uses for month-end close. There is a second, larger point. Something unsigned achieved execution and persistence on a corporate endpoint through a route nobody controlled, the same route delivers ransomware just as easily, and the miner is the visible symptom of an invisible gap. Option (b) is the grading error this scenario exists to correct. Option (c) invents evidence rather than reporting its absence. Option (d) hands a live persistence mechanism to the service desk as a slowness ticket.",
+        "MITRE puts Resource Hijacking under Impact for a reason: the harm is that the organization's compute is being spent for someone else's profit, here with the miner tuned to 70% of CPU threads and running through the night on a machine Finance also uses for month-end close. There is a second, larger point. Something unsigned achieved execution and persistence on a corporate endpoint through a route nobody controlled, the same route delivers ransomware just as easily, and the miner is the visible symptom of an invisible gap. Option (b) is the grading error this scenario exists to correct. Option (c) invents evidence rather than reporting its absence. Option (d) hands a live persistence mechanism to the service desk as a slowness ticket.",
     },
     {
       id: "q4",
@@ -139,7 +139,7 @@ export function buildBundledCryptominerScenario(
   return {
     scenario_id: scenarioId,
     title,
-    threat_actor: "Freeware bundler (cryptomining monetisation)",
+    threat_actor: "Freeware bundler (cryptomining monetization)",
     attack_kind: "bundled_cryptominer",
     briefing:
       "The service desk escalated LAP-1806 this morning: the machine is slow, the fans run constantly, and the battery is dead by lunchtime. CrowdStrike Falcon also has a High detection open on the same host from 09:12. Work out what is running, how it survives a reboot, and how serious this is.",
@@ -154,7 +154,7 @@ The service-desk symptoms follow directly from that command line: --cpu-max-thre
 Nothing was stolen. One account was involved and only for its local session, and no data was touched outside baseline. The detection is still "Detection, No Action", Falcon has been watching it run since 09:12 this morning, and the scheduled task is still registered.`,
     learning_objectives: [
       "Identify Resource Hijacking (T1496) from stratum pool arguments and a wallet identifier on a command line",
-      "Recognise masquerading (T1036.005), a binary named to blend into the Windows process list",
+      "Recognize masquerading (T1036.005), a binary named to blend into the Windows process list",
       "Use a long-lived 'unknown-tcp' session as a detection pattern independent of any specific port or domain",
       "Grade severity by impact type rather than by whether data was stolen",
       "Remove persistence (T1053.005) as well as the running process, or the incident reopens at the next logon",

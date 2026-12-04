@@ -26,7 +26,7 @@ async function gate(action: string): Promise<Ctx | { error: NextResponse }> {
   const g = await requireOrgAdmin(action);
   if ("error" in g) return { error: g.error };
   const orgId = g.user.orgId;
-  if (!orgId) return { error: NextResponse.json({ error: "No organisation in session." }, { status: 400 }) };
+  if (!orgId) return { error: NextResponse.json({ error: "No organization in session." }, { status: 400 }) };
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) };
   return { orgId, userId: g.user.id, admin };
@@ -126,7 +126,7 @@ export async function POST(req: Request) {
   const description = cleanText(body.description, PLAN_LIMITS.groupDescription) || null;
 
   const { count } = await c.admin.from("org_groups").select("id", { count: "exact", head: true }).eq("org_id", c.orgId);
-  if ((count ?? 0) >= PLAN_LIMITS.groupsPerOrg) return fail(400, `An organisation can have at most ${PLAN_LIMITS.groupsPerOrg} groups.`);
+  if ((count ?? 0) >= PLAN_LIMITS.groupsPerOrg) return fail(400, `An organization can have at most ${PLAN_LIMITS.groupsPerOrg} groups.`);
 
   let active: Set<string>;
   try { active = await memberIdSet(c); } catch (e) { return dataFail(e, "create: members", "Could not create the group."); }
@@ -157,7 +157,7 @@ export async function PATCH(req: Request) {
   const id = body.id;
 
   const { data: existing } = await c.admin.from("org_groups").select("id").eq("id", id).eq("org_id", c.orgId).maybeSingle();
-  if (!existing) return fail(404, "No such group in your organisation.");
+  if (!existing) return fail(404, "No such group in your organization.");
 
   const patch: Record<string, unknown> = {};
   if ("name" in body) {
@@ -197,7 +197,7 @@ export async function DELETE(req: Request) {
 
   const { data, error } = await c.admin.from("org_groups").delete().eq("id", id).eq("org_id", c.orgId).select("id");
   if (error) return dataFail(toPlanDataError(error, "delete"), "delete", "Could not delete the group.");
-  if (!data || data.length === 0) return fail(404, "No such group in your organisation.");
+  if (!data || data.length === 0) return fail(404, "No such group in your organization.");
 
   await logAudit({ actorId: c.userId, action: "org.groups.delete", targetTable: "org_groups", targetId: id, metadata: { orgId: c.orgId } });
   return NextResponse.json({ ok: true });

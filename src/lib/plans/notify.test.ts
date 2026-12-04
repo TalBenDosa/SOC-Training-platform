@@ -410,7 +410,7 @@ describe("settleEmailJob", () => {
 });
 
 describe("describeNotifyOutcome", () => {
-  it("summarises notified / emailed / skipped reasons", () => {
+  it("summarizes notified / emailed / skipped reasons", () => {
     expect(describeNotifyOutcome({ notified: 3, email: null })).toBe("3 learners notified");
     expect(describeNotifyOutcome({ notified: 3, email: { ...emptyEmailReport(3), emailed: 3 } })).toBe("3 learners notified · 3 emailed");
     expect(describeNotifyOutcome({ notified: 3, email: { ...emptyEmailReport(3), skipped: { budget: 3, dedupe: 0, unconfigured: 0, no_address: 0, cap: 0 } } }))

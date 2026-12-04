@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { BellRing } from "lucide-react";
 import type { Ev, Me, RosterMember } from "@/lib/team/types";
 import { actionInbox, UPDATE_DECISIONS, MIN_RESPONSE_CHARS, type InboxItem } from "@/lib/team/actionInbox";
+import { elevationHandoff } from "@/lib/team/handoff";
+import { HandoffDetail } from "./HandoffDetail";
 
 // ── Action required: the injects waiting for THIS player's answer, at the top of the console ──
 // 2026-10-18 review: no ticket, decoy or management request was handled in four exercises.
@@ -21,11 +23,13 @@ const ASK: Record<InboxItem["kind"], string> = {
 
 // 2026-11 review: the open answer boxes pushed the console below the fold. Each item now folds to
 // one line; Answer opens it. What a player types is kept as a draft until it is sent.
-export function ActionInbox({ events, me, roster, act, sessionId }: { events: Ev[]; me: Me; roster: RosterMember[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; sessionId?: string }) {
+export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { events: Ev[]; me: Me; roster: RosterMember[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; sessionId?: string; nameOf?: (u: string | null) => string }) {
   const items = actionInbox(events, { id: me.id, role: me.role }, roster);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState<number | null>(null);
   const [openSeq, setOpenSeq] = useState<number | null>(null);
+  // Tier-3: the hand-off opens here, under its line (the separate hand-off panel is gone).
+  const [handoffSeq, setHandoffSeq] = useState<number | null>(null);
   useEffect(() => {
     if (!sessionId) return;
     const t = setTimeout(() => { for (const it of items) if (it.kind !== "elevation") saveDraft(sessionId, me.id, `inbox-${it.seq}`, `Answer to: ${it.text}`, notes[it.seq] ?? ""); }, 600);
@@ -33,11 +37,12 @@ export function ActionInbox({ events, me, roster, act, sessionId }: { events: Ev
   }, [notes, sessionId, me.id]); // eslint-disable-line react-hooks/exhaustive-deps -- items follow events
   if (items.length === 0) return null;
 
-  async function send(it: InboxItem, type: string, payload: Record<string, unknown>) {
+  async function send(it: InboxItem, type: string, payload: Record<string, unknown>): Promise<boolean> {
     setBusy(it.seq);
     const ok = await act(type, payload);
     setBusy(null);
     if (ok) { setNotes(n => { const c = { ...n }; delete c[it.seq]; return c; }); if (sessionId) saveDraft(sessionId, me.id, `inbox-${it.seq}`, "", ""); }
+    return ok;
   }
 
   return (
@@ -54,10 +59,18 @@ export function ActionInbox({ events, me, roster, act, sessionId }: { events: Ev
               <span className="min-w-0 flex-1 truncate text-slate-200" title={it.text}><bdi>{it.text}</bdi></span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {!it.taken
-                  ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={() => send(it, "elevation.acknowledged", { event_id: it.eventId })}>Take the hunt</Button>
-                  : <span className="text-[11px] text-slate-400">Taken: work its host in the Case tab.</span>}
-                <Button size="sm" variant="outline" onClick={() => document.querySelector("[data-tour=hunt-console]")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Threat hunt</Button>
+                  ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={async () => {
+                      // Same as "Take the case" in the hand-off inbox: the host goes into the Tier-3 case as suspected.
+                      const ok = await send(it, "elevation.acknowledged", { event_id: it.eventId });
+                      if (ok && it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2" });
+                    }}>Take the case</Button>
+                  : <span className="text-[11px] text-slate-400">Taken: its host is in step 1 (Case).</span>}
+                <Button size="sm" variant="outline" aria-expanded={handoffSeq === it.seq} onClick={() => setHandoffSeq(s => (s === it.seq ? null : it.seq))}>{handoffSeq === it.seq ? "Hide the hand-off" : "See the hand-off"}</Button>
               </div>
+              {handoffSeq === it.seq && (() => {
+                const ev = events.find(e => e.seq === it.seq);
+                return ev ? <div className="mt-1.5 w-full"><HandoffDetail handoff={elevationHandoff(ev, events, { nameOf })} sessionId={sessionId} /></div> : null;
+              })()}
             </li>
           );
           const note = (notes[it.seq] ?? "").trim();

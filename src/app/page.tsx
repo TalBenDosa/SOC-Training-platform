@@ -84,8 +84,8 @@ const COVERAGE = [
   { i: Activity,    t: "SIEM & Detection",     d: "Query languages, rule tuning, correlation, and the false-positive economics of a real SOC." },
   { i: Lock,        t: "Identity & Access",    d: "Password spray, MFA fatigue, token theft, privileged access, conditional-access failures." },
   { i: Cloud,       t: "Cloud & Container",    d: "AWS, Azure and GCP control-plane abuse, IAM escalation, storage exfiltration, Kubernetes." },
-  { i: Network,     t: "Network & Perimeter",  d: "Firewall logs, DNS investigation, tunnelling, C2 channels, encrypted-traffic analysis." },
-  { i: ClipboardCheck, t: "Response & Reporting", d: "Playbook execution, escalation judgement, and writing the report a manager can act on." },
+  { i: Network,     t: "Network & Perimeter",  d: "Firewall logs, DNS investigation, tunneling, C2 channels, encrypted-traffic analysis." },
+  { i: ClipboardCheck, t: "Response & Reporting", d: "Playbook execution, escalation judgment, and writing the report a manager can act on." },
 ];
 
 const VENDORS = [
@@ -170,7 +170,7 @@ export default async function Landing() {
             className="rise-in mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-slate-300 md:text-xl"
             style={{ animationDelay: "160ms" }}
           >
-            Most training hands you a labelled alert and asks what it is.
+            Most training hands you a labeled alert and asks what it is.
             <span className="text-white"> This hands you the whole feed and asks what&apos;s wrong with it.</span>
           </p>
 
@@ -198,7 +198,7 @@ export default async function Landing() {
             </Link>
           </div>
           <p className="rise-in mt-4 text-xs text-slate-500" style={{ animationDelay: "340ms" }}>
-            Licensed access · Individual seats and cohort licences for colleges
+            Licensed access · Individual seats and cohort licenses for colleges
           </p>
         </div>
 
@@ -331,7 +331,7 @@ export default async function Landing() {
         <div className="mx-auto max-w-2xl text-center">
           <SectionLabel>{"// What's inside"}</SectionLabel>
           <h2 className="mt-4 font-mono text-3xl font-bold text-white md:text-4xl">
-            An entire SOC, and the judgement to work in one
+            An entire SOC, and the judgment to work in one
           </h2>
           <p className="mt-4 text-slate-400">
             The tooling is only half of it. The other half is being made to reason without a safety
@@ -365,7 +365,7 @@ export default async function Landing() {
                 The field names are the real field names
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-slate-400">
-                Every event is modelled on what the product actually emits, down to the schema. When
+                Every event is modeled on what the product actually emits, down to the schema. When
                 you later open a genuine console, nothing about it is unfamiliar — you have been
                 reading its output all along.
               </p>
@@ -477,7 +477,7 @@ export default async function Landing() {
                   "The live SOC console and every attack scenario",
                   "The full guided curriculum, start to finish",
                   "AI-graded incident reports with ground-truth feedback",
-                  "A private organisation, isolated from every other tenant",
+                  "A private organization, isolated from every other tenant",
                   "Instructor console: assignments, per-student drill-down, exportable grades",
                 ].map(f => (
                   <li key={f} className="flex gap-2.5">

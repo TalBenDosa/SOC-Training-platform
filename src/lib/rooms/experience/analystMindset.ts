@@ -23,7 +23,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     "Lena will make you form competing stories, predict what each one leaves behind, check it against what's normal, and catch your own brain cutting corners.",
     "Same alerts as everyone else. Different thinking.",
   ],
-  mission: "Practise the analyst's habits: test theories with evidence that could disprove them, chain 'so what?' into checkable predictions, run the six questions, measure normal with SIEM searches, catch biases in real case notes, and separate fact from assumption before you close.",
+  mission: "Practice the analyst's habits: test theories with evidence that could disprove them, chain 'so what?' into checkable predictions, run the six questions, measure normal with SIEM searches, catch biases in real case notes, and separate fact from assumption before you close.",
   estimate: "~55 min",
   look: { primary: "#c084fc", secondary: "#2dd4bf", warn: "#f43f5e" },
   scene: "facilityanalystmindset",
@@ -72,7 +72,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     {
       id: "close",
       label: "Fact or Assumption",
-      topic: "Labelling statements · silent assumptions · when to dig and when to close",
+      topic: "Labeling statements · silent assumptions · when to dig and when to close",
       tagline: "Clean up a case note before it goes on record",
       building: "ticket",
       taskIds: ["mind-r6", "mind-q3", "mind-o1"],
@@ -80,7 +80,7 @@ export const ANALYST_MINDSET: RoomExperience = {
     },
   ],
   personas: {
-    "mind-q1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Half the queue arrives pre-labelled 'likely benign'. How do you keep that from steering you?" },
+    "mind-q1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Half the queue arrives pre-labeled 'likely benign'. How do you keep that from steering you?" },
     "mind-q2": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "New domain, registered yesterday. You've said 'so what'. Now what?" },
     "mind-q3": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Two lines in a case note. Which one is a fact?" },
     "mind-ac1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Encoded PowerShell, HR laptop, 22:47. It looks terrible. Is it?" },
@@ -253,7 +253,7 @@ export const ANALYST_MINDSET: RoomExperience = {
           ["B: odd DNS query from DA account's admin PC", "domain is 2 days old", "beacon pattern not checked; other hosts not checked", "the whole domain"],
         ],
         questions: [
-          { id: "a", q: "Case A: close or dig?", hint: "Every answerable question is answered, and the stakes are low.", answer: ["close"], why: "Verified, documented, low cost if wrong. Closing here is good judgement, not laziness." },
+          { id: "a", q: "Case A: close or dig?", hint: "Every answerable question is answered, and the stakes are low.", answer: ["close"], why: "Verified, documented, low cost if wrong. Closing here is good judgment, not laziness." },
           { id: "b", q: "Case B: close or dig?", hint: "Open questions you can answer, and the highest stakes.", answer: ["dig", "keep digging", "dig deeper"], why: "Same kind of signal, completely different cost of being wrong. Depth should scale with stakes." },
         ],
       },

@@ -310,7 +310,7 @@ export function impossibleTravelBasicScenarioEvents() {
         user_agent: corpUserAgent,
       },
       description:
-        "LT-FIN-3390 POSTed 2,418 bytes of form data to nexacorp-signin-verify.com/auth/session-check from the user's home address and received a 302. Zscaler categorised the host as newly registered and allowed it.",
+        "LT-FIN-3390 POSTed 2,418 bytes of form data to nexacorp-signin-verify.com/auth/session-check from the user's home address and received a 302. Zscaler categorized the host as newly registered and allowed it.",
       raw: {
         "zscaler.action": "Allowed",
         "zscaler.reason": "Allowed",

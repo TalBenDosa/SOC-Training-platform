@@ -245,7 +245,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
           { id: "p1", text: "802.1X authentication: Enabled", tag: "Fine", tone: "trust", note: "The laptop will answer the switch's identity request. The Wired AutoConfig service must be running for this." },
           { id: "p2", text: "Network authentication method: Microsoft: Protected EAP (PEAP)", tag: "Know it", tone: "info", note: "A TLS tunnel built with the server's certificate only. The client proves itself inside the tunnel, with a password." },
           { id: "p3", text: "Verify the server's identity by validating the certificate: Off", tag: "Risk", tone: "warn", note: "This is the classic misconfiguration. With it off, the laptop builds its tunnel to whichever server answers, so a rogue RADIUS server sits at the far end of it." },
-          { id: "p4", text: "Inner method: Secured password (EAP-MSCHAP v2)", tag: "Risk", tone: "warn", note: "With validation off, this exchange goes to the rogue server, which can record it and attack it offline. Tunnelled does not mean safe if you do not know who is at the other end." },
+          { id: "p4", text: "Inner method: Secured password (EAP-MSCHAP v2)", tag: "Risk", tone: "warn", note: "With validation off, this exchange goes to the rogue server, which can record it and attack it offline. Tunneled does not mean safe if you do not know who is at the other end." },
           { id: "p5", text: "Authentication mode: User or computer authentication", tag: "Fine", tone: "trust", note: "Machine authentication runs at boot, before anyone signs in, so a domain laptop can reach Group Policy and finish the logon. User authentication follows once someone signs in. Some deployments require both." },
           { id: "p6", text: "Fallback to unauthorized network access: Off", tag: "Fine", tone: "trust", note: "If authentication fails, the laptop does not try to get on without it." },
         ],
@@ -398,7 +398,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
         pairs: [
           { id: "m1", left: "DHCP options", right: "Which operating system family the client runs", why: "Clients ask for options in a telling order, and that reveals the OS before any other traffic flows." },
           { id: "m2", left: "HTTP User-Agent header", right: "The browser and platform behind web requests", why: "A device that browses like a desktop is a desktop, whatever it claims to be." },
-          { id: "m3", left: "CDP and LLDP data from switches", right: "What a neighbouring device announces about itself", why: "Cisco Discovery Protocol and Link Layer Discovery Protocol are how an IP phone tells the switch its model." },
+          { id: "m3", left: "CDP and LLDP data from switches", right: "What a neighboring device announces about itself", why: "Cisco Discovery Protocol and Link Layer Discovery Protocol are how an IP phone tells the switch its model." },
           { id: "m4", left: "NMAP scan results", right: "Which ports and services are open", why: "A camera and a general-purpose computer expose very different sets of ports." },
           { id: "m5", left: "Security Group Tag (SGT)", right: "A TrustSec label that policy follows instead of an IP address", why: "Not a profiling source: it is what identity can become. Switches and firewalls enforce on the tag, so microsegmentation follows the identity." },
         ],
@@ -454,7 +454,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
       {
         kind: "simulate",
         title: "Which Leg Broke?",
-        prompt: "Three legs, three places to look. Run four real Ravensford failures, and for each one see how far the request travelled before it stopped. Notice which logs you need for that.",
+        prompt: "Three legs, three places to look. Run four real Ravensford failures, and for each one see how far the request traveled before it stopped. Notice which logs you need for that.",
         checks: [
           { name: "Supplicant to switch", question: "Did the device answer over EAPOL?" },
           { name: "Switch to server", question: "Did RADIUS requests and replies flow?" },

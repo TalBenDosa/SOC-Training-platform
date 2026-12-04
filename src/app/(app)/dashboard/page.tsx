@@ -255,7 +255,7 @@ function StartTrainingModal({
 
         {companies.length > 1 && (
           <label className="mt-5 block">
-            <span className="text-xs font-semibold text-slate-300">Organisation</span>
+            <span className="text-xs font-semibold text-slate-300">Organization</span>
             <select
               id="start-training-company"
               value={company}

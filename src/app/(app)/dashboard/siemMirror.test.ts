@@ -42,7 +42,7 @@ describe("SIEM mirror of an EDR detection", () => {
     expect(m.fp_explanation).toBeUndefined();
     expect(m.expected_verdict).toBe("fp");
   });
-  it("is a Sentinel alert even when a chosen stack relabelled the EDR event", () => {
+  it("is a Sentinel alert even when a chosen stack relabeled the EDR event", () => {
     const stacked = applyStack(detection, "nexacorp", { edr: "sophos" }) as LiveEvent;
     expect((stacked as unknown as Record<string, unknown>)._authored_source).toBe("edr");
     const m = siemMirror(stacked, 1)!;

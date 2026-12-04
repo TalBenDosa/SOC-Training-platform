@@ -19,7 +19,7 @@ const RANK_STYLE: Record<string, string> = {
 };
 const RANK_LABEL: Record<string, string> = { great: "Best", good: "Good", okay: "Acceptable", weak: "Costly" };
 // No-fault wording for the levels (labels are mapped here, so older cached reports read the same).
-const LEVEL_LABEL: Record<string, string> = { command_ready: "Ready to command", proficient: "Proficient", developing: "Developing", needs_coaching: "Keep practising" };
+const LEVEL_LABEL: Record<string, string> = { command_ready: "Ready to command", proficient: "Proficient", developing: "Developing", needs_coaching: "Keep practicing" };
 const LEVEL_TONE: Record<string, string> = { command_ready: "text-neon-green", proficient: "text-cyber-200", developing: "text-neon-amber", needs_coaching: "text-severity-critical" };
 const LANE_LABEL: Record<TimelineMark["lane"], string> = { attacker: "Attacker", manager: "You", pressure: "Pressure" };
 const IND_LABEL = { continuity: "Business continuity", trust: "Stakeholder trust", capacity: "Team capacity", regulatory: "Regulatory exposure" } as const;
@@ -47,7 +47,7 @@ export function CommandReview({ review, xp, bare = false }: { review: ManagerRev
             <p key={i} className="flex gap-2 text-xs text-slate-200"><AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-severity-critical" aria-hidden />
               <span><b className="text-severity-critical">{c.label}</b>{c.atS != null && <span className="font-mono text-[11px] text-slate-400"> at {fmt(c.atS)}</span>}. {c.detail}</span></p>
           ))}
-          <p className="text-[11px] text-slate-300">These are the key lessons of the shift. Each one caps the score at 69, because in a real organisation it alone would do serious damage; talk them through in the debrief.</p>
+          <p className="text-[11px] text-slate-300">These are the key lessons of the shift. Each one caps the score at 69, because in a real organization it alone would do serious damage; talk them through in the debrief.</p>
         </div>
       )}
       <Timeline marks={r.timeline} endS={r.endS} gaps={r.gaps} />

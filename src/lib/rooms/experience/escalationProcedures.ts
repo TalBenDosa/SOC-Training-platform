@@ -179,7 +179,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
         ],
         items: [
           { id: "a", text: "Check a file hash in threat intelligence and see whether the host is sensitive", bucket: "t1", why: "A lookup and a context check are the first steps of triage." },
-          { id: "b", text: "Sort tonight's SIEM alerts into true positive, false positive or benign", bucket: "t1", why: "Watching the queue and labelling alerts is what the first desk is for." },
+          { id: "b", text: "Sort tonight's SIEM alerts into true positive, false positive or benign", bucket: "t1", why: "Watching the queue and labeling alerts is what the first desk is for." },
           { id: "c", text: "Open a ticket for activity that looks malicious", bucket: "t1", why: "Tier 1 opens the ticket for confirmed or suspected activity, so the case exists before it moves up." },
           { id: "d", text: "Run a sample in a sandbox to see what it does", bucket: "t2", why: "Static and dynamic malware analysis sits with Tier 2. Tier 3 is for advanced reverse engineering." },
           { id: "e", text: "Tie one account's activity together across three terminals' servers", bucket: "t2", why: "Correlating across systems to find the scope is Tier 2's work." },
@@ -335,7 +335,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
             ],
             context: "You've done every step and still can't say what it is. It hasn't got worse, and it would be easy to keep looking.",
             answer: "wake",
-            why: "Past the time limit with no conclusion, on a system holding personal data. Renata traced it in twelve minutes to a vendor's new licence check and went back to bed. It was still the right page, because you're judged on what you knew at 00:35, and five hours of an unexplained connection is the cost of not asking.",
+            why: "Past the time limit with no conclusion, on a system holding personal data. Renata traced it in twelve minutes to a vendor's new license check and went back to bed. It was still the right page, because you're judged on what you knew at 00:35, and five hours of an unexplained connection is the cost of not asking.",
           },
           {
             id: "encoded",
@@ -410,7 +410,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
               { k: "on_call.pages_tonight", v: "1" },
               { k: "day_shift_in", v: "3 h 08 min" },
             ],
-            context: "Rated Medium. You've already woken Renata once tonight, for a licence check. The day shift is only three hours away.",
+            context: "Rated Medium. You've already woken Renata once tonight, for a license check. The day shift is only three hours away.",
             answer: "wake",
             why: "LSASS is the Windows process holding the credentials of logged-on users, and that command writes its memory to a file. Confirmed malicious, a sensitive system, and a next step you can't approve. Your earlier page isn't a debt you repay by waiting, and each hour held here is an hour with an admin's credentials loose and nobody able to act.",
           },
@@ -507,12 +507,12 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
       {
         kind: "duel",
         title: "Who Gets Called Next?",
-        prompt: "Wednesday, 09:10. The review shows the intruder copied the consignee list off ASH-PLAN-02 before it was cut off, and it reaches the German subsidiary. You won't make these calls yourself, but Renata expects you to recognise them so you can flag them. For each problem, play the party it needs.",
+        prompt: "Wednesday, 09:10. The review shows the intruder copied the consignee list off ASH-PLAN-02 before it was cut off, and it reaches the German subsidiary. You won't make these calls yourself, but Renata expects you to recognize them so you can flag them. For each problem, play the party it needs.",
         attacker: "The morning after",
         primer: {
           title: "Who sits outside the company",
           points: [
-            "Tier 1 doesn't make these calls. You tell your manager one may be needed, so you need to recognise each one.",
+            "Tier 1 doesn't make these calls. You tell your manager one may be needed, so you need to recognize each one.",
             "**CISA** (Cybersecurity and Infrastructure Security Agency): the US national cyber agency. Critical infrastructure sectors, such as energy, healthcare and transportation, are expected to report significant incidents.",
             "**FBI and law enforcement:** for crime, such as extortion or fraud. **National CERT** (Computer Emergency Response Team): each country has one, useful for attribution, blocking and legal steps across borders.",
             "**Regulators** have deadlines: GDPR's is 72 hours, and each one differs.",
@@ -579,7 +579,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
         },
         pairs: [
           { id: "p1", left: "03:40: Renata asks why the contractor's sign-in caught your eye", right: "You answer from your notes within a minute", why: "You saw it first, and only you know what you looked at. A slow answer here slows the whole bridge." },
-          { id: "p2", left: "04:15: a new alert names a second account from the same contractor firm", right: "You link it to INC-5127 and tell Renata straight away", why: "A related alert isn't a new case. You're the one who can recognise it as part of this one." },
+          { id: "p2", left: "04:15: a new alert names a second account from the same contractor firm", right: "You link it to INC-5127 and tell Renata straight away", why: "A related alert isn't a new case. You're the one who can recognize it as part of this one." },
           { id: "p3", left: "04:50: Renata finds a copy of the dump had been moved to a folder you hadn't checked", right: "You ask how it was found, and add that check to your own routine", why: "That's the learning a page buys. The case shows you what Tier 2 looks at that you didn't." },
           { id: "p4", left: "06:00: your shift ends with the case still open", right: "You leave your notes in the ticket and say how to reach you", why: "The notes pass to the day shift and the case stays with the team, so a question at 09:00 still finds you." },
         ],
@@ -599,7 +599,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
           { key: "servicenow.priority", value: "1", label: "How fast it must move", note: "1 is Critical, worked out from impact 1 and urgency 1, as judged at the time of escalation." },
           { key: "servicenow.short_description", value: "Confirmed LSASS dump on ASH-PLAN-02. Isolation needs Tier 2.", label: "Why it went up", note: "Exactly what requires Tier 2. A reason that names the missing authority tells the reader what to do first." },
           { key: "servicenow.cmdb_ci", value: "ASH-PLAN-02", label: "Scope as known", note: "One affected configuration item, and it should match the notes." },
-          { key: "servicenow.description", value: "IOCs: comsvcs.dll MiniDump, 203.0.113.77. ASH-GW-SIG: no activity seen.", label: "What to search for", note: "The IOCs Tier 2 can pivot on straight away. The last line names what hasn't been touched: the gateway links the planning network to the signalling network, so it tells Tier 2 what's next on the intruder's path, and how much time is left to get in the way." },
+          { key: "servicenow.description", value: "IOCs: comsvcs.dll MiniDump, 203.0.113.77. ASH-GW-SIG: no activity seen.", label: "What to search for", note: "The IOCs Tier 2 can pivot on straight away. The last line names what hasn't been touched: the gateway links the planning network to the signaling network, so it tells Tier 2 what's next on the intruder's path, and how much time is left to get in the way." },
           { key: "servicenow.opened_at", value: "2026-09-16 02:58:00", label: "When the ticket opened", note: "The ticket's own clock starts here. The escalation's clock started earlier, at the evidence." },
           { key: "servicenow.sys_updated_on", value: "2026-09-16 03:00:00", label: "When it went up", note: "The last update was the reassignment. Hold this against every time in the work notes. A record's age isn't when it was written: it's the gap between the first moment a trigger was met and this stamp." },
           { key: "servicenow.work_notes", value: "2026-09-16 03:00:00 - soc.t1.night (Work notes)\nReassigned to SOC Tier 2. On-call paged.\n\n2026-09-16 02:58:00 - soc.t1.night (Work notes)\n02:52 evidence confirmed. 02:55 d.halloran disabled. Ticket opened.", label: "The real timeline", note: "Newest first. Confirmed at 02:52, paged at 03:00: 8 minutes. Those are the minutes in which nobody with the authority to act knew about it." },

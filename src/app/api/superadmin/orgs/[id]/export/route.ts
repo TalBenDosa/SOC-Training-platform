@@ -23,7 +23,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   const { id } = await params;
 
   const { data: org, error: orgErr } = await admin.from("organizations").select("*").eq("id", id).maybeSingle();
-  if (orgErr) return NextResponse.json({ error: "Could not read the organisation." }, { status: 500 });
+  if (orgErr) return NextResponse.json({ error: "Could not read the organization." }, { status: 500 });
   if (!org) return NextResponse.json({ error: "Organization not found." }, { status: 404 });
 
   type Row = Record<string, unknown>;
@@ -89,6 +89,6 @@ export async function GET(_req: Request, { params }: Ctx) {
     });
   } catch (e) {
     console.error("[superadmin export] failed:", e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: "The export could not be completed — nothing was downloaded. Do not purge this organisation until a full export succeeds." }, { status: 500 });
+    return NextResponse.json({ error: "The export could not be completed — nothing was downloaded. Do not purge this organization until a full export succeeds." }, { status: 500 });
   }
 }

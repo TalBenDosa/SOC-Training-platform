@@ -242,7 +242,7 @@ function buildAgentDeleteAws(): TelemetryEvent[] {
     guardDutyFinding({
       id: "ai4da08", ts: "2026-10-30T10:48:30.000Z", companyId: CX, findingType: "Impact:IAMUser/AnomalousBehavior", gdSeverity: 8, title: "An API commonly used to tamper with data or processes in an AWS environment was invoked in an anomalous way.",
       api: "DeleteDBInstance", serviceName: "rds.amazonaws.com", callerType: "Remote IP", srcIp: OFFICE_EGRESS, remoteCountry: "United Kingdom", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: "ASIAZ7DV2AGT4EXAMPLE", count: 1, severity: "high", mitre: "T1485", tactic: "Impact",
-      description: `GuardDuty raised Impact:IAMUser/AnomalousBehavior for role ${role}: DeleteDBInstance on a resource outside this identity's learned behaviour.`,
+      description: `GuardDuty raised Impact:IAMUser/AnomalousBehavior for role ${role}: DeleteDBInstance on a resource outside this identity's learned behavior.`,
     }),
     ticket({
       id: "ai4da09", ts: "2026-10-30T10:53:12.000Z", number: "INC0091344", state: "New", caller: "n.morgan@nexacorp.com", severity: "critical", shortDescription: "Orders API returning HTTP 503: database prod-orders-db not found",
@@ -433,7 +433,7 @@ function buildExtractionAws(): TelemetryEvent[] {
       id: "ai4my10", ts: "2026-10-28T08:05:40.000Z", number: "INC0091290", state: "New", caller: "s.patel@nexacorp.com", severity: "high", shortDescription: "Bedrock provisioned throughput saturated, partner key",
       extra: { "servicenow.category": "Security", "servicenow.assignment_group": "SOC Tier 2", "servicenow.priority": "2 - High",
         "servicenow.work_notes": "Partner Meridian confirms no run scheduled and does not recognise the addresses. Key svc-partner-meridian disabled." },
-      description: "ServiceNow incident INC0091290: the partner confirms no run was scheduled and does not recognise the addresses.",
+      description: "ServiceNow incident INC0091290: the partner confirms no run was scheduled and does not recognize the addresses.",
     }),
   ], "inc:ai4mx:aws");
 }

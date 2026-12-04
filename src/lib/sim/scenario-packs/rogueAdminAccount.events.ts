@@ -326,7 +326,7 @@ export function rogueAdminAccountScenarioEvents() {
         description: "The s.katz logon session on SRV-ADM-07 was issued SeDebugPrivilege, SeBackupPrivilege, SeRestorePrivilege and SeLoadDriverPrivilege among others (Event 4672).",
       }),
       it_verify_result: "unverified",
-      it_verify_message: "Service Desk has no change or onboarding record for s.katz. The account that received these privileges has no authorisation on file.",
+      it_verify_message: "Service Desk has no change or onboarding record for s.katz. The account that received these privileges has no authorization on file.",
     },
 
     // 9a. What the new account does with its rights in the first minutes.

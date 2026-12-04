@@ -47,7 +47,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
     "The EDR console caught it, killed it and called it Critical, and the plant manager has already asked whether that means it's over.",
     "Mateusz Oyelaran runs the sensors here and and has seen this go wrong before.",
   ],
-  mission: "Read a detection field by field, walk a process tree past the loudest node to the root cause, meet each evasion with the telemetry that survives it, tie sibling behaviours into one story, reassess a severity, scope the fleet, cut ahead of the spread, then write the hunt yourself.",
+  mission: "Read a detection field by field, walk a process tree past the loudest node to the root cause, meet each evasion with the telemetry that survives it, tie sibling behaviors into one story, reassess a severity, scope the fleet, cut ahead of the spread, then write the hunt yourself.",
   estimate: "~70 min",
   look: { primary: "#a8d8b9", secondary: "#ffb86b", warn: "#ff5d5d" },
   scene: "facilityprocesstree",
@@ -65,7 +65,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
       id: "detection",
       label: "The Detection",
       topic: "What EDR sees · the fields of a detection · severity and disposition · access masks",
-      tagline: "Read past the colour",
+      tagline: "Read past the color",
       building: "control",
       taskIds: ["edr-r1", "edr-r2", "edr-q1", "edr-m1"],
     },
@@ -80,7 +80,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
     {
       id: "siblings",
       label: "The Siblings",
-      topic: "AggregateId · correlated behaviours · severity reassessment · verdicts",
+      topic: "AggregateId · correlated behaviors · severity reassessment · verdicts",
       tagline: "Three tickets, or one story?",
       building: "office",
       taskIds: ["edr-r5", "edr-q3", "edr-r6", "edr-ac1"],
@@ -105,7 +105,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
   ],
   personas: {
     "edr-q1": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "One field is shouting at you. Tell me what it's worth." },
-    "edr-m1": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "If you can't name the fields, you're reading colours." },
+    "edr-m1": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "If you can't name the fields, you're reading colors." },
     "edr-o1": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "New starters always want to jump ahead. Put it in order." },
     "edr-q2": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "Here's a chain from another site. Talk me through it." },
     "edr-la1": { name: "Mateusz Oyelaran", role: "EDR Engineer", line: "Read the record, not the title on it." },
@@ -176,7 +176,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
           { key: "SHA256String", value: "a458179eae4a5286e406f8ded0ba6ed4a4f17b3f5d6d9a1bca485ff920b57067", label: "The fingerprint", note: "A name can change, and this can't unless the file does. It is what you carry out of the console. The sensor telemetry behind the detection carries the same value as SHA256HashData." },
           { key: "UserName", value: "a.lindqvist", label: "Whose session", note: "The account the process ran as." },
           { key: "LogonDomain", value: "KILNWORTH", label: "Which domain", note: "The domain of that account." },
-          { key: "AggregateId", value: "aggind:a5767b0088778c1316ca10b2f94edfdd:4318820551", label: "Which tree", note: "Behaviours sharing this value were tied by the tool to one process tree. Pull them all before you judge this one." },
+          { key: "AggregateId", value: "aggind:a5767b0088778c1316ca10b2f94edfdd:4318820551", label: "Which tree", note: "Behaviors sharing this value were tied by the tool to one process tree. Pull them all before you judge this one." },
         ],
         summary: "Whatever console is open, the questions are the same: what ran, started by what, with what arguments, with what hash, and what did the tool do about it. Microsoft Defender for Endpoint only changes the names: FileName, ProcessCommandLine and SHA256 describe the flagged process, every InitiatingProcess column points one level up the tree, and DetectionSource says which component raised the alert. What Defender did is in the alert's action and remediation status, the counterpart of PatternDispositionDescription.",
       },
@@ -447,12 +447,12 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
       {
         kind: "duel",
         title: "What Still Sees It",
-        prompt: "Mateusz's favourite drill: the intruder plays a way of staying hidden, and you play the telemetry that still catches it. A sensor can only report what it recorded, and two of your cards record nothing useful here.",
+        prompt: "Mateusz's favorite drill: the intruder plays a way of staying hidden, and you play the telemetry that still catches it. A sensor can only report what it recorded, and two of your cards record nothing useful here.",
         primer: {
           title: "Hiding from what?",
           points: [
             "Most evasion hides from one kind of check: a file scan, a person reading a name, a log on the host.",
-            "The sensor sits on the endpoint and records behaviour as it happens, then streams it off the machine.",
+            "The sensor sits on the endpoint and records behavior as it happens, then streams it off the machine.",
             "So ask of every trick: **what did it hide from, and what did it still have to do?** Whatever it still had to do left a record.",
           ],
           example: {
@@ -474,7 +474,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
           { id: "m5", move: "Clears the Windows Security log with wevtutil", detail: "The local record of last night is gone in one command.", counter: "cloud", hint: "Where was the record by the time the log was cleared?", why: "The events had already left the machine, and wevtutil.exe itself is a process with a command line. Clearing a log removes a copy, and the act of clearing is one more line of evidence." },
         ],
         cards: [
-          { id: "severity", name: "SeverityName", effect: "The tool's rating of a pattern. It records no behaviour." },
+          { id: "severity", name: "SeverityName", effect: "The tool's rating of a pattern. It records no behavior." },
           { id: "access", name: "Process access event", effect: "One process asking for a handle on another, with the rights it asked for." },
           { id: "lineage", name: "Parent and command line", effect: "Who started it, and with what arguments." },
           { id: "firewall", name: "Firewall log", effect: "Packets at the boundary, with no process attached." },
@@ -531,8 +531,8 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
         primer: {
           title: "Why one host fires many detections",
           points: [
-            "Behaviour detection raises a separate alert for each technique step, so one intrusion arrives as several small tickets.",
-            "`AggregateId` has the form `aggind:<sensor id>:<tree id>`. Behaviours that share it were tied by the tool to one process tree.",
+            "Behavior detection raises a separate alert for each technique step, so one intrusion arrives as several small tickets.",
+            "`AggregateId` has the form `aggind:<sensor id>:<tree id>`. Behaviors that share it were tied by the tool to one process tree.",
             "Read them in order. A quiet early step can be the one that outlives the headline detection.",
             "The habit is to **check** for correlation, not to assume it. A busy patch night makes a cluster that means nothing.",
           ],
@@ -558,8 +558,8 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
           ["Mon 06:52", "KW-GLZ-WS04", "Exfiltration via Exfiltration Over Web Service", "Critical", "aggind:a5767b00...:4318820551"],
         ],
         questions: [
-          { id: "count", q: "How many of the KW-GLZ-WS04 behaviours belong to the Critical's tree?", hint: "Compare the last part of the AggregateId, not just the host.", answer: ["3", "three"], why: "Three share one id. The 01:20 row is on the same host but in another tree: it was a signed driver updater. Same host and close in time isn't enough." },
-          { id: "survive", q: "You clean up only the Critical. Which tactic's behaviour is still waiting when the machine restarts?", hint: "Which one was written to outlive a process?", answer: ["persistence", "run key", "registry"], why: "The Low from 23:46 wrote a Run key seven hours before the Critical. Close it as a routine notice and the headline gets cleaned while the way back in stays." },
+          { id: "count", q: "How many of the KW-GLZ-WS04 behaviors belong to the Critical's tree?", hint: "Compare the last part of the AggregateId, not just the host.", answer: ["3", "three"], why: "Three share one id. The 01:20 row is on the same host but in another tree: it was a signed driver updater. Same host and close in time isn't enough." },
+          { id: "survive", q: "You clean up only the Critical. Which tactic's behavior is still waiting when the machine restarts?", hint: "Which one was written to outlive a process?", answer: ["persistence", "run key", "registry"], why: "The Low from 23:46 wrote a Run key seven hours before the Critical. Close it as a routine notice and the headline gets cleaned while the way back in stays." },
           { id: "it", q: "KW-IT-WS02 has three Mediums in a quarter of an hour. Are they one story? (yes/no)", hint: "Compare their tree ids, then think about what runs at 04:00 on a Monday.", answer: ["no"], why: "Three trees, from the monthly patch run. The check is what separates this cluster from the real one." },
         ],
       },
@@ -569,13 +569,13 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
       {
         kind: "queue",
         title: "Same Rating, Different Truth",
-        prompt: "Four cases from last year's files: one technique, one rating, and a tool that couldn't tell them apart. That judgement is the job. Each one carries the note IT gave at the time: read the fields and the note, then give the verdict.",
+        prompt: "Four cases from last year's files: one technique, one rating, and a tool that couldn't tell them apart. That judgment is the job. Each one carries the note IT gave at the time: read the fields and the note, then give the verdict.",
         primer: {
           title: "Three verdicts, and how to reach them",
           points: [
-            "**True positive:** real activity, not authorised.",
-            "**Benign true positive:** the rule was right and the activity was real, but it was authorised.",
-            "**False positive:** the rule misfired, and the behaviour never happened.",
+            "**True positive:** real activity, not authorized.",
+            "**Benign true positive:** the rule was right and the activity was real, but it was authorized.",
+            "**False positive:** the rule misfired, and the behavior never happened.",
             "Ask: whose account is this, a service with a documented purpose or a person acting oddly? Is there a change ticket? Does it name **this host and this window**? Is the file signed by a publisher you use? How sensitive is the asset?",
             "Severity was set before any of those answers existed, so it can't decide this.",
           ],
@@ -601,21 +601,21 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
             fields: [{ k: "CommandLine", v: "rundll32.exe printui.dll,PrintUIEntry /ia /m \"Kiln Label 400\" /f C:\\Deploy\\Drivers\\kl400.inf" }, { k: "ParentImageFileName", v:"PrintDeploy.exe" }, { k: "UserName", v: "svc-printdeploy" }, { k: "PatternDispositionDescription", v: "Detection, standard detection." }],
             context: "IT: change CHG-20771 covers this driver push to KW-PRT-01, that morning, 10:00 to 11:00. svc-printdeploy is the print deployment account.",
             answer: "btp",
-            why: "Rule right, behaviour real, and authorised: the right account, on the host and in the window the ticket names.",
+            why: "Rule right, behavior real, and authorized: the right account, on the host and in the window the ticket names.",
           },
           {
             id: "a2", time: "10:31", severity: "High", rule: "Stealth via System Binary Proxy Execution", entity: "KW-SLS-LT05",
             fields: [{ k: "CommandLine", v: "rundll32.exe printui.dll,PrintUIEntry /ia /m \"Kiln Label 400\" /f C:\\Users\\j.marsh\\Downloads\\kl400.inf" }, { k: "ParentImageFileName", v:"cmd.exe" }, { k: "UserName", v: "j.marsh" }, { k: "PatternDispositionDescription", v: "Detection, standard detection." }],
             context: "IT: CHG-20771 covered KW-PRT-01 only. Nobody asked Sales to install a driver, and that file isn't the one we ship.",
             answer: "tp",
-            why: "Nearly the same command, and that is the trap. A ticket only counts for the host, the account and the window it names. This is a person's account, a driver from Downloads, and no authorisation.",
+            why: "Nearly the same command, and that is the trap. A ticket only counts for the host, the account and the window it names. This is a person's account, a driver from Downloads, and no authorization.",
           },
           {
             id: "a3", time: "11:02", severity: "High", rule: "Stealth via System Binary Proxy Execution", entity: "KW-HR-WS09",
             fields: [{ k: "CommandLine", v: "notepad.exe C:\\Users\\m.adler\\Documents\\mshta_cleanup_notes.txt" }, { k: "ParentImageFileName", v:"explorer.exe" }, { k: "UserName", v: "m.adler" }, { k: "PatternDispositionDescription", v: "Detection, standard detection." }],
             context: "IT: this came from our custom rule, which matches the text mshta anywhere in a command line. Nothing was proxied through anything.",
             answer: "fp",
-            why: "The behaviour never happened: the rule matched a word in a file name. Benign true positive would mean it was real and allowed. False positive sends someone to fix the rule.",
+            why: "The behavior never happened: the rule matched a word in a file name. Benign true positive would mean it was real and allowed. False positive sends someone to fix the rule.",
           },
           {
             id: "a4", time: "11:20", severity: "High", rule: "Stealth via System Binary Proxy Execution", entity: "KW-EXE-LT01",

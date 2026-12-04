@@ -520,7 +520,7 @@ const dnsDeepDiveRoom = {
           options: [
             "Entropy needs TXT payloads to be measured, and this sample is an A query, so it cannot be scored",
             "An 8-character label caps entropy at 3.0 bits/char, so short DGA names look as random as normal ones",
-            "Entropy misfires on CDN names, so it should be dropped from DGA triage entirely in favour of volume",
+            "Entropy misfires on CDN names, so it should be dropped from DGA triage entirely in favor of volume",
             "kqxpzr4t already scores near 4.0 bits/char, so entropy alone would have confirmed the DGA anyway",
           ],
           answer: 1,

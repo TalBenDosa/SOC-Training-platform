@@ -119,7 +119,7 @@ export default async function PrivacyPage() {
           <h2 className="mb-2 text-xl font-semibold text-white">How long we keep it</h2>
           <p>
             Account and progress data is kept for as long as your account is active, and is removed
-            when your account or your institution&apos;s licence is closed. Records of privileged
+            when your account or your institution&apos;s license is closed. Records of privileged
             administrative actions (the audit trail) are kept for at least{" "}
             <strong className="text-white">24 months</strong>, which is the retention the Israeli
             Privacy Protection (Information Security) Regulations require for access records.

@@ -63,7 +63,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
     {
       id: "build",
       label: "Build the Rule",
-      topic: "Prioritising with ATT&CK · Sigma rules · SPL · testing a detection · mapping behaviour to techniques",
+      topic: "Prioritizing with ATT&CK · Sigma rules · SPL · testing a detection · mapping behavior to techniques",
       tagline: "From a sentence to a query",
       building: "lab",
       taskIds: ["ucd-read-2", "ucd-q2", "ucd-m1"],
@@ -102,7 +102,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
         prompt: "A use case is a documented detection scenario: if this pattern shows up in these logs, raise this alert for this person to act on. Paloma has opened Merrow's first draft, written from the sector notice. Scan each part to see what job it does.",
         source: "Use case draft · UC-IMPACT-0001",
         fields: [
-          { key: "Hypothesis", value: "An attacker deletes volume shadow copies on a server just before encrypting it, so the port cannot roll back.", label: "What you are looking for", note: "Plain English, about attacker behaviour. If you can't say it in a sentence, you aren't ready to write a query." },
+          { key: "Hypothesis", value: "An attacker deletes volume shadow copies on a server just before encrypting it, so the port cannot roll back.", label: "What you are looking for", note: "Plain English, about attacker behavior. If you can't say it in a sentence, you aren't ready to write a query." },
           { key: "Data Source", value: "Sysmon Event ID 1 (process creation), index=sysmon", label: "Where you would see it", note: "No log, no detection. Sysmon is a Windows tool that records every process start with its full command line." },
           { key: "Detection Logic", value: "SPL query, not yet written", label: "The filter", note: "The query in your SIEM's language, or a Sigma rule. It's the part people mistake for the whole use case." },
           { key: "Severity", value: "High", label: "How bad if real", note: "Critical, High, Medium or Low. Here encryption may be minutes away, so this one pages someone." },
@@ -119,14 +119,14 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
           { id: "deploy", text: "Deploy", note: "Push it to the production SIEM." },
           { id: "write", text: "Write detection logic", note: "Draft the query or the rule." },
           { id: "maintain", text: "Maintain", note: "Revisit when logs, software or the attack change." },
-          { id: "identify", text: "Identify the threat", note: "A real threat relevant to this organisation." },
+          { id: "identify", text: "Identify the threat", note: "A real threat relevant to this organization." },
           { id: "tune", text: "Tune", note: "Adjust thresholds, add exceptions, refine conditions." },
-          { id: "map", text: "Map to a data source", note: "Which logs would capture this behaviour?" },
+          { id: "map", text: "Map to a data source", note: "Which logs would capture this behavior?" },
           { id: "document", text: "Document", note: "Write it up in the Use Case Registry." },
           { id: "test", text: "Test with real data", note: "Does it catch the attack? How much noise does it make?" },
         ],
         order: ["identify", "map", "write", "test", "tune", "document", "deploy", "maintain"],
-        doneNote: "Test and tune come before deploy, and document comes before deploy too, so nothing reaches production unexplained. Step 2 can end the project early: if Merrow has no log that shows the behaviour, there is nothing to write. Step 8 never finishes.",
+        doneNote: "Test and tune come before deploy, and document comes before deploy too, so nothing reaches production unexplained. Step 2 can end the project early: if Merrow has no log that shows the behavior, there is nothing to write. Step 8 never finishes.",
       },
       {
         kind: "sort",
@@ -152,7 +152,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
       {
         kind: "worksheet",
         title: "Which Idea Ships First?",
-        prompt: "MITRE ATT&CK is the public catalogue of attacker techniques, so a detection team can walk it and ask of each technique: do we have a use case for that? Nobody can cover it all. Paloma weighs each idea on threat intelligence, what Merrow can see today, and impact.",
+        prompt: "MITRE ATT&CK is the public catalog of attacker techniques, so a detection team can walk it and ask of each technique: do we have a use case for that? Nobody can cover it all. Paloma weighs each idea on threat intelligence, what Merrow can see today, and impact.",
         caption: "Detection backlog · Merrow Dock Authority",
         columns: ["Idea", "Threat intelligence", "Log source today", "Impact if real"],
         rows: [
@@ -184,7 +184,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
           { key: "falsepositives", value: "Unknown", label: "Notes for the analyst", note: "The benign causes an analyst should expect. Converters ignore this field." },
           { key: "level", value: "high", note: "critical, high, medium or low." },
         ],
-        summary: "Sigma is vendor neutral. A converter such as pySigma, or the older sigmac, turns this YAML into SPL for Splunk, KQL for Microsoft Sentinel or EQL for Elastic, and the SIEM runs that query, never the YAML. Change SIEM and the rules come with you. Keep the sections straight: detection changes behaviour, and falsepositives, references and description only change what people know.",
+        summary: "Sigma is vendor neutral. A converter such as pySigma, or the older sigmac, turns this YAML into SPL for Splunk, KQL for Microsoft Sentinel or EQL for Elastic, and the SIEM runs that query, never the YAML. Change SIEM and the rules come with you. Keep the sections straight: detection changes behavior, and falsepositives, references and description only change what people know.",
       },
       {
         kind: "hunt",
@@ -258,7 +258,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
           },
         ],
         expect: 3,
-        lesson: "Start wide on the behaviour, narrow to the harmful act, except only what you can name exactly, then roll up to something a person can act on. In SPL, search takes wildcards and ignores case, while where is literal and case sensitive. And notice what you just ran: a small dataset where every row's truth was already known. That's a unit test, and it's the first evidence a use case needs.",
+        lesson: "Start wide on the behavior, narrow to the harmful act, except only what you can name exactly, then roll up to something a person can act on. In SPL, search takes wildcards and ignores case, while where is literal and case sensitive. And notice what you just ran: a small dataset where every row's truth was already known. That's a unit test, and it's the first evidence a use case needs.",
       },
       {
         kind: "codebreak",
@@ -281,7 +281,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
         title: "Read the Name, Not the Tool",
         prompt: "A use case starts from something you can observe, then gets an ATT&CK technique so coverage can be counted. Read each ID as parent plus variant: T1543.003 is T1543, Create or Modify System Process, variant .003, Windows Service. The words after the colon usually say how. Match what Paloma saw to its technique.",
         pairs: [
-          { id: "m1", left: "vssadmin removes every shadow copy on a file server", right: "T1490, Inhibit System Recovery", why: "Ask what the behaviour achieves. The tool could be vssadmin or wmic. The effect is that recovery is gone, and that's the technique." },
+          { id: "m1", left: "vssadmin removes every shadow copy on a file server", right: "T1490, Inhibit System Recovery", why: "Ask what the behavior achieves. The tool could be vssadmin or wmic. The effect is that recovery is gone, and that's the technique." },
           { id: "m2", left: "Thousands of files rewritten and renamed in minutes", right: "T1486, Data Encrypted for Impact", why: "The observable is the mass rewrite. No sub-technique needed: the name says it." },
           { id: "m3", left: "A new service whose binary path sits in C:\\ProgramData", right: "T1543.003, Create or Modify System Process: Windows Service", why: "The parent says a system process was created. The part after the colon says which kind." },
           { id: "m4", left: "ADMIN$ opened from one workstation, then a file copied across it", right: "T1021.002, Remote Services: SMB/Windows Admin Shares", why: "Parent Remote Services, and the variant names the admin share. The same parent has other variants for other ways in." },
@@ -294,7 +294,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
       {
         kind: "tune",
         title: "Measure It on a Real Month",
-        prompt: "The logic passes on sample data. Now the honest test: 30 days of rule hits, plus Paloma's test runs and sector samples, all labelled true or false. Every shadow copy delete should be rare, so set two rarity dials: how many hosts run this same parent and command, and how many times it ran on this host. The rule fires only if both are within your limits.",
+        prompt: "The logic passes on sample data. Now the honest test: 30 days of rule hits, plus Paloma's test runs and sector samples, all labeled true or false. Every shadow copy delete should be rare, so set two rarity dials: how many hosts run this same parent and command, and how many times it ran on this host. The rule fires only if both are within your limits.",
         eventColumn: "Rule hit in the 30-day replay",
         dials: [
           { id: "hosts", label: "Hosts running this parent and command", short: "hosts", min: 1, max: 20, step: 1, start: 20, dir: "below" },
@@ -397,21 +397,21 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
             fields: [{ k: "Source of 318 a day", v: "MDA-CCTV-01" }, { k: "Destination", v: "198.51.100.40, the new CCTV archive" }, { k: "Change log", v: "Cloud archive live Monday" }, { k: "True positives last quarter", v: "2" }],
             context: "One new appliance explains nearly all of it, and the rule still caught two real cases last quarter.",
             answer: "tune",
-            why: "New software looks like the behaviour. Add an exception scoped to that appliance and that destination.",
+            why: "New software looks like the behavior. Add an exception scoped to that appliance and that destination.",
           },
           {
             id: "r3", time: "Q4 review", severity: "High", rule: "UC-WEB-0003 Known web shell file name", entity: "0 alerts in 90 days",
-            fields: [{ k: "Logic", v: "FileName IN (fixed list of 4)" }, { k: "Threat intel", v: "Sector notice: the crew now randomises file names" }, { k: "Last tested", v: "2025-12-02" }],
+            fields: [{ k: "Logic", v: "FileName IN (fixed list of 4)" }, { k: "Threat intel", v: "Sector notice: the crew now randomizes file names" }, { k: "Last tested", v: "2025-12-02" }],
             context: "The attacker read the same blog posts you did.",
             answer: "repair",
-            why: "Attacker technique evolved. A threat intel update should trigger this review. Rewrite the logic around behaviour, such as a web server process writing a script file, then test it.",
+            why: "Attacker technique evolved. A threat intel update should trigger this review. Rewrite the logic around behavior, such as a web server process writing a script file, then test it.",
           },
           {
             id: "r4", time: "Q4 review", severity: "Medium", rule: "UC-MAIL-0019 Mass mailbox download", entity: "Fires most hours",
             fields: [{ k: "Threshold", v: "50 items an hour, counted across all mailboxes" }, { k: "Mailboxes when tuned", v: "120" }, { k: "Mailboxes now", v: "380" }, { k: "Change", v: "Terminal crews moved onto company mail" }],
             context: "No single mailbox is near 50 an hour. The total is.",
             answer: "tune",
-            why: "Threshold drift from an organisational change. The rule still has value: count per account, not across everybody, and record the change.",
+            why: "Threshold drift from an organizational change. The rule still has value: count per account, not across everybody, and record the change.",
           },
           {
             id: "r5", time: "Q4 review", severity: "Medium", rule: "UC-IDENTITY-0009 New admin added out of hours", entity: "2 alerts this quarter",
@@ -482,7 +482,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
           { id: "s1", text: "Parent is exactly C:\\Program Files\\CustomsGate\\cgupdate.exe, and User is MERROW\\svc_cgate", bucket: "scoped", why: "Two exact facts describe one known job. The alert on MDA-OPS-07 matches neither, so it still fires." },
           { id: "s2", text: "Same parent and account, and only on Sundays from 02:00 to 03:00", bucket: "scoped", why: "A time window shrinks it further. Anything outside the job's own hour alerts, even from that account." },
           { id: "b1", text: "Parent is wscript.exe", bucket: "blind", why: "This silences the very alert you read, and it does nothing for the customs job, whose parent is cgupdate.exe. Script-host abuse often looks exactly like this." },
-          { id: "b2", text: "Host is in the Customs organisational unit", bucket: "blind", why: "Those 30 PCs are now invisible to this rule, whoever is on them. Attackers love an excluded host." },
+          { id: "b2", text: "Host is in the Customs organizational unit", bucket: "blind", why: "Those 30 PCs are now invisible to this rule, whoever is on them. Attackers love an excluded host." },
           { id: "b3", text: "Command line contains http://", bucket: "blind", why: "The customs job would be hidden, and so would the attack: the alert you read fetched over http:// too." },
           { id: "b4", text: "User is in the Customs team", bucket: "blind", why: "A team is a lot of passwords. One phished clerk and the rule looks the other way." },
           { id: "b5", text: "Image is mshta.exe", bucket: "blind", why: "That is the rule switched off under another name." },

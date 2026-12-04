@@ -180,7 +180,7 @@ describe("B2 grader: the incident on screen, from the server's own timeline", ()
     }
   }, 180_000);
 
-  it("CODE-008: a secured company with no progress row is created under the training's organisation", async () => {
+  it("CODE-008: a secured company with no progress row is created under the training's organization", async () => {
     const done1 = twoCatchShift();
     shift = { ...shift, org_id: OTHER_ORG };
     progress.noRow = true;
@@ -487,7 +487,7 @@ describe("CODE-003 / CODE-014: the shift write at save time", () => {
 });
 
 describe("CODE-009 / CODE-008: the missed-attack record", () => {
-  it("overlapping debrief requests record one miss, under the training's organisation", async () => {
+  it("overlapping debrief requests record one miss, under the training's organization", async () => {
     shift = { ...newShift("malicious-macro", "medcore"), org_id: OTHER_ORG };
     const m = tl().marks[0];
     at(m.debriefAt!);

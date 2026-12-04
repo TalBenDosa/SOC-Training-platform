@@ -144,7 +144,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
     if (!draft.title.trim()) { setError("Give the plan a title."); return; }
     if (draft.items.length === 0) { setError("Tick at least one module in the tree."); return; }
     if (draft.audience === "targeted" && draft.groupIds.length + draft.userIds.length === 0) {
-      setError("Choose at least one group or person — or assign it to the whole organisation."); return;
+      setError("Choose at least one group or person — or assign it to the whole organization."); return;
     }
     setBusy(true); setError(null);
     const payload = {
@@ -195,7 +195,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
     : active;
 
   function audienceText(p: StaffPlan): string {
-    if (p.audience === "org") return "Whole organisation";
+    if (p.audience === "org") return "Whole organization";
     const parts = p.targets.group_ids.map(g => groupName.get(g) ?? "group");
     const u = p.targets.user_ids;
     if (u.length === 1) parts.push(nameOf.get(u[0]) ?? "1 person");
@@ -222,7 +222,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
         </div>
       </div>
       <p className="mt-1 text-xs text-slate-400">
-        Prioritise modules and practice for the whole organisation, a group such as “Tier-1 analysts”, or specific people.
+        Prioritize modules and practice for the whole organization, a group such as “Tier-1 analysts”, or specific people.
         Personal priorities for one learner are set on their student page.
       </p>
 
@@ -240,7 +240,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
                 <ModuleTree tree={tree} selected={selected} onToggle={toggleKeys} className="h-[420px]" />
               ) : treeError ? (
                 <div className="flex h-[420px] flex-col items-center justify-center gap-2 rounded-lg border border-severity-high/40 bg-bg px-4 text-center text-xs text-severity-high">
-                  Could not load the module catalogue.
+                  Could not load the module catalog.
                   <Button variant="outline" size="sm" onClick={loadTree}>Retry</Button>
                 </div>
               ) : (
@@ -344,7 +344,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
               )}
               {draft.audience === "org" && (
                 <p className="flex items-center gap-1.5 rounded-md border border-border bg-bg px-2.5 py-2 text-[11px] text-slate-400">
-                  <Users className="h-3.5 w-3.5 shrink-0" /> Every student in the organisation, including those who join later.
+                  <Users className="h-3.5 w-3.5 shrink-0" /> Every student in the organization, including those who join later.
                 </p>
               )}
 
@@ -370,7 +370,7 @@ export function LearningPlansPanel({ members, groupsRev = 0 }: { members: Roster
       )}
 
       {visible.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">No learning plans yet. Create one so learners know what to prioritise.</p>
+        <p className="mt-3 text-sm text-slate-400">No learning plans yet. Create one so learners know what to prioritize.</p>
       ) : (
         <div className="mt-4 space-y-2">
           {visible.map(p => {

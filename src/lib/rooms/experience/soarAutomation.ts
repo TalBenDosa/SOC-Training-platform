@@ -141,12 +141,12 @@ export const SOAR_AUTOMATION: RoomExperience = {
           { id: "pull", text: "Pull the file hash, hostname and username out of the alert", note: "You cannot look up what you have not extracted, so this always comes before any lookup." },
         ],
         order: ["alert", "pull", "look", "draft", "decide"],
-        doneNote: "Trigger, extract, look up, summarise, decide. Almost every playbook has this shape: the machine gathers, the person decides. Any report-driven playbook follows it too, with its own indicators.",
+        doneNote: "Trigger, extract, look up, summarize, decide. Almost every playbook has this shape: the machine gathers, the person decides. Any report-driven playbook follows it too, with its own indicators.",
       },
       {
         kind: "sort",
         title: "Reads, Changes, Records or Sorts?",
-        prompt: "A playbook is built from four kinds of step, and they carry very different risk. Freya wants every step of the rebuild labelled before it goes near the review. Sort these steps.",
+        prompt: "A playbook is built from four kinds of step, and they carry very different risk. Freya wants every step of the rebuild labeled before it goes near the review. Sort these steps.",
         buckets: [
           { id: "enrich", label: "Enrichment: looks it up" },
           { id: "contain", label: "Containment: changes something" },
@@ -251,7 +251,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
             detail: "case=4123 user=m.pillay dept=customs attachment=docs.zip sandbox=no_verdict(archive encrypted) url_feed=none action=close_clean",
             results: ["fail", "fail", "pass"],
             why: ["No verdict is not a verdict. The sandbox never saw inside the archive.", "Nothing called it malicious, and nothing called it clean either.", "Closing would be easy to undo, which is why this one is so tempting."],
-            verdict: "The playbook neither closes nor quarantines. It sends the case to Tier 1, marked attachment not analysed. Unknown is a result, and it goes to a person.",
+            verdict: "The playbook neither closes nor quarantines. It sends the case to Tier 1, marked attachment not analyzed. Unknown is a result, and it goes to a person.",
           },
           {
             id: "s4", label: "Case 3977: Monday, 07:12",
@@ -492,7 +492,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
           { id: "tier1", label: "Tier 1 queue, context attached" },
         ],
         items: [
-          { id: "t1", text: "Allow-listed scanner sweeps the depot subnet in its approved Tuesday slot", bucket: "close", why: "The rule saw a real scan, so it fired correctly, and the approved schedule is what makes it authorised. Close it, and log the justification for audit." },
+          { id: "t1", text: "Allow-listed scanner sweeps the depot subnet in its approved Tuesday slot", bucket: "close", why: "The rule saw a real scan, so it fired correctly, and the approved schedule is what makes it authorized. Close it, and log the justification for audit." },
           { id: "t2", text: "Auditor's quarterly file transfer, matching an open ticket, trips a DLP rule", bucket: "close", why: "Strong, documented, benign context on record. The closure and its reason stay in the case." },
           { id: "t3", text: "Malware hash rated malicious by every source, on CR-WMS-01", bucket: "tier2", why: "Strong malicious indicators on a high-criticality asset: there is nothing to sort out at Tier 1, so it goes straight up with the context attached." },
           { id: "t4", text: "Known ransomware note appears on a depot file server", bucket: "tier2", why: "Clear and serious on shared infrastructure. Speed to the right person matters more than another look." },
@@ -530,12 +530,12 @@ export const SOAR_AUTOMATION: RoomExperience = {
           { id: "fp", label: "False positive: the rule misfired" },
         ],
         items: [
-          { id: "c1", text: "Port-scan rule fires on the agreed pen test, from the agreed address, in its window", bucket: "btp", why: "The rule saw exactly what it targets, and the cause is authorised. The rule is working: close it, citing the authorisation." },
+          { id: "c1", text: "Port-scan rule fires on the agreed pen test, from the agreed address, in its window", bucket: "btp", why: "The rule saw exactly what it targets, and the cause is authorized. The rule is working: close it, citing the authorization." },
           { id: "c2", text: "Failed-auth rule fires on a backup agent whose certificate expired last night", bucket: "btp", why: "Real failures, legitimate source, known cause. Calling this a false positive invites someone to loosen a rule that is doing its job. Fix the certificate instead." },
           { id: "c3", text: "Failed-auth rule fires because a parser read a byte count as a failure count", bucket: "fp", why: "No failure ever happened. The rule misread its input, so the fix belongs in the rule or the parser." },
           { id: "c4", text: "Exfiltration rule fires because a regex matched a word in a URL, and no file moved", bucket: "fp", why: "The thing the rule targets did not occur. That is what false positive means." },
           { id: "c5", text: "A rented server tries one password against 300 accounts", bucket: "tp", why: "Real, and no legitimate explanation exists. This one is the rule doing its job on an actual attack." },
-          { id: "c6", text: "A stolen API key downloads the customer table from a new address", bucket: "tp", why: "Real and malicious: the activity succeeded, on credentials nobody authorised for it." },
+          { id: "c6", text: "A stolen API key downloads the customer table from a new address", bucket: "tp", why: "Real and malicious: the activity succeeded, on credentials nobody authorized for it." },
         ],
       },
       {
@@ -595,7 +595,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
             ],
             context: "Vendor register: address belongs to the TempCheck sensor gateway, ticket VND-0871. Change calendar: nothing touching this client.",
             answer: "esc",
-            why: "A known vendor and a clean score are the same comfort as the first case, but there is no change to explain the failures, and a success followed by new behaviour is not a broken connector. The vendor may be compromised, and blocking it is a business decision. Tier 2 owns that call.",
+            why: "A known vendor and a clean score are the same comfort as the first case, but there is no change to explain the failures, and a success followed by new behavior is not a broken connector. The vendor may be compromised, and blocking it is a business decision. Tier 2 owns that call.",
           },
         ],
       },

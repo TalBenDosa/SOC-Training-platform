@@ -354,7 +354,7 @@ const useCases: UseCase[] = [
     id: "gcp_audit.permission_denied",
     title: "Permission denied (recon hitting a wall)",
     sourceId: "gcp_audit", severity: "low", mitre: ["T1087"],
-    description: "status.code = 7 (PERMISSION_DENIED) - a principal attempting an action it is not authorised for; a burst of these from one principal is reconnaissance / privilege probing.",
+    description: "status.code = 7 (PERMISSION_DENIED) - a principal attempting an action it is not authorized for; a burst of these from one principal is reconnaissance / privilege probing.",
     logic: "SPL: protoPayload.status.code=7",
     match: { field: "protoPayload.status.code", op: "eq", value: 7 },
     falsePositives: ["Benign misconfiguration where an app lacks a permission it expects (fix the binding)."],

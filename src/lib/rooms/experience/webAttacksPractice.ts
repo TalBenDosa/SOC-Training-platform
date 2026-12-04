@@ -8,7 +8,7 @@ import type { RoomExperience } from "./types";
 // FIELD-LAB PILOT (SPEC-field-labs.md, Tal 2026-11-15): every lab is analyst work on a native
 // artifact, no games. Signature mechanic: reader (read the partner portal's IIS log for outcome).
 // Mix: reader + queue (WAF review) + trace (WAF-to-IIS join) + reader (Defender rows on the host).
-// The labs practise the graded skills on other data: path traversal and blind time-based SQLi (not
+// The labs practice the graded skills on other data: path traversal and blind time-based SQLi (not
 // the graded UNION and its baseline), a COUNT-mode XSS join on Sundial's load balancer (not
 // Orbitline's ALB name or clientIp), and the shell's compile step against a Web Deploy release
 // (not the graded chain order or the KQL blanks).

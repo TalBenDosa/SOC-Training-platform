@@ -112,7 +112,7 @@ const crowdstrikeFalcon: Room = {
       type: "reading",
       id: "cs-falcon-r1",
       heading: "What Is CrowdStrike Falcon, and How Does It Work?",
-      content: `CrowdStrike is a cybersecurity company founded in 2011 with one key idea: stop attackers, not just malware. Instead of building a product that only looks for known virus signatures (like old-school antivirus), CrowdStrike built a platform that focuses on **adversary behaviour**: what attackers actually do inside a system, step by step.
+      content: `CrowdStrike is a cybersecurity company founded in 2011 with one key idea: stop attackers, not just malware. Instead of building a product that only looks for known virus signatures (like old-school antivirus), CrowdStrike built a platform that focuses on **adversary behavior**: what attackers actually do inside a system, step by step.
 
 The result is **Falcon**, a cloud-native endpoint protection platform. "Cloud-native" means that the heavy lifting (analysis, machine learning, threat intelligence) all happens in CrowdStrike's cloud, not on your laptop. Your computer only runs a tiny, lightweight piece of software called the **Falcon Sensor**.
 
@@ -128,7 +128,7 @@ Once telemetry leaves the sensor, it arrives at the **Threat Graph**: CrowdStrik
 
 When the cloud spots something suspicious, it sends a detection back to the Falcon console for a SOC analyst to review. This design means that:
 - New threat intelligence is applied to ALL customers simultaneously (no waiting for a signature update download)
-- Even if a new attacker technique appears at Company A in Tokyo, CrowdStrike's cloud can recognise the same pattern at Company B in New York seconds later
+- Even if a new attacker technique appears at Company A in Tokyo, CrowdStrike's cloud can recognize the same pattern at Company B in New York seconds later
 
 **CrowdStrike's Adversary Focus**
 
@@ -147,13 +147,13 @@ Both modules run from the same sensor. You don't need two products.`,
         question: "A user double-clicks a brand-new malicious executable. It never runs: Falcon stops it on the spot, with no analyst involved. Which Falcon capability acted?",
         options: [
           "Falcon Prevent: it scored the file before execution and blocked it",
-          "Falcon Insight: it recorded the behaviour and raised a detection",
+          "Falcon Insight: it recorded the behavior and raised a detection",
           "Real Time Response: it killed the process on the remote endpoint",
           "OverWatch: the hunting team spotted the file and stopped it",
         ],
         answer: 0,
         explanation:
-          "Falcon Prevent (NGAV) scores every file with ML models before it runs and blocks it automatically when the score crosses the threshold: prevention, with no human in the loop. Falcon Insight (EDR) detects suspicious behaviour and raises detections for an analyst after something has happened; it does not stop a file before launch. Real Time Response is a remote shell an analyst uses by hand, so it cannot act before anyone is involved. OverWatch is a human hunting team that sends managed detections; it does not block files at execution time.",
+          "Falcon Prevent (NGAV) scores every file with ML models before it runs and blocks it automatically when the score crosses the threshold: prevention, with no human in the loop. Falcon Insight (EDR) detects suspicious behavior and raises detections for an analyst after something has happened; it does not stop a file before launch. Real Time Response is a remote shell an analyst uses by hand, so it cannot act before anyone is involved. OverWatch is a human hunting team that sends managed detections; it does not block files at execution time.",
       },
     },
 
@@ -203,7 +203,7 @@ Here you manage the inventory of all endpoints with the Falcon Sensor installed.
 
 **CrowdStrike OverWatch**
 
-**OverWatch** is CrowdStrike's 24/7 elite threat hunting team. They proactively hunt through Falcon telemetry across all customers, looking for attacker activity that automated detections might miss. When OverWatch finds something, they send a **managed detection** to the customer's Falcon console with their analysis. For organisations without a 24/7 SOC, OverWatch is like having CrowdStrike's expert hunters watching your environment around the clock.
+**OverWatch** is CrowdStrike's 24/7 elite threat hunting team. They proactively hunt through Falcon telemetry across all customers, looking for attacker activity that automated detections might miss. When OverWatch finds something, they send a **managed detection** to the customer's Falcon console with their analysis. For organizations without a 24/7 SOC, OverWatch is like having CrowdStrike's expert hunters watching your environment around the clock.
 
 **Falcon Discover**
 
@@ -232,11 +232,11 @@ Beyond protecting managed endpoints, **Falcon Discover** scans your network for 
         "Falcon Prevent, whose ML model blocked a file and annotated why",
         "OverWatch, CrowdStrike's managed 24/7 threat-hunting team",
         "Falcon Discover, which flagged a device that has no sensor",
-        "Falcon Insight's behavioural rules running in the cloud",
+        "Falcon Insight's behavioral rules running in the cloud",
       ],
       answer: 1,
       explanation:
-        "OverWatch is CrowdStrike's team of human threat hunters who search customer telemetry around the clock for activity automated detections miss, and send a managed detection with their analysis to the console, which fits a written analysis of activity no rule flagged. Falcon Prevent blocks files automatically; it does not write analyses of hands-on activity. Falcon Discover reports unmanaged devices, not attacker activity. Falcon Insight's behavioural rules are the automated detections, and the stem says none of them fired.",
+        "OverWatch is CrowdStrike's team of human threat hunters who search customer telemetry around the clock for activity automated detections miss, and send a managed detection with their analysis to the console, which fits a written analysis of activity no rule flagged. Falcon Prevent blocks files automatically; it does not write analyses of hands-on activity. Falcon Discover reports unmanaged devices, not attacker activity. Falcon Insight's behavioral rules are the automated detections, and the stem says none of them fired.",
       xp: 35,
     },
 
@@ -280,9 +280,9 @@ Attackers love PowerShell because it's built into Windows and can do almost anyt
 CrowdStrike flags this pattern immediately. The Falcon console decodes the base64 and shows the analyst exactly what command was trying to run, often a download of a malicious payload from the internet.
 
 **Scenario 2: Mimikatz / Credential Dumping**
-Mimikatz is an infamous hacking tool that extracts password hashes and plaintext credentials from Windows memory. Attackers run it to "harvest" credentials they can use to move laterally through an organisation.
+Mimikatz is an infamous hacking tool that extracts password hashes and plaintext credentials from Windows memory. Attackers run it to "harvest" credentials they can use to move laterally through an organization.
 
-CrowdStrike detects Mimikatz by its behaviour: a process trying to access the **LSASS.exe** memory (Local Security Authority Subsystem Service, the process that stores credentials). The detection label is typically: *T1003.001, OS Credential Dumping: LSASS Memory*.
+CrowdStrike detects Mimikatz by its behavior: a process trying to access the **LSASS.exe** memory (Local Security Authority Subsystem Service, the process that stores credentials). The detection label is typically: *T1003.001, OS Credential Dumping: LSASS Memory*.
 
 **Scenario 3: Lateral Movement via PsExec**
 After compromising one machine, attackers move to others. A common tool is **PsExec**, a legitimate Windows administrative utility that attackers abuse to run commands on remote computers. CrowdStrike detects when PsExec is used to execute code on multiple machines in quick succession: a pattern that matches lateral movement rather than legitimate IT administration.
@@ -339,7 +339,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       type: "question",
       id: "cs-falcon-q4",
       question:
-        "You need a copy of the suspicious file C:\\Users\\Public\\upd.exe from a laptop in another country so it can be analysed. Which approach fits Falcon's tooling?",
+        "You need a copy of the suspicious file C:\\Users\\Public\\upd.exe from a laptop in another country so it can be analyzed. Which approach fits Falcon's tooling?",
       options: [
         "Search its hash in Investigate, which copies the file from the endpoint",
         "Ask OverWatch to collect it, since file collection is the hunters' role",
@@ -358,7 +358,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       id: "cs-falcon-la1",
       heading: "CrowdStrike Detection: Credential Dumping Alert",
       context:
-        "You are a SOC analyst on shift at 11:47 PM. A Critical severity alert fires in the CrowdStrike Falcon console. The alert is tagged with MITRE technique T1003.001 (OS Credential Dumping: LSASS Memory). The affected host is a domain controller: the most sensitive server in the organisation, as it holds all user credentials. Below is the handle-operation record Falcon logged with this detection (event FalconProcessHandleOpDetectInfo, from the host's event search): it names the process that was opened and the access that was requested. Analyse it and answer the questions.",
+        "You are a SOC analyst on shift at 11:47 PM. A Critical severity alert fires in the CrowdStrike Falcon console. The alert is tagged with MITRE technique T1003.001 (OS Credential Dumping: LSASS Memory). The affected host is a domain controller: the most sensitive server in the organization, as it holds all user credentials. Below is the handle-operation record Falcon logged with this detection (event FalconProcessHandleOpDetectInfo, from the host's event search): it names the process that was opened and the access that was requested. Analyze it and answer the questions.",
       event: {
         id: "cs-evt-cred-dump-001",
         ts: "2025-06-14T23:47:12.000Z",
@@ -422,7 +422,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
           options: [
             "A new account made for the attack, named to look like a service account",
             "A real service account being abused, its rights and low scrutiny helping it blend in",
-            "Expected backup behaviour: backup agents read LSASS so credentials are backed up",
+            "Expected backup behavior: backup agents read LSASS so credentials are backed up",
             "An admin testing backups: the command just runs under the backup job's account",
           ],
           answer: 1,
@@ -528,7 +528,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       } satisfies TelemetryEvent,
       correct_verdict: "true_positive",
       explanation:
-        "Word (winword.exe) launching PowerShell is not something that happens during normal document editing. It is the signature of a malicious macro executing. The '-Enc' flag hides the true command behind a Base64 blob, a standard obfuscation technique so the command line does not reveal itself to casual log review. 'crowdstrike.DesiredAccess: 2097151' (hex 0x1FFFFF, PROCESS_ALL_ACCESS) against explorer.exe means the process requested full control over Windows Explorer, a classic process-injection move used to hide malicious code inside a legitimate, always-running process so it blends in and survives a cursory look at the process list. The low static AV detection (2/71) does not indicate low risk: it reflects that antivirus signature matching is exactly what obfuscated macro-delivered payloads are built to evade, while Falcon's behavioural detection caught the actual malicious sequence regardless. Correct response: isolate WKST-FINANCE07, capture memory before killing the process, retrieve and detonate the .docm file safely, and reset l.chen's credentials.",
+        "Word (winword.exe) launching PowerShell is not something that happens during normal document editing. It is the signature of a malicious macro executing. The '-Enc' flag hides the true command behind a Base64 blob, a standard obfuscation technique so the command line does not reveal itself to casual log review. 'crowdstrike.DesiredAccess: 2097151' (hex 0x1FFFFF, PROCESS_ALL_ACCESS) against explorer.exe means the process requested full control over Windows Explorer, a classic process-injection move used to hide malicious code inside a legitimate, always-running process so it blends in and survives a cursory look at the process list. The low static AV detection (2/71) does not indicate low risk: it reflects that antivirus signature matching is exactly what obfuscated macro-delivered payloads are built to evade, while Falcon's behavioral detection caught the actual malicious sequence regardless. Correct response: isolate WKST-FINANCE07, capture memory before killing the process, retrieve and detonate the .docm file safely, and reset l.chen's credentials.",
       fp_trap:
         "Two details might tempt an analyst toward false_positive. First, 2 out of 71 VirusTotal detections sounds reassuring, but a low static-detection score on a freshly obfuscated file says only that it has not been signature-matched before, not that it is safe; it is the expected result for a brand-new malicious macro, not evidence of innocence. Second, PROCESS_ALL_ACCESS handles do occasionally appear from legitimate debugging or remote-support tooling, so an access mask of 0x1FFFFF (DesiredAccess 2097151) is not damning in total isolation. What removes the ambiguity is the full chain: an Office process spawning a script interpreter (rarely legitimate), using Base64 obfuscation with a hidden window (rarely legitimate from a document), then requesting full access into a mainstream process with no debugging purpose. No single field proves this alone: the combination does.",
       xp: 30,
@@ -580,7 +580,7 @@ SentinelOne doesn't rely on a single detection method. Two AI engines run simult
 
 1. **Static AI (Pre-Execution):** Before a file runs, the agent scans it using a machine learning model trained on millions of malware samples. Like having a metal detector at the door: the file is screened before it's even allowed to execute. This catches known and unknown (zero-day) malware based on structural features, not just signatures.
 
-2. **Behavioral AI (Real-Time):** Once a process is running, the Behavioral AI engine monitors every action it takes: what files it reads or writes, what registry keys it touches, what network connections it makes, what child processes it spawns. If the *behaviour* matches known attack patterns (even if the file itself looks clean), Behavioral AI triggers an alert. This is how SentinelOne catches "fileless" attacks: attacks that use legitimate system tools like PowerShell and never write a traditional malware file to disk.
+2. **Behavioral AI (Real-Time):** Once a process is running, the Behavioral AI engine monitors every action it takes: what files it reads or writes, what registry keys it touches, what network connections it makes, what child processes it spawns. If the *behavior* matches known attack patterns (even if the file itself looks clean), Behavioral AI triggers an alert. This is how SentinelOne catches "fileless" attacks: attacks that use legitimate system tools like PowerShell and never write a traditional malware file to disk.
 
 3. **Deep Visibility (EDR Telemetry, the data layer rather than a third engine):** Every action by every process is recorded and stored with full fidelity for 365 days. SOC analysts can search this raw telemetry to hunt for threats, investigate incidents, and understand exactly what happened on any endpoint.
 
@@ -590,7 +590,7 @@ The most distinctive feature of SentinelOne is **Storyline**. Every security pro
 
 SentinelOne's Storyline engine automatically links all related events into a single, connected narrative: the **attack story**. Every event in an attack chain gets tagged with the same **StorylineID**: a 16-character hexadecimal string with no 0x in front, such as 3B9D5E07C2A41F68 (some newer agents write it in UUID form instead). The threat record carries it as \`threatInfo.storyline\`, and Deep Visibility telemetry as \`src.process.storyline.id\`, so the same value takes you from the threat to the raw events. When you open a threat in the SentinelOne console, you don't see 47 alerts. You see *one story* with a complete timeline: what triggered first, what spawned next, what files were created, what network connections were made, from beginning to end.
 
-Think of it as the difference between receiving 47 separate puzzle pieces in different boxes versus receiving a completed puzzle with all the pieces already assembled and labelled.`,
+Think of it as the difference between receiving 47 separate puzzle pieces in different boxes versus receiving a completed puzzle with all the pieces already assembled and labeled.`,
       checkpoint: {
         question: "An attack runs entirely through PowerShell and other built-in Windows tools and never writes a malware file to disk. Which SentinelOne engine is designed to catch it?",
         options: ["Behavioral AI", "Static AI", "Deep Visibility", "Rollback"],
@@ -609,12 +609,12 @@ Think of it as the difference between receiving 47 separate puzzle pieces in dif
       options: [
         "It matches files against a larger, faster-updated signature list than legacy antivirus uses",
         "Its ML model judges the file's structural traits, so never-seen variants can still be flagged",
-        "It watches what the process does after launch and stops it once the behaviour looks malicious",
+        "It watches what the process does after launch and stops it once the behavior looks malicious",
         "It restores the file's original state from the agent's snapshots before the file can execute",
       ],
       answer: 1,
       explanation:
-        "Signature-based antivirus matches exact known samples, so a one-byte change produces a new hash and slips past it. Static AI uses machine-learning models trained on the structure of millions of files, so it recognises malicious traits in a file it has never seen, including zero-days, before execution. 'A larger signature list' is still signature matching, and a brand-new hash is on no list. 'Watches the process after launch' describes Behavioral AI, not a pre-execution check. 'Restores from snapshots' describes Rollback, a response action used after damage, not a way to judge a file.",
+        "Signature-based antivirus matches exact known samples, so a one-byte change produces a new hash and slips past it. Static AI uses machine-learning models trained on the structure of millions of files, so it recognizes malicious traits in a file it has never seen, including zero-days, before execution. 'A larger signature list' is still signature matching, and a brand-new hash is on no list. 'Watches the process after launch' describes Behavioral AI, not a pre-execution check. 'Restores from snapshots' describes Rollback, a response action used after damage, not a way to judge a file.",
       xp: 35,
     },
 
@@ -703,13 +703,13 @@ Traditional EDR (Endpoint Detection and Response) only sees what happens on the 
 
 SentinelOne Singularity's XDR capabilities connect:
 - **SIEM integration:** SentinelOne can ingest logs from Splunk, Microsoft Sentinel, and other SIEM platforms, enriching those events with endpoint context
-- **Identity integration:** Alert data is correlated with Microsoft Entra ID (formerly Azure Active Directory) or Okta user risk scores, so you know not just *which endpoint* was compromised but *which user account* and whether that user has been flagged for risky behaviour elsewhere
+- **Identity integration:** Alert data is correlated with Microsoft Entra ID (formerly Azure Active Directory) or Okta user risk scores, so you know not just *which endpoint* was compromised but *which user account* and whether that user has been flagged for risky behavior elsewhere
 - **Cloud workload protection:** The same Singularity agent can protect Linux-based containers and cloud VMs, giving visibility into attacks that pivot from an endpoint to cloud infrastructure
 - **Threat Intelligence:** SentinelOne maintains an embedded global threat intelligence database that automatically matches file hashes, IP addresses, and domains against known malicious indicators
 
 **Purple AI: SentinelOne's AI Assistant**
 
-Introduced in 2024, **Purple AI** lets analysts ask security questions in plain English and receive structured answers backed by Deep Visibility telemetry. Instead of writing complex query syntax, an analyst can type "Show me all connections this endpoint made to unusual foreign IPs in the past week" and Purple AI translates this into the appropriate telemetry query, runs it, and summarises the results.
+Introduced in 2024, **Purple AI** lets analysts ask security questions in plain English and receive structured answers backed by Deep Visibility telemetry. Instead of writing complex query syntax, an analyst can type "Show me all connections this endpoint made to unusual foreign IPs in the past week" and Purple AI translates this into the appropriate telemetry query, runs it, and summarizes the results.
 
 SentinelOne markets Purple AI on substantial reductions in mean time to detect (MTTD) and mean time to remediate (MTTR). Treat vendor-published figures like these the way you would treat any marketing claim: they come from the vendor's own selected case studies, under conditions the vendor chose, and they are not independent benchmarks. Quote a specific percentage in a report or an interview only if you can name the source and the year it was measured. Otherwise say "the vendor claims significant improvement" and move on. That instinct matters well beyond this one product.
 
@@ -735,7 +735,7 @@ Cobalt Strike beacons are specifically designed to evade detection: they inject 
 SentinelOne detects Cobalt Strike through:
 - Behavioral AI: detecting process injection signatures in memory
 - Network analysis: identifying the distinctive timing patterns of beacon check-ins
-- Memory scanning: recognising Cobalt Strike's shellcode patterns in process memory`,
+- Memory scanning: recognizing Cobalt Strike's shellcode patterns in process memory`,
     },
 
     // ── Question 2 ────────────────────────────────────────────────────────────
@@ -780,7 +780,7 @@ SentinelOne detects Cobalt Strike through:
       id: "s1-la1",
       heading: "SentinelOne Alert: Ransomware Encryption Cascade",
       context:
-        "It is 09:14 AM on a Monday morning. A Critical severity detection fires in your SentinelOne console. The threat name is 'chrome_update.exe', the classification is Ransomware, and the affected machine belongs to a finance department employee. Files are actively being encrypted right now. Every minute of delay means more files locked.\n\n**What Deep Visibility tells you:** a query on this detection's storyline counts 15,847 File Rename events by chrome_update.exe in the last 9 minutes, each new name ending in .lockbit. The threat record itself does not carry that count.\n\nAnalyse the detection and answer the questions.",
+        "It is 09:14 AM on a Monday morning. A Critical severity detection fires in your SentinelOne console. The threat name is 'chrome_update.exe', the classification is Ransomware, and the affected machine belongs to a finance department employee. Files are actively being encrypted right now. Every minute of delay means more files locked.\n\n**What Deep Visibility tells you:** a query on this detection's storyline counts 15,847 File Rename events by chrome_update.exe in the last 9 minutes, each new name ending in .lockbit. The threat record itself does not carry that count.\n\nAnalyze the detection and answer the questions.",
       event: {
         id: "s1-evt-ransomware-001",
         ts: "2025-06-16T09:14:22.000Z",
@@ -899,7 +899,7 @@ SentinelOne detects Cobalt Strike through:
       options: [
         "Protect Mode with alerts muted, so it blocks threats while keeping the console quiet",
         "Detect Mode, which logs threats for review; Protect Mode later responds automatically",
-        "Detect Mode, which blocks known malware; Protect Mode later adds behavioural blocking",
+        "Detect Mode, which blocks known malware; Protect Mode later adds behavioral blocking",
         "Protect Mode, which asks an analyst to approve each block before the agent acts on it",
       ],
       answer: 1,
@@ -918,7 +918,7 @@ const malwareAnalysisFundamentals: Room = {
   id: "malware-analysis-fundamentals",
   title: "Malware Analysis Fundamentals",
   description:
-    "Learn how to analyse malware: the malicious software behind most cyber attacks. Understand the difference between static and dynamic analysis, what tools analysts use, and how to extract indicators of compromise (IOCs) from a suspicious file without ever needing to be a programmer.",
+    "Learn how to analyze malware: the malicious software behind most cyber attacks. Understand the difference between static and dynamic analysis, what tools analysts use, and how to extract indicators of compromise (IOCs) from a suspicious file without ever needing to be a programmer.",
   difficulty: "intermediate",
   category: "Threat Intelligence",
   estimatedMinutes: 55,
@@ -941,14 +941,14 @@ You don't need to be a software engineer or reverse engineer to benefit from bas
 
 - **Triage answers fast:** Is this a high-priority incident or a false positive? Knowing whether a file's hash matches known ransomware changes your response completely.
 - **IOC extraction:** Every piece of malware leaves traces: IP addresses it connects to, registry keys it creates, filenames it drops. Extracting these **Indicators of Compromise (IOCs)** lets you search your entire environment: "Has any other machine contacted this IP?"
-- **Detection rule creation:** Once you understand what malware does, you can write YARA rules (pattern-matching rules) or SIEM detection rules to catch it, or similar malware, across your organisation.
+- **Detection rule creation:** Once you understand what malware does, you can write YARA rules (pattern-matching rules) or SIEM detection rules to catch it, or similar malware, across your organization.
 - **Threat actor attribution:** The techniques a malware sample uses, the infrastructure it connects to, and its code structure often reveal *who* wrote it and *what campaign* it belongs to.
 
 One triage habit to build early: a quarantine does not end a case. When antivirus quarantines a file, it moves that one copy somewhere it cannot run. It does not undo anything the file did before detection, it does not isolate the machine from the network (that is a separate action), and it does not tell you whether other machines received the same file. Treat a quarantine as a reason to keep investigating.
 
 **Types of Malware**
 
-Before analysing malware, it helps to know the major categories:
+Before analyzing malware, it helps to know the major categories:
 
 - **Trojan:** Malware disguised as legitimate software. A "free video player" that is actually a keylogger. Named after the Trojan Horse.
 - **RAT (Remote Access Trojan):** A Trojan that specifically gives the attacker remote control of the victim's computer. Examples: AsyncRAT, NjRAT, Quasar RAT.
@@ -962,11 +962,11 @@ Before analysing malware, it helps to know the major categories:
 
 1. **Static Analysis:** Examine the malware *without running it*. Look at the file's structure, strings, imports, and metadata. Safe because the malware never executes and cannot harm your machine.
 
-2. **Dynamic Analysis:** *Run* the malware in a controlled, isolated environment and watch what it does. More revealing than static analysis because you see actual behaviour, but requires careful isolation.
+2. **Dynamic Analysis:** *Run* the malware in a controlled, isolated environment and watch what it does. More revealing than static analysis because you see actual behavior, but requires careful isolation.
 
-3. **Hybrid Analysis:** Combine both. Start with static analysis to understand the file's structure, then run it dynamically to see its actual behaviour. Use the outputs of each to inform the other.
+3. **Hybrid Analysis:** Combine both. Start with static analysis to understand the file's structure, then run it dynamically to see its actual behavior. Use the outputs of each to inform the other.
 
-Most professional SOC analysts use online sandboxes for quick dynamic analysis. They upload the suspicious file to a website that runs it in an isolated virtual machine and reports all the observed behaviour. No setup required.`,
+Most professional SOC analysts use online sandboxes for quick dynamic analysis. They upload the suspicious file to a website that runs it in an isolated virtual machine and reports all the observed behavior. No setup required.`,
       checkpoint: {
         question: "An analyst first reviews a sample's strings and imports in PEStudio, then uploads it to ANY.RUN to watch the process tree it creates. How are these two steps classified?",
         options: [
@@ -996,13 +996,13 @@ Think of a sandbox like a quarantine room in a hospital. The patient (malware) i
 
 **Online Sandbox Services (No Setup Required)**
 
-For SOC analysts, the fastest approach is to use a public online sandbox. Upload the suspicious file, wait a few minutes, and receive a full behavioural report:
+For SOC analysts, the fastest approach is to use a public online sandbox. Upload the suspicious file, wait a few minutes, and receive a full behavioral report:
 
 - **ANY.RUN** (any.run): Interactive sandbox, you can actually *click* inside the running VM in real-time, seeing the malware execute step by step. Shows API calls, network connections, file system changes, process tree. Has a free tier.
 - **Hybrid Analysis** (hybrid-analysis.com): Combines sandbox results from multiple engines (Falcon Sandbox, Cuckoo). Extensive reporting. Free tier available.
-- **Joe Sandbox** (joesandbox.com): Enterprise-grade analysis with deep behavioural reporting. More detailed than most free tools.
+- **Joe Sandbox** (joesandbox.com): Enterprise-grade analysis with deep behavioral reporting. More detailed than most free tools.
 - **Tria.ge** (tria.ge): Fast public sandbox, popular in the malware analysis community. Free with registration.
-- **VirusTotal** (virustotal.com): Not just antivirus scanning, VirusTotal runs uploaded files through multiple sandbox engines and displays behaviour reports. Useful first stop.
+- **VirusTotal** (virustotal.com): Not just antivirus scanning, VirusTotal runs uploaded files through multiple sandbox engines and displays behavior reports. Useful first stop.
 
 **WARNING: Confidential Files:** Never upload a suspicious file that might contain confidential business data (a client contract, a financial spreadsheet) to a *public* sandbox. Public sandboxes share results with their entire user community. If the file contains sensitive data, use a private/on-premises sandbox instead.
 
@@ -1017,7 +1017,7 @@ A sandbox execution report is a complete record of everything the malware did du
 - **Registry changes:** New registry keys created (especially in Run/RunOnce, for persistence) or existing keys modified
 - **Screenshots:** Some sandboxes take screenshots at regular intervals so you can see what the malware displayed to the user
 
-**Common Malware Behaviours to Look For**
+**Common Malware Behaviors to Look For**
 
 - **Persistence:** The malware adding itself to startup locations:
   - Registry: \`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\`
@@ -1056,7 +1056,7 @@ When you need deeper analysis beyond what an online sandbox provides:
       ],
       answer: 1,
       explanation:
-        "A file that may hold real client data must not go to a public sandbox, because public services share submitted files and reports with their user community. A private or on-premises sandbox still gives you the behavioural report without exposing the data. 'ANY.RUN's free tier stays private' is the trap: the free public tier is exactly the kind of service that shares uploads. 'Open it on your workstation' runs suspected malware outside any isolation. 'Hash only' protects the data, but a 0/72 result does not show the macro is harmless, and you still have not seen its behaviour.",
+        "A file that may hold real client data must not go to a public sandbox, because public services share submitted files and reports with their user community. A private or on-premises sandbox still gives you the behavioral report without exposing the data. 'ANY.RUN's free tier stays private' is the trap: the free public tier is exactly the kind of service that shares uploads. 'Open it on your workstation' runs suspected malware outside any isolation. 'Hash only' protects the data, but a 0/72 result does not show the macro is harmless, and you still have not seen its behavior.",
       xp: 35,
     },
 
@@ -1076,11 +1076,11 @@ Every file has a **cryptographic hash**: a unique mathematical fingerprint calcu
 - **SHA-256:** 64 characters. The **preferred standard** for malware analysis. Computationally infeasible to forge. Example: \`fdfb6e68f7fa7fe7728986f3d076bbc3c436c35af43070949c1d22bbbbe20ae1\`
 
 Why do hashes matter? Once you have a SHA-256 hash, you can:
-- Look it up on **VirusTotal**: paste the hash and see if any of 70+ antivirus engines recognise it as malicious
+- Look it up on **VirusTotal**: paste the hash and see if any of 70+ antivirus engines recognize it as malicious
 - Search **MalwareBazaar** (a free public repository) for samples with the same hash
-- Share the hash with other organisations as an IOC. Anyone who finds the same hash knows they have the same malware
+- Share the hash with other organizations as an IOC. Anyone who finds the same hash knows they have the same malware
 
-A VirusTotal score counts only the engines that flagged the file. A result such as 0/72 means the file was scanned and no engine flagged it, not that the file is safe: a new or tailored sample can get past every engine, so a suspicious file with no detections still needs its behaviour examined.
+A VirusTotal score counts only the engines that flagged the file. A result such as 0/72 means the file was scanned and no engine flagged it, not that the file is safe: a new or tailored sample can get past every engine, so a suspicious file with no detections still needs its behavior examined.
 
 **Step 2: Strings Extraction**
 
@@ -1129,13 +1129,13 @@ YARA rules are widely shared in the security community. **VirusTotal** runs YARA
         "A suspicious attachment from a phishing email is looked up on VirusTotal by its SHA-256. The result shows '0/72 vendors detected this as malicious'. How should the analyst read this?",
       options: [
         "As clean: 0/72 means every engine examined the file's code and found nothing",
-        "As unproven: a new or tailored sample can evade every engine; analyse its behaviour",
+        "As unproven: a new or tailored sample can evade every engine; analyze its behavior",
         "As clean: the email came from a supplier we know, and no engine disagrees",
         "As unknown: 0/72 means VirusTotal has no record of this hash yet",
       ],
       answer: 1,
       explanation:
-        "0/72 means none of the engines' signatures or models flagged the file, not that it is safe. Attackers test new samples against these engines and change them until nothing fires, so a zero score is expected for a fresh or tailored sample; the next step is behavioural (sandbox) analysis. 'Every engine examined the code' overstates what a score is: it is pattern matching, and a new sample matches no known pattern. 'A known supplier' does not help. Supplier mailboxes are compromised and spoofed, and the phishing context is the reason for suspicion. 'No record yet' is wrong: a hash VirusTotal has never seen returns no result at all, whereas 0/72 is a scan result.",
+        "0/72 means none of the engines' signatures or models flagged the file, not that it is safe. Attackers test new samples against these engines and change them until nothing fires, so a zero score is expected for a fresh or tailored sample; the next step is behavioral (sandbox) analysis. 'Every engine examined the code' overstates what a score is: it is pattern matching, and a new sample matches no known pattern. 'A known supplier' does not help. Supplier mailboxes are compromised and spoofed, and the phishing context is the reason for suspicion. 'No record yet' is wrong: a hash VirusTotal has never seen returns no result at all, whereas 0/72 is a scan result.",
       xp: 35,
     },
 
@@ -1229,7 +1229,7 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       id: "malware-la1",
       heading: "Microsoft Defender Alert: Malware Detected in Downloads Folder",
       context:
-        "A Level 1 SOC analyst receives a Microsoft Defender alert from an employee's workstation. The alert was triggered by a file in the Downloads folder. The employee says they opened what they thought was an invoice PDF from a supplier. The file extension was .exe, not .pdf. Analyse the detection below.",
+        "A Level 1 SOC analyst receives a Microsoft Defender alert from an employee's workstation. The alert was triggered by a file in the Downloads folder. The employee says they opened what they thought was an invoice PDF from a supplier. The file extension was .exe, not .pdf. Analyze the detection below.",
       event: {
         id: "av-evt-emotet-001",
         ts: "2025-06-17T14:23:05.000Z",
@@ -1303,12 +1303,12 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
         },
         {
           question:
-            "The analyst wants to determine if this exact malware sample has reached any other endpoints in the organisation. What is the FASTEST method to check?",
+            "The analyst wants to determine if this exact malware sample has reached any other endpoints in the organization. What is the FASTEST method to check?",
           options: [
             "Search the DNS logs for the sender's domain to see which hosts resolved it",
             "Have the mail team purge the invoice email everywhere and treat the file as gone",
             "Search EDR or SIEM telemetry for the file's hash across every endpoint at once",
-            "Submit the hash to VirusTotal and wait for other organisations to report it",
+            "Submit the hash to VirusTotal and wait for other organizations to report it",
           ],
           answer: 2,
           explanation:
@@ -1352,7 +1352,7 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       type: "question",
       id: "malware-q5",
       question:
-        "A sandbox report for a suspicious executable shows it queried the Windows registry key 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' and wrote a new value pointing to itself. What does this behaviour indicate?",
+        "A sandbox report for a suspicious executable shows it queried the Windows registry key 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' and wrote a new value pointing to itself. What does this behavior indicate?",
       options: [
         "The malware is registering itself as a Windows service so it runs at boot",
         "The malware is establishing persistence: this key runs programs automatically at user logon",
@@ -1395,7 +1395,7 @@ IOCs are the raw material of threat intelligence. A SOC analyst uses them to:
 - Find other affected systems in the environment
 - Block future attacks using the same infrastructure
 - Attribute attacks to known threat actor groups
-- Share intelligence with other organisations
+- Share intelligence with other organizations
 
 **Types of IOCs**
 
@@ -1422,7 +1422,7 @@ At the **bottom of the pyramid** (easy to change, low pain for attackers):
 - **Domain names (Simple):** A little more effort (a new domain must be registered and pointed at infrastructure) but still cheap.
 
 In the **middle**:
-- **Network/Host Artefacts (Annoying):** Specific patterns in network traffic (URI paths, User-Agent strings) or files and registry keys left on disk. Changing them forces the attacker to modify how their tooling behaves.
+- **Network/Host Artifacts (Annoying):** Specific patterns in network traffic (URI paths, User-Agent strings) or files and registry keys left on disk. Changing them forces the attacker to modify how their tooling behaves.
 
 Near the **top**:
 - **Tools (Challenging):** Detecting the tool itself (e.g., any Mimikatz or Cobalt Strike variant, not one hash of it) forces the attacker to find or build a new tool and learn it.
@@ -1434,18 +1434,18 @@ At the **very top** (hardest to change, maximum pain):
 
 **IOC Lifecycle**
 
-IOCs have a shelf-life. A domain used for a phishing campaign last month may be abandoned today and reassigned to a legitimate website. An IP address used by a threat actor last week might now belong to an innocent cloud customer. Always note the **first seen / last seen** dates on any IOC, and treat stale IOCs (older than 3-6 months) with appropriate scepticism.`,
+IOCs have a shelf-life. A domain used for a phishing campaign last month may be abandoned today and reassigned to a legitimate website. An IP address used by a threat actor last week might now belong to an innocent cloud customer. Always note the **first seen / last seen** dates on any IOC, and treat stale IOCs (older than 3-6 months) with appropriate skepticism.`,
       checkpoint: {
         question: "Your EDR team replaces a rule that matched the hash of one Mimikatz build with a rule that catches any build of Mimikatz, even a freshly recompiled one. On the Pyramid of Pain, which level is the new detection?",
         options: [
           "Hash values (Trivial)",
-          "Network/Host artefacts (Annoying)",
+          "Network/Host artifacts (Annoying)",
           "TTPs (top of the pyramid)",
           "Tools (Challenging)",
         ],
         answer: 3,
         explanation:
-          "Catching any build of a program, not one hash of it, sits at the Tools level: to evade it the attacker must find or build a different tool and learn it. Hash values would be blocking one specific build, which a recompile defeats. Network/Host artefacts are traces such as a URI path, User-Agent or registry key that the tool leaves behind; this rule targets the program, not its traces. TTPs sit above Tools, but they describe the attacker's way of operating, such as a chain of behaviours; this rule recognises one program, so swapping it for another program escapes the rule.",
+          "Catching any build of a program, not one hash of it, sits at the Tools level: to evade it the attacker must find or build a different tool and learn it. Hash values would be blocking one specific build, which a recompile defeats. Network/Host artifacts are traces such as a URI path, User-Agent or registry key that the tool leaves behind; this rule targets the program, not its traces. TTPs sit above Tools, but they describe the attacker's way of operating, such as a chain of behaviors; this rule recognizes one program, so swapping it for another program escapes the rule.",
       },
     },
 
@@ -1463,7 +1463,7 @@ IOCs have a shelf-life. A domain used for a phishing campaign last month may be 
       ],
       answer: 2,
       explanation:
-        "Detecting the behaviour (Office spawning PowerShell that goes on to read LSASS memory) targets the attacker's TTPs, the top of the Pyramid of Pain; to evade it they must change how they operate, not just swap a component. The loader's hash is the bottom level: one recompile produces a new hash. C2 IP addresses are easy to replace with a new server or proxy. Phishing domains are cheap to re-register. All three are still worth blocking, but they cost the attacker little.",
+        "Detecting the behavior (Office spawning PowerShell that goes on to read LSASS memory) targets the attacker's TTPs, the top of the Pyramid of Pain; to evade it they must change how they operate, not just swap a component. The loader's hash is the bottom level: one recompile produces a new hash. C2 IP addresses are easy to replace with a new server or proxy. Phishing domains are cheap to re-register. All three are still worth blocking, but they cost the attacker little.",
       xp: 35,
     },
 
@@ -1496,7 +1496,7 @@ IOCs have a shelf-life. A domain used for a phishing campaign last month may be 
 VirusTotal is the most widely used threat intelligence lookup platform in cybersecurity. It aggregates results from 70+ antivirus engines, sandbox systems, and blocklists into a single interface.
 
 What you can submit to VirusTotal:
-- **File or hash:** Upload a file or paste a SHA-256/MD5 hash. See detection rates from 70+ engines. View behaviour sandboxes. See which domains the file contacted.
+- **File or hash:** Upload a file or paste a SHA-256/MD5 hash. See detection rates from 70+ engines. View behavior sandboxes. See which domains the file contacted.
 - **URL:** Scan a web address for malicious content. See if the URL appears on phishing/malware blocklists.
 - **IP address:** See if an IP is associated with known malicious activity. View which malware samples communicated with this IP (**"Communicating Files"** tab). See passive DNS history, which domains have pointed to this IP over time.
 - **Domain:** Similar to IP: see reputation, passive DNS, subdomains, associated files.
@@ -1518,22 +1518,22 @@ AbuseIPDB is a community-powered database where security professionals report IP
 - **Report categories:** Brute force, web app attack, DDoS, scanning, email spam, SSH attack, etc.
 - **Recent report details:** Which ports were targeted, what attack was observed
 
-An IP with 3,847 reports and 95% confidence (like the one in the log analysis below) has seen a lot of abuse, but read the context before you conclude anything. On a dedicated server those reports point at the attacker. On a shared relay such as a Tor exit node or another anonymiser, the reports describe other users of that relay, not the one you are investigating.
+An IP with 3,847 reports and 95% confidence (like the one in the log analysis below) has seen a lot of abuse, but read the context before you conclude anything. On a dedicated server those reports point at the attacker. On a shared relay such as a Tor exit node or another anonymizer, the reports describe other users of that relay, not the one you are investigating.
 
 Tor is an anonymity network that passes traffic through three volunteer-run relays in turn: guard, middle and exit. A device using Tor opens outbound connections to a relay, so an internal host connecting out to a Tor relay address points to Tor software on that host, whereas a Tor exit address arriving inbound as the source means someone is using Tor to reach you.
 
-Read an alert's destination port with the same care: almost every organisation must allow outbound port 443 for HTTPS, so attackers often run command-and-control (C2) traffic over it to blend in with normal web browsing, and the port alone tells you little about what the traffic is.
+Read an alert's destination port with the same care: almost every organization must allow outbound port 443 for HTTPS, so attackers often run command-and-control (C2) traffic over it to blend in with normal web browsing, and the port alone tells you little about what the traffic is.
 
 **Shodan (shodan.io): The Search Engine for Connected Devices**
 
 Shodan continuously scans the entire internet and indexes information about every publicly accessible device: what ports are open, what services are running, what software versions are installed. For threat intelligence:
 - Look up an IP to see what services it's running. A suspicious IP running Cobalt Strike's default port (50050) is a strong indicator of C2 infrastructure.
 - Search for specific service banners to find all instances of a particular C2 framework's default configuration
-- Identify the hosting provider (ASN) of an IP: Tor exit nodes, bulletproof hosting providers, or anonymisation services are frequently used by attackers
+- Identify the hosting provider (ASN) of an IP: Tor exit nodes, bulletproof hosting providers, or anonymization services are frequently used by attackers
 
 **URLScan.io (urlscan.io): Safe URL Analysis**
 
-Submit any URL and URLScan.io visits it in an isolated browser, taking screenshots and recording all HTTP transactions, JavaScript execution, and resources loaded, without you ever clicking the link yourself. Perfect for safely analysing phishing URLs.
+Submit any URL and URLScan.io visits it in an isolated browser, taking screenshots and recording all HTTP transactions, JavaScript execution, and resources loaded, without you ever clicking the link yourself. Perfect for safely analyzing phishing URLs.
 
 **AlienVault OTX (otx.alienvault.com): Community Threat Intelligence**
 
@@ -1596,7 +1596,7 @@ Here is how IOC pivoting works:
 
 **Step 1: Look up the IP on VirusTotal and AbuseIPDB**
 - VirusTotal shows the IP has been reported by 7 vendors as malicious
-- AbuseIPDB shows 3,847 reports, tagged as "Phishing / Web App Attack / Scanning", hosted on a small VPS provider rather than a shared anonymiser
+- AbuseIPDB shows 3,847 reports, tagged as "Phishing / Web App Attack / Scanning", hosted on a small VPS provider rather than a shared anonymizer
 - You look at the **Relations tab** in VirusTotal → Passive DNS shows 4 other domains have pointed to this IP: \`secure-login-portal.cc\`, \`invoice-verify.net\`, \`billing-auth.com\`, \`payment-update.org\`
 
 **Step 2: Research the related domains**
@@ -1614,12 +1614,12 @@ Here is how IOC pivoting works:
 
 **MISP: Malware Information Sharing Platform**
 
-**MISP** (Malware Information Sharing Platform & Threat Sharing) is an open-source platform designed for organisations to share IOCs and threat intelligence with each other. It's used by:
+**MISP** (Malware Information Sharing Platform & Threat Sharing) is an open-source platform designed for organizations to share IOCs and threat intelligence with each other. It's used by:
 - Government CERTs (Computer Emergency Response Teams) sharing intelligence across national critical infrastructure
 - Information Sharing and Analysis Centers (ISACs) sharing industry-specific threat data
-- Large organisations sharing intelligence with their partners and supply chain
+- Large organizations sharing intelligence with their partners and supply chain
 
-In MISP, IOCs are organised into **Events** (think: reports about specific incidents or campaigns). Each Event contains **Attributes** (the actual IOCs: hashes, IPs, domains, etc.) and is tagged with MITRE ATT&CK techniques, threat actor names, and sector information.
+In MISP, IOCs are organized into **Events** (think: reports about specific incidents or campaigns). Each Event contains **Attributes** (the actual IOCs: hashes, IPs, domains, etc.) and is tagged with MITRE ATT&CK techniques, threat actor names, and sector information.
 
 **Creating IOC Watchlists in Your SIEM**
 
@@ -1631,7 +1631,7 @@ Once you have a list of malicious IOCs, the next step is loading them into your 
 
 **IOC Sharing Formats**
 
-To share IOCs between different systems and organisations, standard formats exist:
+To share IOCs between different systems and organizations, standard formats exist:
 - **STIX (Structured Threat Information eXpression):** A JSON-based language for describing threat intelligence. Widely used for machine-readable IOC sharing.
 - **TAXII (Trusted Automated eXchange of Intelligence Information):** A protocol for transmitting STIX data between servers. MISP and most SIEM platforms support STIX/TAXII.
 - **CSV:** Simple comma-separated values. Most SIEM platforms can import IOC lists in CSV format.
@@ -1668,7 +1668,7 @@ Before adding an IOC to your blocklist, ask:
       type: "question",
       id: "ioc-q4",
       question:
-        "A security analyst receives an IOC list from a threat intelligence feed containing 500 IP addresses associated with a recent attack campaign. What is the MOST effective way to operationalise these IOCs in the SOC?",
+        "A security analyst receives an IOC list from a threat intelligence feed containing 500 IP addresses associated with a recent attack campaign. What is the MOST effective way to operationalize these IOCs in the SOC?",
       options: [
         "Load the IPs into the SIEM as a quarterly report and review matches at the next audit",
         "Import them into the SIEM and firewall as a watchlist that alerts on any match in real time",
@@ -1677,7 +1677,7 @@ Before adding an IOC to your blocklist, ask:
       ],
       answer: 1,
       explanation:
-        "IOCs only help when they are operationalised in automated systems: a SIEM watchlist matches every log event against the list as it arrives, and a firewall feed blocks connections, so any internal host touching one of the 500 IPs raises an alert at once (after the usual quality checks on age and confidence). A quarterly report finds a compromise months late. Blocking with no alerting stops the connection but hides the fact that a host tried to reach attacker infrastructure. That host may already be infected and needs triage. A spreadsheet checked by hand only helps after someone already suspects an incident.",
+        "IOCs only help when they are operationalized in automated systems: a SIEM watchlist matches every log event against the list as it arrives, and a firewall feed blocks connections, so any internal host touching one of the 500 IPs raises an alert at once (after the usual quality checks on age and confidence). A quarterly report finds a compromise months late. Blocking with no alerting stops the connection but hides the fact that a host tried to reach attacker infrastructure. That host may already be infected and needs triage. A spreadsheet checked by hand only helps after someone already suspects an incident.",
       xp: 35,
     },
 
@@ -1687,7 +1687,7 @@ Before adding an IOC to your blocklist, ask:
       id: "ioc-la1",
       heading: "SIEM Alert: Threat Intelligence Match on Outbound Connection",
       context:
-        "Your SIEM has fired a 'Threat Intelligence Match' alert. An internal laptop (LAPTOP-JSMITH) made an outbound connection to an external IP address that matched your threat intelligence feed. The match came from the SIEM's threat-intel list (a Wazuh CDB list built from your Tor-relay feed), not from the firewall.\n\n**What the enrichment panel adds (AbuseIPDB lookup):** 198.51.100.45 is categorised as a Tor relay, abuse confidence 95, 3,847 reports, last reported 2025-06-23, tags proxy, anonymizer, scanning. None of this is in the log line; it is looked up after the match.\n\nThis might be an employee browsing through a VPN, connecting to malware C2, or something else entirely. Your job is to investigate.",
+        "Your SIEM has fired a 'Threat Intelligence Match' alert. An internal laptop (LAPTOP-JSMITH) made an outbound connection to an external IP address that matched your threat intelligence feed. The match came from the SIEM's threat-intel list (a Wazuh CDB list built from your Tor-relay feed), not from the firewall.\n\n**What the enrichment panel adds (AbuseIPDB lookup):** 198.51.100.45 is categorized as a Tor relay, abuse confidence 95, 3,847 reports, last reported 2025-06-23, tags proxy, anonymizer, scanning. None of this is in the log line; it is looked up after the match.\n\nThis might be an employee browsing through a VPN, connecting to malware C2, or something else entirely. Your job is to investigate.",
       event: {
         id: "ti-evt-tor-001",
         ts: "2025-06-23T16:42:18.000Z",
@@ -1743,7 +1743,7 @@ Before adding an IOC to your blocklist, ask:
           ],
           answer: 1,
           explanation:
-            "Tor routes traffic through three encrypted relays (guard (entry), middle and exit) so a Tor client inside your company connects OUT to its guard relay, and monitoring sees traffic to Tor relay IPs, never to the final server. An outbound connection from LAPTOP-JSMITH to a known Tor relay therefore suggests a Tor client on the laptop. The opposite direction (an exit-node IP as the SOURCE of inbound traffic) would mean someone using Tor to reach your systems. On the laptop, the cause could be malware hiding its C2 or an employee bypassing web filters; both need investigation. 'A commercial VPN for home access' is wrong. Tor is not a corporate VPN, and this traffic leaves the laptop rather than coming in. 'The match proves infection' confuses Tor with the threat feed that labelled it; a Tor connection alone does not tell you whether malware or a person started it. 'Microsoft 365 traffic' is invented. Microsoft services do not route through Tor.",
+            "Tor routes traffic through three encrypted relays (guard (entry), middle and exit) so a Tor client inside your company connects OUT to its guard relay, and monitoring sees traffic to Tor relay IPs, never to the final server. An outbound connection from LAPTOP-JSMITH to a known Tor relay therefore suggests a Tor client on the laptop. The opposite direction (an exit-node IP as the SOURCE of inbound traffic) would mean someone using Tor to reach your systems. On the laptop, the cause could be malware hiding its C2 or an employee bypassing web filters; both need investigation. 'A commercial VPN for home access' is wrong. Tor is not a corporate VPN, and this traffic leaves the laptop rather than coming in. 'The match proves infection' confuses Tor with the threat feed that labeled it; a Tor connection alone does not tell you whether malware or a person started it. 'Microsoft 365 traffic' is invented. Microsoft services do not route through Tor.",
           xp: 50,
         },
         {
@@ -1757,7 +1757,7 @@ Before adding an IOC to your blocklist, ask:
           ],
           answer: 2,
           explanation:
-            "Almost every organisation must allow outbound 443 (block it and nobody can use HTTPS websites) so attackers tunnel C2 over HTTPS to look like normal web traffic from the perimeter. That is why content inspection, not port filtering, is needed. 'Exempt from TLS inspection by design' is false: TLS inspection is built precisely for 443, though many organisations do not deploy it everywhere. 'C2 frameworks can only use 443' is wrong. They are configurable to many ports and protocols; 443 is chosen because it blends in. 'Port 443 confirms Tor' fails because nearly all HTTPS uses 443; here it is the threat-intel match, not the port, that identifies the Tor relay.",
+            "Almost every organization must allow outbound 443 (block it and nobody can use HTTPS websites) so attackers tunnel C2 over HTTPS to look like normal web traffic from the perimeter. That is why content inspection, not port filtering, is needed. 'Exempt from TLS inspection by design' is false: TLS inspection is built precisely for 443, though many organizations do not deploy it everywhere. 'C2 frameworks can only use 443' is wrong. They are configurable to many ports and protocols; 443 is chosen because it blends in. 'Port 443 confirms Tor' fails because nearly all HTTPS uses 443; here it is the threat-intel match, not the port, that identifies the Tor relay.",
           xp: 50,
         },
         {

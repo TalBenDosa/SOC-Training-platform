@@ -47,7 +47,7 @@ describe("pausedSpans / activeMs (QA M3 — pauses never count against the team)
   });
 });
 
-describe("live projections honour pauses", () => {
+describe("live projections honor pauses", () => {
   it("an alert's SLA age stops while the session is paused", () => {
     const feed = [ev(1, "feed.event", null, { id: "a", severity: "high" }, 0)];
     const now = T0 + 20 * MIN;

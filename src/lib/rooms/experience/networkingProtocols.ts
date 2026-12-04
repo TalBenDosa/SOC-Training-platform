@@ -135,7 +135,7 @@ export const NETWORKING_PROTOCOLS: RoomExperience = {
           { id: "offer", task: "Which IP address did the DHCP server offer this laptop?", hint: "dhcp", answer: ["10.30.5.21"], why: "The Offer carries 'Your (client) IP address'. The Request and ACK confirm it: Discover, Offer, Request, ACK, or DORA." },
           { id: "dns", task: "According to the DHCP Offer, which DNS server will the laptop use?", hint: "dhcp", answer: ["10.30.0.53"], why: "DHCP also hands out the gateway and the DNS server. A rogue DHCP server that changes these two values owns the victim's traffic." },
           { id: "resolve", task: "Which IP address did portal.kestrel.example resolve to?", hint: "dns", answer: ["10.30.1.80"], why: "The A record in the response. 'No error' in the flags is the NOERROR response code: the name exists." },
-          { id: "pass", task: "The portal login travelled over plain HTTP. What password was sent?", hint: "http", answer: ["Harbour2026!"], why: "Port 80, no TLS: the form is readable by anyone on the path. That is why logins must only ever happen over HTTPS." },
+          { id: "pass", task: "The portal login traveled over plain HTTP. What password was sent?", hint: "http", answer: ["Harbour2026!"], why: "Port 80, no TLS: the form is readable by anyone on the path. That is why logins must only ever happen over HTTPS." },
           { id: "sni", task: "Which site did the laptop open over HTTPS? Read it from the TLS Client Hello.", hint: "tls", answer: ["news.example.net"], why: "The content is encrypted, but the server name (SNI) in the Client Hello is not. Proxies and firewalls log HTTPS destinations from exactly this field." },
         ],
       },
@@ -204,7 +204,7 @@ export const NETWORKING_PROTOCOLS: RoomExperience = {
           { id: "ftp", task: "What password did the contractor send to the FTP server?", hint: "ftp", answer: ["Spring!Tide42"], why: "FTP sends USER and PASS in plain text on port 21. Anyone with a capture has the account. SFTP (inside SSH, port 22) would hide it." },
           { id: "ssh", task: "Which OpenSSH version does the SSH server announce (for example 8.4p1)?", hint: "ssh", answer: ["9.6p1", "OpenSSH_9.6p1", "openssh 9.6p1"], why: "Only the version banners are in the clear. Everything after the key exchange, including the password, is encrypted." },
           { id: "smb", task: "The laptop opened an SMB session to another machine's C$ share. Which IP address?", hint: "smb2", answer: ["10.30.7.61"], why: "KM-LT-0761 is another laptop, and C$ is its administrative share. Workstation-to-workstation SMB is a classic sign of lateral movement." },
-          { id: "icmp", task: "A ping should carry padding. Which host name is hidden inside this one's payload?", hint: "icmp", answer: ["KM-LT-0744"], why: "Readable data in an echo request, and a 'command' in the reply: ICMP tunnelling. A covert channel dressed up as ping." },
+          { id: "icmp", task: "A ping should carry padding. Which host name is hidden inside this one's payload?", hint: "icmp", answer: ["KM-LT-0744"], why: "Readable data in an echo request, and a 'command' in the reply: ICMP tunneling. A covert channel dressed up as ping." },
         ],
       },
       {
@@ -290,7 +290,7 @@ export const NETWORKING_PROTOCOLS: RoomExperience = {
         ],
         questions: [
           { id: "interval", q: "How many seconds pass between the telemetry-sync lookups?", hint: "Subtract consecutive times: 02:00:05 to 02:01:05.", answer: ["60", "60s", "60 seconds", "1 minute"], why: "Exactly every 60 seconds, at 2 a.m.: machine-regular timing. People are irregular; implants beacon on a clock." },
-          { id: "qtype", q: "Which record type do those lookups request?", hint: "Read the qtype column.", answer: ["TXT"], why: "TXT answers can carry free text, so they are a favourite way to slip commands or data through DNS." },
+          { id: "qtype", q: "Which record type do those lookups request?", hint: "Read the qtype column.", answer: ["TXT"], why: "TXT answers can carry free text, so they are a favorite way to slip commands or data through DNS." },
           { id: "domain", q: "Which base domain would you block or investigate?", hint: "What stays the same when the first label changes?", answer: ["telemetry-sync.example"], why: "The first label changes every time, the base domain never does. That base domain is your indicator." },
         ],
       },

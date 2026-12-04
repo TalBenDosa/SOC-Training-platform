@@ -63,7 +63,7 @@ export const LESSON_VIDEOS: Record<string, LessonVideoData> = {
   },
   "firewall-and-network-defence": {
     src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/firewall-and-network-defence/firewall-and-network-defence.mp4",
-    caption: "Explainer: Firewalls and Network Defence · subtitles: English · עברית · Español (CC menu)",
+    caption: "Explainer: Firewalls and Network Defense · subtitles: English · עברית · Español (CC menu)",
     tracks: [
       { srclang: "en", label: "English", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/firewall-and-network-defence/en.vtt", default: true },
       { srclang: "he", label: "עברית", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/firewall-and-network-defence/he.vtt" },

@@ -214,7 +214,7 @@ describe("dates do not separate attack from noise (CODE-202)", () => {
       const noise = LOOKS.filter(l => !l.story && l.type === t && pub(l) && l.rep.reputation);
       const feats: [string, (l: Look) => number][] = [
         ["first seen recency", l => -lagDays(l.refDay, l.rep.reputation!.firstSeen)],
-        ["analysed on the feed day", l => (lagDays(l.refDay, l.rep.reputation!.lastAnalysis) === 0 ? 1 : 0)],
+        ["analyzed on the feed day", l => (lagDays(l.refDay, l.rep.reputation!.lastAnalysis) === 0 ? 1 : 0)],
       ];
       // A domain's age and first sighting follow what the story says about its freshness (Tal, 2026-12-01: "if the
       // story says the infrastructure is fresh, keep the age clues strong"): youth stays a taught clue, so the

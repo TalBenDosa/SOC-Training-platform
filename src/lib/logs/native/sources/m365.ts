@@ -836,7 +836,7 @@ const useCases: UseCase[] = [
         { field: "ClientIPAddress", op: "notCidr", value: RFC1918 },
       ] },
     ] },
-    falsePositives: ["Users travelling or on home broadband", "Sanctioned CRM / archiving apps (allow-list their AppId)"],
+    falsePositives: ["Users traveling or on home broadband", "Sanctioned CRM / archiving apps (allow-list their AppId)"],
   },
   {
     id: "m365.sharepoint-mass-download",

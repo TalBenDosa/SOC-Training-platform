@@ -71,7 +71,7 @@ const rooms = [
         ],
         answer: 1,
         explanation:
-          "The reading's point is “if it's not documented, it doesn't exist”: when the author leaves, nobody knows the rule exists, what it is for, or how to maintain it. As the environment changes, it decays unnoticed, and nobody can answer “are we detecting this threat?”. The other options invent platform behaviour. “The SIEM purges rules with no documented owner” and “alerts will route to the departed analyst's deactivated mailbox” are not how SIEM rules work, and neither is the risk the reading describes. “Other analysts will edit the rule ... overloads the SIEM” is a change-control worry, not the loss of knowledge that undocumented rules cause.",
+          "The reading's point is “if it's not documented, it doesn't exist”: when the author leaves, nobody knows the rule exists, what it is for, or how to maintain it. As the environment changes, it decays unnoticed, and nobody can answer “are we detecting this threat?”. The other options invent platform behavior. “The SIEM purges rules with no documented owner” and “alerts will route to the departed analyst's deactivated mailbox” are not how SIEM rules work, and neither is the risk the reading describes. “Other analysts will edit the rule ... overloads the SIEM” is a change-control worry, not the loss of knowledge that undocumented rules cause.",
         xp: 20,
       },
       // ── Reading 2 ─────────────────────────────────────────────────────────
@@ -88,13 +88,13 @@ const rooms = [
           `- **Your existing visibility**: You can only detect what you can see. Prioritize techniques that your current log sources can observe.\n` +
           `- **Highest impact**: A technique that leads directly to ransomware deployment or data theft deserves more detection coverage than a low-impact reconnaissance technique.\n\n` +
           `**Mapping What You See to a Technique**\n\n` +
-          `To tag a detection, name the behaviour behind the observable, then look up the technique for that behaviour:\n\n` +
+          `To tag a detection, name the behavior behind the observable, then look up the technique for that behavior:\n\n` +
           `- **Hiding a command** by encoding it is obfuscation: T1027.010, Command Obfuscation.\n` +
           `- **Stealing credentials from memory** by opening LSASS, the Windows process that holds logon credentials: T1003.001, LSASS Memory.\n` +
           `- **Password spraying**, trying one password across many accounts: T1110.003.\n` +
           `- **Running a program through Windows Task Scheduler**, which attackers often point at a file in a temp folder: T1053.005, Scheduled Task.\n` +
           `- **Command and control over web traffic**, where malware makes small, regular HTTPS check-ins to one host: T1071.001, Web Protocols.\n\n` +
-          `One observable can carry two tags. Encoded PowerShell is T1027.010 for the hiding and T1059.001 (PowerShell) for the interpreter running it, so a rule written about the execution tags T1059.001, while mapping the Base64 argument on its own points to T1027.010. Both are correct: the tag follows the behaviour you are describing.\n\n` +
+          `One observable can carry two tags. Encoded PowerShell is T1027.010 for the hiding and T1059.001 (PowerShell) for the interpreter running it, so a rule written about the execution tags T1059.001, while mapping the Base64 argument on its own points to T1027.010. Both are correct: the tag follows the behavior you are describing.\n\n` +
           `**Context Changes the Priority**\n\n` +
           `The same match can matter more or less depending on where it ran. Legitimate enterprise scripts normally run from known script or application folders, while ordinary accounts can usually write to a temp folder, so attackers stage files there. A shell such as cmd.exe launching hidden, encoded PowerShell from a temp directory is a common attacker staging chain, and it deserves a higher priority than the encoded flag alone.\n\n` +
           `**Sigma Rules: Vendor-Neutral Detection Logic**\n\n` +
@@ -159,12 +159,12 @@ const rooms = [
           options: [
             "It tests each rule against production traffic, so red- and purple-team validation is no longer needed",
             "It gives a vendor-neutral YAML format that converters turn into each SIEM's own query language",
-            "It replaces ATT&CK as the technique catalogue, because each rule carries its own tactic taxonomy",
+            "It replaces ATT&CK as the technique catalog, because each rule carries its own tactic taxonomy",
             "It makes rules run faster, because the SIEM executes the YAML instead of its native query language",
           ],
           answer: 1,
           explanation:
-            "The reading frames Sigma's job as ending vendor lock-in: write the logic once in YAML, and converters such as pySigma translate it for Splunk, Sentinel or Elastic. “Tests each rule against production traffic” is wrong: the same reading says every rule still needs unit, red-team, purple-team or replay testing. “Replaces ATT&CK” reverses the relationship: rules reference ATT&CK technique IDs rather than replacing the catalogue. “Makes rules run faster” is wrong because the SIEM runs the converted native query, never the YAML.",
+            "The reading frames Sigma's job as ending vendor lock-in: write the logic once in YAML, and converters such as pySigma translate it for Splunk, Sentinel or Elastic. “Tests each rule against production traffic” is wrong: the same reading says every rule still needs unit, red-team, purple-team or replay testing. “Replaces ATT&CK” reverses the relationship: rules reference ATT&CK technique IDs rather than replacing the catalog. “Makes rules run faster” is wrong because the SIEM runs the converted native query, never the YAML.",
         },
       },
       // ── Question 2 ────────────────────────────────────────────────────────
@@ -177,7 +177,7 @@ const rooms = [
           "detection: add the patching scripts there so the rule records them as known activity",
           "falsepositives: list the IT patching scripts as a known benign trigger to check first",
           "references: link the IT patching runbook so analysts can look up the scripts later",
-          "logsource: scope the rule to the IT team's patch servers so their logs are labelled",
+          "logsource: scope the rule to the IT team's patch servers so their logs are labeled",
         ],
         answer: 1,
         explanation:
@@ -405,14 +405,14 @@ const rooms = [
         question:
           "An analyst responds to a ransomware incident, successfully contains it, and closes the ticket with only the note: 'Ransomware. Cleaned up.' What is the PRIMARY problem with this documentation?",
         options: [
-          "It does not name the ransomware family, which the ticket needs before the incident can be categorised",
+          "It does not name the ransomware family, which the ticket needs before the incident can be categorized",
           "It records no timeline, affected systems, IOCs, actions or root cause, so the record cannot be audited",
           "It belongs in the shift handover report instead, since a contained incident no longer needs a full ticket",
           "It lacks the plain-language executive summary, which has to be written into the ticket before closure",
         ],
         answer: 1,
         explanation:
-          "A ticket note must answer Who, What, When, Where, Why and How. “Ransomware. Cleaned up.” answers none of them, so auditors, legal and the next analyst have no usable record. The ransomware family is a useful detail, but the category (Malware) can be set without it, and its absence is not the main gap. Contained incidents still need a full ticket; the handover report only summarises open work. The executive summary is a separate management deliverable for significant incidents, not a field of the ticket note.",
+          "A ticket note must answer Who, What, When, Where, Why and How. “Ransomware. Cleaned up.” answers none of them, so auditors, legal and the next analyst have no usable record. The ransomware family is a useful detail, but the category (Malware) can be set without it, and its absence is not the main gap. Contained incidents still need a full ticket; the handover report only summarizes open work. The executive summary is a separate management deliverable for significant incidents, not a field of the ticket note.",
         xp: 15,
       },
       // ── Reading 2 ─────────────────────────────────────────────────────────
@@ -493,7 +493,7 @@ const rooms = [
           `Different organizations use different tools to track incidents. Knowing the major platforms helps you hit the ground running in any SOC:\n\n` +
           `- **ServiceNow**: Enterprise-grade IT Service Management (ITSM) platform widely used in large corporations. Has strong workflow automation and integration capabilities. Some analysts find it heavy and complex for pure SOC work.\n` +
           `- **Jira**: Originally a software development project tracker, Jira is commonly used in organizations with strong DevOps or IT cultures. Flexible but requires custom configuration for SOC workflows.\n` +
-          `- **TheHive**: A security incident response platform built specifically for SOC teams. It began as an open-source project; version 5 onward is a licensed product from StrangeBee, with a free Community licence and paid tiers. Integrates natively with MISP (threat intelligence) and Cortex (automated analysis). Favorite of many MSSP and government SOCs.\n` +
+          `- **TheHive**: A security incident response platform built specifically for SOC teams. It began as an open-source project; version 5 onward is a licensed product from StrangeBee, with a free Community license and paid tiers. Integrates natively with MISP (threat intelligence) and Cortex (automated analysis). Favorite of many MSSP and government SOCs.\n` +
           `- **Splunk SOAR (formerly Phantom)**: Combines ticketing with Security Orchestration, Automation, and Response (SOAR) capabilities. Enables automated playbooks that perform investigation steps without analyst intervention.\n\n` +
           `**The Incident Report as a Learning Tool**\n\n` +
           `After every significant incident, the team should conduct a **post-incident review** (also called a post-mortem or lessons learned session). The goal is NOT to assign blame. It is to systematically improve:\n\n` +
@@ -1086,7 +1086,7 @@ const rooms = [
           ],
           answer: 2,
           explanation:
-            "The reading lists escalating out of uncertainty, before finishing your own playbook steps, as a “when NOT to escalate” case: do the playbook first. Escalating right away is the over-escalation that floods Tier 2 and teaches them to deprioritise you. Closing as benign skips the investigation; Tier 1 closes only clear false positives with evidence. Passing it to the next shift delays the investigation without adding anything.",
+            "The reading lists escalating out of uncertainty, before finishing your own playbook steps, as a “when NOT to escalate” case: do the playbook first. Escalating right away is the over-escalation that floods Tier 2 and teaches them to deprioritize you. Closing as benign skips the investigation; Tier 1 closes only clear false positives with evidence. Passing it to the next shift delays the investigation without adding anything.",
         },
       },
       // ── Question 2 ────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { tenantFromConfig } from "@/lib/team/tenant";
+import { DEFAULT_PACE } from "@/lib/team/pace";
 import { envFromConfig } from "@/lib/team/environment";
 import { planFromConfig, pinnedIds, loadWithPlan } from "@/lib/team/attackPlan";
 import { requireTeamAdmin } from "@/lib/auth/apiGuard";
@@ -131,7 +132,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     if (!timeline.length) return NextResponse.json({ error: "Couldn't build the exercise feed — nothing was started. Try again." }, { status: 500 });
     // The fitted pace is stored on the session so the DB refill (replenish_feed, 0081) keeps it.
     // …with what this session drew (staff-only memory for the next exercises).
-    const config = { ...((sess.config as Record<string, unknown> | null) ?? {}), ...(variety ? { variety } : {}) };
+    // Every shift starts at the planned pace (Tal, 2026-12-03); the admin moves it live (pace route, pace.ts),
+    // which scales from the sized gap stored here.
+    const config = { ...((sess.config as Record<string, unknown> | null) ?? {}), ...(variety ? { variety } : {}), pace: DEFAULT_PACE, pace_base: { gap: load.baseGapMs, jitter: load.jitterMs } };
     const { error: paceErr } = await admin.from("team_sessions")
       .update({ feed_gap_ms: load.baseGapMs, feed_jitter_ms: load.jitterMs, config }).eq("id", id).eq("status", "lobby");
     if (paceErr) { console.error("[team start] set pace:", paceErr.message); return NextResponse.json({ error: "Couldn't start the session." }, { status: 500 }); }

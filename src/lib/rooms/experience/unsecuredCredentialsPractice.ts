@@ -719,7 +719,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
           title: "Three words for three outcomes",
           points: [
             "**True Positive:** the rule fired and the activity is an attack.",
-            "**Benign True Positive:** the rule fired correctly on real activity, and that activity turns out to be authorised.",
+            "**Benign True Positive:** the rule fired correctly on real activity, and that activity turns out to be authorized.",
             "**False Positive:** the rule fired on something that isn't what it looks for.",
             "CI/CD pipelines, autoscaling and other automation read in bursts, so the size of a burst decides nothing.",
             "Check the identity, the source, the call and the timing against what's on file. A change record only helps if it names that identity and that time.",
@@ -729,7 +729,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
             lines: [
               "Rule `Internal port scan` fired on Tuesday at 14:00.",
               "The scan really happened, and the source is the vulnerability scanner, inside its booked window.",
-              "The rule was right, and the activity was authorised: Benign True Positive.",
+              "The rule was right, and the activity was authorized: Benign True Positive.",
             ],
           },
         },

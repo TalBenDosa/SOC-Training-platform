@@ -113,7 +113,7 @@ const useCases: UseCase[] = [
     description: "Exabeam marks a session notable when the risk of its triggered rules adds up past the threshold (90 by default). Read the reasons, then open the session timeline from the url and check each anomaly against the user's role.",
     logic: "SPL: index=exabeam score>=90 | table start_time user src_host src_ip score reasons reasons_count url",
     match: { field: "score", op: "gte", value: 90 },
-    falsePositives: ["New joiners and role changes, whose behaviour the models have not learned yet"],
+    falsePositives: ["New joiners and role changes, whose behavior the models have not learned yet"],
   },
   {
     id: "exabeam.session_with_alerts", title: "User session that contains security alerts", sourceId: "exabeam", kinds: ["notable_session"],

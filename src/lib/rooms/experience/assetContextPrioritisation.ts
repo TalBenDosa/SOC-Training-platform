@@ -213,7 +213,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
         attacker: "The intruder",
         moves: [
           { id: "m1", move: "Holds TF-DC01", detail: "The domain controller runs the KDC, the Kerberos Key Distribution Center, which issues every sign-in ticket in the domain.", counter: "domain", hint: "How many accounts can this box vouch for?", why: "Control of the KDC lets the intruder pose as any user, domain admins included, on anything that trusts the domain. Cleaning one host fixes none of that, so the reset has to be domain-wide." },
-          { id: "m2", move: "Holds TF-VH02, the virtualisation host", detail: "It runs 22 guest machines, the ERP database among them. Each guest has its own healthy endpoint agent.", counter: "guests", hint: "Where does the hypervisor sit compared with those agents?", why: "A hypervisor sits below each guest's operating system and security tools. That makes it a force multiplier: the ERP database and every other guest are in play together, and a clean report from an agent inside a guest proves nothing." },
+          { id: "m2", move: "Holds TF-VH02, the virtualization host", detail: "It runs 22 guest machines, the ERP database among them. Each guest has its own healthy endpoint agent.", counter: "guests", hint: "Where does the hypervisor sit compared with those agents?", why: "A hypervisor sits below each guest's operating system and security tools. That makes it a force multiplier: the ERP database and every other guest are in play together, and a clean report from an agent inside a guest proves nothing." },
           { id: "m3", move: "Holds TF-BKP01 and starts expiring restore points", detail: "There's nothing on it anyone wants to sell. It's what Thornbury would rebuild from.", counter: "restore", hint: "What does tomorrow's plan depend on?", why: "Nobody steals from this box, and everybody needs it the day files get encrypted. Once ransomware is in play the question is 'can we still restore at all', so that gets proved before anything else is decided." },
           { id: "m4", move: "Holds TF-JUMP01", detail: "The one trusted hop admins use to reach the factory network. Every other route into it is blocked.", counter: "sessions", hint: "What was the blocking meant to protect?", why: "Compromising the trusted hop steps around the segmentation altogether. Its blast radius is everything behind it, so you look at what it opened, not just at the box." },
           { id: "m5", move: "Holds TF-BUILD01", detail: "The CI/CD (continuous integration and deployment) server for the web shop. Production installs what it builds, automatically.", counter: "freeze", hint: "Who trusts this machine's output?", why: "Everything downstream trusts the build output, so a pipeline can carry malicious code into systems that never had an incident of their own. That's a supply-chain scale problem from one server." },
@@ -302,7 +302,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
       {
         kind: "rush",
         title: "Tool or Business?",
-        prompt: "Thursday, 10:00. A labelling error on a batch of ginger preserve has just started a product recall, and facts are flying at Jonas's desk. Call each one: could the security product measure this by itself, or does only the business know it?",
+        prompt: "Thursday, 10:00. A labeling error on a batch of ginger preserve has just started a product recall, and facts are flying at Jonas's desk. Call each one: could the security product measure this by itself, or does only the business know it?",
         trueLabel: "The tool measures it",
         falseLabel: "Only the business knows",
         seconds: 60,
@@ -314,7 +314,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
           { id: "c4", text: "Hamper dispatch starts in 19 days", answer: false, why: "A calendar fact. It changes what hurts, and no sensor sees it." },
           { id: "c5", text: "Detection confidence: 85%", answer: true, why: "The product's own measure of its own match." },
           { id: "c6", text: "This laptop's owner approves supplier payments", answer: false, why: "Whose account this is, and what it can approve, is business knowledge." },
-          { id: "c7", text: "The process ran with a hidden window", answer: true, why: "Observed behaviour on the endpoint." },
+          { id: "c7", text: "The process ran with a hidden window", answer: true, why: "Observed behavior on the endpoint." },
           { id: "c8", text: "Nobody depends on this demo VM this week", answer: false, why: "Only people can tell you that. It's why a High there can wait." },
           { id: "c9", text: "The file hash matches known malware", answer: true, why: "A direct technical comparison." },
           { id: "c10", text: "Losing this system stops the bakery line for a day", answer: false, why: "That's an impact statement. The product has no idea what a bakery line is." },
@@ -323,7 +323,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
           { id: "c13", text: "400 files renamed in one minute", answer: true, why: "A count of observed events, exactly what a sensor is good at." },
           { id: "c14", text: "Tag in the alert: Tier 1 asset", answer: false, why: "The trap in this deck. The SIEM displays it, but a person in the business decided it, and it's only as fresh as the register behind it." },
         ],
-        lesson: "Severity is a property of the finding, built from what a product can measure: the score, the exploit, its confidence. Priority is your judgement of response order, built by folding in what only the organisation knows. Neither is wrong. A Medium on the system the business is leaning on this week can outrank a High on a box nobody needs. Use severity as an input, and never as the final word.",
+        lesson: "Severity is a property of the finding, built from what a product can measure: the score, the exploit, its confidence. Priority is your judgment of response order, built by folding in what only the organization knows. Neither is wrong. A Medium on the system the business is leaning on this week can outrank a High on a box nobody needs. Use severity as an input, and never as the final word.",
       },
     ],
     // ── Analyst choice warm-up: the verdict needs evidence ──
@@ -383,7 +383,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
             ],
             context: "The file is HR's security awareness slide deck. Nothing was executed apart from PowerPoint.",
             answer: "fp",
-            why: "The behaviour the rule describes never happened: there's no tool, only a word in a filename. That's a real false positive, and tuning is the correct home for it.",
+            why: "The behavior the rule describes never happened: there's no tool, only a word in a filename. That's a real false positive, and tuning is the correct home for it.",
           },
           {
             id: "rollout",
@@ -400,7 +400,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
             ],
             context: "IT confirms the rollout, the source host and the service name. This host is on the production network, not isolated.",
             answer: "btp",
-            why: "It matches what attackers do, and it really happened, so it isn't false. It's also authorised, and the ticket covers this source and this hour. Isolation isn't what makes a close safe here: verified authorisation is. Close it and cite the ticket.",
+            why: "It matches what attackers do, and it really happened, so it isn't false. It's also authorized, and the ticket covers this source and this hour. Isolation isn't what makes a close safe here: verified authorization is. Close it and cite the ticket.",
           },
         ],
       },
@@ -445,7 +445,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
             learned: "Thu 02:12: it looked up the ERP database.",
           },
           {
-            id: "vc", source: "Virtualisation platform · Events · TF-VH02",
+            id: "vc", source: "Virtualization platform · Events · TF-VH02",
             ask: "The MAC says it's a VM. Which event tells you who built it?",
             columns: ["Time", "Event", "User"],
             rows: [
@@ -455,7 +455,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
               ["10/30 16:20", "Powered off virtual machine TF-INTRA-01", "THORNBURY\\adm-j.reese"],
             ],
             answer: 1,
-            why: "The cloud or virtualisation console keeps its own record, and a VM can't exist without it. Created at 01:41 on a Sunday, 17 minutes before the first lease, by an admin account.",
+            why: "The cloud or virtualization console keeps its own record, and a VM can't exist without it. Created at 01:41 on a Sunday, 17 minutes before the first lease, by an admin account.",
             learned: "Built Sun 01:41 on TF-VH02 by adm-k.sorensen.",
           },
           {
@@ -535,7 +535,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
         items: [
           { id: "macro", text: "CRITICAL · Macro blocked on a warehouse PC, nothing ran", note: "Already stopped, on a PC that reaches a stock screen. A Critical can sit this low, as long as the note says why." },
           { id: "trace", text: "HIGH · Unexplained script on TF-TRACE-01, the batch traceability server, mid-recall", note: "Not confirmed yet, but the whole recall runs on this server this week. That lifts it over louder alerts on lesser systems." },
-          { id: "restore", text: "CRITICAL · Mass file rename on TF-RESTORE-T1, still open from Saturday's restore test, ticket confirmed by IT", note: "Real, authorised and explained. Confidence that it's malicious is near zero, so the top label goes to the bottom of the list." },
+          { id: "restore", text: "CRITICAL · Mass file rename on TF-RESTORE-T1, still open from Saturday's restore test, ticket confirmed by IT", note: "Real, authorized and explained. Confidence that it's malicious is near zero, so the top label goes to the bottom of the list." },
           { id: "dc", text: "MEDIUM · Account added to Domain Admins on TF-DC01, no change ticket", note: "The smallest label on the screen. It's also a confirmed change, not a suspicion, and it reaches every system in the company. When two alerts both touch important systems, the one that's confirmed and reaches further goes first." },
           { id: "demo", text: "HIGH · Repeated outbound beacon from TF-DEMO-03, isolated from production, still open", note: "It can't reach production, so it waits behind anything with reach. The beacon is live and unexplained, though, so it sits above what's already contained or explained." },
           { id: "laptop", text: "HIGH · Infostealer still running on a customer service laptop, ordinary account", note: "Live and real, but it reaches one user's access. Behind the recall server, ahead of the isolated box." },

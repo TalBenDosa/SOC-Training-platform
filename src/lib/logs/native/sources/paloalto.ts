@@ -284,7 +284,7 @@ export const useCases: UseCase[] = [
   {
     id: "paloalto.c2-spyware-signature", title: "Anti-Spyware C2 signature matched", sourceId: "paloalto", kinds: ["THREAT"],
     severity: "critical", mitre: ["T1071", "T1071.001"],
-    description: "A THREAT log with subtype spyware / thr_category command-and-control means the Anti-Spyware profile recognised the session as malware phoning home. Even when the action is reset-both, the source host is very likely infected and must be investigated on the endpoint.",
+    description: "A THREAT log with subtype spyware / thr_category command-and-control means the Anti-Spyware profile recognized the session as malware phoning home. Even when the action is reset-both, the source host is very likely infected and must be investigated on the endpoint.",
     logic: "PAN-OS: ( log_subtype eq spyware ) or ( thr_category eq command-and-control ) | SPL: sourcetype=pan:threat (log_subtype=spyware OR thr_category IN (command-and-control, dns-c2)) | table receive_time src srcuser dst threatid action",
     match: { any: [{ field: "subtype", op: "eq", value: "spyware" }, { field: "thr_category", op: "in", value: ["command-and-control", "dns-c2", "backdoor"] }] },
     falsePositives: ["Security research / sandbox hosts deliberately detonating samples", "Over-broad custom spyware signatures"],
@@ -312,7 +312,7 @@ export const useCases: UseCase[] = [
     description: "A vulnerability-subtype THREAT log with severity critical coming from the untrust zone is an exploitation attempt against an exposed service (Log4Shell, VPN appliance RCE …). Check whether the action blocked it and whether the target shows follow-on activity.",
     logic: "PAN-OS: ( subtype eq vulnerability ) and ( severity eq critical ) and ( zone.src eq untrust ) | SPL: sourcetype=pan:threat log_subtype=vulnerability severity=critical from=untrust",
     match: { all: [{ field: "subtype", op: "eq", value: "vulnerability" }, { field: "severity", op: "eq", value: "critical" }, { field: "from", op: "eq", value: "untrust" }] },
-    falsePositives: ["Authorised external vulnerability scans / penetration tests"],
+    falsePositives: ["Authorized external vulnerability scans / penetration tests"],
   },
   {
     id: "paloalto.port-scan", title: "Port scan: one source denied on many destination ports", sourceId: "paloalto", kinds: ["TRAFFIC"],
@@ -338,7 +338,7 @@ export const useCases: UseCase[] = [
     description: "A THREAT/url log with action block-url and a category such as malware, phishing, command-and-control or newly-registered-domain shows a user or process reached for a known-bad URL. The block worked, but the source host may already be compromised (what generated the request?).",
     logic: "PAN-OS: ( subtype eq url ) and ( action eq block-url ) and ( category eq malware or category eq phishing … ) | SPL: sourcetype=pan:threat log_subtype=url action=block-url category IN (malware, phishing, command-and-control, newly-registered-domain)",
     match: { all: [{ field: "subtype", op: "eq", value: "url" }, { field: "action", op: "eq", value: "block-url" }, { field: "category", op: "in", value: ["malware", "phishing", "command-and-control", "grayware", "newly-registered-domain", "dynamic-dns"] }] },
-    falsePositives: ["Users clicking ads that redirect through blocked domains", "Mis-categorised domains (submit a change request to PAN-DB)"],
+    falsePositives: ["Users clicking ads that redirect through blocked domains", "Mis-categorized domains (submit a change request to PAN-DB)"],
   },
   {
     id: "paloalto.high-risk-country", title: "Allowed session to/from a high-risk country", sourceId: "paloalto", kinds: ["TRAFFIC", "THREAT"],
@@ -346,7 +346,7 @@ export const useCases: UseCase[] = [
     description: "srcloc / dstloc carry the GeoIP country. Allowed traffic with a country the business has no presence in (sanctioned or high-abuse regions) is a common triage pivot for C2 and remote-access abuse.",
     logic: "SPL: sourcetype=pan:* action IN (allow, alert) (dstloc IN (\"Russian Federation\", Iran, \"North Korea\", Belarus, China) OR srcloc IN (…))",
     match: { all: [{ field: "action", op: "in", value: ALLOWED }, { any: [{ field: "dstloc", op: "in", value: HIGH_RISK_COUNTRIES }, { field: "srcloc", op: "in", value: HIGH_RISK_COUNTRIES }] }] },
-    falsePositives: ["Legitimate overseas vendors or travelling staff"],
+    falsePositives: ["Legitimate overseas vendors or traveling staff"],
   },
   {
     id: "paloalto.executable-from-risky-category", title: "Executable or script downloaded from a risky URL category", sourceId: "paloalto", kinds: ["THREAT"],
@@ -354,7 +354,7 @@ export const useCases: UseCase[] = [
     description: "File-subtype THREAT logs record files crossing the firewall (filetype, filedigest = SHA-256). A PE or script coming from an unknown / newly-registered / malware category site is a typical first-stage download - pivot on filedigest in the EDR.",
     logic: "SPL: sourcetype=pan:threat log_subtype=file filetype IN (pe, script) category IN (unknown, newly-registered-domain, malware, shareware-and-freeware) | table src srcuser misc filedigest category",
     match: { all: [{ field: "subtype", op: "eq", value: "file" }, { field: "filetype", op: "in", value: ["pe", "script", "iso"] }, { field: "category", op: "in", value: ["unknown", "newly-registered-domain", "malware", "shareware-and-freeware", "shareware-download", "computer-and-internet-info"] }] },
-    falsePositives: ["Developers downloading tools from small project sites", "Installers from CDNs that PAN-DB has not categorised yet"],
+    falsePositives: ["Developers downloading tools from small project sites", "Installers from CDNs that PAN-DB has not categorized yet"],
   },
   {
     id: "paloalto.inbound-rdp-allowed", title: "Inbound RDP from the internet allowed", sourceId: "paloalto", kinds: ["TRAFFIC"],

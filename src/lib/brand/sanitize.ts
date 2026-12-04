@@ -32,7 +32,7 @@ export function sanitizeBranding(b: Record<string, unknown>): { branding: Record
   }
   // Theme: only valid #rrggbb colours (a dark background) and known font / radius / button keys.
   if (b.theme && typeof b.theme === "object" && typeof (b.theme as Record<string, unknown>).background === "string" && !parseTheme({ background: (b.theme as Record<string, unknown>).background })) {
-    return { error: "The background must be a dark colour (the app has no light mode yet)." };
+    return { error: "The background must be a dark color (the app has no light mode yet)." };
   }
   const theme = parseTheme(b.theme);
   if (theme) (branding as Record<string, unknown>).theme = theme;

@@ -389,7 +389,7 @@ function LeaderboardCard() {
           </li>
         ))}
       </ul>
-      <p className="px-5 py-2 text-[10px] text-slate-400">Ranked by XP within your organisation.</p>
+      <p className="px-5 py-2 text-[10px] text-slate-400">Ranked by XP within your organization.</p>
     </Card>
   );
 }

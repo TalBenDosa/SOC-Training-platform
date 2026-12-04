@@ -136,7 +136,7 @@ export function PcapLab({ lab, onDone }: { lab: Lab; onDone: () => void }) {
             {result === "bad" && <p className="mt-2 text-xs text-rose-300"><X className="mr-1 inline h-3.5 w-3.5" />Not what the packets show. Filter, select a packet and read its details.</p>}
           </div>
         ) : (
-          <p className="h-fit rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-200"><Check className="mr-1 inline h-4 w-4" />Capture analysed. This is how analysts read traffic: filter, select, read the layers.</p>
+          <p className="h-fit rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-200"><Check className="mr-1 inline h-4 w-4" />Capture analyzed. This is how analysts read traffic: filter, select, read the layers.</p>
         )}
       </div>
     </div>

@@ -189,7 +189,7 @@ export default function ManagePage() {
     const header = [
       "Student", "Handle", "Status", "Role", "XP", "Level",
       "Rooms completed", "Rooms started", "Right first try %", "Questions answered", "Scenarios completed", "Avg scenario score",
-      "Dashboard sessions", "Avg detect rate %", "Last seen on the platform", "Last learning activity", "Last login", "Visits (30 days)", "Active minutes (30 days)", "Enrolment valid until",
+      "Dashboard sessions", "Avg detect rate %", "Last seen on the platform", "Last learning activity", "Last login", "Visits (30 days)", "Active minutes (30 days)", "Enrollment valid until",
     ];
     const body = students.map(s => [
       s.display_name ?? s.handle ?? s.user_id.slice(0, 8),

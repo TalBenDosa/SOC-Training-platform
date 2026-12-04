@@ -150,7 +150,7 @@ export const KUBERNETES_CONTAINER_SECURITY: RoomExperience = {
         ],
         questions: [
           { id: "count", q: "How many pods run on ip-10-42-7-19.ec2.internal?", hint: "Read the NODE column, not the NAMESPACE column.", answer: ["4", "four"], why: "subtitle-upload, manifest-api, thumb-render and a log shipper: four teams' work on one machine. The NODE column shows what sits together." },
-          { id: "ns", q: "An intruder gets root on ip-10-42-5-2.ec2.internal. How many Kubernetes namespaces have a pod within reach?", hint: "Find that node's rows, then count the different namespaces.", answer: ["2", "two"], why: "billing and logging. Kubernetes namespaces organise the API. On the node, both are processes on one kernel, so root on the machine reaches both." },
+          { id: "ns", q: "An intruder gets root on ip-10-42-5-2.ec2.internal. How many Kubernetes namespaces have a pod within reach?", hint: "Find that node's rows, then count the different namespaces.", answer: ["2", "two"], why: "billing and logging. Kubernetes namespaces organize the API. On the node, both are processes on one kernel, so root on the machine reaches both." },
         ],
       },
     ],

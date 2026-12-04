@@ -142,7 +142,7 @@ export const QUIZZES_META: QuizMeta[] = [
   },
   {
     "slug": "malware-analysis-triage",
-    "title": "Malware — Families, Behaviour, and Analyst Triage",
+    "title": "Malware — Families, Behavior, and Analyst Triage",
     "category": "Malware Analysis",
     "difficulty": "Intermediate"
   },
@@ -361,7 +361,7 @@ export const SCENARIOS_META: ScenarioMeta[] = [
   },
   {
     "slug": "backup-agent-false-positive",
-    "title": "Overnight behaviour alert on a production file server",
+    "title": "Overnight behavior alert on a production file server",
     "difficulty": "beginner"
   },
   {
@@ -381,7 +381,7 @@ export const SCENARIOS_META: ScenarioMeta[] = [
   },
   {
     "slug": "software-install-false-positive",
-    "title": "Behavioural EDR alert on an engineering workstation",
+    "title": "Behavioral EDR alert on an engineering workstation",
     "difficulty": "beginner"
   },
   {

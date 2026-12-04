@@ -61,7 +61,7 @@ export default function LongDistanceScene(props: WorldProps) {
     });
 
     // ── 2 the line-up of attacker silhouettes ──
-    const lineup = ["TRAVELLER", "HAMMER", "SPRAYER", "STUFFER", "SQUATTER"].map((n, i) => {
+    const lineup = ["TRAVELER", "HAMMER", "SPRAYER", "STUFFER", "SQUATTER"].map((n, i) => {
       const nd = netNode(Wn, 0.42);
       nd.group.position.set(-4 + i * 2, 4.8, -5);
       scene.add(nd.group);

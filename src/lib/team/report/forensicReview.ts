@@ -23,6 +23,7 @@ import { hostKey } from "@/lib/team/format";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { buildIocTruth, extractIocs, iocDigest, normalizeIoc } from "@/lib/edr/iocIntel";
 import { buildEvidenceView, evidenceItems, forensicHosts, hostStateOf, type EvidenceItem, type EvidenceView, type FeedRow } from "@/lib/forensics/workbench";
+import { buildRegister } from "../t3Case";
 
 export type FindingVerdict = "confirmed" | "guess" | "wrong" | "ungraded";
 export interface FindingReview {
@@ -269,11 +270,13 @@ export function computeForensicReview(ctx: ForensicReviewCtx): ForensicReview | 
     let readinessCheck: ReportReview["readinessCheck"] = "honest"; let readinessNote = readiness === "ready" ? "" : "not claiming READY: nothing to check";
     if (readiness === "ready") {
       const playing = forensicHosts(events.filter(x => !(msOf(x) > atMs)), feed).map(hostKey).filter(h => truthByHost.has(h));
-      const called = new Set(findings.filter(f => f.kind === "host_status" && f.status === "compromised" && (f.verdict === "confirmed" || f.verdict === "guess")
-        && events.find(x => x.seq === f.seq && !(msOf(x) > atMs))).map(f => hostKey(f.host)));
+      // Tier-3 role spec (2026-12-04): one rule for "safe to contain", the same one the readiness verdict uses.
+      // A host counts once it is marked compromised in the affected-hosts list (a compromised host-status
+      // finding puts it there too), as the list stood when the update was sent.
+      const called = new Set(buildRegister(events.filter(x => x.seq <= e.seq)).filter(r => r.kind === "host" && r.state === "confirmed").map(r => r.key));
       const open = playing.filter(h => !called.has(h)).map(h => truthByHost.get(h)!.host);
       readinessCheck = playing.length && !open.length ? "backed" : "premature";
-      readinessNote = readinessCheck === "backed" ? "every attacked host in play had a confirmed status" : open.length ? `no confirmed status yet for ${open.join(", ")}` : "no attacked host had been examined yet";
+      readinessNote = readinessCheck === "backed" ? "every attacked host in play was marked compromised" : open.length ? `not yet marked compromised: ${open.join(", ")}` : "no attacked host had been examined yet";
     }
     const n = Number(p.next_update_min);
     let promiseKept: boolean | null = null;

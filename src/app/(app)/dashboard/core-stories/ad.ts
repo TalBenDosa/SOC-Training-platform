@@ -138,7 +138,7 @@ function shadowCredentials(): TelemetryEvent[] {
   return incident("inc:core-shadow-creds:1", [
     lookalike(dirChange({ id: "csc01", ts: T(0), host: DC, user: "MSOL_8f2c1a9d", severity: "low", description: "DC log 5136 on SRV-NXC-DC01: msDS-KeyCredentialLink value added to user l.ferreira by MSOL_8f2c1a9d." }, "0x3E41A2",
       "CN=l.ferreira,OU=Staff,DC=nexacorp,DC=com", "user", "msDS-KeyCredentialLink", keyCredential("core-whfb-key", "CN=l.ferreira,OU=Staff,DC=nexacorp,DC=com"), "%%14674"),
-      "Entra Connect's sync account writes this attribute back when a user enrols in Windows Hello for Business. The MSOL_ account does this for many users, every day."),
+      "Entra Connect's sync account writes this attribute back when a user enrolls in Windows Hello for Business. The MSOL_ account does this for many users, every day."),
     csProcess({
       companyId: cx, id: "csc02", ts: T(2400), host, user: `${user}@nexacorp.com`, srcIp: ip, processName: "wsk.exe", pid: 5520, processPath: tool, cmdline: `"${tool}" add /target:${target}`,
       parentName: "cmd.exe", parentPid: 5012, sha256: toolHash, signed: false, originalFileName: "Whisker.exe", severity: "high", mitre: "T1556", tactic: "Credential Access",

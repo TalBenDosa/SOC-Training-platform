@@ -474,7 +474,7 @@ const useCases: UseCase[] = [
     description: "Any Microsoft product reporting credential theft: LSASS access, browser credential stores, stolen session cookies. A stolen credential works from anywhere, so check the account's sign-ins even when the process on the device was stopped.",
     logic: "// Wazuh DQL\ndata.integration: \"ms-graph\" and data.ms-graph.category: \"CredentialAccess\"",
     match: { field: "data.ms-graph.category", op: "eq", value: "CredentialAccess" },
-    falsePositives: ["Authorised penetration tests", "Password managers and backup agents reading credential stores"],
+    falsePositives: ["Authorized penetration tests", "Password managers and backup agents reading credential stores"],
   },
   {
     id: "ms_graph.identity-protection-alert",
@@ -498,7 +498,7 @@ const useCases: UseCase[] = [
     id: "ms_graph.antivirus-detection",
     title: "Defender Antivirus detection",
     sourceId: "ms_graph", kinds: ["alerts_v2"], severity: "low", mitre: ["T1204.002"],
-    description: "The detection came from the antivirus engine, not from behaviour analysis (detectionSource antivirus). Check whether the process evidence says detected or blocked: a detected file may still have run.",
+    description: "The detection came from the antivirus engine, not from behavior analysis (detectionSource antivirus). Check whether the process evidence says detected or blocked: a detected file may still have run.",
     logic: "// Wazuh DQL\ndata.integration: \"ms-graph\" and data.ms-graph.detectionSource: \"antivirus\"",
     match: { field: "data.ms-graph.detectionSource", op: "eq", value: "antivirus" },
     falsePositives: ["EICAR test files", "Admin tools classified as potentially unwanted software"],

@@ -165,12 +165,12 @@ export async function requireOrgAdmin(action?: string): Promise<Gate> {
     return { error: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
   }
   if (user.orgActive === false && !user.isPlatformAdmin) {
-    return { error: NextResponse.json({ error: "Your college's licence isn't active. Contact your administrator." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Your college's license isn't active. Contact your administrator." }, { status: 403 }) };
   }
   const ok = user.isPlatformAdmin || (user.orgRole === "org_admin" && !!user.orgId);
   if (!ok) {
     if (action) await logAudit({ actorId: user.id, action: `${action}.denied`, metadata: { orgRole: user.orgRole } });
-    return { error: NextResponse.json({ error: "Organisation admin access required." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Organization admin access required." }, { status: 403 }) };
   }
   if (action) await logAudit({ actorId: user.id, action, metadata: { orgId: user.orgId } });
   return { user };
@@ -188,7 +188,7 @@ export async function requireTeamAdmin(action?: string): Promise<Gate> {
     return { error: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
   }
   if (user.orgActive === false && !user.isPlatformAdmin) {
-    return { error: NextResponse.json({ error: "Your college's licence isn't active. Contact your administrator." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Your college's license isn't active. Contact your administrator." }, { status: 403 }) };
   }
   if (!isTeamAdmin(user, user.orgId)) {
     if (action) await logAudit({ actorId: user.id, action: `${action}.denied`, metadata: { orgRole: user.orgRole } });
@@ -209,12 +209,12 @@ export async function requireOrgRole(orgId: string, roles: string[], action?: st
     return { error: NextResponse.json({ error: "Authentication required." }, { status: 401 }) };
   }
   if (user.orgActive === false && !user.isPlatformAdmin) {
-    return { error: NextResponse.json({ error: "Your college's licence isn't active. Contact your administrator." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Your college's license isn't active. Contact your administrator." }, { status: 403 }) };
   }
   const ok = user.isPlatformAdmin || (user.orgId === orgId && !!user.orgRole && roles.includes(user.orgRole));
   if (!ok) {
     if (action) await logAudit({ actorId: user.id, action: `${action}.denied`, metadata: { orgId, orgRole: user.orgRole } });
-    return { error: NextResponse.json({ error: "Insufficient permissions for this organisation." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Insufficient permissions for this organization." }, { status: 403 }) };
   }
   if (action) await logAudit({ actorId: user.id, action, metadata: { orgId } });
   return { user };

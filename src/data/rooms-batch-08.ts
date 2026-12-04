@@ -44,7 +44,7 @@ When you take raw information, apply **analysis**, add **context**, and produce 
 
 **The Four Types of CTI**
 
-CTI comes in four flavours, aimed at different audiences inside an organisation:
+CTI comes in four flavors, aimed at different audiences inside an organization:
 
 **1. Strategic Intelligence**
 High-level, non-technical summaries of the threat landscape written for executives and board members. Example: "Nation-state actors from country X are increasingly targeting financial institutions in Europe, motivated by sanctions evasion. Expect phishing campaigns targeting wire transfer processes." No IP addresses or malware hashes here, just business-relevant risk context. The audience is the CISO, CEO, and board of directors.
@@ -113,15 +113,15 @@ Think of it like a restaurant kitchen: ingredients (raw data) → prep cook (pro
 **Threat Actor Categories**
 
 **Nation-State APTs (Advanced Persistent Threats)**
-The most sophisticated and well-resourced attackers. Backed by governments and intelligence agencies. They have large teams, custom malware development, and years-long patience. They target government agencies, critical infrastructure, defence contractors, pharmaceutical companies, and financial institutions. Their goals include espionage, sabotage, and intellectual property theft.
+The most sophisticated and well-resourced attackers. Backed by governments and intelligence agencies. They have large teams, custom malware development, and years-long patience. They target government agencies, critical infrastructure, defense contractors, pharmaceutical companies, and financial institutions. Their goals include espionage, sabotage, and intellectual property theft.
 
 The word "persistent" is key: they do not smash and grab. They enter quietly, stay undetected for as long as they can, and slowly achieve their objectives. Industry dwell-time figures (Mandiant M-Trends is the most-cited source) have fallen sharply over the last decade, from roughly 200 days in the mid-2010s to a global median measured in days-to-weeks in recent reports, mostly because EDR and ransomware's own noisiness force the issue. Do not read that as "the problem is solved": the median is dragged down by loud, fast ransomware, while a patient espionage actor with good operational security is exactly the case that still sits undetected for months.
 
 **Cybercriminal Groups**
-Financially motivated. Their business model is usually ransomware (encrypt your files, demand payment), BEC (Business Email Compromise: impersonate the CEO to trick finance into wiring money), or selling stolen credit card data. They are often organised like a real company, with HR, support, and software development teams. Groups like LockBit and BlackCat operate "Ransomware-as-a-Service" (RaaS). They provide the malware and infrastructure, and affiliates do the attacking in exchange for a cut of the ransom.
+Financially motivated. Their business model is usually ransomware (encrypt your files, demand payment), BEC (Business Email Compromise: impersonate the CEO to trick finance into wiring money), or selling stolen credit card data. They are often organized like a real company, with HR, support, and software development teams. Groups like LockBit and BlackCat operate "Ransomware-as-a-Service" (RaaS). They provide the malware and infrastructure, and affiliates do the attacking in exchange for a cut of the ransom.
 
 **Hacktivists**
-Ideologically motivated. They want to make a political statement, expose wrongdoing, or protest an organisation's actions. They typically use DDoS attacks, website defacement, or data dumps. Anonymous is the most well-known hacktivist collective.
+Ideologically motivated. They want to make a political statement, expose wrongdoing, or protest an organization's actions. They typically use DDoS attacks, website defacement, or data dumps. Anonymous is the most well-known hacktivist collective.
 
 **Script Kiddies**
 Low-skill attackers who run tools or exploit code written by others without understanding how they work. They cause nuisance but rarely achieve sophisticated objectives. They are opportunistic, they scan the internet for known vulnerabilities and hit whatever responds.
@@ -138,7 +138,7 @@ The same threat actor often has different names from different security companie
 - **KITTEN** = Iran (Charming Kitten, Static Kitten)
 - **CHOLLIMA** = North Korea (Labyrinth Chollima = Lazarus Group)
 
-**Mandiant/Google** (formerly FireEye) created the numbered **APT##** designations: **APT28** (Russian GRU), **APT29** (Russian SVR), **APT41** (Chinese dual espionage/crime group), **APT34** (Iranian MOIS). It also uses UNC groups for uncategorised clusters and FIN groups like **FIN7** (cybercriminal), **FIN11** (ransomware).
+**Mandiant/Google** (formerly FireEye) created the numbered **APT##** designations: **APT28** (Russian GRU), **APT29** (Russian SVR), **APT41** (Chinese dual espionage/crime group), **APT34** (Iranian MOIS). It also uses UNC groups for uncategorized clusters and FIN groups like **FIN7** (cybercriminal), **FIN11** (ransomware).
 
 **MITRE ATT&CK** reuses common names such as APT28/APT29 as group names, but assigns its own **Group IDs**: APT28 = **G0007**, APT29 = **G0016**. When someone asks for the ATT&CK *ID*, they mean the G-number.
 
@@ -148,9 +148,9 @@ The same threat actor often has different names from different security companie
 
 **CTI Sharing Platforms & Feeds**
 
-**MISP (Malware Information Sharing Platform)** is an open-source platform for sharing structured threat intelligence. Organisations share IOCs, malware samples, and attack details with trusted partners. Data is organised into "events" with "attributes" (individual IOCs). MISP is widely used by CERTs, ISACs, and companies worldwide.
+**MISP (Malware Information Sharing Platform)** is an open-source platform for sharing structured threat intelligence. Organizations share IOCs, malware samples, and attack details with trusted partners. Data is organized into "events" with "attributes" (individual IOCs). MISP is widely used by CERTs, ISACs, and companies worldwide.
 
-**ISACs (Information Sharing & Analysis Centers)** are industry-specific groups where organisations share threat intelligence with competitors in the same sector. They exist because sharing helps everyone defend against the same threat actors:
+**ISACs (Information Sharing & Analysis Centers)** are industry-specific groups where organizations share threat intelligence with competitors in the same sector. They exist because sharing helps everyone defend against the same threat actors:
 - **FS-ISAC**: Financial Services, banks and payment processors sharing info on banking trojans and fraud campaigns
 - **H-ISAC**: Healthcare, hospitals sharing ransomware indicators
 - **E-ISAC**: Energy, utilities sharing ICS attack information
@@ -167,9 +167,9 @@ The same threat actor often has different names from different security companie
 
 **STIX/TAXII** are the standard formats for sharing CTI:
 - **STIX** (Structured Threat Information Expression): A JSON-based language for describing threat actors, campaigns, TTPs, IOCs, and relationships between them
-- **TAXII** (Trusted Automated eXchange of Intelligence Information): The protocol used to transfer STIX data between organisations, like HTTP is for web browsing, TAXII is for threat intel
+- **TAXII** (Trusted Automated eXchange of Intelligence Information): The protocol used to transfer STIX data between organizations, like HTTP is for web browsing, TAXII is for threat intel
 
-Together, STIX/TAXII enable automated, machine-readable threat intelligence sharing between platforms, so an IOC discovered by one organisation can be automatically imported into another organisation's SIEM within minutes.`,
+Together, STIX/TAXII enable automated, machine-readable threat intelligence sharing between platforms, so an IOC discovered by one organization can be automatically imported into another organization's SIEM within minutes.`,
       checkpoint: {
         question: "A partner ISAC tells you: “We publish our indicators as STIX objects on a TAXII server. Point your SIEM at it.” What are the two parts of that sentence?",
         options: [
@@ -179,7 +179,7 @@ Together, STIX/TAXII enable automated, machine-readable threat intelligence shar
           "STIX is the indicator's sharing level; TAXII is the server that enforces that level",
         ],
         answer: 1,
-        explanation: "STIX is the JSON-based language that describes actors, campaigns, TTPs and IOCs; TAXII is the protocol that transfers that STIX data between organisations, the way HTTP carries web pages. The first option swaps the two roles. They are not competing formats: they work together, one as content and one as transport. The sharing level of an indicator is set by TLP, not by STIX, and TAXII does not enforce sharing restrictions.",
+        explanation: "STIX is the JSON-based language that describes actors, campaigns, TTPs and IOCs; TAXII is the protocol that transfers that STIX data between organizations, the way HTTP carries web pages. The first option swaps the two roles. They are not competing formats: they work together, one as content and one as transport. The sharing level of an indicator is set by TLP, not by STIX, and TAXII does not enforce sharing restrictions.",
       },
     },
 
@@ -191,11 +191,11 @@ Together, STIX/TAXII enable automated, machine-readable threat intelligence shar
       options: [
         "A paid commercial feed: the vendor's analysts curate IOCs and you consume them read-only",
         "An open-source platform where members share IOCs as events and attributes with partners",
-        "The transport protocol that carries STIX bundles from one organisation's platform to another",
-        "A sector-membership body, like FS-ISAC, that admits only organisations from one industry",
+        "The transport protocol that carries STIX bundles from one organization's platform to another",
+        "A sector-membership body, like FS-ISAC, that admits only organizations from one industry",
       ],
       answer: 1,
-      explanation: "MISP is an open-source threat-intelligence sharing platform: organisations create “events” made up of “attributes” (individual IOCs) and share them with trusted partners, CERTs and ISACs, and members can contribute as well as consume. A curated, read-only paid feed describes commercial services such as Recorded Future or Mandiant Advantage. The protocol that carries STIX data between platforms is TAXII, not MISP. An ISAC is a sector-based sharing group; ISACs often run MISP instances, but MISP itself is the software, not a membership body limited to one industry.",
+      explanation: "MISP is an open-source threat-intelligence sharing platform: organizations create “events” made up of “attributes” (individual IOCs) and share them with trusted partners, CERTs and ISACs, and members can contribute as well as consume. A curated, read-only paid feed describes commercial services such as Recorded Future or Mandiant Advantage. The protocol that carries STIX data between platforms is TAXII, not MISP. An ISAC is a sector-based sharing group; ISACs often run MISP instances, but MISP itself is the software, not a membership body limited to one industry.",
       xp: 30,
     },
 
@@ -211,7 +211,7 @@ Together, STIX/TAXII enable automated, machine-readable threat intelligence shar
         "Abuse.ch Feodo Tracker C2 lists",
       ],
       answer: 2,
-      explanation: "An ISAC is where organisations in the same sector share threat intelligence with each other, and H-ISAC is the healthcare one: hospitals sharing ransomware indicators and what they saw. AlienVault OTX is a useful community feed, but contributors come from anywhere and it is not a peer group of hospitals working under agreed sharing rules. CISA KEV lists CVEs known to be exploited; it tells you what to patch, not what is hitting other hospitals this week. Feodo Tracker lists banking-trojan C2 servers: real indicators, but not sector early warning.",
+      explanation: "An ISAC is where organizations in the same sector share threat intelligence with each other, and H-ISAC is the healthcare one: hospitals sharing ransomware indicators and what they saw. AlienVault OTX is a useful community feed, but contributors come from anywhere and it is not a peer group of hospitals working under agreed sharing rules. CISA KEV lists CVEs known to be exploited; it tells you what to patch, not what is hitting other hospitals this week. Feodo Tracker lists banking-trojan C2 servers: real indicators, but not sector early warning.",
       xp: 30,
     },
     // ── Question 2 ──────────────────────────────────────────────────────────
@@ -243,15 +243,15 @@ Together, STIX/TAXII enable automated, machine-readable threat intelligence shar
 
 The most direct use of CTI is importing technical IOCs (IPs, domains, hashes) into your SIEM and running them against log data in real time. When a firewall log shows an outbound connection to an IP that your threat intel platform has flagged as a known APT29 command-and-control (C2) server, the SIEM fires an alert immediately.
 
-This is called an **IOC hit** or **threat intel match**. It collapses what would otherwise require forensic investigation into a near-instant alert: the work of identifying the malicious IP has already been done by analysts at CrowdStrike, CISA, or a partner organisation who shared the indicator.
+This is called an **IOC hit** or **threat intel match**. It collapses what would otherwise require forensic investigation into a near-instant alert: the work of identifying the malicious IP has already been done by analysts at CrowdStrike, CISA, or a partner organization who shared the indicator.
 
 **Confidence and TLP Ratings**
-Not all IOCs are equal. Each indicator should carry a **confidence score** (high / medium / low) and a **TLP (Traffic Light Protocol)** classification. TLP tells you exactly how far you are allowed to pass something on, and getting it wrong is how an organisation ends up publishing an indicator that tips off the very actor it was tracking. The current standard is **TLP 2.0** (FIRST.org), which has five levels:
+Not all IOCs are equal. Each indicator should carry a **confidence score** (high / medium / low) and a **TLP (Traffic Light Protocol)** classification. TLP tells you exactly how far you are allowed to pass something on, and getting it wrong is how an organization ends up publishing an indicator that tips off the very actor it was tracking. The current standard is **TLP 2.0** (FIRST.org), which has five levels:
 
 - **TLP:RED**: for named recipients only. Do not share outside the individuals you received it from, not even with the rest of your team.
-- **TLP:AMBER+STRICT**: share **within your organisation only**. This level exists specifically to say "not your clients, not your partners, not your sector peers": the restriction that plain AMBER leaves ambiguous.
-- **TLP:AMBER**: share within your organisation *and* with its clients, on a need-to-know basis, so they can protect themselves. (Not sector peers: that is GREEN.)
-- **TLP:GREEN**: share within the broader community and with peer organisations, but not on a public channel.
+- **TLP:AMBER+STRICT**: share **within your organization only**. This level exists specifically to say "not your clients, not your partners, not your sector peers": the restriction that plain AMBER leaves ambiguous.
+- **TLP:AMBER**: share within your organization *and* with its clients, on a need-to-know basis, so they can protect themselves. (Not sector peers: that is GREEN.)
+- **TLP:GREEN**: share within the broader community and with peer organizations, but not on a public channel.
 - **TLP:CLEAR**: unrestricted, can be published publicly.
 
 One historical note that matters, because you will still meet it in older feeds and documents: TLP 2.0 **retired TLP:WHITE and replaced it with TLP:CLEAR**, and added AMBER+STRICT at the same time. If you receive something marked TLP:WHITE, it is using the pre-2022 scheme. Treat it as TLP:CLEAR, and be aware the sender's tooling may be out of date in other ways too.
@@ -266,7 +266,7 @@ A high-confidence IOC from a government source (e.g., a CISA joint cybersecurity
 
 Beyond reactive alerting, CTI enables proactive **threat hunting**: analysts going looking for signs of compromise rather than waiting for an alert to fire.
 
-A CTI report says: "APT41 uses scheduled tasks named 'WindowsUpdate' in C:\\Windows\\Temp\\ for persistence." A threat hunter takes that TTP and writes a SIEM query: "Show me any scheduled task creation where the task name contains 'WindowsUpdate' and the file path contains Temp." If results come back, the hunter investigates whether the organisation has already been compromised, even if no alert fired because the attacker bypassed existing detection rules.
+A CTI report says: "APT41 uses scheduled tasks named 'WindowsUpdate' in C:\\Windows\\Temp\\ for persistence." A threat hunter takes that TTP and writes a SIEM query: "Show me any scheduled task creation where the task name contains 'WindowsUpdate' and the file path contains Temp." If results come back, the hunter investigates whether the organization has already been compromised, even if no alert fired because the attacker bypassed existing detection rules.
 
 This is why tactical intelligence (TTPs) has longer shelf life than technical intelligence (IOCs). Attackers rotate IPs every few days, but they tend to reuse the same techniques across many campaigns.
 
@@ -288,7 +288,7 @@ On a domain controller, containment takes care. The first move is to cut the C2 
 
 CTI analysts and detection engineers work together. When a new APT campaign is reported, detection engineers translate the attacker's TTPs into new SIEM correlation rules and EDR detections, so the next time that technique is used, the SOC catches it automatically.
 
-This is called the **detect → learn → improve** loop, and CTI is the fuel that drives it. Without good threat intelligence, your detection rules only catch attacks you have already seen. With good CTI, you can detect attacks before they reach your organisation.`,
+This is called the **detect → learn → improve** loop, and CTI is the fuel that drives it. Without good threat intelligence, your detection rules only catch attacks you have already seen. With good CTI, you can detect attacks before they reach your organization.`,
     },
 
     // ── Question 3 ──────────────────────────────────────────────────────────
@@ -303,7 +303,7 @@ This is called the **detect → learn → improve** loop, and CTI is the fuel th
         "Using it inside your own SOC only; your clients may not be told about it at all",
       ],
       answer: 1,
-      explanation: "TLP:AMBER allows sharing within your organisation and with its clients, on a need-to-know basis, so they can protect themselves. Sharing with sector peers in an ISAC channel is what TLP:GREEN allows; AMBER does not reach that far. Keeping it to the named recipients is TLP:RED. Keeping it inside your own SOC with no client warning is TLP:AMBER+STRICT, the level created to remove exactly the client sharing that plain AMBER permits, and the distinction that matters most in an MSSP.",
+      explanation: "TLP:AMBER allows sharing within your organization and with its clients, on a need-to-know basis, so they can protect themselves. Sharing with sector peers in an ISAC channel is what TLP:GREEN allows; AMBER does not reach that far. Keeping it to the named recipients is TLP:RED. Keeping it inside your own SOC with no client warning is TLP:AMBER+STRICT, the level created to remove exactly the client sharing that plain AMBER permits, and the distinction that matters most in an MSSP.",
       xp: 30,
     },
 
@@ -442,7 +442,7 @@ When an alert fires, OSINT tools let you instantly look up unknown IPs, domains,
 When you are investigating a targeted attack, OSINT lets you research the attacker's infrastructure. If you identify one malicious domain, OSINT can reveal 30 related domains hosted on the same server, giving you a much fuller picture of the attack and enabling you to block all of them proactively.
 
 **3. Attacker Reconnaissance Awareness**
-Understanding what OSINT tools reveal about YOUR organisation is critical. Attackers use the same tools before attacking you. They search Shodan for exposed servers, look up your employees on LinkedIn, and find email addresses on Hunter.io. Knowing what attackers can see lets you reduce your attack surface.
+Understanding what OSINT tools reveal about YOUR organization is critical. Attackers use the same tools before attacking you. They search Shodan for exposed servers, look up your employees on LinkedIn, and find email addresses on Hunter.io. Knowing what attackers can see lets you reduce your attack surface.
 
 ---
 
@@ -452,7 +452,7 @@ OSINT investigations typically target one or more of these categories:
 
 - **Infrastructure OSINT**: IP addresses, domain names, ASN (Autonomous System Number, the identifier for a block of IPs), hosting providers, open ports, running services, TLS certificates
 - **People OSINT**: Names, email addresses, usernames, phone numbers, employment history, social media profiles
-- **Organisation OSINT**: Company structure, subsidiaries, employees, technology stack, job postings (which reveal what software the company uses)
+- **Organization OSINT**: Company structure, subsidiaries, employees, technology stack, job postings (which reveal what software the company uses)
 - **Geolocation OSINT**: IP-based geolocation, image metadata (EXIF data), landmarks in photos
 - **Social Media OSINT**: Public posts, accounts, connections, communities on Twitter/X, LinkedIn, GitHub, Reddit
 
@@ -460,13 +460,13 @@ For SOC analysts, infrastructure OSINT is the most frequently used category: you
       checkpoint: {
         question: "For the LAPTOP-JSMITH alert, you look up which hosting provider owns 198.51.100.47, which ports it exposes, and which TLS certificate it presents. Which OSINT category is that work?",
         options: [
-          "Organisation OSINT",
+          "Organization OSINT",
           "Infrastructure OSINT",
           "Geolocation OSINT",
           "People OSINT",
         ],
         answer: 1,
-        explanation: "Owner, ASN, hosting provider, open ports, services and TLS certificates of an IP are all Infrastructure OSINT, the category SOC analysts use most. Organisation OSINT is about a company's structure, staff, technology stack and job postings; a hosting provider's name turns up in your lookup, but you are researching the server, not the company. Geolocation OSINT places an IP or photo on a map, and it does not cover ports or certificates. People OSINT targets names, emails and usernames.",
+        explanation: "Owner, ASN, hosting provider, open ports, services and TLS certificates of an IP are all Infrastructure OSINT, the category SOC analysts use most. Organization OSINT is about a company's structure, staff, technology stack and job postings; a hosting provider's name turns up in your lookup, but you are researching the server, not the company. Geolocation OSINT places an IP or photo on a map, and it does not cover ports or certificates. People OSINT targets names, emails and usernames.",
       },
     },
 
@@ -490,7 +490,7 @@ Think of it like a map of every "open door" on the internet. If a company accide
 - Identify attacker infrastructure: Find other IPs with the same TLS certificate, same banner text, or same open port combination. These are likely part of the same attacker-controlled network
 - Pivot from one IOC to many: If you know one C2 IP, Shodan can reveal 20 more on the same ASN
 
-Key Shodan fields: \`org\` (organisation/ISP), \`asn\`, \`os\` (operating system detected), \`ssl.cert.subject.cn\` (certificate common name), \`port\`, \`hostnames\`, \`tags\`.
+Key Shodan fields: \`org\` (organization/ISP), \`asn\`, \`os\` (operating system detected), \`ssl.cert.subject.cn\` (certificate common name), \`port\`, \`hostnames\`, \`tags\`.
 
 Shodan also labels some results with \`tags\`, and the \`tor\` tag means the service is a Tor relay. Tor is a volunteer-run network that hides where traffic comes from by passing it through a chain of servers called relays. Onion services, the hidden .onion sites, are a different thing: they can be reached only through the Tor network, not at a public address over ordinary HTTPS. A corporate laptop rarely has a business reason to contact a relay, so that contact suggests someone or something is deliberately hiding traffic.
 
@@ -502,7 +502,7 @@ Similar to Shodan. Censys is particularly strong on TLS certificate analysis. If
 
 ---
 
-**URLScan.io: Safely Analyse Malicious URLs**
+**URLScan.io: Safely Analyze Malicious URLs**
 
 Never visit a suspicious URL in your normal browser. URLScan.io lets you submit a URL and it visits it in a sandboxed browser, capturing screenshots, network requests, DOM content, and any files downloaded. You see everything the page does, without any risk to your system.
 
@@ -530,7 +530,7 @@ DNSDumpster shows all DNS records associated with a domain: A records (IPs), MX 
 
 **Maltego: Visual Link Analysis**
 
-Maltego is the most powerful OSINT tool for complex investigations. It visualises relationships between entities (IP addresses, domains, email addresses, people, organisations, phone numbers) as a graph. You can see at a glance how all the pieces connect.
+Maltego is the most powerful OSINT tool for complex investigations. It visualizes relationships between entities (IP addresses, domains, email addresses, people, organizations, phone numbers) as a graph. You can see at a glance how all the pieces connect.
 
 In Maltego, you start with one IOC (say, a malicious domain), run automated "transforms" (API queries to WHOIS, Shodan, VirusTotal, etc.), and watch the graph expand. You might discover: the domain → is hosted at IP → which also hosts 5 other domains → one of which → shares a WHOIS email with → a known threat actor's old infrastructure.
 
@@ -538,7 +538,7 @@ In Maltego, you start with one IOC (say, a malicious domain), run automated "tra
 
 **OSINT Framework (osintframework.com)**
 
-A curated, constantly updated directory of OSINT tools organised by category. When you need to find a specific tool (say, "how do I look up someone's username across platforms?"), osintframework.com is your starting point.`,
+A curated, constantly updated directory of OSINT tools organized by category. When you need to find a specific tool (say, "how do I look up someone's username across platforms?"), osintframework.com is your starting point.`,
       checkpoint: {
         question: "A phishing email links to invoice-portal-update.com. You want to know how long ago the domain was registered and through which registrar. Which tool answers that directly?",
         options: [
@@ -611,9 +611,9 @@ Examples of active OSINT:
 
 **Analyst OPSEC (Operational Security)**
 
-When you investigate an attacker, especially a sophisticated nation-state APT, you need to protect your own identity and organisation. This is called **analyst OPSEC**.
+When you investigate an attacker, especially a sophisticated nation-state APT, you need to protect your own identity and organization. This is called **analyst OPSEC**.
 
-Why? Because if you look up a threat actor's domain on your company's network, your company's IP appears in the attacker's server logs (if the tool you used made any direct request). A sophisticated attacker might recognise it as a security firm and change tactics.
+Why? Because if you look up a threat actor's domain on your company's network, your company's IP appears in the attacker's server logs (if the tool you used made any direct request). A sophisticated attacker might recognize it as a security firm and change tactics.
 
 **OPSEC best practices for OSINT analysts:**
 
@@ -676,7 +676,7 @@ Only after exhausting passive research would an analyst consider any active step
       type: "log_analysis" as const,
       id: "osint-la1",
       heading: "Outbound HTTPS to an Unfamiliar IP: Reading the Shodan Host Record",
-      context: "You are a Tier-1 SOC analyst. The firewall logged an allowed outbound HTTPS session from LAPTOP-JSMITH (10.0.1.55) to 198.51.100.47:443, 4,096 bytes out and 2,048 bytes in. Instead of touching the server, you looked the destination up in Shodan, which had already scanned it. Below is Shodan's host record for 198.51.100.47 (from its host lookup, banner details for port 443 under data[1]). Analyse it and answer the questions.",
+      context: "You are a Tier-1 SOC analyst. The firewall logged an allowed outbound HTTPS session from LAPTOP-JSMITH (10.0.1.55) to 198.51.100.47:443, 4,096 bytes out and 2,048 bytes in. Instead of touching the server, you looked the destination up in Shodan, which had already scanned it. Below is Shodan's host record for 198.51.100.47 (from its host lookup, banner details for port 443 under data[1]). Analyze it and answer the questions.",
       event: {
         id: "evt-osint-001",
         ts: "2025-06-24T11:23:44Z",
@@ -727,7 +727,7 @@ Only after exhausting passive research would an analyst consider any active step
             "Run a Public URLScan of https://198.51.100.47 to see what the server serves",
           ],
           answer: 2,
-          explanation: "VirusTotal and ThreatFox/Abuse.ch are passive: they return what others have already recorded about the IP (vendor flags, related files and URLs, C2 tracking) without sending it a packet. That is the room's order of work, with active steps only after passive sources are exhausted. A port scan is active OSINT: your SOC subnet would appear in the relay operator's logs, and Shodan already lists the open ports. The org field names the organisation that holds the IP block: here a foundation that runs Tor relays, not the Tor Project, which writes the software while independent operators run the relays, so it proves nothing about the server on its own. A URLScan is active by proxy, and a Public scan publishes your interest for anyone to see.",
+          explanation: "VirusTotal and ThreatFox/Abuse.ch are passive: they return what others have already recorded about the IP (vendor flags, related files and URLs, C2 tracking) without sending it a packet. That is the room's order of work, with active steps only after passive sources are exhausted. A port scan is active OSINT: your SOC subnet would appear in the relay operator's logs, and Shodan already lists the open ports. The org field names the organization that holds the IP block: here a foundation that runs Tor relays, not the Tor Project, which writes the software while independent operators run the relays, so it proves nothing about the server on its own. A URLScan is active by proxy, and a Public scan publishes your interest for anyone to see.",
           xp: 50,
         },
       ],
@@ -782,7 +782,7 @@ const incidentResponseMethodology = {
       type: "reading" as const,
       id: "ir-method-r1",
       heading: "What Is a Security Incident? And the PICERL Framework for Responding to One",
-      content: `Every day, thousands of security **events** occur in an organisation: a user logs in, a firewall blocks a connection, a file is modified. Most events are completely normal. Some events are unusual enough to generate **alerts**. They match a rule in your SIEM or EDR. Most alerts, on investigation, turn out to be false alarms (false positives).
+      content: `Every day, thousands of security **events** occur in an organization: a user logs in, a firewall blocks a connection, a file is modified. Most events are completely normal. Some events are unusual enough to generate **alerts**. They match a rule in your SIEM or EDR. Most alerts, on investigation, turn out to be false alarms (false positives).
 
 But sometimes, an alert represents something real and serious: an actual attack in progress, a breach, or data loss. When that happens, you have an **incident**.
 
@@ -797,14 +797,14 @@ The difference between an alert and an incident is the **analyst's determination
 
 **What Is Incident Response (IR)?**
 
-Incident Response is the structured, documented process an organisation follows when a security incident occurs. Without a process, people panic, evidence gets destroyed, the wrong people make decisions, and the attacker has more time.
+Incident Response is the structured, documented process an organization follows when a security incident occurs. Without a process, people panic, evidence gets destroyed, the wrong people make decisions, and the attacker has more time.
 
 With a good IR process:
-- The right people are mobilised immediately
+- The right people are mobilized immediately
 - Evidence is preserved for forensics and legal proceedings
 - The attacker is contained before they cause more damage
 - Systems are cleaned and restored from known-good state
-- The organisation learns from the incident to prevent recurrence
+- The organization learns from the incident to prevent recurrence
 
 ---
 
@@ -813,7 +813,7 @@ With a good IR process:
 The SANS Institute's 6-phase framework, known by the acronym **PICERL**, is the most widely used operational IR model:
 
 **P: Preparation**
-Before any incident occurs. Build your defences, train your team, write your playbooks. This is the phase that determines how well everything else goes.
+Before any incident occurs. Build your defenses, train your team, write your playbooks. This is the phase that determines how well everything else goes.
 
 **I: Identification**
 Detect that an incident has occurred and determine its scope. Is this a single compromised laptop, or has the attacker moved through the entire network?
@@ -840,7 +840,7 @@ NIST's classic 4-phase model (SP 800-61 Rev 2) uses 4 broader phases:
 3. **Containment, Eradication & Recovery** (combines three PICERL phases)
 4. **Post-Incident Activity** (Lessons Learned)
 
-Note: Revision 3 (April 2025) reorganised incident response around the six functions of the Cybersecurity Framework 2.0 (Govern, Identify, Protect, Detect, Respond, Recover) rather than these fixed phases. The 4-phase model is still the clearest way to learn the mechanics and maps cleanly onto Rev 3's Detect/Respond/Recover, so it is how this room teaches it.
+Note: Revision 3 (April 2025) reorganized incident response around the six functions of the Cybersecurity Framework 2.0 (Govern, Identify, Protect, Detect, Respond, Recover) rather than these fixed phases. The 4-phase model is still the clearest way to learn the mechanics and maps cleanly onto Rev 3's Detect/Respond/Recover, so it is how this room teaches it.
 
 Both frameworks describe the same process. PICERL is more granular for operational use, NIST is better for policy and compliance frameworks. In practice, most SOC teams use PICERL operationally.
 
@@ -906,7 +906,7 @@ This is called **scope assessment**. The attacker may have started on one workst
 
 **Incident Severity Classification**
 
-Not all incidents are equal. Most organisations use a priority system:
+Not all incidents are equal. Most organizations use a priority system:
 - **P1 (Critical)**: Active breach, ransomware spreading, crown jewel systems compromised, attacker has domain admin rights. All hands on deck. Immediate executive notification.
 - **P2 (High)**: Single system compromised, no confirmed lateral movement, sensitive data at risk. Senior analysts engaged. Management notified.
 - **P3 (Medium)**: Suspicious activity confirmed but limited scope. Standard SOC analyst response.
@@ -942,7 +942,7 @@ The goal: stop the attacker's active access and prevent lateral movement RIGHT N
 - **VLAN change**: Network engineering team moves the compromised machine to a quarantine VLAN
 - **Firewall block**: Block the attacker's external IPs and C2 domains at the perimeter firewall
 
-**Long-Term Containment (Stabilisation)**
+**Long-Term Containment (Stabilization)**
 
 Once the immediate fire is out, implement durable controls:
 - Reset all passwords for compromised accounts (and any account that could have been stolen from the compromised system)
@@ -1105,7 +1105,7 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
       question: "What is the purpose of a post-incident Lessons Learned meeting, and when should it be held?",
       options: [
         "To find which analyst missed the initial alert and decide corrective action; held within a month",
-        "To analyse the timeline, root cause and detection gaps and agree improvements; held within 24-72 hours of resolution",
+        "To analyze the timeline, root cause and detection gaps and agree improvements; held within 24-72 hours of resolution",
         "To brief leadership and legal on regulatory notification duties; held during the active incident",
         "To review the company's financial losses from the incident; held by the finance team only",
       ],
@@ -1196,7 +1196,7 @@ const alertTriage = {
 
 Alert triage is the systematic process of examining each security alert, gathering enough context to determine what it actually represents, and deciding what to do with it. Close it as a false positive, escalate it as a confirmed incident, or mark it for further investigation.
 
-Think of it like a hospital emergency room triage nurse. Dozens of patients walk in. The nurse doesn't treat everyone in the order they arrived. They quickly assess each person's condition and prioritise: this person is having a heart attack → immediate ICU; this person has a sprained ankle → can wait. SOC triage works the same way: quickly assess each alert, prioritise, and route appropriately.
+Think of it like a hospital emergency room triage nurse. Dozens of patients walk in. The nurse doesn't treat everyone in the order they arrived. They quickly assess each person's condition and prioritize: this person is having a heart attack → immediate ICU; this person has a sprained ankle → can wait. SOC triage works the same way: quickly assess each alert, prioritize, and route appropriately.
 
 ---
 
@@ -1222,7 +1222,7 @@ Every alert ends up in one of these categories:
 
 **False Positive (FP)**: The alert triggered, but the underlying activity is completely benign. The detection rule fired incorrectly. Action required: close the alert. Consider requesting a rule tune to reduce future noise.
 
-**Benign True Positive (BTP)**: The alert fired correctly (the event technically matches the rule) but the activity is legitimate. Example: an IT admin running a port scan for inventory purposes triggers an IDS signature. The rule works, the scan is real, but it is authorised. Action required: close with documentation. Consider adding the admin's activity to an exclusion list.
+**Benign True Positive (BTP)**: The alert fired correctly (the event technically matches the rule) but the activity is legitimate. Example: an IT admin running a port scan for inventory purposes triggers an IDS signature. The rule works, the scan is real, but it is authorized. Action required: close with documentation. Consider adding the admin's activity to an exclusion list.
 
 **Indeterminate**: You cannot make a confident determination with the available evidence. Action required: request additional data, escalate to Tier-2, or open a threat hunting task.
 
@@ -1273,7 +1273,7 @@ A "medium" severity alert on a domain controller with a service account is highe
       type: "reading" as const,
       id: "alert-triage-r2",
       heading: "The 5-Step Triage Methodology: From Alert to Decision in Minutes",
-      content: `Every experienced SOC analyst develops a mental checklist they run through every time they open a new alert. Here is a formalised version of that process: the 5-step triage methodology.
+      content: `Every experienced SOC analyst develops a mental checklist they run through every time they open a new alert. Here is a formalized version of that process: the 5-step triage methodology.
 
 ---
 
@@ -1330,7 +1330,7 @@ After steps 1-4, you should have enough information to make a determination:
 
 **Close as False Positive**: The rule logic itself misfired, the activity does not actually match what the rule is meant to detect (e.g., a "credential dumping" rule matching a backup tool that only read a file with a similar name). Document your reasoning and request a rule tune.
 
-**Close as Benign True Positive**: The rule fired correctly but the activity is authorised. Document who approved the activity (e.g., "IT admin running scheduled script per change ticket CHG-4421").
+**Close as Benign True Positive**: The rule fired correctly but the activity is authorized. Document who approved the activity (e.g., "IT admin running scheduled script per change ticket CHG-4421").
 
 **Escalate as True Positive**: This is a real attack or confirmed suspicious activity requiring incident response. Create a P1/P2/P3 ticket, write a triage summary (what you found and why it is suspicious), and hand off to Tier-2.
 
@@ -1362,7 +1362,7 @@ Never make a determination without documenting your reasoning. If you close an a
         "Indeterminate, timing and a parent process alone cannot clear an alert, escalate",
       ],
       answer: 1,
-      explanation: "This is a Benign True Positive: the rule did exactly what it was built to do (it detected base64-encoded PowerShell, and that PowerShell really ran) but the activity is authorised: an IT-operations user, the team's RMM agent as parent, inside the window of a matching change ticket. Close it with BTP documentation (who approved it, which ticket), and consider a narrow exclusion for this RMM path. Calling it a True Positive treats the technique as the verdict; attackers do use encoded PowerShell, but so does IT automation, and the context here explains it. It is not a False Positive, because the rule did not misfire: FP is for rule logic that matched something it was not meant to detect. Indeterminate misreads the evidence: you are not relying on timing and parent process alone, because the change ticket ties this exact activity to an approved task.",
+      explanation: "This is a Benign True Positive: the rule did exactly what it was built to do (it detected base64-encoded PowerShell, and that PowerShell really ran) but the activity is authorized: an IT-operations user, the team's RMM agent as parent, inside the window of a matching change ticket. Close it with BTP documentation (who approved it, which ticket), and consider a narrow exclusion for this RMM path. Calling it a True Positive treats the technique as the verdict; attackers do use encoded PowerShell, but so does IT automation, and the context here explains it. It is not a False Positive, because the rule did not misfire: FP is for rule logic that matched something it was not meant to detect. Indeterminate misreads the evidence: you are not relying on timing and parent process alone, because the change ticket ties this exact activity to an approved task.",
       xp: 30,
     },
 
@@ -1370,25 +1370,25 @@ Never make a determination without documenting your reasoning. If you close an a
     {
       type: "reading" as const,
       id: "alert-triage-r3",
-      heading: "Recognising False Positives, Knowing When to Escalate, and Writing Good Tickets",
+      heading: "Recognizing False Positives, Knowing When to Escalate, and Writing Good Tickets",
       content: `Experience makes triage faster. After a few months in a SOC, analysts develop pattern recognition. They instantly know certain alert patterns are almost always false positives, while other patterns are almost always real. Here is a structured overview of the most common scenarios.
 
 ---
 
 **Common Benign Patterns (False Positives and Benign True Positives)**
 
-These patterns produce alerts that turn out not to be attacks. Label them carefully: if the rule matched real, authorised activity (an approved script, a scheduled scan), it is a **Benign True Positive**; reserve **False Positive** for cases where the rule logic itself misfired.
+These patterns produce alerts that turn out not to be attacks. Label them carefully: if the rule matched real, authorized activity (an approved script, a scheduled scan), it is a **Benign True Positive**; reserve **False Positive** for cases where the rule logic itself misfired.
 
 **IT Admin Scripts**
-Your detection rule fires on "PowerShell script with base64-encoded commands", and attackers do use base64-encoded PowerShell. But so does legitimate IT automation. If the alert came from a known IT admin's workstation at 10 AM on a weekday, the parent process is their RMM tool (e.g., Datto, ConnectWise), and there is a change ticket for scheduled maintenance. This is almost certainly a Benign True Positive (authorised activity that the rule correctly detected), not an attack.
+Your detection rule fires on "PowerShell script with base64-encoded commands", and attackers do use base64-encoded PowerShell. But so does legitimate IT automation. If the alert came from a known IT admin's workstation at 10 AM on a weekday, the parent process is their RMM tool (e.g., Datto, ConnectWise), and there is a change ticket for scheduled maintenance. This is almost certainly a Benign True Positive (authorized activity that the rule correctly detected), not an attack.
 
 **Security Scanners**
 Your IDS fires on "Port Scan Detected". That is exactly what a port scan looks like. But your company runs vulnerability scans every Wednesday night from a known scanner IP (say, your Nessus scanner at 10.0.0.50). Check the source IP before investigating further. Many orgs add scanner IPs to allowlists to avoid noise.
 
 **Legacy Systems and Stale Configurations**
-A server generates 500 failed authentication alerts per day because it is running an old service that uses a password that was changed six months ago. The service keeps retrying. This generates constant noise until someone fixes the service account configuration. Recognise this pattern, it's a failed auth from an internal IP with no variation in timing (every 5 minutes, same account, same server).
+A server generates 500 failed authentication alerts per day because it is running an old service that uses a password that was changed six months ago. The service keeps retrying. This generates constant noise until someone fixes the service account configuration. Recognize this pattern, it's a failed auth from an internal IP with no variation in timing (every 5 minutes, same account, same server).
 
-**Business Applications With Odd Behaviour**
+**Business Applications With Odd Behavior**
 Many legitimate applications look suspicious to security tools. File backup software enumerates and copies thousands of files: similar to ransomware. DLP tools monitor clipboard and email: similar to spyware. HR software accesses employee records in bulk: similar to data exfiltration. Know your environment and its legitimate tools.
 
 ---
@@ -1504,7 +1504,7 @@ Good documentation protects you, helps your colleagues understand past alerts, a
       } satisfies TelemetryEvent,
       questions: [
         {
-          question: "Analyse the raw log fields. Which set of THREE indicators most strongly supports a genuine brute-force attack rather than a legitimate issue?",
+          question: "Analyze the raw log fields. Which set of THREE indicators most strongly supports a genuine brute-force attack rather than a legitimate issue?",
           options: [
             "External 203.0.113.45 (Moscow); 347 failures in 300 s from it; target is 'administrator'",
             "Event code 4625; SubStatus 0xC000006A (bad password); logged in the Security channel",
@@ -1519,7 +1519,7 @@ Good documentation protects you, helps your colleagues understand past alerts, a
           question: "Based on your triage, what determination do you make and what is your recommended immediate action?",
           options: [
             "False Positive: a service with a stale stored password is retrying; close and request a tune",
-            "Benign True Positive: most likely an authorised external pen test; close with documentation",
+            "Benign True Positive: most likely an authorized external pen test; close with documentation",
             "True Positive: escalate, block 203.0.113.45, and search for any 4624 success from that IP",
             "Indeterminate: no logon has succeeded yet, so hold containment and keep watching the account",
           ],
@@ -1560,7 +1560,7 @@ Good documentation protects you, helps your colleagues understand past alerts, a
     {
       type: "question" as const,
       id: "alert-triage-q5",
-      question: "A Tier-1 analyst has spent 20 minutes triaging an alert involving an internal server making unusual external connections. The analyst cannot determine whether it is legitimate software behaviour or malware. The server hosts the company's main customer database. What should the analyst do?",
+      question: "A Tier-1 analyst has spent 20 minutes triaging an alert involving an internal server making unusual external connections. The analyst cannot determine whether it is legitimate software behavior or malware. The server hosts the company's main customer database. What should the analyst do?",
       options: [
         "Close it as a False Positive, since 20 minutes of triage found no confirmed attack",
         "Keep investigating alone until the cause is certain, to avoid a needless escalation",

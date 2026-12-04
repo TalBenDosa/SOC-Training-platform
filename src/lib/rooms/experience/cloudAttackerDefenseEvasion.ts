@@ -169,7 +169,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
               ["22:54:41", "cloudtrail.amazonaws.com", "GetTrailStatus", "eu-west-1", "gs-platform-role", "198.51.100.73", "-"],
             ],
             answer: 6,
-            why: "StopLogging, to the second, by gs-platform-role. This is T1685.002, Disable or Modify Cloud Log, under Defense Impairment (TA0112): a defence was switched off, not hidden from. GuardDuty has a finding for a stopped trail, Stealth:IAMUser/CloudTrailLoggingDisabled, and it never fired, because of the DeleteDetector line two rows up. The attacker took out the watcher first.",
+            why: "StopLogging, to the second, by gs-platform-role. This is T1685.002, Disable or Modify Cloud Log, under Defense Impairment (TA0112): a defense was switched off, not hidden from. GuardDuty has a finding for a stopped trail, Stealth:IAMUser/CloudTrailLoggingDisabled, and it never fired, because of the DeleteDetector line two rows up. The attacker took out the watcher first.",
             learned: "22:54:13 StopLogging by gs-platform-role, T1685.002",
           },
           {
@@ -197,9 +197,9 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
         primer: {
           title: "ATT&CK moved some numbers",
           points: [
-            "**ATT&CK** is the public catalogue of attacker techniques, each filed under a **tactic**: the attacker's goal at that step.",
+            "**ATT&CK** is the public catalog of attacker techniques, each filed under a **tactic**: the attacker's goal at that step.",
             "Version 19, released 28 April 2026, split the old Defense Evasion tactic in two.",
-            "One question sorts the two halves: is every defence still running? If it is, and the attacker is just not being noticed, that is hiding. If a control was switched off or changed, that is impairment.",
+            "One question sorts the two halves: is every defense still running? If it is, and the attacker is just not being noticed, that is hiding. If a control was switched off or changed, that is impairment.",
             "A **revoked** ID no longer resolves as current, so a rule citing one points at nothing, even though the event it fires on is real.",
           ],
           example: {
@@ -226,7 +226,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
         ],
         questions: [
           { id: "edit", q: "How many rules cite an ID that no longer resolves?", hint: "Count one column, not the IDs.", answer: ["3"], why: "Three rules, on two old IDs: one old number can sit on several rules. Search the pack for the number, not for one rule name." },
-          { id: "new", q: "How many rules now sit under the tactic that did not exist before April 2026?", hint: "The tactic with the new TA number.", answer: ["6"], why: "Six. v19 kept TA0005 for hiding and gave breaking a defence its own tactic, and every cloud infrastructure rule here moved with it." },
+          { id: "new", q: "How many rules now sit under the tactic that did not exist before April 2026?", hint: "The tactic with the new TA number.", answer: ["6"], why: "Six. v19 kept TA0005 for hiding and gave breaking a defense its own tactic, and every cloud infrastructure rule here moved with it." },
           { id: "wrong", q: "A vendor pack from 2025 labels Sunday's stopped trail T1562.008. Is the alert wrong about what happened? (yes/no)", hint: "Which part is out of date: the event or the label?", answer: ["no"], why: "The event is real and the label is old. Older packs keep using the old numbers, so know both and write the current one in your ticket." },
         ],
       },
@@ -626,7 +626,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
           },
         ],
         expect: 3,
-        lesson: "A silent Region is not a clean Region. Every defence in that Region's path was untouched: this move broke nothing, and that makes it Stealth (TA0005), where the deleted detector was Defense Impairment (TA0112). Compare the log with a coverage inventory, because no finding will do it for you. Filter on coverage, never on the Region you already suspect.",
+        lesson: "A silent Region is not a clean Region. Every defense in that Region's path was untouched: this move broke nothing, and that makes it Stealth (TA0005), where the deleted detector was Defense Impairment (TA0112). Compare the log with a coverage inventory, because no finding will do it for you. Filter on coverage, never on the Region you already suspect.",
       },
       {
         kind: "worksheet",
@@ -677,7 +677,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
           points: [
             "Check the **identity** (a documented role with a known pattern?), the **documentation** (a ticket, a pull request?), the **consistency** (has it done this, this often, for a while?) and the **scope** (inside your own ranges, accounts and Regions?).",
             "All four pointing to legitimate closes the case. Any one missing is the gap to chase.",
-            "A **true positive** is a real attack. A **benign true positive** is a real, authorised event that the rule rightly saw. A **false positive** is a rule firing on something it was never meant to match.",
+            "A **true positive** is a real attack. A **benign true positive** is a real, authorized event that the rule rightly saw. A **false positive** is a rule firing on something it was never meant to match.",
             "A **service-linked role** is created by AWS for one service. Its name starts `AWSServiceRoleFor`, and `userIdentity.invokedBy` names that service.",
             "Managed detection does not cover everything evenly. A signal with nothing else around it may need context only you have.",
           ],

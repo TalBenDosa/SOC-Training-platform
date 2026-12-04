@@ -97,7 +97,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
           points: [
             "**OSINT** is Open Source Intelligence: information anyone can get without hacking, bribing or breaking a law. 'Open source' here means public, not software.",
             "It does three jobs in a SOC: enriching an indicator from an alert, researching an attacker's infrastructure, and showing what an attacker can see about you. Larkhill needs the third job today.",
-            "Analysts sort it by subject: **Infrastructure** (machines and the names on them), **Organisation** (a company and how it runs), **People** (one person and their accounts), **Geolocation** (a place on the map), **Social media** (public posts and connections).",
+            "Analysts sort it by subject: **Infrastructure** (machines and the names on them), **Organization** (a company and how it runs), **People** (one person and their accounts), **Geolocation** (a place on the map), **Social media** (public posts and connections).",
             "Sort a fact by what it is about.",
           ],
           example: {
@@ -111,7 +111,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
         },
         choices: [
           { id: "infra", label: "Infrastructure OSINT" },
-          { id: "org", label: "Organisation OSINT" },
+          { id: "org", label: "Organization OSINT" },
           { id: "people", label: "People OSINT" },
           { id: "geo", label: "Geolocation OSINT" },
           { id: "social", label: "Social media OSINT" },
@@ -162,7 +162,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
             answer: "org",
             callouts: [
               { at: "title", text: "A job advert has to be specific to find the right person, and an attacker reads the same page as the candidates." },
-              { at: "rows", text: "Vendor, product and version: a stranger now knows which advisories to read about Larkhill and which login page to fake, and has sent nothing to Larkhill. The advert names a firewall, but its subject is the company and how it runs, so this is Organisation OSINT." },
+              { at: "rows", text: "Vendor, product and version: a stranger now knows which advisories to read about Larkhill and which login page to fake, and has sent nothing to Larkhill. The advert names a firewall, but its subject is the company and how it runs, so this is Organization OSINT." },
               { at: "site", text: "The fix is one edit. 'Enterprise firewalls' finds the same candidates as a product and a version number." },
             ],
           },
@@ -244,7 +244,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
           { id: "link", left: "What does this link really do when a browser opens it?", right: "URLScan.io", why: "It opens the link in its own sandboxed browser, so you read the screenshot and the request list instead of opening it yourself." },
           { id: "dns", left: "Which subdomains and mail servers does larkhillvets.example have?", right: "DNSDumpster", why: "It shows the DNS records and subdomains of a domain, from data it already holds." },
           { id: "graph", left: "How do this address, these three domains and that email address connect?", right: "Maltego", why: "Start from one entity, run transforms, and the graph shows what links to what." },
-          { id: "dir", left: "Is there a tool for checking one username across many sites?", right: "OSINT Framework", why: "When you don't know which tool you need, a directory organised by category is the place to start." },
+          { id: "dir", left: "Is there a tool for checking one username across many sites?", right: "OSINT Framework", why: "When you don't know which tool you need, a directory organized by category is the place to start." },
         ],
       },
       {
@@ -305,7 +305,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
             "**Passive** collection reads what a third party already holds: a registry, a certificate log, a scanner's index, a web archive. Nothing of yours arrives at the target, so it leaves no trace there.",
             "**Active** collection makes contact with the target's own systems. It appears in their logs, and a watchful operator can react: move, take the server down, or look back at you.",
             "Test any step with one question: **where does this request land?** Passive comes first. Active is only for when the passive sources run out and you have a specific need.",
-            "The line is legal as well as practical. Reading what is public is collection. Using a password or a door nobody gave you is unauthorised access, and that stays true on a criminal's server.",
+            "The line is legal as well as practical. Reading what is public is collection. Using a password or a door nobody gave you is unauthorized access, and that stays true on a criminal's server.",
             "Public does not mean free to hoard: personal data stays under privacy law, so keep only what the case needs.",
           ],
           example: {
@@ -349,7 +349,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
         ],
         diffs: [
           { line: 3, why: "A zone transfer request lands on the target's own nameserver, and that server can log who asked. Passive DNS answers from a third party's history, so the domain never hears the question." },
-          { line: 8, why: "Reading a paste is collection. Logging in is access. Without authorisation that is an offence in most countries, even on a criminal's server, and it can sink the case." },
+          { line: 8, why: "Reading a paste is collection. Logging in is access. Without authorization that is an offense in most countries, even on a criminal's server, and it can sink the case." },
           { line: 9, why: "A test email is delivered by the target's own mail server, which records where it came from. That is active, however harmless it feels." },
         ],
         decoys: [
@@ -437,7 +437,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
         ],
         questions: [
           { id: "out", q: "How many rows put a Larkhill secret or private file in front of readers outside Larkhill?", hint: "The home page was public anyway. For the rest, read what was submitted and the last column.", answer: ["3", "three"], why: "Rows 2, 3 and 5. Row 2 is a working link to client balances, open to anyone. Row 3 is out of the feed, but vetted teams outside Larkhill can still read it. Row 5 is a whole file in subscribers' hands. Row 4 stayed inside Larkhill's account." },
-          { id: "hash", q: "Row 6 came back with no reports. Did payroll_summary.pdf leave Larkhill? (yes/no)", hint: "What travelled: the file or its fingerprint?", answer: ["no"], why: "Only the fingerprint travelled, and a fingerprint can't be turned back into the file. No reports means nobody has submitted that file yet." },
+          { id: "hash", q: "Row 6 came back with no reports. Did payroll_summary.pdf leave Larkhill? (yes/no)", hint: "What traveled: the file or its fingerprint?", answer: ["no"], why: "Only the fingerprint traveled, and a fingerprint can't be turned back into the file. No reports means nobody has submitted that file yet." },
         ],
       },
     ],
@@ -466,7 +466,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
         fields: [
           { key: "ip_str", value: "198.51.100.62", label: "Address" },
           { key: "port", value: "443", note: "The port this record describes. Other open ports have records of their own." },
-          { key: "org", value: "Brookfield Hosting Ltd", label: "Assigned to", note: "The organisation the IP space is assigned to." },
+          { key: "org", value: "Brookfield Hosting Ltd", label: "Assigned to", note: "The organization the IP space is assigned to." },
           { key: "asn", value: "AS64501", note: "The Autonomous System the address sits in." },
           { key: "os", value: "Windows Server 2008 R2", label: "Detected OS", note: "The scanner's reading of the operating system. It stays empty when the scanner can't tell." },
           { key: "product", value: "Microsoft IIS httpd", label: "What answers", note: "The software named by the service's banner." },

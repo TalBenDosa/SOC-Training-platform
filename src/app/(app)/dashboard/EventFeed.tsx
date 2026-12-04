@@ -822,7 +822,7 @@ export function DetailPanelBody({
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-neon-green mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-neon-green mb-1">{tool ? "IT: approved" : "IT: authorised"}</p>
+                    <p className="text-xs font-semibold text-neon-green mb-1">{tool ? "IT: approved" : "IT: authorized"}</p>
                     <p className="text-[11px] leading-relaxed text-slate-300">{itAnswer?.message}</p>
                   </div>
                 </div>
@@ -833,7 +833,7 @@ export function DetailPanelBody({
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle className="h-4 w-4 text-severity-critical mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-severity-critical mb-1">{tool ? "IT: not an approved tool" : "IT: no authorisation on file"}</p>
+                    <p className="text-xs font-semibold text-severity-critical mb-1">{tool ? "IT: not an approved tool" : "IT: no authorization on file"}</p>
                     <p className="text-[11px] leading-relaxed text-slate-300">{itAnswer?.message}</p>
                   </div>
                 </div>

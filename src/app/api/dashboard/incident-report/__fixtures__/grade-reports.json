@@ -198,7 +198,7 @@
    "correct": [
     "Maldoc: Word spawned encoded PowerShell",
     "VBA downloader in a .docm",
-    "Weaponised Office document"
+    "Weaponized Office document"
    ],
    "wrongNames": [
     "Password spraying",
@@ -393,7 +393,7 @@
     "Payment redirect fraud",
     "Beneficiary IBAN tampering and a fraudulent wire",
     "Session-cookie theft leading to a fraudulent SWIFT transfer",
-    "Authorised push payment fraud via a hijacked operator session"
+    "Authorized push payment fraud via a hijacked operator session"
    ],
    "wrongNames": [
     "Kerberoasting",

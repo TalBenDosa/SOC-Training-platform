@@ -231,7 +231,7 @@ const playbookExecutionRoom: Room = {
         `That author was picturing the common case, and they were right to, because the common case is common. The overwhelming majority of impossible-travel tickets really are one user whose password went somewhere it should not have. But a playbook is written before the incident and cannot see the one in front of you. It cannot know whether the situation you are actually holding is the situation it was written for. Only you can check that, and checking it is a step in its own right, not an interruption of the procedure.\n\n` +
         `**Which is why the order of the steps matters more than it looks**\n\n` +
         `Notice how IR-014 is sequenced below. Validation and collection come first, scoping comes third, and containment does not happen until step four. That ordering is not bureaucratic caution. Containment is where you start changing things (resetting a password, killing sessions, disabling an account) and every change you make destroys some of the evidence you have not collected yet and tells the intruder you have seen them. So you collect before you decide, and you decide the scope before you act on it. An analyst who runs the first three steps carefully has, without doing anything unusual, given themselves everything they need to notice if the assumption has broken.\n\n` +
-        `That is the whole shape of this room. Run the playbook properly. Being thorough on the boring steps is what buys you the judgement call later.\n\n` +
+        `That is the whole shape of this room. Run the playbook properly. Being thorough on the boring steps is what buys you the judgment call later.\n\n` +
         `**Reading an Entra ID sign-in record at Steps 1 and 2**\n\n` +
         `Entra ID is Microsoft's cloud sign-in service, and each sign-in leaves a record. To prove a sign-in really happened, read its outcome fields: ResultType 0 is the success code, and any other value is a failure, while AuthenticationDetails shows each authentication step and whether it succeeded. The risk fields cannot prove that, because they only give Entra's opinion of how unusual the sign-in looked, and CorrelationId only groups records from one sign-in session.\n\n` +
         `To see how a sign-in got through, read the policy fields. Conditional Access is the set of tenant rules that can demand MFA (multi-factor authentication, a second proof beyond the password) or block a sign-in. ConditionalAccessStatus notApplied means no policy applied to this sign-in, and AuthenticationRequirement singleFactorAuthentication means one factor was enough. Both describe this sign-in to this application, not whether the user has MFA elsewhere.`,
@@ -244,7 +244,7 @@ const playbookExecutionRoom: Room = {
         "=================================================================\n" +
         "STEP 1  VALIDATE\n" +
         "        Confirm the triggering sign-in is real and not a\n" +
-        "        detection artefact. Record the result.\n\n" +
+        "        detection artifact. Record the result.\n\n" +
         "STEP 2  COLLECT\n" +
         "        Sign-in history for the account. Device state.\n" +
         "        Mailbox rule and app-consent changes. Session list.\n" +
@@ -298,7 +298,7 @@ const playbookExecutionRoom: Room = {
         },
         {
           id: "validate",
-          text: "Confirm the triggering sign-in actually occurred and is not a detection artefact or a duplicated record",
+          text: "Confirm the triggering sign-in actually occurred and is not a detection artifact or a duplicated record",
         },
         {
           id: "scope",
@@ -318,7 +318,7 @@ const playbookExecutionRoom: Room = {
       content:
         `Step 3 of IR-014 is the step most analysts treat as a formality, and it is the only step in the playbook that is capable of telling you the playbook is wrong. It deserves a name of its own. Call it the scope gate.\n\n` +
         `**What a scope gate actually asks**\n\n` +
-        `The gate does not ask what happened. It asks: is the situation in front of me still the situation this procedure was written for? IR-014 states its scope condition in its own header: one user account, accessed by someone other than the owner. So the scope gate asks one concrete question: is the evidence I collected consistent with exactly one affected account, or is it consistent with more than one? Every well-written playbook has a gate like this somewhere, whether or not it is labelled. Finding it and taking it seriously is a large part of what separates an analyst who runs procedures from an analyst who runs incidents.\n\n` +
+        `The gate does not ask what happened. It asks: is the situation in front of me still the situation this procedure was written for? IR-014 states its scope condition in its own header: one user account, accessed by someone other than the owner. So the scope gate asks one concrete question: is the evidence I collected consistent with exactly one affected account, or is it consistent with more than one? Every well-written playbook has a gate like this somewhere, whether or not it is labeled. Finding it and taking it seriously is a large part of what separates an analyst who runs procedures from an analyst who runs incidents.\n\n` +
         `**Pivoting on the source, not the user**\n\n` +
         `Here is the practical technique, and it is the one skill this room most wants you to leave with. When you collect evidence about a suspicious sign-in, you naturally query by user, because the ticket names a user. That query can only ever return that user, so it can only ever confirm the assumption you started with. To test the assumption instead of confirming it, you have to query the other way round: take the observable properties of the sign-in itself, the source IP address, the network it came from, the exact user-agent string, the application that was targeted, and ask the identity provider who else matches those, across the whole tenant, in the same window.\n\n` +
         `That is a different question and it can come back with a different answer. Querying by user asks how bad is it for this person. Querying by source asks how big is it. Only the second one can tell you the playbook no longer fits.\n\n` +
@@ -352,10 +352,10 @@ const playbookExecutionRoom: Room = {
       questions: [
         {
           question:
-            "Step 1 asks you to validate that this is a real sign-in and not a detection artefact. Which fields settle that, and what do they say?",
+            "Step 1 asks you to validate that this is a real sign-in and not a detection artifact. Which fields settle that, and what do they say?",
           options: [
             "RiskLevelDuringSignIn is medium and RiskState is atRisk, which is what confirms the sign-in genuinely occurred",
-            "ResultType is 0 and AuthenticationDetails records Correct password with succeeded true: the authentication genuinely completed, so this is a real sign-in and not an artefact",
+            "ResultType is 0 and AuthenticationDetails records Correct password with succeeded true: the authentication genuinely completed, so this is a real sign-in and not an artifact",
             "The record cannot be validated from Entra alone and you must wait for the user to confirm before continuing",
             "CorrelationId is populated, which is the field Entra uses to mark a record as verified and non-duplicated",
           ],
@@ -366,7 +366,7 @@ const playbookExecutionRoom: Room = {
         },
         {
           question:
-            "Still in Step 2, you are cataloguing what this sign-in tells you about HOW it succeeded. ConditionalAccessStatus is notApplied and AuthenticationRequirement is singleFactorAuthentication. What is the significance?",
+            "Still in Step 2, you are cataloging what this sign-in tells you about HOW it succeeded. ConditionalAccessStatus is notApplied and AuthenticationRequirement is singleFactorAuthentication. What is the significance?",
           options: [
             "Entra blocked the sign-in because Conditional Access could not be evaluated, so no access was actually granted",
             "No Conditional Access policy applied to this application, so the sign-in completed on password alone with no MFA prompt, knowing the password was sufficient to get in here",
@@ -384,12 +384,12 @@ const playbookExecutionRoom: Room = {
           options: [
             "Move straight to Step 4 and reset the password: the evidence is already strong enough to act on and every minute of delay is more access for the intruder",
             "Move to Step 3 and pivot on the sign-in's own properties (source IP, ASN, user agent, target app) to establish the boundary of the activity before choosing a response",
-            "Close the ticket as a benign true positive, since a correct password on the first attempt indicates the legitimate user travelling",
+            "Close the ticket as a benign true positive, since a correct password on the first attempt indicates the legitimate user traveling",
             "Skip to Step 5 and notify the line manager so the user can confirm whether she was in Vilnius",
           ],
           answer: 1,
           explanation:
-            "Step 3 is next, and its instruction is specific: pivot on the source, not the user, to establish the boundary before responding. The urge to jump to a password reset is understandable and it is the trap the ordering exercise was warning about. Containment is destructive, it ends your visibility, and it commits you to a response whose size you have not measured yet. Closing it as a benign true positive (a real sign-in by the travelling owner) is not supportable: a correct first-attempt password from an unmanaged device in Vilnius, 47 minutes after a Dublin sign-in, is not what a travelling employee looks like. Notifying the manager is a real step, but it is Step 5, and doing it now would tip off the intruder if the account is being watched.",
+            "Step 3 is next, and its instruction is specific: pivot on the source, not the user, to establish the boundary before responding. The urge to jump to a password reset is understandable and it is the trap the ordering exercise was warning about. Containment is destructive, it ends your visibility, and it commits you to a response whose size you have not measured yet. Closing it as a benign true positive (a real sign-in by the traveling owner) is not supportable: a correct first-attempt password from an unmanaged device in Vilnius, 47 minutes after a Dublin sign-in, is not what a traveling employee looks like. Notifying the manager is a real step, but it is Step 5, and doing it now would tip off the intruder if the account is being watched.",
           xp: 25,
         },
       ],
@@ -417,7 +417,7 @@ const playbookExecutionRoom: Room = {
       id: "pbk-m1",
       heading: "Match Each IR-014 Step to What It Actually Produces",
       instructions:
-        "Match each playbook step to the specific artefact or outcome it is responsible for producing. Getting this straight is how you know whether a step has genuinely been completed or only ticked.",
+        "Match each playbook step to the specific artifact or outcome it is responsible for producing. Getting this straight is how you know whether a step has genuinely been completed or only ticked.",
       pairs: [
         {
           id: "validate",
@@ -519,7 +519,7 @@ const playbookExecutionRoom: Room = {
       explanation:
         "Stopping at Step 3 and escalating is right, and it is right for a reason you can state in one sentence: the playbook's scope condition has failed. IR-014 declares its own scope in its header, a single user account, and your evidence now shows one source authenticating successfully as three unrelated people, with no guessing phase anywhere in the logs. The common factor across those three sign-ins is not any user; it is whatever supplied working passwords for all of them. That is a credential-source problem, an identity-provider or password-store compromise, and it is a different incident with a different response, owned by someone above your authority to declare.\n\nRun Step 4 as written and here is what actually happens: a.brennan's password is reset, her sessions die, INC-40912 closes as resolved, and t.okafor and m.devlin remain accessible to the same intruder with the same working passwords, silently, because neither of their sign-ins ever scored as risky and neither will generate a ticket tomorrow either. The procedure would have been followed to the letter and the intrusion would still be running. Note too what the Conditional Access finding adds: notApplied on this application across all three sign-ins means there is a gap in policy coverage that the intruder is using deliberately, and closing that gap is a tenant-level fix that no single-user containment step touches.\n\nWhat makes this the professional call rather than a rule broken is that the playbook itself told you to make it. Its final line instructs you to stop at Step 3 and escalate when the scope condition fails. You did not deviate from the procedure. You executed the branch of it that the evidence selected. And you only reached this point because you ran Steps 1 to 3 properly: the pivot in Step 3 is the only thing in the entire process capable of surfacing the other two accounts, and an analyst who skipped it would have reached Step 4 in good faith with no idea anything was wrong.",
       fp_trap:
-        "Every wrong card here is tempting if you have not connected the three records, which is exactly why this decision is hard at 03:52. True Positive is the strongest of them: the sign-ins are real and unauthorised, and that card means acting now, which is what the open ticket seems to ask for. But acting alone means running a containment built for one account, and it quietly makes a scoping decision you have no basis for: three is how many accounts your pivot surfaced in a six-hour window, not how many exist. Benign True Positive needs an authorised reason for these sign-ins, and nothing in the evidence offers one; a correct password does not prove the owner typed it. False Positive fails on the first field you read: ResultType 0 shows the sign-ins really happened, so no rule misfired. Informational sounds calm and is the most costly: log and monitor lets confirmed live unauthorised access to multiple accounts continue, and on-call exists precisely for this. The tell that separates Escalate to T2 from all of them is not any single field. It is that the same IPAddress, AutonomousSystemNumber and UserAgent appear under three different UserPrincipalName values, with zero failures behind them. Nothing in any one record says that. You can only see it by putting the records side by side, which is the skill this room exists to build.",
+        "Every wrong card here is tempting if you have not connected the three records, which is exactly why this decision is hard at 03:52. True Positive is the strongest of them: the sign-ins are real and unauthorized, and that card means acting now, which is what the open ticket seems to ask for. But acting alone means running a containment built for one account, and it quietly makes a scoping decision you have no basis for: three is how many accounts your pivot surfaced in a six-hour window, not how many exist. Benign True Positive needs an authorized reason for these sign-ins, and nothing in the evidence offers one; a correct password does not prove the owner typed it. False Positive fails on the first field you read: ResultType 0 shows the sign-ins really happened, so no rule misfired. Informational sounds calm and is the most costly: log and monitor lets confirmed live unauthorized access to multiple accounts continue, and on-call exists precisely for this. The tell that separates Escalate to T2 from all of them is not any single field. It is that the same IPAddress, AutonomousSystemNumber and UserAgent appear under three different UserPrincipalName values, with zero failures behind them. Nothing in any one record says that. You can only see it by putting the records side by side, which is the skill this room exists to build.",
       xp: 40,
     },
     // -----------------------------------------------------------------------
@@ -536,7 +536,7 @@ const playbookExecutionRoom: Room = {
       ],
       answer: 1,
       explanation:
-        "The distinction is documentation and communication, made at the time, not afterwards. Write down which step you stopped at, the exact evidence that failed the scope condition: three distinct UserPrincipalName values sharing one IPAddress, AutonomousSystemNumber and UserAgent, with no failed sign-ins behind them, and that you escalated. A silent stop is the dangerous version even when the judgement is right, because the ticket then shows an incomplete playbook with no explanation, and the next analyst cannot tell whether you found something or simply abandoned the work. Completing the procedure and raising concerns later ignores that the playbook itself instructs you to stop. Waiting for confirmation before finishing the steps misreads what happened: the response is no longer a single-account containment for you to resume, it is a different and larger incident. And being right does not substitute for a record: an undocumented correct call is indistinguishable from an unfinished ticket to everyone who reads it after you.",
+        "The distinction is documentation and communication, made at the time, not afterwards. Write down which step you stopped at, the exact evidence that failed the scope condition: three distinct UserPrincipalName values sharing one IPAddress, AutonomousSystemNumber and UserAgent, with no failed sign-ins behind them, and that you escalated. A silent stop is the dangerous version even when the judgment is right, because the ticket then shows an incomplete playbook with no explanation, and the next analyst cannot tell whether you found something or simply abandoned the work. Completing the procedure and raising concerns later ignores that the playbook itself instructs you to stop. Waiting for confirmation before finishing the steps misreads what happened: the response is no longer a single-account containment for you to resume, it is a different and larger incident. And being right does not substitute for a record: an undocumented correct call is indistinguishable from an unfinished ticket to everyone who reads it after you.",
       xp: 25,
     },
     // -----------------------------------------------------------------------

@@ -222,7 +222,7 @@ export async function middleware(req: NextRequest) {
     // SEC-04: a suspended / expired college was locked out of PAGES only — its
     // members (and admins) kept the whole API with their session cookie.
     if (licenceLocked && !isLicenceExemptApi(pathname)) {
-      return NextResponse.json({ error: "Your college's licence isn't active. Contact your administrator." }, { status: 403 });
+      return NextResponse.json({ error: "Your college's license isn't active. Contact your administrator." }, { status: 403 });
     }
 
     // Per-USER budget (per-IP only in local/guest mode with no accounts): keying
@@ -238,7 +238,7 @@ export async function middleware(req: NextRequest) {
     // bursts, sized so a full class submitting at once is not refused.
     if (expensive && orgId) {
       const orgCheck = await checkRateLimit(`xorg:${orgId}`, 200, windowMs);
-      if (!orgCheck.ok) return tooMany(orgCheck.retryAfter, "Your organisation is sending requests too quickly — please wait a moment.");
+      if (!orgCheck.ok) return tooMany(orgCheck.retryAfter, "Your organization is sending requests too quickly — please wait a moment.");
     }
 
     // API routes don't need session-cookie refresh (they read the cookie as-is).

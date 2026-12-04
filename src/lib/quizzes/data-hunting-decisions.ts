@@ -29,40 +29,40 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
           "Threat hunting relies solely on automated tools, while triage requires manual human judgment for every alert.",
         ],
         answer: 0,
-        explanation: "Threat hunting is proactive: hunters start from a hypothesis and search for adversary activity that hasn't triggered any alert yet. Triage is reactive: it works alerts a detection has already fired. Option B reverses the definitions. Option C conflates hunting and triage with seniority — both can be performed at multiple tiers depending on the program. Option D is false — both hunting and triage combine tooling with analyst judgement; neither is purely automated or purely manual.",
+        explanation: "Threat hunting is proactive: hunters start from a hypothesis and search for adversary activity that hasn't triggered any alert yet. Triage is reactive: it works alerts a detection has already fired. Option B reverses the definitions. Option C conflates hunting and triage with seniority — both can be performed at multiple tiers depending on the program. Option D is false — both hunting and triage combine tooling with analyst judgment; neither is purely automated or purely manual.",
         xp: 10,
       },
       {
         id: "th_02",
         question: "What makes a well-formed threat hunting hypothesis?",
         options: [
-          "A specific, testable statement — e.g., 'an adversary may be using WMI for lateral movement on finance servers' — that guides the data pulled and analysed.",
+          "A specific, testable statement — e.g., 'an adversary may be using WMI for lateral movement on finance servers' — that guides the data pulled and analyzed.",
           "A broad statement such as 'something bad might be happening somewhere in the environment' that leaves the search scope open.",
           "A list of every IOC published in the last threat intelligence feed, checked one at a time against the SIEM.",
           "A ticket raised by a user reporting slow performance, which the hunter then investigates for malware.",
         ],
         answer: 0,
-        explanation: "A strong hypothesis is specific and testable, naming a technique, an asset class, or a behaviour so the hunter knows exactly what data to pull and what would confirm or refute it. Option B is too vague to test — it doesn't tell the hunter where to look or what would count as a finding. Option C describes IOC matching, not hypothesis-driven hunting, and skips the reasoning step entirely. Option D describes a routine user-reported ticket, which is triage, not a hunt.",
+        explanation: "A strong hypothesis is specific and testable, naming a technique, an asset class, or a behavior so the hunter knows exactly what data to pull and what would confirm or refute it. Option B is too vague to test — it doesn't tell the hunter where to look or what would count as a finding. Option C describes IOC matching, not hypothesis-driven hunting, and skips the reasoning step entirely. Option D describes a routine user-reported ticket, which is triage, not a hunt.",
         xp: 10,
       },
       {
         id: "th_03",
         question: "What is the core difference between IOC-based and TTP-based hunting?",
         options: [
-          "IOC-based hunting searches for known indicators like hashes or IPs; TTP-based hunting searches for behaviours an adversary must exhibit regardless of tooling.",
-          "IOC-based hunting searches for behavioural patterns, while TTP-based hunting only matches file hashes against a blocklist.",
+          "IOC-based hunting searches for known indicators like hashes or IPs; TTP-based hunting searches for behaviors an adversary must exhibit regardless of tooling.",
+          "IOC-based hunting searches for behavioral patterns, while TTP-based hunting only matches file hashes against a blocklist.",
           "IOC-based hunting is performed by Tier 3 only, while TTP-based hunting is reserved for automated SOAR playbooks.",
           "IOC-based hunting requires no threat intelligence, while TTP-based hunting depends entirely on a paid intel feed.",
         ],
         answer: 0,
-        explanation: "IOC-based hunting matches known artefacts — hashes, IPs, domains — that an attacker can change trivially. TTP-based hunting looks for behaviours (e.g. living-off-the-land execution, specific lateral movement patterns) that are much harder for an adversary to avoid entirely, because they're tied to how the attack must function, not what tool happens to implement it. Option B swaps the two definitions. Option C invents a tiering restriction that doesn't exist — either style can be run by any trained hunter. Option D is false — TTP hunting can, and often does, draw on threat intelligence too.",
+        explanation: "IOC-based hunting matches known artifacts — hashes, IPs, domains — that an attacker can change trivially. TTP-based hunting looks for behaviors (e.g. living-off-the-land execution, specific lateral movement patterns) that are much harder for an adversary to avoid entirely, because they're tied to how the attack must function, not what tool happens to implement it. Option B swaps the two definitions. Option C invents a tiering restriction that doesn't exist — either style can be run by any trained hunter. Option D is false — TTP hunting can, and often does, draw on threat intelligence too.",
         xp: 10,
       },
       {
         id: "th_04",
-        question: "A coverage assessment shows your organisation has no visibility into technique T1055 (Process Injection) on its endpoints. What's the best use of this finding?",
+        question: "A coverage assessment shows your organization has no visibility into technique T1055 (Process Injection) on its endpoints. What's the best use of this finding?",
         options: [
-          "Build a hunting hypothesis around process injection behaviours to test detection coverage and close the gap.",
+          "Build a hunting hypothesis around process injection behaviors to test detection coverage and close the gap.",
           "Ignore the gap until an alert for process injection actually fires, since hunting cannot address coverage gaps.",
           "Escalate the finding directly to legal as a compliance violation requiring immediate regulator notification.",
           "Purchase a new EDR product, since ATT&CK coverage gaps can only be resolved by replacing existing tools.",
@@ -78,10 +78,10 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
           "Changing a TTP means rebuilding tradecraft and tools, while changing a hash takes an attacker seconds — so detecting TTPs forces costlier adaptation.",
           "Hashes are harder for defenders to collect than TTPs, so detections built on hashes require far more engineering effort.",
           "TTPs expire automatically after 90 days, while hash-based detections remain valid indefinitely without maintenance.",
-          "Attackers cannot see which indicator type a defender is using, so the pyramid has no real effect on their behaviour.",
+          "Attackers cannot see which indicator type a defender is using, so the pyramid has no real effect on their behavior.",
         ],
         answer: 0,
-        explanation: "The Pyramid of Pain ranks indicators by how much cost changing them imposes on an attacker. A hash or IP can be swapped in seconds with no real effort; a TTP is tied to tradecraft, tooling, and training that takes real time and resources to rebuild. That's why detections anchored on TTPs are more durable. Option B has the collection difficulty backwards — hashes are typically easier to collect than behavioural TTP data. Option C invents an expiry rule that doesn't exist in the model. Option D is false — the pyramid's entire premise is about the cost imposed on attacker behaviour, which very much affects them.",
+        explanation: "The Pyramid of Pain ranks indicators by how much cost changing them imposes on an attacker. A hash or IP can be swapped in seconds with no real effort; a TTP is tied to tradecraft, tooling, and training that takes real time and resources to rebuild. That's why detections anchored on TTPs are more durable. Option B has the collection difficulty backwards — hashes are typically easier to collect than behavioral TTP data. Option C invents an expiry rule that doesn't exist in the model. Option D is false — the pyramid's entire premise is about the cost imposed on attacker behavior, which very much affects them.",
         xp: 15,
       },
       {
@@ -89,12 +89,12 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         question: "In threat hunting, what is a 'baseline' used for anomaly detection?",
         options: [
           "A documented picture of what normal looks like for a host or user, against which deviations can be measured and investigated.",
-          "A fixed list of every IOC an organisation has ever observed, refreshed once per year during audit season.",
+          "A fixed list of every IOC an organization has ever observed, refreshed once per year during audit season.",
           "A single alert threshold configured once in the SIEM and never revisited regardless of environment changes.",
           "A snapshot of the network taken immediately after a confirmed breach, used only for post-incident reporting.",
         ],
         answer: 0,
-        explanation: "A baseline is a working definition of 'normal' — typical logon times, typical process lineage, typical data volumes — against which deviations become detectable anomalies. Option B describes a static IOC list, not a behavioural baseline, and IOC lists go stale in days, not years. Option C describes a single alert rule, which is a detection, not a baseline of normal behaviour. Option D describes a post-incident snapshot, which reflects an abnormal state, not the normal one a baseline is meant to capture.",
+        explanation: "A baseline is a working definition of 'normal' — typical logon times, typical process lineage, typical data volumes — against which deviations become detectable anomalies. Option B describes a static IOC list, not a behavioral baseline, and IOC lists go stale in days, not years. Option C describes a single alert rule, which is a detection, not a baseline of normal behavior. Option D describes a post-incident snapshot, which reflects an abnormal state, not the normal one a baseline is meant to capture.",
         xp: 10,
       },
       {
@@ -142,11 +142,11 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         options: [
           "Focusing on the least-frequent values in a dataset — the 'tail' of the distribution — where rare and potentially malicious activity often hides.",
           "Focusing on the most-frequent values in a dataset, since common activity is statistically more likely to be malicious.",
-          "Analysing only the most recent 24 hours of logs, discarding anything older as no longer operationally relevant.",
+          "Analyzing only the most recent 24 hours of logs, discarding anything older as no longer operationally relevant.",
           "Reviewing logs in strict chronological order from oldest to newest without any statistical filtering applied.",
         ],
         answer: 0,
-        explanation: "Long-tail analysis deliberately looks at the sparse, infrequent end of a distribution, because malicious activity is usually rare relative to the bulk of routine, common behaviour. Option B inverts this — focusing on the most common values would surface routine software and normal user behaviour, not anomalies. Option C describes a time-window filter, unrelated to distribution shape. Option D describes plain chronological log review with no statistical reasoning applied at all.",
+        explanation: "Long-tail analysis deliberately looks at the sparse, infrequent end of a distribution, because malicious activity is usually rare relative to the bulk of routine, common behavior. Option B inverts this — focusing on the most common values would surface routine software and normal user behavior, not anomalies. Option C describes a time-window filter, unrelated to distribution shape. Option D describes plain chronological log review with no statistical reasoning applied at all.",
         xp: 10,
       },
       {
@@ -180,12 +180,12 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         question: "How does a threat hunting maturity model generally describe progression?",
         options: [
           "Maturity progresses from ad-hoc, manual searches with minimal data, toward repeatable, largely automated hunting fed by rich, well-instrumented telemetry.",
-          "Maturity is measured only by the number of external threat intelligence feeds an organisation subscribes to and pays for.",
+          "Maturity is measured only by the number of external threat intelligence feeds an organization subscribes to and pays for.",
           "Maturity means every hunt must be performed entirely by hand, since automation is considered a sign of low sophistication.",
-          "Maturity has a single fixed level; an organisation either has a hunting program or does not, with nothing in between.",
+          "Maturity has a single fixed level; an organization either has a hunting program or does not, with nothing in between.",
         ],
         answer: 0,
-        explanation: "Hunting maturity models (like the well-known HMM) track a progression: from minimal, ad-hoc, mostly manual hunting with limited data, up through repeatable processes, to advanced programs with rich, automated telemetry supporting frequent, structured hunts. Option B reduces maturity to a single input (intel feed count), ignoring process and telemetry entirely. Option C gets the direction backwards — mature programs automate what they can precisely so hunters spend their time on judgement, not repetitive manual queries. Option D flattens a genuine spectrum into a binary that doesn't reflect how real programs actually develop.",
+        explanation: "Hunting maturity models (like the well-known HMM) track a progression: from minimal, ad-hoc, mostly manual hunting with limited data, up through repeatable processes, to advanced programs with rich, automated telemetry supporting frequent, structured hunts. Option B reduces maturity to a single input (intel feed count), ignoring process and telemetry entirely. Option C gets the direction backwards — mature programs automate what they can precisely so hunters spend their time on judgment, not repetitive manual queries. Option D flattens a genuine spectrum into a binary that doesn't reflect how real programs actually develop.",
         xp: 15,
       },
       {
@@ -206,7 +206,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
   {
     slug: "soc-decision-making",
     title: "SOC Decision Making — Escalate, Close, or Dig Deeper",
-    description: "The professional judgement calls of a SOC shift — when to escalate, close, isolate, or block, what counts as enough evidence, and how severity is actually determined.",
+    description: "The professional judgment calls of a SOC shift — when to escalate, close, isolate, or block, what counts as enough evidence, and how severity is actually determined.",
     difficulty: "Intermediate",
     category: "SOC Operations",
     icon: "🚦",
@@ -214,7 +214,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
     questions: [
       {
         id: "dm_01",
-        question: "You are a Tier 1 analyst. An alert shows a domain admin account authenticating successfully from a country where the organisation has no staff, offices, or VPN egress point. What should you do?",
+        question: "You are a Tier 1 analyst. An alert shows a domain admin account authenticating successfully from a country where the organization has no staff, offices, or VPN egress point. What should you do?",
         options: [
           "Escalate to Tier 2 — a privileged account authenticating from an impossible location needs deeper investigation than Tier 1 can complete alone.",
           "Close the alert as a false positive, since successful authentication proves the credentials were entered correctly.",
@@ -227,7 +227,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
       },
       {
         id: "dm_02",
-        question: "A vulnerability scanner triggers an IDS alert for 'SQL injection attempt' against a web server, at the exact time your change log shows the internal vulnerability management team ran an authorised scan against that server. How should you close this?",
+        question: "A vulnerability scanner triggers an IDS alert for 'SQL injection attempt' against a web server, at the exact time your change log shows the internal vulnerability management team ran an authorized scan against that server. How should you close this?",
         options: [
           "Close as a benign true positive, citing scanner IP, scan window and change ticket.",
           "Close as a false positive, because the detection rule misfired on harmless traffic.",
@@ -235,7 +235,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
           "Leave it open indefinitely, since a scan and an attack look alike on the wire.",
         ],
         answer: 0,
-        explanation: "Option A is correct: the rule fired correctly on activity that really happened, but the activity was authorised (a scheduled vulnerability scan), which is a benign true positive. Citing the source IP, scan window and change ticket lets anyone reviewing the closure see why. Option B is wrong because a false positive means the rule logic or data was wrong; labelling a working rule FP invites someone to tune it down. Option C is wrong because it pushes an already-explained alert upward and adds nothing. Option D is wrong because the change log already explains the traffic, so leaving it open only clutters the queue.",
+        explanation: "Option A is correct: the rule fired correctly on activity that really happened, but the activity was authorized (a scheduled vulnerability scan), which is a benign true positive. Citing the source IP, scan window and change ticket lets anyone reviewing the closure see why. Option B is wrong because a false positive means the rule logic or data was wrong; labeling a working rule FP invites someone to tune it down. Option C is wrong because it pushes an already-explained alert upward and adds nothing. Option D is wrong because the change log already explains the traffic, so leaving it open only clutters the queue.",
         xp: 10,
       },
       {
@@ -243,7 +243,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         question: "An alert fires for 'mass file access' on a file server. You see the user account and file count, but not which files were accessed, whether they were copied elsewhere, or the account's normal access pattern. What should you do before deciding?",
         options: [
           "Pull the missing context — file paths, destination of any copy or transfer, and the account's baseline — before making a verdict.",
-          "Close the alert immediately, since file access by an authenticated account is expected behaviour by default.",
+          "Close the alert immediately, since file access by an authenticated account is expected behavior by default.",
           "Escalate to the CISO directly, since any alert lacking full context always qualifies as a confirmed breach.",
           "Guess the most likely explanation and record it as the verdict, since gathering more data takes too long.",
         ],
@@ -282,7 +282,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         question: "EDR confirms a workstation executed a known ransomware binary and is actively encrypting files on a mapped network share. What should you do regarding the host?",
         options: [
           "Isolate the host from the network immediately to stop the encryption from spreading, then continue investigating.",
-          "Leave the host connected so you can keep watching its behaviour before taking any containment action at all.",
+          "Leave the host connected so you can keep watching its behavior before taking any containment action at all.",
           "Power the host off completely, since isolation only works for network-based threats, not for ransomware.",
           "Wait for written approval from the asset owner before isolating, even while the encryption continues to spread.",
         ],
@@ -318,15 +318,15 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
       },
       {
         id: "dm_09",
-        question: "You find a server's configuration was changed outside the documented change window, but the logs alone can't tell you whether it was an authorised emergency change or unauthorised tampering. What should you do?",
+        question: "You find a server's configuration was changed outside the documented change window, but the logs alone can't tell you whether it was an authorized emergency change or unauthorized tampering. What should you do?",
         options: [
-          "Contact the system owner directly to confirm whether the change was authorised, since only they can close that gap in the evidence.",
-          "Assume the change was authorised, since unexplained configuration changes are rarely worth confirming with anyone.",
+          "Contact the system owner directly to confirm whether the change was authorized, since only they can close that gap in the evidence.",
+          "Assume the change was authorized, since unexplained configuration changes are rarely worth confirming with anyone.",
           "Assume the change was malicious, and immediately wipe and reimage the server without any further confirmation.",
           "Ignore the change entirely, since configuration changes fall outside the scope of any SOC investigation.",
         ],
         answer: 0,
-        explanation: "When logs alone can't distinguish an authorised emergency change from tampering, the system owner is the only source who can close that specific gap, so contacting them is the correct next step before acting further. Option B assumes the best case without confirming it, which risks missing real unauthorised activity. Option C assumes the worst case and takes a costly, disruptive action before confirming anything, which risks unnecessary downtime if the change was legitimate. Option D drops a real anomaly instead of resolving the uncertainty around it.",
+        explanation: "When logs alone can't distinguish an authorized emergency change from tampering, the system owner is the only source who can close that specific gap, so contacting them is the correct next step before acting further. Option B assumes the best case without confirming it, which risks missing real unauthorized activity. Option C assumes the worst case and takes a costly, disruptive action before confirming anything, which risks unnecessary downtime if the change was legitimate. Option D drops a real anomaly instead of resolving the uncertainty around it.",
         xp: 15,
       },
       {
@@ -347,12 +347,12 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
         question: "How should severity for a confirmed incident be determined?",
         options: [
           "By combining asset criticality, scope of impact, confidence in the detection, and sensitivity of the data involved.",
-          "By whatever number the SIEM's built-in alert severity field displays, without any additional analyst judgement.",
+          "By whatever number the SIEM's built-in alert severity field displays, without any additional analyst judgment.",
           "By how many people are currently on shift, since a fuller SOC roster justifies rating incidents more severely.",
           "By the order alerts arrived in the queue, since the first alert of the day is always treated as most severe.",
         ],
         answer: 0,
-        explanation: "Severity should reflect how critical the affected asset is, how far the impact has spread, how confident the analyst is in the detection, and how sensitive the data involved is — combining these gives a reasoned, defensible rating. Option B outsources judgement entirely to a vendor-assigned default, which often doesn't reflect the specific asset or context involved. Option C ties severity to staffing levels, which has nothing to do with the actual risk of the incident. Option D ties severity to queue order, which is an artefact of timing, not a measure of impact.",
+        explanation: "Severity should reflect how critical the affected asset is, how far the impact has spread, how confident the analyst is in the detection, and how sensitive the data involved is — combining these gives a reasoned, defensible rating. Option B outsources judgment entirely to a vendor-assigned default, which often doesn't reflect the specific asset or context involved. Option C ties severity to staffing levels, which has nothing to do with the actual risk of the incident. Option D ties severity to queue order, which is an artifact of timing, not a measure of impact.",
         xp: 15,
       },
       {
@@ -391,7 +391,7 @@ export const QUIZZES_HUNTING_DECISIONS: Quiz[] = [
           "Guess the outcome from the context alone and record it as fact, since memory forensics rarely changes a verdict.",
         ],
         answer: 0,
-        explanation: "Recognising the limits of your own access and tooling, then escalating with the context already gathered, keeps the investigation moving without duplicating work or losing time arranging access that another tier already has. Option B delays the investigation indefinitely while access is arranged, when handing off is faster and just as effective. Option C treats a personal access limitation as an investigative dead end, when it's actually just a handoff point. Option D substitutes a guess for the missing forensic evidence, which is exactly the kind of unsupported verdict proper escalation is meant to avoid.",
+        explanation: "Recognizing the limits of your own access and tooling, then escalating with the context already gathered, keeps the investigation moving without duplicating work or losing time arranging access that another tier already has. Option B delays the investigation indefinitely while access is arranged, when handing off is faster and just as effective. Option C treats a personal access limitation as an investigative dead end, when it's actually just a handoff point. Option D substitutes a guess for the missing forensic evidence, which is exactly the kind of unsupported verdict proper escalation is meant to avoid.",
         xp: 15,
       },
     ],

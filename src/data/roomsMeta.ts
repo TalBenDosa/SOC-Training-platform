@@ -98,7 +98,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "soc-structure",
     "title": "SOC Structure & Analyst Roles",
-    "description": "Learn how a Security Operations Center (SOC) is organised, the three-tier analyst model, the tools analysts use every day, and what life looks like in a 24/7 security team.",
+    "description": "Learn how a Security Operations Center (SOC) is organized, the three-tier analyst model, the tools analysts use every day, and what life looks like in a 24/7 security team.",
     "difficulty": "beginner",
     "category": "SOC Operations",
     "estimatedMinutes": 38,
@@ -221,7 +221,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "mitre-attack",
     "title": "MITRE ATT&CK Framework",
-    "description": "Learn the MITRE ATT&CK framework: the world's most comprehensive catalogue of real-world attack techniques. Understand how to use it for threat detection, threat hunting, and building better defences.",
+    "description": "Learn the MITRE ATT&CK framework: the world's most comprehensive catalog of real-world attack techniques. Understand how to use it for threat detection, threat hunting, and building better defenses.",
     "difficulty": "beginner",
     "category": "Threat Intelligence",
     "estimatedMinutes": 45,
@@ -793,7 +793,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "log-management",
     "title": "Log Management Fundamentals",
-    "description": "Learn what logs are, where they come from, how they are collected and normalised, and why they are the foundation of every SOC. No prior cybersecurity knowledge required.",
+    "description": "Learn what logs are, where they come from, how they are collected and normalized, and why they are the foundation of every SOC. No prior cybersecurity knowledge required.",
     "difficulty": "beginner",
     "category": "SIEM",
     "estimatedMinutes": 35,
@@ -1685,7 +1685,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "malware-analysis-fundamentals",
     "title": "Malware Analysis Fundamentals",
-    "description": "Learn how to analyse malware: the malicious software behind most cyber attacks. Understand the difference between static and dynamic analysis, what tools analysts use, and how to extract indicators of compromise (IOCs) from a suspicious file without ever needing to be a programmer.",
+    "description": "Learn how to analyze malware: the malicious software behind most cyber attacks. Understand the difference between static and dynamic analysis, what tools analysts use, and how to extract indicators of compromise (IOCs) from a suspicious file without ever needing to be a programmer.",
     "difficulty": "intermediate",
     "category": "Threat Intelligence",
     "estimatedMinutes": 55,
@@ -2289,7 +2289,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "email-security",
     "title": "Email Security",
-    "description": "Phishing is one of the most common ways attackers get in. Learn how email actually works, how to read email headers, how SPF/DKIM/DMARC authentication works, and how to analyse a suspicious email like a SOC analyst.",
+    "description": "Phishing is one of the most common ways attackers get in. Learn how email actually works, how to read email headers, how SPF/DKIM/DMARC authentication works, and how to analyze a suspicious email like a SOC analyst.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 45,
@@ -2350,7 +2350,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "phishing-analysis",
     "title": "Phishing Analysis",
-    "description": "Learn to dissect malicious emails like a forensics expert: decode spoofed headers, failed authentication records, weaponised attachments, and Business Email Compromise patterns.",
+    "description": "Learn to dissect malicious emails like a forensics expert: decode spoofed headers, failed authentication records, weaponized attachments, and Business Email Compromise patterns.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
@@ -2431,7 +2431,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "vpn-monitoring",
     "title": "VPN Monitoring",
-    "description": "Understand what VPN logs reveal about user behaviour, detect impossible travel scenarios, identify brute-force authentication patterns, and analyse Cisco AnyConnect and Palo Alto GlobalProtect telemetry.",
+    "description": "Understand what VPN logs reveal about user behavior, detect impossible travel scenarios, identify brute-force authentication patterns, and analyze Cisco AnyConnect and Palo Alto GlobalProtect telemetry.",
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 35,
@@ -2555,7 +2555,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "dns-investigation",
     "title": "DNS Investigation",
-    "description": "Uncover the hidden intelligence in DNS logs. Detect DGA domains, DNS exfiltration tunnels, fast flux C2, typosquatting, and analyse Sysmon Event ID 22 to identify malicious processes calling home.",
+    "description": "Uncover the hidden intelligence in DNS logs. Detect DGA domains, DNS exfiltration tunnels, fast flux C2, typosquatting, and analyze Sysmon Event ID 22 to identify malicious processes calling home.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 40,
@@ -3566,6 +3566,11 @@ export const ROOMS_META: RoomMeta[] = [
       },
       {
         "id": "aws-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "aws-r-lambda",
         "type": "reading",
         "xp": 0
       },
@@ -5488,7 +5493,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "log-entry-anatomy",
     "title": "Anatomy of a Log Entry",
-    "description": "Learn to read any log you have never seen before: the five questions every entry answers (when, who, where, what, how confident), the formats you will actually meet (plain syslog, key=value, JSON, CSV/W3C, and CEF/LEEF) why the same fact gets a different field name in every product and how a SIEM normalises them, why severity is a vendor's opinion and not a fact, and how to tell 'it didn't happen' apart from 'it wasn't logged.'",
+    "description": "Learn to read any log you have never seen before: the five questions every entry answers (when, who, where, what, how confident), the formats you will actually meet (plain syslog, key=value, JSON, CSV/W3C, and CEF/LEEF) why the same fact gets a different field name in every product and how a SIEM normalizes them, why severity is a vendor's opinion and not a fact, and how to tell 'it didn't happen' apart from 'it wasn't logged.'",
     "difficulty": "beginner",
     "category": "Log Analysis",
     "estimatedMinutes": 45,
@@ -5678,7 +5683,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "malware-types",
     "title": "Malware Types and What Each One Wants",
-    "description": "The platform's scenarios say 'trojan-dropper', 'loader', 'infostealer', 'wiper', and 'RAT' as if you already know what each one is for, and you can't triage what you can't name. This room organises the whole malware taxonomy around one question per type: what does it want, how does it arrive, what does it look like in telemetry, and what should you do the moment you recognise it?",
+    "description": "The platform's scenarios say 'trojan-dropper', 'loader', 'infostealer', 'wiper', and 'RAT' as if you already know what each one is for, and you can't triage what you can't name. This room organizes the whole malware taxonomy around one question per type: what does it want, how does it arrive, what does it look like in telemetry, and what should you do the moment you recognize it?",
     "difficulty": "beginner",
     "category": "Threat Intelligence",
     "estimatedMinutes": 55,
@@ -5773,7 +5778,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "asset-context-prioritisation",
     "title": "Asset Context: Why the Same Alert Is Not the Same Alert",
-    "description": "Prioritisation is the daily job of a SOC analyst, and it depends on something most training skips: what the affected asset actually is. Failed logons on a disposable test VM, a finance workstation, and a domain controller can be the exact same log line, and three completely different incidents. This room teaches asset criticality, blast radius, exposure, and business context, then has you rank concurrent alerts where the correct order isn't the order the products assigned.",
+    "description": "Prioritization is the daily job of a SOC analyst, and it depends on something most training skips: what the affected asset actually is. Failed logons on a disposable test VM, a finance workstation, and a domain controller can be the exact same log line, and three completely different incidents. This room teaches asset criticality, blast radius, exposure, and business context, then has you rank concurrent alerts where the correct order isn't the order the products assigned.",
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 50,
@@ -6836,8 +6841,8 @@ export const ROOMS_META: RoomMeta[] = [
   },
   {
     "id": "risk-fundamentals",
-    "title": "Risk Fundamentals: Threat, Vulnerability, and What Actually Gets Prioritised",
-    "description": "Learn the classic Threat x Vulnerability x Impact model that determines real-world risk, why a critical CVSS score does not automatically mean urgent action, how active threat intelligence changes prioritisation, and what Attack Surface and Attack Vector actually mean and how to reduce exposure before any specific vulnerability is even known.",
+    "title": "Risk Fundamentals: Threat, Vulnerability, and What Actually Gets Prioritized",
+    "description": "Learn the classic Threat x Vulnerability x Impact model that determines real-world risk, why a critical CVSS score does not automatically mean urgent action, how active threat intelligence changes prioritization, and what Attack Surface and Attack Vector actually mean and how to reduce exposure before any specific vulnerability is even known.",
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 40,
@@ -6958,7 +6963,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "commodity-initial-access",
     "title": "Modern Commodity Initial-Access Techniques (2024–2026)",
-    "description": "Five ways attackers get their first foothold without a malicious document macro and often without a classic file download at all: a fake CAPTCHA that pastes its own command (ClickFix), a bundled utility that silently swaps cryptocurrency wallet addresses (clipboard clipper), a sponsored search result leading to a fake installer (SEO poisoning), a downloaded ISO that slips past the Mark-of-the-Web warning, and a compromised web page that mines cryptocurrency inside a browser tab. Learn to recognise each one, the exact MITRE ATT&CK techniques behind them, and the terms (Mark-of-the-Web, fileless execution, loader, WebAssembly, Stratum relay) that no one can guess from context alone.",
+    "description": "Five ways attackers get their first foothold without a malicious document macro and often without a classic file download at all: a fake CAPTCHA that pastes its own command (ClickFix), a bundled utility that silently swaps cryptocurrency wallet addresses (clipboard clipper), a sponsored search result leading to a fake installer (SEO poisoning), a downloaded ISO that slips past the Mark-of-the-Web warning, and a compromised web page that mines cryptocurrency inside a browser tab. Learn to recognize each one, the exact MITRE ATT&CK techniques behind them, and the terms (Mark-of-the-Web, fileless execution, loader, WebAssembly, Stratum relay) that no one can guess from context alone.",
     "difficulty": "beginner",
     "category": "Threat Detection",
     "estimatedMinutes": 55,
@@ -8100,7 +8105,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "discovery-and-enumeration",
     "title": "Discovery & Enumeration in the Logs: The Recon Before the Breach",
-    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practised in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
+    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 75,
@@ -9219,7 +9224,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "enterprise-ai-anomalous-use",
     "title": "Anomalous Use of Enterprise AI Systems",
-    "description": "Follow one paralegal's account through a single day at a law firm and decide, alert by alert, what is a rule misfire, what is authorised heavy use and what is an intruder using the firm's AI assistant as a search engine. You build a baseline, compare it with peers, read the sign-in context and review rare administrative events.",
+    "description": "Follow one paralegal's account through a single day at a law firm and decide, alert by alert, what is a rule misfire, what is authorized heavy use and what is an intruder using the firm's AI assistant as a search engine. You build a baseline, compare it with peers, read the sign-in context and review rare administrative events.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
@@ -9384,7 +9389,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ai-api-key-abuse",
     "title": "AI API Key Abuse: Following a Leaked Key Through the Logs",
-    "description": "A test key at a game studio reaches a public repository. Read the GitHub audit trail that shows the exposure, follow the key through AWS CloudTrail as it is checked, prepared and used against Amazon Bedrock, order the stages of the abuse, separate it from an authorised load test, and choose the response in the right order.",
+    "description": "A test key at a game studio reaches a public repository. Read the GitHub audit trail that shows the exposure, follow the key through AWS CloudTrail as it is checked, prepared and used against Amazon Bedrock, order the stages of the abuse, separate it from an authorized load test, and choose the response in the right order.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 55,
@@ -9704,7 +9709,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ai-unauthorized-data-access",
     "title": "Unauthorized Data Access Through AI: Oversharing or Compromise?",
-    "description": "A council's new AI assistant starts surfacing files that were never meant to be widely read. Read the AccessedResources list and sensitivity label IDs in Copilot audit records, sort each access into permission problem, authorised owner, blocked read or possible stolen account, pivot from the assistant to a direct file open, and choose a fix that changes access and not only discovery.",
+    "description": "A council's new AI assistant starts surfacing files that were never meant to be widely read. Read the AccessedResources list and sensitivity label IDs in Copilot audit records, sort each access into permission problem, authorized owner, blocked read or possible stolen account, pivot from the assistant to a direct file open, and choose a fix that changes access and not only discovery.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 50,

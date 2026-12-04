@@ -56,10 +56,11 @@ describe("report: Tier-3 scope register (0112)", () => {
     expect(cell(u.rubric, "Readiness verdict").value).toBe("2 of 3 correct");
   });
 
-  it("without the register the old field-count cell stays, and the new cells are empty", () => {
+  it("without the register or any hunt, the old hunt and field-count cells are not shown, and the new cells are empty", () => {
     const s = session();
     const u = computeReport(s.events, roster).perUser.find(p => p.user_id === "x")!;
-    expect(cell(u.rubric, "Confirmed scope").score).toBeNull();
+    // Tier-3 role spec 2026-12-04: the hunt form is gone, so cells that could only stay empty are not shown.
+    for (const label of ["Confirmed scope", "Hypothesis to conclusion", "Hunt quality", "Technique attribution"]) expect(u.rubric.some(c => c.label === label)).toBe(false);
     expect(cell(u.rubric, "Readiness verdict").score).toBeNull();
   });
 });

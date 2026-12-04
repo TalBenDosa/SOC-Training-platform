@@ -129,7 +129,7 @@ describe("forensic review", () => {
     const quiet = review([act(T3B, "t3", "forensic.collected", { host: HOST, kind: "triage", evidence_id: "TRI-001" }, END)]);
     expect(quiet.perUser[T3B].reportPoints).toBe(0);
   });
-  it("no forensic activity = no review (a hunt-only Tier-3 is not penalised)", () => {
+  it("no forensic activity = no review (a hunt-only Tier-3 is not penalized)", () => {
     expect(computeForensicReview({ events: revealedFeed, sessionId: SID, attackIds, roster, endMs: END, relS: () => 0 })).toBeNull();
   });
   it("the after-action report adds the forensic cells to Tier-3 and lists every judged finding", () => {

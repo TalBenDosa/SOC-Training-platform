@@ -95,7 +95,7 @@ export const SENTINEL_ONE: RoomExperience = {
         artifact: "Singularity · Threat Center · BREW-BTL-PC04 · keg_tracker_update.exe",
         items: [
           { id: "tstatus", text: "Threat Status: Mitigated (Killed, Quarantined)", tag: "Threat Status", tone: "trust", note: "The agent already acted: the process is dead and the file is in quarantine. The machine is safe from this file." },
-          { id: "conf", text: "AI Confidence Level: Malicious", tag: "AI Confidence", tone: "warn", note: "The agent's own judgement. Malicious means it is sure; Suspicious would mean a human should look harder before trusting it." },
+          { id: "conf", text: "AI Confidence Level: Malicious", tag: "AI Confidence", tone: "warn", note: "The agent's own judgment. Malicious means it is sure; Suspicious would mean a human should look harder before trusting it." },
           { id: "verdict", text: "Analyst Verdict: Undefined", tag: "Analyst Verdict", tone: "warn", note: "Nobody has looked yet. Mitigated is the agent's work; the verdict is yours. True positive, false positive or suspicious: someone has to decide." },
           { id: "incident", text: "Incident Status: Unresolved", tag: "Incident Status", tone: "warn", note: "Still open. You close it only after you know how the file arrived and whether it ran anywhere else." },
           { id: "origin", text: "Originating process: OUTLOOK.EXE · user k.morgan · attachment 'Keg_Tracker_v3.zip'", tag: "Details", tone: "info", note: "How it got here: an email attachment. That points you at the mailbox next, and at everyone else who got the same mail." },
@@ -148,7 +148,7 @@ export const SENTINEL_ONE: RoomExperience = {
         ],
         decoys: [
           { line: 2, why: "The word patched in the description comes with a routine package update. Check the package line, then the paths, before you suspect it." },
-          { line: 11, why: "The package comment moved from 2.3.1 to 2.3.2, matching the last patch window. It changes no behaviour." },
+          { line: 11, why: "The package comment moved from 2.3.1 to 2.3.2, matching the last patch window. It changes no behavior." },
         ],
         lesson: "Last night's mitigation killed a process but left the thing that starts it. Compare the unit with a known-good copy: the hidden path, the hidden working folder and Restart=always are the changes that matter. Version strings move with every patch. A 100% CPU process running as an application user and talking to a mining pool is a cryptominer, and the pool address sits in its config file. Remove the service entry and the folder as well as the process. The response actions: Kill stops a process, Quarantine moves the file aside, Remediate removes what the threat left behind, Rollback restores encrypted files, and Disconnect from Network isolates the host while the agent keeps reporting. Deep Visibility is the telemetry search across every endpoint that you hunt with.",
       },

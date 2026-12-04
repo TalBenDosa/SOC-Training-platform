@@ -46,7 +46,7 @@ describe("team timeline under a chosen stack", () => {
       expect(problems.slice(0, 15)).toEqual([]);
     });
   }
-  it("no stack → every row is labelled for the company's own products (as on the dashboard)", () => {
+  it("no stack → every row is labeled for the company's own products (as on the dashboard)", () => {
     const b = buildTeamTimeline("nexacorp", "medium", "same", null, teamLoad("medium", roster), {});
     const feed = b.filter(e => e.channel === "feed").map(e => e.body as unknown as TelemetryEvent);
     const edr = feed.filter(e => categoryOf({ ...e, source: ((e as { _authored_source?: string })._authored_source ?? e.source) as TelemetryEvent["source"], vendor: (e as { _authored_vendor?: string })._authored_vendor ?? e.vendor }) === "edr");

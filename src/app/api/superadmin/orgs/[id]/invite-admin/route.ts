@@ -47,7 +47,7 @@ export async function POST(req: Request, { params }: Ctx) {
   }
 
   const { data: org } = await admin.from("organizations").select("id, name").eq("id", orgId).maybeSingle();
-  if (!org) return NextResponse.json({ error: "No such organisation." }, { status: 404 });
+  if (!org) return NextResponse.json({ error: "No such organization." }, { status: 404 });
 
   // Email-bound org_admin invitation (14-day window), so only this recipient
   // can redeem it — the 0026 binding enforces the email match at signup.

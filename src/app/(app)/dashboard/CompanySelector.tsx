@@ -60,9 +60,9 @@ export function CompanySelector({ currentId, onSelect, onClose, unlockedIds, cle
               <Shield className="h-5 w-5 text-cyber-300" />
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyber-300">SOC OPERATOR CONSOLE</span>
             </div>
-            <h2 id="company-selector-title" className="text-xl font-bold text-white">Select Organisation to Monitor</h2>
+            <h2 id="company-selector-title" className="text-xl font-bold text-white">Select Organization to Monitor</h2>
             <p className="mt-1 text-sm text-slate-400">
-              Each organisation runs a distinct security stack.
+              Each organization runs a distinct security stack.
             </p>
             {sessionActive && (
               <p role="note" className="mt-2 text-sm font-semibold text-neon-amber">
@@ -205,7 +205,7 @@ export function CompanySelector({ currentId, onSelect, onClose, unlockedIds, cle
 
         {/* Footer */}
         <div className="border-t border-border/60 bg-bg/40 px-8 py-3 text-[10px] text-slate-400">
-          File 2 passing incident reports in one 30-minute training to secure an organisation and unlock the next one.
+          File 2 passing incident reports in one 30-minute training to secure an organization and unlock the next one.
         </div>
       </div>
     </div>

@@ -39,11 +39,11 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
         options: [
           "Nation-state actor, because the attack targeted critical national infrastructure",
           "Hacktivist, because the attack disrupted a politically sensitive fuel supply",
-          "Cybercriminal, because it is an organised group running ransomware for profit",
+          "Cybercriminal, because it is an organized group running ransomware for profit",
           "Script kiddie, because it used one stolen password instead of an exploit",
         ],
         answer: 2,
-        explanation: "Option C is correct: cybercriminals are organised groups motivated by financial gain who run ransomware operations, and DarkSide encrypted systems and demanded a ransom. Option A is wrong because a critical-infrastructure target alone does not make an actor government-sponsored. Option B is wrong because hacktivists are driven by political or social causes, while DarkSide's goal was payment. Option D is wrong because script kiddies are beginners using pre-written tools; a simple entry point does not change the group's organised, profit-driven profile.",
+        explanation: "Option C is correct: cybercriminals are organized groups motivated by financial gain who run ransomware operations, and DarkSide encrypted systems and demanded a ransom. Option A is wrong because a critical-infrastructure target alone does not make an actor government-sponsored. Option B is wrong because hacktivists are driven by political or social causes, while DarkSide's goal was payment. Option D is wrong because script kiddies are beginners using pre-written tools; a simple entry point does not change the group's organized, profit-driven profile.",
         xp: 20,
       },
       {
@@ -90,7 +90,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
         question: "A SOC builds its entire malware-blocking strategy around a list of known-malicious file hashes. An attacker takes an existing piece of malware, changes a single line of code, and recompiles it. The new file sails past every hash-based control. What does this demonstrate?",
         options: [
           "The threat feed was stale, and refreshing it more often would have caught it",
-          "Hash-based detection is worthless and should be dropped for behavioural EDR",
+          "Hash-based detection is worthless and should be dropped for behavioral EDR",
           "One changed line gives an unrelated hash, so hashes cost attackers nothing",
           "The attacker engineered a hash collision so the new file kept the old digest",
         ],
@@ -108,7 +108,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "It is a timezone display issue that converting both values to UTC would fix",
         ],
         answer: 1,
-        explanation: "Option B is correct: a host whose clock is wrong misplaces its own events by however much it drifts. Corrected, the firewall event happened at about 10:10, so the connection came about a minute before the 10:11 logon, the reverse of the analyst's order. Option A is wrong because unsynchronised clocks drift. Option C is wrong because the DC is the correctly synced source in this scenario. Option D is wrong because the problem is a fast clock (skew), not a timezone offset.",
+        explanation: "Option B is correct: a host whose clock is wrong misplaces its own events by however much it drifts. Corrected, the firewall event happened at about 10:10, so the connection came about a minute before the 10:11 logon, the reverse of the analyst's order. Option A is wrong because unsynchronized clocks drift. Option C is wrong because the DC is the correctly synced source in this scenario. Option D is wrong because the problem is a fast clock (skew), not a timezone offset.",
         xp: 20,
       },
       {
@@ -121,7 +121,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "It is a Windows FILETIME issue, so convert from 100-ns intervals since 1601",
         ],
         answer: 1,
-        explanation: "Option B is correct: classic syslog timestamps carry a month, day and time but no year, so assuming 'this year' can silently shift a timeline by a year or more. Corroborate the year from file metadata, ingestion records or a neighbouring entry with a full date. Option A is wrong because nothing makes the missing year safe to assume. Option C is wrong because such entries are ingested, not filtered out, and are easily misdated. Option D is wrong because FILETIME is an unrelated Windows numeric format.",
+        explanation: "Option B is correct: classic syslog timestamps carry a month, day and time but no year, so assuming 'this year' can silently shift a timeline by a year or more. Corroborate the year from file metadata, ingestion records or a neighboring entry with a full date. Option A is wrong because nothing makes the missing year safe to assume. Option C is wrong because such entries are ingested, not filtered out, and are easily misdated. Option D is wrong because FILETIME is an unrelated Windows numeric format.",
         xp: 15,
       },
       {
@@ -134,7 +134,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "None, since it cannot be computed without perfect clock sync",
         ],
         answer: 0,
-        explanation: "Option A is correct: dwell time is the gap between when an attacker first gained access and when that activity was first detected, here 7 days. Option B is wrong because detection-to-containment is response time, a separate measure of how fast the SOC acted. Option C is wrong because dwell time stops at detection; it does not add the containment phase. Option D is wrong because once timestamps are normalised the gap is calculable; clock health affects accuracy, not whether dwell time exists.",
+        explanation: "Option A is correct: dwell time is the gap between when an attacker first gained access and when that activity was first detected, here 7 days. Option B is wrong because detection-to-containment is response time, a separate measure of how fast the SOC acted. Option C is wrong because dwell time stops at detection; it does not add the containment phase. Option D is wrong because once timestamps are normalized the gap is calculable; clock health affects accuracy, not whether dwell time exists.",
         xp: 20,
       },
       {
@@ -160,7 +160,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "EDR watches east-west network traffic, so the alert must have come from the NGFW",
         ],
         answer: 1,
-        explanation: "Option B is correct: EDR's characteristic false positive is admin tooling; a sysadmin using PsExec, WMI or PowerShell for routine remote administration looks, on the process tree alone, almost identical to lateral movement. Option A is wrong because EDR records full command lines and process behaviour. Option C is wrong because PsExec is a legitimate tool with many benign uses. Option D is wrong because EDR is a host-based agent that watches processes, not a network sensor.",
+        explanation: "Option B is correct: EDR's characteristic false positive is admin tooling; a sysadmin using PsExec, WMI or PowerShell for routine remote administration looks, on the process tree alone, almost identical to lateral movement. Option A is wrong because EDR records full command lines and process behavior. Option C is wrong because PsExec is a legitimate tool with many benign uses. Option D is wrong because EDR is a host-based agent that watches processes, not a network sensor.",
         xp: 20,
       },
       {
@@ -170,7 +170,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "The decrypted request and response bodies, since NGFWs decrypt TLS by default",
           "Metadata such as destination, bytes and App-ID's guess, but not the content",
           "Nothing useful, since without TLS inspection encrypted sessions are invisible",
-          "That it is malicious, since App-ID recognises legitimate apps by design",
+          "That it is malicious, since App-ID recognizes legitimate apps by design",
         ],
         answer: 1,
         explanation: "Option B is correct: without TLS inspection an NGFW sees that a connection happened, its destination, how much data moved and App-ID's pattern-based guess, enough to flag the session for investigation, but not the bytes inside it. Option A is wrong because decryption only happens when TLS inspection is specifically configured. Option C is wrong because that metadata is still meaningful for triage. Option D is wrong because App-ID misclassifying unusual but legitimate traffic is the NGFW's characteristic false positive.",
@@ -277,7 +277,7 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
           "No, but because EDM matches are hard-coded to Critical severity on DLP platforms, whatever the underlying content",
         ],
         answer: 0,
-        explanation: "The room's confidence-plus-count reference lists Confidence 95 with Count 1 as a high-confidence single match that is still worth checking, in contrast to Confidence 55 with Count 1, the likely false-positive shape. EDM hashes the rows of a real uploaded dataset, so a hit means the file holds the organization's own records, not something that merely looks like them. A count of 1 is not a probable false positive when confidence is high. Regex with a high count is one strong shape, but not the only one worth time. And EDM hits are not hard-coded to Critical; policies set their own confidence and count thresholds and actions. EDM and document fingerprinting are different methods: fingerprinting recognises a registered document or form, EDM recognises rows of structured data.",
+        explanation: "The room's confidence-plus-count reference lists Confidence 95 with Count 1 as a high-confidence single match that is still worth checking, in contrast to Confidence 55 with Count 1, the likely false-positive shape. EDM hashes the rows of a real uploaded dataset, so a hit means the file holds the organization's own records, not something that merely looks like them. A count of 1 is not a probable false positive when confidence is high. Regex with a high count is one strong shape, but not the only one worth time. And EDM hits are not hard-coded to Critical; policies set their own confidence and count thresholds and actions. EDM and document fingerprinting are different methods: fingerprinting recognizes a registered document or form, EDM recognizes rows of structured data.",
         xp: 25,
       },
       {
@@ -336,13 +336,13 @@ export const QUIZZES_FOUNDATIONS_DATASEC: Quiz[] = [
         id: "dlp_12",
         question: "What makes Exact Data Match (EDM) more precise than a plain regex classifier for detecting a leaked customer database, according to the room?",
         options: [
-          "EDM compares outgoing content with hashed rows of a real uploaded customer table, recognising actual records",
+          "EDM compares outgoing content with hashed rows of a real uploaded customer table, recognizing actual records",
           "EDM checks the outgoing file's extension, such as .csv or .xlsx, without inspecting anything inside the file",
           "EDM is a machine-learning model trained on hundreds of confirmed sensitive and non-sensitive sample files",
           "EDM and regex produce identical confidence scores, because both rely on the same pattern-matching engine",
         ],
         answer: 0,
-        explanation: "With EDM the organization uploads a table of real sensitive values, DLP stores only hashes of each row, and an outgoing file matches when it contains those exact values, which is what lets DLP say the file contains our customer records rather than something that looks like one. Checking a file extension is a weak signal the room mentions for source-code detection, not EDM. Training on labelled sample documents describes trainable classifiers. And EDM is a separate, far more specific method than regex, so the two do not share one engine or one confidence profile. EDM is also distinct from document fingerprinting, which recognises a registered document or form template.",
+        explanation: "With EDM the organization uploads a table of real sensitive values, DLP stores only hashes of each row, and an outgoing file matches when it contains those exact values, which is what lets DLP say the file contains our customer records rather than something that looks like one. Checking a file extension is a weak signal the room mentions for source-code detection, not EDM. Training on labeled sample documents describes trainable classifiers. And EDM is a separate, far more specific method than regex, so the two do not share one engine or one confidence profile. EDM is also distinct from document fingerprinting, which recognizes a registered document or form template.",
         xp: 15,
       },
     ],

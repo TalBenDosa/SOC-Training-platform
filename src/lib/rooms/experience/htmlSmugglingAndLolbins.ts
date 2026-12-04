@@ -143,7 +143,7 @@ export const HTML_SMUGGLING_AND_LOLBINS: RoomExperience = {
         prompt: "Zanele pins three old incident summaries to the wall and takes the names off. Match each set of facts to who ran it. Notice how little of it is about the tool.",
         suspects: [
           { id: "nob", name: "NOBELIUM (APT29)", motive: "Espionage", skill: "Trusted infrastructure, in-memory stages", target: "Government, think tanks, NGOs" },
-          { id: "qak", name: "QakBot", motive: "Financial, high volume", skill: "Changes delivery as defences change", target: "Anyone with a mailbox" },
+          { id: "qak", name: "QakBot", motive: "Financial, high volume", skill: "Changes delivery as defenses change", target: "Anyone with a mailbox" },
           { id: "fin", name: "FIN7", motive: "Financial", skill: "VBScript through mshta.exe", target: "Retail and point-of-sale" },
         ],
         rounds: [

@@ -11,7 +11,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
   {
     slug: "protocols-and-ports",
     title: "Protocols & Ports for Analysts",
-    description: "The protocols and ports every analyst must recognise on sight — SMB, RDP, Kerberos, DNS, SSH, LDAP, SMTP — and why each one shows up in attacks.",
+    description: "The protocols and ports every analyst must recognize on sight — SMB, RDP, Kerberos, DNS, SSH, LDAP, SMTP — and why each one shows up in attacks.",
     difficulty: "Beginner",
     category: "Network",
     icon: "🔌",
@@ -48,7 +48,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
         question: "Which protocol uses TCP/UDP port 88, and where would you expect to see that traffic?",
         options: [
           "Kerberos — authentication traffic to and from Active Directory domain controllers.",
-          "NTP — time-synchronisation requests between servers and the network time source.",
+          "NTP — time-synchronization requests between servers and the network time source.",
           "LDAP — directory lookups that resolve user and group objects in the domain.",
           "DNS — hostname-to-IP resolution requests handled by the internal resolvers.",
         ],
@@ -58,7 +58,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
       },
       {
         id: "pp_04",
-        question: "Why is DNS (port 53) a favourite channel for data exfiltration and command-and-control?",
+        question: "Why is DNS (port 53) a favorite channel for data exfiltration and command-and-control?",
         options: [
           "Because DNS traffic is always encrypted, so its contents can never be inspected by defenders.",
           "Because DNS runs only over TCP, which guarantees the delivery of large exfiltrated files.",
@@ -66,7 +66,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
           "Because DNS servers store the queried data permanently, letting attackers retrieve it later.",
         ],
         answer: 2,
-        explanation: "DNS is allowed out of almost every network, so attackers tunnel data through it — encoding payloads into long, high-entropy subdomain labels and TXT-record responses. Thousands of unique random subdomains to one domain is the classic DNS-tunnelling tell.",
+        explanation: "DNS is allowed out of almost every network, so attackers tunnel data through it — encoding payloads into long, high-entropy subdomain labels and TXT-record responses. Thousands of unique random subdomains to one domain is the classic DNS-tunneling tell.",
         xp: 15,
       },
       {
@@ -92,7 +92,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
           "SSH — the encrypted remote-shell service, here under a credential brute-force attempt.",
         ],
         answer: 3,
-        explanation: "Port 22 is SSH (Secure Shell), the standard encrypted remote login for Linux/Unix. A flood of failed SSH logins from one source is a brute-force attempt. Defences: key-based auth, disable password login, fail2ban, and restrict source IPs.",
+        explanation: "Port 22 is SSH (Secure Shell), the standard encrypted remote login for Linux/Unix. A flood of failed SSH logins from one source is a brute-force attempt. Defenses: key-based auth, disable password login, fail2ban, and restrict source IPs.",
         xp: 10,
       },
       {
@@ -144,7 +144,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
           "A software update client retrying a single failed connection many times.",
         ],
         answer: 1,
-        explanation: "Sequential connections across many well-known ports from one source is a textbook port scan (nmap's default behaviour) — reconnaissance to map open services before an attack. From an external IP or an unexpected internal host, it warrants investigation; an authorised vulnerability scanner is the benign explanation to rule out.",
+        explanation: "Sequential connections across many well-known ports from one source is a textbook port scan (nmap's default behavior) — reconnaissance to map open services before an attack. From an external IP or an unexpected internal host, it warrants investigation; an authorized vulnerability scanner is the benign explanation to rule out.",
         xp: 15,
       },
       {
@@ -157,7 +157,7 @@ export const QUIZZES_PROTOCOLS_PORTS: Quiz[] = [
           "8080 for the proxy and 8443 for its TLS listener.",
         ],
         answer: 0,
-        explanation: "WinRM (Windows Remote Management) listens on 5985 (HTTP) and 5986 (HTTPS). PowerShell Remoting (Enter-PSSession, Invoke-Command) rides on WinRM and is a favourite living-off-the-land lateral-movement technique — watch for unexpected 5985/5986 traffic between workstations. (1433/1434 is SQL Server, 3306 is MySQL, 8080/8443 are alternate HTTP ports.)",
+        explanation: "WinRM (Windows Remote Management) listens on 5985 (HTTP) and 5986 (HTTPS). PowerShell Remoting (Enter-PSSession, Invoke-Command) rides on WinRM and is a favorite living-off-the-land lateral-movement technique — watch for unexpected 5985/5986 traffic between workstations. (1433/1434 is SQL Server, 3306 is MySQL, 8080/8443 are alternate HTTP ports.)",
         xp: 15,
       },
       {

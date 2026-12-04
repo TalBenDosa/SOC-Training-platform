@@ -49,7 +49,7 @@ export const ATTACK_NAMES: AttackName[] = [
   N("endpoint", true, ["T1204.004"], "ClickFix", /\bclickfix\b|\bfake captcha\b|\bpaste[- ]and[- ]run\b/i),
   N("endpoint", true, ["T1091", "T1052", "T1200"], "USB malware", /\busb (malware|drop|stick|device|drive)\b|\bremovable media\b/i),
   N("endpoint", true, ["T1176"], "malicious browser extension", /\b(malicious|rogue) (browser )?extension\b/i),
-  N("endpoint", true, ["T1071.004", "T1572", "T1048"], "DNS tunnelling", /\bdns tunnel(l)?(ing|ed)?\b|\bdns exfil(tration)?\b/i),
+  N("endpoint", true, ["T1071.004", "T1572", "T1048"], "DNS tunneling", /\bdns tunnel(l)?(ing|ed)?\b|\bdns exfil(tration)?\b/i),
   N("endpoint", true, ["T1055"], "process injection", /\bprocess injection\b|\bdll injection\b|\binjected (code )?into\b|\bprocess hollowing\b/i),
   N("endpoint", true, ["T1496"], "cryptomining", /\bcrypto-?min(er|ing)\b|\bcryptojack(ing)?\b|\bcoin-?miner\b/i),
   N("endpoint", true, ["T1219"], "remote access tool", /\banydesk\b|\bteamviewer\b|\bscreenconnect\b|\brmm (tool|software|agent)\b|\bremote (access|support) (tool|software)\b|\bhands[- ]on[- ]keyboard\b/i),

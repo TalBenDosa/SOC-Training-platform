@@ -346,7 +346,7 @@ const HOW_TO: Record<BriefingLab["kind"], { steps: string[]; done: string }> = {
   pcap: { steps: ["Read the task.", "Type a display filter and press Apply (dns, http, ip.addr==…).", "Tap a packet and read its layers to find the answer."], done: "every task is answered" },
   worksheet: { steps: ["Study the table: every answer is in it.", "Read the first question and find its row or column.", "Type the answer and press Check (tap 'How do I work it out?' if stuck)."], done: "every question is checked" },
   reader: { steps: ["Read the task: it asks for something the log shows.", "Filter the log, then tap the line or copy the value out of it.", "Press Check. A wrong line tells you what that line really is."], done: "every task is answered from the log" },
-  encap: { steps: ["Read the request being sent.", "At each layer, pick the value its header carries.", "Watch the packet grow, then read it as an analyser would."], done: "the packet is fully built" },
+  encap: { steps: ["Read the request being sent.", "At each layer, pick the value its header carries.", "Watch the packet grow, then read it as an analyzer would."], done: "the packet is fully built" },
 };
 
 /** "Where you will meet this": the lab's line about the real job, once the lab is done. */

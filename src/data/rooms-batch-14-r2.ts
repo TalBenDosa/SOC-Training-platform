@@ -363,7 +363,7 @@ const analystMindsetRoom = {
           ],
           answer: 1,
           explanation:
-            "A plausible story is not a verified one. Checking the change tickets, an independent system, for this exact script and time window is the cheap check that turns 'this looks fine' into 'this IS fine, and I can show my work'. A clean VirusTotal result says the URL is not known-bad; it does not show this run was authorised, and a script in the company's own repository would not be on any blocklist anyway. The technician's word is an unverified claim, and if their account were compromised, the answer would come from the attacker. Escalating as an incident ignores the evidence that already points to normal IT work.",
+            "A plausible story is not a verified one. Checking the change tickets, an independent system, for this exact script and time window is the cheap check that turns 'this looks fine' into 'this IS fine, and I can show my work'. A clean VirusTotal result says the URL is not known-bad; it does not show this run was authorized, and a script in the company's own repository would not be on any blocklist anyway. The technician's word is an unverified claim, and if their account were compromised, the answer would come from the attacker. Escalating as an incident ignores the evidence that already points to normal IT work.",
           xp: 35,
         },
       ],
@@ -431,12 +431,12 @@ const analystMindsetRoom = {
       type: "question" as const,
       id: "mind-q1",
       question:
-        "Alerts in your queue arrive pre-labelled by an auto-triage rule, such as 'Likely benign: known IT scanning tool'. Which habit best stops those labels from shaping how you read the evidence?",
+        "Alerts in your queue arrive pre-labeled by an auto-triage rule, such as 'Likely benign: known IT scanning tool'. Which habit best stops those labels from shaping how you read the evidence?",
       options: [
         "Accept the label when the tool name looks familiar, since auto-triage is usually right",
         "Read the raw evidence first, and ask if you'd read it the same way with the opposite label",
-        "Escalate every pre-labelled alert, since automatic labels are unreliable by nature",
-        "Close labelled alerts quickly to keep the queue short, and revisit any that recur",
+        "Escalate every pre-labeled alert, since automatic labels are unreliable by nature",
+        "Close labeled alerts quickly to keep the queue short, and revisit any that recur",
       ],
       answer: 1,
       explanation:

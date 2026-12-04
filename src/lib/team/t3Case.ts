@@ -11,7 +11,8 @@
  *   t3.scope.entity  { entity, entity_kind: "host"|"account", state, confidence?, reason?, cites?: number[] }
  *   t3.readiness     { verdict: "ready"|"not_ready"|"unknown", blockers: string[], reason }
  * A Tier-3 host_status finding (forensic.finding) also moves a host: compromised => confirmed,
- * not_compromised => cleared, so the evidence the analyst already wrote counts as a citation.
+ * not_compromised => cleared, undetermined => cannot_check. For hosts this is the only way the
+ * screen changes a status (one place, always backed by a finding); accounts keep the register edit.
  */
 import type { Ev } from "./types";
 import { asStr, hostKey } from "./format";
@@ -23,7 +24,7 @@ export type IndicatorKind = "ip" | "hash" | "domain" | "process" | "account" | "
 export type Verdict = "ready" | "not_ready" | "unknown";
 
 export const STATE_LABEL: Record<EntityState, string> = {
-  suspected: "Suspected", confirmed: "Confirmed", cleared: "Cleared", cannot_check: "Cannot check",
+  suspected: "Suspected", confirmed: "Compromised", cleared: "Clean", cannot_check: "Can't check",
 };
 
 export interface RegisterEntry {
@@ -123,6 +124,9 @@ export function buildRegister(events: Ev[]): RegisterEntry[] {
       if (p.state === "removed") { out.delete(key); continue; }
       if (!isState(p.state)) continue;
       const prev = out.get(key);
+      // Taking a case, opening one from the feed or a new IOC hit only ever ADD a host as suspected:
+      // they never send back a host that already has a status (2026-12-04 review). A new finding moves it.
+      if (p.state === "suspected" && prev && prev.state !== "suspected") continue;
       const cites = (Array.isArray(p.cites) ? p.cites : []).map(num).filter((x): x is number => x != null);
       out.set(key, {
         key, entity: prev?.entity ?? entity, kind, state: p.state,
@@ -132,7 +136,7 @@ export function buildRegister(events: Ev[]): RegisterEntry[] {
     } else if (e.type === "forensic.finding" && p.kind === "host_status") {
       const host = asStr(p.host).trim();
       if (!host) continue;
-      const state: EntityState | null = p.status === "compromised" ? "confirmed" : p.status === "not_compromised" ? "cleared" : null;
+      const state: EntityState | null = p.status === "compromised" ? "confirmed" : p.status === "not_compromised" ? "cleared" : p.status === "undetermined" ? "cannot_check" : null;
       if (!state) continue;
       const key = entityKey(host, "host");
       const prev = out.get(key);
@@ -149,9 +153,9 @@ export function buildRegister(events: Ev[]): RegisterEntry[] {
 /** Why a state change cannot be saved yet (empty = allowed). Confirming and clearing need evidence. */
 export function stateChangeProblem(next: EntityState, cites: number[], reason: string): string | null {
   const r = reason.trim();
-  if (next === "confirmed" && !cites.length) return "Confirming needs evidence: cite a finding or a sweep that shows the host.";
-  if (next === "cleared" && !cites.length && r.length < 10) return "Clearing needs evidence: cite a finding, or say why in at least 10 characters (e.g. the change ticket).";
-  if (next === "cannot_check" && r.length < 5) return "Say why it cannot be checked (e.g. no EDR on this host).";
+  if (next === "confirmed" && !cites.length) return "Marking it compromised needs proof: tick a finding, or an IOC search that found it on this host.";
+  if (next === "cleared" && !cites.length && r.length < 10) return "Marking it clean needs proof: tick a finding, or say why in at least 10 characters (e.g. the change ticket).";
+  if (next === "cannot_check" && r.length < 5) return "Say why it can't be checked (e.g. no EDR on this host).";
   return null;
 }
 
@@ -164,16 +168,20 @@ export interface Blocker { id: string; text: string; severity: "block" | "warn";
  * suspected entities, hosts in scope with no memory capture, no sweep at all yet,
  * and (as a warning) hosts nobody can check.
  */
-export function readinessBlockers(events: Ev[], register = buildRegister(events), scans = scansOf(events)): Blocker[] {
+export function readinessBlockers(events: Ev[], register = buildRegister(events), scans = scansOf(events), edrHosts?: Set<string>): Blocker[] {
   const out: Blocker[] = [];
-  const collected = new Set(events.filter(e => e.type === "forensic.collected" && (e.payload as { kind?: unknown }).kind !== "triage")
-    .map(e => hostKey(asStr((e.payload as { host?: unknown }).host))));
+  // Memory is the evidence to keep before a kill. A host with no EDR or Sysmon telemetry cannot give a
+  // memory capture in this simulator, so there a triage package is enough (otherwise the step never clears).
+  const collected = new Set(events.filter(e => e.type === "forensic.collected").filter(e => {
+    const p = e.payload as { kind?: unknown; host?: unknown };
+    return p.kind !== "triage" || (!!edrHosts && !edrHosts.has(hostKey(asStr(p.host))));
+  }).map(e => hostKey(asStr((e.payload as { host?: unknown }).host))));
   for (const r of register) {
     if (r.state === "suspected") out.push({ id: `sus:${r.key}`, text: `${r.entity} is still suspected`, severity: "block", entity: r.entity });
-    if (r.kind === "host" && r.state === "confirmed" && !collected.has(r.key)) out.push({ id: `mem:${r.key}`, text: `No memory capture from ${r.entity}`, severity: "block", entity: r.entity });
-    if (r.state === "cannot_check") out.push({ id: `blind:${r.key}`, text: `${r.entity} cannot be checked: say so in the verdict`, severity: "warn", entity: r.entity });
+    if (r.kind === "host" && r.state === "confirmed" && !collected.has(r.key)) out.push({ id: `mem:${r.key}`, text: edrHosts && !edrHosts.has(r.key) ? `No evidence collected from ${r.entity}` : `No memory capture from ${r.entity}`, severity: "block", entity: r.entity });
+    if (r.state === "cannot_check") out.push({ id: `blind:${r.key}`, text: `${r.entity} can't be checked: tell the manager`, severity: "warn", entity: r.entity });
   }
-  if (register.some(r => r.state === "confirmed") && !scans.length) out.push({ id: "noscan", text: "No sweep yet: sweep an indicator from the confirmed host across all hosts", severity: "block" });
+  if (register.some(r => r.state === "confirmed") && !scans.length) out.push({ id: "noscan", text: "No IOC search yet: search an IOC from the compromised host on every host", severity: "block" });
   if (!register.length) out.push({ id: "empty", text: "Nothing in scope yet", severity: "block" });
   return out;
 }
@@ -189,7 +197,7 @@ export function readinessOf(events: Ev[]): ReadinessRecord[] {
 
 export type Phase = "waiting" | "collecting" | "scoping" | "verdict" | "signed";
 export const PHASE_LABEL: Record<Phase, string> = {
-  waiting: "Waiting for a case", collecting: "Collecting evidence", scoping: "Scoping", verdict: "Ready to sign", signed: "Verdict signed",
+  waiting: "Waiting for a case", collecting: "Collecting evidence", scoping: "Mapping affected hosts", verdict: "Update the manager", signed: "Manager updated",
 };
 export const PHASE_ORDER: Phase[] = ["collecting", "scoping", "verdict", "signed"];
 
@@ -199,10 +207,10 @@ export interface NextStep { phase: Phase; text: string; target: "inbox" | "case"
  * The one thing the Tier-3 should do now. `pendingHandoffs` = hand-offs from Tier-2 not taken yet.
  * A verdict signed before the register last changed no longer counts: the case moved on.
  */
-export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHost?: string | null; consults?: number; reviews?: number } = {}): NextStep {
+export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHost?: string | null; consults?: number; reviews?: number; edrHosts?: Set<string> } = {}): NextStep {
   const register = buildRegister(events);
   const scans = scansOf(events);
-  const blockers = readinessBlockers(events, register, scans);
+  const blockers = readinessBlockers(events, register, scans, opts.edrHosts);
   const verdicts = readinessOf(events);
   const lastVerdict = verdicts[verdicts.length - 1];
   const lastChange = Math.max(0, ...register.map(r => r.seq), ...scans.map(s => s.seq));
@@ -214,25 +222,30 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
   if (!register.length) {
     if (opts.pendingHandoffs) return { phase: "waiting", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
     if (opts.leadHost) return { phase: "waiting", text: `Open the lead the previous shift left on ${opts.leadHost}`, target: "inbox" };
-    return own() ?? { phase: "waiting", text: "No case yet: answer your inbox, or sweep an indicator from the feed", target: "case" };
+    return own() ?? { phase: "waiting", text: "No case yet: take a hand-off, or search an IOC from the feed on every host", target: "case" };
   }
   const mem = blockers.find(b => b.id.startsWith("mem:"));
-  if (mem) return { phase: "collecting", text: `Collect memory on ${mem.entity} before anyone kills a process`, target: "evidence", host: mem.entity };
-  if (blockers.some(b => b.id === "noscan")) return { phase: "scoping", text: "Sweep an indicator from the confirmed host across all hosts", target: "case" };
+  if (mem) return { phase: "collecting", text: opts.edrHosts && !opts.edrHosts.has(hostKey(mem.entity ?? "")) ? `Collect a triage package from ${mem.entity}` : `Capture memory on ${mem.entity} before anyone isolates it or kills a process`, target: "evidence", host: mem.entity };
+  if (blockers.some(b => b.id === "noscan")) return { phase: "scoping", text: "Search an IOC from the compromised host on every host", target: "case" };
   const sus = register.filter(r => r.state === "suspected");
-  if (sus.length) return { phase: "scoping", text: `Resolve ${sus.length} suspected ${sus.length === 1 ? "entity" : "entities"}: confirm with evidence or clear`, target: "case" };
-  if (!signedFresh) return { phase: "verdict", text: "Sign containment readiness for the SOC Manager", target: "readiness" };
+  if (sus.length) {
+    const h = sus.find(r => r.kind === "host");
+    return h
+      ? { phase: "scoping", text: `Record a finding on ${h.entity}: compromised, clean or can't check${sus.length > 1 ? ` (${sus.length - 1} more suspected)` : ""}`, target: "evidence", host: h.entity }
+      : { phase: "scoping", text: `Decide ${sus.length} suspected account${sus.length === 1 ? "" : "s"}: compromised or clean, with proof`, target: "case" };
+  }
+  if (!signedFresh) return { phase: "verdict", text: "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
   if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
   // Stage E: once containment started, write the root cause, eradication and one detection.
   const contained = events.some(e => e.type === "edr.host_isolated" || e.type === "containment.executed");
   if (contained && !events.some(e => e.type === "t3.closeout")) return { phase: "signed", text: "Write the close-out: how they got in, what to remove, one detection", target: "closeout" };
   const mine = own();
   if (mine) return { ...mine, phase: "signed" };
-  return { phase: "signed", text: "Keep the manager updated: report what changed and what is still unknown", target: "report" };
+  return { phase: "signed", text: "Keep the manager updated: what changed and what is still unknown", target: "report" };
 }
 
 /** The draft for the report to the SOC Manager, written from the register. */
-export function reportDraft(events: Ev[]): { summary: string; ready: Verdict | null; why: string } {
+export function reportDraft(events: Ev[], edrHosts?: Set<string>): { summary: string; ready: Verdict | null; why: string } {
   const register = buildRegister(events);
   const scans = scansOf(events);
   const conf = register.filter(r => r.state === "confirmed").map(r => r.entity);
@@ -240,17 +253,21 @@ export function reportDraft(events: Ev[]): { summary: string; ready: Verdict | n
   const blind = register.filter(r => r.state === "cannot_check").map(r => r.entity);
   const cleared = register.filter(r => r.state === "cleared").map(r => r.entity);
   const parts: string[] = [];
-  if (conf.length) parts.push(`Confirmed compromised: ${conf.join(", ")}.`);
-  if (cleared.length) parts.push(`Cleared: ${cleared.join(", ")}.`);
-  if (scans.length) parts.push(`Swept ${scans.length} indicator${scans.length === 1 ? "" : "s"} (${scans.slice(-3).map(s => s.indicator).join(", ")}).`);
+  if (conf.length) parts.push(`Compromised: ${conf.join(", ")}.`);
+  if (cleared.length) parts.push(`Clean: ${cleared.join(", ")}.`);
+  if (scans.length) parts.push(`Searched ${scans.length} IOC${scans.length === 1 ? "" : "s"} on every host (${scans.slice(-3).map(s => s.indicator).join(", ")}).`);
   if (sus.length) parts.push(`Not yet known: ${sus.join(", ")} still suspected.`);
-  if (blind.length) parts.push(`Cannot check: ${blind.join(", ")}.`);
+  if (blind.length) parts.push(`Can't check: ${blind.join(", ")}.`);
   const last = readinessOf(events).pop();
-  const blockers = readinessBlockers(events, register, scans).filter(b => b.severity === "block");
+  const blockers = readinessBlockers(events, register, scans, edrHosts).filter(b => b.severity === "block");
+  // The last answer is offered again only while nothing changed since it: after a new host or search
+  // the analyst has to answer again (2026-12-04 review), so a stale "safe to contain" is never re-sent.
+  const lastChange = Math.max(0, ...register.map(r => r.seq), ...scans.map(s => s.seq));
+  const fresh = !!last && last.seq > lastChange;
   return {
     summary: parts.join(" ").slice(0, 1500),
-    ready: last ? last.verdict : null,
-    why: last?.reason || (blockers.length ? blockers.map(b => b.text).join("; ").slice(0, 400) : ""),
+    ready: fresh ? last!.verdict : null,
+    why: (fresh && last?.reason) || (blockers.length ? blockers.map(b => b.text).join("; ").slice(0, 400) : ""),
   };
 }
 
@@ -262,4 +279,14 @@ export function updateDueMs(events: Ev[], meId?: string | null): number | null {
   const at = msOf(last);
   const min = num((last.payload as { next_update_min?: unknown }).next_update_min);
   return Number.isFinite(at) && min ? at + min * 60_000 : null;
+}
+
+/** Hosts (hostKey) that have EDR or Sysmon telemetry in the feed: only they can give a memory capture. */
+export function edrHostsOf(feed: Ev[]): Set<string> {
+  const out = new Set<string>();
+  for (const e of feed) {
+    const p = (e.payload ?? {}) as { hostname?: unknown; source?: unknown };
+    if ((p.source === "edr" || p.source === "sysmon") && asStr(p.hostname)) out.add(hostKey(asStr(p.hostname)));
+  }
+  return out;
 }

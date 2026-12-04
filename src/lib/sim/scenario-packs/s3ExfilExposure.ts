@@ -270,7 +270,7 @@ export function buildS3ExfilExposureScenario(
       api: "ListObjectsV2", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey",
       userType: "IAMUser", userName: iamUser, accessKeyId, count: 20,
       mitre: "T1526", tactic: "Discovery", severity: "medium", incidentId: INCIDENT,
-      description: "GuardDuty raised Discovery:S3/AnomalousBehavior (severity 6) on the reporting-export-svc key: an S3 API pattern, bucket listing then broad object listing, outside the key's established behaviour, from 203.0.113.98.",
+      description: "GuardDuty raised Discovery:S3/AnomalousBehavior (severity 6) on the reporting-export-svc key: an S3 API pattern, bucket listing then broad object listing, outside the key's established behavior, from 203.0.113.98.",
     }),
   ];
 

@@ -93,7 +93,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   const gate = await requireOrgAdmin("org.student_detail");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
   const { id } = await params;
@@ -106,7 +106,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   // The platform super-admin is a member of every org but hidden everywhere else
   // (roster, analytics, plans) — keep it hidden here too.
   const isPlatform = (member?.profiles as unknown as { is_platform_admin?: boolean } | null)?.is_platform_admin;
-  if (!member || isPlatform) return NextResponse.json({ error: "No such student in your organisation." }, { status: 404 });
+  if (!member || isPlatform) return NextResponse.json({ error: "No such student in your organization." }, { status: 404 });
 
   // Every submission, paged (PostgREST caps a read at 1000 rows), so the first try of an
   // old question is never cut off by a recent burst of retries.

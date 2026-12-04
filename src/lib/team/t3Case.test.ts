@@ -8,7 +8,7 @@ const ev = (type: string, payload: Record<string, unknown>, min = 0, actor = "t3
 const feedRow = (host: string, extra: Record<string, unknown>, min = 0): Ev => ({ seq: ++seq, type: "feed.event", actor_id: null, role: null, payload: { id: `f${seq}`, hostname: host, ...extra }, occurred_at: at(min) });
 
 describe("t3Case: sweeps", () => {
-  it("recognises indicator kinds", () => {
+  it("recognizes indicator kinds", () => {
     expect(indicatorKind("193.106.191.42")).toBe("ip");
     expect(indicatorKind("a".repeat(64))).toBe("hash");
     expect(indicatorKind("evil-cdn.example")).toBe("domain");
@@ -49,9 +49,18 @@ describe("t3Case: register", () => {
     ]);
     expect(reg[0].cites).toEqual([events[1].seq]);
   });
+  it("an undetermined host finding marks the host can't check, a clean one clears it", () => {
+    const reg = buildRegister([
+      ev("t3.scope.entity", { entity: "WS-1", state: "suspected" }, 1),
+      ev("t3.scope.entity", { entity: "WS-2", state: "suspected" }, 2),
+      ev("forensic.finding", { kind: "host_status", host: "WS-1", status: "undetermined", summary: "no EDR, no logs" }, 3),
+      ev("forensic.finding", { kind: "host_status", host: "WS-2", status: "not_compromised", confidence: "moderate", summary: "admin change" }, 4),
+    ]);
+    expect(reg.map(r => [r.entity, r.state])).toEqual([["WS-1", "cannot_check"], ["WS-2", "cleared"]]);
+  });
 
   it("demands evidence to confirm or clear", () => {
-    expect(stateChangeProblem("confirmed", [], "")).toMatch(/evidence/);
+    expect(stateChangeProblem("confirmed", [], "")).toMatch(/proof/);
     expect(stateChangeProblem("confirmed", [3], "")).toBeNull();
     expect(stateChangeProblem("cleared", [], "admin")).toMatch(/10 characters/);
     expect(stateChangeProblem("cleared", [], "change ticket CHG-1042")).toBeNull();
@@ -66,10 +75,11 @@ describe("t3Case: readiness and next step", () => {
     const e: Ev[] = [ev("t3.scope.entity", { entity: "WS-1", state: "confirmed", cites: [1] }, 1)];
     expect(nextStep(e)).toMatchObject({ phase: "collecting", target: "evidence", host: "WS-1" });
     e.push(ev("forensic.collected", { host: "ws-1", kind: "memory", evidence_id: "MEM-001" }, 2));
-    expect(nextStep(e).text).toMatch(/Sweep/);
+    expect(nextStep(e).text).toMatch(/Search an IOC/);
     const scan = ev("t3.scan", { indicator: "1.2.3.4", kind: "ip", hosts: [{ host: "WS-1", count: 3 }, { host: "WS-2", count: 1 }], rows: 4 }, 3);
     e.push(scan, ev("t3.scope.entity", { entity: "WS-2", state: "suspected", cites: [scan.seq] }, 3));
-    expect(nextStep(e).text).toMatch(/Resolve 1 suspected entity/);
+    expect(nextStep(e)).toMatchObject({ target: "evidence", host: "WS-2" });
+    expect(nextStep(e).text).toMatch(/Record a finding on WS-2/);
     expect(readinessBlockers(e).map(b => b.id)).toContain("sus:ws-2");
     e.push(ev("t3.scope.entity", { entity: "WS-2", state: "cleared", reason: "patch server, change ticket CHG-77" }, 4));
     expect(nextStep(e)).toMatchObject({ phase: "verdict", target: "readiness" });
@@ -80,6 +90,17 @@ describe("t3Case: readiness and next step", () => {
     expect(nextStep(e).phase).toBe("scoping");
   });
 
+  it("accepts a triage package on a host with no EDR telemetry, but not on one with EDR", () => {
+    const e: Ev[] = [ev("t3.scope.entity", { entity: "SRV-NOEDR", state: "confirmed", cites: [1] }, 1),
+      ev("forensic.collected", { host: "srv-noedr", kind: "triage", evidence_id: "TRI-001" }, 2)];
+    // With EDR telemetry on that host, triage is not memory: still blocked.
+    expect(readinessBlockers(e, undefined, undefined, new Set(["srv-noedr"])).map(b => b.id)).toContain("mem:srv-noedr");
+    // Without EDR, the triage package clears it, and the next step moves on.
+    expect(readinessBlockers(e, undefined, undefined, new Set()).map(b => b.id)).not.toContain("mem:srv-noedr");
+    expect(nextStep(e, { edrHosts: new Set() }).phase).not.toBe("collecting");
+    expect(nextStep(e.slice(0, 1), { edrHosts: new Set() }).text).toMatch(/triage package/);
+  });
+
   it("drafts the manager report from the register and knows when the next update is due", () => {
     const e: Ev[] = [
       ev("t3.scope.entity", { entity: "WS-1", state: "confirmed", cites: [1] }, 1),
@@ -88,8 +109,8 @@ describe("t3Case: readiness and next step", () => {
       ev("forensic.report", { next_update_min: 15 }, 10),
     ];
     const d = reportDraft(e);
-    expect(d.summary).toMatch(/Confirmed compromised: WS-1/);
-    expect(d.summary).toMatch(/Cannot check: WS-9/);
+    expect(d.summary).toMatch(/Compromised: WS-1/);
+    expect(d.summary).toMatch(/Can't check: WS-9/);
     expect(scansOf(e)[0].kind).toBe("domain");
     expect(updateDueMs(e)).toBe(Date.parse(at(10)) + 15 * 60_000);
     expect(updateDueMs(e, "someone-else")).toBeNull();

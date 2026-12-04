@@ -174,16 +174,16 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         notes: {
           op: "Start here. The operator's Modbus tool points at 203.0.113.58:15020, a public address, as if the controller lived there.",
           listen: "-R put this listener on the SSH server's side. The number before the first colon is the listening port, 15020. Anything that connects here is carried into the session. The relay's sshd runs GatewayPorts yes. By default this listener would accept only local connections on the relay.",
-          wire: "The gateway dialled this session out to port 22 on Friday. The request now travels the opposite way inside it, and the firewall writes nothing new: its record is still one outbound flow.",
+          wire: "The gateway dialed this session out to port 22 on Friday. The request now travels the opposite way inside it, and the firewall writes nothing new: its record is still one outbound flow.",
           gw: "The ssh client on HG-WELL-GW3 takes the request out of the session and opens a fresh TCP connection to the target in the spec, 10.60.7.40:502.",
           plc: "The controller's own log shows a Modbus client at 10.60.7.23. The operator's address appears nowhere inside the plant.",
         },
         traps: {
           fw: "A knock on the firewall would be dropped, and nothing in this path needs it. The door isn't at Halden's edge: find which machine holds the listener.",
-          jump: "HG-JUMP-01 has no part in this session. The session's far end is the ssh client that dialled out, the host named on the process record.",
+          jump: "HG-JUMP-01 has no part in this session. The session's far end is the ssh client that dialed out, the host named on the process record.",
           hist: "The spec names one target, 10.60.7.40, so that's where the last leg goes. The historian isn't in the command.",
         },
-        lesson: "Draw two things separately: who started the session, and which way traffic flows inside it. Here the gateway dialled out, and the relay's side got a door into the well field. The firewall holds one outbound flow to port 22, and the pump controller holds the gateway's address. The operator is in neither log.",
+        lesson: "Draw two things separately: who started the session, and which way traffic flows inside it. Here the gateway dialed out, and the relay's side got a door into the well field. The firewall holds one outbound flow to port 22, and the pump controller holds the gateway's address. The operator is in neither log.",
       },
       {
         kind: "sort",
@@ -223,7 +223,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           { id: "s5", text: "plink -ssh -N -D 6060 -l svc-rpt 10.60.1.10", bucket: "socks", why: "Same flag in PuTTY's client: a SOCKS listener on port 6060 of the machine running plink." },
           { id: "s6", text: "plink -ssh -N -L 9443:10.60.4.15:443 -l svc-rpt 10.60.1.10", bucket: "local", why: "-L: local port 9443 leads to the historian's web service, by way of the jump host." },
           { id: "s7", text: "ssh -N -L 0.0.0.0:2525:smtp.haldengeo.example:25 adm-k.ferro@10.60.1.10", bucket: "local", why: "The bind address lets other hosts use the listener, but it stays on this machine: -L decides that." },
-          { id: "s8", text: "ssh -N -D 0.0.0.0:7071 tele@203.0.113.58", bucket: "socks", why: "No target in the spec, so this is SOCKS, and the bind address opens the proxy to neighbours of the machine running ssh." },
+          { id: "s8", text: "ssh -N -D 0.0.0.0:7071 tele@203.0.113.58", bucket: "socks", why: "No target in the spec, so this is SOCKS, and the bind address opens the proxy to neighbors of the machine running ssh." },
         ],
       },
       {
@@ -276,7 +276,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
             "A **SOCKS** proxy takes a request such as 'connect me to host X, port Y', then relays bytes for any protocol. SOCKS5 adds authentication and UDP.",
             "Any tool can use one. **proxychains** pushes an ordinary program's traffic through a proxy, even if the program has no proxy setting.",
             "A proxy opens a new connection, so the target logs the proxy's address as the source.",
-            "Chain two proxies and each hop knows only the neighbour before it and the neighbour after it. No single log shows the whole path.",
+            "Chain two proxies and each hop knows only the neighbor before it and the neighbor after it. No single log shows the whole path.",
           ],
           example: {
             label: "Worked example: one hop",
@@ -305,7 +305,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         ],
         route: ["fs", "hist", "gw", "relay", "op"],
         notes: {
-          fs: "The file server can only report its direct neighbour: source 10.60.4.15, HG-HIST-02. That's the sweep's last hop.",
+          fs: "The file server can only report its direct neighbor: source 10.60.4.15, HG-HIST-02. That's the sweep's last hop.",
           hist: "EDR on the historian shows a listener on port 1081 that appeared at 02:09 and took one client, 10.60.7.23. The sweep's connections leave here, so the file server logs this host.",
           gw: "The quiet wire's only forward ends at port 502, so it can't carry this. The gateway's process log shows a second client: ssh -fN -R 1090 tele@203.0.113.58. With a port and no target, -R opens a SOCKS proxy on the far side (OpenSSH 7.6 and later), and the sweep arrives over that second session.",
           relay: "Both sessions end here, and so do Halden's own logs: nothing beyond this point is yours to query.",
@@ -316,7 +316,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           jump: "HG-JUMP-01's session log has nothing at this hour. A busy host isn't automatically on the path: follow the host each log names.",
           eng: "The gateway's process log shows no connection to HG-ENG-WS06 at this hour. The next hop is whatever feeds the gateway's proxy.",
         },
-        lesson: "Chains are read backwards, one log at a time. Each hop names only its neighbour, so ask 'who connected to this hop, and what was listening?' at every stop. The operator wrote no malware for any of this: an ordinary scanner, pushed through two proxies, looked like it came from a historian.",
+        lesson: "Chains are read backwards, one log at a time. Each hop names only its neighbor, so ask 'who connected to this hop, and what was listening?' at every stop. The operator wrote no malware for any of this: an ordinary scanner, pushed through two proxies, looked like it came from a historian.",
       },
       {
         kind: "simulate",
@@ -442,7 +442,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           fold: true,
           title: "Sleep, jitter and the band",
           points: [
-            "**Sleep** is how long an implant waits between check-ins. **Jitter** randomises each wait by a percentage.",
+            "**Sleep** is how long an implant waits between check-ins. **Jitter** randomizes each wait by a percentage.",
             "With symmetric jitter, the band runs from sleep minus that percentage to sleep plus it.",
             "Each wait lands anywhere inside the band. Network delay or a failed check-in can still push a single gap out of it.",
             "Conventions differ. Some frameworks only subtract (Cobalt Strike does), and some add a delay on top. Confirm which before you compute.",
@@ -521,7 +521,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           { id: "n7", label: "HG-KIOSK-02 to lic.mapcore.example", bad: false, values: { spread: 1, conns: 48 } },
         ],
         goal: { catch: 4, maxFalse: 1 },
-        lesson: "Both dials do real work: spread throws out human timing, and repetition throws out short bursts. Set the spread from the slowest beacon you care about, because a limit that suits a five-minute sleep misses a thirty-minute one. The licence check still fires, because it really is on a timer. Timing can't clear it. Destination and process do that next.",
+        lesson: "Both dials do real work: spread throws out human timing, and repetition throws out short bursts. Set the spread from the slowest beacon you care about, because a limit that suits a five-minute sleep misses a thirty-minute one. The license check still fires, because it really is on a timer. Timing can't clear it. Destination and process do that next.",
       },
     ],
     // ── Warm-up for the beacon hunt ──
@@ -568,7 +568,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
               ["wiki.haldengeo.example", "212", "2021-06-03", "Internal"],
               ["kilnmetrics.example", "1", "2026-11-03", "Uncategorised"],
             ],
-            answer: 2, why: "One host, first seen this week, in no category. The licence server drops out here: 41 hosts have used it for years.", learned: "Only HG-HIST-02 to kilnmetrics.example survives.",
+            answer: 2, why: "One host, first seen this week, in no category. The license server drops out here: 41 hosts have used it for years.", learned: "Only HG-HIST-02 to kilnmetrics.example survives.",
           },
           {
             id: "owner", ask: "You have a host, so leave the proxy. Which process makes these connections?", source: "DeviceNetworkEvents · HG-HIST-02",
@@ -607,7 +607,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
             "**Chisel** is an open-source tunnel written in Go. Client and server are one small file, with nothing to install, and penetration testers use it as well as intruders.",
             "It starts as plain HTTP, asks to upgrade to **WebSocket**, then runs an SSH session inside the WebSocket. The tunnels, often a SOCKS proxy, run inside that.",
             "WebSocket upgrades are everywhere: chat and dashboards use them. `Sec-WebSocket-Protocol` names what the client intends to speak.",
-            "Operators can change a default fingerprint, so a clean header clears nothing. Then behaviour leads: a new binary holding one long outbound connection.",
+            "Operators can change a default fingerprint, so a clean header clears nothing. Then behavior leads: a new binary holding one long outbound connection.",
           ],
           example: {
             label: "Worked example: an ordinary upgrade",
@@ -652,7 +652,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
             "**ngrok** is a developer service. The client dials out to the provider, and the provider hands back a public name that leads to a service on that host.",
             "**plink** is PuTTY's command-line client: a small, signed Windows binary used in admin scripts for decades, with the same forward flags as SSH.",
             "Intruders borrow these because security tools often trust them, and because plenty of real work uses them.",
-            "So a tool's name is where a question starts. **Context**, **behaviour** and **correlation** answer it.",
+            "So a tool's name is where a question starts. **Context**, **behavior** and **correlation** answer it.",
           ],
           example: {
             label: "Worked example: naming a tool from one trace",
@@ -671,7 +671,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         items: [
           { id: "t1", text: "TLS SNI (the server name in the handshake) ending in .ngrok.io, from a host with no public address", bucket: "ngrok", why: "The SNI shows the provider's own domain. The session is genuine provider traffic, so what matters is which host is making it." },
           { id: "t2", text: "A web page on a laptop answers on a public HTTPS name, and no inbound rule exists anywhere", bucket: "ngrok", why: "The provider's edge takes the public side and passes it down the connection the client opened." },
-          { id: "t3", text: "A single Go binary dropped in ProgramData, with no installer record", bucket: "chisel", why: "One portable file with no dependencies is how this tool arrives. Paths and names change, so behaviour counts for more than the file name." },
+          { id: "t3", text: "A single Go binary dropped in ProgramData, with no installer record", bucket: "chisel", why: "One portable file with no dependencies is how this tool arrives. Paths and names change, so behavior counts for more than the file name." },
           { id: "t4", text: "An HTTP GET that upgrades to WebSocket, then one connection held for hours", bucket: "chisel", why: "A tunnel carried over HTTP. The upgrade itself is normal. The hours, and the binary behind them, are the point." },
           { id: "t5", text: "A SOCKS port opens on a remote server soon after one small file runs on a workstation", bucket: "chisel", why: "Its reverse mode can open a SOCKS listener on the server's side, with no SSH credentials or SSH server needed on the victim." },
           { id: "t6", text: "A signed PuTTY binary launched with -ssh -N and a forward spec", bucket: "plink", why: "-ssh picks the protocol and -N skips the shell. That combination exists to script a forward." },
@@ -728,8 +728,8 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         winTitle: "Every shape difference found",
         howTo: [
           "Compare the two records line by line.",
-          "Tap each line where the session's behaviour differs.",
-          "A different value isn't always a different behaviour, and a wrong tap costs a life.",
+          "Tap each line where the session's behavior differs.",
+          "A different value isn't always a different behavior, and a wrong tap costs a life.",
         ],
         primer: {
           fold: true,
@@ -1004,7 +1004,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           fold: true,
           title: "Three ways a detection can end",
           points: [
-            "**True positive**: the rule saw what it looks for, and nothing authorises it.",
+            "**True positive**: the rule saw what it looks for, and nothing authorizes it.",
             "**Benign true positive**: the rule saw real activity, and a documented reason covers it.",
             "**False positive**: the activity isn't what the rule looks for at all.",
             "A reason counts only if it covers this host, this account, this destination and this time.",
@@ -1026,7 +1026,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         ],
         alerts: [
           {
-            id: "q1", time: "14:02", severity: "High", rule: "Tunnelling tool executed", entity: "HG-LAB-09",
+            id: "q1", time: "14:02", severity: "High", rule: "Tunneling tool executed", entity: "HG-LAB-09",
             fields: [
               { k: "process", v: "chisel.exe client 198.51.100.200:8443 R:socks" },
               { k: "path", v: "C:\\Assess\\tools\\chisel.exe" },

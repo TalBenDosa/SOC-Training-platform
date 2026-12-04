@@ -16,6 +16,8 @@ import { CommandReview } from "./CommandReview";
 import { ForensicTeamCard, ForensicUserSection } from "./ForensicReviewPanel";
 import type { ManagerReview } from "@/lib/team/report/managerReview";
 import { attackStories, fmtDur, type AttackStory } from "./debriefStory";
+import { DetailedReportView } from "./DetailedReportView";
+import type { ScenarioSetup } from "@/lib/team/report/detailedReport";
 
 /** One duration format across the report (review 2026-11): 40s, 1m 05s. Never raw seconds. */
 const dur = fmtDur;
@@ -257,7 +259,7 @@ function ReportedTable({ items, met, total, pct }: { items: ReportedItem[]; met:
               {r.kind === "escalation" ? "escalated" : `triaged${r.verdict ? ` as ${r.verdict.replace("_", " ")}` : ""}`}
               {r.arrivedS != null ? ` · arrived ${dur(r.arrivedS)}` : ""}
               {" · "}<span className={TRUTH[r.truth]?.[1]}>{TRUTH[r.truth]?.[0]}</span>
-              {(r as ReportedItem & { selfOpened?: boolean }).selfOpened ? " · self-opened, so no hand-off and no SLA judgement" : r.outcome ? ` · ${r.outcome === "open" ? "no Tier-2 answer" : r.outcome}` : ""}
+              {(r as ReportedItem & { selfOpened?: boolean }).selfOpened ? " · self-opened, so no hand-off and no SLA judgment" : r.outcome ? ` · ${r.outcome === "open" ? "no Tier-2 answer" : r.outcome}` : ""}
             </p>
           </div>
         ))}
@@ -785,7 +787,7 @@ function StoryCard({ s, inc }: { s: AttackStory; inc?: IncidentReport }) {
 /** Quiet retries while another request builds the report (~30 s at 2 s apart). */
 export const REPORT_BUILD_RETRIES = 15;
 
-export function TeamReport({ sessionId, events, roster, me }: { sessionId: string; events: Ev[]; roster: RosterMember[]; me: Me }) {
+export function TeamReport({ sessionId, events, roster, me, setup }: { sessionId: string; events: Ev[]; roster: RosterMember[]; me: Me; setup?: ScenarioSetup }) {
   const [report, setReport] = useState<Report | null>(null);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [seesAll, setSeesAll] = useState(false);
@@ -795,6 +797,9 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
   const [attempt, setAttempt] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [debrief, setDebrief] = useState(false);
+  // The detailed report is what every shift opens on (Tal, 2026-12-03); scores and XP sit one click away.
+  const [detailed, setDetailed] = useState(true);
+  const detailedBtn = useRef<HTMLButtonElement>(null);
   const debriefBtn = useRef<HTMLButtonElement>(null);
   // QA M5: another viewer's request may be building the report (single-flight):
   // the route answers 503 `building`; retry quietly instead of showing an error.
@@ -847,6 +852,11 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
 
   if (debrief && me.is_staff) {
     return <DebriefView events={revealed} roster={roster} team={team} onExit={() => { setDebrief(false); window.setTimeout(() => debriefBtn.current?.focus(), 0); }} />;
+  }
+
+  if (detailed) {
+    // A team admin gets the whole report; every other viewer gets their own actions plus the team data.
+    return <DetailedReportView events={revealed} roster={roster} viewer={seesAll ? undefined : me.id} setup={setup} onExit={() => { setDetailed(false); window.setTimeout(() => detailedBtn.current?.focus(), 0); }} />;
   }
 
   function exportCsv() {
@@ -945,6 +955,7 @@ export function TeamReport({ sessionId, events, roster, me }: { sessionId: strin
           <h2 className="text-base font-bold text-white">Shift review: the team</h2>
           <span className="ml-auto flex flex-wrap gap-2">
             {me.is_staff && <Button ref={debriefBtn} variant="primary" size="sm" onClick={() => setDebrief(true)}><Presentation className="mr-1.5 h-4 w-4" aria-hidden />Debrief mode</Button>}
+            <Button ref={detailedBtn} variant="outline" size="sm" onClick={() => setDetailed(true)}>Detailed report</Button>
             {seesAll && <Button variant="outline" size="sm" onClick={exportCsv}>Export CSV</Button>}
           </span>
         </div>

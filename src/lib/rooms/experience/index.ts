@@ -110,6 +110,21 @@ import { MFA_SESSION_TOKEN_ATTACKS } from "./mfaSessionTokenAttacks";
 import { UNSECURED_CREDENTIALS_PRACTICE } from "./unsecuredCredentialsPractice";
 import { CLOUD_ATTACKER_DEFENSE_EVASION } from "./cloudAttackerDefenseEvasion";
 import { GOOGLE_SECOPS_FUNDAMENTALS } from "./googleSecopsFundamentals";
+import { LLM_API_ACCESS_MONITORING } from "./llmApiAccessMonitoring";
+import { AI_INCIDENT_RESPONSE_PROCESS } from "./aiIncidentResponseProcess";
+import { AI_INCIDENT_LOG_INVESTIGATION } from "./aiIncidentLogInvestigation";
+import { AI_SIEM_SOURCE_INTEGRATION } from "./aiSiemSourceIntegration";
+import { AI_DETECTION_RULES } from "./aiDetectionRules";
+import { AI_THREAT_USE_CASES } from "./aiThreatUseCases";
+import { AI_DATA_LEAKAGE_ANALYSIS } from "./aiDataLeakageAnalysis";
+import { AI_UNAUTHORIZED_DATA_ACCESS } from "./aiUnauthorizedDataAccess";
+import { ANOMALOUS_FUNCTION_CALLING } from "./anomalousFunctionCalling";
+import { AI_AGENT_ACTIVITY_MONITORING } from "./aiAgentActivityMonitoring";
+import { PROMPT_INJECTION_DETECTION } from "./promptInjectionDetection";
+import { AI_API_KEY_ABUSE } from "./aiApiKeyAbuse";
+import { ENTERPRISE_AI_ANOMALOUS_USE } from "./enterpriseAiAnomalousUse";
+import { SHADOW_AI_DETECTION } from "./shadowAiDetection";
+import { AI_USER_ACTIVITY_MONITORING } from "./aiUserActivityMonitoring";
 
 export type { RoomExperience, Station, Persona, MechanicId, ThemeId, BuildingKind, BriefingLab, StoryClip, SceneId, LayoutId, XrayIcon, EvidenceScreen } from "./types";
 
@@ -226,6 +241,21 @@ const EXPERIENCES: Record<string, RoomExperience> = {
   [UNSECURED_CREDENTIALS_PRACTICE.roomId]: UNSECURED_CREDENTIALS_PRACTICE,
   [CLOUD_ATTACKER_DEFENSE_EVASION.roomId]: CLOUD_ATTACKER_DEFENSE_EVASION,
   [GOOGLE_SECOPS_FUNDAMENTALS.roomId]: GOOGLE_SECOPS_FUNDAMENTALS,
+  [LLM_API_ACCESS_MONITORING.roomId]: LLM_API_ACCESS_MONITORING,
+  [AI_INCIDENT_RESPONSE_PROCESS.roomId]: AI_INCIDENT_RESPONSE_PROCESS,
+  [AI_INCIDENT_LOG_INVESTIGATION.roomId]: AI_INCIDENT_LOG_INVESTIGATION,
+  [AI_SIEM_SOURCE_INTEGRATION.roomId]: AI_SIEM_SOURCE_INTEGRATION,
+  [AI_DETECTION_RULES.roomId]: AI_DETECTION_RULES,
+  [AI_THREAT_USE_CASES.roomId]: AI_THREAT_USE_CASES,
+  [AI_DATA_LEAKAGE_ANALYSIS.roomId]: AI_DATA_LEAKAGE_ANALYSIS,
+  [AI_UNAUTHORIZED_DATA_ACCESS.roomId]: AI_UNAUTHORIZED_DATA_ACCESS,
+  [ANOMALOUS_FUNCTION_CALLING.roomId]: ANOMALOUS_FUNCTION_CALLING,
+  [AI_AGENT_ACTIVITY_MONITORING.roomId]: AI_AGENT_ACTIVITY_MONITORING,
+  [PROMPT_INJECTION_DETECTION.roomId]: PROMPT_INJECTION_DETECTION,
+  [AI_API_KEY_ABUSE.roomId]: AI_API_KEY_ABUSE,
+  [ENTERPRISE_AI_ANOMALOUS_USE.roomId]: ENTERPRISE_AI_ANOMALOUS_USE,
+  [SHADOW_AI_DETECTION.roomId]: SHADOW_AI_DETECTION,
+  [AI_USER_ACTIVITY_MONITORING.roomId]: AI_USER_ACTIVITY_MONITORING,
 };
 
 /**

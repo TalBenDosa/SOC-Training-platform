@@ -219,7 +219,7 @@ export async function DELETE(req: Request) {
     admin.from("profiles").select("org_id").eq("id", user.id).maybeSingle(),
   ]);
   if (memErr || profErr) {
-    return NextResponse.json({ error: "Couldn't check your enrolment — nothing was deleted. Please try again." }, { status: 503 });
+    return NextResponse.json({ error: "Couldn't check your enrollment — nothing was deleted. Please try again." }, { status: 503 });
   }
   const enrolledOrgs = (memberships ?? []).map(m => String(m.org_id));
   // The request goes to the college the student is working in, when enrolled there.

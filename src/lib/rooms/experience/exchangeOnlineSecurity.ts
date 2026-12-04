@@ -106,7 +106,7 @@ const TRACE_LAB: Portal = {
   traps: {
     "row:t-1": "That's the supplier's genuine invoice. The problem came after it.",
     "row:t-3": "Quarantined spam about a tractor. The filter did its job on this one.",
-    "row:a-old": "A catalogue rule from March, from the office IP, with a plain name. That one's Pavel.",
+    "row:a-old": "A catalog rule from March, from the office IP, with a plain name. That one's Pavel.",
     "row:a-log": "The office address at 08:30 on a working day. That's the real person starting work.",
     "row:m-ob": "Ona received the reply. Their mailbox has no rules, and nobody took it over.",
     "action:release": "Reporting it as junk teaches the filter nothing useful: this was real mail from a real mailbox. And you still don't know how.",
@@ -204,7 +204,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
         notes: {
           dns: "The sender asks DNS who takes mail for this domain. The MX record points to Microsoft's protection service, so the road runs through there.",
           eop: "Exchange Online Protection is the first stop for all inbound mail: connection filtering, anti-spam, anti-malware and the authentication checks.",
-          mdo: "If the organisation licenses it, Safe Attachments detonates files in a sandbox and Safe Links rewrites URLs to check them when clicked.",
+          mdo: "If the organization licenses it, Safe Attachments detonates files in a sandbox and Safe Links rewrites URLs to check them when clicked.",
           box: "Delivered. It isn't over, though: Zero-hour Auto Purge can still pull this message out later if it's reclassified.",
         },
         traps: {
@@ -237,7 +237,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
           { id: "k", text: "An unknown file behaved badly in a detonation environment", answer: false, why: "Unknown files are the point of a sandbox: signatures need something already known." },
           { id: "l", text: "A marketing blast was filed by its bulk score", answer: true, why: "Bulk filtering is included in EOP." },
         ],
-        lesson: "EOP is what's known: reputation, signatures, scores and authentication. Defender for Office 365 watches behaviour: what a file does and where a link goes at click time. Knowing the layer tells you which report to open.",
+        lesson: "EOP is what's known: reputation, signatures, scores and authentication. Defender for Office 365 watches behavior: what a file does and where a link goes at click time. Knowing the layer tells you which report to open.",
       },
     ],
     // ── Reading 2: the seals ──
@@ -328,7 +328,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
         passLabel: "Leave it",
         seconds: 12,
         items: [
-          { id: "a", text: "From: catalogues@ → Move to Catalogues", sub: "Name: Seed catalogues", bad: false, why: "A named sender, a sensible folder, and a name a person chose." },
+          { id: "a", text: "From: catalogues@ → Move to Catalogs", sub: "Name: Seed catalogs", bad: false, why: "A named sender, a sensible folder, and a name a person chose." },
           { id: "b", text: "Contains: invoice, payment → Delete", sub: "Name: .", bad: true, why: "Deleting anything about money, under a name that's barely there." },
           { id: "c", text: "All mail → Forward to a personal address outside the co-op", sub: "Name: backup", bad: true, why: "An external copy of every message is how mail leaves quietly." },
           { id: "d", text: "From: board@ → Mark as important", sub: "Name: Board mail", bad: false, why: "Flagging mail makes it more visible, not less." },

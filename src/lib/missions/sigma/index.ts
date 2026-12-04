@@ -134,8 +134,8 @@ function buildRule(root: YNode, warnings: string[]): SigmaRule {
   for (const s of searches) {
     for (const lit of s.literals) {
       const bare = lit.value.replace(/^\*+|\*+$/g, "");
-      if (IPV4.test(bare)) warnings.push(`line ${lit.line}: '${lit.field}' matches the literal IP ${bare}; IPs rotate, so the rule is brittle (an IOC, not a behaviour)`);
-      else if (HASH.test(bare)) warnings.push(`line ${lit.line}: '${lit.field}' matches a literal hash; one recompile defeats it (an IOC, not a behaviour)`);
+      if (IPV4.test(bare)) warnings.push(`line ${lit.line}: '${lit.field}' matches the literal IP ${bare}; IPs rotate, so the rule is brittle (an IOC, not a behavior)`);
+      else if (HASH.test(bare)) warnings.push(`line ${lit.line}: '${lit.field}' matches a literal hash; one recompile defeats it (an IOC, not a behavior)`);
     }
   }
 

@@ -454,7 +454,7 @@ async function secureCompany(admin: SupabaseClient, user: AuthedUser, companyId:
     const { error: insErr } = await admin.from("user_progress").insert({ user_id: user.id, org_id: orgId, cleared_companies: next });
     if (insErr) throw new Error(insErr.message);
   } else {
-    throw new Error("no organisation to record the secured company under");
+    throw new Error("no organization to record the secured company under");
   }
 }
 

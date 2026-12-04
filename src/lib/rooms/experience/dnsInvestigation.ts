@@ -16,12 +16,12 @@ export const DNS_INVESTIGATION: RoomExperience = {
   theme: "dns",
   handler: { name: "Nasrin Tehrani", role: "Threat Hunter, Pemberton Libraries" },
   briefing: [
-    "Pemberton Libraries. 38 branches, 900 public PCs, free Wi-Fi for everyone, and a catalogue system the whole county relies on.",
+    "Pemberton Libraries. 38 branches, 900 public PCs, free Wi-Fi for everyone, and a catalog system the whole county relies on.",
     "Public PCs get used by anyone, so they get infected by anything. Almost every infection starts with the same thing: a name lookup.",
     "Nasrin Tehrani hunts in DNS logs because malware can hide its traffic, but it can't avoid asking where to go.",
-    "Learn what DNS logs record, the tricks attackers play with names, the investigation workflow, then work a DNS storm and a tunnelling verdict.",
+    "Learn what DNS logs record, the tricks attackers play with names, the investigation workflow, then work a DNS storm and a tunneling verdict.",
   ],
-  mission: "Interrogate the library resolver for a lookalike domain, stamp four DNS tricks with their names, sort DNS metrics into normal and alarming, then work the graded storm and a tunnelling call.",
+  mission: "Interrogate the library resolver for a lookalike domain, stamp four DNS tricks with their names, sort DNS metrics into normal and alarming, then work the graded storm and a tunneling call.",
   estimate: "~40 min",
   look: { primary: "#a78bfa", secondary: "#84cc16", warn: "#f43f5e" },
   scene: "facilitydnsinvestigation",
@@ -46,7 +46,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
     {
       id: "tricks",
       label: "Four Tricks",
-      topic: "DGA, tunnelling, fast flux, typosquatting, sinkholes",
+      topic: "DGA, tunneling, fast flux, typosquatting, sinkholes",
       tagline: "Every abuse has a tell",
       building: "lab",
       taskIds: ["dns-r2", "dns-q1", "dns-q3"],
@@ -70,7 +70,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
     {
       id: "verdict",
       label: "Tunnel or CDN",
-      topic: "Tunnelling or ordinary content delivery",
+      topic: "Tunneling or ordinary content delivery",
       tagline: "Make the call",
       building: "ticket",
       taskIds: ["dns-ac1"],
@@ -90,7 +90,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
       {
         kind: "codebreak",
         title: "Read the Resolver Log",
-        prompt: "Nasrin pins the library resolver's query log to the wall: every line is a client, a name and a record type. A branch reports a 'catalogue login' page that looked wrong. Before you hunt, decode the words the log speaks. Each clue is a line you will meet there.",
+        prompt: "Nasrin pins the library resolver's query log to the wall: every line is a client, a name and a record type. A branch reports a 'catalog login' page that looked wrong. Before you hunt, decode the words the log speaks. Each clue is a line you will meet there.",
         tries: 6,
         rounds: [
           { id: "c1", clue: "The query type for the IPv6 address of a name. The same client asks for it right after the plain IPv4 lookup, within a second or two.", answer: "AAAA", why: "A asks for IPv4, AAAA for IPv6. Browsers send both back to back, so a pair like that is one page load, not two events." },
@@ -109,7 +109,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
         prompt: "Each card is an everyday trick. Flip it, then stamp it with the DNS abuse that works the same way.",
         attacks: [
           { id: "dga", name: "DGA" },
-          { id: "tunnel", name: "DNS tunnelling" },
+          { id: "tunnel", name: "DNS tunneling" },
           { id: "flux", name: "Fast flux" },
           { id: "typo", name: "Typosquatting" },
         ],
@@ -144,7 +144,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
           { id: "d7", label: "session id in a streaming CDN hostname", bad: false, values: { len: 20, ent: 4.5 } },
           { id: "d8", label: "device telemetry vendor · 48-char encoded ids", bad: false, values: { len: 48, ent: 4 } },
           { id: "d9", label: "short CDN edge name", bad: false, values: { len: 12, ent: 3.5 } },
-          { id: "d10", label: "dashed readable names under the catalogue domain", bad: false, values: { len: 52, ent: 3.25 } },
+          { id: "d10", label: "dashed readable names under the catalog domain", bad: false, values: { len: 52, ent: 3.25 } },
         ],
         goal: { catch: 4, maxFalse: 0 },
         deploys: 3,

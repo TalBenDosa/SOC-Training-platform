@@ -591,7 +591,7 @@ describe("logs", () => {
     expect(q(".st-ac-opt")).toBeNull();
   });
 
-  it("colours tokens from the tokenizer", () => {
+  it("colors tokens from the tokenizer", () => {
     mount();
     nav("Query");
     setValue(editor(), 'SigninLogs | where X == "y"');
@@ -929,7 +929,7 @@ describe("XDR's own alerts, entities and graph", () => {
     expect(card.closest(".xd-tl")!.classList.contains("vt")).toBe(true);
   });
 
-  it("severity is a coloured pill in the incidents grid and the results grid", async () => {
+  it("severity is a colored pill in the incidents grid and the results grid", async () => {
     mount();
     const pill = incidentRows()[0].querySelector(".st-sevcell .xd-chip.sev")!;
     expect(pill).toBeTruthy();

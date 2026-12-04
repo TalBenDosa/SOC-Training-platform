@@ -235,7 +235,7 @@ const useCases: UseCase[] = [
     description: "Any rule or product reporting credential theft or guessing: LSASS access, password spray, Kerberos ticket abuse. A stolen credential works from anywhere, so check the account's sign-ins even when the host was contained.",
     logic: "// KQL (Microsoft Sentinel)\nSecurityAlert\n| where Tactics has \"CredentialAccess\"\n| project TimeGenerated, AlertName, CompromisedEntity, Entities",
     match: { field: "Tactics", op: "contains", value: "CredentialAccess" },
-    falsePositives: ["Authorised penetration tests", "A password manager or backup agent reading credential stores"],
+    falsePositives: ["Authorized penetration tests", "A password manager or backup agent reading credential stores"],
   },
   {
     id: "sentinel_alert.multi-alert-entity",

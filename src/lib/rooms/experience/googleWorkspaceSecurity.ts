@@ -51,7 +51,7 @@ const MAIL_LAB: Portal = {
     { group: "Audit and investigation", items: [{ id: "gmail", label: "Gmail log events" }, { id: "login", label: "Login log events" }] },
   ],
   pages: {
-    overview: { heading: "Home", tiles: [{ label: "Users", value: "240" }, { label: "Shared drives", value: "38" }, { label: "Apps with audit logs", value: "9" }], note: "Domain larkspur.example. Domain is Google's word for the organisation. Users, security policy and app access are all managed here, and each app writes its own log." },
+    overview: { heading: "Home", tiles: [{ label: "Users", value: "240" }, { label: "Shared drives", value: "38" }, { label: "Apps with audit logs", value: "9" }], note: "Domain larkspur.example. Domain is Google's word for the organization. Users, security policy and app access are all managed here, and each app writes its own log." },
     gmail: {
       heading: "Gmail log events",
       filters: ["Owner: j.aldana", "Last 48 hours"],
@@ -109,7 +109,7 @@ const MAIL_LAB: Portal = {
   steps: [
     { id: "log", ask: "Mail first. Open the log where Gmail records what happened to each message.", hint: "Audit and investigation, in the menu on the left.", target: "menu:gmail", why: "Each Workspace app has its own audit log. There is no one shared feed to search, so you start by choosing the log." },
     { id: "spoof", ask: "One message never reached the inbox. Open it.", hint: "Read the Spam classification column: only one row isn't Clean.", target: "row:g-spoof", why: "It claims to come from Larkspur's own domain, but the envelope sender and the IP address say otherwise." },
-    { id: "spoofauth", ask: "See how the three checks scored it.", hint: "The detail tabs across the top of the pane.", target: "action:auth", why: "SPF passed, but only for mailer-41.example: SPF checks the envelope domain, not the From address you see. There's no DKIM signature. DMARC asks whether a passing check lines up with the From domain, larkspur.example, and nothing does, so dmarc_pass is false, and the domain's published policy says quarantine. This is the job the checks are built for: a domain name used by someone it never authorised." },
+    { id: "spoofauth", ask: "See how the three checks scored it.", hint: "The detail tabs across the top of the pane.", target: "action:auth", why: "SPF passed, but only for mailer-41.example: SPF checks the envelope domain, not the From address you see. There's no DKIM signature. DMARC asks whether a passing check lines up with the From domain, larkspur.example, and nothing does, so dmarc_pass is false, and the domain's published policy says quarantine. This is the job the checks are built for: a domain name used by someone it never authorized." },
     { id: "cue", ask: "Now the message j.aldana clicked through on Monday afternoon. Open the row where it arrived.", hint: "The Receive event just before the Link click.", target: "row:g-cue", why: "A reply from Nadia Vale, the film's composer, in a thread that has run since March. No attachment, one link." },
     { id: "cueauth", ask: "Run the same reading on this one.", hint: "The Authentication tab again.", target: "action:auth", why: "spf_pass, dkim_pass and dmarc_pass all true, the DKIM entry in authenticated_domain matching the sender, and even a reject policy. So valemusic.example's own servers really sent this. A not-spam disposition adds nothing either: mail from a taken-over mailbox looks like that person's normal mail. The checks say which infrastructure sent it, never who is at the keyboard." },
     { id: "cuelink", ask: "The checks can't judge this message. Find what can.", hint: "Sender history, the thread, and the link itself.", target: "action:link", why: "14 messages with PDF attachments and never a link, then a link to a domain first seen that same minute. A clean authentication result moves the question to sender history, thread context and the link. This mailbox has been taken over." },
@@ -125,7 +125,7 @@ const MAIL_LAB: Portal = {
     "action:undelegate": "Has delegate on its own isn't a finding. l.marsh has held this delegation since 2024 and it's how the producer's office runs. Removing it breaks real work and proves nothing.",
     "action:suspendcb": "c.brandt's suspicious_login was a hotel in Lisbon, confirmed by phone. A flagged sign-in is a question, and that one has its answer.",
   },
-  lesson: "SPF, DKIM and DMARC say whether a domain authorised a message, so a hijacked mailbox passes all three. Judge those messages by sender history, thread and link. And when the login log shows nothing at all, that isn't an all clear: consent grants never pass through a sign-in.",
+  lesson: "SPF, DKIM and DMARC say whether a domain authorized a message, so a hijacked mailbox passes all three. Judge those messages by sender history, thread and link. And when the login log shows nothing at all, that isn't an all clear: consent grants never pass through a sign-in.",
 };
 
 const TOKEN_LAB: Portal = {
@@ -358,10 +358,10 @@ export const GOOGLE_WORKSPACE_SECURITY: RoomExperience = {
           { id: "b", text: "Searching the logs for an Operation field", bucket: "learn", why: "Operation belongs to Microsoft's Unified Audit Log. Workspace has no such field." },
           { id: "c", text: "One account pulling hundreds of files in minutes deserves a closer look", bucket: "carry", why: "Collection looks like collection on either suite." },
           { id: "d", text: "A sharing change is recorded as change_document_visibility", bucket: "learn", why: "That name exists only in Workspace's Drive log." },
-          { id: "e", text: "An unknown publisher asking for wide access is a warning sign", bucket: "carry", why: "The judgement transfers. The way each suite writes that access doesn't." },
+          { id: "e", text: "An unknown publisher asking for wide access is a warning sign", bucket: "carry", why: "The judgment transfers. The way each suite writes that access doesn't." },
           { id: "f", text: "Reading a permission written as https://www.googleapis.com/auth/contacts.readonly", bucket: "learn", why: "Google's scope strings are a vocabulary of their own." },
           { id: "g", text: "An admin switching off 2-Step Verification needs explaining", bucket: "carry", why: "A weakened control matters everywhere." },
-          { id: "h", text: "Expecting every app's activity to sit in one shared log", bucket: "learn", why: "Workspace gives each app its own audit trail, all managed from one Admin console. Google calls the organisation the domain." },
+          { id: "h", text: "Expecting every app's activity to sit in one shared log", bucket: "learn", why: "Workspace gives each app its own audit trail, all managed from one Admin console. Google calls the organization the domain." },
         ],
       },
     ],
@@ -561,7 +561,7 @@ export const GOOGLE_WORKSPACE_SECURITY: RoomExperience = {
         prompt: "A different case from Mei-Ling's files. Last spring the login log showed email_forwarding_out_of_domain on b.haas's mailbox in Accounts: every message was being copied to an outside address. All four jobs below were right. Tap them in the order Mei-Ling did them.",
         items: [
           { id: "scope", text: "Work through the Gmail log and list every message that went out", note: "Slow, careful work, and now it can take the time it needs: nothing more is leaving, and the log keeps its history." },
-          { id: "harden", text: "Turn off automatic forwarding outside the domain for the whole organisation", note: "The lasting fix. It changes how everyone works, so it gets a proper decision once the incident itself is over." },
+          { id: "harden", text: "Turn off automatic forwarding outside the domain for the whole organization", note: "The lasting fix. It changes how everyone works, so it gets a proper decision once the incident itself is over." },
           { id: "contain", text: "Remove the forwarding address from the mailbox", note: "Mail is leaving right now, so this can't wait for anything else. Removing the setting erases none of the audit history." },
           { id: "verify", text: "Check the records: the setting is gone and no new message has gone out", note: "A click isn't proof. Until the records agree, you only believe it stopped." },
         ],

@@ -149,7 +149,7 @@ const useCases: UseCase[] = [
   },
   {
     id: "aws_waf.atp_credentials", title: "Account takeover prevention flagged login traffic", sourceId: "aws_waf", severity: "high", mitre: ["T1110.004"],
-    description: "The ATP rule group labelled login requests for volume or for stolen credentials. Rotating addresses often share a ja3Fingerprint: pivot on it to find the addresses the volume rule did not reach.",
+    description: "The ATP rule group labeled login requests for volume or for stolen credentials. Rotating addresses often share a ja3Fingerprint: pivot on it to find the addresses the volume rule did not reach.",
     logic: 'filter labels.0.name like /awswaf:managed:aws:atp:aggregate/',
     match: { field: "labels[].name", op: "contains", value: "awswaf:managed:aws:atp:aggregate" },
     falsePositives: ["A mobile client bug retrying expired sessions from carrier NAT"],

@@ -1,7 +1,7 @@
 /**
  * Learning Rooms — Batch 27
  *
- * Two rooms closing a documented MITRE ATT&CK coverage gap: students practise
+ * Two rooms closing a documented MITRE ATT&CK coverage gap: students practice
  * these exact sub-techniques inside scenario packs (aitmTokenTheft.ts fires
  * T1114 mailbox access and a T1098.005 device-registration persistence step)
  * but no room ever taught the mechanics behind either one.
@@ -249,7 +249,7 @@ const remoteEmailCollectionRoom = {
         "**Once compromise is confirmed, cut access before cleaning up.** Block sign-in first, so no new session or token refresh can succeed. Then reset the password and revoke all sessions back-to-back, and force MFA re-registration. Only then save the malicious rule's parameters as evidence and remove it: any earlier and a live session could simply recreate it, any later and more mail goes out while you do the slower work. Next scope what was read and forwarded through the SessionId, notify any finance contacts or vendors who were exposed, and document the timeline last.\n\n" +
         "**Why this reading exists before the log analysis exercise.** The task that follows gives you a single MailItemsAccessed record plus the surrounding session facts in the narrative: exactly the way a real investigation actually presents itself. You won't be handed a verdict field; you'll be handed the same pieces described here, and asked to reason through them the way this reading just walked through.",
       checkpoint: {
-        question: "An alert hands you one MailItemsAccessed record for a finance user, sourced from an IP you do not recognise. Following Reading 4, what is your next step?",
+        question: "An alert hands you one MailItemsAccessed record for a finance user, sourced from an IP you do not recognize. Following Reading 4, what is your next step?",
         options: [
           "Escalate it as BEC now: mailbox access from an unfamiliar IP is strong enough on its own",
           "Pull every record on its SessionId and compare origin and access shape to her baseline",
@@ -305,7 +305,7 @@ const remoteEmailCollectionRoom = {
             "Close it: Reading 4 says one MailItemsAccessed record is routine traffic and not enough to act on",
             "Treat it as likely compromise: pull the SessionId, look for a new inbox rule, and start containment",
             "Reset r.iversen's password and close the case, since the reset ends whoever is in the session",
-            "Message r.iversen to ask if she recognises the sign-in, and hold all action until she replies",
+            "Message r.iversen to ask if she recognizes the sign-in, and hold all action until she replies",
           ],
           answer: 1,
           explanation:
@@ -421,7 +421,7 @@ const remoteEmailCollectionRoom = {
       ],
       answer: 1,
       explanation:
-        "This is the lesson carried over from Identity Basics: a token represents a login that already happened and is honoured until it expires or is explicitly revoked, so a password change does not reliably end a session issued before it. That is why the response blocks sign-in, then resets and revokes back-to-back. “The reset ends it” is the common misconception the ordering task is built around. A token is not tied to its original IP address, so “bound to the IP address it was first issued to” is wrong and would not stop reuse from elsewhere. “Provided the attacker also learns the new password” misunderstands the token: it was never checked against the password on each use, so the new password is irrelevant to it.",
+        "This is the lesson carried over from Identity Basics: a token represents a login that already happened and is honored until it expires or is explicitly revoked, so a password change does not reliably end a session issued before it. That is why the response blocks sign-in, then resets and revokes back-to-back. “The reset ends it” is the common misconception the ordering task is built around. A token is not tied to its original IP address, so “bound to the IP address it was first issued to” is wrong and would not stop reuse from elsewhere. “Provided the attacker also learns the new password” misunderstands the token: it was never checked against the password on each use, so the new password is irrelevant to it.",
       xp: 25,
     },
   ],
@@ -701,7 +701,7 @@ const deviceRegistrationPersistenceRoom = {
           ],
           answer: 1,
           explanation:
-            "This is Reading 3's core point applied directly: StrongAuthenticationMethod is untouched by a password change, so the added method (and the self-service password reset path it opens for whoever holds it) persists until someone explicitly removes it. Nothing in Entra ID's default behaviour clears registered methods on a password reset. Revoking sessions ends what the attacker is doing now but, as Reading 3 says, does not touch the method list either. And a registered factor is not bound to the IP it was added from, so blocking the registering IP leaves the method usable from anywhere else.",
+            "This is Reading 3's core point applied directly: StrongAuthenticationMethod is untouched by a password change, so the added method (and the self-service password reset path it opens for whoever holds it) persists until someone explicitly removes it. Nothing in Entra ID's default behavior clears registered methods on a password reset. Revoking sessions ends what the attacker is doing now but, as Reading 3 says, does not touch the method list either. And a registered factor is not bound to the IP it was added from, so blocking the registering IP leaves the method usable from anywhere else.",
           xp: 35,
         },
       ],

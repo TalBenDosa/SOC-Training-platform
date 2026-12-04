@@ -46,7 +46,7 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
         ],
         answer: 0,
         explanation:
-          "RTR opens a live remote shell to the Falcon-protected endpoint over the sensor's existing encrypted cloud channel — no VPN or new ports needed — letting the analyst run commands, kill processes, and retrieve files for forensics. Falcon Discover only finds unmanaged devices, Prevention Policies just configure automatic blocking behaviour, and the Detections page is read-only alert data — none of them offer interactive command execution.",
+          "RTR opens a live remote shell to the Falcon-protected endpoint over the sensor's existing encrypted cloud channel — no VPN or new ports needed — letting the analyst run commands, kill processes, and retrieve files for forensics. Falcon Discover only finds unmanaged devices, Prevention Policies just configure automatic blocking behavior, and the Detections page is read-only alert data — none of them offer interactive command execution.",
         xp: 10,
       },
       {
@@ -54,14 +54,14 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
         question:
           "A CrowdStrike detection fires because a process is behaving like credential-dumping tooling — reading LSASS memory in a pattern typical of Mimikatz — even though the file's hash has never been seen before. What kind of indicator triggered this detection?",
         options: [
-          "An Indicator of Attack (IOA) — a behaviour-based pattern that flags malicious intent regardless of whether the specific file is already known.",
-          "An Indicator of Compromise (IOC) — a static artefact like a known-bad hash or IP address that must already exist on a blocklist.",
+          "An Indicator of Attack (IOA) — a behavior-based pattern that flags malicious intent regardless of whether the specific file is already known.",
+          "An Indicator of Compromise (IOC) — a static artifact like a known-bad hash or IP address that must already exist on a blocklist.",
           "A Prevention Policy exception — a rule that only fires once an administrator has manually whitelisted the offending process.",
           "A YARA signature match — a byte-pattern rule that requires the exact file contents to match a previously written rule.",
         ],
         answer: 0,
         explanation:
-          "IOAs are behaviour-based — they describe what an attacker is doing (a process reading LSASS memory the way credential dumpers do), so they catch novel tools by their actions rather than their identity. IOCs are static, retrospective artefacts that only match things already known to be bad, which wouldn't catch a brand-new file. Whitelisting exceptions suppress detections rather than causing them, and a YARA match requires a known byte pattern — the opposite of 'never been seen before.'",
+          "IOAs are behavior-based — they describe what an attacker is doing (a process reading LSASS memory the way credential dumpers do), so they catch novel tools by their actions rather than their identity. IOCs are static, retrospective artifacts that only match things already known to be bad, which wouldn't catch a brand-new file. Whitelisting exceptions suppress detections rather than causing them, and a YARA match requires a known byte pattern — the opposite of 'never been seen before.'",
         xp: 15,
       },
       {
@@ -170,16 +170,16 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
       {
         id: "ve_11",
         question:
-          "SentinelOne offers Kill, Quarantine, Remediate, and Rollback as mitigation actions. An analyst wants to remove all artefacts a threat created — dropped files, registry keys, scheduled tasks — after the process itself has already been stopped. Which action does that?",
+          "SentinelOne offers Kill, Quarantine, Remediate, and Rollback as mitigation actions. An analyst wants to remove all artifacts a threat created — dropped files, registry keys, scheduled tasks — after the process itself has already been stopped. Which action does that?",
         options: [
-          "Remediate — it cleans up the artefacts a threat left behind, such as files, registry keys, and persistence mechanisms, after the process is gone.",
+          "Remediate — it cleans up the artifacts a threat left behind, such as files, registry keys, and persistence mechanisms, after the process is gone.",
           "Kill — it terminates the running process only, and has no effect on any files or registry keys already created.",
-          "Quarantine — it isolates the malicious file itself into a safe storage location, but leaves other dropped artefacts untouched.",
-          "Rollback — it restores files encrypted by ransomware to a prior state, which is unrelated to removing dropped artefacts.",
+          "Quarantine — it isolates the malicious file itself into a safe storage location, but leaves other dropped artifacts untouched.",
+          "Rollback — it restores files encrypted by ransomware to a prior state, which is unrelated to removing dropped artifacts.",
         ],
         answer: 0,
         explanation:
-          "Remediate is the action aimed specifically at cleanup — removing the files, registry keys, and persistence a threat left behind after the process has already been stopped. Kill only stops execution, Quarantine only isolates the offending file itself, and Rollback addresses encrypted data rather than leftover artefacts — none of the three clean up persistence the way Remediate does.",
+          "Remediate is the action aimed specifically at cleanup — removing the files, registry keys, and persistence a threat left behind after the process has already been stopped. Kill only stops execution, Quarantine only isolates the offending file itself, and Rollback addresses encrypted data rather than leftover artifacts — none of the three clean up persistence the way Remediate does.",
         xp: 15,
       },
       {
@@ -200,16 +200,16 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
       {
         id: "ve_13",
         question:
-          "A phishing email delivers a Word document whose macro tries to spawn cmd.exe to download a second-stage payload. Which Microsoft Defender capability is specifically designed to block this behaviour before it can execute?",
+          "A phishing email delivers a Word document whose macro tries to spawn cmd.exe to download a second-stage payload. Which Microsoft Defender capability is specifically designed to block this behavior before it can execute?",
         options: [
           "Attack Surface Reduction (ASR) rules — pre-built rules that block Office applications from spawning child processes like cmd.exe.",
           "Automated Investigation and Response (AIR) — a post-detection workflow that only investigates alerts after they've already fired.",
-          "Advanced Hunting — a KQL query interface used to search historical telemetry, with no ability to block behaviour in real time.",
+          "Advanced Hunting — a KQL query interface used to search historical telemetry, with no ability to block behavior in real time.",
           "Live Response — a remote shell tool an analyst opens manually after an incident has already been confirmed and triaged.",
         ],
         answer: 0,
         explanation:
-          "ASR rules are pre-emptive, behaviour-based blocking policies — one of the standard rules specifically blocks Office applications from creating child processes, stopping the macro-to-cmd.exe chain before it runs. AIR only kicks in after an alert exists, Advanced Hunting is a search tool rather than a blocking control, and Live Response is a manual investigative shell, not a preventive control.",
+          "ASR rules are pre-emptive, behavior-based blocking policies — one of the standard rules specifically blocks Office applications from creating child processes, stopping the macro-to-cmd.exe chain before it runs. AIR only kicks in after an alert exists, Advanced Hunting is a search tool rather than a blocking control, and Live Response is a manual investigative shell, not a preventive control.",
         xp: 10,
       },
       {
@@ -247,7 +247,7 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
           "A unified security platform that correlates signals from Defender for Endpoint, Office 365, Identity, and Cloud Apps into a single incident view.",
           "A stand-alone antivirus engine that replaces Windows Defender on individual laptops, unrelated to any cloud-based service.",
           "A licensing bundle that only unifies billing across Microsoft 365 products, with no shared alerting or investigation console.",
-          "A network firewall appliance that unifies perimeter traffic inspection across an organisation's on-premises data centres.",
+          "A network firewall appliance that unifies perimeter traffic inspection across an organization's on-premises data centers.",
         ],
         answer: 0,
         explanation:
@@ -272,9 +272,9 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
       {
         id: "ms_03",
         question:
-          "An attacker who has already compromised a workstation runs a DCSync attack against a Domain Controller to steal password hashes. Which Microsoft Defender product is purpose-built to detect this on-premises Active Directory behaviour?",
+          "An attacker who has already compromised a workstation runs a DCSync attack against a Domain Controller to steal password hashes. Which Microsoft Defender product is purpose-built to detect this on-premises Active Directory behavior?",
         options: [
-          "Defender for Identity — it monitors Domain Controller traffic and behaviour to detect attacks like DCSync, Kerberoasting, and Pass-the-Hash.",
+          "Defender for Identity — it monitors Domain Controller traffic and behavior to detect attacks like DCSync, Kerberoasting, and Pass-the-Hash.",
           "Defender for Endpoint — it monitors device-level process activity, but has no visibility into Domain Controller authentication traffic.",
           "Defender for Cloud Apps — it monitors SaaS application sessions and has no visibility into on-premises Active Directory.",
           "Defender for Office 365 — it monitors email and collaboration content and has no visibility into domain authentication.",
@@ -292,11 +292,11 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
           "Defender for Cloud Apps — a Cloud Access Security Broker (CASB) that discovers unsanctioned apps and can flag or revoke risky OAuth grants.",
           "Defender for Endpoint — an endpoint protection platform focused on device-level malware, not SaaS application governance.",
           "Defender for Identity — an on-premises Active Directory monitoring tool with no visibility into cloud app OAuth grants.",
-          "Microsoft Purview — a data governance and compliance suite focused on labelling and protecting sensitive content, not OAuth grants.",
+          "Microsoft Purview — a data governance and compliance suite focused on labeling and protecting sensitive content, not OAuth grants.",
         ],
         answer: 0,
         explanation:
-          "Defender for Cloud Apps is Microsoft's CASB — it discovers shadow IT, evaluates the OAuth permissions apps request, and can flag or revoke risky grants. Defender for Endpoint is device-focused, Defender for Identity is on-premises AD-focused, and Purview handles data classification and labelling rather than app OAuth risk — none of them govern third-party app consent the way Cloud Apps does.",
+          "Defender for Cloud Apps is Microsoft's CASB — it discovers shadow IT, evaluates the OAuth permissions apps request, and can flag or revoke risky grants. Defender for Endpoint is device-focused, Defender for Identity is on-premises AD-focused, and Purview handles data classification and labeling rather than app OAuth risk — none of them govern third-party app consent the way Cloud Apps does.",
         xp: 10,
       },
       {
@@ -326,7 +326,7 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
         ],
         answer: 0,
         explanation:
-          "This query needs where to isolate failed sign-ins, summarize count() by user to aggregate per account, and project to pick which columns to show — the standard filter-aggregate-select pattern in KQL. join is for combining tables (not needed for a single-table count), render only visualises results after the real query, and union/sort/take don't provide the filtering or aggregation the question requires.",
+          "This query needs where to isolate failed sign-ins, summarize count() by user to aggregate per account, and project to pick which columns to show — the standard filter-aggregate-select pattern in KQL. join is for combining tables (not needed for a single-table count), render only visualizes results after the real query, and union/sort/take don't provide the filtering or aggregation the question requires.",
         xp: 15,
       },
       {
@@ -395,7 +395,7 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
           "Multi-factor authentication (MFA) — the password alone (something you know) isn't enough without the second factor the attacker doesn't have.",
           "Conditional Access alone — it blocks every sign-in attempt from any new device, regardless of whether MFA is configured.",
           "Microsoft Purview — it encrypts the user's mailbox content, which prevents any sign-in attempt from a new device or location.",
-          "Secure Score — it automatically disables the compromised account the moment the password is used from an unrecognised device.",
+          "Secure Score — it automatically disables the compromised account the moment the password is used from an unrecognized device.",
         ],
         answer: 0,
         explanation:
@@ -405,7 +405,7 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
       {
         id: "ms_12",
         question:
-          "An employee tries to email a spreadsheet containing customer credit card numbers to a personal Gmail address. Which Microsoft capability is designed to detect the sensitive content and block or warn before the email leaves the organisation?",
+          "An employee tries to email a spreadsheet containing customer credit card numbers to a personal Gmail address. Which Microsoft capability is designed to detect the sensitive content and block or warn before the email leaves the organization?",
         options: [
           "Microsoft Purview Data Loss Prevention (DLP) — it inspects content for sensitive data types and can block, encrypt, or warn on the transfer.",
           "Defender for Endpoint — it monitors device processes and network connections, with no visibility into the content of an email.",
@@ -414,21 +414,21 @@ export const QUIZZES_VENDOR_STACKS: Quiz[] = [
         ],
         answer: 0,
         explanation:
-          "Purview DLP is built to inspect content in motion for sensitive information types like credit card numbers, and it can block, encrypt, or warn on the transfer before it leaves the organisation. Defender for Endpoint watches device activity, Conditional Access watches sign-in conditions, and Defender for Identity watches on-premises authentication — none of them inspect the content of an outbound email.",
+          "Purview DLP is built to inspect content in motion for sensitive information types like credit card numbers, and it can block, encrypt, or warn on the transfer before it leaves the organization. Defender for Endpoint watches device activity, Conditional Access watches sign-in conditions, and Defender for Identity watches on-premises authentication — none of them inspect the content of an outbound email.",
         xp: 10,
       },
       {
         id: "ms_13",
         question: "What does Microsoft Secure Score measure, and how should a SOC use it?",
         options: [
-          "It's a numeric benchmark of the tenant's security configuration against recommended improvements, used to prioritise hardening work.",
+          "It's a numeric benchmark of the tenant's security configuration against recommended improvements, used to prioritize hardening work.",
           "It's a real-time count of active incidents in Defender XDR, used by analysts to decide which alert to triage next.",
           "It's a measurement of network bandwidth consumed by security tools, used to plan infrastructure capacity for the SOC.",
           "It's a per-user risk score from Identity Protection, used to decide whether to force a password reset on a single account.",
         ],
         answer: 0,
         explanation:
-          "Secure Score is a configuration benchmark — it compares the tenant's current settings against recommended improvements and gives a numeric score, which teams use to prioritise hardening actions over time. It's not an incident counter (that's what the Incidents queue is for), not a bandwidth metric, and not the same thing as Identity Protection's per-user risk level, which is a separate, account-specific signal.",
+          "Secure Score is a configuration benchmark — it compares the tenant's current settings against recommended improvements and gives a numeric score, which teams use to prioritize hardening actions over time. It's not an incident counter (that's what the Incidents queue is for), not a bandwidth metric, and not the same thing as Identity Protection's per-user risk level, which is a separate, account-specific signal.",
         xp: 10,
       },
       {

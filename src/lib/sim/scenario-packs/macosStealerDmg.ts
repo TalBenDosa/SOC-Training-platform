@@ -109,7 +109,7 @@ export function buildMacosStealerDmgScenario(
       runAsUser: user.sam, processName: "Rectangle", processPath: "/Applications/Rectangle.app/Contents/MacOS/Rectangle",
       cmdline: "/Applications/Rectangle.app/Contents/MacOS/Rectangle", parentName: "launchd", parentPid: 1, pid: 2871,
       severity: "informational", expectedVerdict: "fp",
-      fpExplanation: "The control case for the whole scenario. Rectangle.app was installed from a downloaded disk image the day before, the same 'mount a DMG, run an app' shape as the intrusion. What makes it benign is written in the signature and the behaviour: the binary carries a valid Developer ID Application signature and is notarized, so macOS let it run without the user having to override anything. It also does nothing a stealer does: no osascript password prompt, no read of login.keychain-db, no browser cookie access, no outbound upload. An analyst who alerts on 'an app ran from a disk image' alone will flag this and be wrong; the discriminator is Developer ID + notarization + quiet behaviour, not the install shape.",
+      fpExplanation: "The control case for the whole scenario. Rectangle.app was installed from a downloaded disk image the day before, the same 'mount a DMG, run an app' shape as the intrusion. What makes it benign is written in the signature and the behavior: the binary carries a valid Developer ID Application signature and is notarized, so macOS let it run without the user having to override anything. It also does nothing a stealer does: no osascript password prompt, no read of login.keychain-db, no browser cookie access, no outbound upload. An analyst who alerts on 'an app ran from a disk image' alone will flag this and be wrong; the discriminator is Developer ID + notarization + quiet behavior, not the install shape.",
       extra: { ...osx, "process.code_signature.exists": true, "process.code_signature.trusted": true, "process.code_signature.subject_name": "Developer ID Application: Knollsoft LLC (XSYZ3E2CY6)", "file.name": "Rectangle", "file.path": "/Applications/Rectangle.app", "file.code_signature.exists": true, "file.code_signature.subject_name": "Developer ID Application: Knollsoft LLC (XSYZ3E2CY6)", "file.code_signature.trusted": true },
       description: "Rectangle.app launched from /Applications (parent launchd). Falcon recorded a valid Developer ID Application signature. No child processes, credential-store reads or network activity followed.",
     }),
@@ -408,7 +408,7 @@ export function buildMacosStealerDmgScenario(
       ],
       answer: "sig_behaviour",
       explanation:
-        "The discriminator is the signature plus the behaviour, not the install shape. Rectangle has a valid Developer ID Application signature and is notarized, so Gatekeeper let it run and it then did nothing unusual. PixelForge Pro is only ad-hoc signed (process.code_signature.trusted false, subject '-') and within seconds spawns osascript to phish the password and starts reading credential stores. Running from /Volumes is normal for the first launch right after mounting a DMG, so it is not by itself a verdict. Both apps were started by launchd (parent pid 1), so the parent process does not separate them. And binary size is irrelevant. The real tells are Developer ID + notarization on one side and ad-hoc signing + credential-theft behaviour on the other.",
+        "The discriminator is the signature plus the behavior, not the install shape. Rectangle has a valid Developer ID Application signature and is notarized, so Gatekeeper let it run and it then did nothing unusual. PixelForge Pro is only ad-hoc signed (process.code_signature.trusted false, subject '-') and within seconds spawns osascript to phish the password and starts reading credential stores. Running from /Volumes is normal for the first launch right after mounting a DMG, so it is not by itself a verdict. Both apps were started by launchd (parent pid 1), so the parent process does not separate them. And binary size is irrelevant. The real tells are Developer ID + notarization on one side and ad-hoc signing + credential-theft behavior on the other.",
     },
     {
       id: "msd_q2",
@@ -420,7 +420,7 @@ export function buildMacosStealerDmgScenario(
       options: [
         { value: "phish_password", label: "Running AppleScript to show a prompt impersonating macOS and capture the user's login password in cleartext" },
         { value: "license_check", label: "Invoking a signed Apple utility to validate the application's license key against the vendor's activation server" },
-        { value: "launchd_task", label: "Using AppleScript to register a background update job with launchd, which is standard behaviour for app installers" },
+        { value: "launchd_task", label: "Using AppleScript to register a background update job with launchd, which is standard behavior for app installers" },
         { value: "system_update", label: "Rendering the built-in macOS software-update prompt, which osascript displays on the operating system's behalf" },
       ],
       answer: "phish_password",
@@ -493,8 +493,8 @@ When Adrien mounted the image and opened the app, Falcon recorded a binary runni
 
 With the password captured, the payload used /usr/bin/security to read ~/Library/Keychains/login.keychain-db and pull the Chrome Safe Storage key, then read the Chrome Cookies and Login Data stores and the Safari cookie store (live web session cookies and saved passwords) and local cryptocurrency-wallet files (Exodus and Electrum). Defender for Endpoint, also on the Mac, independently logged the same osascript child, tying it to the same payload hash. The loot was zipped by ditto into /tmp/qz4w8t.zip and, at 20:09, a curl process started by the same payload POSTed the single ~8 MB archive to gate-collect.top (203.0.113.95): Falcon saw the process, the DNS lookup and the connection, and the web proxy saw the same upload. Falcon raised the Critical detection a moment later. The exercise is to reconstruct that chain from the logs and to scope containment for a case where the credentials themselves, not just the Mac, are what was lost.`,
     learning_objectives: [
-      "Tell a benign macOS DMG install from a malicious one using code-signing state (Developer ID + notarization + Gatekeeper vs ad-hoc/unsigned) and post-launch behaviour, not the fact that an app ran from a disk image",
-      "Recognise an osascript `display dialog ... with hidden answer` spawned by an app as an AppleScript prompt phishing the login password (T1059.002)",
+      "Tell a benign macOS DMG install from a malicious one using code-signing state (Developer ID + notarization + Gatekeeper vs ad-hoc/unsigned) and post-launch behavior, not the fact that an app ran from a disk image",
+      "Recognize an osascript `display dialog ... with hidden answer` spawned by an app as an AppleScript prompt phishing the login password (T1059.002)",
       "Read /usr/bin/security against login.keychain-db, and reads of the browser Cookies/Login Data stores and wallet files, as macOS credential theft (T1555.001 / T1539 / T1552.001)",
       "Trace macOS exfiltration at the web proxy, an outbound upload to attacker infrastructure, and extract the download and upload IOCs (domains, IP, payload hash, URL)",
       "Scope containment for a credential-stealer: because the Keychain, cookies and saved passwords were taken, reset passwords and revoke live sessions/tokens, not just clean the host",

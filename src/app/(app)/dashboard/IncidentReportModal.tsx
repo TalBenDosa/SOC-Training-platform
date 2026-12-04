@@ -337,7 +337,7 @@ export function IncidentReportModal({
                     { label: "Recommended action", req: true, value: gAction, set: setGAction, rows: 2,
                       ph: "What should be done now: contain, block, reset, escalate, and on what." },
                     { label: "Business impact", req: true, value: gImpact, set: setGImpact, rows: 2,
-                      ph: "What is at risk for the organisation: data, systems, operations, customers, regulation." },
+                      ph: "What is at risk for the organization: data, systems, operations, customers, regulation." },
                   ].map((f, i) => (
                     <div key={f.label}>
                       <p id={`ir-guided-label-${i}`} className="mb-1 text-[10px] font-semibold text-slate-400">
@@ -381,7 +381,7 @@ export function IncidentReportModal({
                     autoFocus
                     className={cn("w-full resize-none rounded border bg-bg px-3 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none leading-relaxed",
                       isEnglishOnly(summary) ? "border-border/60 focus:border-cyber-500/40" : "border-neon-amber/60")}
-                    placeholder="Write it as one ticket: what attack technique it is and how far it got, the exact evidence from the logs (IPs, users, hosts, processes), the action to take now, and what is at risk for the organisation."
+                    placeholder="Write it as one ticket: what attack technique it is and how far it got, the exact evidence from the logs (IPs, users, hosts, processes), the action to take now, and what is at risk for the organization."
                   />
                   {!isEnglishOnly(summary) && (
                     <p id="ir-summary-lang" className="mt-1 text-[11px] text-neon-amber">{ENGLISH_ONLY_MESSAGE}</p>

@@ -28,7 +28,7 @@ describe("correlate", () => {
     expect(relatedLogs(feed, feed[2]).map(r => r.eid)).toEqual(["e6"]);
   });
 
-  it("an escalated alert pulls its quiet neighbours into Needs triage, nothing else", () => {
+  it("an escalated alert pulls its quiet neighbors into Needs triage, nothing else", () => {
     const linked = linkedToHot(feed, new Map(), new Set(["e1"]));
     expect([...linked.keys()]).toEqual(["e2"]);
     const q = buildAlertQueue({ feed, dispositions: new Map(), escalated: new Set(["e1"]), claims: new Map(), nowMs: Date.UTC(2026, 9, 18, 10, 5), withMedium: false });

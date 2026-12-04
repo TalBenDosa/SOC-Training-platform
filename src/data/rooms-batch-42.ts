@@ -2,7 +2,7 @@
  * Learning Rooms — Batch 42
  *
  * Closes a P0 coverage gap: MITRE ATT&CK's Discovery tactic (TA0007) is
- * practised in nearly every scenario on this platform -- host recon, domain
+ * practiced in nearly every scenario on this platform -- host recon, domain
  * enumeration, cloud API sweeps, share discovery -- yet it was never taught
  * as its own subject in any room. Companion to the theory lesson "Discovery &
  * Enumeration in the Logs" in newTopicLessons.ts -- every task here is built
@@ -145,7 +145,7 @@ const discoveryEnumerationRoom = {
   id: "discovery-and-enumeration",
   title: "Discovery & Enumeration in the Logs: The Recon Before the Breach",
   description:
-    "MITRE ATT&CK's Discovery tactic (TA0007) is practised in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
+    "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
   difficulty: "intermediate" as const,
   category: "Threat Detection",
   estimatedMinutes: 75,
@@ -159,7 +159,7 @@ const discoveryEnumerationRoom = {
       id: "disc-r0",
       heading: "What a MITRE ATT&CK Tactic Actually Is, and Why Discovery Gets Its Own ID",
       content:
-        "Before this room can name specific enumeration techniques, one piece of vocabulary needs to be solid: what MITRE ATT&CK actually means by a **tactic** versus a **technique**. ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) is a public, continuously updated knowledge base, maintained by the MITRE Corporation, cataloguing how real attackers actually operate -- built from observed intrusions, not theory.\n\n" +
+        "Before this room can name specific enumeration techniques, one piece of vocabulary needs to be solid: what MITRE ATT&CK actually means by a **tactic** versus a **technique**. ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) is a public, continuously updated knowledge base, maintained by the MITRE Corporation, cataloging how real attackers actually operate -- built from observed intrusions, not theory.\n\n" +
         "A **tactic** answers \"why is the attacker doing this right now\" -- the goal, such as gaining initial access, executing code, or discovering more about the environment. A **technique** answers \"how\" -- the specific method used to reach that goal. Every technique is tagged with one or more tactics it serves, and every tactic groups many techniques that all serve the same purpose.\n\n" +
         "**Discovery** is tactic **TA0007** in the ATT&CK Enterprise matrix. MITRE's own one-line description: \"the adversary is trying to figure out your environment.\" Every technique this room covers -- T1033, T1087.002, T1069.002, T1018, T1046, T1580, T1526, T1619, T1135 -- carries this exact tactic ID, because each one, in its own way, is the attacker asking a version of the same question: what does this environment actually look like, and what can I reach from here. Holding onto this shared tactic ID is what lets an analyst recognize a brand-new tool or command they've never seen before as 'probably Discovery' just from what it's asking, even before looking up its specific technique number.",
       xp: 5,
@@ -172,7 +172,7 @@ const discoveryEnumerationRoom = {
       heading: "Discovery: The Recon Every Intrusion Practices",
       content:
         "Every named attack this platform teaches -- a Kerberoasting run, a DCSync, a ransomware deployment, an AWS account takeover -- assumes the attacker already knows something about the environment: which accounts have SPNs, which account holds replication rights, which S3 bucket is worth stealing. That knowledge doesn't appear by magic. MITRE ATT&CK calls the phase that produces it **Discovery** (tactic **TA0007**), and describes its purpose in one sentence: \"the adversary is trying to figure out your environment.\" It sits right after Initial Access and Execution in almost every real intrusion, because an attacker who has just landed genuinely does not know what they are looking at -- is this a developer laptop or a domain controller, does this stolen account have any real privilege, which of a thousand cloud resources actually matters.\n\n" +
-        "Discovery is one of the most universally practised tactics in the whole framework, and one of the least explicitly taught, for a specific reason: almost every command that performs it -- whoami, net user, an AWS DescribeInstances call -- is a completely ordinary, built-in feature that legitimate IT staff and automation run constantly. There is no single malicious-looking \"discovery virus.\" There is only a PATTERN that separates an attacker's reconnaissance sweep from a Tuesday-afternoon helpdesk script.\n\n" +
+        "Discovery is one of the most universally practiced tactics in the whole framework, and one of the least explicitly taught, for a specific reason: almost every command that performs it -- whoami, net user, an AWS DescribeInstances call -- is a completely ordinary, built-in feature that legitimate IT staff and automation run constantly. There is no single malicious-looking \"discovery virus.\" There is only a PATTERN that separates an attacker's reconnaissance sweep from a Tuesday-afternoon helpdesk script.\n\n" +
         "This room builds that pattern-recognition skill layer by layer: what an attacker checks the moment they land on one host, how enumeration scales up to a whole Windows domain, the cloud-native version of the same questions asked through API calls, the point where \"looking\" becomes \"taking\" via network shares, and the detection discipline -- baselining, volume, benign-versus-malicious judgment -- that applies identically across every layer.",
       checkpoint: {
         question: "Why is Discovery one of the hardest ATT&CK tactics to build a reliable detection rule for?",
@@ -180,7 +180,7 @@ const discoveryEnumerationRoom = {
           "Its commands run in memory and write nothing to disk, so most hosts record no event when it happens",
           "Its commands are ordinary OS and cloud-API features -- there is no single bad event, only a pattern",
           "Attackers do it only after they hold admin rights, so it hides inside normal administrator activity",
-          "It produces events only on Domain Controllers, which many organisations do not forward to the SIEM",
+          "It produces events only on Domain Controllers, which many organizations do not forward to the SIEM",
         ],
         answer: 1,
         explanation: "This is the central framing of the room: whoami, net user and DescribeInstances are legitimate, everyday commands, so there is no single 'bad' discovery event -- detection depends on volume, breadth and source patterns instead. “Nothing is recorded” is wrong: process creation, 4798/4799 and CloudTrail all record discovery; the trouble is that the records look routine. “Only after they hold admin rights” is wrong too -- the room's own example is a freshly phished clerk running net.exe, and ordinary users can enumerate. “Only on Domain Controllers” ignores host-level events like 4799 on a workstation and cloud API logs.",
@@ -474,10 +474,10 @@ const discoveryEnumerationRoom = {
           "Because a compromised scanner is worse than a compromised laptop, so its traffic deserves top-priority alerts",
           "Because discovery rules fire on this legitimate traffic far more than on attackers, so an accurate allowlist is essential",
           "Because their volume means a discovery rule should only alert when Domain Admins or other admin groups are targeted",
-          "Because ATT&CK classifies by who acted, so authorised tools' activity falls outside the Discovery tactic entirely",
+          "Because ATT&CK classifies by who acted, so authorized tools' activity falls outside the Discovery tactic entirely",
         ],
         answer: 1,
-        explanation: "This is the practical weight of the benign-true-positive problem: legitimate scanning, audit and IaC tools generate the bulk of discovery-shaped telemetry, so an accurate allowlist of authorised accounts, hosts and schedules is what makes the detection usable rather than a flood of tickets. “A compromised scanner … deserves top-priority alerts” confuses asset value with alert volume; the reading's point is that the tools' routine runs are the noise. “Only alert when admin groups are targeted” is the wrong fix. Attackers target exactly those groups too, and legitimate audits read them nightly, so narrowing by target does not separate the two; the allowlist of who and when does. “ATT&CK classifies by who acted” is wrong: techniques are classified by behaviour, which is exactly why authorised tools look identical to attackers.",
+        explanation: "This is the practical weight of the benign-true-positive problem: legitimate scanning, audit and IaC tools generate the bulk of discovery-shaped telemetry, so an accurate allowlist of authorized accounts, hosts and schedules is what makes the detection usable rather than a flood of tickets. “A compromised scanner … deserves top-priority alerts” confuses asset value with alert volume; the reading's point is that the tools' routine runs are the noise. “Only alert when admin groups are targeted” is the wrong fix. Attackers target exactly those groups too, and legitimate audits read them nightly, so narrowing by target does not separate the two; the allowlist of who and when does. “ATT&CK classifies by who acted” is wrong: techniques are classified by behavior, which is exactly why authorized tools look identical to attackers.",
       },
       xp: 5,
     },

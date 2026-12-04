@@ -85,7 +85,7 @@ exports[`computeReport — characterization (real ended session) > produces the 
             "score": null,
           },
           {
-            "label": "Team organised",
+            "label": "Team organized",
             "note": undefined,
             "score": null,
           },
@@ -180,7 +180,7 @@ exports[`computeReport — characterization (real ended session) > produces the 
           },
           {
             "label": "Escalation pickup (MTTA)",
-            "note": "median 68 s from escalation to acknowledgement",
+            "note": "median 68 s from escalation to acknowledgment",
             "score": 12,
           },
           {
@@ -246,7 +246,7 @@ exports[`computeReport — characterization (real ended session) > produces the 
       "roleActions": 0,
       "rubric": [
         {
-          "label": "Time to organise the team",
+          "label": "Time to organize the team",
           "note": "shift start → the first case assigned to an owner",
           "score": null,
           "target": "≤ 3 min",

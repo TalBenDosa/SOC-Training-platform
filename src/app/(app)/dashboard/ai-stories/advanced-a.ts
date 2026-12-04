@@ -318,7 +318,7 @@ const AI_BEDROCK_KEY_ABUSE: TelemetryEvent[] = [
     },
     requestId: "5b7e2c94-1d03-4a68-b9f1-83e0a6d4c752",
     description:
-      "PutUserPolicy (iam.amazonaws.com) on 8 Sep: an MFA-authenticated AWSReservedSSO_PlatformAdmin session for n.shapiro@rocketstack.io attached the inline policy release-notes-bedrock to IAM user svc-ci-artifacts, allowing bedrock:* and the aws-marketplace Subscribe and ViewSubscriptions actions on all resources, for the release pipeline's release-notes summarisation stage. This is how the CI user came to hold Bedrock administration rights, not just InvokeModel.",
+      "PutUserPolicy (iam.amazonaws.com) on 8 Sep: an MFA-authenticated AWSReservedSSO_PlatformAdmin session for n.shapiro@rocketstack.io attached the inline policy release-notes-bedrock to IAM user svc-ci-artifacts, allowing bedrock:* and the aws-marketplace Subscribe and ViewSubscriptions actions on all resources, for the release pipeline's release-notes summarization stage. This is how the CI user came to hold Bedrock administration rights, not just InvokeModel.",
   }),
 
   // 2. BASELINE. The key's normal behaviour: the CI runner, one region, one model, via a VPC endpoint.
@@ -397,7 +397,7 @@ const AI_BEDROCK_KEY_ABUSE: TelemetryEvent[] = [
     requestId: "2f60d8a5-b1c3-4e97-a052-6c8e19d7f4b0",
     eventType: "cloud_api_call", severity: "high", mitre: "T1526", tactic: "Discovery",
     description:
-      "InvokeModel on anthropic.claude-v2 in us-east-1 by the same key from 198.51.100.11 returned errorCode ValidationException (max_tokens_to_sample: range: 1..1,000,000), 44 seconds after the logging-configuration read. A request that is rejected for a bad parameter only after authentication and authorisation succeeded proves the key can call Bedrock, and no billable completion is generated.",
+      "InvokeModel on anthropic.claude-v2 in us-east-1 by the same key from 198.51.100.11 returned errorCode ValidationException (max_tokens_to_sample: range: 1..1,000,000), 44 seconds after the logging-configuration read. A request that is rejected for a bad parameter only after authentication and authorization succeeded proves the key can call Bedrock, and no billable completion is generated.",
   }),
 
   // 6. MODEL ENABLEMENT. The use-case form the console submits for a human (T1098).
@@ -948,7 +948,7 @@ const AI_COPILOT_INDIRECT_INJECTION: TelemetryEvent[] = [
   cpMail({
     id: "aicp3", ts: "2026-09-24T09:13:03.671Z", mail: CP_MAIL2,
     description:
-      "26 seconds later the same sender and mail server delivered 'Reminder: annual policy acknowledgement due' to d.cohen, with the same profile: authenticated, no links, no attachments, delivered to the inbox. A different business topic from the first message.",
+      "26 seconds later the same sender and mail server delivered 'Reminder: annual policy acknowledgment due' to d.cohen, with the same profile: authenticated, no links, no attachments, delivered to the inbox. A different business topic from the first message.",
   }),
 
   // 4. DELIVERY. Third message, a third topic (T1566).

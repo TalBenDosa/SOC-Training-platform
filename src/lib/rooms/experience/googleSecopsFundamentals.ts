@@ -974,7 +974,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
             "id": "c2",
             "text": "An IP indicator can match traffic to shared hosting that also serves legitimate sites",
             "answer": true,
-            "why": "Many sites share one address. An IP match inherits the reputation of its worst neighbour."
+            "why": "Many sites share one address. An IP match inherits the reputation of its worst neighbor."
           },
           {
             "id": "c3",
@@ -1049,7 +1049,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
             "why": "Context decides. The first has strong intelligence and an unusual process, the second is weak and has well-known context."
           }
         ],
-        "lesson": "Prevalence and IOC priority are signals, not verdicts. Rare can be new vendors, and a shared address can be a neighbour. Read the process, the host name, the other assets and any approval before you decide.",
+        "lesson": "Prevalence and IOC priority are signals, not verdicts. Rare can be new vendors, and a shared address can be a neighbor. Read the process, the host name, the other assets and any approval before you decide.",
         "primer": {
           "title": "Two signals, two limits",
           "points": [
@@ -1696,7 +1696,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
           },
           {
             "id": "s3",
-            "text": "Ask the user or their manager whether they travelled"
+            "text": "Ask the user or their manager whether they traveled"
           }
         ],
         "order": [

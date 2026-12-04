@@ -43,7 +43,7 @@ export function AcceptInvite({ token, orgName, role, invitedEmail, signedInAs }:
     <Card className="w-full max-w-md text-center">
       <MailCheck className="mx-auto h-8 w-8 text-neon-cyan" />
       <h1 className="mt-4 text-lg font-bold text-white">
-        Join {orgName ?? "the organisation"} as {ROLE_LABEL[role] ?? role}
+        Join {orgName ?? "the organization"} as {ROLE_LABEL[role] ?? role}
       </h1>
       <p className="mt-2 text-sm text-slate-400">You&apos;re signed in as <span className="font-mono text-slate-200">{signedInAs}</span>.</p>
       {mismatch ? (

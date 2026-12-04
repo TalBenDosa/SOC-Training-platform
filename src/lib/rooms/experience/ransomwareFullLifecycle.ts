@@ -379,7 +379,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
           title: "Reading Event ID 4698",
           points: [
             "**Event ID 4698** in the Security log records a new scheduled task, whether from schtasks.exe or the Task Scheduler API.",
-            "Crews favour tasks because the mechanism does two jobs: a small foothold on day one, then firing the encryptor on many hosts at one set time.",
+            "Crews favor tasks because the mechanism does two jobs: a small foothold on day one, then firing the encryptor on many hosts at one set time.",
             "**Registry Run and RunOnce keys** under `...\\CurrentVersion\\Run` also persist, but they suit a single host, not a timed fleet-wide start.",
             "One new task on one host is usually IT. The same task on many hosts within minutes needs an owner, fast.",
           ],
@@ -577,7 +577,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
             label: "Worked example: a fourth tool",
             lines: [
               "`wsmprovhost.exe` as the parent of a process points to WinRM, another remote management tool.",
-              "You don't need to memorise every tool. Ask what it leaves on the target: a logon type, a new service, or an unusual parent.",
+              "You don't need to memorize every tool. Ask what it leaves on the target: a logon type, a new service, or an unusual parent.",
             ],
           },
           fold: true,
@@ -656,7 +656,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
         ],
         items: [
           { id: "a1", text: "vssadmin delete shadows /for=D: /oldest, started by the backup service on MB-BKP-01, Sunday 22:00, as the runbook says", bucket: "fine", why: "A documented backup server running its normal retention job, oldest copy only. This narrow context is the one honest case." },
-          { id: "a2", text: "vssadmin delete shadows /all /quiet on MB-ACC-03, parent cmd.exe, under a service nobody recognises", bucket: "now", why: "All copies, quietly, from an unexpected parent, on a host that isn't a backup server. Among the strongest precursors there is." },
+          { id: "a2", text: "vssadmin delete shadows /all /quiet on MB-ACC-03, parent cmd.exe, under a service nobody recognizes", bucket: "now", why: "All copies, quietly, from an unexpected parent, on a host that isn't a backup server. Among the strongest precursors there is." },
           { id: "a3", text: "wbadmin delete catalog -quiet on a file server with no backup role", bucket: "now", why: "Removing the catalog removes the way back. Nothing routine does this on this host." },
           { id: "a4", text: "Add-MpPreference -ExclusionPath for a slow label-design app, pushed from the management server with a ticket", bucket: "fine", why: "A scoped exclusion, from the normal management path, with an owner." },
           { id: "a5", text: "Set-MpPreference -DisableRealtimeMonitoring $true typed in a session opened from MB-MAINT-07 at 22:10", bucket: "now", why: "Turning off real-time protection from a maintenance workstation has no innocent reading. This stage is one of the last quiet windows before impact." },
@@ -818,7 +818,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
         ],
         items: [
           { id: "s1", text: "MEGAclient.exe from C:\\Users\\Public\\mc, parent cmd.exe, svc-print, no ticket", hidden: "Session file: a personal cloud account nobody at Marchbank owns", bucket: "tp", why: "Dropped tool, launched by hand, an account with no business there, and a destination that isn't Marchbank's." },
-          { id: "s2", text: "azcopy.exe from C:\\Program Files\\AzCopy, parent ArchiveJob.exe, svc-archive, CHG-3107", hidden: "Job file: a storage account in Marchbank's own subscription, named in the ticket", bucket: "btp", why: "The detection was right: bulk data did go to cloud storage. It's also authorised, on every field, including the destination you opened." },
+          { id: "s2", text: "azcopy.exe from C:\\Program Files\\AzCopy, parent ArchiveJob.exe, svc-archive, CHG-3107", hidden: "Job file: a storage account in Marchbank's own subscription, named in the ticket", bucket: "btp", why: "The detection was right: bulk data did go to cloud storage. It's also authorized, on every field, including the destination you opened." },
           { id: "s3", text: "WinSCP.com from C:\\Program Files\\WinSCP, parent SchedulerSvc.exe, svc-edi, CHG-2890", hidden: "Site config: the customer's data-exchange host, as written in the ticket", bucket: "btp", why: "A real transfer, the same one each night, to the partner the ticket names. Detected correctly, and fine." },
           { id: "s4", text: "Rule 'mega-put' fired on notepad.exe opening C:\\WMS\\logs\\omega-putaway.log", hidden: "No network connection. The string only matched a file name.", bucket: "fp", why: "The name omega-putaway happens to contain 'mega-put'. No transfer happened, so the detection itself was wrong, and the fix is tuning the rule." },
           { id: "s5", text: "WinSCP.com from C:\\Program Files\\WinSCP, parent SchedulerSvc.exe, svc-edi, CHG-2890", hidden: "Site config, changed last Friday: 203.0.113.140, which isn't the host in the ticket", bucket: "tp", why: "Every field looks like the good job above, except the one you had to open. This is why the destination gets checked and not assumed." },
@@ -828,7 +828,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
           title: "Three verdicts for one alert",
           points: [
             "**True positive:** the activity happened and it isn't allowed.",
-            "**Benign true positive:** the detection is right, the activity really happened, and it's authorised. The rule did its job.",
+            "**Benign true positive:** the detection is right, the activity really happened, and it's authorized. The rule did its job.",
             "**False positive:** the detection itself was wrong. What it claims never happened.",
             "Compare five things: **install path, parent, destination, account, change ticket.** Open the config for the destination, because a name is only a label.",
           ],
@@ -836,7 +836,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
             label: "Worked example: a port scan at night",
             lines: [
               "A detection fires on a scan from the security team's own scanner, on a ticket, inside its usual window.",
-              "The scan really happened and it's authorised: benign true positive. Closing it as a false positive would blame a rule that worked.",
+              "The scan really happened and it's authorized: benign true positive. Closing it as a false positive would blame a rule that worked.",
             ],
           },
           fold: true,
@@ -876,14 +876,14 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
           title: "Reading an ATT&CK tag",
           points: [
             "**T1059** is a technique: a way of reaching a goal. **T1059.001** is a sub-technique, one specific form of it.",
-            "ATT&CK is MITRE's public catalogue of attacker behaviour. A tag says what happened in a shared language, so that the report means the same to everyone.",
+            "ATT&CK is MITRE's public catalog of attacker behavior. A tag says what happened in a shared language, so that the report means the same to everyone.",
             "Version 19 renumbered some of these. Log clearing and tool tampering now sit under Defense Impairment, with their new IDs.",
           ],
           example: {
             label: "Worked example: tagging a line",
             lines: [
               "`powershell.exe -enc ...` on a laptop: T1059.001, Command and Scripting Interpreter: PowerShell.",
-              "The tag describes the behaviour. It doesn't tell you who did it or whether it was allowed.",
+              "The tag describes the behavior. It doesn't tell you who did it or whether it was allowed.",
             ],
           },
           fold: true,
@@ -932,7 +932,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
           { key: "UserName", value: "NT AUTHORITY\\SYSTEM", label: "Running as" },
           { key: "CommandLine", value: "spoolsrv.exe -dir C:\\;D:\\ -x .hfr9c04 -readme HOARFROST-README.txt -exclude C:\\Windows;C:\\Boot -t 16", label: "What it was told", note: "Target, extension, note name, excluded paths, threads." },
           { key: "TargetFileName", value: "D:\\Shares\\Ops\\pallet_plan.xlsx.hfr9c04", label: "What it does to a file", note: "The file was pallet_plan.xlsx. The extension is added after the whole old name, so the original extension stays inside the new one." },
-          { key: "DetectDescription", value: "A process modified and renamed a large number of files with the same new extension: 18,400 files in 60 seconds.", label: "Why it fired", note: "A behaviour count across all files, whatever the binary is called." },
+          { key: "DetectDescription", value: "A process modified and renamed a large number of files with the same new extension: 18,400 files in 60 seconds.", label: "Why it fired", note: "A behavior count across all files, whatever the binary is called." },
           { key: "PatternDispositionDescription", value: "Detection, standard detection.", label: "What the sensor did", note: "What the sensor did about this detection. 'Detection, standard detection.' means it reported the activity and let it run to completion. Another value is 'Prevention, process killed.', which means the sensor ended the process." },
         ],
         summary: "On one host, in a mass event, read four things: the name and folder, what the command line told it to do, the rename count, and what the sensor did.",
@@ -1107,7 +1107,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
             id: "press",
             state: "A trade journalist reaches the SOC line: is it ransomware, and was customer data taken?",
             wires: [
-              { id: "a", label: "Confirm the basics, to stop the rumours early" },
+              { id: "a", label: "Confirm the basics, to stop the rumors early" },
               { id: "b", label: "Deny it until the investigation closes" },
               { id: "c", label: "Log the call and pass it to communications" },
             ],
@@ -1125,7 +1125,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
             ],
             cut: "b",
             hint: "Which part of that question can only you answer?",
-            why: "Whether it's notifiable is a legal judgement. The dates and the data are yours, and they're what that judgement rests on.",
+            why: "Whether it's notifiable is a legal judgment. The dates and the data are yours, and they're what that judgment rests on.",
           },
           {
             id: "staff",

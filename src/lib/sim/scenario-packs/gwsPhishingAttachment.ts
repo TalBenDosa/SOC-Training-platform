@@ -79,7 +79,7 @@ export function buildGwsPhishingAttachmentScenario(
       hint: "Compare the authentication results in the message detail (evt_gws_06b) with the sender history in evt_gws_07.",
       kind: "single",
       options: [
-        { value: "domain_authorised", label: "The domain genuinely authorised the message, which a compromised mailbox does too" },
+        { value: "domain_authorised", label: "The domain genuinely authorized the message, which a compromised mailbox does too" },
         { value: "safe", label: "The message is legitimate; all three passing means the sender and its content have been verified" },
         { value: "spoofed", label: "The sender forged the results by writing them into the message headers along with the rest" },
         { value: "misconfig", label: "The tenant's DMARC policy is misconfigured, since a malicious message passed it" },
@@ -87,7 +87,7 @@ export function buildGwsPhishingAttachmentScenario(
       answer: "domain_authorised",
       xp: 50,
       explanation:
-        "SPF, DKIM and DMARC answer one question between them: was this message sent with the domain owner's authorisation? Here the honest answer is yes, it was sent from northline-print.co.uk's own infrastructure, by someone holding the credentials to a real mailbox there. None of the three inspects content, intent or attachments, which is why (b) is the assumption that gets people phished. The results cannot be forged by the sender (c) because they are computed by the receiving server against DNS the sender does not control. And the policy is not misconfigured (d), it is working exactly as designed against a threat it was never designed to catch.",
+        "SPF, DKIM and DMARC answer one question between them: was this message sent with the domain owner's authorization? Here the honest answer is yes, it was sent from northline-print.co.uk's own infrastructure, by someone holding the credentials to a real mailbox there. None of the three inspects content, intent or attachments, which is why (b) is the assumption that gets people phished. The results cannot be forged by the sender (c) because they are computed by the receiving server against DNS the sender does not control. And the policy is not misconfigured (d), it is working exactly as designed against a threat it was never designed to catch.",
     },
     {
       id: "q2",
@@ -146,7 +146,7 @@ export function buildGwsPhishingAttachmentScenario(
     attack_kind: "gws_phishing_attachment",
     briefing:
       "CrowdStrike Falcon raised a Critical detection on LAP-003 at 08:47:50: osascript, spawned by an unsigned app, launched curl to an external host. The user had just opened an invoice from a supplier. Establish how the file reached the machine, whether anything left it, and what else in the tenant is affected.",
-    narrative: `At 08:31 Gmail delivered a reply into an invoice thread Shira Amir had started herself. It came from billing@northline-print.co.uk, a print supplier RocketStack has worked with for fourteen months, and it carried one attachment, Invoice_8842.html. SPF passed. DKIM passed against northline-print.co.uk. DMARC passed. The spam score was 0.4 and the message went straight to the inbox, which is the correct outcome: the domain really did authorise this message, because it was sent from a genuine mailbox by whoever now controls it.
+    narrative: `At 08:31 Gmail delivered a reply into an invoice thread Shira Amir had started herself. It came from billing@northline-print.co.uk, a print supplier RocketStack has worked with for fourteen months, and it carried one attachment, Invoice_8842.html. SPF passed. DKIM passed against northline-print.co.uk. DMARC passed. The spam score was 0.4 and the message went straight to the inbox, which is the correct outcome: the domain really did authorize this message, because it was sent from a genuine mailbox by whoever now controls it.
 
 She saved and opened the attachment at 08:44:52 - Falcon recorded Chrome writing Invoice_8842.html with the same SHA256 Gmail logged. Eight seconds later the same Chrome process wrote a 180 KB file, Invoice_8842.dmg, into her Downloads folder, and there is no corresponding download in the firewall log, because there was no download: FortiGate logged the Gmail attachment fetch (241 KB of HTML) and her ordinary browsing, and no .dmg. The HTML carried the payload as encoded data (a 180 KB image inside a 241 KB page is the base64 overhead) and assembled it in the browser.
 
@@ -157,7 +157,7 @@ The dialog stayed up for 24 seconds. At 08:47:48 osascript started /bin/sh -c (d
 Two facts remain open. The sender has delivered 41 authenticated messages over fourteen months and every attachment before today was a PDF. And Gmail delivered the same message, with the same attachment hash, to two other mailboxes in the tenant at 08:33 (the shared finance@ mailbox) and 08:36 (d.shapira@); a hash search finds the attachment on one endpoint only, LAP-003.`,
     learning_objectives: [
       "State precisely what SPF, DKIM and DMARC verify, and why a compromised mailbox passes all three",
-      "Recognise HTML smuggling (T1027.006) from a file appearing on disk with no matching network download",
+      "Recognize HTML smuggling (T1027.006) from a file appearing on disk with no matching network download",
       "Explain why a signed system binary can still be the malicious step in a chain",
       "Read a blocked exfiltration attempt as proof the credential prompt was answered, and reset the credential even though nothing left",
       "Use mail-log search on sender history and attachment hash to scope exposure across a tenant",

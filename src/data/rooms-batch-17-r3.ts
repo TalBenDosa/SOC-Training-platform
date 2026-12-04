@@ -278,9 +278,9 @@ const tlsRoom = {
         `**The essential caveat**\n\n` +
         `None of these fingerprints identify malicious intent by themselves. They identify a specific TLS library/configuration. A JA3 hash shared by a piece of malware might also, coincidentally, be shared by a completely legitimate application using the same underlying TLS library version with default settings (this happens constantly with common language runtimes and HTTP client libraries). JA3/JA3S/JARM are best used as a **pivot and correlation tool**: "show me everything else on the network with this same fingerprint" or "does this fingerprint match a documented, known-malicious signature", not as a standalone verdict.\n\n` +
         `**JA3 has aged badly, and this is why "no JA3 match" proves nothing**\n\n` +
-        `JA3's weakness is hiding in the word *order*. It concatenates the cipher and extension lists **in the exact order they appear** in the ClientHello, and since early 2023 Chrome (and every Chromium-based browser) deliberately **randomises the order of its TLS extensions on every single connection** (a GREASE-style anti-ossification measure). Because JA3 hashes order-sensitively, one unchanged browser now emits an effectively unlimited stream of *different* JA3 hashes, billions of them, which destroys JA3's founding premise that "one TLS library/config = one stable hash". So a JA3 that never repeats is now normal for modern browsers, and the absence of a JA3 match tells you nothing at all.\n\n` +
+        `JA3's weakness is hiding in the word *order*. It concatenates the cipher and extension lists **in the exact order they appear** in the ClientHello, and since early 2023 Chrome (and every Chromium-based browser) deliberately **randomizes the order of its TLS extensions on every single connection** (a GREASE-style anti-ossification measure). Because JA3 hashes order-sensitively, one unchanged browser now emits an effectively unlimited stream of *different* JA3 hashes, billions of them, which destroys JA3's founding premise that "one TLS library/config = one stable hash". So a JA3 that never repeats is now normal for modern browsers, and the absence of a JA3 match tells you nothing at all.\n\n` +
         `**JA4 / JA4+ was built to fix exactly this.**\n\n` +
-        `The JA4 TLS-client fingerprint **sorts** the cipher and extension lists before hashing, so extension-order randomisation no longer changes the result. It also uses a partly human-readable, structured format instead of a single opaque MD5, and it is one of a whole family that fingerprints far more of the stack: **JA4S** (server), **JA4H** (HTTP), **JA4X** (X.509 certificates), **JA4T** (TCP). JA4/JA4+ is supported today in **Suricata** and **Zeek**. Practical guidance for 2026: JA3/JA3S/JARM are still useful against tools that use old or fixed-order TLS stacks (a great deal of malware and many C2 defaults never randomise), but reach for **JA4+ as the current standard** for anything modern, and never read a missing JA3 match as evidence of anything.`,
+        `The JA4 TLS-client fingerprint **sorts** the cipher and extension lists before hashing, so extension-order randomization no longer changes the result. It also uses a partly human-readable, structured format instead of a single opaque MD5, and it is one of a whole family that fingerprints far more of the stack: **JA4S** (server), **JA4H** (HTTP), **JA4X** (X.509 certificates), **JA4T** (TCP). JA4/JA4+ is supported today in **Suricata** and **Zeek**. Practical guidance for 2026: JA3/JA3S/JARM are still useful against tools that use old or fixed-order TLS stacks (a great deal of malware and many C2 defaults never randomize), but reach for **JA4+ as the current standard** for anything modern, and never read a missing JA3 match as evidence of anything.`,
       codeExample:
         "HOW A JA3 FINGERPRINT IS BUILT\n" +
         "=======================================================\n" +
@@ -314,12 +314,12 @@ const tlsRoom = {
         options: [
           "JA3 fingerprints the server's ServerHello reply, while JARM fingerprints the client's ClientHello",
           "JA3 is passive, from observed ClientHellos; JARM actively probes a server you may never have talked to",
-          "JA3 hashes the lists in the order offered, while JARM sorts them first so browser randomisation can't change it",
+          "JA3 hashes the lists in the order offered, while JARM sorts them first so browser randomization can't change it",
           "JA3 needs decrypted traffic to compute, while JARM works from unencrypted handshake metadata alone",
         ],
         answer: 1,
         explanation:
-          "JA3 is passive: computed only from ClientHellos you have actually observed. JARM is active: a scanner sends ten crafted ClientHello probes to a target server and fingerprints how it responds, which works even against infrastructure your network has never contacted. “JA3 fingerprints the server's ServerHello reply” describes JA3S, not JA3. “JARM sorts them first so browser randomisation can't change it” describes JA4, the sorted replacement for JA3. “JA3 needs decrypted traffic” is wrong: the ClientHello is sent before any encryption exists, so JA3 needs no decryption at all.",
+          "JA3 is passive: computed only from ClientHellos you have actually observed. JARM is active: a scanner sends ten crafted ClientHello probes to a target server and fingerprints how it responds, which works even against infrastructure your network has never contacted. “JA3 fingerprints the server's ServerHello reply” describes JA3S, not JA3. “JARM sorts them first so browser randomization can't change it” describes JA4, the sorted replacement for JA3. “JA3 needs decrypted traffic” is wrong: the ClientHello is sent before any encryption exists, so JA3 needs no decryption at all.",
       },
     },
 
@@ -389,7 +389,7 @@ const tlsRoom = {
             "Zeek derives JARM from the ServerHello, so it will appear in the record once a second session is captured",
             "JARM is active: you can probe 198.51.100.14 now and compare the result with published C2 server JARMs",
             "JA3 describes the server's TLS stack, so on its own it cannot say whether the destination is C2 infrastructure",
-            "JARM sorts the cipher list before hashing, so it survives the randomisation that breaks JA3 matching on browsers",
+            "JARM sorts the cipher list before hashing, so it survives the randomization that breaks JA3 matching on browsers",
           ],
           answer: 1,
           explanation:
@@ -403,11 +403,11 @@ const tlsRoom = {
             "Block 198.51.100.14 and rebuild SRV-BUILD04 now: a first-ever destination with a day-old self-signed cert is enough",
             "Allow it for now, since build servers add new dependencies all the time, and raise it at the next change-board review",
             "JARM-scan it and check threat intel, check pipeline changes for a new dependency, and escalate if nothing explains it",
-            "Ask the build team whether they recognise ci-artifact-sync.example, add it to the allowlist if they do, and close the alert",
+            "Ask the build team whether they recognize ci-artifact-sync.example, add it to the allowlist if they do, and close the alert",
           ],
           answer: 2,
           explanation:
-            "A first-time connection from a build server is genuinely ambiguous (new dependencies and artifact mirrors are added legitimately) so you verify before either dismissing or over-reacting: fingerprint the destination and check threat intelligence, and in parallel check the pipeline configuration and change history for a documented new dependency. If nothing explains it, the day-old self-signed certificate on a never-seen destination is enough to escalate for endpoint investigation. “Block … and rebuild SRV-BUILD04 now” destroys the evidence and breaks the pipeline before you know whether a legitimate change explains it. “Allow it for now … and raise it at the next change-board review” leaves a possible C2 channel open on the build server for days. “Ask the build team whether they recognise” the name trusts recognition of a domain anyone could register; a plausible name is not a documented change.",
+            "A first-time connection from a build server is genuinely ambiguous (new dependencies and artifact mirrors are added legitimately) so you verify before either dismissing or over-reacting: fingerprint the destination and check threat intelligence, and in parallel check the pipeline configuration and change history for a documented new dependency. If nothing explains it, the day-old self-signed certificate on a never-seen destination is enough to escalate for endpoint investigation. “Block … and rebuild SRV-BUILD04 now” destroys the evidence and breaks the pipeline before you know whether a legitimate change explains it. “Allow it for now … and raise it at the next change-board review” leaves a possible C2 channel open on the build server for days. “Ask the build team whether they recognize” the name trusts recognition of a domain anyone could register; a plausible name is not a documented change.",
           xp: 30,
         },
       ],

@@ -386,11 +386,11 @@ const useCases: UseCase[] = [
     id: "google_workspace.suspicious-login-then-2sv-disabled",
     title: "Suspicious login followed by 2-Step Verification being turned off",
     sourceId: "google_workspace", kinds: ["login", "user_accounts"], severity: "critical", mitre: ["T1078.004", "T1556.006"],
-    description: "Google flagged a sign-in (account_warning suspicious_login) and within the hour the same account disabled 2SV (2sv_disable). An attacker removing the second factor to keep access is the textbook account-takeover sequence; reset the password, revoke sessions (RESET_SIGNIN_COOKIES) and re-enrol 2SV.",
+    description: "Google flagged a sign-in (account_warning suspicious_login) and within the hour the same account disabled 2SV (2sv_disable). An attacker removing the second factor to keep access is the textbook account-takeover sequence; reset the password, revoke sessions (RESET_SIGNIN_COOKIES) and re-enroll 2SV.",
     logic: "BigQuery / Reports API:\nactivity | where id.applicationName in ('login','user_accounts') and events.name in ('suspicious_login','2sv_disable')\n| group by actor.email within 1h | having count(distinct events.name) = 2",
     match: { field: "events[].name", op: "in", value: ["suspicious_login", "2sv_disable"] },
     threshold: { groupBy: ["actor.email"], count: 2, windowSec: 3600, distinct: "events[].name" },
-    falsePositives: ["User replacing a lost phone while travelling (confirm with the user out-of-band)"],
+    falsePositives: ["User replacing a lost phone while traveling (confirm with the user out-of-band)"],
   },
   {
     id: "google_workspace.suspicious-login",

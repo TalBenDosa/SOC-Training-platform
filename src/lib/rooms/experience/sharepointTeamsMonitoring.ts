@@ -13,7 +13,7 @@ import type { RoomExperience } from "./types";
 // review docs/LAB-EXPERT-REVIEW.md section 5): every lab carries `teaches` and a `primer`; r1 gained
 // a field lab on the tenant map; the victim-seat chat and the "no sign-in means no person" deduce
 // were replaced by an actor-fields reader and a queue; the download-alert tune moved to r3 beside
-// the behavioural indicators it practises.
+// the behavioural indicators it practices.
 // Game mix: hunt + spotdiff + tune, plus field labs reader x2 + queue + trace.
 // Lab data differs from the graded tasks: no departing employee and no 847-file download
 // (la1), no 203.0.113.60 (f1), no vendor_externalco.com guest (q2), the trace follows a
@@ -91,7 +91,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "Place Each Record on the Map",
-        teaches: "Placing SharePoint and OneDrive audit records on the tenant map: team site, channel site, communication site or someone's OneDrive. It practises the reading's site types, the Teams storage map and the URL anatomy. On the job this is the first step of scoping any leak, because the SiteUrl tells you whose membership to pull.",
+        teaches: "Placing SharePoint and OneDrive audit records on the tenant map: team site, channel site, communication site or someone's OneDrive. It practices the reading's site types, the Teams storage map and the URL anatomy. On the job this is the first step of scoping any leak, because the SiteUrl tells you whose membership to pull.",
         hints: [
           "Read the SiteUrl column first, from the host inward: tenant.sharepoint.com or tenant-my.sharepoint.com, then /sites/ or /personal/, then the site name.",
           "Next read SourceRelativeUrl for the folder Teams creates for chats, and compare the site names: a team name followed by a hyphen and more is a separate site with its own members.",
@@ -148,7 +148,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "spotdiff",
         title: "What Changed in Sharing?",
-        teaches: "Spotting which tenant sharing settings widen who can reach a file. It practises the reading's layering rule and the four sharing levels. On the job you compare today's Get-SPOTenant output with the last approved copy after a leak, an audit finding or a SharingPolicyChanged record.",
+        teaches: "Spotting which tenant sharing settings widen who can reach a file. It practices the reading's layering rule and the four sharing levels. On the job you compare today's Get-SPOTenant output with the last approved copy after a leak, an audit finding or a SharingPolicyChanged record.",
         hints: [
           "Compare the two copies line by line, and ask one question of each change: does it let more people, or people for longer, reach a file?",
           "Map each setting to the reading's Get-SPOTenant table. The ceiling, the default link, Anyone-link expiry and guest expiry decide reach; storage and notifications do not.",
@@ -158,7 +158,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
           title: "What each setting controls",
           points: [
             "SharingCapability is the tenant ceiling. From tightest to widest: Disabled, ExistingExternalUserSharingOnly, ExternalUserSharingOnly, ExternalUserAndGuestSharing (Anyone).",
-            "DefaultSharingLinkType is the link the dialog offers first: Direct (specific people), Internal (your organisation) or AnonymousAccess (Anyone). Most people keep the default.",
+            "DefaultSharingLinkType is the link the dialog offers first: Direct (specific people), Internal (your organization) or AnonymousAccess (Anyone). Most people keep the default.",
             "RequireAnonymousLinksExpireInDays caps how long an Anyone link lives, and 0 removes the cap. ExternalUserExpireInDays removes guests after that many days, but only while ExternalUserExpirationRequired is True.",
             "Storage, branding and notification settings do not change who can reach a file.",
           ],
@@ -202,7 +202,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
           { line: 4, why: "Guest access no longer has to end, so a partner on last year's job can keep theirs." },
         ],
         decoys: [
-          { line: 6, why: "More storage, bought with the new licences. It changes nothing about who can reach a file." },
+          { line: 6, why: "More storage, bought with the new licenses. It changes nothing about who can reach a file." },
         ],
         lesson: "Attackers and tired admins both change the same few settings. Keep a known-good copy to compare. Each change is also in the audit log as SharingPolicyChanged, with the setting and its old and new values in ModifiedProperties: find who made it and when, then read that admin's sign-in.",
       },
@@ -212,7 +212,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "reader",
         title: "Who Acted in Teams?",
-        teaches: "Naming who acted in Teams audit records from the records' own fields: a member, a guest, an external access contact or an app. It practises the reading's actor table and the four ways an outsider gets in. On the job this is how you scope a Teams phishing campaign, and how you notice an app quietly reading channels.",
+        teaches: "Naming who acted in Teams audit records from the records' own fields: a member, a guest, an external access contact or an app. It practices the reading's actor table and the four ways an outsider gets in. On the job this is how you scope a Teams phishing campaign, and how you notice an app quietly reading channels.",
         hints: [
           "Start with the UserId column on every row, and compare its domain with Wrenhall's own domain before you read anything else.",
           "Then read UserType and AppAccessContext.ClientAppName: 0 is a regular user, 5 or 6 is software. For guests, look for #EXT# inside the Other fields column.",
@@ -270,7 +270,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "queue",
         title: "Triage the Teams Queue",
-        teaches: "Triaging Teams and SharePoint alerts by the door the outsider used: external access, a guest account, or someone inside. It practises the reading's four paths, the audit records each one leaves, and when to contain or escalate. On the job this is the daily Microsoft 365 queue in your SIEM.",
+        teaches: "Triaging Teams and SharePoint alerts by the door the outsider used: external access, a guest account, or someone inside. It practices the reading's four paths, the audit records each one leaves, and when to contain or escalate. On the job this is the daily Microsoft 365 queue in your SIEM.",
         hints: [
           "Read UserId or Members in the fields first and name the door: a sender in another tenant's onmicrosoft.com domain, a #EXT# guest, or a Wrenhall account.",
           "Then read the context: is there an owner who can confirm it, is a partner contract named, and is the activity still running right now?",
@@ -339,7 +339,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "trace",
         title: "Follow the Override",
-        teaches: "Following one DLP alert across the audit log to a decision: the match, the override, the share and the outside access. It practises the reading's DlpRuleMatch and DlpRuleUndo records, the sharing records and the hand-off to HR. On the job this is how a low alert left in the queue becomes an insider case.",
+        teaches: "Following one DLP alert across the audit log to a decision: the match, the override, the share and the outside access. It practices the reading's DlpRuleMatch and DlpRuleUndo records, the sharing records and the hand-off to HR. On the job this is how a low alert left in the queue becomes an insider case.",
         hints: [
           "In each step, read the column that answers the ask: Count and Confidence for the match, Operation and Detail for the decision, TargetUserOrGroupName for the share.",
           "Follow one person and one file through every table, and watch the minutes right after the policy tip: what came next tells you what the person decided.",
@@ -441,7 +441,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "hunt",
         title: "Count Every Copy in OfficeActivity",
-        teaches: "Querying the audit log for every route a file copy can take, not only browser downloads. It practises the reading's point that sync and copy count as copies, and its OfficeActivity query. On the job you run this in Microsoft Sentinel when a site's data turns up outside and you must list who took files from it.",
+        teaches: "Querying the audit log for every route a file copy can take, not only browser downloads. It practices the reading's point that sync and copy count as copies, and its OfficeActivity query. On the job you run this in Microsoft Sentinel when a site's data turns up outside and you must list who took files from it.",
         hints: [
           "Build the query from the container outward: first narrow Site_Url to the one site Annika named, then narrow Operation, then group the result.",
           "A channel's own site is the team name, a hyphen and the channel name. For copies, list every operation the reading counts as a copy, not only the browser one.",
@@ -524,7 +524,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       {
         kind: "tune",
         title: "Tune the Download Alert",
-        teaches: "Writing a bulk-download alert that catches theft without paging on honest work. It practises the reading's behavioural indicators: volume measured against normal work, and access to places a person never used. On the job you tune rules like this in your SIEM or in Defender for Cloud Apps after the first week of false positives.",
+        teaches: "Writing a bulk-download alert that catches theft without paging on honest work. It practices the reading's behavioral indicators: volume measured against normal work, and access to places a person never used. On the job you tune rules like this in your SIEM or in Defender for Cloud Apps after the first week of false positives.",
         hints: [
           "Compare the three thefts with the four honest sessions on both dials at once, not on the file count alone.",
           "The largest session is honest and one theft is small, so volume alone cannot separate them. Let the new-folders dial do most of the work.",

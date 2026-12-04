@@ -63,7 +63,7 @@ describe("optionDisplayOrder", () => {
 });
 
 describe("pinning", () => {
-  it("recognises position-relative options", () => {
+  it("recognizes position-relative options", () => {
     expect(isPinnedOption("All of the above")).toBe(true);
     expect(isPinnedOption("None of the above")).toBe(true);
     expect(isPinnedOption("Both of the above")).toBe(true);

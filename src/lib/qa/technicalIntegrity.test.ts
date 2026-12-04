@@ -351,7 +351,7 @@ describe("technical integrity gate", { timeout: 600_000 }, () => {
     report("entities", p);
   });
 
-  it("5. product behaviour — label is the rendering product, native records are schema-valid", () => {
+  it("5. product behavior — label is the rendering product, native records are schema-valid", () => {
     const p = new Set<string>();
     const LABEL_TO_ID = new Map(Object.entries(PRODUCT_LABEL).map(([id, l]) => [l, id]));
     const check = (e: TelemetryEvent, company: string, stack: Stack, where: string) => {

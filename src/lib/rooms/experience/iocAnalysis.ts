@@ -108,7 +108,7 @@ export const IOC_ANALYSIS: RoomExperience = {
           { id: "hash", label: "Hash values (trivial)" },
           { id: "ip", label: "IP addresses (easy)" },
           { id: "domain", label: "Domain names (simple)" },
-          { id: "artefact", label: "Network/host artefacts (annoying)" },
+          { id: "artefact", label: "Network/host artifacts (annoying)" },
           { id: "tool", label: "Tools (challenging)" },
           { id: "ttp", label: "TTPs (tough)" },
         ],
@@ -117,13 +117,13 @@ export const IOC_ANALYSIS: RoomExperience = {
           { id: "i2", text: "203.0.113.61, the address the implant called", bucket: "ip", why: "A new server, proxy or VPN exit takes the attacker minutes." },
           { id: "i3", text: "hm-renewals.example, registered for one campaign", bucket: "domain", why: "A new name has to be registered and pointed at a server. A little more work than an address, and still cheap." },
           { id: "i4", text: "Mutex Global\\sync_once_4d1", bucket: "artefact", why: "A mutex is a named object malware creates so it doesn't run twice. It's highly specific, and changing it means changing the tool's code." },
-          { id: "i5", text: "URI /api/v2/ping with User-Agent SyncClient/2.1", bucket: "artefact", why: "Traffic patterns are network artefacts. To lose them the crew has to change how the tooling behaves, and test it again." },
-          { id: "i6", text: "Run key value CloudSyncHelper under HKCU", bucket: "artefact", why: "Registry keys, file paths and task names are host artefacts: traces left on disk by how the tool installs itself." },
-          { id: "i7", text: "A rule that fires on the file name rclone.exe", bucket: "artefact", why: "This looks like tool detection, and it isn't. Rename the file and the rule goes blind. A file name is a host artefact, and a cheap one." },
-          { id: "i8", text: "A YARA pattern matching the loader's unpacking code in every build", bucket: "tool", why: "YARA is a pattern-matching rule language. This recognises the tool itself, whatever the build, so the crew must find or write another loader and learn it." },
-          { id: "i9", text: "Same TLS certificate on all the crew's servers", bucket: "artefact", why: "An X.509 certificate is a network artefact: an address can move while the certificate comes along, which makes it good to pivot on." },
+          { id: "i5", text: "URI /api/v2/ping with User-Agent SyncClient/2.1", bucket: "artefact", why: "Traffic patterns are network artifacts. To lose them the crew has to change how the tooling behaves, and test it again." },
+          { id: "i6", text: "Run key value CloudSyncHelper under HKCU", bucket: "artefact", why: "Registry keys, file paths and task names are host artifacts: traces left on disk by how the tool installs itself." },
+          { id: "i7", text: "A rule that fires on the file name rclone.exe", bucket: "artefact", why: "This looks like tool detection, and it isn't. Rename the file and the rule goes blind. A file name is a host artifact, and a cheap one." },
+          { id: "i8", text: "A YARA pattern matching the loader's unpacking code in every build", bucket: "tool", why: "YARA is a pattern-matching rule language. This recognizes the tool itself, whatever the build, so the crew must find or write another loader and learn it." },
+          { id: "i9", text: "Same TLS certificate on all the crew's servers", bucket: "artefact", why: "An X.509 certificate is a network artifact: an address can move while the certificate comes along, which makes it good to pivot on." },
           { id: "i10", text: "A service account zips a file share, then uploads the archive to cloud storage", bucket: "ttp", why: "That's the way they work, with any tool from any server. Tactics, Techniques and Procedures (TTPs) sit at the top: to escape, the crew has to change its playbook." },
-          { id: "i11", text: "Any process that isn't a browser reading a browser's saved-password store", bucket: "ttp", why: "No file, address or tool is named. The rule describes the behaviour, so every tool that does this is caught." },
+          { id: "i11", text: "Any process that isn't a browser reading a browser's saved-password store", bucket: "ttp", why: "No file, address or tool is named. The rule describes the behavior, so every tool that does this is caught." },
         ],
       },
       {
@@ -136,14 +136,14 @@ export const IOC_ANALYSIS: RoomExperience = {
           ["Loader SHA-256", "Hash values", "Rebuilt with one config byte changed", "0.1", "0"],
           ["C2 (command and control) address", "IP addresses", "Pointed DNS at a spare VPS", "0.5", "6"],
           ["C2 domain", "Domain names", "Registered a new one, new certificate", "2", "14"],
-          ["Beacon URI and User-Agent", "Network/host artefacts", "Rewrote the C2 profile, re-tested", "16", "640"],
+          ["Beacon URI and User-Agent", "Network/host artifacts", "Rewrote the C2 profile, re-tested", "16", "640"],
           ["Every build of the loader", "Tools", "Bought a new loader, retrained", "320", "24000"],
           ["The archive-then-upload routine", "TTPs", "Redesigned how they run an intrusion", "900", "61000"],
         ],
         questions: [
           { id: "q1", q: "How many hours in total did the three bottom levels cost the crew?", hint: "Add Hours lost for the hash, the address and the domain.", answer: ["2.6", "2.6 hours"], why: "2.6 hours for three separate blocks. The crew lost less than a morning, and the attacker's link to the implant was back." },
           { id: "q2", q: "How much money did those three blocks cost them, in USD?", hint: "Add the Cost column for the same three rows.", answer: ["20", "$20", "20 usd"], why: "Twenty dollars. Blocking at the bottom is still worth doing, because it's nearly free for you too, but it doesn't change the crew's month." },
-          { id: "q3", q: "How many of the six blocks did they recover from inside one 8-hour working day?", hint: "Count the rows where Hours lost is 8 or less.", answer: ["3", "three"], why: "Three. The artefact block is the first one that took them more than a working day, because it forced them to touch their own tooling." },
+          { id: "q3", q: "How many of the six blocks did they recover from inside one 8-hour working day?", hint: "Count the rows where Hours lost is 8 or less.", answer: ["3", "three"], why: "Three. The artifact block is the first one that took them more than a working day, because it forced them to touch their own tooling." },
           { id: "q4", q: "How many times more hours did the TTP block cost than the domain block?", hint: "Divide one Hours lost value by the other.", answer: ["450", "450 times", "450x"], why: "450 times. Bianco's ranks are about effort, and these are one crew's numbers, but the shape is the point: you spend about the same to write either detection, and the attacker's bill is wildly different." },
         ],
       },
@@ -172,7 +172,7 @@ export const IOC_ANALYSIS: RoomExperience = {
           "c2.ip: 203.0.113.212",
           "http.uri: /api/v2/ping",
           "http.user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) SyncClient/2.1",
-          "behaviour: rundll32 loads the DLL from AppData, beacons every 300 s",
+          "behavior: rundll32 loads the DLL from AppData, beacons every 300 s",
         ],
         suspect: [
           "sample.type: PE32+ DLL",
@@ -186,7 +186,7 @@ export const IOC_ANALYSIS: RoomExperience = {
           "c2.ip: 198.51.100.31",
           "http.uri: /api/v2/ping",
           "http.user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) SyncClient/2.1",
-          "behaviour: rundll32 loads the DLL from AppData, beacons every 300 s",
+          "behavior: rundll32 loads the DLL from AppData, beacons every 300 s",
         ],
         diffs: [
           { line: 1, why: "New hash, because any rebuild gives one. A hash blocklist from September is already blind to this build." },
@@ -197,7 +197,7 @@ export const IOC_ANALYSIS: RoomExperience = {
           { line: 2, why: "That's when the sandbox wrote its report, not anything the crew did." },
           { line: 3, why: "Which sandbox machine ran the sample. It says nothing about the malware." },
         ],
-        lesson: "Three lines changed, and they're the three cheapest things the crew owns. The import hash, mutex, scheduled task, URI, User-Agent and behaviour all survived the rebuild. That's where a detection keeps working on the build you haven't seen yet: look for what they didn't bother to change.",
+        lesson: "Three lines changed, and they're the three cheapest things the crew owns. The import hash, mutex, scheduled task, URI, User-Agent and behavior all survived the rebuild. That's where a detection keeps working on the build you haven't seen yet: look for what they didn't bother to change.",
       },
     ],
     // Drill before q5: an indicator has a shelf life.
@@ -219,7 +219,7 @@ export const IOC_ANALYSIS: RoomExperience = {
             answer: "stale",
             callouts: [
               { at: "score", text: "That verdict was earned in February, and a feed can carry it long after it stopped being true." },
-              { at: "sightings", text: "Attackers abandon infrastructure, then someone else gets it. Note first seen and last seen on every IOC, and treat anything older than 3 to 6 months with scepticism until you've found a recent report." },
+              { at: "sightings", text: "Attackers abandon infrastructure, then someone else gets it. Note first seen and last seen on every IOC, and treat anything older than 3 to 6 months with skepticism until you've found a recent report." },
             ],
           },
           {
@@ -383,7 +383,7 @@ export const IOC_ANALYSIS: RoomExperience = {
               ["9100", "tcp", "Prometheus Node Exporter", "-", "-", "-"],
             ],
             answer: 3,
-            why: "A scan index shows what a server exposes, read without sending it a packet. A self-signed certificate on an admin port was set up by hand, and crews reuse it. That's a network artefact, two levels above the address. Searching the serial across the index turns up a second server.",
+            why: "A scan index shows what a server exposes, read without sending it a packet. A self-signed certificate on an admin port was set up by hand, and crews reuse it. That's a network artifact, two levels above the address. Searching the serial across the index turns up a second server.",
             learned: "Same certificate on 198.51.100.140, serving ksv-portal-sync.example",
           },
           {
@@ -569,7 +569,7 @@ export const IOC_ANALYSIS: RoomExperience = {
         prompt: "A pivot works when the infrastructure belongs to the attacker. Before Bao spends an afternoon on an address, Bao asks who else uses it. Here are three lookups: say what each address really is.",
         choices: [
           { id: "own", label: "Attacker's own server" },
-          { id: "relay", label: "Anonymising relay or VPN exit" },
+          { id: "relay", label: "Anonymizing relay or VPN exit" },
           { id: "shared", label: "Shared hosting" },
         ],
         items: [
@@ -600,7 +600,7 @@ export const IOC_ANALYSIS: RoomExperience = {
             answer: "shared",
             callouts: [
               { at: "score", text: "Low, and honest about it: one tenant out of 1,900 was reported." },
-              { at: "sightings", text: "The IOC here is the one site's URL. The address is a neighbourhood, so pivoting on it brings you 1,899 innocent neighbours." },
+              { at: "sightings", text: "The IOC here is the one site's URL. The address is a neighborhood, so pivoting on it brings you 1,899 innocent neighbors." },
             ],
           },
         ],

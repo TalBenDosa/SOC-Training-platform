@@ -117,7 +117,7 @@ export default function StudentDetailPage() {
                       <Activity className="mr-1 inline h-3 w-3" />last learning activity {fmtDate(data.last_active_at)}</span>
                     {affDays !== null && (
                       <span className={affDays < 0 ? "font-bold text-severity-high" : affDays <= 14 ? "text-neon-amber" : ""}>
-                        <KeyRound className="mr-1 inline h-3 w-3" />{affDays < 0 ? "enrolment lapsed" : `enrolment ${affDays}d left`}
+                        <KeyRound className="mr-1 inline h-3 w-3" />{affDays < 0 ? "enrollment lapsed" : `enrollment ${affDays}d left`}
                       </span>
                     )}
                   </div>
@@ -227,7 +227,7 @@ export default function StudentDetailPage() {
                             </div>
                           );
                         })}
-                        <p className="pt-1 text-[10px] text-slate-500">Rooms, quizzes, lesson checks and scenario questions, first answer only. Green 80%+ · amber 60-79% · red under 60% · grey: fewer than {MIN_ITEMS} questions answered, not enough to judge.</p>
+                        <p className="pt-1 text-[10px] text-slate-500">Rooms, quizzes, lesson checks and scenario questions, first answer only. Green 80%+ · amber 60-79% · red under 60% · gray: fewer than {MIN_ITEMS} questions answered, not enough to judge.</p>
                       </div>
                     </div>
                   )}

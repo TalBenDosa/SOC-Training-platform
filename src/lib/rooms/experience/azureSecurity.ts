@@ -729,7 +729,7 @@ export const AZURE_SECURITY: RoomExperience = {
       {
         kind: "anatomy",
         title: "Anatomy of a Vault Audit Record",
-        prompt: "Linnea has a favour to return. NexaCorp bills Rowan's customers, and their SOC is an analyst short tonight, so you're on their desk from 22:00. Their cases start in Key Vault logs, so first read one of Rowan's: a harmless nightly rotation by a runbook.",
+        prompt: "Linnea has a favor to return. NexaCorp bills Rowan's customers, and their SOC is an analyst short tonight, so you're on their desk from 22:00. Their cases start in Key Vault logs, so first read one of Rowan's: a harmless nightly rotation by a runbook.",
         source: "Key Vault diagnostic logs · AuditEvent · kv-rowan-ops",
         fields: [
           { key: "azure.keyvault.OperationName", value: "SecretSet", label: "What", note: "Object plus verb. This one writes a new version of a secret." },
@@ -792,7 +792,7 @@ export const AZURE_SECURITY: RoomExperience = {
         alerts: [
           { id: "patch", time: "23:10", severity: "Medium", rule: "Run Command on a production VM", entity: "id-patch-runner",
             fields: [{ k: "operationName", v: "Microsoft.Compute/virtualMachines/runCommand/action" }, { k: "resource", v: "vm-outagemap-01" }, { k: "evidence.role", v: "Virtual Machine Contributor" }, { k: "callerIpAddress", v: "203.0.113.30" }],
-            context: "The change calendar holds standing change CHG-2291: nightly patching on the outage map VMs at 23:10. 203.0.113.30 is the patch host's documented address.", answer: "btp", why: "The rule was right: Run Command really ran. A role that fits the job, a documented address, a recurring time and an approved change make it authorised. Close it and cite the change." },
+            context: "The change calendar holds standing change CHG-2291: nightly patching on the outage map VMs at 23:10. 203.0.113.30 is the patch host's documented address.", answer: "btp", why: "The rule was right: Run Command really ran. A role that fits the job, a documented address, a recurring time and an approved change make it authorized. Close it and cite the change." },
           { id: "tf", time: "14:22", severity: "Medium", rule: "Run Command on a production VM", entity: "tf-outagemap",
             fields: [{ k: "operationName", v: "Microsoft.Compute/virtualMachines/runCommand/action" }, { k: "resource", v: "vm-outagemap-02" }, { k: "evidence.role", v: "Contributor" }, { k: "callerIpAddress", v: "198.51.100.205" }],
             context: "tf-outagemap has no Run Command in 90 days of history. No change covers it, and the address isn't one of the pipeline's.", answer: "esc", why: "The same operation as the last alert, with every signal reversed: a broad role, an unknown address, no history and no change record." },
@@ -806,8 +806,8 @@ export const AZURE_SECURITY: RoomExperience = {
         primer: {
           title: "Three ways an alert can end",
           points: [
-            "**True positive:** the rule saw something real and unauthorised. Escalate it.",
-            "**Benign true positive:** the rule was right about what it saw, and the activity was authorised.",
+            "**True positive:** the rule saw something real and unauthorized. Escalate it.",
+            "**Benign true positive:** the rule was right about what it saw, and the activity was authorized.",
             "**False positive:** the rule was wrong. What it claims happened didn't happen.",
             "Weigh who, from where, with which role, on what schedule, and under which change record.",
             "A **standing change** is a pre-approved change that recurs, such as a nightly job.",
@@ -817,7 +817,7 @@ export const AZURE_SECURITY: RoomExperience = {
             lines: [
               "A power-loss alarm fires at 03:00 at a substation.",
               "The sensor was right, and the maintenance calendar lists the monthly generator test.",
-              "**Benign true positive:** a correct alert about authorised activity.",
+              "**Benign true positive:** a correct alert about authorized activity.",
             ],
           },
         },
@@ -888,7 +888,7 @@ export const AZURE_SECURITY: RoomExperience = {
       {
         kind: "worksheet",
         title: "Decode the Tuple",
-        prompt: "Back on the desk at NexaCorp, the next entry on this timeline carries a flow record. Linnea sends four tuples from nsg-outagemap to practise on. Each string is one flow. Read them field by field.",
+        prompt: "Back on the desk at NexaCorp, the next entry on this timeline carries a flow record. Linnea sends four tuples from nsg-outagemap to practice on. Each string is one flow. Read them field by field.",
         caption: "NSG flow log, version 2 · nsg-outagemap · flowTuples",
         columns: ["Tuple", "flowTuples"],
         rows: [
@@ -1038,7 +1038,7 @@ export const AZURE_SECURITY: RoomExperience = {
         ],
         questions: [
           { id: "n", q: "How many of these five stop working the moment key1 is regenerated?", hint: "Read the Depends on column.", answer: ["2", "two"], why: "The tile renderer and the CDN sync. Both need a new SAS or connection string in hand first, so the rotation is planned together with whoever owns them. listKeys returned both keys, so key2 gets the same plan next." },
-          { id: "alone", q: "Which consumer's SAS can be cancelled on its own, with no key touched?", hint: "Look for a named object that can be deleted.", answer: ["partner feed", "partner", "partner-read"], why: "A stored access policy is a server-side object, so the SAS tied to it can be cancelled by deleting the policy. That's why teams prefer it to a bare account-key SAS." },
+          { id: "alone", q: "Which consumer's SAS can be canceled on its own, with no key touched?", hint: "Look for a named object that can be deleted.", answer: ["partner feed", "partner", "partner-read"], why: "A stored access policy is a server-side object, so the SAS tied to it can be canceled by deleting the policy. That's why teams prefer it to a bare account-key SAS." },
           { id: "safe", q: "Does regenerating key1 affect Report export? (yes/no)", hint: "What is it signed with?", answer: ["no"], why: "A user delegation SAS rests on Entra ID, so storage key changes don't touch it. Entra-based access is also tied to a named identity, which makes it easier to audit." },
         ],
       },

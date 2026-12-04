@@ -83,7 +83,7 @@ export function driveByBrowserMinerScenarioEvents() {
       ...cs, id: "evt_dbm_05_ws_open", ts: T(11 * SEC), severity: "critical",
       domain: poolRelay, dstIp: "203.0.113.65", remotePort: 443, app: "websocket", category: "unknown",
       url: `${poolRelay}/socket`, action: "alert", mitre: "T1496", tactic: "Impact",
-      description: "At 11:02:11 the renderer opened a WebSocket connection to ws-relay-pool9.com, categorised unknown, app websocket, the tunnel a browser-based miner uses in place of a direct Stratum socket.",
+      description: "At 11:02:11 the renderer opened a WebSocket connection to ws-relay-pool9.com, categorized unknown, app websocket, the tunnel a browser-based miner uses in place of a direct Stratum socket.",
     }),
 
     // 6. The compiled module is cached to disk (ordinary Chrome behaviour),

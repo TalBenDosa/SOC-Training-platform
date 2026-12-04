@@ -78,7 +78,7 @@ export function buildAiLlmJackingScenario(
       hint: "Ask which checks a request must pass before the service can complain about its parameters.",
       options: [
         { value: "passed_authz", label: "The request cleared authentication and authorization and failed only on a deliberately invalid parameter, so the key can call the model and nothing was billed" },
-        { value: "scp_allowed", label: "The error shows an organisation SCP evaluated the call and allowed it, which tells the operator the account has no regional restrictions and that its quotas are effectively unlimited" },
+        { value: "scp_allowed", label: "The error shows an organization SCP evaluated the call and allowed it, which tells the operator the account has no regional restrictions and that its quotas are effectively unlimited" },
         { value: "model_absent", label: "The service reported that the model ID does not exist in this account, which tells the operator to subscribe to it in the marketplace before invoking it again" },
         { value: "quota_hit", label: "The call was rejected by a Bedrock service quota, which tells the operator the account already carries heavy legitimate traffic and that a slower request rate is required" },
       ],
@@ -190,7 +190,7 @@ The false-positive trap is the platform team's own week. On Monday change CHG004
 
 Mapping. ATT&CK: T1552.001 (key in a repository file), T1078.004 (valid cloud account), T1526 (cloud service discovery), T1098 (entitlements), T1685.002 (logging deleted, formerly T1562.008), T1496.004 (cloud service hijacking). ATLAS: AML.T0055 Unsecured Credentials, AML.T0012 Valid Accounts, AML.T0040 AI Model Inference API Access, AML.T0054 LLM Jailbreak, AML.T0034 Cost Harvesting, the pattern of ATLAS case study AML.CS0030. Containment: deactivate then delete the key, re-enable invocation logging, add SCPs denying Bedrock in unused regions and entitlement calls outside the admin role, open a billing and abuse case, and preserve the us-east-1 log group.`,
     learning_objectives: [
-      "Recognise the LLMjacking CloudTrail sequence (logging-config check, ValidationException probe, model enablement, logging deletion, multi-region burst) and explain why ValidationException proves access without cost",
+      "Recognize the LLMjacking CloudTrail sequence (logging-config check, ValidationException probe, model enablement, logging deletion, multi-region burst) and explain why ValidationException proves access without cost",
       "Separate a leaked long-term AKIA key from a legitimate SSO assumed-role session making the same Bedrock entitlement call, using credential class, user agent, source address and the change record",
       "Explain what deleting Bedrock invocation logging means: prompt text exists only in the invocation log, logging is per region, and the log must be joined to CloudTrail by request id to attribute a prompt",
       "Order containment for a leaked cloud key: deactivate then delete the key, re-enable logging, add SCP guardrails, and open a billing and abuse case",

@@ -54,7 +54,7 @@ export const SOC_STRUCTURE: RoomExperience = {
       id: "tools",
       label: "The Tool Stack",
       topic: "SIEM · EDR · SOAR · TIP · ticketing, and how they work together",
-      tagline: "Recognise every tool by its screen, then follow one alert through all of them",
+      tagline: "Recognize every tool by its screen, then follow one alert through all of them",
       building: "lab",
       taskIds: ["soc-struct-r3", "soc-struct-m1", "soc-struct-q4"],
     },
@@ -111,7 +111,7 @@ export const SOC_STRUCTURE: RoomExperience = {
       {
         kind: "match",
         title: "Which SOC Model?",
-        prompt: "Four organisations, four ways to run security monitoring. Match each one to its SOC model.",
+        prompt: "Four organizations, four ways to run security monitoring. Match each one to its SOC model.",
         pairs: [
           { id: "inhouse", left: "A national bank employs its own 40 analysts on site, 24/7", right: "In-house SOC", why: "Full control, highest cost: common in banks, government and healthcare." },
           { id: "mssp", left: "A 60-person law firm pays a specialist company to watch its alerts", right: "MSSP", why: "A Managed Security Service Provider monitors many clients at once, so it is cheaper." },
@@ -193,7 +193,7 @@ export const SOC_STRUCTURE: RoomExperience = {
             id: "scan", time: "02:04", severity: "Medium", rule: "Port scan from internal host", entity: "VULN-SCAN-01",
             fields: [{ k: "src_ip", v: "10.40.1.5 (VULN-SCAN-01)" }, { k: "targets", v: "1,024 hosts, TCP 1-1024" }, { k: "schedule", v: "Weekly vulnerability scan, Tue 02:00" }, { k: "change", v: "CHG-4471 approved" }],
             context: "The source is the bank's own vulnerability scanner, running at its scheduled time under an approved change.",
-            answer: "close", why: "Authorised activity on schedule with a change ticket: a benign true positive. The rule fired correctly on a real scan, and the change makes it harmless. Note the change ID in the ticket and close it.",
+            answer: "close", why: "Authorized activity on schedule with a change ticket: a benign true positive. The rule fired correctly on a real scan, and the change makes it harmless. Note the change ID in the ticket and close it.",
           },
           {
             id: "macro", time: "02:17", severity: "High", rule: "Office application spawned PowerShell", entity: "WS-FIN-118 · m.cole",
@@ -234,7 +234,7 @@ export const SOC_STRUCTURE: RoomExperience = {
             wires: [
               { id: "a", label: "It is in the ticket system, the morning shift can find it there" },
               { id: "b", label: "Put it first in the note with status and the next step" },
-              { id: "c", label: "Summarise only the new alerts since midnight" },
+              { id: "c", label: "Summarize only the new alerts since midnight" },
             ],
             cut: "b",
             hint: "What is still burning when you walk out?",
@@ -318,14 +318,14 @@ export const SOC_STRUCTURE: RoomExperience = {
             answer: "siem",
             callouts: [
               { at: "query", text: "A search over logs collected from many sources: here, the sign-in logs." },
-              { at: "results", text: "Thousands of single events summarised into a pattern: one IP failing against many users." },
+              { at: "results", text: "Thousands of single events summarized into a pattern: one IP failing against many users." },
               { at: "rule", text: "Correlation: the SIEM turns the pattern into an alert. That is its core job." },
             ],
           },
           {
             id: "edr", caption: "Endpoint · WS-FIN-118",
             screen: {
-              type: "edrtree", host: "WS-FIN-118", verdict: "Behaviour: Office application launched a script interpreter (blocked)",
+              type: "edrtree", host: "WS-FIN-118", verdict: "Behavior: Office application launched a script interpreter (blocked)",
               nodes: [
                 { depth: 0, name: "explorer.exe", detail: "user m.cole" },
                 { depth: 1, name: "WINWORD.EXE", detail: "Invoice_Oct.docm" },
@@ -336,7 +336,7 @@ export const SOC_STRUCTURE: RoomExperience = {
             answer: "edr",
             callouts: [
               { at: "tree", text: "Every process on one machine, parent to child: only an agent on the endpoint can see this." },
-              { at: "verdict", text: "Judged by behaviour, not by a known signature. That is the difference between EDR and plain antivirus." },
+              { at: "verdict", text: "Judged by behavior, not by a known signature. That is the difference between EDR and plain antivirus." },
             ],
           },
           {

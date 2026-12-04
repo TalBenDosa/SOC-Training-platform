@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     if (adminErr) return NextResponse.json({ error: "Couldn't check that right now — nothing was changed. Please try again." }, { status: 503 });   // E-03: fail closed
     if (adminElsewhere && adminElsewhere.length > 0) {
       return NextResponse.json({
-        error: "Org admins belong to a single organisation and can't join another. Ask the platform owner if you need access elsewhere.",
+        error: "Org admins belong to a single organization and can't join another. Ask the platform owner if you need access elsewhere.",
       }, { status: 403 });
     }
   }

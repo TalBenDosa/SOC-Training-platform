@@ -776,7 +776,7 @@ const useCases: UseCase[] = [
     logic: "KQL: SigninLogs | where NetworkLocationDetails !has \"trustedNamedLocation\" | where ResultType in (0, 50126) | summarize Results=make_set(ResultType) by UserPrincipalName, IPAddress, bin(TimeGenerated, 30m) | where Results has \"0\" and Results has \"50126\"",
     match: { all: [{ field: "status.errorCode", op: "in", value: [0, 50126] }, { field: "ipAddress", op: "notCidr", value: RFC1918 }, { not: OFFICE }, { field: "isInteractive", op: "eq", value: true }] },
     threshold: { groupBy: ["userPrincipalName", "ipAddress"], count: 2, windowSec: 1800, distinct: "status.errorCode" },
-    falsePositives: ["A travelling user mistyping the password once at a hotel"],
+    falsePositives: ["A traveling user mistyping the password once at a hotel"],
   },
   {
     id: "entra.mfa_fatigue", title: "MFA push fatigue - repeated MFA denials", sourceId: "entra", kinds: ["signIn"], severity: "high", mitre: ["T1621"],
@@ -814,7 +814,7 @@ const useCases: UseCase[] = [
     description: "A successful sign-in carries unlikelyTravel or unfamiliarFeatures - the country, ASN or device differ from the user's history. Compare location.countryOrRegion and autonomousSystemNumber with the user's last 30 days.",
     logic: "KQL: SigninLogs | where ResultType == 0 | mv-expand RiskEventTypes_V2 | where RiskEventTypes_V2 in (\"unlikelyTravel\",\"unfamiliarFeatures\") | project TimeGenerated, UserPrincipalName, IPAddress, Location, AutonomousSystemNumber",
     match: { all: [{ field: "status.errorCode", op: "eq", value: 0 }, { field: "riskEventTypes_v2[]", op: "in", value: ["unlikelyTravel", "unfamiliarFeatures"] }] },
-    falsePositives: ["Business travel", "Mobile carrier IPs that geolocate to a neighbouring country"],
+    falsePositives: ["Business travel", "Mobile carrier IPs that geolocate to a neighboring country"],
   },
   {
     id: "entra.admin_role_added", title: "User added to a privileged directory role", sourceId: "entra", kinds: ["directoryAudit"], severity: "high", mitre: ["T1098.003"],

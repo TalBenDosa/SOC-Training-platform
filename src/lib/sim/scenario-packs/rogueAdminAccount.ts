@@ -110,7 +110,7 @@ export function buildRogueAdminAccountScenario(
         "evt_ra_04_admin_privs shows that the t.aharoni session held the rights needed for everything that followed. What does that establish?",
       kind: "single",
       options: [
-        { value: "permitted_not_authorised", label: "Only that the actions were technically permitted, not that they were authorised" },
+        { value: "permitted_not_authorised", label: "Only that the actions were technically permitted, not that they were authorized" },
         { value: "legitimate", label: "That the actions must be legitimate, because those rights were granted deliberately" },
         { value: "escalated", label: "That the helpdesk session escalated itself to a higher privilege level during the night" },
         { value: "domain_admin", label: "That the operations were carried out by a domain administrator and not by the helpdesk" },
@@ -118,7 +118,7 @@ export function buildRogueAdminAccountScenario(
       answer: "permitted_not_authorised",
       xp: 60,
       explanation:
-        "This is the distinction the scenario is built around. Windows enforces permission, not intention: it checks whether the token holds the right and then does the work. A Service Desk administrator legitimately holds account-management rights, so a stolen Service Desk credential produces a clean, error-free, entirely 'allowed' sequence of events. Authorisation is a business fact recorded outside the operating system, a ticket, an approval, a named requester, and it is missing here. Option (c) is contradicted by the log: no escalation event appears, the rights were issued with the logon at 22:47.",
+        "This is the distinction the scenario is built around. Windows enforces permission, not intention: it checks whether the token holds the right and then does the work. A Service Desk administrator legitimately holds account-management rights, so a stolen Service Desk credential produces a clean, error-free, entirely 'allowed' sequence of events. Authorization is a business fact recorded outside the operating system, a ticket, an approval, a named requester, and it is missing here. Option (c) is contradicted by the log: no escalation event appears, the rights were issued with the logon at 22:47.",
     },
     {
       id: "q4",
@@ -144,7 +144,7 @@ export function buildRogueAdminAccountScenario(
     threat_actor: "Intruder operating a legitimate Service Desk administrator account",
     attack_kind: "rogue_admin_account",
     briefing:
-      "Microsoft Sentinel raised a High alert at 23:08 on DC01. The domain user s.katz did not exist at 22:00 and was a member of a privileged group by 22:56. Establish whether this was authorised and report what has happened since.",
+      "Microsoft Sentinel raised a High alert at 23:08 on DC01. The domain user s.katz did not exist at 22:00 and was a member of a privileged group by 22:56. Establish whether this was authorized and report what has happened since.",
     narrative: `At 14:10 an approved onboarding request, RITM0092416, reached the Service Desk queue, and six minutes later t.aharoni created the domain user n.peretz on DC01. That is the shape of a legitimate account creation at NexaCorp: a request, an approver, a named person, and a daytime timestamp. Keep it in mind, because the record written eight hours later looks exactly the same.
 
 At 22:47 the t.aharoni account opened a Remote Desktop session on the administrative server SRV-ADM-07, from 10.10.44.61, the address of WS-ENG-2208. WS-ENG-2208 is an Engineering workstation whose primary user is y.dagan; t.aharoni sits in the Service Desk, is assigned WS-ITS-1140, and had logged on from nothing else in the previous thirty days. WS-ENG-2208 shows how the credential got there: at 16:55 the Service Desk had used the workstation for a remote-support session, and at 22:30 a command prompt in y.dagan's own session ran rundll32.exe comsvcs.dll MiniDump against process 780 (lsass.exe) and wrote C:\\Windows\\Temp\\dmp.bin, a 56 MB memory file that holds whatever credentials the workstation had cached. In the same second the session was issued its usual administrative privilege set, which is why nothing that follows is ever refused. The workstation shows how it started: mstsc.exe /v:SRV-ADM-07 ran in y.dagan's own session at 22:46:20, a 4648 recorded explicit credentials for t.aharoni being supplied to SRV-ADM-07, and DC01 issued t.aharoni a TGT and a service ticket to that address at 22:46:50 and 22:46:55.
@@ -153,11 +153,11 @@ At 22:50:40 the session's cmd.exe started powershell.exe with New-ADUser for s.k
 
 Every one of those operations was permitted. A Service Desk administrator is entitled to create users and manage groups, and Windows raised not a single error. What makes it an incident is what is missing and what surrounds it: Sentinel's lookups return no change request and no onboarding request for s.katz, the work happened outside the standard change window, the new account went straight into the domain's most privileged group three minutes after birth, and both sessions came from a workstation that belongs to neither of the accounts involved.
 
-The working conclusion is that t.aharoni's credentials are being used by someone else, and that s.katz is a second way back in for when the first one is closed. The lesson for the report is the question you asked: not "was this allowed?", it plainly was, but "who authorised it?", which nobody did.`,
+The working conclusion is that t.aharoni's credentials are being used by someone else, and that s.katz is a second way back in for when the first one is closed. The lesson for the report is the question you asked: not "was this allowed?", it plainly was, but "who authorized it?", which nobody did.`,
     learning_objectives: [
       "Read the Windows account-lifecycle events in order: 4720 creation, 4728 global group addition, 4732 local group addition, 4624 first logon, 4672 privileges issued",
       "Treat the absence of a change or onboarding record as evidence in its own right, and know where to look for it",
-      "Separate 'technically permitted' from 'authorised', and recognise that a stolen administrator credential produces a completely clean log trail",
+      "Separate 'technically permitted' from 'authorized', and recognize that a stolen administrator credential produces a completely clean log trail",
       "Use timing, outside business hours, and minutes between creation and privileged group membership, as a supporting rather than a standalone indicator",
       "Correlate WorkstationName and IpAddress across two different accounts' logons to place them at one origin",
     ],
@@ -166,7 +166,7 @@ The working conclusion is that t.aharoni's credentials are being used by someone
     events,
     iocs,
     killchain: [
-      { ts: T(0), phase: "Baseline", action: `${onboardingTicket} approved, an authorised onboarding request reaches the Service Desk` },
+      { ts: T(0), phase: "Baseline", action: `${onboardingTicket} approved, an authorized onboarding request reaches the Service Desk` },
       { ts: T(6 * MIN), phase: "Baseline", action: "t.aharoni creates n.peretz on DC01 under that request, the control case" },
       { ts: T(500 * MIN + 5_000), phase: "Credential Access", action: "On WS-ENG-2208, in y.dagan's session, rundll32.exe comsvcs.dll MiniDump reads lsass.exe into C:\\Windows\\Temp\\dmp.bin, the workstation the Service Desk had used for remote support that afternoon" },
       { ts: T(N - 40 * SEC), phase: "Valid Accounts", action: "WS-ENG-2208 starts mstsc.exe /v:SRV-ADM-07 in y.dagan's session, supplies explicit credentials for t.aharoni (4648) and DC01 issues t.aharoni tickets to 10.10.44.61" },

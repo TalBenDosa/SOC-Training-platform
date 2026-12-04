@@ -449,7 +449,7 @@ const useCases: UseCase[] = [
   },
   {
     id: "okta.new_country_risky_login", title: "Login from a new country / anomalous location", sourceId: "okta", kinds: ["user.session.start", "policy.evaluate_sign_on"], severity: "medium", mitre: ["T1078.004"],
-    description: "Okta's behaviour engine marked New Country or New Geo-Location as POSITIVE, or the risk engine scored the login HIGH. Compare client.geographicalContext.country and securityContext.asOrg with the user's 90-day baseline.",
+    description: "Okta's behavior engine marked New Country or New Geo-Location as POSITIVE, or the risk engine scored the login HIGH. Compare client.geographicalContext.country and securityContext.asOrg with the user's 90-day baseline.",
     logic: "SPL: index=okta eventType IN (\"user.session.start\",\"policy.evaluate_sign_on\") (debugContext.debugData.behaviors=\"*New Country=POSITIVE*\" OR debugContext.debugData.risk=\"*level=HIGH*\")",
     match: { any: [{ field: "debugContext.debugData.behaviors", op: "contains", value: "New Country=POSITIVE" }, { field: "debugContext.debugData.behaviors", op: "contains", value: "New Geo-Location=POSITIVE" },
       { field: "debugContext.debugData.risk", op: "contains", value: "level=HIGH" }] },

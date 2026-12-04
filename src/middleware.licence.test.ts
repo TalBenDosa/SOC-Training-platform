@@ -25,11 +25,11 @@ const hit = (path: string, method = "GET") => middleware(new NextRequest(`https:
 
 beforeEach(() => { claims = { org_id: "org1", org_role: "org_admin", org_active: false, is_platform_admin: false }; });
 
-describe("API licence gate", () => {
+describe("API license gate", () => {
   it.each(["/api/org/members", "/api/org/class-code", "/api/team/sessions", "/api/rooms/x/complete"])("refuses %s for a lapsed college", async p => {
     const res = await hit(p);
     expect(res.status).toBe(403);
-    expect((await res.json()).error).toMatch(/licence/);
+    expect((await res.json()).error).toMatch(/license/);
   });
 
   it.each(["/api/account", "/api/account/join-environment", "/api/account/renew-affiliation", "/api/notifications"])("still allows %s", async p => {

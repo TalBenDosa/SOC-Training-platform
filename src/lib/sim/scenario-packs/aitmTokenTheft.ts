@@ -73,7 +73,7 @@ export function buildAitmTokenTheftScenario(scenarioId = "aitm-token-theft-2026"
       ],
       answer: "c",
       explanation:
-        "Option a describes MFA fatigue, a different attack, here the push arrived while she was actively signing in, so approving it was the correct behaviour. Option b is contradicted by the evidence: aitm_06 shows appliedConditionalAccessPolicies 'Require MFA for all users' with result 'success' and enforcedGrantControls ['Mfa']. Option d is not a real property of push-based Authenticator. MFA is an authentication-time control; it says nothing about what happens to the artefact issued after authentication. The proxy sat in the middle, passed the challenge and response through untouched, and harvested the resulting session cookie, which is why aitm_09 needs no authentication step at all.",
+        "Option a describes MFA fatigue, a different attack, here the push arrived while she was actively signing in, so approving it was the correct behavior. Option b is contradicted by the evidence: aitm_06 shows appliedConditionalAccessPolicies 'Require MFA for all users' with result 'success' and enforcedGrantControls ['Mfa']. Option d is not a real property of push-based Authenticator. MFA is an authentication-time control; it says nothing about what happens to the artifact issued after authentication. The proxy sat in the middle, passed the challenge and response through untouched, and harvested the resulting session cookie, which is why aitm_09 needs no authentication step at all.",
     },
     {
       id: "q3", xp: 25,
@@ -108,7 +108,7 @@ export function buildAitmTokenTheftScenario(scenarioId = "aitm-token-theft-2026"
     {
       id: "q5", xp: 20,
       prompt: "Containment has been approved. Which action set actually removes the attacker's access in this incident?",
-      hint: "Two artefacts here outlive a password change.",
+      hint: "Two artifacts here outlive a password change.",
       kind: "single",
       options: [
         { value: "a", label: "Reset the password, then have the user re-approve MFA on her own phone to restore a trusted session" },
@@ -118,7 +118,7 @@ export function buildAitmTokenTheftScenario(scenarioId = "aitm-token-theft-2026"
       ],
       answer: "c",
       explanation:
-        "Option a fails on both artefacts: a password reset does not invalidate an already-issued session cookie, and the extra Authenticator method registered in aitm_12 stays on the account afterwards, letting the attacker complete MFA on a future sign-in. Option b is useful hygiene but the attacker simply moves to another host; IP blocking does not touch the stolen token. Option d buys time and then hands the account back with the rogue method still enrolled. The correct order is revoke first (this is what kills the live session), then remove the registered authentication method, then reset the password, and only afterwards review sign-in logs for any other session that shares sessionId 0f2c1e64-….",
+        "Option a fails on both artifacts: a password reset does not invalidate an already-issued session cookie, and the extra Authenticator method registered in aitm_12 stays on the account afterwards, letting the attacker complete MFA on a future sign-in. Option b is useful hygiene but the attacker simply moves to another host; IP blocking does not touch the stolen token. Option d buys time and then hands the account back with the rogue method still enrolled. The correct order is revoke first (this is what kills the live session), then remove the registered authentication method, then reset the password, and only afterwards review sign-in logs for any other session that shares sessionId 0f2c1e64-….",
     },
   ];
 

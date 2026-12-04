@@ -373,7 +373,7 @@ const useCases: UseCase[] = [
   },
   {
     id: "zscaler_zia.repeated_post_uncategorised",
-    title: "Repeated POSTs from one device to an uncategorised site (beaconing / data harvest)",
+    title: "Repeated POSTs from one device to an uncategorized site (beaconing / data harvest)",
     sourceId: "zscaler_zia",
     severity: "medium",
     mitre: ["T1071.001", "T1041"],
@@ -381,7 +381,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=zscaler sourcetype=zscalernss-web action=Allowed requestmethod=POST urlcategory=\"Miscellaneous or Unknown\" | bin _time span=1h | stats count sum(requestsize) BY user devicehostname hostname _time | where count>=3",
     match: { all: [{ field: E("action"), op: "eq", value: "Allowed" }, { field: E("requestmethod"), op: "eq", value: "POST" }, { field: E("urlcategory"), op: "eq", value: "Miscellaneous or Unknown" }] },
     threshold: { groupBy: [E("user"), E("devicehostname"), E("hostname")], count: 3, windowSec: 3600 },
-    falsePositives: ["Niche SaaS or telemetry endpoints not yet categorised by Zscaler"],
+    falsePositives: ["Niche SaaS or telemetry endpoints not yet categorized by Zscaler"],
   },
 ];
 

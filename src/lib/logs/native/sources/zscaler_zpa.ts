@@ -201,7 +201,7 @@ const useCases: UseCase[] = [
     description: "ZENTotalBytesTxClient (bytes the broker delivered to the client) exceeds 1 GB on a single application connection - bulk download from a file server or database through ZTNA. Check the session's country and device (User Status via SessionID) and whether the user normally touches that Application.",
     logic: "SPL: index=zpa sourcetype=zscalerlss-zpa-app ZENTotalBytesTxClient>1000000000 | eval GB=round(ZENTotalBytesTxClient/1024/1024/1024,2) | table _time Username ClientCountryCode Application Host ServerPort GB SessionID",
     match: { field: "ZENTotalBytesTxClient", op: "gt", value: 1_000_000_000 },
-    falsePositives: ["Engineers pulling large build artefacts or VM images", "Backup admins restoring data"],
+    falsePositives: ["Engineers pulling large build artifacts or VM images", "Backup admins restoring data"],
   },
 ];
 

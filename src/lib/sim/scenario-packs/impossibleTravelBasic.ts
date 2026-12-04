@@ -245,7 +245,7 @@ Containment is an identity action, not a host action: revoke the account's refre
       "Treat an impossible-travel alert as a hypothesis and name the specific fields that would confirm or refute it, rather than deciding from the map",
       "Test the innocent explanation with evidence, read the VPN gateway log for session start, end and public egress address instead of assuming a VPN was involved",
       "Compare DeviceDetail, AutonomousSystemNumber and UserAgent against the user's own baseline sign-in to tell a different network from a different machine",
-      "Read AuthenticationDetails to see how MFA was satisfied, and recognise that a requirement met by a claim in a replayed session cookie means no challenge was ever answered",
+      "Read AuthenticationDetails to see how MFA was satisfied, and recognize that a requirement met by a claim in a replayed session cookie means no challenge was ever answered",
       "Trace an AiTM session-theft back to the proxy sign-in that minted it, and know a stolen session cookie (IncomingTokenType none) is not a device-bound Primary Refresh Token",
       "Use SessionId to link post-authentication actions back to a specific sign-in, and escalate on that linkage rather than on geography",
     ],

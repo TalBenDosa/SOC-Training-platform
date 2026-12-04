@@ -251,7 +251,7 @@ const useCases: UseCase[] = [
     logic: "SPL: index=pan sourcetype=pan:globalprotect eventid IN (portal-auth, gateway-auth) status=failure | bin _time span=10m | stats dc(srcuser) AS users values(srcuser) BY public_ip srcregion _time | where users>=5",
     match: { all: [{ field: "status", op: "eq", value: "failure" }, { field: "public_ip", op: "notCidr", value: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] }] },
     threshold: { groupBy: ["public_ip"], count: 5, windowSec: 600, distinct: "srcuser" },
-    falsePositives: ["Shared egress IP (carrier-grade NAT, hotel Wi-Fi) where several employees genuinely mistype", "Vulnerability scanner hitting the portal during an authorised test"],
+    falsePositives: ["Shared egress IP (carrier-grade NAT, hotel Wi-Fi) where several employees genuinely mistype", "Vulnerability scanner hitting the portal during an authorized test"],
   },
   {
     id: "globalprotect.portal_brute_force_single_user",

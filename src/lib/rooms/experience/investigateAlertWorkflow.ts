@@ -60,7 +60,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
     {
       id: "scope",
       label: "How Far It Goes",
-      topic: "Step 2, Scope · pivoting on an artefact · account, host and data scope · reading a logon record",
+      topic: "Step 2, Scope · pivoting on an artifact · account, host and data scope · reading a logon record",
       tagline: "A first answer is not the answer",
       building: "lab",
       taskIds: ["inv7-r2", "inv7-la2", "inv7-qf1"],
@@ -280,7 +280,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
           { id: "play", ask: "Before judging anything, replay what the portal knows.", hint: "Play attack story, above the incident graph.", target: "action:play", why: "The graph builds in the order things happened, and it shows how the pieces connect. Remember it only shows what the portal has correlated." },
           { id: "seen", ask: "First check: has this script been seen anywhere else in the fleet?", hint: "Click the script in the graph and read Prevalence in org.", target: "node:js", why: "One device, first seen this morning, unsigned. Nothing in the fleet vouches for it." },
           { id: "parent", ask: "Second check: what started it, and what did it start?", hint: "The script host in the graph: read Parent and Started.", target: "node:wscript", why: "explorer.exe as the parent means a double-click, so a person opened it. But a roster sheet has no reason to open a shell and fetch a file." },
-          { id: "account", ask: "Third check: does the account fit the work?", hint: "The user in the graph.", target: "node:user", why: "On shift, at the desk, no admin rights. The account fits and the behaviour doesn't, which says a person's session was used, not that the person misbehaved." },
+          { id: "account", ask: "Third check: does the account fit the work?", hint: "The user in the graph.", target: "node:user", why: "On shift, at the desk, no admin rights. The account fits and the behavior doesn't, which says a person's session was used, not that the person misbehaved." },
           { id: "known", ask: "Last check: is this already explained? Incident 5118 has this exact name and was closed as expected. Open it and compare.", hint: "Back to Incidents, the row with Status Resolved.", target: "row:inc-5118", why: "5118 is IT's logon script from NETLOGON, on 212 devices, with a change ticket and an owner. Yours came out of a Downloads folder on one laptop. Same title, nothing else alike. Step 1 is done: real, and understood." },
           { id: "assets", ask: "Step 2, Scope. Back in your incident: what does the portal say this touches?", hint: "Open 5127 again, then the Assets tab.", target: "tab:assets", why: "One device, one user, one mailbox. That is what the alert touched. Note that it is all you have searched so far." },
           { id: "device", ask: "Step 3, Collect and preserve. Evidence is fading fastest on the laptop. Open it.", hint: "Devices, under Assets.", target: "row:dev-lt31", why: "TA-OPS-LT31 is high risk and still calling out. Before anything changes its state, take what it holds." },
@@ -357,7 +357,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
           title: "Scope asks how far, so pivot on the thing, not the person",
           points: [
             "Scope asks three questions: which accounts touched the host, which other systems those accounts touched, and what data lives there. Keep **account**, **host** and **data** scope apart in your notes.",
-            "A search by someone's name can only return that person's rows, so it can never show a problem bigger than them. To find what nobody has flagged, take a property of the activity itself, such as a destination address or a file hash, and ask who else shares it. That is an **artefact pivot**.",
+            "A search by someone's name can only return that person's rows, so it can never show a problem bigger than them. To find what nobody has flagged, take a property of the activity itself, such as a destination address or a file hash, and ask who else shares it. That is an **artifact pivot**.",
             "Scope is a loop. New evidence sends you back round until the evidence stops growing it.",
             "Identity turns up in roughly nine of ten investigations that go past the first alert, so every host you add brings a new question: who signed in there?",
             "KQL: `where` keeps rows, `==` must match exactly, `=~` ignores case, `!in~` drops a list. `summarize count() by X` gives one row per X, and `join` brings in another table on a shared column.",
@@ -586,7 +586,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
             "Each source logs its own version of events, in its own format and often its own timezone. Read one at a time, the links between them stay invisible.",
             "A **super-timeline** merges them into one list on one timezone, usually UTC. It is tedious, and it is where most of the insight in a case comes from.",
             "Convert first, then sort: `07:10` at UTC+2 is `05:10` UTC.",
-            "The order of work is timeline, then ATT&CK, then root cause. You can't classify a behaviour until you know where it sits, or ask a useful why until you know what happened.",
+            "The order of work is timeline, then ATT&CK, then root cause. You can't classify a behavior until you know where it sits, or ask a useful why until you know what happened.",
           ],
           example: {
             label: "Worked example: a door and a camera",
@@ -617,8 +617,8 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
         primer: {
           title: "Map the record in front of you",
           points: [
-            "ATT&CK gives each behaviour a **tactic** (the goal at that moment) and a **technique** (how it was done). That lets you tell another analyst or a report reader exactly what happened without explaining the mechanics again.",
-            "Map from the evidence, one behaviour at a time. What usually comes next is a lead for your hunt, not a label for this line.",
+            "ATT&CK gives each behavior a **tactic** (the goal at that moment) and a **technique** (how it was done). That lets you tell another analyst or a report reader exactly what happened without explaining the mechanics again.",
+            "Map from the evidence, one behavior at a time. What usually comes next is a lead for your hunt, not a label for this line.",
             "An ID such as T1218.011 is technique T1218 with sub-technique 011.",
           ],
           example: {
@@ -638,7 +638,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
           { id: "t3", text: "The implant uploads rosters.csv over the HTTPS session it already holds to its C2 address", bucket: "exfil", why: "The record shows the bytes going out, on the channel already in use. T1041." },
           { id: "t4", text: "A PowerShell loop saves a screenshot to the Temp folder every 30 seconds", bucket: "coll", why: "Gathering what's on the screen, stored locally. T1113, Screen Capture." },
           { id: "t5", text: "rclone copies a folder to a personal cloud drive, 2.1 GB transferred", bucket: "exfil", why: "A completed transfer out of the network. T1567.002, Exfiltration to Cloud Storage." },
-          { id: "t6", text: "The loader is packed, so a scanner sees only compressed noise until it runs", bucket: "stealth", why: "The content is hidden so tools can't read it, and every defence is still running. T1027.002, Software Packing." },
+          { id: "t6", text: "The loader is packed, so a scanner sees only compressed noise until it runs", bucket: "stealth", why: "The content is hidden so tools can't read it, and every defense is still running. T1027.002, Software Packing." },
           { id: "t7", text: "A tool saved as svchost.exe in a user's AppData folder", bucket: "stealth", why: "It looks like something it isn't. T1036.005, Match Legitimate Resource Name or Location." },
           { id: "t9", text: "rundll32.exe calls 198.51.100.44:443 every 20 minutes and gets short replies", bucket: "c2", why: "Regular check-ins for instructions, with nothing large moving. T1071.001, Web Protocols." },
           { id: "t8", text: "net group \"Domain Admins\" /domain, run once from a workstation", bucket: "disc", why: "Asking who holds power, and changing nothing. T1069.002, Domain Groups." },
@@ -658,7 +658,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
             label: "Worked example: a late fuel truck",
             lines: [
               "A flight left late because the fuel truck arrived late.",
-              "Why? It was still fuelling another stand. Why? Both aircraft were booked for the same minute.",
+              "Why? It was still fueling another stand. Why? Both aircraft were booked for the same minute.",
               "Why? The schedule is copied by hand from two systems. Why? Nobody owns linking them.",
               "That last answer is something a manager can assign.",
             ],
@@ -728,7 +728,7 @@ export const INVESTIGATE_ALERT_WORKFLOW: RoomExperience = {
           { id: "p2", text: "Boundary v3: three hosts, four accounts, reopened after the pivot found TA-MNT-WK08.", bucket: "s2", why: "It carries a version number because it was reopened when evidence changed." },
           { id: "p3", text: "Evidence log: processes, connections, package, firewall export, each with a time, a hash and a name.", bucket: "s3", why: "Fragile items first, and every one stamped." },
           { id: "p4", text: "One list from Mon 18:04 to Tue 06:22, with mail, EDR, firewall and sign-ins in UTC.", bucket: "s4", why: "Several sources, one sequence, one timezone." },
-          { id: "p5", text: "T1059.007 on the script, T1218.011 on rundll32, and a chain of whys ending at an exception with no owner.", bucket: "s5", why: "Each behaviour named, then the gap behind them." },
+          { id: "p5", text: "T1059.007 on the script, T1218.011 on rundll32, and a chain of whys ending at an exception with no owner.", bucket: "s5", why: "Each behavior named, then the gap behind them." },
           { id: "p6", text: "Incident comments timed 06:24, 06:41 and 07:02, each added as the finding came in.", bucket: "s6", why: "The times show they were written while it happened, not rebuilt afterwards." },
           { id: "p7", text: "Package to the day-shift lead: how it was caught, scope, timeline, root cause, fixes with owners.", bucket: "s7", why: "Everything the next reader needs, in one place." },
         ],

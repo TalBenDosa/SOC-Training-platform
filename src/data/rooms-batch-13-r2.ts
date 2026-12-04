@@ -786,7 +786,7 @@ const firewallMasterclass = {
           ],
           answer: 2,
           explanation:
-            "data.sentbyte counts bytes sent by the source (WS-DEV-09) and data.rcvdbyte bytes it received back. About 1.5 KB per session is a tiny exchange; what makes it suspicious is that 15 sessions repeat it almost byte-for-byte on a fixed timer: machine-driven behaviour, not human browsing. “rcvdbyte is what the workstation sent” reverses the field direction. “The 2:1 ratio is a reliable C2 fingerprint” over-generalises: idle beacons and ordinary API calls can show any ratio, and the evidence is the uniformity plus timing, not the direction. “Exfiltrating a file in fixed-size chunks” misreads the scale. Exfiltration shows up as large sentbyte values, and 1 KB per minute is a check-in, not a bulk transfer.",
+            "data.sentbyte counts bytes sent by the source (WS-DEV-09) and data.rcvdbyte bytes it received back. About 1.5 KB per session is a tiny exchange; what makes it suspicious is that 15 sessions repeat it almost byte-for-byte on a fixed timer: machine-driven behavior, not human browsing. “rcvdbyte is what the workstation sent” reverses the field direction. “The 2:1 ratio is a reliable C2 fingerprint” over-generalizes: idle beacons and ordinary API calls can show any ratio, and the evidence is the uniformity plus timing, not the direction. “Exfiltrating a file in fixed-size chunks” misreads the scale. Exfiltration shows up as large sentbyte values, and 1 KB per minute is a check-in, not a bulk transfer.",
           xp: 25,
         },
         {
@@ -814,7 +814,7 @@ const firewallMasterclass = {
           ],
           answer: 1,
           explanation:
-            "A threat-intel / IP-reputation feed would have denied the session to a listed Tor exit IP before it was established, and SSL inspection would let the IPS and C2 signatures read the decrypted traffic even for a destination not yet in any feed: defence in depth for encrypted C2. “Stateless ACL + MAC filtering” adds nothing: an ACL that permits outbound 443 passes the same packets, and the workstation is a legitimate device on its own port. “VLAN segmentation + drop instead of deny” limits internal reach and changes how blocked traffic is answered, but this session was accepted outbound, so neither applies. “Stateful SYN tracking + start-of-session logging” is already effectively in place, the handshake was legitimate, and logging earlier records the session without blocking it or revealing its content.",
+            "A threat-intel / IP-reputation feed would have denied the session to a listed Tor exit IP before it was established, and SSL inspection would let the IPS and C2 signatures read the decrypted traffic even for a destination not yet in any feed: defense in depth for encrypted C2. “Stateless ACL + MAC filtering” adds nothing: an ACL that permits outbound 443 passes the same packets, and the workstation is a legitimate device on its own port. “VLAN segmentation + drop instead of deny” limits internal reach and changes how blocked traffic is answered, but this session was accepted outbound, so neither applies. “Stateful SYN tracking + start-of-session logging” is already effectively in place, the handshake was legitimate, and logging earlier records the session without blocking it or revealing its content.",
           xp: 25,
         },
       ],

@@ -19,6 +19,7 @@ import { StackPicker, stackDelta } from "@/components/training/StackPicker";
 import { EnvironmentPicker } from "@/components/training/EnvironmentPicker";
 import { DEFAULT_ENV, type Platform, type TeamEnv } from "@/lib/team/environment";
 import { teamLoad, SHIFT_CHOICES } from "@/lib/team/load";
+import { DEFAULT_SLA, DETECT_CHOICES, RESPOND_CHOICES, type SlaTargets } from "@/lib/team/sla";
 import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
 import { CONSOLE_CHOICES, envForConsole, stackForConsole, type InvestigationConsole } from "@/lib/team/investigationConsole";
@@ -114,6 +115,8 @@ export default function TeamIndexPage() {
   const [bonusAttack, setBonusAttack] = useState(true);
   // How long the live shift runs; the timeline is built to fit it (attacks all start in the first half).
   const [shiftMin, setShiftMin] = useState<number>(30);
+  // The response targets the report measures (the log pace is set live, once the shift runs).
+  const [sla, setSla] = useState<SlaTargets>(DEFAULT_SLA);
   // QA L3: a chosen storyline that stops fitting (environment / difficulty / products changed)
   // falls back to Random — and the builder SAYS so instead of clearing it silently.
   const [storyNote, setStoryNote] = useState<string | null>(null);
@@ -252,7 +255,7 @@ export default function TeamIndexPage() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tenant_name: tenant.name, difficulty, invites, env: chosenEnv, stack: stackDelta(company, chosenStack), console: investigationConsole, isolation,
         // Slots 2–3 untouched → the count stays automatic (sized by whoever is in the lobby at start).
-        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin }),
+        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin, sla }),
     }).catch(() => null);
     setCreating(false);
     if (!res) { setError("Couldn't reach the server — check your connection and try again."); return; }
@@ -319,6 +322,32 @@ export default function TeamIndexPage() {
                   {active.length} concurrent attack{active.length === 1 ? "" : "s"}
                   <span className="block text-[11px] text-slate-500">{chosenCount ? `${chosenCount} chosen · ${active.length - chosenCount} random` : "all random"} — set each one below</span>
                 </p>
+              </div>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_3fr]">
+              <fieldset className="text-sm">
+                <legend className="mb-1 block text-xs uppercase tracking-wider text-slate-400">Response SLA</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block" htmlFor="team-sla-detect">
+                    <span className="mb-0.5 block text-[11px] text-slate-400">Detect within</span>
+                    <select id="team-sla-detect" value={sla.detectMin} onChange={e => setSla({ ...sla, detectMin: Number(e.target.value) })}
+                      className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200 focus:border-cyber-500/50 focus:outline-none">
+                      {DETECT_CHOICES.map(m => <option key={m} value={m}>{m} minutes</option>)}
+                    </select>
+                  </label>
+                  <label className="block" htmlFor="team-sla-respond">
+                    <span className="mb-0.5 block text-[11px] text-slate-400">Respond within</span>
+                    <select id="team-sla-respond" value={sla.respondMin} onChange={e => setSla({ ...sla, respondMin: Number(e.target.value) })}
+                      className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200 focus:border-cyber-500/50 focus:outline-none">
+                      {RESPOND_CHOICES.map(m => <option key={m} value={m}>{m} minutes</option>)}
+                    </select>
+                  </label>
+                </div>
+                <span className="mt-1 block text-[11px] text-slate-500">Counted from each attack&apos;s first log. The report shows MTTD and MTTR against these.</span>
+              </fieldset>
+              <div className="self-end rounded-lg border border-border bg-bg px-3 py-2 text-[11px] text-slate-400">
+                <span className="mb-0.5 block text-xs uppercase tracking-wider text-slate-400">Log pace</span>
+                The shift starts at the pace planned for your team. You can make it calmer or busier live, from the admin panel, once it runs.
               </div>
             </div>
             <div className="mt-3">
@@ -417,7 +446,7 @@ export default function TeamIndexPage() {
               ) : rosterError ? (
                 <p className="text-sm text-severity-high">Couldn&apos;t load members: {rosterError}</p>
               ) : roster.length === 0 ? (
-                <p className="text-sm text-slate-400">No other active members in {orgLabel ?? "your organisation"} yet. Add students to your class first.</p>
+                <p className="text-sm text-slate-400">No other active members in {orgLabel ?? "your organization"} yet. Add students to your class first.</p>
               ) : (
                 <>
                   <div className="relative mb-2">
@@ -428,7 +457,7 @@ export default function TeamIndexPage() {
                       className="w-full rounded-lg border border-border bg-bg py-2 pl-8 pr-3 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
                   </div>
                   {emailMode && emailMatch?.q === query.trim() && !emailId && (
-                    <p className="mb-2 text-[11px] text-slate-500">No active member of {orgLabel ?? "your organisation"} has that e-mail.</p>
+                    <p className="mb-2 text-[11px] text-slate-500">No active member of {orgLabel ?? "your organization"} has that e-mail.</p>
                   )}
                   {!emailMode && query.trim() && visible.length === 0 && (
                     <p className="mb-2 text-[11px] text-slate-500">No member matches &ldquo;{query.trim()}&rdquo;.</p>

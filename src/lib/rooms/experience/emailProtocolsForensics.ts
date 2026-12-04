@@ -274,7 +274,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
             "SPF checks one thing: may this IP send for the **MAIL FROM** domain? It says nothing about the From a person sees.",
             "DKIM proves a domain, named in `d=`, signed the message.",
             "DMARC adds **alignment**: a domain that passed must match the header From domain.",
-            "Relaxed alignment, the default, accepts the same organisational domain, so a subdomain aligns. Strict needs an exact match.",
+            "Relaxed alignment, the default, accepts the same organizational domain, so a subdomain aligns. Strict needs an exact match.",
             "A mismatch between Return-Path and From is a question, not an answer. Legitimate senders do it, and so do attackers.",
           ],
           example: {
@@ -374,7 +374,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
           ["5", "pc-billing3.malabarspice.example", "app1.malabarspice.example", "Thu, 29 Oct 2026 13:46:02 +0530"],
         ],
         questions: [
-          { id: "utc", q: "What time did line 4's server stamp the message, in UTC? (hh:mm:ss)", hint: "Subtract the offset: +0530 means five and a half hours ahead of UTC.", answer: ["08:16:05", "8:16:05"], why: "13:46:05 at +0530 is 08:16:05 UTC. The clock only looked backwards. Always normalise before you call a chain impossible." },
+          { id: "utc", q: "What time did line 4's server stamp the message, in UTC? (hh:mm:ss)", hint: "Subtract the offset: +0530 means five and a half hours ahead of UTC.", answer: ["08:16:05", "8:16:05"], why: "13:46:05 at +0530 is 08:16:05 UTC. The clock only looked backwards. Always normalize before you call a chain impossible." },
           { id: "hop", q: "So how many seconds did the step from line 4 to line 3 take?", hint: "Compare both stamps in UTC.", answer: ["4", "four"], why: "From 08:16:05 to 08:16:09: four seconds, ordinary relay speed. A real backwards step, after converting, would mean a skewed clock or a fabricated line." },
           { id: "gap", q: "How many whole minutes passed between line 3 and line 2?", hint: "09:03:25 minus 08:16:09.", answer: ["47", "forty-seven", "forty seven"], why: "47 minutes, and both lines are yours, so you can find out why: your own sandbox held the attachment. A long gap always gets a question. Below the boundary, nobody can answer it for you." },
           { id: "first", q: "Which name did the machine at the earliest hop claim for itself?", hint: "Earliest means the bottom line. The claim is the name after from.", answer: ["pc-billing3.malabarspice.example"], why: "The bottom line was written first, and the name after from is what the connecting machine said. It's the sender's side of the story, so note it and don't lean on it." },
@@ -600,7 +600,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
             "**SPF follows the path.** A new hop means a new IP, so a forward usually breaks it.",
             "**DKIM follows the bytes.** It survives a hop if nothing signed changes.",
             "**DMARC needs one** of them to pass and align with From. One failure doesn't cancel the other's pass.",
-            "Relaxed alignment accepts the same organisational domain. A different organisational domain never aligns.",
+            "Relaxed alignment accepts the same organizational domain. A different organizational domain never aligns.",
           ],
           example: {
             label: "Worked example: oolong.example through a forwarder",
@@ -660,7 +660,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
           { id: "mon", q: "Which message's domain is only monitoring, and asks for nothing to be done?", hint: "Look for the policy that takes no action.", answer: ["1", "msg 1", "message 1"], why: "p=none collects reports and enforces nothing. Delivery to the inbox is what that owner asked for." },
           { id: "tag", q: "Message 3 has dis=none and went to the inbox. Which tag in its record explains that?", hint: "Which tag differs from message 4's record?", answer: ["pct", "pct=25"], why: "pct=25 applies the policy to a quarter of failing mail. The rest is treated one step down, so dis=none here is what the owner's own rollout setting produced. On p=reject the unselected share drops to quarantine, never to none, so pct alone can't produce dis=none there." },
           { id: "gap", q: "Which message was delivered although nothing in its own record allows it?", hint: "Same p= and dis= as the row above it. What's different about the record?", answer: ["4", "msg 4", "message 4"], why: "Full policy, 100 percent, and dis=none. dis= records what the receiver really did, so the gap is local: an allow rule or override on your own gateway. Take that to whoever runs it." },
-          { id: "strict", q: "Under a record with adkim=s like message 5's, does d=news.harbourtea.example align with From harbourtea.example? (yes/no)", hint: "s means strict.", answer: ["no"], why: "Strict alignment needs an exact match, so a subdomain doesn't count. Under the default relaxed mode the same pair would align, because they share an organisational domain." },
+          { id: "strict", q: "Under a record with adkim=s like message 5's, does d=news.harbourtea.example align with From harbourtea.example? (yes/no)", hint: "s means strict.", answer: ["no"], why: "Strict alignment needs an exact match, so a subdomain doesn't count. Under the default relaxed mode the same pair would align, because they share an organizational domain." },
         ],
         primer: {
           title: "p= asks, dis= answers",
@@ -676,7 +676,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
             label: "Worked example",
             lines: [
               "`_dmarc.oolong.example TXT \"v=DMARC1; p=quarantine; rua=mailto:r@oolong.example\"`",
-              "`dmarc=fail (p=quarantine dis=quarantine) header.from=oolong.example` : request honoured",
+              "`dmarc=fail (p=quarantine dis=quarantine) header.from=oolong.example` : request honored",
             ],
           },
         },
@@ -850,7 +850,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
         parts: [
           { id: "p1", style: "meta", flag: false, text: "Authentication-Results: inbound1.saffronroad.example; spf=pass smtp.mailfrom=brightquay-clearance.example; dkim=pass header.d=brightquay-clearance.example; dmarc=pass (p=none dis=none) header.from=brightquay-clearance.example", note: "All true. All three checks compared one domain with itself. Whoever owns it published SPF, a DKIM key and a DMARC record, which takes about ten minutes." },
           { id: "p2", style: "meta", flag: false, text: "Received: from mail.brightquay-clearance.example (mail.brightquay-clearance.example [198.51.100.212]) by inbound1.saffronroad.example with ESMTPS id 4Hs6Bw3KpN; Thu, 5 Nov 2026 11:02:14 +0000", note: "A tidy line: claim and reverse DNS agree, TLS was used. Anyone who runs their own server properly gets this. It tells you where the mail came from, not whose it is." },
-          { id: "p3", style: "meta", flag: true, text: "From: \"Brightquay Customs Accounts\" <accounts@brightquay-clearance.example>", note: "The broker's real domain is brightquay.example. Adding a word and a hyphen makes a different organisational domain, so DMARC protects the broker from forgery and does nothing about this. Relaxed alignment doesn't connect the two either." },
+          { id: "p3", style: "meta", flag: true, text: "From: \"Brightquay Customs Accounts\" <accounts@brightquay-clearance.example>", note: "The broker's real domain is brightquay.example. Adding a word and a hyphen makes a different organizational domain, so DMARC protects the broker from forgery and does nothing about this. Relaxed alignment doesn't connect the two either." },
           { id: "p4", style: "meta", flag: true, text: "X-Gateway-Intel: sender-domain-age=6d; first-contact=true", note: "Your gateway's own enrichment, from its records of domains and past senders. SPF, DKIM and DMARC only compare published DNS records with the message, so none of them ever reads a domain's age or history." },
           { id: "p5", style: "meta", flag: false, text: "Message-ID: <20261105110212.8841A@mail.brightquay-clearance.example>", note: "Well formed and consistent with its domain. Consistency isn't legitimacy." },
           { id: "p6", style: "subject", flag: true, text: "Correction: use the account below before Friday's duty deadline", note: "A changed bank account plus a deadline. No header ever proves a request like this is real. It gets a phone call to a number you already hold." },
@@ -862,7 +862,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
           points: [
             "SPF, DKIM and DMARC check that a domain is **consistent with itself**. They have no idea what brand it resembles.",
             "An attacker can register a new domain and set all three up correctly. Everything will pass, and every pass will be true.",
-            "A **cousin domain** is close to a real one by adding a word, a hyphen or a similar letter. It's a separate organisational domain, so alignment doesn't apply.",
+            "A **cousin domain** is close to a real one by adding a word, a hyphen or a similar letter. It's a separate organizational domain, so alignment doesn't apply.",
             "When authentication passes, the case rests on other signals: age, first contact, the request itself.",
           ],
           example: {

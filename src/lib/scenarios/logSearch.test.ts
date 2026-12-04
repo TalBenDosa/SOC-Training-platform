@@ -41,7 +41,7 @@ describe("full-text search over the raw record", () => {
   it("matches field names too", () => {
     expect(ids("DesiredAccess").length).toBeGreaterThan(0);
   });
-  it("ANDs terms and honours negation", () => {
+  it("ANDs terms and honors negation", () => {
     const all = ids("svc_backup");
     const noFw = ids("svc_backup -firewall");
     expect(noFw.length).toBeLessThanOrEqual(all.length);

@@ -42,7 +42,7 @@ const TUNNEL: HallConfig = {
     { icon: "users", name: ["Who's", "Knocking?"], color: "#a3e635", art: "loot" },
     { icon: "compass", name: ["Baseline and", "Response"], color: "#fbbf24", art: "axes" },
     { icon: "target", name: ["Two", "Logins"], color: "#fb7185", art: "pulse" },
-    { icon: "eye", name: ["Traveller", "or Thief"], color: "#c084fc", art: "ghost" },
+    { icon: "eye", name: ["Traveler", "or Thief"], color: "#c084fc", art: "ghost" },
   ],
 };
 
@@ -106,7 +106,7 @@ const DIRECTORY: CampusConfig = {
 const CAMPUS: CampusConfig = {
   hub: { title: "Fairhaven College", sub: "M365 SECURITY HUB" },
   buildings: [
-    { icon: "shield", sign: ["Defender", "Centre"], color: "#38bdf8", x: -18, z: -10, rot: 0.36 },
+    { icon: "shield", sign: ["Defender", "Center"], color: "#38bdf8", x: -18, z: -10, rot: 0.36 },
     { icon: "mail", sign: ["Mail", "Gateway"], color: "#a78bfa", x: -12, z: 6.5, rot: 0.26 },
     { icon: "filter", sign: ["Audit", "Library"], color: "#fbbf24", x: 15.5, z: -9, rot: -0.34 },
     { icon: "wire", sign: ["Mailbox", "Rules"], color: "#2dd4bf", x: 19.5, z: 3, rot: -0.42 },
@@ -260,7 +260,7 @@ const MODELBEHAVIOUR: HallConfig = {
     { icon: "wire", name: ["The Tool", "Belt"], color: "#facc15", art: "axes" },
     { icon: "pulse", name: ["The", "Meter"], color: "#34d399", art: "pulse" },
     { icon: "shield", name: ["The", "Guardrails"], color: "#7dd3fc", art: "lock" },
-    { icon: "siren", name: ["Model", "Behaviour"], color: "#ff6b6b", art: "ghost" },
+    { icon: "siren", name: ["Model", "Behavior"], color: "#ff6b6b", art: "ghost" },
   ],
 };
 
@@ -783,6 +783,198 @@ const LASTCLOUD: CampusConfig = {
   ],
 };
 
+const OTHERHALF: HallConfig = {
+  title: "Other Half Hall",
+  sub: "Brightwater Health Tech model traffic",
+  core: "globe",
+  books: ["AI Security", "Cloud Audit", "SOC"],
+  cards: [
+    { icon: "layers", name: ["The Audit", "Record"], color: "#c4b5fd", art: "tree" },
+    { icon: "filter", name: ["The Gateway", "Row"], color: "#5eead4", art: "loot" },
+    { icon: "target", name: ["Outside the", "Gateway"], color: "#fbbf24", art: "ghost" },
+    { icon: "pulse", name: ["How", "Much"], color: "#7dd3fc", art: "pulse" },
+    { icon: "siren", name: ["The", "Switch"], color: "#fb7185", art: "lock" },
+  ],
+};
+
+const SECONDDRAFT: CampusConfig = {
+  seed: 112,
+  hub: { title: "Harbourline Insurance", sub: "ASSISTANT AUDIT TRAIL" },
+  buildings: [
+    { icon: "monitor", sign: ["The", "Slip"], color: "#d8b4fe", x: -16, z: -4, rot: 0.3 },
+    { icon: "users", sign: ["Second", "Vendor"], color: "#67e8f9", x: -8, z: 6, rot: 0.15 },
+    { icon: "siren", sign: ["Night", "Key"], color: "#fb7185", x: 0, z: -7, rot: 0 },
+    { icon: "wire", sign: ["The", "Chain"], color: "#67e8f9", x: 8, z: 5, rot: -0.15 },
+    { icon: "target", sign: ["Second", "Draft"], color: "#d8b4fe", x: 16, z: -3, rot: -0.3 },
+  ],
+};
+
+const OFFTHEBOOKS: HallConfig = {
+  title: "Off the Books Hall",
+  sub: "Northwick Logistics AI use",
+  core: "knot",
+  books: ["AI Security", "Web Gateway", "SOC"],
+  cards: [
+    { icon: "filter", name: ["The Gateway", "Row"], color: "#67e8f9", art: "axes" },
+    { icon: "users", name: ["The Pilot", "Group"], color: "#fcd34d", art: "tree" },
+    { icon: "eye", name: ["Beyond the", "Gateway"], color: "#a5f3fc", art: "ghost" },
+    { icon: "wire", name: ["Wide but", "Shallow"], color: "#fb923c", art: "pulse" },
+    { icon: "layers", name: ["The", "Register"], color: "#f87171", art: "loot" },
+  ],
+};
+
+const LATEHOURS: CampusConfig = {
+  seed: 114,
+  hub: { title: "Calder & Rowe", sub: "AI AUDIT HUB" },
+  buildings: [
+    { icon: "users", sign: ["Normal", "First"], color: "#fcd34d", x: -15, z: 4, rot: 0.3 },
+    { icon: "filter", sign: ["Day", "Shift"], color: "#93c5fd", x: -5, z: -6, rot: 0.1 },
+    { icon: "monitor", sign: ["Who", "Signed In"], color: "#fcd34d", x: 5, z: 5, rot: -0.1 },
+    { icon: "siren", sign: ["Late", "Hours"], color: "#f43f5e", x: 15, z: -3, rot: -0.3 },
+  ],
+};
+
+const OPENTAB: HallConfig = {
+  title: "Open Tab Hall",
+  sub: "Quillfeather Games: one leaked key, repository to bill",
+  core: "chain",
+  books: ["The Leak", "The Quiet Checks", "Close the Tab"],
+  cards: [
+    { icon: "lock", name: ["The", "Leak"], color: "#fda4af", art: "lock" },
+    { icon: "eye", name: ["Quiet", "Checks"], color: "#a7f3d0", art: "ghost" },
+    { icon: "siren", name: ["Nobody", "Ordered"], color: "#ef4444", art: "axes" },
+    { icon: "pulse", name: ["Scope", "Key"], color: "#fda4af", art: "pulse" },
+    { icon: "shield", name: ["Close", "Tab"], color: "#a7f3d0", art: "tree" },
+  ],
+};
+
+const HIDDENLINE: CampusConfig = {
+  seed: 116,
+  hub: { title: "Fenmoor Retail", sub: "ATTEMPT, SUCCESS OR FALSE ALARM" },
+  buildings: [
+    { icon: "filter", sign: ["Check", "Call"], color: "#86efac", x: -18, z: -4, rot: 0.3 },
+    { icon: "users", sign: ["Attempt", "Alarm"], color: "#c4b5fd", x: -9, z: 5, rot: 0.15 },
+    { icon: "target", sign: ["Five", "Places"], color: "#86efac", x: 0, z: -6, rot: 0 },
+    { icon: "mail", sign: ["The", "Draft"], color: "#c4b5fd", x: 9, z: 4, rot: -0.15 },
+    { icon: "siren", sign: ["Hidden", "Line"], color: "#fb923c", x: 18, z: -2, rot: -0.3 },
+  ],
+};
+
+const REBOOKED: HallConfig = {
+  title: "Rebooked Hall",
+  sub: "Read the run, find the detour",
+  core: "knot",
+  books: ["Spans", "CloudTrail", "Agent rules"],
+  cards: [
+    { icon: "layers", name: ["The", "Run"], color: "#93c5fd", art: "tree" },
+    { icon: "eye", name: ["Platform", "Record"], color: "#fde68a", art: "axes" },
+    { icon: "pulse", name: ["New", "Tool"], color: "#93c5fd", art: "pulse" },
+    { icon: "siren", name: ["Night", "Runs"], color: "#f43f5e", art: "ghost" },
+  ],
+};
+
+const WRONGPAYEE: CampusConfig = {
+  seed: 5183,
+  hub: { title: "Larkspur Bank", sub: "LEDGERLINE HUB" },
+  buildings: [
+    { icon: "monitor", sign: ["Round", "Trip"], color: "#fde68a", x: -17, z: -7, rot: 0.34 },
+    { icon: "filter", sign: ["Wrong", "Call"], color: "#a5b4fc", x: -6, z: 8.5, rot: 0.12 },
+    { icon: "wire", sign: ["Other", "Ledger"], color: "#67e8f9", x: 7, z: -9, rot: -0.14 },
+    { icon: "siren", sign: ["Wrong", "Payee"], color: "#ef4444", x: 18, z: 5, rot: -0.36 },
+  ],
+};
+
+const NEEDTOKNOW: HallConfig = {
+  title: "Need to Know Hall",
+  sub: "Mirefield Council AI assistant access",
+  core: "knot",
+  books: ["AccessedResources", "Who was asking", "Access, not discovery"],
+  cards: [
+    { icon: "compass", name: ["Answer", "Sources"], color: "#a5f3fc", art: "tree" },
+    { icon: "users", name: ["Who", "Asked"], color: "#f0abfc", art: "axes" },
+    { icon: "siren", name: ["Night", "Session"], color: "#fb7185", art: "ghost" },
+    { icon: "lock", name: ["Close", "Gap"], color: "#a5f3fc", art: "lock" },
+  ],
+};
+
+const COPYSHOP: CampusConfig = {
+  seed: 120,
+  hub: { title: "Tessaly Pharma", sub: "AI DATA LEAKAGE" },
+  buildings: [
+    { icon: "monitor", sign: ["The", "Paste"], color: "#f9a8d4", x: -17, z: -4, rot: 0.3 },
+    { icon: "siren", sign: ["The", "Upload"], color: "#f97316", x: -8, z: 5, rot: 0.15 },
+    { icon: "filter", sign: ["Three", "Guards"], color: "#93c5fd", x: 0, z: -7, rot: 0 },
+    { icon: "target", sign: ["Test", "Data"], color: "#f9a8d4", x: 8, z: 5, rot: -0.15 },
+    { icon: "shield", sign: ["Line", "Four"], color: "#93c5fd", x: 17, z: -3, rot: -0.3 },
+  ],
+};
+
+const FOURLINKS: HallConfig = {
+  title: "Four Links Hall",
+  sub: "Vantor Energy AI detection roadmap",
+  core: "chain",
+  books: ["Detection Engineering", "AI Security", "SOC"],
+  cards: [
+    { icon: "compass", name: ["The Four", "Links"], color: "#bbf7d0", art: "tree" },
+    { icon: "layers", name: ["The", "Matrix"], color: "#fcd34d", art: "axes" },
+    { icon: "target", name: ["The", "Backlog"], color: "#86efac", art: "loot" },
+    { icon: "check", name: ["The", "Card"], color: "#fde68a", art: "lock" },
+    { icon: "siren", name: ["First", "Alerts"], color: "#f43f5e", art: "pulse" },
+  ],
+};
+
+const STANDINGORDER: CampusConfig = {
+  seed: 122,
+  hub: { title: "Pellham University", sub: "DETECTION ENGINEERING" },
+  buildings: [
+    { icon: "filter", sign: ["One", "Rule"], color: "#c7d2fe", x: -16, z: -4, rot: 0.3 },
+    { icon: "siren", sign: ["First", "Alert"], color: "#fb923c", x: -8, z: 5, rot: 0.15 },
+    { icon: "target", sign: ["Counting", "Hours"], color: "#86efac", x: 0, z: -7, rot: 0 },
+    { icon: "monitor", sign: ["Fired", "Benign"], color: "#c7d2fe", x: 8, z: 5, rot: -0.15 },
+    { icon: "shield", sign: ["Silent", "Rule"], color: "#fb923c", x: 16, z: -3, rot: -0.3 },
+  ],
+};
+
+const COMMONKEY: HallConfig = {
+  title: "Common Key Hall",
+  sub: "Garrowby Media: five AI feeds, one timeline",
+  core: "knot",
+  books: ["Source map", "Entity keys", "Feed health"],
+  cards: [
+    { icon: "layers", name: ["Five", "Roads"], color: "#fed7aa", art: "tree" },
+    { icon: "compass", name: ["Keys", "Clocks"], color: "#67e8f9", art: "axes" },
+    { icon: "eye", name: ["Two", "Records"], color: "#fdba74", art: "ghost" },
+    { icon: "pulse", name: ["Keep", "Watch"], color: "#a5f3fc", art: "pulse" },
+    { icon: "lock", name: ["Logging", "Switch"], color: "#ef4444", art: "lock" },
+  ],
+};
+
+const THANKYOUNOTE: CampusConfig = {
+  seed: 124,
+  hub: { title: "Ironbridge Capital", sub: "AI INCIDENT DESK" },
+  buildings: [
+    { icon: "users", sign: ["Seven", "Questions"], color: "#99f6e4", x: -16, z: -4, rot: 0.3 },
+    { icon: "shield", sign: ["Right", "Session"], color: "#fda4af", x: -8, z: 5, rot: 0.15 },
+    { icon: "filter", sign: ["Four", "Links"], color: "#99f6e4", x: 0, z: -6, rot: 0 },
+    { icon: "monitor", sign: ["One", "Timeline"], color: "#fda4af", x: 8, z: 4, rot: -0.15 },
+    { icon: "siren", sign: ["The", "Finding"], color: "#f43f5e", x: 16, z: -3, rot: -0.3 },
+  ],
+};
+
+const FIRSTPAGE: HallConfig = {
+  title: "First Page Hall",
+  sub: "Solvane Airlines AI incident response",
+  core: "chain",
+  books: ["Incident Response", "AI Security", "SOC"],
+  cards: [
+    { icon: "compass", name: ["Before the", "Page"], color: "#e9d5ff", art: "tree" },
+    { icon: "lock", name: ["One First", "Move"], color: "#fcd34d", art: "lock" },
+    { icon: "siren", name: ["Back", "On?"], color: "#ef4444", art: "pulse" },
+    { icon: "layers", name: ["After the", "Switch"], color: "#c4b5fd", art: "axes" },
+    { icon: "eye", name: ["Whose", "Hand?"], color: "#f0abfc", art: "ghost" },
+  ],
+};
+
 const HALL: HallConfig = {
   title: "Specimen Hall",
   sub: "Vantor Logistics malware lab",
@@ -909,7 +1101,7 @@ const LOG_MANAGEMENT_FAC: CampusConfig = {
   hub: { title: "Halden Retail", sub: "LOG CUSTODY HUB" },
   buildings: [
     { icon: "monitor", sign: ["Every Log", "Tells a Story"], color: "#14b8a6", x: -13, z: -10, rot: 0.3 },
-    { icon: "filter", sign: ["Collect and", "Normalise"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },
+    { icon: "filter", sign: ["Collect and", "Normalize"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },
     { icon: "filter", sign: ["Store and", "Retain"], color: "#a3e635", x: -5, z: 9.5, rot: 0.08 },
     { icon: "wire", sign: ["Tamper", "Watch"], color: "#f97316", x: 10, z: 8, rot: -0.16 },
     { icon: "monitor", sign: ["The", "Cleared Log"], color: "#c084fc", x: 18, z: -6, rot: -0.36 },
@@ -1109,7 +1301,7 @@ const LOG_SOURCES_INTEGRATION_FAC: HallConfig = {
   cards: [
     { icon: "monitor", name: ["Where Logs", "Come From"], color: "#c084fc", art: "pulse" },
     { icon: "shield", name: ["The Silent", "Source"], color: "#22d3ee", art: "loot" },
-    { icon: "filter", name: ["Parse and", "Normalise"], color: "#34d399", art: "lock" },
+    { icon: "filter", name: ["Parse and", "Normalize"], color: "#34d399", art: "lock" },
     { icon: "wire", name: ["Read the", "Wire Format"], color: "#f87171", art: "ghost" },
   ],
 };
@@ -1264,7 +1456,7 @@ const MALWARE_ANALYSIS_FUNDAMENTALS_FAC: HallConfig = {
     { icon: "shield", name: ["The Static", "Bench"], color: "#c084fc", art: "loot" },
     { icon: "filter", name: ["Write", "the Rule"], color: "#22d3ee", art: "lock" },
     { icon: "pulse", name: ["The Defender", "Alert"], color: "#34d399", art: "ghost" },
-    { icon: "users", name: ["Read the", "Behaviour"], color: "#f87171", art: "axes" },
+    { icon: "users", name: ["Read the", "Behavior"], color: "#f87171", art: "axes" },
   ],
 };
 
@@ -1374,7 +1566,7 @@ const WEB_ATTACKS_PRACTICE_FAC: HallConfig = {
 
 const ESXI_VIRTUALIZATION_SECURITY_FAC: CampusConfig = {
   seed: 6617,
-  hub: { title: "Skerry Line", sub: "VIRTUALISATION HUB" },
+  hub: { title: "Skerry Line", sub: "VIRTUALIZATION HUB" },
   buildings: [
     { icon: "mail", sign: ["The", "Hypervisor"], color: "#22d3ee", x: -13, z: -10, rot: 0.3 },
     { icon: "shield", sign: ["The", "Grant"], color: "#fb7185", x: -14, z: 3.5, rot: 0.34 },
@@ -1475,6 +1667,21 @@ export function FacilityRuleAndSign(props: WorldProps) { return <HallWorld cfg={
 export function FacilityStolenSession(props: WorldProps) { return <CampusWorld cfg={STOLENSESSION} props={props} />; }
 export function FacilityPlaintext(props: WorldProps) { return <HallWorld cfg={PLAINTEXT} props={props} />; }
 export function FacilityLastCloud(props: WorldProps) { return <CampusWorld cfg={LASTCLOUD} props={props} />; }
+export function FacilityOtherHalf(props: WorldProps) { return <HallWorld cfg={OTHERHALF} props={props} />; }
+export function FacilityFirstPage(props: WorldProps) { return <HallWorld cfg={FIRSTPAGE} props={props} />; }
+export function FacilityThankYouNote(props: WorldProps) { return <CampusWorld cfg={THANKYOUNOTE} props={props} />; }
+export function FacilityCommonKey(props: WorldProps) { return <HallWorld cfg={COMMONKEY} props={props} />; }
+export function FacilityStandingOrder(props: WorldProps) { return <CampusWorld cfg={STANDINGORDER} props={props} />; }
+export function FacilityFourLinks(props: WorldProps) { return <HallWorld cfg={FOURLINKS} props={props} />; }
+export function FacilityCopyShop(props: WorldProps) { return <CampusWorld cfg={COPYSHOP} props={props} />; }
+export function FacilityNeedToKnow(props: WorldProps) { return <HallWorld cfg={NEEDTOKNOW} props={props} />; }
+export function FacilityWrongPayee(props: WorldProps) { return <CampusWorld cfg={WRONGPAYEE} props={props} />; }
+export function FacilityRebooked(props: WorldProps) { return <HallWorld cfg={REBOOKED} props={props} />; }
+export function FacilityHiddenLine(props: WorldProps) { return <CampusWorld cfg={HIDDENLINE} props={props} />; }
+export function FacilityOpenTab(props: WorldProps) { return <HallWorld cfg={OPENTAB} props={props} />; }
+export function FacilityLateHours(props: WorldProps) { return <CampusWorld cfg={LATEHOURS} props={props} />; }
+export function FacilityOffTheBooks(props: WorldProps) { return <HallWorld cfg={OFFTHEBOOKS} props={props} />; }
+export function FacilitySecondDraft(props: WorldProps) { return <CampusWorld cfg={SECONDDRAFT} props={props} />; }
 export function FacilityPhishingAnalysis(props: WorldProps) { return <HallWorld cfg={PHISHING_ANALYSIS_FAC} props={props} />; }
 export function FacilityIntroCybersecurity(props: WorldProps) { return <CampusWorld cfg={INTRO_CYBERSECURITY_FAC} props={props} />; }
 export function FacilityNetworkingProtocols(props: WorldProps) { return <HallWorld cfg={NETWORKING_PROTOCOLS_FAC} props={props} />; }

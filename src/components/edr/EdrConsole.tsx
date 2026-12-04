@@ -984,7 +984,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                 <p className="mt-2 text-[13px] text-slate-200">Isolating <bdi className="font-mono">{inv.host.name}</bdi> cut a user off for activity that is benign: over-containment has a cost too.</p>
               )}
               <p className="mt-2 text-[13px] text-slate-200">{inv.answer.explanation}</p>
-              <p className="mt-2 text-[11px] text-slate-500">The process tree is now colour-coded by verdict, and each node&apos;s reasoning is shown in its detail panel.</p>
+              <p className="mt-2 text-[11px] text-slate-500">The process tree is now color-coded by verdict, and each node&apos;s reasoning is shown in its detail panel.</p>
               {/* The investigation isn't done until it's written up. This runs in
                   its own tab, so send them BACK to the Dashboard tab to file the
                   report: the one place they're actually graded. */}

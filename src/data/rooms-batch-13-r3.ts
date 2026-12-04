@@ -283,7 +283,7 @@ const avVsEdrMasterclass = {
         "Traditional signature-based AV: it scans every running process in memory against its known malware signatures",
         "EDR with AMSI integration: it scans the decoded PowerShell script content before the script executes",
         "File-integrity monitoring: it alerts when the malicious executable is written into the Temp directory",
-        "A host-based firewall with application rules. It recognises the encoded command line and blocks the execution",
+        "A host-based firewall with application rules. It recognizes the encoded command line and blocks the execution",
       ],
       answer: 1,
       explanation:
@@ -501,13 +501,13 @@ const avVsEdrMasterclass = {
       checkpoint: {
         question: "A brand-new credential dumper, whose hash appears in no database, opens lsass.exe with 0x1FFFFF access. Which kind of indicator can still catch it, and why?",
         options: [
-          "An IOA: that behaviour is suspicious whoever performs it, known tool or not",
+          "An IOA: that behavior is suspicious whoever performs it, known tool or not",
           "An IOC: the dumper's hash will match as soon as it runs on the endpoint",
           "An IOC: lsass.exe's own hash is a known indicator of credential dumping",
           "Neither: an unknown tool can only be caught by sandboxing the file first",
         ],
         answer: 0,
-        explanation: "An IOA describes behaviour: any process opening lsass.exe with full access, so it fires even for a tool nobody has seen. An IOC is a known-bad artefact such as a hash; a brand-new hash is in no database, so there is nothing to match until someone adds it. lsass.exe is a legitimate Windows process, and its hash says nothing about who is reading its memory. And behavioural detection on the endpoint is exactly what catches unknown tools without a sandbox.",
+        explanation: "An IOA describes behavior: any process opening lsass.exe with full access, so it fires even for a tool nobody has seen. An IOC is a known-bad artifact such as a hash; a brand-new hash is in no database, so there is nothing to match until someone adds it. lsass.exe is a legitimate Windows process, and its hash says nothing about who is reading its memory. And behavioral detection on the endpoint is exactly what catches unknown tools without a sandbox.",
       },
     },
 
@@ -626,7 +626,7 @@ const avVsEdrMasterclass = {
           "Advanced Hunting, which queries 30 days of endpoint telemetry",
         ],
         answer: 0,
-        explanation: "Tamper Protection locks Defender's own configuration, so changes through the registry, PowerShell or WMI are refused and must come from the Intune/MDE portal. The two ASR rules block specific attack behaviours (Office spawning child processes, obfuscated scripts), not edits to Defender's settings. Advanced Hunting is a query tool for analysts; it does not block anything.",
+        explanation: "Tamper Protection locks Defender's own configuration, so changes through the registry, PowerShell or WMI are refused and must come from the Intune/MDE portal. The two ASR rules block specific attack behaviors (Office spawning child processes, obfuscated scripts), not edits to Defender's settings. Advanced Hunting is a query tool for analysts; it does not block anything.",
       },
     },
 
@@ -711,7 +711,7 @@ const avVsEdrMasterclass = {
           question:
             "The PowerShell CommandLine shows '-nop -w hidden -enc'. What do these three flags indicate?",
           options: [
-            "-nop bypasses execution policy, -w hidden minimises, -enc encrypts the traffic",
+            "-nop bypasses execution policy, -w hidden minimizes, -enc encrypts the traffic",
             "Routine switches for admin scheduled scripts, carrying no weight on their own",
             "-nop skips the profile, -w hidden hides the window, -enc runs Base64-encoded code",
             "Sandbox switches that confine PowerShell so a script can be tested safely",

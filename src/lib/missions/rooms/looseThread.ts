@@ -70,7 +70,7 @@ Content-Type: text/plain; charset=utf-8
 
 Dear Estates Officer,
 
-A legacy in favour of St Aldric's Hospice Group has been recorded against the
+A legacy in favor of St Aldric's Hospice Group has been recorded against the
 estate of the late R. Penhaligon. Before the executors can release the gift,
 the charity must confirm the pledged sum on the case file within 48 hours.
 
@@ -275,7 +275,7 @@ export const LOOSE_THREAD_M2B: MissionTask = {
       prompt: "Hop 5. **Which St Aldric's devices talked to that address?** Return the device names.",
       starter: "// Pivot: IP address to hosts.\n",
       hint: "Start from the address, not from the laptop. An address pivot is an exact match.",
-      where: "`DeviceNetworkEvents | where RemoteIP == \"<the address>\" | distinct DeviceName`. Avoid `has` or `startswith` on an address: they also catch its neighbours.",
+      where: "`DeviceNetworkEvents | where RemoteIP == \"<the address>\" | distinct DeviceName`. Avoid `has` or `startswith` on an address: they also catch its neighbors.",
       answer: {
         reference: [
           "DeviceNetworkEvents | where RemoteIP == \"203.0.113.164\" | distinct DeviceName",

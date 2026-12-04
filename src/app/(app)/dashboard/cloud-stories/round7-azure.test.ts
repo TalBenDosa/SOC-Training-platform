@@ -51,7 +51,7 @@ describe("Cloud round 7: Azure families", () => {
     expect(team.some(s => s.complexity === "core")).toBe(true);
   });
 
-  it("a named organisation on the default Environment (Azure + Linux) can be given every team variant", () => {
+  it("a named organization on the default Environment (Azure + Linux) can be given every team variant", () => {
     for (const s of CLOUD_ROUND7_AZURE.filter(x => x.mode === "team")) expect(envAllowsStory(DEFAULT_ENV, story(s.id)), s.id).toBe(true);
   });
 

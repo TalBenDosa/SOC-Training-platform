@@ -93,7 +93,7 @@ export function buildClipboardClipperScenario(
       answer: "hijack",
       xp: 50,
       explanation:
-        "evt_clc_05 only shows a process launching with no window, suspicious, but by itself indistinguishable from a hundred legitimate background helpers. evt_clc_06 is where the behaviour becomes theft: the detection description names the exact APIs (AddClipboardFormatListener, GetClipboardData, SetClipboardData) and states the process is replacing wallet-pattern text with a fixed attacker string. Writing a file (c) is preparation, not action, and fetching a config file (d) is how the substitute address gets updated, not how the theft happens.",
+        "evt_clc_05 only shows a process launching with no window, suspicious, but by itself indistinguishable from a hundred legitimate background helpers. evt_clc_06 is where the behavior becomes theft: the detection description names the exact APIs (AddClipboardFormatListener, GetClipboardData, SetClipboardData) and states the process is replacing wallet-pattern text with a fixed attacker string. Writing a file (c) is preparation, not action, and fetching a config file (d) is how the substitute address gets updated, not how the theft happens.",
     },
     {
       id: "q2",
@@ -109,7 +109,7 @@ export function buildClipboardClipperScenario(
       answer: "interpreter_signal",
       xp: 50,
       explanation:
-        "Most legitimate installers write their own Run keys directly through the Windows API as part of the installer framework, not by shelling out to cmd.exe with a `reg add` string. A visible interpreter process with a persistence command on its command line is exactly the kind of event EDR behavioural rules are built to catch, and it is why T1059.003 is tracked as its own technique separate from the resulting registry change. cmd.exe (option c) is not inherently malicious, legitimate installers do sometimes call it, but the combination of a hidden shell out plus a persistence-writing command line is the signal worth alerting on. Nothing in the event supports (d): process.parent.pid shows cmd.exe was launched by the already-elevated setup process, not the reverse.",
+        "Most legitimate installers write their own Run keys directly through the Windows API as part of the installer framework, not by shelling out to cmd.exe with a `reg add` string. A visible interpreter process with a persistence command on its command line is exactly the kind of event EDR behavioral rules are built to catch, and it is why T1059.003 is tracked as its own technique separate from the resulting registry change. cmd.exe (option c) is not inherently malicious, legitimate installers do sometimes call it, but the combination of a hidden shell out plus a persistence-writing command line is the signal worth alerting on. Nothing in the event supports (d): process.parent.pid shows cmd.exe was launched by the already-elevated setup process, not the reverse.",
     },
     {
       id: "q3",
@@ -120,13 +120,13 @@ export function buildClipboardClipperScenario(
       options: [
         { value: "silent_until_business_impact", label: "A clipper shows almost no side effects until its outcome, a misdirected payment, surfaces in a business process" },
         { value: "sensor_offline", label: "The SentinelOne sensor was offline for two days and only resumed sending telemetry when the ticket was raised" },
-        { value: "detection_disabled", label: "The clipboard-listener behavioural indicator was disabled in the SentinelOne policy and had to be re-enabled manually" },
+        { value: "detection_disabled", label: "The clipboard-listener behavioral indicator was disabled in the SentinelOne policy and had to be re-enabled manually" },
         { value: "user_delay", label: "The user noticed the wrong address on the day but waited two days before reporting it to the service desk" },
       ],
       answer: "silent_until_business_impact",
       xp: 60,
       explanation:
-        "Both evt_clc_06 and evt_clc_08 exist in the log the whole time, evt_clc_06 records the behavioural indicator firing at the two-hour mark, well before the ticket was opened. Nothing here shows the sensor going dark or a policy being disabled; the detection was sitting in the console, unescalated, because nothing about a background clipboard listener trips an urgent alert threshold on its own. That is the actual lesson: this class of malware causes no crash, no ransom note, and no obvious symptom, so the trigger for investigation ends up being a business event, a vendor calling about a missing payment, rather than a security alert being worked promptly.",
+        "Both evt_clc_06 and evt_clc_08 exist in the log the whole time, evt_clc_06 records the behavioral indicator firing at the two-hour mark, well before the ticket was opened. Nothing here shows the sensor going dark or a policy being disabled; the detection was sitting in the console, unescalated, because nothing about a background clipboard listener trips an urgent alert threshold on its own. That is the actual lesson: this class of malware causes no crash, no ransom note, and no obvious symptom, so the trigger for investigation ends up being a business event, a vendor calling about a missing payment, rather than a security alert being worked promptly.",
     },
     {
       id: "q4",
@@ -177,8 +177,8 @@ It sat quietly for just over two hours. Then, at 11:35, it registered as a clipb
 
 Nothing crashed. Nothing looked wrong on her screen at any point. Two days later, a vendor called to say a payment had never arrived. That call, not a security alert, is what actually opened this investigation, the SentinelOne detection had been sitting in the console, unescalated, since 11:35 on the day of infection.`,
     learning_objectives: [
-      "Recognise clipboard hijacking (T1115) from a behavioural indicator naming the clipboard APIs involved",
-      "Identify a command-interpreter persistence step (T1059.003) as distinct from an installer's own file-write behaviour",
+      "Recognize clipboard hijacking (T1115) from a behavioral indicator naming the clipboard APIs involved",
+      "Identify a command-interpreter persistence step (T1059.003) as distinct from an installer's own file-write behavior",
       "Understand why this malware class produces almost no observable symptoms before its outcome surfaces",
       "Explain why remediation must include manually verifying transactions, not just removing the malware",
       "Explain why an attacker would target the clipboard specifically for this kind of data",

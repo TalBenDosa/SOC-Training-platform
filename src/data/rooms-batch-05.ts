@@ -460,7 +460,7 @@ A mature SOC tracks which ATT&CK techniques they have detection rules for. This 
       type: "question" as const,
       id: "det-rules-q5",
       question:
-        "A rule flags one source IP that tried a single common password against 60 different user accounts in ten minutes, hitting each account only once. Which MITRE ATT&CK sub-technique best matches this, and what sets it apart from its neighbours?",
+        "A rule flags one source IP that tried a single common password against 60 different user accounts in ten minutes, hitting each account only once. Which MITRE ATT&CK sub-technique best matches this, and what sets it apart from its neighbors?",
       options: [
         "T1110.001, Password Guessing: depth on a single target, trying password after password",
         "T1110.004, Credential Stuffing: known pairs from earlier breaches replayed at the login",
@@ -1132,7 +1132,7 @@ Microsoft 365 records security-relevant user and admin activities in the **Unifi
 
 **Where to find it:** Microsoft Purview portal (purview.microsoft.com) → Audit → Audit search. Or via the Microsoft Graph API for programmatic access. You may still see the older compliance.microsoft.com address in documentation and older runbooks; it redirects.
 
-**Retention:** Microsoft raised the defaults in late 2023. Audit records are now retained **180 days on E3/Business Premium-class licensing and 365 days on E5**, with add-on options extending to 10 years. Two things follow from this, and both matter more than memorising the numbers.
+**Retention:** Microsoft raised the defaults in late 2023. Audit records are now retained **180 days on E3/Business Premium-class licensing and 365 days on E5**, with add-on options extending to 10 years. Two things follow from this, and both matter more than memorizing the numbers.
 
 First, **verify the retention in the tenant you are actually working in** rather than assuming. Licensing mix, add-ons, and per-user audit-retention policies all change the answer, and older tenants may still behave as they were configured under the previous 90-day default.
 

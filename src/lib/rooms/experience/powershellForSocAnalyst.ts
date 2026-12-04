@@ -21,7 +21,7 @@ export const POWERSHELL_FOR_SOC_ANALYST: RoomExperience = {
     "Corrin Foods. Four bakeries, two cold-storage depots, and 900 Windows machines that keep the ovens and the trucks on schedule.",
     "Every week the SOC sees PowerShell used against it: encoded commands, hidden windows, downloads from nowhere.",
     "Tomás Ibarra runs the second tier. He investigates with the very same shell, and he wants you to as well.",
-    "Learn to tell the analyst from the attacker, chain cmdlets into evidence, pivot from a PID to a binary, and hunt a task nobody recognises.",
+    "Learn to tell the analyst from the attacker, chain cmdlets into evidence, pivot from a PID to a binary, and hunt a task nobody recognizes.",
   ],
   mission: "Separate analyst PowerShell from attacker PowerShell by context, build an investigative pipeline step by step, run the core cmdlets on a live host, pivot an EDR PID into a path, a command line and a hash, and read a scheduled-task sweep for the one that doesn't belong.",
   estimate: "~40 min",

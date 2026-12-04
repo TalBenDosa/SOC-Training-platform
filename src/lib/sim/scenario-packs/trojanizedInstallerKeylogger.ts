@@ -154,18 +154,18 @@ export function buildTrojanizedInstallerKeyloggerScenario(
     attack_kind: "trojanized_installer_keylogger",
     briefing:
       "CrowdStrike Falcon raised a Critical detection on LAP-2290 at 10:46 for an unsigned binary running from the user's AppData profile. The user installed a free PDF tool this morning. Establish what was installed, what it is doing, and what has left the machine.",
-    narrative: `At 10:05 Yael Karni downloaded SwiftPDF_Setup.exe from pdf-tools-free.io. She needed to merge two contracts before an 11:00 meeting, the corporate PDF licence does not cover merging, and the site was categorised shareware-and-freeware, so nothing blocked it.
+    narrative: `At 10:05 Yael Karni downloaded SwiftPDF_Setup.exe from pdf-tools-free.io. She needed to merge two contracts before an 11:00 meeting, the corporate PDF license does not cover merging, and the site was categorized shareware-and-freeware, so nothing blocked it.
 
 She ran it at 10:07:30. The installer is signed by "Nordvale Software Solutions OU" with a certificate Windows trusts, issued on 29 May 2026. It installed C:\\Users\\y.karni\\AppData\\Local\\Programs\\SwiftPDF\\SwiftPDF.exe, a per-user install needing no admin rights, which is a genuine, working PDF application: explorer.exe launched it at 10:08:20, she merged her contracts and made her meeting.
 
 Three seconds after writing the real product, the same installer wrote a second binary: C:\\Users\\y.karni\\AppData\\Roaming\\WinUpd\\winupd_helper.exe, unsigned. Two seconds after that it added a value called WindowsUpdateHelper to HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run pointing at it. She is not a local administrator, and none of that required her to be.
 
-At 10:09:08 the installer started winupd_helper.exe (pid 7688, argument -svc), and four seconds later it called SetWindowsHookExW against chrome.exe to install a low-level keyboard hook. Falcon scored that hook on its own as a Medium detection and nobody picked it up. Over the next half hour the helper appended to cache.dat in its own folder until the file reached 61 KB. From 10:15 it resolved stat-collect-eu.com and POSTed about 4 KB every ten minutes to stat-collect-eu.com/v1/report (four POSTs by 10:45), a domain the firewall categorises as unknown, and therefore allows.
+At 10:09:08 the installer started winupd_helper.exe (pid 7688, argument -svc), and four seconds later it called SetWindowsHookExW against chrome.exe to install a low-level keyboard hook. Falcon scored that hook on its own as a Medium detection and nobody picked it up. Over the next half hour the helper appended to cache.dat in its own folder until the file reached 61 KB. From 10:15 it resolved stat-collect-eu.com and POSTed about 4 KB every ten minutes to stat-collect-eu.com/v1/report (four POSTs by 10:45), a domain the firewall categorizes as unknown, and therefore allows.
 
 When the same process began sending data out, Falcon raised the detection again at Critical, at 10:46. It did not block anything: pattern_disposition_description is "Detection, standard detection.", which is Falcon's wording for an alert that took no prevention action. The keylogger was still running when the ticket landed.`,
     learning_objectives: [
       "Explain what a valid code signature does and does not prove about a binary",
-      "Recognise Input Capture: Keylogging (T1056.001) from a low-level keyboard hook against another process",
+      "Recognize Input Capture: Keylogging (T1056.001) from a low-level keyboard hook against another process",
       "Identify HKCU Run-key persistence and explain why it needs no administrative rights",
       "Separate a working application from the payload bundled alongside it in the same installer",
       "Scope credential exposure from the duration a capture mechanism was active, not from what you can see was stolen",

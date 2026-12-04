@@ -45,7 +45,7 @@ describe("validateFullName", () => {
 });
 
 describe("validateHandle", () => {
-  it("normalises case and whitespace", () => {
+  it("normalizes case and whitespace", () => {
     expect(validateHandle("  NightOwl_7 ")).toEqual({ ok: true, value: "nightowl_7" });
     expect(normaliseHandle(" AbC ")).toBe("abc");
   });
@@ -57,7 +57,7 @@ describe("validateHandle", () => {
     expect(validateHandle("a".repeat(20)).ok).toBe(true);
   });
 
-  it("allows only lowercase alnum + underscore after normalising", () => {
+  it("allows only lowercase alnum + underscore after normalizing", () => {
     expect(validateHandle("night-owl").ok).toBe(false);
     expect(validateHandle("night owl").ok).toBe(false);
     expect(validateHandle("טלטל").ok).toBe(false);

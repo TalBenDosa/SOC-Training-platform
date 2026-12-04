@@ -19,7 +19,7 @@ export const ACTIVE_DIRECTORY: RoomExperience = {
   handler: { name: "Femi Adeyemi", role: "Identity Security Engineer, Rookwood County Council" },
   briefing: [
     "Rookwood County Council. Schools, social care, bin lorries and 4,200 staff, all signing in to one domain: ROOKWOOD.",
-    "Two neighbouring councils were hit this year. In both, the attackers went straight for Active Directory, and once they owned it they owned everything.",
+    "Two neighboring councils were hit this year. In both, the attackers went straight for Active Directory, and once they owned it they owned everything.",
     "Femi Adeyemi secures identity at Rookwood. Every attack on AD leaves a trace on the domain controllers, if you know which event to read.",
     "Learn how the directory is built, follow a Kerberos ticket, then hunt the attacks that target it: roasting, DCSync, forged tickets and relays.",
   ],

@@ -312,7 +312,7 @@ export function buildNacRogueDeviceScenario(
       incident_id: INCIDENT,
       edr_scope: "non_edr",
       description:
-        "ISE profiler changed the endpoint policy from HP-Device to Microsoft-Workstation; the MAC OUI still resolves to Hewlett-Packard; Anomalous Behaviour raised for the endpoint.",
+        "ISE profiler changed the endpoint policy from HP-Device to Microsoft-Workstation; the MAC OUI still resolves to Hewlett-Packard; Anomalous Behavior raised for the endpoint.",
       raw: {
         "ise.MessageCode": "80111",
         "ise.MessageText": "Profiler detected anomalous behaviour for endpoint",
@@ -668,7 +668,7 @@ export function buildNacRogueDeviceScenario(
       answer: "mab",
       xp: 40,
       explanation:
-        "MAB, MAC Authentication Bypass, exists for devices that cannot run 802.1X, like printers and IoT sensors: the switch simply checks whether the MAC address is known and authorised. It verifies the address, not the device. By copying an HP printer's MAC (00:1B:78:AA:41:9C), the rogue inherited the printer's authorisation and was dropped onto the printer VLAN without ever proving what it was. This is the core weakness of MAB and the reason profiling exists to back it up. EAP-TLS (evt_rd_01) is the managed path the rogue could not use; DHCP only leases an address after the port is already authorised; the posture failure comes later and grants nothing.",
+        "MAB, MAC Authentication Bypass, exists for devices that cannot run 802.1X, like printers and IoT sensors: the switch simply checks whether the MAC address is known and authorized. It verifies the address, not the device. By copying an HP printer's MAC (00:1B:78:AA:41:9C), the rogue inherited the printer's authorization and was dropped onto the printer VLAN without ever proving what it was. This is the core weakness of MAB and the reason profiling exists to back it up. EAP-TLS (evt_rd_01) is the managed path the rogue could not use; DHCP only leases an address after the port is already authorized; the posture failure comes later and grants nothing.",
     },
     {
       id: "q2",
@@ -685,7 +685,7 @@ export function buildNacRogueDeviceScenario(
       answer: "oui_vs_fingerprint",
       xp: 60,
       explanation:
-        "A MAC address has two halves: the first three octets are the OUI, which is assigned to a hardware vendor, 00:1B:78 belongs to Hewlett-Packard. So the address claims to be an HP device. But a real HP printer does not send a DHCP request advertising 'MSFT 5.0', a Windows parameter-request list, and a hostname like DESKTOP-3F9KQ2 (evt_rd_03). ISE's profiler reads that fingerprint, sees a Windows workstation wearing a printer's MAC, reprofiles the endpoint from HP-Device to Microsoft-Workstation, and raises Anomalous Behaviour flagged as MAC spoofing. The identity and the behaviour disagree, and that disagreement is the detection. The other options describe things that did not happen in the telemetry.",
+        "A MAC address has two halves: the first three octets are the OUI, which is assigned to a hardware vendor, 00:1B:78 belongs to Hewlett-Packard. So the address claims to be an HP device. But a real HP printer does not send a DHCP request advertising 'MSFT 5.0', a Windows parameter-request list, and a hostname like DESKTOP-3F9KQ2 (evt_rd_03). ISE's profiler reads that fingerprint, sees a Windows workstation wearing a printer's MAC, reprofiles the endpoint from HP-Device to Microsoft-Workstation, and raises Anomalous Behavior flagged as MAC spoofing. The identity and the behavior disagree, and that disagreement is the detection. The other options describe things that did not happen in the telemetry.",
     },
     {
       id: "q3",
@@ -728,9 +728,9 @@ export function buildNacRogueDeviceScenario(
     attack_kind: "rogue_device",
     briefing:
       "Cisco ISE raised alert ISE-ROGUE-2026-0831-014 (High) at 07:41 for an endpoint on access switch SW-ACC-07, port GigabitEthernet1/0/14. The port is now in quarantine VLAN 999. Establish what the device is, how it got on the network, and whether anything followed.",
-    narrative: `At 07:32 a device was plugged into a meeting-room wall port on NexaCorp's access switch SW-ACC-07, interface GigabitEthernet1/0/14. It had no 802.1X supplicant and no corporate certificate, so it could not onboard the way a managed laptop does. Instead it presented the MAC address 00:1B:78:AA:41:9C, an HP printer's address, and let the switch authenticate it by MAC alone. That mechanism, MAB, checks only whether an address is known and authorised; the address matched the Printers group, so Cisco ISE accepted it and placed it on the printer VLAN (VLAN 50).
+    narrative: `At 07:32 a device was plugged into a meeting-room wall port on NexaCorp's access switch SW-ACC-07, interface GigabitEthernet1/0/14. It had no 802.1X supplicant and no corporate certificate, so it could not onboard the way a managed laptop does. Instead it presented the MAC address 00:1B:78:AA:41:9C, an HP printer's address, and let the switch authenticate it by MAC alone. That mechanism, MAB, checks only whether an address is known and authorized; the address matched the Printers group, so Cisco ISE accepted it and placed it on the printer VLAN (VLAN 50).
 
-Forty seconds later it gave itself away. The "printer" sent a DHCP request advertising a Microsoft Windows stack, dhcp-class-identifier MSFT 5.0, a Windows parameter-request list, and a hostname, DESKTOP-3F9KQ2, that no HP printer would use. ISE's profiler read that fingerprint, saw a Windows workstation wearing a printer's MAC, reprofiled the endpoint from HP-Device to Microsoft-Workstation and raised Anomalous Behaviour flagged as MAC spoofing: the OUI in the MAC still resolved to Hewlett-Packard, but everything else said laptop.
+Forty seconds later it gave itself away. The "printer" sent a DHCP request advertising a Microsoft Windows stack, dhcp-class-identifier MSFT 5.0, a Windows parameter-request list, and a hostname, DESKTOP-3F9KQ2, that no HP printer would use. ISE's profiler read that fingerprint, saw a Windows workstation wearing a printer's MAC, reprofiled the endpoint from HP-Device to Microsoft-Workstation and raised Anomalous Behavior flagged as MAC spoofing: the OUI in the MAC still resolved to Hewlett-Packard, but everything else said laptop.
 
 When the device then attempted 802.1X to move off the printer VLAN toward the corporate network, ISE ran a posture assessment. EAP-TLS failed on an unknown CA, the only certificate on offer was self-signed by DESKTOP-3F9KQ2, not the NexaCorp issuing CA, and no posture agent answered, so the result was NonCompliant. ISE limited the session with a restrictive downloadable ACL. At 07:37 and 07:38 the core firewall dropped the device's SMB (tcp/445) and RDP (tcp/3389) attempts toward the Finance file server 10.30.9.55, and at 07:39 ISE issued a Change of Authorization that moved the port onto the quarantine VLAN. Nothing else from 10.50.14.83 crossed the firewall apart from its DNS lookups; the Windows DHCP Server log shows the same MAC and hostname taking the lease at 07:32:41.
 
@@ -748,7 +748,7 @@ The managed laptop NEXA-LT-4471, shown first, is the contrast: 802.1X EAP-TLS wi
       { ts: T(0), phase: "Baseline", action: `Managed laptop ${goodLaptop.name} onboards cleanly: EAP-TLS, Compliant posture, CORP VLAN (the comparison)` },
       { ts: T(52 * MIN), phase: "Initial Access", action: `Rogue device plugged into ${accessSwitch.name} ${accessSwitch.port}; MAB accepts spoofed printer MAC ${printerMac} onto VLAN 50` },
       { ts: T(52 * MIN + 40_000), phase: "Stealth", action: `DHCP request leaks a Windows fingerprint (MSFT 5.0) and hostname ${rogueHostname}; the DHCP server leases ${rogueIp}` },
-      { ts: T(54 * MIN), phase: "Detection", action: `ISE profiler changes the endpoint policy HP-Device to Microsoft-Workstation and raises Anomalous Behaviour` },
+      { ts: T(54 * MIN), phase: "Detection", action: `ISE profiler changes the endpoint policy HP-Device to Microsoft-Workstation and raises Anomalous Behavior` },
       { ts: T(56 * MIN), phase: "Enforcement", action: "EAP-TLS fails on an unknown CA with no posture agent response; ISE limits the session with a restrictive dACL" },
       { ts: T(57 * MIN + 30_000), phase: "Discovery", action: "SMB and RDP attempts toward the Finance file server 10.30.9.55 dropped by the core firewall" },
       { ts: T(59 * MIN), phase: "Containment", action: `ISE issues CoA (ANC quarantine): port moved to quarantine VLAN 999` },

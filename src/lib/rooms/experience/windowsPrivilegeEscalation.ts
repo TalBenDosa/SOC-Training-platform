@@ -18,7 +18,7 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
   theme: "privesc",
   handler: { name: "Priya Natarajan", role: "Threat Hunter, Ardent Rail" },
   briefing: [
-    "Ardent Rail. 140 stations, a signalling network that must never stop, and 6,000 Windows endpoints from ticket machines to dispatch desks.",
+    "Ardent Rail. 140 stations, a signaling network that must never stop, and 6,000 Windows endpoints from ticket machines to dispatch desks.",
     "A phishing foothold on a dispatch desk is a nuisance. The same foothold at High integrity, or as SYSTEM, can reach every credential on the box.",
     "Priya Natarajan hunts for the climb in between: the quiet step from Medium to High, and from a service account to SYSTEM.",
     "Learn to read integrity levels, LSASS access, UAC bypasses, impersonation and service misconfigurations, and to tell an approved elevation from a stolen one.",
@@ -126,7 +126,7 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
       {
         kind: "sort",
         title: "Who Opened LSASS?",
-        prompt: "Sysmon Event 10 on DISP-DESK-11 and two neighbours: every handle granted to lsass.exe in the last day. Tune on who asked, not just the mask.",
+        prompt: "Sysmon Event 10 on DISP-DESK-11 and two neighbors: every handle granted to lsass.exe in the last day. Tune on who asked, not just the mask.",
         buckets: [
           { id: "expected", label: "Expected: tune it out" },
           { id: "hunt", label: "Hunt it" },

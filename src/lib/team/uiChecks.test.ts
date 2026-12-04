@@ -33,7 +33,7 @@ describe("escalation rationale", () => {
 });
 
 describe("practice links for missed logs", () => {
-  it("maps a technique (or its parent) to a room that practises it", () => {
+  it("maps a technique (or its parent) to a room that practices it", () => {
     const anyTech = ROOMS_META.flatMap(r => r.tasks.map(t => t.mitreTechnique)).find(Boolean)!;
     expect(practiceFor(anyTech)).not.toBeNull();
     expect(practiceFor("T9999")).toBeNull();

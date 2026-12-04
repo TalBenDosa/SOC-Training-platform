@@ -37,14 +37,14 @@ export const VPN_MONITORING: RoomExperience = {
     afterStation: {
       tunnel: { title: "Five in the Line-Up", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-ch2-6cc2fa86.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-ch2-0a425305.jpg" },
       knocking: { title: "Nine Pushes", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-ch3-523f347c.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-ch3-d405512e.jpg" },
-      verdict: { title: "Traveller or Thief", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-finale-eec53d09.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-finale-daad9556.jpg" },
+      verdict: { title: "Traveler or Thief", src: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-finale-eec53d09.mp4", poster: "https://wrxhxtdllbctsawvewue.supabase.co/storage/v1/object/public/lesson-videos/operation/vpn-monitoring/longdistance-finale-daad9556.jpg" },
     },
   },
   stations: [
     {
       id: "tunnel",
       label: "The Tunnel",
-      topic: "What a VPN log records · full and split tunnels · normal behaviour",
+      topic: "What a VPN log records · full and split tunnels · normal behavior",
       tagline: "Read the gateway's arrivals board",
       building: "control",
       taskIds: ["vpn-r1", "vpn-q3"],
@@ -75,7 +75,7 @@ export const VPN_MONITORING: RoomExperience = {
     },
     {
       id: "verdict",
-      label: "Traveller or Thief",
+      label: "Traveler or Thief",
       topic: "Business travel or account takeover",
       tagline: "Make the call",
       building: "ticket",
@@ -120,11 +120,11 @@ export const VPN_MONITORING: RoomExperience = {
         title: "Who's Knocking?",
         prompt: "Five attack patterns are in the line-up. Each round is a burst of events from the gateway and from the Entra ID sign-in log behind it (the VPN signs users in with SAML, so failed passwords land in Entra ID, not in GlobalProtect). Pick the pattern that fits the evidence.",
         suspects: [
-          { id: "travel", name: "The Traveller", motive: "Uses stolen working credentials", skill: "Logs in from places the user can't reach in time", target: "One account, two locations" },
+          { id: "travel", name: "The Traveler", motive: "Uses stolen working credentials", skill: "Logs in from places the user can't reach in time", target: "One account, two locations" },
           { id: "brute", name: "The Hammer", motive: "Wants one specific account", skill: "Hundreds of passwords against a single username", target: "One account, many passwords" },
           { id: "spray", name: "The Sprayer", motive: "Wants any account", skill: "A few common passwords across many usernames, slowly", target: "Many accounts, few passwords" },
           { id: "stuff", name: "The Stuffer", motive: "Reuses leaked username-password pairs", skill: "Each username tried with its own leaked password", target: "Many accounts, one try each" },
-          { id: "odd", name: "The Squatter", motive: "Already in, settling down", skill: "A normal login followed by unusual use", target: "One session, wrong behaviour" },
+          { id: "odd", name: "The Squatter", motive: "Already in, settling down", skill: "A normal login followed by unusual use", target: "One session, wrong behavior" },
         ],
         rounds: [
           { id: "r1", evidence: ["Entra ID sign-ins for ops.admin@northseawind.example", "1,240 failures (50126, invalid password) in 20 minutes", "one source address", "then 50053: Smart Lockout locked the account"], suspect: "brute", why: "Everything aimed at one account: the classic brute force. The log never shows the passwords tried; the shape (one name, a flood of failures, a lockout) is what gives it away." },
@@ -156,7 +156,7 @@ export const VPN_MONITORING: RoomExperience = {
         ],
         goal: { catch: 4, maxFalse: 0 },
         deploys: 3,
-        lesson: "Impossible travel needs two limits. Speed alone trips on mobile hotspots and bad geo data that jump a few hundred kilometres in minutes, and a speed set at a plane's cruise misses a theft that still leaves no time to fly. Add a minimum distance, and put the speed just above honest long-haul flights.",
+        lesson: "Impossible travel needs two limits. Speed alone trips on mobile hotspots and bad geo data that jump a few hundred kilometers in minutes, and a speed set at a plane's cruise misses a theft that still leaves no time to fly. Add a minimum distance, and put the speed just above honest long-haul flights.",
       },
     ],
     // ── Reading 3: following a session inside ──
@@ -235,14 +235,14 @@ export const VPN_MONITORING: RoomExperience = {
             why: "The gateway hands out the inside address, and every internal log shows that one, never the public IP. The gateway log only tells you the session happened.",
           },
           {
-            id: "d3", state: "f.ross logs in at 02:58 from a harbour address he has not used before. 25 MB moved. The on-call roster lists him for night work this week.",
+            id: "d3", state: "f.ross logs in at 02:58 from a harbor address he has not used before. 25 MB moved. The on-call roster lists him for night work this week.",
             wires: [
               { id: "disable", label: "Disable his account" },
               { id: "close", label: "Match it to the roster, note the new address, close" },
               { id: "block", label: "Block the new address at the gateway" },
             ],
             cut: "close", hint: "A new address and a night hour only matter when nothing explains them.",
-            why: "The roster explains the hour and a boat in harbour explains the address, with a small transfer. Disabling would leave a night engineer locked out; check the reason before reacting to the oddness.",
+            why: "The roster explains the hour and a boat in harbor explains the address, with a small transfer. Disabling would leave a night engineer locked out; check the reason before reacting to the oddness.",
           },
           {
             id: "d4", state: "The Entra ID sign-in log shows forty usernames failing with 50126 two or three times each, spread across six hours from rotating addresses. Three sign-ins succeeded, and two of them went on to gateway-connected.",

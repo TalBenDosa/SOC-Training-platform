@@ -110,7 +110,7 @@ const logManagement: Room = {
   id: "log-management",
   title: "Log Management Fundamentals",
   description:
-    "Learn what logs are, where they come from, how they are collected and normalised, and why they are the foundation of every SOC. No prior cybersecurity knowledge required.",
+    "Learn what logs are, where they come from, how they are collected and normalized, and why they are the foundation of every SOC. No prior cybersecurity knowledge required.",
   difficulty: "beginner",
   category: "SIEM",
   estimatedMinutes: 35,
@@ -135,7 +135,7 @@ A **log** (also called a log entry or log record) is a written record of somethi
 
 **Why do logs exist?**
 
-Logs were originally created for IT troubleshooting. If a web server crashed, engineers would read its logs to find out why. Over time, security teams realised that logs are also an incredible source of evidence for detecting attacks, investigating breaches, and proving compliance with regulations.
+Logs were originally created for IT troubleshooting. If a web server crashed, engineers would read its logs to find out why. Over time, security teams realized that logs are also an incredible source of evidence for detecting attacks, investigating breaches, and proving compliance with regulations.
 
 **What is in a single log entry?**
 
@@ -163,7 +163,7 @@ Logs come in many different formats depending on the vendor and application. The
 - **CEF (Common Event Format)**: a standard created by ArcSight/Micro Focus, widely used by security appliances. Looks like: \`CEF:0|Palo Alto|PAN-OS|10.1|TRAFFIC|Traffic log|3|src=10.1.1.5 dst=8.8.8.8\`
 - **LEEF (Log Event Extended Format)**: similar to CEF, created by IBM QRadar. Used by many network appliances.
 
-The key challenge is that every vendor uses a slightly different format. A firewall from Palo Alto logs in a different structure than a firewall from Fortinet. A Windows login event looks nothing like a Linux SSH login. This is why **log normalisation** exists. We will cover that next.`,
+The key challenge is that every vendor uses a slightly different format. A firewall from Palo Alto logs in a different structure than a firewall from Fortinet. A Windows login event looks nothing like a Linux SSH login. This is why **log normalization** exists. We will cover that next.`,
       checkpoint: {
         question:
           "A firewall forwards lines that begin CEF:0|Fortinet|FortiGate| followed by more pipe-separated header fields and then key=value pairs such as src=10.1.1.5. What do you know about the format of these lines?",
@@ -183,8 +183,8 @@ The key challenge is that every vendor uses a slightly different format. A firew
     {
       type: "reading",
       id: "log-mgmt-r2",
-      heading: "Log Collection, Normalisation, and the Log Lifecycle",
-      content: `Now that we know what logs are, we need to understand how they travel from thousands of devices scattered across an organisation into one central place where analysts can search them.
+      heading: "Log Collection, Normalization, and the Log Lifecycle",
+      content: `Now that we know what logs are, we need to understand how they travel from thousands of devices scattered across an organization into one central place where analysts can search them.
 
 **Log Collection Methods**
 
@@ -201,18 +201,18 @@ Agents give you the richest, most reliable collection but require software deplo
 
 **3. API polling**: cloud services (Microsoft 365, AWS, Okta) expose APIs that the SIEM can call periodically to retrieve logs. For example, a SIEM connector calls the Office 365 Management Activity API (or the Okta System Log API) every few minutes to pull new audit events. (Entra ID sign-in logs reach Microsoft Sentinel differently: they are streamed in through Azure diagnostic settings, not polled.)
 
-**Log Normalisation: Speaking the Same Language**
+**Log Normalization: Speaking the Same Language**
 
-Imagine you receive incident reports written in English, Hebrew, and Arabic. To compare them, you first need to translate everything into one language. Log normalisation does exactly that for log data.
+Imagine you receive incident reports written in English, Hebrew, and Arabic. To compare them, you first need to translate everything into one language. Log normalization does exactly that for log data.
 
-**Normalisation** converts logs from different vendors into a single, consistent field structure. A Windows login event and a Linux SSH login event both represent "a user authenticated to a system", but the raw fields look completely different:
+**Normalization** converts logs from different vendors into a single, consistent field structure. A Windows login event and a Linux SSH login event both represent "a user authenticated to a system", but the raw fields look completely different:
 
 - Windows: \`EventID=4624, TargetUserName=j.smith, IpAddress=10.1.1.5, LogonType=3\`
 - Linux SSH: \`sshd[1234]: Accepted publickey for j.smith from 10.1.1.5 port 54321\`
 
-After normalisation, both become something like: \`{"event.category":"authentication","user.name":"j.smith","source.ip":"10.1.1.5","event.outcome":"success"}\`
+After normalization, both become something like: \`{"event.category":"authentication","user.name":"j.smith","source.ip":"10.1.1.5","event.outcome":"success"}\`
 
-The most widely adopted normalisation standard is **ECS: Elastic Common Schema**. ECS defines standard field names (user.name, source.ip, event.type, etc.) that mean the same thing regardless of the original log source. When all logs use ECS, a single search query works across Windows, Linux, firewall, and cloud logs simultaneously.
+The most widely adopted normalization standard is **ECS: Elastic Common Schema**. ECS defines standard field names (user.name, source.ip, event.type, etc.) that mean the same thing regardless of the original log source. When all logs use ECS, a single search query works across Windows, Linux, firewall, and cloud logs simultaneously.
 
 **The Log Lifecycle**
 
@@ -220,24 +220,24 @@ Logs do not live forever. They go through a defined lifecycle:
 
 1. **Generate**: the source device creates the log entry
 2. **Collect**: an agent or syslog server picks it up
-3. **Normalise**: fields are mapped to a common schema
+3. **Normalize**: fields are mapped to a common schema
 4. **Store**: logs are written to an index or database (e.g., Elasticsearch, Splunk)
-5. **Analyse**: analysts and automated rules search the stored logs
+5. **Analyze**: analysts and automated rules search the stored logs
 6. **Retain**: logs are kept for a minimum period required by regulation
 7. **Delete**: logs are safely purged when the retention period expires
 
 **Retention Requirements**
 
-How long must logs be kept? It depends on the regulations your organisation is subject to:
+How long must logs be kept? It depends on the regulations your organization is subject to:
 
-- **GDPR (EU data protection)**: no fixed minimum; many organisations keep security logs for about 12 months. Data must not be kept longer than necessary.
+- **GDPR (EU data protection)**: no fixed minimum; many organizations keep security logs for about 12 months. Data must not be kept longer than necessary.
 - **PCI-DSS (payment card industry)**: at least **12 months** of audit log history (Requirement 10.5.1), with the most recent **3 months** immediately available for analysis. Older logs may sit in cheaper archive storage and must be restored before they can be searched.
-- **HIPAA (US healthcare)**: the Security Rule requires its documentation (policies, procedures and records of security activities) to be kept for **6 years**, and most healthcare organisations apply the same 6 years to security audit logs.
+- **HIPAA (US healthcare)**: the Security Rule requires its documentation (policies, procedures and records of security activities) to be kept for **6 years**, and most healthcare organizations apply the same 6 years to security audit logs.
 - **SOX (US financial reporting)**: auditors must keep audit records for **7 years**, so public companies commonly keep the logs that support their financial-reporting controls for 7 years too.
 
 When several rules apply, the logs must satisfy all of them, so the longest period wins. State laws can add their own periods (for example, US state rules on how long a hospital keeps patient medical records), but those cover the patient record, not security logs. Setting retention is a compliance decision. For the analyst, retention answers a practical question: how far back can this investigation look, and which part of that history must be restored from archive first?
 
-Storing logs is expensive. A busy environment can generate **millions of events per day**. Log volume is measured in **EPS: Events Per Second**. A small organisation might generate 500 EPS; a large enterprise can exceed 100,000 EPS. At 1,000 EPS with an average event size of 500 bytes, you accumulate approximately **43 GB of raw log data per day**. SIEMs typically compress and index logs, reducing storage by 70-80%, but retention costs are still significant and must be budgeted carefully.`,
+Storing logs is expensive. A busy environment can generate **millions of events per day**. Log volume is measured in **EPS: Events Per Second**. A small organization might generate 500 EPS; a large enterprise can exceed 100,000 EPS. At 1,000 EPS with an average event size of 500 bytes, you accumulate approximately **43 GB of raw log data per day**. SIEMs typically compress and index logs, reducing storage by 70-80%, but retention costs are still significant and must be budgeted carefully.`,
     } satisfies ReadingTask,
 
     // ----- Question 1 -------------------------------------------------------
@@ -248,13 +248,13 @@ Storing logs is expensive. A busy environment can generate **millions of events 
         "A SOC team collects logs from firewalls, Windows endpoints, and Linux servers. Each source uses a different field name for the source IP address. Which process converts these different field names into a single standard field called 'source.ip'?",
       options: [
         "Log collection",
-        "Log normalisation",
+        "Log normalization",
         "Log enrichment",
         "Log correlation",
       ],
       answer: 1,
       explanation:
-        "Log normalisation maps inconsistent vendor-specific field names (srcip, src_address, IpAddress, etc.) into a single standardised schema such as ECS. This allows analysts to write one search query that works across all log sources simultaneously.",
+        "Log normalization maps inconsistent vendor-specific field names (srcip, src_address, IpAddress, etc.) into a single standardized schema such as ECS. This allows analysts to write one search query that works across all log sources simultaneously.",
       xp: 20,
     } satisfies QuestionTask,
 
@@ -333,9 +333,9 @@ On Linux, attackers may delete or modify files in /var/log/, for example, deleti
 
 **How do we defend against log tampering?**
 
-The key defence is **centralised, immutable log storage**. If every log is immediately shipped to a remote log server that the attacker cannot access, deleting the local logs on the compromised machine does not help the attacker. All the evidence is already safely stored elsewhere. This is why collecting and forwarding logs in real time is a security requirement, not just an operational convenience.
+The key defense is **centralized, immutable log storage**. If every log is immediately shipped to a remote log server that the attacker cannot access, deleting the local logs on the compromised machine does not help the attacker. All the evidence is already safely stored elsewhere. This is why collecting and forwarding logs in real time is a security requirement, not just an operational convenience.
 
-Some organisations use **WORM storage** (Write Once, Read Many) or cloud-based log storage with immutability policies, making it technically impossible to alter or delete stored logs.
+Some organizations use **WORM storage** (Write Once, Read Many) or cloud-based log storage with immutability policies, making it technically impossible to alter or delete stored logs.
 
 **SIEM vs. Log Aggregator: What is the Difference?**
 
@@ -364,7 +364,7 @@ In summary: a log aggregator is a **storage and search engine**. A SIEM is a **d
         ],
         answer: 0,
         explanation:
-          "Central collection is the defence the reading describes: events already shipped to the SIEM are out of the attacker's reach, and the 1102 written after the clear is forwarded too. Clearing a local log cannot reach copies already stored on another server. Event ID 104 is a separate record for clearing a non-Security log; it does not replace the cleared events. Forwarding does not reset history either, only the local copy was emptied.",
+          "Central collection is the defense the reading describes: events already shipped to the SIEM are out of the attacker's reach, and the 1102 written after the clear is forwarded too. Clearing a local log cannot reach copies already stored on another server. Event ID 104 is a separate record for clearing a non-Security log; it does not replace the cleared events. Forwarding does not reset history either, only the local copy was emptied.",
       },
     } satisfies ReadingTask,
 
@@ -410,7 +410,7 @@ In summary: a log aggregator is a **storage and search engine**. A SIEM is a **d
           ],
           answer: 1,
           explanation:
-            "Windows records the clearing itself: as soon as the Security log is emptied, it writes Event ID 1102 (winlog.channel: Security) into the fresh log, naming the account that cleared it. A partial failure would leave the older events in place, which is not what 1102 means. This record's channel is Security, not System: the System-channel event for clearing other logs is 104. Clearing really does empty the local log; the defence is having already forwarded the events elsewhere.",
+            "Windows records the clearing itself: as soon as the Security log is emptied, it writes Event ID 1102 (winlog.channel: Security) into the fresh log, naming the account that cleared it. A partial failure would leave the older events in place, which is not what 1102 means. This record's channel is Security, not System: the System-channel event for clearing other logs is 104. Clearing really does empty the local log; the defense is having already forwarded the events elsewhere.",
           xp: 25,
         },
         {
@@ -483,13 +483,13 @@ const siemFundamentals: Room = {
 
 **A SIEM is air traffic control for your IT environment.**
 
-**SIEM** stands for **Security Information and Event Management**. It is the central platform that every modern SOC is built around. A SIEM ingests log data from every source in the organisation (endpoints, firewalls, cloud services, applications) and continuously analyses that data to detect threats in real time.
+**SIEM** stands for **Security Information and Event Management**. It is the central platform that every modern SOC is built around. A SIEM ingests log data from every source in the organization (endpoints, firewalls, cloud services, applications) and continuously analyzes that data to detect threats in real time.
 
 **The six core functions of a SIEM:**
 
 1. **Log aggregation**: collecting logs from all sources into a single platform. Instead of logging into dozens of different systems to look for threats, analysts have one place to search.
 
-2. **Normalisation**: converting inconsistent log formats (Windows Event Log, syslog, JSON, CEF) into a common schema so that searches work across all sources at once.
+2. **Normalization**: converting inconsistent log formats (Windows Event Log, syslog, JSON, CEF) into a common schema so that searches work across all sources at once.
 
 3. **Correlation**: the most powerful feature. The SIEM applies detection rules that look for patterns across multiple events. A single failed login is not an alert. But 50 failed logins against 12 different accounts from the same IP within 60 seconds. That is a rule that fires an alert for Password Spray (MITRE T1110.003).
 
@@ -497,15 +497,15 @@ const siemFundamentals: Room = {
 
 5. **Dashboarding**: visual dashboards give the SOC situational awareness: current alert count by severity, top offending IPs, authentication failure trends, geographic origin of logins.
 
-6. **Reporting**: automated compliance reports showing that the organisation is monitoring what regulations require (PCI-DSS requires log review, for example).
+6. **Reporting**: automated compliance reports showing that the organization is monitoring what regulations require (PCI-DSS requires log review, for example).
 
 **Popular SIEMs in the industry (2024-2026):**
 
 - **Splunk Enterprise Security**: the market leader for large enterprises. Powerful query language (SPL). Expensive but extremely capable.
 - **Microsoft Sentinel**: cloud-native SIEM built into Azure. Ideal for Microsoft-heavy environments. Uses KQL (Kusto Query Language).
 - **IBM QRadar**: long-established enterprise SIEM, strong in financial services and government sectors.
-- **Elastic SIEM**: built on the Elastic Stack (Elasticsearch, Kibana). Open-core, highly customisable.
-- **Wazuh**: fully open-source SIEM and XDR platform. No licensing cost. Popular in smaller organisations and for training (we cover this in the next room).
+- **Elastic SIEM**: built on the Elastic Stack (Elasticsearch, Kibana). Open-core, highly customizable.
+- **Wazuh**: fully open-source SIEM and XDR platform. No licensing cost. Popular in smaller organizations and for training (we cover this in the next room).
 
 **SIEM architecture: how data flows:**
 
@@ -514,7 +514,7 @@ Raw log → **Ingestion layer** (agents, syslog, APIs) → **Parsing** (decode t
 The entire pipeline from a log being generated on an endpoint to an alert appearing in the SOC analyst's queue typically takes 30 seconds to 5 minutes, depending on the SIEM and configuration.`,
       checkpoint: {
         question:
-          "Aggregation has already put every failed login in one place, and normalisation has given them a common user field. Which SIEM function recognises 47 failures against 12 accounts from one IP, within a minute, as a single attack pattern?",
+          "Aggregation has already put every failed login in one place, and normalization has given them a common user field. Which SIEM function recognizes 47 failures against 12 accounts from one IP, within a minute, as a single attack pattern?",
         options: ["Alerting", "Correlation", "Dashboarding", "Reporting"],
         answer: 1,
         explanation:
@@ -544,7 +544,7 @@ Fire when a count exceeds a limit within a time window.
 **2. Trend/rate-of-change rules**
 Fire when the volume of an event type changes significantly compared to baseline.
 - Example: "DNS query volume from workstation WS-FINANCE-07 is 500% above its 7-day average."
-- Use case: detecting DNS tunnelling, data exfiltration, C2 beaconing.
+- Use case: detecting DNS tunneling, data exfiltration, C2 beaconing.
 - Strength: catches attacks that are designed to stay below absolute thresholds.
 
 **3. Sequence/chained rules (multi-stage correlation)**
@@ -555,7 +555,7 @@ Fire when a specific sequence of events occurs within a time window, even across
 - In triage: after any burst of failed logins, the question that sets the severity is whether a guess worked, so look for a success on one of the targeted accounts after the failures began.
 
 **4. Statistical anomaly / ML-based rules**
-Fire when behaviour deviates significantly from a learned baseline.
+Fire when behavior deviates significantly from a learned baseline.
 - Example: User who always logs in from Tel Aviv suddenly logs in from Beijing 30 minutes later (impossible travel).
 - Example: File server access volume for a user spikes to 10x their normal average on a Tuesday morning (ransomware pre-cursor).
 - Use case: detecting compromised accounts, insider threats, novel attack techniques that have no known signature.
@@ -568,7 +568,7 @@ When a rule fires, it creates an alert containing:
 - **Matched events**: the actual log entries that triggered the rule
 - **Timeline**: when the pattern started and ended
 - **Affected entities**: the user accounts, hostnames, and IP addresses involved
-- **MITRE ATT&CK technique**: the standardised attack technique ID (e.g., T1110.003, Password Spraying)
+- **MITRE ATT&CK technique**: the standardized attack technique ID (e.g., T1110.003, Password Spraying)
 
 **MITRE ATT&CK in the SIEM**
 
@@ -589,7 +589,7 @@ The MITRE ATT&CK framework is a knowledge base of adversary tactics and techniqu
       ],
       answer: 2,
       explanation:
-        "It is a threshold rule: a fixed count (20) inside a fixed time window (60 seconds). The 'far more than normal' wording is a trap: a statistical anomaly rule compares behaviour with a learned baseline, while this rule uses a number someone chose. A trend rule fires on a percentage change against a baseline (for example 500% above the 7-day average), and a sequence rule needs different events in a set order (scan, then failure, then success). Threshold rules are simple and common, but slow attacks that stay under the count evade them.",
+        "It is a threshold rule: a fixed count (20) inside a fixed time window (60 seconds). The 'far more than normal' wording is a trap: a statistical anomaly rule compares behavior with a learned baseline, while this rule uses a number someone chose. A trend rule fires on a percentage change against a baseline (for example 500% above the 7-day average), and a sequence rule needs different events in a set order (scan, then failure, then success). Threshold rules are simple and common, but slow attacks that stay under the count evade them.",
       xp: 20,
     } satisfies QuestionTask,
 
@@ -636,7 +636,7 @@ SIEM rules must be continuously **tuned** based on your specific environment:
 1. **Whitelist known-good activity**: if your vulnerability scanner runs every Monday morning and always triggers the port scan rule, add an exception for its IP address. (Those scanner alerts are benign true positives, not false positives: the rule correctly sees a real scan, so the answer is a narrow, owned exception for that one approved scanner, not a weaker rule.)
 2. **Adjust thresholds**: if the "failed login" rule fires 200 times a day because of a service account with an expired password, raise the threshold or create an exception for that account.
 3. **Aggregate similar alerts**: group 50 related alerts into a single incident rather than showing them individually.
-4. **Risk-score entities**: prioritise alerts involving high-value targets (domain controllers, finance systems, CEO accounts) over low-value ones.
+4. **Risk-score entities**: prioritize alerts involving high-value targets (domain controllers, finance systems, CEO accounts) over low-value ones.
 5. **Review and retire stale rules**: rules written years ago for systems that no longer exist still generate alerts. Remove them.
 
 Good rule tuning is an ongoing process, not a one-time task. A mature SOC has a dedicated team or process for continuous rule review.`,
@@ -687,7 +687,7 @@ Good rule tuning is an ongoing process, not a one-time task. A mature SOC has a 
       ],
       answer: 2,
       explanation:
-        "This is a False Negative: the most dangerous outcome in security operations. A True Positive needs an alert to have fired, however the attack was later found. A False Positive is an alert that fired with no real attack behind it because the rule misfired: the reverse case. A rule behaving as designed does not make it a True Negative, because a real attack did happen. The attack was real, but the SIEM failed to detect it. False negatives occur when detection rules are too conservative, attacker techniques are unknown, or the attacker used legitimate credentials that mimic normal user behaviour. Reducing false negatives requires adding behavioural detection rules (UEBA) on top of signature-based rules.",
+        "This is a False Negative: the most dangerous outcome in security operations. A True Positive needs an alert to have fired, however the attack was later found. A False Positive is an alert that fired with no real attack behind it because the rule misfired: the reverse case. A rule behaving as designed does not make it a True Negative, because a real attack did happen. The attack was real, but the SIEM failed to detect it. False negatives occur when detection rules are too conservative, attacker techniques are unknown, or the attacker used legitimate credentials that mimic normal user behavior. Reducing false negatives requires adding behavioral detection rules (UEBA) on top of signature-based rules.",
       xp: 20,
     } satisfies QuestionTask,
 
@@ -758,7 +758,7 @@ Good rule tuning is an ongoing process, not a one-time task. A mature SOC has a 
           ],
           answer: 1,
           explanation:
-            "Anonymised infrastructure plus a spray-shaped burst (47 failures across 12 accounts in 60 seconds) points to a true positive and supports escalation. Staff Tor use is possible, but one employee would not produce failures across 12 accounts in a minute. The lookup names Tor, not a corporate VPN, so treating it as staff egress misreads the evidence. Enrichment exists to change confidence, ignoring source reputation throws away evidence.",
+            "Anonymized infrastructure plus a spray-shaped burst (47 failures across 12 accounts in 60 seconds) points to a true positive and supports escalation. Staff Tor use is possible, but one employee would not produce failures across 12 accounts in a minute. The lookup names Tor, not a corporate VPN, so treating it as staff egress misreads the evidence. Enrichment exists to change confidence, ignoring source reputation throws away evidence.",
           xp: 25,
         },
         {
@@ -889,9 +889,9 @@ const wazuhFundamentals: Room = {
       heading: "Wazuh Architecture: Open-Source SIEM and XDR",
       content: `**What is Wazuh?**
 
-Wazuh (pronounced "Wah-zoo") is a free, open-source security platform that combines SIEM, EDR (Endpoint Detection and Response), and compliance capabilities in a single product. Unlike commercial SIEMs that cost tens of thousands of dollars per year in licensing, Wazuh is completely free and can be deployed by anyone, making it the most popular SIEM for training, small-to-medium organisations, and security professionals learning the field.
+Wazuh (pronounced "Wah-zoo") is a free, open-source security platform that combines SIEM, EDR (Endpoint Detection and Response), and compliance capabilities in a single product. Unlike commercial SIEMs that cost tens of thousands of dollars per year in licensing, Wazuh is completely free and can be deployed by anyone, making it the most popular SIEM for training, small-to-medium organizations, and security professionals learning the field.
 
-Wazuh was originally a fork of OSSEC (Open Source HIDS Security), an older host-based intrusion detection system. The Wazuh team modernised the platform significantly, adding a cloud-scale indexer, a rich web dashboard, and a comprehensive rule library covering hundreds of attack techniques.
+Wazuh was originally a fork of OSSEC (Open Source HIDS Security), an older host-based intrusion detection system. The Wazuh team modernized the platform significantly, adding a cloud-scale indexer, a rich web dashboard, and a comprehensive rule library covering hundreds of attack techniques.
 
 **The four core components of Wazuh:**
 
@@ -921,7 +921,7 @@ The Manager listens on TCP 1514 (agent communication) and TCP 55000 (API for the
 After the Manager generates an alert, the alert is sent to the **Wazuh Indexer**: an OpenSearch cluster (OpenSearch is the open-source fork of Elasticsearch). The Indexer stores and indexes all alerts and enriched events, enabling fast search, filtering, and analytics across millions of records.
 
 **4. Wazuh Dashboard (Kibana-based)**
-A web-based visualisation interface built on OpenSearch Dashboards (forked from Kibana). Analysts use the dashboard to:
+A web-based visualization interface built on OpenSearch Dashboards (forked from Kibana). Analysts use the dashboard to:
 - View real-time alert feeds
 - Search and filter historical events
 - View compliance dashboards (PCI-DSS, HIPAA, GDPR, CIS, NIST)
@@ -995,7 +995,7 @@ Once a log is decoded into structured fields, the rule engine evaluates every ac
 
 By default, Wazuh writes an alert for any rule that fires at **level 3 or above**: this is the \`log_alert_level\` setting in \`ossec.conf\` (its default value is 3, *not* 7). Events below that level are still decoded and matched, and can be sent to the archives, but they fall below the default alerting threshold and so do not appear as alerts in the dashboard. Many teams raise \`log_alert_level\` (to 5, 7, or higher) to cut noise, but that is a tuning choice each site makes, not the out-of-the-box default.
 
-**Rule ID ranges: learn these rather than memorising individual numbers.** Wazuh groups its built-in rules into blocks by log source, and the block is far more durable knowledge than any single ID:
+**Rule ID ranges: learn these rather than memorizing individual numbers.** Wazuh groups its built-in rules into blocks by log source, and the block is far more durable knowledge than any single ID:
 
 | Range | Covers |
 |---|---|
@@ -1017,7 +1017,7 @@ Some representative built-in rules you will meet often:
 - **31103**: Web server attack: SQL injection attempt (successful SQLi escalates to **31106**)
 - **510**: Host-based anomaly detection event (rootcheck)
 
-**Always confirm the exact ID against your own instance before you build anything on it.** Rule IDs and their descriptions shift between ruleset versions, and every organisation runs a slightly different mix of built-in and custom rules. Two commands settle it in seconds: **/var/ossec/bin/wazuh-logtest** lets you paste a raw log line and see precisely which rule fires and at what level, and the rule files under **/var/ossec/ruleset/rules/** are plain XML you can grep. An analyst who knows how to *look up* the rule that fired is far more useful than one who memorised a list that was accurate for one version two years ago.
+**Always confirm the exact ID against your own instance before you build anything on it.** Rule IDs and their descriptions shift between ruleset versions, and every organization runs a slightly different mix of built-in and custom rules. Two commands settle it in seconds: **/var/ossec/bin/wazuh-logtest** lets you paste a raw log line and see precisely which rule fires and at what level, and the rule files under **/var/ossec/ruleset/rules/** are plain XML you can grep. An analyst who knows how to *look up* the rule that fired is far more useful than one who memorized a list that was accurate for one version two years ago.
 
 **Rule inheritance (parent/child rules):**
 
@@ -1125,7 +1125,7 @@ The Wazuh Dashboard includes several built-in sections:
 - **Security Events**: searchable alert feed with all details, filterable by agent, rule group, severity
 - **Integrity Monitoring**: all FIM alerts, searchable by file path or host
 - **Vulnerabilities**: CVE-based vulnerability assessment (Wazuh cross-references installed software with CVE databases)
-- **MITRE ATT&CK**: visualises your alert coverage across the ATT&CK framework matrix
+- **MITRE ATT&CK**: visualizes your alert coverage across the ATT&CK framework matrix
 - **Regulatory Compliance**: pre-built dashboards for PCI-DSS, HIPAA, GDPR, NIST 800-53, CIS
 - **Agents**: list of all monitored endpoints with connectivity status, OS, last alert time`,
       checkpoint: {
@@ -1260,7 +1260,7 @@ The Wazuh Dashboard includes several built-in sections:
       type: "question",
       id: "wazuh-q3",
       question:
-        "Your organisation wants Wazuh to automatically block an attacker's IP address in the Linux firewall (iptables) when a brute force rule fires. Which Wazuh feature provides this capability?",
+        "Your organization wants Wazuh to automatically block an attacker's IP address in the Linux firewall (iptables) when a brute force rule fires. Which Wazuh feature provides this capability?",
       options: [
         "File Integrity Monitoring (FIM)",
         "Security Configuration Assessment (SCA)",
@@ -1298,11 +1298,11 @@ const sentinelFundamentals: Room = {
       heading: "Microsoft Sentinel: Cloud-Native SIEM and SOAR",
       content: `**What is Microsoft Sentinel?**
 
-Microsoft Sentinel (formerly called Azure Sentinel) is Microsoft's cloud-native **SIEM and SOAR** (Security Orchestration, Automation and Response) platform, built entirely inside Microsoft Azure. Unlike traditional SIEMs that you deploy on physical servers or virtual machines in your own data centre, Sentinel runs as a fully managed cloud service: no infrastructure to manage, no software to patch, no hardware to buy.
+Microsoft Sentinel (formerly called Azure Sentinel) is Microsoft's cloud-native **SIEM and SOAR** (Security Orchestration, Automation and Response) platform, built entirely inside Microsoft Azure. Unlike traditional SIEMs that you deploy on physical servers or virtual machines in your own data center, Sentinel runs as a fully managed cloud service: no infrastructure to manage, no software to patch, no hardware to buy.
 
-This "cloud-native" architecture means Sentinel scales automatically. Whether you are ingesting 1,000 events per day from a small organisation or 10 billion events per day from a Fortune 500 enterprise, Sentinel scales to handle it without any manual intervention.
+This "cloud-native" architecture means Sentinel scales automatically. Whether you are ingesting 1,000 events per day from a small organization or 10 billion events per day from a Fortune 500 enterprise, Sentinel scales to handle it without any manual intervention.
 
-**Sentinel is the SIEM of choice for organisations that:**
+**Sentinel is the SIEM of choice for organizations that:**
 - Are Microsoft-heavy (use Azure, Microsoft 365, Azure AD / Entra ID, Defender products)
 - Want to avoid managing on-premises SIEM infrastructure
 - Want deep native integration with the Microsoft security ecosystem
@@ -1525,7 +1525,7 @@ Similar to scheduled rules but run every minute (much faster than minimum 5-minu
 Microsoft's machine learning engine that correlates alerts from multiple Microsoft security products to detect multi-stage attacks. Fusion automatically chains together low-severity signals from Defender, Azure AD, and other sources to surface sophisticated attacks that individual rules would miss. This is Sentinel's equivalent of SIEM "multi-stage correlation."
 
 **4. Anomaly rules (ML-based)**
-Pre-built Microsoft ML models that establish behavioural baselines for users, devices, and services, then alert when behaviour deviates significantly. Examples: impossible travel detection, abnormal process execution, unusual data access volume.
+Pre-built Microsoft ML models that establish behavioral baselines for users, devices, and services, then alert when behavior deviates significantly. Examples: impossible travel detection, abnormal process execution, unusual data access volume.
 
 **From Alert to Incident**
 
@@ -1604,7 +1604,7 @@ Workbooks are Sentinel's built-in dashboards, built on Azure Monitor Workbooks. 
       ],
       answer: 0,
       explanation:
-        "A Scheduled rule is the right tool: it runs a custom KQL query on a schedule (here every 5 minutes over a 1-hour lookback, which is long enough to see two sign-ins 30 minutes apart) and lets you set your own thresholds, e.g. alert only if the distance implies >900 km/h travel. An NRT rule runs every minute over a very short window and is meant for single-event, low-latency detections, not a comparison of sign-ins spread over half an hour. Fusion does not detect impossible travel itself: it is a correlation engine that chains alerts that already exist (for example an 'atypical travel' alert from Entra ID Protection or an 'impossible travel' alert from Defender for Cloud Apps) into multi-stage incidents. A Microsoft Security rule only creates incidents from alerts raised by other Microsoft security products; it does not query raw SigninLogs. Built-in behavioural detection of unusual travel comes from Anomaly rules/UEBA or Entra ID Protection, not from Fusion.",
+        "A Scheduled rule is the right tool: it runs a custom KQL query on a schedule (here every 5 minutes over a 1-hour lookback, which is long enough to see two sign-ins 30 minutes apart) and lets you set your own thresholds, e.g. alert only if the distance implies >900 km/h travel. An NRT rule runs every minute over a very short window and is meant for single-event, low-latency detections, not a comparison of sign-ins spread over half an hour. Fusion does not detect impossible travel itself: it is a correlation engine that chains alerts that already exist (for example an 'atypical travel' alert from Entra ID Protection or an 'impossible travel' alert from Defender for Cloud Apps) into multi-stage incidents. A Microsoft Security rule only creates incidents from alerts raised by other Microsoft security products; it does not query raw SigninLogs. Built-in behavioral detection of unusual travel comes from Anomaly rules/UEBA or Entra ID Protection, not from Fusion.",
       xp: 25,
     } satisfies QuestionTask,
 

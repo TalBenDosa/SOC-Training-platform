@@ -1068,7 +1068,7 @@ describe("computeReport — measurement fixes (2026-10-18)", () => {
     expect(cell(a.rubric, "Read before deciding").score).toBe(0);  // 25% read first
   });
 
-  it("disposition accuracy and 'opened, no action' are Tier-1 measures: a Tier-2 who reads logs to investigate is not penalised", () => {
+  it("disposition accuracy and 'opened, no action' are Tier-1 measures: a Tier-2 who reads logs to investigate is not penalized", () => {
     const { events, add } = log();
     add("feed.event", null, 10, { id: "atk", expected_verdict: "tp", incident_id: "inc-A", severity: "critical" });
     add("event.opened", "t2u", 20, { event_id: "atk", dwell_ms: 9000 }, "t2");

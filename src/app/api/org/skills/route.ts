@@ -29,7 +29,7 @@ export async function GET() {
   const gate = await requireOrgAdmin("org.skills");
   if ("error" in gate) return gate.error;
   const orgId = gate.user.orgId;
-  if (!orgId) return NextResponse.json({ error: "No organisation in session." }, { status: 400 });
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
   const admin = getSupabaseAdminClient();
   if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
 

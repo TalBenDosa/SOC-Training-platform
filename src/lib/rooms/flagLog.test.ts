@@ -35,9 +35,9 @@ describe("flag tasks show the log their answer is in", () => {
 
   it("a heading quoted in the prompt pins that log", () => {
     const tasks: T[] = [
-      { type: "log_analysis", id: "la1", heading: "Analysing a Blocked Outbound C2 Connection", event: { hostname: "A-HOST" } },
+      { type: "log_analysis", id: "la1", heading: "Analyzing a Blocked Outbound C2 Connection", event: { hostname: "A-HOST" } },
       { type: "analyst_choice", id: "ac1", heading: "Verdict", event: { hostname: "B-HOST" } },
-      { type: "flag", id: "f", prompt: "Go back to the 'Analysing a Blocked Outbound C2 Connection' log. Which host?" },
+      { type: "flag", id: "f", prompt: "Go back to the 'Analyzing a Blocked Outbound C2 Connection' log. Which host?" },
     ];
     expect(resolveFlagLog(tasks, 2)).toEqual({ hostname: "A-HOST" });
   });

@@ -9,7 +9,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
   {
     slug: "detection-engineering",
     title: "Detection Engineering & Rule Writing",
-    description: "Write rules that survive contact with a real SOC — precision versus recall, behavioural logic over brittle IOCs, honest tuning, and ATT&CK coverage you can prove.",
+    description: "Write rules that survive contact with a real SOC — precision versus recall, behavioral logic over brittle IOCs, honest tuning, and ATT&CK coverage you can prove.",
     difficulty: "Advanced",
     category: "SIEM",
     icon: "🎯",
@@ -47,11 +47,11 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
         options: [
           "It queries more log sources, so it has more chances to fire",
           "Hash lookups are expensive and get disabled under load first",
-          "Behavioural rules are exempt from the tuning process entirely",
-          "It watches attacker behaviour, not one disposable artefact",
+          "Behavioral rules are exempt from the tuning process entirely",
+          "It watches attacker behavior, not one disposable artifact",
         ],
         answer: 3,
-        explanation: "Rule B describes a step the actor must take to reach their objective — a document spawning a networked child. Changing that costs them tooling redesign, while Rule A dies the moment they recompile. The number of log sources a rule touches has no bearing on durability: a hash rule spanning ten sources is still dead after one recompile. The cost argument is a myth, since hash equality is trivially cheap to evaluate. And behavioural rules need more tuning, not less, precisely because they match on generic activity.",
+        explanation: "Rule B describes a step the actor must take to reach their objective — a document spawning a networked child. Changing that costs them tooling redesign, while Rule A dies the moment they recompile. The number of log sources a rule touches has no bearing on durability: a hash rule spanning ten sources is still dead after one recompile. The cost argument is a myth, since hash equality is trivially cheap to evaluate. And behavioral rules need more tuning, not less, precisely because they match on generic activity.",
         xp: 15,
       },
       {
@@ -103,20 +103,20 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "A threshold copied from the vendor's recommended default settings",
         ],
         answer: 1,
-        explanation: "A baseline is an empirical description of normal, gathered over long enough to include month-end and quarter-end behaviour — which hosts each account touches, at which hours, at what frequency. Only then does 'anomalous' mean anything. Baselining past alerts measures your alerting rather than the environment, so it inherits every blind spot the current rules already have. Group memberships are useful context but static configuration, not observed behaviour. A vendor default is a guess about someone else's estate.",
+        explanation: "A baseline is an empirical description of normal, gathered over long enough to include month-end and quarter-end behavior — which hosts each account touches, at which hours, at what frequency. Only then does 'anomalous' mean anything. Baselining past alerts measures your alerting rather than the environment, so it inherits every blind spot the current rules already have. Group memberships are useful context but static configuration, not observed behavior. A vendor default is a guess about someone else's estate.",
         xp: 15,
       },
       {
         id: "de_08",
         question: "Why can a rule that fires 400 times a day be worse than having no rule at all?",
         options: [
-          "The SIEM licence cost per event makes the rule financially unviable",
+          "The SIEM license cost per event makes the rule financially unviable",
           "High-volume rules are automatically disabled by most SIEM platforms",
           "Analysts learn to close it unread — including the one real hit",
           "It overwrites older detections held in the correlation engine's memory",
         ],
         answer: 2,
-        explanation: "With no rule you at least know you have a gap. With a 400-a-day rule you get a false sense of coverage plus a trained reflex to bulk-close, so the genuine detection is closed alongside the noise while the coverage report still shows a green tick. Licence cost is a real budget concern but not the issue: the rule fires on events already ingested. SIEMs do not disable rules for volume — they run whatever you deploy. And no correlation engine evicts old detections this way.",
+        explanation: "With no rule you at least know you have a gap. With a 400-a-day rule you get a false sense of coverage plus a trained reflex to bulk-close, so the genuine detection is closed alongside the noise while the coverage report still shows a green tick. License cost is a real budget concern but not the issue: the rule fires on events already ingested. SIEMs do not disable rules for volume — they run whatever you deploy. And no correlation engine evicts old detections this way.",
         xp: 15,
       },
       {
@@ -142,7 +142,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "It replaces the need for a baseline, since ATT&CK defines what is normal",
         ],
         answer: 0,
-        explanation: "Mapping produces a coverage matrix, and the value is in the empty cells — the techniques your adversaries use that nothing currently detects. Treating the label as a guarantee is the dangerous misreading: a mapping states intent, not completeness, and one rule rarely covers a whole technique. No SIEM auto-generates rules for adjacent techniques. And ATT&CK catalogues adversary behaviour, so it can never tell you what is normal in your estate — that still requires a baseline.",
+        explanation: "Mapping produces a coverage matrix, and the value is in the empty cells — the techniques your adversaries use that nothing currently detects. Treating the label as a guarantee is the dangerous misreading: a mapping states intent, not completeness, and one rule rarely covers a whole technique. No SIEM auto-generates rules for adjacent techniques. And ATT&CK catalogs adversary behavior, so it can never tell you what is normal in your estate — that still requires a baseline.",
         xp: 10,
       },
       {
@@ -178,7 +178,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
   {
     slug: "vulnerability-management",
     title: "Vulnerability Management for SOC",
-    description: "CVE, CWE, CVSS, EPSS and KEV — what each one actually tells you, how to prioritise when everything is 'critical', and where the SOC's job ends and IT's begins.",
+    description: "CVE, CWE, CVSS, EPSS and KEV — what each one actually tells you, how to prioritize when everything is 'critical', and where the SOC's job ends and IT's begins.",
     difficulty: "Intermediate",
     category: "Vulnerability Management",
     icon: "🩹",
@@ -194,7 +194,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "A probability that the flaw will be exploited in the next 30 days",
         ],
         answer: 2,
-        explanation: "A CVE ID is a catalogue number: its only job is to let two tools mean the same flaw. The severity number is what CVSS supplies, 10.0 in this case. The weakness class is what the CWE supplies: CWE-502 is deserialization of untrusted data, a category shared by many unrelated CVEs. The 30-day exploitation probability is EPSS. All four describe Log4Shell, but only one of them is the identifier.",
+        explanation: "A CVE ID is a catalog number: its only job is to let two tools mean the same flaw. The severity number is what CVSS supplies, 10.0 in this case. The weakness class is what the CWE supplies: CWE-502 is deserialization of untrusted data, a category shared by many unrelated CVEs. The 30-day exploitation probability is EPSS. All four describe Log4Shell, but only one of them is the identifier.",
         xp: 10,
       },
       {
@@ -251,7 +251,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
       },
       {
         id: "vm_06",
-        question: "A finding appears on the CISA Known Exploited Vulnerabilities (KEV) catalogue. What does that tell you?",
+        question: "A finding appears on the CISA Known Exploited Vulnerabilities (KEV) catalog. What does that tell you?",
         options: [
           "It scored above 9.0 on CVSS and was reclassified as critical",
           "It has been seen exploited in the wild — patch it first",
@@ -259,7 +259,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "Its exploit code was published but never seen used in attacks",
         ],
         answer: 1,
-        explanation: "KEV listing is evidence of confirmed in-the-wild exploitation, which makes it one of the strongest prioritisation signals available. Entries are not selected by CVSS, and plenty of listed flaws score in the sevens. The catalogue is public and covers commodity software everyone runs, even though the remediation deadlines bind only US federal agencies. And published-but-unused exploit code is precisely what does not qualify for KEV — observed use is the entry criterion.",
+        explanation: "KEV listing is evidence of confirmed in-the-wild exploitation, which makes it one of the strongest prioritization signals available. Entries are not selected by CVSS, and plenty of listed flaws score in the sevens. The catalog is public and covers commodity software everyone runs, even though the remediation deadlines bind only US federal agencies. And published-but-unused exploit code is precisely what does not qualify for KEV — observed use is the entry criterion.",
         xp: 10,
       },
       {
@@ -316,15 +316,15 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
       },
       {
         id: "vm_11",
-        question: "In most organisations, what is the SOC's role in vulnerability remediation?",
+        question: "In most organizations, what is the SOC's role in vulnerability remediation?",
         options: [
-          "Prioritise and verify, while IT owns the patching itself",
+          "Prioritize and verify, while IT owns the patching itself",
           "Deploy the patches directly to every affected production host",
           "Approve change windows and sign off on downtime with the business",
           "Own the entire lifecycle from discovery through to patch rollout",
         ],
         answer: 0,
-        explanation: "The SOC identifies, prioritises, verifies and communicates urgency: it confirms whether a finding is real, ranks it with CVSS, EPSS, KEV and asset context, and escalates when an exploited finding stalls past its deadline. IT owns deployment, testing, the maintenance window and the confirming rescan. Option B puts production change in the hands of a monitoring function and skips change management. Option C belongs to change management and the service owner. Option D collapses the separation between the team that tracks the risk and the team that fixes it.",
+        explanation: "The SOC identifies, prioritizes, verifies and communicates urgency: it confirms whether a finding is real, ranks it with CVSS, EPSS, KEV and asset context, and escalates when an exploited finding stalls past its deadline. IT owns deployment, testing, the maintenance window and the confirming rescan. Option B puts production change in the hands of a monitoring function and skips change management. Option C belongs to change management and the service owner. Option D collapses the separation between the team that tracks the risk and the team that fixes it.",
         xp: 10,
       },
     ],
@@ -346,7 +346,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
         options: [
           "A ranked list of the most critical web application risk categories",
           "A certification standard that a web application must pass before deploying",
-          "A catalogue of the ten most exploited CVEs published each quarter",
+          "A catalog of the ten most exploited CVEs published each quarter",
           "A set of ten WAF rules every commercial vendor ships by default",
         ],
         answer: 0,
@@ -389,7 +389,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "The server records only POST bodies, and DOM XSS always uses GET",
         ],
         answer: 1,
-        explanation: "DOM XSS executes entirely in client-side JavaScript, and the payload frequently rides in the URL fragment after the # — which browsers never transmit. The server logs an ordinary page request. TLS terminates at the server, which logs the decrypted request line, so encryption is not the reason. Browsers do not sanitise outbound requests. And access logs record the request line rather than POST bodies, while DOM XSS is not restricted to GET in the first place.",
+        explanation: "DOM XSS executes entirely in client-side JavaScript, and the payload frequently rides in the URL fragment after the # — which browsers never transmit. The server logs an ordinary page request. TLS terminates at the server, which logs the decrypted request line, so encryption is not the reason. Browsers do not sanitize outbound requests. And access logs record the request line rather than POST bodies, while DOM XSS is not restricted to GET in the first place.",
         xp: 15,
       },
       {
@@ -441,7 +441,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "T1505.003 – Server Software Component: Web Shell in the uploads folder",
         ],
         answer: 3,
-        explanation: "Option D is correct: a web shell is a script planted on the server that the worker process executes on request, so its commands appear as children of w3wp.exe, and repeated requests to an uploaded .aspx file are its access-log signature. Option A names the shell that ran, the execution mechanism rather than the reason a web server is running one. Option B describes exploiting the upload form to plant the file, which is initial access rather than the artefact producing these child processes. Option C is wrong because Valid Accounts means an attacker logging on with legitimate credentials; the pool identity is simply the account w3wp.exe always runs as, and no logon is shown.",
+        explanation: "Option D is correct: a web shell is a script planted on the server that the worker process executes on request, so its commands appear as children of w3wp.exe, and repeated requests to an uploaded .aspx file are its access-log signature. Option A names the shell that ran, the execution mechanism rather than the reason a web server is running one. Option B describes exploiting the upload form to plant the file, which is initial access rather than the artifact producing these child processes. Option C is wrong because Valid Accounts means an attacker logging on with legitimate credentials; the pool identity is simply the account w3wp.exe always runs as, and no logon is shown.",
         xp: 20,
       },
       {
@@ -467,7 +467,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "The 500s first, as they show the database was reachable at all",
         ],
         answer: 1,
-        explanation: "Errors are the sound of payloads failing to parse. The moment a payload is syntactically valid the query succeeds and the app returns a normal page, so the small cluster of 200s is where the working syntax lives. Reading a 500 as proof of code execution overreads it — it usually means an unhandled exception, most often a syntax error. Dismissing the 200s abandons the strongest signal in the set. And prioritising the 500s for reachability spends your time on the noise.",
+        explanation: "Errors are the sound of payloads failing to parse. The moment a payload is syntactically valid the query succeeds and the app returns a normal page, so the small cluster of 200s is where the working syntax lives. Reading a 500 as proof of code execution overreads it — it usually means an unhandled exception, most often a syntax error. Dismissing the 200s abandons the strongest signal in the set. And prioritizing the 500s for reachability spends your time on the noise.",
         xp: 20,
       },
       {
@@ -516,7 +516,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "Triaging incoming alerts and escalating the ones that qualify",
           "Building new detection rules from a fresh threat intelligence report",
           "Leading the forensic timeline of a confirmed domain compromise",
-          "Deciding whether the organisation notifies a data regulator",
+          "Deciding whether the organization notifies a data regulator",
         ],
         answer: 0,
         explanation: "Tier 1 works the queue: validate, gather context, close what is clearly benign, escalate what is not. Writing detections from intel is detection engineering, typically Tier 3 or a dedicated function. Leading a forensic timeline is deep investigation, owned by Tier 2 or 3 with a named incident lead. Regulator notification is not a SOC decision at all — it sits with legal and privacy, informed by what the SOC establishes.",
@@ -532,7 +532,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "A port scan from the known Nessus scanner IP in its weekly slot",
         ],
         answer: 3,
-        explanation: "The company's own vulnerability scanner running its scheduled scan is the classic security-scanner pattern: the rule fired correctly on real, authorised activity, so you confirm the source IP and schedule, record it as a benign true positive, and close it. The blocked ransomware sample is different: it reached a domain controller, a crown-jewel asset that is an escalation trigger on its own, and a block never explains how it got there. The spray across 400 accounts from one IP is an active credential attack. The successful admin logon from a country with no staff is a successful external authentication the user's location cannot explain, a true-positive indicator.",
+        explanation: "The company's own vulnerability scanner running its scheduled scan is the classic security-scanner pattern: the rule fired correctly on real, authorized activity, so you confirm the source IP and schedule, record it as a benign true positive, and close it. The blocked ransomware sample is different: it reached a domain controller, a crown-jewel asset that is an escalation trigger on its own, and a block never explains how it got there. The spray across 400 accounts from one IP is an active credential attack. The successful admin logon from a country with no staff is a successful external authentication the user's location cannot explain, a true-positive indicator.",
         xp: 15,
       },
       {
@@ -553,17 +553,17 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
         question: "An alert fires on PsExec execution. You confirm it really ran — a named sysadmin ran it during an approved change window. How do you classify it?",
         options: [
           "A false positive — the rule matched something that never ran",
-          "A benign true positive — real activity, but authorised",
+          "A benign true positive — real activity, but authorized",
           "A true positive — any PsExec use is an incident by definition",
           "A false negative — the rule failed to catch the real intrusion",
         ],
         answer: 1,
-        explanation: "The rule detected exactly what it was built to detect and the activity genuinely happened; the only thing making it non-malicious is authorisation. Calling it a false positive is wrong because nothing misfired — the tool really did run. Calling every PsExec use an incident overreaches, since it is a legitimate admin utility, and that stance guarantees analysts stop reading the alert. A false negative is impossible here by definition: that is an event which produced no alert at all.",
+        explanation: "The rule detected exactly what it was built to detect and the activity genuinely happened; the only thing making it non-malicious is authorization. Calling it a false positive is wrong because nothing misfired — the tool really did run. Calling every PsExec use an incident overreaches, since it is a legitimate admin utility, and that stance guarantees analysts stop reading the alert. A false negative is impossible here by definition: that is an event which produced no alert at all.",
         xp: 15,
       },
       {
         id: "so_05",
-        question: "Why does labelling an alert a benign true positive matter more than just calling it a false positive?",
+        question: "Why does labeling an alert a benign true positive matter more than just calling it a false positive?",
         options: [
           "It lets the SOC delete the rule without any approval process",
           "It moves the ticket straight into the incident queue for legal review",
@@ -571,7 +571,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "It marks the detection as failed so the vendor can be billed",
         ],
         answer: 2,
-        explanation: "The distinction routes the fix. Calling it a false positive sends an engineer to repair logic that is not broken, and the usual result is a narrower rule with a fresh blind spot. The honest label points at the real fix: enrich with change-ticket or asset-owner context so authorised activity becomes recognisable. Deleting a rule without approval is a governance failure rather than a benefit. Escalating to legal re-opens something already resolved. And nothing failed, so no vendor claim exists.",
+        explanation: "The distinction routes the fix. Calling it a false positive sends an engineer to repair logic that is not broken, and the usual result is a narrower rule with a fresh blind spot. The honest label points at the real fix: enrich with change-ticket or asset-owner context so authorized activity becomes recognizable. Deleting a rule without approval is a governance failure rather than a benefit. Escalating to legal re-opens something already resolved. And nothing failed, so no vendor claim exists.",
         xp: 10,
       },
       {
@@ -584,7 +584,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "Average time from compromise to the SOC noticing it",
         ],
         answer: 3,
-        explanation: "Mean time to detect spans the gap between the intrusion starting and anyone realising, which is why it is driven by detection coverage and log visibility rather than analyst speed. Alert-to-closure is closer to mean time to respond or resolve, measured only after the alert exists. Alerts per analyst is workload throughput. And dwell after containment is not a standard measure at all — dwell time ends at detection and containment by definition.",
+        explanation: "Mean time to detect spans the gap between the intrusion starting and anyone realizing, which is why it is driven by detection coverage and log visibility rather than analyst speed. Alert-to-closure is closer to mean time to respond or resolve, measured only after the alert exists. Alerts per analyst is workload throughput. And dwell after containment is not a standard measure at all — dwell time ends at detection and containment by definition.",
         xp: 10,
       },
       {
@@ -649,7 +649,7 @@ export const QUIZZES_DETECTION_APPSEC: Quiz[] = [
           "A block always means other hosts were already infected",
         ],
         answer: 2,
-        explanation: "A block is one round won, not the match. The delivery path is still open — a phishing message, a shared drive, a USB device, a compromised update — and whatever delivered this can deliver something the EDR does not recognise. Close it once you have the delivery vector and have checked whether other hosts received the same thing. Blocks are not time-limited and do not reverse themselves. The detection record carries the process and user context. And other infections are a possibility to check, never a certainty.",
+        explanation: "A block is one round won, not the match. The delivery path is still open — a phishing message, a shared drive, a USB device, a compromised update — and whatever delivered this can deliver something the EDR does not recognize. Close it once you have the delivery vector and have checked whether other hosts received the same thing. Blocks are not time-limited and do not reverse themselves. The detection record carries the process and user context. And other infections are a possibility to check, never a certainty.",
         xp: 15,
       },
     ],

@@ -286,7 +286,7 @@ const useCases: UseCase[] = [
   {
     id: "servicenow.change_implemented_unapproved", title: "Change implementing without approval", sourceId: "servicenow", kinds: ["change_request"],
     severity: "high", mitre: ["T1078", "T1098"],
-    description: "A change in Implement / Review / Closed whose approval is not 'approved' means work was done outside the approved process - the window or ticket an admin points to does not actually authorise the activity you are investigating.",
+    description: "A change in Implement / Review / Closed whose approval is not 'approved' means work was done outside the approved process - the window or ticket an admin points to does not actually authorize the activity you are investigating.",
     logic: "sysparm_query=stateIN-1,0,3^approval!=approved",
     match: { all: [{ field: "result.state", op: "in", value: ["-1", "0", "3"] }, { field: "result.approval", op: "neq", value: "approved" }] },
     falsePositives: ["Standard (pre-approved) changes, whose approval may read 'not requested'"],
@@ -310,10 +310,10 @@ const useCases: UseCase[] = [
   {
     id: "servicenow.weak_identity_verification", title: "Reset ticket closed on knowledge-based / voice-only verification", sourceId: "servicenow", kinds: ["incident"],
     severity: "medium", mitre: ["T1684.001"],
-    description: "Employee ID, date of birth or 'voice recognised' are all things an attacker can obtain or synthesise. A credential/MFA reset verified only that way (and no call-back to the number on file) is the weak link to report.",
+    description: "Employee ID, date of birth or 'voice recognized' are all things an attacker can obtain or synthesize. A credential/MFA reset verified only that way (and no call-back to the number on file) is the weak link to report.",
     logic: "sysparm_query=u_identity_verificationLIKEvoice^ORu_identity_verificationLIKEdate of birth^ORu_identity_verificationLIKEemployee id",
     match: { field: "result.u_identity_verification", op: "regex", value: "voice|date of birth|employee id" },
-    falsePositives: ["Organisations whose policy requires a call-back - verify it was actually done"],
+    falsePositives: ["Organizations whose policy requires a call-back - verify it was actually done"],
   },
   {
     id: "servicenow.critical_incident", title: "Priority 1 incident (context)", sourceId: "servicenow", kinds: ["incident"],

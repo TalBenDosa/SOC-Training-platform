@@ -128,11 +128,11 @@ export const IDENTITY_BASICS: RoomExperience = {
           { id: "are", label: "Something you are" },
         ],
         items: [
-          { id: "pin", text: "A 6-digit smart-card PIN", bucket: "know", why: "A PIN is a memorised secret, however short." },
+          { id: "pin", text: "A 6-digit smart-card PIN", bucket: "know", why: "A PIN is a memorized secret, however short." },
           { id: "push", text: "Approving a push in Okta Verify on your phone", bucket: "have", why: "The proof is possession of the enrolled phone." },
           { id: "face", text: "Face recognition on a laptop camera", bucket: "are", why: "A biometric measurement of the person." },
           { id: "totp", text: "A 30-second code from an authenticator app", bucket: "have", why: "The code comes from a seed stored on your device: possession, not memory." },
-          { id: "pass", text: "A passphrase like 'correct horse battery staple'", bucket: "know", why: "Long or short, a passphrase is still memorised." },
+          { id: "pass", text: "A passphrase like 'correct horse battery staple'", bucket: "know", why: "Long or short, a passphrase is still memorized." },
           { id: "fido", text: "A YubiKey tapped in a USB port", bucket: "have", why: "A physical security key: the classic possession factor." },
           { id: "print", text: "A fingerprint on the reader", bucket: "are", why: "Biometric. It can't be reset if leaked, which is why systems keep only a template, never the image." },
         ],
@@ -278,7 +278,7 @@ export const IDENTITY_BASICS: RoomExperience = {
       {
         kind: "sort",
         title: "Who Is This Account?",
-        prompt: "An export from Caldera's directory. Recognise each account's type from its name and how it is used.",
+        prompt: "An export from Caldera's directory. Recognize each account's type from its name and how it is used.",
         buckets: [
           { id: "user", label: "User" },
           { id: "admin", label: "Admin" },

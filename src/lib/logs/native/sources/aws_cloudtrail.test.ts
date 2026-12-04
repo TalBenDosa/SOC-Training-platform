@@ -241,7 +241,7 @@ describe("aws_cloudtrail - partition / region", () => {
   });
 });
 
-describe("detection catalogue - no crypto (Tal 2026-10-02)", () => {
+describe("detection catalog - no crypto (Tal 2026-10-02)", () => {
   it("no use case of any native module is about crypto-mining / cryptocurrency", async () => {
     const { NATIVE_SOURCES } = await import("../index");
     const bad: string[] = [];

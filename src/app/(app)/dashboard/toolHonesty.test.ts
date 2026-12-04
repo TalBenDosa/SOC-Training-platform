@@ -206,7 +206,7 @@ describe("Verify with IT (TOOL-003, TOOL-004, PRO-003)", () => {
     expect(contradictions(ev, out)).toEqual([]);
     const reset = { id: "b_itv_01_x", ts: "2026-11-29T22:31:00Z", source: "ad", event_type: "account_modify", user_email: "it.admin@nexacorp.com",
       raw: { "winlog.event_data.SubjectUserName": "it.admin", "winlog.event_data.TargetUserName": "j.chen" } } as unknown as TelemetryEvent;
-    const r = anchorToRow("IT confirmed: Ticket INC-20483 raised by j.chen at 09:40 - 'Forgot password, locked out'. Password reset performed by tier-1 agent Dave H. This is authorised helpdesk activity.", reset);
+    const r = anchorToRow("IT confirmed: Ticket INC-20483 raised by j.chen at 09:40 - 'Forgot password, locked out'. Password reset performed by tier-1 agent Dave H. This is authorized helpdesk activity.", reset);
     expect(r).toContain("performed by it.admin.");
     expect(r).not.toContain("09:40");
     expect(contradictions(reset, r)).toEqual([]);

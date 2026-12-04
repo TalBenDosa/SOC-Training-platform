@@ -40,7 +40,7 @@ export function fleetAt(h: ShiftHandle, elapsed: number, clock: unknown): Fleet 
 }
 
 /** The benign reveal of a host no attack ran on. */
-const BENIGN_EXPLANATION = "Nothing on this host is a payload. Its activity is the host's ordinary work: correlate it with the change records, the account's normal behaviour and the other sources, and resolve it as benign rather than containing the host.";
+const BENIGN_EXPLANATION = "Nothing on this host is a payload. Its activity is the host's ordinary work: correlate it with the change records, the account's normal behavior and the other sources, and resolve it as benign rather than containing the host.";
 
 /**
  * The graded case of `host` at `elapsed`: the processes the trainee saw (built from the feed's rows), with the

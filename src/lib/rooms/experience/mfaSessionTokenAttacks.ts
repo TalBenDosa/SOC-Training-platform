@@ -69,7 +69,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
   theme: "stolensession",
   handler: { name: "Hyun-woo Salazar", role: "Identity Threat Hunter, Kingsmere Private Hospital" },
   briefing: [
-    "Kingsmere Private Hospital. 92 beds, four operating theatres, and one tenant that everyone from the surgeons to the kitchen signs in to.",
+    "Kingsmere Private Hospital. 92 beds, four operating theaters, and one tenant that everyone from the surgeons to the kitchen signs in to.",
     "At 09:40 on Tuesday, Maeve Tierney's mailbox asked Accounts to change an implant supplier's bank details. Maeve, the Theatre Manager, was in Theatre 2 at 09:40.",
     "MFA passed. Risk reads none. Conditional Access reads success. Identity Threat Hunter Hyun-woo Salazar wants to know who was really in that session.",
     "Follow the cookie, prove where it went, find who else was targeted, and work out what would have stopped it.",
@@ -115,7 +115,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
     {
       id: "aftermfa",
       label: "After MFA Passed",
-      topic: "The defence ladder: number matching, Conditional Access, Token Protection, FIDO2, session lifetime",
+      topic: "The defense ladder: number matching, Conditional Access, Token Protection, FIDO2, session lifetime",
       tagline: "What would have stopped it?",
       building: "control",
       taskIds: ["mfast-r8", "mfast-q4", "mfast-f1"],
@@ -195,7 +195,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
         },
         buckets: [{ id: "tricked", label: "A person was tricked into approving" }, { id: "stolen", label: "A genuine session was taken after sign-in" }, { id: "nologin", label: "No fresh sign-in was needed at all" }],
         items: [
-          { id: "c1", text: "38 prompts overnight to an anaesthetist's phone, and at 04:10 one Approve", bucket: "tricked", why: "T1621. The attacker never held the second factor: a tired person supplied it." },
+          { id: "c1", text: "38 prompts overnight to an anesthetist's phone, and at 04:10 one Approve", bucket: "tricked", why: "T1621. The attacker never held the second factor: a tired person supplied it." },
           { id: "c2", text: "A caller claiming to be IT says 'just approve the next one so we can fix this'", bucket: "tricked", why: "Still T1621: a phone call added to the prompts, and the approval still comes from a person." },
           { id: "c3", text: "A lookalike host forwards a real sign-in and keeps a copy of the reply", bucket: "stolen", why: "T1539. The sign-in itself was correct. The taking happened afterwards." },
           { id: "c4", text: "That copied cookie is loaded into a browser on another continent", bucket: "stolen", why: "T1550.004: the use of what T1539 took. Two IDs, two moments." },
@@ -561,8 +561,8 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
           {
             id: "a1", time: "06:48", severity: "Medium", rule: "New MFA factor enrolled", entity: "j.lowe",
             fields: [{ k: "okta.eventType", v: "user.mfa.factor.activate" }, { k: "okta.client.ipAddress", v: "203.0.113.18" }, { k: "okta.outcome.result", v: "SUCCESS" }],
-            context: "Ticket IT-58201: phone replaced under warranty. j.lowe's ward manager confirmed by phone. The enrolment came from the IT desk, on the hospital network.",
-            answer: "btp", why: "The rule fired on exactly what it watches for: a real enrolment. The ticket and the call are your explanation, and you cite them when you close.",
+            context: "Ticket IT-58201: phone replaced under warranty. j.lowe's ward manager confirmed by phone. The enrollment came from the IT desk, on the hospital network.",
+            answer: "btp", why: "The rule fired on exactly what it watches for: a real enrollment. The ticket and the call are your explanation, and you cite them when you close.",
           },
           {
             id: "a2", time: "07:20", severity: "Low", rule: "Sign-in outside rostered hours", entity: "m.ortega",
@@ -670,7 +670,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
       {
         kind: "tune",
         title: "How Short a Session?",
-        prompt: "Friday, 10:00. Hyun-woo wants a sign-in frequency for the theatre team. Each row is one session from last quarter's sign-in logs: whose it was, where its sign-in and its last request came from, and how old the session was at that last request. A session reaching the limit forces a new sign-in, which only the person holding the password and the phone can complete, and nobody should be stopped mid-shift. Read which sessions moved to a device and address their owner never signed in from: you won't stop all of them here, so stop at least four, with no false prompts.",
+        prompt: "Friday, 10:00. Hyun-woo wants a sign-in frequency for the theater team. Each row is one session from last quarter's sign-in logs: whose it was, where its sign-in and its last request came from, and how old the session was at that last request. A session reaching the limit forces a new sign-in, which only the person holding the password and the phone can complete, and nobody should be stopped mid-shift. Read which sessions moved to a device and address their owner never signed in from: you won't stop all of them here, so stop at least four, with no false prompts.",
         eventColumn: "Session: user, sign-in device, last request from",
         dials: [
           { id: "hours", label: "Sign-in frequency: force a new sign-in once a session reaches this age, in hours", short: "Age at last request", unit: "h", min: 1, max: 48, step: 1, start: 36, dir: "above" },
@@ -682,9 +682,9 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
           { id: "r4", label: "d.achterberg · signed in on her registered phone · last request 203.0.113.92, no device ID, Firefox on Windows", bad: true, values: { hours: 13 } },
           { id: "r5", label: "s.farooq · signed in on KPH-THR-PC01 · last request 198.51.100.230, no device ID, Chrome on macOS", bad: true, values: { hours: 2 } },
           { id: "r6", label: "o.brandt · signed in on a ward tablet · last request 203.0.113.45, no device ID, Chrome on Windows", bad: true, values: { hours: 0.7 } },
-          { id: "n1", label: "a.osei, theatre nurse · KPH-THR-PC04 all day, same device ID, hospital address", bad: false, values: { hours: 12 } },
-          { id: "n2", label: "t.marsh, anaesthetist · KPH-THR-PC03 all day, same device ID, hospital address", bad: false, values: { hours: 11.5 } },
-          { id: "n3", label: "g.whelan, theatre manager · registered laptop all day, same device ID, hospital address", bad: false, values: { hours: 11 } },
+          { id: "n1", label: "a.osei, theater nurse · KPH-THR-PC04 all day, same device ID, hospital address", bad: false, values: { hours: 12 } },
+          { id: "n2", label: "t.marsh, anesthetist · KPH-THR-PC03 all day, same device ID, hospital address", bad: false, values: { hours: 11.5 } },
+          { id: "n3", label: "g.whelan, theater manager · registered laptop all day, same device ID, hospital address", bad: false, values: { hours: 11 } },
           { id: "n4", label: "k.adebayo, surgeon · KPH-THR-PC02 all day, same device ID, hospital address", bad: false, values: { hours: 10 } },
           { id: "n5", label: "l.ngata, scheduling clerk · registered desktop all day, same device ID, hospital address", bad: false, values: { hours: 8 } },
           { id: "n6", label: "b.carlin, stores assistant · registered desktop all day, same device ID, hospital address", bad: false, values: { hours: 7.5 } },
@@ -783,12 +783,12 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
           {
             id: "freq", letter: "S", name: "Sign-in frequency",
             idea: "Sign-in frequency applies when a session reaches a resource through the identity provider and has grown too old. It's a cloud session control.",
-            example: "The theatre team's sessions must sign in again every 13 hours.",
+            example: "The theater team's sessions must sign in again every 13 hours.",
             check: { q: "A tool on a ward server copies a SYSTEM token with DuplicateTokenEx and runs as SYSTEM for three days. What does a one-hour sign-in frequency do to it?", options: ["It ends the copied token after an hour", "It forces a new Windows logon on the server", "Nothing, because that token never meets the identity provider"], answer: 2, why: "A Windows security token lives on the host. T1134.001 never reaches a cloud sign-in, so a cloud session control never meets it." },
           },
           {
             id: "roll", letter: "R", name: "Certificate roll",
-            idea: "Rolling the AD FS token-signing certificate twice retires a stolen signing key everywhere it's honoured. There's no MFA rung for Golden SAML, because it forges the output of authentication. The defence is guarding that key with domain-controller rigour.",
+            idea: "Rolling the AD FS token-signing certificate twice retires a stolen signing key everywhere it's honored. There's no MFA rung for Golden SAML, because it forges the output of authentication. The defense is guarding that key with domain-controller rigor.",
             example: "After the 03:21 sign-in, Kingsmere rolls the certificate on KPH-ADFS01 twice.",
             check: { q: "Maeve's account is cloud-only, and Entra issued her stolen session. Does the certificate roll on KPH-ADFS01 end that session?", options: ["Yes, every session in the tenant depends on that certificate", "No, AD FS never signed anything in that session", "Yes, but only after a second roll"], answer: 1, why: "That session came from Entra, so the AD FS key had no part in it. The right control is the one the attack actually crossed: revoking sessions." },
           },

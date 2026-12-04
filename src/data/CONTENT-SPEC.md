@@ -6,7 +6,7 @@ audit found the opposite in shipped content.
 ## The gap this content closes
 
 > **Status (updated 2026-08-05):** the original gap below is now largely closed.
-> `scripts/coverage-report.mjs` reports **89 of 106 practised techniques taught
+> `scripts/coverage-report.mjs` reports **89 of 106 practiced techniques taught
 > (84%)** across ~79–85 rooms and ~30 scenarios — Kerberos, the three practice
 > rooms, and the bridge rooms were added specifically to close it. Run that
 > script for the current number and the remaining ~17 gaps before assuming any
@@ -14,9 +14,9 @@ audit found the opposite in shipped content.
 
 **Historical (the audit that produced this spec):** the platform had 66 rooms and
 23 scenarios, and **42 of the 82 ATT&CK techniques a student is asked to handle in
-the scenarios were never taught in any room**. Students practised Kerberoasting,
+the scenarios were never taught in any room**. Students practiced Kerberoasting,
 AS-REP roasting, Golden Ticket and DCSync with no room that taught Kerberos. That
-was the gap to close: teach what is practised.
+was the gap to close: teach what is practiced.
 
 Room categories with no quiz at all: Foundations, Endpoint Security, Identity,
 Log Analysis, SIEM, Incident Response, Forensics, Data Security.

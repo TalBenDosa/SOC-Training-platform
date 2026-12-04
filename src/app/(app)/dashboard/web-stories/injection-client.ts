@@ -6,7 +6,7 @@
  * Every family is a parametric template of two variants: another site, another way in, another server
  * platform where it makes sense, another pretext and another benign look-alike (see injection-cmd.ts).
  * One variant of each family is dealt in the single-player dashboard (mode "solo"), the other in Team
- * Training (mode "team"), so each mode practises every attack class on a different incident.
+ * Training (mode "team"), so each mode practices every attack class on a different incident.
  *
  *  1. web-inj-log4shell: a lookup string in a logged header. (a) the User-Agent of a Java help center
  *     behind nginx, WAF policy in Detection; (b) X-Api-Version of a Java search API on Windows, the plain

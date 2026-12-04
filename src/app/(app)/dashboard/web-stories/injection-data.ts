@@ -287,10 +287,10 @@ function jwtDevportal(): TelemetryEvent[] {
   return [
     webAccess(w, { id: "web_jk_001", ts: T(3), srcIp: "198.51.100.16", path: "/api/v1/apps", bytes: 4210, ua: SAFARI, isBaseline: true, description: "Developer API answered an app list" }),
     ticket({ id: "web_jk_002", ts: T(6), table: "sc_req_item", number: "RITM0052801", state: "Work in Progress", severity: "informational", callerId: "p.nakamura@nexacorp.com",
-      shortDescription: "Partner success: issue an API key for partner organization 30115 (travelling, home connection)", description: "ServiceNow request RITM0052801 (Work in Progress): partner API key" }),
+      shortDescription: "Partner success: issue an API key for partner organization 30115 (traveling, home connection)", description: "ServiceNow request RITM0052801 (Work in Progress): partner API key" }),
     wafRequest(w, { id: "web_jk_003", ts: T(9), srcIp: travel, method: "POST", path: "/api/admin/orgs/30115/keys", status: 201, bytes: 318, ...rule, ua: CHROME,
       severity: "medium", isDetection: true, mitre: "T1098", tactic: PERSIST, verdict: "fp",
-      fpExplanation: "The partner key RITM0052801 asked for: the partner success engineer, travelling, issuing a key for the partner the request names.", description: "WAF rule counted an admin API request from outside the office" }),
+      fpExplanation: "The partner key RITM0052801 asked for: the partner success engineer, traveling, issuing a key for the partner the request names.", description: "WAF rule counted an admin API request from outside the office" }),
     webAccess(w, { id: "web_jk_004", ts: T(9.01), srcIp: travel, method: "POST", path: "/api/admin/orgs/30115/keys", status: 201, bytes: 318, ua: CHROME, isBaseline: true, description: "Developer admin API created an API key" }),
     webAccess(w, { id: "web_jk_005", ts: T(31), srcIp: atk, path: "/api/v1/apps", bytes: 1180, ua, mitre: "T1190", tactic: IA, description: "Developer API answered an app list (1,180 bytes out)" }),
     wafRequest(w, { id: "web_jk_006", ts: T(36), srcIp: atk, path: "/api/admin/orgs", bytes: 88412, ...rule, ua, severity: "medium", isDetection: true, mitre: "T1190", tactic: IA,

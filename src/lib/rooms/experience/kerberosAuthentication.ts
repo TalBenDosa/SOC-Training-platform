@@ -280,7 +280,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
       {
         kind: "anatomy",
         title: "Anatomy of a 4769",
-        prompt: "Before you judge a bad ticket, learn a good one. This is a nurse's ordinary ticket for the EHR app, in the fields the DC writes. Scan each one, because every later judgement in this room comes from these fields.",
+        prompt: "Before you judge a bad ticket, learn a good one. This is a nurse's ordinary ticket for the EHR app, in the fields the DC writes. Scan each one, because every later judgment in this room comes from these fields.",
         source: "Security log · VRH-DC-NTH · EventCode 4769",
         fields: [
           { key: "EventCode", value: "4769", label: "What", note: "A service ticket was requested. Written only on the DC that answered." },
@@ -328,7 +328,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
         questions: [
           { id: "count", q: "A roasting tool asks for RC4 on all four accounts. How many tickets come back as 0x17?", hint: "Check each value for the 0x4 bit.", answer: ["2", "two"], why: "svc_pacsarc (0x4) and svc_rxdisp (0x1C, which is 0x10 + 0x8 + 0x4). The other two have no RC4 bit, so the KDC won't use it, whatever the tool asks for." },
           { id: "worst", q: "Which account would you protect first?", hint: "Weigh the cipher together with the age of the password.", answer: ["svc_pacsarc"], why: "RC4 only, and a password from 2017. Both make cracking cheaper, and a password that old may be short. svc_rxdisp is next." },
-          { id: "safe", q: "svc_ehrapp is AES only. Does that make its tickets impossible to crack offline? (yes/no)", hint: "What does AES change: the attempt, or the price of each guess?", answer: ["no"], why: "AES makes each guess dearer, but a weak password still falls. The real defence is a long random password, and the attribute only buys time." },
+          { id: "safe", q: "svc_ehrapp is AES only. Does that make its tickets impossible to crack offline? (yes/no)", hint: "What does AES change: the attempt, or the price of each guess?", answer: ["no"], why: "AES makes each guess dearer, but a weak password still falls. The real defense is a long random password, and the attribute only buys time." },
         ],
       },
     ],
@@ -685,17 +685,17 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
           title: "Three verdicts",
           points: [
             "**True positive**: the rule saw something real, and it is an attack.",
-            "**Benign true positive**: the rule saw something real, and it is authorised or expected. Close it with the justification, and keep the rule.",
+            "**Benign true positive**: the rule saw something real, and it is authorized or expected. Close it with the justification, and keep the rule.",
             "**False positive**: the rule was wrong about what happened: a bad parser, bad logic, an event that didn't occur. Fix the rule.",
             "The test between the last two: did the rule see what it says it saw?",
-            "Authorised means a record you can cite, such as a change ticket or the owner's confirmation. A guess isn't a record, so ask IT.",
+            "Authorized means a record you can cite, such as a change ticket or the owner's confirmation. A guess isn't a record, so ask IT.",
           ],
           example: {
             label: "One alert, worked",
             lines: [
               "Rule: new local admin on a workstation. It fired on `VRH-WS-LAB03`.",
               "The admin really was added, so the rule saw what it says.",
-              "CHG-40117 shows the helpdesk did it for an analyser install. Benign true positive.",
+              "CHG-40117 shows the helpdesk did it for an analyzer install. Benign true positive.",
             ],
           },
           fold: true,
@@ -708,7 +708,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
         items: [
           { id: "v1", text: "'Mass file rename' fired. Imaging's migration script was renaming archive folders, as CHG-40233 scheduled.", bucket: "btp", why: "The renames happened, so the rule was right. The record makes them expected." },
           { id: "v2", text: "'New service on a DC' fired. A parser split one log line in two, and no such service exists.", bucket: "fp", why: "Nothing happened as the rule described. The fix belongs in the parser." },
-          { id: "v3", text: "'PowerShell download' fired. The script pulled a file from 203.0.113.60, and nobody in IT recognises it.", bucket: "tp", why: "Real activity, no owner, no record. That's an attack until shown otherwise." },
+          { id: "v3", text: "'PowerShell download' fired. The script pulled a file from 203.0.113.60, and nobody in IT recognizes it.", bucket: "tp", why: "Real activity, no owner, no record. That's an attack until shown otherwise." },
           { id: "v4", text: "'Admin logon after hours' fired. The on-call DBA signed in during a logged major incident, and the rota confirms it.", bucket: "btp", why: "The logon was real. The incident record and the rota are what make it fine." },
           { id: "v5", text: "'Over 20 failed logons' fired. A dashboard join counted each event three times, and the true figure was 7.", bucket: "fp", why: "The threshold was never met, so the rule's logic is what needs fixing." },
           { id: "v6", text: "'Mailbox forwarding rule' fired. A forward to a personal address appeared after a sign-in from an unknown device.", bucket: "tp", why: "Real, unexplained, and in a known attack pattern." },
@@ -747,7 +747,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
           { id: "t2", text: "o.brennan, 0x17 for 22 services", sub: "11 minutes, an Estates PC, no earlier RC4 from this user", bad: true, why: "A person, 22 services, nothing before today. That's the spread you hunted." },
           { id: "t3", text: "svc_assetscan, 0x17 for five printer accounts", sub: "Nightly at 02:05, scanner host 10.30.6.90, CHG-38811: the printers have no AES", bad: false, why: "Spread alone isn't enough. These are computer accounts, on a schedule, from a known scanner, with a record." },
           { id: "t4", text: "svc_modlink, 0x17 for svc_rxdisp", sub: "Once, at 04:12, gateway 10.30.5.70, no record", bad: true, why: "A known account, but it has only ever asked for one service. A quiet client asking for something new is the finding." },
-          { id: "t5", text: "svc_labint, 0x17 for its usual analyser service", sub: "Daily at 05:00 for a year, but today from 10.30.7.52", bad: true, why: "Spread and rhythm are calm, and the source has changed. That address isn't this account's home, and you've met it before." },
+          { id: "t5", text: "svc_labint, 0x17 for its usual analyzer service", sub: "Daily at 05:00 for a year, but today from 10.30.7.52", bad: true, why: "Spread and rhythm are calm, and the source has changed. That address isn't this account's home, and you've met it before." },
           { id: "t6", text: "h.tan, 0x17 for the dictation service", sub: "Each weekday at 08:00, Radiology PC, no record, owner unknown", bad: true, why: "The shape is calm, but calm isn't a record. Nobody can vouch for it yet, so ask IT before it closes." },
           { id: "t7", text: "svc_liftctl, 0x17 for HTTP/lift-gw.valehealth.example", sub: "Every six hours for a year, lift gateway host, vendor letter on file", bad: false, why: "Four calm answers. The account stays on the remediation list." },
           { id: "t8", text: "svc_coldchain, 0x17 for the vaccine fridge monitor", sub: "Hourly since 2023, monitor host 10.30.11.22, CHG-37702 on file", bad: false, why: "Odd-sounding, but narrow, steady, and documented. A scary name isn't a signal." },

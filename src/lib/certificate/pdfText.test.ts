@@ -13,7 +13,7 @@ describe("needsCanvas", () => {
 describe("pdfText", () => {
   const fakePdf = () => ({ setFont: vi.fn(), setFontSize: vi.fn(), setTextColor: vi.fn(), text: vi.fn(), addImage: vi.fn() });
 
-  it("Latin → pdf.text at the baseline, centred", () => {
+  it("Latin → pdf.text at the baseline, centered", () => {
     const pdf = fakePdf();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     pdfText(pdf as any, "Jane Doe", 148.5, 88, { size: 28, bold: true, rgb: [255, 255, 255], align: "center" });
@@ -21,7 +21,7 @@ describe("pdfText", () => {
     expect(pdf.addImage).not.toHaveBeenCalled();
   });
 
-  it("Hebrew → a canvas image centred on x, never pdf.text", () => {
+  it("Hebrew → a canvas image centered on x, never pdf.text", () => {
     const ctx = { font: "", fillStyle: "", textBaseline: "", measureText: () => ({ width: 240 }), fillText: vi.fn() };
     const spy = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
     vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,AA==");

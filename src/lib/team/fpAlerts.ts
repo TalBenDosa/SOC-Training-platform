@@ -323,7 +323,7 @@ const MAKERS: Maker[] = [
       user: mail(c.assets, s.account),
       detail: "One internal source connected to many ports on many hosts inside the query period.",
       props: { "Distinct Ports": String(ports), "Distinct Hosts": String(hosts), "Query Period": `00:${String(mins).padStart(2, "0")}:00`, "Scanner Account": s.account },
-      fp: `Authorised ${s.product} scan from the registered scanner ${s.host} (${s.ip}), the standard change ${t} for the scan window.`, mitre: "T1046", tactic: "Discovery" });
+      fp: `Authorized ${s.product} scan from the registered scanner ${s.host} (${s.ip}), the standard change ${t} for the scan window.`, mitre: "T1046", tactic: "Discovery" });
     return { makerId: "scan_sentinel", kind: "scan", verdict: "fp", rows: [ev], host: s.host,
       ticket: { table: "change_request", number: t, state: "Implement", short: `${s.product} authenticated scan of the server and workstation ranges`, ci: s.host, assignedTo: s.account, group: "Security Operations", window: [-intIn(20, 90, c.rnd), intIn(60, 240, c.rnd)] } };
   } },
@@ -535,7 +535,7 @@ const MAKERS: Maker[] = [
       alertTitle: tool.threat,
       proc: { name: tool.name, path: `${dir}\\${tool.name}`, parent: "powershell.exe", cmdline: tool.cmd, signed: false },
       description: `${tool.name} ran on ${host} as ${acct}`,
-      fp: `${firm[0]} is running the authorised internal penetration test (change ${t}) from ${host} with the test account ${acct}; ${tool.what} is in the rules of engagement.` });
+      fp: `${firm[0]} is running the authorized internal penetration test (change ${t}) from ${host} with the test account ${acct}; ${tool.what} is in the rules of engagement.` });
     const ev = rows[rows.length - 1];
     if (missHost) asMiss(ev, `The test under ${t} is scoped to ${missHost}. ${host} is not in the rules of engagement, so this run is outside the approval.`);
     return { makerId: "redteam_tool", kind: "redteam", verdict: missHost ? "escalate" : "fp", rows, host,

@@ -1580,7 +1580,7 @@ function LessonsTab() {
     if (!genTopic.trim()) return;
     setGenLoading(true);
     setGenError(null);
-    setGenStatus("🔍 Initialising...");
+    setGenStatus("🔍 Initializing...");
     setGenOutlineTitle("");
     setGenPartialSections([]);
 

@@ -19,7 +19,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
     questions: [
       {
         id: "at_01",
-        question: "A finance director receives a highly personalised email, apparently from the CEO, asking for an urgent wire transfer. What is this attack called?",
+        question: "A finance director receives a highly personalized email, apparently from the CEO, asking for an urgent wire transfer. What is this attack called?",
         options: [
           "Vishing — a voice-phone scam that pressures the victim into acting over a call.",
           "Whaling — spear phishing that targets a high-value executive or their close staff.",
@@ -27,7 +27,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
           "Tailgating — physically following an employee through a secured door without a badge.",
         ],
         answer: 1,
-        explanation: "Whaling is spear phishing aimed at 'big fish' — executives or the people who can move money on their behalf. It's highly researched and personalised. When it succeeds at authorising fraudulent payments it becomes Business Email Compromise (BEC), one of the costliest attack types.",
+        explanation: "Whaling is spear phishing aimed at 'big fish' — executives or the people who can move money on their behalf. It's highly researched and personalized. When it succeeds at authorizing fraudulent payments it becomes Business Email Compromise (BEC), one of the costliest attack types.",
         xp: 10,
       },
       {
@@ -62,11 +62,11 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
         options: [
           "Supply chain attack — a trusted third-party vendor is used to reach the target.",
           "Watering hole attack — a site the target frequents is compromised to infect them.",
-          "Insider threat — a person with legitimate access misuses it to harm the organisation.",
+          "Insider threat — a person with legitimate access misuses it to harm the organization.",
           "Zero-day attack — a previously unknown software flaw is exploited before a patch exists.",
         ],
         answer: 2,
-        explanation: "An insider threat comes from someone with legitimate access — an employee, contractor, or partner — who misuses it, whether maliciously (data theft, sabotage) or negligently. Because the access is authorised, insider activity often bypasses perimeter controls and is best caught by DLP and UEBA.",
+        explanation: "An insider threat comes from someone with legitimate access — an employee, contractor, or partner — who misuses it, whether maliciously (data theft, sabotage) or negligently. Because the access is authorized, insider activity often bypasses perimeter controls and is best caught by DLP and UEBA.",
         xp: 10,
       },
       {
@@ -92,7 +92,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
           "A password-spray attack — one common password was tried across thousands of accounts.",
         ],
         answer: 1,
-        explanation: "A supply chain attack compromises a trusted supplier to reach that supplier's customers. In SolarWinds (attributed to APT29), attackers inserted a backdoor into a legitimate signed software update, which then deployed to thousands of organisations that trusted the vendor. It weaponises trust in the supply chain.",
+        explanation: "A supply chain attack compromises a trusted supplier to reach that supplier's customers. In SolarWinds (attributed to APT29), attackers inserted a backdoor into a legitimate signed software update, which then deployed to thousands of organizations that trusted the vendor. It weaponizes trust in the supply chain.",
         xp: 15,
       },
       {
@@ -123,7 +123,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
       },
       {
         id: "at_09",
-        question: "Why do zero-day attacks so often slip past signature-based defences such as classic antivirus or a signature-based IDS?",
+        question: "Why do zero-day attacks so often slip past signature-based defenses such as classic antivirus or a signature-based IDS?",
         options: [
           "Signatures only match threats someone has already seen and written a rule for",
           "Signature updates are paused on the day a vendor releases a patch for the flaw",
@@ -131,7 +131,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
           "Signature engines only check files during scheduled overnight full-disk scans",
         ],
         answer: 0,
-        explanation: "Signature-based detection can only catch what someone has already seen and written a signature for, so a novel or zero-day attack has no matching rule yet and slips past; behaviour-based detection and sandbox detonation are the fallback. Signature updates are not paused when patches ship, and patch timing has nothing to do with how signature matching works. Zero-days are not defined by encryption, and many tools inspect traffic after decryption or watch the endpoint directly. And modern engines scan files in real time on access, not only in overnight scans.",
+        explanation: "Signature-based detection can only catch what someone has already seen and written a signature for, so a novel or zero-day attack has no matching rule yet and slips past; behavior-based detection and sandbox detonation are the fallback. Signature updates are not paused when patches ship, and patch timing has nothing to do with how signature matching works. Zero-days are not defined by encryption, and many tools inspect traffic after decryption or watch the endpoint directly. And modern engines scan files in real time on access, not only in overnight scans.",
         xp: 10,
       },
       {
@@ -141,10 +141,10 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
           "Privilege escalation — abusing a software flaw to gain higher system permissions.",
           "Social engineering — manipulating a person into breaking normal security procedure.",
           "Lateral movement — using one foothold to reach additional systems on the network.",
-          "Data exfiltration — moving stolen information out of the organisation's environment.",
+          "Data exfiltration — moving stolen information out of the organization's environment.",
         ],
         answer: 1,
-        explanation: "Social engineering manipulates people rather than machines — pretexting, phishing, vishing, tailgating, help-desk impersonation. Humans are targeted because it's often easier than defeating technical controls. Defences: verification callbacks, strict identity-proofing at the help desk, and user awareness training.",
+        explanation: "Social engineering manipulates people rather than machines — pretexting, phishing, vishing, tailgating, help-desk impersonation. Humans are targeted because it's often easier than defeating technical controls. Defenses: verification callbacks, strict identity-proofing at the help desk, and user awareness training.",
         xp: 10,
       },
       {
@@ -170,7 +170,7 @@ export const QUIZZES_ATTACK_TYPES: Quiz[] = [
           "A denial-of-service attack — knocking the news site offline to disrupt its readers.",
         ],
         answer: 1,
-        explanation: "A watering hole attack compromises a legitimate site the intended victims are likely to visit — an industry portal, a supplier's site — and serves malware (often via a drive-by exploit) to those visitors. It's indirect and patient, favoured by APTs targeting a specific sector rather than a single organisation.",
+        explanation: "A watering hole attack compromises a legitimate site the intended victims are likely to visit — an industry portal, a supplier's site — and serves malware (often via a drive-by exploit) to those visitors. It's indirect and patient, favored by APTs targeting a specific sector rather than a single organization.",
         xp: 15,
       },
     ],

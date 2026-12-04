@@ -558,7 +558,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
           { id: "w1", text: "PM-PATCH-01 opens \\PIPE\\atsvc on 40 shed PCs as svc-patch, in Tuesday's change window", bucket: "known", why: "A named server, a named account, a known window. The task pipe is simply how the patch run starts." },
           { id: "w2", text: "PM-SHED-14 opens \\PIPE\\atsvc on PM-SHED-09 at 23:10, as a supervisor's account", bucket: "ask", why: "PC to PC, a user account, late at night. Workstations rarely manage each other, so someone has to say why." },
           { id: "w3", text: "PM-BKP-01 reads C$ on every backed-up machine at 02:00 as svc-backup", bucket: "known", why: "Admin share, nightly, the account built for it." },
-          { id: "w4", text: "A laptop nobody recognises opens a management pipe on a PC, and no new service follows", bucket: "ask", why: "No new service clears nothing. Pipes can also query, change or stop what's already there. The unknown source is the question." },
+          { id: "w4", text: "A laptop nobody recognizes opens a management pipe on a PC, and no new service follows", bucket: "ask", why: "No new service clears nothing. Pipes can also query, change or stop what's already there. The unknown source is the question." },
           { id: "w5", text: "PM-JUMP1 opens wkssvc on a server as adm-l.sato, with a change open for that server", bucket: "known", why: "The approved source, an admin account, and a record that covers it." },
           { id: "w6", text: "A designer's laptop reads ADMIN$ on a finance PC at lunchtime", bucket: "ask", why: "A busy hour doesn't explain it. A designer has no reason to reach a finance PC's Windows folder." },
           { id: "w7", text: "An unsigned session opens \\PIPE\\spoolss on the print server from the print admin's PC", bucket: "known", why: "Unsigned tells you about a setting, not an attacker. A session without signing is not proof of a relay." },
@@ -826,7 +826,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
           {
             id: "q4", time: "Mon 14:03", severity: "High", rule: "Remote process via WinRM", entity: "PM-PLOT-02",
             fields: [{ k: "Account", v: "adm-j.botha" }, { k: "Source", v: "172.20.1.10 (PM-JUMP1)" }, { k: "CommandLine", v: "C:\\Users\\Public\\drv.exe /quiet" }, { k: "Ticket", v: "INC-5188, plotter driver install" }],
-            context: "IT says INC-5188 was opened at 14:22 by adm-j.botha. The plotter's assigned user didn't ask for anything, and drivers normally come from the software centre.",
+            context: "IT says INC-5188 was opened at 14:22 by adm-j.botha. The plotter's assigned user didn't ask for anything, and drivers normally come from the software center.",
             answer: "esc",
             why: "The ticket came 19 minutes after the action, written by the account being checked, and the file ran from a public folder rather than the normal deployment path. A ticket proves something only if it was opened first, by someone else, and if the footprint matches.",
           },
@@ -834,7 +834,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
         primer: {
           title: "What makes a remote action ours",
           points: [
-            "**Benign true positive:** the alert is right and the activity is authorised. Close it and cite the record.",
+            "**Benign true positive:** the alert is right and the activity is authorized. Close it and cite the record.",
             "**False positive:** the alert matched something the rule wasn't built to catch. The fix belongs in the rule.",
             "Check the **source**: is it documented for this work? Check the **account**: is this its job?",
             "Check the **record**: does it name this host, was it opened before the action, and by someone other than the actor?",

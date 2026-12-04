@@ -249,7 +249,7 @@ const useCases: UseCase[] = [
     description: "An SSH key gives Git access that survives a password reset and SSO. One added from a country the company does not work from is a persistence step, or a remote worker who is not where they claim to be.",
     logic: "// KQL (GitHubAuditLogsV2_CL)\nGitHubAuditLogsV2_CL\n| where Action == \"public_key.create\"\n| extend cc = tostring(ActorLocation.country_code)\n| where cc !in (\"IL\")",
     match: { all: [{ field: "action", op: "eq", value: "public_key.create" }, { field: "actor_location.country_code", op: "nin", value: ["IL"] }] },
-    falsePositives: ["Staff travelling, or a branch office abroad (keep the list of company countries current)"],
+    falsePositives: ["Staff traveling, or a branch office abroad (keep the list of company countries current)"],
   },
   {
     id: "github_audit.branch-protection-override", title: "Branch protection overridden",
@@ -262,7 +262,7 @@ const useCases: UseCase[] = [
   {
     id: "github_audit.self-hosted-runner", title: "Self-hosted Actions runner registered",
     sourceId: "github_audit", kinds: ["audit"], severity: "medium", mitre: ["T1078", "T1195.002"],
-    description: "A self-hosted runner executes workflow jobs, secrets included, on a machine the registrant controls. A new one labelled for deploy jobs, registered by a person and not the platform team, can read every secret those jobs use.",
+    description: "A self-hosted runner executes workflow jobs, secrets included, on a machine the registrant controls. A new one labeled for deploy jobs, registered by a person and not the platform team, can read every secret those jobs use.",
     logic: "// KQL (GitHubAuditLogsV2_CL)\nGitHubAuditLogsV2_CL\n| where Action == \"self_hosted_runner.register\"\n| project TimeGenerated, Actor, Repo, Org, RunnerName, RunnerLabels, ActorIp",
     match: { field: "action", op: "eq", value: "self_hosted_runner.register" },
     falsePositives: ["Platform engineering adding build capacity under a change"],

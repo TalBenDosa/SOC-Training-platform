@@ -277,7 +277,7 @@ export function webShellRceScenarioEvents() {
       query: "q=test%27%20or%201%3D1--", ua: uaQualys, action: "block", rule: "sqli_query", matched: "' or 1=1--", location: "ARGS:q",
       geo: { country: "United States" }, severity: "low", verdict: "fp",
       fpExplanation:
-        "64.39.106.131 is inside the Qualys cloud scanner range that NexaCorp whitelisted for its quarterly PCI ASV external scan (change record CHG0042611, window 09:00 to 11:00 UTC on 17 Mar). The scanner fires the whole SQLi payload catalogue at every parameter it finds and the WAF blocks all of it, high volume, uniform payloads, a single source IP that never rotates, and a self-identifying User-Agent. It is scanning noise, not exploitation.",
+        "64.39.106.131 is inside the Qualys cloud scanner range that NexaCorp whitelisted for its quarterly PCI ASV external scan (change record CHG0042611, window 09:00 to 11:00 UTC on 17 Mar). The scanner fires the whole SQLi payload catalog at every parameter it finds and the WAF blocks all of it, high volume, uniform payloads, a single source IP that never rotates, and a self-identifying User-Agent. It is scanning noise, not exploitation.",
       description: "The WAF blocked a SQL injection payload from 64.39.106.131. Representative of a sustained burst from this single address across many parameters and paths.",
     }),
 

@@ -114,6 +114,11 @@ export function measureMetaCells(
   });
 }
 
+/** True when the text holds right-to-left script (Hebrew, Arabic and their presentation forms). */
+export function hasRtl(text: string): boolean {
+  return /[֐-ࣿיִ-﷿ﹰ-﻿]/.test(text);
+}
+
 /** Footer line: the issuer (a real org, else the platform) and the production domain. */
 export function certificateFooter(orgId: string | null | undefined, orgName: string | null | undefined, host: string = PRODUCTION_HOST): string {
   return `Issued by ${certificateIssuer(orgId, orgName)} · SOC Analyst Training${host ? ` · ${host}` : ""}`;
@@ -198,8 +203,13 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData,
   };
 
   type Run = { text: string; color: string };
+  // Letter-spaced text is drawn one character at a time, which skips the
+  // browser's bidi reordering: a Hebrew organisation name in the footer came
+  // out reversed ("Issued by" line, learner report 2026-12-04). A run with
+  // right-to-left script is drawn whole, untracked, so the canvas shapes it.
   const measureTracked = (runs: Run[], font: string, tracking: number): number => {
     ctx.font = font;
+    if (runs.some(r => hasRtl(r.text))) return runs.reduce((w, r) => w + ctx.measureText(r.text).width, 0);
     let total = 0;
     const chars = runs.flatMap(r => [...r.text]);
     chars.forEach((ch, i) => {
@@ -214,6 +224,15 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: CertData,
     ctx.textBaseline = "middle";
     const total = measureTracked(runs, font, tracking);
     let x = cx - total / 2;
+    if (runs.some(r => hasRtl(r.text))) {
+      ctx.direction = "ltr";
+      for (const r of runs) {
+        ctx.fillStyle = r.color;
+        ctx.fillText(r.text, x, y);
+        x += ctx.measureText(r.text).width;
+      }
+      return;
+    }
     for (const r of runs) {
       ctx.fillStyle = r.color;
       for (const ch of r.text) {

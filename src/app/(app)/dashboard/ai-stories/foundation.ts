@@ -760,7 +760,7 @@ function buildSvgInvoiceLure(): TelemetryEvent[] {
       category: "Newly Registered Domains", appName: "General Browsing", sent: 902, recv: 41_336, dstIp: gateIp,
       severity: "medium", mitre: "T1566.002", tactic: "Initial Access",
       description:
-        `At 08:26 WS-ACC-4477 requested https://${gateHost}/r/Xq7Lp2Vt9 (${gateIp}) with no referer. Zscaler categorised the domain as Newly Registered Domains and allowed it. The host had made no earlier request to this domain.`,
+        `At 08:26 WS-ACC-4477 requested https://${gateHost}/r/Xq7Lp2Vt9 (${gateIp}) with no referer. Zscaler categorized the domain as Newly Registered Domains and allowed it. The host had made no earlier request to this domain.`,
     }),
 
     // The CAPTCHA.

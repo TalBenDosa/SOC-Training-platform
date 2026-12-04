@@ -805,7 +805,7 @@ const useCases: UseCase[] = [
       { field: "properties.Category", op: "eq", value: "CredentialAccess" },
       { field: "properties.Categories", op: "contains", value: "\"CredentialAccess\"" },
     ] },
-    falsePositives: ["Authorised penetration tests / red-team exercises (confirm the engagement window)", "Password-manager or backup agents reading browser stores"],
+    falsePositives: ["Authorized penetration tests / red-team exercises (confirm the engagement window)", "Password-manager or backup agents reading browser stores"],
   },
   {
     id: "mde.high-severity-alert",

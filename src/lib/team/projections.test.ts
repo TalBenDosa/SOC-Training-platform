@@ -109,7 +109,7 @@ describe("incidents + per-incident scope", () => {
     expect(m.get("INC-C")!.users).toEqual(["s.katz"]);
     expect(latestScope(log)!.seq).toBe(4);
   });
-  it("maps logs to incident labels, unlabelled stays ungrouped", () => {
+  it("maps logs to incident labels, unlabeled stays ungrouped", () => {
     const m = incidentByEvent(log);
     expect(m.get("e9")).toBe("INC-C");
     expect(m.get("e7")).toBe("INC-B");

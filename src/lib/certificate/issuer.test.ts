@@ -3,7 +3,7 @@ import { certificateIssuer, hasOrgIssuer, PLATFORM_ISSUER, PRODUCTION_ORIGIN, PR
 import { ROOT_ORG_ID } from "@/lib/org/rootEnvironment";
 
 describe("certificateIssuer", () => {
-  it("uses a real organisation's name", () => {
+  it("uses a real organization's name", () => {
     expect(certificateIssuer("org-college-1", "Tel Aviv Cyber College")).toBe("Tel Aviv Cyber College");
     expect(hasOrgIssuer("org-college-1", "Tel Aviv Cyber College")).toBe(true);
   });

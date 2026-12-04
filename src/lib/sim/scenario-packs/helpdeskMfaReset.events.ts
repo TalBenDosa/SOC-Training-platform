@@ -256,7 +256,7 @@ export function helpdeskMfaResetScenarioEvents() {
       operation: "MailItemsAccessed", workload: "Exchange", sessionId: attackerSessionId, userAgent: UA_ATTACKER,
       mitre: "T1114.002", tactic: "Collection", severity: "high",
       extra: { "RecordType": "50", "UserType": "0", "ResultStatus": "Succeeded", "MailboxOwnerUPN": victim.email, "OperationProperties.MailAccessType": "Sync", "Folders.Path": "Inbox", "OperationCount": "212" },
-      description: "The Amsterdam session synchronised l.ferreira's Inbox (MailItemsAccessed, Sync) at 10:03:40.",
+      description: "The Amsterdam session synchronized l.ferreira's Inbox (MailItemsAccessed, Sync) at 10:03:40.",
     }),
 
     // 7d. And plants a forwarding rule so the mail keeps coming (UAL, Exchange admin).

@@ -117,12 +117,12 @@ export function buildClickFixFakeCaptchaScenario(
         { value: "no_download_object", label: "Nothing crossed the wire as a file, the user pasted the command into a local dialog, which no firewall sees" },
         { value: "tls_blind", label: "TLS inspection was disabled on CORP-WEB-OUTBOUND, so the firewall saw only SNI and never the full URLs" },
         { value: "rule_misconfigured", label: "CORP-WEB-OUTBOUND was left in alert-only mode and should have been set to block pkg-delivery-cdn.net outright" },
-        { value: "wrong_category", label: "human-verify-check.net was miscategorised as computer-and-internet-info, a category the policy treats as trusted" },
+        { value: "wrong_category", label: "human-verify-check.net was miscategorized as computer-and-internet-info, a category the policy treats as trusted" },
       ],
       answer: "no_download_object",
       xp: 60,
       explanation:
-        "A firewall or proxy inspects things that cross the network as files or known-bad URLs. The clipboard write happens entirely inside the browser's JavaScript context, nothing is downloaded, so there is nothing for file inspection to scan, and the command the user pastes never touches the network at all. This is exactly why ClickFix is effective against organisations that are good at blocking malicious downloads. Option (b) is contradicted by the log, full URLs and filenames are visible throughout, meaning TLS inspection was active. Option (c) misreads the intent of pan.action 'alert': the rule logged every request as designed, and it did block the one request that matched an explicit newly-registered-domain rule. Option (d) is simply wrong, human-verify-check.net was correctly categorised as computer-and-internet-info, which is not a trust designation.",
+        "A firewall or proxy inspects things that cross the network as files or known-bad URLs. The clipboard write happens entirely inside the browser's JavaScript context, nothing is downloaded, so there is nothing for file inspection to scan, and the command the user pastes never touches the network at all. This is exactly why ClickFix is effective against organizations that are good at blocking malicious downloads. Option (b) is contradicted by the log, full URLs and filenames are visible throughout, meaning TLS inspection was active. Option (c) misreads the intent of pan.action 'alert': the rule logged every request as designed, and it did block the one request that matched an explicit newly-registered-domain rule. Option (d) is simply wrong, human-verify-check.net was correctly categorized as computer-and-internet-info, which is not a trust designation.",
     },
     {
       id: "q3",
@@ -138,7 +138,7 @@ export function buildClickFixFakeCaptchaScenario(
       answer: "fileless",
       xp: 60,
       explanation:
-        "The command line in evt_cfc_03 is `iwr -useb ... | iex` - Invoke-WebRequest's output is piped straight into Invoke-Expression, which executes text in the current PowerShell session without ever writing it to disk. A file that never exists cannot be hashed; this is normal, expected behaviour for this exact command pattern, not a sensor failure. It is also a genuinely useful detection idea in the other direction: an analyst who expects every stage of an intrusion to leave a file behind will look for one that was never there and conclude, wrongly, that nothing happened at that step.",
+        "The command line in evt_cfc_03 is `iwr -useb ... | iex` - Invoke-WebRequest's output is piped straight into Invoke-Expression, which executes text in the current PowerShell session without ever writing it to disk. A file that never exists cannot be hashed; this is normal, expected behavior for this exact command pattern, not a sensor failure. It is also a genuinely useful detection idea in the other direction: an analyst who expects every stage of an intrusion to leave a file behind will look for one that was never there and conclude, wrongly, that nothing happened at that step.",
     },
     {
       id: "q4",
@@ -193,7 +193,7 @@ Its first act was to call home. The connection to sync-metrics-relay.com was den
 
 Nothing in this chain involved a file the user downloaded and clicked. Every action up to the moment sysupd32.exe was written happened because a piece of text sat on his clipboard and he was told, by a fake CAPTCHA, exactly which three keys to press.`,
     learning_objectives: [
-      "Recognise ClickFix / paste-and-run (T1204.004) from a process launched by explorer.exe with no antecedent file download, corroborated by a RunMRU entry holding the pasted command",
+      "Recognize ClickFix / paste-and-run (T1204.004) from a process launched by explorer.exe with no antecedent file download, corroborated by a RunMRU entry holding the pasted command",
       "Explain why perimeter file inspection cannot see a command that never crosses the network as a file",
       "Understand fileless execution via `iwr | iex` and why no hash exists for a script that never touched disk",
       "Trace a staged PowerShell parent/child relationship using process.parent.pid",
