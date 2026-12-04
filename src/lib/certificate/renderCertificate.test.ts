@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { measureMetaCells, certificateFooter, type MeasureCtx } from "./renderCertificate";
+import { measureMetaCells, certificateFooter, hasRtl, type MeasureCtx } from "./renderCertificate";
 import { ROOT_ORG_ID } from "@/lib/org/rootEnvironment";
 
 /** Fake 2D context whose text width depends on the CURRENT font size — like a real canvas. */
@@ -55,5 +55,16 @@ describe("certificateFooter", () => {
     expect(certificateFooter("org-1", "Cyber College")).toContain("Issued by Cyber College");
     expect(certificateFooter("org-1", "Individual")).toContain("Issued by HACK THE SOC");
     expect(certificateFooter(ROOT_ORG_ID, "Whatever")).toContain("Issued by HACK THE SOC");
+  });
+});
+
+describe("hasRtl (Hebrew issuer drawn whole, not letter by letter)", () => {
+  it("detects Hebrew and Arabic", () => {
+    expect(hasRtl(certificateFooter("org-1", "מערך הדיגיטל הלאומי"))).toBe(true);
+    expect(hasRtl("شركة")).toBe(true);
+  });
+  it("leaves Latin text tracked", () => {
+    expect(hasRtl(certificateFooter("org-1", "Acme College"))).toBe(false);
+    expect(hasRtl("TIER 1 · TRIAGE")).toBe(false);
   });
 });
