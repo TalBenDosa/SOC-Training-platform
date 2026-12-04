@@ -729,7 +729,7 @@ export function DetailPanelBody({
         {(() => {
           const st = rowStatus?.(event.id);
           if (!st) return null;
-          const line = st.escalated ? "Escalated to Tier-2"
+          const line = st.escalated ? (st.escalatedLabel ?? "Escalated to Tier-2")
             : st.attached ? `Added to the open case on this host${st.attached.by !== "you" ? ` by ${st.attached.by}` : ""}`
             : st.disposed === "false_positive" ? "Closed: false positive" : st.disposed === "benign" ? "Closed: benign"
             : st.disposed ? `Verdict: ${st.disposed.replace("_", " ")} (not escalated yet)`
@@ -1375,7 +1375,7 @@ const EventRow = memo(function EventRow({
                     {st.claim === "me" && !st.disposed && !st.escalated && <span title="You took this alert" className="rounded border border-cyber-500/40 bg-cyber-500/10 px-1 py-px text-[9px] font-semibold text-cyber-300">🔎 Investigating · you</span>}
                     {(st.disposed === "false_positive" || st.disposed === "benign") && <span className="rounded border border-slate-600/60 bg-slate-800/70 px-1 py-px text-[9px] font-semibold text-slate-300">✓ Closed · {st.disposed === "benign" ? "benign" : "false positive"}</span>}
                     {(st.disposed === "true_positive" || st.disposed === "suspicious") && !st.escalated && <span className="rounded border border-neon-amber/40 bg-neon-amber/10 px-1 py-px text-[9px] font-semibold text-neon-amber">{st.disposed === "suspicious" ? "Suspicious" : "True positive"} · not escalated yet</span>}
-                    {st.escalated && <span className="rounded border border-neon-green/40 bg-neon-green/10 px-1 py-px text-[9px] font-semibold text-neon-green">↗ Escalated to Tier-2</span>}
+                    {st.escalated && <span className="rounded border border-neon-green/40 bg-neon-green/10 px-1 py-px text-[9px] font-semibold text-neon-green">↗ {st.escalatedLabel ?? "Escalated to Tier-2"}</span>}
                     {st.attached && <span title="Added to the open case on this host as evidence" className="rounded border border-cyber-500/40 bg-cyber-500/10 px-1 py-px text-[9px] font-semibold text-cyber-200">📁 In the case</span>}
                     {st.hostCase && !st.attached && !st.escalated && <span title={`Open case on this host: ${st.hostCase.label}. Add this log to it rather than escalating again.`} className="rounded border border-cyber-500/40 bg-cyber-500/10 px-1 py-px text-[9px] font-semibold text-cyber-200">📁 Case open{st.hostCase.owner ? <> · <bdi>{st.hostCase.owner}</bdi></> : ""}</span>}
                     {st.contained && <span title="This host is already isolated from the network by the EDR. The case is in hand: add what you see to it rather than opening a new one." className="rounded border border-neon-green/40 bg-neon-green/10 px-1 py-px text-[9px] font-semibold text-neon-green">🛡 Host isolated · <bdi>{st.contained.by}</bdi></span>}
@@ -1452,6 +1452,8 @@ export interface RowStatus {
   /** Display name of the teammate investigating it (claim === "other"). */
   claimBy?: string;
   escalated?: boolean;
+  /** Where the escalation went, or who opened the case ("Escalated to Tier-3", "Case opened by you (Tier-3)"). */
+  escalatedLabel?: string;
   triage?: { mins: number; breached: boolean; orphan: boolean };
   /** The row's host is isolated from the EDR console right now (and who did it). */
   contained?: { by: string };

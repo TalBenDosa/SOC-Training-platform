@@ -21,7 +21,9 @@ const SEVERITIES = ["low", "medium", "high", "critical"];
 
 const EMPTY_FORM = { summary: "", observations: "", assessment: "", requested_action: "investigate", severity: "medium", recommend_isolation: false };
 
-export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraft, setIocDraft, nameOf, act, actR, sel, setSel, reportOpen, setReportOpen }: {
+export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraft, setIocDraft, nameOf, act, actR, sel, setSel, reportOpen, setReportOpen, caseTier = "Tier-2" }: {
+  /** Who takes the escalations on this shift: Tier-3 when the team has no Tier-2. */
+  caseTier?: "Tier-2" | "Tier-3";
   sessionId: string;
   feed: Ev[]; dispositions: Map<string, string>; events: Ev[]; meId: string;
   iocDraft: Ioc[]; setIocDraft: React.Dispatch<React.SetStateAction<Ioc[]>>;
@@ -308,7 +310,7 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
       <ol className="mt-2 grid gap-1 text-[11px] text-slate-300">
         <li><span className="mr-1 rounded bg-cyber-500/20 px-1.5 font-bold text-cyber-300">1</span><b>Take</b> an alert: <span className="text-slate-400">Take next alert above the feed opens the most urgent log and claims it for you.</span></li>
         <li><span className="mr-1 rounded bg-cyber-500/20 px-1.5 font-bold text-cyber-300">2</span><b>Investigate</b>: <span className="text-slate-400">read the log, pivot on the host or user, check the indicators, open EDR.</span></li>
-        <li><span className="mr-1 rounded bg-cyber-500/20 px-1.5 font-bold text-cyber-300">3</span><b>Close</b> it, <b>escalate</b> it to Tier-2, or <b>add it</b> to a case that already covers it.</li>
+        <li><span className="mr-1 rounded bg-cyber-500/20 px-1.5 font-bold text-cyber-300">3</span><b>Close</b> it, <b>escalate</b> it to {caseTier}, or <b>add it</b> to a case that already covers it.</li>
       </ol>
 
       {/* T1-7: my escalations + status tracking (sent/ack/bounced/resolved) */}
@@ -384,7 +386,7 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
             {sel && !readEnough && <p className="mt-1 text-[11px] text-slate-400">Read the log first: closing unlocks in a few seconds.</p>}
           </div>
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/[0.06] p-2.5">
-            <p className="text-xs font-semibold text-amber-200">Attack, or not sure? Escalate to Tier-2</p>
+            <p className="text-xs font-semibold text-amber-200">Attack, or not sure? Escalate to {caseTier}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {[["true_positive", "It's an attack (true positive)"], ["suspicious", "Suspicious, needs a deeper look"]].map(([v, label]) => (
                 <Button key={v} variant={selDisp === v ? "primary" : "outline"} size="sm" aria-pressed={selDisp === v} disabled={!sel || busy} onClick={() => disp(v)}>{label}</Button>
@@ -421,7 +423,7 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setReportOpen(false)}>
         <div ref={reportRef} role="dialog" aria-modal="true" aria-labelledby="t1-report-title" tabIndex={-1} className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-bg-elevated p-5" onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between">
-            <h2 id="t1-report-title" className="flex items-center gap-2 text-base font-bold text-white"><span aria-hidden="true" className="text-lg leading-none">🚩</span> Escalation report → Tier-2</h2>
+            <h2 id="t1-report-title" className="flex items-center gap-2 text-base font-bold text-white"><span aria-hidden="true" className="text-lg leading-none">🚩</span> Escalation report → {caseTier}</h2>
             <button onClick={() => setReportOpen(false)} aria-label="Close" className="text-xl leading-none text-slate-400 hover:text-white">&times;</button>
           </div>
 
@@ -442,7 +444,7 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
 
           {hostCase && (
             <div className="mt-2 rounded-lg border border-cyber-500/50 bg-cyber-500/10 px-3 py-2">
-              <p className="text-xs font-semibold text-cyber-100"><bdi className="font-mono">{hostCase.host}</bdi> already has an open case{hostCase.owner ? <> with <bdi>{hostCase.owner === meId ? "you" : nameOf(hostCase.owner)}</bdi></> : " waiting for Tier-2"}</p>
+              <p className="text-xs font-semibold text-cyber-100"><bdi className="font-mono">{hostCase.host}</bdi> already has an open case{hostCase.owner ? <> with <bdi>{hostCase.owner === meId ? "you" : nameOf(hostCase.owner)}</bdi></> : ` waiting for ${caseTier}`}</p>
               <p className="mt-0.5 text-[11px] text-cyber-300/80">Case: <bdi>{hostCase.label}</bdi>. If this log is part of the same attack, add it to that case. Escalate only if it is a different incident.</p>
               {selAttached ? <p className="mt-1 text-[11px] text-neon-green">Already added to the case.</p> : (
                 <Button variant="outline" size="sm" className="mt-1.5" disabled={caseBusy} onClick={() => addToCase()}>Add to the case instead</Button>
@@ -468,14 +470,14 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
           </div>
 
           <div className="mt-3 space-y-2">
-            {isLowConf && <p className="rounded border border-neon-amber/30 bg-neon-amber/[0.06] px-2 py-1 text-[11px] text-neon-amber">Low-confidence lead: sending to Tier-2 for a second look.</p>}
+            {isLowConf && <p className="rounded border border-neon-amber/30 bg-neon-amber/[0.06] px-2 py-1 text-[11px] text-neon-amber">Low-confidence lead: sending to {caseTier} for a second look.</p>}
             <input aria-label="Summary" value={form.summary} onChange={e => setForm(f => ({ ...f, summary: e.target.value }))} placeholder="Summary: one line, what happened and on what" className="w-full rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
             <textarea aria-label="Observations" value={form.observations} onChange={e => setForm(f => ({ ...f, observations: e.target.value }))} onPaste={shots.onPaste} placeholder="Observations: the process, sequence and evidence (paste a screenshot with Ctrl+V)" rows={3} className="w-full resize-y rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
             {/* Screenshots as evidence: paste into Observations, drop here, or use the button (up to 3). */}
             <div className="rounded-lg border border-dashed border-border bg-bg px-2 py-1.5" {...shots.dropProps}>
               <div className="flex items-center gap-2">
                 <AttachImageButton onPick={f => void shots.add(f)} label="Attach a screenshot to the escalation" />
-                <p className="text-[11px] text-slate-400">Screenshots (optional, up to 3): paste, drop, or attach. Tier-2 sees them on the ticket.</p>
+                <p className="text-[11px] text-slate-400">Screenshots (optional, up to 3): paste, drop, or attach. {caseTier} sees them on the ticket.</p>
               </div>
               {shots.items.length > 0 && <div className="mt-1.5"><PendingImages items={shots.items} onRemove={shots.remove} /></div>}
               {shots.error && <p role="alert" className="mt-1 text-[11px] text-severity-high">{shots.error}</p>}
@@ -529,7 +531,7 @@ export function T1Console({ sessionId, feed, dispositions, events, meId, iocDraf
             </div>
             <div className="flex gap-2 pt-1">
               <Button variant="outline" size="sm" className="flex-1" onClick={() => setReportOpen(false)}>Cancel</Button>
-              <Button variant="primary" size="sm" className="flex-1" disabled={!canEscalate} onClick={escalate}><ArrowUpRight className="mr-1.5 h-4 w-4" /> Escalate to Tier-2</Button>
+              <Button variant="primary" size="sm" className="flex-1" disabled={!canEscalate} onClick={escalate}><ArrowUpRight className="mr-1.5 h-4 w-4" /> Escalate to {caseTier}</Button>
             </div>
           </div>
         </div>

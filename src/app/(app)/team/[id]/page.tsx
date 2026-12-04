@@ -766,6 +766,11 @@ export default function TeamRoomPage() {
   // G-04b: per-row triage state for the shared feed badges (reflects the player's own
   // actions — claimed/dispositioned/escalated — never ground truth).
   const escalatedIds = useMemo(() => new Set(events.filter(e => e.type === "escalation.requested").map(e => String((e.payload as { event_id?: string }).event_id))), [events]);
+  // Who takes Tier-1's escalations on this shift: Tier-3 when no Tier-2 is on the team (Tal, 2026-12-04:
+  // a T1+T3 shift labelled every escalation "Tier-2"). And who sent each one: a case Tier-2 or Tier-3 opened
+  // is not an escalation to Tier-2.
+  const caseTier: "Tier-2" | "Tier-3" = roster.some(m => m.role === "t2" && m.status !== "left") ? "Tier-2" : "Tier-3";
+  const firstEscalation = useMemo(() => { const m = new Map<string, Ev>(); for (const e of events) if (e.type === "escalation.requested") { const k = String((e.payload as { event_id?: string }).event_id); if (!m.has(k)) m.set(k, e); } return m; }, [events]);
   // QA-TEAM-5: a log Tier-2 bounced back belongs to Tier-1 again. Until someone re-triages
   // it (a new verdict after the bounce) or re-escalates it, it goes back in the triage queue
   // with its SLA age instead of vanishing from every queue.
@@ -836,6 +841,10 @@ export default function TeamRoomPage() {
     const claim: "me" | "other" | undefined = c ? (c.by === me?.id ? "me" : "other") : undefined;
     const claimBy = c && claim === "other" ? nameOf(c.by) : undefined;
     const escalated = escalatedIds.has(key);
+    const escEv = escalated ? firstEscalation.get(key) : undefined;
+    const escalatedLabel = escEv && (escEv.role === "t2" || escEv.role === "t3")
+      ? `Case opened by ${escEv.actor_id === me?.id ? "you" : nameOf(escEv.actor_id)} (${escEv.role === "t3" ? "Tier-3" : "Tier-2"})`
+      : escalated ? `Escalated to ${caseTier}` : undefined;
     const q = queueByEid.get(key);
     const triage = q ? { mins: q.mins, breached: q.breached, orphan: q.orphan } : undefined;
     const iso = isoByHost.get(hostByEid.get(key) ?? "");
@@ -845,8 +854,8 @@ export default function TeamRoomPage() {
     const att = attached.get(key);
     const attachedTo = att ? { by: att.by === me?.id ? "you" : nameOf(att.by) } : undefined;
     if (!disposed && !claim && !escalated && !triage && !contained && !hostCase && !attachedTo) return null;
-    return { disposed, claim, claimBy, escalated, triage, contained, hostCase, attached: attachedTo };
-  }, [dispositions, claimByEid, escalatedIds, queueByEid, me?.id, nameOf, isoByHost, hostByEid, hostCases, attached]);
+    return { disposed, claim, claimBy, escalated, escalatedLabel, triage, contained, hostCase, attached: attachedTo };
+  }, [dispositions, claimByEid, escalatedIds, firstEscalation, caseTier, queueByEid, me?.id, nameOf, isoByHost, hostByEid, hostCases, attached]);
 
   // The SOC queue at a glance (QueueBoard): waiting / investigating / past SLA / escalated / closed.
   const queueStats = useMemo<QueueStats>(() => {
@@ -1529,7 +1538,7 @@ export default function TeamRoomPage() {
                     {canRunSession && !clk.endsAt && <Button variant="outline" size="sm" className="h-7 px-2 text-xs" disabled={busy} onClick={end}>{me.role === "mgr" && !me.is_staff && instructor && online.has(instructor.user_id) ? "Ask to end" : "End shift"}</Button>}
                   </>}
                   team={<div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-                    <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role)}>{roleDirective(me.role)}</p>
+                    <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role, caseTier)}>{roleDirective(me.role, caseTier)}</p>
                     <TeamLine events={events} roster={roster} online={online} now={nowTick} startedAt={startedMs} meId={me.id} />
                   </div>}
                   notices={notices} />
@@ -1791,7 +1800,7 @@ export default function TeamRoomPage() {
                   <LeadConsole sessionId={id} events={events} nameOf={nameOf} act={act} parts={["approvals"]} canAnswer={canAnswerFor(roster, online, me.id)} hideWhenEmpty />
                 )}
                 {["t1", "t2", "t3", "de", "ti"].includes(me.role ?? "") && phase === "running" && <div id={me.role === "t3" ? "t3-inbox" : undefined} className="scroll-mt-24 empty:hidden"><ActionInbox events={events} me={me} roster={roster} act={act} sessionId={id} nameOf={nameOf} /></div>}
-                {me.role === "t1" && <div data-tour="t1-console"><T1Console sessionId={id} feed={feed} dispositions={dispositions} events={events} meId={me.id} iocDraft={iocDraft} setIocDraft={setIocDraft} nameOf={nameOf} act={act} actR={actR} sel={t1Sel} setSel={setT1Sel} reportOpen={t1ReportOpen} setReportOpen={setT1ReportOpen} /></div>}
+                {me.role === "t1" && <div data-tour="t1-console"><T1Console sessionId={id} feed={feed} dispositions={dispositions} events={events} meId={me.id} iocDraft={iocDraft} setIocDraft={setIocDraft} nameOf={nameOf} act={act} actR={actR} sel={t1Sel} setSel={setT1Sel} reportOpen={t1ReportOpen} setReportOpen={setT1ReportOpen} caseTier={caseTier} /></div>}
                 {/* T3 interface spec (stages A+B): the readiness verdict, then ONE inbox (hand-offs from
                     Tier-2, containment waiting for a second opinion). Tier-2's queue is read-only for a
                     Tier-3 when the team has a Tier-2; the hunt and scope forms moved to the Case tab. */}

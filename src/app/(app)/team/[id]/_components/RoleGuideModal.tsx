@@ -37,9 +37,10 @@ const ROLE_GUIDE: Record<string, RoleGuide> = {
     steps: ["Follow the shared feed and the team chat.", "You take no actions in the exercise."],
     flow: "You watch; the players work their roles.", measured: ["Not scored"] },
 };
-export function roleDirective(role: string | null | undefined): string {
+/** caseTier: who takes Tier-1's escalations on this shift (Tier-3 when the team has no Tier-2). */
+export function roleDirective(role: string | null | undefined, caseTier: "Tier-2" | "Tier-3" = "Tier-2"): string {
   switch (role) {
-    case "t1": return "Work your Needs triage queue: Take next alert, read the log, then close it or escalate it to Tier-2.";
+    case "t1": return `Work your Needs triage queue: Take next alert, read the log, then close it or escalate it to ${caseTier}.`;
     case "t2": return "Take a case and follow its steps: investigate, report, scope, contain, resolve.";
     case "t3": return "Take a case, prove how far it got, and tell the SOC Manager whether it is safe to contain.";
     case "lead": return "Command the incident: approve or deny containment and drive the case status.";
