@@ -298,7 +298,7 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
     columns: ["Last Write Time", "Hive Offset", "Type", "Key", "Name", "Data", "Volatile"],
     rows: regs.map(g => [volTime(g.at ?? boot), offset(`${id}:hive:${g.key.split("\\")[0]}`), g.type, g.key, g.name, g.data, "False"]),
     refs: regs.map((_, i) => ref("printkey", i)), times: regs.map(g => g.at), keys: regs.map(g => `reg:${g.key.toLowerCase()}|${g.name.toLowerCase()}`),
-    notes: ["The Last Write Time of a value the attacker set is the time of its registry log in the feed. Values with no time came with the host."],
+    notes: ["Times are UTC, as Volatility prints them. A value written during the shift carries the time of its registry log in the feed; the rest were last written when the host booted."],
   };
 
   // svcscan: the services the service manager holds in memory.
