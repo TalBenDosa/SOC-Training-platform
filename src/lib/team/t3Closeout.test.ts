@@ -67,4 +67,20 @@ describe("stage E: the close-out in the report", () => {
   it("no close-out, no cell", () => {
     expect(cell(computeReport(story(), roster), "Root cause & eradication")).toBeUndefined();
   });
+  // 2026-12-04: a shift runs several attacks. Each case's close-out is judged against that case's own attack,
+  // not against the first attack of the shift.
+  it("a case on the second attack is judged against the second attack", () => {
+    const e = story();
+    e.push(
+      ev("feed.event", 45, { id: "b1", hostname: "SRV-9", expected_verdict: "tp", incident_id: "i2", mitre_technique: "T1190", mitre_tactic: "Initial Access", description: "exploit against the web app on SRV-9" }),
+      ev("feed.event", 46, { id: "b2", hostname: "SRV-9", expected_verdict: "tp", incident_id: "i2", mitre_technique: "T1505.003", mitre_tactic: "Persistence", description: "web shell cmd.aspx dropped" }),
+    );
+    const open1 = ev("t3.scope.entity", 50, { entity: "WS-1", entity_kind: "host", state: "suspected", case_open: true, case_from: "Tier-2 hand-off" }, "x");
+    const open2 = ev("t3.scope.entity", 51, { entity: "SRV-9", entity_kind: "host", state: "suspected", case_open: true, case_from: "Tier-1 escalation" }, "x");
+    const pf = ev("forensic.finding", 52, { kind: "persistence", host: "SRV-9", summary: "web shell cmd.aspx", case_seq: open2.seq }, "x");
+    e.push(open1, open2, pf, ev("t3.closeout", 60, { vector: "exposed_service", first_host: "SRV-9", remove: [pf.seq], detection: "cmd.aspx", case_seq: open2.seq }, "x"));
+    const c = cell(computeReport(e, roster), "Root cause & eradication")!;
+    expect(c.value).toBe("100%");
+    expect(c.note).toMatch(/^Case 2: entry vector right, first host right/);
+  });
 });

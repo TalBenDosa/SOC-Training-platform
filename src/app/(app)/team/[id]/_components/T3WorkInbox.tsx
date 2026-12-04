@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Flag, MessagesSquare, HelpCircle } from "lucide-react";
 import type { Ev } from "@/lib/team/types";
 import { consultsOf, shiftLeadOf, CONSULT_LABEL, type ConsultAnswer } from "@/lib/team/t3Work";
+import { caseOpenFields } from "@/lib/team/t3Cases";
 
 /**
  * Tier-3 own work (T3 interface spec, stage C), in the Tier-3 inbox: the open lead from the
@@ -29,7 +30,7 @@ export function T3WorkInbox({ events, nameOf, act, onOpenCase }: {
   async function openLead() {
     if (!lead) return;
     setBusy("lead");
-    const ok = await act("t3.scope.entity", { entity: lead.host, entity_kind: "host", state: "suspected", reason: "Open lead from the previous shift" });
+    const ok = await act("t3.scope.entity", { entity: lead.host, entity_kind: "host", state: "suspected", reason: "Open lead from the previous shift", ...caseOpenFields("Lead from the previous shift", lead.text) });
     setBusy(null);
     if (ok) onOpenCase();
   }

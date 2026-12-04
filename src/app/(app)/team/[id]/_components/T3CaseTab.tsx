@@ -25,7 +25,9 @@ const STATE_TONE: Record<EntityState, string> = {
 };
 const hhmm = (ms: number | null) => (ms == null ? "" : new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 
-export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel }: {
+export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, noManager = false }: {
+  /** No SOC Manager on the team: Tier-3 decides isolation from this list itself. */
+  noManager?: boolean;
   events: Ev[]; feed: Ev[]; meId?: string; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** Open the Evidence tab on this host. */
@@ -185,7 +187,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel }: 
           <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" aria-hidden /> Affected hosts and accounts</h2>
           <span className="text-[11px] text-slate-400">{counts("confirmed")} compromised · {counts("suspected")} suspected · {counts("cleared")} clean{counts("cannot_check") ? ` · ${counts("cannot_check")} can't check` : ""}</span>
         </div>
-        <p className="mt-1 text-[11px] text-slate-400">How far the attack got. Click Investigate on a suspected host: in step 2 you collect evidence and record a finding, and the finding marks the host compromised, clean or can&apos;t check. The SOC Manager sees this list and decides isolation from it.</p>
+        <p className="mt-1 text-[11px] text-slate-400">How far the attack got. Click Investigate on a suspected host: in step 2 you collect evidence and record a finding, and the finding marks the host compromised, clean or can&apos;t check. {noManager ? "You decide isolation from this list (no SOC Manager on this shift)." : "The SOC Manager sees this list and decides isolation from it."}</p>
 
         {proposal.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-2 py-1.5 text-[11px]">

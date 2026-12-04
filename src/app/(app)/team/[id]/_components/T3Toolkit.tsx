@@ -198,7 +198,7 @@ export const REPORT_KINDS = [
 ] as const;
 const KIND_LABEL: Record<string, string> = Object.fromEntries(REPORT_KINDS.map(k => [k.v, k.label]));
 
-export function ForensicReportModal({ events, feed = [], act, onClose, onSent, noManager = false }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void; noManager?: boolean }) {
+export function ForensicReportModal({ events, feed = [], act, onClose, onSent, noManager = false, caseLabel }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onClose: () => void; onSent: (msg: string) => void; noManager?: boolean; caseLabel?: string }) {
   // Written once in the scope register, not retyped here (T3 interface spec, stage B).
   const draft = useMemo(() => reportDraft(events, edrHostsOf(feed)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // What still blocks containment, from the affected-hosts list: shown here so the answer is made with it in view.
@@ -237,7 +237,7 @@ export function ForensicReportModal({ events, feed = [], act, onClose, onSent, n
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-8">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="t3-report-title" className="w-full max-w-xl space-y-3 rounded-xl border border-border bg-bg-elevated p-4 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? "Record your containment decision" : "Update the SOC Manager"}</h2>
+          <h2 id="t3-report-title" className="flex items-center gap-2 text-base font-semibold text-white"><Send className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? "Record your containment decision" : "Update the SOC Manager"}{caseLabel ? <span className="font-normal text-slate-300">: {caseLabel}</span> : null}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
         <p className="text-[11px] text-slate-400">{noManager

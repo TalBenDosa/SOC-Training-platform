@@ -7,15 +7,20 @@ import type { Ev } from "@/lib/team/types";
 import { asStr, hostKey } from "@/lib/team/format";
 import { buildRegister, scansOf } from "@/lib/team/t3Case";
 import { closeoutOpen, closeoutsOf, detectionPreview, VECTOR_LABEL, type Vector } from "@/lib/team/t3Closeout";
+import type { T3CaseInfo } from "@/lib/team/t3Cases";
 
 /**
  * Tier-3 close-out (T3 interface spec, stage E): root cause, eradication and one detection, written
  * from what the Tier-3 already found. Every list is picked from the register, the findings and the
  * sweeps; only the notes are free text. Graded against the story after the session.
  */
-export function T3CloseoutTab({ events, feed, nameOf, act }: {
+export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noManager = false, otherOpen = [], onPickCase }: {
   events: Ev[]; feed: Ev[]; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
+  /** The active case: events are already this case only, and the close-out is graded against its attack. */
+  caseInfo?: T3CaseInfo | null; noManager?: boolean;
+  /** Other cases on the shift without a close-out yet. */
+  otherOpen?: { seq: number; label: string }[]; onPickCase?: (seq: number) => void;
 }) {
   const register = useMemo(() => buildRegister(events), [events]);
   const hosts = register.filter(r => r.kind === "host" && r.state === "confirmed");
@@ -51,9 +56,16 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
   return (
     <Card>
       <div data-tour="t3-closeout">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-cyber-300" aria-hidden /> Close-out: root cause and cleanup</h2>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-cyber-300" aria-hidden /> Close-out{caseInfo ? <>: <span className="font-mono">{caseInfo.label}</span></> : ": root cause and cleanup"}</h2>
+        {caseInfo && (
+          <p className="mt-1 text-[11px] text-slate-300">You are closing <strong className="text-white">{caseInfo.label}</strong>{caseInfo.from || caseInfo.at ? <> ({[caseInfo.from, caseInfo.at ? new Date(caseInfo.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(", ")})</> : null}. Every list below comes from this case only.</p>
+        )}
         <p className="mt-1 text-[11px] text-slate-400">Write down what the team needs to make sure the attacker cannot come back: how they got in, where it started, what to remove and reset, what to block, and one search that would have caught it earlier. &quot;Cannot determine&quot; is a right answer when the evidence is gone; a guess is not.</p>
-        {!open && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens once a host is isolated, or once you tell the manager whether it is safe to contain (step 3). Until then, finish steps 1 to 3.</p>}
+        {!open && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens once a host {caseInfo ? "in this case " : ""}is isolated, or once you {noManager ? "decide" : "tell the manager"} whether it is safe to contain (step 3). Until then, finish steps 1 to 3{caseInfo ? " for this case" : ""}.</p>}
+        {caseInfo && otherOpen.length > 0 && (
+          <p className="mt-2 text-[11px] text-slate-400">Other cases on this shift get their own close-out:{" "}
+            {otherOpen.map((c, i) => <span key={c.seq}>{i ? ", " : ""}<button type="button" onClick={() => onPickCase?.(c.seq)} className="text-cyber-300 underline-offset-2 hover:underline">{c.label}</button></span>)}.</p>
+        )}
         {last && (
           <div className="mt-3 rounded-lg border border-neon-green/40 bg-neon-green/5 px-3 py-2 text-xs text-slate-200">
             <p className="font-semibold text-neon-green">Close-out sent by {nameOf(last.by)}</p>
@@ -114,7 +126,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act }: {
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} maxLength={1000} className={`${box} mt-1 w-full text-xs`} placeholder="e.g. memory was lost on WS-047 (process killed before capture), so the loader hash is unknown" />
           </label>
           {err && <p role="alert" className="text-[11px] text-neon-amber">{err}</p>}
-          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>Send the close-out to the team and the manager</Button>
+          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>{caseInfo ? `Close ${caseInfo.label.split(" · ")[0]}` : noManager ? "Send the close-out to the team" : "Send the close-out to the team and the manager"}</Button>
         </fieldset>
       </div>
     </Card>

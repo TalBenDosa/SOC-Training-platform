@@ -20,6 +20,7 @@ import { useDraft, clearDraft } from "./drafts";
 import { ScopeConsole } from "./ScopeConsole";
 import { useServerNow } from "@/lib/team/clock";
 import { activeMs, type PauseSpan } from "@/lib/team/pauses";
+import { caseOpenFields } from "@/lib/team/t3Cases";
 
 // ── T2/T3 console: escalation inbox → ack → request/execute containment + scope ─
 const BOUNCE_REASONS = ["Missing a clear indicator", "Looks like noise / benign", "Needs more context or evidence", "Duplicate of another case", "Other"];
@@ -102,6 +103,11 @@ export function T2Console({ events, hasTier3 = true, consoleName = "EDR", canEdr
     setBusy(null);
     if (r.ok) { setOwnedPrompt(null); setConfirmTake(null); }
     else if (r.code === "case_owned") setOwnedPrompt(eid);
+    // A Tier-3 taking a Tier-1 escalation (no Tier-2 on the shift) opens a case on its host (2026-12-04).
+    const req = role === "t3" && r.ok ? escalations.find(e => eidOf(e) === eid) : undefined;
+    const rp = (req?.payload ?? {}) as Record<string, unknown>;
+    const reqHost = asStr(rp.hostname) || asStr((rp.snapshot as Record<string, unknown> | undefined)?.hostname);
+    if (req && reqHost) await act("t3.scope.entity", { entity: reqHost, entity_kind: "host", state: "suspected", reason: "Escalation from Tier-1", ...caseOpenFields(`Tier-1 escalation from ${nameOf(req.actor_id)}`, asStr(rp.summary)) });
   }
   async function submitReport(eid: string) {
     // No length minimums (0079) — write as much or as little as the case needs.

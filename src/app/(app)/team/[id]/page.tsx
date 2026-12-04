@@ -92,7 +92,8 @@ import { T3QueueGate } from "./_components/T3QueueGate";
 import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCards";
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3CloseoutTab } from "./_components/T3CloseoutTab";
-import type { NextStep } from "@/lib/team/t3Case";
+import { edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
+import { eventsForCase, t3CasesOf, tagT3Payload } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
 import { FeedFilterBar } from "./_components/FeedFilterBar";
 import { SituationBoard } from "./_components/SituationBoard";
@@ -468,6 +469,9 @@ export default function TeamRoomPage() {
   // different action in between gets a fresh key — ready → unready → ready or
   // claim → release → claim must all go through (a time-bucket key replayed them).
   const lastIntentRef = useRef<{ sig: string; key: string; at: number } | null>(null);
+  // Tier-3 cases (2026-12-04): every Tier-3 write carries its case (t3Cases.ts). A ref keeps actR stable.
+  const t3TagRef = useRef<{ on: boolean; events: Ev[]; active: number | null }>({ on: false, events: [], active: null });
+  const [t3CasePick, setT3CasePick] = useState<number | null>(null);
   // actR: the full outcome incl. the server's rejection code, so a console can
   // RECOVER (claim_held / case_owned → offer an explicit take-over). `handled` codes
   // don't raise the banner — the caller renders its own inline prompt for them.
@@ -477,6 +481,8 @@ export default function TeamRoomPage() {
     if (!sb) { if (!quiet) showError("Not connected: reload the page."); return { ok: false, code: null }; }
     // Written work is English only, as in the solo report (reportLanguage.ts); team chat stays free.
     if (payloadHasNonEnglish(type, payload)) { showError(TEAM_ENGLISH_ONLY_MESSAGE); return { ok: false, code: null, message: TEAM_ENGLISH_ONLY_MESSAGE }; }
+    let caseSwitch: number | null = null;
+    if (t3TagRef.current.on) { const t = tagT3Payload(type, payload, t3TagRef.current.events, t3TagRef.current.active); payload = t.payload; caseSwitch = t.switchTo; }
     const sig = `${type}:${hashString(JSON.stringify(payload ?? {}))}`;
     const now = Date.now();
     const last = lastIntentRef.current;
@@ -494,6 +500,9 @@ export default function TeamRoomPage() {
     const row = data as Ev | null;
     if (row && typeof row.seq === "number") {
       mergeEvents([{ seq: row.seq, type: row.type, actor_id: row.actor_id ?? null, role: row.role ?? null, payload: row.payload ?? {}, occurred_at: row.occurred_at }]);
+      // A case this Tier-3 just opened (or joined again) becomes the active case.
+      if (caseSwitch != null) setT3CasePick(caseSwitch);
+      else if (type === "t3.scope.entity" && payload.case_open === true) setT3CasePick(row.seq);
     }
     if (!quiet) setError(null);
     return { ok: true, code: null };
@@ -771,6 +780,22 @@ export default function TeamRoomPage() {
   // is not an escalation to Tier-2.
   const noManager = !roster.some(m => (m.role === "mgr" || m.role === "lead") && m.status !== "left");
   const caseTier: "Tier-2" | "Tier-3" = roster.some(m => m.role === "t2" && m.status !== "left") ? "Tier-2" : "Tier-3";
+  // Tier-3 works one case at a time; every step reads the active case only (t3-case-scope-ux.md).
+  const t3Cases = useMemo(() => t3CasesOf(events), [events]);
+  const t3CaseSeq = t3Cases.some(c => c.seq === t3CasePick) ? t3CasePick : (t3Cases.at(-1)?.seq ?? null);
+  const t3Active = t3Cases.find(c => c.seq === t3CaseSeq) ?? null;
+  const t3Events = useMemo(() => eventsForCase(events, t3CaseSeq), [events, t3CaseSeq]);
+  const [t3ShowAll, setT3ShowAll] = useState(false);
+  useEffect(() => { t3TagRef.current = { on: me?.role === "t3", events, active: t3CaseSeq }; }, [me?.role, events, t3CaseSeq]);
+  const t3CaseOptions = useMemo(() => {
+    if (me?.role !== "t3") return [];
+    const edr = edrHostsOf(feed);
+    return t3Cases.map(c => {
+      const ev = eventsForCase(events, c.seq);
+      const closed = ev.some(e => e.type === "t3.closeout");
+      return { seq: c.seq, label: c.label, from: c.from, status: closed ? "Closed" : phaseLabel(nextStep(ev, { edrHosts: edr, noManager }).phase, noManager) };
+    });
+  }, [me?.role, t3Cases, events, feed, noManager]);
   const firstEscalation = useMemo(() => { const m = new Map<string, Ev>(); for (const e of events) if (e.type === "escalation.requested") { const k = String((e.payload as { event_id?: string }).event_id); if (!m.has(k)) m.set(k, e); } return m; }, [events]);
   // QA-TEAM-5: a log Tier-2 bounced back belongs to Tier-1 again. Until someone re-triages
   // it (a new verdict after the bounce) or re-escalates it, it goes back in the triage queue
@@ -1669,7 +1694,8 @@ export default function TeamRoomPage() {
                       };
                       const tabCls = (on: boolean) => `rounded-md px-3 py-1.5 text-left text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${on ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`;
                       return (<>
-                        <T3StatusBar events={events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} noManager={noManager} />
+                        <T3StatusBar events={t3Events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} noManager={noManager}
+                          cases={t3CaseOptions} activeCase={t3CaseSeq} onPickCase={setT3CasePick} />
                         <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-2 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur">
                           <div role="tablist" aria-label="Tier-3 steps and tools" className="flex flex-wrap items-center gap-1" onKeyDown={onKey}>
                             {T3_STEPS.map(([v, n, label, hint]) => (
@@ -1688,8 +1714,17 @@ export default function TeamRoomPage() {
                       </>);
                     })()}
                     {me.role === "t3" && t3View === "case" ? (
-                      <T3CaseTab events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }}
+                      <>
+                      {t3Active && (
+                        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-3 py-1.5 text-[11px] text-slate-300">
+                          <span><strong className="text-white">{t3Active.label}</strong>{t3Active.from ? <> · {t3Active.from}</> : null}</span>
+                          <span className="text-slate-400">{t3ShowAll ? "Showing every host on the shift." : "Only this case's hosts and accounts are listed."}</span>
+                          {t3Cases.length > 1 && <button type="button" onClick={() => setT3ShowAll(v => !v)} className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-cyber-200 hover:border-cyber-400/60">{t3ShowAll ? "Show this case only" : "Show all hosts on the shift"}</button>}
+                        </div>
+                      )}
+                      <T3CaseTab events={t3ShowAll ? events : t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} noManager={noManager} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }}
                         intel={<IntelLookup feed={feed} events={events} truth={iocTruth} onSeen={eid => onFeedRowOpened(eid, 0)} />} />
+                      </>
                     ) : me.role === "t3" && t3View === "evidence" ? (
                       <div className="space-y-3" data-tour="workbench">
                         <div role="tablist" aria-label="Evidence view" className="flex flex-wrap gap-1 rounded-lg border border-border bg-bg-elevated/40 p-1"
@@ -1702,12 +1737,12 @@ export default function TeamRoomPage() {
                         </div>
                         {t3EvView === "collected"
                           ? <ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} />
-                          : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={events} bare />}
+                          : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={t3Events} bare />}
                       </div>
                     ) : me.role === "t3" && t3View === "update" ? (
-                      <T3UpdateView events={events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} noManager={noManager} />
+                      <T3UpdateView events={t3Events} feed={feed} meId={me.id} nameOf={nameOf} onWrite={() => setT3ReportOpen(true)} noManager={noManager} caseLabel={t3Active?.label} />
                     ) : me.role === "t3" && t3View === "closeout" ? (
-                      <T3CloseoutTab events={events} feed={feed} nameOf={nameOf} act={act} />
+                      <T3CloseoutTab events={t3Events} feed={feed} nameOf={nameOf} act={act} caseInfo={t3Active} noManager={noManager} otherOpen={t3CaseOptions.filter(c => c.seq !== t3CaseSeq && c.status !== "Closed").map(c => ({ seq: c.seq, label: c.label }))} onPickCase={setT3CasePick} />
                     ) : (<>
                     {(me.role === "lead" || me.role === "mgr") && (
                       <p className="rounded-lg border border-border bg-bg-elevated/40 px-3 py-2 text-[11px] text-slate-400">The raw logs, read-only, so you can back up your analysts and check what they report. Triage and escalation stay with the analysts.</p>
@@ -1861,7 +1896,7 @@ export default function TeamRoomPage() {
       </div>
     </div>
       {t3ReportOpen && me?.role === "t3" && (
-        <ForensicReportModal events={events} feed={feed} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} noManager={noManager} />
+        <ForensicReportModal events={t3Events} feed={feed} act={act} onClose={() => setT3ReportOpen(false)} onSent={msg => setT3Sent(msg)} noManager={noManager} caseLabel={t3Active?.label} />
       )}
       {reportSeed && (me?.role === "mgr" || me?.role === "lead") && (
         <StakeholderReportModal events={events} seed={reportSeed} onClose={() => setReportSeed(null)} act={act}

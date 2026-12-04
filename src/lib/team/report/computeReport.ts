@@ -7,6 +7,7 @@ import { computeForensicReview, type UserForensics } from "./forensicReview";
 import { isolationRequests } from "@/lib/team/isolationApproval";
 import { buildRegister, readinessOf } from "@/lib/team/t3Case";
 import { closeoutsOf, vectorOfTechnique, PERSISTENCE_TECH } from "@/lib/team/t3Closeout";
+import { caseHostKeys, caseSeqOf, t3CasesOf } from "@/lib/team/t3Cases";
 import { eventMatchesSearch } from "@/app/(app)/dashboard/eventSearch";
 import type { LiveEvent } from "@/app/(app)/dashboard/useLiveEvents";
 
@@ -1373,49 +1374,74 @@ export function computeReport(rawEvents: Ev[], roster: RosterMember[], opts: { s
       leadOutcome = !st || st === "suspected" ? "open" : right ? "right" : "wrong";
       leadDetail = `${st ? st.replace("_", " ") : "not opened"}; it was ${leadTruth}`;
     }
-    // Stage E: the latest close-out by this Tier-3, item by item against the story.
+    // Stage E: each case's latest close-out by this Tier-3, item by item against that case's own attack
+    // (2026-12-04: a shift runs several attacks; before cases, every close-out was judged against the first one).
     let closeoutPct: number | null = null, closeoutDetail = "";
-    const co = m.role === "t3" ? closeoutsOf(events).filter(x => x.by === m.user_id).pop() : undefined;
     const attackTruth = [...truth.entries()].filter(([, t]) => t.isAttack).sort((a, b) => (a[1].ts ?? Infinity) - (b[1].ts ?? Infinity));
-    if (co && attackTruth.length) {
-      const items: [string, number][] = [];
-      const pz = attackTruth[0][1];
-      const primary = attackTruth.filter(([, t]) => t.incident === pz.incident);
-      const ia = primary.find(([, t]) => /initial.?access/i.test(t.tactic)) ?? primary[0];
-      const vTruth = vectorOfTechnique(ia[1].technique);
-      if (vTruth && co.vector !== "cannot_determine") items.push(["entry vector", co.vector === vTruth ? 1 : 0]);
-      if (pz.host && co.vector !== "cannot_determine") items.push(["first host", hostKey(co.firstHost) === hostKey(pz.host) ? 1 : 0]);
-      const payloadOf = new Map(feed.map(fe => [fid(fe), fe.payload as Record<string, unknown>]));
-      const attackText = primary.map(([eid]) => { try { return JSON.stringify(payloadOf.get(eid) ?? {}).toLowerCase(); } catch { return ""; } });
-      const accountsTruth = new Set<string>();
-      for (const [eid] of primary) {
-        const p = payloadOf.get(eid) ?? {}; const u = (p.user ?? {}) as Record<string, unknown>; const pr = (p.process ?? {}) as Record<string, unknown>;
-        for (const v of [p.user_email, u.email, u.name, pr.user]) { const s2 = asStr(v).toLowerCase().trim(); if (s2.length >= 3 && !/^(system|nt authority|local service|network service)/.test(s2)) accountsTruth.add(s2); }
-      }
-      const hitAcct = (a: string) => { const k = a.toLowerCase().trim(); return k.length >= 3 && [...accountsTruth].some(t => t.includes(k) || k.includes(t)); };
-      if (co.reset.length || accountsTruth.size) {
-        const right = co.reset.filter(hitAcct).length;
-        const precision = co.reset.length ? right / co.reset.length : 0;
-        const recall = accountsTruth.size ? Math.min(1, right / accountsTruth.size) : (co.reset.length ? 0 : 1);
-        items.push(["accounts to reset", (precision + recall) / 2]);
-      }
-      if (co.block.length) items.push(["indicators to block", co.block.filter(b => b.length >= 3 && attackText.some(t => t.includes(b.toLowerCase()))).length / co.block.length]);
-      if (primary.some(([, t]) => PERSISTENCE_TECH.test(t.technique))) {
-        const removed = events.filter(e => co.remove.includes(e.seq) && e.type === "forensic.finding");
-        const attackHosts = new Set(primary.map(([, t]) => hostKey(t.host)).filter(Boolean));
-        items.push(["persistence removed", removed.length && removed.every(e => attackHosts.has(hostKey(asStr((e.payload as { host?: unknown }).host)))) ? 1 : 0]);
-      }
-      if (co.detection.trim().length >= 3) {
-        let atk = 0, ben = 0;
-        for (const fe of feed) {
-          if (!eventMatchesSearch(fe.payload as unknown as LiveEvent, co.detection)) continue;
-          if (truth.get(fid(fe))?.isAttack) atk++; else ben++;
+    const myCloseouts = m.role === "t3" ? closeoutsOf(events).filter(x => x.by === m.user_id) : [];
+    if (myCloseouts.length && attackTruth.length) {
+      const t3cases = t3CasesOf(events);
+      const evBySeq = new Map(events.map(e => [e.seq, e]));
+      const latestByCase = new Map<number | "shift", (typeof myCloseouts)[number]>();
+      for (const x of myCloseouts) { const ev = evBySeq.get(x.seq); latestByCase.set((ev && caseSeqOf(ev, t3cases)) ?? "shift", x); }
+      const incidents = [...new Set(attackTruth.map(([, t]) => t.incident))];
+      // The attack a case is about: the one with the most rows on the case's hosts (and its first host).
+      const incidentOf = (caseKey: number | "shift", firstHost: string) => {
+        const hosts = caseKey === "shift" ? new Set<string>() : caseHostKeys(events, caseKey);
+        if (firstHost) hosts.add(hostKey(firstHost));
+        let best = attackTruth[0][1].incident, bestN = 0;
+        for (const inc of incidents) {
+          const n = attackTruth.filter(([, t]) => t.incident === inc && t.host && hosts.has(hostKey(t.host))).length;
+          if (n > bestN) { best = inc; bestN = n; }
         }
-        items.push(["detection", atk === 0 ? 0 : ben === 0 ? 1 : ben <= atk ? 0.5 : 0]);
+        return best;
+      };
+      const parts: { label: string; pct: number; detail: string }[] = [];
+      for (const [caseKey, co] of latestByCase) {
+        const incident = incidentOf(caseKey, co.firstHost);
+        const items: [string, number][] = [];
+          const primary = attackTruth.filter(([, t]) => t.incident === incident);
+        const pz = primary[0][1];
+        const ia = primary.find(([, t]) => /initial.?access/i.test(t.tactic)) ?? primary[0];
+        const vTruth = vectorOfTechnique(ia[1].technique);
+        if (vTruth && co.vector !== "cannot_determine") items.push(["entry vector", co.vector === vTruth ? 1 : 0]);
+        if (pz.host && co.vector !== "cannot_determine") items.push(["first host", hostKey(co.firstHost) === hostKey(pz.host) ? 1 : 0]);
+        const payloadOf = new Map(feed.map(fe => [fid(fe), fe.payload as Record<string, unknown>]));
+        const attackText = primary.map(([eid]) => { try { return JSON.stringify(payloadOf.get(eid) ?? {}).toLowerCase(); } catch { return ""; } });
+        const accountsTruth = new Set<string>();
+        for (const [eid] of primary) {
+          const p = payloadOf.get(eid) ?? {}; const u = (p.user ?? {}) as Record<string, unknown>; const pr = (p.process ?? {}) as Record<string, unknown>;
+          for (const v of [p.user_email, u.email, u.name, pr.user]) { const s2 = asStr(v).toLowerCase().trim(); if (s2.length >= 3 && !/^(system|nt authority|local service|network service)/.test(s2)) accountsTruth.add(s2); }
+        }
+        const hitAcct = (a: string) => { const k = a.toLowerCase().trim(); return k.length >= 3 && [...accountsTruth].some(t => t.includes(k) || k.includes(t)); };
+        if (co.reset.length || accountsTruth.size) {
+          const right = co.reset.filter(hitAcct).length;
+          const precision = co.reset.length ? right / co.reset.length : 0;
+          const recall = accountsTruth.size ? Math.min(1, right / accountsTruth.size) : (co.reset.length ? 0 : 1);
+          items.push(["accounts to reset", (precision + recall) / 2]);
+        }
+        if (co.block.length) items.push(["indicators to block", co.block.filter(b => b.length >= 3 && attackText.some(t => t.includes(b.toLowerCase()))).length / co.block.length]);
+        if (primary.some(([, t]) => PERSISTENCE_TECH.test(t.technique))) {
+          const removed = events.filter(e => co.remove.includes(e.seq) && e.type === "forensic.finding");
+          const attackHosts = new Set(primary.map(([, t]) => hostKey(t.host)).filter(Boolean));
+          items.push(["persistence removed", removed.length && removed.every(e => attackHosts.has(hostKey(asStr((e.payload as { host?: unknown }).host)))) ? 1 : 0]);
+        }
+        if (co.detection.trim().length >= 3) {
+          let atk = 0, ben = 0;
+          for (const fe of feed) {
+            if (!eventMatchesSearch(fe.payload as unknown as LiveEvent, co.detection)) continue;
+            if (truth.get(fid(fe))?.isAttack) atk++; else ben++;
+          }
+          items.push(["detection", atk === 0 ? 0 : ben === 0 ? 1 : ben <= atk ? 0.5 : 0]);
+        }
+        if (!items.length) continue;
+        const caseN = caseKey === "shift" ? null : t3cases.find(c => c.seq === caseKey)?.n ?? null;
+        parts.push({ label: caseN ? `Case ${caseN}` : "", pct: (100 * items.reduce((a2, [, v]) => a2 + v, 0)) / items.length,
+          detail: items.map(([k, v]) => `${k} ${v >= 1 ? "right" : v > 0 ? "partly right" : "wrong"}`).join(", ") });
       }
-      if (items.length) {
-        closeoutPct = Math.round((100 * items.reduce((a, [, v]) => a + v, 0)) / items.length);
-        closeoutDetail = items.map(([k, v]) => `${k} ${v >= 1 ? "right" : v > 0 ? "partly right" : "wrong"}`).join(", ");
+      if (parts.length) {
+        closeoutPct = Math.round(parts.reduce((a2, x) => a2 + x.pct, 0) / parts.length);
+        closeoutDetail = parts.map(x => (x.label ? `${x.label}: ${x.detail}` : x.detail)).join("; ");
       }
     }
     let authorityCorrect = 0, authorityJudged = 0;

@@ -12,10 +12,14 @@ import { t3Waiting } from "@/lib/team/t3Work";
  * Tier-3 status bar (T3 interface spec, stage A): where the case stands, the one thing to do
  * next, and how long until the update promised to the SOC Manager is due.
  */
-export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, noManager = false }: {
+export interface CaseOption { seq: number; label: string; from: string; status: string }
+
+export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, noManager = false, cases = [], activeCase = null, onPickCase }: {
   events: Ev[]; feed?: Ev[]; meId: string; pendingHandoffs: number; onGo: (step: NextStep) => void;
   /** No SOC Manager on the team: Tier-3 decides containment itself. */
   noManager?: boolean;
+  /** The Tier-3 cases on this shift (one per hand-off taken) and the active one. */
+  cases?: CaseOption[]; activeCase?: number | null; onPickCase?: (seq: number) => void;
 }) {
   const step = useMemo(() => {
     const w = t3Waiting(events, feed);
@@ -31,7 +35,13 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
     <div data-tour="t3-status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-bg-elevated/80 px-3 py-2">
       <div className="flex items-center gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Case</span>
-        <span className="text-xs font-semibold text-white">{phaseLabel(step.phase, noManager)}</span>
+        {cases.length > 0 && onPickCase ? (
+          <select aria-label="Active case" value={activeCase ?? ""} onChange={e => onPickCase(Number(e.target.value))}
+            className="max-w-[22rem] rounded-md border border-cyber-500/40 bg-bg px-2 py-1 text-xs font-semibold text-white focus:border-cyber-400 focus:outline-none">
+            {cases.map(c => <option key={c.seq} value={c.seq}>{c.label}{c.from ? ` · ${c.from}` : ""} · {c.status}</option>)}
+          </select>
+        ) : null}
+        {!(cases.length > 0 && onPickCase) && <span className="text-xs font-semibold text-white">{phaseLabel(step.phase, noManager)}</span>}
         <span className="flex gap-1" aria-hidden>
           {PHASE_ORDER.map((p, i) => <span key={p} className={`h-1.5 w-4 rounded-full ${i <= idx ? "bg-cyber-400" : "bg-slate-700"}`} />)}
         </span>
@@ -58,8 +68,10 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
  * sent, and one button to the single update form. The separate "Sign verdict" is gone: the form sends both
  * the readiness verdict and the report, so they are judged by one rule.
  */
-export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManager = false }: {
+export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManager = false, caseLabel }: {
   events: Ev[]; feed?: Ev[]; meId: string; nameOf: (u: string | null) => string; onWrite: () => void;
+  /** The active case ("Case 2 · WS-FIN-2847"): the answer is about this case only. */
+  caseLabel?: string;
   /** No SOC Manager on the team: Tier-3 decides containment itself, and the decision goes to the shift log and the report. */
   noManager?: boolean;
 }) {
@@ -78,7 +90,7 @@ export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManag
     <Card className={hard.length ? "border-neon-amber/30" : "border-neon-green/30"}>
       <div data-tour="t3-readiness" className="space-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? "Decide: is it safe to contain?" : "Update the SOC Manager"}</h2>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? `Decide: is it safe to contain${caseLabel ? ` ${caseLabel}` : ""}?` : `Update the SOC Manager${caseLabel ? `: ${caseLabel}` : ""}`}</h2>
           {noManager
             ? <p className="mt-1 text-[11px] text-slate-400">No SOC Manager is on this shift, so you decide whether to isolate, and you approve Tier-1&apos;s isolation requests. Record what you know, what you don&apos;t, and your decision. It goes to the shift log (Team activity) and the final report.</p>
             : <p className="mt-1 text-[11px] text-slate-400">The SOC Manager decides whether to isolate from what you send here. Tell them what you know, what you don&apos;t, and whether it is safe to contain now. If you say &quot;Not yet&quot; while an isolation is waiting, the manager gets a decision card.</p>}

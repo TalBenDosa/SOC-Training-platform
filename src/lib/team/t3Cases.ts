@@ -1,0 +1,148 @@
+/**
+ * Tier-3 cases (Tal, 2026-12-04, research/team-reports/t3-case-scope-ux.md). A shift runs several attacks
+ * at once, so Tier-3 works one named case at a time: each hand-off it takes (from Tier-2, from Tier-1 when
+ * there is no Tier-2, the previous shift's lead, or a case it opens from the feed) opens a case. All four
+ * Tier-3 steps read the active case only, and each close-out is graded against that case's own attack.
+ *
+ * A case opens with a `t3.scope.entity` write that carries `case_open: true` (the case id is that event's
+ * seq). Later Tier-3 writes carry `case_seq`. Older shifts have no case_open: they stay one implicit case,
+ * and every function here then returns the events unchanged. Pure: no I/O.
+ */
+import type { Ev } from "./types";
+import { asStr, hostKey } from "./format";
+import { entityKey } from "./t3Case";
+
+export interface T3CaseInfo {
+  seq: number;
+  /** 1-based, in the order the cases were opened. */
+  n: number;
+  host: string;
+  /** Where it came from, e.g. "Tier-2 hand-off from Dana". */
+  from: string;
+  summary: string;
+  by: string | null;
+  at: string | null;
+  label: string;
+}
+
+/** The Tier-3 writes that belong to one case. */
+export const T3_CASE_TYPES = new Set(["t3.scope.entity", "t3.scan", "t3.readiness", "forensic.report", "t3.closeout", "forensic.finding"]);
+/** Events about one host: they belong to every case that holds the host. */
+const HOST_TYPES = new Set(["edr.host_isolated", "edr.host_released", "containment.executed", "forensic.collected", "rtr.action", "isolation.requested", "isolation.approved", "isolation.denied"]);
+
+const pl = (e: Ev) => (e.payload ?? {}) as Record<string, unknown>;
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null);
+const hostOfEvent = (e: Ev) => { const p = pl(e); return asStr(p.host) || asStr(p.hostname) || asStr(p.entity); };
+
+export function t3CasesOf(events: Ev[]): T3CaseInfo[] {
+  const out: T3CaseInfo[] = [];
+  for (const e of events) {
+    if (e.type !== "t3.scope.entity") continue;
+    const p = pl(e);
+    if (p.case_open !== true) continue;
+    const host = asStr(p.entity).trim();
+    const n = out.length + 1;
+    out.push({ seq: e.seq, n, host, from: asStr(p.case_from).slice(0, 120), summary: asStr(p.case_summary).slice(0, 300), by: e.actor_id, at: e.occurred_at ?? null, label: `Case ${n} · ${host || "no host"}` });
+  }
+  return out;
+}
+
+/** The case an event belongs to: its own seq when it opens one, its case_seq, else the case open at the time. */
+export function caseSeqOf(e: Ev, cases: T3CaseInfo[]): number | null {
+  if (!cases.length) return null;
+  const p = pl(e);
+  if (e.type === "t3.scope.entity" && p.case_open === true) return e.seq;
+  const tagged = num(p.case_seq);
+  if (tagged != null && cases.some(c => c.seq === tagged)) return tagged;
+  let at: number | null = null;
+  for (const c of cases) if (c.seq <= e.seq) at = c.seq;
+  return at ?? cases[0].seq;
+}
+
+/** The hosts and accounts in a case: its root host, every entity Tier-3 added to it, and hosts of its findings. */
+export function caseMembership(events: Ev[], caseSeq: number, cases = t3CasesOf(events)): { hosts: Set<string>; accounts: Set<string> } {
+  const hosts = new Set<string>(), accounts = new Set<string>();
+  const root = cases.find(c => c.seq === caseSeq);
+  if (root?.host) hosts.add(entityKey(root.host, "host"));
+  for (const e of events) {
+    const p = pl(e);
+    if (e.type === "t3.scope.entity" && caseSeqOf(e, cases) === caseSeq) {
+      const entity = asStr(p.entity).trim();
+      if (!entity) continue;
+      if (p.entity_kind === "account") accounts.add(entityKey(entity, "account")); else hosts.add(entityKey(entity, "host"));
+    } else if (e.type === "forensic.finding" && num(p.case_seq) === caseSeq) {
+      const h = asStr(p.host).trim();
+      if (h) hosts.add(entityKey(h, "host"));
+    }
+  }
+  return { hosts, accounts };
+}
+
+/**
+ * The shift as one case sees it: Tier-3 writes of that case only, and host events of its hosts only.
+ * Everything else (feed, chat, other roles) passes through, so the existing Tier-3 functions
+ * (register, readiness, next step, report draft, close-out) work on it unchanged.
+ */
+export function eventsForCase(events: Ev[], caseSeq: number | null): Ev[] {
+  const cases = t3CasesOf(events);
+  if (caseSeq == null || !cases.some(c => c.seq === caseSeq)) return events;
+  const { hosts } = caseMembership(events, caseSeq, cases);
+  const inCase = (h: string) => !!h && hosts.has(hostKey(h));
+  return events.filter(e => {
+    if (e.type === "forensic.finding") {
+      const tag = num(pl(e).case_seq);
+      return tag === caseSeq || inCase(asStr(pl(e).host)) || (tag == null && !asStr(pl(e).host) && caseSeqOf(e, cases) === caseSeq);
+    }
+    if (T3_CASE_TYPES.has(e.type)) return caseSeqOf(e, cases) === caseSeq;
+    if (HOST_TYPES.has(e.type)) { const h = hostOfEvent(e); return !h || inCase(h); }
+    return true;
+  });
+}
+
+/** Host keys of a case, for grading its close-out against the right attack. */
+export function caseHostKeys(events: Ev[], caseSeq: number): Set<string> {
+  return caseMembership(events, caseSeq).hosts;
+}
+
+/** The case a close-out (or any Tier-3 event) belongs to, or null on a shift without cases. */
+export function caseOfEvent(events: Ev[], e: Ev): number | null {
+  return caseSeqOf(e, t3CasesOf(events));
+}
+
+/** A host already at the root of a case that has no close-out yet: open that case again instead of a new one. */
+export function openCaseForHost(events: Ev[], host: string): T3CaseInfo | null {
+  const cases = t3CasesOf(events);
+  const closed = new Set(events.filter(e => e.type === "t3.closeout").map(e => caseSeqOf(e, cases)));
+  return cases.find(c => hostKey(c.host) === hostKey(host) && !closed.has(c.seq)) ?? null;
+}
+
+/** The fields that open a case, added to the first t3.scope.entity write of a hand-off. */
+export function caseOpenFields(from: string, summary = ""): Record<string, unknown> {
+  return { case_open: true, case_from: from.slice(0, 120), ...(summary ? { case_summary: summary.slice(0, 300) } : {}) };
+}
+
+/**
+ * Tag a Tier-3 write with its case before it is sent (page actR, Tier-3 seat only).
+ * - A write that opens a case for a host already at the root of an open case joins that case instead.
+ * - With no case yet, the first host Tier-3 adds opens one ("Opened from an IOC search").
+ * - Any other case write carries the active case.
+ */
+export function tagT3Payload(type: string, payload: Record<string, unknown>, events: Ev[], active: number | null): { payload: Record<string, unknown>; switchTo: number | null } {
+  if (!T3_CASE_TYPES.has(type)) return { payload, switchTo: null };
+  if (type === "t3.scope.entity" && payload.case_open === true) {
+    const existing = openCaseForHost(events, asStr(payload.entity));
+    if (!existing) return { payload, switchTo: null };
+    const rest = { ...payload };
+    delete rest.case_open; delete rest.case_from; delete rest.case_summary;
+    return { payload: { ...rest, case_seq: existing.seq }, switchTo: existing.seq };
+  }
+  if (num(payload.case_seq) != null) return { payload, switchTo: null };
+  const cases = t3CasesOf(events);
+  if (!cases.length) {
+    if (type === "t3.scope.entity" && payload.entity_kind !== "account" && asStr(payload.entity).trim() && payload.state !== "removed")
+      return { payload: { ...payload, ...caseOpenFields("Opened from an IOC search") }, switchTo: null };
+    return { payload, switchTo: null };
+  }
+  const seq = active != null && cases.some(c => c.seq === active) ? active : cases[cases.length - 1].seq;
+  return { payload: { ...payload, case_seq: seq }, switchTo: null };
+}
