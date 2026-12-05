@@ -9,6 +9,7 @@ import { buildPageCsp, makeNonce } from "@/lib/security/csp";
 import { isCrossSiteWrite } from "@/lib/security/csrf";
 import { hasBadUuidSegment } from "@/lib/http/params";
 import { isAuthOutage } from "@/lib/auth/authOutage";
+import { paddlePublicConfig } from "@/lib/billing/publicConfig";
 
 /**
  * Edge middleware — two responsibilities, composed:
@@ -101,9 +102,13 @@ function clientIp(req: NextRequest): string {
  *                       emails): shown before anyone signs in
  *  - /api/demo-request — the public /demo page's booking form (validated, rate-limited,
  *                       CSRF-checked above; nothing stored, one email to the owner)
+ *  - /api/billing/paddle/webhook — Paddle's notifications (0138). No session by
+ *                       definition; authenticated inside the route by the
+ *                       Paddle-Signature HMAC. Only the webhook is public — the
+ *                       rest of /api/billing/* needs a session like everything else.
  * Everything else is closed by default (see the gate in middleware()).
  */
-const PUBLIC_API_PREFIXES = ["/api/health", "/api/auth/", "/api/cron/", "/api/invitations/", "/api/access-codes/", "/api/brand/", "/api/demo-request"];
+const PUBLIC_API_PREFIXES = ["/api/health", "/api/auth/", "/api/cron/", "/api/invitations/", "/api/access-codes/", "/api/brand/", "/api/demo-request", "/api/billing/paddle/webhook"];
 
 function isPublicApi(pathname: string): boolean {
   return PUBLIC_API_PREFIXES.some(p => pathname === p || pathname.startsWith(p));
@@ -135,7 +140,9 @@ function withApiAuthTimeout<T>(p: Promise<T>, ms = 4000): Promise<T | typeof API
  * renew), and accepting an invitation elsewhere. Mirrors the page gate, which
  * locks every page but /license.
  */
-const LICENCE_EXEMPT_API = ["/api/account", "/api/invitations/", "/api/notifications"];
+// /api/billing: a subscriber whose card failed fixes it through the billing
+// portal — which they could not open if the lock covered it.
+const LICENCE_EXEMPT_API = ["/api/account", "/api/invitations/", "/api/notifications", "/api/billing"];
 function isLicenceExemptApi(pathname: string): boolean {
   return LICENCE_EXEMPT_API.some(p => p.endsWith("/") ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`));
 }
@@ -249,7 +256,9 @@ export async function middleware(req: NextRequest) {
   // Next.js reads the nonce from the REQUEST's CSP header and stamps it on its
   // scripts; the same policy goes on the response (SEC-03).
   const nonce = makeNonce();
-  const csp = buildPageCsp({ nonce, dev: process.env.NODE_ENV !== "production", supabaseUrl });
+  // Paddle's checkout is allowed ONLY on the pricing page (the one page that opens it).
+  const paddle = pathname === "/pricing" && paddlePublicConfig ? paddlePublicConfig.environment : null;
+  const csp = buildPageCsp({ nonce, dev: process.env.NODE_ENV !== "production", supabaseUrl, paddle });
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
