@@ -58,12 +58,12 @@ describe("stage C: own work from the events", () => {
     expect(Object.keys(c[0])).not.toContain("by");
     expect(closedCases([...events, E(9, "review.verdict", "t3", { event_id: "n1", decision: "agree" })], feed).map(x => x.eventId)).toEqual(["a1"]);
   });
-  it("tracks consults and the lead, and the next step points at them", () => {
+  it("tracks consults and the lead, and the next step points at the consults (no lead step since 2026-12-05)", () => {
     expect(consultsOf(events)[0]).toMatchObject({ eventId: "n1", answer: null });
     expect(shiftLeadOf(events)).toMatchObject({ host: "WS-1", opened: false });
     const w = t3Waiting(events, feed);
     expect(w).toMatchObject({ consults: 1, reviews: 2 });
-    expect(nextStep(events, { leadHost: w.lead?.host, consults: w.consults, reviews: w.reviews }).text).toMatch(/Open the lead the previous shift left on WS-1/);
+    expect(nextStep(events, { consults: w.consults, reviews: w.reviews }).text).toMatch(/Answer 1 consult from Tier-2/);
     const answered = [...events, E(9, "consult.answered", "t3", { consult_seq: 8, answer: "not_infected", reason: "signed patch agent" })];
     expect(consultsOf(answered)[0].answer?.value).toBe("not_infected");
   });

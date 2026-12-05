@@ -2,38 +2,27 @@
 import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Flag, MessagesSquare, HelpCircle } from "lucide-react";
+import { MessagesSquare, HelpCircle } from "lucide-react";
 import type { Ev } from "@/lib/team/types";
-import { consultsOf, shiftLeadOf, CONSULT_LABEL, type ConsultAnswer } from "@/lib/team/t3Work";
-import { caseOpenFields } from "@/lib/team/t3Cases";
+import { consultsOf, CONSULT_LABEL, type ConsultAnswer } from "@/lib/team/t3Work";
 
 /**
- * Tier-3 own work (T3 interface spec, stage C), in the Tier-3 inbox: the open lead from the
- * previous shift and Tier-2's consults. (The closed-alert second look was taken off the Tier-3
+ * Tier-3 own work (T3 interface spec, stage C), in the Tier-3 inbox: Tier-2's consults. (The open lead
+ * from the previous shift was removed on 2026-12-05, Tal.) (The closed-alert second look was taken off the Tier-3
  * screen on 2026-12-04 to keep the role on one case; review.verdict stays readable in reports.)
  */
-export function T3WorkInbox({ events, nameOf, act, onOpenCase }: {
+export function T3WorkInbox({ events, nameOf, act }: {
   events: Ev[]; feed: Ev[]; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
-  /** Show the Case tab (after the lead is opened). */
-  onOpenCase: () => void;
 }) {
-  const lead = useMemo(() => shiftLeadOf(events), [events]);
   const consults = useMemo(() => consultsOf(events).filter(c => !c.answer), [events]);
   const [busy, setBusy] = useState<string | null>(null);
   const [reason, setReason] = useState<Record<string, string>>({});
   const [err, setErr] = useState<Record<string, string>>({});
   const field = "w-full rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none";
 
-  if ((!lead || lead.resolved) && !consults.length) return null;
+  if (!consults.length) return null;
 
-  async function openLead() {
-    if (!lead) return;
-    setBusy("lead");
-    const ok = await act("t3.scope.entity", { entity: lead.host, entity_kind: "host", state: "suspected", reason: "Open lead from the previous shift", ...caseOpenFields("Lead from the previous shift", lead.text) });
-    setBusy(null);
-    if (ok) onOpenCase();
-  }
   async function answer(seq: number, value: ConsultAnswer) {
     const k = `c${seq}`; const r = (reason[k] ?? "").trim();
     if (r.length < 10) { setErr(e => ({ ...e, [k]: "Give Tier-2 your reason (at least 10 characters)." })); return; }
@@ -47,16 +36,6 @@ export function T3WorkInbox({ events, nameOf, act, onOpenCase }: {
     <Card className="border-cyber-500/30">
       <h3 className="flex items-center gap-2 text-sm font-bold text-white"><MessagesSquare className="h-4 w-4 text-cyber-300" aria-hidden /> Your inbox: your own work</h3>
       <div className="mt-2 space-y-3">
-        {lead && !lead.resolved && (
-          <div className="rounded-lg border border-neon-amber/40 bg-neon-amber/5 px-2.5 py-2 text-xs">
-            <p className="flex items-center gap-1.5 font-semibold text-neon-amber"><Flag className="h-3.5 w-3.5" aria-hidden /> Open lead from the previous shift</p>
-            <p className="mt-1 text-slate-200">{lead.text}</p>
-            {lead.opened
-              ? <p className="mt-1 text-[11px] text-slate-300">In your case as suspected: collect evidence on <span className="font-mono">{lead.host}</span> (step 2) and record a finding: compromised, clean or can&apos;t check.</p>
-              : <Button variant="primary" size="sm" className="mt-2" disabled={busy === "lead"} onClick={() => void openLead()}>Open the lead</Button>}
-          </div>
-        )}
-
         {consults.map(c => {
           const k = `c${c.seq}`;
           return (

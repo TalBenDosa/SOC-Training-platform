@@ -210,7 +210,7 @@ export interface NextStep { phase: Phase; text: string; target: "inbox" | "case"
  * The one thing the Tier-3 should do now. `pendingHandoffs` = hand-offs from Tier-2 not taken yet.
  * A verdict signed before the register last changed no longer counts: the case moved on.
  */
-export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHost?: string | null; consults?: number; reviews?: number; edrHosts?: Set<string>; noManager?: boolean } = {}): NextStep {
+export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consults?: number; reviews?: number; edrHosts?: Set<string>; noManager?: boolean } = {}): NextStep {
   const register = buildRegister(events);
   const scans = scansOf(events);
   const blockers = readinessBlockers(events, register, scans, opts.edrHosts);
@@ -223,8 +223,7 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
     : opts.reviews ? { phase: "waiting", text: `Review ${opts.reviews} closed alert${opts.reviews === 1 ? "" : "s"}: agree, or reopen a miss`, target: "inbox" }
     : null;
   if (!register.length) {
-    if (opts.pendingHandoffs) return { phase: "waiting", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
-    if (opts.leadHost) return { phase: "waiting", text: `Open the lead the previous shift left on ${opts.leadHost}`, target: "inbox" };
+    if (opts.pendingHandoffs) return { phase: "waiting", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
     return own() ?? { phase: "waiting", text: "No case yet: take a hand-off, or search an IOC from the feed on every host", target: "case" };
   }
   const mem = blockers.find(b => b.id.startsWith("mem:"));
@@ -238,7 +237,7 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; leadHos
       : { phase: "scoping", text: `Decide ${sus.length} suspected account${sus.length === 1 ? "" : "s"}: compromised or clean, with proof`, target: "case" };
   }
   if (!signedFresh) return { phase: "verdict", text: opts.noManager ? "Decide whether it is safe to contain, and record it" : "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
-  if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting in your inbox (${opts.pendingHandoffs})`, target: "inbox" };
+  if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
   // Stage E: once containment started, write the root cause, eradication and one detection.
   const contained = events.some(e => e.type === "edr.host_isolated" || e.type === "containment.executed");
   if (contained && !events.some(e => e.type === "t3.closeout")) return { phase: "signed", text: "Write the close-out: how they got in, what to remove, one detection", target: "closeout" };

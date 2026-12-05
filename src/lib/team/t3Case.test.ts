@@ -71,7 +71,7 @@ describe("t3Case: register", () => {
 
 describe("t3Case: readiness and next step", () => {
   it("walks the loop: hand-off, collect, sweep, resolve, sign", () => {
-    expect(nextStep([], { pendingHandoffs: 1 }).target).toBe("inbox");
+    expect(nextStep([], { pendingHandoffs: 1 }).target).toBe("case");
     const e: Ev[] = [ev("t3.scope.entity", { entity: "WS-1", state: "confirmed", cites: [1] }, 1)];
     expect(nextStep(e)).toMatchObject({ phase: "collecting", target: "evidence", host: "WS-1" });
     e.push(ev("forensic.collected", { host: "ws-1", kind: "memory", evidence_id: "MEM-001" }, 2));

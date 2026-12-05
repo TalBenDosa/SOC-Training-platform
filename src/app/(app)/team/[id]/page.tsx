@@ -88,12 +88,13 @@ import { ForensicWorkbench, FindingsBoard } from "./_components/ForensicWorkbenc
 import { TimelineExplorer, IntelLookup, ForensicReportModal, ForensicReportsCard } from "./_components/T3Toolkit";
 import { T3CaseTab } from "./_components/T3CaseTab";
 import { T3StatusBar, T3UpdateView } from "./_components/T3StatusBar";
+import { T3CasesOverview, type CaseRow } from "./_components/T3CasesOverview";
 import { T3QueueGate } from "./_components/T3QueueGate";
 import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCards";
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3CloseoutTab } from "./_components/T3CloseoutTab";
-import { edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
-import { eventsForCase, t3CasesOf, tagT3Payload } from "@/lib/team/t3Cases";
+import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
+import { eventsForCase, t3CasesOf, tagT3Payload, takeWrites, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
 import { FeedFilterBar } from "./_components/FeedFilterBar";
 import { SituationBoard } from "./_components/SituationBoard";
@@ -721,9 +722,6 @@ export default function TeamRoomPage() {
   const elevations = useMemo(() => events.filter(e => e.type === "elevation.requested"), [events]);
   // Event-ids already escalated to Tier-3 — so T2's button shows an "escalated" state.
   const elevatedIds = useMemo(() => new Set(elevations.map(e => String((e.payload as { event_id?: string }).event_id))), [elevations]);
-  // Elevations Tier-3 has TAKEN (distinct from escalation.acknowledged so the two
-  // workflows don't cross-talk — C11).
-  const elevAcked = useMemo(() => new Set(events.filter(e => e.type === "elevation.acknowledged").map(e => String((e.payload as { event_id?: string }).event_id))), [events]);
   // Which escalations already have a T2 incident report (§5 hard gate on resolve/containment).
   const reportedIds = useMemo(() => new Set(events.filter(e => e.type === "report.submitted").map(e => String((e.payload as { event_id?: string }).event_id))), [events]);
   // A2: the filed report per case (findings/verdict/recommendation) so a T2→T3 elevation can carry it.
@@ -787,15 +785,23 @@ export default function TeamRoomPage() {
   const t3Events = useMemo(() => eventsForCase(events, t3CaseSeq), [events, t3CaseSeq]);
   const [t3ShowAll, setT3ShowAll] = useState(false);
   useEffect(() => { t3TagRef.current = { on: me?.role === "t3", events, active: t3CaseSeq }; }, [me?.role, events, t3CaseSeq]);
-  const t3CaseOptions = useMemo(() => {
+  // "Your cases" (t3-cases-overview-spec.md): one row per case, with its hosts, stage and next step.
+  const t3CaseRows = useMemo<CaseRow[]>(() => {
     if (me?.role !== "t3") return [];
     const edr = edrHostsOf(feed);
     return t3Cases.map(c => {
       const ev = eventsForCase(events, c.seq);
-      const closed = ev.some(e => e.type === "t3.closeout");
-      return { seq: c.seq, label: c.label, from: c.from, status: closed ? "Closed" : phaseLabel(nextStep(ev, { edrHosts: edr, noManager }).phase, noManager) };
+      const close = ev.find(e => e.type === "t3.closeout");
+      const step = nextStep(ev, { edrHosts: edr, noManager });
+      const hosts = { confirmed: 0, suspected: 0, cleared: 0, cannot: 0 };
+      for (const r of buildRegister(ev)) if (r.kind === "host") { if (r.state === "confirmed") hosts.confirmed++; else if (r.state === "suspected") hosts.suspected++; else if (r.state === "cleared") hosts.cleared++; else hosts.cannot++; }
+      return { seq: c.seq, label: c.label, host: c.host, kind: c.kind, by: c.by, source: c.source, from: c.from, at: c.at,
+        status: close ? "Closed" : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
     });
   }, [me?.role, t3Cases, events, feed, noManager]);
+  const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status })), [t3CaseRows, me?.id]);
+  // Hand-offs not taken yet, from Tier-2, or from Tier-1 when the team has no Tier-2.
+  const t3Waiting = useMemo(() => (me ? waitingForT3(events, { id: me.id, role: me.role ?? "" }, roster) : []), [events, me, roster]);
   const firstEscalation = useMemo(() => { const m = new Map<string, Ev>(); for (const e of events) if (e.type === "escalation.requested") { const k = String((e.payload as { event_id?: string }).event_id); if (!m.has(k)) m.set(k, e); } return m; }, [events]);
   // QA-TEAM-5: a log Tier-2 bounced back belongs to Tier-1 again. Until someone re-triages
   // it (a new verdict after the bounce) or re-escalates it, it goes back in the triage queue
@@ -1683,7 +1689,8 @@ export default function TeamRoomPage() {
                         const to = e.key === "ArrowRight" ? (i + 1) % order.length : e.key === "ArrowLeft" ? (i - 1 + order.length) % order.length : -1;
                         if (to < 0) return; e.preventDefault(); setT3View(order[to]); requestAnimationFrame(() => document.getElementById(`t3-tab-${order[to]}`)?.focus());
                       };
-                      const pendingHandoffs = elevations.filter(e => !elevAcked.has(String((e.payload as { event_id?: unknown }).event_id))).length;
+                      // Every hand-off waiting for this Tier-3 (Tier-2, or Tier-1 with no Tier-2 on the team).
+                      const pendingHandoffs = t3Waiting.length;
                       const go = (st: NextStep) => {
                         if (st.target === "case") setT3View("case");
                         else if (st.target === "closeout") setT3View("closeout");
@@ -1695,7 +1702,8 @@ export default function TeamRoomPage() {
                       const tabCls = (on: boolean) => `rounded-md px-3 py-1.5 text-left text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyber-400 ${on ? "border border-cyber-500/50 bg-cyber-500/15 text-white" : "border border-transparent text-slate-400 hover:text-slate-200"}`;
                       return (<>
                         <T3StatusBar events={t3Events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} noManager={noManager}
-                          cases={t3CaseOptions} activeCase={t3CaseSeq} onPickCase={setT3CasePick} />
+                          cases={t3CaseOptions} activeCase={t3CaseSeq} onPickCase={setT3CasePick}
+                          waiting={t3Waiting.length} onShowWaiting={() => { setT3View("case"); requestAnimationFrame(() => document.getElementById("t3-waiting")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} />
                         <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-2 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur">
                           <div role="tablist" aria-label="Tier-3 steps and tools" className="flex flex-wrap items-center gap-1" onKeyDown={onKey}>
                             {T3_STEPS.map(([v, n, label, hint]) => (
@@ -1715,6 +1723,8 @@ export default function TeamRoomPage() {
                     })()}
                     {me.role === "t3" && t3View === "case" ? (
                       <>
+                      <T3CasesOverview rows={t3CaseRows} waiting={t3Waiting} activeSeq={t3CaseSeq} meId={me.id} nameOf={nameOf} onPick={setT3CasePick}
+                        onTake={async (it: T3WaitingItem) => { for (const w of takeWrites(it, nameOf)) if (!(await act(w.type, w.payload))) break; }} />
                       {t3Active && (
                         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-3 py-1.5 text-[11px] text-slate-300">
                           <span><strong className="text-white">{t3Active.label}</strong>{t3Active.from ? <> · {t3Active.from}</> : null}</span>
@@ -1840,7 +1850,7 @@ export default function TeamRoomPage() {
                 {/* T3 interface spec (stages A+B): the readiness verdict, then ONE inbox (hand-offs from
                     Tier-2, containment waiting for a second opinion). Tier-2's queue is read-only for a
                     Tier-3 when the team has a Tier-2; the hunt and scope forms moved to the Case tab. */}
-                {me.role === "t3" && phase === "running" && <div id="t3-work" className="scroll-mt-24 empty:hidden"><T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} onOpenCase={() => setT3View("case")} /></div>}
+                {me.role === "t3" && phase === "running" && <div id="t3-work" className="scroll-mt-24 empty:hidden"><T3WorkInbox events={events} feed={feed} nameOf={nameOf} act={act} /></div>}
                 {me.role === "t2" && phase === "running" && roster.some(m => m.role === "t3" && m.status !== "left") && <ConsultAsk events={events} feed={feed} meId={me.id} nameOf={nameOf} act={act} />}
                 {me.role === "t3" && <div data-tour="containment-advice" className="empty:hidden"><ContainmentAdvice events={events} meId={me.id} nameOf={nameOf} act={act} /></div>}
                 {(me.role === "t2" || (me.role === "t3" && !roster.some(m => m.role === "t2" && m.status !== "left"))) && <T3QueueGate readOnly={false}><div data-tour="t2-console"><T2Console events={events} consoleName={consoleName} hasTier3={roster.some(m => m.role === "t3" && m.status !== "left")} personOf={personOf} canEdr={canEdr} sessionId={id} role={me.role} meId={me.id} escalations={escalations} escState={escStates} reportedIds={reportedIds} reportByEid={reportByEid} elevatedIds={elevatedIds} containments={containments} scope={scopeState} scopes={scopes} incidents={incidents} incidentOf={incidentOf} nameOf={nameOf} act={act} actR={actR} onEdr={openEdr} onPivot={onFeedPivot} pauses={pauseSpans} addedByCase={addedByCase}

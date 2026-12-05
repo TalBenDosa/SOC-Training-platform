@@ -107,7 +107,7 @@ export function T2Console({ events, hasTier3 = true, consoleName = "EDR", canEdr
     const req = role === "t3" && r.ok ? escalations.find(e => eidOf(e) === eid) : undefined;
     const rp = (req?.payload ?? {}) as Record<string, unknown>;
     const reqHost = asStr(rp.hostname) || asStr((rp.snapshot as Record<string, unknown> | undefined)?.hostname);
-    if (req && reqHost) await act("t3.scope.entity", { entity: reqHost, entity_kind: "host", state: "suspected", reason: "Escalation from Tier-1", ...caseOpenFields(`Tier-1 escalation from ${nameOf(req.actor_id)}`, asStr(rp.summary)) });
+    if (req && reqHost) await act("t3.scope.entity", { entity: reqHost, entity_kind: "host", state: "suspected", reason: "Escalation from Tier-1", ...caseOpenFields(`Tier-1 escalation from ${nameOf(req.actor_id)}`, asStr(rp.summary), { kind: "handoff", source: req.actor_id }) });
   }
   async function submitReport(eid: string) {
     // No length minimums (0079) — write as much or as little as the case needs.

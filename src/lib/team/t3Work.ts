@@ -85,10 +85,8 @@ export function consultsOf(events: Ev[]): Consult[] {
 }
 
 /** What waits for the Tier-3 now (for the status bar and the inbox badge). */
-export function t3Waiting(events: Ev[], feed: Ev[]): { lead: ShiftLead | null; consults: number; reviews: number } {
-  const lead = shiftLeadOf(events);
+export function t3Waiting(events: Ev[], feed: Ev[]): { consults: number; reviews: number } {
   return {
-    lead: lead && !lead.opened ? lead : null,
     consults: consultsOf(events).filter(c => !c.answer).length,
     reviews: Math.min(3, closedCases(events, feed).length),
   };

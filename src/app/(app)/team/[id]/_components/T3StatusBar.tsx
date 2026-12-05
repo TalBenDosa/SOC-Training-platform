@@ -14,16 +14,18 @@ import { t3Waiting } from "@/lib/team/t3Work";
  */
 export interface CaseOption { seq: number; label: string; from: string; status: string }
 
-export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, noManager = false, cases = [], activeCase = null, onPickCase }: {
+export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, noManager = false, cases = [], activeCase = null, onPickCase, waiting = 0, onShowWaiting }: {
   events: Ev[]; feed?: Ev[]; meId: string; pendingHandoffs: number; onGo: (step: NextStep) => void;
   /** No SOC Manager on the team: Tier-3 decides containment itself. */
   noManager?: boolean;
   /** The Tier-3 cases on this shift (one per hand-off taken) and the active one. */
   cases?: CaseOption[]; activeCase?: number | null; onPickCase?: (seq: number) => void;
+  /** Hand-offs not taken yet, and where to see them (the "Waiting for you" list in step 1). */
+  waiting?: number; onShowWaiting?: () => void;
 }) {
   const step = useMemo(() => {
     const w = t3Waiting(events, feed);
-    return nextStep(events, { pendingHandoffs, leadHost: w.lead?.host ?? null, consults: w.consults, edrHosts: edrHostsOf(feed), noManager });
+    return nextStep(events, { pendingHandoffs, consults: w.consults, edrHosts: edrHostsOf(feed), noManager });
   }, [events, feed, pendingHandoffs, noManager]);
   const due = useMemo(() => updateDueMs(events, meId), [events, meId]);
   const now = useServerNow(due ? 5_000 : 30_000);
@@ -42,6 +44,9 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
           </select>
         ) : null}
         {!(cases.length > 0 && onPickCase) && <span className="text-xs font-semibold text-white">{phaseLabel(step.phase, noManager)}</span>}
+        {waiting > 0 && onShowWaiting && (
+          <button type="button" onClick={onShowWaiting} className="rounded-full border border-neon-amber/50 bg-neon-amber/10 px-2 py-0.5 text-[11px] font-semibold text-neon-amber hover:bg-neon-amber/20">{waiting} waiting</button>
+        )}
         <span className="flex gap-1" aria-hidden>
           {PHASE_ORDER.map((p, i) => <span key={p} className={`h-1.5 w-4 rounded-full ${i <= idx ? "bg-cyber-400" : "bg-slate-700"}`} />)}
         </span>

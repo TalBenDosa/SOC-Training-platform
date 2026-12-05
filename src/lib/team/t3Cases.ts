@@ -1,16 +1,21 @@
 /**
  * Tier-3 cases (Tal, 2026-12-04, research/team-reports/t3-case-scope-ux.md). A shift runs several attacks
- * at once, so Tier-3 works one named case at a time: each hand-off it takes (from Tier-2, from Tier-1 when
- * there is no Tier-2, the previous shift's lead, or a case it opens from the feed) opens a case. All four
+ * at once, so Tier-3 works one named case at a time: each hand-off it takes (from Tier-2, or from Tier-1 when
+ * there is no Tier-2) or a case it opens itself (from the feed or an IOC search) opens a case. All four
  * Tier-3 steps read the active case only, and each close-out is graded against that case's own attack.
  *
  * A case opens with a `t3.scope.entity` write that carries `case_open: true` (the case id is that event's
  * seq). Later Tier-3 writes carry `case_seq`. Older shifts have no case_open: they stay one implicit case,
  * and every function here then returns the events unchanged. Pure: no I/O.
  */
-import type { Ev } from "./types";
+import type { Ev, RosterMember } from "./types";
 import { asStr, hostKey } from "./format";
 import { entityKey } from "./t3Case";
+import { actionInbox } from "./actionInbox";
+import { escalationStates, isOpenEscalation } from "./projections";
+
+/** Who opened a case: Tier-3 itself (feed, IOC search) or a hand-off from another tier. */
+export type CaseKind = "self" | "handoff";
 
 export interface T3CaseInfo {
   seq: number;
@@ -23,6 +28,9 @@ export interface T3CaseInfo {
   by: string | null;
   at: string | null;
   label: string;
+  kind: CaseKind;
+  /** Who handed it over (user id), when it came from another tier. */
+  source: string | null;
 }
 
 /** The Tier-3 writes that belong to one case. */
@@ -42,9 +50,17 @@ export function t3CasesOf(events: Ev[]): T3CaseInfo[] {
     if (p.case_open !== true) continue;
     const host = asStr(p.entity).trim();
     const n = out.length + 1;
-    out.push({ seq: e.seq, n, host, from: asStr(p.case_from).slice(0, 120), summary: asStr(p.case_summary).slice(0, 300), by: e.actor_id, at: e.occurred_at ?? null, label: `Case ${n} · ${host || "no host"}` });
+    const from = asStr(p.case_from).slice(0, 120);
+    out.push({ seq: e.seq, n, host, from, summary: asStr(p.case_summary).slice(0, 300), by: e.actor_id, at: e.occurred_at ?? null, label: `Case ${n} · ${host || "no host"}`,
+      kind: caseKindOf(p.case_kind, from), source: asStr(p.case_source) || null });
   }
   return out;
+}
+
+/** case_kind when written (2026-12-05), else read from case_from: "Opened from ..." is Tier-3's own case. */
+export function caseKindOf(kind: unknown, from: string): CaseKind {
+  if (kind === "self" || kind === "handoff") return kind;
+  return /^opened from\b/i.test(from.trim()) ? "self" : "handoff";
 }
 
 /** The case an event belongs to: its own seq when it opens one, its case_seq, else the case open at the time. */
@@ -117,8 +133,9 @@ export function openCaseForHost(events: Ev[], host: string): T3CaseInfo | null {
 }
 
 /** The fields that open a case, added to the first t3.scope.entity write of a hand-off. */
-export function caseOpenFields(from: string, summary = ""): Record<string, unknown> {
-  return { case_open: true, case_from: from.slice(0, 120), ...(summary ? { case_summary: summary.slice(0, 300) } : {}) };
+export function caseOpenFields(from: string, summary = "", meta: { kind?: CaseKind; source?: string | null } = {}): Record<string, unknown> {
+  const kind = meta.kind ?? caseKindOf(null, from);
+  return { case_open: true, case_from: from.slice(0, 120), case_kind: kind, ...(meta.source ? { case_source: meta.source } : {}), ...(summary ? { case_summary: summary.slice(0, 300) } : {}) };
 }
 
 /**
@@ -133,16 +150,74 @@ export function tagT3Payload(type: string, payload: Record<string, unknown>, eve
     const existing = openCaseForHost(events, asStr(payload.entity));
     if (!existing) return { payload, switchTo: null };
     const rest = { ...payload };
-    delete rest.case_open; delete rest.case_from; delete rest.case_summary;
+    delete rest.case_open; delete rest.case_from; delete rest.case_summary; delete rest.case_kind; delete rest.case_source;
     return { payload: { ...rest, case_seq: existing.seq }, switchTo: existing.seq };
   }
   if (num(payload.case_seq) != null) return { payload, switchTo: null };
   const cases = t3CasesOf(events);
   if (!cases.length) {
     if (type === "t3.scope.entity" && payload.entity_kind !== "account" && asStr(payload.entity).trim() && payload.state !== "removed")
-      return { payload: { ...payload, ...caseOpenFields("Opened from an IOC search") }, switchTo: null };
+      return { payload: { ...payload, ...caseOpenFields("Opened from an IOC search", "", { kind: "self" }) }, switchTo: null };
     return { payload, switchTo: null };
   }
   const seq = active != null && cases.some(c => c.seq === active) ? active : cases[cases.length - 1].seq;
   return { payload: { ...payload, case_seq: seq }, switchTo: null };
+}
+
+/** A hand-off Tier-3 has not taken yet (spec: research/team-reports/t3-cases-overview-spec.md). */
+export interface T3WaitingItem {
+  kind: "tier2" | "tier1";
+  /** The log it is about (event_id), and the request event. */
+  eventId: string; seq: number;
+  /** Who handed it over, and when. */
+  by: string | null; at: string | null;
+  host: string; text: string;
+  /** The open case this host is already in: taking the item adds to that case instead of opening one. */
+  joins: number | null;
+}
+
+/**
+ * Everything waiting for this Tier-3, oldest first: Tier-2 hand-offs not taken (the same rule as
+ * "Action required"), and, when the team has no Tier-2, Tier-1 escalations nobody acknowledged.
+ */
+export function waitingForT3(events: Ev[], me: { id: string; role: string }, roster: RosterMember[]): T3WaitingItem[] {
+  if (me.role !== "t3") return [];
+  const out: T3WaitingItem[] = [];
+  const bySeq = new Map(events.map(e => [e.seq, e]));
+  const joinOf = (host: string) => (host ? openCaseForHost(events, host)?.seq ?? null : null);
+  for (const it of actionInbox(events, me, roster)) {
+    if (it.kind !== "elevation" || it.taken) continue;
+    const req = bySeq.get(it.seq);
+    const host = it.host ?? "";
+    out.push({ kind: "tier2", eventId: it.eventId ?? "", seq: it.seq, by: req?.actor_id ?? null, at: req?.occurred_at ?? null, host, text: it.text, joins: joinOf(host) });
+  }
+  const hasT2 = roster.some(m => m.role === "t2" && m.status !== "left");
+  if (!hasT2) {
+    for (const st of escalationStates(events).values()) {
+      if (st.rounds < 1 || !isOpenEscalation(st)) continue;
+      const p = pl(st.request);
+      const host = asStr(p.hostname) || asStr((p.snapshot as Record<string, unknown> | undefined)?.hostname);
+      const text = asStr(p.summary) || asStr(p.reason) || asStr((p.snapshot as Record<string, unknown> | undefined)?.description) || "Tier-1 escalated an alert";
+      out.push({ kind: "tier1", eventId: st.eid, seq: st.request.seq, by: st.request.actor_id, at: st.request.occurred_at ?? null, host, text: text.slice(0, 300), joins: joinOf(host) });
+    }
+  }
+  return out.sort((a, b) => a.seq - b.seq);
+}
+
+/**
+ * The writes that take a waiting item, in order: the acknowledgement, then the host into a case
+ * (tagT3Payload joins an open case for the same host). The same writes "Take the case" in
+ * Action required and the Tier-1 queue send, so every route to a hand-off records the same thing.
+ */
+export function takeWrites(item: T3WaitingItem, nameOf: (u: string | null) => string): { type: string; payload: Record<string, unknown> }[] {
+  const writes: { type: string; payload: Record<string, unknown> }[] = [
+    item.kind === "tier2"
+      ? { type: "elevation.acknowledged", payload: { event_id: item.eventId } }
+      : { type: "escalation.acknowledged", payload: { event_id: item.eventId } },
+  ];
+  if (item.host) {
+    const from = item.kind === "tier2" ? `Tier-2 hand-off from ${nameOf(item.by)}` : `Tier-1 escalation from ${nameOf(item.by)}`;
+    writes.push({ type: "t3.scope.entity", payload: { entity: item.host, entity_kind: "host", state: "suspected", reason: item.kind === "tier2" ? "Hand-off from Tier-2" : "Escalation from Tier-1", ...caseOpenFields(from, item.text, { kind: "handoff", source: item.by }) } });
+  }
+  return writes;
 }

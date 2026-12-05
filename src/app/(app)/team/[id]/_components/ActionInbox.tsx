@@ -62,8 +62,9 @@ export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { ev
                 {!it.taken
                   ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={async () => {
                       // Same as "Take the case" in the hand-off inbox: the host goes into the Tier-3 case as suspected.
+                      const by = events.find(e => e.seq === it.seq)?.actor_id ?? null;
                       const ok = await send(it, "elevation.acknowledged", { event_id: it.eventId });
-                      if (ok && it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2", ...caseOpenFields("Tier-2 hand-off", it.text) });
+                      if (ok && it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2", ...caseOpenFields(nameOf ? `Tier-2 hand-off from ${nameOf(by)}` : "Tier-2 hand-off", it.text, { kind: "handoff", source: by }) });
                     }}>Take the case</Button>
                   : <span className="text-[11px] text-slate-400">Taken: its host is in step 1 (Case).</span>}
                 <Button size="sm" variant="outline" aria-expanded={handoffSeq === it.seq} onClick={() => setHandoffSeq(s => (s === it.seq ? null : it.seq))}>{handoffSeq === it.seq ? "Hide the hand-off" : "See the hand-off"}</Button>

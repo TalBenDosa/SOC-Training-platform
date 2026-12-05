@@ -1,9 +1,9 @@
 // Tier-3 cases (2026-12-04): one case per hand-off, every step reads the active case only.
 import { describe, it, expect } from "vitest";
-import type { Ev } from "./types";
+import type { Ev, RosterMember } from "./types";
 import { buildRegister, nextStep } from "./t3Case";
 import { closeoutOpen, closeoutsOf } from "./t3Closeout";
-import { caseHostKeys, caseOpenFields, eventsForCase, t3CasesOf, tagT3Payload } from "./t3Cases";
+import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, t3CasesOf, tagT3Payload, takeWrites, waitingForT3 } from "./t3Cases";
 
 let seq = 0;
 const at = (min: number) => new Date(Date.UTC(2026, 11, 4, 21, min)).toISOString();
@@ -73,5 +73,63 @@ describe("Tier-3 cases", () => {
     expect(tagT3Payload("t3.scope.entity", { entity: "WS-B", state: "suspected", ...caseOpenFields("again") }, closed, open1.seq).payload.case_open).toBe(true);
     // No case yet: the first host added opens one.
     expect(tagT3Payload("t3.scope.entity", { entity: "WS-Z", entity_kind: "host", state: "suspected" }, [], null).payload).toMatchObject({ case_open: true, case_from: "Opened from an IOC search" });
+  });
+});
+
+// "Your cases" (Tal, 2026-12-05, t3-cases-overview-spec.md): what waits for Tier-3, and who opened each case.
+describe("Tier-3 cases overview", () => {
+  const member = (user_id: string, role: string): RosterMember => ({ user_id, role, status: "ready", name: user_id, handle: null });
+  const me = { id: "t3a", role: "t3" };
+  const req = (type: string, actor: string, role: string, eid: string, host: string, min: number): Ev =>
+    ({ seq: ++seq, type, actor_id: actor, role, payload: { event_id: eid, hostname: host, summary: `beacon on ${host}` }, occurred_at: at(min) });
+  const nameOf = (u: string | null) => (u === "dana" ? "Dana" : u === "avi" ? "Avi" : String(u));
+
+  it("lists a Tier-2 hand-off until it is taken, and taking it opens a hand-off case from that sender", () => {
+    seq = 0;
+    const roster = [member("dana", "t2"), member("t3a", "t3")];
+    const el = req("elevation.requested", "dana", "t2", "e1", "WS-A", 1);
+    const w = waitingForT3([el], me, roster);
+    expect(w).toMatchObject([{ kind: "tier2", eventId: "e1", by: "dana", host: "WS-A", joins: null }]);
+    const writes = takeWrites(w[0], nameOf);
+    expect(writes.map(x => x.type)).toEqual(["elevation.acknowledged", "t3.scope.entity"]);
+    expect(writes[1].payload).toMatchObject({ entity: "WS-A", case_open: true, case_kind: "handoff", case_source: "dana", case_from: "Tier-2 hand-off from Dana" });
+    const taken = [el, ev("elevation.acknowledged", { event_id: "e1" }, 2), ev("t3.scope.entity", writes[1].payload, 2)];
+    expect(waitingForT3(taken, me, roster)).toEqual([]);
+    expect(t3CasesOf(taken)[0]).toMatchObject({ kind: "handoff", source: "dana" });
+  });
+
+  it("lists Tier-1 escalations only when the team has no Tier-2", () => {
+    seq = 0;
+    const esc = req("escalation.requested", "avi", "t1", "a1", "WS-B", 1);
+    expect(waitingForT3([esc], me, [member("avi", "t1"), member("t3a", "t3")])).toMatchObject([{ kind: "tier1", eventId: "a1", by: "avi" }]);
+    expect(waitingForT3([esc], me, [member("avi", "t1"), member("dana", "t2"), member("t3a", "t3")])).toEqual([]);
+    expect(waitingForT3([esc, ev("escalation.acknowledged", { event_id: "a1" }, 2)], me, [member("avi", "t1"), member("t3a", "t3")])).toEqual([]);
+    expect(waitingForT3([esc], { id: "x", role: "t2" }, [member("avi", "t1")])).toEqual([]);
+  });
+
+  it("an item on a host already in an open case joins that case", () => {
+    const { events, open2 } = shift();
+    const el = req("elevation.requested", "dana", "t2", "e9", "ws-c.corp.local", 9);
+    // WS-B is the root of case 2. WS-C sits in case 1 but is no case root, so its item opens a new case.
+    const elB = req("elevation.requested", "dana", "t2", "e8", "WS-B", 9);
+    const w = waitingForT3([...events, el, elB], me, [member("dana", "t2"), member("t3a", "t3")]);
+    expect(w.find(x => x.eventId === "e8")?.joins).toBe(open2.seq);
+    expect(w.find(x => x.eventId === "e9")?.joins).toBeNull();
+  });
+
+  it("reads who opened older cases from case_from", () => {
+    expect(caseKindOf(undefined, "Opened from the live feed")).toBe("self");
+    expect(caseKindOf(undefined, "Opened from an IOC search")).toBe("self");
+    expect(caseKindOf(undefined, "Tier-2 hand-off")).toBe("handoff");
+    expect(caseKindOf(undefined, "Lead from the previous shift")).toBe("handoff");
+    expect(caseKindOf("self", "Tier-2 hand-off")).toBe("self");
+    expect(tagT3Payload("t3.scope.entity", { entity: "WS-Z", entity_kind: "host", state: "suspected" }, [], null).payload).toMatchObject({ case_kind: "self" });
+  });
+
+  it("no lead from the previous shift: the next step never points at one", () => {
+    seq = 0;
+    const lead = ev("staff.inject", { kind: "t3_lead", host: "WS-1", text: "Open lead from the previous shift" }, 1, "");
+    expect(nextStep([lead]).text).not.toMatch(/lead/i);
+    expect(nextStep([lead], { pendingHandoffs: 2 }).text).toBe("Take the hand-off waiting for you (2)");
   });
 });
