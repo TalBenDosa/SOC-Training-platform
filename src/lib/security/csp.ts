@@ -28,19 +28,33 @@ export function makeNonce(): string {
   return btoa(s);
 }
 
-export function buildPageCsp(opts: { nonce: string; dev: boolean; supabaseUrl: string | undefined }): string {
+/**
+ * What Paddle's overlay checkout needs, per environment (0138). Paddle.js itself
+ * is injected by our own nonce'd bundle, so 'strict-dynamic' already trusts it;
+ * these are the remaining fetches: its stylesheet, the price-preview API, and
+ * the checkout iframe. Kept to the exact hosts of ONE environment, and only
+ * added on the page that opens a checkout (see the middleware).
+ */
+const PADDLE_CSP = {
+  sandbox: { frame: "https://sandbox-buy.paddle.com", connect: "https://sandbox-checkout-service.paddle.com" },
+  production: { frame: "https://buy.paddle.com", connect: "https://checkout-service.paddle.com" },
+} as const;
+const PADDLE_CDN = "https://cdn.paddle.com";
+
+export function buildPageCsp(opts: { nonce: string; dev: boolean; supabaseUrl: string | undefined; paddle?: "sandbox" | "production" | null }): string {
   const host = supabaseHost(opts.supabaseUrl);
   const sbHttps = host ? `https://${host}` : "https://*.supabase.co";
   const sbWss = host ? `wss://${host}` : "wss://*.supabase.co";
+  const paddle = opts.paddle ? PADDLE_CSP[opts.paddle] : null;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${opts.nonce}' 'strict-dynamic'${opts.dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${sbHttps} https://avatars.githubusercontent.com`,
+    `style-src 'self' 'unsafe-inline'${paddle ? ` ${PADDLE_CDN}` : ""}`,
+    `img-src 'self' data: blob: ${sbHttps} https://avatars.githubusercontent.com${paddle ? ` ${PADDLE_CDN}` : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${sbHttps} ${sbWss}`,
+    `connect-src 'self' ${sbHttps} ${sbWss}${paddle ? ` ${paddle.connect} ${PADDLE_CDN}` : ""}`,
     // In-app materials: PDFs in a same-origin blob: iframe; PPTX in the Office viewer.
-    "frame-src 'self' blob: https://view.officeapps.live.com https://*.officeapps.live.com",
+    `frame-src 'self' blob: https://view.officeapps.live.com https://*.officeapps.live.com${paddle ? ` ${paddle.frame}` : ""}`,
     `media-src 'self' blob: ${sbHttps}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",

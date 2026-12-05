@@ -30,6 +30,7 @@ import {
   FULL_NAME_MAX, PASSWORD_MIN, type Validation,
 } from "./accountValidation";
 import { useBrand } from "@/lib/brand/BrandContext";
+import { SubscriptionCard } from "@/components/billing/SubscriptionCard";
 
 interface AccountInfo {
   handle: string | null;
@@ -361,6 +362,9 @@ export default function AccountPage() {
         </p>
       </Card>
       )}
+
+      {/* ── Subscription (Paddle, 0138) — renders only for the person who pays ── */}
+      <SubscriptionCard />
 
       {/* ── Change password (FB-011) ────────────────────────────────────── */}
       <Card className="mt-6">

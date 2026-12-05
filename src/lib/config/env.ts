@@ -40,6 +40,18 @@ const schema = z.object({
 
   // ── Observability — Phase 4 ──
   SENTRY_DSN: z.string().url().optional(),
+
+  // ── Billing — Paddle (0138). All optional: unset = billing is off. ──
+  // Deliberately NOT shape-checked here: this schema throws at startup in
+  // production, and a typo in a billing variable must switch billing off, not
+  // take the whole site down. src/lib/billing/publicConfig.ts and
+  // paddleServer.ts validate these and degrade to "not configured".
+  NEXT_PUBLIC_PADDLE_ENV: z.string().optional(),
+  NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: z.string().optional(),
+  NEXT_PUBLIC_PADDLE_PRICE_PRO_MONTHLY: z.string().optional(),
+  NEXT_PUBLIC_PADDLE_PRICE_PRO_YEARLY: z.string().optional(),
+  PADDLE_API_KEY: z.string().optional(),
+  PADDLE_WEBHOOK_SECRET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

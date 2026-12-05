@@ -195,6 +195,31 @@ export function studentInviteEmail(args: { orgName: string; joinLink: string; br
 }
 
 /**
+ * Sent to someone who just bought a subscription (Paddle billing, 0138): their
+ * private environment is ready and this link — bound to the address they paid
+ * with — is the way in. Paddle sends its own receipt; this is not one.
+ */
+export function subscriptionWelcomeEmail(args: { joinLink: string; hasAccount: boolean; expiresInDays: number }): {
+  subject: string; html: string; text: string;
+} {
+  const { joinLink, hasAccount, expiresInDays } = args;
+  const lead = hasAccount
+    ? `Thanks for subscribing to ${PLATFORM_NAME}. Your private environment is ready. Sign in with this email address, then use the link below to add it to your account:`
+    : `Thanks for subscribing to ${PLATFORM_NAME}. Your private environment is ready. Create your account with this email address to start your first shift:`;
+  const note = `The link is personal to this email address and works once. It stays valid for ${expiresInDays} days.`;
+  const html = shell(
+    "Your access is ready",
+    `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">${esc(lead)}</p>
+     <p style="margin:0 0 4px;">${button(joinLink, hasAccount ? "Open my environment" : "Create my account")}</p>
+     ${linkBox(joinLink)}
+     <p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:#475569;">${esc(note)}</p>
+     <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#475569;">You can manage or cancel your subscription at any time from the Account page.</p>`,
+  );
+  const text = `${lead}\n\n${joinLink}\n\n${note}\nYou can manage or cancel your subscription at any time from the Account page.`;
+  return { subject: `Your ${PLATFORM_NAME} access is ready`, html, text };
+}
+
+/**
  * Sent to a learner who started but has been idle for a while.
  *
  * Written to be short and non-guilting: skills decay, here's the one thing to

@@ -52,6 +52,7 @@ const PUBLIC_PREFIXES = [
   "/accessibility",    // public accessibility statement — legal requirement, open to all
   "/demo",             // book a demo: a visitor who has no account yet
   "/legal",            // the commercial agreement PDF linked from price quotes
+  "/pricing",          // self-serve plans + Paddle checkout: the buyer has no account yet
 ];
 
 /** Admin-only. Content authoring — the panel the platform owner edits with. */
