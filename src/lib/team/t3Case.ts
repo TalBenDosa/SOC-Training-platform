@@ -219,12 +219,12 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consult
   const lastChange = Math.max(0, ...register.map(r => r.seq), ...scans.map(s => s.seq));
   const signedFresh = !!lastVerdict && lastVerdict.seq > lastChange;
   const own = (): NextStep | null =>
-    opts.consults ? { phase: "waiting", text: `Answer ${opts.consults} consult${opts.consults === 1 ? "" : "s"} from Tier-2`, target: "inbox" }
+    opts.consults ? { phase: "waiting", text: `Answer ${opts.consults} question${opts.consults === 1 ? "" : "s"} from Tier-2`, target: "inbox" }
     : opts.reviews ? { phase: "waiting", text: `Review ${opts.reviews} closed alert${opts.reviews === 1 ? "" : "s"}: agree, or reopen a miss`, target: "inbox" }
     : null;
   if (!register.length) {
     if (opts.pendingHandoffs) return { phase: "waiting", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
-    return own() ?? { phase: "waiting", text: "No case yet: take a hand-off, or search an IOC from the feed on every host", target: "case" };
+    return own() ?? { phase: "waiting", text: "No case yet: take a hand-off in step 1, or open one from the live feed.", target: "case" };
   }
   const mem = blockers.find(b => b.id.startsWith("mem:"));
   if (mem) return { phase: "collecting", text: opts.edrHosts && !opts.edrHosts.has(hostKey(mem.entity ?? "")) ? `Collect a triage package from ${mem.entity}` : `Capture memory on ${mem.entity} before anyone isolates it or kills a process`, target: "evidence", host: mem.entity };

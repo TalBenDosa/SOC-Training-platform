@@ -14,13 +14,15 @@ import type { T3CaseInfo } from "@/lib/team/t3Cases";
  * from what the Tier-3 already found. Every list is picked from the register, the findings and the
  * sweeps; only the notes are free text. Graded against the story after the session.
  */
-export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noManager = false, otherOpen = [], onPickCase }: {
+export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noManager = false, otherOpen = [], onPickCase, resolveOnSend = [] }: {
   events: Ev[]; feed: Ev[]; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** The active case: events are already this case only, and the close-out is graded against its attack. */
   caseInfo?: T3CaseInfo | null; noManager?: boolean;
   /** Other cases on the shift without a close-out yet. */
   otherOpen?: { seq: number; label: string }[]; onPickCase?: (seq: number) => void;
+  /** With no Tier-2 on the team: the Tier-1 escalations taken into this case, resolved once the close-out is sent. */
+  resolveOnSend?: string[];
 }) {
   const register = useMemo(() => buildRegister(events), [events]);
   const hosts = register.filter(r => r.kind === "host" && r.state === "confirmed");
@@ -48,7 +50,9 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
     if (!first && vector !== "cannot_determine") { setErr("Choose the first host, from the hosts marked compromised."); return; }
     if (detection.trim().length < 3) { setErr("Propose one detection: a search that would have caught this earlier."); return; }
     setErr(null); setBusy(true);
-    await act("t3.closeout", { vector, first_host: first || undefined, remove: [...remove], reset: [...reset], block: [...block], detection: detection.trim().slice(0, 300), notes: notes.trim().slice(0, 1000) || undefined });
+    const ok = await act("t3.closeout", { vector, first_host: first || undefined, remove: [...remove], reset: [...reset], block: [...block], detection: detection.trim().slice(0, 300), notes: notes.trim().slice(0, 1000) || undefined });
+    // Tal, 2026-12-05: with no Tier-2, nobody else resolves Tier-1's escalation, so the close-out does.
+    if (ok) for (const eid of resolveOnSend) await act("escalation.resolved", { event_id: eid });
     setBusy(false);
   }
   const box = "rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none";
@@ -58,9 +62,9 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
       <div data-tour="t3-closeout">
         <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-cyber-300" aria-hidden /> Close-out{caseInfo ? <>: <span className="font-mono">{caseInfo.label}</span></> : ": root cause and cleanup"}</h2>
         {caseInfo && (
-          <p className="mt-1 text-[11px] text-slate-300">You are closing <strong className="text-white">{caseInfo.label}</strong>{caseInfo.from || caseInfo.at ? <> ({[caseInfo.from, caseInfo.at ? new Date(caseInfo.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(", ")})</> : null}. Every list below comes from this case only.</p>
+          <p className="mt-1 text-[11px] text-slate-300">You are closing <strong className="text-white">{caseInfo.label}</strong>{caseInfo.from || caseInfo.at ? <> ({[caseInfo.from, caseInfo.at ? new Date(caseInfo.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(", ")})</> : null}.</p>
         )}
-        <p className="mt-1 text-[11px] text-slate-400">Write down what the team needs to make sure the attacker cannot come back: how they got in, where it started, what to remove and reset, what to block, and one search that would have caught it earlier. &quot;Cannot determine&quot; is a right answer when the evidence is gone; a guess is not.</p>
+        <p className="mt-1 text-[11px] text-slate-400">&quot;Cannot determine&quot; is right when the evidence is gone; a guess is not.</p>
         {!open && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens once a host {caseInfo ? "in this case " : ""}is isolated, or once you {noManager ? "decide" : "tell the manager"} whether it is safe to contain (step 3). Until then, finish steps 1 to 3{caseInfo ? " for this case" : ""}.</p>}
         {caseInfo && otherOpen.length > 0 && (
           <p className="mt-2 text-[11px] text-slate-400">Other cases on this shift get their own close-out:{" "}
@@ -98,7 +102,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
                   <span><span className="font-mono">{asStr(p.host)}</span>: {asStr(p.summary).slice(0, 140)}</span>
                 </label>
               );
-            }) : <p className="mt-1 text-[11px] text-slate-400">No persistence finding yet. If you found none, leave it empty; if you did, record it as a finding in step 2 (Evidence) first.</p>}
+            }) : <p className="mt-1 text-[11px] text-slate-400">No persistence finding. Found some? Record it in step 2 first.</p>}
           </fieldset>
           <fieldset className="border-0 p-0">
             <legend className="text-[11px] font-semibold text-slate-300">Accounts to reset (from the affected-hosts list)</legend>
@@ -114,7 +118,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
               <label key={i} className="mr-3 mt-1 inline-flex items-center gap-1.5 text-xs text-slate-200">
                 <input type="checkbox" checked={block.has(i)} onChange={() => toggle(block, i, setBlock)} className="h-3 w-3" /> <span className="font-mono">{i}</span>
               </label>
-            )) : <p className="mt-1 text-[11px] text-slate-400">No sweep with hits yet.</p>}
+            )) : <p className="mt-1 text-[11px] text-slate-400">No IOC search found anything yet.</p>}
           </fieldset>
           <label className="block text-[11px] font-semibold text-slate-300">Detection proposal: a search that would have caught it earlier
             <input value={detection} onChange={e => setDetection(e.target.value)} maxLength={300} placeholder="e.g. powershell -enc   or   dst:193.106.191.42   (fields: host: user: dst: src: event: source:)" className={`${box} mt-1 w-full font-mono text-xs`} />
@@ -126,7 +130,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} maxLength={1000} className={`${box} mt-1 w-full text-xs`} placeholder="e.g. memory was lost on WS-047 (process killed before capture), so the loader hash is unknown" />
           </label>
           {err && <p role="alert" className="text-[11px] text-neon-amber">{err}</p>}
-          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>{caseInfo ? `Close ${caseInfo.label.split(" · ")[0]}` : noManager ? "Send the close-out to the team" : "Send the close-out to the team and the manager"}</Button>
+          <Button variant="primary" size="sm" disabled={busy || !open} onClick={() => void submit()}>{caseInfo ? `Send the close-out of ${caseInfo.label.split(" · ")[0]}` : noManager ? "Send the close-out to the team" : "Send the close-out to the team and the manager"}</Button>
         </fieldset>
       </div>
     </Card>

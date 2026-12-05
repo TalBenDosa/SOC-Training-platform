@@ -6,7 +6,7 @@ import { ROLE_LABEL, CONTAINMENT_RULE } from "./shared";
 
 // How a real SOC ticket flows tier to tier (docs/SPEC-team-roles-playbook.md), in the words of the
 // screens as they are today (2026-11 review: the old cards named raw event types and old buttons).
-const OVERALL_FLOW = "Tier-1 works the Needs triage queue and escalates the real alerts with evidence. Tier-2 takes the case, investigates, files the report, sets the scope and asks for containment. Tier-3 hunts deeper, collects forensics and confirms the scope. The SOC Manager declares the incident, approves containment and keeps management informed. Everyone works one Shared case.";
+const OVERALL_FLOW = "Tier-1 works the Needs triage queue and escalates the real alerts with evidence. Tier-2 takes the case, investigates, files the report, sets the scope and asks for containment. Tier-3 takes a hand-off, proves how far it got, and tells the SOC Manager whether it is safe to contain. The SOC Manager declares the incident, approves containment and keeps management informed. Everyone works one Shared case.";
 interface RoleGuide { mission: string; steps: string[]; flow: string; measured: string[] }
 const ROLE_GUIDE: Record<string, RoleGuide> = {
   t1: { mission: "You are the front line: judge every alert in your queue, close the noise, and pass the real ones to Tier-2 with evidence.",
@@ -16,8 +16,8 @@ const ROLE_GUIDE: Record<string, RoleGuide> = {
     steps: ["Take next case (or Acknowledge one) under Escalations for you. You can also open a case yourself on a log you found: it is marked as self-opened.", "Each case you own shows its steps: Investigate, Report, Scope, Contain, Resolve. The highlighted button is the next thing to do.", "Investigate in the feed and in the EDR console, file the report, then set the scope: every host and user involved.", "Contain: ask for it with a reason. The senior on shift approves before anything is isolated.", "Resolve the case when it is contained or proved harmless."],
     flow: "In: escalations from Tier-1. Out: reports, scope and containment requests; deep hunts to Tier-3.", measured: ["Time to take a case", "Report and scope quality", "Containment that matches the evidence"] },
   t3: { mission: "The shift's senior investigator: you do not work the alert queue. You answer three questions for the SOC Manager: what happened, how far it got, and whether it is safe to contain now.",
-    steps: ["Step 1, Case: take a hand-off from Action required. Its host lands in your case as suspected. Search an IOC on every host to see how far it spread, and add the new hosts.", "Step 2, Evidence: on each suspected host (Investigate), capture memory before anyone isolates it or kills a process (a triage package on a host with no EDR). Mark the rows that prove something and record a finding: compromised, clean or can't check. The finding sets the host's status, and the SOC Manager sees the list.", "Step 3, Update the manager: what you know, what you don't, and whether it is safe to contain. Send the next update when you promised it.", "Step 4, Close-out: once a host is isolated, write how the attacker got in, the first host, what to remove and reset, what to block, and one detection.", "Between cases: answer Tier-2's consults.", "When no SOC Manager is online, you approve the isolation requests of the others."],
-    flow: "In: hand-offs from Tier-2. Out: the affected-hosts list, updates to the SOC Manager (is it safe to contain?), and the close-out.", measured: ["Affected hosts found and marked right", "\"Safe to contain\" answers", "Findings backed by evidence", "Memory captured before a kill", "The open lead", "Consults", "Root cause and cleanup"] },
+    steps: ["Step 1, Case: under Your cases, Waiting for you, click Take the case. Its host lands in your case as suspected. Search an IOC on every host to see how far it spread, and add the new hosts.", "Step 2, Evidence: on each suspected host (Investigate), capture memory before anyone isolates it or kills a process (a triage package on a host with no EDR). Mark the rows that prove something and record a finding: compromised, clean or can't check. The finding sets the host's status, and the SOC Manager sees the list.", "Step 3, Update the manager: what you know, what you don't, and whether it is safe to contain. Send the next update when you promised it.", "Step 4, Close-out: once a host is isolated, write how the attacker got in, the first host, what to remove and reset, what to block, and one detection.", "Between cases: answer Tier-2's questions.", "When no SOC Manager is online, you approve the isolation requests of the others."],
+    flow: "In: hand-offs from Tier-2, or from Tier-1 when there is no Tier-2. Out: the affected-hosts list, updates to the SOC Manager (is it safe to contain?), and the close-out.", measured: ["Affected hosts found and marked right", "\"Safe to contain\" answers", "Findings backed by evidence", "Memory captured before a kill", "Answers to Tier-2's questions", "Root cause and cleanup"] },
   lead: { mission: "Incident Commander: coordinate, decide, own the case. You do not investigate yourself.",
     steps: ["Watch the Shared case and the team's requests.", "Approve or deny containment and isolation requests, with a reason.", "Move the case status and give it an owner.", "Drive the case to contained, then closed."],
     flow: "In: containment and isolation requests. Out: decisions and case status.", measured: ["Decision speed and quality", "Case progression", "Coordination"] },
@@ -51,8 +51,18 @@ export function roleDirective(role: string | null | undefined, caseTier: "Tier-2
     default: return "Watch the shared feed.";
   }
 }
-export function RoleGuideModal({ role, onClose, onStartTour, isSentinel = false, tourLabel }: { role: string | null; onClose: () => void; onStartTour?: () => void; isSentinel?: boolean; /** e.g. "12 steps, about 3 min": the tour button says what it costs. */ tourLabel?: string }) {
-  const g = ROLE_GUIDE[role ?? ""] ?? ROLE_GUIDE.instructor;
+/** Tier-3 with no SOC Manager on the shift: the steps that named the manager say who decides instead. */
+function t3GuideNoManager(g: RoleGuide): RoleGuide {
+  return { ...g,
+    steps: g.steps.map(s => s.startsWith("Step 2,") ? s.replace(", and the SOC Manager sees the list.", ".")
+      : s.startsWith("Step 3,") ? "Step 3, Decide containment: what you know, what you don't, and whether it is safe to contain. To isolate, open the host in EDR from step 2. Review your decision when you said you would."
+      : s.startsWith("When no SOC Manager") ? "No SOC Manager is on this shift: you approve your teammates' isolation requests." : s),
+    flow: g.flow.replace("updates to the SOC Manager (is it safe to contain?)", "your containment decision") };
+}
+export function RoleGuideModal({ role, onClose, onStartTour, isSentinel = false, tourLabel, noManager = false }: { role: string | null; onClose: () => void; onStartTour?: () => void; isSentinel?: boolean; /** e.g. "12 steps, about 3 min": the tour button says what it costs. */ tourLabel?: string;
+  /** No SOC Manager on the shift (the Tier-3 guide says who decides containment). */ noManager?: boolean }) {
+  const base = ROLE_GUIDE[role ?? ""] ?? ROLE_GUIDE.instructor;
+  const g = role === "t3" && noManager ? t3GuideNoManager(base) : base;
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(true, dialogRef, { onEscape: onClose });
   return (

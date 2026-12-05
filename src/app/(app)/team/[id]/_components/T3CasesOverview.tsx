@@ -4,11 +4,15 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { FolderOpen, Inbox } from "lucide-react";
 import type { CaseKind, T3WaitingItem } from "@/lib/team/t3Cases";
+import type { Ev } from "@/lib/team/types";
+import { elevationHandoff, escalationHandoff } from "@/lib/team/handoff";
+import { HandoffDetail } from "./HandoffDetail";
 
 /**
  * Tier-3 "Your cases" (Tal, 2026-12-05, research/team-reports/t3-cases-overview-spec.md): every case on
  * the shift in one table (who opened it, its hosts, its stage, the next step) and one list of the
- * hand-offs still waiting, whichever tier sent them. It sits at the top of step 1.
+ * hand-offs still waiting, whichever tier sent them. It sits at the top of step 1, and it is the one place a
+ * Tier-3 reads and takes a hand-off (Tal, 2026-12-05: "See the hand-off" moved here from Action required).
  */
 export interface CaseRow {
   seq: number; label: string; host: string;
@@ -38,18 +42,21 @@ const TAG_CLS: Record<string, string> = {
 };
 const Tag = ({ t }: { t: string }) => <span className={`shrink-0 rounded border px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide ${TAG_CLS[t] ?? TAG_CLS.Teammate}`}>{t}</span>;
 
-export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick, onTake, now = Date.now() }: {
+export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick, onTake, now = Date.now(), events = [], sessionId }: {
   rows: CaseRow[]; waiting: T3WaitingItem[]; activeSeq: number | null; meId: string;
   nameOf: (u: string | null) => string; onPick: (seq: number) => void;
-  /** Take a waiting hand-off (the same writes as "Take the case"); resolves when done. */
+  /** Take a waiting hand-off ("Take the case"); resolves when done. */
   onTake: (item: T3WaitingItem) => Promise<void>;
   now?: number;
+  /** The shift's events, to show a waiting hand-off in full under its line. */
+  events?: Ev[]; sessionId?: string;
 }) {
   const open = rows.filter(r => !r.closed).sort((a, b) => b.seq - a.seq);
   const closed = rows.filter(r => r.closed).sort((a, b) => b.seq - a.seq);
   const [expanded, setExpanded] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
+  const [shown, setShown] = useState<number | null>(null);
   const labelOf = (seq: number | null) => rows.find(r => r.seq === seq)?.label.split(" · ")[0] ?? "the open case";
 
   const counts = [`${open.length} open`, `${closed.length} closed`];
@@ -65,7 +72,7 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
   if (compact) {
     const r = open[0];
     return (
-      <div role="region" aria-label="Your cases" className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-bg-elevated/60 px-3 py-1.5 text-[11px] text-slate-300">
+      <div data-tour="t3-cases" role="region" aria-label="Your cases" className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-bg-elevated/60 px-3 py-1.5 text-[11px] text-slate-300">
         <FolderOpen className="h-3.5 w-3.5 text-cyber-300" aria-hidden />
         <span><strong className="text-white">1 case open:</strong> {r.label} · {r.status}</span>
         <button type="button" onClick={() => setExpanded(true)} className="ml-auto text-cyber-300 underline-offset-2 hover:underline">Show your cases</button>
@@ -77,9 +84,10 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
     const o = openedBy(r, meId, nameOf);
     const active = r.seq === activeSeq;
     return (
-      <tr key={r.seq} data-case={r.seq} className={`border-t border-border align-top ${r.closed ? "opacity-60" : ""} ${active ? "bg-cyber-500/10" : ""}`}>
+      <tr key={r.seq} data-case={r.seq} onClick={active ? undefined : () => onPick(r.seq)}
+        className={`border-t border-border align-top ${r.closed ? "opacity-60" : ""} ${active ? "bg-cyber-500/10" : "cursor-pointer hover:bg-white/[0.03]"}`}>
         <td className={`py-1.5 pl-2 pr-2 ${active ? "border-l-2 border-cyber-400" : "border-l-2 border-transparent"}`}>
-          <button type="button" onClick={() => onPick(r.seq)} className="whitespace-nowrap text-left font-mono text-white hover:text-cyber-200">{r.label}</button>
+          <span className="whitespace-nowrap font-mono text-white">{r.label}</span>
         </td>
         <td className="py-1.5 pr-2"><span className="flex items-start gap-1.5"><Tag t={o.tag} /><span className="text-slate-300">{o.text}{r.at ? ` · ${hhmm(r.at)}` : ""}</span></span></td>
         <td className="py-1.5 pr-2 text-slate-300">
@@ -90,14 +98,14 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
         <td className="py-1.5 pr-2 text-right">
           {active
             ? <span className="rounded bg-cyber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-cyber-200">Active</span>
-            : <Button size="sm" variant="outline" onClick={() => onPick(r.seq)}>{r.closed ? "View" : "Open"}</Button>}
+            : <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); onPick(r.seq); }}>Open</Button>}
         </td>
       </tr>
     );
   };
 
   return (
-    <div role="region" aria-label="Your cases">
+    <div data-tour="t3-cases" role="region" aria-label="Your cases">
       <Card className="border-cyber-500/30">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white"><FolderOpen className="h-4 w-4 text-cyber-300" aria-hidden /> Your cases</h3>
         <p className="mt-0.5 text-[11px] text-slate-400">
@@ -133,6 +141,7 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
             <ul className="mt-1.5 space-y-1.5">
               {waiting.map(it => {
                 const mins = it.at ? Math.floor((now - Date.parse(it.at)) / 60_000) : 0;
+                const req = shown === it.seq ? events.find(e => e.seq === it.seq) : undefined;
                 return (
                   <li key={`${it.kind}-${it.seq}`} className="flex flex-wrap items-start gap-2 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs">
                     <Tag t="Hand-off" />
@@ -141,9 +150,13 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
                       <p className="mt-0.5 truncate text-[11px] text-slate-400" title={it.text}><bdi>{it.text}</bdi></p>
                       {it.host && <p className="mt-0.5 text-[11px] text-slate-400">Host: <span className="font-mono text-slate-200">{it.host}</span></p>}
                     </div>
-                    <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={() => void take(it)}>
-                      {it.joins != null ? `Add to ${labelOf(it.joins)}` : "Take"}
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={() => void take(it)}>
+                        {it.joins != null ? `Add to ${labelOf(it.joins)}` : "Take the case"}
+                      </Button>
+                      {events.length > 0 && <Button size="sm" variant="outline" aria-expanded={shown === it.seq} onClick={() => setShown(s => (s === it.seq ? null : it.seq))}>{shown === it.seq ? "Hide the hand-off" : "See the hand-off"}</Button>}
+                    </div>
+                    {req && <div className="mt-1.5 w-full"><HandoffDetail handoff={it.kind === "tier2" ? elevationHandoff(req, events, { nameOf }) : escalationHandoff(req, events, { nameOf })} sessionId={sessionId} /></div>}
                   </li>
                 );
               })}

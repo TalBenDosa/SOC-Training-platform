@@ -4,6 +4,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { T3CasesOverview, type CaseRow } from "./T3CasesOverview";
 import type { T3WaitingItem } from "@/lib/team/t3Cases";
+import type { Ev } from "@/lib/team/types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,13 +48,44 @@ describe("T3CasesOverview", () => {
     expect(picked).toEqual([2]);
   });
 
-  it("Take sends the item, and an item on an open case's host says it joins that case", async () => {
+  it("Take the case sends the item, and an item on an open case's host says it joins that case", async () => {
     const taken: string[] = [];
     await mount(React.createElement(T3CasesOverview, { rows: [row({ seq: 1 })], waiting: [...waiting, { ...waiting[0], eventId: "a2", seq: 41, joins: 1 }], activeSeq: 1, meId: "me", nameOf, onPick: () => {}, onTake: async (it: T3WaitingItem) => { taken.push(it.eventId); } }));
     const btns = [...el!.querySelectorAll("button")];
     expect(btns.some(b => b.textContent === "Add to Case 1")).toBe(true);
-    await act(async () => (btns.find(b => b.textContent === "Take") as HTMLButtonElement).click());
+    expect(btns.some(b => b.textContent === "Take")).toBe(false);
+    await act(async () => (btns.find(b => b.textContent === "Take the case") as HTMLButtonElement).click());
     expect(taken).toEqual(["a1"]);
+  });
+
+  it("See the hand-off opens the full hand-off under its line, for a Tier-1 escalation and a Tier-2 hand-off", async () => {
+    const events: Ev[] = [
+      { seq: 40, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: T(20), payload: { event_id: "a1", summary: "web shell on SRV-9", hostname: "SRV-9", verdict: "true_positive" } },
+      { seq: 42, type: "elevation.requested", actor_id: "dana", role: "t2", occurred_at: T(22), payload: { event_id: "b1", summary: "beacon on WS-7", hunt_ask: "how far did it go?", hostname: "WS-7" } },
+    ];
+    const items: T3WaitingItem[] = [waiting[0], { kind: "tier2", eventId: "b1", seq: 42, by: "dana", at: T(22), host: "WS-7", text: "beacon on WS-7 · how far did it go?", joins: null }];
+    await mount(React.createElement(T3CasesOverview, { rows: [], waiting: items, activeSeq: null, meId: "me", nameOf, onPick: () => {}, onTake: async () => {}, events, sessionId: "s1" }));
+    const see = () => [...el!.querySelectorAll("button")].filter(b => b.textContent === "See the hand-off") as HTMLButtonElement[];
+    expect(see()).toHaveLength(2);
+    expect([...el!.querySelectorAll("button")].filter(b => b.textContent === "Take the case")).toHaveLength(2);
+    await act(async () => see()[1].click());
+    const li = el!.querySelectorAll("li")[1];
+    expect(li.textContent).toContain("Hide the hand-off");
+    expect(li.textContent).toContain("how far did it go?");
+    await act(async () => see()[0].click());
+    expect(el!.querySelectorAll("li")[0].textContent).toContain("web shell on SRV-9");
+    expect(el!.textContent).not.toContain("—");
+  });
+
+  it("a whole case row opens the case; the case name is not a second button", async () => {
+    const picked: number[] = [];
+    await mount(React.createElement(T3CasesOverview, { rows: [row({ seq: 1 }), row({ seq: 2, closed: true, status: "Closed" })], waiting, activeSeq: 1, meId: "me", nameOf, onPick: (s: number) => picked.push(s), onTake: async () => {} }));
+    const r2 = el!.querySelector('[data-case="2"]') as HTMLTableRowElement;
+    expect([...r2.querySelectorAll("button")].map(b => b.textContent)).toEqual(["Open"]);
+    await act(async () => (r2.querySelector("td") as HTMLTableCellElement).click());
+    await act(async () => (r2.querySelector("button") as HTMLButtonElement).click());
+    expect(picked).toEqual([2, 2]);
+    expect(el!.textContent).not.toContain("View");
   });
 
   it("with no cases and nothing waiting, says how a case opens", async () => {

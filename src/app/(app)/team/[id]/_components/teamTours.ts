@@ -50,31 +50,42 @@ export const T2_TOUR: TourStep[] = [
   { target: "feed", title: "Investigate in the feed", body: "Pivot on the host, user and addresses of the case to build the timeline. You can also open a case yourself on a log Tier-1 missed: it is marked as self-opened and carries the indicators you add.", action: "Click a row to open it; use Open a case on this log for one you found." },
   { target: "edr-button", title: "Investigate in EDR", body: "Open the endpoint: process tree, command lines, network connections. Request isolation there with a reason; the host is isolated when the senior on shift approves.", action: "Click Investigate in EDR (or the button on a case)." },
   common.rule,
-  { target: "containment-advice", title: "Give your view on a teammate's request", body: "When another analyst asks to contain, say whether you support it or think it is too early. The approver sees your view before deciding.", action: "Click Agree with isolating, or write a reason and click Wait, not yet.", absent: "This panel appears when a teammate sends a containment request." },
+  { target: "containment-advice", title: "Give your view on a teammate's request", body: "When another analyst asks to contain, say whether you support it or think it is too early. The approver sees your view before deciding.", action: "Click Agree, or write a reason and click Wait, not yet.", absent: "This panel appears when a teammate sends a containment request." },
   common.injects,
   common.shared,
   common.chat,
   common.guide,
 ];
 
-export const T3_TOUR: TourStep[] = [
-  { title: "Welcome, Tier-3", body: "You are the shift's senior investigator. You do not work the alert queue. You take a case from Tier-2 and answer three questions for the SOC Manager: what happened, how far it got, and whether it is safe to contain now. Your screen follows that work in four steps." },
-  common.bar,
-  { target: "t3-status", title: "Your next step", body: "Where the case stands, the one thing to do now, and the time left until the update you promised the SOC Manager.", action: "Click Your next step to jump straight to it." },
-  { target: "t3-views", title: "Four steps", body: "1 Case: take a hand-off and map the affected hosts. 2 Evidence: collect from a host and prove what happened. 3 Update the manager: is it safe to contain? 4 Close-out: how they got in and what to clean. Live feed is a side tool.", action: "Click a step. Arrow keys move between them." },
-  { target: "t3-case", title: "Step 1: Case", body: "Search an IOC on every host and add the hosts it finds to the case (you can check the IOC in Threat Intel from the same card). Then click Investigate on each suspected host: the finding you record in step 2 marks it compromised, clean or can't check. The SOC Manager sees this list and decides isolation from it. It is scored against what the attack really reached.", action: "Type an IOC and click Search." },
-  { target: "workbench", title: "Step 2: Evidence", body: "Two views. Collected from hosts: capture memory (or a triage package on a host with no EDR) before anyone isolates the host or kills a process, read it in the tool views, mark the rows that prove something, and record a finding with them. Logs of hosts in this case: every log of those hosts in time order, filled in for you, to rebuild the order of the attack. Marked rows stay yours until you attach them to a finding.", action: "Open step 2 and click Capture memory.", absent: "Open step 2 (Evidence) to see it." },
-  { target: "t3-readiness", title: "Step 3: Update the manager", body: "What still blocks containment, the updates you sent, and one button to write the next one: what you know, what you don't, whether it is safe to contain, what you need, and when your next update comes. Saying \"Not yet\" while an isolation waits puts a decision card on the manager's desk.", action: "Open step 3 and click Write the update.", absent: "Open step 3 (Update the manager) to see it." },
-  { target: "t3-closeout", title: "Step 4: Close-out", body: "Once a host is isolated: how the attacker got in, the first host, what to remove, which accounts to reset, what to block, and one search that would have caught it earlier. The SOC Manager receives it. \"Cannot determine\" is right when the evidence is gone.", absent: "Open step 4 (Close-out) to see it." },
-  common.rule,
-  { target: "action-inbox", title: "Action required", body: "Hand-offs from Tier-2 land here. See the hand-off opens Tier-2's notes under the line; Take the case puts its host in step 1 as suspected.", absent: "Hand-offs appear here as the shift runs." },
-  { target: "isolation-approvals", title: "Approving isolation", body: "When no SOC Manager is online, you are the senior on shift: another analyst's isolation request waits for your Approve or Deny.", absent: "Requests appear here only when you are the approver and someone asks." },
-  { target: "containment-advice", title: "Your view on an isolation", body: "When a teammate asks to isolate before the scope is known, say Wait with the reason (for example: capture memory first). The SOC Manager sees it before deciding.", absent: "This panel appears when a teammate sends a containment request." },
-  { target: "t3-edr", title: "Open XDR", body: "Open XDR for the whole workspace: incidents, the Query lab with KQL, Hunts and the investigation graph.", absent: "In an EDR session, open a host in EDR from step 2." },
-  common.shared,
-  common.chat,
-  common.guide,
-];
+/** Who else is on the shift: the Tier-3 tour says who sends hand-offs and who decides containment. */
+export interface TourContext { noManager?: boolean; noTier2?: boolean }
+
+export function t3Tour({ noManager = false, noTier2 = false }: TourContext = {}): TourStep[] {
+  const from = noTier2 ? "Tier-1" : "Tier-2";
+  return [
+    { title: "Welcome, Tier-3", body: `You are the shift's senior investigator. You do not work the alert queue. You take a case from ${from} and answer three questions${noManager ? "" : " for the SOC Manager"}: what happened, how far it got, and whether it is safe to contain now. Your screen follows that work in four steps.` },
+    // Tier-3's shift bar has no queue counts.
+    { ...common.bar, body: "Always at the top: the shift clock (paused time is not counted), the team line with anyone idle flagged, and any notice for you. Nothing pops over your work: notices wait here." },
+    { target: "t3-status", title: "Your next step", body: `Where the case stands, the one thing to do now, and the time left until ${noManager ? "you said you would review your containment decision" : "the update you promised the SOC Manager"}.`, action: "Click Your next step to jump straight to it." },
+    { target: "t3-views", title: "Four steps", body: `1 Case: take a hand-off and map the affected hosts. 2 Evidence: collect from a host and prove what happened. 3 ${noManager ? "Decide containment" : "Update the manager"}: is it safe to contain? 4 Close-out: how they got in and what to clean. Live feed is a side tool.`, action: "Click a step. Arrow keys move between them." },
+    { target: "t3-cases", title: "Your cases", body: `Every case on the shift, and the hand-offs waiting for you from ${from}. See the hand-off opens the sender's notes under the line; Take the case puts its host in your case as suspected.`, action: "Click Take the case on a waiting hand-off.", absent: "Open step 1 (Case) to see it." },
+    { target: "t3-case", title: "Step 1: Case", body: `Search an IOC on every host and add the hosts it finds to the case (you can check the IOC in Threat Intel from the same card). Then click Investigate on each suspected host: the finding you record in step 2 marks it compromised, clean or can't check. ${noManager ? "You decide isolation from this list." : "The SOC Manager sees this list and decides isolation from it."} It is scored against what the attack really reached.`, action: "Type an IOC and click Search." },
+    { target: "workbench", title: "Step 2: Evidence", body: "Two views. Collected from hosts: capture memory (or a triage package on a host with no EDR) before anyone isolates the host or kills a process, read it in the tool views, mark the rows that prove something, and record a finding with them. Logs of hosts in this case: every log of those hosts in time order, filled in for you, to rebuild the order of the attack. Marked rows stay yours until you attach them to a finding.", action: "Open step 2 and click Capture memory.", absent: "Open step 2 (Evidence) to see it." },
+    noManager
+      ? { target: "t3-readiness", title: "Step 3: Decide containment", body: "No SOC Manager is on this shift, so you decide. What still blocks containment, then the form: what you know, what you don't, whether it is safe to contain, and when you will review the decision. To isolate, open the host in EDR from step 2.", action: "Open step 3, fill in the form and click Record the decision.", absent: "Open step 3 (Decide containment) to see it." }
+      : { target: "t3-readiness", title: "Step 3: Update the manager", body: "What still blocks containment, then the update form: what you know, what you don't, whether it is safe to contain, what you need, and when your next update comes. Saying \"Not yet\" while an isolation waits puts a decision card on the manager's desk.", action: "Open step 3, fill in the update and click Send to the SOC Manager.", absent: "Open step 3 (Update the manager) to see it." },
+    { target: "t3-closeout", title: "Step 4: Close-out", body: `Once a host is isolated: how the attacker got in, the first host, what to remove, which accounts to reset, what to block, and one search that would have caught it earlier. ${noManager ? "It goes to the team and the final report." : "The SOC Manager receives it."} "Cannot determine" is right when the evidence is gone.`, absent: "Open step 4 (Close-out) to see it." },
+    common.rule,
+    { target: "isolation-approvals", title: "Approving isolation", body: "When no SOC Manager is online, you are the senior on shift: another analyst's isolation request waits for your Approve or Deny.", absent: "Requests appear here only when you are the approver and someone asks." },
+    ...(noManager ? [] : [{ target: "containment-advice", title: "Your view on a containment request", body: "When a teammate asks to disable an account or block an indicator, say Agree, or Wait with the reason (for example: the scope is not known yet). The SOC Manager sees it before deciding.", absent: "This panel appears when a teammate sends a containment request." } as TourStep]),
+    { target: "t3-edr", title: "Open XDR", body: "Open XDR for the whole workspace: incidents, the Query lab with KQL, Hunts and the investigation graph.", absent: "In an EDR session, open a host in EDR from step 2." },
+    common.shared,
+    common.chat,
+    common.guide,
+  ];
+}
+/** The Tier-3 tour on a full team (a SOC Manager and a Tier-2 on the shift). */
+export const T3_TOUR: TourStep[] = t3Tour();
 
 export function mgrTour(setView: (v: MgrView) => void): TourStep[] {
   const view = (v: MgrView) => () => setView(v);
@@ -107,11 +118,11 @@ export const INSTRUCTOR_TOUR: TourStep[] = [
   common.chat,
 ];
 
-export function tourFor(role: string | null | undefined, setMgrView: (v: MgrView) => void): { title: string; steps: TourStep[] } | null {
+export function tourFor(role: string | null | undefined, setMgrView: (v: MgrView) => void, ctx: TourContext = {}): { title: string; steps: TourStep[] } | null {
   switch (role) {
     case "t1": return { title: "Tier-1 tour", steps: T1_TOUR };
     case "t2": return { title: "Tier-2 tour", steps: T2_TOUR };
-    case "t3": return { title: "Tier-3 tour", steps: T3_TOUR };
+    case "t3": return { title: "Tier-3 tour", steps: t3Tour(ctx) };
     case "mgr": case "lead": return { title: "SOC Manager tour", steps: mgrTour(setMgrView) };
     case "instructor": return { title: "Exercise admin tour", steps: INSTRUCTOR_TOUR };
     default: return null;

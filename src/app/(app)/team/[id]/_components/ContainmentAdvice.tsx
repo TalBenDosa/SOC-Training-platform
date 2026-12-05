@@ -12,6 +12,9 @@ import { containmentRequests } from "@/lib/team/projections";
  * "Object, keep watching" with a reason goes on the record for the SOC Manager; a real objection
  * is the ONLY thing that raises the "isolate or wait" decision on the manager's desk.
  */
+/** The request in words: a raw containment_type ("disable_account") never reaches the screen. */
+const askVerb = (t: string) => (t === "disable_account" ? "disable the account" : t === "block_indicator" ? "block" : "isolate");
+
 export function ContainmentAdvice({ events, meId, nameOf, act }: { events: Ev[]; meId: string; nameOf: (u: string | null) => string; act: (t: string, p: Record<string, unknown>) => Promise<boolean> }) {
   const pending = useMemo(() => containmentRequests(events).filter(c => c.status === "pending" && c.request.actor_id !== meId), [events, meId]);
   const mine = useMemo(() => new Map(events.filter(e => e.type === "containment.advised" && e.actor_id === meId).map(e => [Number((e.payload as { request_seq?: unknown }).request_seq), asStr((e.payload as { stance?: unknown }).stance)])), [events, meId]);
@@ -37,13 +40,13 @@ export function ContainmentAdvice({ events, meId, nameOf, act }: { events: Ev[];
           const done = mine.get(c.seq);
           return (
             <div key={c.seq} className="rounded-lg border border-border bg-bg px-2.5 py-2 text-xs">
-              <p className="text-slate-200"><bdi>{nameOf(c.request.actor_id)}</bdi> asks to {asStr(p.containment_type) || "isolate"} <bdi className="font-mono">{asStr(p.target)}</bdi>{asStr(p.reason) && <span className="text-slate-400">: &quot;{asStr(p.reason)}&quot;</span>}</p>
-              {done ? <p className={`mt-1 text-[11px] ${done === "object" ? "text-neon-amber" : "text-neon-green"}`}>You said {done === "object" ? "wait, not yet" : "you agree with isolating"}. The SOC Manager can see it.</p> : (
+              <p className="text-slate-200"><bdi>{nameOf(c.request.actor_id)}</bdi> asks to {askVerb(asStr(p.containment_type))} <bdi className="font-mono">{asStr(p.target)}</bdi>{asStr(p.reason) && <span className="text-slate-400">: &quot;{asStr(p.reason)}&quot;</span>}</p>
+              {done ? <p className={`mt-1 text-[11px] ${done === "object" ? "text-neon-amber" : "text-neon-green"}`}>{done === "object" ? "You said wait, not yet." : "You agreed."} The SOC Manager can see it.</p> : (
                 <div className="mt-1.5 space-y-1.5">
                   <input aria-label="Your reason" value={reason[c.seq] ?? ""} maxLength={300} onChange={e => setReason(m => ({ ...m, [c.seq]: e.target.value }))}
                     placeholder="Why (needed for Wait, not yet): e.g. scope not confirmed, two more hosts beaconing" className="w-full rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
                   <div className="flex gap-1.5">
-                    <Button variant="outline" size="sm" disabled={busy === c.seq} onClick={() => advise(c.seq, "support")}>Agree with isolating</Button>
+                    <Button variant="outline" size="sm" disabled={busy === c.seq} onClick={() => advise(c.seq, "support")}>Agree</Button>
                     <Button variant="outline" size="sm" disabled={busy === c.seq || !(reason[c.seq] ?? "").trim()} onClick={() => advise(c.seq, "object")}>Wait, not yet</Button>
                   </div>
                 </div>

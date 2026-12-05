@@ -4,7 +4,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { asStr } from "@/lib/team/format";
 
 export const ROLE_LABEL: Record<string, string> = {
-  t1: "Tier-1 Triage", t2: "Tier-2 Investigator", t3: "Tier-3 / Threat Hunter",
+  t1: "Tier-1 Triage", t2: "Tier-2 Investigator", t3: "Tier-3 Investigator",
   lead: "Incident Lead", de: "Detection Engineer", ti: "Threat Intel", mgr: "SOC Manager",
   instructor: "Exercise admin", observer: "Observer",
 };

@@ -1,5 +1,4 @@
 "use client";
-import { caseOpenFields } from "@/lib/team/t3Cases";
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveDraft } from "./drafts";
@@ -8,12 +7,10 @@ import { Button } from "@/components/ui/Button";
 import { BellRing } from "lucide-react";
 import type { Ev, Me, RosterMember } from "@/lib/team/types";
 import { actionInbox, UPDATE_DECISIONS, MIN_RESPONSE_CHARS, type InboxItem } from "@/lib/team/actionInbox";
-import { elevationHandoff } from "@/lib/team/handoff";
-import { HandoffDetail } from "./HandoffDetail";
 
 // ── Action required: the injects waiting for THIS player's answer, at the top of the console ──
 // 2026-10-18 review: no ticket, decoy or management request was handled in four exercises.
-const TITLE: Record<InboxItem["kind"], string> = { ticket: "Help-desk ticket", update: "Update", mgmt: "Management request", elevation: "Elevation from Tier-2", reopen: "Reopened by Tier-3" };
+const TITLE: Record<InboxItem["kind"], string> = { ticket: "Help-desk ticket", update: "Update", mgmt: "Management request", elevation: "Hand-off from Tier-2", reopen: "Reopened by Tier-3" };
 const ASK: Record<InboxItem["kind"], string> = {
   elevation: "",
   ticket: "What did you do, how did you verify the caller, and was anything shared?",
@@ -24,16 +21,15 @@ const ASK: Record<InboxItem["kind"], string> = {
 
 // 2026-11 review: the open answer boxes pushed the console below the fold. Each item now folds to
 // one line; Answer opens it. What a player types is kept as a draft until it is sent.
-export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { events: Ev[]; me: Me; roster: RosterMember[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; sessionId?: string; nameOf?: (u: string | null) => string }) {
-  const items = actionInbox(events, { id: me.id, role: me.role }, roster);
+export function ActionInbox({ events, me, roster, act, sessionId }: { events: Ev[]; me: Me; roster: RosterMember[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; sessionId?: string; nameOf?: (u: string | null) => string }) {
+  // Tal, 2026-12-05: a Tier-3 reads and takes every hand-off in "Your cases" (step 1), not here.
+  const items = actionInbox(events, { id: me.id, role: me.role }, roster).filter(it => it.kind !== "elevation");
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState<number | null>(null);
   const [openSeq, setOpenSeq] = useState<number | null>(null);
-  // Tier-3: the hand-off opens here, under its line (the separate hand-off panel is gone).
-  const [handoffSeq, setHandoffSeq] = useState<number | null>(null);
   useEffect(() => {
     if (!sessionId) return;
-    const t = setTimeout(() => { for (const it of items) if (it.kind !== "elevation") saveDraft(sessionId, me.id, `inbox-${it.seq}`, `Answer to: ${it.text}`, notes[it.seq] ?? ""); }, 600);
+    const t = setTimeout(() => { for (const it of items) saveDraft(sessionId, me.id, `inbox-${it.seq}`, `Answer to: ${it.text}`, notes[it.seq] ?? ""); }, 600);
     return () => clearTimeout(t);
   }, [notes, sessionId, me.id]); // eslint-disable-line react-hooks/exhaustive-deps -- items follow events
   if (items.length === 0) return null;
@@ -54,27 +50,6 @@ export function ActionInbox({ events, me, roster, act, sessionId, nameOf }: { ev
       </h3>
       <ul className="mt-2 space-y-1.5">
         {items.map(it => {
-          if (it.kind === "elevation") return (
-            <li key={`elev-${it.seq}`} className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs">
-              <span className="shrink-0 font-mono text-[11px] uppercase text-neon-amber">{TITLE.elevation}</span>
-              <span className="min-w-0 flex-1 truncate text-slate-200" title={it.text}><bdi>{it.text}</bdi></span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {!it.taken
-                  ? <Button size="sm" variant="primary" disabled={busy === it.seq} onClick={async () => {
-                      // Same as "Take the case" in the hand-off inbox: the host goes into the Tier-3 case as suspected.
-                      const by = events.find(e => e.seq === it.seq)?.actor_id ?? null;
-                      const ok = await send(it, "elevation.acknowledged", { event_id: it.eventId });
-                      if (ok && it.host) await act("t3.scope.entity", { entity: it.host, entity_kind: "host", state: "suspected", reason: "Hand-off from Tier-2", ...caseOpenFields(nameOf ? `Tier-2 hand-off from ${nameOf(by)}` : "Tier-2 hand-off", it.text, { kind: "handoff", source: by }) });
-                    }}>Take the case</Button>
-                  : <span className="text-[11px] text-slate-400">Taken: its host is in step 1 (Case).</span>}
-                <Button size="sm" variant="outline" aria-expanded={handoffSeq === it.seq} onClick={() => setHandoffSeq(s => (s === it.seq ? null : it.seq))}>{handoffSeq === it.seq ? "Hide the hand-off" : "See the hand-off"}</Button>
-              </div>
-              {handoffSeq === it.seq && (() => {
-                const ev = events.find(e => e.seq === it.seq);
-                return ev ? <div className="mt-1.5 w-full"><HandoffDetail handoff={elevationHandoff(ev, events, { nameOf })} sessionId={sessionId} /></div> : null;
-              })()}
-            </li>
-          );
           const note = (notes[it.seq] ?? "").trim();
           const short = note.length < MIN_RESPONSE_CHARS;
           const id = `inbox-note-${it.seq}`;

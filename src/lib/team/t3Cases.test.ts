@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import type { Ev, RosterMember } from "./types";
 import { buildRegister, nextStep } from "./t3Case";
 import { closeoutOpen, closeoutsOf } from "./t3Closeout";
-import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, t3CasesOf, tagT3Payload, takeWrites, waitingForT3 } from "./t3Cases";
+import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, showsT2Console, t3CasesOf, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3 } from "./t3Cases";
 
 let seq = 0;
 const at = (min: number) => new Date(Date.UTC(2026, 11, 4, 21, min)).toISOString();
@@ -131,5 +131,34 @@ describe("Tier-3 cases overview", () => {
     const lead = ev("staff.inject", { kind: "t3_lead", host: "WS-1", text: "Open lead from the previous shift" }, 1, "");
     expect(nextStep([lead]).text).not.toMatch(/lead/i);
     expect(nextStep([lead], { pendingHandoffs: 2 }).text).toBe("Take the hand-off waiting for you (2)");
+  });
+});
+
+describe("Tier-1 escalations taken into a case (close-out resolves them, no Tier-2)", () => {
+  const e = (s: number, type: string, payload: Record<string, unknown>, role: string, actor: string): Ev => ({ seq: s, type, actor_id: actor, role, payload, occurred_at: at(s) });
+  it("names the open Tier-1 escalations whose host a Tier-3 took into this case, and nothing else", () => {
+    const events: Ev[] = [
+      e(1, "escalation.requested", { event_id: "a", summary: "beacon", hostname: "WS-A.corp" }, "t1", "avi"),
+      e(2, "escalation.requested", { event_id: "b", summary: "web shell", hostname: "SRV-9" }, "t1", "avi"),
+      e(3, "escalation.requested", { event_id: "c", summary: "not taken", hostname: "WS-A" }, "t1", "noa"),
+      e(4, "escalation.requested", { event_id: "d", summary: "own case", hostname: "WS-A" }, "t3", "t3a"),
+      e(5, "escalation.acknowledged", { event_id: "a" }, "t3", "t3a"),
+      e(6, "t3.scope.entity", { entity: "WS-A", entity_kind: "host", state: "suspected", ...caseOpenFields("Tier-1 escalation from Avi", "beacon", { kind: "handoff", source: "avi" }) }, "t3", "t3a"),
+      e(7, "escalation.acknowledged", { event_id: "b" }, "t3", "t3a"),
+      e(8, "t3.scope.entity", { entity: "SRV-9", entity_kind: "host", state: "suspected", ...caseOpenFields("Tier-1 escalation from Avi", "web shell", { kind: "handoff", source: "avi" }) }, "t3", "t3a"),
+      e(9, "escalation.acknowledged", { event_id: "d" }, "t3", "t3a"),
+    ];
+    expect(tier1EscalationsOfCase(events, 6)).toEqual(["a"]);
+    expect(tier1EscalationsOfCase(events, 8)).toEqual(["b"]);
+    // Already resolved: nothing left to resolve.
+    expect(tier1EscalationsOfCase([...events, e(10, "escalation.resolved", { event_id: "a" }, "t3", "t3a")], 6)).toEqual([]);
+    // Not a case on this shift.
+    expect(tier1EscalationsOfCase(events, 99)).toEqual([]);
+  });
+
+  it("Tier-2's case console is Tier-2's only: a Tier-3 never gets it, with or without a Tier-2", () => {
+    expect(showsT2Console("t2")).toBe(true);
+    expect(showsT2Console("t3")).toBe(false);
+    expect(showsT2Console("t1")).toBe(false);
   });
 });

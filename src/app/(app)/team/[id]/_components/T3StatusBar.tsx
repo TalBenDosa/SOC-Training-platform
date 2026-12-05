@@ -1,12 +1,12 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { ArrowRight, Clock, Send, ShieldCheck, ShieldAlert, ShieldQuestion } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck, ShieldAlert, ShieldQuestion } from "lucide-react";
 import type { Ev } from "@/lib/team/types";
 import { useServerNow } from "@/lib/team/clock";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, PHASE_ORDER, readinessBlockers, readinessOf, scansOf, updateDueMs, type NextStep } from "@/lib/team/t3Case";
 import { t3Waiting } from "@/lib/team/t3Work";
+import { T3UpdateForm } from "./T3Toolkit";
 
 /**
  * Tier-3 status bar (T3 interface spec, stage A): where the case stands, the one thing to do
@@ -68,13 +68,14 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
 }
 
 /**
- * Step 3, "Update the SOC Manager" (Tier-3 role spec, 2026-12-04). One place to tell the manager whether
- * it is safe to contain: what still blocks containment (from the affected-hosts list), the updates already
- * sent, and one button to the single update form. The separate "Sign verdict" is gone: the form sends both
- * the readiness verdict and the report, so they are judged by one rule.
+ * Step 3, "Update the manager" (Tier-3 role spec, 2026-12-04). One place to tell the manager whether
+ * it is safe to contain: what still blocks containment (from the affected-hosts list), the update form itself
+ * (Tal, 2026-12-05: no window), and the updates already sent. The form sends both the readiness verdict and
+ * the update, so they are judged by one rule.
  */
-export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManager = false, caseLabel }: {
-  events: Ev[]; feed?: Ev[]; meId: string; nameOf: (u: string | null) => string; onWrite: () => void;
+export function T3UpdateView({ events, feed = [], meId, nameOf, act, onSent, noManager = false, caseLabel }: {
+  events: Ev[]; feed?: Ev[]; meId: string; nameOf: (u: string | null) => string;
+  act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onSent: (msg: string) => void;
   /** The active case ("Case 2 · WS-FIN-2847"): the answer is about this case only. */
   caseLabel?: string;
   /** No SOC Manager on the team: Tier-3 decides containment itself, and the decision goes to the shift log and the report. */
@@ -91,14 +92,16 @@ export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManag
   const mine = events.filter(e => e.type === "forensic.report" && e.actor_id === meId);
   const Icon = last?.verdict === "ready" ? ShieldCheck : last?.verdict === "not_ready" ? ShieldAlert : ShieldQuestion;
   const word = (v: string) => (v === "ready" ? "Safe to contain" : v === "not_ready" ? "Not yet" : "Can't tell yet");
+  // A fresh form (with a fresh draft) after each send and for each case.
+  const [round, setRound] = useState(0);
   return (
     <Card className={hard.length ? "border-neon-amber/30" : "border-neon-green/30"}>
       <div data-tour="t3-readiness" className="space-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? `Decide: is it safe to contain${caseLabel ? ` ${caseLabel}` : ""}?` : `Update the SOC Manager${caseLabel ? `: ${caseLabel}` : ""}`}</h2>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Icon className="h-4 w-4 text-cyber-300" aria-hidden /> {noManager ? `Decide: is it safe to contain${caseLabel ? ` ${caseLabel}` : ""}?` : `Update the manager${caseLabel ? `: ${caseLabel}` : ""}`}</h2>
           {noManager
-            ? <p className="mt-1 text-[11px] text-slate-400">No SOC Manager is on this shift, so you decide whether to isolate, and you approve Tier-1&apos;s isolation requests. Record what you know, what you don&apos;t, and your decision. It goes to the shift log (Team activity) and the final report.</p>
-            : <p className="mt-1 text-[11px] text-slate-400">The SOC Manager decides whether to isolate from what you send here. Tell them what you know, what you don&apos;t, and whether it is safe to contain now. If you say &quot;Not yet&quot; while an isolation is waiting, the manager gets a decision card.</p>}
+            ? <p className="mt-1 text-[11px] text-slate-400">No SOC Manager on this shift: you decide, and you approve your teammates&apos; isolation requests. To isolate, open the host in EDR from step 2. Your decision goes to Team activity and the final report.</p>
+            : <p className="mt-1 text-[11px] text-slate-400">The SOC Manager decides on isolation from this update. &quot;Not yet&quot; while an isolation waits puts a decision card on their desk.</p>}
         </div>
         {last && (
           <p className="text-[11px] text-slate-300">Last answer: <strong className="text-white">{word(last.verdict)}</strong>, by <bdi>{nameOf(last.by)}</bdi>{last.reason ? <>: <bdi>{last.reason}</bdi></> : null}
@@ -112,7 +115,7 @@ export function T3UpdateView({ events, feed = [], meId, nameOf, onWrite, noManag
             </ul>
           ) : <p className="mt-1 text-[11px] text-neon-green">Nothing: every host and account is decided, and an IOC was searched on every host.</p>}
         </div>
-        <Button variant="primary" size="sm" onClick={onWrite}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision" : "Write the update"}</Button>
+        <T3UpdateForm key={`${caseLabel ?? ""}#${round}`} events={events} feed={feed} act={act} noManager={noManager} onSent={msg => { onSent(msg); setRound(r => r + 1); }} />
         {mine.length > 0 && (
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{noManager ? "Decisions you recorded" : "Updates you sent"} ({mine.length})</p>

@@ -62,7 +62,7 @@ export function closedCases(events: Ev[], feed: Ev[]): ClosedCase[] {
 }
 
 export type ConsultAnswer = "infected" | "not_infected" | "need_evidence";
-export const CONSULT_LABEL: Record<ConsultAnswer, string> = { infected: "Infected", not_infected: "Not infected", need_evidence: "Need more evidence" };
+export const CONSULT_LABEL: Record<ConsultAnswer, string> = { infected: "Compromised", not_infected: "Not compromised", need_evidence: "Need more evidence" };
 
 export interface Consult {
   seq: number; by: string | null; eventId: string; question: string; host: string;

@@ -93,13 +93,13 @@ export function OpenCaseModal({ log, role, onClose, act, actR, sessionId, meId }
           <p className="mt-0.5 text-sm text-slate-200">{asStr(p.description) || "event"}</p>
         </div>
         <p className="text-[11px] text-slate-400">
-          The case opens in the queue and in the Shared case, marked as opened by you, and you own it. Its steps then guide you: investigate, report, scope, contain, resolve.
+          {role === "t3" ? "The host goes into a new case in step 1, marked as opened by you." : "The case opens in the queue and in the Shared case, marked as opened by you, and you own it. Its steps then guide you: investigate, report, scope, contain, resolve."}
         </p>
         <input id="open-case-summary" aria-label="Summary" value={summary} onChange={e => setSummary(e.target.value)} maxLength={300}
           placeholder="Summary: one line, what happened and on what"
           className="w-full rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
         <textarea id="open-case-observations" aria-label="Observations" value={observations} onChange={e => setObservations(e.target.value)} rows={3} maxLength={4000}
-          placeholder={role === "t3" ? "What your hunt found: the hypothesis, the evidence, the technique" : "Why this log is an incident: the evidence you see"}
+          placeholder={role === "t3" ? "Why this log is an attack: what you see in it" : "Why this log is an incident: the evidence you see"}
           className="w-full resize-y rounded-lg border border-border bg-bg px-2 py-1.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/50 focus:outline-none" />
         <div className="rounded-lg border border-border bg-bg px-2 py-1.5">
           <p className="text-[11px] font-semibold text-slate-300">Indicators (IOCs)</p>

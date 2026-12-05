@@ -56,7 +56,7 @@ type Diff = "easy" | "medium" | "hard";
 // Team role set: T1, T2 and T3 take MANY players; the SOC Manager is single-seat.
 const PLAY_ROLES = [
   { id: "t1", label: "Tier-1 Triage" }, { id: "t2", label: "Tier-2 Investigator" },
-  { id: "t3", label: "Tier-3 / Threat Hunter" }, { id: "mgr", label: "SOC Manager" },
+  { id: "t3", label: "Tier-3 Investigator" }, { id: "mgr", label: "SOC Manager" },
 ];
 const SINGLE_SEAT = new Set(["mgr"]); // at most one participant
 const ORG_ROLE_LABEL: Record<string, string> = { org_admin: "admin", instructor: "instructor", student: "student" };

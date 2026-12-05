@@ -63,7 +63,7 @@ describe("stage C: own work from the events", () => {
     expect(shiftLeadOf(events)).toMatchObject({ host: "WS-1", opened: false });
     const w = t3Waiting(events, feed);
     expect(w).toMatchObject({ consults: 1, reviews: 2 });
-    expect(nextStep(events, { consults: w.consults, reviews: w.reviews }).text).toMatch(/Answer 1 consult from Tier-2/);
+    expect(nextStep(events, { consults: w.consults, reviews: w.reviews }).text).toMatch(/Answer 1 question from Tier-2/);
     const answered = [...events, E(9, "consult.answered", "t3", { consult_seq: 8, answer: "not_infected", reason: "signed patch agent" })];
     expect(consultsOf(answered)[0].answer?.value).toBe("not_infected");
   });

@@ -34,13 +34,13 @@ export function T3WorkInbox({ events, nameOf, act }: {
 
   return (
     <Card className="border-cyber-500/30">
-      <h3 className="flex items-center gap-2 text-sm font-bold text-white"><MessagesSquare className="h-4 w-4 text-cyber-300" aria-hidden /> Your inbox: your own work</h3>
+      <h3 className="flex items-center gap-2 text-sm font-bold text-white"><MessagesSquare className="h-4 w-4 text-cyber-300" aria-hidden /> Questions from Tier-2</h3>
       <div className="mt-2 space-y-3">
         {consults.map(c => {
           const k = `c${c.seq}`;
           return (
             <div key={c.seq} className="rounded-lg border border-border bg-bg px-2.5 py-2 text-xs">
-              <p className="flex items-center gap-1.5 font-semibold text-cyber-200"><HelpCircle className="h-3.5 w-3.5" aria-hidden /> Consult from {nameOf(c.by)}</p>
+              <p className="flex items-center gap-1.5 font-semibold text-cyber-200"><HelpCircle className="h-3.5 w-3.5" aria-hidden /> Question from {nameOf(c.by)} (Tier-2)</p>
               <p className="mt-1 text-slate-200">{c.question}{c.host && <> <span className="text-slate-400">on</span> <span className="font-mono">{c.host}</span></>}</p>
               <label className="mt-1.5 block text-[11px] text-slate-400" htmlFor={`consult-${c.seq}`}>Your reason</label>
               <input id={`consult-${c.seq}`} value={reason[k] ?? ""} maxLength={400} onChange={e => setReason(m => ({ ...m, [k]: e.target.value }))} placeholder="e.g. the parent is the signed updater and the hash is known good" className={field} />
@@ -50,6 +50,7 @@ export function T3WorkInbox({ events, nameOf, act }: {
                   <Button key={v} size="sm" variant={v === "need_evidence" ? "ghost" : "outline"} disabled={busy === k} onClick={() => void answer(c.seq, v)}>{CONSULT_LABEL[v]}</Button>
                 ))}
               </div>
+              <p className="mt-1 text-[11px] text-slate-400">{nameOf(c.by)} sees your answer.</p>
             </div>
           );
         })}

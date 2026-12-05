@@ -25,9 +25,11 @@ const STATE_TONE: Record<EntityState, string> = {
 };
 const hhmm = (ms: number | null) => (ms == null ? "" : new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 
-export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, noManager = false }: {
+export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, noManager = false, scopeToggle }: {
   /** No SOC Manager on the team: Tier-3 decides isolation from this list itself. */
   noManager?: boolean;
+  /** Several cases on the shift: switch the list between the active case and every host on the shift. */
+  scopeToggle?: { showAll: boolean; onToggle: () => void; caseLabel?: string };
   events: Ev[]; feed: Ev[]; meId?: string; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** Open the Evidence tab on this host. */
@@ -75,7 +77,8 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
 
   // ── manual add ──
   const [manual, setManual] = useState("");
-  const [manualKind, setManualKind] = useState<EntityKind>("host");
+  // Host or account is read from what was typed (user@domain or DOMAIN\user is an account).
+  const manualKind: EntityKind = indicatorKind(manual) === "account" ? "account" : "host";
 
   // ── state editor ──
   const [edit, setEdit] = useState<string | null>(null);
@@ -125,7 +128,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
       {/* Sweep */}
       <Card>
         <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Radar className="h-4 w-4 text-cyber-300" aria-hidden /> Search an IOC on every host</h2>
-        <p className="mt-1 text-[11px] text-slate-400">Take an IOC from the logs or your evidence (an IP, domain, hash, process or account) and see every host whose logs mention it: that is how far the attack got.</p>
+        <p className="mt-1 text-[11px] text-slate-400">Search an IP, domain, hash, process or account in every host&apos;s logs, to see how far the attack got.</p>
         <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void sweep(); }}>
           <label htmlFor="t3-sweep" className="sr-only">IOC to search</label>
           <input id="t3-sweep" value={ind} onChange={e => setInd(e.target.value)} placeholder="e.g. 193.106.191.42 or svchost-update.exe" className={`${field} min-w-0 flex-1 font-mono`} />
@@ -137,7 +140,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
           <div className="mt-3 rounded-lg border border-border bg-bg px-3 py-2" aria-live="polite">
             <p className="text-xs text-slate-200">
               <span className="font-mono">{lastScan.indicator}</span> <span className="text-slate-400">({lastScan.kind}, by {nameOf(lastScan.by)} at {hhmm(lastScan.atMs)}):</span>{" "}
-              {lastScan.hosts.length ? <>seen on <strong>{lastScan.hosts.length}</strong> host{lastScan.hosts.length === 1 ? "" : "s"}{lastScan.rows > lastScan.hosts.reduce((n, h) => n + h.count, 0) ? <span className="text-slate-400">, plus logs with no host name</span> : null}</> : <span className="text-neon-green">0 hosts (clean)</span>}
+              {lastScan.hosts.length ? <>seen on <strong>{lastScan.hosts.length}</strong> host{lastScan.hosts.length === 1 ? "" : "s"}{lastScan.rows > lastScan.hosts.reduce((n, h) => n + h.count, 0) ? <span className="text-slate-400">, plus logs with no host name</span> : null}</> : <span className="text-slate-300">Not seen on any host</span>}
             </p>
             {lastScan.hosts.length > 0 && (
               <ul className="mt-2 space-y-1">
@@ -155,7 +158,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
               </ul>
             )}
             {lastScan.hosts.filter(h => !inRegister.has(hostKey(h.host))).length > 0 && (
-              <Button variant="secondary" size="sm" className="mt-2" onClick={() => void addAllFrom(lastScan.seq, lastScan.hosts.filter(h => !inRegister.has(hostKey(h.host))).map(h => h.host))}><Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Add the new hosts to the case as suspected</Button>
+              <Button variant="secondary" size="sm" className="mt-2" onClick={() => void addAllFrom(lastScan.seq, lastScan.hosts.filter(h => !inRegister.has(hostKey(h.host))).map(h => h.host))}><Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Add new hosts as suspected</Button>
             )}
           </div>
         )}
@@ -166,7 +169,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
               {[...scans].reverse().slice(1).map(s => (
                 <li key={s.seq} className="flex flex-wrap gap-2">
                   <span className="font-mono text-slate-100">{s.indicator}</span>
-                  <span className={s.hosts.length ? "text-slate-200" : "text-neon-green"}>{s.hosts.length ? `${s.hosts.length} host${s.hosts.length === 1 ? "" : "s"}` : "0 hosts (clean)"}</span>
+                  <span className="text-slate-200">{s.hosts.length ? `${s.hosts.length} host${s.hosts.length === 1 ? "" : "s"}` : "Not seen on any host"}</span>
                   <span className="ml-auto text-slate-400">{nameOf(s.by)} · {hhmm(s.atMs)}</span>
                 </li>
               ))}
@@ -186,8 +189,12 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" aria-hidden /> Affected hosts and accounts</h2>
           <span className="text-[11px] text-slate-400">{counts("confirmed")} compromised · {counts("suspected")} suspected · {counts("cleared")} clean{counts("cannot_check") ? ` · ${counts("cannot_check")} can't check` : ""}</span>
+          {scopeToggle && (
+            <button type="button" onClick={scopeToggle.onToggle} title={scopeToggle.showAll ? "This list shows every host on the shift." : `This list shows ${scopeToggle.caseLabel ?? "this case"} only.`}
+              className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-cyber-200 hover:border-cyber-400/60">{scopeToggle.showAll ? "Show this case only" : "Show all hosts on the shift"}</button>
+          )}
         </div>
-        <p className="mt-1 text-[11px] text-slate-400">How far the attack got. Click Investigate on a suspected host: in step 2 you collect evidence and record a finding, and the finding marks the host compromised, clean or can&apos;t check. {noManager ? "You decide isolation from this list (no SOC Manager on this shift)." : "The SOC Manager sees this list and decides isolation from it."}</p>
+        <p className="mt-1 text-[11px] text-slate-400">Click Investigate on a suspected host. The finding you record in step 2 sets its status. {noManager ? "You decide isolation from this list." : "The SOC Manager sees this list."}</p>
 
         {proposal.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-2 py-1.5 text-[11px]">
@@ -199,7 +206,7 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
         )}
 
         {register.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-400">Nothing in your case yet. Take a hand-off from Action required, or search an IOC above.</p>
+          <p className="mt-3 text-xs text-slate-400">Nothing in this case yet. Search an IOC above, or add a host below.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-xs">
@@ -243,10 +250,8 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
 
         <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); const v = manual.trim(); if (v.length >= 2) void addEntity(v, manualKind).then(ok => { if (ok) setManual(""); }); }}>
           <label htmlFor="t3-add-entity" className="sr-only">Host or account to add</label>
-          <input id="t3-add-entity" value={manual} onChange={e => setManual(e.target.value)} placeholder="Add a host or account" className={`${field} min-w-0 flex-1 font-mono text-xs`} />
-          <select aria-label="Entity type" value={manualKind} onChange={e => setManualKind(e.target.value as EntityKind)} className={`${field} text-xs`}>
-            <option value="host">Host</option><option value="account">Account</option>
-          </select>
+          <input id="t3-add-entity" value={manual} onChange={e => setManual(e.target.value)} placeholder="Add a host, or an account as user@domain or DOMAIN\user" className={`${field} min-w-0 flex-1 font-mono text-xs`} />
+          {manual.trim().length >= 2 && <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-slate-300">{manualKind}</span>}
           <Button type="submit" variant="outline" size="sm"><Plus className="h-3.5 w-3.5" aria-hidden /> Add as suspected</Button>
         </form>
       </Card>
@@ -279,7 +284,7 @@ function RegisterRow({ r, nameOf, editing, onEdit, onRemove, onEvidence, childre
         )}
       </td>
       <td className="py-2 pr-2 text-[11px] text-slate-300">
-        {r.source === "finding" ? `Finding${r.confidence ? `, ${r.confidence} confidence` : ""}` : r.cites.length ? `${r.cites.length} citation${r.cites.length === 1 ? "" : "s"}` : <span className="text-slate-500">none yet</span>}
+        {r.source === "finding" ? `Finding${r.confidence ? `, ${r.confidence} confidence` : ""}` : r.cites.length ? `${r.cites.length} proof${r.cites.length === 1 ? "" : "s"}` : <span className="text-slate-500">none yet</span>}
         {onEvidence && <Button variant={r.state === "suspected" ? "primary" : "outline"} size="sm" className="mt-1 flex items-center gap-1" onClick={onEvidence}><Microscope className="h-3 w-3" aria-hidden /> Investigate</Button>}
       </td>
       <td className="py-2 text-[11px] text-slate-400">

@@ -221,3 +221,31 @@ export function takeWrites(item: T3WaitingItem, nameOf: (u: string | null) => st
   }
   return writes;
 }
+
+/**
+ * The Tier-1 escalations a Tier-3 took into this case (Tal, 2026-12-05: with no Tier-2 on the team, sending a
+ * case's close-out also resolves them, as Tier-2's Resolve did). An escalation counts when it is still open in
+ * its current round, a Tier-3 acknowledged it, and that Tier-3's next write for the escalation's host landed in
+ * this case (the take writes the acknowledgement, then the host into a case). Returns event ids.
+ */
+export function tier1EscalationsOfCase(events: Ev[], caseSeq: number): string[] {
+  const cases = t3CasesOf(events);
+  if (!cases.some(c => c.seq === caseSeq)) return [];
+  const out: string[] = [];
+  for (const st of escalationStates(events).values()) {
+    if (st.rounds < 1 || st.request.role !== "t1" || !st.acked || st.resolved || st.bounced) continue;
+    const p = pl(st.request);
+    const host = hostKey(asStr(p.hostname) || asStr((p.snapshot as Record<string, unknown> | undefined)?.hostname));
+    if (!host) continue;
+    const ack = events.find(e => e.type === "escalation.acknowledged" && e.role === "t3" && e.seq > st.request.seq && asStr(pl(e).event_id) === st.eid);
+    if (!ack) continue;
+    const write = events.find(e => e.type === "t3.scope.entity" && e.seq > ack.seq && e.actor_id === ack.actor_id && pl(e).entity_kind !== "account" && hostKey(asStr(pl(e).entity)) === host);
+    if (write && caseSeqOf(write, cases) === caseSeq) out.push(st.eid);
+  }
+  return out;
+}
+
+/** Tier-2's case console is Tier-2's only (Tal, 2026-12-05): a Tier-3 takes every hand-off from "Your cases". */
+export function showsT2Console(role: string | null | undefined): role is "t2" {
+  return role === "t2";
+}

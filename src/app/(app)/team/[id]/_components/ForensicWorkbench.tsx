@@ -32,16 +32,20 @@ const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digi
 // The hosts in play come from the shared helper (the forensic review reads the same list).
 export { forensicHosts };
 
-export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, onEdr, focusHost }: {
+export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, onEdr, focusHost, hosts: caseHosts, noManager = false }: {
   sessionId: string; feed: Ev[]; events: Ev[]; meId: string; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onEdr?: (host: string) => void;
   /** Open on this host (the Case tab's "Evidence" link, the status bar's next step). */
   focusHost?: string | null;
+  /** The hosts of the active case (Tal, 2026-12-05): the tabs list these only. Without it, every host in play. */
+  hosts?: string[] | null;
+  /** No SOC Manager on the team: the finding goes to the team only. */
+  noManager?: boolean;
 }) {
   // A fast clock only while something is being collected (progress bars); otherwise a slow one.
   const collectingSoon = events.some(e => e.type === "forensic.collected" && e.occurred_at && Date.now() - Date.parse(e.occurred_at) < 75_000);
   const now = useServerNow(collectingSoon ? 1_000 : 15_000);
-  const hosts = useMemo(() => forensicHosts(events, feed), [events, feed]);
+  const hosts = useMemo(() => caseHosts ?? forensicHosts(events, feed), [caseHosts, events, feed]);
   const [host, setHost] = useState<string | null>(focusHost ?? null);
   useEffect(() => { if (focusHost) setHost(focusHost); }, [focusHost]);
   const cur = host && hosts.some(h => hostKey(h) === hostKey(host)) ? host : hosts[0] ?? null;
@@ -118,7 +122,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
   if (!hosts.length) return (
     <Card>
       <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Collected from hosts</h2>
-      <p className="mt-1 text-[11px] text-slate-400">Hosts appear here once they are in your case. Take a hand-off from your inbox, or add a host in step 1 (Case).</p>
+      <p className="mt-1 text-[11px] text-slate-400">Hosts appear here once they are in this case. Take a hand-off or add a host in step 1.</p>
     </Card>
   );
 
@@ -129,7 +133,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
           <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Collected from hosts</h2>
           <span className="text-[11px] text-slate-400">1. Collect from a host. 2. Read it in the tool views. 3. Mark the rows that prove something. 4. Record a finding with them.</span>
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label="Hosts in your case">
+        <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label="Hosts in this case">
           {hosts.map(h => {
             const s = stateOf(h); const n = evidence.filter(x => hostKey(x.host) === hostKey(h)).length;
             const by = [...new Set(evidence.filter(x => hostKey(x.host) === hostKey(h)).map(x => nameOf(x.by)))];
@@ -155,10 +159,10 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
             </div>
             <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Collect</p>
             <div className="mt-1 flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" disabled={!!busy || !hasEdr} onClick={() => collect("memory")}><Cpu className="mr-1 h-3.5 w-3.5" aria-hidden /> Capture memory (~{COLLECT_DELAY_S.memory}s)</Button>
+              {hasEdr && <Button variant="outline" size="sm" disabled={!!busy} onClick={() => collect("memory")}><Cpu className="mr-1 h-3.5 w-3.5" aria-hidden /> Capture memory (~{COLLECT_DELAY_S.memory}s)</Button>}
               <Button variant="outline" size="sm" disabled={!!busy} onClick={() => collect("triage")}><HardDrive className="mr-1 h-3.5 w-3.5" aria-hidden /> Collect triage package (~{COLLECT_DELAY_S.triage}s)</Button>
             </div>
-            <p className="mt-1 text-[11px] text-slate-400">{hasEdr ? "Capture memory first, before anyone isolates the host or kills a process: what is in memory is lost then. A capture freezes that moment; later attacker activity needs a new one." : "This host has no EDR, so memory cannot be captured: a triage package (files and event logs from the disk) is the evidence here."} Collected items are shared with every Tier-3.</p>
+            <p className="mt-1 text-[11px] text-slate-400">{hasEdr ? "Capture memory before anyone isolates the host or kills a process. Every Tier-3 sees what you collect." : "No EDR on this host: collect a triage package (files and event logs)."}</p>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">What happened to this host</p>
             <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto text-[11px]">
               {happened.length === 0 && <li className="text-slate-400">Nothing recorded yet.</li>}
@@ -167,7 +171,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
             </ul>
           </Card>
           <Card>
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><Lock className="h-3.5 w-3.5" aria-hidden /> Evidence locker</p>
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"><Lock className="h-3.5 w-3.5" aria-hidden /> Collected from this host</p>
             <ul className="mt-1.5 space-y-1.5">
               {hostEvidence.length === 0 && <li className="text-[11px] text-slate-400">No evidence from this host yet.</li>}
               {hostEvidence.map(x => {
@@ -235,9 +239,8 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
         <div className="grid gap-3 xl:grid-cols-2">
           <Card>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Marked rows ({pins.length})</p>
-            <p className="text-[11px] text-slate-500">Only you see these, until you attach them to a finding.</p>
+            <p className="text-[11px] text-slate-500">{pins.length ? "Only you see marked rows until you attach them to a finding." : "Mark rows with the pin icon in the tool views or the host logs. Only you see them until you attach them to a finding."}</p>
             <ol className="mt-1.5 max-h-56 space-y-1 overflow-y-auto text-[11px]">
-              {pins.length === 0 && <li className="text-slate-400">Mark rows (the pin icon) in the tool views or in the host logs.</li>}
               {[...pins].sort((a, b) => (a.atMs ?? Infinity) - (b.atMs ?? Infinity)).map(p => (
                 <li key={p.ref} className="flex gap-2"><span className="w-16 shrink-0 font-mono text-slate-400">{p.atMs ? hhmm(p.atMs) : "--:--"}</span>
                   <span className="min-w-0 flex-1 text-slate-200"><span className="font-mono text-slate-400">{p.host} {p.plugin}</span> {p.text}</span>
@@ -253,7 +256,6 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               </label>
               {fk === "host_status" && <ChoiceGroup legend="Host status" hideLegend={false} size="xs" value={status} onChange={setStatus}
                 options={[{ value: "compromised", label: "Compromised" }, { value: "not_compromised", label: "Clean" }, { value: "undetermined", label: "Can't check" }]} />}
-              {fk === "host_status" && <p className="text-[11px] text-slate-400">This sets the host&apos;s status in step 1 (Affected hosts).</p>}
               <label className="block text-[11px] text-slate-300">The finding (what, where, when)
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} maxLength={800} placeholder="e.g. powershell.exe PID 6512 (parent WINWORD.EXE) holds an outbound session to 198.51.100.23:443" className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
               </label>
@@ -268,8 +270,8 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               </div>
               <ChoiceGroup legend="How sure are you?" hideLegend={false} size="xs" tone="cyan" value={conf} onChange={setConf}
                 options={[{ value: "low", label: "Low" }, { value: "moderate", label: "Moderate" }, { value: "high", label: "High" }]} />
-              <Button variant="primary" size="sm" disabled={!summary.trim() || !conf || (fk === "host_status" && !status)} onClick={publish}>Record finding</Button>
-              <p className="text-[11px] text-slate-400">Every Tier-3 and the SOC Manager see your findings. A host status finding also updates the affected-hosts list in step 1. After the shift every finding is checked against what really happened: it counts fully only when a row you cite shows it. For a C2 finding, name the IP or domain.</p>
+              <Button variant="primary" size="sm" disabled={!summary.trim() || !conf || (fk === "host_status" && !status)} onClick={publish}>{noManager ? "Record finding (the team sees it)" : "Record finding (team and SOC Manager see it)"}</Button>
+              <p className="text-[11px] text-slate-400">A host status finding sets the host&apos;s status in step 1. A finding counts fully only when a marked row shows it.</p>
             </div>
           </Card>
         </div>

@@ -67,11 +67,17 @@ export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = tr
     <Card className="border-cyber-500/30">
       <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Siren className="h-4 w-4 text-cyber-300" aria-hidden="true" /> Injects & help-desk</h3>
       {/* Scenario review fix 6: who acts on what was never said. */}
+      {me.role === "t3" ? (
+      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+        Answer updates in <b className="text-neon-amber">Action required</b>: what you checked and what it means for your case.{!hasManager && mgmtTier === "Tier-3" ? " With no SOC Manager, management requests are yours too." : ""}
+      </p>
+      ) : (
       <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
         <b className="text-neon-amber">Help-desk tickets</b> are answered by <b className="text-slate-300">Tier-1</b>.{" "}
         <b className="text-neon-purple">Management requests</b> are answered by the <b className="text-slate-300">SOC Manager</b> with a SITREP{hasManager ? "" : ` (no Manager on this team: ${mgmtTier} answers them)`}.{" "}
         <b className="text-slate-300">Updates</b> need a call from every analyst: not an incident, real, or a change to our case. Answer them in <b className="text-neon-amber">Action required</b> at the top of your console.
       </p>
+      )}
       <div className="mt-2 space-y-1.5">
         {injects.slice().reverse().map(e => {
           const p = e.payload as { kind?: string; text?: string; inject_id?: string };
