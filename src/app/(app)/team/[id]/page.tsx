@@ -1654,7 +1654,7 @@ export default function TeamRoomPage() {
               {/* overflow-x-hidden: overflow-y:auto alone silently turns X into a scroll
                   container too, which is how the feed ended up clipped + sideways-scrolled. */}
               <div data-tour={me.role === "lead" || me.role === "mgr" ? "mgr-view" : undefined}
-                {...(me.role === "lead" || me.role === "mgr" ? { id: "mgr-panel", role: "tabpanel", "aria-labelledby": `mgr-tab-${mgrView}` } : {})} className="min-w-0 space-y-3 lg:sticky lg:top-[var(--col-top)] lg:max-h-[calc(100vh_-_var(--col-top)_-_0.5rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1">
+                {...(me.role === "lead" || me.role === "mgr" ? { id: "mgr-panel", role: "tabpanel", "aria-labelledby": `mgr-tab-${mgrView}` } : {})} className="min-w-0 space-y-3 lg:sticky lg:top-[var(--col-top)] lg:flex lg:h-[calc(100vh_-_var(--col-top)_-_0.5rem)] lg:flex-col lg:self-start lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1">
                 {(me.role === "lead" || me.role === "mgr") && mgrView === "board" ? (
                   <>
                     <SituationBoard liveFeed={liveFeed} events={events} feed={feed} nameOf={nameOf} roster={roster} online={online} act={act} onOpenEscalations={() => setMgrView("escalations")} />
@@ -1798,7 +1798,7 @@ export default function TeamRoomPage() {
                       pivots={[["user", fUser, setFUser], ["host", fHost, setFHost], ["ip", fIp, setFIp]]}
                     /></div>
                     </div>
-                    <div data-tour="feed"><EventFeed
+                    <div data-tour="feed" className="lg:flex lg:min-h-[24rem] lg:flex-1 lg:flex-col"><EventFeed fill
                       events={me.role === "t1" && feedView === "triage" ? triageFeed : liveFeed}
                       sortable={!(me.role === "t1" && feedView === "triage")}
                       openEvent={me.role === "t1" ? openFeed : null}

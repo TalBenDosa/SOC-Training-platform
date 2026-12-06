@@ -1504,6 +1504,8 @@ export interface EventFeedProps {
   sortable?: boolean;
   /** Team Tier-1: open this log's row (a new nonce opens it again), e.g. after "Take next alert". */
   openEvent?: { id: string; nonce: number } | null;
+  /** Fill the parent's height (a flex column) instead of the fixed 530px table: the team exercise's sticky feed column. */
+  fill?: boolean;
 }
 
 /** Newest-first or oldest-first by event time; the choice is remembered in this browser. */
@@ -1522,7 +1524,7 @@ export function EventFeed({
   events, newIds = new Set(),
   severityFilter, sourceFilter, search,
   userFilter = "all", hostFilter = "all", ipFilter = "all", mitreFilter = "all",
-  onXp, onRowOpened, onPivot, onAddIoc, onEscalate, onCloseAlert, onAddToCase, rowStatus, emptyMessage, sortable = true, openEvent,
+  onXp, onRowOpened, onPivot, onAddIoc, onEscalate, onCloseAlert, onAddToCase, rowStatus, emptyMessage, sortable = true, openEvent, fill = false,
 }: EventFeedProps) {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   // The extra MITRE column only when the table has the width for it.
@@ -1586,7 +1588,7 @@ export function EventFeed({
   const shown = useMemo(() => (sortable ? sortFeed(filtered, order) : filtered), [filtered, order, sortable]);
 
   return (
-    <div className="flex flex-col">
+    <div className={cn("flex flex-col", fill && "lg:min-h-0 lg:flex-1")}>
       {/* Time-range filter */}
       <div id="ef-filter-row" className="flex items-center gap-2 border-b border-border/40 bg-bg-elevated/60 px-4 py-2">
         <Clock className="h-3 w-3 shrink-0 text-slate-400" />
@@ -1637,7 +1639,7 @@ export function EventFeed({
 
       <SocMethodologyBanner />
 
-      <div id="ef-event-table" ref={tableBox} className="max-h-[530px] overflow-y-auto overflow-x-auto">
+      <div id="ef-event-table" ref={tableBox} className={cn("overflow-y-auto overflow-x-auto", fill ? "max-h-[530px] lg:max-h-none lg:min-h-0 lg:flex-1" : "max-h-[max(530px,calc(100vh_-_16rem))]")}>
         {/* Fixed column widths so the table FITS its container (the team exercise puts it
             in a ~650px column): Description takes whatever is left and the narrow cells
             truncate, instead of the table forcing a sideways scroll. min-w only kicks in
