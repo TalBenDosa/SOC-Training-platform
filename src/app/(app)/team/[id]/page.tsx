@@ -88,12 +88,12 @@ import { ContainmentAdvice } from "./_components/ContainmentAdvice";
 import { ForensicWorkbench, FindingsBoard } from "./_components/ForensicWorkbench";
 import { TimelineExplorer, IntelLookup, ForensicReportsCard } from "./_components/T3Toolkit";
 import { T3CaseTab } from "./_components/T3CaseTab";
-import { T3StatusBar, T3UpdateView } from "./_components/T3StatusBar";
+import { T3StatusBar } from "./_components/T3StatusBar";
 import { T3CasesOverview, type CaseRow } from "./_components/T3CasesOverview";
 import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCards";
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3PhishCenter } from "./_components/T3PhishCenter";
-import { T3CloseoutTab } from "./_components/T3CloseoutTab";
+import { T3FinishTab } from "./_components/T3FinishTab";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
 import { eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
@@ -206,7 +206,7 @@ export default function TeamRoomPage() {
   const [navH, setNavH] = useState(0);
   const navRef = useRef<HTMLElement>(null);
   // Tier-3: most of the work is forensics, so the workbench is the default; the live feed is one tab away.
-  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed" | "phish">("case");
+  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "feed" | "phish">("case");
   // Reported messages waiting for this Tier-3 (the tab badge).
   const [phishWaiting, setPhishWaiting] = useState(0);
   // Step 2 shows either what was collected from a host, or every log of the hosts in the case.
@@ -811,10 +811,10 @@ export default function TeamRoomPage() {
       const hosts = { confirmed: 0, suspected: 0, cleared: 0, cannot: 0 };
       for (const r of buildRegister(ev)) if (r.kind === "host") { if (r.state === "confirmed") hosts.confirmed++; else if (r.state === "suspected") hosts.suspected++; else if (r.state === "cleared") hosts.cleared++; else hosts.cannot++; }
       return { seq: c.seq, label: c.label, host: c.host, kind: c.kind, by: c.by, source: c.source, from: c.from, at: c.at,
-        status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : "Closed: attack") : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
+        status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : noManager ? "Closed: attack" : "With the SOC Manager") : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
     });
   }, [me?.role, t3Cases, events, feed, noManager]);
-  const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status })), [t3CaseRows, me?.id]);
+  const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status, closed: r.closed })), [t3CaseRows, me?.id]);
   // Hand-offs not taken yet, from Tier-2, or from Tier-1 when the team has no Tier-2.
   const t3Waiting = useMemo(() => (me ? waitingForT3(events, { id: me.id, role: me.role ?? "" }, roster) : []), [events, me, roster]);
   const firstEscalation = useMemo(() => { const m = new Map<string, Ev>(); for (const e of events) if (e.type === "escalation.requested") { const k = String((e.payload as { event_id?: string }).event_id); if (!m.has(k)) m.set(k, e); } return m; }, [events]);
@@ -1709,7 +1709,7 @@ export default function TeamRoomPage() {
                   <>
                     {me.role === "t3" && (() => {
                       // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
-                      const T3_STEPS = [["case", "1", "Case", "Take a case, map the hosts"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", noManager ? "Decide containment" : "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close case", "Attack or false positive"]] as const;
+                      const T3_STEPS = [["case", "1", "Case", "Take a case, map the hosts"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", "Finish the case", noManager ? "False positive or attack: you close it" : "False positive: close · Attack: to the manager"]] as const;
                       const T3_SIDE = [["feed", "Live feed"], ["phish", "Reported messages"]] as const;
                       const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1721,7 +1721,7 @@ export default function TeamRoomPage() {
                       const pendingHandoffs = t3Waiting.length;
                       const go = (st: NextStep) => {
                         if (st.target === "case") setT3View("case");
-                        else if (st.target === "closeout") setT3View("closeout");
+                        else if (st.target === "closeout") setT3View("update");
                         else if (st.target === "evidence") { setT3View("evidence"); setT3EvView("collected"); if (st.host) setT3FocusHost(st.host); }
                         else if (st.target === "readiness" || st.target === "report") setT3View("update");
                         else ["t3-inbox", "t3-work"].map(x => document.getElementById(x)).find(el => el && el.offsetHeight > 0)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1771,10 +1771,9 @@ export default function TeamRoomPage() {
                           ? <ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} hosts={t3EvHosts} noManager={noManager} />
                           : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={t3Events} bare hosts={t3EvHosts} />}
                       </div>
-                    ) : me.role === "t3" && t3View === "update" ? (
-                      <T3UpdateView events={t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onSent={msg => setT3Sent(msg)} noManager={noManager} caseLabel={t3Active?.label} />
-                    ) : me.role === "t3" && t3View === "phish" ? null : me.role === "t3" && t3View === "closeout" ? (
-                      <T3CloseoutTab events={t3Events} feed={feed} nameOf={nameOf} act={act} caseInfo={t3Active} noManager={noManager} otherOpen={t3CaseOptions.filter(c => c.seq !== t3CaseSeq && c.status !== "Closed").map(c => ({ seq: c.seq, label: c.label }))} onPickCase={setT3CasePick} resolveOnSend={t3ResolveOnClose} />
+                    ) : me.role === "t3" && t3View === "phish" ? null : me.role === "t3" && t3View === "update" ? (
+                      <T3FinishTab key={t3CaseSeq ?? "shift"} events={t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onSent={msg => setT3Sent(msg)} noManager={noManager} caseInfo={t3Active}
+                        otherOpen={t3CaseOptions.filter(c => c.seq !== t3CaseSeq && !c.closed).map(c => ({ seq: c.seq, label: c.label }))} onPickCase={setT3CasePick} resolveOnSend={t3ResolveOnClose} />
                     ) : (<>
                     {(me.role === "lead" || me.role === "mgr") && (
                       <p className="rounded-lg border border-border bg-bg-elevated/40 px-3 py-2 text-[11px] text-slate-400">The raw logs, read-only, so you can back up your analysts and check what they report. Triage and escalation stay with the analysts.</p>

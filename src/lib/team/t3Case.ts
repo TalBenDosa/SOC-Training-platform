@@ -197,7 +197,7 @@ export function readinessOf(events: Ev[]): ReadinessRecord[] {
 
 export type Phase = "waiting" | "collecting" | "scoping" | "verdict" | "signed";
 export const PHASE_LABEL: Record<Phase, string> = {
-  waiting: "Waiting for a case", collecting: "Collecting evidence", scoping: "Mapping affected hosts", verdict: "Update the manager", signed: "Manager updated",
+  waiting: "Waiting for a case", collecting: "Collecting evidence", scoping: "Mapping affected hosts", verdict: "Finish the case", signed: "With the SOC Manager",
 };
 /** With no SOC Manager on the team, Tier-3 decides containment itself (Tal, 2026-12-04). */
 export const PHASE_LABEL_NO_MANAGER: Record<Phase, string> = { ...PHASE_LABEL, verdict: "Decide containment", signed: "Decision recorded" };
@@ -238,7 +238,7 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consult
   }
   // Everything checked is clean and no close-out yet: the case ends as a false positive (Tal, 2026-12-06).
   if (!register.some(r => r.state === "confirmed") && register.some(r => r.kind === "host") && register.filter(r => r.kind === "host").every(r => r.state === "cleared") && !events.some(e => e.type === "t3.closeout"))
-    return { phase: "verdict", text: "Every host is clean: close the case as a false positive (step 4)", target: "closeout" };
+    return { phase: "verdict", text: "Every host is clean: close the case as a false positive (step 3)", target: "closeout" };
   if (!signedFresh) return { phase: "verdict", text: opts.noManager ? "Decide whether it is safe to contain, and record it" : "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
   if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
   // Stage E: once containment started, write the root cause, eradication and one detection.

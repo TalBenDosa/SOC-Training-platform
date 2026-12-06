@@ -16,6 +16,7 @@ import { ThreatIntelDrawer, type ThreatQuery } from "@/components/threat-intel/T
 import { useForensicPins } from "./forensicPins";
 import { forensicHosts } from "./ForensicWorkbench";
 import { ChoiceGroup } from "./ChoiceGroup";
+import { VECTOR_LABEL, type Vector } from "@/lib/team/t3Closeout";
 
 /**
  * Tier-3's toolkit, beside the forensic workbench in the Tier-3 navigation:
@@ -201,7 +202,7 @@ const KIND_LABEL: Record<string, string> = {
 export const NEXT_UPDATE_MIN = ["10", "15", "30"] as const;
 type NextMin = (typeof NEXT_UPDATE_MIN)[number];
 
-export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onSent: (msg: string) => void; noManager?: boolean }) {
+export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false, resolveOnSend = [] }: { events: Ev[]; feed?: Ev[]; act: (t: string, p: Record<string, unknown>) => Promise<boolean>; onSent: (msg: string) => void; noManager?: boolean; resolveOnSend?: string[] }) {
   // Written once in the scope register, not retyped here (T3 interface spec, stage B). The parent remounts the
   // form (key) for another case and after each send, so the draft is always this case's latest.
   const draft = useMemo(() => reportDraft(events, edrHostsOf(feed)), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -215,9 +216,14 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
   const [why, setWhy] = useState(draft.why);
   const [asks, setAsks] = useState("");
   const [next, setNext] = useState<NextMin | null>(null);
+  // Tal, 2026-12-06: one hand-over ends the Tier-3's part of an attack. How the attacker got in and where it
+  // started go with it (they were a separate close-out step before); the manager takes it from here.
+  const compromised = useMemo(() => buildRegister(events).filter(r => r.kind === "host" && r.state === "confirmed").map(r => r.entity), [events]);
+  const [vector, setVector] = useState<Vector | "">("");
+  const [first, setFirst] = useState(compromised.length === 1 ? compromised[0] : "");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const missing = [!summary.trim() && "what you know", !ready && "whether it is safe to contain", !next && (noManager ? "when you review the decision" : "the next update time")].filter(Boolean) as string[];
+  const missing = [!summary.trim() && "what you know", !vector && "how the attacker got in", vector && vector !== "cannot_determine" && compromised.length > 0 && !first && "the first host", !ready && "whether it is safe to contain", !next && (noManager ? "when you review the decision" : "the next update time")].filter(Boolean) as string[];
   async function send() {
     setTried(true);
     if (missing.length || busy) return;
@@ -231,14 +237,34 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
       hosts: [...status.entries()].map(([host, s]) => ({ host, status: s })), findings: att });
     // The verdict only after the update is in, so a failed send never leaves a verdict behind (or two on a retry).
     if (ok) await act("t3.readiness", { verdict: ready, blockers: blockers.map(b => b.text).slice(0, 20), reason: (why.trim() || summary.trim()).slice(0, 400) });
+    if (ok) {
+      await act("t3.closeout", { outcome: "attack", vector, first_host: first || undefined, remove: [], reset: [], block: [], detection: "", notes: summary.trim().slice(0, 1000) });
+      for (const eid of resolveOnSend) await act("escalation.resolved", { event_id: eid });
+    }
     setBusy(false);
-    if (ok) onSent(`${noManager ? "Decision recorded in the shift log. Next review by" : "Update sent to the SOC Manager. Next one due by"} ${new Date(now + Number(next) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`);
+    if (ok) onSent(`${noManager ? "Case closed and the decision is in the shift log. Next review by" : "The case is with the SOC Manager now. If they ask, your next update is due by"} ${new Date(now + Number(next) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`);
   }
   return (
     <form aria-label={noManager ? "Your containment decision" : "Your update to the SOC Manager"} className="space-y-3 rounded-lg border border-border bg-bg/60 p-3" onSubmit={e => { e.preventDefault(); void send(); }}>
       <label className="block text-[11px] font-semibold text-slate-300">What you know <span className="text-neon-amber" aria-hidden>*</span>
         <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={3} maxLength={1500} placeholder="e.g. Entry: ISO from a phishing link on WS-FIN-2847. A hidden PowerShell beacons to 193.106.191.42. No persistence found yet; no other host seen talking to that IP." className={`${field} mt-1 w-full`} aria-invalid={tried && !summary.trim()} />
       </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block text-[11px] font-semibold text-slate-300">How did the attacker get in? <span className="text-neon-amber" aria-hidden>*</span>
+          <select value={vector} onChange={e => setVector(e.target.value as Vector)} className={`${field} mt-1 w-full`} aria-invalid={tried && !vector}>
+            <option value="">Choose</option>
+            {(Object.keys(VECTOR_LABEL) as Vector[]).map(v => <option key={v} value={v}>{VECTOR_LABEL[v]}</option>)}
+          </select>
+        </label>
+        <label className="block text-[11px] font-semibold text-slate-300">Where it started (first host)
+          {compromised.length ? (
+            <select value={first} onChange={e => setFirst(e.target.value)} className={`${field} mt-1 w-full font-mono`}>
+              <option value="">Choose</option>
+              {compromised.map(h => <option key={h} value={h}>{h}</option>)}
+            </select>
+          ) : <span className="mt-1 block font-normal text-slate-400">No host is marked compromised yet (step 2).</span>}
+        </label>
+      </div>
       <ChoiceGroup legend="Is it safe to contain now?" hideLegend={false} size="xs" value={ready} onChange={setReady}
         options={[{ value: "ready", label: "Yes, safe to contain" }, { value: "not_ready", label: "Not yet" }, { value: "unknown", label: "Can't tell yet" }]} />
       <label className="block text-[11px] font-semibold text-slate-300">Why
@@ -251,7 +277,7 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
       )}
       <ChoiceGroup legend={noManager ? "Review the decision in" : "Next update in"} hideLegend={false} size="xs" tone="cyan" value={next} onChange={setNext} options={NEXT_UPDATE_MIN.map(m => ({ value: m, label: `${m} min` }))} />
       {tried && missing.length > 0 && <p className="text-[11px] text-neon-amber" role="alert">Still needed: {missing.join(", ")}.</p>}
-      <Button type="submit" variant="primary" size="sm" disabled={busy}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision" : "Send to the SOC Manager"}</Button>
+      <Button type="submit" variant="primary" size="sm" disabled={busy}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision and close the case" : "Hand the case to the SOC Manager"}</Button>
     </form>
   );
 }

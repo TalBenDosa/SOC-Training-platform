@@ -14,7 +14,7 @@ import type { T3CaseInfo } from "@/lib/team/t3Cases";
  * from what the Tier-3 already found. Every list is picked from the register, the findings and the
  * sweeps; only the notes are free text. Graded against the story after the session.
  */
-export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noManager = false, otherOpen = [], onPickCase, resolveOnSend = [] }: {
+export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noManager = false, otherOpen = [], onPickCase, resolveOnSend = [], fpOnly = false }: {
   events: Ev[]; feed: Ev[]; nameOf: (u: string | null) => string;
   act: (t: string, p: Record<string, unknown>) => Promise<boolean>;
   /** The active case: events are already this case only, and the close-out is graded against its attack. */
@@ -23,6 +23,8 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
   otherOpen?: { seq: number; label: string }[]; onPickCase?: (seq: number) => void;
   /** With no Tier-2 on the team: the Tier-1 escalations taken into this case, resolved once the close-out is sent. */
   resolveOnSend?: string[];
+  /** Only the false-positive ending (the Finish step chooses the ending; an attack goes to the manager's hand-over). */
+  fpOnly?: boolean;
 }) {
   const register = useMemo(() => buildRegister(events), [events]);
   const hosts = register.filter(r => r.kind === "host" && r.state === "confirmed");
@@ -35,7 +37,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
   // Tal 2026-12-06: the step makes the two endings explicit, a real attack or a false positive.
   const fpBlock = falsePositiveBlock(events);
   const cleared = register.filter(r => r.kind === "host" && r.state === "cleared").map(r => r.entity);
-  const [mode, setMode] = useState<"attack" | "fp">(hosts.length ? "attack" : "fp");
+  const [mode, setMode] = useState<"attack" | "fp">(fpOnly || !hosts.length ? "fp" : "attack");
   const [fpWhy, setFpWhy] = useState("");
   async function closeFp() {
     if (fpBlock) { setErr(fpBlock); return; }
@@ -77,7 +79,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
         {caseInfo && (
           <p className="mt-1 text-[11px] text-slate-300">You are closing <strong className="text-white">{caseInfo.label}</strong>{caseInfo.from || caseInfo.at ? <> ({[caseInfo.from, caseInfo.at ? new Date(caseInfo.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(", ")})</> : null}.</p>
         )}
-        <p className="mt-1 text-[11px] text-slate-400">&quot;Cannot determine&quot; is right when the evidence is gone; a guess is not.</p>
+        {!fpOnly && <p className="mt-1 text-[11px] text-slate-400">&quot;Cannot determine&quot; is right when the evidence is gone; a guess is not.</p>}
         {!open && mode === "attack" && <p className="mt-2 rounded border border-border bg-bg-elevated/60 px-2 py-1.5 text-[11px] text-slate-300">Opens once a host {caseInfo ? "in this case " : ""}is isolated, or once you {noManager ? "decide" : "tell the manager"} whether it is safe to contain (step 3). Until then, finish steps 1 to 3{caseInfo ? " for this case" : ""}.</p>}
         {caseInfo && otherOpen.length > 0 && (
           <p className="mt-2 text-[11px] text-slate-400">Other cases on this shift get their own close-out:{" "}
@@ -87,10 +89,10 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
           <div className="mt-3 rounded-lg border border-neon-green/40 bg-neon-green/5 px-3 py-2 text-xs text-slate-200">
             <p className="font-semibold text-neon-green">Closed as a false positive by {nameOf(last.by)}</p>
             <p className="mt-1">{last.notes}</p>
-            <p className="mt-1 text-[11px] text-slate-400">Found something after all? Choose &quot;Real attack&quot; below and send the close-out; the latest counts.</p>
+            <p className="mt-1 text-[11px] text-slate-400">Found something after all? Choose &quot;Real attack&quot; {fpOnly ? "above" : "below"} and send it; the latest counts.</p>
           </div>
         )}
-        {last && last.outcome !== "false_positive" && (
+        {!fpOnly && last && last.outcome !== "false_positive" && (
           <div className="mt-3 rounded-lg border border-neon-green/40 bg-neon-green/5 px-3 py-2 text-xs text-slate-200">
             <p className="font-semibold text-neon-green">Close-out sent by {nameOf(last.by)}</p>
             <p className="mt-1">Entry: {VECTOR_LABEL[last.vector]}{last.firstHost && <> · first host <span className="font-mono">{last.firstHost}</span></>}</p>
@@ -99,7 +101,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
             <p className="mt-1 text-[11px] text-slate-400">You can send a corrected one; the latest counts.</p>
           </div>
         )}
-        <div role="radiogroup" aria-label="How does this case end?" className="mt-3 grid gap-2 sm:grid-cols-2">
+        {!fpOnly && <div role="radiogroup" aria-label="How does this case end?" className="mt-3 grid gap-2 sm:grid-cols-2">
           {([["attack", "Real attack", "Something was compromised: root cause, cleanup and one detection."], ["fp", "False positive", "Nothing malicious: every host you checked is clean."]] as const).map(([k, title, sub]) => (
             <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => { setMode(k); setErr(null); }}
               className={`rounded-lg border px-3 py-2.5 text-left ${mode === k ? (k === "fp" ? "border-neon-green/60 bg-neon-green/10" : "border-cyber-500/60 bg-cyber-500/10") : "border-border bg-bg hover:border-slate-500"}`}>
@@ -107,7 +109,7 @@ export function T3CloseoutTab({ events, feed, nameOf, act, caseInfo = null, noMa
               <span className="mt-0.5 block text-xs text-slate-400">{sub}</span>
             </button>
           ))}
-        </div>
+        </div>}
         {mode === "fp" && (
           <div className="mt-3 space-y-2">
             {fpBlock

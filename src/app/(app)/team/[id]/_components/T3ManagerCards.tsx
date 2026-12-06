@@ -46,16 +46,16 @@ export function T3CloseoutCard({ events, nameOf }: { events: Ev[]; nameOf: (u: s
   const removed = events.filter(e => last.remove.includes(e.seq)).map(e => String((e.payload as { summary?: unknown }).summary ?? "")).filter(Boolean);
   return (
     <Card className="border-neon-green/40">
-      <p className="flex items-center gap-1.5 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-neon-green" aria-hidden /> Close-out from Tier-3</p>
-      <p className="mt-0.5 text-[11px] text-slate-400">Sent by <bdi>{nameOf(last.by)}</bdi>: what the team needs so the attacker cannot come back.</p>
+      <p className="flex items-center gap-1.5 text-sm font-bold text-white"><ClipboardCheck className="h-4 w-4 text-neon-green" aria-hidden /> {last.outcome === "false_positive" ? "Tier-3 closed a case: false positive" : "Tier-3 handed you the case"}</p>
+      <p className="mt-0.5 text-[11px] text-slate-400">{last.outcome === "false_positive" ? <>Closed by <bdi>{nameOf(last.by)}</bdi>. Nothing for you to do.</> : <>From <bdi>{nameOf(last.by)}</bdi>. It is yours now: decide containment, report up, and close the incident.</>}</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-slate-400">Way in</dt><dd className="text-slate-100">{VECTOR_LABEL[last.vector]}</dd>
+        {last.outcome !== "false_positive" && <><dt className="text-slate-400">Way in</dt><dd className="text-slate-100">{VECTOR_LABEL[last.vector]}</dd></>}
         {last.firstHost && <><dt className="text-slate-400">First host</dt><dd className="font-mono text-slate-100">{last.firstHost}</dd></>}
         {removed.length > 0 && <><dt className="text-slate-400">Remove</dt><dd className="text-slate-200"><bdi>{removed.join("; ")}</bdi></dd></>}
         {last.reset.length > 0 && <><dt className="text-slate-400">Reset accounts</dt><dd className="font-mono text-slate-200">{last.reset.join(", ")}</dd></>}
         {last.block.length > 0 && <><dt className="text-slate-400">Block</dt><dd className="font-mono text-slate-200">{last.block.join(", ")}</dd></>}
-        <dt className="text-slate-400">New detection</dt><dd className="font-mono text-slate-200"><bdi>{last.detection}</bdi></dd>
-        {last.notes && <><dt className="text-slate-400">Notes</dt><dd className="text-slate-200"><bdi>{last.notes}</bdi></dd></>}
+        {last.detection && <><dt className="text-slate-400">New detection</dt><dd className="font-mono text-slate-200"><bdi>{last.detection}</bdi></dd></>}
+        {last.notes && <><dt className="text-slate-400">{last.outcome === "false_positive" ? "Why benign" : "What Tier-3 knows"}</dt><dd className="text-slate-200"><bdi>{last.notes}</bdi></dd></>}
       </dl>
     </Card>
   );

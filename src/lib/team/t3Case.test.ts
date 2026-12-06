@@ -87,7 +87,7 @@ describe("t3Case: readiness and next step", () => {
     // No SOC Manager on the team: Tier-3 decides containment itself.
     expect(nextStep(e, { noManager: true }).text).toMatch(/^Decide whether it is safe to contain/);
     expect(phaseLabel("verdict", true)).toBe("Decide containment");
-    expect(phaseLabel("verdict")).toBe("Update the manager");
+    expect(phaseLabel("verdict")).toBe("Finish the case");
     e.push(ev("t3.readiness", { verdict: "ready", blockers: [], reason: "scope confirmed" }, 5));
     expect(nextStep(e).phase).toBe("signed");
     // A new suspect after signing re-opens the case.
