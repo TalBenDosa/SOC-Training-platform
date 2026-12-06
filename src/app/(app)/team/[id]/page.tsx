@@ -811,7 +811,7 @@ export default function TeamRoomPage() {
       const hosts = { confirmed: 0, suspected: 0, cleared: 0, cannot: 0 };
       for (const r of buildRegister(ev)) if (r.kind === "host") { if (r.state === "confirmed") hosts.confirmed++; else if (r.state === "suspected") hosts.suspected++; else if (r.state === "cleared") hosts.cleared++; else hosts.cannot++; }
       return { seq: c.seq, label: c.label, host: c.host, kind: c.kind, by: c.by, source: c.source, from: c.from, at: c.at,
-        status: close ? "Closed" : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
+        status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : "Closed: attack") : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
     });
   }, [me?.role, t3Cases, events, feed, noManager]);
   const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status })), [t3CaseRows, me?.id]);
@@ -1519,12 +1519,25 @@ export default function TeamRoomPage() {
               if (clk.endsAt) notices.push({ key: "end", tone: "warn", urgent: true,
                 text: <>The shift ends in <EndCountdown endsAt={clk.endsAt} />. Send what you are writing now: anything unsent is kept as a draft and shown with your card in the review.</>,
                 actions: canRunSession ? btn("Cancel the end", () => { void postEnd("cancel"); }) : undefined });
-              else if (clk.overtime && !dismissed.has("overtime")) notices.push({ key: "overtime", tone: "info", text: "The planned shift time is reached. Finish what you are working on: the shift ends when the exercise admin ends it.", onDismiss: () => dismiss("overtime") });
+              else if (clk.overtime && !dismissed.has("overtime")) notices.push({ key: "overtime", tone: "info", text: "The planned shift time is reached. No new attacks start now; the feed only repeats ordinary activity. Finish what you are working on: the shift ends when the exercise admin ends it.", onDismiss: () => dismiss("overtime") });
               const endReq = me.is_staff ? openEndRequest(events) : null;
               if (endReq && !dismissed.has(`endreq-${endReq.seq}`)) notices.push({ key: `endreq-${endReq.seq}`, tone: "warn", urgent: true,
                 text: <><bdi>{nameOf(endReq.actor_id)}</bdi> (SOC Manager) asks to end the shift.</>,
                 actions: <>{btn("End in 2 minutes", () => { void postEnd("scheduled"); }, true)}{btn("Not yet", () => { dismiss(`endreq-${endReq.seq}`); void act("message.sent", { text: "The exercise admin asks to keep the shift going for now.", kind: "end_request_declined" }); })}</> });
               if (endNote) notices.push({ key: "endnote", tone: "good", text: endNote, onDismiss: () => setEndNote(null) });
+              // Tal 2026-12-06: a stakeholder question sat in the Stakeholders tab unseen until it expired.
+              // While one waits, the bar says who is asking and opens the answer box in one click.
+              if ((me.role === "mgr" || me.role === "lead") && mgrView !== "stakeholders") {
+                const nQ = openStakeholderQuestions(events, nowTick);
+                if (nQ > 0) {
+                  const replied = new Set(events.filter(e => e.type === "stakeholder.replied").map(e => String((e.payload as { inject_id?: unknown }).inject_id ?? "")));
+                  const q = [...events].reverse().find(e => e.type === "stakeholder.asked" && !replied.has(String((e.payload as { inject_id?: unknown }).inject_id ?? "")));
+                  const who = q ? `${String((q.payload as { from?: { name?: unknown } }).from?.name ?? "A stakeholder")} (${String((q.payload as { from?: { role?: unknown } }).from?.role ?? "")})` : "A stakeholder";
+                  notices.push({ key: "stakeq", tone: "alert", urgent: true,
+                    text: nQ === 1 ? <><bdi>{who}</bdi> is waiting for your answer. It has a time limit.</> : `${nQ} stakeholder questions are waiting for your answer.`,
+                    actions: btn("Answer now", () => { setMgrView("stakeholders"); requestAnimationFrame(() => document.getElementById("team-stakeholders")?.scrollIntoView({ behavior: "smooth", block: "start" })); }, true) });
+                }
+              }
               const isoForMe = isolationRequestsForMe(events, roster, online, me.id);
               if (isoForMe.length) notices.push({ key: "iso", tone: "alert", urgent: true,
                 text: isoForMe.length === 1 ? <><bdi>{nameOf(isoForMe[0].requestedBy)}</bdi> wants to isolate <b className="font-mono"><bdi>{isoForMe[0].host}</bdi></b>: your approval.</> : `${isoForMe.length} isolation requests wait for your approval.`,
@@ -1696,7 +1709,7 @@ export default function TeamRoomPage() {
                   <>
                     {me.role === "t3" && (() => {
                       // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
-                      const T3_STEPS = [["case", "1", "Case", "Take a case, map the hosts"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", noManager ? "Decide containment" : "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
+                      const T3_STEPS = [["case", "1", "Case", "Take a case, map the hosts"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", noManager ? "Decide containment" : "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close case", "Attack or false positive"]] as const;
                       const T3_SIDE = [["feed", "Live feed"], ["phish", "Reported messages"]] as const;
                       const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1718,7 +1731,7 @@ export default function TeamRoomPage() {
                         <T3StatusBar events={t3Events} feed={feed} meId={me.id} pendingHandoffs={pendingHandoffs} onGo={go} noManager={noManager}
                           cases={t3CaseOptions} activeCase={t3CaseSeq} onPickCase={setT3CasePick}
                           waiting={t3Waiting.length} onShowWaiting={() => { setT3View("case"); requestAnimationFrame(() => document.getElementById("t3-waiting")?.scrollIntoView({ behavior: "smooth", block: "center" })); }} />
-                        <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-2 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur">
+                        <nav data-tour="t3-views" aria-label="Tier-3 navigation" className="sticky top-0 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated p-1 before:pointer-events-none before:absolute before:inset-x-[-4px] before:-top-3 before:h-3 before:bg-bg before:content-['']">
                           <div role="tablist" aria-label="Tier-3 steps and tools" className="flex flex-wrap items-center gap-1" onKeyDown={onKey}>
                             {T3_STEPS.map(([v, n, label, hint]) => (
                               <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)} className={tabCls(t3View === v)}>

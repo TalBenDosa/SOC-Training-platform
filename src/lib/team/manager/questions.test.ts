@@ -23,6 +23,15 @@ const declare = (min: number, severity = 2) => ev("incident.declared", min, { se
 const esc = (min: number) => ev("escalation.requested", min, { event_id: "e1", summary: "PowerShell cradle", hostname: "WS-FIN-2901" }, "u-t1", "t1");
 
 describe("questions come only from what happened", () => {
+  it("on a quiet shift the CISO checks in once, after six running minutes with no escalation", () => {
+    const start = ev("session.started", 0);
+    expect(pickQuestion(state([start], 5))).toBeNull();
+    expect(pickQuestion(state([start], 6.5))?.def.id).toBe("q_quiet");
+    expect(pickQuestion(state([start, esc(3)], 10))).toBeNull();
+    const asked = ev("stakeholder.asked", 7, { qid: "q_quiet", inject_id: "i1", deadline_s: 240 });
+    expect(pickQuestion(state([start, asked], 20))).toBeNull();
+  });
+
   it("nothing before the incident is declared, however long the shift runs", () => {
     expect(pickQuestion(state([esc(1)], 40))).toBeNull();
   });

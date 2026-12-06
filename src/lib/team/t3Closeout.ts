@@ -8,6 +8,7 @@
  *                 detection: string (a feed search query), notes }
  * PURE and isomorphic: the console builds and previews it, the report grades it (computeReport).
  */
+import { buildRegister } from "./t3Case";
 import type { Ev } from "./types";
 import type { LiveEvent } from "@/app/(app)/dashboard/useLiveEvents";
 import { eventMatchesSearch } from "@/app/(app)/dashboard/eventSearch";
@@ -38,6 +39,8 @@ export const PERSISTENCE_TECH = /^(T1053|T1547|T1543|T1136|T1098|T1546|T1037|T15
 export interface Closeout {
   seq: number; by: string | null; vector: Vector; firstHost: string;
   remove: number[]; reset: string[]; block: string[]; detection: string; notes: string;
+  /** "attack" (root cause and cleanup) or "false_positive" (nothing malicious: the reason is in notes). */
+  outcome: "attack" | "false_positive"; host: string;
 }
 
 export function closeoutsOf(events: Ev[]): Closeout[] {
@@ -49,6 +52,7 @@ export function closeoutsOf(events: Ev[]): Closeout[] {
       seq: e.seq, by: e.actor_id, vector: v in VECTOR_LABEL ? v : "cannot_determine", firstHost: asStr(p.first_host),
       remove: (Array.isArray(p.remove) ? p.remove : []).map(Number).filter(Number.isFinite),
       reset: list(p.reset), block: list(p.block), detection: asStr(p.detection).slice(0, 300), notes: asStr(p.notes).slice(0, 1000),
+      outcome: p.outcome === "false_positive" ? "false_positive" : "attack", host: asStr(p.host),
     };
   });
 }
@@ -69,6 +73,20 @@ export function detectionPreview(feed: Ev[], query: string): { rows: number; hos
 }
 
 /** The close-out opens once a host has been isolated or a readiness verdict signed. */
+/**
+ * A case may close as a false positive (Tal, 2026-12-06: "where do I close it and mark it FP?") once no
+ * host or account in it is compromised or still suspected: every one checked is clean or can't be checked.
+ */
+export function falsePositiveBlock(events: Ev[]): string | null {
+  const reg = buildRegister(events);
+  if (!reg.length) return "No case to close yet: take a hand-off or open a case first (step 1).";
+  const conf = reg.filter(r => r.state === "confirmed").map(r => r.entity);
+  if (conf.length) return `${conf.join(", ")} ${conf.length === 1 ? "is" : "are"} marked compromised: this is not a false positive.`;
+  const sus = reg.filter(r => r.state === "suspected").map(r => r.entity);
+  if (sus.length) return `Record a finding on ${sus.join(", ")} first (step 2): clean or compromised.`;
+  return null;
+}
+
 export function closeoutOpen(events: Ev[]): boolean {
   return events.some(e => e.type === "edr.host_isolated" || e.type === "t3.readiness" || e.type === "containment.executed");
 }

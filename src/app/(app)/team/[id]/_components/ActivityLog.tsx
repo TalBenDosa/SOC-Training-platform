@@ -28,7 +28,7 @@ export function ActivityLog({ activity, nameOf }: { activity: Ev[]; nameOf: (u: 
       case "scope.confirmed": return `confirmed the final scope${inc}`;
       case "t3.scan": return `swept ${s("indicator", 60) || "an indicator"} across all hosts (${Array.isArray((p as { hosts?: unknown[] }).hosts) ? (p as { hosts: unknown[] }).hosts.length : 0} hit)`;
       case "t3.scope.entity": return s("state") === "removed" ? `removed ${s("entity", 60)} from the affected hosts` : `marked ${s("entity", 60)} ${({ confirmed: "compromised", cleared: "clean", cannot_check: "can't check", suspected: "suspected" } as Record<string, string>)[s("state")] ?? s("state")} in the affected hosts`;
-      case "t3.closeout": return `sent the close-out (root cause and cleanup)`;
+      case "t3.closeout": return (e.payload as { outcome?: unknown }).outcome === "false_positive" ? "closed a case as a false positive" : `sent the close-out (root cause and cleanup)`;
       case "t3.readiness": return `signed containment readiness: ${s("verdict") === "ready" ? "READY" : s("verdict") === "not_ready" ? "NOT READY" : "cannot tell"}`;
       case "sitrep.sent": return "sent a SITREP";
       case "staff.inject": return `posted an inject (${asStr((p as { kind?: string }).kind) || "announcement"})`;

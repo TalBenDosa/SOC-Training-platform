@@ -60,6 +60,8 @@ export interface MgrState {
   scopeConfirmed: boolean;
   declared: { severity: number; atMs: number } | null;
   sitrepTimes: number[];
+  /** When the shift started (session.started), for the quiet-shift question. */
+  startedMs: number | null;
   loadByUser: Map<string, number>;
   lastActionMs: Map<string, number>;
   /** The team's own words (escalation summaries, reports, notes, chat), lower-cased. */
@@ -272,6 +274,7 @@ export function buildMgrState(input: DirectorInput): MgrState {
     confirmedMs: confirmedAt(events),
     containments, isolatedHosts, scopeConfirmed: latestScope(events)?.confirmed ?? false, declared,
     sitrepTimes: events.filter(e => e.type === "sitrep.sent").map(ms),
+    startedMs: (() => { const e = events.find(x => x.type === "session.started"); return e ? ms(e) : null; })(),
     loadByUser: openLoadByUser(events, nowMs), lastActionMs, teamText, cards,
   };
 }

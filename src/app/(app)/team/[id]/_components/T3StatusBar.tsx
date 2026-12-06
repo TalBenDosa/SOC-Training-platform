@@ -39,7 +39,7 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
         <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Case</span>
         {cases.length > 0 && onPickCase ? (
           <select aria-label="Active case" value={activeCase ?? ""} onChange={e => onPickCase(Number(e.target.value))}
-            className="max-w-[22rem] rounded-md border border-cyber-500/40 bg-bg px-2 py-1 text-xs font-semibold text-white focus:border-cyber-400 focus:outline-none">
+            className="max-w-[18rem] truncate rounded-md border border-cyber-500/40 bg-bg px-2 py-1 text-xs font-semibold text-white focus:border-cyber-400 focus:outline-none">
             {cases.map(c => <option key={c.seq} value={c.seq}>{c.label}{c.from ? ` · ${c.from}` : ""} · {c.status}</option>)}
           </select>
         ) : null}
@@ -51,7 +51,7 @@ export function T3StatusBar({ events, feed = [], meId, pendingHandoffs, onGo, no
           {PHASE_ORDER.map((p, i) => <span key={p} className={`h-1.5 w-4 rounded-full ${i <= idx ? "bg-cyber-400" : "bg-slate-700"}`} />)}
         </span>
       </div>
-      <button type="button" onClick={() => onGo(step)} className="group flex min-w-0 flex-1 items-center gap-2 rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1 text-left text-xs text-cyber-100 hover:border-cyber-400/60">
+      <button type="button" onClick={() => onGo(step)} className="group flex min-w-[18rem] flex-1 basis-[26rem] items-center gap-2 rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-left text-xs text-cyber-100 hover:border-cyber-400/60">
         <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-cyber-300">Your next step</span>
         <span className="min-w-0 flex-1">{step.text}</span>
         <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />

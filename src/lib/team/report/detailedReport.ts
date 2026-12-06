@@ -266,12 +266,22 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
             note: [`score ${score}/100`, vr ? "" : `it was ${words[asStr(q.expected_verdict)] ?? asStr(q.expected_verdict)}`, miss ? `${miss} response step${miss === 1 ? "" : "s"} missing` : "", skip ? `${skip} check${skip === 1 ? "" : "s"} not run` : ""].filter(Boolean).join(" · ") });
           break;
         }
-        case "t3.closeout": actions.push({ tS: t, what: "Sent the close-out", target: cut([asStr(q.vector).replace(/_/g, " "), asStr(q.first_host)].filter(Boolean).join(" · ")), outcome: "info" }); break;
+        case "t3.closeout": if (q.outcome === "false_positive") { const h = asStr(q.host); actions.push({ tS: t, what: "Closed a case as a false positive", target: h, outcome: h ? (hostIsAttacked(h) ? "wrong" : "right") : "info", note: cut(asStr(q.notes), 120) }); break; }
+          actions.push({ tS: t, what: "Sent the close-out", target: cut([asStr(q.vector).replace(/_/g, " "), asStr(q.first_host)].filter(Boolean).join(" · ")), outcome: "info" }); break;
         case "review.verdict": actions.push({ tS: t, what: q.decision === "reopen" ? "Reopened a closed alert" : "Agreed with a closed alert", target: label(eid), outcome: q.decision === "reopen" ? (atk ? "right" : "wrong") : (atk ? "wrong" : "right") }); break;
         case "hunt.logged": actions.push({ tS: t, what: "Logged a hunt", target: cut(asStr(q.hypothesis) || asStr(q.summary) || asStr(q.query)), outcome: "info" }); break;
         case "scope.set": case "scope.confirmed": actions.push({ tS: t, what: e.type === "scope.set" ? "Set the incident scope" : "Confirmed the scope", target: cut(((q.hosts as string[] | undefined) ?? []).join(", ")), outcome: "info" }); break;
         case "incident.declared": actions.push({ tS: t, what: `Declared an incident (severity ${q.severity != null && q.severity !== "" ? String(q.severity) : "not set"})`, target: cut(asStr((q.case as { summary?: string } | undefined)?.summary) || asStr((q.case as { host?: string } | undefined)?.host)), outcome: "info" }); break;
-        case "sitrep.sent": actions.push({ tS: t, what: "Sent a SITREP", target: cut(asStr(q.situation)), outcome: "info" }); break;
+        case "sitrep.sent": {
+          // How the CISO read it (director, sitrep.ts): checked against the shift's cases and logs.
+          const read = events.find(x => x.type === "stakeholder.asked" && Number(((x.payload as { sitrep?: { seq?: unknown } }).sitrep ?? {}).seq) === e.seq);
+          const sr = read ? (read.payload as { sitrep: { score?: unknown; checks?: { ok?: boolean; label?: string; note?: string }[] } }).sitrep : null;
+          const sc = sr ? Number(sr.score) || 0 : null;
+          const missed = (sr?.checks ?? []).filter(c => !c.ok).map(c => c.note || c.label || "").filter(Boolean);
+          actions.push({ tS: t, what: "Sent a SITREP", target: cut(asStr(q.situation)), outcome: sc == null ? "info" : sc >= 8 ? "right" : sc >= 5 ? "partial" : "wrong",
+            ...(sc != null ? { note: [`score ${sc}/10`, ...missed].join(" · ") } : {}) });
+          break;
+        }
         case "decision.logged": actions.push({ tS: t, what: "Logged a decision", target: cut(asStr(q.decision) || asStr(q.text)), outcome: "info" }); break;
         case "coordination.nudge": actions.push({ tS: t, what: "Flagged a teammate as overloaded", target: shown(asStr(q.target)), outcome: "info" }); break;
         case "consult.asked": actions.push({ tS: t, what: "Asked Tier-3 for a consult", target: cut(asStr(q.question) || asStr(q.text)), outcome: "info" }); break;

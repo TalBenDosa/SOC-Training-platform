@@ -82,6 +82,21 @@ export function SituationBoard({ liveFeed, events, feed, nameOf, roster, online,
     return { seq: e.seq, summary: asStr(p.summary) || asStr(p.what) || "Escalated alert", host: asStr(p.hostname) || asStr(p.snapshot?.hostname) || asStr(fe?.hostname),
       severity: fe?.severity, by: e.actor_id, owner: st?.owner ?? null, mins, state };
   }).sort((a, b) => (ORDER[a.state] - ORDER[b.state]) || (b.mins - a.mins));
+  // The quiet-shift view: alerts nobody opened, teammates with no recent action, the minutes so far.
+  const quiet = useMemo(() => {
+    const touched = new Set<string>();
+    const last = new Map<string, number>();
+    for (const e of events) {
+      if (!e.actor_id) continue;
+      const eid = (e.payload as { event_id?: unknown } | null)?.event_id; if (typeof eid === "string") touched.add(eid);
+      const t = e.occurred_at ? Date.parse(e.occurred_at) : NaN; if (Number.isFinite(t)) last.set(e.actor_id, Math.max(last.get(e.actor_id) ?? 0, t));
+    }
+    const untouched = liveFeed.filter(e => (e.ruleLevel ?? 0) >= 10 && !touched.has(String((e as { id?: unknown }).id ?? ""))).length;
+    const startEv = events.find(e => e.type === "session.started");
+    const started = startEv?.occurred_at ? Date.parse(startEv.occurred_at) : NaN;
+    const idle = team.players.filter(p => p.role !== "mgr" && p.role !== "lead" && online.has(p.user_id) && now - (last.get(p.user_id) ?? (Number.isFinite(started) ? started : now)) >= 5 * 60_000).map(p => p.name);
+    return { untouched, idle, mins: Number.isFinite(started) ? Math.max(0, Math.floor((now - started) / 60000)) : null };
+  }, [events, liveFeed, team.players, online, now]);
   const waitingN = cases.filter(c => c.state === "waiting").length;
   const progressN = cases.filter(c => c.state === "progress").length;
   const SHOWN = 6;
@@ -91,7 +106,19 @@ export function SituationBoard({ liveFeed, events, feed, nameOf, roster, online,
         <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ArrowUpRight className="h-4 w-4 text-neon-amber" /> Cases the team raised
           <span className="ml-auto font-mono text-[11px] font-normal text-slate-400">{cases.length === 0 ? "none yet" : `${waitingN} waiting for an owner · ${progressN} being worked`}</span></h2>
         {cases.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-400">No escalation yet. When Tier-1 escalates an alert it shows here with its host, who owns it and how long it has waited.</p>
+          <div className="mt-2 space-y-2 text-xs text-slate-300">
+            <p className="text-slate-400">No escalation yet{quiet.mins != null ? `, ${quiet.mins} minutes into the shift` : ""}. When Tier-1 escalates an alert it shows here with its host, who owns it and how long it has waited.</p>
+            {/* Tal 2026-12-06: with no escalation the manager had nothing to do. A manager on a quiet shift
+                checks the queue, the people and management, from what the board itself shows. */}
+            <div className="rounded-lg border border-cyber-500/30 bg-cyber-500/[0.05] px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-cyber-300">While it&apos;s quiet</p>
+              <ul className="mt-1 list-disc space-y-1 pl-4">
+                <li>{quiet.untouched > 0 ? <><b className="text-white">{quiet.untouched}</b> high-severity alert{quiet.untouched === 1 ? "" : "s"} in the queue that nobody has opened yet. Ask Tier-1 in Team chat who is on {quiet.untouched === 1 ? "it" : "them"}, or look in Logs.</> : "Every high-severity alert so far has been looked at. Scan Logs for anything Tier-1 may have passed over."}</li>
+                <li>{quiet.idle.length > 0 ? <>No action for 5+ minutes: <bdi className="text-white">{quiet.idle.join(", ")}</bdi>. Check in with them in Team chat.</> : "Everyone online has acted in the last 5 minutes."}</li>
+                <li>Management will ask for status. Report only what a case shows: on a quiet shift that is what the team is watching and that nothing is confirmed yet.</li>
+              </ul>
+            </div>
+          </div>
         ) : (
           <ul className="mt-2 space-y-1.5">
             {cases.slice(0, SHOWN).map(c => (

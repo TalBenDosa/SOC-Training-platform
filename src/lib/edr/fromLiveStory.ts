@@ -946,7 +946,7 @@ export function buildInvestigationFromStory(
     ?? null;
   // R-04: a system binary / LOLBin with no known-bad hash is ABUSED, not malware. A signed
   // binary that is not a system tool (an attacker's own helper) is still the payload.
-  const LEGIT_TOOLS = /^(quickassist|msra|mstsc|anydesk|teamviewer|screenconnect\.clientservice|bcp|sqlcmd|sqlservr|rclone|psexec|psexec64|winscp|putty|plink)(\.exe)?$/i;
+  const LEGIT_TOOLS = /^(quickassist|msra|mstsc|anydesk|teamviewer|teamviewerqs|screenconnect\.clientservice|screenconnect\.windowsclient|bcp|sqlcmd|sqlservr|rclone|psexec|psexec64|winscp|putty|plink)(\.exe)?$/i;
   if (payload) {
     const badHash = !!(payload.sha256 && lookupHash(payload.sha256)?.malicious);
     payload.verdict = badHash ? "malicious" : (isSystemTool(payload) || (payload.signed && LEGIT_TOOLS.test(payload.name))) ? "abused" : "malicious";

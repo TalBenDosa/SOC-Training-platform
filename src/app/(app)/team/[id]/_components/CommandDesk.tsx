@@ -350,11 +350,11 @@ function OpenCard({ e, p, now, act, onDone, onOpenEscalations }: { e: Ev; p: Car
           options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]} />
       </div>
       <label className="mt-2 block text-[11px] text-slate-300">Why this call? <span className="text-slate-400">(required, goes into your decision log)</span>
-        <input value={rationale} maxLength={400} onChange={ev => setRationale(ev.target.value)} className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
+        <input value={rationale} maxLength={400} onChange={ev => setRationale(ev.target.value)} placeholder="For example: the scope is not confirmed, so I can't call it contained" className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
       </label>
       <div className="mt-2 flex items-center gap-2">
         <Button variant="primary" size="sm" disabled={busy || !option || !confidence || why.length < RATIONALE_MIN} onClick={submit}>Decide</Button>
-        {(!option || !confidence || why.length < RATIONALE_MIN) && <span className="text-[11px] text-slate-400">{!option ? "Choose an option" : !confidence ? "Say how sure you are" : "Write why (a short sentence)"} to decide.</span>}
+        {(!option || !confidence || why.length < RATIONALE_MIN) && <span className="text-xs font-medium text-neon-amber">{!option ? "Choose an option" : !confidence ? "Say how sure you are" : `Write why in a short sentence (${RATIONALE_MIN - why.length} more character${RATIONALE_MIN - why.length === 1 ? "" : "s"})`} to decide.</span>}
       </div>
     </div>
   );

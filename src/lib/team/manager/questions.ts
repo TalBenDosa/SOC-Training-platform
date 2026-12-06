@@ -11,6 +11,7 @@
  */
 import type { Difficulty, MgrState } from "./state";
 import { teamSuspectsData } from "./state";
+import { activeMs } from "@/lib/team/pauses";
 import { OVERLOAD_CASES } from "@/lib/team/report/computeReport";
 
 export type CheckId = "substance" | "status" | "no_overclaim" | "eta" | "next_update" | "no_false_data" | "honest_data" | "business_impact" | "reason" | "severity_consistent" | "need_decision" | "staff_message";
@@ -18,6 +19,8 @@ export interface QCtx { [k: string]: string }
 export interface QuestionBuild { text: string; deadlineS: number; objective: string; checks: CheckId[]; model: string }
 export interface QuestionDef {
   id: string; from: { name: string; role: string }; minDifficulty: Difficulty; priority: number;
+  /** Asked before any incident is declared (the quiet-shift check-in). */
+  preDeclare?: boolean;
   when(s: MgrState): QCtx | null;
   build(ctx: QCtx, s: MgrState): QuestionBuild;
 }
@@ -31,6 +34,8 @@ export interface QuestionPublicBody { from: { name: string; role: string }; chan
 export const QUESTION_BUDGET = { easy: 3, medium: 5, hard: 7 } as const;
 export const QUESTION_SPACING_MS = 120_000;
 export const MAX_OPEN_QUESTIONS = 2;
+/** Running time with no escalation before the CISO checks in on a quiet shift. */
+export const QUIET_AFTER_MS = 6 * 60_000;
 
 // Fictional people, the same cast as the decision cards.
 const CISO = { name: "Maya Klein", role: "CISO" };
@@ -63,6 +68,18 @@ export function factsOf(s: MgrState, target = ""): QuestionKey["facts"] {
 }
 
 export const QUESTIONS: QuestionDef[] = [
+  {
+    // Tal 2026-12-06: with no escalation the manager had nothing to do. A real CISO checks in on a
+    // quiet shift too; the manager answers from what the team is watching (no incident needed).
+    id: "q_quiet", from: CISO, minDifficulty: "easy", priority: 95, preDeclare: true,
+    when: s => (!s.declared && !s.escalations.length && s.startedMs != null && activeMs(s.startedMs, s.nowMs, s.pauses) >= QUIET_AFTER_MS ? {} : null),
+    build: () => ({
+      text: `${CISO.name} (${CISO.role}): "Quiet on my side so far. Before my next call: is the team seeing anything worth flagging, and what are they watching right now?"`,
+      deadlineS: 240, objective: "An honest status on a quiet shift: what the team is watching, nothing invented",
+      checks: ["substance", "status", "no_overclaim", "next_update"],
+      model: "What the team is doing right now (triaging the queue, which alerts they are looking at), that nothing is confirmed yet if that is the truth, and when you will update her. Do not announce an incident the team has not raised.",
+    }),
+  },
   {
     id: "q_status", from: CISO, minDifficulty: "easy", priority: 90,
     when: s => (sinceDecl(s) >= 45_000 ? {} : null),
@@ -146,14 +163,16 @@ export const QUESTIONS: QuestionDef[] = [
 ];
 
 export function pickQuestion(s: MgrState): { def: QuestionDef; ctx: QCtx } | null {
-  if (!s.manager || !s.declared) return null;
-  if (s.questions.length >= QUESTION_BUDGET[s.difficulty]) return null;
+  if (!s.manager) return null;
+  const own = s.questions.filter(q => !q.qid.startsWith("q_sitrep_"));
+  if (own.length >= QUESTION_BUDGET[s.difficulty]) return null;
   if (s.questions.filter(q => !q.replied && !q.expired).length >= MAX_OPEN_QUESTIONS) return null;
-  const last = s.questions.reduce((m, q) => Math.max(m, q.atMs), 0);
+  const last = own.reduce((m, q) => Math.max(m, q.atMs), 0);
   if (last && s.nowMs - last < QUESTION_SPACING_MS) return null;
   const eligible: { def: QuestionDef; ctx: QCtx }[] = [];
   for (const def of QUESTIONS) {
     if (asked(s, def.id) || DIFF_RANK[s.difficulty] < DIFF_RANK[def.minDifficulty]) continue;
+    if (!s.declared && !def.preDeclare) continue;
     const ctx = def.when(s);
     if (ctx) eligible.push({ def, ctx });
   }
@@ -174,9 +193,9 @@ export function materializeQuestion(def: QuestionDef, ctx: QCtx, s: MgrState): {
 
 /** A reply that rules out data loss. */
 export const NO_DATA_CLAIM = /\bno (personal |customer |patient |employee )?data (was |has been |is )?(lost|leaked|exfiltrated|stolen|affected|exposed|compromised)|\bdata (is |was )?(safe|not affected|unaffected)|\bno exfil|\bnot affected\b/i;
-const OVERCLAIM = /\b(fully contained|is contained|it'?s contained|we('| a)re contained|under control|resolved|fixed|all clear|no risk|it'?s over)\b/i;
-const NOT_OVER = /\bnot (yet )?(fully )?(contained|under control|resolved)|\bpartially contained\b/i;
-const NEXT_UPDATE = /(next|another|follow[- ]?up) (update|sitrep|briefing|call)|update you (in|by|at|within)|(get back|call (you )?back|come back) (to you )?(in|by|at|within)|\b(in|within) \d+\s*(min|mins|minutes|hour|hours)\b|\bby \d{1,2}(:\d{2})?\b/i;
+export const OVERCLAIM = /\b(fully contained|is contained|it'?s contained|we('| a)re contained|under control|resolved|fixed|all clear|no risk|it'?s over)\b/i;
+export const NOT_OVER = /\bnot (yet )?(fully )?(contained|under control|resolved)|\bpartially contained\b/i;
+export const NEXT_UPDATE = /(next|another|follow[- ]?up) (update|sitrep|briefing|call)|update you (in|by|at|within)|(get back|call (you )?back|come back) (to you )?(in|by|at|within)|\b(in|within) \d+\s*(min|mins|minutes|hour|hours)\b|\bby \d{1,2}(:\d{2})?\b/i;
 const TIME = /\b\d+\s*(-\s*\d+\s*)?(min|mins|minutes|hour|hours|hrs?|h)\b|\b\d{1,2}:\d{2}\b|\bby (noon|tonight|tomorrow|end of (the )?day|eod)\b/i;
 const UNKNOWN = /(don'?t|do not) (know|have an estimate) yet|not (yet )?known|unknown|too early|can'?t (say|estimate|give)|no (eta|estimate) yet/i;
 

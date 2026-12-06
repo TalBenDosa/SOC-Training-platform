@@ -95,6 +95,7 @@ import { COMPANY_PROFILES, COMPANY_ASSETS, companyHostOs, withHostOs, type HostO
 import { hostOsFromRows } from "@/lib/sim/hostOs";
 import type { AiStoryDef } from "./ai-stories/wave2";
 import { varyAttackerInfra, varyAttackerDomains, collectDocIps } from "@/lib/sim/variation";
+import { varyRemoteTool } from "@/lib/sim/remoteToolVariation";
 import { streamOf } from "@/lib/team/variety";
 import { AI_CORE_STORIES } from "./ai-stories/core";
 import { AI_EXTRA_STORIES } from "./ai-stories/extra";
@@ -2141,7 +2142,10 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // drawn in this browser keep two storylines of one shift from sharing an attacker (QA 2026-11-12: one IP
   // was both a ClickFix C2 and a phishing sender). Seeded and fixed draws stay replayable.
   const live = vary.seed === undefined && rnd === Math.random;
-  const withIps = varyAttackerInfra(placed, companyPool, companyId, vrnd, { reserved: catalogIps(), used: vary.usedIps ?? (live ? liveDrawn(LIVE_IPS) : undefined) }).story;
+  // Tal 2026-12-06: the remote-access tool a story uses is drawn too (AnyDesk, TeamViewer, ScreenConnect).
+  const recast = varyRemoteTool(placed, vary.seed !== undefined ? streamOf(`${vary.seed}:${companyId ?? ""}`, `rmm:${s.id}`)
+    : rnd === Math.random ? Math.random : streamOf(`fixed:${companyId ?? ""}`, `rmm:${s.id}`)).story;
+  const withIps = varyAttackerInfra(recast, companyPool, companyId, vrnd, { reserved: catalogIps(), used: vary.usedIps ?? (live ? liveDrawn(LIVE_IPS) : undefined) }).story;
   return varyAttackerDomains(withIps, companyPool, vrnd, { used: vary.usedDomains ?? (live ? liveDrawn(LIVE_DOMAINS) : undefined) }).story;
 }
 

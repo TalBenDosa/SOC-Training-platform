@@ -795,7 +795,7 @@ const FAMILY_DETECTIONS: Record<string, Partial<Record<(typeof AV_ENGINES)[numbe
 };
 
 // Dual-use admin tools that stay clean on a clean verdict but carry RemoteAdmin / PUA labels on some engines.
-const DUAL_USE = new Set(["psexec.exe", "psexesvc.exe", "anydesk.exe", "rclone.exe"]);
+const DUAL_USE = new Set(["psexec.exe", "psexesvc.exe", "anydesk.exe", "teamviewerqs.exe", "screenconnect.windowsclient.exe", "rclone.exe"]);
 const DUAL_NAMES: Partial<Record<(typeof AV_ENGINES)[number], (label: string) => string>> = {
   "Kaspersky": l => `not-a-virus:HEUR:RemoteAdmin.Win32.${l}.gen`,
   "ESET-NOD32": l => `a variant of Win32/${l}.A potentially unsafe`,
@@ -804,10 +804,10 @@ const DUAL_NAMES: Partial<Record<(typeof AV_ENGINES)[number], (label: string) =>
 };
 // Real publishers of the dual-use tools (Authenticode subject).
 const TOOL_SIGNERS: Record<string, string> = {
-  "psexec.exe": "Microsoft Corporation", "psexesvc.exe": "Microsoft Corporation", "anydesk.exe": "AnyDesk Software GmbH",
+  "psexec.exe": "Microsoft Corporation", "psexesvc.exe": "Microsoft Corporation", "anydesk.exe": "AnyDesk Software GmbH", "teamviewerqs.exe": "TeamViewer Germany GmbH", "screenconnect.windowsclient.exe": "ConnectWise, LLC",
 };
 const TOOL_NAMES: Record<string, string[]> = {
-  "psexec.exe": ["PsExec.exe", "PsExec64.exe"], "psexesvc.exe": ["PSEXESVC.exe"], "anydesk.exe": ["AnyDesk.exe"], "rclone.exe": ["rclone.exe"],
+  "psexec.exe": ["PsExec.exe", "PsExec64.exe"], "psexesvc.exe": ["PSEXESVC.exe"], "anydesk.exe": ["AnyDesk.exe"], "teamviewerqs.exe": ["TeamViewerQS.exe"], "screenconnect.windowsclient.exe": ["ScreenConnect.WindowsClient.exe"], "rclone.exe": ["rclone.exe"],
 };
 
 // Dual-use tools an operator renames — identified by the PE OriginalFileName.
@@ -816,6 +816,8 @@ const TOOL_PROFILES: Record<string, { family: string; label: string; tags: strin
   "psexec.exe":   { family: "PsExec (Sysinternals)", label: "PsExec", tags: ["psexec", "lateral-movement", "dual-use"] },
   "psexesvc.exe": { family: "PsExec service", label: "PsExec", tags: ["psexec", "lateral-movement", "dual-use"] },
   "anydesk.exe":  { family: "AnyDesk (remote access)", label: "AnyDesk", tags: ["remote-access-tool", "dual-use"] },
+  "teamviewerqs.exe": { family: "TeamViewer QuickSupport (remote access)", label: "TeamViewer", tags: ["remote-access-tool", "dual-use"] },
+  "screenconnect.windowsclient.exe": { family: "ConnectWise ScreenConnect (remote access)", label: "ScreenConnect", tags: ["remote-access-tool", "dual-use"] },
   "mimikatz.exe": { family: "Mimikatz", label: "Mimikatz", tags: ["credential-theft", "hacktool"] },
 };
 

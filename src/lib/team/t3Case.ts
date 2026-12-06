@@ -236,6 +236,9 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consult
       ? { phase: "scoping", text: `Record a finding on ${h.entity}: compromised, clean or can't check${sus.length > 1 ? ` (${sus.length - 1} more suspected)` : ""}`, target: "evidence", host: h.entity }
       : { phase: "scoping", text: `Decide ${sus.length} suspected account${sus.length === 1 ? "" : "s"}: compromised or clean, with proof`, target: "case" };
   }
+  // Everything checked is clean and no close-out yet: the case ends as a false positive (Tal, 2026-12-06).
+  if (!register.some(r => r.state === "confirmed") && register.some(r => r.kind === "host") && register.filter(r => r.kind === "host").every(r => r.state === "cleared") && !events.some(e => e.type === "t3.closeout"))
+    return { phase: "verdict", text: "Every host is clean: close the case as a false positive (step 4)", target: "closeout" };
   if (!signedFresh) return { phase: "verdict", text: opts.noManager ? "Decide whether it is safe to contain, and record it" : "Tell the SOC Manager whether it is safe to contain", target: "readiness" };
   if (opts.pendingHandoffs) return { phase: "signed", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
   // Stage E: once containment started, write the root cause, eradication and one detection.
