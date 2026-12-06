@@ -31,7 +31,10 @@ const SEEDS = ["sdema-1", "sdema-a", "sdema-b", "sdema-c", "s5", "s6", "s7", "s8
  *  - cloud_azure|cloud_api_call: an Azure Activity noise row of the pool against the AI stories' Azure
  *    OpenAI rows (Azure owner).
  */
-const ELSEWHERE = new Set(["cloud_azure|cloud_api_call"]);
+// soar|policy_modification: with no ServiceNow noise in the feed (Tal 2026-12-06) the only tickets left are an
+// attack story's own (help-desk reset, ticket-triage agent) and a held bonus story's change record; no decoy
+// of this module writes one.
+const ELSEWHERE = new Set(["cloud_azure|cloud_api_call", "soar|policy_modification"]);
 
 describe("decoys have the shape of attacks", () => {
   it("within each (source, event_type), attack and non-attack rows differ in mean raw key count by less than 30%", () => {

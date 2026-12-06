@@ -104,6 +104,8 @@ const SOURCE_LABEL: Record<string, string> = {
 
 /** A row's source badge: the product that wrote it (an Entra sign-in is Entra ID, never "Office 365" or the raw source key). */
 export function sourceLabelOf(source: string, vendor?: string): string {
+  // A ServiceNow record is a ticket system, not a SOAR (Tal 2026-12-06).
+  if (/servicenow/i.test(vendor ?? "")) return "ServiceNow";
   if (/\bentra\b|azure active directory|azure ad\b/i.test(vendor ?? "") && ["o365", "iam", "cloud_azure", "mfa"].includes(source)) return "Entra ID";
   if (source === "cloud_azure" && /openai/i.test(vendor ?? "")) return "Azure OpenAI";
   if (source === "cloudtrail") return cloudLabel(vendor);

@@ -907,9 +907,21 @@ export function hashIntel(
     : a.verdict === "suspicious" ? []          // no family and no TI record: nothing to tag it with
     : ["trojan", "malware"];
 
+  // Signature, names and prevalence: what clears (or condemns) a file at work.
+  const ev = opts.event;
+  const ownImage = !!ev && normalizeIoc("hash", ev.process?.hash?.sha256 ?? "") === hash;
+  const path = (ownImage ? ev?.process?.path : ev?.file?.path) ?? "";
+  const lower = (ofn || fileName).toLowerCase();
+  // A file the case convicts is never "a Windows file" because of where it sits (masquerading in System32).
+  // A clean Windows binary signed "Microsoft Corporation" in a system folder (or a known LOLBin such as
+  // wscript.exe) is a Windows file too (Tal 2026-12-06: wscript.exe read as a new, rare file).
+  const msSystem = (n: string) => /^Microsoft Windows/.test(n) || (/^Microsoft Corporation/.test(n) && (SYSTEM_IMAGE.test(path) || LOLBIN.test(fileName)));
+  const systemFile = isBad ? !!a.sign && !a.sign.i && /^Microsoft Windows/.test(a.sign.n ?? "") : a.sign ? msSystem(a.sign.n ?? "") : (!!ev && ownImage && isTrustedSystemImage(ev, hash)) || (SYSTEM_IMAGE.test(path) && LOLBIN.test(fileName))
+      || (!!ev && ownImage && msSystem(rawStr(ev.raw, "process.code_signature.subject_name", "mde.Signer")));
   // CODE-202: a new build of a benign tool is new to the service too; some payloads are a kit seen before.
   const firstSeen = db?.malicious ? `${db.first_seen}`.slice(0, 10)
     : isBad ? isoMinusDays(a.refDate, rnd(hash, 9) < 0.35 ? between(hash, 10, 22, 700) : between(hash, 7, 0, 21))
+    : systemFile ? isoMinusDays(a.refDate, between(hash, 13, 700, 3200))   // a shipped Windows file: known for years
     : isoMinusDays(a.refDate, rnd(hash, 11) < 0.3 ? between(hash, 12, 0, 21) : between(hash, 8, 22, 2400));
   const reputation: Reputation = {
     malicious: mal, suspicious: sus, harmless: 0, undetected: FILE_TOTAL - detected - unsupported, total: FILE_TOTAL,
@@ -917,13 +929,6 @@ export function hashIntel(
     firstSeen, lastAnalysis: (() => { const d = isoMinus(a.refDate, rnd(hash, 97) < 0.35 ? 0 : between(hash, 98, 0, 20)); return d < firstSeen ? firstSeen : d; })(),
     vendors, tags: [], categories: [],
   };
-  // Signature, names and prevalence: what clears (or condemns) a file at work.
-  const ev = opts.event;
-  const ownImage = !!ev && normalizeIoc("hash", ev.process?.hash?.sha256 ?? "") === hash;
-  const path = (ownImage ? ev?.process?.path : ev?.file?.path) ?? "";
-  const lower = (ofn || fileName).toLowerCase();
-  // A file the case convicts is never "a Windows file" because of where it sits (masquerading in System32).
-  const systemFile = isBad ? !!a.sign && !a.sign.i && /^Microsoft Windows/.test(a.sign.n ?? "") : a.sign ? /^Microsoft Windows/.test(a.sign.n ?? "") : (!!ev && ownImage && isTrustedSystemImage(ev, hash)) || (SYSTEM_IMAGE.test(path) && LOLBIN.test(fileName));
   const evSig0 = ev ? signOfHash(ev, hash) : undefined;
   const evSig = isBad && evSig0?.i ? undefined : evSig0;
   const sign = isBad && a.sign?.i ? undefined : a.sign;

@@ -200,6 +200,10 @@ export default function TeamRoomPage() {
   const [topH, setTopH] = useState(68);
   const [barH, setBarH] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
+  // The SOC Manager menu sticks under the shift bar (Tal 2026-12-06: scrolled a little, the menu slid
+  // under the bar and "Logs" seemed gone), so the sticky columns sit under it too.
+  const [navH, setNavH] = useState(0);
+  const navRef = useRef<HTMLElement>(null);
   // Tier-3: most of the work is forensics, so the workbench is the default; the live feed is one tab away.
   const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed">("case");
   // Step 2 shows either what was collected from a host, or every log of the hosts in the case.
@@ -1228,11 +1232,12 @@ export default function TeamRoomPage() {
   useEffect(() => {
     if (phase !== "running") return;
     const head = document.querySelector<HTMLElement>("header.sticky");
-    const ro = new ResizeObserver(() => { setTopH(Math.round(head?.getBoundingClientRect().height ?? 68)); setBarH(Math.round(barRef.current?.getBoundingClientRect().height ?? 0)); });
+    const ro = new ResizeObserver(() => { setTopH(Math.round(head?.getBoundingClientRect().height ?? 68)); setBarH(Math.round(barRef.current?.getBoundingClientRect().height ?? 0)); setNavH(Math.round(navRef.current?.getBoundingClientRect().height ?? 0)); });
     if (head) ro.observe(head);
     if (barRef.current) ro.observe(barRef.current);
+    if (navRef.current) ro.observe(navRef.current);
     return () => ro.disconnect();
-  }, [phase, loading]);
+  }, [phase, loading, me?.role]);
   // The briefing is open on the first visit to this lobby, folded afterwards.
   useEffect(() => {
     try { const k = `team-briefing-seen-${id}`; if (localStorage.getItem(k)) setBriefOpen(false); else localStorage.setItem(k, "1"); } catch { /* storage blocked: keep it open */ }
@@ -1620,7 +1625,7 @@ export default function TeamRoomPage() {
                 </button>
               );
               return (
-                <nav data-tour="mgr-menu" aria-label="SOC Manager menu" className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1">
+                <nav ref={navRef} data-tour="mgr-menu" aria-label="SOC Manager menu" style={{ top: topH + barH + 4 }} className="z-20 flex flex-wrap items-center gap-1 rounded-lg border border-border bg-bg-elevated/95 p-1 backdrop-blur lg:sticky">
                   <div role="tablist" aria-label="Manager views" className="flex flex-wrap gap-1" onKeyDown={onTabKey}>
                     {VIEWS.map(t => (
                       <button key={t.v} id={`mgr-tab-${t.v}`} type="button" role="tab" aria-selected={mgrView === t.v} aria-controls="mgr-panel" tabIndex={mgrView === t.v ? 0 : -1} onClick={() => setMgrView(t.v)}
@@ -1651,7 +1656,7 @@ export default function TeamRoomPage() {
                 of a narrow side rail. The left column is sticky so the feed and the team
                 chat stay in view while the role column scrolls (no empty half-page). */}
             {/* 2026-11 review: Tier-2 and Tier-3 get 60/40 (feed / console), not 50/50. */}
-            <div style={{ "--col-top": `${topH + barH + 8}px` } as React.CSSProperties}
+            <div style={{ "--col-top": `${topH + barH + (me.role === "lead" || me.role === "mgr" ? navH + 8 : 0) + 8}px` } as React.CSSProperties}
               className={`grid gap-4 ${me.role === "t3" && t3View !== "feed" ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]" : me.role === "t2" || me.role === "t3" ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(360px,32%)]"}`}>
               {/* Left column: raw feed for analysts; a summaries-only Situation Board
                   for the coordinator SEAT (Lead/Mgr): §3.7 keeps coordinators OUT of

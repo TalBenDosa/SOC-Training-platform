@@ -119,4 +119,12 @@ describe("log pace dial", () => {
     ];
     expect(upcomingLogsPerMin(rows, 60_000, 120_000)).toBe(1);
   });
+
+  it("the refill gap stays inside the database bounds at every level", () => {
+    for (const l of [1, 2, 3, 4, 5] as const) {
+      const g = gapForPace(60_000, 30_000, l);
+      expect(g.gap).toBeGreaterThanOrEqual(2000); expect(g.gap).toBeLessThanOrEqual(120_000);
+      expect(g.jitter).toBeLessThanOrEqual(60_000);
+    }
+  });
 });

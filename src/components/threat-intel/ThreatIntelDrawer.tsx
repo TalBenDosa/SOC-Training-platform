@@ -101,7 +101,10 @@ function ScanBlock({ r, rep }: { r: IntelReport; rep: Reputation }) {
   const t = tone(rep);
   const pct = (n: number) => `${(n / rep.total) * 100}%`;
   const flagged = rep.malicious + rep.suspicious;
-  const fewRated = flagged === 0 && rep.harmless < 58;
+  // Files are never rated "harmless" by engines, only undetected: count every engine that scanned it
+  // (Tal 2026-12-06: a clean wscript.exe scanned by 67 engines read "Few engines have rated it yet").
+  const rated = r.type === "hash" ? rep.harmless + rep.undetected : rep.harmless;
+  const fewRated = flagged === 0 && rated < (r.type === "hash" ? 40 : 58);
   const score = rep.communityScore > 0 ? `+${rep.communityScore}` : String(rep.communityScore);
   return (
     <div className={cn("rounded border px-4 py-3", t.box)} data-testid="intel-scan">

@@ -15,7 +15,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { buildTeamTimeline, TEAM_ANSWER_FIELDS, type TimelineEntry, type VarietyOpts } from "./buildTimeline";
+import { buildTeamTimeline, ITSM_ROWS_IN_FEED, TEAM_ANSWER_FIELDS, type TimelineEntry, type VarietyOpts } from "./buildTimeline";
 import { teamLoad } from "./load";
 import { loadWithPlan } from "./attackPlan";
 import { FP_MAKERS } from "./fpAlerts";
@@ -234,7 +234,8 @@ describe("every variant passes the public-payload leak checks and the native log
 });
 
 describe("no answer in the shape", () => {
-  it("a ticket nearby does not mark a false positive; attacks open with tickets nearby too; some tickets do not cover", () => {
+  // Off while ServiceNow tickets are not feed rows (Tal 2026-12-06): no ticket, so no ticket tell.
+  it.skipIf(!ITSM_ROWS_IN_FEED)("a ticket nearby does not mark a false positive; attacks open with tickets nearby too; some tickets do not cover", () => {
     // (a covering ticket is always BEFORE its alert, at a varied distance: far tickets are counted by number)
     let fpWithTicketJustBefore = 0, fpAlerts = 0, attackOpeningsWithTicket = 0, openings = 0, misses = 0, farTickets = 0;
     // 32 sessions: a miss needs both the 35% draw and a maker that can author one in the session, so 16 sessions

@@ -138,7 +138,9 @@ export function planPaceChange(rows: PaceRow[], elapsedMs: number, from: PaceLev
 /** The refill gap (replenish_feed) for a level, from the room's sized gap. */
 export function gapForPace(baseGapMs: number, baseJitterMs: number, level: PaceLevel): { gap: number; jitter: number } {
   const f = PACE_FACTOR[level];
-  return { gap: Math.max(1000, Math.round(baseGapMs / f)), jitter: Math.max(0, Math.round(baseJitterMs / f)) };
+  // Within the database's bounds (0081: gap 2-120 s, jitter 0-60 s). At Slow a small team's gap went past
+  // 120 s, the save failed and the dial stuck on the way down from Fast (Tal 2026-12-06).
+  return { gap: Math.min(120_000, Math.max(2000, Math.round(baseGapMs / f))), jitter: Math.min(60_000, Math.max(0, Math.round(baseJitterMs / f))) };
 }
 
 /** Logs per minute of a gap + jitter (the mean gap is gap + jitter / 2). */

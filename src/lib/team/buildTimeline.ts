@@ -74,6 +74,12 @@ const KIND_COVER_SKIP = new Set(["id", "ts", "tier", "description", "severity", 
   "incident_id", "is_baseline", "expected_verdict", "fp_explanation", "it_verify_result", "it_verify_message", "it_context", "edr_scope", "supports_inject", "feed_origin", "user_title"]);
 /** Share of the feed ServiceNow records may take (approvals that prove a decoy first, unrelated tickets after). */
 export const ITSM_SHARE = 0.08;
+/**
+ * Tal 2026-12-06 ("these are not logs I would really get"): ServiceNow tickets are not part of a SOC's log
+ * feed. Background tickets, decoy approvals and the MSEL decoy's ticket are no longer feed rows; the analyst
+ * proves an approved change with Verify with IT. An attack story's own ServiceNow records stay.
+ */
+export const ITSM_ROWS_IN_FEED = false;
 
 /** An Azure OpenAI RequestResponse resource-log record (emitters/azureAi.ts), a story's or the pool's. */
 const isModelRequestLog = (e: TelemetryEvent) => e.source === "cloud_azure" && (e.raw as Record<string, unknown> | undefined)?.["azure.open_ai.category"] !== undefined;
@@ -755,6 +761,9 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   // Attack infrastructure of this session: benign noise must never share it (expert review P0-3).
   const attackIps = new Set([...attack1, ...attack2, ...attack3, ...bonusAttack].flatMap(p => [p.ev.src_ip, p.ev.dst_ip]).filter((ip): ip is string => !!ip && !PRIVATE_IP.test(ip)));
   const noiseCandidates = pool.filter(e => {
+    // Tal 2026-12-06: a ServiceNow ticket is not a log the SOC receives in its feed; background tickets
+    // stay out. An analyst checks approvals with Verify with IT. Only an attack's own records keep them.
+    if (isTicketRow(e)) return false;
     const v = classifyPoolEvent(e);
     if (isMalicious(v)) return false;                                      // attacks are never "noise"
     if (v === "benign" && looksLikeAttack(e, attackIps)) return false;     // a "benign" row that reads as an attack would punish the analyst who spots it
@@ -839,7 +848,8 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     // own ServiceNow rows, the approvals behind decoys and pool rows, the MSEL decoy's ticket and the two
     // unrelated ones) set how much ordinary telemetry has to surround them.
     const attackPlaced = [...attack1, ...attack2, ...attack3, ...poolAttacks.flat()];
-    const fixedTickets = [...attackPlaced, ...noise].filter(p => isTicketRow(p.ev)).length + fpRows.filter(isTicketRow).length
+    const fixedTickets = !ITSM_ROWS_IN_FEED ? attackPlaced.filter(p => isTicketRow(p.ev)).length + fpRows.filter(isTicketRow).length
+      : [...attackPlaced, ...noise].filter(p => isTicketRow(p.ev)).length + fpRows.filter(isTicketRow).length
       + fpOut.filter(f => f.ticket).length + [...noise, ...attackPlaced].filter(p => itsmRecordFor(p.ev, companyId)).length
       + (difficulty !== "easy" ? 1 : 0) + unrelatedTicketMin(noise.filter(p => isTicketRow(p.ev)).length + fpOut.filter(f => f.ticket).length + (difficulty !== "easy" ? 1 : 0));
     const noiseTicketRows = noise.filter(p => isTicketRow(p.ev)).length;
@@ -945,7 +955,17 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     // (an escalate alert never opens the shift: the warm-up stays ordinary traffic)
     const frac = 0.12 + rnd() * 0.84;
     fpGroups.push({ placed, frac: f.verdict === "escalate" ? Math.max(0.3, frac) : frac });
-    if (f.ticket) linkedTickets.push({ alert: placed[placed.length - 1], spec: f.ticket });
+    if (f.ticket && ITSM_ROWS_IN_FEED) linkedTickets.push({ alert: placed[placed.length - 1], spec: f.ticket });
+    else if (f.ticket && f.verdict === "fp") {
+      // Tal 2026-12-06: the decoy's ticket is no longer a feed row; Verify with IT answers with it.
+      const last = placed[placed.length - 1];
+      if (!last.ev.it_verify_message && !last.ev.it_context) {
+        const t = f.ticket;
+        const who = t.requestedFor ? ` for ${t.requestedFor}` : t.assignedTo ? `, assigned to ${t.assignedTo}` : "";
+        last.ev = { ...last.ev, it_verify_result: "confirmed",
+          it_verify_message: `IT has it on file in ServiceNow: ${t.number} (${t.state}) "${t.short}"${who}. This activity is covered by that ticket.` };
+      }
+    }
   }
 
   const storyCount = attack1.length + attack2.length + attack3.length;
@@ -965,13 +985,13 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   // ITSM noise (itsmNoise.ts): unrelated tickets, some of them right before attack rows, so "a ticket
   // just fired" marks nothing. Its own stream.
   const trnd = streamOf(`${companyId}:${difficulty}:${seed}`, "itsm");
-  const noiseTickets0 = itsmNoise(assets, companyId, assets ? 3 + Math.floor(trnd() * 3) + linkedTickets.length : 0, trnd, new Date(TEAM_TIME_BASE_MS).toISOString(),
+  const noiseTickets0 = ITSM_ROWS_IN_FEED ? itsmNoise(assets, companyId, assets ? 3 + Math.floor(trnd() * 3) + linkedTickets.length : 0, trnd, new Date(TEAM_TIME_BASE_MS).toISOString(),
     { users: new Set([...compromised, ...takenVictims]), hosts: attackHosts })
-    .filter(x => !env || storyEventChosen(x.ev, env, stack, companyId));
+    .filter(x => !env || storyEventChosen(x.ev, env, stack, companyId)) : [];
   // ServiceNow keeps to about ITSM_SHARE of the feed (Sdema review K1: a quarter of the feed was
   // tickets). The approvals that prove a decoy stay; unrelated tickets fill what is left, never fewer
   // than two, so a ticket is still no tell.
-  const evidenceTickets = [...noise, ...attack1, ...attack2, ...attack3, ...poolAttacks.flat()].filter(p => itsmRecordFor(p.ev, companyId)).length + linkedTickets.length;
+  const evidenceTickets = ITSM_ROWS_IN_FEED ? [...noise, ...attack1, ...attack2, ...attack3, ...poolAttacks.flat()].filter(p => itsmRecordFor(p.ev, companyId)).length + linkedTickets.length : 0;
   const otherRows = total + fpRows.length + (difficulty !== "easy" ? MSEL_SUPPORT_ROWS : 0);
   const itsmBudget = Math.round((ITSM_SHARE * otherRows) / (1 - ITSM_SHARE));
   // A story's own tickets (a help-desk call, a change it abuses) are in the feed already: they count.
@@ -1086,7 +1106,14 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   const indexOf = new Map<Placed, number>(ordered.map((p, i) => [p, i]));
   for (let i = 0; i < ordered.length; i++) {
     const rec = itsmRecordFor(ordered[i].ev, companyId);
-    if (rec) itsmInserts.push({ at: ticketAt(i), p: { ev: rec, origin: "itsm", verdict: "benign" } });
+    if (rec && ITSM_ROWS_IN_FEED) itsmInserts.push({ at: ticketAt(i), p: { ev: rec, origin: "itsm", verdict: "benign" } });
+    else if (rec && !ordered[i].ev.it_verify_message) {
+      // The approval is not a feed row (Tal 2026-12-06): Verify with IT answers with it, so the decoy stays provable.
+      const r = rec.raw as Record<string, unknown>;
+      const who = typeof r["servicenow.requested_for"] === "string" ? ` for ${r["servicenow.requested_for"]}` : "";
+      ordered[i].ev = { ...ordered[i].ev, it_verify_result: "confirmed",
+        it_verify_message: `IT has the approval on file in ServiceNow: ${String(rec.description ?? r["servicenow.number"]).replace(/^Ticket /, "")}${who}. This activity is covered by that request.` };
+    }
   }
   linkedTickets.forEach(({ alert, spec }, k) => {
     const i = indexOf.get(alert);
@@ -1317,7 +1344,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
       Object.assign(leadInject!.body, { text: decoy.inject.text, expected_response: decoy.inject.expected_response, linked_objective: decoy.inject.linked_objective });
       const leadAt = leadInject!.due_offset_ms;
       const when = { baseline: () => Math.max(2000, at(0.02 + mrnd() * 0.2)), before: () => leadAt - 60000 - Math.floor(mrnd() * 90000), after: () => leadAt + 25000 + Math.floor(mrnd() * 40000) };
-      decoy.rows.forEach(({ ev, when: w }) => support.push({ p: { ev, origin: "inject_support", verdict: w === "baseline" ? "benign" : "fp", supports: "msel_false_lead" }, at: Math.max(2000, when[w]()) }));
+      decoy.rows.forEach(({ ev, when: w }) => !(isTicketRow(ev) && !ITSM_ROWS_IN_FEED) && support.push({ p: { ev, origin: "inject_support", verdict: w === "baseline" ? "benign" : "fp", supports: "msel_false_lead" }, at: Math.max(2000, when[w]()) }));
       // Its approval: early in the shift or shortly before the transfers. A change window covers the transfers.
       const tAt = mrnd() < 0.5 ? Math.max(2000, at(0.05 + mrnd() * 0.2)) : Math.max(2000, leadAt - 240000 - Math.floor(mrnd() * 240000));
       const tEv = ticketRecord(decoy.ticket, companyId, "msel_false_lead_itsm", baseTs);
@@ -1325,7 +1352,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
         const iso = (min: number) => new Date(TEAM_TIME_BASE_MS + leadAt - tAt + min * 60_000).toISOString().replace(/\.\d{3}Z$/, "Z");
         tEv.raw = { ...tEv.raw, "servicenow.start_date": iso(decoy.ticket.window[0]), "servicenow.end_date": iso(decoy.ticket.window[1]) };
       }
-      support.push({ p: { ev: tEv, origin: "inject_support", verdict: "benign", supports: "msel_false_lead" }, at: tAt });
+      if (ITSM_ROWS_IN_FEED) support.push({ p: { ev: tEv, origin: "inject_support", verdict: "benign", supports: "msel_false_lead" }, at: tAt });
     }
   }
 

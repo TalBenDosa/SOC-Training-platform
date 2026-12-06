@@ -289,6 +289,17 @@ describe("what a value IS decides its reputation (PRO-101, PRO-102, PRO-103)", (
     expect(m.prevalence.label).toBe("very high");
     expect(m.detected).toBe(0);
   });
+
+  it("a clean wscript.exe signed Microsoft Corporation is a Windows file: seen for years, very common, rated by most engines (Tal 2026-12-06)", () => {
+    const w = { id: "w1", ts: "2026-11-09T10:00:00Z", source: "edr", event_type: "process_create",
+      process: { pid: 3, name: "wscript.exe", path: "C:\Windows\System32\wscript.exe", hash: { sha256: "5".repeat(64) } },
+      raw: { "process.code_signature.subject_name": "Microsoft Corporation", "process.code_signature.trusted": true } } as unknown as TelemetryEvent;
+    const h = hashIntel("5".repeat(64), { event: w });
+    expect(h.detected).toBe(0);
+    expect(h.prevalence.label).toBe("very high");
+    expect(Date.parse("2026-11-09") - Date.parse(h.firstSeen)).toBeGreaterThan(600 * 86_400_000);
+    expect(h.reputation.undetected).toBeGreaterThanOrEqual(40);
+  });
 });
 
 describe("owners: published ranges and what the row states (lead's live check, 2026-12-01)", () => {

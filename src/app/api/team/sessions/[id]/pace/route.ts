@@ -74,23 +74,35 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Pending feed rows + the noise an earlier slow-down held back. (No noise left to come: only the
   // refill gap below changes.)
-  const { data: open, error: readErr } = await admin.from("session_injects").select("id, channel, due_offset_ms, status, skip_reason, body, expected_action")
-    .eq("session_id", id).eq("channel", "feed").or("status.eq.pending,and(status.eq.skipped,skip_reason.eq.pace)").limit(3000);
-  if (readErr) return NextResponse.json({ error: "Couldn't read the feed." }, { status: 500 });
-  const plan = planPaceChange((open ?? []) as PaceRow[], shiftElapsedMs(sess, Date.now()), from, to);
+  // Read page by page: the server returns at most 1,000 rows per request, and a shift moved up and down
+  // holds more (a partial read made the plan miss rows).
+  const open: PaceRow[] = [];
+  for (let from_ = 0; from_ < 6000; from_ += 1000) {
+    const { data, error: readErr } = await admin.from("session_injects").select("id, channel, due_offset_ms, status, skip_reason, body, expected_action")
+      .eq("session_id", id).eq("channel", "feed").or("status.eq.pending,and(status.eq.skipped,skip_reason.eq.pace)")
+      .order("id", { ascending: true }).range(from_, from_ + 999);
+    if (readErr) return NextResponse.json({ error: "Couldn't read the feed." }, { status: 500 });
+    open.push(...((data ?? []) as PaceRow[]));
+    if (!data || data.length < 1000) break;
+  }
+  const plan = planPaceChange(open, shiftElapsedMs(sess, Date.now()), from, to);
 
-  if (plan.skip.length) {
+  // Tal 2026-12-06: Fast to Slow holds back hundreds of rows; one request with every id in the URL was
+  // too long and failed, so the dial stuck. Ids go in batches.
+  const BATCH = 100;
+  const batches = <T,>(xs: T[]) => Array.from({ length: Math.ceil(xs.length / BATCH) }, (_, i) => xs.slice(i * BATCH, (i + 1) * BATCH));
+  for (const ids of batches(plan.skip)) {
     const { error } = await admin.from("session_injects").update({ status: "skipped", skip_reason: "pace" })
-      .eq("session_id", id).eq("status", "pending").in("id", plan.skip);
+      .eq("session_id", id).eq("status", "pending").in("id", ids);
     if (error) { console.error("[team pace] hold:", error.message); return NextResponse.json({ error: "Couldn't change the pace." }, { status: 500 }); }
   }
-  if (plan.restore.length) {
+  for (const ids of batches(plan.restore)) {
     const { error } = await admin.from("session_injects").update({ status: "pending", skip_reason: null })
-      .eq("session_id", id).eq("status", "skipped").eq("skip_reason", "pace").in("id", plan.restore);
+      .eq("session_id", id).eq("status", "skipped").eq("skip_reason", "pace").in("id", ids);
     if (error) { console.error("[team pace] restore:", error.message); return NextResponse.json({ error: "Couldn't change the pace." }, { status: 500 }); }
   }
-  if (plan.insert.length) {
-    const { error } = await admin.from("session_injects").insert(plan.insert.map(x => ({
+  for (const rows of batches(plan.insert)) {
+    const { error } = await admin.from("session_injects").insert(rows.map(x => ({
       session_id: id, due_offset_ms: x.due_offset_ms, trigger: { kind: "at_time" }, channel: x.channel, body: x.body, expected_action: x.expected_action, status: "pending",
     })));
     if (error) { console.error("[team pace] add:", error.message); return NextResponse.json({ error: "Couldn't change the pace." }, { status: 500 }); }
