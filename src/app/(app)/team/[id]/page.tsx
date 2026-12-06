@@ -92,6 +92,7 @@ import { T3StatusBar, T3UpdateView } from "./_components/T3StatusBar";
 import { T3CasesOverview, type CaseRow } from "./_components/T3CasesOverview";
 import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCards";
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
+import { T3PhishCenter } from "./_components/T3PhishCenter";
 import { T3CloseoutTab } from "./_components/T3CloseoutTab";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
 import { eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
@@ -205,7 +206,9 @@ export default function TeamRoomPage() {
   const [navH, setNavH] = useState(0);
   const navRef = useRef<HTMLElement>(null);
   // Tier-3: most of the work is forensics, so the workbench is the default; the live feed is one tab away.
-  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed">("case");
+  const [t3View, setT3View] = useState<"case" | "evidence" | "update" | "closeout" | "feed" | "phish">("case");
+  // Reported messages waiting for this Tier-3 (the tab badge).
+  const [phishWaiting, setPhishWaiting] = useState(0);
   // Step 2 shows either what was collected from a host, or every log of the hosts in the case.
   const [t3EvView, setT3EvView] = useState<"collected" | "logs">("collected");
   // The host the Evidence tab opens on when the Case tab or the status bar sends the analyst there.
@@ -1696,7 +1699,7 @@ export default function TeamRoomPage() {
                     {me.role === "t3" && (() => {
                       // Tier-3 role spec (Tal, 2026-12-04): four numbered steps that follow the work, then two side tools.
                       const T3_STEPS = [["case", "1", "Case", "Take a case, map the hosts"], ["evidence", "2", "Evidence", "Collect and prove"], ["update", "3", noManager ? "Decide containment" : "Update the manager", "Is it safe to contain?"], ["closeout", "4", "Close-out", "Root cause and cleanup"]] as const;
-                      const T3_SIDE = [["feed", "Live feed"]] as const;
+                      const T3_SIDE = [["feed", "Live feed"], ["phish", "Reported messages"]] as const;
                       const order = [...T3_STEPS.map(s => s[0]), ...T3_SIDE.map(s => s[0])];
                       const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
                         const i = order.indexOf(t3View);
@@ -1727,11 +1730,12 @@ export default function TeamRoomPage() {
                             ))}
                             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
                             {T3_SIDE.map(([v, label]) => (
-                              <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)} className={`${tabCls(t3View === v)} font-semibold`}>{label}</button>
+                              <button key={v} id={`t3-tab-${v}`} type="button" role="tab" aria-selected={t3View === v} tabIndex={t3View === v ? 0 : -1} onClick={() => setT3View(v)} className={`${tabCls(t3View === v)} font-semibold`}>{label}{v === "phish" && phishWaiting > 0 && <span className="ml-1.5 rounded-full bg-neon-amber/20 px-1.5 font-mono text-[11px] text-neon-amber" aria-label={`${phishWaiting} waiting`}>{phishWaiting}</span>}</button>
                             ))}
                           </div>
                           {isSentinel && <button type="button" data-tour="t3-edr" onClick={() => openSentinel()} className="ml-auto rounded-md border border-cyber-500/50 bg-cyber-500/10 px-3 py-1.5 text-xs font-semibold text-cyber-200 hover:bg-cyber-500/20">Open XDR</button>}
                         </nav>
+                        {phase === "running" && <T3PhishCenter sessionId={id} meId={me.id} show={t3View === "phish"} onOpen={() => setT3View("phish")} onCount={setPhishWaiting} onError={showError} />}
                       </>);
                     })()}
                     {me.role === "t3" && t3View === "case" ? (
@@ -1758,7 +1762,7 @@ export default function TeamRoomPage() {
                       </div>
                     ) : me.role === "t3" && t3View === "update" ? (
                       <T3UpdateView events={t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onSent={msg => setT3Sent(msg)} noManager={noManager} caseLabel={t3Active?.label} />
-                    ) : me.role === "t3" && t3View === "closeout" ? (
+                    ) : me.role === "t3" && t3View === "phish" ? null : me.role === "t3" && t3View === "closeout" ? (
                       <T3CloseoutTab events={t3Events} feed={feed} nameOf={nameOf} act={act} caseInfo={t3Active} noManager={noManager} otherOpen={t3CaseOptions.filter(c => c.seq !== t3CaseSeq && c.status !== "Closed").map(c => ({ seq: c.seq, label: c.label }))} onPickCase={setT3CasePick} resolveOnSend={t3ResolveOnClose} />
                     ) : (<>
                     {(me.role === "lead" || me.role === "mgr") && (

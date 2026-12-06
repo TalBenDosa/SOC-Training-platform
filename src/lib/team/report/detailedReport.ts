@@ -256,6 +256,16 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
           actions.push({ tS: t, what: `Marked a ${isHost ? "host" : "account"} ${word}`, target: h, outcome });
           break;
         }
+        // Reported messages (Tier-3, 2026-12-06): graded on the server when submitted.
+        case "phish.decision": {
+          const score = Number(q.score) || 0; const vr = q.verdict_right === true;
+          const words: Record<string, string> = { malicious: "phishing", spam: "spam", legitimate: "legitimate", simulation: "an awareness test" };
+          decisions++; if (vr) right++; else wrong++;
+          const miss = Array.isArray(q.missing) ? q.missing.length : 0; const skip = Array.isArray(q.skipped) ? q.skipped.length : 0;
+          actions.push({ tS: t, what: `Reported message: called it ${words[asStr(q.verdict)] ?? asStr(q.verdict)}`, target: cut(asStr(q.subject)), outcome: vr ? (score >= 80 ? "right" : "partial") : "wrong",
+            note: [`score ${score}/100`, vr ? "" : `it was ${words[asStr(q.expected_verdict)] ?? asStr(q.expected_verdict)}`, miss ? `${miss} response step${miss === 1 ? "" : "s"} missing` : "", skip ? `${skip} check${skip === 1 ? "" : "s"} not run` : ""].filter(Boolean).join(" · ") });
+          break;
+        }
         case "t3.closeout": actions.push({ tS: t, what: "Sent the close-out", target: cut([asStr(q.vector).replace(/_/g, " "), asStr(q.first_host)].filter(Boolean).join(" · ")), outcome: "info" }); break;
         case "review.verdict": actions.push({ tS: t, what: q.decision === "reopen" ? "Reopened a closed alert" : "Agreed with a closed alert", target: label(eid), outcome: q.decision === "reopen" ? (atk ? "right" : "wrong") : (atk ? "wrong" : "right") }); break;
         case "hunt.logged": actions.push({ tS: t, what: "Logged a hunt", target: cut(asStr(q.hypothesis) || asStr(q.summary) || asStr(q.query)), outcome: "info" }); break;

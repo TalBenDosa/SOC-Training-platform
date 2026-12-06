@@ -6,11 +6,11 @@
  * itself is shown until the analyst asks for it, and the grade counts what was checked.
  * The body is drawn from structured blocks (library.ts), never from raw HTML.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Check, FileText, FlaskConical, Globe, Image as ImageIcon, Inbox, Link2, Mail, MousePointerClick, Paperclip, QrCode, Search, ShieldAlert, ShieldCheck, ShieldX, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  ACTION_LABEL, VERDICT_LABEL, gradePhishDecision, hostOf, receivedHops, registrable, senderDomains,
+  ACTION_LABEL, VERDICT_LABEL, hostOf, receivedHops, registrable, senderDomains,
   type Block, type Lookup, type PhishSample, type PhishVerdict, type PublicPhishReport, type ResponseAction, type Seg, type StepKey, type Tone,
 } from "@/lib/team/phish/library";
 
@@ -42,6 +42,11 @@ const ago = (date: string | null, ref: string) => {
 const initials = (name: string) => name.split(/[\s|]+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 
 interface Ctx { done: Set<StepKey>; results: Map<StepKey, Lookup | null>; run: (s: StepKey) => void }
+
+/** What the analyst submits, and what comes back once it is graded. */
+export interface PhishDecisionInput { verdict: PhishVerdict; actions: ResponseAction[]; reply: string; note: string }
+export interface PhishDecisionResult { score: number; verdict_right: boolean; expected_verdict: PhishVerdict; missing: ResponseAction[]; extra: ResponseAction[]; skipped: StepKey[]; verdict?: PhishVerdict; actions?: ResponseAction[] }
+export interface PhishReportState { checks: { step: StepKey; result: Lookup | null }[]; decision: PhishDecisionResult | null }
 
 // ── message body ───────────────────────────────────────────────────────────────
 
@@ -317,12 +322,13 @@ const VERDICTS: PhishVerdict[] = ["malicious", "spam", "legitimate", "simulation
 const ACTIONS: ResponseAction[] = ["purge", "block_sender", "block_url", "reset_users", "check_hosts", "notify_user"];
 const STEP_LABEL = (s: StepKey) => s === "headers" ? "read the headers" : s === "trace" ? "message trace" : s === "clicks" ? "who clicked" : s.startsWith("domain:") ? `look up ${s.slice(7)}` : s.startsWith("link:") ? "decode the link" : `sandbox ${s.slice(4)}`;
 
-function Decision({ r, answer, steps, onDone }: { r: PublicPhishReport; answer?: PhishSample; steps: StepKey[]; onDone: (v: PhishVerdict) => void }) {
-  const [v, setV] = useState<PhishVerdict | null>(null);
-  const [acts, setActs] = useState<ResponseAction[]>([]);
+function Decision({ r, steps, decided, onDecide }: { r: PublicPhishReport; steps: StepKey[]; decided: PhishDecisionResult | null; onDecide: (d: PhishDecisionInput, steps: StepKey[]) => Promise<PhishDecisionResult | null> }) {
+  const [v, setV] = useState<PhishVerdict | null>(decided?.verdict ?? null);
+  const [acts, setActs] = useState<ResponseAction[]>(decided?.actions ?? []);
   const [reply, setReply] = useState("");
   const [note, setNote] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof gradePhishDecision> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const result = decided;
   const toggle = (a: ResponseAction) => setActs(xs => xs.includes(a) ? xs.filter(x => x !== a) : [...xs, a]);
   return (
     <div className="space-y-3 rounded-lg border border-border/60 bg-black/25 p-4 text-[12px]">
@@ -349,11 +355,11 @@ function Decision({ r, answer, steps, onDone }: { r: PublicPhishReport; answer?:
       <label className="block"><span className="text-slate-400">What you found</span>
         <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} className="mt-1 w-full rounded border border-border/60 bg-black/30 p-2 text-slate-100" placeholder="The evidence behind your decision" />
       </label>
-      <button type="button" disabled={!v} onClick={() => { if (!v) return; if (answer) setResult(gradePhishDecision(answer, v, acts, steps)); onDone(v); }}
-        className="rounded bg-cyber-500 px-4 py-2 text-xs font-bold text-black disabled:opacity-40">Submit decision</button>
-      {result && answer && (
-        <div className={cn("rounded border p-3", result.verdictRight ? "border-emerald-500/50 bg-emerald-500/10" : "border-severity-high/60 bg-severity-high/10")}>
-          <p className="font-bold text-white">{result.verdictRight ? <Check className="mr-1 inline h-4 w-4" aria-hidden="true" /> : <X className="mr-1 inline h-4 w-4" aria-hidden="true" />}Score {result.score}/100 · {VERDICT_LABEL[answer.verdict]}</p>
+      {!result && <button type="button" disabled={!v || busy} onClick={async () => { if (!v) return; setBusy(true); await onDecide({ verdict: v, actions: acts, reply, note }, steps); setBusy(false); }}
+        className="rounded bg-cyber-500 px-4 py-2 text-xs font-bold text-black disabled:opacity-40">{busy ? "Submitting..." : "Submit decision"}</button>}
+      {result && (
+        <div className={cn("rounded border p-3", result.verdict_right ? "border-emerald-500/50 bg-emerald-500/10" : "border-severity-high/60 bg-severity-high/10")}>
+          <p className="font-bold text-white">{result.verdict_right ? <Check className="mr-1 inline h-4 w-4" aria-hidden="true" /> : <X className="mr-1 inline h-4 w-4" aria-hidden="true" />}Score {result.score}/100 · It was: {VERDICT_LABEL[result.expected_verdict]}</p>
           {result.missing.length > 0 && <p className="mt-1 text-slate-200">Missing: {result.missing.map(a => ACTION_LABEL[a]).join("; ")}</p>}
           {result.extra.length > 0 && <p className="mt-1 text-slate-200">Not needed: {result.extra.map(a => ACTION_LABEL[a]).join("; ")}</p>}
           {result.skipped.length > 0 && <p className="mt-1 text-slate-200">Not checked: {result.skipped.map(STEP_LABEL).join("; ")}</p>}
@@ -377,19 +383,45 @@ function AnswerKey({ s }: { s: PhishSample }) {
 
 // ── the window ──────────────────────────────────────────────────────────────────
 
-export function PhishReportWindow({ reports, lookup, answers }: { reports: PublicPhishReport[]; lookup: (id: string, step: StepKey) => Lookup | null; answers?: PhishSample[] }) {
-  const [sel, setSel] = useState(reports[0]?.id ?? "");
+export function PhishReportWindow({ reports, lookup, onDecide, initial, answers, focusId, onError }: {
+  reports: PublicPhishReport[];
+  /** Run one check (in a shift: the server records it and answers). */
+  lookup: (id: string, step: StepKey) => Promise<Lookup | null> | Lookup | null;
+  onDecide: (id: string, d: PhishDecisionInput, steps: StepKey[]) => Promise<PhishDecisionResult | null>;
+  /** Checks and decisions already made (after a reload). */
+  initial?: Record<string, PhishReportState>;
+  /** Preview only: the answer key. */
+  answers?: PhishSample[];
+  /** Open this report (a new arrival). */
+  focusId?: string | null;
+  onError?: (msg: string) => void;
+}) {
+  const [sel, setSel] = useState(focusId ?? reports[0]?.id ?? "");
   const [tab, setTab] = useState<Tab>("message");
   const [focus, setFocus] = useState<string | null>(null);
-  const [steps, setSteps] = useState<Record<string, Map<StepKey, Lookup | null>>>({});
-  const [done, setDone] = useState<Record<string, PhishVerdict>>({});
+  const [steps, setSteps] = useState<Record<string, Map<StepKey, Lookup | null>>>(() =>
+    Object.fromEntries(Object.entries(initial ?? {}).map(([k, v]) => [k, new Map(v.checks.map(c => [c.step, c.result] as const))])));
+  const [done, setDone] = useState<Record<string, PhishDecisionResult>>(() =>
+    Object.fromEntries(Object.entries(initial ?? {}).flatMap(([k, v]) => (v.decision ? [[k, v.decision]] : []))));
   const [showKey, setShowKey] = useState(false);
+  useEffect(() => { if (focusId) { setSel(focusId); setTab("message"); setFocus(null); } }, [focusId]);
+  useEffect(() => { if (!sel && reports[0]) setSel(reports[0].id); }, [reports, sel]);
   const r = useMemo(() => reports.find(x => x.id === sel), [reports, sel]);
   if (!r) return null;
-  const results = steps[r.id] ?? new Map<StepKey, Lookup | null>();
-  const record = (s: StepKey, v: Lookup | null) => setSteps(m => { const n = new Map(m[r.id] ?? []); n.set(s, v); return { ...m, [r.id]: n }; });
-  const ctx: Ctx = { done: new Set(results.keys()), results, run: s => record(s, lookup(r.id, s)) };
-  const openTab = (t: Tab) => { setTab(t); if (t === "headers" && !results.has("headers")) record("headers", null); };
+  const rid = r.id;
+  const results = steps[rid] ?? new Map<StepKey, Lookup | null>();
+  const record = (s: StepKey, v: Lookup | null) => setSteps(m => { const n = new Map(m[rid] ?? []); n.set(s, v); return { ...m, [rid]: n }; });
+  const run = async (s: StepKey) => {
+    if (results.has(s)) return;
+    try { record(s, await lookup(rid, s)); } catch (e) { onError?.((e as Error).message || "That check failed. Try again."); }
+  };
+  const ctx: Ctx = { done: new Set(results.keys()), results, run: s => { void run(s); } };
+  const openTab = (t: Tab) => { setTab(t); if (t === "headers") void run("headers"); };
+  const decide = async (d: PhishDecisionInput, st: StepKey[]) => {
+    const res = await onDecide(rid, d, st);
+    if (res) setDone(x => ({ ...x, [rid]: { ...res, verdict: d.verdict, actions: d.actions } }));
+    return res;
+  };
   const answer = answers?.find(x => x.id === sel);
   return (
     <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
@@ -430,7 +462,7 @@ export function PhishReportWindow({ reports, lookup, answers }: { reports: Publi
           {tab === "domains" && <Domains r={r} ctx={ctx} />}
           {tab === "trace" && <Trace ctx={ctx} />}
         </div>
-        <Decision key={r.id} r={r} answer={answer} steps={[...results.keys()]} onDone={v => setDone(d => ({ ...d, [r.id]: v }))} />
+        <Decision key={r.id} r={r} steps={[...results.keys()]} decided={done[r.id] ?? null} onDecide={decide} />
         {showKey && answer && <AnswerKey s={answer} />}
       </section>
     </div>
