@@ -7,6 +7,7 @@
  *
  * Pure and isomorphic, so the director route and the tests share it.
  */
+import { readableOr } from "@/lib/team/readable";
 import { worstSeverity } from "@/lib/team/incidentCases";
 import type { Ev } from "@/lib/team/types";
 import { asStr, hostKey } from "@/lib/team/format";
@@ -87,6 +88,8 @@ const ACTIVE = (m: Member) => m.status !== "left";
 /** Names a critical asset: a domain controller, payment, ERP, EMR, core banking, SWIFT, backup. */
 export const CRITICAL_NAME = /(^|[-_])(dc\d*|pay|payment|gw|erp|emr|ehr|pacs|core|swift|bkp|backup|sap|db|sql)([-_\d]|$)/i;
 
+const alertTitle = (f?: Record<string, unknown>) => (f ? asStr(f.title) || asStr(f.rule_name) || asStr(f.alert_name) || asStr(f.description) || asStr(f.event_type).replace(/_/g, " ") : "") || "an escalated alert";
+
 export function buildMgrState(input: DirectorInput): MgrState {
   const { events, roster, nowMs, difficulty } = input;
   // Running time only: a pause stops every manager deadline and the card spacing (QA-TEAM-4).
@@ -107,7 +110,7 @@ export function buildMgrState(input: DirectorInput): MgrState {
     const host = asStr(p.hostname) || asStr(p.snapshot?.hostname) || asStr((feedById.get(s.eid) ?? {}).hostname);
     escalations.push({
       eid: s.eid, seq: s.request.seq, atMs: ms(s.request), by: s.request.actor_id, byRole: s.request.role,
-      host, summary: asStr(p.summary) || asStr(p.what) || "an escalated alert", open: isOpenEscalation(s), owner: s.owner,
+      host, summary: readableOr(asStr(p.summary) || asStr(p.what), alertTitle(feedById.get(s.eid))), open: isOpenEscalation(s), owner: s.owner,
     });
   }
   escalations.sort((a, b) => a.seq - b.seq);

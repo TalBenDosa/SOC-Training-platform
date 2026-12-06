@@ -1,4 +1,5 @@
 "use client";
+import { readableText } from "@/lib/team/readable";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -88,8 +89,10 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
   const hostPins = cur ? pins.filter(p => hostKey(p.host) === hostKey(cur)) : [];
   const [cite, setCite] = useState<Set<string>>(new Set());
   const findings = events.filter(e => e.type === "forensic.finding");
+  // A finding is read by the team, the manager and the report: it must say something (Tal, 2026-12-06).
+  const readable = readableText(summary);
   async function publish() {
-    if (!cur || !summary.trim() || !conf || (fk === "host_status" && !status)) return;
+    if (!cur || !readable || !conf || (fk === "host_status" && !status)) return;
     const evs = hostPins.filter(p => cite.has(p.ref));
     const ok = await act("forensic.finding", { kind: fk, host: cur, status: fk === "host_status" ? status : undefined, summary: summary.trim().slice(0, 800), confidence: conf,
       evidence: evs.map(p => p.ref), evidence_text: evs.map(p => `${p.evidence} ${p.plugin}: ${p.text}`.slice(0, 200)) });
@@ -259,6 +262,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               <label className="block text-[11px] text-slate-300">The finding (what, where, when)
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} maxLength={800} placeholder="e.g. powershell.exe PID 6512 (parent WINWORD.EXE) holds an outbound session to 198.51.100.23:443" className="mt-1 w-full rounded border border-border bg-bg px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:border-cyber-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyber-400/60" />
               </label>
+              {summary.trim() && !readable && <p className="text-[11px] text-neon-amber" role="status">Write the finding in words: what you saw, on which process or file. The team and the manager read it as is.</p>}
               <div className="text-[11px] text-slate-300">Proof (your marked rows on this host)
                 <div className="mt-1 max-h-24 space-y-0.5 overflow-y-auto">
                   {hostPins.length === 0 && <p className="text-slate-400">Mark rows first: a finding without proof is a guess.</p>}
@@ -270,7 +274,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
               </div>
               <ChoiceGroup legend="How sure are you?" hideLegend={false} size="xs" tone="cyan" value={conf} onChange={setConf}
                 options={[{ value: "low", label: "Low" }, { value: "moderate", label: "Moderate" }, { value: "high", label: "High" }]} />
-              <Button variant="primary" size="sm" disabled={!summary.trim() || !conf || (fk === "host_status" && !status)} onClick={publish}>{noManager ? "Record finding (the team sees it)" : "Record finding (team and SOC Manager see it)"}</Button>
+              <Button variant="primary" size="sm" disabled={!readable || !conf || (fk === "host_status" && !status)} onClick={publish}>{noManager ? "Record finding (the team sees it)" : "Record finding (team and SOC Manager see it)"}</Button>
               <p className="text-[11px] text-slate-400">A host status finding sets the host&apos;s status in step 1. A finding counts fully only when a marked row shows it.</p>
             </div>
           </Card>

@@ -17,6 +17,7 @@ import { NEXT_UPDATE, NOT_OVER, OVERCLAIM, factsOf } from "./questions";
 import type { MgrState } from "./state";
 import type { Ev } from "@/lib/team/types";
 import { asStr } from "@/lib/team/format";
+import { readableOr } from "@/lib/team/readable";
 
 export interface SitrepText { situation: string; actions: string; status: string; next: string }
 export interface SitrepFacts {
@@ -95,7 +96,7 @@ export function checkSitrep(t: SitrepText, f: SitrepFacts): SitrepResult {
 const CISO = "Maya Klein (CISO)";
 function followUpFor(checks: SitrepCheck[], t: SitrepText, notInShift: string[], noCase: string[]): SitrepFollowUp {
   const failed = new Set(checks.filter(c => !c.ok).map(c => c.id));
-  const topic = t.situation.trim().slice(0, 80);
+  const topic = readableOr(t.situation.trim().slice(0, 80), "");
   const got = `Got your SITREP${topic ? ` ("${topic}")` : ""}.`;
   if (notInShift.length || (failed.has("backed") && !noCase.length)) {
     const what = notInShift.length ? `I can't find ${notInShift.join(", ")} anywhere in today's alerts or on the team's board` : "I don't see any case on the team's board behind it";

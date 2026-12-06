@@ -215,7 +215,6 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
   const [why, setWhy] = useState(draft.why);
   const [asks, setAsks] = useState("");
   const [next, setNext] = useState<NextMin | null>(null);
-  const [attach, setAttach] = useState<Set<number>>(() => new Set(findings.map(f => f.seq)));
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const missing = [!summary.trim() && "what you know", !ready && "whether it is safe to contain", !next && (noManager ? "when you review the decision" : "the next update time")].filter(Boolean) as string[];
@@ -225,7 +224,9 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
     setBusy(true);
     // One form, one answer (Tier-3 role spec 2026-12-04): the readiness verdict goes out with the update, so the
     // manager's decision card, the Close-out and the score all read the same answer.
-    const att = findings.filter(f => attach.has(f.seq)).map(f => { const p = f.payload as Record<string, unknown>; return { seq: f.seq, kind: asStr(p.kind), host: asStr(p.host), summary: asStr(p.summary).slice(0, 300), confidence: asStr(p.confidence) }; });
+    // Tal, 2026-12-06: picking findings to attach told the manager nothing (they see every finding on their
+    // board). Every finding goes with the update; the form no longer asks.
+    const att = findings.map(f => { const p = f.payload as Record<string, unknown>; return { seq: f.seq, kind: asStr(p.kind), host: asStr(p.host), summary: asStr(p.summary).slice(0, 300), confidence: asStr(p.confidence) }; });
     const ok = await act("forensic.report", { kind: "status", summary: summary.trim().slice(0, 1500), readiness: ready, readiness_reason: why.trim().slice(0, 400), asks: asks.trim().slice(0, 400), next_update_min: Number(next),
       hosts: [...status.entries()].map(([host, s]) => ({ host, status: s })), findings: att });
     // The verdict only after the update is in, so a failed send never leaves a verdict behind (or two on a retry).
@@ -249,16 +250,6 @@ export function T3UpdateForm({ events, feed = [], act, onSent, noManager = false
       </label>
       )}
       <ChoiceGroup legend={noManager ? "Review the decision in" : "Next update in"} hideLegend={false} size="xs" tone="cyan" value={next} onChange={setNext} options={NEXT_UPDATE_MIN.map(m => ({ value: m, label: `${m} min` }))} />
-      {findings.length > 0 && (
-        <div className="text-[11px]"><p className="font-semibold text-slate-300">Attach findings</p>
-          <div className="mt-1 max-h-32 space-y-0.5 overflow-y-auto">
-            {findings.map(f => { const p = f.payload as Record<string, unknown>; return (
-              <label key={f.seq} className="flex items-start gap-1.5"><input type="checkbox" checked={attach.has(f.seq)} onChange={() => setAttach(s => { const n = new Set(s); if (n.has(f.seq)) n.delete(f.seq); else n.add(f.seq); return n; })} className="mt-0.5" />
-                <span className="text-slate-300"><span className="font-mono text-slate-400">{asStr(p.host)}</span> {asStr(p.summary).slice(0, 140)}</span></label>
-            ); })}
-          </div>
-        </div>
-      )}
       {tried && missing.length > 0 && <p className="text-[11px] text-neon-amber" role="alert">Still needed: {missing.join(", ")}.</p>}
       <Button type="submit" variant="primary" size="sm" disabled={busy}><Send className="mr-1 h-3.5 w-3.5" aria-hidden /> {noManager ? "Record the decision" : "Send to the SOC Manager"}</Button>
     </form>
@@ -292,7 +283,7 @@ export function ForensicReportsCard({ events, nameOf }: { events: Ev[]; nameOf: 
               {asStr(p.readiness_reason) && <p className="text-[11px] text-slate-400">Why: <bdi>{asStr(p.readiness_reason)}</bdi></p>}
               {asStr(p.asks) && <p className="text-[11px] text-neon-purple">Needs from you: <bdi>{asStr(p.asks)}</bdi></p>}
               {hosts.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{hosts.map(h => <span key={h.host} className="rounded border border-border px-1.5 font-mono text-[11px] text-slate-300">{h.host}{h.status ? `: ${h.status.replace("_", " ")}` : ""}</span>)}</p>}
-              <p className="text-[11px] text-slate-500">{att} finding{att === 1 ? "" : "s"} attached{nextMin > 0 ? ` · next update in ${nextMin} min` : ""}</p>
+              <p className="text-[11px] text-slate-500">{att} finding{att === 1 ? "" : "s"} recorded (on your Findings board){nextMin > 0 ? ` · next update in ${nextMin} min` : ""}</p>
             </li>
           );
         })}

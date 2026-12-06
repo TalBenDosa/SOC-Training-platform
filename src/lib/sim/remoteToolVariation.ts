@@ -30,15 +30,26 @@ export interface RemoteTool {
   domain: string;
   /** Folder name under ProgramData / AppData, and the file there that logs incoming sessions. */
   dataDir: string; trace: string;
+  /**
+   * Where the tool lives once installed as a service, its service binary, and the files that record sessions
+   * (checked 2026-12-06 against DFIR references: TeamViewer writes Connections_incoming.txt in its program
+   * folder and a per-user log under AppData\Roaming\TeamViewer; ScreenConnect installs to a
+   * "ScreenConnect Client (<instance id>)" folder and keeps its settings in system.config / user.config).
+   */
+  installDir: string; installedExe: string; systemTrace: string; userTrace: string;
 }
 
 export const REMOTE_TOOLS: RemoteTool[] = [
   { key: "anydesk", name: "AnyDesk", exe: "AnyDesk.exe", signer: "AnyDesk Software GmbH", download: "download.anydesk.com",
-    relay: n => `relay-${(0x3f82a1c0 + n * 7919).toString(16).slice(0, 8)}.net.anydesk.com`, domain: "anydesk.com", dataDir: "AnyDesk", trace: "connection_trace.txt" },
+    relay: n => `relay-${(0x3f82a1c0 + n * 7919).toString(16).slice(0, 8)}.net.anydesk.com`, domain: "anydesk.com", dataDir: "AnyDesk", trace: "connection_trace.txt",
+    installDir: "C:\\ProgramData\\AnyDesk", installedExe: "AnyDesk.exe", systemTrace: "C:\\ProgramData\\AnyDesk\\connection_trace.txt", userTrace: "AppData\\Roaming\\AnyDesk\\connection_trace.txt" },
   { key: "teamviewer", name: "TeamViewer", exe: "TeamViewerQS.exe", signer: "TeamViewer Germany GmbH", download: "download.teamviewer.com",
-    relay: n => `router${10 + (n % 15)}.teamviewer.com`, domain: "teamviewer.com", dataDir: "TeamViewer", trace: "Connections_incoming.txt" },
+    relay: n => `router${10 + (n % 15)}.teamviewer.com`, domain: "teamviewer.com", dataDir: "TeamViewer", trace: "Connections_incoming.txt",
+    installDir: "C:\\Program Files\\TeamViewer", installedExe: "TeamViewer_Service.exe", systemTrace: "C:\\Program Files\\TeamViewer\\Connections_incoming.txt", userTrace: "AppData\\Roaming\\TeamViewer\\TeamViewer15_Logfile.log" },
   { key: "screenconnect", name: "ScreenConnect", exe: "ScreenConnect.WindowsClient.exe", signer: "ConnectWise, LLC", download: "support-desk.screenconnect.com",
-    relay: n => `instance-${(0x5a17c3 + n * 104729).toString(16).slice(0, 6)}-relay.screenconnect.com`, domain: "screenconnect.com", dataDir: "ScreenConnect Client", trace: "user.config" },
+    relay: n => `instance-${(0x5a17c3 + n * 104729).toString(16).slice(0, 6)}-relay.screenconnect.com`, domain: "screenconnect.com", dataDir: "ScreenConnect Client (5a17c3e09b2d41f8)", trace: "system.config",
+    installDir: "C:\\Program Files (x86)\\ScreenConnect Client (5a17c3e09b2d41f8)", installedExe: "ScreenConnect.ClientService.exe",
+    systemTrace: "C:\\ProgramData\\ScreenConnect Client (5a17c3e09b2d41f8)\\system.config", userTrace: "AppData\\Local\\ScreenConnect Client (5a17c3e09b2d41f8)\\user.config" },
 ];
 
 const ANYDESK = /anydesk/i;
@@ -63,7 +74,11 @@ export function recastText(s: string, t: RemoteTool): string {
     .replace(/[a-z0-9-]+\.net\.anydesk\.com/gi, () => t.relay(n++))
     .replace(/download\.anydesk\.com/gi, t.download)
     .replace(/\banydesk\.com\b/gi, t.domain)
-    .replace(/\\AnyDesk\\connection_trace\.txt/gi, `\\${t.dataDir}\\${t.trace}`)
+    .replace(/C:\\ProgramData\\AnyDesk\\connection_trace\.txt/gi, () => t.systemTrace)
+    .replace(/AppData\\Roaming\\AnyDesk\\connection_trace\.txt/gi, () => t.userTrace)
+    .replace(/C:\\ProgramData\\AnyDesk\\AnyDesk\.exe/gi, () => `${t.installDir}\\${t.installedExe}`)
+    .replace(/C:\\ProgramData\\AnyDesk(?=\\|\b)/gi, () => t.installDir)
+    .replace(/\\AnyDesk\\connection_trace\.txt/gi, () => `\\${t.dataDir}\\${t.trace}`)
     .replace(/\bAnyDesk Software GmbH\b|\bAnyDesk GmbH\b|\bphilandro Software GmbH\b/g, t.signer)
     .replace(/\bAnyDesk\.exe\b/gi, t.exe)
     .replace(/\\AnyDesk\\/g, `\\${t.dataDir}\\`)

@@ -44,7 +44,11 @@ describe("remote-access tool variation", () => {
     const tv = REMOTE_TOOLS.find(t => t.key === "teamviewer")!;
     expect(recastText("C:\\Users\\a\\Downloads\\AnyDesk.exe signed by AnyDesk Software GmbH", tv)).toBe("C:\\Users\\a\\Downloads\\TeamViewerQS.exe signed by TeamViewer Germany GmbH");
     expect(recastText("PUA.RemoteAdmin.AnyDesk", tv)).toBe("PUA.RemoteAdmin.TeamViewer");
-    expect(recastText("C:\\ProgramData\\AnyDesk\\connection_trace.txt", tv)).toBe("C:\\ProgramData\\TeamViewer\\Connections_incoming.txt");
+    expect(recastText("C:\\ProgramData\\AnyDesk\\connection_trace.txt", tv)).toBe("C:\\Program Files\\TeamViewer\\Connections_incoming.txt");
+    expect(recastText("C:\\Users\\a\\AppData\\Roaming\\AnyDesk\\connection_trace.txt", tv)).toBe("C:\\Users\\a\\AppData\\Roaming\\TeamViewer\\TeamViewer15_Logfile.log");
+    expect(recastText("C:\\ProgramData\\AnyDesk\\AnyDesk.exe --service", tv)).toBe("C:\\Program Files\\TeamViewer\\TeamViewer_Service.exe --service");
+    const sc = REMOTE_TOOLS.find(t => t.key === "screenconnect")!;
+    expect(recastText("C:\\ProgramData\\AnyDesk\\connection_trace.txt", sc)).toBe("C:\\ProgramData\\ScreenConnect Client (5a17c3e09b2d41f8)\\system.config");
     expect(recastText("relay-fra-3.net.anydesk.com", tv)).toMatch(/^router\d+\.teamviewer\.com$/);
   });
 });

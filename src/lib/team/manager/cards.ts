@@ -13,6 +13,7 @@ import type { Difficulty, MgrState, Member } from "./state";
 import { firstName, teamSuspectsData } from "./state";
 import { OVERLOAD_CASES } from "@/lib/team/report/computeReport";
 import { hostKey } from "@/lib/team/format";
+import { readableOr } from "@/lib/team/readable";
 
 export type Rank = "great" | "good" | "okay" | "weak";
 export type Pillar = "team" | "stakeholders" | "reporting";
@@ -321,7 +322,7 @@ export const CARDS: CardDef[] = [
     // Tier-2 bounced an escalation and Tier-1 escalated the same log again.
     when: s => {
       const d = s.bounceDisputes[0];
-      return d ? { host: d.host, summary: clip(d.summary, 90), t2: d.bouncedBy, t1: d.reEscalatedBy, why: clip(d.bounceReason || "not enough to act on", 120) } : null;
+      return d ? { host: d.host, summary: clip(d.summary, 90), t2: d.bouncedBy, t1: d.reEscalatedBy, why: clip(readableOr(d.bounceReason, "not enough to act on"), 120) } : null;
     },
     build: ctx => ({
       from: { name: "Shift board", role: "Escalation queue" }, channel: "in person", deadlineS: 180, objective: "Close the handoff loop: one decision on a disputed escalation, with the reason fed back",
