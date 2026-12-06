@@ -122,7 +122,7 @@ export function ForensicWorkbench({ sessionId, feed, events, meId, nameOf, act, 
   if (!hosts.length) return (
     <Card>
       <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Microscope className="h-4 w-4 text-cyber-300" aria-hidden /> Collected from hosts</h2>
-      <p className="mt-1 text-[11px] text-slate-400">Hosts appear here once they are in this case. Take a hand-off or add a host in step 1.</p>
+      <p className="mt-1 text-[11px] text-slate-400">Hosts appear here when a hand-off reaches Tier-3 or you add a host in step 1.</p>
     </Card>
   );
 

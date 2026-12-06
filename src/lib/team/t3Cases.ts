@@ -10,7 +10,7 @@
  */
 import type { Ev, RosterMember } from "./types";
 import { asStr, hostKey } from "./format";
-import { entityKey } from "./t3Case";
+import { buildRegister, entityKey } from "./t3Case";
 import { actionInbox } from "./actionInbox";
 import { escalationStates, isOpenEscalation } from "./projections";
 
@@ -172,6 +172,8 @@ export interface T3WaitingItem {
   /** Who handed it over, and when. */
   by: string | null; at: string | null;
   host: string; text: string;
+  /** The account on the log, used to open the case when the log names no host (a cloud or SaaS log). */
+  account?: string;
   /** The open case this host is already in: taking the item adds to that case instead of opening one. */
   joins: number | null;
 }
@@ -198,10 +200,36 @@ export function waitingForT3(events: Ev[], me: { id: string; role: string }, ros
       const p = pl(st.request);
       const host = asStr(p.hostname) || asStr((p.snapshot as Record<string, unknown> | undefined)?.hostname);
       const text = asStr(p.summary) || asStr(p.reason) || asStr((p.snapshot as Record<string, unknown> | undefined)?.description) || "Tier-1 escalated an alert";
-      out.push({ kind: "tier1", eventId: st.eid, seq: st.request.seq, by: st.request.actor_id, at: st.request.occurred_at ?? null, host, text: text.slice(0, 300), joins: joinOf(host) });
+      const snap = (p.snapshot ?? {}) as Record<string, unknown>;
+      const account = asStr(snap.user_email) || asStr((snap.user as Record<string, unknown> | undefined)?.email) || asStr(p.user_email);
+      out.push({ kind: "tier1", eventId: st.eid, seq: st.request.seq, by: st.request.actor_id, at: st.request.occurred_at ?? null, host, text: text.slice(0, 300), joins: joinOf(host), ...(account ? { account } : {}) });
     }
   }
   return out.sort((a, b) => a.seq - b.seq);
+}
+
+/**
+ * The hosts Tier-3's Evidence step lists when no case is active (Tal, 2026-12-06): only a host that was
+ * handed to Tier-3 (a Tier-2 hand-off, or a Tier-1 escalation when the team has no Tier-2), or that a
+ * Tier-3 put into an investigation itself. Hosts collected from by a Tier-3 stay, so evidence never vanishes.
+ * Never every host in the shift: Tier-3 does not pick up work nobody gave it.
+ */
+export function t3EvidenceHosts(events: Ev[], me: { id: string; role: string }, roster: RosterMember[], feed: Ev[] = []): string[] {
+  const out = new Map<string, string>();
+  const add = (h: string) => { const k = hostKey(h); if (k && !out.has(k)) out.set(k, h); };
+  for (const it of waitingForT3(events, me, roster)) add(it.host);
+  // Hand-offs already taken stay listed: the host was given to Tier-3 either way.
+  const hostOfEid = new Map(feed.map(f => [asStr((f.payload as { id?: unknown } | null)?.id), asStr((f.payload as { hostname?: unknown } | null)?.hostname)]));
+  const hasT2 = roster.some(m => m.role === "t2" && m.status !== "left");
+  for (const e of events) {
+    const p = (e.payload ?? {}) as Record<string, unknown>;
+    if (e.type === "elevation.requested") add(asStr(p.hostname) || hostOfEid.get(asStr(p.event_id)) || "");
+    else if (e.type === "escalation.requested" && !hasT2) add(asStr(p.hostname) || asStr((p.snapshot as Record<string, unknown> | undefined)?.hostname) || hostOfEid.get(asStr(p.event_id)) || "");
+  }
+  for (const r of buildRegister(events)) if (r.kind === "host") add(r.entity);
+  const t3s = new Set(roster.filter(m => m.role === "t3").map(m => m.user_id));
+  for (const e of events) if (e.type === "forensic.collected" && e.actor_id && t3s.has(e.actor_id)) add(asStr((e.payload as { host?: unknown } | null)?.host));
+  return [...out.values()].filter(h => !h.includes("@") && !/^\d+\.\d+\.\d+\.\d+$/.test(h));
 }
 
 /**
@@ -215,10 +243,12 @@ export function takeWrites(item: T3WaitingItem, nameOf: (u: string | null) => st
       ? { type: "elevation.acknowledged", payload: { event_id: item.eventId } }
       : { type: "escalation.acknowledged", payload: { event_id: item.eventId } },
   ];
-  if (item.host) {
-    const from = item.kind === "tier2" ? `Tier-2 hand-off from ${nameOf(item.by)}` : `Tier-1 escalation from ${nameOf(item.by)}`;
-    writes.push({ type: "t3.scope.entity", payload: { entity: item.host, entity_kind: "host", state: "suspected", reason: item.kind === "tier2" ? "Hand-off from Tier-2" : "Escalation from Tier-1", ...caseOpenFields(from, item.text, { kind: "handoff", source: item.by }) } });
-  }
+  // Taking always opens (or joins) a case (Tal, 2026-12-06: a hand-off on a log with no host vanished and
+  // opened nothing). The case is on the host; with no host, on the log's account; with neither, a case with no host yet.
+  const from = item.kind === "tier2" ? `Tier-2 hand-off from ${nameOf(item.by)}` : `Tier-1 escalation from ${nameOf(item.by)}`;
+  const entity = item.host || item.account || "";
+  const entity_kind = item.host || !item.account ? "host" : "account";
+  writes.push({ type: "t3.scope.entity", payload: { entity, entity_kind, state: "suspected", reason: item.kind === "tier2" ? "Hand-off from Tier-2" : "Escalation from Tier-1", ...caseOpenFields(from, item.text, { kind: "handoff", source: item.by }) } });
   return writes;
 }
 

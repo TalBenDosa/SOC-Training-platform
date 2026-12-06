@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import type { Ev, RosterMember } from "./types";
 import { buildRegister, nextStep } from "./t3Case";
 import { closeoutOpen, closeoutsOf } from "./t3Closeout";
-import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, showsT2Console, t3CasesOf, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3 } from "./t3Cases";
+import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3 } from "./t3Cases";
 
 let seq = 0;
 const at = (min: number) => new Date(Date.UTC(2026, 11, 4, 21, min)).toISOString();
@@ -160,5 +160,51 @@ describe("Tier-1 escalations taken into a case (close-out resolves them, no Tier
     expect(showsT2Console("t2")).toBe(true);
     expect(showsT2Console("t3")).toBe(false);
     expect(showsT2Console("t1")).toBe(false);
+  });
+});
+
+describe("Tier-3 Evidence hosts with no active case (Tal, 2026-12-06)", () => {
+  const member = (user_id: string, role: string): RosterMember => ({ user_id, role, status: "ready", name: user_id, handle: null });
+  const me = { id: "t3a", role: "t3" };
+  const e = (type: string, actor: string, role: string, payload: Record<string, unknown>): Ev => ({ seq: ++seq, type, actor_id: actor, role, payload, occurred_at: at(seq) });
+  it("lists only hosts handed to Tier-3 or added by a Tier-3, never every host in the shift", () => {
+    seq = 0;
+    const noT2 = [member("avi", "t1"), member("t3a", "t3")];
+    const events = [
+      e("escalation.requested", "avi", "t1", { event_id: "a1", hostname: "LT-ENG-4400" }),
+      e("escalation.acknowledged", "t3a", "t3", { event_id: "a1" }),
+      e("containment.requested", "avi", "t1", { target: "WS-OTHER" }),
+      e("scope.set", "avi", "t1", { hosts: ["WS-SCOPE"] }),
+      e("t3.scope.entity", "t3a", "t3", { entity: "WS-MINE", entity_kind: "host", state: "suspected" }),
+      e("forensic.collected", "avi", "t1", { host: "WS-T1-COLLECT" }),
+    ];
+    expect(t3EvidenceHosts(events, me, noT2).sort()).toEqual(["LT-ENG-4400", "WS-MINE"]);
+  });
+  it("with a Tier-2 on the team, a Tier-1 escalation is not Tier-3's, a Tier-2 hand-off is", () => {
+    seq = 0;
+    const roster = [member("avi", "t1"), member("dana", "t2"), member("t3a", "t3")];
+    const feed = [e("feed.event", "sys", "system", { id: "f1", hostname: "WS-HANDOFF" })];
+    const events = [e("escalation.requested", "avi", "t1", { event_id: "a1", hostname: "WS-T1" }), e("elevation.requested", "dana", "t2", { event_id: "f1" })];
+    expect(t3EvidenceHosts(events, me, roster, feed)).toEqual(["WS-HANDOFF"]);
+  });
+});
+
+describe("Take the case always opens a case (Tal, 2026-12-06)", () => {
+  const nameOf = (u: string | null) => String(u);
+  it("a Tier-1 escalation on a log with no host opens a case on the log's account", () => {
+    seq = 0;
+    const roster: RosterMember[] = [{ user_id: "avi", role: "t1", status: "ready", name: "avi", handle: null }, { user_id: "t3a", role: "t3", status: "ready", name: "t3a", handle: null }];
+    const esc: Ev = { seq: ++seq, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: at(1), payload: { event_id: "a1", summary: "blob read", snapshot: { event_type: "cloud_storage_access", user_email: "dana@corp.com", src_ip: "10.10.20.143" } } };
+    const w = waitingForT3([esc], { id: "t3a", role: "t3" }, roster);
+    expect(w[0]).toMatchObject({ host: "", account: "dana@corp.com" });
+    const writes = takeWrites(w[0], nameOf);
+    expect(writes.map(x => x.type)).toEqual(["escalation.acknowledged", "t3.scope.entity"]);
+    expect(writes[1].payload).toMatchObject({ entity: "dana@corp.com", entity_kind: "account", case_open: true });
+    const taken = [esc, ...writes.map(x => ({ seq: ++seq, type: x.type, actor_id: "t3a", role: "t3", payload: x.payload, occurred_at: at(2) }) as Ev)];
+    expect(t3CasesOf(taken)).toHaveLength(1);
+  });
+  it("with no host and no account it still opens a case", () => {
+    const writes = takeWrites({ kind: "tier1", eventId: "a2", seq: 1, by: "avi", at: null, host: "", text: "odd", joins: null }, nameOf);
+    expect(writes[1].payload).toMatchObject({ entity: "", case_open: true });
   });
 });

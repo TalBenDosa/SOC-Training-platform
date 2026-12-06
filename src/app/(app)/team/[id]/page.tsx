@@ -93,7 +93,7 @@ import { T3AffectedHostsCard, T3CloseoutCard } from "./_components/T3ManagerCard
 import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3CloseoutTab } from "./_components/T3CloseoutTab";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
-import { eventsForCase, showsT2Console, t3CasesOf, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
+import { eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
 import { FeedFilterBar } from "./_components/FeedFilterBar";
 import { SituationBoard } from "./_components/SituationBoard";
@@ -784,6 +784,8 @@ export default function TeamRoomPage() {
   const [t3ShowAll, setT3ShowAll] = useState(false);
   // Step 2 lists the active case's hosts only (Tal, 2026-12-05), the same as its host logs. Null on a shift without cases.
   const t3CaseHosts = useMemo(() => (t3Active ? buildRegister(t3Events).filter(r => r.kind === "host").map(r => r.entity) : null), [t3Active, t3Events]);
+  // No active case: only hosts handed to Tier-3 or put into an investigation by a Tier-3 (Tal, 2026-12-06).
+  const t3EvHosts = useMemo(() => t3CaseHosts ?? (me?.role === "t3" ? t3EvidenceHosts(events, { id: me.id, role: me.role }, roster, feed) : null), [t3CaseHosts, me?.role, me?.id, events, roster, feed]);
   // With no Tier-2, the close-out also resolves the Tier-1 escalations taken into the case (Tal, 2026-12-05).
   const t3ResolveOnClose = useMemo(() => (caseTier === "Tier-3" && t3CaseSeq != null ? tier1EscalationsOfCase(events, t3CaseSeq) : []), [caseTier, events, t3CaseSeq]);
   useEffect(() => { t3TagRef.current = { on: me?.role === "t3", events, active: t3CaseSeq }; }, [me?.role, events, t3CaseSeq]);
@@ -1741,8 +1743,8 @@ export default function TeamRoomPage() {
                           ))}
                         </div>
                         {t3EvView === "collected"
-                          ? <ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} hosts={t3CaseHosts} noManager={noManager} />
-                          : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={t3Events} bare hosts={t3CaseHosts} />}
+                          ? <ForensicWorkbench sessionId={id} feed={feed} events={events} meId={me.id} nameOf={nameOf} act={act} onEdr={h => openEdr(undefined, h)} focusHost={t3FocusHost} hosts={t3EvHosts} noManager={noManager} />
+                          : <TimelineExplorer sessionId={id} meId={me.id} feed={feed} events={t3Events} bare hosts={t3EvHosts} />}
                       </div>
                     ) : me.role === "t3" && t3View === "update" ? (
                       <T3UpdateView events={t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} onSent={msg => setT3Sent(msg)} noManager={noManager} caseLabel={t3Active?.label} />
