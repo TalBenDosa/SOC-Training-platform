@@ -75,6 +75,7 @@ import { InstructorPanel } from "./_components/InstructorPanel";
 import { RemoveMemberButton } from "./_components/RemoveMemberButton";
 import { ActionInbox } from "./_components/ActionInbox";
 import { InjectFeed } from "./_components/InjectFeed";
+import { PaceDial } from "./_components/PaceDial";
 import { DEConsole } from "./_components/DEConsole";
 import { TIConsole } from "./_components/TIConsole";
 import { MgrConsole } from "./_components/MgrConsole";
@@ -577,6 +578,9 @@ export default function TeamRoomPage() {
   const iAmReady = !!(me && readyMap[me.id]);
   // Who may run what (owner decision 2026-11): is_staff is a team admin of this org (server-decided).
   const gate = teamRoomGate(me);
+  // Run and play (Tal 2026-12-06): an exercise admin in a playing seat sees the room as a player does
+  // (no real inject kinds, no private chats) and keeps only Pause, End and the pace dial.
+  const playerMe = me?.plays ? { ...me, is_staff: false } : me;
   const canRunSession = gate.canRunShift; // who may pause / end
   // QA M1 (staff view): invitees whose access to the organisation expired can never mark ready.
   const lapsedPlayers = players.filter(p => p.lapsed);
@@ -734,7 +738,7 @@ export default function TeamRoomPage() {
   const myWaiting = useMemo(() => {
     if (!me || phase !== "running") return 0;
     const members = roster.map(m => ({ user_id: m.user_id, role: m.role, status: m.status, active: online.has(m.user_id) }));
-    const w = waitingCounts(events, { meId: me.id, role: me.role, isStaff: me.is_staff, members, chatReadSeq: Number.MAX_SAFE_INTEGER });
+    const w = waitingCounts(events, { meId: me.id, role: me.role, isStaff: me.is_staff && !me.plays, members, chatReadSeq: Number.MAX_SAFE_INTEGER });
     let n = w.approvals + actionInbox(events, { id: me.id, role: me.role }, roster).length;
     if (me.role === "t2" || me.role === "t3") n += w.escalations + w.approved;
     if (me.role === "mgr" || me.role === "lead") n += openDecisionCards(events, nowTick) + openStakeholderQuestions(events, nowTick) + waitingEscalations(events) - pendingApprovals(events);
@@ -1428,6 +1432,7 @@ export default function TeamRoomPage() {
                       <span className="min-w-0 flex-1 truncate text-sm text-slate-200"><span className="sr-only">{isOn ? "Connected: " : "Not connected: "}</span><bdi>{m.name}</bdi>{isMe && <span className="ml-1 text-xs text-cyber-300">(you)</span>}
                         <span className="ml-2 rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-slate-400">{ROLE_LABEL[m.role] ?? m.role}</span></span>
                       {m.role === "instructor" ? <span className="inline-flex items-center gap-1 text-xs text-neon-amber"><ShieldCheck className="h-3.5 w-3.5" /> runs it</span>
+                        : m.user_id === (session as { created_by?: string | null } | null)?.created_by ? <span className="inline-flex items-center gap-1 text-xs text-neon-amber"><ShieldCheck className="h-3.5 w-3.5" /> runs it and plays</span>
                         : rdy ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-neon-green"><CheckCircle2 className="h-3.5 w-3.5" /> ready</span>
                         : m.lapsed ? <span className="inline-flex items-center gap-1 text-xs text-severity-high" title="Their access to your organization has expired: they can't mark ready."><AlertTriangle className="h-3.5 w-3.5" /> access expired</span>
                         : <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Circle className="h-3.5 w-3.5" /> not ready</span>}
@@ -1665,7 +1670,7 @@ export default function TeamRoomPage() {
                     <T3CloseoutCard events={events} nameOf={nameOf} />
                     {events.some(e => e.type === "forensic.finding") && <FindingsBoard events={events} nameOf={nameOf} compact />}
                     <TeamIntel events={events} nameOf={nameOf} />
-                    <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier}
+                    <InjectFeed sessionId={id} events={events} me={playerMe!} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier}
                       onWriteSitrep={() => { setMgrView("reporting"); setTimeout(() => document.querySelector<HTMLInputElement>("#team-sitrep input")?.focus(), 150); }} />
                     <SecondaryPanels activity={activity} nameOf={nameOf} />
                   </>
@@ -1869,10 +1874,11 @@ export default function TeamRoomPage() {
                 {gate.runsRoom && <div data-tour="instructor-panel"><InstructorPanel sessionId={id} roster={roster} online={online} events={events} act={act} isStaff={gate.admin} nameOf={nameOf} canInject={gate.canInject} onError={showError} /></div>}
                 {/* The team chat sits with the role panels, never under the feed: a chat under the
                     log list covered the log being read (Tal, 2026-10-08). It folds to one line. */}
-                <div data-tour="chat"><WarRoom sessionId={id} events={events} me={me} nameOf={nameOf} act={act} onOpenLog={openSharedLog} /></div>
+                {gate.admin && me.plays && <PaceDial sessionId={id} onError={showError} playing />}
+                <div data-tour="chat"><WarRoom sessionId={id} events={events} me={playerMe!} nameOf={nameOf} act={act} onOpenLog={openSharedLog} /></div>
                 {/* Team intel — its own visible card (was buried in a folded tab) */}
                 {!(me.role === "lead" || me.role === "mgr") && <TeamIntel events={events} nameOf={nameOf} />}
-                {/* G-14: injects / announcements / help-desk tickets — visible to everyone */}                {!(me.role === "lead" || me.role === "mgr") && <InjectFeed sessionId={id} events={events} me={me} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier} />}
+                {/* G-14: injects / announcements / help-desk tickets — visible to everyone */}                {!(me.role === "lead" || me.role === "mgr") && <InjectFeed sessionId={id} events={events} me={playerMe!} nameOf={nameOf} act={act} hasManager={hasManager} mgmtTier={caseTier} />}
                 {/* The team's action log, folded so the role panel stays dominant (chat moved out, left column) */}
 
                 {!(me.role === "lead" || me.role === "mgr") && <SecondaryPanels activity={activity} nameOf={nameOf} />}

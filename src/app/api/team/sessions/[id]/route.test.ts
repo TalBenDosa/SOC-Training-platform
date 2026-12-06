@@ -115,3 +115,37 @@ describe("GET /api/team/sessions/[id]: owner decision 2026-11 (team admin only)"
   });
 });
 
+describe("GET /api/team/sessions/[id]: Run and play (Tal 2026-12-06)", () => {
+  const playing = (status: string, hide: boolean) => (op: Op): Result => {
+    if (op.table === "team_sessions") return { data: { ...SESSION, status, created_by: "u-admin", config: { owner_plays: { role: "t1", hide_attacks: hide }, attacks: { count: 2, slots: ["story-x", "story-y"], bonus: true } } } };
+    if (op.table === "team_session_members") return { data: [{ user_id: "u-admin", role: "t1", status: "active", ready_at: null }, ...MEMBERS.slice(1)] };
+    return tables(op);
+  };
+
+  it("an org admin seated as a player keeps the staff flag but reads no answer key while the shift is open", async () => {
+    state.user = user({ id: "u-admin" });
+    state.handler = playing("running", true);
+    const body = await (await call()).json();
+    expect(body.me).toMatchObject({ id: "u-admin", role: "t1", is_staff: true, plays: true });
+    expect(body.session.seed).toBeUndefined();
+    expect(body.session.config).toBeUndefined();
+    expect(body.session.scenario_id).toBeUndefined();
+    expect(body.session.attack_plan.slots.every((x: unknown) => x === null)).toBe(true);
+  });
+
+  it("with the attacks not hidden, the playing admin still gets no seed or config", async () => {
+    state.user = user({ id: "u-admin" });
+    state.handler = playing("lobby", false);
+    const body = await (await call()).json();
+    expect(body.session.seed).toBeUndefined();
+    expect(body.session.attack_plan.slots).toEqual(["story-x", "story-y"]);
+  });
+
+  it("after the shift ends the playing admin gets the full staff view", async () => {
+    state.user = user({ id: "u-admin" });
+    state.handler = playing("ended", true);
+    const body = await (await call()).json();
+    expect(body.me.plays).toBeUndefined();
+    expect(body.session.seed).toBe("SECRET");
+  });
+});

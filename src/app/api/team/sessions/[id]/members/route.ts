@@ -24,7 +24,7 @@ const ADDABLE_ROLES = new Set(["t1", "t2", "t3", "mgr", "observer"]);
 async function loadSession(id: string, orgId: string | null, isPlatformAdmin: boolean) {
   const admin = getSupabaseAdminClient();
   if (!admin) return { error: NextResponse.json({ error: "Server not configured." }, { status: 503 }) } as const;
-  const { data: sess } = await admin.from("team_sessions").select("id, org_id, status").eq("id", id).maybeSingle();
+  const { data: sess } = await admin.from("team_sessions").select("id, org_id, status, created_by").eq("id", id).maybeSingle();
   if (!sess) return { error: NextResponse.json({ error: "Session not found." }, { status: 404 }) } as const;
   if (!isPlatformAdmin && sess.org_id !== orgId) return { error: NextResponse.json({ error: "Not your session." }, { status: 403 }) } as const;
   if (["ended", "debriefed"].includes(sess.status)) return { error: NextResponse.json({ error: "This session is closed — the roster can't change." }, { status: 409 }) } as const;
@@ -105,7 +105,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 
   const { data: member } = await admin.from("team_session_members").select("role, status").eq("session_id", id).eq("user_id", targetUserId).maybeSingle();
   if (!member || member.status === "left") return NextResponse.json({ error: "That user isn't on this session's roster." }, { status: 404 });
-  if (member.role === "instructor") return NextResponse.json({ error: "The session owner can't be removed." }, { status: 409 });
+  // Run and play: the owner may hold a playing seat, so the creator is checked too, not only the instructor row.
+  if (member.role === "instructor" || loaded.sess.created_by === targetUserId) return NextResponse.json({ error: "The session owner can't be removed." }, { status: 409 });
 
   const { error } = await admin.from("team_session_members").update({ status: "left" }).eq("session_id", id).eq("user_id", targetUserId);
   if (error) { console.error("[team members] remove:", error.message); return NextResponse.json({ error: "Couldn't remove the member." }, { status: 500 }); }

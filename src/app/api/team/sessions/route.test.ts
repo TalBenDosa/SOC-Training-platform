@@ -84,6 +84,26 @@ describe("POST /api/team/sessions", () => {
     expect(row.config.attacks).toEqual({ count: 3, slots: [null, "known"], bonus: true });
   });
 
+  it("Run and play: the creator takes the playing seat and hidden attacks become random picks", async () => {
+    const res = await create({ owner_seat: "t2", hide_attacks: true, scenario_ids: ["known", null], attack_count: 2, invites: [{ user_id: A, role: "t1" }] });
+    expect(res.status).toBe(200);
+    expect(rosterRows()[0].role).toBe("t2");
+    const row = state.ops.find(o => o.table === "team_sessions" && o.action === "insert")!.payload as { config: { owner_plays: unknown; attacks: { count: number; slots: unknown[] } } };
+    expect(row.config.owner_plays).toEqual({ role: "t2", hide_attacks: true });
+    expect(row.config.attacks.count).toBe(2);
+    expect(row.config.attacks.slots.every(x => x === null)).toBe(true);
+  });
+
+  it("Run and play as SOC Manager blocks a second manager invite", async () => {
+    const res = await create({ owner_seat: "mgr", invites: [{ user_id: A, role: "mgr" }] });
+    expect(res.status).toBe(400);
+  });
+
+  it("an unknown owner seat runs only (instructor seat)", async () => {
+    await create({ owner_seat: "instructor", invites: [{ user_id: A, role: "t1" }] });
+    expect(rosterRows()[0].role).toBe("instructor");
+  });
+
   it("a roster conflict at insert is a 409 (and the half-made session is deleted)", async () => {
     state.rosterError = { code: "23505", message: 'duplicate key value violates unique constraint "team_session_single_seat"' };
     const res = await create({ invites: [{ user_id: A, role: "t1" }] });

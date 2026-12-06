@@ -30,7 +30,7 @@ export function PaceSteps({ value, onChange, disabled, idPrefix = "pace" }: { va
 
 type PaceData = { level: PaceLevel; logsPerMin: number; baseLogsPerMin: number; nextLogsPerMin: number | null };
 
-export function PaceDial({ sessionId, onError }: { sessionId: string; onError?: (m: string) => void }) {
+export function PaceDial({ sessionId, onError, playing = false }: { sessionId: string; onError?: (m: string) => void; /** Run and play: the admin also plays; one line says what they still run. */ playing?: boolean }) {
   const [data, setData] = useState<PaceData | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -69,6 +69,7 @@ export function PaceDial({ sessionId, onError }: { sessionId: string; onError?: 
         {data.nextLogsPerMin != null && <span className="font-mono text-[11px] text-slate-300">next 5 min: about <b className="text-white">{data.nextLogsPerMin}</b> logs/min</span>}
         <span className="ml-auto rounded border border-neon-amber/40 px-1 py-0.5 text-[11px] font-bold uppercase text-neon-amber">staff only</span>
       </div>
+      {playing && <p className="mt-1 text-[11px] text-slate-400">You run this exercise and play in it. Pause and End shift are in the bar at the top; the answers open when the shift ends.</p>}
       <div className="mt-2"><PaceSteps value={data.level} onChange={set} disabled={busy} idPrefix="live-pace" /></div>
       <p className="mt-1.5 text-[11px] text-slate-500" aria-live="polite">{note ?? "Every shift starts at Middle. A move changes the background logs at once; attacks and requests keep their schedule."}</p>
     </Card>

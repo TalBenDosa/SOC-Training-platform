@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTeamAdmin } from "@/lib/auth/apiGuard";
+import { refuseIfPlaying } from "@/lib/team/ownerPlaysServer";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit/logAudit";
 import { pendingAttacks, releasePlan, shiftElapsedMs, type PendingRow } from "@/lib/team/schedule";
@@ -18,6 +19,8 @@ async function load(id: string) {
   const { data: sess } = await admin.from("team_sessions").select("id, org_id, status, started_at, paused_ms, paused_at").eq("id", id).maybeSingle();
   if (!sess) return { error: NextResponse.json({ error: "Session not found." }, { status: 404 }) } as const;
   if (!gate.user.isPlatformAdmin && sess.org_id !== gate.user.orgId) return { error: NextResponse.json({ error: "Not your session." }, { status: 403 }) } as const;
+  const playing = await refuseIfPlaying(admin, id, gate.user.id, sess.status);
+  if (playing) return { error: playing } as const;
   const { data: rows, error } = await admin.from("session_injects").select("id, channel, due_offset_ms, expected_action")
     .eq("session_id", id).eq("status", "pending").in("channel", ["feed", "bonus"]).limit(2000);
   if (error) return { error: NextResponse.json({ error: "Couldn't read the schedule." }, { status: 500 }) } as const;

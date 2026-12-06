@@ -15,6 +15,7 @@ import { COMPANY_STACKS, coherentStack, withFittingRemoteAccess } from "@/lib/lo
 import { sanitizeEnv } from "@/lib/team/environment";
 import { sanitizeShiftMinutes } from "@/lib/team/load";
 import { sanitizeAttackPlan, pinnedIds } from "@/lib/team/attackPlan";
+import { sanitizeOwnerPlays } from "@/lib/team/ownerPlays";
 import { SINGLE_SEAT, rosterConflict } from "@/lib/team/roster";
 import { liveAffiliationFilter } from "@/lib/team/membership";
 import { contactLine } from "@/lib/brand/brand";
@@ -63,7 +64,13 @@ export async function POST(req: Request) {
   // The attack plan: how many concurrent attacks (or auto, by team size) and, per attack, a
   // staff-chosen storyline or a random pick. Every chosen one must be a storyline the builder
   // would offer for this environment / company + difficulty + products.
-  const plan = sanitizeAttackPlan(body);
+  // Run and play (Tal 2026-12-06): the admin may take a playing seat; "Hide them from me" turns every
+  // chosen storyline into a random pick at start, so the admin learns the attacks like any player.
+  const ownerPlays = sanitizeOwnerPlays(body);
+  const asPlanned = sanitizeAttackPlan(body);
+  const plan = ownerPlays?.hide_attacks
+    ? { ...asPlanned, count: asPlanned.count ?? (asPlanned.slots.length || null), slots: asPlanned.slots.map(() => null) }
+    : asPlanned;
   const scenario_id = pinnedIds(plan)[0] ?? null;   // older readers see the first chosen storyline
   // Security products the session runs on (spec §3) — only categories that differ from the company.
   // Where the team investigates. Sentinel reads the Defender tables, so it fixes the endpoint product.
@@ -116,7 +123,7 @@ export async function POST(req: Request) {
     .filter((i, k, all) => all.findIndex(x => x.user_id.toLowerCase() === i.user_id.toLowerCase()) === k)
     .slice(0, 12);
   for (const seat of SINGLE_SEAT) {
-    if (invites.filter(i => i.role === seat).length > 1) {
+    if (invites.filter(i => i.role === seat).length + (ownerPlays?.role === seat ? 1 : 0) > 1) {
       return NextResponse.json({ error: `The SOC Manager is a single-seat role: invite one person to it.` }, { status: 400 });
     }
   }
@@ -131,7 +138,7 @@ export async function POST(req: Request) {
 
   const { data: sess, error } = await admin
     .from("team_sessions")
-    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), ...(sla ? { sla } : {}), ...(isolation === "anyone" ? { isolation } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
+    .insert({ org_id: orgId, created_by: user.id, company_id, difficulty, format, scenario_id, schema_version: 2, config: { ...(Object.keys(stack).length ? { stack } : {}), ...(investigationConsole === "sentinel" ? { console: investigationConsole } : {}), ...(tenant ? { tenant: { name: tenant.name } } : {}), ...(env ? { env } : {}), ...(shift_min ? { shift_min } : {}), ...(sla ? { sla } : {}), ...(isolation === "anyone" ? { isolation } : {}), ...(ownerPlays ? { owner_plays: ownerPlays } : {}), attacks: plan } })   // new sessions are v2 from birth (0071)
     .select("id").single();
   if (error || !sess) {
     if (error) console.error("[team create] session insert:", error.message);   // no raw DB text to the client (S12)
@@ -140,7 +147,8 @@ export async function POST(req: Request) {
 
   // Creator (a team admin) takes the "instructor" seat (runs it, excluded from the ready-check); invitees
   // join as their assigned role, status 'invited' until they click ready.
-  const rows = [{ session_id: sess.id, user_id: user.id, role: "instructor", status: "active", invited_by: user.id }];
+  // Run and play: the creator holds a playing seat instead (counted as a player, already ready: they press Start).
+  const rows = [{ session_id: sess.id, user_id: user.id, role: ownerPlays?.role ?? "instructor", status: "active", invited_by: user.id }];
   for (const i of invites) {
     if (i.user_id !== user.id && validSet.has(i.user_id)) {
       rows.push({ session_id: sess.id, user_id: i.user_id, role: i.role, status: "invited", invited_by: user.id });

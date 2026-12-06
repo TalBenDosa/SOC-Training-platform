@@ -12,6 +12,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { ISOLATION_ACTIVE_WINDOW_MS } from "@/lib/team/isolationApproval";
 import { sessionClock } from "@/lib/team/projections";
 import { isTeamAdmin } from "@/lib/team/teamAdmin";
+import { ownerPlaysOf, playsBlind } from "@/lib/team/ownerPlays";
 
 /**
  * One team session + its roster (Phase 0.3) — for the lobby / exercise room.
@@ -97,9 +98,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     pause_detail = pl.detail ?? null;
   }
 
+  // Run and play (Tal 2026-12-06): a team admin seated as a player sees what a player sees until the end.
+  const blind = playsBlind(iAmStaff, myRow?.role, myRow?.status, sess.status);
+  const hidden = blind && !!ownerPlaysOf((sess as { config?: unknown }).config)?.hide_attacks;
   // Never ship the grading answer-key (seed) or spoiler fields to a non-staff member.
   let sessionOut: Record<string, unknown> = sess;
-  if (!iAmStaff) {
+  if (!iAmStaff || blind) {
     const { seed: _seed, config: _config, scenario_id: _scn, ...safe } = sess as Record<string, unknown>;
     void _seed; void _config; void _scn;
     sessionOut = safe;
@@ -110,7 +114,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       // Who may isolate a host (not a spoiler: it is the rule every analyst works by).
       isolation_policy: isolationPolicyFromConfig((sess as { config?: unknown }).config), stack: sanitizeStack((sess as { config?: { stack?: unknown } }).config?.stack), console: consoleFromConfig((sess as { config?: unknown }).config), tenant: tenantFromConfig((sess as { config?: unknown }).config), env: envFromConfig((sess as { config?: unknown }).config),
       // Staff only: the attack plan (count + chosen storylines) — players never learn it.
-      ...(iAmStaff ? { attack_plan: planFromConfig((sess as { config?: unknown }).config, (sess as { scenario_id?: string | null }).scenario_id) } : {}),
+      // A playing admin who hid the attacks gets the count only (every slot reads as random).
+      ...(iAmStaff ? { attack_plan: (() => { const pl = planFromConfig((sess as { config?: unknown }).config, (sess as { scenario_id?: string | null }).scenario_id); return hidden ? { ...pl, slots: pl.slots.map(() => null) } : pl; })() } : {}),
+      ...(iAmStaff && blind ? { owner_plays: ownerPlaysOf((sess as { config?: unknown }).config) ?? { role: myRow?.role, hide_attacks: false } } : {}),
       shift_min: sanitizeShiftMinutes(((sess as { config?: { shift_min?: unknown } }).config ?? {}).shift_min),
       // The response SLA the admin set (not a spoiler: it is the target every analyst works to).
       sla: slaOf((sess as { config?: unknown }).config),
@@ -121,6 +127,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     roster,
     // The "instructor" seat runs the room: only a team admin uses it. A legacy seat held by
     // someone who is no longer one (an org instructor, a demoted admin) reads as an observer.
-    me: { id: user.id, is_staff: iAmStaff, role: iAmMember ? (myRow?.role === "instructor" && !iAmStaff ? "observer" : (myRow?.role ?? null)) : null },
+    // plays: a team admin in a playing seat while the shift is open (no answers in the room until the end).
+    me: { id: user.id, is_staff: iAmStaff, ...(blind ? { plays: true } : {}), role: iAmMember ? (myRow?.role === "instructor" && !iAmStaff ? "observer" : (myRow?.role ?? null)) : null },
   });
 }

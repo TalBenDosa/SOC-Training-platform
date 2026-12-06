@@ -24,6 +24,7 @@ import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
 import { CONSOLE_CHOICES, envForConsole, stackForConsole, type InvestigationConsole } from "@/lib/team/investigationConsole";
 import { ISOLATION_POLICIES, type IsolationPolicy } from "@/lib/team/isolationApproval";
+import type { OwnerPlaySeat } from "@/lib/team/ownerPlays";
 
 /** What an XDR session fixes in the product picker, and why (the XDR console is a Microsoft Sentinel workspace). */
 const XDR_LOCKS = {
@@ -125,6 +126,11 @@ export default function TeamIndexPage() {
   const [investigationConsole, setInvestigationConsole] = useState<InvestigationConsole>("edr");
   // Who may isolate a host: the senior on shift approves each request (default), or every analyst isolates alone.
   const [isolation, setIsolation] = useState<IsolationPolicy>("senior");
+  // Run and play (Tal 2026-12-06): the admin who opens the exercise may also play in it, and choose the
+  // attacks or have them picked at random and hidden from them.
+  const [ownerSeat, setOwnerSeat] = useState<"run" | OwnerPlaySeat>("run");
+  const [hideAttacks, setHideAttacks] = useState(true);
+  const hiding = ownerSeat !== "run" && hideAttacks;
   const chosenStack = stackForConsole(stack, investigationConsole);
   const stackParam = JSON.stringify(stackDelta(company, chosenStack));
   const [env, setEnv] = useState<TeamEnv>({ ...DEFAULT_ENV, platforms: [...DEFAULT_ENV.platforms] });
@@ -237,7 +243,9 @@ export default function TeamIndexPage() {
   // Untouched slots follow the team size (the same rule /start used to apply alone): slot 1
   // always runs, slots 2–3 run when the team is big enough — until the instructor sets them.
   const autoAttacks = teamLoad(difficulty, Object.values(picked).map(role => ({ role }))).stories;
-  const slotValue = (i: number) => (touched[i] || i === 0 ? slots[i] : i < autoAttacks ? "" : OFF);
+  const rawSlot = (i: number) => (touched[i] || i === 0 ? slots[i] : i < autoAttacks ? "" : OFF);
+  // Hidden attacks: every attack that runs is a random pick at start (the server enforces it too).
+  const slotValue = (i: number) => { const v = rawSlot(i); return hiding && v !== OFF ? "" : v; };
   const active = Array.from({ length: MAX_ATTACKS }, (_, i) => slotValue(i)).filter(v => v !== OFF);
   const chosenCount = active.filter(Boolean).length;
   const setSlot = (i: number, id: string) => {
@@ -255,7 +263,8 @@ export default function TeamIndexPage() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tenant_name: tenant.name, difficulty, invites, env: chosenEnv, stack: stackDelta(company, chosenStack), console: investigationConsole, isolation,
         // Slots 2–3 untouched → the count stays automatic (sized by whoever is in the lobby at start).
-        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin, sla }),
+        attack_count: touched[1] || touched[2] ? active.length : null, scenario_ids: active.map(id => id || null), bonus_attack: bonusAttack, shift_min: shiftMin, sla,
+        owner_seat: ownerSeat, hide_attacks: ownerSeat !== "run" && hideAttacks }),
     }).catch(() => null);
     setCreating(false);
     if (!res) { setError("Couldn't reach the server — check your connection and try again."); return; }
@@ -347,7 +356,7 @@ export default function TeamIndexPage() {
               </fieldset>
               <div className="self-end rounded-lg border border-border bg-bg px-3 py-2 text-[11px] text-slate-400">
                 <span className="mb-0.5 block text-xs uppercase tracking-wider text-slate-400">Log pace</span>
-                The shift starts at the pace planned for your team. You can make it calmer or busier live, from the admin panel, once it runs.
+                Every shift starts at Middle, the pace planned for your team. Once it runs, you make it calmer or busier from the Log pace card, also when you play.
               </div>
             </div>
             <div className="mt-3">
@@ -366,8 +375,8 @@ export default function TeamIndexPage() {
                       <select id={id} value={value} disabled={storylines === null} onChange={e => setSlot(i, e.target.value)}
                         className={`w-full rounded-lg border border-border bg-bg-elevated px-2.5 py-2 text-xs disabled:opacity-50 focus:border-cyber-500/50 focus:outline-none ${value === OFF ? "text-slate-500" : "text-slate-200"}`}>
                         {i > 0 && <option value={OFF}>No attack</option>}
-                        <option value="">{storylines === null ? "Loading storylines…" : "Random — picked at start"}</option>
-                        {storyGroups.map(g => (
+                        <option value="">{storylines === null ? "Loading storylines…" : hiding ? "Hidden: picked at random at start" : "Random — picked at start"}</option>
+                        {!hiding && storyGroups.map(g => (
                           <optgroup key={g.id} label={`${g.label} (${g.items.length})`}>
                             {g.items.map(s => <option key={s.id} value={s.id} disabled={takenElsewhere.has(s.id)}>{s.title}{takenElsewhere.has(s.id) ? " (another attack)" : ""}</option>)}
                           </optgroup>
@@ -419,6 +428,31 @@ export default function TeamIndexPage() {
             <p className="mt-1.5 text-[11px] text-slate-500">
               Attacks run concurrently — Attack 1 is the primary incident. Only staff see the storylines&apos; names — players have to work them out.
             </p>
+
+            <fieldset className="mt-4 rounded-lg border border-border bg-bg px-3 py-2.5">
+              <legend className="px-1 text-xs uppercase tracking-wider text-slate-400">Your seat</legend>
+              <label htmlFor="team-owner-seat" className="block text-sm">
+                <select id="team-owner-seat" value={ownerSeat} onChange={e => setOwnerSeat(e.target.value as "run" | OwnerPlaySeat)}
+                  className="w-full rounded-lg border border-border bg-bg-elevated px-2.5 py-2 text-xs text-slate-200 focus:border-cyber-500/50 focus:outline-none sm:w-auto">
+                  <option value="run">Run the exercise only</option>
+                  <option value="t1">Run it and play as Tier-1</option>
+                  <option value="t2">Run it and play as Tier-2</option>
+                  <option value="t3">Run it and play as Tier-3</option>
+                  <option value="mgr">Run it and play as SOC Manager</option>
+                </select>
+              </label>
+              {ownerSeat === "run" ? (
+                <p className="mt-1.5 text-[11px] text-slate-500">You watch the seats and see the answer key while the shift runs.</p>
+              ) : (
+                <div className="mt-2 space-y-1.5 text-xs text-slate-300">
+                  <p className="text-[11px] text-slate-500">You play like everyone else: no answer key until the shift ends. You keep Pause, End shift and the log pace.</p>
+                  <label className="flex cursor-pointer items-start gap-2"><input type="radio" name="team-owner-attacks" checked={hideAttacks} onChange={() => setHideAttacks(true)} className="mt-0.5 accent-cyber-400" />
+                    <span><span className="font-medium text-slate-200">Hide the attacks from me</span>: picked at random when the shift starts.</span></label>
+                  <label className="flex cursor-pointer items-start gap-2"><input type="radio" name="team-owner-attacks" checked={!hideAttacks} onChange={() => setHideAttacks(false)} className="mt-0.5 accent-cyber-400" />
+                    <span><span className="font-medium text-slate-200">I choose the attacks</span> in Attack storylines above.</span></label>
+                </div>
+              )}
+            </fieldset>
 
             <div className="mt-4">
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">

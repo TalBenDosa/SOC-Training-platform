@@ -14,7 +14,8 @@ export interface SessionMeta { id: string; company_id: string; difficulty: strin
   shift_min?: number | null;
   /** The response targets the exercise admin set (config.sla, default when unset); the report measures MTTD / MTTR against them. */
   sla?: { detectMin: number; respondMin: number } }
-export interface Me { id: string; is_staff: boolean; role: string | null }
+/** plays: a team admin seated as a player while the shift is open (Run and play): no answers until the end. */
+export interface Me { id: string; is_staff: boolean; role: string | null; plays?: boolean }
 export interface Ev { seq: number; type: string; actor_id: string | null; role: string | null; payload: Record<string, unknown>; occurred_at?: string }
 export type Ioc = { type: string; value: string; source: "picked" | "manual" };
 
