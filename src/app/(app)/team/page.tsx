@@ -328,8 +328,11 @@ export default function TeamIndexPage() {
               <div className="block text-sm">
                 <span className="mb-1 block text-xs uppercase tracking-wider text-slate-400">Attacks</span>
                 <p className="rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200">
-                  {active.length} concurrent attack{active.length === 1 ? "" : "s"}
-                  <span className="block text-[11px] text-slate-500">{chosenCount ? `${chosenCount} chosen · ${active.length - chosenCount} random` : "all random"} — set each one below</span>
+                  {/* Tal 2026-12-06: the bonus attack is counted too (3 + bonus read as "3 attacks"). */}
+                  {active.length + (bonusAttack ? 1 : 0)} attack{active.length + (bonusAttack ? 1 : 0) === 1 ? "" : "s"}
+                  <span className="block text-[11px] text-slate-500">
+                    {active.length} at once{bonusAttack ? " + 1 bonus" : ""} · {hiding ? "hidden from you" : chosenCount ? `${chosenCount} chosen, ${active.length - chosenCount + (bonusAttack ? 1 : 0)} random` : "all random"}
+                  </span>
                 </p>
               </div>
             </div>
