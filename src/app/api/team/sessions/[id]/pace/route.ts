@@ -3,7 +3,7 @@ import { requireTeamAdmin } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit/logAudit";
 import { shiftElapsedMs } from "@/lib/team/schedule";
-import { paceOf, sanitizePace, planPaceChange, gapForPace, logsPerMinOf, type PaceRow, type PaceLevel } from "@/lib/team/pace";
+import { paceOf, sanitizePace, planPaceChange, gapForPace, logsPerMinOf, upcomingLogsPerMin, type PaceRow, type PaceLevel } from "@/lib/team/pace";
 
 /**
  * The log pace dial of a team exercise (Tal, 2026-12-03). Exercise admin only (org admin of the
@@ -34,16 +34,26 @@ function baseOf(sess: { feed_gap_ms: number | null; feed_jitter_ms: number | nul
   return { gap: sess.feed_gap_ms ?? 12000, jitter: sess.feed_jitter_ms ?? 3500 };
 }
 
-function view(level: PaceLevel, base: { gap: number; jitter: number }, status: string) {
+function view(level: PaceLevel, base: { gap: number; jitter: number }, status: string, nextLogsPerMin: number | null = null) {
   const g = gapForPace(base.gap, base.jitter, level);
-  return { level, status, baseLogsPerMin: logsPerMinOf(base.gap, base.jitter), logsPerMin: logsPerMinOf(g.gap, g.jitter) };
+  return { level, status, baseLogsPerMin: logsPerMinOf(base.gap, base.jitter), logsPerMin: logsPerMinOf(g.gap, g.jitter), nextLogsPerMin };
+}
+
+/** What will really reach the feed in the next 5 minutes (Tal 2026-12-06: a move must be visible). */
+async function nextRate(admin: NonNullable<ReturnType<typeof getSupabaseAdminClient>>, id: string, elapsedMs: number): Promise<number | null> {
+  const { data, error } = await admin.from("session_injects").select("channel, status, due_offset_ms")
+    .eq("session_id", id).eq("channel", "feed").eq("status", "pending").gt("due_offset_ms", elapsedMs).lte("due_offset_ms", elapsedMs + 5 * 60_000).limit(2000);
+  if (error) return null;
+  return upcomingLogsPerMin(data ?? [], elapsedMs);
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const l = await load(id);
   if ("error" in l) return l.error;
-  return NextResponse.json(view(paceOf(l.sess.config), baseOf(l.sess), l.sess.status));
+  const running = ["running", "paused"].includes(l.sess.status);
+  const next = running ? await nextRate(l.admin, id, shiftElapsedMs(l.sess, Date.now())) : null;
+  return NextResponse.json(view(paceOf(l.sess.config), baseOf(l.sess), l.sess.status, next));
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -60,7 +70,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Every shift starts at the planned pace; the dial works only while it runs (or is paused).
   if (!["running", "paused"].includes(sess.status)) return NextResponse.json({ error: "The exercise isn't running." }, { status: 409 });
-  if (from === to) return NextResponse.json({ ok: true, ...view(to, base, sess.status) });
+  if (from === to) return NextResponse.json({ ok: true, ...view(to, base, sess.status, await nextRate(admin, id, shiftElapsedMs(sess, Date.now()))) });
 
   // Pending feed rows + the noise an earlier slow-down held back. (No noise left to come: only the
   // refill gap below changes.)
@@ -92,5 +102,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { error: ue } = await admin.from("team_sessions").update({ config, feed_gap_ms: g.gap, feed_jitter_ms: g.jitter }).eq("id", id);
   if (ue) { console.error("[team pace] session:", ue.message); return NextResponse.json({ error: "Couldn't save the pace." }, { status: 500 }); }
   await logAudit({ actorId: l.user.id, action: "team.session.pace", targetTable: "team_sessions", targetId: id, metadata: { from, to, held: plan.skip.length, restored: plan.restore.length, added: plan.insert.length } });
-  return NextResponse.json({ ok: true, ...view(to, base, sess.status), held: plan.skip.length, restored: plan.restore.length, added: plan.insert.length });
+  return NextResponse.json({ ok: true, ...view(to, base, sess.status, await nextRate(admin, id, shiftElapsedMs(sess, Date.now()))), held: plan.skip.length, restored: plan.restore.length, added: plan.insert.length });
 }

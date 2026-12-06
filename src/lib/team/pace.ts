@@ -19,7 +19,11 @@ export const PACE_LEVELS = [1, 2, 3, 4, 5] as const;
 export type PaceLevel = (typeof PACE_LEVELS)[number];
 export const DEFAULT_PACE: PaceLevel = 3;
 /** Noise density against the room's sized pace. */
-export const PACE_FACTOR: Record<PaceLevel, number> = { 1: 0.5, 2: 0.75, 3: 1, 4: 1.5, 5: 2 };
+// Tal 2026-12-06: the first scale (0.5 to 2) was too gentle; in a live training Middle to Fast felt like no change.
+// The ends are now about a third and three times the planned noise, so a move is plain to see.
+export const PACE_FACTOR: Record<PaceLevel, number> = { 1: 0.35, 2: 0.6, 3: 1, 4: 1.8, 5: 3 };
+/** The factor as the dial shows it on each step. */
+export const PACE_TIMES: Record<PaceLevel, string> = { 1: "x0.35", 2: "x0.6", 3: "x1", 4: "x1.8", 5: "x3" };
 /** Tal 2026-12-03: the dial reads Slow pace / Middle / Fast; 2 and 4 are the steps between. Middle is the planned pace. */
 export const PACE_LABEL: Record<PaceLevel, string> = { 1: "Slow pace", 2: "", 3: "Middle", 4: "", 5: "Fast" };
 export const PACE_NAME: Record<PaceLevel, string> = { 1: "Slow pace", 2: "Between slow and middle", 3: "Middle", 4: "Between middle and fast", 5: "Fast" };
@@ -96,8 +100,16 @@ export function planPaceChange(rows: PaceRow[], elapsedMs: number, from: PaceLev
   const held = rows.filter(r => r.status === "skipped" && r.skip_reason === "pace" && isPaceNoise(r) && r.due_offset_ms > after).sort(byDue);
   // How much noise this stretch of the shift had at the room's own pace (level 3): what is live now,
   // scaled back from the current level, so repeated moves never drift.
-  const atBase = live.length / PACE_FACTOR[from];
-  const target = Math.round(atBase * PACE_FACTOR[to]);
+  // Counted from the room's own rows (pending or held back), never from copies, so the scale is exact.
+  const isCopy = (r: PaceRow) => r.expected_action?.pace_copy === true;
+  const originals = live.filter(r => !isCopy(r)).length + held.filter(r => !isCopy(r)).length;
+  const atBase = originals > 0 ? originals : live.length / PACE_FACTOR[from];
+  // Tal 2026-12-06: the level scales the WHOLE feed still to come, not only its noise share (noise is often
+  // a minority of a shift, so x3 noise felt like no change). Only noise moves, so the rest is a fixed part.
+  // Slowing keeps at least a third of the room's noise, so attack rows never stand alone in the feed.
+  const fixed = rows.filter(r => r.channel === "feed" && r.status === "pending" && !isPaceNoise(r) && r.due_offset_ms > after).length;
+  const wanted = Math.round((fixed + atBase) * PACE_FACTOR[to]) - fixed;
+  const target = to === 3 ? Math.round(atBase) : Math.max(Math.round(atBase * PACE_FACTOR[1]), wanted);
   if (target < live.length) {
     plan.skip = evenly(live, live.length - target).map(r => r.id);
     return plan;
@@ -117,7 +129,7 @@ export function planPaceChange(rows: PaceRow[], elapsedMs: number, from: PaceLev
       due_offset_ms: Math.round(after + slot * i + rng() * slot),
       channel: "feed",
       body: { ...t.body, id: newId(rng) },
-      expected_action: t.expected_action ? { ...t.expected_action } : null,
+      expected_action: { ...(t.expected_action ?? {}), pace_copy: true },
     });
   }
   return plan;
@@ -131,3 +143,12 @@ export function gapForPace(baseGapMs: number, baseJitterMs: number, level: PaceL
 
 /** Logs per minute of a gap + jitter (the mean gap is gap + jitter / 2). */
 export const logsPerMinOf = (gap: number, jitter: number) => Math.round((60_000 / (gap + jitter / 2)) * 10) / 10;
+
+/**
+ * Logs per minute that will really reach the feed in the next `windowMs` (every pending feed row:
+ * noise, attacks and the rest), so the dial shows the result of a move at once, not a planned figure.
+ */
+export function upcomingLogsPerMin(rows: { channel: string; status: string; due_offset_ms: number }[], elapsedMs: number, windowMs = 5 * 60_000): number {
+  const n = rows.filter(r => r.channel === "feed" && r.status === "pending" && r.due_offset_ms > elapsedMs && r.due_offset_ms <= elapsedMs + windowMs).length;
+  return Math.round((n / (windowMs / 60_000)) * 10) / 10;
+}

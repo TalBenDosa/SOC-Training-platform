@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planPaceChange, isPaceNoise, rngFrom, sanitizePace, paceOf, gapForPace, logsPerMinOf, type PaceRow } from "./pace";
+import { planPaceChange, isPaceNoise, rngFrom, sanitizePace, paceOf, gapForPace, logsPerMinOf, upcomingLogsPerMin, PACE_FACTOR, type PaceRow } from "./pace";
 
 const noise = (i: number, due: number): PaceRow => ({ id: `n${i}`, channel: "feed", due_offset_ms: due, status: "pending", body: { id: `b${i}`, description: `routine ${i}` }, expected_action: { origin: "noise", expected_verdict: "benign" } });
 const attack = (i: number, due: number): PaceRow => ({ id: `a${i}`, channel: "feed", due_offset_ms: due, status: "pending", body: { id: `x${i}` }, expected_action: { origin: "story", expected_verdict: "tp", incident_id: "story:s1" } });
@@ -29,7 +29,7 @@ describe("log pace dial", () => {
     const elapsed = 600_000;   // 10 min in
     const plan = planPaceChange(rows, elapsed, 3, 1, rngFrom("t"));
     const future = rows.filter(r => isPaceNoise(r) && r.due_offset_ms > elapsed + 10_000);
-    expect(plan.skip.length).toBe(future.length - Math.round(future.length * 0.5));
+    expect(plan.skip.length).toBe(future.length - Math.round(future.length * PACE_FACTOR[1]));
     expect(plan.insert).toHaveLength(0);
     const skipped = new Set(plan.skip);
     for (const r of rows) {
@@ -39,7 +39,7 @@ describe("log pace dial", () => {
     const order = future.map(r => skipped.has(r.id));
     let run = 0, worst = 0;
     for (const s of order) { run = s ? run + 1 : 0; worst = Math.max(worst, run); }
-    expect(worst).toBeLessThanOrEqual(1);
+    expect(worst).toBeLessThanOrEqual(2);
   });
 
   it("speeding up after a slow-down restores the held rows before adding copies", () => {
@@ -57,7 +57,9 @@ describe("log pace dial", () => {
     const elapsed = 300_000;
     const plan = planPaceChange(rows, elapsed, 3, 5, rngFrom("c"));
     const future = rows.filter(r => isPaceNoise(r) && r.due_offset_ms > elapsed + 10_000);
-    expect(plan.insert.length).toBe(future.length);
+    const fixed = rows.filter(r => r.channel === "feed" && r.status === "pending" && !isPaceNoise(r) && r.due_offset_ms > elapsed + 10_000).length;
+    // The whole feed to come is tripled; only noise moves, so noise makes up the difference.
+    expect(plan.insert.length).toBe(Math.round((fixed + future.length) * PACE_FACTOR[5]) - fixed - future.length);
     const lastDue = Math.max(...future.map(r => r.due_offset_ms));
     const ids = new Set(rows.map(r => String(r.body.id)));
     for (const x of plan.insert) {
@@ -93,8 +95,28 @@ describe("log pace dial", () => {
     expect(sanitizePace(9)).toBeNull();
     expect(paceOf(null)).toBe(3);
     expect(paceOf({ pace: 5 })).toBe(5);
-    const g = gapForPace(10_000, 2_000, 5);
-    expect(g).toEqual({ gap: 5000, jitter: 1000 });
-    expect(logsPerMinOf(g.gap, g.jitter)).toBeCloseTo(2 * logsPerMinOf(10_000, 2_000), 0);
+    const g = gapForPace(9_000, 3_000, 5);
+    expect(g).toEqual({ gap: 3000, jitter: 1000 });
+    expect(logsPerMinOf(g.gap, g.jitter)).toBeCloseTo(3 * logsPerMinOf(9_000, 3_000), 0);
+  });
+
+  it("Fast is plainly faster than Middle: about three times the noise to come", () => {
+    const rows = shift();
+    const elapsed = 120_000;
+    const before = upcomingLogsPerMin(rows, elapsed);
+    const plan = planPaceChange(rows, elapsed, 3, 5, rngFrom("f"));
+    const after = upcomingLogsPerMin([...rows, ...plan.insert.map((x, i) => ({ ...x, id: `n${i}`, status: "pending" }))], elapsed);
+    expect(after).toBeGreaterThan(before * 2.5);
+  });
+
+  it("counts only pending feed rows due in the window", () => {
+    const rows = [
+      { channel: "feed", status: "pending", due_offset_ms: 70_000 },
+      { channel: "feed", status: "pending", due_offset_ms: 130_000 },
+      { channel: "feed", status: "fired", due_offset_ms: 80_000 },
+      { channel: "inject", status: "pending", due_offset_ms: 90_000 },
+      { channel: "feed", status: "pending", due_offset_ms: 400_000 },
+    ];
+    expect(upcomingLogsPerMin(rows, 60_000, 120_000)).toBe(1);
   });
 });
