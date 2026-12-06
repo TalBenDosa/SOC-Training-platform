@@ -1191,7 +1191,6 @@ export default function TeamRoomPage() {
   // Re-measured when the roster changes; above 100% Start needs an explicit confirmation.
   const [wl, setWl] = useState<{ preview: WorkloadPreview; alternatives: WorkloadAlternative[] } | null>(null);
   const [wlLoading, setWlLoading] = useState(false);
-  const [wlConfirmed, setWlConfirmed] = useState(false);
   const rosterKey = roster.map(m => `${m.user_id}:${m.role}:${m.status}`).sort().join("|");
   useEffect(() => {
     if (phase !== "lobby" || !me?.is_staff) return;
@@ -1200,13 +1199,12 @@ export default function TeamRoomPage() {
     const t = setTimeout(() => {
       fetch(`/api/team/sessions/${id}/load-preview`, { cache: "no-store" })
         .then(r => (r.ok ? r.json() : null))
-        .then(d => { if (!stop && d?.preview) { setWl({ preview: d.preview, alternatives: d.alternatives ?? [] }); setWlConfirmed(false); } })
+        .then(d => { if (!stop && d?.preview) setWl({ preview: d.preview, alternatives: d.alternatives ?? [] }); })
         .catch(() => {})
         .finally(() => { if (!stop) setWlLoading(false); });
     }, 600);
     return () => { stop = true; clearTimeout(t); };
   }, [phase, me?.is_staff, id, rosterKey, session?.shift_min]);
-  const wlBlocksStart = wl?.preview.level === "over" && !wlConfirmed;
 
   // Native-format logs (docs/log-schemas), rendered for the session's company stack.
   // The 32 source modules load lazily once the shift is running.
@@ -1457,9 +1455,9 @@ export default function TeamRoomPage() {
               <Card>
                 <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Radio className="h-4 w-4 text-cyber-300" /> Shift pace</h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  About <b className="text-slate-200">{lobbyLoad.logsPerMin} logs per minute</b> for {lobbyLoad.triageAnalysts === 1 ? "one Tier-1 analyst" : `${lobbyLoad.triageAnalysts} Tier-1 analysts`} over about {lobbyLoad.shiftMin} minutes. The pace leaves time to read each log, triage the alerts and write a good escalation (planned Tier-1 workload {Math.round(lobbyLoad.workload * 100)}%). Adding a Tier-1 analyst raises the pace; the whole team&apos;s size sets how much is going on.
+                  About <b className="text-slate-200">{wl?.preview.logsPerMin ?? lobbyLoad.logsPerMin} logs per minute</b> for {lobbyLoad.triageAnalysts === 1 ? "one Tier-1 analyst" : `${lobbyLoad.triageAnalysts} Tier-1 analysts`} over about {wl?.preview.shiftMin ?? lobbyLoad.shiftMin} minutes. {me?.is_staff ? "Once the shift runs, you make it calmer or busier from the Log pace card." : "The pace is sized to your team."}
                 </p>
-                {me?.is_staff && <WorkloadCheck preview={wl?.preview ?? null} alternatives={wl?.alternatives ?? []} loading={wlLoading} confirmed={wlConfirmed} onConfirm={setWlConfirmed} />}
+                {me?.is_staff && <WorkloadCheck preview={wl?.preview ?? null} alternatives={wl?.alternatives ?? []} loading={wlLoading} />}
                 {me?.is_staff && (
                   <p className="mt-2 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs text-slate-400">
                     <span className="font-semibold text-slate-300">Staff only:</span> {lobbyLoad.players} player{lobbyLoad.players === 1 ? "" : "s"}: {lobbyLoad.stories} concurrent attack stor{lobbyLoad.stories === 1 ? "y" : "ies"}{session?.attack_plan?.count ? " (your choice)" : ""}{chosenAttacks ? `, ${chosenAttacks} chosen, ${Math.max(0, lobbyLoad.stories - chosenAttacks)} random` : ""}{session?.attack_plan?.bonus !== false ? " (+1 bonus attack once all are caught)" : ""}, plus {lobbyLoad.poolAttacks} standalone attack{lobbyLoad.poolAttacks === 1 ? "" : "s"} on {session?.difficulty}. Final numbers are fixed when you start.
@@ -1494,7 +1492,7 @@ export default function TeamRoomPage() {
                   </>)}
                   {me?.is_staff && (<>
                     <p className="min-w-0 flex-1 text-sm text-slate-300">{allReady ? "All players are ready." : `${players.filter(p => readyMap[p.user_id]).length} of ${players.length} ready. Start unlocks when every player is ready; remove a no-show to start without them.`}</p>
-                    <Button variant="primary" size="sm" disabled={busy || !allReady || wlBlocksStart} title={wlBlocksStart ? "The workload check says this is more than the team can do: confirm it in Shift pace, or change the plan" : undefined} onClick={start}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Play className="mr-1.5 h-4 w-4" />} Confirm &amp; start</Button>
+                    <Button variant="primary" size="sm" disabled={busy || !allReady} onClick={start}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Play className="mr-1.5 h-4 w-4" />} Confirm &amp; start</Button>
                     <Button variant="outline" size="sm" disabled={busy} onClick={end}>Close session</Button>
                   </>)}
                 </div>

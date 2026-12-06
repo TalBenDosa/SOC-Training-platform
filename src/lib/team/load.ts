@@ -145,7 +145,7 @@ export function teamLoad(difficulty: Difficulty, roster: { role: string; status?
  * Team Training exercises ran 14-27 minutes while their timelines were planned for 35-42, so the
  * attacks the admin chose arrived after the session had ended). null = the difficulty default.
  */
-export const SHIFT_CHOICES = [20, 30, 45] as const;
+export const SHIFT_CHOICES = [20, 30, 45, 60] as const;   // 60 added 2026-12-06 (Tal: a one-hour exercise)
 export function sanitizeShiftMinutes(v: unknown): number | null {
   const n = Number(v);
   return (SHIFT_CHOICES as readonly number[]).includes(n) ? n : null;

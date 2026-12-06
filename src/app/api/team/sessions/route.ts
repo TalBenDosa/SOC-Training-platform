@@ -13,7 +13,7 @@ import { sanitizeIsolationPolicy } from "@/lib/team/isolationApproval";
 import { envForConsole, sanitizeConsole, stackForConsole } from "@/lib/team/investigationConsole";
 import { COMPANY_STACKS, coherentStack, withFittingRemoteAccess } from "@/lib/logs/native/stack";
 import { sanitizeEnv } from "@/lib/team/environment";
-import { sanitizeShiftMinutes } from "@/lib/team/load";
+import { LOAD_RULES, sanitizeShiftMinutes } from "@/lib/team/load";
 import { sanitizeAttackPlan, pinnedIds } from "@/lib/team/attackPlan";
 import { sanitizeOwnerPlays } from "@/lib/team/ownerPlays";
 import { SINGLE_SEAT, rosterConflict } from "@/lib/team/roster";
@@ -81,11 +81,12 @@ export async function POST(req: Request) {
   const stack = { ...asked, ...(settled.vpn !== (COMPANY_STACKS[company_id] ?? {}).vpn ? { vpn: settled.vpn } : {}), ...(settled.email_security !== (COMPANY_STACKS[company_id] ?? {}).email_security ? { email_security: settled.email_security } : {}) } as typeof asked;
   // A named organization's environment: the platforms it runs and its industry (which stories fit).
   const env = envForConsole(tenant ? sanitizeEnv(body.env) : null, investigationConsole);
-  // The shift length the exercise admin picked (20 / 30 / 45 min); the timeline is built to fit it.
+  // The shift length the exercise admin picked (20 / 30 / 45 / 60 min); the timeline is built to fit it.
   const shift_min = sanitizeShiftMinutes(body.shift_min);
   // The response targets the report measures (sla.ts). The log pace is not set here: every shift starts at
   // the planned pace and the admin moves it live (pace route).
-  const sla = sanitizeSla(body.sla);
+  // The targets must fit the shift (at most half of it, detection before response); otherwise the shift's suggested pair.
+  const sla = sanitizeSla(body.sla, shift_min ?? LOAD_RULES.shiftMin[difficulty as "easy" | "medium" | "hard"]);
   // Who may isolate a host: the senior on shift (default) or every analyst (0125 reads the same key).
   const isolation = sanitizeIsolationPolicy(body.isolation);
   const fits = pinnedIds(plan).length ? teamStoryFilter(company_id, stack, env) : null;

@@ -19,7 +19,7 @@ describe("timeline fits the shift and leads with the primary incident", { timeou
   const fits = teamStoryFilter(TENANT_TEMPLATE, {}, DEFAULT_ENV);
   const ids = storiesForTier("hard", true).filter(fits).map(s => s.id);
   const slots = [ids[0], ids[1], ids[2]];
-  for (const minutes of [20, 30, 45]) for (const seed of ["a", "b", "c", "d"]) {
+  for (const minutes of [20, 30, 45, 60]) for (const seed of ["a", "b", "c", "d"]) {
     it(`${minutes} min · seed ${seed}`, () => {
       const plan = { count: 3, slots, bonus: true };
       const load = loadWithPlan(withShiftMinutes(teamLoad("hard", team), minutes), plan);

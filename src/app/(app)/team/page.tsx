@@ -19,7 +19,7 @@ import { StackPicker, stackDelta } from "@/components/training/StackPicker";
 import { EnvironmentPicker } from "@/components/training/EnvironmentPicker";
 import { DEFAULT_ENV, type Platform, type TeamEnv } from "@/lib/team/environment";
 import { teamLoad, SHIFT_CHOICES } from "@/lib/team/load";
-import { DEFAULT_SLA, DETECT_CHOICES, RESPOND_CHOICES, type SlaTargets } from "@/lib/team/sla";
+import { defaultSlaFor, slaChoicesFor, type SlaTargets } from "@/lib/team/sla";
 import { MAX_ATTACKS } from "@/lib/team/attackPlan";
 import type { Stack } from "@/lib/logs/native/stack";
 import { CONSOLE_CHOICES, envForConsole, stackForConsole, type InvestigationConsole } from "@/lib/team/investigationConsole";
@@ -117,7 +117,7 @@ export default function TeamIndexPage() {
   // How long the live shift runs; the timeline is built to fit it (attacks all start in the first half).
   const [shiftMin, setShiftMin] = useState<number>(30);
   // The response targets the report measures (the log pace is set live, once the shift runs).
-  const [sla, setSla] = useState<SlaTargets>(DEFAULT_SLA);
+  const [sla, setSla] = useState<SlaTargets>(() => defaultSlaFor(30));
   // QA L3: a chosen storyline that stops fitting (environment / difficulty / products changed)
   // falls back to Random — and the builder SAYS so instead of clearing it silently.
   const [storyNote, setStoryNote] = useState<string | null>(null);
@@ -319,7 +319,7 @@ export default function TeamIndexPage() {
               </label>
               <label className="block text-sm" htmlFor="team-shift-min">
                 <span className="mb-1 block text-xs uppercase tracking-wider text-slate-400">Shift length</span>
-                <select id="team-shift-min" value={shiftMin} onChange={e => setShiftMin(Number(e.target.value))} aria-describedby="team-shift-help"
+                <select id="team-shift-min" value={shiftMin} onChange={e => { const m = Number(e.target.value); setShiftMin(m); setSla(defaultSlaFor(m)); }} aria-describedby="team-shift-help"
                   className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200 focus:border-cyber-500/50 focus:outline-none">
                   {SHIFT_CHOICES.map(m => <option key={m} value={m}>{m} minutes</option>)}
                 </select>
@@ -344,18 +344,18 @@ export default function TeamIndexPage() {
                     <span className="mb-0.5 block text-[11px] text-slate-400">Detect within</span>
                     <select id="team-sla-detect" value={sla.detectMin} onChange={e => setSla({ ...sla, detectMin: Number(e.target.value) })}
                       className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200 focus:border-cyber-500/50 focus:outline-none">
-                      {DETECT_CHOICES.map(m => <option key={m} value={m}>{m} minutes</option>)}
+                      {slaChoicesFor(shiftMin).detect.filter(m => m < sla.respondMin).map(m => <option key={m} value={m}>{m} minutes</option>)}
                     </select>
                   </label>
                   <label className="block" htmlFor="team-sla-respond">
                     <span className="mb-0.5 block text-[11px] text-slate-400">Respond within</span>
-                    <select id="team-sla-respond" value={sla.respondMin} onChange={e => setSla({ ...sla, respondMin: Number(e.target.value) })}
+                    <select id="team-sla-respond" value={sla.respondMin} onChange={e => { const r = Number(e.target.value); const d = slaChoicesFor(shiftMin).detect.filter(m => m < r); setSla({ respondMin: r, detectMin: d.includes(sla.detectMin) ? sla.detectMin : d[d.length - 1] ?? 3 }); }}
                       className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-slate-200 focus:border-cyber-500/50 focus:outline-none">
-                      {RESPOND_CHOICES.map(m => <option key={m} value={m}>{m} minutes</option>)}
+                      {slaChoicesFor(shiftMin).respond.filter(m => m > sla.detectMin).map(m => <option key={m} value={m}>{m} minutes</option>)}
                     </select>
                   </label>
                 </div>
-                <span className="mt-1 block text-[11px] text-slate-500">Counted from each attack&apos;s first log. The report shows MTTD and MTTR against these.</span>
+                <span className="mt-1 block text-[11px] text-slate-500">Counted from each attack&apos;s first log, up to half the shift. The report shows MTTD and MTTR against these.</span>
               </fieldset>
               <div className="self-end rounded-lg border border-border bg-bg px-3 py-2 text-[11px] text-slate-400">
                 <span className="mb-0.5 block text-xs uppercase tracking-wider text-slate-400">Log pace</span>
