@@ -311,7 +311,7 @@ export default function TeamIndexPage() {
         {canCreate && view === "choose" && (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <ChoiceDoor icon={Plus} label="New exercise" accent="cyan" onClick={() => setView("new")}
-              title="Run an exercise"
+              title="Train your team"
               text="Choose the organization, the attacks and the team, then open the lobby."
               cta="Create an exercise" />
             <ChoiceDoor icon={FileText} label="Reports" accent="violet" onClick={() => setView("reports")}
