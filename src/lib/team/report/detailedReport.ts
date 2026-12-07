@@ -37,9 +37,8 @@ export interface AttackDetail {
   /** The attack's own logs in order (label + time), the steps a reader follows to understand it. */
   steps: { tS: number | null; label: string; acted: boolean }[];
   /**
-   * The scenario's key findings, one per attack stage in order (Tal, 2026-12-07: the report shows the
-   * findings that mattered, not a list of logs): the stage's first log, or the first one the team acted on,
-   * and whether the team found that stage at all.
+   * The attack's steps in order, each once (Tal, 2026-12-07: the report shows the findings that mattered,
+   * not a sample of logs): whether the team found it and when; `stage` is "" when the log has no ATT&CK tag.
    */
   findings: { stage: string; tS: number | null; label: string; found: boolean; foundS: number | null }[];
   isolated: string[];
@@ -135,16 +134,23 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
     else if (e.type === "edr.host_isolated" || e.type === "containment.executed") { const h = asStr(q.host) || asStr(q.target); if (h) { isolated.add(hostKey(h)); first(isoAt, hostKey(h), e); } }
     if (e.type === "report.submitted" || e.type === "escalation.resolved") first(resolvedAt, eid, e);
   }
+  // The attack's steps, in order: a run of identical logs (a password spray) is one step. Stage tags are
+  // sparse on authored stories, so a step names its stage only when its log (or its technique) has one.
   const keyFindings = (logs: Ev[]): AttackDetail["findings"] => {
-    const byStage = new Map<string, Ev[]>();
-    for (const l of logs) { const t = asStr(p(l).mitre_tactic); const st = t ? tacticName(t) : ""; byStage.set(st, [...(byStage.get(st) ?? []), l]); }
-    // Logs with no tactic are a stage only when nothing in the attack names one.
-    if (byStage.size > 1) byStage.delete("");
-    return [...byStage].map(([stage, ls]) => {
-      const hit = ls.find(l => firstAct.has(asStr(p(l).id)));
-      const shownLog = hit ?? ls[0];
-      return { stage: stage || "Attack", tS: rel(shownLog), label: label(asStr(p(shownLog).id)), found: !!hit, foundS: hit ? firstAct.get(asStr(p(hit).id))?.s ?? null : null };
-    });
+    const out: AttackDetail["findings"] = [];
+    let prev = "";
+    for (const l of logs) {
+      const q = p(l), id = asStr(q.id), lab = label(id), act = firstAct.get(id);
+      const tac = asStr(q.mitre_tactic) || (techniqueById(asStr(q.mitre_technique))?.tactic ?? "");
+      const last = out[out.length - 1];
+      if (last && lab === prev) {
+        if (act && (!last.found || (act.s ?? Infinity) < (last.foundS ?? Infinity))) { last.found = true; last.foundS = act.s; }
+        continue;
+      }
+      prev = lab;
+      out.push({ stage: tac ? tacticName(tac) : "", tS: rel(l), label: lab, found: !!act, foundS: act?.s ?? null });
+    }
+    return out;
   };
   const attacks: AttackDetail[] = [];
   for (const [incident, logs] of byInc) {

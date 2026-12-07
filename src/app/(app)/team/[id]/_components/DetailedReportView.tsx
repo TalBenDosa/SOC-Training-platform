@@ -52,20 +52,20 @@ function Section({ id, icon, title, sub, children }: { id: string; icon: React.R
   );
 }
 
-/** One key finding per attack stage, in order, and whether the team found it (no log lists). */
+/** The attack's steps in order, each once, and whether the team found it. */
 function KeyFindings({ findings }: { findings: AttackDetail["findings"] }) {
   const missed = findings.filter(f => !f.found).length;
   return (
     <div className="mt-2 text-xs">
       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        Key findings, stage by stage{missed ? <span className="ms-1 normal-case tracking-normal text-neon-amber">· {missed} of {findings.length} missed</span> : <span className="ms-1 normal-case tracking-normal text-neon-green">· all found</span>}
+        The attack, step by step{missed ? <span className="ms-1 normal-case tracking-normal text-neon-amber">· the team missed {missed} of {findings.length}</span> : <span className="ms-1 normal-case tracking-normal text-neon-green">· every step found</span>}
       </p>
       <ol className="mt-1 space-y-1">
         {findings.map((f, i) => (
           <li key={i} className="flex gap-2">
             <span className={`w-16 shrink-0 font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
             <span className="min-w-0 flex-1 leading-snug">
-              <span className="text-slate-400">{f.stage}: </span><bdi className="text-slate-200">{f.label}</bdi>
+              {f.stage && <span className="text-slate-400">{f.stage}: </span>}<bdi className={f.found ? "text-slate-200" : "text-slate-300"}>{f.label}</bdi>
             </span>
           </li>
         ))}
@@ -111,7 +111,7 @@ function AttackCard({ a }: { a: AttackDetail }) {
         <div><dt className="text-slate-500">Patient zero</dt><dd className="font-mono text-slate-200"><bdi>{a.patientZero ?? "-"}</bdi></dd></div>
         <div><dt className="text-slate-500">First attack log</dt><dd className="font-mono text-slate-200">{fmtClock(a.firstLogS)}</dd></div>
         <div><dt className="text-slate-500">First caught</dt><dd className="font-mono text-slate-200">{a.firstCatchS != null ? `${fmtClock(a.firstCatchS)} by ${a.caughtBy ?? "someone"}` : "never"}</dd></div>
-        <div><dt className="text-slate-500">Stages found</dt><dd className="font-mono text-slate-200">{a.findings.filter(f => f.found).length} of {a.findings.length}</dd></div>
+        <div><dt className="text-slate-500">Steps found</dt><dd className="font-mono text-slate-200">{a.findings.filter(f => f.found).length} of {a.findings.length}</dd></div>
         <div><dt className="text-slate-500">Time to detect</dt><dd className="font-mono text-slate-200">{a.detectS != null ? fmtClock(a.detectS) : "not detected"} <SlaTag state={a.detectSla} /></dd></div>
         <div><dt className="text-slate-500">Time to respond</dt><dd className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "no response"} <SlaTag state={a.respondSla} /></dd></div>
       </dl>

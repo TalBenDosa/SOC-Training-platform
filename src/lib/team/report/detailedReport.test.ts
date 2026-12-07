@@ -160,20 +160,18 @@ describe("bonus attack in the report", () => {
   });
 });
 
-describe("key findings per attack stage", () => {
+describe("the attack, step by step", () => {
   const events = endedSession.events as unknown as Ev[];
   const roster = endedSession.roster as unknown as RosterMember[];
-  it("one finding per stage, in the attack's stage order, no log lists", () => {
+  it("every attack log is covered by a step, runs of identical logs are one step, found matches what the team acted on", () => {
     for (const a of buildDetailedReport(events, roster).attacks) {
       expect(a.findings.length).toBeGreaterThan(0);
-      expect(a.findings.length).toBeLessThanOrEqual(Math.max(1, a.stages.length));
-      if (a.stages.length) expect(a.findings.map(f => f.stage)).toEqual(a.stages);
-      for (const f of a.findings) {
-        expect(f.label.length).toBeGreaterThan(0);
-        if (f.found) expect(f.foundS).not.toBeNull(); else expect(f.foundS).toBeNull();
-      }
-      // A stage counts as found only when the team acted on one of its logs.
+      expect(a.findings.length).toBeLessThanOrEqual(a.logs);
+      for (let i = 1; i < a.findings.length; i++) expect(a.findings[i].label).not.toBe(a.findings[i - 1].label);
+      for (const f of a.findings) if (f.found) expect(f.foundS).not.toBeNull(); else expect(f.foundS).toBeNull();
       expect(a.findings.filter(f => f.found).length).toBeLessThanOrEqual(a.logsActedOn);
+      // A step is missed unless one of its logs was acted on: a team that acted on nothing found nothing.
+      if (a.logsActedOn === 0) expect(a.findings.every(f => !f.found)).toBe(true);
     }
   });
 });
