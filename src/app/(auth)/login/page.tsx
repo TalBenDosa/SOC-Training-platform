@@ -11,6 +11,13 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useBrand } from "@/lib/brand/BrandContext";
+import { GoogleSignInButton, OrDivider } from "@/components/auth/GoogleSignInButton";
+
+const OAUTH_MESSAGES: Record<string, string> = {
+  no_account: "No account uses this Google address. To join, use the access code from your college or company, or sign in with your email and password.",
+  cancelled: "Google sign-in was cancelled. You can try again or sign in with your email and password.",
+  failed: "Google sign-in didn't complete. Try again, or sign in with your email and password.",
+};
 
 function LoginForm() {
   usePageTitle("Sign in");
@@ -27,6 +34,8 @@ function LoginForm() {
   const justRegistered = searchParams.get("registered") === "1";
   // E-05: the middleware sends ?reason=auth_unavailable when the sign-in service is down.
   const authUnavailable = searchParams.get("reason") === "auth_unavailable";
+  // Back from "Sign in with Google" (/auth/google/callback) with a short reason, never the provider's text.
+  const oauthMessage = OAUTH_MESSAGES[searchParams.get("oauth") ?? ""] ?? null;
   const rawNext = searchParams.get("next");
   // Same-origin relative paths only. Must start with a single "/" and NOT with
   // "//" (protocol-relative) or "/\" — browsers normalise backslashes to
@@ -154,6 +163,12 @@ function LoginForm() {
           </p>
         </div>
       )}
+      {oauthMessage && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded border border-neon-amber/40 bg-neon-amber/10 px-3 py-2.5">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-neon-amber" />
+          <p className="text-xs text-slate-300">{oauthMessage}</p>
+        </div>
+      )}
       {justRegistered && (
         <div className="mb-4 flex items-start gap-2 rounded border border-neon-green/30 bg-neon-green/5 px-3 py-2.5">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-neon-green" />
@@ -211,6 +226,14 @@ function LoginForm() {
           {submitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
+      )}
+
+      {/* Sign in with Google: existing accounts only, never on a white-label domain, never with a carried code. */}
+      {!whiteLabel && !joinCode && !confirmJoin && (
+        <>
+          <OrDivider />
+          <GoogleSignInButton next={nextPath} />
+        </>
       )}
 
       <p className="mt-5 text-center text-xs text-slate-400">
