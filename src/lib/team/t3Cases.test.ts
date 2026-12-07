@@ -231,7 +231,7 @@ describe("a taken case remembers where it came from and its severity (Tal, 2026-
     writes.map((w, i) => ({ seq: from + i, type: w.type, actor_id: "me", role: "t3", occurred_at: "2026-12-07T10:05:00Z", payload: w.payload }) as Ev);
 
   it("Take writes the hand-off id and severity into the case, and the case finds the request again", () => {
-    const writes = takeWrites({ kind: "tier1", eventId: "a1", seq: 10, by: "avi", at: req.occurred_at, host: "SRV-9", text: "web shell on SRV-9", joins: null, severity: "high" }, nameOf);
+    const writes = takeWrites({ kind: "tier1", eventId: "a1", seq: 10, by: "avi", at: "2026-12-07T10:00:00Z", host: "SRV-9", text: "web shell on SRV-9", joins: null, severity: "high" }, nameOf);
     const events = [req, ...asEvents(writes, 11)];
     const [c] = t3CasesOf(events);
     expect(c.severity).toBe("high");
