@@ -95,6 +95,7 @@ import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3PhishCenter } from "./_components/T3PhishCenter";
 import { T3FinishTab } from "./_components/T3FinishTab";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
+import { elevationHandoff, escalationHandoff } from "@/lib/team/handoff";
 import { caseHandoffRequest, eventsForCase, severityOf, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
 import { FeedFilterBar } from "./_components/FeedFilterBar";
@@ -227,7 +228,7 @@ export default function TeamRoomPage() {
   // request arrives, so the manager notices it from any view (also announced to screen readers).
   const [mgrNotice, setMgrNotice] = useState<{ text: string; go: "desk" | "stakeholders" | "escalations" | "board" } | null>(null);
   const lastNoticeSeq = useRef<number | null>(null);
-  const [queueWithMedium, setQueueWithMedium] = useState(false);
+  const queueWithMedium = false;
   const [pulledNote, setPulledNote] = useState<string | null>(null);
   useEffect(() => { if (!pulledNote) return; const t = setTimeout(() => setPulledNote(null), 4000); return () => clearTimeout(t); }, [pulledNote]);
   const [t1ReportOpen, setT1ReportOpen] = useState(false);
@@ -822,7 +823,14 @@ export default function TeamRoomPage() {
         status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : noManager ? "Closed: attack" : "With the SOC Manager") : empty ? "Mapping affected hosts" : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts,
         next: close ? null : empty ? "Add the host or account this case is about: search an IOC below" : step.text };
     });
-  }, [me?.role, t3Cases, events, feed, noManager]);
+  }, [me?.role, t3Cases, events, feed, noManager, nameOf]);
+  // What the active case's hand-off names (IOCs, host, account): Tier-3 is offered where else they appear.
+  const t3Leads = useMemo(() => {
+    const ho = t3CaseRows.find(r => r.seq === t3CaseSeq)?.handoff;
+    if (!ho) return [] as string[];
+    const h = ho.kind === "tier2" ? elevationHandoff(ho.req, events, { nameOf }) : escalationHandoff(ho.req, events, { nameOf });
+    return [...h.iocs.map(i => i.value), ...h.affected.map(([, v]) => v)].filter(Boolean);
+  }, [t3CaseRows, t3CaseSeq, events, nameOf]);
   const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status, closed: r.closed })), [t3CaseRows, me?.id]);
   // Hand-offs not taken yet, from Tier-2, or from Tier-1 when the team has no Tier-2.
   const t3Waiting = useMemo(() => (me ? waitingForT3(events, { id: me.id, role: me.role ?? "" }, roster) : []), [events, me, roster]);
@@ -1763,7 +1771,7 @@ export default function TeamRoomPage() {
                       <>
                       <T3CasesOverview rows={t3CaseRows} waiting={t3Waiting} activeSeq={t3CaseSeq} meId={me.id} nameOf={nameOf} onPick={setT3CasePick} events={events} sessionId={id}
                         onTake={async (it: T3WaitingItem) => { for (const w of takeWrites(it, nameOf)) if (!(await act(w.type, w.payload))) break; }} />
-                      <T3CaseTab events={t3ShowAll ? events : t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} noManager={noManager} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }}
+                      <T3CaseTab leads={t3Leads} hasCase={t3Active != null} events={t3ShowAll ? events : t3Events} feed={feed} meId={me.id} nameOf={nameOf} act={act} noManager={noManager} onOpenEvidence={h => { setT3FocusHost(h); setT3EvView("collected"); setT3View("evidence"); }}
                         scopeToggle={t3Active && t3Cases.length > 1 ? { showAll: t3ShowAll, onToggle: () => setT3ShowAll(v => !v), caseLabel: t3Active.label.split(" · ")[0] } : undefined}
                         intel={<IntelLookup feed={feed} events={events} truth={iocTruth} onSeen={eid => onFeedRowOpened(eid, 0)} />} />
                       </>
@@ -1803,14 +1811,7 @@ export default function TeamRoomPage() {
                             <span className={`rounded-full px-1.5 font-mono text-[11px] ${alertQueue.some(q => q.orphan) ? "bg-severity-high/20 text-severity-high" : "bg-slate-700/60 text-slate-200"}`}>{alertQueue.length}</span>
                           </button>
                         </div>
-                        <label className="flex items-center gap-1 text-[11px] text-slate-400" title="Early signs of an attack often arrive as medium: include them in Needs triage">
-                          <input type="checkbox" checked={queueWithMedium} onChange={e => setQueueWithMedium(e.target.checked)} className="h-3 w-3" /> include medium
-                        </label>
-                        {alertQueue.some(q => q.linked) && (
-                          <span className="text-[11px] text-cyber-300" title="Logs of any severity about a host, user or address the team already escalated">
-                            {alertQueue.filter(q => q.linked).length} linked to escalated alerts
-                          </span>
-                        )}
+                        {/* "include medium" and the "linked to escalated alerts" count removed (Tal, 2026-12-07). */}
                         {pulledNote && <span role="status" className="text-[11px] text-neon-green">{pulledNote}</span>}
                         <span className="ml-auto flex items-center gap-2">
                           {hostGroups.length > 0 && feedView === "triage" && <Button variant="outline" size="sm" className="h-7 px-2 text-xs" aria-expanded={hostsOpen} onClick={() => setHostsOpen(o => !o)}>By host ({hostGroups.length})</Button>}

@@ -52,11 +52,24 @@ export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = tr
     return fresh.length === 1 ? `New inject, ${latest}` : `${fresh.length} new injects. Latest, ${latest}`;
   }, { throttleMs: 5000 });
 
-  // The region stays mounted (same tree position) so the FIRST inject is announced too.
-  if (injects.length === 0) return <><LiveRegion message={announcement} /></>;
-  const answered = new Set(events.filter(e => e.type === "ticket.answered").map(e => String((e.payload as { ticket_seq?: number }).ticket_seq)));
   const isT1 = me.role === "t1";
   const isMgr = me.role === "mgr" || me.role === "lead";
+  // Each analyst sees only what is theirs (Tal, 2026-12-07: Tier-1 reading the CISO and the SOC Manager only
+  // added load). Decision cards and management requests belong to the SOC Manager; with no Manager, a
+  // management request goes to the tier that answers it. Staff see everything.
+  const myTier = me.role === "t2" ? "Tier-2" : me.role === "t3" ? "Tier-3" : null;
+  const mine = (e: Ev) => {
+    if (me.is_staff || isMgr) return true;
+    const k = asStr((e.payload as { kind?: unknown }).kind);
+    if (k === "decision") return false;
+    if (k === "mgmt_request") return !hasManager && myTier === mgmtTier;
+    if (k === "ticket") return isT1;   // help-desk tickets are Tier-1's
+    return true;
+  };
+  const shown = injects.filter(mine);
+  // The region stays mounted (same tree position) so the FIRST inject is announced too.
+  if (shown.length === 0) return <><LiveRegion message={announcement} /></>;
+  const answered = new Set(events.filter(e => e.type === "ticket.answered").map(e => String((e.payload as { ticket_seq?: number }).ticket_seq)));
   const sitreps = events.filter(e => e.type === "sitrep.sent");
   const responses = events.filter(e => e.type === "inject.responded");
   const DECISION_LABEL: Record<string, string> = { benign: "not an incident", investigate: "real, investigating", rescope: "changes our case", status: "status sent" };
@@ -66,20 +79,12 @@ export function InjectFeed({ sessionId, events, me, nameOf, act, hasManager = tr
     <div id="team-injects" data-tour="injects" className="scroll-mt-24">
     <Card className="border-cyber-500/30">
       <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Siren className="h-4 w-4 text-cyber-300" aria-hidden="true" /> Injects & help-desk</h3>
-      {/* Scenario review fix 6: who acts on what was never said. */}
-      {me.role === "t3" ? (
-      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-        Answer updates in <b className="text-neon-amber">Action required</b>: what you checked and what it means for your case.{!hasManager && mgmtTier === "Tier-3" ? " With no SOC Manager, management requests are yours too." : ""}
-      </p>
-      ) : (
-      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-        <b className="text-neon-amber">Help-desk tickets</b> are answered by <b className="text-slate-300">Tier-1</b>.{" "}
-        <b className="text-neon-purple">Management requests</b> are answered by the <b className="text-slate-300">SOC Manager</b> with a SITREP{hasManager ? "" : ` (no Manager on this team: ${mgmtTier} answers them)`}.{" "}
-        <b className="text-slate-300">Updates</b> need a call from every analyst: not an incident, real, or a change to our case. Answer them in <b className="text-neon-amber">Action required</b> at the top of your console.
-      </p>
+      {/* One short line per seat on what is theirs to answer (Tal, 2026-12-07: less text). */}
+      {!isMgr && !me.is_staff && (
+        <p className="mt-1 text-[11px] text-slate-500">{isT1 ? "Help-desk tickets are yours. Answer them in " : "Answer updates in "}<b className="text-neon-amber">Action required</b>.</p>
       )}
       <div className="mt-2 space-y-1.5">
-        {injects.slice().reverse().map(e => {
+        {shown.slice().reverse().map(e => {
           const p = e.payload as { kind?: string; text?: string; inject_id?: string };
           const publicKind = asStr(p.kind) || "announcement";
           const kind = (me.is_staff && p.inject_id && realKind[p.inject_id]) || publicKind;

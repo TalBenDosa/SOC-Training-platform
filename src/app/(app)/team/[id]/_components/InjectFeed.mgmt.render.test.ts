@@ -25,15 +25,18 @@ describe("InjectFeed — management requests", () => {
     expect(t).toMatch(/Yours to answer/);
     expect(t).toMatch(/Write SITREP/);
   });
-  it("other players see who it's waiting for; twists stay a plain update", async () => {
+  // Tal, 2026-12-07: Tier-1 does not read the SOC Manager's traffic with management; it only added load.
+  it("Tier-1 does not see management requests; twists stay a plain update", async () => {
     const t = await render([req, twist], "t1");
-    expect(t).toMatch(/Waiting for the SOC Manager's SITREP/);
+    expect(t).not.toMatch(/management request/i);
     expect(t).not.toMatch(/Write SITREP/);
-    expect(t.match(/management request/gi)?.length).toBe(2);   // the legend + the one request
+    expect(t).toMatch(/update/i);
   });
-  it("answered by the first SITREP after it; a team without a Manager is warned", async () => {
-    expect(await render([req, sitrep], "t1")).toMatch(/SITREP sent by Dana/);
+  it("with no SOC Manager the request goes to the tier that answers it, and shows its SITREP", async () => {
+    expect(await render([req], "t2", false)).toMatch(/No SOC Manager on this team/);
     act(() => root?.unmount()); el?.remove();
-    expect(await render([req], "t1", false)).toMatch(/No SOC Manager on this team/);
+    expect(await render([req, sitrep], "t2", false)).toMatch(/SITREP sent by Dana/);
+    act(() => root?.unmount()); el?.remove();
+    expect(await render([req], "t1", false)).not.toMatch(/management request/i);
   });
 });

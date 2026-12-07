@@ -25,7 +25,11 @@ const STATE_TONE: Record<EntityState, string> = {
 };
 const hhmm = (ms: number | null) => (ms == null ? "" : new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
 
-export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, noManager = false, scopeToggle }: {
+export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, scopeToggle, leads = [], hasCase = true }: {
+  /** Is a case open? With none and nothing listed, the hosts card is left out (nothing to show yet). */
+  hasCase?: boolean;
+  /** Indicators the case's hand-off carries (its IOCs, host, account): where else they appear is offered in one click. */
+  leads?: string[];
   /** No SOC Manager on the team: Tier-3 decides isolation from this list itself. */
   noManager?: boolean;
   /** Several cases on the shift: switch the list between the active case and every host on the shift. */
@@ -74,6 +78,28 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
     const users = (Array.isArray(p.users) ? p.users : []).map(asStr).filter(Boolean).map(u => ({ entity: u, kind: "account" as EntityKind }));
     return [...hosts, ...users].filter(x => !inRegister.has(entityKey(x.entity, x.kind)));
   }, [events, inRegister]);
+
+  // ── where the hand-off's own indicators also appear (Tal, 2026-12-07: no searching by hand what the case already names) ──
+  const leadHits = useMemo(() => {
+    const seen = new Set(scans.map(x => x.indicator.toLowerCase()));
+    const out: { indicator: string; hosts: string[]; rows: number; hits: ReturnType<typeof sweepFeed>["hosts"] }[] = [];
+    for (const l of [...new Set(leads.map(x => x.trim()).filter(x => x.length >= 3))].slice(0, 8)) {
+      const r = sweepFeed(feed, l);
+      const fresh = r.hosts.filter(h => !inRegister.has(hostKey(h.host))).map(h => h.host);
+      if (fresh.length && !seen.has(l.toLowerCase())) out.push({ indicator: l, hosts: fresh, rows: r.rows, hits: r.hosts });
+    }
+    return out;
+  }, [leads, feed, scans, inRegister]);
+  const leadHosts = [...new Set(leadHits.flatMap(x => x.hosts))];
+  const [leadBusy, setLeadBusy] = useState(false);
+  async function addLeads() {
+    setLeadBusy(true);
+    try {
+      // Each indicator is recorded as a search (it is the proof), then its new hosts go in as suspected.
+      for (const l of leadHits) if (!(await act("t3.scan", { indicator: l.indicator.slice(0, 200), kind: indicatorKind(l.indicator), hosts: l.hits.slice(0, 60), rows: l.rows }))) return;
+      for (const h of leadHosts) await addEntity(h, "host");
+    } finally { setLeadBusy(false); }
+  }
 
   // ── manual add ──
   const [manual, setManual] = useState("");
@@ -125,13 +151,83 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
 
   return (
     <div className="space-y-3" data-tour="t3-case">
+      {/* Register */}
+      {(hasCase || register.length > 0) && <Card>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" aria-hidden /> Hosts and accounts in this case</h2>
+          <span className="text-[11px] text-slate-400">{counts("confirmed")} compromised · {counts("suspected")} suspected · {counts("cleared")} clean{counts("cannot_check") ? ` · ${counts("cannot_check")} can't check` : ""}</span>
+          {scopeToggle && (
+            <button type="button" onClick={scopeToggle.onToggle} title={scopeToggle.showAll ? "This list shows every host on the shift." : `This list shows ${scopeToggle.caseLabel ?? "this case"} only.`}
+              className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-cyber-200 hover:border-cyber-400/60">{scopeToggle.showAll ? "Show this case only" : "Show all hosts on the shift"}</button>
+          )}
+        </div>
+        {leadHosts.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-neon-amber/40 bg-neon-amber/[0.05] px-2.5 py-1.5 text-[11px]">
+            <span className="text-slate-200">The hand-off&apos;s indicators also appear on <strong className="font-mono text-white">{leadHosts.join(", ")}</strong></span>
+            <Button className="ml-auto" variant="secondary" size="sm" disabled={leadBusy} onClick={() => void addLeads()}><Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Add {leadHosts.length === 1 ? "it" : "them"} as suspected</Button>
+          </div>
+        )}
+
+        {proposal.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-2 py-1.5 text-[11px]">
+            <span className="text-cyber-200">Tier-2 thinks these are involved (click to add):</span>
+            {proposal.map(x => (
+              <button key={`${x.kind}:${x.entity}`} type="button" onClick={() => void addEntity(x.entity, x.kind)} className="rounded border border-border px-1.5 py-0.5 font-mono text-slate-200 hover:border-cyber-500/50" title="Add as suspected">+ {x.entity}</button>
+            ))}
+          </div>
+        )}
+
+        {register.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-400">No host in this case yet. Search an indicator from the hand-off under Find more hosts.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-xs">
+              <thead className="text-[11px] uppercase tracking-wider text-slate-400">
+                <tr><th className="py-1 pr-2 font-semibold">Host or account</th><th className="py-1 pr-2 font-semibold">Status</th><th className="py-1 pr-2 font-semibold">Proof</th><th className="py-1"><span className="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {register.map(r => (
+                  <RegisterRow key={r.key} r={r} nameOf={nameOf} editing={edit === r.key}
+                    onEdit={to => openEdit(r, to)} onRemove={() => void act("t3.scope.entity", { entity: r.entity, entity_kind: r.kind, state: "removed" })}
+                    onEvidence={r.kind === "host" ? () => onOpenEvidence(r.entity) : undefined}>
+                    {edit === r.key && next && (
+                      <div className="mt-2 space-y-2 rounded-lg border border-border bg-bg-elevated/60 p-2">
+                        <p className="text-[11px] font-semibold text-slate-200">Mark <bdi className="font-mono">{r.entity}</bdi> as {STATE_LABEL[next].toLowerCase()}</p>
+                        <fieldset>
+                          <legend className="text-[11px] text-slate-400">Proof</legend>
+                          {citeOptions(r).length ? citeOptions(r).map(o => (
+                            <label key={o.seq} className="mt-1 flex items-start gap-2 text-[11px] text-slate-200">
+                              <input type="checkbox" checked={cites.has(o.seq)} onChange={e => setCites(s => { const n = new Set(s); if (e.target.checked) n.add(o.seq); else n.delete(o.seq); return n; })} className="mt-0.5 h-3 w-3" />
+                              {o.label}
+                            </label>
+                          )) : <p className="mt-1 text-[11px] text-slate-400">No proof yet. Record a finding in step 2 (Evidence), or search an IOC.</p>}
+                        </fieldset>
+                        {next !== "cannot_check" && <ChoiceGroup legend="How sure are you?" options={[{ value: "low", label: "Low" }, { value: "moderate", label: "Moderate" }, { value: "high", label: "High" }]} value={conf} onChange={setConf} size="xs" />}
+                        <label className="block text-[11px] text-slate-400">Why
+                          <input value={reason} onChange={e => setReason(e.target.value)} maxLength={400} placeholder={next === "cleared" ? "e.g. admin change, ticket CHG-1042" : next === "cannot_check" ? "e.g. no EDR on this host" : "optional"} className={`${field} mt-1 w-full text-xs`} />
+                        </label>
+                        {editErr && <p role="alert" className="text-[11px] text-neon-amber">{editErr}</p>}
+                        <div className="flex gap-2">
+                          <Button variant="primary" size="sm" disabled={busy} onClick={() => void save(r)}>Save</Button>
+                          <Button variant="ghost" size="sm" onClick={() => setEdit(null)}>Cancel</Button>
+                        </div>
+                      </div>
+                    )}
+                  </RegisterRow>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      </Card>}
+
       {/* Sweep */}
       <Card>
-        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Radar className="h-4 w-4 text-cyber-300" aria-hidden /> Search an IOC on every host</h2>
-        <p className="mt-1 text-[11px] text-slate-400">Search an IP, domain, hash, process or account in every host&apos;s logs, to see how far the attack got.</p>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Radar className="h-4 w-4 text-cyber-300" aria-hidden /> Find more hosts</h2>
         <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); void sweep(); }}>
           <label htmlFor="t3-sweep" className="sr-only">IOC to search</label>
-          <input id="t3-sweep" value={ind} onChange={e => setInd(e.target.value)} placeholder="e.g. 193.106.191.42 or svchost-update.exe" className={`${field} min-w-0 flex-1 font-mono`} />
+          <input id="t3-sweep" value={ind} onChange={e => setInd(e.target.value)} placeholder="Search an IP, domain, hash, process or account on every host" className={`${field} min-w-0 flex-1 font-mono`} />
           {ind.trim().length >= 3 && <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-slate-300">{kind}</span>}
           <Button type="submit" variant="primary" size="sm" disabled={sweeping}><Radar className="mr-1 h-3.5 w-3.5" aria-hidden /> Search</Button>
         </form>
@@ -182,75 +278,9 @@ export function T3CaseTab({ events, feed, nameOf, act, onOpenEvidence, intel, no
             <div className="mt-2">{intel}</div>
           </details>
         )}
-      </Card>
-
-      {/* Register */}
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" aria-hidden /> Affected hosts and accounts</h2>
-          <span className="text-[11px] text-slate-400">{counts("confirmed")} compromised · {counts("suspected")} suspected · {counts("cleared")} clean{counts("cannot_check") ? ` · ${counts("cannot_check")} can't check` : ""}</span>
-          {scopeToggle && (
-            <button type="button" onClick={scopeToggle.onToggle} title={scopeToggle.showAll ? "This list shows every host on the shift." : `This list shows ${scopeToggle.caseLabel ?? "this case"} only.`}
-              className="ml-auto rounded border border-border px-2 py-0.5 text-[11px] text-cyber-200 hover:border-cyber-400/60">{scopeToggle.showAll ? "Show this case only" : "Show all hosts on the shift"}</button>
-          )}
-        </div>
-        <p className="mt-1 text-[11px] text-slate-400">Click Investigate on a suspected host. The finding you record in step 2 sets its status. {noManager ? "You decide isolation from this list." : "The SOC Manager sees this list."}</p>
-
-        {proposal.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-cyber-500/30 bg-cyber-500/5 px-2 py-1.5 text-[11px]">
-            <span className="text-cyber-200">Tier-2 thinks these are involved (click to add):</span>
-            {proposal.map(x => (
-              <button key={`${x.kind}:${x.entity}`} type="button" onClick={() => void addEntity(x.entity, x.kind)} className="rounded border border-border px-1.5 py-0.5 font-mono text-slate-200 hover:border-cyber-500/50" title="Add as suspected">+ {x.entity}</button>
-            ))}
-          </div>
-        )}
-
-        {register.length === 0 ? (
-          <p className="mt-3 text-xs text-slate-400">Nothing in this case yet. Search an IOC above, or add a host below.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-xs">
-              <thead className="text-[11px] uppercase tracking-wider text-slate-400">
-                <tr><th className="py-1 pr-2 font-semibold">Host or account</th><th className="py-1 pr-2 font-semibold">Status</th><th className="py-1 pr-2 font-semibold">Proof</th><th className="py-1 font-semibold">By</th></tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {register.map(r => (
-                  <RegisterRow key={r.key} r={r} nameOf={nameOf} editing={edit === r.key}
-                    onEdit={to => openEdit(r, to)} onRemove={() => void act("t3.scope.entity", { entity: r.entity, entity_kind: r.kind, state: "removed" })}
-                    onEvidence={r.kind === "host" ? () => onOpenEvidence(r.entity) : undefined}>
-                    {edit === r.key && next && (
-                      <div className="mt-2 space-y-2 rounded-lg border border-border bg-bg-elevated/60 p-2">
-                        <p className="text-[11px] font-semibold text-slate-200">Mark <bdi className="font-mono">{r.entity}</bdi> as {STATE_LABEL[next].toLowerCase()}</p>
-                        <fieldset>
-                          <legend className="text-[11px] text-slate-400">Proof</legend>
-                          {citeOptions(r).length ? citeOptions(r).map(o => (
-                            <label key={o.seq} className="mt-1 flex items-start gap-2 text-[11px] text-slate-200">
-                              <input type="checkbox" checked={cites.has(o.seq)} onChange={e => setCites(s => { const n = new Set(s); if (e.target.checked) n.add(o.seq); else n.delete(o.seq); return n; })} className="mt-0.5 h-3 w-3" />
-                              {o.label}
-                            </label>
-                          )) : <p className="mt-1 text-[11px] text-slate-400">No proof yet. Record a finding in step 2 (Evidence), or search an IOC.</p>}
-                        </fieldset>
-                        {next !== "cannot_check" && <ChoiceGroup legend="How sure are you?" options={[{ value: "low", label: "Low" }, { value: "moderate", label: "Moderate" }, { value: "high", label: "High" }]} value={conf} onChange={setConf} size="xs" />}
-                        <label className="block text-[11px] text-slate-400">Why
-                          <input value={reason} onChange={e => setReason(e.target.value)} maxLength={400} placeholder={next === "cleared" ? "e.g. admin change, ticket CHG-1042" : next === "cannot_check" ? "e.g. no EDR on this host" : "optional"} className={`${field} mt-1 w-full text-xs`} />
-                        </label>
-                        {editErr && <p role="alert" className="text-[11px] text-neon-amber">{editErr}</p>}
-                        <div className="flex gap-2">
-                          <Button variant="primary" size="sm" disabled={busy} onClick={() => void save(r)}>Save</Button>
-                          <Button variant="ghost" size="sm" onClick={() => setEdit(null)}>Cancel</Button>
-                        </div>
-                      </div>
-                    )}
-                  </RegisterRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
         <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); const v = manual.trim(); if (v.length >= 2) void addEntity(v, manualKind).then(ok => { if (ok) setManual(""); }); }}>
           <label htmlFor="t3-add-entity" className="sr-only">Host or account to add</label>
-          <input id="t3-add-entity" value={manual} onChange={e => setManual(e.target.value)} placeholder="Add a host, or an account as user@domain or DOMAIN\user" className={`${field} min-w-0 flex-1 font-mono text-xs`} />
+          <input id="t3-add-entity" value={manual} onChange={e => setManual(e.target.value)} placeholder="Or add a host or account by name" className={`${field} min-w-0 flex-1 font-mono text-xs`} />
           {manual.trim().length >= 2 && <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-slate-300">{manualKind}</span>}
           <Button type="submit" variant="outline" size="sm"><Plus className="h-3.5 w-3.5" aria-hidden /> Add as suspected</Button>
         </form>
@@ -284,11 +314,10 @@ function RegisterRow({ r, nameOf, editing, onEdit, onRemove, onEvidence, childre
         )}
       </td>
       <td className="py-2 pr-2 text-[11px] text-slate-300">
-        {r.source === "finding" ? `Finding${r.confidence ? `, ${r.confidence} confidence` : ""}` : r.cites.length ? `${r.cites.length} proof${r.cites.length === 1 ? "" : "s"}` : <span className="text-slate-500">none yet</span>}
+        {r.source === "finding" ? `Finding${r.confidence ? `, ${r.confidence} confidence` : ""}` : r.cites.length ? `${r.cites.length} proof${r.cites.length === 1 ? "" : "s"}` : null}
         {onEvidence && <Button variant={r.state === "suspected" ? "primary" : "outline"} size="sm" className="mt-1 flex items-center gap-1" onClick={onEvidence}><Microscope className="h-3 w-3" aria-hidden /> Investigate</Button>}
       </td>
-      <td className="py-2 text-[11px] text-slate-400">
-        {nameOf(r.by)}
+      <td className="py-2 text-right text-[11px] text-slate-400" title={`Added by ${nameOf(r.by)}`}>
         <button type="button" onClick={onRemove} aria-label={`Remove ${r.entity} from the case`} className="ml-1 rounded p-0.5 text-slate-500 hover:text-white"><X className="h-3 w-3" aria-hidden /></button>
       </td>
     </tr>

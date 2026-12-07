@@ -210,7 +210,7 @@ export interface NextStep { phase: Phase; text: string; target: "inbox" | "case"
  * The one thing the Tier-3 should do now. `pendingHandoffs` = hand-offs from Tier-2 not taken yet.
  * A verdict signed before the register last changed no longer counts: the case moved on.
  */
-export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consults?: number; reviews?: number; edrHosts?: Set<string>; noManager?: boolean } = {}): NextStep {
+export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consults?: number; reviews?: number; edrHosts?: Set<string>; noManager?: boolean; caseOpen?: boolean } = {}): NextStep {
   const register = buildRegister(events);
   const scans = scansOf(events);
   const blockers = readinessBlockers(events, register, scans, opts.edrHosts);
@@ -223,6 +223,8 @@ export function nextStep(events: Ev[], opts: { pendingHandoffs?: number; consult
     : opts.reviews ? { phase: "waiting", text: `Review ${opts.reviews} closed alert${opts.reviews === 1 ? "" : "s"}: agree, or reopen a miss`, target: "inbox" }
     : null;
   if (!register.length) {
+    // A case with nothing in it yet (a hand-off on a log with no host): find the host first.
+    if (opts.caseOpen) return { phase: "scoping", text: "Find the host: search an IOC from the hand-off", target: "case" };
     if (opts.pendingHandoffs) return { phase: "waiting", text: `Take the hand-off waiting for you (${opts.pendingHandoffs})`, target: "case" };
     return own() ?? { phase: "waiting", text: "No case yet: take a hand-off in step 1, or open one from the live feed.", target: "case" };
   }

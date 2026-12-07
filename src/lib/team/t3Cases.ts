@@ -67,7 +67,7 @@ export function t3CasesOf(events: Ev[]): T3CaseInfo[] {
     const handoff = asStr(p.case_handoff)
       ? { eventId: asStr(p.case_handoff), kind: (p.case_handoff_kind === "tier2" ? "tier2" : "tier1") as "tier1" | "tier2" }
       : kind === "handoff" && ack && e.seq - ack.seq <= 3 ? { eventId: ack.eventId, kind: ack.kind } : null;
-    out.push({ seq: e.seq, n, host, from, summary: asStr(p.case_summary).slice(0, 300), by: e.actor_id, at: e.occurred_at ?? null, label: `Case ${n} · ${host || "no host"}`,
+    out.push({ seq: e.seq, n, host, from, summary: asStr(p.case_summary).slice(0, 300), by: e.actor_id, at: e.occurred_at ?? null, label: host ? `Case ${n} · ${host}` : `Case ${n}`,
       kind, source: asStr(p.case_source) || null, handoff, severity: asStr(p.case_severity) ? severityOf(p.case_severity) : null });
   }
   return out;
@@ -290,8 +290,11 @@ export function takeWrites(item: T3WaitingItem, nameOf: (u: string | null) => st
   const from = item.kind === "tier2" ? `Tier-2 hand-off from ${nameOf(item.by)}` : `Tier-1 escalation from ${nameOf(item.by)}`;
   const entity = item.host || item.account || "";
   const entity_kind = item.host || !item.account ? "host" : "account";
-  writes.push({ type: "t3.scope.entity", payload: { entity, entity_kind, state: "suspected", reason: item.kind === "tier2" ? "Hand-off from Tier-2" : "Escalation from Tier-1", ...caseOpenFields(from, item.text, { kind: "handoff", source: item.by }),
+  const reason = item.kind === "tier2" ? "Hand-off from Tier-2" : "Escalation from Tier-1";
+  writes.push({ type: "t3.scope.entity", payload: { entity, entity_kind, state: "suspected", reason, ...caseOpenFields(from, item.text, { kind: "handoff", source: item.by }),
     ...(item.eventId ? { case_handoff: item.eventId, case_handoff_kind: item.kind } : {}), case_severity: item.severity } });
+  // The log's account goes into the case too (Tal, 2026-12-07: no adding by hand what the hand-off already names).
+  if (item.host && item.account) writes.push({ type: "t3.scope.entity", payload: { entity: item.account, entity_kind: "account", state: "suspected", reason } });
   return writes;
 }
 

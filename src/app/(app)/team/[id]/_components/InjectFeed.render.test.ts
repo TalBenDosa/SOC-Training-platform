@@ -29,10 +29,9 @@ describe("InjectFeed", () => {
   };
   const feed = (me: Me, evs = events) => mount(React.createElement(InjectFeed, { sessionId: "s1", events: evs, me, nameOf: (u: string | null) => (u === "u2" ? "Bea" : "x"), act: vi.fn(async () => true) }));
 
-  it("Tier-2 sees who answers the ticket, and is pointed at Action required for updates", () => {
+  it("Tier-2 does not see Tier-1's help-desk tickets, and is pointed at Action required for updates", () => {
     const text = feed({ id: "u2", is_staff: false, role: "t2" });
-    expect(text).toContain("answered by Tier-1");
-    expect(text).toContain("Waiting for Tier-1 to answer it.");
+    expect(text).not.toContain("Waiting for Tier-1 to answer it.");
     expect(text).toContain("Action required");
     expect(text).not.toContain("Refuse & report to security");
   });

@@ -98,7 +98,7 @@ describe("Tier-3 seat after the copy review", () => {
     await type("CORP\\j.doe"); await submit();
     await type("WS-FIN-2847"); await submit();
     expect(sent.map(p => [p.entity, p.entity_kind])).toEqual([["CORP\\j.doe", "account"], ["WS-FIN-2847", "host"]]);
-    expect(el!.textContent).toContain("Nothing in this case yet. Search an IOC above, or add a host below.");
+    expect(el!.textContent).toContain("No host in this case yet. Search an indicator from the hand-off under Find more hosts.");
   });
 
   it("a host with no EDR offers no memory capture button, only the triage package", async () => {

@@ -249,3 +249,18 @@ describe("a taken case remembers where it came from and its severity (Tal, 2026-
     expect(caseHandoffRequest(events, c)?.seq).toBe(10);
   });
 });
+
+// Tal, 2026-12-07: a case shows the hand-off it came from, and the hand-off's account joins the case on its own.
+describe("case origin and no double work", () => {
+  const T = (m: number) => new Date(Date.UTC(2026, 11, 7, 10, m)).toISOString();
+  const nm = (u: string | null) => (u === "avi" ? "Avi" : "someone");
+  it("takeWrites adds the log's account next to the host", () => {
+    const w = takeWrites({ kind: "tier1", eventId: "e1", seq: 40, by: "avi", at: T(1), host: "WS-1", account: "a.jensen@popo.com", text: "odd login", joins: null, severity: "high" }, nm);
+    expect(w.map(x => x.type)).toEqual(["escalation.acknowledged", "t3.scope.entity", "t3.scope.entity"]);
+    expect(w[1].payload.case_handoff).toBe("e1");
+    expect([w[2].payload.entity, w[2].payload.entity_kind, w[2].payload.state]).toEqual(["a.jensen@popo.com", "account", "suspected"]);
+  });
+  it("a case with no host yet asks to find the host, not to take a case", () => {
+    expect(nextStep([], { caseOpen: true }).text).toBe("Find the host: search an IOC from the hand-off");
+  });
+});
