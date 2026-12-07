@@ -63,7 +63,7 @@ function KeyFindings({ findings }: { findings: AttackDetail["findings"] }) {
       <ol className="mt-1 space-y-1">
         {findings.map((f, i) => (
           <li key={i} className="flex gap-2">
-            <span className={`w-16 shrink-0 font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
+            <span className={`w-20 shrink-0 whitespace-nowrap font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
             <span className="min-w-0 flex-1 leading-snug">
               {f.stage && <span className="text-slate-400">{f.stage}: </span>}<bdi className={f.found ? "text-slate-200" : "text-slate-300"}>{f.label}</bdi>
             </span>
