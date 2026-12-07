@@ -176,10 +176,21 @@ export interface T3WaitingItem {
   account?: string;
   /** The open case this host is already in: taking the item adds to that case instead of opening one. */
   joins: number | null;
+  /** The severity the sender set on the hand-off (Tier-1's report, carried by Tier-2): low, medium, high or critical. */
+  severity: T3Severity;
+}
+
+export type T3Severity = "critical" | "high" | "medium" | "low";
+const SEV_RANK: Record<T3Severity, number> = { critical: 4, high: 3, medium: 2, low: 1 };
+/** A hand-off's severity as one of the four levels; anything missing or unknown reads as medium (the report's default). */
+export function severityOf(raw: unknown): T3Severity {
+  const s = asStr(raw).trim().toLowerCase();
+  return s === "critical" || s === "high" || s === "low" ? s : "medium";
 }
 
 /**
- * Everything waiting for this Tier-3, oldest first: Tier-2 hand-offs not taken (the same rule as
+ * Everything waiting for this Tier-3, most severe first and, within a severity, oldest first (Tal, 2026-12-07:
+ * "work from the most severe to the easiest"): Tier-2 hand-offs not taken (the same rule as
  * "Action required"), and, when the team has no Tier-2, Tier-1 escalations nobody acknowledged.
  */
 export function waitingForT3(events: Ev[], me: { id: string; role: string }, roster: RosterMember[]): T3WaitingItem[] {
@@ -191,7 +202,7 @@ export function waitingForT3(events: Ev[], me: { id: string; role: string }, ros
     if (it.kind !== "elevation" || it.taken) continue;
     const req = bySeq.get(it.seq);
     const host = it.host ?? "";
-    out.push({ kind: "tier2", eventId: it.eventId ?? "", seq: it.seq, by: req?.actor_id ?? null, at: req?.occurred_at ?? null, host, text: it.text, joins: joinOf(host) });
+    out.push({ kind: "tier2", eventId: it.eventId ?? "", seq: it.seq, by: req?.actor_id ?? null, at: req?.occurred_at ?? null, host, text: it.text, joins: joinOf(host), severity: severityOf(req ? pl(req).severity : undefined) });
   }
   const hasT2 = roster.some(m => m.role === "t2" && m.status !== "left");
   if (!hasT2) {
@@ -202,10 +213,10 @@ export function waitingForT3(events: Ev[], me: { id: string; role: string }, ros
       const text = asStr(p.summary) || asStr(p.reason) || asStr((p.snapshot as Record<string, unknown> | undefined)?.description) || "Tier-1 escalated an alert";
       const snap = (p.snapshot ?? {}) as Record<string, unknown>;
       const account = asStr(snap.user_email) || asStr((snap.user as Record<string, unknown> | undefined)?.email) || asStr(p.user_email);
-      out.push({ kind: "tier1", eventId: st.eid, seq: st.request.seq, by: st.request.actor_id, at: st.request.occurred_at ?? null, host, text: text.slice(0, 300), joins: joinOf(host), ...(account ? { account } : {}) });
+      out.push({ kind: "tier1", eventId: st.eid, seq: st.request.seq, by: st.request.actor_id, at: st.request.occurred_at ?? null, host, text: text.slice(0, 300), joins: joinOf(host), severity: severityOf(p.severity), ...(account ? { account } : {}) });
     }
   }
-  return out.sort((a, b) => a.seq - b.seq);
+  return out.sort((a, b) => SEV_RANK[b.severity] - SEV_RANK[a.severity] || a.seq - b.seq);
 }
 
 /**

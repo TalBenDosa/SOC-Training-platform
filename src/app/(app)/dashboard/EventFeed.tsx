@@ -446,6 +446,7 @@ type DetailPanelProps = {
 
 /** Tier-1, on a host that already has an open case: add the log to it instead of a new escalation. */
 function AddToCaseBar({ event, onAddToCase, status }: { event: LiveEvent; onAddToCase: NonNullable<DetailPanelProps["onAddToCase"]>; status: RowStatus | null }) {
+  const caseTier = useContext(EscalateCopyContext)?.tier ?? "Tier-2";
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const hc = status?.hostCase;
@@ -460,7 +461,7 @@ function AddToCaseBar({ event, onAddToCase, status }: { event: LiveEvent; onAddT
   return (
     <div className="rounded-lg border border-cyber-500/50 bg-cyber-500/10 px-4 py-3" onClick={e => e.stopPropagation()}>
       <p className="text-sm font-semibold text-cyber-100">
-        <bdi className="font-mono">{hc.host}</bdi> already has an open case{hc.owner ? <> with <bdi>{hc.owner}</bdi></> : " waiting for Tier-2"}
+        <bdi className="font-mono">{hc.host}</bdi> already has an open case{hc.owner ? <> with <bdi>{hc.owner}</bdi></> : ` waiting for ${caseTier}`}
       </p>
       <p className="mt-0.5 text-[11px] text-cyber-300/80">Case: <bdi>{hc.label}</bdi>. If this log is part of the same attack, add it to that case as evidence. No new escalation is needed.</p>
       <button type="button" disabled={busy}
@@ -731,7 +732,7 @@ export function DetailPanelBody({
         {(() => {
           const st = rowStatus?.(event.id);
           if (!st) return null;
-          const line = st.escalated ? (st.escalatedLabel ?? "Escalated to Tier-2")
+          const line = st.escalated ? (st.escalatedLabel ?? `Escalated to ${escalateCopy?.tier ?? "Tier-2"}`)
             : st.attached ? `Added to the open case on this host${st.attached.by !== "you" ? ` by ${st.attached.by}` : ""}`
             : st.disposed === "false_positive" ? "Closed: false positive" : st.disposed === "benign" ? "Closed: benign"
             : st.disposed ? `Verdict: ${st.disposed.replace("_", " ")} (not escalated yet)`
@@ -750,7 +751,7 @@ export function DetailPanelBody({
             <span className="flex items-center gap-2.5">
               <span className="text-lg leading-none">🚩</span>
               <span className="flex flex-col">
-                <span className="text-sm font-semibold text-amber-200">{escalateCopy?.title ?? "Escalate this log to Tier-2"}</span>
+                <span className="text-sm font-semibold text-amber-200">{escalateCopy?.title ?? `Escalate this log to ${escalateCopy?.tier ?? "Tier-2"}`}</span>
                 <span className="text-[11px] text-amber-300/70">{escalateCopy?.hint ?? "Flag it and write a short report - case info + indicators"}</span>
               </span>
             </span>

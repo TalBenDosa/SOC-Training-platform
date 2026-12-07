@@ -1292,7 +1292,7 @@ export default function TeamRoomPage() {
   return (
     <IocTruthContext.Provider value={iocTruth}>
     <ItVerifyContext.Provider value={itVerify}>
-    <EscalateCopyContext.Provider value={me?.role === "t2" || me?.role === "t3" ? OPEN_CASE_COPY : null}>
+    <EscalateCopyContext.Provider value={me?.role === "t2" || me?.role === "t3" ? { ...OPEN_CASE_COPY, tier: caseTier } : { title: `Escalate this log to ${caseTier}`, hint: "Flag it and write a short report - case info + indicators", tier: caseTier }}>
     <EdrPivotContext.Provider value={me?.role === "t1" || me?.role === "t2" ? edrPivot : null}>
     <NativeLogProvider value={nativeRender}>
     <div>
@@ -1810,7 +1810,7 @@ export default function TeamRoomPage() {
                       </div>
                     )}
                     {me.role === "t1" && feedView === "triage" && hostsOpen && hostGroups.length > 0 && (
-                      <TriageHosts groups={hostGroups} nameOf={nameOf} meId={me.id} claims={claimByEid} activeHost={fHost}
+                      <TriageHosts caseTier={caseTier} groups={hostGroups} nameOf={nameOf} meId={me.id} claims={claimByEid} activeHost={fHost}
                         onShowHost={h => setFHost(fHost === h ? "all" : h)} onAddToCase={addToCase}
                         onTakeHost={g => takeAlert(nextAlertFor(g.items, claimByEid, me.id), `Took (${g.host})`)} />
                     )}

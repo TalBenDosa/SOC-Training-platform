@@ -107,6 +107,21 @@ describe("Tier-3 cases overview", () => {
     expect(waitingForT3([esc], { id: "x", role: "t2" }, [member("avi", "t1")])).toEqual([]);
   });
 
+  it("shows each hand-off's severity and lists the most severe first, oldest first within a severity", () => {
+    seq = 0;
+    const withSev = (e: Ev, severity?: string): Ev => ({ ...e, payload: { ...(e.payload as object), ...(severity ? { severity } : {}) } });
+    const roster = [member("avi", "t1"), member("t3a", "t3")];
+    const low = withSev(req("escalation.requested", "avi", "t1", "s1", "WS-1", 1), "low");
+    const med = withSev(req("escalation.requested", "avi", "t1", "s2", "WS-2", 2));
+    const crit = withSev(req("escalation.requested", "avi", "t1", "s3", "WS-3", 3), "Critical");
+    const high1 = withSev(req("escalation.requested", "avi", "t1", "s4", "WS-4", 4), "high");
+    const high2 = withSev(req("escalation.requested", "avi", "t1", "s5", "WS-5", 5), "high");
+    const w = waitingForT3([low, med, crit, high1, high2], me, roster);
+    expect(w.map(x => [x.eventId, x.severity])).toEqual([["s3", "critical"], ["s4", "high"], ["s5", "high"], ["s2", "medium"], ["s1", "low"]]);
+    const el = withSev(req("elevation.requested", "dana", "t2", "e7", "WS-7", 6), "high");
+    expect(waitingForT3([el], me, [member("dana", "t2"), member("t3a", "t3")])[0].severity).toBe("high");
+  });
+
   it("an item on a host already in an open case joins that case", () => {
     const { events, open2 } = shift();
     const el = req("elevation.requested", "dana", "t2", "e9", "ws-c.corp.local", 9);
@@ -204,7 +219,7 @@ describe("Take the case always opens a case (Tal, 2026-12-06)", () => {
     expect(t3CasesOf(taken)).toHaveLength(1);
   });
   it("with no host and no account it still opens a case", () => {
-    const writes = takeWrites({ kind: "tier1", eventId: "a2", seq: 1, by: "avi", at: null, host: "", text: "odd", joins: null }, nameOf);
+    const writes = takeWrites({ kind: "tier1", eventId: "a2", seq: 1, by: "avi", at: null, host: "", text: "odd", joins: null, severity: "medium" }, nameOf);
     expect(writes[1].payload).toMatchObject({ entity: "", case_open: true });
   });
 });

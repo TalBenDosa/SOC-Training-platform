@@ -3,7 +3,15 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { FolderOpen, Inbox } from "lucide-react";
-import type { CaseKind, T3WaitingItem } from "@/lib/team/t3Cases";
+import type { CaseKind, T3Severity, T3WaitingItem } from "@/lib/team/t3Cases";
+
+/** Severity chip on a waiting hand-off: the list is sorted by it, most severe first. */
+const SEV_CHIP: Record<T3Severity, string> = {
+  critical: "border-severity-critical/60 bg-severity-critical/15 text-severity-critical",
+  high: "border-severity-high/60 bg-severity-high/15 text-severity-high",
+  medium: "border-severity-medium/60 bg-severity-medium/15 text-severity-medium",
+  low: "border-severity-low/60 bg-severity-low/15 text-severity-low",
+};
 import type { Ev } from "@/lib/team/types";
 import { elevationHandoff, escalationHandoff } from "@/lib/team/handoff";
 import { HandoffDetail } from "./HandoffDetail";
@@ -145,6 +153,7 @@ export function T3CasesOverview({ rows, waiting, activeSeq, meId, nameOf, onPick
                 return (
                   <li key={`${it.kind}-${it.seq}`} className="flex flex-wrap items-start gap-2 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs">
                     <Tag t="Hand-off" />
+                    <span className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${SEV_CHIP[it.severity]}`} title="Severity set in the hand-off report">{it.severity}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-slate-200">{it.kind === "tier2" ? "Tier-2 hand-off" : "Tier-1 escalation"} from {nameOf(it.by)}{it.at ? ` · ${hhmm(it.at)}` : ""}{mins >= 5 ? <span className="ml-1 text-neon-amber">Waiting {mins} min</span> : null}</p>
                       <p className="mt-0.5 truncate text-[11px] text-slate-400" title={it.text}><bdi>{it.text}</bdi></p>

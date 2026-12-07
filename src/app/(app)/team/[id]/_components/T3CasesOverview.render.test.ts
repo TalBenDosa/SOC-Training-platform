@@ -21,7 +21,7 @@ const row = (o: Partial<CaseRow> & { seq: number }): CaseRow => ({
   label: `Case ${o.seq} · WS-${o.seq}`, host: `WS-${o.seq}`, kind: "handoff", by: "me", source: "dana", from: "Tier-2 hand-off from Dana", at: T(o.seq),
   status: "Collecting evidence", closed: false, closedAt: null, hosts: { confirmed: 1, suspected: 2, cleared: 0, cannot: 0 }, next: "Capture memory on WS-1", ...o,
 });
-const waiting: T3WaitingItem[] = [{ kind: "tier1", eventId: "a1", seq: 40, by: "avi", at: T(20), host: "SRV-9", text: "web shell on SRV-9", joins: null }];
+const waiting: T3WaitingItem[] = [{ kind: "tier1", eventId: "a1", seq: 40, by: "avi", at: T(20), host: "SRV-9", text: "web shell on SRV-9", joins: null, severity: "high" }];
 
 describe("T3CasesOverview", () => {
   it("counts open, closed and waiting, marks the active case, dims closed ones, and tags who opened each", async () => {
@@ -63,7 +63,7 @@ describe("T3CasesOverview", () => {
       { seq: 40, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: T(20), payload: { event_id: "a1", summary: "web shell on SRV-9", hostname: "SRV-9", verdict: "true_positive" } },
       { seq: 42, type: "elevation.requested", actor_id: "dana", role: "t2", occurred_at: T(22), payload: { event_id: "b1", summary: "beacon on WS-7", hunt_ask: "how far did it go?", hostname: "WS-7" } },
     ];
-    const items: T3WaitingItem[] = [waiting[0], { kind: "tier2", eventId: "b1", seq: 42, by: "dana", at: T(22), host: "WS-7", text: "beacon on WS-7 · how far did it go?", joins: null }];
+    const items: T3WaitingItem[] = [waiting[0], { kind: "tier2", eventId: "b1", seq: 42, by: "dana", at: T(22), host: "WS-7", text: "beacon on WS-7 · how far did it go?", joins: null, severity: "medium" }];
     await mount(React.createElement(T3CasesOverview, { rows: [], waiting: items, activeSeq: null, meId: "me", nameOf, onPick: () => {}, onTake: async () => {}, events, sessionId: "s1" }));
     const see = () => [...el!.querySelectorAll("button")].filter(b => b.textContent === "See the hand-off") as HTMLButtonElement[];
     expect(see()).toHaveLength(2);

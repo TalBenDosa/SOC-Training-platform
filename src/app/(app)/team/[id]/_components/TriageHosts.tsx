@@ -16,7 +16,9 @@ const SEV_CLS: Record<string, string> = {
   medium: "border-neon-amber/40 bg-neon-amber/10 text-neon-amber",
 };
 
-export function TriageHosts({ groups, nameOf, meId, claims, activeHost, onShowHost, onAddToCase, onTakeHost }: {
+export function TriageHosts({ groups, nameOf, meId, claims, activeHost, onShowHost, onAddToCase, onTakeHost, caseTier = "Tier-2" }: {
+  /** Who takes escalations on this shift: Tier-3 when the team has no Tier-2. */
+  caseTier?: "Tier-2" | "Tier-3";
   groups: HostGroup[];
   nameOf: (u: string | null) => string;
   meId: string;
@@ -53,7 +55,7 @@ export function TriageHosts({ groups, nameOf, meId, claims, activeHost, onShowHo
               {g.isolated && <span className="flex items-center gap-1 rounded border border-neon-green/40 bg-neon-green/10 px-1 text-[11px] font-semibold text-neon-green"><ShieldCheck className="h-3 w-3" aria-hidden />Isolated · <bdi>{who(g.isolated.by)}</bdi>{g.isolated.at ? ` ${g.isolated.at.slice(11, 16)}` : ""}</span>}
               {g.case && (
                 <span className="flex min-w-0 items-center gap-1 rounded border border-cyber-500/40 bg-cyber-500/10 px-1 text-[11px] font-semibold text-cyber-200" title={g.case.label}>
-                  <FolderOpen className="h-3 w-3 shrink-0" aria-hidden />{g.case.owner ? <>Case open · <bdi>{who(g.case.owner)}</bdi></> : "Escalated, waiting for Tier-2"}
+                  <FolderOpen className="h-3 w-3 shrink-0" aria-hidden />{g.case.owner ? <>Case open · <bdi>{who(g.case.owner)}</bdi></> : `Escalated, waiting for ${caseTier}`}
                 </span>
               )}
               <span className="ml-auto flex items-center gap-1.5">
