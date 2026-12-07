@@ -95,7 +95,7 @@ import { T3WorkInbox, ConsultAsk } from "./_components/T3WorkInbox";
 import { T3PhishCenter } from "./_components/T3PhishCenter";
 import { T3FinishTab } from "./_components/T3FinishTab";
 import { buildRegister, edrHostsOf, nextStep, phaseLabel, type NextStep } from "@/lib/team/t3Case";
-import { eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
+import { caseHandoffRequest, eventsForCase, severityOf, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3, type T3WaitingItem } from "@/lib/team/t3Cases";
 import { TeamReport } from "./_components/TeamReport";
 import { FeedFilterBar } from "./_components/FeedFilterBar";
 import { SituationBoard } from "./_components/SituationBoard";
@@ -808,10 +808,19 @@ export default function TeamRoomPage() {
       const ev = eventsForCase(events, c.seq);
       const close = ev.find(e => e.type === "t3.closeout");
       const step = nextStep(ev, { edrHosts: edr, noManager });
+      // Hosts AND accounts: a case on an account showed "0 compromised" while its account was compromised.
       const hosts = { confirmed: 0, suspected: 0, cleared: 0, cannot: 0 };
-      for (const r of buildRegister(ev)) if (r.kind === "host") { if (r.state === "confirmed") hosts.confirmed++; else if (r.state === "suspected") hosts.suspected++; else if (r.state === "cleared") hosts.cleared++; else hosts.cannot++; }
+      const reg = buildRegister(ev);
+      for (const r of reg) { if (r.state === "confirmed") hosts.confirmed++; else if (r.state === "suspected") hosts.suspected++; else if (r.state === "cleared") hosts.cleared++; else hosts.cannot++; }
+      const req = caseHandoffRequest(events, c);
+      const rp = (req?.payload ?? {}) as { severity?: unknown; summary?: unknown };
+      const severity = c.severity ?? (req ? severityOf(rp.severity) : null);
+      // A case with nothing in it yet (a hand-off on a log with no host or account) is not "waiting for a case".
+      const empty = !reg.length && !close;
       return { seq: c.seq, label: c.label, host: c.host, kind: c.kind, by: c.by, source: c.source, from: c.from, at: c.at,
-        status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : noManager ? "Closed: attack" : "With the SOC Manager") : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts, next: close ? null : step.text };
+        severity, handoff: req && c.handoff ? { kind: c.handoff.kind, req } : null, summary: (typeof rp.summary === "string" && rp.summary.trim()) || c.summary,
+        status: close ? ((close.payload as { outcome?: unknown }).outcome === "false_positive" ? "Closed: false positive" : noManager ? "Closed: attack" : "With the SOC Manager") : empty ? "Mapping affected hosts" : phaseLabel(step.phase, noManager), closed: !!close, closedAt: close?.occurred_at ?? null, hosts,
+        next: close ? null : empty ? "Add the host or account this case is about: search an IOC below" : step.text };
     });
   }, [me?.role, t3Cases, events, feed, noManager]);
   const t3CaseOptions = useMemo(() => t3CaseRows.map(r => ({ seq: r.seq, label: r.label, from: r.kind === "self" ? (r.by && r.by !== me?.id ? "Teammate" : "You") : "Hand-off", status: r.status, closed: r.closed })), [t3CaseRows, me?.id]);
@@ -1598,7 +1607,8 @@ export default function TeamRoomPage() {
                     {canRunSession && !clk.endsAt && <Button variant="outline" size="sm" className="h-7 px-2 text-xs" disabled={busy} onClick={end}>{me.role === "mgr" && !me.is_staff && instructor && online.has(instructor.user_id) ? "Ask to end" : "End shift"}</Button>}
                   </>}
                   team={<div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-                    <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role, caseTier, noManager)}>{roleDirective(me.role, caseTier, noManager)}</p>
+                    {/* Tier-3 works from its own step bar; the one-line role summary only added text there (Tal, 2026-12-07). */}
+                    {me.role !== "t3" && <p data-tour="role-banner" className="min-w-0 truncate text-[11px] text-slate-300" title={roleDirective(me.role, caseTier, noManager)}>{roleDirective(me.role, caseTier, noManager)}</p>}
                     <TeamLine events={events} roster={roster} online={online} now={nowTick} startedAt={startedMs} meId={me.id} />
                   </div>}
                   notices={notices} />

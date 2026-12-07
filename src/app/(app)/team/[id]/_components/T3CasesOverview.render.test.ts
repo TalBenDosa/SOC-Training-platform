@@ -1,4 +1,4 @@
-// Tier-3 "Your cases" (Tal, 2026-12-05, t3-cases-overview-spec.md): the table, the tags and the waiting list.
+// Tier-3 "Your cases" (Tal, 2026-12-05; cards 2026-12-07): severity first, where each case came from, what the sender left, the waiting list.
 import { describe, it, expect, afterEach } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -58,14 +58,14 @@ describe("T3CasesOverview", () => {
     expect(taken).toEqual(["a1"]);
   });
 
-  it("See the hand-off opens the full hand-off under its line, for a Tier-1 escalation and a Tier-2 hand-off", async () => {
+  it("Read the full hand-off opens it under its card, for a Tier-1 escalation and a Tier-2 hand-off", async () => {
     const events: Ev[] = [
       { seq: 40, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: T(20), payload: { event_id: "a1", summary: "web shell on SRV-9", hostname: "SRV-9", verdict: "true_positive" } },
       { seq: 42, type: "elevation.requested", actor_id: "dana", role: "t2", occurred_at: T(22), payload: { event_id: "b1", summary: "beacon on WS-7", hunt_ask: "how far did it go?", hostname: "WS-7" } },
     ];
     const items: T3WaitingItem[] = [waiting[0], { kind: "tier2", eventId: "b1", seq: 42, by: "dana", at: T(22), host: "WS-7", text: "beacon on WS-7 · how far did it go?", joins: null, severity: "medium" }];
     await mount(React.createElement(T3CasesOverview, { rows: [], waiting: items, activeSeq: null, meId: "me", nameOf, onPick: () => {}, onTake: async () => {}, events, sessionId: "s1" }));
-    const see = () => [...el!.querySelectorAll("button")].filter(b => b.textContent === "See the hand-off") as HTMLButtonElement[];
+    const see = () => [...el!.querySelectorAll("button")].filter(b => b.textContent === "Read the full hand-off") as HTMLButtonElement[];
     expect(see()).toHaveLength(2);
     expect([...el!.querySelectorAll("button")].filter(b => b.textContent === "Take the case")).toHaveLength(2);
     await act(async () => see()[1].click());
@@ -77,27 +77,53 @@ describe("T3CasesOverview", () => {
     expect(el!.textContent).not.toContain("—");
   });
 
-  it("a whole case row opens the case; the case name is not a second button", async () => {
+  it("Open picks the case; the active case has no button", async () => {
     const picked: number[] = [];
     await mount(React.createElement(T3CasesOverview, { rows: [row({ seq: 1 }), row({ seq: 2, closed: true, status: "Closed" })], waiting, activeSeq: 1, meId: "me", nameOf, onPick: (s: number) => picked.push(s), onTake: async () => {} }));
-    const r2 = el!.querySelector('[data-case="2"]') as HTMLTableRowElement;
+    const r2 = el!.querySelector('[data-case="2"]') as HTMLElement;
     expect([...r2.querySelectorAll("button")].map(b => b.textContent)).toEqual(["Open"]);
-    await act(async () => (r2.querySelector("td") as HTMLTableCellElement).click());
     await act(async () => (r2.querySelector("button") as HTMLButtonElement).click());
-    expect(picked).toEqual([2, 2]);
-    expect(el!.textContent).not.toContain("View");
+    expect(picked).toEqual([2]);
+    expect(el!.querySelector('[data-case="1"] button')).toBeNull();
   });
 
-  it("with no cases and nothing waiting, says how a case opens", async () => {
+  it("each case shows its severity, the sender's words, the evidence left and opens the full hand-off; most severe first", async () => {
+    const events: Ev[] = [
+      { seq: 40, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: T(20), payload: { event_id: "a1", summary: "web shell on SRV-9", hostname: "SRV-9", severity: "critical", iocs: [{ type: "ip", value: "203.0.113.7" }, { type: "hash", value: "abc" }] } },
+    ];
+    const rows = [
+      row({ seq: 5, severity: "low", summary: "odd login", handoff: null }),
+      row({ seq: 44, severity: "critical", summary: "web shell on SRV-9", source: "avi", from: "Tier-1 escalation", handoff: { kind: "tier1", req: events[0] } }),
+    ];
+    await mount(React.createElement(T3CasesOverview, { rows, waiting: [], activeSeq: 5, meId: "me", nameOf, onPick: () => {}, onTake: async () => {}, events, sessionId: "s1" }));
+    const cards = [...el!.querySelectorAll("[data-case]")];
+    expect(cards.map(c => c.getAttribute("data-case"))).toEqual(["44", "5"]);
+    const c = cards[0].textContent ?? "";
+    expect(c).toContain("critical");
+    expect(c).toContain("Tier-1 escalation from Avi");
+    expect(c).toContain("web shell on SRV-9");
+    expect(c).toContain("2 IOCs");
+    expect(c).toContain("Next");
+    const read = [...cards[0].querySelectorAll("button")].find(b => b.textContent === "Read the full hand-off") as HTMLButtonElement;
+    await act(async () => read.click());
+    expect(el!.querySelector('[data-case="44"]')!.textContent).toContain("203.0.113.7");
+    expect(cards[1].textContent).not.toContain("Read the full hand-off");
+  });
+
+  it("with no cases and nothing waiting, one short line says how a case opens", async () => {
     await mount(React.createElement(T3CasesOverview, { rows: [], waiting: [], activeSeq: null, meId: "me", nameOf, onPick: () => {}, onTake: async () => {} }));
     const t = el!.textContent ?? "";
     expect(t).toContain("No case yet.");
-    expect(t).toContain("Nothing is waiting for you. Watch the live feed, or search an IOC.");
+    expect(t).not.toContain("Waiting for you");
   });
 
-  it("one open case and nothing else folds to one line", async () => {
-    await mount(React.createElement(T3CasesOverview, { rows: [row({ seq: 1 })], waiting: [], activeSeq: 1, meId: "me", nameOf, onPick: () => {}, onTake: async () => {} }));
-    expect(el!.textContent).toContain("1 case open: Case 1 · WS-1 · Collecting evidence");
+  it("one open case still shows its full card (where it came from, severity), and no filler about an empty waiting list", async () => {
+    await mount(React.createElement(T3CasesOverview, { rows: [row({ seq: 1, severity: "high", summary: "beacon on WS-1" })], waiting: [], activeSeq: 1, meId: "me", nameOf, onPick: () => {}, onTake: async () => {} }));
+    const t = el!.textContent ?? "";
+    expect(t).toContain("Tier-2 hand-off from Dana");
+    expect(t).toContain("high");
+    expect(t).toContain("beacon on WS-1");
+    expect(t).not.toContain("Nothing else is waiting");
     expect(el!.querySelector("table")).toBeNull();
   });
 });

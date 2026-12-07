@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import type { Ev, RosterMember } from "./types";
 import { buildRegister, nextStep } from "./t3Case";
 import { closeoutOpen, closeoutsOf } from "./t3Closeout";
-import { caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3 } from "./t3Cases";
+import { caseHandoffRequest, caseHostKeys, caseKindOf, caseOpenFields, eventsForCase, showsT2Console, t3CasesOf, t3EvidenceHosts, tagT3Payload, takeWrites, tier1EscalationsOfCase, waitingForT3 } from "./t3Cases";
 
 let seq = 0;
 const at = (min: number) => new Date(Date.UTC(2026, 11, 4, 21, min)).toISOString();
@@ -221,5 +221,31 @@ describe("Take the case always opens a case (Tal, 2026-12-06)", () => {
   it("with no host and no account it still opens a case", () => {
     const writes = takeWrites({ kind: "tier1", eventId: "a2", seq: 1, by: "avi", at: null, host: "", text: "odd", joins: null, severity: "medium" }, nameOf);
     expect(writes[1].payload).toMatchObject({ entity: "", case_open: true });
+  });
+});
+
+describe("a taken case remembers where it came from and its severity (Tal, 2026-12-07)", () => {
+  const nameOf = (u: string | null) => (u === "avi" ? "Avi" : "someone");
+  const req: Ev = { seq: 10, type: "escalation.requested", actor_id: "avi", role: "t1", occurred_at: "2026-12-07T10:00:00Z", payload: { event_id: "a1", summary: "web shell on SRV-9", hostname: "SRV-9", severity: "high" } };
+  const asEvents = (writes: { type: string; payload: Record<string, unknown> }[], from: number): Ev[] =>
+    writes.map((w, i) => ({ seq: from + i, type: w.type, actor_id: "me", role: "t3", occurred_at: "2026-12-07T10:05:00Z", payload: w.payload }) as Ev);
+
+  it("Take writes the hand-off id and severity into the case, and the case finds the request again", () => {
+    const writes = takeWrites({ kind: "tier1", eventId: "a1", seq: 10, by: "avi", at: req.occurred_at, host: "SRV-9", text: "web shell on SRV-9", joins: null, severity: "high" }, nameOf);
+    const events = [req, ...asEvents(writes, 11)];
+    const [c] = t3CasesOf(events);
+    expect(c.severity).toBe("high");
+    expect(c.handoff).toEqual({ eventId: "a1", kind: "tier1" });
+    expect(caseHandoffRequest(events, c)?.seq).toBe(10);
+  });
+
+  it("a case opened before this change finds its hand-off from the acknowledgement just before it", () => {
+    const events: Ev[] = [req,
+      { seq: 11, type: "escalation.acknowledged", actor_id: "me", role: "t3", occurred_at: "2026-12-07T10:05:00Z", payload: { event_id: "a1" } } as Ev,
+      { seq: 12, type: "t3.scope.entity", actor_id: "me", role: "t3", occurred_at: "2026-12-07T10:05:00Z", payload: { entity: "SRV-9", entity_kind: "host", state: "suspected", case_open: true, case_kind: "handoff", case_source: "avi", case_from: "Tier-1 escalation from Avi" } } as Ev,
+    ];
+    const [c] = t3CasesOf(events);
+    expect(c.handoff).toEqual({ eventId: "a1", kind: "tier1" });
+    expect(caseHandoffRequest(events, c)?.seq).toBe(10);
   });
 });
