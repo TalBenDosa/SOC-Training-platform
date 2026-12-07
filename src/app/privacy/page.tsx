@@ -46,7 +46,7 @@ export default async function PrivacyPage() {
       </Link>
 
       <h1 className="mb-2 text-3xl font-bold text-white">Privacy &amp; Data</h1>
-      <p className="mb-10 text-sm text-slate-400">Last updated: 13 November 2026</p>
+      <p className="mb-10 text-sm text-slate-400">Last updated: 7 December 2026</p>
 
       <div className="space-y-8 leading-relaxed">
         <section>
@@ -70,6 +70,29 @@ export default async function PrivacyPage() {
             advertising profiles.
           </p>
         </section>
+
+        {/* Sign in with Google is offered only on the platform's own domain, never on a white-label domain. */}
+        {!brand.whiteLabel && (
+          <section>
+            <h2 className="mb-2 text-xl font-semibold text-white">Sign in with Google</h2>
+            <p>
+              If you choose <strong className="text-white">Sign in with Google</strong>, Google sends us your Google
+              account&apos;s <strong className="text-white">email address</strong>, <strong className="text-white">name</strong>,
+              {" "}<strong className="text-white">profile picture link</strong> and a unique account identifier, and confirms
+              that the email address is verified. We use them only to sign you in to the account that already exists for that
+              email address. Signing in with Google does not create an account: joining still needs an access code or an
+              invitation from your organization.
+            </p>
+            <p className="mt-3">
+              We ask Google only for basic sign-in information (the openid, email and profile scopes). We never ask for your
+              contacts, Gmail, Drive, calendar or any other Google data, we never see your Google password, and we do not sell
+              or share what we receive. The information is kept with your account by Supabase, our authentication provider,
+              and deleted with it. Our use of information received from Google APIs adheres to the Google API Services User
+              Data Policy, including the Limited Use requirements. You can remove our access at any time in your Google
+              Account, under Security, Your connections to third-party apps and services.
+            </p>
+          </section>
+        )}
 
         <section>
           <h2 className="mb-2 text-xl font-semibold text-white">Who processes it (sub-processors)</h2>
