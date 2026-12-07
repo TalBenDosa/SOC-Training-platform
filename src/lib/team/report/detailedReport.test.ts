@@ -175,3 +175,24 @@ describe("the attack, step by step", () => {
     }
   });
 });
+
+describe("a brute force reads as one step", () => {
+  it("a run of the same kind of log is one step with its count; different steps stay apart", () => {
+    seq = 5000;
+    const t = (s: number) => new Date(Date.UTC(2026, 0, 1, 10, 0, s)).toISOString();
+    const spray = Array.from({ length: 12 }, (_, i) => ev("feed.event", null, { id: `bf${i}`, description: `Failed sign-in for user${i}@corp.com from 185.220.101.${i}`, event_type: "auth_failure", hostname: "DC-01", mitre_technique: "T1110.003", expected_verdict: "tp", incident_id: "incBF", attack_name: "Password spray" }, t(10 + i)));
+    const r = buildDetailedReport([
+      ev("session.started", null, {}, t(0)),
+      ...spray,
+      ev("feed.event", null, { id: "ok1", description: "Successful sign-in for user7@corp.com from 185.220.101.7", event_type: "auth_success", hostname: "DC-01", mitre_technique: "T1078", expected_verdict: "tp", incident_id: "incBF" }, t(40)),
+      ev("feed.event", null, { id: "p1", description: "cmd.exe started on WS-2", event_type: "process_create", hostname: "WS-2", expected_verdict: "tp", incident_id: "incBF" }, t(50)),
+      ev("feed.event", null, { id: "p2", description: "powershell.exe started on WS-2", event_type: "process_create", hostname: "WS-2", expected_verdict: "tp", incident_id: "incBF" }, t(51)),
+      ev("disposition.set", "u-a", { event_id: "bf4", verdict: "true_positive" }, t(60)),
+      ev("session.ended", null, {}, t(120)),
+    ], [{ user_id: "u-a", role: "t1", name: "A" } as unknown as RosterMember]);
+    const a = r.attacks[0];
+    expect(a.findings.map(f => f.n)).toEqual([12, 1, 1, 1]);
+    expect(a.findings[0]).toMatchObject({ found: true, actedN: 1 });
+    expect(a.findings.slice(1).every(f => !f.found)).toBe(true);
+  });
+});

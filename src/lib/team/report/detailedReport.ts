@@ -40,7 +40,13 @@ export interface AttackDetail {
    * The attack's steps in order, each once (Tal, 2026-12-07: the report shows the findings that mattered,
    * not a sample of logs): whether the team found it and when; `stage` is "" when the log has no ATT&CK tag.
    */
-  findings: { stage: string; tS: number | null; label: string; found: boolean; foundS: number | null }[];
+  findings: {
+    stage: string; tS: number | null; label: string; found: boolean; foundS: number | null;
+    /** Logs in this step: a run of the same kind of log (a password spray, a scan) is one step. */
+    n: number;
+    /** Of those logs, how many the team acted on. */
+    actedN: number;
+  }[];
   isolated: string[];
   outcome: "contained" | "caught" | "missed";
   /** Time to detect (first log → the team's first action on it) and to respond (first log → first
@@ -138,17 +144,26 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
   // sparse on authored stories, so a step names its stage only when its log (or its technique) has one.
   const keyFindings = (logs: Ev[]): AttackDetail["findings"] => {
     const out: AttackDetail["findings"] = [];
-    let prev = "";
-    for (const l of logs) {
-      const q = p(l), id = asStr(q.id), lab = label(id), act = firstAct.get(id);
-      const tac = asStr(q.mitre_tactic) || (techniqueById(asStr(q.mitre_technique))?.tactic ?? "");
+    // Same kind of log: the same event on the same host under the same technique. Three or more in a row
+    // (a brute force, a spray, a scan) are one step; two identical descriptions in a row are one step too.
+    const kind = (q: Record<string, unknown>) => [asStr(q.event_type), asStr(q.mitre_technique), hostKey(asStr(q.hostname))].join("|");
+    let prevLabel = "";
+    for (let i = 0; i < logs.length; i++) {
+      const q = p(logs[i]), id = asStr(q.id), lab = label(id);
+      let j = i + 1;
+      if (asStr(q.event_type)) while (j < logs.length && kind(p(logs[j])) === kind(q)) j++;
+      const run = j - i >= 3 ? logs.slice(i, j) : [logs[i]];
       const last = out[out.length - 1];
-      if (last && lab === prev) {
-        if (act && (!last.found || (act.s ?? Infinity) < (last.foundS ?? Infinity))) { last.found = true; last.foundS = act.s; }
+      const acts = run.map(l => firstAct.get(asStr(p(l).id))).filter((x): x is { s: number | null; who: string | null } => !!x);
+      const firstS = acts.reduce<number | null>((m, x) => (x.s != null && (m == null || x.s < m) ? x.s : m), null);
+      if (run.length === 1 && last && lab === prevLabel) {
+        last.n++; if (acts.length) { last.actedN++; if (!last.found || (firstS ?? Infinity) < (last.foundS ?? Infinity)) { last.found = true; last.foundS = firstS; } }
         continue;
       }
-      prev = lab;
-      out.push({ stage: tac ? tacticName(tac) : "", tS: rel(l), label: lab, found: !!act, foundS: act?.s ?? null });
+      prevLabel = lab;
+      const tac = asStr(q.mitre_tactic) || (techniqueById(asStr(q.mitre_technique))?.tactic ?? "");
+      out.push({ stage: tac ? tacticName(tac) : "", tS: rel(logs[i]), label: lab, found: acts.length > 0, foundS: acts.length ? firstS : null, n: run.length, actedN: acts.length });
+      i += run.length - 1;
     }
     return out;
   };

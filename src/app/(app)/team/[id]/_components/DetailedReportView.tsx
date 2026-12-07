@@ -53,24 +53,37 @@ function Section({ id, icon, title, sub, children }: { id: string; icon: React.R
 }
 
 /** The attack's steps in order, each once, and whether the team found it. */
-function KeyFindings({ findings }: { findings: AttackDetail["findings"] }) {
-  const missed = findings.filter(f => !f.found).length;
+/** One cell per step, green found / amber missed: the whole attack at a glance (wider cells for grouped runs). */
+function StepStrip({ findings }: { findings: AttackDetail["findings"] }) {
   return (
-    <div className="mt-2 text-xs">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        The attack, step by step{missed ? <span className="ms-1 normal-case tracking-normal text-neon-amber">· the team missed {missed} of {findings.length}</span> : <span className="ms-1 normal-case tracking-normal text-neon-green">· every step found</span>}
-      </p>
-      <ol className="mt-1 space-y-1">
+    <div className="flex h-2.5 min-w-0 flex-1 gap-[3px]" role="img" aria-label={`${findings.filter(f => f.found).length} of ${findings.length} steps found`}>
+      {findings.map((f, i) => (
+        <span key={i} title={`${f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}: ${f.label}${f.n > 1 ? ` (x${f.n})` : ""}`}
+          className={`h-full rounded-sm ${f.found ? "bg-neon-green/80" : "bg-neon-amber/60"}`} style={{ flexGrow: Math.min(3, f.n > 1 ? 2 : 1), flexBasis: 0 }} />
+      ))}
+    </div>
+  );
+}
+
+/** The full step list, closed by default so four attacks still read as four short cards (Tal, 2026-12-07). */
+function StepList({ findings }: { findings: AttackDetail["findings"] }) {
+  return (
+    <details className="group mt-2 text-xs">
+      <summary className="no-print cursor-pointer select-none text-[11px] font-semibold text-cyber-300 hover:text-cyber-200">
+        <span className="group-open:hidden">Show the {findings.length} steps</span><span className="hidden group-open:inline">Hide the steps</span>
+      </summary>
+      <ol className="mt-1.5 space-y-1 border-l border-border/60 ps-3">
         {findings.map((f, i) => (
           <li key={i} className="flex gap-2">
             <span className={`w-20 shrink-0 whitespace-nowrap font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
             <span className="min-w-0 flex-1 leading-snug">
-              {f.stage && <span className="text-slate-400">{f.stage}: </span>}<bdi className={f.found ? "text-slate-200" : "text-slate-300"}>{f.label}</bdi>
+              {f.stage && <span className="text-slate-500">{f.stage} · </span>}<bdi className="text-slate-200">{f.label}</bdi>
+              {f.n > 1 && <span className="ms-1.5 rounded bg-bg-elevated px-1 font-mono text-[10px] text-slate-400">{f.n} logs{f.actedN ? `, ${f.actedN} acted on` : ""}</span>}
             </span>
           </li>
         ))}
       </ol>
-    </div>
+    </details>
   );
 }
 
@@ -101,23 +114,38 @@ function SlaRow({ s }: { s: SlaSummary }) {
 
 function AttackCard({ a }: { a: AttackDetail }) {
   const [label, tone] = ATTACK_OUTCOME[a.outcome];
+  const found = a.findings.filter(f => f.found).length;
+  // The one line worth reading: the earliest sign the team let pass before it first caught the attack.
+  const firstFound = a.findings.findIndex(f => f.found);
+  const earliest = a.findings.find((f, i) => !f.found && (firstFound < 0 || i < firstFound));
+  const hosts = a.hosts.length > 1 ? a.hosts : [];
   return (
     <article className="avoid-break rounded-lg border border-border/70 bg-bg-panel/60 p-3">
       <div className="flex flex-wrap items-start gap-2">
         <h3 className="min-w-0 flex-1 text-sm font-bold text-white"><bdi>{a.name}</bdi></h3>
         <Badge tone={tone}>{label}</Badge>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-        <div><dt className="text-slate-500">Patient zero</dt><dd className="font-mono text-slate-200"><bdi>{a.patientZero ?? "-"}</bdi></dd></div>
-        <div><dt className="text-slate-500">First attack log</dt><dd className="font-mono text-slate-200">{fmtClock(a.firstLogS)}</dd></div>
-        <div><dt className="text-slate-500">First caught</dt><dd className="font-mono text-slate-200">{a.firstCatchS != null ? `${fmtClock(a.firstCatchS)} by ${a.caughtBy ?? "someone"}` : "never"}</dd></div>
-        <div><dt className="text-slate-500">Steps found</dt><dd className="font-mono text-slate-200">{a.findings.filter(f => f.found).length} of {a.findings.length}</dd></div>
-        <div><dt className="text-slate-500">Time to detect</dt><dd className="font-mono text-slate-200">{a.detectS != null ? fmtClock(a.detectS) : "not detected"} <SlaTag state={a.detectSla} /></dd></div>
-        <div><dt className="text-slate-500">Time to respond</dt><dd className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "no response"} <SlaTag state={a.respondSla} /></dd></div>
-      </dl>
-      {a.hosts.length > 1 && <p className="mt-1.5 text-xs text-slate-400">Hosts touched: <bdi className="font-mono text-slate-300">{a.hosts.join(", ")}</bdi>{a.isolated.length > 0 && <> · isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></>}</p>}
-      {a.hosts.length <= 1 && a.isolated.length > 0 && <p className="mt-1.5 text-xs text-slate-400">Isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></p>}
-      {a.findings.length > 0 && <KeyFindings findings={a.findings} />}
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+        <span>on <bdi className="font-mono text-slate-200">{a.patientZero ?? "-"}</bdi>{hosts.length > 1 && <> +{hosts.length - 1} host{hosts.length === 2 ? "" : "s"}</>}</span>
+        <span>{a.firstCatchS != null ? <>caught <span className="font-mono text-slate-200">{fmtClock(a.firstCatchS)}</span> by {a.caughtBy ?? "someone"}</> : <span className="text-severity-high">never caught</span>}</span>
+        <span>detect <span className="font-mono text-slate-200">{a.detectS != null ? fmtClock(a.detectS) : "-"}</span><SlaTag state={a.detectSla} /></span>
+        <span>respond <span className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "-"}</span><SlaTag state={a.respondSla} /></span>
+        {a.isolated.length > 0 && <span>isolated <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></span>}
+      </p>
+      {a.findings.length > 0 && (
+        <div className="mt-2.5 flex items-center gap-3">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500">Steps</span>
+          <StepStrip findings={a.findings} />
+          <span className={`shrink-0 font-mono text-xs ${found === a.findings.length ? "text-neon-green" : "text-slate-300"}`}>{found} of {a.findings.length} found</span>
+        </div>
+      )}
+      {earliest && (
+        <p className="mt-2 text-xs leading-snug">
+          <span className="font-semibold text-neon-amber">{firstFound < 0 ? "First sign, missed" : "Earlier sign, missed"} ({fmtClock(earliest.tS)}):</span>{" "}
+          <bdi className="text-slate-200">{earliest.label}</bdi>
+        </p>
+      )}
+      {a.findings.length > 1 && <StepList findings={a.findings} />}
     </article>
   );
 }
