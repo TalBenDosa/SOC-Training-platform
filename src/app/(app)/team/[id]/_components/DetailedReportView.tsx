@@ -6,7 +6,7 @@
  * prints this page alone, in the platform's dark colours.
  */
 import { useEffect, useMemo, useRef } from "react";
-import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox, ChevronRight } from "lucide-react";
+import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Ev, RosterMember } from "@/lib/team/types";
 import { BONUS_HELD, buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail, type SlaSummary } from "@/lib/team/report/detailedReport";
@@ -52,47 +52,24 @@ function Section({ id, icon, title, sub, children }: { id: string; icon: React.R
   );
 }
 
-/** Consecutive identical attack logs (a spray of failed logons) read as one row with a count. */
-function groupSteps(steps: AttackDetail["steps"]) {
-  const out: (AttackDetail["steps"][number] & { n: number; lastS: number | null })[] = [];
-  for (const st of steps) {
-    const last = out[out.length - 1];
-    if (last && last.label === st.label && last.acted === st.acted) { last.n++; last.lastS = st.tS; }
-    else out.push({ ...st, n: 1, lastS: st.tS });
-  }
-  return out;
-}
-
-/**
- * The attack's logs in short (owner request 2026-12-03: no need for every log nobody acted on):
- * the logs the team acted on, in order, then one line on what was left untouched.
- */
-function StepSummary({ steps }: { steps: AttackDetail["steps"] }) {
-  const acted = groupSteps(steps.filter(s => s.acted));
-  const left = steps.filter(s => !s.acted);
-  const byLabel = new Map<string, number>();
-  for (const s of left) byLabel.set(s.label, (byLabel.get(s.label) ?? 0) + 1);
-  const main = [...byLabel].sort((x, y) => y[1] - x[1]).slice(0, 3);
+/** One key finding per attack stage, in order, and whether the team found it (no log lists). */
+function KeyFindings({ findings }: { findings: AttackDetail["findings"] }) {
+  const missed = findings.filter(f => !f.found).length;
   return (
     <div className="mt-2 text-xs">
-      {acted.length > 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">What the team acted on</p>}
-      {acted.length > 0 && (
-          <ol className="mt-0.5 space-y-0.5">
-            {acted.map((s, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="w-20 shrink-0 font-mono text-slate-500">{fmtClock(s.tS)}{s.n > 1 ? `-${fmtClock(s.lastS)}` : ""}</span>
-                <bdi className="min-w-0 flex-1 text-slate-200">{s.label}{s.n > 1 && <span className="ms-1 font-mono text-cyber-300">x{s.n}</span>}</bdi>
-              </li>
-            ))}
-          </ol>
-        )}
-      {left.length > 0 && (
-        <p className="mt-1 leading-snug text-slate-400">
-          <span className="font-semibold text-neon-amber">{acted.length === 0 ? `No log acted on (all ${left.length})` : `Not acted on: ${left.length} log${left.length === 1 ? "" : "s"}`}</span>
-          {" "}({fmtClock(left[0].tS)}{left.length > 1 ? `-${fmtClock(left[left.length - 1].tS)}` : ""}), mainly{" "}
-          <bdi>{main.map(([l, n]) => `${l}${n > 1 ? ` x${n}` : ""}`).join("; ")}</bdi>{byLabel.size > main.length ? ` and ${byLabel.size - main.length} more` : ""}.
-        </p>
-      )}
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        Key findings, stage by stage{missed ? <span className="ms-1 normal-case tracking-normal text-neon-amber">· {missed} of {findings.length} missed</span> : <span className="ms-1 normal-case tracking-normal text-neon-green">· all found</span>}
+      </p>
+      <ol className="mt-1 space-y-1">
+        {findings.map((f, i) => (
+          <li key={i} className="flex gap-2">
+            <span className={`w-16 shrink-0 font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
+            <span className="min-w-0 flex-1 leading-snug">
+              <span className="text-slate-400">{f.stage}: </span><bdi className="text-slate-200">{f.label}</bdi>
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -134,26 +111,13 @@ function AttackCard({ a }: { a: AttackDetail }) {
         <div><dt className="text-slate-500">Patient zero</dt><dd className="font-mono text-slate-200"><bdi>{a.patientZero ?? "-"}</bdi></dd></div>
         <div><dt className="text-slate-500">First attack log</dt><dd className="font-mono text-slate-200">{fmtClock(a.firstLogS)}</dd></div>
         <div><dt className="text-slate-500">First caught</dt><dd className="font-mono text-slate-200">{a.firstCatchS != null ? `${fmtClock(a.firstCatchS)} by ${a.caughtBy ?? "someone"}` : "never"}</dd></div>
-        <div><dt className="text-slate-500">Attack logs acted on</dt><dd className="font-mono text-slate-200">{a.logsActedOn} of {a.logs}</dd></div>
+        <div><dt className="text-slate-500">Stages found</dt><dd className="font-mono text-slate-200">{a.findings.filter(f => f.found).length} of {a.findings.length}</dd></div>
         <div><dt className="text-slate-500">Time to detect</dt><dd className="font-mono text-slate-200">{a.detectS != null ? fmtClock(a.detectS) : "not detected"} <SlaTag state={a.detectSla} /></dd></div>
         <div><dt className="text-slate-500">Time to respond</dt><dd className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "no response"} <SlaTag state={a.respondSla} /></dd></div>
       </dl>
       {a.hosts.length > 1 && <p className="mt-1.5 text-xs text-slate-400">Hosts touched: <bdi className="font-mono text-slate-300">{a.hosts.join(", ")}</bdi>{a.isolated.length > 0 && <> · isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></>}</p>}
       {a.hosts.length <= 1 && a.isolated.length > 0 && <p className="mt-1.5 text-xs text-slate-400">Isolated: <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></p>}
-      {a.stages.length > 0 && (
-        <div className="mt-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">How the attack moved</p>
-          <ol className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-            {a.stages.map((s, i) => (
-              <li key={s} className="flex items-center gap-1">
-                {i > 0 && <ChevronRight className="h-3 w-3 text-slate-500" aria-hidden />}
-                <span className="rounded bg-severity-high/10 px-1.5 py-0.5 text-severity-high/90">{s}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-      {a.steps.length > 0 && <StepSummary steps={a.steps} />}
+      {a.findings.length > 0 && <KeyFindings findings={a.findings} />}
     </article>
   );
 }

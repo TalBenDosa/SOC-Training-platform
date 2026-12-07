@@ -159,3 +159,21 @@ describe("bonus attack in the report", () => {
     expect(buildDetailedReport([...events, bonusRow], roster).bonusReleased).toBe(true);
   });
 });
+
+describe("key findings per attack stage", () => {
+  const events = endedSession.events as unknown as Ev[];
+  const roster = endedSession.roster as unknown as RosterMember[];
+  it("one finding per stage, in the attack's stage order, no log lists", () => {
+    for (const a of buildDetailedReport(events, roster).attacks) {
+      expect(a.findings.length).toBeGreaterThan(0);
+      expect(a.findings.length).toBeLessThanOrEqual(Math.max(1, a.stages.length));
+      if (a.stages.length) expect(a.findings.map(f => f.stage)).toEqual(a.stages);
+      for (const f of a.findings) {
+        expect(f.label.length).toBeGreaterThan(0);
+        if (f.found) expect(f.foundS).not.toBeNull(); else expect(f.foundS).toBeNull();
+      }
+      // A stage counts as found only when the team acted on one of its logs.
+      expect(a.findings.filter(f => f.found).length).toBeLessThanOrEqual(a.logsActedOn);
+    }
+  });
+});

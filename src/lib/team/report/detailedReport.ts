@@ -36,6 +36,12 @@ export interface AttackDetail {
   logs: number; logsActedOn: number;
   /** The attack's own logs in order (label + time), the steps a reader follows to understand it. */
   steps: { tS: number | null; label: string; acted: boolean }[];
+  /**
+   * The scenario's key findings, one per attack stage in order (Tal, 2026-12-07: the report shows the
+   * findings that mattered, not a list of logs): the stage's first log, or the first one the team acted on,
+   * and whether the team found that stage at all.
+   */
+  findings: { stage: string; tS: number | null; label: string; found: boolean; foundS: number | null }[];
   isolated: string[];
   outcome: "contained" | "caught" | "missed";
   /** Time to detect (first log → the team's first action on it) and to respond (first log → first
@@ -129,6 +135,17 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
     else if (e.type === "edr.host_isolated" || e.type === "containment.executed") { const h = asStr(q.host) || asStr(q.target); if (h) { isolated.add(hostKey(h)); first(isoAt, hostKey(h), e); } }
     if (e.type === "report.submitted" || e.type === "escalation.resolved") first(resolvedAt, eid, e);
   }
+  const keyFindings = (logs: Ev[]): AttackDetail["findings"] => {
+    const byStage = new Map<string, Ev[]>();
+    for (const l of logs) { const t = asStr(p(l).mitre_tactic); const st = t ? tacticName(t) : ""; byStage.set(st, [...(byStage.get(st) ?? []), l]); }
+    // Logs with no tactic are a stage only when nothing in the attack names one.
+    if (byStage.size > 1) byStage.delete("");
+    return [...byStage].map(([stage, ls]) => {
+      const hit = ls.find(l => firstAct.has(asStr(p(l).id)));
+      const shownLog = hit ?? ls[0];
+      return { stage: stage || "Attack", tS: rel(shownLog), label: label(asStr(p(shownLog).id)), found: !!hit, foundS: hit ? firstAct.get(asStr(p(hit).id))?.s ?? null : null };
+    });
+  };
   const attacks: AttackDetail[] = [];
   for (const [incident, logs] of byInc) {
     logs.sort((a, b) => ms(a) - ms(b));
@@ -158,6 +175,7 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
       firstCatchS: acts[0]?.s ?? null, caughtBy: acts[0] ? shown(acts[0].who) : null,
       logs: logs.length, logsActedOn: acts.length,
       steps: logs.map(l => ({ tS: rel(l), label: label(asStr(p(l).id)), acted: firstAct.has(asStr(p(l).id)) })),
+      findings: keyFindings(logs),
       isolated: iso, outcome: iso.length ? "contained" : acts.length ? "caught" : "missed",
       detectS, respondS,
       detectSla: detectS != null && detectS <= targets.detectMin * 60 ? "met" : "breached",
