@@ -47,7 +47,8 @@ import { contactLine } from "@/lib/brand/brand";
 import { quotaMessage } from "@/lib/team/quota";
 import { useOrgContext } from "@/lib/auth/useOrgContext";
 import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
-import { Users, Plus, Loader2, AlertTriangle, ChevronRight, Radio, Search, Building2 } from "lucide-react";
+import { Users, Plus, Loader2, AlertTriangle, ChevronRight, Radio, Search, Building2, FileText, ArrowLeft } from "lucide-react";
+import { ChoiceDoor } from "./_components/ChoiceDoor";
 import { groupByCategory, type StoryCategory } from "@/lib/team/storyCategory";
 import { builderStatus, filterCandidates, looksLikeEmail, MAX_INVITES, type Candidate } from "./_lib/builder";
 import { teamIndexGate } from "./_lib/gating";
@@ -72,6 +73,11 @@ interface Storyline { id: string; title: string; complexity: string; steps: numb
 /** An attack slot switched off (attacks 2–3). */
 const OFF = "__off__";
 
+/** Seat names as players read them (the list showed raw codes such as t3 / mgr). */
+const SEAT_LABEL: Record<string, string> = { t1: "Tier-1", t2: "Tier-2", t3: "Tier-3", mgr: "SOC Manager", manager: "SOC Manager", observer: "observer" };
+/** When the exercise was created, so finished reports can be told apart. */
+const fmtDay = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+
 const STATUS_STYLE: Record<string, string> = {
   lobby: "border-neon-amber/40 bg-neon-amber/10 text-neon-amber",
   running: "border-neon-green/40 bg-neon-green/10 text-neon-green",
@@ -91,6 +97,8 @@ export default function TeamIndexPage() {
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [loading, setLoading] = useState(true);
+  // A team admin first chooses (Tal, 2026-12-07): a new exercise, or the reports of finished ones.
+  const [view, setView] = useState<"choose" | "new" | "reports">("choose");
   const [error, setError] = useState<string | null>(null);
 
   // builder state
@@ -275,6 +283,14 @@ export default function TeamIndexPage() {
 
   const companyName = (s: { company_id: string; tenant_name?: string | null }) => s.tenant_name ?? COMPANY_PROFILES.find(c => c.id === s.company_id)?.name ?? s.company_id;
 
+  const isClosed = (st: string) => st === "ended" || st === "debriefed";
+  const closedCount = sessions.filter(x => isClosed(x.status)).length;
+  // Admin choice screen: only exercises still open (a lobby or a live shift) under the two cards;
+  // Reports: only finished ones. Everyone else sees all their sessions, as before.
+  // The form view shows the form alone.
+  const listMode: "all" | "open" | "reports" | "none" = !canCreate ? "all" : view === "reports" ? "reports" : view === "choose" ? "open" : "none";
+  const listed = listMode === "all" ? sessions : sessions.filter(x => (listMode === "reports" ? isClosed(x.status) : !isClosed(x.status)));
+  const listShown = listMode === "all" || listMode === "reports" || (listMode === "open" && !loading && listed.length > 0);
   return (
     <div>
       <Topbar title="Team training" subtitle="Run a shared SOC incident with your team" />
@@ -292,7 +308,26 @@ export default function TeamIndexPage() {
           </Card>
         )}
 
-        {canCreate && (
+        {canCreate && view === "choose" && (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <ChoiceDoor icon={Plus} label="New exercise" accent="cyan" onClick={() => setView("new")}
+              title="Run an exercise"
+              text="Choose the organization, the attacks and the team, then open the lobby."
+              cta="Create an exercise" />
+            <ChoiceDoor icon={FileText} label="Reports" accent="violet" onClick={() => setView("reports")}
+              title="Exercise reports"
+              text={`What happened in each finished shift, who did what, and what the team should improve.${loading ? "" : ` ${closedCount} finished exercise${closedCount === 1 ? "" : "s"}.`}`}
+              cta="View reports" />
+          </div>
+        )}
+
+        {canCreate && view !== "choose" && (
+          <button type="button" onClick={() => setView("choose")} className="inline-flex items-center gap-1.5 text-sm text-slate-400 transition hover:text-cyber-300">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> Back
+          </button>
+        )}
+
+        {canCreate && view === "new" && (
           <Card>
             <h2 className="flex items-center gap-2 text-sm font-bold text-white">
               <Plus className="h-4 w-4 text-cyber-300" /> New team exercise
@@ -551,17 +586,22 @@ export default function TeamIndexPage() {
           </Card>
         )}
 
+        {listShown && (
         <Card className="overflow-hidden p-0">
           <div className="px-4 py-3">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-white"><Users className="h-4 w-4 text-cyber-300" /> Your sessions</h2>
+            <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+              {listMode === "reports" ? <FileText className="h-4 w-4 text-violet-300" /> : <Users className="h-4 w-4 text-cyber-300" />}
+              {listMode === "reports" ? "Exercise reports" : listMode === "open" ? "Open exercises" : "Your sessions"}
+            </h2>
+            {listMode === "reports" && <p className="mt-0.5 text-xs text-slate-500">Finished exercises, newest first. Open one to read its shift report.</p>}
           </div>
           {loading ? (
             <div className="flex items-center gap-2 px-4 pb-4 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
-          ) : sessions.length === 0 ? (
-            <p className="px-4 pb-4 text-sm text-slate-400">{emptyText}</p>
+          ) : listed.length === 0 ? (
+            <p className="px-4 pb-4 text-sm text-slate-400">{listMode === "reports" ? "No finished exercise yet. Reports appear here once a shift ends." : emptyText}</p>
           ) : (
             <div className="divide-y divide-border/60">
-              {sessions.map(s => {
+              {listed.map(s => {
                 // Closed sessions (ended/debriefed) can't be entered — they're a
                 // record only. Live/lobby/paused stay enterable.
                 const closed = s.status === "ended" || s.status === "debriefed";
@@ -573,8 +613,8 @@ export default function TeamIndexPage() {
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm font-medium ${closed ? "text-slate-400" : "text-white"}`}><bdi>{companyName(s)}</bdi></p>
                       <p className="font-mono text-[11px] text-slate-500">
-                        {s.difficulty} · {s.ready_count}/{s.player_count} ready
-                        {s.my_role && s.my_role !== "instructor" && <span className="ml-1 text-cyber-300">· you: {s.my_role}</span>}
+                        {fmtDay(s.created_at)} · {s.difficulty} · {closed ? `${s.player_count} player${s.player_count === 1 ? "" : "s"}` : `${s.ready_count}/${s.player_count} ready`}
+                        {s.my_role && s.my_role !== "instructor" && <span className="ml-1 text-cyber-300">· you: {SEAT_LABEL[s.my_role] ?? s.my_role}</span>}
                         {s.my_role === "instructor" && <span className="ml-1 text-neon-amber">· you run it</span>}
                       </p>
                     </div>
@@ -594,6 +634,7 @@ export default function TeamIndexPage() {
             </div>
           )}
         </Card>
+        )}
       </div>
     </div>
   );
