@@ -146,3 +146,16 @@ describe("buildDetailedReport", () => {
     expect(fmtClock(65)).toBe("1:05");
   });
 });
+
+describe("bonus attack in the report", () => {
+  const events = endedSession.events as unknown as Ev[];
+  const roster = endedSession.roster as unknown as RosterMember[];
+  it("knows when a bonus attack never reached the feed", () => {
+    expect(buildDetailedReport(events, roster).bonusReleased).toBe(false);
+  });
+  it("knows when a released bonus row is in the feed", () => {
+    const f = events.find(e => e.type === "feed.event")!;
+    const bonusRow = { ...f, seq: 999999, payload: { ...(f.payload as object), id: "bonus-row-1", bonus: true } } as Ev;
+    expect(buildDetailedReport([...events, bonusRow], roster).bonusReleased).toBe(true);
+  });
+});

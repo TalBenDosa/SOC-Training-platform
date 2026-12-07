@@ -4,7 +4,7 @@ import { buildTeamTimeline, teamStoryFilter } from "./buildTimeline";
 import { teamLoad, withShiftMinutes } from "./load";
 import { loadWithPlan } from "./attackPlan";
 import { measureWorkload } from "./workloadPreview";
-import { buildFittedTimeline, TIER1_TARGET } from "./fitTimeline";
+import { buildFittedTimeline } from "./fitTimeline";
 import { storiesForTier } from "@/app/(app)/dashboard/attackStories";
 
 const r = (...roles: string[]) => roles.map(role => ({ role, status: "ready" }));
@@ -26,12 +26,14 @@ describe("workload preview: the exercise measured before it starts", () => {
     expect(fitted.workload.incidents).toBe(raw.incidents);
   });
 
-  it("a room with its automatic plan is fitted to the target after building", () => {
+  it("a room with its automatic plan keeps every storyline the Session Builder showed, and only the noise is fitted", () => {
+    // Tal, 2026-12-07: a 20-minute shift planned with three attacks ran one; random storylines are never dropped.
     const roster = r("t1", "t1", "t2", "t3", "mgr");
     const load = withShiftMinutes(teamLoad("medium", roster), 30);
-    const { workload, timeline } = buildFittedTimeline({ companyId: "nexacorp", difficulty: "medium", seed: "fits", slots: null, load, roster });
-    expect(workload.tier1.pct!).toBeLessThanOrEqual(TIER1_TARGET + 0.05);
-    expect(workload.level).not.toBe("over");
+    const { workload, timeline, load: fitted } = buildFittedTimeline({ companyId: "nexacorp", difficulty: "medium", seed: "fits", slots: null, load, roster });
+    expect(fitted.stories).toBe(load.stories);
+    expect(workload.incidents).toBeGreaterThanOrEqual(load.stories);
+    expect(fitted.noiseCount).toBeLessThanOrEqual(load.noiseCount);
     // The fitted feed still spans the shift (spaced out, not cut short).
     const lastFeed = Math.max(...timeline.filter(t => t.channel === "feed").map(t => t.due_offset_ms));
     expect(lastFeed).toBeGreaterThan(load.shiftMin * 60_000 * 0.75);

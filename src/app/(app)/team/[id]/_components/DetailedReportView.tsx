@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { ArrowLeft, Download, ShieldAlert, ThumbsUp, Wrench, Users, Inbox, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Ev, RosterMember } from "@/lib/team/types";
-import { buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail, type SlaSummary } from "@/lib/team/report/detailedReport";
+import { BONUS_HELD, buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail, type SlaSummary } from "@/lib/team/report/detailedReport";
 import { ROLE_LABEL } from "./shared";
 
 const OUTCOME: Record<Outcome, [string, string]> = {
@@ -262,6 +262,7 @@ export function DetailedReportView({ events, roster, viewer, setup = {}, onExit 
         {r.attacks.length === 0
           ? <p className="text-xs italic text-slate-400">No attack reached the feed in this shift.</p>
           : <div className="space-y-3">{r.attacks.map(a => <AttackCard key={a.incident} a={a} />)}</div>}
+        {setup.bonusPlanned && !r.bonusReleased && <p className="mt-3 rounded border border-border/60 bg-bg-panel/40 px-3 py-2 text-xs text-slate-400">{BONUS_HELD}</p>}
       </Section>
 
       <Section id="dr-conclusions" icon={<Wrench className="h-4 w-4 text-cyber-300" aria-hidden />} title="Team conclusions" sub="Operational lessons for the team as a whole, drawn from what happened in the log.">

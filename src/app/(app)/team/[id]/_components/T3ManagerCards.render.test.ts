@@ -54,7 +54,7 @@ describe("Tier-3 cards on the manager board", () => {
       ev("t3.closeout", { vector: "download", first_host: "WS-FIN-2901", remove: [pers.seq], reset: ["j.cohen"], block: ["193.106.191.42"], detection: "process.name:rundll32.exe AND dll:*\\Temp\\*" }, 3),
     ];
     const t = await mount(React.createElement(T3CloseoutCard, { events, nameOf }));
-    for (const s of ["Close-out from Tier-3", "Noa", "WS-FIN-2901", "Run key SystemBackupSvc", "j.cohen", "193.106.191.42", "rundll32.exe"]) expect(t, s).toContain(s);
+    for (const s of ["Tier-3 handed you the case", "Noa", "WS-FIN-2901", "Run key SystemBackupSvc", "j.cohen", "193.106.191.42", "rundll32.exe"]) expect(t, s).toContain(s);
     expect(t).not.toContain("OLD");
   });
 });

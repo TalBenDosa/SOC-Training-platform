@@ -1,6 +1,6 @@
 import "server-only";
 import { buildTeamTimeline, ORDINARY_PER_ATTACK_ROW } from "./buildTimeline";
-import { WORK, withStoryCount, type TeamLoad } from "./load";
+import { WORK, type TeamLoad } from "./load";
 import { measureWorkload, type WorkloadPreview } from "./workloadPreview";
 import type { VarietyRecord } from "./variety";
 
@@ -33,8 +33,10 @@ function lastPinned(slots: BuildArgs[3]): number {
  *
  * Fitting order (Sdema review K1, 2026-11-08: one Tier-1 got a feed that was one ordinary log in
  * fifty, so the feed itself said "attack"):
- *  1. fewer attacks: the standalone pool attacks, then a storyline the instructor did not pin
- *     (a random slot);
+ *  1. fewer standalone pool attacks (never a storyline: Tal, 2026-12-07, a 20-minute shift planned
+ *     with three attacks ran one, because random slots were dropped in silence. Every attack the
+ *     Session Builder counts, chosen or random, runs; the lobby's workload note says when it is busy
+ *     and the admin eases it with the log pace);
  *  2. thinner routine noise, never below ORDINARY_PER_ATTACK_ROW x the attack rows (ordinary
  *     telemetry only; buildTeamTimeline holds the same floor);
  *  3. past that, the load stays over and the lobby says so (a longer shift, fewer storylines, one
@@ -72,11 +74,8 @@ function fitOnce(args: Parameters<typeof buildFittedTimeline>[0], seed: string):
   const over = () => (workload.tier1.pct ?? 0) > TIER1_TARGET;
 
   const rebuild = (l: TeamLoad) => { load = l; timeline = build(load); workload = measureWorkload(timeline, load, args.roster); };
-  // 1. Fewer attacks: the standalone pool attacks first (load.ts trims them first too), then the
-  //    random (unpinned) storylines, never below one storyline.
+  // 1. Fewer standalone pool attacks (load.ts trims them first too). The planned storylines all stay.
   while (over() && load.poolAttacks > 0) rebuild({ ...load, poolAttacks: load.poolAttacks - 1 });
-  const keep = Math.max(1, lastPinned(args.slots));
-  while (over() && load.stories > keep) rebuild({ ...withStoryCount(load, load.stories - 1), poolAttacks: load.poolAttacks });
 
   // 2. Thinner routine noise, down to the floor.
   for (let round = 0; round < MAX_ROUNDS && over() && load.noiseCount > 0; round++) {

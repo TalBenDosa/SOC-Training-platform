@@ -54,21 +54,28 @@ describe("Tier-3 seat after the copy review", () => {
     expect(t).not.toContain("What kind of update");
     expect(t).not.toContain("Host status (from your findings)");
     expect(t).not.toContain("Write the update");
-    expect(t).toContain("Update the manager: Case 1 · WS-7");
+    expect(t).toContain("Real attack: hand the case to the SOC Manager (Case 1 · WS-7)");
     expect(t).toContain("What you know");
     const radios = [...el!.querySelectorAll('input[type="radio"]')] as HTMLInputElement[];
     expect(radios.map(r => r.value)).toEqual(expect.arrayContaining(["10", "15", "30"]));
     expect(radios.some(r => r.value === "60")).toBe(false);
-    expect(btnTexts()).toContain("Send to the SOC Manager");
+    expect(btnTexts()).toContain("Hand the case to the SOC Manager");
     // Answer and send: the update goes out as a status update, then the verdict.
     const summary = el!.querySelector("textarea") as HTMLTextAreaElement;
     await act(async () => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!; set.call(summary, "Beacon on WS-7, one host so far."); summary.dispatchEvent(new Event("input", { bubbles: true })); });
     await act(async () => { radios.find(r => r.value === "not_ready")!.click(); });
     await act(async () => { radios.find(r => r.value === "10")!.click(); });
-    await act(async () => { ([...el!.querySelectorAll("button")].find(b => b.textContent?.includes("Send to the SOC Manager")) as HTMLButtonElement).click(); });
-    expect(sent.map(s => s.type)).toEqual(["forensic.report", "t3.readiness"]);
+    // How the attacker got in, and the first host (WS-7 is the one compromised host).
+    const setSelect = (sel: HTMLSelectElement, v: string) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(sel, v); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+    const [vectorSel] = [...el!.querySelectorAll("select")] as HTMLSelectElement[];
+    await act(async () => { setSelect(vectorSel, vectorSel.options[1].value); });
+    const firstSel = ([...el!.querySelectorAll("select")] as HTMLSelectElement[]).find(sl => [...sl.options].some(o => o.value === "WS-7"));
+    if (firstSel) await act(async () => { setSelect(firstSel, "WS-7"); });
+    await act(async () => { ([...el!.querySelectorAll("button")].find(b => b.textContent?.includes("Hand the case to the SOC Manager")) as HTMLButtonElement).click(); });
+    expect(sent.map(s => s.type)).toEqual(["forensic.report", "t3.readiness", "t3.closeout"]);
+    expect(sent[2].payload).toMatchObject({ outcome: "attack", vector: vectorSel.options[1].value });
     expect(sent[0].payload).toMatchObject({ kind: "status", readiness: "not_ready", next_update_min: 10 });
-    expect(notes[0]).toMatch(/^Update sent to the SOC Manager\. Next one due by/);
+    expect(notes[0]).toMatch(/^The case is with the SOC Manager now\./);
   });
 
   it("with no SOC Manager, step 3 says who decides and where to isolate", async () => {
@@ -77,7 +84,7 @@ describe("Tier-3 seat after the copy review", () => {
     expect(t).toContain("you approve your teammates' isolation requests");
     expect(t).toContain("To isolate, open the host in EDR from step 2.");
     expect(t).not.toContain("Tier-1's isolation requests");
-    expect(btnTexts()).toContain("Record the decision");
+    expect(btnTexts()).toContain("Record the decision and close the case");
     expect(t).not.toContain("—");
   });
 

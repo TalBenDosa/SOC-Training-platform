@@ -55,6 +55,8 @@ export interface OutsideRequest { tS: number | null; kind: string; from: string;
 export interface DetailedReport {
   ranS: number | null;
   attacks: AttackDetail[];
+  /** A bonus attack reached the feed (it is released only once every planned attack is caught). */
+  bonusReleased: boolean;
   players: PlayerDetail[];
   outside: OutsideRequest[];
   conclusions: { good: string[]; improve: string[] };
@@ -386,13 +388,21 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
     respondMet: attacks.filter(a => a.respondSla === "met").length,
     total: attacks.length,
   };
-  return { ranS: ended ? rel(ended) : null, attacks, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve }, logsInFeed: feedLogs, sla };
+  const bonusReleased = [...feed.values()].some(f => { const b = p(f).bonus; return b === true || b === "true"; });
+  return { ranS: ended ? rel(ended) : null, attacks, bonusReleased, players: viewer ? players.filter(pl => pl.userId === viewer) : players, outside, conclusions: { good, improve }, logsInFeed: feedLogs, sla };
 }
 
 export const fmtClock = fmt;
 
 /** What the session was set up as; every field is optional (older sessions carry less). */
-export interface ScenarioSetup { org?: string | null; industry?: string | null; difficulty?: string | null; console?: string | null; sla?: SlaTargets | null }
+/** Said when a planned bonus attack never reached the feed. */
+export const BONUS_HELD = "The bonus attack stayed held back: it is released only once the team has caught every planned attack (escalated it, or marked one of its logs a true positive).";
+
+export interface ScenarioSetup {
+  org?: string | null; industry?: string | null; difficulty?: string | null; console?: string | null; sla?: SlaTargets | null;
+  /** The session planned a bonus attack (held until the team catches every planned attack). */
+  bonusPlanned?: boolean;
+}
 
 const CONSOLE_LABEL: Record<string, string> = { edr: "the EDR console", sentinel: "the Sentinel console" };
 const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");
