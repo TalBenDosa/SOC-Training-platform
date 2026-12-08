@@ -542,7 +542,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
           { id: "v2", q: "How many model calls did the contained key sign from 198.51.100.23 before the switch?", hint: "Count the rows with that address above the IAM row.", answer: ["3", "three"], why: "Three calls from the unknown network: two InvokeModel and one Converse. The 09:18 call came from BagTrace's own servers." },
           { id: "v3", q: "Two model calls after the switch are signed by a long-term key. Type that key's ID.", hint: "Long-term keys start with the four letters the reader lab taught.", answer: ["AKIAQ7FARGRD8EXAMPLE"], why: "That is Fareguard's key, another workload on the same servers. It does not show that BagTrace's containment failed." },
         ],
-        fieldNote: "In Sentinel: AWSCloudTrail | where EventSource == \"bedrock.amazonaws.com\" and UserIdentityAccessKeyId == \"<contained key>\" and TimeGenerated > <switch time>. Write the query and its empty result into the ticket as the proof of the verify step.",
+        fieldNote: "In Sentinel: AWSCloudTrail | where EventSource == \"bedrock.amazonaws.com\" and UserIdentityAccessKeyId == \"<contained key>\" and TimeGenerated > <switch time>. Write the query and its empty result into the ticket as the proof of the verify step. Run a second search for sts.amazonaws.com GetSessionToken calls the key signed before the switch: any ASIA key they returned keeps working after the long-term key is Inactive.",
       },
     ],
 

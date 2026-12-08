@@ -388,7 +388,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
               ["18 Nov 11:02", "Consent to application", "g.pryce@northwick-logistics.example", "Northwick Expenses", "ConsentType: Principal, Scope: User.Read"],
             ],
             answer: 1,
-            why: "Gareth, VoxNote Calendar Sync, his own calendar with offline_access: the app can keep reading his meetings without a new two-factor check. The 18 Nov VoxNote row is a second person to add to the inventory, the expenses row is an internal app, and the first row is an admin grant for the approved tool.",
+            why: "Gareth, VoxNote Calendar Sync, his own calendar with offline_access: the app holds a refresh token and can keep reading his meetings after he signs out, until the grant is revoked. The 18 Nov VoxNote row is a second person to add to the inventory, the expenses row is an internal app, and the first row is an admin grant for the approved tool.",
             learned: "VoxNote Calendar Sync holds Calendars.Read and offline_access for g.pryce",
           },
         ],

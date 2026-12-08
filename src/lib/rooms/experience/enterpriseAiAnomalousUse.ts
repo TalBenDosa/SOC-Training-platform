@@ -453,7 +453,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
             learned: "Leeds office line: a firm network",
           },
         ],
-        fieldNote: "In KQL the first join is SigninLogs to the Claude feed table on the user's email and a time window, then the feed is grouped by actor.user_id. Keep the network register as a watchlist so the address check is one lookup, not a phone call.",
+        fieldNote: "In KQL, join SigninLogs to the Claude feed on the email for the time window, then keep the Claude actor.user_id as the profile key, because the email can change and the user_id does not. Keep the network register as a watchlist so the address check is one lookup, not a phone call.",
       },
     ],
 
