@@ -90,7 +90,7 @@ export const case_: PhishCase = {
       { spot: "h5", header: "X-MS-Exchange-AtpMessageProperties", match: "SA|SL" },
       { spot: "h6", header: "DKIM-Signature", match: "d=brunvik-atelier.no" },
     ],
-    reportedBy: "k.schmidt@globallogis.de via the Outlook Report button, Tue 08/12/2026 09:41",
+    reportedBy: "k.schmidt@globallogis.de via the Report button in the mail client, Tue 08/12/2026 09:41",
     rawHeaders: `Received: from FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM (::1) by
  FR3P281MB1708.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 08:26:09
  +0000

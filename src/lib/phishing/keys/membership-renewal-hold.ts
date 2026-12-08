@@ -48,6 +48,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s13", explain: "'Your orders' goes to the genuine Cartwell sign-in on www.cartwell.co.uk. Exact-domain spoofs keep the real footer links, so they look right on hover." },
     { spot: "s4", explain: "The wordmark is right. Exact-domain spoofs copy the real template perfectly; that is why the user asked for a release." },
     { spot: "s7", explain: "NexaCorp really has a Cartwell Plus business membership. The attacker did not know that: the same text went to 31 people, and many companies use the marketplace." },
     { spot: "s17", explain: "Cartwell's real footer address, copied." },

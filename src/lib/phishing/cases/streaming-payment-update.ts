@@ -150,6 +150,44 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
           "A dark purple page with the word 'FLIKWAVE' at the top asks for the account email and password, then name on card, card number, expiry date, CVV and date of birth. " +
           "The address bar shows 'Not secure'. No request goes to flickwave.tv.",
       },
+      {
+        url: "https://help.flickwave.tv/",
+        redirects: [
+          { url: "https://help.flickwave.tv/", status: 302 },
+          { url: "https://help.flickwave.tv/nl-en/", status: 200 },
+        ],
+        finalUrl: "https://help.flickwave.tv/nl-en/",
+        finalTitle: "Flickwave Help Centre",
+        httpRequests: [
+          { method: "GET", url: "https://help.flickwave.tv/", status: 302, note: "Location: https://help.flickwave.tv/nl-en/ (region from the visitor IP, language from Accept-Language)" },
+          { method: "GET", url: "https://help.flickwave.tv/nl-en/", status: 200, note: "text/html, 64 KB" },
+        ],
+        screenshotNote: "Dark Flickwave help page with an amber search button and a 'Billing and payments' section. A pinned article reads 'Flickwave will never ask for your card details by email or text message'.",
+      },
+      {
+        url: "https://www.flickwave.tv/legal/terms",
+        finalUrl: "https://www.flickwave.tv/legal/terms",
+        finalTitle: "Terms of Use | Flickwave",
+        httpRequests: [
+          { method: "GET", url: "https://www.flickwave.tv/legal/terms", status: 200, note: "text/html, 92 KB; Server: envoy" },
+          { method: "GET", url: "https://assets.flickwave.tv/web/fw-legal.b71c.css", status: 200, note: "text/css, 11 KB" },
+        ],
+        screenshotNote: "The Flickwave Terms of Use, effective 1 July 2026, as plain text on the dark site layout. No form.",
+      },
+      {
+        url: "https://www.flickwave.tv/legal/privacy",
+        redirects: [
+          { url: "https://www.flickwave.tv/legal/privacy", status: 301 },
+          { url: "https://www.flickwave.tv/legal/privacy-statement", status: 200 },
+        ],
+        finalUrl: "https://www.flickwave.tv/legal/privacy-statement",
+        finalTitle: "Privacy Statement | Flickwave",
+        httpRequests: [
+          { method: "GET", url: "https://www.flickwave.tv/legal/privacy", status: 301, note: "Location: /legal/privacy-statement" },
+          { method: "GET", url: "https://www.flickwave.tv/legal/privacy-statement", status: 200, note: "text/html, 71 KB" },
+        ],
+        screenshotNote: "The Flickwave privacy statement. The old /legal/privacy path still forwards to it, which is why a template copied from an older genuine mail still works.",
+      },
     ],
     domains: [
       {

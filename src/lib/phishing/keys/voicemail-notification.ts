@@ -28,7 +28,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s4", "h2"], type: "external_origin", weight: "required",
-      explain: "Our voicemail is delivered inside the tenant by Teams Phone. This message came from the internet through a Swiss hosting relay.",
+      explain: "Our voicemail is delivered inside the tenant by our cloud phone system. This message came from the internet through a Swiss hosting relay.",
       proof: "Headers: X-MS-Exchange-Organization-AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mx-out02.helvenmail.ch.",
     },
     {
@@ -43,7 +43,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s12"], type: "unusual_request", weight: "bonus",
-      explain: "Real voicemail notifications let you play the message in Teams or by phone. 'Play it in your browser from an attachment' is not how our system works.",
+      explain: "Real voicemail notifications let you play the message in the company phone app or by phone. 'Play it in your browser from an attachment' is not how our system works.",
     },
     {
       spots: ["h5"], type: "brand_inconsistency", weight: "bonus",

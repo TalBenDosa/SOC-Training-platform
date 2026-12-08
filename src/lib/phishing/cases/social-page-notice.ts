@@ -60,7 +60,7 @@ export const case_: PhishCase = {
       { spot: "h2", header: "DKIM-Signature", match: "d=cirlo-security.net" },
       { spot: "h3", header: "Received", match: "mail.cirlo-security.net (203.0.113.88)" },
     ],
-    reportedBy: "t.braun@globallogis.de via the Outlook Report button, Tue 08/12/2026 10:41",
+    reportedBy: "t.braun@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:41",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
  BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:26:37
  +0000
@@ -148,6 +148,39 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
         screenshotNote:
           "A teal and white page titled 'Appeal center' with a round 'c' logo asks for the page admin's email or phone and password, a 'reason for appeal' box, " +
           "then a second page asks for a 6-digit login code. Nothing on the page is served from circlo.network.",
+      },
+      {
+        url: "https://help.circlo.network/",
+        finalUrl: "https://help.circlo.network/",
+        finalTitle: "circlo Help Centre",
+        httpRequests: [
+          { method: "GET", url: "https://help.circlo.network/", status: 200, note: "text/html, 49 KB; Content-Security-Policy present; set-cookie: cl_locale=en_US" },
+        ],
+        screenshotNote: "The circlo Help Centre: a teal header, a search box and topics including 'Pages and business tools' and 'Appeals'. The Appeals article says appeals are made only from the Account Status screen inside the circlo app.",
+      },
+      {
+        url: "https://www.circlo.network/privacy",
+        finalUrl: "https://www.circlo.network/privacy",
+        finalTitle: "Privacy Policy | circlo",
+        httpRequests: [
+          { method: "GET", url: "https://www.circlo.network/privacy", status: 200, note: "text/html, 83 KB" },
+          { method: "GET", url: "https://static.circlo.network/rsrc/privacy.5e02.js", status: 200, note: "application/javascript, 37 KB" },
+        ],
+        screenshotNote: "The circlo Privacy Policy with a contents list on the left. No sign-in box.",
+      },
+      {
+        url: "https://www.circlo.network/settings/notifications",
+        redirects: [
+          { url: "https://www.circlo.network/settings/notifications", status: 302 },
+          { url: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications", status: 200 },
+        ],
+        finalUrl: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications",
+        finalTitle: "Log in | circlo",
+        httpRequests: [
+          { method: "GET", url: "https://www.circlo.network/settings/notifications", status: 302, note: "No session cookie; Location: /login?next=%2Fsettings%2Fnotifications" },
+          { method: "GET", url: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications", status: 200, note: "text/html, 29 KB" },
+        ],
+        screenshotNote: "The genuine circlo log-in page on www.circlo.network, asking the sandbox to sign in before it can show notification settings.",
       },
     ],
     domains: [

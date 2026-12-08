@@ -117,6 +117,39 @@ X-Sendrift-Campaign: acct-review`,
           "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth. " +
           "No request goes to paylio.money.",
       },
+      {
+        url: "https://www.paylio.money/help",
+        finalUrl: "https://www.paylio.money/help",
+        finalTitle: "Paylio Help",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/help", status: 200, note: "text/html, 52 KB; Strict-Transport-Security: max-age=31536000" },
+          { method: "GET", url: "https://static.paylio.money/web/help.2d71aa.js", status: 200, note: "application/javascript, 96 KB" },
+        ],
+        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'We will never ask for your password by email'.",
+      },
+      {
+        url: "https://www.paylio.money/security",
+        redirects: [
+          { url: "https://www.paylio.money/security", status: 301 },
+          { url: "https://www.paylio.money/security-centre", status: 200 },
+        ],
+        finalUrl: "https://www.paylio.money/security-centre",
+        finalTitle: "Security Centre | Paylio",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/security", status: 301, note: "Location: https://www.paylio.money/security-centre" },
+          { method: "GET", url: "https://www.paylio.money/security-centre", status: 200, note: "text/html, 46 KB" },
+        ],
+        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for suspicious mail.",
+      },
+      {
+        url: "https://www.paylio.money/legal/privacy",
+        finalUrl: "https://www.paylio.money/legal/privacy",
+        finalTitle: "Privacy Statement | Paylio",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/legal/privacy", status: 200, note: "text/html, 104 KB" },
+        ],
+        screenshotNote: "The Paylio Payments Europe S.A. privacy statement, Luxembourg address in the header. No form.",
+      },
     ],
     domains: [
       {

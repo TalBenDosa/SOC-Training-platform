@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     theme: { page: "#eef2f7", text: "#1f2937", font: "system" },
     arrivedFrom:
       "Check Point URL Filtering on the MedCore gateway: n.smits on WS-NURS-033 (192.168.10.33) opened this page at 09:14 (category Uncategorized, action Accept), " +
-      "referred from Outlook on the web, then sent an HTTP POST to formrelay-sync.xyz at 09:15.",
+      "referred from the Nimbus 365 web mail, then sent an HTTP POST to formrelay-sync.xyz at 09:15.",
     body: [
       { t: "brandmark", spot: "s2", brand: "nimbus", size: 22 },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "MedCore Regional Hospital", bold: true }] },
@@ -33,7 +33,7 @@ export const case_: PhishCase = {
       { t: "h", inl: [{ t: "spot", spot: "s4", text: "Sign in" }] },
       { t: "p", inl: [{ t: "spot", spot: "s5", text: "December shift roster (Cardiology) was shared with you by the Planning Office." }] },
       {
-        t: "form", spot: "s7", action: ACTION, submit: "Sign in",
+        t: "form", spot: "s7", action: ACTION, submit: "Sign in", submitColor: "#1D4ED8",
         fields: [
           { label: "Email address", type: "email", value: "n.smits@medcorehealth.org", spot: "s8" },
           { label: "Password", type: "password", spot: "s9" },

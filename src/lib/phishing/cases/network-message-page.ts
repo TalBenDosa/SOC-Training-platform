@@ -32,7 +32,7 @@ export const case_: PhishCase = {
         { t: "spot", spot: "s4", text: "A recruiter at Halden Talent Partners sent you a message about a Head of People role." },
       ] },
       {
-        t: "form", spot: "s5", action: FORM, submit: "Sign in",
+        t: "form", spot: "s5", action: FORM, submit: "Sign in", submitColor: "#166534",
         fields: [
           { label: "Email or phone", type: "email", value: "m.huber@quantumbank.ch", spot: "s6" },
           { label: "Password", type: "password", spot: "s7" },
@@ -122,6 +122,38 @@ export const case_: PhishCase = {
         finalTitle: "Report a page | Boxlane",
         httpRequests: [{ method: "GET", url: ABUSE, status: 200, note: "text/html, 21 KB" }],
         screenshotNote: "Boxlane's abuse report form for published pages, with the page id 7Qm2xWv9 filled in.",
+      },
+      {
+        url: "https://www.workvine.io/legal/user-agreement",
+        finalUrl: "https://www.workvine.io/legal/user-agreement",
+        finalTitle: "User Agreement | Workvine",
+        httpRequests: [
+          { method: "GET", url: "https://www.workvine.io/legal/user-agreement", status: 200, note: "text/html, 88 KB; served from 192.0.2.180" },
+        ],
+        screenshotNote: "The Workvine User Agreement, effective 3 March 2026, with the green Workvine header. No form.",
+      },
+      {
+        url: "https://www.workvine.io/legal/privacy",
+        redirects: [
+          { url: "https://www.workvine.io/legal/privacy", status: 301 },
+          { url: "https://www.workvine.io/legal/privacy-policy", status: 200 },
+        ],
+        finalUrl: "https://www.workvine.io/legal/privacy-policy",
+        finalTitle: "Privacy Policy | Workvine",
+        httpRequests: [
+          { method: "GET", url: "https://www.workvine.io/legal/privacy", status: 301, note: "Location: /legal/privacy-policy" },
+          { method: "GET", url: "https://www.workvine.io/legal/privacy-policy", status: 200, note: "text/html, 97 KB" },
+        ],
+        screenshotNote: "The Workvine Privacy Policy. Reached from the copied page, it shows the copy kept Workvine's own links.",
+      },
+      {
+        url: "https://www.workvine.io/legal/cookies",
+        finalUrl: "https://www.workvine.io/legal/cookies",
+        finalTitle: "Cookie Policy | Workvine",
+        httpRequests: [
+          { method: "GET", url: "https://www.workvine.io/legal/cookies", status: 200, note: "text/html, 41 KB; set-cookie: wv_consent=pending" },
+        ],
+        screenshotNote: "The Workvine Cookie Policy with a consent dialog over it ('Accept' / 'Reject non-essential').",
       },
     ],
     domains: [

@@ -50,12 +50,14 @@ The analyst proves things; no tool hands over a verdict.
 | Links | link_text_mismatch, url_shortener, no_https, ip_literal_url, new_domain, bad_reputation, open_redirect, subdomain_trick | url_shortener, new_domain | no_https, ip_literal_url, new_domain, open_redirect | beginner for text mismatch, shortener, no_https, ip literal; intermediate for new_domain; advanced for open_redirect |
 | QR | qr_code | qr_code | qr_code | intermediate (the payload needs the QR tool) |
 | Attachments | risky_attachment, double_extension, password_archive, malicious_hash | none | none | intermediate for risky type; advanced for archive content, smuggling, hash |
-| Web page | none | none | cert_issue, form_offsite, fake_browser_ui, prefilled_victim, aitm_proxy | beginner for form_offsite and prefilled_victim; advanced for cert and aitm; expert for fake_browser_ui |
+| Web page | none | none | cert_issue, form_offsite, fake_browser_ui, prefilled_victim, aitm_proxy, trusted_host_abuse | beginner for form_offsite and prefilled_victim; advanced for cert and aitm; expert for fake_browser_ui and trusted_host_abuse |
 | Context | unexpected_thread, odd_timing, mass_recipients | odd_timing | none | advanced for unexpected_thread (needs thread reading) |
 
 Added to `types.ts` for this set (additive only):
 - `spoofed_sender_id` (Sender): an alphanumeric sender ID or caller ID can be forged and then lands in the genuine thread on the phone. Needed for the expert bank text.
 - `aitm_proxy` (Web page): the page relays the real sign-in through the attacker (Evilginx, Tycoon 2FA style). Needed for the punycode page.
+- `trusted_host_abuse` (Web page, engine e16d8a26): the page is published on a legitimate service the brand does not use (site builder, file share, forms), so the host has clean reputation and a valid certificate. Used in network-message-page; not in shared-file-viewer, whose host is the attacker's own fresh domain.
+- Form blocks take `submitColor`: brand sign-in clones use the brand colour (Nimbus #1D4ED8 in staff-portal-login, Workvine #166534 in network-message-page). The company SSO clones (sso-session-page, the window in shared-file-viewer) keep the default because they copy the company page, not a registry brand.
 - Block kind `popup`: a window drawn inside a web page (browser-in-the-browser) with its own fake title bar, fake address (`url`, `urlSpot`) and padlock (`secure`).
 - `EmailArtifact.headerSpots?`: clickable header lines in the header viewer (`header` name + `match` substring), so SPF/DKIM/DMARC, Return-Path and Reply-To indicators have their own spot. Keys list the header spot and, where natural, the matching body spot (any one is a hit).
 
@@ -74,7 +76,7 @@ Added to `types.ts` for this set (additive only):
 | Sandbox lands on the brand's real homepage | A cloaking kit sends scanners away. A harmless sandbox result is not a clean verdict; check the user's proxy log. | sso-session-page, voicemail-notification |
 | A clean PDF attached to a malicious BEC mail | The lie is in the text, not in the file. | supplier-remittance-update |
 | Reply STOP / unsubscribe footer | Normal in legal bulk mail and texts. | mobile-plan-text, ergonomic-chair-sale, fintech-forum-programme |
-| The brand's real footer (address, Help, Privacy links) on a phishing mail | Footers are copied with the layout; they prove nothing either way. (Footer links are not clickable spots in the current engine.) | streaming-payment-update, social-page-notice, wallet-activity-review, membership-renewal-hold |
+| The brand's real footer (address, Help, Privacy, Unsubscribe links) on a phishing mail | Kits copy a genuine mail, so footer links still reach the real brand site (the URL tool shows the genuine pages, sometimes through an old path that still forwards). They prove nothing either way; the button or form target decides. | mailbox-storage-notice, streaming-payment-update, social-page-notice, wallet-activity-review, membership-renewal-hold, wallet-sign-in-notice, network-message-page |
 | Mail sent through a big email service provider's IP pool | ESP pools carry both genuine and abused senders; the From domain and its age decide, not the sending IP's reputation. | wallet-activity-review, ergonomic-chair-sale, fintech-forum-programme |
 | A clean, long-lived hosting domain with a valid certificate in the address bar | Legitimate publishing services host user pages; the page content (brand that does not match the host, off-site form) decides. | network-message-page |
 | A genuine sign-in alert in exactly the same layout as a phish of the same brand | The look is copied by attackers; the sending infrastructure and the correlation with device records decide. | wallet-sign-in-notice |
@@ -159,7 +161,7 @@ Files:
 | 20 | crm-new-sign-in | email | expert | rocketstack | Corvana (genuine mail) | legitimate | none | Headers, URL chain, IP intel (company egress) |
 | 21 | shared-file-viewer | web | expert | quantumbank | Boxlane share clone with BITB window | malicious | fake_browser_ui, form_offsite, new_domain, unusual_request | Page source, WHOIS/CT, company process (FIDO2 only) |
 | 22 | corporate-card-alert-text | sms | expert | globallogis | Orvane Bank | malicious | spoofed_sender_id, credential_request, unusual_request | Thread history (earlier genuine texts) |
-| 23 | network-message-page | web | expert | quantumbank | Workvine sign-in on Boxlane Pages (legit host abused) | malicious | brand_inconsistency, form_offsite, new_domain | Address bar host, page source, WHOIS/CT, proxy log |
+| 23 | network-message-page | web | expert | quantumbank | Workvine sign-in on Boxlane Pages (legit host abused) | malicious | trusted_host_abuse, form_offsite, new_domain | Address bar host, page source, WHOIS/CT, proxy log |
 
 Totals: 13 email, 5 SMS, 5 web; 6 beginner, 6 intermediate, 6 advanced, 5 expert; 17 malicious, 4 legitimate, 2 spam; every level has at least one non-malicious case.
 

@@ -46,6 +46,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s17", explain: "Unsubscribe goes to the real circlo notification settings and asks for a normal circlo log-in. The footer was copied from a genuine mail; only the 'Request review' button leads to the attacker." },
     { spot: "s8", explain: "The page name is correct. It is public, as are the admin contact addresses the message was sent to." },
     { spot: "h2", explain: "The DKIM signature verifies, with a key the attacker published for cirlo-security.net. It proves the look-alike domain signed it, nothing more." },
     { spot: "h3", explain: "203.0.113.88 is in the SPF of cirlo-security.net: SPF passes for the attacker's own domain." },

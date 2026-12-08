@@ -84,7 +84,7 @@ export const case_: PhishCase = {
       { spot: "h5", header: "User-Agent", match: "Roundcube Webmail/1.6.9" },
       { spot: "h6", header: "DKIM-Signature", match: "d=alpenrand-immobilien.ch" },
     ],
-    reportedBy: "m.huber@quantumbank.ch via the Outlook Report button, Tue 08/12/2026 08:31",
+    reportedBy: "m.huber@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 08:31",
     rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:12:05
  +0000

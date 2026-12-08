@@ -63,7 +63,7 @@ export const case_: PhishCase = {
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio.money" },
       { spot: "h4", header: "Received", match: "mta-21.em.paylio.money (192.0.2.141)" },
     ],
-    reportedBy: "f.zimmermann@quantumbank.ch via the Outlook Report button, Tue 08/12/2026 08:20",
+    reportedBy: "f.zimmermann@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:05:19
  +0000
@@ -164,6 +164,39 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
           { method: "GET", url: "https://www.paylio.money/help/articles/login-alerts", status: 200, note: "text/html, 44 KB" },
         ],
         screenshotNote: "Help article: Paylio sends a login alert whenever a new device or app installation signs in to an account.",
+      },
+      {
+        url: "https://www.paylio.money/help",
+        finalUrl: "https://www.paylio.money/help",
+        finalTitle: "Paylio Help",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/help", status: 200, note: "text/html, 52 KB; Strict-Transport-Security: max-age=31536000" },
+          { method: "GET", url: "https://static.paylio.money/web/help.2d71aa.js", status: 200, note: "application/javascript, 96 KB" },
+        ],
+        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'We will never ask for your password by email'.",
+      },
+      {
+        url: "https://www.paylio.money/security",
+        redirects: [
+          { url: "https://www.paylio.money/security", status: 301 },
+          { url: "https://www.paylio.money/security-centre", status: 200 },
+        ],
+        finalUrl: "https://www.paylio.money/security-centre",
+        finalTitle: "Security Centre | Paylio",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/security", status: 301, note: "Location: https://www.paylio.money/security-centre" },
+          { method: "GET", url: "https://www.paylio.money/security-centre", status: 200, note: "text/html, 46 KB" },
+        ],
+        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for suspicious mail.",
+      },
+      {
+        url: "https://www.paylio.money/legal/privacy",
+        finalUrl: "https://www.paylio.money/legal/privacy",
+        finalTitle: "Privacy Statement | Paylio",
+        httpRequests: [
+          { method: "GET", url: "https://www.paylio.money/legal/privacy", status: 200, note: "text/html, 104 KB" },
+        ],
+        screenshotNote: "The Paylio Payments Europe S.A. privacy statement, Luxembourg address in the header. No form.",
       },
     ],
     domains: [

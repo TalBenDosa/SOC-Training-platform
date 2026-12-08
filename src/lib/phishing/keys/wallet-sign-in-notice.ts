@@ -10,6 +10,7 @@ export const key: PhishKey = {
     "And the login it reports is ours: f.zimmermann's replacement phone enrolled in Intune at 07:41, the Paylio app was installed at 07:52, and the phone reached api.paylio.money at 07:58 from the office Wi-Fi, the minute in the alert.",
   indicators: [],
   decoys: [
+    { spot: "s17", explain: "The footer links are the same genuine paylio.money pages as in the copied phishing mail. Footer links decide nothing either way; the sending infrastructure and the device records do." },
     { spot: "s12", explain: "'Change your password right away' is standard wording in a real alert; it is conditional ('if it wasn't you') and the facts say it was him." },
     { spot: "s13", explain: "The button goes through click.paylio.money, Paylio's own tracking host, and lands on www.paylio.money. A redirect on the brand's own domain is normal." },
     { spot: "s7", explain: "'A device we haven't seen before' is true: it is the replacement phone enrolled this morning." },

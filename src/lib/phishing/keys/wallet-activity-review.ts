@@ -47,6 +47,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s17", explain: "The Security Centre link is the real paylio.money page, and it even explains how to spot fake Paylio mail. Copied footers point to the real brand; check where the button goes." },
     { spot: "s4", explain: "The wordmark is correct. At this level the copy is clean; the domain is what gives it away." },
     { spot: "h3", explain: "The DKIM signature is valid and aligned, for paylio-resolution.com. Attackers set up DKIM on their own domains through the email service." },
     { spot: "s19", explain: "'Paylio will never ask for your password by email' is copied from the real footer. Kits keep it because it builds trust." },

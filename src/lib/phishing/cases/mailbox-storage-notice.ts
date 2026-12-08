@@ -154,6 +154,30 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           "A white sign-in card with a blue 'N' logo image and the heading 'Sign in'. The email box holds j.chen@nexacorp.com (taken from the u= parameter); " +
           "the password box is empty. The address bar shows 'Not secure' (plain HTTP). All requests go to the same host; nothing was downloaded.",
       },
+      {
+        url: "https://www.nimbus365.net/legal/privacy",
+        finalUrl: "https://www.nimbus365.net/legal/privacy",
+        finalTitle: "Privacy statement | Nimbus 365",
+        httpRequests: [
+          { method: "GET", url: "https://www.nimbus365.net/legal/privacy", status: 200, note: "text/html, 58 KB; Strict-Transport-Security: max-age=63072000; includeSubDomains; served from 192.0.2.97" },
+          { method: "GET", url: "https://static.nimbus365.net/web/legal.3f9a1c.css", status: 200, note: "text/css, 14 KB" },
+        ],
+        screenshotNote: "A long text page headed 'Nimbus 365 privacy statement', last updated 2 October 2026, with a cookie choice bar at the bottom. No form, no download.",
+      },
+      {
+        url: "https://help.nimbus365.net/",
+        redirects: [
+          { url: "https://help.nimbus365.net/", status: 301 },
+          { url: "https://help.nimbus365.net/en-gb/", status: 200 },
+        ],
+        finalUrl: "https://help.nimbus365.net/en-gb/",
+        finalTitle: "Nimbus 365 Help Centre",
+        httpRequests: [
+          { method: "GET", url: "https://help.nimbus365.net/", status: 301, note: "Location: https://help.nimbus365.net/en-gb/ (chosen from Accept-Language en-GB)" },
+          { method: "GET", url: "https://help.nimbus365.net/en-gb/", status: 200, note: "text/html, 77 KB" },
+        ],
+        screenshotNote: "The Nimbus 365 Help Centre start page: a search box and tiles for Mail, Files, Calendar and Account. The 'Storage' tile article says storage is managed by your organisation's administrator.",
+      },
     ],
     domains: [
       {

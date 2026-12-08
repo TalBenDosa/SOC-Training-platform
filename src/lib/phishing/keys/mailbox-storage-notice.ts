@@ -66,6 +66,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s20", explain: "The Help Centre link goes to the genuine help.nimbus365.net. The kit copied a real Nimbus mail, footer and all; real links in a footer prove nothing. The one link that matters is the button." },
     { spot: "s16", explain: "The vendor's real postal address, copied from a genuine notice. Addresses are public and prove nothing either way." },
     { spot: "h4", explain: "203.0.113.41 is the address in the attacker's own SPF record, so SPF passes. It only says the server may send for nimbos365-mailcenter.com, a domain the attacker owns." },
     { spot: "h1", explain: "Return-Path matches the From domain, so SPF is checked against nimbos365-mailcenter.com and is aligned. Alignment with the attacker's own domain proves nothing about the vendor." },

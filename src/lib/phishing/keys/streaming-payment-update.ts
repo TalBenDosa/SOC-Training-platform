@@ -56,6 +56,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s17", explain: "The Privacy link reaches the genuine flickwave.tv through an old path that still forwards. That shows the template was copied from an older genuine mail; it does not make this one genuine." },
     { spot: "s19", explain: "Flickwave's real postal address, copied from a genuine mail. Public details prove nothing either way." },
     { spot: "s18", explain: "Real account mails also say which address they were sent to. Mass phishing fills it in from the recipient list." },
     { spot: "s4", explain: "Every outside mail gets the external banner, including the real Flickwave. It says 'outside', not 'bad'." },

@@ -158,6 +158,43 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         formAction: "https://plusrenew-uk.com/cartwell/api/login",
         screenshotNote: "The same sign-in page as the button.",
       },
+      {
+        url: "https://www.cartwell.co.uk/orders",
+        redirects: [
+          { url: "https://www.cartwell.co.uk/orders", status: 302 },
+          { url: "https://www.cartwell.co.uk/signin?return_to=%2Forders", status: 200 },
+        ],
+        finalUrl: "https://www.cartwell.co.uk/signin?return_to=%2Forders",
+        finalTitle: "Cartwell Sign-In",
+        httpRequests: [
+          { method: "GET", url: "https://www.cartwell.co.uk/orders", status: 302, note: "No session cookie; Location: /signin?return_to=%2Forders" },
+          { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Forders", status: 200, note: "text/html, 33 KB" },
+        ],
+        screenshotNote: "The genuine Cartwell sign-in page on www.cartwell.co.uk with the dark header bar and the orange 'Continue' button.",
+      },
+      {
+        url: "https://www.cartwell.co.uk/account",
+        redirects: [
+          { url: "https://www.cartwell.co.uk/account", status: 302 },
+          { url: "https://www.cartwell.co.uk/signin?return_to=%2Faccount", status: 200 },
+        ],
+        finalUrl: "https://www.cartwell.co.uk/signin?return_to=%2Faccount",
+        finalTitle: "Cartwell Sign-In",
+        httpRequests: [
+          { method: "GET", url: "https://www.cartwell.co.uk/account", status: 302, note: "No session cookie; Location: /signin?return_to=%2Faccount" },
+          { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Faccount", status: 200, note: "text/html, 33 KB" },
+        ],
+        screenshotNote: "The same genuine Cartwell sign-in page, this time returning to the account page after sign-in.",
+      },
+      {
+        url: "https://www.cartwell.co.uk/help",
+        finalUrl: "https://www.cartwell.co.uk/help",
+        finalTitle: "Help and Customer Service | Cartwell",
+        httpRequests: [
+          { method: "GET", url: "https://www.cartwell.co.uk/help", status: 200, note: "text/html, 61 KB; x-cache: Hit from edge" },
+        ],
+        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says membership payments are only managed under Your account, never through a link in an email.",
+      },
     ],
     domains: [
       {

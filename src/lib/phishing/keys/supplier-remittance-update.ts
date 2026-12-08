@@ -20,7 +20,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s5", "h2"], type: "reply_to_mismatch", weight: "required",
-      explain: "From is the real supplier, but Reply-To points to lindqvist-medical.se (with a hyphen). Pressing Reply would send the answer to the attacker. Outlook does not show Reply-To until you reply.",
+      explain: "From is the real supplier, but Reply-To points to lindqvist-medical.se (with a hyphen). Pressing Reply would send the answer to the attacker. The mail client does not show Reply-To until you reply.",
       proof: "Headers: Reply-To: anna.berg@lindqvist-medical.se; none of the 12 earlier messages carried a Reply-To.",
     },
     {

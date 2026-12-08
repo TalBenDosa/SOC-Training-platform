@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   level: "intermediate",
   company: "medcore",
   brief:
-    "r.bakker (Nurse) used the Report button in Outlook at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
+    "r.bakker (Nurse) used the Report button in the mail client at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -54,7 +54,7 @@ export const case_: PhishCase = {
       { spot: "h3", header: "Received", match: "mail.medcorehealth-it.org (203.0.113.60)" },
       { spot: "h4", header: "DKIM-Signature", match: "d=medcorehealth-it.org" },
     ],
-    reportedBy: "r.bakker@medcorehealth.org via the Outlook Report button, Tue 08/12/2026 08:05",
+    reportedBy: "r.bakker@medcorehealth.org via the Report button in the mail client, Tue 08/12/2026 08:05",
     rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
  DB9PR04MB8412.eurprd04.prod.outlook.com with HTTPS; Tue, 8 Dec 2026 06:31:06
  +0000

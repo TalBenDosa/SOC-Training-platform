@@ -17,7 +17,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1", "h1", "s5"], type: "display_name_spoof", weight: "required",
-      explain: "The name is Marta Lindholm; the address is office@brunvik-atelier.no. Marta writes from nordhavn-shipping.dk, as the quoted text shows. Outlook even warns that this address is new to the recipient.",
+      explain: "The name is Marta Lindholm; the address is office@brunvik-atelier.no. Marta writes from nordhavn-shipping.dk, as the quoted text shows. The mail client even warns that this address is new to the recipient.",
       proof: "From header and DKIM d=: the address and the signature belong to brunvik-atelier.no, an unrelated small business (WHOIS registrant Brunvik Atelier AS); the thread partner is nordhavn-shipping.dk.",
     },
     {

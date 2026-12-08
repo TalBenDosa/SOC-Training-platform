@@ -10,8 +10,8 @@ export const key: PhishKey = {
     "and Zscaler shows m.huber's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the HR recruiting portal.",
   indicators: [
     {
-      spots: ["s1"], type: "brand_inconsistency", weight: "required",
-      explain: "A Workvine sign-in served from pages.boxlane.net. The brand on the page and the owner of the address do not match: Workvine never asks you to sign in on another company's domain.",
+      spots: ["s1"], type: "trusted_host_abuse", weight: "required",
+      explain: "A Workvine sign-in served from pages.boxlane.net, a page-hosting service anyone can publish on. Workvine never asks you to sign in on another company's domain; the clean reputation belongs to Boxlane, not to this page.",
       proof: "Address bar host pages.boxlane.net; HTTP header x-bxp-owner (a Boxlane user page published 2026-12-07 21:14 UTC); genuine sign-in lives on www.workvine.io.",
     },
     {
@@ -35,6 +35,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s11", explain: "The Privacy Policy link goes to the real workvine.io. The copy kept Workvine's own links; only the form target was changed." },
     { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the address and the form target are what matter." },
     { spot: "s13", explain: "The 'Made with Boxlane Pages' badge is added by the host to every user page. It is the hint that this is user content, not a sign of the attacker." },
     { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },

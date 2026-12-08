@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   level: "beginner",
   company: "globallogis",
   brief:
-    "a.weber (Logistics) used the Report button in Outlook at 10:20 on a message offering office chairs. " +
+    "a.weber (Logistics) used the Report button in the mail client at 10:20 on a message offering office chairs. " +
     "Since the GL Spedition merger in 2025, the old @gl-spedition.de addresses still forward to the new mailboxes through the old mail host. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
@@ -75,7 +75,7 @@ export const case_: PhishCase = {
       { spot: "h6", header: "X-Kornwerk-MailGuard", match: "footer=added" },
       { spot: "h7", header: "X-Original-To", match: "a.weber@gl-spedition.de" },
     ],
-    reportedBy: "a.weber@globallogis.de via the Outlook Report button, Tue 08/12/2026 10:20",
+    reportedBy: "a.weber@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:20",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
  BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:02:14
  +0000

@@ -17,7 +17,7 @@ export const case_: PhishCase = {
   level: "advanced",
   company: "quantumbank",
   brief:
-    "e.steiner (Risk Analyst) used the Report button in Outlook at 09:47 on an email about a conference programme. She asks whether she can use the registration link. " +
+    "e.steiner (Risk Analyst) used the Report button in the mail client at 09:47 on an email about a conference programme. She asks whether she can use the registration link. " +
     "Work the report and choose the response.",
   artifact: {
     kind: "email",
@@ -70,7 +70,7 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Return-Path", match: "e.steiner=quantumbank.ch@alpinefintechforum.ch" },
       { spot: "h5", header: "Received", match: "o6.sendrift.net (198.51.100.206)" },
     ],
-    reportedBy: "e.steiner@quantumbank.ch via the Outlook Report button, Tue 08/12/2026 09:47",
+    reportedBy: "e.steiner@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 09:47",
     rawHeaders: `Received: from GV0P278MB0519.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0844.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 08:30:05
  +0000
