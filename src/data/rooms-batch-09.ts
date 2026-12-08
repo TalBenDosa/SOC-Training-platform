@@ -8,6 +8,7 @@
 
 import { EMAIL_SEC_REPORTED } from "@/lib/missions/rooms/emailSecurity";
 import { DFIR_VERIFY } from "@/lib/missions/rooms/digitalForensicsBasics";
+import { HUNT_LSASS } from "@/lib/missions/rooms/threatHuntingFundamentals";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { LOOSE_THREAD_M1, LOOSE_THREAD_M2A, LOOSE_THREAD_M2B, LOOSE_THREAD_M3, LOOSE_THREAD_M4 } from "@/lib/missions/rooms/looseThread";
 
@@ -429,39 +430,7 @@ This last step is crucial: threat hunting improves your detection capability ove
       },
     },
 
-    // ── Question 1 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-hunt-q1",
-      question: "Industry dwell-time figures have fallen a long way over the last decade, from roughly 200 days to a global median now measured in days-to-weeks. Why does that improvement NOT remove the case for proactive threat hunting?",
-      options: [
-        "Dwell time measures containment after an incident is declared, so it says nothing about detection",
-        "The median mixes two populations: noisy ransomware pulls it down while quiet intruders stay hidden",
-        "The drop comes mostly from cloud workloads, while on-premises dwell times have barely improved",
-        "Hunting is required by most compliance frameworks, so faster detection does not change the need",
-      ],
-      answer: 1,
-      explanation:
-        "A median is the middle of a distribution, and this one holds two very different populations. Ransomware announces itself within hours or days and is common enough to pull the median down, while a careful espionage actor using valid credentials and built-in tools can still go unnoticed for months; hunting targets that second group. “Dwell time measures containment…” gets the definition wrong: dwell time is the gap between compromise and detection. “The drop comes mostly from cloud workloads…” is not what the reading says and does not explain why hunting is still needed. “Hunting is required by most compliance frameworks…” swaps the security reason for a compliance claim the reading never makes.",
-      xp: 30,
-    },
 
-    // ── Question 2 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-hunt-q2",
-      question: "Last month you blocked the IPs, domains and file hashes from a threat report on an intrusion group. The same report says the group dumps LSASS with rundll32.exe and comsvcs.dll. This month you suspect the group is back, and you have time for one hunt. Which is most likely to find them, and why?",
-      options: [
-        "A hunt for last month's IPs, domains and hashes, since groups tend to reuse their infrastructure",
-        "A hunt for rundll32.exe loading comsvcs.dll MiniDump, since that behavior is costly to change",
-        "A hunt for newly registered domains, since fresh infrastructure is the trace a returning group leaves",
-        "A hunt for any new loader's hash once a vendor publishes it, since hashes are the most precise match",
-      ],
-      answer: 1,
-      explanation:
-        "This is the Pyramid of Pain in practice: a group can swap what is cheap to change (IPs, domains, hashes) in minutes, while the technique is expensive to change, so a hunt for the comsvcs.dll MiniDump behavior is the one that still finds them. “A hunt for last month's IPs, domains and hashes…” targets exactly the indicators a blocked group replaces first. “A hunt for newly registered domains…” is a useful lead in general, but it is broad and noisy and finds no specific trace of this group. “A hunt for any new loader's hash once a vendor publishes it…” waits for someone else to catch the sample first and fails again at the next recompile.",
-      xp: 30,
-    },
 
     // ── Reading 3: Hunting Specific TTPs & Tools ──────────────────────────
     {
@@ -511,25 +480,12 @@ PsExec and similar tools copy a service binary to the target machine over SMB an
 - **Velociraptor**: open-source DFIR and hunting platform. Deploys lightweight agents to endpoints and lets you run hunts across thousands of machines simultaneously using VQL (Velociraptor Query Language).
 - **Sigma**: a vendor-agnostic rule format. You write one rule, convert it to KQL/SPL/EQL with a converter. The SigmaHQ project maintains a large community rule repository you can use for free.
 
-The key insight: the platform does not matter as much as the hypothesis and the data. A well-formed hypothesis lets you write an effective query in any language. A poorly formed hypothesis produces noise regardless of the tool.`,
+The key insight: the platform does not matter as much as the hypothesis and the data. A well-formed hypothesis lets you write an effective query in any language. A poorly formed hypothesis produces noise regardless of the tool.\n\n**Write the hunt record.** Every hunt ends in a record, whether it found something or not: the hypothesis, the data source and time range, the query or method (so someone else can run it again), the result with its evidence, the benign patterns you ruled out and why (so the next hunter does not chase them again), and what happens next: a hand-off to incident response for anything confirmed, and a detection rule or a logging gap fix so the same behavior is caught automatically next time. A documented null result is a result: it tells the team that this technique was not seen in this data for this period.`,
     },
 
-    // ── Question 4 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-hunt-q4",
-      question: "You stack 30 days of process-creation events from 2,000 workstations by parent → child pair and count the hosts per pair. Which result is the strongest lead for a macro-execution hunt?",
-      options: [
-        "explorer.exe → powershell.exe on 1,412 hosts, spread evenly across the month",
-        "svchost.exe → powershell.exe on 1,980 hosts, recurring nightly at the same time",
-        "winword.exe → powershell.exe on 3 hosts, all within the last six days",
-        "outlook.exe → msedge.exe on 1,655 hosts, during working hours every day",
-      ],
-      answer: 2,
-      explanation:
-        "Stacking puts the rare end of the distribution first. Word starting PowerShell is the classic macro-execution chain, and three hosts in one week stands out against a fleet of 2,000. Some enterprise add-ins do launch scripts, which is why you baseline and check those three hosts rather than alert blindly. “explorer.exe → powershell.exe on 1,412 hosts…” is users and admins opening PowerShell themselves, which is baseline at that volume. “svchost.exe → powershell.exe on 1,980 hosts…” is a fleet-wide scheduled job. “outlook.exe → msedge.exe on 1,655 hosts…” is people clicking links in mail, which is normal behavior.",
-      xp: 30,
-    },
+    // Signature exercise: hypothesis hunt with a stack, a drill-down and a hunt record (replaces q1, q2, q4 and flag1).
+    HUNT_LSASS,
+
 
     // ── Question 5 ───────────────────────────────────────────────────────
     {
@@ -626,15 +582,6 @@ The key insight: the platform does not matter as much as the hypothesis and the 
       ],
     },
 
-    // ── Flag Task ─────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "threat-hunt-flag1",
-      prompt: `The log analysis event above is a confirmed LSASS dump. Your next pivot is one level up the process tree: whatever launched rundll32.exe is how the attacker got a command line on this laptop. Enter the image name of that launching process, including the .exe extension.`,
-      answer: "cmd.exe",
-      hint: "The raw event records the process that started rundll32.exe as well as rundll32.exe itself.",
-      xp: 50,
-    },
 
   ],
 };
