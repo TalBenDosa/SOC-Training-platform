@@ -2,7 +2,7 @@
  * Learning Rooms — Batch 34
  *
  * One capstone-style room closing a documented, high-priority coverage gap:
- * Business Email Compromise (BEC) is the single costliest reported cybercrime
+ * Business Email Compromise (BEC) is one of the two costliest reported cybercrime
  * category year after year, yet prior rooms only taught BEC in fragments
  * (a phishing-analysis reading, a remote-email-collection inbox-rule deep
  * dive, an AiTM token-theft scenario pack). No room walked a BEC case
