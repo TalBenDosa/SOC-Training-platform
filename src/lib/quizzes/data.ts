@@ -206,7 +206,7 @@ export const QUIZZES: Quiz[] = [
     questions: [
       {
         id: "ir_01",
-        question: "According to NIST SP 800-61, what are the four phases of the incident response lifecycle (in order)?",
+        question: "NIST SP 800-61 Revision 2, the classic lifecycle that Revision 3 replaced in April 2025, defined four incident response phases. What were they, in order?",
         options: [
         "Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned",
         "Identify → Protect → Detect → Respond → Recover (the five core functions)",
@@ -214,7 +214,7 @@ export const QUIZZES: Quiz[] = [
         "Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity",
       ],
         answer: 3,
-        explanation: "NIST SP 800-61 defines the IR lifecycle as: Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity (lessons learned). The other three are each a real model you will meet, which is exactly why they are easy to misattribute: the six-step Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned is SANS' PICERL, not NIST's; Identify → Protect → Detect → Respond → Recover are the five NIST CSF core functions, which describe a whole security program rather than the handling of one incident; and the fourth is a generic vendor-style operations flow with no standard behind it. Know which framework a phase name belongs to before you cite it in a report.",
+        explanation: "NIST SP 800-61 Revision 2 defined the IR lifecycle as: Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity (lessons learned). The other three are each a real model you will meet, which is exactly why they are easy to misattribute: the six-step Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned is SANS' PICERL, not NIST's; Identify → Protect → Detect → Respond → Recover are the five core functions of NIST CSF 1.1, which describe a whole security program rather than the handling of one incident (CSF 2.0 added Govern as a sixth function, and the current Revision 3 of SP 800-61 maps incident response onto those six functions instead of four phases); and the fourth is a generic vendor-style operations flow with no standard behind it. Know which framework a phase name belongs to before you cite it in a report.",
         xp: 10,
       },
       {

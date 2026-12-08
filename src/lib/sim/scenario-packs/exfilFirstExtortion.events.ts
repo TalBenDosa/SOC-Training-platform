@@ -339,14 +339,13 @@ export function exfilFirstExtortionScenarioEvents() {
       hostname: host.hostname,
       user_email: victim.email,
       src_ip: host.ip,
-      severity: "critical",
+      severity: "high",
       description:
-        "The Sentinel incident tied to LT-NX-RDOYLE was escalated from High to Critical after NexaCorp's security mailbox received a data-extortion message at 03:38 referencing a volume of client records consistent with the archive staged and transferred overnight. No encryption, ransom note, or file-rename activity has been found on the host, the file shares, or anywhere else in the environment.",
+        "The Sentinel incident tied to LT-NX-RDOYLE, already at High (the top of Sentinel's incident severity scale), was escalated to Tier 2 after NexaCorp's security mailbox received a data-extortion message at 03:38 referencing a volume of client records consistent with the archive staged and transferred overnight. No encryption, ransom note, or file-rename activity has been found on the host, the file shares, or anywhere else in the environment.",
       raw: {
         "sentinel.incident.IncidentNumber": "41207",
         "sentinel.incident.Title": "Sustained cloud egress following local data staging, LT-NX-RDOYLE",
-        "sentinel.incident.Severity": "Critical",
-        "sentinel.incident.PreviousSeverity": "High",
+        "sentinel.incident.Severity": "High",
         "sentinel.incident.Status": "Active",
         "sentinel.incident.Classification": "",
         "sentinel.incident.Owner.assignedTo": "soc-tier2@nexacorp.com",

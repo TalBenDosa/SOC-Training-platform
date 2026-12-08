@@ -866,7 +866,7 @@ export const QUIZZES_LEARNING_PATH: Quiz[] = [
     "questions": [
       {
         "id": "lp-ir-lifecycle-q01",
-        "question": "While eradicating malware from a laptop, an analyst finds a second backdoor on a neighboring host that was never contained. How does the NIST SP 800-61 phase structure treat this situation?",
+        "question": "While eradicating malware from a laptop, an analyst finds a second backdoor on a neighboring host that was never contained. How does the classic NIST SP 800-61 Revision 2 phase structure treat this situation?",
         "options": [
           "As a new incident that must restart the whole lifecycle from Preparation",
           "As a failure of Post-Incident Activity that the lessons-learned meeting must then fix",
@@ -874,7 +874,7 @@ export const QUIZZES_LEARNING_PATH: Quiz[] = [
           "As proof that PICERL's three separate steps are more accurate than NIST's model"
         ],
         "answer": 2,
-        "explanation": "NIST treats Containment, Eradication, and Recovery as one iterative phase precisely because eradication work often reveals a wider foothold, so the team loops back and expands containment. It is not a new incident that restarts Preparation, and Post-Incident Activity comes after recovery rather than fixing gaps found mid-response. PICERL splits the steps for planning and reporting, but neither model is more correct; they describe the same discipline at different granularity.",
+        "explanation": "Revision 2 treated Containment, Eradication, and Recovery as one iterative phase precisely because eradication work often reveals a wider foothold, so the team loops back and expands containment. It is not a new incident that restarts Preparation, and Post-Incident Activity comes after recovery rather than fixing gaps found mid-response. PICERL splits the steps for planning and reporting, but neither model is more correct; they describe the same discipline at different granularity.",
         "xp": 15
       },
       {

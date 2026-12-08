@@ -188,7 +188,7 @@ export function buildExfilFirstExtortionScenario(
     threat_actor: "Exfiltration-only extortion crew (BianLian/Karakurt-style, no encryptor deployed)",
     attack_kind: "exfil_first_extortion",
     briefing:
-      "Sentinel escalated an incident to Critical at 03:40 overnight after NexaCorp's security mailbox received a data-extortion email referencing client records. Work out what actually left the building, how, and why nothing stopped it.",
+      "A High-severity Sentinel incident was escalated to Tier 2 at 03:40 overnight after NexaCorp's security mailbox received a data-extortion email referencing client records. Work out what actually left the building, how, and why nothing stopped it.",
     narrative: `At 00:56 the remote-support tool AnyDesk, already on Rhian Doyle's laptop (a Finance Operations Manager whose job genuinely requires access to the client-records file share), opened a session to its relay, and two minutes later a command shell appeared in her profile. How the attacker came to control that tool is outside this incident's evidence; what the logs show is an interactive session with the tooling arriving through it. Between 01:00 and 01:02, AnyDesk wrote three files into C:\\ProgramData\\Adobe\\ARM\\cache, a path chosen to look like ordinary Adobe update debris: a portable 7z.exe, a 61 MB binary named AdobeARMHelper.exe, and a 389-byte rclone.conf.
 
 At 01:05, robocopy.exe, a signed, built-in Windows utility, mirrored the entire root of \\\\SRV-NX-FIN01\\Shares into that cache folder, under r.doyle's own credentials; the file server logged her network logon and the Shares connection from the laptop. Nine minutes later, the portable 7z.exe built a password-protected, header-encrypted archive from everything staged, split into 2,000 MB volumes (eighteen full ones and a final 711 MB one, 38.5 GB in all). A minute into that archiving pass, Microsoft Purview Endpoint DLP matched 1,847 instances of labeled client financial data being read by an unallowed application, and logged it, because the matching rule's configured action is Audit, not Block.
@@ -216,7 +216,7 @@ A minute after that, Sentinel correlated the staging, the archive and the sustai
       { ts: T(24 * MIN + 15 * SEC), phase: "Exfiltration", action: "Three firewall sessions open to Mega storage nodes, allowed under online-storage-and-backup" },
       { ts: T(59 * MIN + 15 * SEC), phase: "Exfiltration", action: "The sessions close after 39.6 GB transferred in total over roughly 35 minutes (T1567.002)" },
       { ts: T(60 * MIN), phase: "Detection", action: "Sentinel correlates staging, archive and egress into one incident" },
-      { ts: T(2 * HOUR + 33 * MIN), phase: "Extortion", action: "Security mailbox receives a data-extortion email from an external sender; incident escalated to Critical at 03:40" },
+      { ts: T(2 * HOUR + 33 * MIN), phase: "Extortion", action: "Security mailbox receives a data-extortion email from an external sender; incident escalated to Tier 2 at 03:40" },
     ],
     questions,
   };

@@ -474,7 +474,7 @@ function federatedDomain(): TelemetryEvent[] {
     }),
     entraSignIn({
       companyId: CX, id: "r6azfd06", ts: T(21), user: victim, srcIp: atk2, app: "Office 365 Exchange Online", isInteractive: true, mfa: true, userAgent: UA_PY,
-      tokenIssuerType: "ADFSFederated", tokenIssuerName: evil, authenticationProtocol: "saml20", authStepResultDetail: "MFA requirement satisfied by claim in the token",
+      tokenIssuerType: "ADFederationServices", tokenIssuerName: evil, authenticationProtocol: "saml20", authStepResultDetail: "MFA requirement satisfied by claim in the token",
       severity: "critical", mitre: "T1606.002", tactic: "Credential Access",
       description: `Entra ID sign-in for ${victim} to Exchange Online from ${atk2}, token issuer ${evil}, MFA satisfied by a claim in the token. ${victim} signed in from the office two hours earlier.`,
     }),
@@ -486,7 +486,7 @@ function federatedDomain(): TelemetryEvent[] {
     sentinel({
       id: "r6azfd08", ts: T(26), user: victim, srcIp: atk2, severity: "critical", eventType: "cloud_api_call", mitre: "T1484.002", tactic: "Stealth",
       alertName: "Federation issuer changed, then federated sign-ins from the new issuer",
-      detail: "Set federation settings on domain with an IssuerUri never seen before, followed within an hour by ADFSFederated sign-ins naming that issuer.",
+      detail: "Set federation settings on domain with an IssuerUri never seen before, followed within an hour by ADFederationServices sign-ins naming that issuer.",
       extendedProperties: { Domain: domain, IssuerUri: evil, ChangedBy: ga, ChangedFrom: atk, FirstSignIn: victim },
       description: `Microsoft Sentinel: ${domain} now trusts ${evil}, and ${victim} signed in with a token from it.`,
     }),
