@@ -153,7 +153,7 @@ export const PS_LIVE_RESPONSE: MissionTask = {
       ],
       hint: "An exclusion that matches the payload's folder is not a coincidence.",
       where: "Get-MpComputerStatus and Get-MpPreference at the end of the transcript.",
-      worked: "**C:\\Users\\Public\\Libraries** is excluded, the folder holding svchlp.ps1, and real-time protection is off: Defender tampering (ATT&CK T1562.001), so a clean scan of this host means nothing.",
+      worked: "**C:\\Users\\Public\\Libraries** is excluded, the folder holding svchlp.ps1, and real-time protection is off: Defender tampering (ATT&CK T1685, Disable or Modify Tools), so a clean scan of this host means nothing.",
       debrief: "Always check the defender's own state on a host you are triaging. A running service with real-time protection off and a hand-picked exclusion is what an attacker leaves when they want the next file to land quietly.",
     },
     {
