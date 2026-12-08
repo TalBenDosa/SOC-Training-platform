@@ -4,8 +4,10 @@ export const key: PhishKey = {
   id: "fintech-forum-programme",
   verdict: "legitimate",
   summary:
-    "A genuine conference newsletter from an organiser the reporter registered with last year. It is sent through an email service provider: the Return-Path is a bounce subdomain of the " +
-    "organiser's domain, the mail carries two DKIM signatures (the organiser's, aligned with From, and the provider's), SPF passes for the bounce domain and DMARC passes. Every link goes " +
+    "A genuine conference newsletter from an organiser the reporter registered with last year. It is sent through an email service provider, Sendrift, and it fails SPF: " +
+    "the bounce address is on alpinefintechforum.ch itself, and the organiser never added Sendrift to that domain's SPF record, so Sendrift's server 198.51.100.206 is not authorised. " +
+    "That is a configuration gap at the sender, not an attack: the mail carries the organiser's own DKIM signature (d=alpinefintechforum.ch, key published, verifies), which is aligned with From, " +
+    "so DMARC passes under the organiser's p=quarantine policy. Every link goes " +
     "through the organiser's own click-tracking host and ends on alpinefintechforum.ch, a domain from 2016 with a certificate that covers the tracking host. The external banner, " +
     "the long encoded links and the early-bird deadline are normal for marketing mail. Tell the user it is fine and close the report.",
   indicators: [],
@@ -14,8 +16,28 @@ export const key: PhishKey = {
     { spot: "s11", explain: "The long click.alpinefintechforum.ch link is the organiser's tracking redirector (CNAME to its email provider). The URL tool shows it ends on the organiser's registration page." },
     { spot: "s10", explain: "Same tracking redirector; it lands on the organiser's programme page." },
     { spot: "s12", explain: "An early-bird date is a normal sales deadline. Pressure alone, with no request for credentials or a payment change, is not a tell." },
-    { spot: "h4", explain: "Return-Path differs from From by design: bounces go to a subdomain of the same organisation, and DMARC still aligns." },
+    { spot: "h4", explain: "SPF fails here: the envelope domain alpinefintechforum.ch only authorises the organiser's own servers (198.51.100.64/30 and .70), not the provider's 198.51.100.206. " +
+        "A failed SPF check is not a verdict. DMARC needs only one aligned pass, and the organiser's DKIM signature gives it. The organiser should add Sendrift to its SPF record; we have nothing to do." },
+    { spot: "h5", explain: "The mail entered from o6.sendrift.net, an email service provider, not from the organiser. That is how almost all newsletters are sent; the provider's own SPF record lists this address." },
   ],
+  auth: {
+    sendingIp: "198.51.100.206",
+    envelopeDomain: "alpinefintechforum.ch",
+    fromDomain: "alpinefintechforum.ch",
+    dkimDomain: "alpinefintechforum.ch",
+    spfAuthorizes: false,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "quarantine",
+    dmarcPass: true,
+    explain:
+      "Sending IP: 'Received: from o6.sendrift.net (198.51.100.206)' is the hop into Microsoft; the line below is Sendrift's internal pickup. " +
+      "SPF: Return-Path bounces+7731-...@alpinefintechforum.ch, so SPF is checked against alpinefintechforum.ch: 'v=spf1 ip4:198.51.100.64/30 ip4:198.51.100.70 -all'. 198.51.100.206 is not in it: fail, even though the domain is aligned with From. " +
+      "DKIM: the first signature is d=alpinefintechforum.ch s=sr1; the key is published at sr1._domainkey.alpinefintechforum.ch and the signature verifies; d= equals the From domain (aligned). The second signature (d=sendrift.net) also verifies but is not aligned and does not count for DMARC. " +
+      "DMARC: _dmarc.alpinefintechforum.ch p=quarantine; SPF failed but DKIM passed aligned, and one aligned pass is enough: DMARC passes and the policy is never applied. " +
+      "Exchange Online does not reject on an SPF hard fail by itself when DMARC passes, which is why the mail was delivered.",
+  },
   actions: {
     required: ["notify_user"],
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],

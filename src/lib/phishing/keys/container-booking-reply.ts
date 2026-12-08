@@ -18,7 +18,7 @@ export const key: PhishKey = {
     {
       spots: ["s1", "h1", "s5"], type: "display_name_spoof", weight: "required",
       explain: "The name is Marta Lindholm; the address is office@brunvik-atelier.no. Marta writes from nordhavn-shipping.dk, as the quoted text shows. Outlook even warns that this address is new to the recipient.",
-      proof: "Authentication-Results: all pass for header.from=brunvik-atelier.no, an unrelated small business (WHOIS registrant Brunvik Atelier AS).",
+      proof: "From header and DKIM d=: the address and the signature belong to brunvik-atelier.no, an unrelated small business (WHOIS registrant Brunvik Atelier AS); the thread partner is nordhavn-shipping.dk.",
     },
     {
       spots: ["a1", "s8"], type: "password_archive", weight: "required",
@@ -47,9 +47,27 @@ export const key: PhishKey = {
   decoys: [
     { spot: "s4", explain: "The external banner is correct but says nothing new: Marta's genuine mails are external too." },
     { spot: "s17", explain: "Marta's quoted signature is genuine; it was copied from the stolen thread. Comparing it with the new message is useful, but the quoted text itself is not an indicator." },
-    { spot: "h2", explain: "SPF pass is real: 203.0.113.78 is the studio's own mail server. The mailbox was compromised, so authentication cannot help here." },
+    { spot: "h2", explain: "203.0.113.78 is the studio's own mail server and it is in the studio's SPF record, so SPF passes. The mailbox was compromised, so authentication cannot help here." },
+    { spot: "h6", explain: "The DKIM signature is the studio's own (key at mail._domainkey.brunvik-atelier.no) and it verifies. A stolen mailbox signs with the real key." },
     { spot: "s15", explain: "The quoted From line of Marta's October mail is the genuine partner address." },
   ],
+  auth: {
+    sendingIp: "203.0.113.78",
+    envelopeDomain: "brunvik-atelier.no",
+    fromDomain: "brunvik-atelier.no",
+    dkimDomain: "brunvik-atelier.no",
+    spfAuthorizes: true,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "none",
+    dmarcPass: true,
+    explain:
+      "Sending IP: 'Received: from mx.brunvik-atelier.no (203.0.113.78)' is the hop into Microsoft; [203.0.113.93] below it is the client that logged in to the studio's server (ESMTPSA), a residential proxy in Indonesia. " +
+      "SPF: Return-Path office@brunvik-atelier.no; TXT brunvik-atelier.no is 'v=spf1 a mx ip4:203.0.113.78 -all': authorised by the a and ip4 terms, aligned with From. " +
+      "DKIM: d=brunvik-atelier.no s=mail, key published, signature verifies, aligned. DMARC: _dmarc.brunvik-atelier.no p=none, both pass aligned: pass. " +
+      "Authentication proves the studio's server sent it with the studio's key. It cannot tell that the studio's password was stolen, and it says nothing about Nordhavn Shipping.",
+  },
   actions: {
     required: ["purge_mailboxes", "block_hash", "block_url", "check_clicks"],
     wrong: ["release_message", "mark_spam"],

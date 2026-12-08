@@ -66,6 +66,13 @@ export const case_: PhishCase = {
         ],
         finalUrl: "https://veltra-post-redelivery.com/track/address.php?id=GL4471",
         finalTitle: "Veltra Post | Redelivery",
+        httpRequests: [
+          { method: "GET", url: SHORT, status: 301, note: "Location: https://veltra-post-redelivery.com/track/?id=GL4471" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=GL4471", status: 302, note: "Mobile user agent (iPhone, Safari); Location: address.php?id=GL4471" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/address.php?id=GL4471", status: 200, note: "text/html, 9.8 KB" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=GL4471", status: 200, note: "Repeated with a desktop user agent: text/html, 0 bytes, blank page" },
+        ],
+        formAction: "https://veltra-post-redelivery.com/track/api/step.php",
         screenshotNote:
           "Detonated with a mobile user agent (a desktop user agent gets an empty page). A page in Veltra Post colours asks for name, address and phone, " +
           "then a second step asks for card number, expiry date and CVV to pay a EUR 1.99 redelivery fee. No tracking data is shown for GL-4471.",
@@ -106,7 +113,7 @@ export const case_: PhishCase = {
         a: ["203.0.113.51"],
         asn: "AS64513 (Kolvex Networks Ltd., HK)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Parcel redelivery smishing kit, card collection" },
+          { engine: "Arclight", verdict: "malicious", note: "Listed 2026-12-08 after user reports of SMS links; pages ask for card number, expiry and CVV" },
           { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; contains a courier brand name" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -150,7 +157,7 @@ export const case_: PhishCase = {
         asn: "AS64513 (Kolvex Networks Ltd.)",
         country: "Hong Kong",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts several courier-themed card collection pages" },
+          { engine: "Arclight", verdict: "malicious", note: "Hosts several domains registered in December 2026 with courier names and card payment forms" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "unrated" },

@@ -1,6 +1,9 @@
 import type { PhishCase } from "../types";
 
 const C2 = "https://cdn-sync.helioport-media.com/api/v2/check";
+const PLAY = "https://msg.voxpath-relay.com/l/7Qk2Z?r=bS5odWJlckBxdWFudHVtYmFuay5jaA";
+const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
 
 export const case_: PhishCase = {
   id: "voicemail-notification",
@@ -9,8 +12,8 @@ export const case_: PhishCase = {
   level: "advanced",
   company: "quantumbank",
   brief:
-    "m.huber (Compliance Officer) reported a voice message notification at 08:31. She says she opened the attachment once, a file appeared in her Downloads, " +
-    "she double-clicked it and nothing played. Her workstation is WKS-QB-033. Work the report and choose the response.",
+    "m.huber (Compliance Officer) reported a voice message notification at 08:31. She says she pressed Play in the message, a file appeared in her Downloads, " +
+    "she double-clicked it and nothing played. Her workstation is WKS-QB-033; her Zscaler web log for the morning is attached. Work the report and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -37,8 +40,9 @@ export const case_: PhishCase = {
       ] },
       { t: "p", inl: [
         "The recording is attached to this notification. ",
-        { t: "spot", spot: "s12", text: "Open the attachment to play the message in your browser." },
+        { t: "spot", spot: "s12", text: "Open the attachment or press Play to listen to the message in your browser." },
       ] },
+      { t: "button", spot: "s16", text: "Play message", href: PLAY, color: "#4c1d95" },
       { t: "p", inl: [{ t: "spot", spot: "s13", text: "Voice messages are kept for 30 days and then deleted automatically." }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s14", text: "QuantumBank Corp. | Unified Communications | Zurich" }] },
@@ -60,7 +64,7 @@ export const case_: PhishCase = {
             "Decoded payload: ISO 9660 image 'VM_0812.iso', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7.",
             "ISO contents: VM_0812.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54) and a hidden folder 'data' holding vm.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a).",
             "LNK target: C:\\Windows\\System32\\rundll32.exe data\\vm.dll,DllRegisterServer ; icon borrowed from an audio file type.",
-            "Hash lookup (HTML): Arclight malicious (HTML smuggler, voicemail lure), Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
+            "Hash lookup (HTML): Arclight malicious, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
           ],
           sandbox: [
             "msedge.exe opens the HTML; VM_0812.iso is written to C:\\Users\\<user>\\Downloads without any network request.",
@@ -73,11 +77,12 @@ export const case_: PhishCase = {
       },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "header.from=alpenrand-immobilien.ch" },
+      { spot: "h1", header: "From", match: "QuantumBank Voice <info@alpenrand-immobilien.ch>" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h3", header: "Received-SPF", match: "Pass (protection.outlook.com" },
+      { spot: "h3", header: "Received", match: "mx-out02.helvetiamail.ch (192.0.2.21)" },
       { spot: "h4", header: "X-Forefront-Antispam-Report", match: "SFV:NSPM" },
       { spot: "h5", header: "User-Agent", match: "Roundcube Webmail/1.6.9" },
+      { spot: "h6", header: "DKIM-Signature", match: "d=alpenrand-immobilien.ch" },
     ],
     reportedBy: "m.huber@quantumbank.ch via the Outlook Report button, Tue 08/12/2026 08:31",
     rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
@@ -93,13 +98,6 @@ Received: from ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:22::18) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 07:12:04 +0000
-Authentication-Results: spf=pass (sender IP is 192.0.2.21)
- smtp.mailfrom=alpenrand-immobilien.ch; dkim=pass (signature was verified)
- header.d=alpenrand-immobilien.ch;dmarc=pass action=none
- header.from=alpenrand-immobilien.ch;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of alpenrand-immobilien.ch
- designates 192.0.2.21 as permitted sender) receiver=protection.outlook.com;
- client-ip=192.0.2.21; helo=mx-out02.helvetiamail.ch; pr=C
 Received: from mx-out02.helvetiamail.ch (192.0.2.21) by
  ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
@@ -165,11 +163,29 @@ X-Microsoft-Antispam-Mailbox-Delivery:
   tools: {
     urls: [
       {
+        url: PLAY,
+        redirects: [
+          { url: PLAY, status: 302 },
+          { url: "https://www.quantumbank.ch/", status: 200 },
+        ],
+        finalUrl: "https://www.quantumbank.ch/",
+        finalTitle: "QuantumBank | Private and corporate banking",
+        httpRequests: [
+          { method: "GET", url: PLAY, status: 302, note: "From the sandbox egress (hosting provider ASN). text/html, 0 bytes; Location: https://www.quantumbank.ch/" },
+          { method: "GET", url: "https://www.quantumbank.ch/", status: 200, note: "text/html, 84 KB, QuantumBank public website" },
+          { method: "GET", url: PLAY, status: 302, note: "Repeated with a residential proxy exit in Switzerland and an Edge user agent: same 302 to https://www.quantumbank.ch/" },
+        ],
+        screenshotNote: "The QuantumBank public homepage on www.quantumbank.ch. No player, no download, no form. No request went to any other host after the redirect.",
+      },
+      {
         url: C2,
         finalUrl: C2,
         finalTitle: "404 Not Found",
+        httpRequests: [
+          { method: "GET", url: C2, status: 404, note: "text/html, 0 bytes, Server: nginx" },
+        ],
         screenshotNote:
-          "Seen only in the sandbox run of the attachment (not in the email body). A browser GET returns an empty 404; the host answers the implant's POST requests only.",
+          "Address taken from the sandbox run of the attachment (it is not in the email body). A GET returns an empty 404 page. In the attachment run, rundll32.exe sends POST requests to it.",
       },
     ],
     domains: [
@@ -182,11 +198,12 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx-in01.helvetiamail.ch", "20 mx-in02.helvetiamail.ch"],
         spf: "v=spf1 include:spf.helvetiamail.ch -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@alpenrand-immobilien.ch",
+        dkim: [{ selector: "hm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkR2f0YxLb8Qe1vT5mNw3zHq7cJ0sUa9dPi4gEo6yXrBn2WlKtFh8VjMuCs1ZeAq4Tz7Hp1Lc9Vb3Xd6Ny0Rk2Mg5Js8Fa1Qw4Eo7IDAQAB" }],
         a: ["192.0.2.25"],
         asn: "AS64530 (HelvetiaMail GmbH, CH)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Reported sending voicemail-themed lures to several companies on 2026-12-08" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Abuse reports on 2026-12-08: voicemail notifications with HTML attachments sent to several companies" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
@@ -229,9 +246,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         a: ["203.0.113.117"],
         asn: "AS64532 (Kaskad Hosting Ltd, BG)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "C2 for a DLL loader delivered by HTML smuggling" },
+          { engine: "Arclight", verdict: "malicious", note: "Receives periodic POST requests from DLLs run in sandboxes; first seen 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Beaconing pattern from several customers" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Connections every 60 s from several customer networks since 2026-12-01" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -240,10 +257,49 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         cert: {
           issuer: "Let's Encrypt R11",
           subject: "CN=cdn-sync.helioport-media.com",
-          san: ["cdn-sync.helioport-media.com"],
+          san: ["cdn-sync.helioport-media.com", "media.helioport-media.com"],
           notBefore: "2026-11-30",
           notAfter: "2027-02-28",
           ctFirstSeen: "2026-11-30",
+        },
+      },
+      {
+        domain: "spf.helvetiamail.ch",
+        registrant: "HelvetiaMail GmbH (SPF include for hosted customer domains)",
+        spf: "v=spf1 ip4:192.0.2.16/29 ip4:192.0.2.24/30 -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Email hosting"],
+      },
+      {
+        domain: "voxpath-relay.com",
+        registered: "2026-12-06",
+        registrar: "NameSilo, LLC",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.dnsowl.com", "ns2.dnsowl.com", "ns3.dnsowl.com"],
+        a: ["203.0.113.119"],
+        asn: "AS64532 (Kaskad Hosting Ltd, BG)",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean", note: "Crawled 2026-12-08: redirects to www.quantumbank.ch" },
+        ],
+        categories: ["Newly registered domain"],
+        firstSeen: "2026-12-07",
+        cert: {
+          issuer: "Let's Encrypt R10",
+          subject: "CN=msg.voxpath-relay.com",
+          san: ["msg.voxpath-relay.com"],
+          notBefore: "2026-12-06",
+          notAfter: "2027-03-06",
+          ctFirstSeen: "2026-12-06",
         },
       },
     ],
@@ -274,11 +330,23 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
       {
+        ip: "203.0.113.119",
+        asn: "AS64532 (Kaskad Hosting Ltd)",
+        country: "Bulgaria",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+      {
         ip: "203.0.113.117",
         asn: "AS64532 (Kaskad Hosting Ltd)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "C2 server" },
+          { engine: "Arclight", verdict: "malicious", note: "Hosts cdn-sync.helioport-media.com and media.helioport-media.com" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -286,12 +354,22 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
+    proxyLogs: [
+      { time: "2026-12-08 08:19:37", user: "m.huber", method: "GET", url: PLAY, status: 302, bytes: 418, userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:19:38", user: "m.huber", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1482915, userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:19:39", user: "m.huber", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3120, userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:21:12", user: "m.huber", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, userAgent: EDGE_UA, category: "Web Conferencing" },
+      { time: "2026-12-08 08:24:06", user: "m.huber", method: "POST", url: C2, status: 200, bytes: 391, userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:25:06", user: "m.huber", method: "POST", url: C2, status: 200, bytes: 388, userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:26:07", user: "m.huber", method: "POST", url: C2, status: 200, bytes: 391, userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:27:06", user: "m.huber", method: "POST", url: C2, status: 200, bytes: 2604, userAgent: DLL_UA, category: "Newly Registered Domains" },
+    ],
     messageTrace: {
       recipients: 9,
       delivered: 9,
       clicked: 1,
-      note: "Same sender and attachment name to 9 QuantumBank mailboxes (Compliance and Risk) at 08:12. Zscaler logs: WKS-QB-033 (m.huber) connects to cdn-sync.helioport-media.com from 08:24, once a minute; no other host.",
+      note: "Same sender, attachment name and Play link to 9 QuantumBank mailboxes (Compliance and Risk) at 08:12. Zscaler: only m.huber (WKS-QB-033) requested msg.voxpath-relay.com; WKS-QB-033 connects to cdn-sync.helioport-media.com from 08:24, once a minute; no other host.",
     },
   },
-  skills: ["HTML smuggling", "ISO and LNK delivery chains", "Display name versus sending address", "Authentication passes on a compromised sender", "Scoping after an attachment was opened"],
+  skills: ["HTML smuggling", "ISO and LNK delivery chains", "Display name versus sending address", "Authentication passes on a compromised sender", "Links that show the sandbox a different page", "Scoping after a file was opened"],
 };

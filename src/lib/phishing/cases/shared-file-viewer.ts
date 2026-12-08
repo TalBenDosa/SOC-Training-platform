@@ -92,12 +92,21 @@ export const case_: PhishCase = {
         url: PAGE,
         finalUrl: PAGE,
         finalTitle: "Q4 mandate review.pdf - Filevane",
+        httpRequests: [
+          { method: "GET", url: PAGE, status: 200, note: "text/html, 19 KB, Server: nginx" },
+          { method: "GET", url: "https://filevane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, note: "image/jpeg, 88 KB" },
+          { method: "GET", url: "https://filevane-share.com/static/viewer.js", status: 200, note: "application/javascript, 14 KB" },
+        ],
         screenshotNote: "A document viewer with a blurred first page behind a sign-in prompt. No PDF is downloaded at any point in the session.",
       },
       {
         url: SSO_BTN,
         finalUrl: SSO_BTN,
         finalTitle: "Q4 mandate review.pdf - Filevane",
+        httpRequests: [
+          { method: "GET", url: SSO_BTN, status: 200, note: "application/json, 0.4 KB, {\"show\":\"sso-frame\"}; no other host contacted" },
+        ],
+        formAction: FORM_ACTION,
         screenshotNote:
           "Pressing the button does not open a new browser window or tab. The page un-hides an element styled as a browser window, with a title bar, a padlock and an address line, inside the same tab.",
       },
@@ -105,27 +114,34 @@ export const case_: PhishCase = {
         url: EMAIL_SIGNIN,
         finalUrl: EMAIL_SIGNIN,
         finalTitle: "Sign in - Filevane",
-        screenshotNote: "An email and password form on filevane-share.com that posts to /auth/session.",
+        httpRequests: [{ method: "GET", url: EMAIL_SIGNIN, status: 200, note: "text/html, 7 KB" }],
+        formAction: FORM_ACTION,
+        screenshotNote: "An email and password form on filevane-share.com.",
       },
       {
         url: WINDOW_URL,
         finalUrl: WINDOW_URL,
         finalTitle: "QuantumBank - Sign In",
+        httpRequests: [
+          { method: "GET", url: WINDOW_URL, status: 200, note: "Requested directly by the analyst tool, not by the page: text/html, 31 KB, Server: nginx, x-okta-request-id present" },
+        ],
         screenshotNote:
-          "Opened directly, this address shows the genuine QuantumBank sign-in on Okta: a username box, then a prompt to touch a FIDO2 security key. It has no password field. " +
+          "Opened directly, this address shows the QuantumBank sign-in on Okta: a username box, then a prompt to touch a FIDO2 security key. It has no password field. " +
           "During the sandbox session no request at all was made to login.quantumbank.ch: the address in the window was text drawn by filevane-share.com.",
       },
       {
         url: FORM_ACTION,
         finalUrl: FORM_ACTION,
         finalTitle: "405 Method Not Allowed",
-        screenshotNote: "Endpoint on filevane-share.com that accepts only POST. It is where the username and password in the window are sent.",
+        httpRequests: [{ method: "GET", url: FORM_ACTION, status: 405, note: "Allow: POST; text/plain, 18 bytes" }],
+        screenshotNote: "Endpoint on filevane-share.com that accepts only POST. The username and password fields in the window are submitted here.",
       },
       {
         url: PRIVACY,
         finalUrl: PRIVACY,
         finalTitle: "Privacy Policy | Filevane",
-        screenshotNote: "The genuine Filevane privacy policy on filevane.com, linked from the page footer.",
+        httpRequests: [{ method: "GET", url: PRIVACY, status: 200, note: "text/html, 44 KB" }],
+        screenshotNote: "The Filevane privacy policy on www.filevane.com, linked from the page footer.",
       },
     ],
     domains: [

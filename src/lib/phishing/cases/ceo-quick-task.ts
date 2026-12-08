@@ -54,11 +54,11 @@ export const case_: PhishCase = {
     ],
     headerSpots: [
       { spot: "h1", header: "Reply-To", match: "richard.hale@nexacorp-ceo.com" },
-      { spot: "h2", header: "Authentication-Results", match: "dmarc=pass action=none header.from=postmeld.com" },
+      { spot: "h2", header: "DKIM-Signature", match: "d=postmeld.com" },
       { spot: "h3", header: "X-Originating-IP", match: "203.0.113.74" },
       { spot: "h4", header: "Return-Path", match: "exec.richardhale@postmeld.com" },
       { spot: "h5", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h6", header: "Received-SPF", match: "designates 198.51.100.211 as permitted sender" },
+      { spot: "h6", header: "Received", match: "out-04.smtp.postmeld.com (198.51.100.211)" },
     ],
     reportedBy: "a.kaplan@nexacorp.com, forwarded as an attachment to soc@nexacorp.com, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
@@ -74,13 +74,6 @@ Received: from LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:13b::19) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 07:58:34 +0000
-Authentication-Results: spf=pass (sender IP is 198.51.100.211)
- smtp.mailfrom=postmeld.com; dkim=pass (signature was verified)
- header.d=postmeld.com;dmarc=pass action=none
- header.from=postmeld.com;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of postmeld.com designates
- 198.51.100.211 as permitted sender) receiver=protection.outlook.com;
- client-ip=198.51.100.211; helo=out-04.smtp.postmeld.com; pr=C
 Received: from out-04.smtp.postmeld.com (198.51.100.211) by
  LO1PEPF00002A51.mail.protection.outlook.com (10.167.242.71) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
@@ -152,6 +145,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx1.postmeld.com", "10 mx2.postmeld.com"],
         spf: "v=spf1 include:_spf.postmeld.com -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@postmeld.com",
+        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8Xq2Lp0Xz4nRHq7Vb0Nw5Kz8Pj1Fh6Sd3Ye2Ua7Io4Ox9Lr0Tb5Qm8Wn3Cv6Hk1Ez4JpGq7Lm2Xc9Rt4Vb0Nw5Kz8Pj1Fh6Sd3Ye2QIDAQAB" }],
         a: ["198.51.100.212"],
         asn: "AS64610 (Postmeld GmbH, DE)",
         reputation: [
@@ -172,6 +166,19 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         },
       },
       {
+        domain: "_spf.postmeld.com",
+        registrant: "Postmeld GmbH (SPF include of postmeld.com)",
+        spf: "v=spf1 ip4:198.51.100.208/29 ip4:198.51.100.216/30 -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Free webmail"],
+      },
+      {
         domain: "nexacorp-ceo.com",
         registered: "2026-12-05",
         registrar: "Hostinger Operations, UAB",
@@ -179,7 +186,6 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         nameServers: ["ns1.dns-parking.com", "ns2.dns-parking.com"],
         mx: ["10 mail.nexacorp-ceo.com"],
         spf: "v=spf1 a mx -all",
-        dmarc: "(no record)",
         a: ["203.0.113.75"],
         asn: "AS64520 (Kaleido Cloud SRL, RO)",
         reputation: [

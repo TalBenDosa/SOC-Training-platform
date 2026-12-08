@@ -56,10 +56,10 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "This is an automated message from the IT Service Desk. Please do not reply to this email." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "dkim=none (message not signed)" },
+      { spot: "h1", header: "Return-Path", match: "it-support@nexacorp-helpdesk.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h3", header: "X-Mailer", match: "PHPMailer 6.9.1" },
-      { spot: "h4", header: "Received-SPF", match: "Pass (protection.outlook.com" },
+      { spot: "h4", header: "Received", match: "mail.nexacorp-helpdesk.com (203.0.113.41)" },
       { spot: "h5", header: "X-Forefront-Antispam-Report", match: "SFV:NSPM" },
     ],
     reportedBy: "j.chen@nexacorp.com via the Outlook Report button, Tue 08/12/2026 07:12",
@@ -76,14 +76,6 @@ Received: from LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:1a0::22) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 06:47:20 +0000
-Authentication-Results: spf=pass (sender IP is 203.0.113.41)
- smtp.mailfrom=nexacorp-helpdesk.com; dkim=none (message not signed)
- header.d=none;dmarc=none action=none
- header.from=nexacorp-helpdesk.com;compauth=softpass reason=201
-Received-SPF: Pass (protection.outlook.com: domain of nexacorp-helpdesk.com
- designates 203.0.113.41 as permitted sender)
- receiver=protection.outlook.com; client-ip=203.0.113.41;
- helo=mail.nexacorp-helpdesk.com; pr=C
 Received: from mail.nexacorp-helpdesk.com (203.0.113.41) by
  LO1PEPF000027B4.mail.protection.outlook.com (10.167.242.36) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
@@ -146,16 +138,25 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         finalUrl: "http://nexacorp-helpdesk.com.mailquota-upgrade.top/owa/signin.php?u=j.chen%40nexacorp.com",
         finalTitle: "Outlook - Sign in",
+        httpRequests: [
+          { method: "GET", url: LINK, status: 302, note: "Location: /owa/signin.php?u=j.chen%40nexacorp.com" },
+          { method: "GET", url: "http://nexacorp-helpdesk.com.mailquota-upgrade.top/owa/signin.php?u=j.chen%40nexacorp.com", status: 200, note: "text/html, 6.1 KB, Server: Apache/2.4.58 (Ubuntu), X-Powered-By: PHP/8.1.2" },
+          { method: "GET", url: "http://nexacorp-helpdesk.com.mailquota-upgrade.top/owa/assets/logo.png", status: 200, note: "image/png, 9.4 KB" },
+          { method: "GET", url: "http://nexacorp-helpdesk.com.mailquota-upgrade.top/owa/assets/style.css", status: 200, note: "text/css, 3.2 KB" },
+        ],
+        formAction: "http://nexacorp-helpdesk.com.mailquota-upgrade.top/owa/post.php",
         screenshotNote:
-          "A webmail sign-in form with the NexaCorp logo copied from the public website. The address j.chen@nexacorp.com is already filled in; " +
-          "only a password box is empty. The browser shows 'Not secure' (plain HTTP). The form posts to /owa/post.php on the same host.",
+          "A sign-in form titled 'Outlook - Sign in' with a NexaCorp logo image. The email box holds j.chen@nexacorp.com (taken from the u= parameter); " +
+          "the password box is empty. The address bar shows 'Not secure' (plain HTTP). All requests go to the same host; nothing was downloaded.",
       },
       {
         url: "https://portal.nexacorp.com/mailbox/upgrade",
         finalUrl: "https://portal.nexacorp.com/mailbox/upgrade",
         finalTitle: "404 Not Found",
-        screenshotNote:
-          "The NexaCorp intranet portal answers 404: there is no self-service mailbox upgrade page. Mailbox quotas are raised by IT through a Service Desk ticket.",
+        httpRequests: [
+          { method: "GET", url: "https://portal.nexacorp.com/mailbox/upgrade", status: 404, note: "text/html, 1.3 KB, NexaCorp intranet error page" },
+        ],
+        screenshotNote: "The NexaCorp intranet portal error page: 'The page you requested does not exist'. No form.",
       },
     ],
     domains: [
@@ -167,7 +168,6 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         nameServers: ["ns1.dnsowl.com", "ns2.dnsowl.com", "ns3.dnsowl.com"],
         mx: ["10 mail.nexacorp-helpdesk.com"],
         spf: "v=spf1 ip4:203.0.113.41 -all",
-        dmarc: "(no record)",
         a: ["203.0.113.41"],
         asn: "AS64512 (Veloxa Hosting B.V., NL)",
         reputation: [
@@ -189,13 +189,13 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         a: ["203.0.113.42"],
         asn: "AS64512 (Veloxa Hosting B.V., NL)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Phishing kit path /owa/signin.php seen on 2026-12-07" },
+          { engine: "Arclight", verdict: "malicious", note: "Listed 2026-12-07 after URL submissions for the path /owa/signin.php" },
           { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain", "Phishing"],
+        categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
       },
       {
@@ -236,7 +236,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         asn: "AS64512 (Veloxa Hosting B.V.)",
         country: "Netherlands",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts credential phishing pages" },
+          { engine: "Arclight", verdict: "malicious", note: "Hosts mailquota-upgrade.top and four other domains registered in December 2026" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },

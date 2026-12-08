@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Credential phishing dressed as an IT quota warning. The sender domain nexacorp-helpdesk.com was registered three days ago and only borrows the company name; " +
     "our own transport rule marked the mail external and Outlook showed a first-contact tip. The link text shows an internal portal address, but the real target is " +
     "a plain-HTTP page on mailquota-upgrade.top, with 'nexacorp-helpdesk.com' placed as a subdomain to look familiar, that asks for the user's password with the address pre-filled. " +
-    "SPF passes only because the attacker published SPF for their own domain; there is no DKIM and no DMARC. NexaCorp has no self-service quota page: quota is raised by ticket.",
+    "SPF passes only because the attacker published SPF for their own domain; there is no DKIM signature and no DMARC record. NexaCorp has no self-service quota page: quota is raised by ticket.",
   indicators: [
     {
       spots: ["s1"], type: "lookalike_domain", weight: "required",
@@ -55,11 +55,6 @@ export const key: PhishKey = {
       proof: "WHOIS 2026-12-05; link domain mailquota-upgrade.top registered 2026-12-06.",
     },
     {
-      spots: ["h1"], type: "dkim_fail", weight: "bonus",
-      explain: "The message is not DKIM-signed and the domain has no DMARC record; the SPF pass only proves the attacker controls their own domain.",
-      proof: "Authentication-Results: dkim=none, dmarc=none.",
-    },
-    {
       spots: ["h3"], type: "brand_inconsistency", weight: "bonus",
       explain: "Our IT notices come from Exchange, not from a PHP mailing script on a rented server.",
       proof: "X-Mailer: PHPMailer 6.9.1.",
@@ -67,9 +62,28 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s15", explain: "The Service Desk extension and address are real. Attackers copy them from the intranet or older mail, so they prove nothing either way." },
-    { spot: "h4", explain: "SPF pass is real but meaningless here: it only says 203.0.113.41 may send for nexacorp-helpdesk.com, a domain the attacker owns." },
+    { spot: "h4", explain: "203.0.113.41 is the address in the attacker's own SPF record, so SPF passes. It only says the server may send for nexacorp-helpdesk.com, a domain the attacker owns." },
+    { spot: "h1", explain: "Return-Path matches the From domain, so SPF is checked against nexacorp-helpdesk.com and is aligned. Alignment with the attacker's own domain proves nothing about NexaCorp." },
     { spot: "s3", explain: "06:47 on a Tuesday is an ordinary start of day in London; the time is not a tell here." },
   ],
+  auth: {
+    sendingIp: "203.0.113.41",
+    envelopeDomain: "nexacorp-helpdesk.com",
+    fromDomain: "nexacorp-helpdesk.com",
+    dkimDomain: "none",
+    spfAuthorizes: true,
+    dkimValid: false,
+    spfAligned: true,
+    dkimAligned: false,
+    dmarcPolicy: "no record",
+    dmarcPass: false,
+    explain:
+      "Sending IP: the lowest Microsoft hop says 'Received: from mail.nexacorp-helpdesk.com (203.0.113.41)'; the Postfix hop below it is the attacker's own server talking to itself. " +
+      "Envelope: Return-Path it-support@nexacorp-helpdesk.com. SPF: TXT nexacorp-helpdesk.com is 'v=spf1 ip4:203.0.113.41 -all', so 203.0.113.41 is authorised (pass), and the envelope domain equals the From domain (aligned). " +
+      "DKIM: there is no DKIM-Signature header at all, so there is nothing to verify (none). " +
+      "DMARC: _dmarc.nexacorp-helpdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
+      "Every check is about the attacker's own domain: none of it says anything about nexacorp.com.",
+  },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks"],
     wrong: ["release_message", "mark_spam"],

@@ -16,7 +16,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1"], type: "lookalike_domain", weight: "required",
-      explain: "MedCore mail comes from @medcorehealth.org. medcorehealth-it.org only adds '-it' to the real name.",
+      explain: "MedCore mail comes from @medcorehealth.org. medcorehealth-it.org only adds '-it' to the real name. SPF, DKIM and DMARC all pass and align, but they align to medcorehealth-it.org: the authentication is perfect for the wrong brand.",
     },
     {
       spots: ["s11"], type: "threat_consequence", weight: "required",
@@ -43,7 +43,7 @@ export const key: PhishKey = {
     {
       spots: ["s10"], type: "aitm_proxy", weight: "bonus",
       explain: "The landing page is the real AD FS page relayed through the attacker's host, so MFA alone does not stop the theft of the session.",
-      proof: "URL tool: all resources load from login.medcorehealth-it.org relaying sts.medcorehealth.org.",
+      proof: "URL tool: AD FS response headers and HTML that still references sts.medcorehealth.org, served by login.medcorehealth-it.org; the message trace shows two MedCore sign-ins from 203.0.113.62, the page's own host.",
     },
     {
       spots: ["s2", "s11"], type: "urgency", weight: "bonus",
@@ -51,11 +51,30 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "h1", explain: "DMARC passes, but for medcorehealth-it.org, the attacker's own domain. Pass tells you who sent it, not that it is safe." },
-    { spot: "h4", explain: "The DKIM signature is valid; it was made with the attacker's key for their own domain." },
+    { spot: "h1", explain: "Return-Path is on medcorehealth-it.org, the same domain as From, so SPF is aligned and DMARC passes. It passes for the attacker's own domain: pass tells you who sent it, not that it is safe." },
+    { spot: "h4", explain: "The DKIM signature is valid: the key at mail._domainkey.medcorehealth-it.org verifies it. It was made with the attacker's key for their own domain." },
+    { spot: "h3", explain: "203.0.113.60 is exactly what the attacker's SPF record lists. A sending IP that matches SPF is expected when the attacker owns the domain." },
     { spot: "s9", explain: "NEN 7510 is the real Dutch healthcare security standard MedCore works to. Attackers borrow real context to sound credible." },
     { spot: "s16", explain: "ext. 2200 is the real ICT Service Desk number, copied to look genuine." },
   ],
+  auth: {
+    sendingIp: "203.0.113.60",
+    envelopeDomain: "medcorehealth-it.org",
+    fromDomain: "medcorehealth-it.org",
+    dkimDomain: "medcorehealth-it.org",
+    spfAuthorizes: true,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "none",
+    dmarcPass: true,
+    explain:
+      "Sending IP: the hop where Microsoft took the mail is 'Received: from mail.medcorehealth-it.org (203.0.113.60)'; 203.0.113.61 below it is the client that submitted to that server. " +
+      "SPF: Return-Path security@medcorehealth-it.org, TXT medcorehealth-it.org is 'v=spf1 ip4:203.0.113.60 -all': authorised, and the same domain as From (aligned). " +
+      "DKIM: DKIM-Signature d=medcorehealth-it.org s=mail; the key is published at mail._domainkey.medcorehealth-it.org and the signature verifies; d= equals the From domain (aligned). " +
+      "DMARC: _dmarc.medcorehealth-it.org says p=none, and both SPF and DKIM pass aligned, so DMARC passes. " +
+      "All of it is true and all of it is about a four-day-old domain that is not ours: medcorehealth.org publishes p=reject and was never involved.",
+  },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "check_clicks"],
     wrong: ["release_message", "mark_spam"],

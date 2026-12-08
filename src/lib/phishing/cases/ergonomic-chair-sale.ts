@@ -2,7 +2,7 @@ import type { PhishCase } from "../types";
 
 const SHOP = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IS?u=8f2kq7";
 const QUOTE = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IT?u=8f2kq7";
-const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de";
+const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=a.weber%40gl-spedition.de";
 const PRIVACY = "https://kadeo-supply.com/privacy";
 
 export const case_: PhishCase = {
@@ -13,6 +13,7 @@ export const case_: PhishCase = {
   company: "globallogis",
   brief:
     "a.weber (Logistics) used the Report button in Outlook at 10:20 on a message offering office chairs. " +
+    "Since the GL Spedition merger in 2025, the old @gl-spedition.de addresses still forward to the new mailboxes through the old mail host. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -20,7 +21,7 @@ export const case_: PhishCase = {
     fromName: "Kadeo Office Supply",
     fromAddress: "deals@kadeo-supply.com",
     fromSpot: "s1",
-    to: "a.weber@globallogis.de",
+    to: "a.weber@gl-spedition.de",
     date: "Tue 08/12/2026 10:02",
     dateSpot: "s3",
     subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only",
@@ -63,40 +64,47 @@ export const case_: PhishCase = {
         { t: "link", spot: "s17", text: "Privacy policy", href: PRIVACY },
       ] },
       { t: "small", inl: [{ t: "spot", spot: "s18", text: "Kadeo Supply GmbH, Hafenstrasse 12, 20457 Hamburg, Germany. Managing director: Lena Kadow. Register court Hamburg HRB 158822." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s19", text: "-- Checked by Mainhost MailGuard. Forwarded from a.weber@gl-spedition.de." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "dmarc=pass action=none" },
+      { spot: "h1", header: "Received", match: "relay03.mainhost.de (192.0.2.47)" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:6" },
       { spot: "h3", header: "List-Unsubscribe", match: "<https://kadeo-supply.com/u/8f2kq7" },
       { spot: "h4", header: "Precedence", match: "bulk" },
+      { spot: "h5", header: "Return-Path", match: "bounce-8f2kq7@bounce.kadeo-supply.com" },
+      { spot: "h6", header: "X-Mainhost-MailGuard", match: "footer=added" },
+      { spot: "h7", header: "X-Original-To", match: "a.weber@gl-spedition.de" },
     ],
     reportedBy: "a.weber@globallogis.de via the Outlook Report button, Tue 08/12/2026 10:20",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
- BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:02:13
+ BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:02:14
  +0000
 Received: from FR3P281CA0102.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:7c::14)
  by FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:58::9) with
  Microsoft SMTP Server (version=TLS1_2,
  cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
- 2026 09:02:12 +0000
+ 2026 09:02:13 +0000
 Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:7c:cafe::1f) by FR3P281CA0102.outlook.office365.com
  (2603:10a6:d10:7c::14) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
- 8 Dec 2026 09:02:12 +0000
-Authentication-Results: spf=pass (sender IP is 198.51.100.202)
- smtp.mailfrom=bounce.kadeo-supply.com; dkim=pass (signature was verified)
- header.d=kadeo-supply.com;dmarc=pass action=none
- header.from=kadeo-supply.com;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
- designates 198.51.100.202 as permitted sender)
- receiver=protection.outlook.com; client-ip=198.51.100.202;
- helo=mta202.sendrift.net; pr=C
-Received: from mta202.sendrift.net (198.51.100.202) by
+ 8 Dec 2026 09:02:13 +0000
+Received: from relay03.mainhost.de (192.0.2.47) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:11 +0000
-Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@globallogis.de>;
+ 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
+Received: from mx01.mainhost.de (mx01.mainhost.de [10.12.0.11])
+	by relay03.mainhost.de (Postfix) with ESMTP id 4dR3Nf3Vxbz9sKt
+	for <a.weber@globallogis.de>; Tue,  8 Dec 2026 10:02:11 +0100 (CET)
+X-Mainhost-MailGuard: clean; footer=added; action=forward;
+ forward-to=a.weber@globallogis.de
+X-Original-To: a.weber@gl-spedition.de
+Delivered-To: a.weber@gl-spedition.de
+Received: from mta202.sendrift.net (mta202.sendrift.net [198.51.100.202])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits))
+	by mx01.mainhost.de (Postfix) with ESMTPS id 4dR3Nf1Qz8z2Lmq
+	for <a.weber@gl-spedition.de>; Tue,  8 Dec 2026 10:02:10 +0100 (CET)
+Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@gl-spedition.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
 	s=sr1; t=1796720529; h=from:to:subject:date:message-id:list-unsubscribe:
@@ -105,11 +113,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
 	b=Vb2kT8mQ1xR0sZ4pJcL7eN3uA9yW6hF5gD2iK8oP1qS0tU4vX7zB3nM6cE9rT2yH
 	 5wQ8jL1fK4aS7dG0hZ3xC6vB9nM2qW5eR8tY1uI4oP7aS0dF3gH6jK9lZ2xC5vB8n
 From: Kadeo Office Supply <deals@kadeo-supply.com>
-To: a.weber@globallogis.de
+To: a.weber@gl-spedition.de
 Subject: Winter Office Sale: up to 60% off ergonomic chairs, this week only
 Date: Tue, 08 Dec 2026 09:02:09 +0000
 Message-ID: <7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>
-List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de>,
+List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=a.weber%40gl-spedition.de>,
  <mailto:unsub-8f2kq7@bounce.kadeo-supply.com>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 Precedence: bulk
@@ -119,7 +127,7 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="=_sr_4b1e0c77a2"
 Return-Path: bounce-8f2kq7@bounce.kadeo-supply.com
-X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 09:02:12.4410
+X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 09:02:13.1410
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
@@ -139,8 +147,8 @@ X-MS-Office365-Filtering-Correlation-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:6;ARA:13230040|1800799024|376014|69100299015;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.202;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:mta202.sendrift.net;PTR:mta202.sendrift.net;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
-X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:11.9127
+ CIP:192.0.2.47;CTRY:DE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:relay03.mainhost.de;PTR:relay03.mainhost.de;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:12.2127
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
 X-MS-Exchange-CrossTenant-Id: 062738da-ff32-4310-817a-678429717760
@@ -164,7 +172,12 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         finalUrl: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026",
         finalTitle: "Office chairs sale | Kadeo Office Supply",
-        screenshotNote: "An ordinary web shop category page with chairs, prices and a basket. No sign-in prompt, no download, no script beyond the shop's analytics.",
+        httpRequests: [
+          { method: "GET", url: SHOP, status: 302, note: "Server: sendrift-click; Location on www.kadeo-supply.com" },
+          { method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, note: "text/html, 96 KB" },
+          { method: "GET", url: "https://www.kadeo-supply.com/static/shop.js", status: 200, note: "application/javascript, 74 KB" },
+        ],
+        screenshotNote: "A web shop category page with chairs, prices and a basket button. No sign-in box, no download. Requests went to kadeo-supply.com hosts only.",
       },
       {
         url: QUOTE,
@@ -174,18 +187,25 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         finalUrl: "https://www.kadeo-supply.com/business-quote?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026",
         finalTitle: "Business quote | Kadeo Office Supply",
-        screenshotNote: "A contact form for company name, number of seats and a phone number. Posts to www.kadeo-supply.com.",
+        httpRequests: [
+          { method: "GET", url: QUOTE, status: 302, note: "Server: sendrift-click; Location on www.kadeo-supply.com" },
+          { method: "GET", url: "https://www.kadeo-supply.com/business-quote?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, note: "text/html, 31 KB" },
+        ],
+        formAction: "https://www.kadeo-supply.com/business-quote/send",
+        screenshotNote: "A contact form for company name, number of seats and a phone number. No password field.",
       },
       {
         url: UNSUB,
         finalUrl: UNSUB,
         finalTitle: "You have been unsubscribed | Kadeo",
-        screenshotNote: "A one-click confirmation page on the sender's own domain: 'a.weber@globallogis.de will no longer receive Kadeo offers.'",
+        httpRequests: [{ method: "GET", url: UNSUB, status: 200, note: "text/html, 4 KB" }],
+        screenshotNote: "A confirmation page on kadeo-supply.com: 'a.weber@gl-spedition.de will no longer receive Kadeo offers.'",
       },
       {
         url: PRIVACY,
         finalUrl: PRIVACY,
         finalTitle: "Privacy policy | Kadeo Office Supply",
+        httpRequests: [{ method: "GET", url: PRIVACY, status: 200, note: "text/html, 38 KB" }],
         screenshotNote: "The shop's privacy policy page, naming Sendrift as the email service provider.",
       },
     ],
@@ -199,11 +219,12 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx1.kadeo-supply.com", "20 mx2.kadeo-supply.com"],
         spf: "v=spf1 mx include:_spf.sendrift.net -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@kadeo-supply.com",
+        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv2kT8mQ1xR0sZ4pJcL7eN3uA9yW6hF5gD2iK8oP1qS0tU4vX7zB3nM6cE9rT2yH5wQ8jL1fK4aS7dG0hZ3xC6vB9nM2qQIDAQAB" }],
         a: ["198.51.100.18"],
         asn: "AS64515 (Nordwerk Hosting GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Bulk sender with spam complaints" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Bulk sender; recipient complaints about unsolicited offers since 2025" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
@@ -232,8 +253,69 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         categories: ["Email service provider bounce domain"],
       },
+      {
+        domain: "_spf.sendrift.net",
+        registrant: "Sendrift Ltd. (SPF include for customer bounce domains)",
+        spf: "v=spf1 ip4:198.51.100.200/29 -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Email service provider"],
+      },
+      {
+        domain: "gl-spedition.de",
+        registered: "2009-06-30",
+        registrar: "DENIC eG (registry)",
+        registrant: "GlobalLogis Distribution SA (formerly GL Spedition GmbH)",
+        nameServers: ["ns1.mainhost.de", "ns2.mainhost.de"],
+        mx: ["10 mx01.mainhost.de", "20 mx02.mainhost.de"],
+        spf: "v=spf1 include:_spf.mainhost.de -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Transportation and logistics"],
+      },
+      {
+        domain: "mainhost.de",
+        registered: "2001-11-08",
+        registrar: "DENIC eG (registry)",
+        registrant: "Mainhost GmbH",
+        nameServers: ["ns1.mainhost.de", "ns2.mainhost.de"],
+        mx: ["10 mx01.mainhost.de"],
+        a: ["192.0.2.40"],
+        asn: "AS64618 (Mainhost GmbH, DE)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Web and email hosting"],
+      },
     ],
     ips: [
+      {
+        ip: "192.0.2.47",
+        asn: "AS64618 (Mainhost GmbH)",
+        country: "Germany",
+        rdns: "relay03.mainhost.de",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean", note: "Outbound relay of a German hosting provider, shared by many customers" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+      },
       {
         ip: "198.51.100.202",
         asn: "AS64600 (Sendrift Ltd.)",
@@ -252,7 +334,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       recipients: 312,
       delivered: 312,
       clicked: 4,
-      note: "312 GlobalLogis addresses between 09:02 and 09:19 UTC, all of them published on the company website or in trade directories. 4 users opened the shop page; nothing was downloaded and no form was posted.",
+      note: "312 GlobalLogis mailboxes between 09:02 and 09:19 UTC, all addresses published on the company website or in trade directories. 297 copies were addressed to @globallogis.de and entered straight from mta202.sendrift.net (198.51.100.202); " +
+        "15 were addressed to old @gl-spedition.de addresses and entered from relay03.mainhost.de (192.0.2.47) after the forward. 4 users opened the shop page; nothing was downloaded and no form was posted.",
     },
   },
   skills: ["Spam versus phishing", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],

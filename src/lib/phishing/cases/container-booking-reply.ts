@@ -69,25 +69,26 @@ export const case_: PhishCase = {
             "Windows hides known extensions by default, so Explorer shows the entry as 'Booking_48817_docs.pdf'.",
             "Script is obfuscated: rotated string array, 31 KB encoded blob passed to eval().",
             "Decoded strings: WScript.Shell, MSXML2.ServerXMLHTTP, http://203.0.113.86/gate/q8.dat, rundll32.exe",
-            "Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: loader downloader (reply-chain campaign).",
+            "Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: malicious; Arclight, Vigilo, Northwatch, Bastion: unknown.",
           ],
           sandbox: [
             "explorer.exe > wscript.exe \"C:\\Users\\sandbox\\Downloads\\Booking_48817_docs\\Booking_48817_docs.pdf.js\"",
             "wscript.exe GET http://203.0.113.86/gate/q8.dat (HTTP 200, 412 KB, PE32+ DLL)",
             "File written: C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat, SHA-256 e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6",
             "wscript.exe > rundll32.exe C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat,DllRegisterServer",
-            "rundll32.exe connects to 203.0.113.87:2222 over TLS every 60 seconds (beacon).",
+            "rundll32.exe connects to 203.0.113.87:2222 over TLS every 60 seconds.",
             "No PDF is ever opened or shown to the user.",
           ],
         },
       },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "header.from=brunvik-atelier.no" },
-      { spot: "h2", header: "Received-SPF", match: "client-ip=203.0.113.78" },
+      { spot: "h1", header: "From", match: "Marta Lindholm <office@brunvik-atelier.no>" },
+      { spot: "h2", header: "Received", match: "mx.brunvik-atelier.no (203.0.113.78)" },
       { spot: "h3", header: "In-Reply-To", match: "FR2P281MB2934" },
       { spot: "h4", header: "Return-Path", match: "office@brunvik-atelier.no" },
       { spot: "h5", header: "X-MS-Exchange-AtpMessageProperties", match: "SA|SL" },
+      { spot: "h6", header: "DKIM-Signature", match: "d=brunvik-atelier.no" },
     ],
     reportedBy: "k.schmidt@globallogis.de via the Outlook Report button, Tue 08/12/2026 09:41",
     rawHeaders: `Received: from FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM (::1) by
@@ -103,14 +104,6 @@ Received: from FR1PEPF00000F7A.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:e9::13) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 08:26:08 +0000
-Authentication-Results: spf=pass (sender IP is 203.0.113.78)
- smtp.mailfrom=brunvik-atelier.no; dkim=pass (signature was verified)
- header.d=brunvik-atelier.no;dmarc=pass action=none
- header.from=brunvik-atelier.no;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of brunvik-atelier.no
- designates 203.0.113.78 as permitted sender)
- receiver=protection.outlook.com; client-ip=203.0.113.78;
- helo=mx.brunvik-atelier.no; pr=C
 Received: from mx.brunvik-atelier.no (203.0.113.78) by
  FR1PEPF00000F7A.mail.protection.outlook.com (10.167.240.29) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
@@ -182,7 +175,11 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         url: "http://203.0.113.86/gate/q8.dat",
         finalUrl: "http://203.0.113.86/gate/q8.dat",
         finalTitle: "(binary download, 412 KB)",
-        screenshotNote: "Not a page: the server returns a PE32+ DLL (application/octet-stream) to a Windows Script Host user agent and HTTP 404 to browsers. Found only inside the decoded script.",
+        httpRequests: [
+          { method: "GET", url: "http://203.0.113.86/gate/q8.dat", status: 404, note: "Sandbox browser user agent (Chrome on Windows): text/html, 162 bytes, nginx error page" },
+          { method: "GET", url: "http://203.0.113.86/gate/q8.dat", status: 200, note: "Replayed with the script's user agent (Mozilla/4.0 (compatible; Win32; WinHttp.WinHttpRequest.5)): application/octet-stream, 412 KB, MZ header, PE32+ DLL, SHA-256 e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6" },
+        ],
+        screenshotNote: "No page rendered. The address was found only inside the decoded script. A browser request gets a 404 error page; the script's own request gets a 412 KB DLL.",
       },
     ],
     domains: [
@@ -195,11 +192,12 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx.brunvik-atelier.no"],
         spf: "v=spf1 a mx ip4:203.0.113.78 -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:post@brunvik-atelier.no",
+        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr4Kp8Wz2Nc1Tv6Yb9Qm0Lx3Ja7Gf2Ue5Ik8Wt1Pq4Vn7By0Zr3Cx6Ms9Ae2Lj5Du8Fh1Tg4Ry7Kc0Nw3Bm6Qp9Ls2Js5Ad8Zf1Ux4Io7He0DrIDAQAB" }],
         a: ["203.0.113.78"],
         asn: "AS64521 (Fjordline Hosting AS, NO)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Reported sending malicious reply-chain mail on 2026-12-07" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Abuse reports on 2026-12-07: replies to old third-party threads with encrypted ZIP attachments" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
@@ -266,7 +264,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Serves loader DLLs on /gate/ paths" },
+          { engine: "Arclight", verdict: "malicious", note: "Serves DLL files on /gate/ paths to script user agents since 2026-12-07" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },
@@ -278,7 +276,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Loader command-and-control on port 2222" },
+          { engine: "Arclight", verdict: "malicious", note: "TLS on port 2222 with a self-signed certificate; contacted every 60 s by samples run in sandboxes" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "malicious" },
@@ -290,7 +288,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       recipients: 1,
       delivered: 1,
       clicked: 0,
-      note: "Only k.schmidt received mail from brunvik-atelier.no in the last 90 days. The last genuine message in this thread came from m.lindholm@nordhavn-shipping.dk on 16 October 2026. No proxy request to 203.0.113.86 from any GlobalLogis host.",
+      note: "Only k.schmidt received mail from brunvik-atelier.no in the last 90 days. The last message in this thread came from m.lindholm@nordhavn-shipping.dk on 16 October 2026. No proxy request to 203.0.113.86 from any GlobalLogis host.",
     },
   },
   skills: ["Thread hijacking", "Display name versus address", "Password-protected archives", "Hidden double extensions", "Reading In-Reply-To and References"],

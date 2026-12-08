@@ -73,9 +73,11 @@ export const case_: PhishCase = {
       },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "dmarc=pass action=none header.from=lindqvistmedical.se" },
+      { spot: "h1", header: "DKIM-Signature", match: "d=lindqvistmedical.se" },
       { spot: "h2", header: "Reply-To", match: "lindqvist-medical.se" },
       { spot: "h3", header: "X-OriginatorOrg", match: "lindqvistmedical.se" },
+      { spot: "h4", header: "Received", match: "EUR05-DB8-obe.outbound.protection.outlook.com (192.0.2.31)" },
+      { spot: "h5", header: "Return-Path", match: "anna.berg@lindqvistmedical.se" },
     ],
     reportedBy: "j.vandijk@medcorehealth.org forwarded as attachment to soc@medcorehealth.org, Tue 08/12/2026 14:20",
     rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
@@ -91,14 +93,6 @@ Received: from AM4PEPF00027A63.eurprd04.prod.outlook.com
  (2603:10a6:20b:460::21) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 13:06:14 +0000
-Authentication-Results: spf=pass (sender IP is 192.0.2.31)
- smtp.mailfrom=lindqvistmedical.se; dkim=pass (signature was verified)
- header.d=lindqvistmedical.se;dmarc=pass action=none
- header.from=lindqvistmedical.se;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
- designates 192.0.2.31 as permitted sender) receiver=protection.outlook.com;
- client-ip=192.0.2.31; helo=EUR05-DB8-obe.outbound.protection.outlook.com;
- pr=C
 Received: from EUR05-DB8-obe.outbound.protection.outlook.com (192.0.2.31) by
  AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
@@ -110,10 +104,6 @@ ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
  bh=Lr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9Sd2Ga5Ue8Io1Ok4=;
  b=Pz3Kv6Wn9Rc2Lb5Xq8Tm1Hj4Fs7Gd0Ye3Ua6Io9Ox2Nr5Tb8Qm1Wl4Cv7Hk0Ez3Jp
-ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
- smtp.mailfrom=lindqvistmedical.se; dmarc=pass action=none
- header.from=lindqvistmedical.se; dkim=pass header.d=lindqvistmedical.se;
- arc=none
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
  s=selector1;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
@@ -200,6 +190,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["0 lindqvistmedical-se.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@lindqvistmedical.se",
+        dkim: [{ selector: "selector1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm2Hx2Qm7Kc4Vb9Rt0Lw5Nz1Pj8Fs3Gd6Ye0Ua2Io7Ox4Lr9Tb2Qm5Wn8Cv1Hk6Ez3JqLr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9QIDAQAB" }],
         a: ["198.51.100.82"],
         asn: "AS64535 (Gota Hosting AB, SE)",
         reputation: [
@@ -213,6 +204,19 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         firstSeen: "2004-10-03",
       },
       {
+        domain: "spf.protection.outlook.com",
+        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include)",
+        spf: "v=spf1 ip4:192.0.2.0/27 ip6:2a01:111:f400::/48 -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Email hosting"],
+      },
+      {
         domain: "lindqvist-medical.se",
         registered: "2026-12-02",
         registrar: "Nordreg AB",
@@ -220,7 +224,6 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         nameServers: ["ns1.hostinglane-dns.net", "ns2.hostinglane-dns.net"],
         mx: ["10 mx.lindqvist-medical.se"],
         spf: "v=spf1 a mx -all",
-        dmarc: "(no record)",
         a: ["203.0.113.131"],
         asn: "AS64536 (Brisa Hosting S.L., ES)",
         reputation: [

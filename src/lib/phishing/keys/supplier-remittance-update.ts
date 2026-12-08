@@ -44,10 +44,29 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s1", explain: "The From address is the real supplier address. Flagging it as a look-alike is wrong: the account itself is compromised." },
-    { spot: "h1", explain: "DMARC passes because the real account sent it. Pass proves the domain, not the intent." },
+    { spot: "h1", explain: "The DKIM signature d=lindqvistmedical.se verifies against the supplier's published key and is aligned, so DMARC passes: the real account sent it. Pass proves the domain, not the intent." },
+    { spot: "h4", explain: "192.0.2.31 is an Exchange Online outbound server, inside spf.protection.outlook.com, which the supplier's SPF record includes. Every message from this supplier arrives this way." },
+    { spot: "h5", explain: "Return-Path is the supplier's own address, the same domain as From. Only the Reply-To was changed." },
     { spot: "a1", explain: "The PDF is clean: no script, no links. The fraud is in the bank details it repeats, not in the file." },
     { spot: "s4", explain: "The external banner is on every supplier mail and says nothing here." },
   ],
+  auth: {
+    sendingIp: "192.0.2.31",
+    envelopeDomain: "lindqvistmedical.se",
+    fromDomain: "lindqvistmedical.se",
+    dkimDomain: "lindqvistmedical.se",
+    spfAuthorizes: true,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "quarantine",
+    dmarcPass: true,
+    explain:
+      "Sending IP: 'Received: from EUR05-DB8-obe.outbound.protection.outlook.com (192.0.2.31)' is the hop into our tenant; the two hops below it are inside the supplier's own Microsoft 365 tenant (mapi submission from Outlook). " +
+      "SPF: Return-Path anna.berg@lindqvistmedical.se; TXT lindqvistmedical.se is 'include:spf.protection.outlook.com', which lists 192.0.2.0/27: pass, aligned. " +
+      "DKIM: d=lindqvistmedical.se s=selector1, key published at selector1._domainkey.lindqvistmedical.se, verifies, aligned. DMARC: p=quarantine, both aligned: pass. " +
+      "The Reply-To on lindqvist-medical.se is not checked by SPF, DKIM or DMARC at all: that is where the fraud sits.",
+  },
   actions: {
     required: ["verify_out_of_band", "report_brand", "notify_user"],
     wrong: ["release_message", "mark_spam", "isolate_host", "block_hash"],

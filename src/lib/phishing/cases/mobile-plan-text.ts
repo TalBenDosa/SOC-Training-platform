@@ -60,6 +60,10 @@ export const case_: PhishCase = {
         ],
         finalUrl: "https://www.telvanta.nl/abonnementen/50gb?utm_source=sms&utm_medium=promo&utm_campaign=TV21",
         finalTitle: "50 GB SIM-only | TelVanta",
+        httpRequests: [
+          { method: "GET", url: OLD_LINK, status: 302, note: "Location on www.telvanta.nl" },
+          { method: "GET", url: "https://www.telvanta.nl/abonnementen/50gb?utm_source=sms&utm_medium=promo&utm_campaign=TV21", status: 200, note: "text/html, 74 KB" },
+        ],
         screenshotNote: "TelVanta product page for a 50 GB SIM-only plan. The order button leads to the normal checkout on www.telvanta.nl. Nothing is asked on the landing page.",
       },
       {
@@ -70,6 +74,10 @@ export const case_: PhishCase = {
         ],
         finalUrl: "https://www.telvanta.nl/abonnementen/unlimited-5g?utm_source=sms&utm_medium=promo&utm_campaign=TX93",
         finalTitle: "Unlimited 5G | TelVanta",
+        httpRequests: [
+          { method: "GET", url: NEW_LINK, status: 302, note: "Location on www.telvanta.nl" },
+          { method: "GET", url: "https://www.telvanta.nl/abonnementen/unlimited-5g?utm_source=sms&utm_medium=promo&utm_campaign=TX93", status: 200, note: "text/html, 77 KB" },
+        ],
         screenshotNote:
           "TelVanta product page: 'Unlimited 5G, EUR 9.99 per month for 6 months, then EUR 27.50'. Order button to the carrier's own checkout. " +
           "No sign-in, no card form and no download on the landing page.",

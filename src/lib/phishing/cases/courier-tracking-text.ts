@@ -58,6 +58,11 @@ export const case_: PhishCase = {
         ],
         finalUrl: "https://www.veltrapost.com/track/VP4108339271?src=sms",
         finalTitle: "Track parcel VP 4108 3392 71 | Veltra Post",
+        httpRequests: [
+          { method: "GET", url: NEW_LINK, status: 301, note: "Location: https://www.veltrapost.com/track/VP4108339271?src=sms" },
+          { method: "GET", url: "https://www.veltrapost.com/track/VP4108339271?src=sms", status: 200, note: "text/html, 58 KB" },
+          { method: "GET", url: "https://api.veltrapost.com/v2/shipments/VP4108339271/events", status: 200, note: "application/json, 2.3 KB, called by the page" },
+        ],
         screenshotNote:
           "Veltra Post tracking page: 'Out for delivery, estimated 10:00 to 13:00', sender Northbeam Electronics, destination shown only as 'Tel Aviv'. " +
           "Buttons to leave the parcel with a neighbour or move it to a pickup point. No sign-in, no payment, no form asking for card or personal data.",
@@ -70,6 +75,10 @@ export const case_: PhishCase = {
         ],
         finalUrl: "https://www.veltrapost.com/track/VP3917552048?src=sms",
         finalTitle: "Track parcel VP 3917 5520 48 | Veltra Post",
+        httpRequests: [
+          { method: "GET", url: OLD_LINK, status: 301, note: "Location: https://www.veltrapost.com/track/VP3917552048?src=sms" },
+          { method: "GET", url: "https://www.veltrapost.com/track/VP3917552048?src=sms", status: 200, note: "text/html, 61 KB" },
+        ],
         screenshotNote: "Tracking page: 'Delivered 13 Nov 16:20, signed by RECEPTION', with a photo of the parcel at a reception desk. No forms.",
       },
     ],

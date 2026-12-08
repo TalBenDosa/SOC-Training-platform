@@ -51,10 +51,28 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "h2", explain: "DMARC pass is genuine: Postmeld signs and authorises its own mail. It says nothing about who typed the message." },
+    { spot: "h2", explain: "The DKIM signature is Postmeld's own (d=postmeld.com, key at pm2024._domainkey.postmeld.com) and it verifies. Postmeld signs every user's mail; it says nothing about who typed the message." },
+    { spot: "h6", explain: "198.51.100.211 is a Postmeld outbound server inside _spf.postmeld.com. SPF passes for the provider, as it does for every Postmeld user." },
     { spot: "s14", explain: "Name and title are correct; they are on the public website. A correct signature is not evidence either way." },
     { spot: "h4", explain: "Return-Path matches From. That is normal for webmail; the mismatch that matters is Reply-To." },
   ],
+  auth: {
+    sendingIp: "198.51.100.211",
+    envelopeDomain: "postmeld.com",
+    fromDomain: "postmeld.com",
+    dkimDomain: "postmeld.com",
+    spfAuthorizes: true,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "reject",
+    dmarcPass: true,
+    explain:
+      "Sending IP: 'Received: from out-04.smtp.postmeld.com (198.51.100.211)' is the hop into Microsoft; 203.0.113.74 below it is the webmail user's own connection (also in X-Originating-IP). " +
+      "SPF: Return-Path exec.richardhale@postmeld.com; TXT postmeld.com is 'include:_spf.postmeld.com', and _spf.postmeld.com lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
+      "DKIM: d=postmeld.com s=pm2024, key published, signature verifies, aligned. DMARC: _dmarc.postmeld.com p=reject, and both mechanisms pass aligned: pass. " +
+      "Everything authenticates the free webmail provider. Nothing in it ties the message to nexacorp.com, and the Reply-To domain is not part of any of these checks.",
+  },
   actions: {
     required: ["verify_out_of_band", "block_sender", "purge_mailboxes", "check_clicks"],
     wrong: ["release_message", "isolate_host", "block_hash"],

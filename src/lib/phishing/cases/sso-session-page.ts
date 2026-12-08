@@ -8,6 +8,8 @@ const REDIRECTOR =
 const FORM_ACTION = `https://${HOST}/api/v1/authn`;
 const FORGOT = `https://${HOST}/signin/forgot-password`;
 const HELP = "https://www.rocketstack.io/help/sign-in";
+const HOME = "https://www.rocketstack.io/";
+const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 export const case_: PhishCase = {
   id: "sso-session-page",
@@ -17,7 +19,8 @@ export const case_: PhishCase = {
   company: "rocketstack",
   brief:
     "j.lee (DevOps) wrote to the SOC channel at 11:02: he followed a link in an email about his RocketStack session, signed in, approved the Okta Verify push, and the page then reloaded to the same screen. " +
-    "The sandbox browser opened the link from that email; this is the page it landed on. Decide, flag what supports your decision and choose the response.",
+    "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and his FortiGate web log is attached. " +
+    "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
@@ -26,7 +29,8 @@ export const case_: PhishCase = {
     tabTitle: "RocketStack - Sign In",
     favicon: "R",
     arrivedFrom:
-      "Link in an email 'Your RocketStack session expires today' sent to j.lee at 10:51. The link starts with go.webinarly.com, a webinar platform the marketing team uses and our web filter allows. Sandbox replay at 11:09.",
+      "Saved by j.lee from his own browser ('Save page as') after the link in an email 'Your RocketStack session expires today' sent to him at 10:51. " +
+      "The link starts with go.webinarly.com, a webinar platform the marketing team uses and our web filter allows. Sandbox replay of the same link at 11:09.",
     body: [
       { t: "logo", spot: "s2", brand: "RocketStack", color: "#f05a28", sub: "Single sign-on" },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in" }] },
@@ -47,7 +51,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s11", text: "Protected by RocketStack Identity. Use of this system is limited to authorised RocketStack staff." }] },
       { t: "small", inl: [{ t: "spot", spot: "s12", text: "© 2026 RocketStack Technologies Ltd., Tel Aviv" }] },
     ],
-    source: `<!-- ${PAGE} (excerpt, as saved by the sandbox browser) -->
+    source: `<!-- ${PAGE} (excerpt, as saved by j.lee's browser at 11:00) -->
 <title>RocketStack - Sign In</title>
 <link rel="icon" href="https://${HOST}/favicon.ico">
 <div class="auth-container">
@@ -61,7 +65,7 @@ export const case_: PhishCase = {
   </form>
   <a href="${FORGOT}">Forgot password?</a> | <a href="${HELP}">Help</a>
 </div>
-<!-- every asset, script and form address on the page points at ${HOST}; the markup matches the login.rocketstack.io page element for element -->`,
+<!-- 14 resources referenced (logo, CSS, two scripts, fonts), all on ${HOST} -->`,
   },
   tools: {
     urls: [
@@ -70,46 +74,77 @@ export const case_: PhishCase = {
         redirects: [
           { url: REDIRECTOR, status: 302 },
           { url: FIRST, status: 302 },
-          { url: PAGE, status: 200 },
+          { url: HOME, status: 200 },
         ],
-        finalUrl: PAGE,
-        finalTitle: "RocketStack - Sign In",
-        screenshotNote:
-          "go.webinarly.com answered 302 with Location set to the value of the u= parameter, without an interstitial. Next hop 302 to /signin/verify on the same host. Final page: sign-in form, username field filled with j.lee@rocketstack.io.",
+        finalUrl: HOME,
+        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        httpRequests: [
+          { method: "GET", url: REDIRECTOR, status: 302, note: "Location is the value of the u= parameter; no interstitial page" },
+          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN). 0 bytes, no Set-Cookie; Location: https://www.rocketstack.io/" },
+          { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB, RocketStack public website" },
+        ],
+        screenshotNote: "The public RocketStack homepage on www.rocketstack.io: product overview, 'Request a demo' button, no sign-in form. After the redirect no request went to login.xn--rocketstck-6qi.io.",
       },
       {
         url: FIRST,
         redirects: [
           { url: FIRST, status: 302 },
-          { url: PAGE, status: 200 },
+          { url: HOME, status: 200 },
         ],
-        finalUrl: PAGE,
-        finalTitle: "RocketStack - Sign In",
-        screenshotNote: "302 to /signin/verify, then 200. Set-Cookie: sid (HttpOnly, Secure) for login.xn--rocketstck-6qi.io.",
+        finalUrl: HOME,
+        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        httpRequests: [
+          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN): Location: https://www.rocketstack.io/" },
+          { method: "GET", url: FIRST, status: 200, note: "Repeated from a residential proxy exit in Israel: text/html, 3.1 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
+        ],
+        screenshotNote: "From the hosting egress: the public RocketStack homepage. From the residential exit: a page 'Checking your browser' with a CAPTCHA box and no other content.",
       },
       {
         url: PAGE,
-        finalUrl: PAGE,
-        finalTitle: "RocketStack - Sign In",
-        screenshotNote: "200 OK. Rendered: logo, username field pre-filled, password field, 'Keep me signed in', links 'Forgot password?' and 'Help'. 14 sub-requests, all to the same host.",
+        redirects: [
+          { url: PAGE, status: 302 },
+          { url: HOME, status: 200 },
+        ],
+        finalUrl: HOME,
+        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        httpRequests: [
+          { method: "GET", url: PAGE, status: 302, note: "No sid cookie; Location: https://www.rocketstack.io/" },
+          { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB" },
+        ],
+        screenshotNote: "Opened directly, the address sends the sandbox to the public RocketStack homepage.",
       },
       {
         url: FORM_ACTION,
-        finalUrl: FORM_ACTION,
-        finalTitle: "405 Method Not Allowed",
-        screenshotNote: "GET returns 405 with a JSON body {\"errorCode\":\"E0000022\"}. The form submits here with POST.",
+        redirects: [
+          { url: FORM_ACTION, status: 302 },
+          { url: HOME, status: 200 },
+        ],
+        finalUrl: HOME,
+        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        httpRequests: [
+          { method: "GET", url: FORM_ACTION, status: 302, note: "Location: https://www.rocketstack.io/" },
+        ],
+        screenshotNote: "A GET to the form address also lands on the public RocketStack homepage.",
       },
       {
         url: FORGOT,
-        finalUrl: FORGOT,
-        finalTitle: "RocketStack - Reset Password",
-        screenshotNote: "200 OK. A password reset form served from the same host as the sign-in page.",
+        redirects: [
+          { url: FORGOT, status: 302 },
+          { url: HOME, status: 200 },
+        ],
+        finalUrl: HOME,
+        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        httpRequests: [
+          { method: "GET", url: FORGOT, status: 302, note: "Location: https://www.rocketstack.io/" },
+        ],
+        screenshotNote: "Lands on the public RocketStack homepage.",
       },
       {
         url: HELP,
         finalUrl: HELP,
         finalTitle: "Signing in to RocketStack apps | RocketStack Help",
-        screenshotNote: "200 OK on www.rocketstack.io. Help article: 'Always sign in at login.rocketstack.io'.",
+        httpRequests: [{ method: "GET", url: HELP, status: 200, note: "text/html, 36 KB" }],
+        screenshotNote: "Help article on www.rocketstack.io: 'Always sign in at login.rocketstack.io'.",
       },
     ],
     domains: [
@@ -205,6 +240,18 @@ export const case_: PhishCase = {
         ],
       },
     ],
+    proxyLogs: [
+      { time: "2026-12-08 08:41:09", user: "j.lee", method: "GET", url: "https://login.rocketstack.io/app/UserHome", status: 200, bytes: 38214, userAgent: MAC_UA, category: "Information Technology" },
+      { time: "2026-12-08 10:55:31", user: "j.lee", method: "GET", url: REDIRECTOR, status: 302, bytes: 0, userAgent: MAC_UA, category: "Business" },
+      { time: "2026-12-08 10:55:31", user: "j.lee", method: "GET", url: FIRST, status: 302, bytes: 0, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: `https://${HOST}/fs/bco/1/fs0rk7a2LqWm8RocK417`, status: 200, bytes: 7408, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:04", user: "j.lee", method: "POST", url: FORM_ACTION, status: 200, bytes: 1204, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:05", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:09", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:13", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 1890, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:14", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
+    ],
     messageTrace: {
       recipients: 9,
       delivered: 9,
@@ -215,5 +262,5 @@ export const case_: PhishCase = {
         "08:56:40 UTC new session, same IP, then app SSO to AWS and GitHub from 203.0.113.160. No sign-in for n.shapiro.",
     },
   },
-  skills: ["Punycode and homoglyph domains", "Open redirects on allowed sites", "Certificate transparency dates", "Reading the IdP sign-in log after a reported click"],
+  skills: ["Punycode and homoglyph domains", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click"],
 };

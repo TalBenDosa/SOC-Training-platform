@@ -49,9 +49,9 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Call the ICT Service Desk on ext. 2200." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Authentication-Results", match: "dmarc=pass action=none" },
+      { spot: "h1", header: "Return-Path", match: "security@medcorehealth-it.org" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h3", header: "Received-SPF", match: "Pass (protection.outlook.com" },
+      { spot: "h3", header: "Received", match: "mail.medcorehealth-it.org (203.0.113.60)" },
       { spot: "h4", header: "DKIM-Signature", match: "d=medcorehealth-it.org" },
     ],
     reportedBy: "r.bakker@medcorehealth.org via the Outlook Report button, Tue 08/12/2026 08:05",
@@ -68,14 +68,6 @@ Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
  (2603:10a6:20b:461::10) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 06:31:05 +0000
-Authentication-Results: spf=pass (sender IP is 203.0.113.60)
- smtp.mailfrom=medcorehealth-it.org; dkim=pass (signature was verified)
- header.d=medcorehealth-it.org;dmarc=pass action=none
- header.from=medcorehealth-it.org;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of medcorehealth-it.org
- designates 203.0.113.60 as permitted sender)
- receiver=protection.outlook.com; client-ip=203.0.113.60;
- helo=mail.medcorehealth-it.org; pr=C
 Received: from mail.medcorehealth-it.org (203.0.113.60) by
  AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
@@ -143,10 +135,18 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         finalUrl: LANDING,
         finalTitle: "Sign In",
+        httpRequests: [
+          { method: "GET", url: QR, status: 302, note: "Location: /adfs/ls/?client-request-id=4f1d9a2e-...&username=r.bakker%40medcorehealth.org&wa=wsignin1.0" },
+          { method: "GET", url: LANDING, status: 200, note: "text/html, 21.4 KB; Server: Microsoft-HTTPAPI/2.0; Set-Cookie: MSISSamlRequest (domain login.medcorehealth-it.org); the HTML references https://sts.medcorehealth.org/adfs/ls/ in 3 places" },
+          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/css/style.css?id=D74D4D6E", status: 200, note: "text/css, 18.0 KB" },
+          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/logo/logo.png?id=8C1F2B", status: 200, note: "image/png, 7.7 KB, MedCore logo" },
+          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/illustration/illustration.png?id=5A0E3C", status: 200, note: "image/png, 142 KB" },
+          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/script/onload.js", status: 200, note: "application/javascript, 4.9 KB" },
+        ],
+        formAction: "https://login.medcorehealth-it.org/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&wa=wsignin1.0",
         screenshotNote:
-          "QR tool decoded the payload above. Detonated with a mobile user agent: the MedCore AD FS sign-in page, identical to the real one, with r.bakker@medcorehealth.org filled in. " +
-          "Every page resource loads from login.medcorehealth-it.org, which relays each request to the real sts.medcorehealth.org and back: a reverse proxy that sees the password, " +
-          "the MFA approval and the session cookie issued after it.",
+          "QR payload opened with a mobile user agent (iPhone, Safari). Rendered an AD FS style page titled 'Sign In' with the MedCore logo and illustration; " +
+          "the user name box holds r.bakker@medcorehealth.org and the password box is empty. All requests went to login.medcorehealth-it.org (203.0.113.62). Nothing was downloaded.",
       },
     ],
     domains: [
@@ -159,6 +159,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mail.medcorehealth-it.org"],
         spf: "v=spf1 ip4:203.0.113.60 -all",
         dmarc: "v=DMARC1; p=none",
+        dkim: [{ selector: "mail", record: "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx3Lq7Vb0Nw5Kz8Pj1Fh6Sd3YeAAB4c9KmT2rX8vQp1Lw6Hz0Ny4Gk7Jc2Ud5Fe9Ra3Ws8Tb1Ox6Ih0Pl4Zm7Kq2Vc5Bn8Xj1Dg4Ys6Ue3Wa9Lo0Rt2Mf5Hp8IDAQAB" }],
         a: ["203.0.113.60"],
         asn: "AS64516 (Hostvex GmbH, DE)",
         reputation: [
@@ -218,7 +219,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         country: "Germany",
         rdns: "login.medcorehealth-it.org",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Reverse proxy in front of a hospital sign-in page" },
+          { engine: "Arclight", verdict: "suspicious", note: "Answers with AD FS response headers for a host that is not an AD FS farm of record" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
