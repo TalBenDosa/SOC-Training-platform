@@ -33,7 +33,7 @@ export const LOGON_TRAIL_DRILL: RoomExperience = {
     { id: "brief", label: "The Brief", topic: "Two servers' Security logs · EvtxECmd to CSV", tagline: "Ten questions, two logs", building: "reception", taskIds: ["logon-trail-drill-r1"] },
     { id: "failures", label: "The Failures", topic: "4625 · the EventId column · RemoteHost", tagline: "How many, from where?", building: "lab", taskIds: ["logon-trail-drill-m1"] },
     { id: "guesser", label: "The Guesser", topic: "Distinct names · WorkstationName", tagline: "How many names, which machine?", building: "archive", taskIds: ["logon-trail-drill-m2"] },
-    { id: "wayin", label: "The Way In", topic: "4624 after the failures · type 3 then type 10", tagline: "Which account opened?", building: "vault", taskIds: ["logon-trail-drill-m3"] },
+    { id: "wayin", label: "The Way In", topic: "4624 after the failures · two logons, seconds apart", tagline: "Which account opened?", building: "vault", taskIds: ["logon-trail-drill-m3"] },
     { id: "session", label: "The Session", topic: "TargetLogonId · 4647 and 4634", tagline: "When did it end?", building: "control", taskIds: ["logon-trail-drill-m4"] },
     { id: "hop", label: "The Next Hop", topic: "The file server's 4624 · 5140 share access", tagline: "Where did it go next?", building: "ticket", taskIds: ["logon-trail-drill-m5"], boss: true },
   ],
