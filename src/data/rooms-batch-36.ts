@@ -14,6 +14,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { MACF_MX1 } from "@/lib/missions/rooms/macosSecurityFundamentals";
 
 // ===========================================================================
 // ROOM — macOS Security Fundamentals
@@ -172,7 +173,7 @@ const macosSecurityFundamentalsRoom = {
   difficulty: "beginner" as const,
   category: "Threat Detection",
   estimatedMinutes: 60,
-  xp: 400,
+  xp: 395,
   icon: "🍎",
   prerequisites: ["intro-cybersecurity", "malware-types"],
   tasks: [
@@ -561,44 +562,9 @@ const macosSecurityFundamentalsRoom = {
         "Reading 8 covered exactly this middle case: persistence does not require root at all: a LaunchAgent under the user's own Library folder needs no elevated privilege to create and would fully explain something continuing to run for that user after the original app was quit. Jumping straight to 'it must be a LaunchDaemon we haven't found' ignores the room's own evidence-based approach: a clean search result is a real finding, not something to override with an assumption. Login Items are one persistence option among several, not the only one: launchd items are the mechanism this room taught. And TCC permissions govern what an app may access, not whether it relaunches itself; nothing in the described activity points to a TCC change.",
       xp: 30,
     },
+    MACF_MX1,
     // ── Matching: term to definition ─────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "macf-m1",
-      heading: "Match the macOS Term to What It Actually Does",
-      instructions: "Match each macOS security mechanism to the description of what it does.",
-      pairs: [
-        { id: "gatekeeper", left: "Gatekeeper", right: "Runs an assessment at first launch, checking a quarantined app's signature and notarization status before deciding whether to allow it" },
-        { id: "notarization", left: "Notarization", right: "Apple's own automated malware scan of a signed app, which issues a ticket Gatekeeper can trust without further friction" },
-        { id: "quarantine", left: "com.apple.quarantine", right: "An extended attribute set on anything downloaded from outside the machine, which is what triggers Gatekeeper's check on first launch" },
-        { id: "adhoc", left: "Ad-hoc signature", right: "A signature that satisfies macOS's technical requirement to sign code, but asserts no real developer identity at all" },
-        { id: "tcc", left: "TCC.db", right: "The privacy-permission database recording which apps were allowed Full Disk Access, Screen Recording, and other protected resources" },
-        { id: "daemon", left: "LaunchDaemon", right: "A launchd item in /Library/LaunchDaemons that runs as root and starts automatically at every boot, before any user logs in" },
-        { id: "agent", left: "LaunchAgent", right: "A launchd item in a user's own Library folder that runs only while that specific user is logged in, with their own privilege level" },
-      ],
-      explanation:
-        "Notice how these seven mechanisms chain together across a real intrusion: quarantine flags a download, Gatekeeper checks its signature and notarization state to decide whether to add friction, a root-level install script can bypass user consent by writing straight into TCC.db, and persistence lands either as a narrow per-user LaunchAgent or a much more consequential system-wide root LaunchDaemon.",
-      xp: 35,
-    },
     // ── Ordering: triage sequence ─────────────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "macf-o1",
-      heading: "Order the Triage of a Suspicious macOS Process Chain",
-      instructions: "Arrange these steps in the order an analyst should actually work them when investigating an unfamiliar macOS process chain. The rule: work outward from the process tree, from who the files are, to how they arrived, to what they did on the host, to what left the host, and close with the verdict.",
-      items: [
-        { id: "ancestry", text: "Check the full process ancestry and the account each process runs as: what launched what, and whether that parent-child relationship makes sense for the app involved" },
-        { id: "signature", text: "Check the code-signature status of the binaries involved (Developer ID, ad-hoc, revoked, or unsigned) for both the parent and any child processes" },
-        { id: "quarantine", text: "Check whether the com.apple.quarantine attribute is present on the originating file, and what Gatekeeper's assessment recorded at first launch" },
-        { id: "privilege", text: "Check what the chain actually did on the host, particularly any root process touching TCC.db or a LaunchDaemon location" },
-        { id: "network", text: "Check for any outbound network activity tied to the same process tree, and where it went" },
-        { id: "verdict", text: "Assign a verdict and document the full chain for the incident record" },
-      ],
-      correct_order: ["ancestry", "signature", "quarantine", "privilege", "network", "verdict"],
-      explanation:
-        "Start with ancestry, because an unusual parent-child pair, like an ad-hoc-signed app spawning osascript, is often the first fact that reframes the whole chain. From there, the signature states of everything involved tell you which parts of the chain carry real identity and which don't, and the quarantine/Gatekeeper history tells you how the file got past (or through) the operating system's own first line of defense. Only once the technical shape is clear does it make sense to work through what any root process touched on the host (since finding a TCC.db write or a new LaunchDaemon changes the scope of the incident substantially), and network activity after that. Committing to a verdict comes last, once every layer has actually been checked, which is exactly what separates a correctly-closed benign install (like the Notion case in this room) from a missed intrusion that looked identical on the surface.",
-      xp: 35,
-    },
   ],
 };
 

@@ -84,7 +84,7 @@ export const MACOS_SECURITY_FUNDAMENTALS: RoomExperience = {
       topic: "LaunchAgents vs LaunchDaemons · launchctl and plists",
       tagline: "Find what starts on its own, and read its plist",
       building: "ticket",
-      taskIds: ["macf-r8", "macf-q4", "macf-ac1", "macf-q5", "macf-m1", "macf-o1"],
+      taskIds: ["macf-r8", "macf-q4", "macf-ac1", "macf-q5", "macf-mx1"],
       boss: true,
     },
   ],
@@ -94,6 +94,7 @@ export const MACOS_SECURITY_FUNDAMENTALS: RoomExperience = {
     "macf-q3": { name: "Mei Tran", role: "macOS Security Engineer", line: "An ad-hoc app spawns osascript with 'display dialog'. Read that one event." },
     "macf-q4": { name: "Mei Tran", role: "macOS Security Engineer", line: "A LaunchAgent on one Mac, a LaunchDaemon on another. Which is worse?" },
     "macf-q5": { name: "Mei Tran", role: "macOS Security Engineer", line: "The app is closed, but something keeps running. Where do you look first?" },
+    "macf-mx1": { name: "Mei Tran", role: "macOS Security Engineer", line: "A build Mac calls out every few minutes. Read its launch items with me." },
     "macf-ac1": { name: "Mei Tran", role: "macOS Security Engineer", line: "A .pkg install and a new LaunchAgent on a designer's Mac. Verdict?" },
   },
   briefings: {
