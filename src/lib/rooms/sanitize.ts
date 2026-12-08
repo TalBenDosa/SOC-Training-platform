@@ -32,7 +32,35 @@ import "server-only";
  * the permutation only has to be unknowable, never recoverable.
  */
 import type { Room, RoomTask } from "@/data/rooms";
+import type { TelemetryEvent } from "@/lib/sim/types";
 import { sanitizeMission, type SanitizedMissionTask } from "@/lib/missions/sanitize";
+
+/**
+ * The event fields a room player actually renders (TaskPlayer's event cards,
+ * the Operation Mode EvidenceBoard and TriageDesk): the header (source/vendor,
+ * event type, host, time), the raw native record, and the IT-verification note
+ * that is shown as evidence. Everything else on a TelemetryEvent is authoring
+ * metadata that states or narrows the answer and is never rendered:
+ * `description` (an analyst summary that often names the verdict or the
+ * technique), `mitre_technique` / `mitre_tactic` (the answer to every "which
+ * ATT&CK technique" question, e.g. proto-la1 and mitre-la1), `expected_verdict`,
+ * `fp_explanation`, `it_context`, `severity`, `rule`, and the parsed
+ * user/process/file/network fields (the raw record already carries what the
+ * learner may see). An allowlist, so a new answer-bearing field on
+ * TelemetryEvent stays server-side by default.
+ */
+export const CLIENT_EVENT_FIELDS = [
+  "id", "ts", "source", "vendor", "event_type", "hostname", "raw",
+  "it_verify_result", "it_verify_message",
+] as const satisfies readonly (keyof TelemetryEvent)[];
+
+export type ClientTelemetryEvent = Pick<TelemetryEvent, (typeof CLIENT_EVENT_FIELDS)[number]>;
+
+export function sanitizeEvent(event: TelemetryEvent): ClientTelemetryEvent {
+  const out: Record<string, unknown> = {};
+  for (const k of CLIENT_EVENT_FIELDS) if (event[k] !== undefined) out[k] = event[k];
+  return out as ClientTelemetryEvent;
+}
 
 /** Fisher-Yates on a copy. See the file doc for why this must not be seeded. */
 function shuffled<T>(items: readonly T[]): T[] {
@@ -46,11 +74,14 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 export type SanitizedRoomTask =
   | (Omit<Extract<RoomTask, { type: "question" }>, "answer" | "explanation">)
-  | (Omit<Extract<RoomTask, { type: "log_analysis" }>, "questions"> & {
+  | (Omit<Extract<RoomTask, { type: "log_analysis" }>, "questions" | "event"> & {
+      event: ClientTelemetryEvent;
       questions: Omit<Extract<RoomTask, { type: "log_analysis" }>["questions"][number], "answer" | "explanation">[];
     })
-  | (Omit<Extract<RoomTask, { type: "flag" }>, "answer">)
-  | (Omit<Extract<RoomTask, { type: "analyst_choice" }>, "correct_verdict" | "explanation" | "fp_trap">)
+  | (Omit<Extract<RoomTask, { type: "flag" }>, "answer" | "event"> & { event?: ClientTelemetryEvent | null })
+  | (Omit<Extract<RoomTask, { type: "analyst_choice" }>, "correct_verdict" | "explanation" | "fp_trap" | "event"> & {
+      event: ClientTelemetryEvent;
+    })
   | (Omit<Extract<RoomTask, { type: "query_fill" }>, "blanks" | "explanation"> & {
       blanks: Omit<Extract<RoomTask, { type: "query_fill" }>["blanks"][number], "answers">[];
     })
@@ -98,16 +129,18 @@ function sanitizeTask(task: RoomTask): SanitizedRoomTask {
     case "log_analysis": {
       return {
         ...task,
+        event: sanitizeEvent(task.event),
         questions: task.questions.map(({ answer: _answer, explanation: _explanation, ...q }) => q),
       };
     }
     case "flag": {
-      const { answer: _answer, ...rest } = task;
-      return rest;
+      const { answer: _answer, event, ...rest } = task;
+      // undefined = "resolve the log from the room", null = "no log": both pass through as-is.
+      return event ? { ...rest, event: sanitizeEvent(event) } : event === null ? { ...rest, event: null } : rest;
     }
     case "analyst_choice": {
-      const { correct_verdict: _cv, explanation: _explanation, fp_trap: _fp, ...rest } = task;
-      return rest;
+      const { correct_verdict: _cv, explanation: _explanation, fp_trap: _fp, event, ...rest } = task;
+      return { ...rest, event: sanitizeEvent(event) };
     }
     case "query_fill": {
       const { explanation: _explanation, ...rest } = task;
