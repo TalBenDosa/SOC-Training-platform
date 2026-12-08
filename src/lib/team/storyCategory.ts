@@ -32,6 +32,7 @@ const BY_ID: Record<string, StoryCategory> = {
   "seo-poisoned-installer": "endpoint", "clickfix-fake-captcha": "endpoint", "windows-privesc-token": "endpoint",
   "scheduled-task-persistence": "endpoint", "lolbins": "endpoint", "dns-tunneling": "endpoint",
   "globallogis-chain-b": "endpoint",
+  "clickfix-meeting-stealer-session": "endpoint",
 
   "impossible-travel": "identity", "impossible-travel-basic": "identity", "mfa-fatigue": "identity",
   "okta-password-burst": "identity", "bruteforce-single": "identity", "helpdesk-mfa-reset": "identity",
@@ -100,6 +101,7 @@ const ALSO: Record<string, StoryCategory> = {
   "ai-agent-skill-host-cloud-azure": "cloud", "ai-claude-shared-secret": "cloud", "ai-agent-prod-delete-aws": "cloud", "ai-agent-prod-delete-azure": "cloud",
   "ai-training-data-poisoning-aws": "cloud", "ai-agent-rules-file-tamper": "cloud",
   "ai-exposed-inference-endpoint": "exploit", "ai-exposed-vector-store": "exploit", "ai-malicious-model-pickle": "exploit",
+  "clickfix-meeting-stealer-session": "identity",
   "ai-helpdesk-agent-tap-reset": "identity", "cloud-aws-console-guess-admin": "identity",
   "web-cred-stuffing-portal": "identity", "web-mft-sqli-shell": "exploit", "web-template-injection-wiki": "exploit", "web-viewstate-machinekey": "exploit",
   "web-ssrf-cloud-metadata": "cloud", "web-upload-webshell": "exploit",
