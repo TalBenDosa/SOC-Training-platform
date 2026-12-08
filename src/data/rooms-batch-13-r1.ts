@@ -1,3 +1,4 @@
+import { PROTO_MX1 } from "@/lib/missions/rooms/g3Protocols";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 const dnsExfilEvent: TelemetryEvent = {
@@ -36,7 +37,7 @@ const protocolsMasterclass = {
   difficulty: "intermediate" as const,
   category: "Network Security",
   estimatedMinutes: 75,
-  xp: 165,
+  xp: 185,
   icon: "📡",
   // networking-protocols (batch-02) introduces the protocols + ports this deep
   // dive builds on; it was skipped, letting a learner reach the masterclass
@@ -710,23 +711,6 @@ const protocolsMasterclass = {
         "8443  HTTPS-alt   Dev servers, proxies: check if expected\n" +
         "=======================================================",
     },
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "proto-q3",
-      question:
-        "Port 445 is blocked on your perimeter firewall. An attacker has already gained access to a workstation inside the network. What can they still do over port 445?",
-      options: [
-        "Send LDAP queries to domain controllers to map Active Directory",
-        "Move to other workstations over SMB, the way ransomware spreads",
-        "Open Remote Desktop sessions on servers across the network",
-        "Pull user mailboxes from the mail server over POP3 or IMAP",
-      ],
-      answer: 1,
-      explanation:
-        "Blocking port 445 at the perimeter only prevents EXTERNAL attacks. Once an attacker is inside the network, internal port 445 (SMB) traffic is often unrestricted, enabling lateral movement between workstations, ransomware propagation, and NTLM relay attacks. WannaCry and NotPetya spread entirely over internal networks using SMB. Perimeter blocks did nothing to stop internal propagation. Network segmentation (blocking workstation-to-workstation SMB with firewall rules or host-based firewalls) is required to limit this risk. The other options name other ports: LDAP uses 389 and 636, RDP uses 3389, and POP3 and IMAP use 110 and 143.",
-      xp: 20,
-    },
     // ── Reading 10 ────────────────────────────────────────────────────────────
     {
       type: "reading" as const,
@@ -790,23 +774,7 @@ const protocolsMasterclass = {
         explanation: "Port 4444 is the default Meterpreter listener in Metasploit, and legitimate business software rarely uses it, so an outbound connection to it as a destination port is a strong lead. SMB is port 445, not 4444. RDP's standard port is 3389, and 4444 is not a recognized RDP alternative. 8080 is the common web-proxy port, and it shows up in plenty of legitimate traffic.",
       },
     },
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "proto-q2",
-      question:
-        "A SOC analyst sees hundreds of DNS queries from a single workstation, all going to subdomains of the same domain, with subdomain strings that are 50+ characters long and look like random base64 text. What is the most likely explanation?",
-      options: [
-        "Normal CDN activity: content delivery networks generate long, random-looking subdomains for cache-busting",
-        "DNS tunneling: the workstation encodes data into subdomain labels to exfiltrate it through DNS queries",
-        "A resolver retry storm: a failing upstream resolver causes repeated queries with mangled, base64-like hostnames",
-        "A software license check: a newly installed application encodes machine identifiers into DNS lookups for activation",
-      ],
-      answer: 1,
-      explanation:
-        "Long, random-looking subdomains sent at high frequency to a single domain is the classic signature of DNS tunneling. Legitimate CDN names can look random too, but they resolve successfully and sit under well-known parent domains. The base64-like appearance confirms data is being encoded into the subdomain labels. When the encoded labels carry stolen data out, ATT&CK files it as T1048.003 (Exfiltration Over Unencrypted Non-C2 Protocol); when DNS is the C2 channel itself, it is T1071.004 (Application Layer Protocol: DNS). The analyst should pull the full DNS query history for this host, decode sample subdomains to confirm exfiltrated content, isolate the workstation, and search for the same domain across all other hosts.",
-      xp: 25,
-    },
+    PROTO_MX1,
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
       type: "log_analysis" as const,

@@ -51,7 +51,7 @@ export const AI_ATTACKS_SOC_DETECTION: RoomExperience = {
       topic: "Prompt injection indicators and a real detection stack",
       tagline: "Most flags aren't attacks",
       building: "lab",
-      taskIds: ["aisoc-r3", "aisoc-q2", "aisoc-f1"],
+      taskIds: ["aisoc-r3", "aisoc-q2"],
     },
     {
       id: "says",
@@ -67,7 +67,7 @@ export const AI_ATTACKS_SOC_DETECTION: RoomExperience = {
       topic: "Data and model poisoning · model extraction",
       tagline: "Corrupt it, or copy it",
       building: "vault",
-      taskIds: ["aisoc-r5", "aisoc-r6", "aisoc-q4"],
+      taskIds: ["aisoc-r5", "aisoc-r6", "aisoc-mx1"],
     },
     {
       id: "flagged",
@@ -83,7 +83,7 @@ export const AI_ATTACKS_SOC_DETECTION: RoomExperience = {
     "aisoc-q1": { name: "Tessa Nakamura", role: "AI Security Lead", line: "Nobody typed anything suspicious, and the agent still sent the email. Which attack is this?" },
     "aisoc-q2": { name: "Tessa Nakamura", role: "AI Security Lead", line: "The detection ticket needs the right framework IDs. Which pair?" },
     "aisoc-q3": { name: "Tessa Nakamura", role: "AI Security Lead", line: "An innocent question, and it quoted a confidential document. What went wrong?" },
-    "aisoc-q4": { name: "Tessa Nakamura", role: "AI Security Lead", line: "One account, 40,000 requests, metronome timing. What do you check first?" },
+    "aisoc-mx1": { name: "Tessa Nakamura", role: "AI Security Lead", line: "Last night cost double. Find who is copying the model, not just who is busy." },
     "aisoc-ac1": { name: "Tessa Nakamura", role: "AI Security Lead", line: "Prompt Shields flagged this one. Read what actually happened." },
   },
   briefings: {

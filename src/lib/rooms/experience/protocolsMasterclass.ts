@@ -64,7 +64,7 @@ export const PROTOCOLS_MASTERCLASS: RoomExperience = {
       topic: "ICMP, ARP, DHCP · the ports every analyst knows",
       tagline: "Catch a spoofed gateway and a rogue DHCP server",
       building: "vault",
-      taskIds: ["proto-r8", "proto-r9", "proto-q3"],
+      taskIds: ["proto-r8", "proto-r9"],
     },
     {
       id: "abuse",
@@ -72,7 +72,7 @@ export const PROTOCOLS_MASTERCLASS: RoomExperience = {
       topic: "C2 over HTTP and DNS · tunneling · protocol attacks",
       tagline: "Take a beacon apart before the graded DNS alert",
       building: "ticket",
-      taskIds: ["proto-r10", "proto-q2", "proto-la1", "proto-f1"],
+      taskIds: ["proto-r10", "proto-mx1", "proto-la1", "proto-f1"],
       boss: true,
     },
   ],

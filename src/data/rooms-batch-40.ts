@@ -22,6 +22,9 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { AISOC_MX1 } from "@/lib/missions/rooms/g3AiSocDetection";
+import { AISOC_MX2 } from "@/lib/missions/rooms/g3AiSocSocial";
+import { AISOC_MX3 } from "@/lib/missions/rooms/g3AiSocLlmRisks";
 
 // ===========================================================================
 // ROOM — AI Attacks in the SOC: Detecting Prompt Injection, Deepfakes, and
@@ -83,6 +86,9 @@ const shadowAiPasteEvent: TelemetryEvent = {
 };
 
 const aiAttacksTasks = [
+  AISOC_MX1,
+  AISOC_MX2,
+  AISOC_MX3,
     // ── Reading 1: Why AI security is now a SOC problem ──────────────────
     {
       type: "reading" as const,
@@ -375,23 +381,6 @@ const aiAttacksTasks = [
       xp: 5,
     },
 
-    // ── Question 4 ─────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "aisoc-q4",
-      question:
-        "An API-gateway dashboard shows that one customer account for your company's proprietary LLM product has issued 40,000 inference requests in six hours, at almost perfectly regular 500-millisecond intervals, with inputs that systematically vary a single template across a wide range of parameter values. What should the analyst suspect, and what is the correct FIRST detection lever, per this room's reading?",
-      options: [
-        "Prompt injection: route the request volume to the LLM gateway's content classifier and review the account's inputs for override language",
-        "Possible model extraction via the inference API. Start with per-identity rate and volume baselining and query-pattern diversity before assuming malice",
-        "RAG poisoning: check which documents this account's queries retrieved and whether any were recently modified in the index",
-        "Scripted account abuse: the machine-regular interval points to credential stuffing, so the first lever is the identity provider's failed-login and CAPTCHA telemetry",
-      ],
-      answer: 1,
-      explanation:
-        "The volume, the machine-regular timing, and the systematic template-sweep pattern are exactly the extraction signature described in the reading. This is API-behavior telemetry, not a content-classification problem, so the LLM gateway's prompt-injection classifier is the wrong tool. RAG poisoning concerns what gets INTO the retrieval index, not query volume out of the API. And treating it as credential stuffing ignores that these are successful, authenticated inference calls whose input pattern (volume + regularity + systematic coverage) is the signal, which is exactly why per-identity baselining, not a login-telemetry check or a snap verdict, is the correct first move.",
-      xp: 15,
-    },
 
     // ── Reading 7: Other OWASP LLM risks ───────────────────────────────────
     {
@@ -422,26 +411,6 @@ const aiAttacksTasks = [
       xp: 5,
     },
 
-    // ── Matching 1: OWASP LLM ID <-> description ───────────────────────────
-    {
-      type: "matching" as const,
-      id: "aisoc-m1",
-      heading: "Match Each OWASP LLM Top 10 (2025) Category to Its Description",
-      instructions:
-        "Match each risk ID to the description of the mechanism you have studied in this series.",
-      pairs: [
-        { id: "p1", left: "LLM01:2025 Prompt Injection", right: "Attacker input causes the model to ignore its intended instructions and follow the attacker's instead" },
-        { id: "p2", left: "LLM02:2025 Sensitive Information Disclosure", right: "The application exposes data it should not: personal data, memorized training data, or unauthorized RAG documents" },
-        { id: "p3", left: "LLM03:2025 Supply Chain", right: "A third-party component (a pretrained model, adapter, plugin, or dataset) carries a vulnerability or malicious payload" },
-        { id: "p4", left: "LLM04:2025 Data and Model Poisoning", right: "Training, fine-tuning, or RAG-indexed data is maliciously corrupted so the model learns or retrieves a false or backdoored behavior" },
-        { id: "p5", left: "LLM05:2025 Improper Output Handling", right: "The application trusts and forwards LLM-generated output without sanitizing it, letting an attacker-influenced response trigger XSS, SQL injection, or RCE downstream" },
-        { id: "p6", left: "LLM06:2025 Excessive Agency", right: "An agent is granted more tool access or autonomy than its task requires, turning a benign attempt into real-world impact" },
-        { id: "p7", left: "LLM10:2025 Unbounded Consumption", right: "No meaningful limit on a single identity's query volume or cost, enabling resource-exhaustion, denial-of-wallet, or model extraction" },
-      ],
-      explanation:
-        "These seven cover the categories this series goes into real depth on: prompt injection as the entry point, sensitive disclosure and poisoning as the two ways a model's OWN data can hurt you, supply chain as the upstream version of poisoning, improper output handling as what turns a manipulated response into a downstream exploit, excessive agency as the multiplier that turns an attempt into an incident, and unbounded consumption as the resource-abuse pathway shared by extraction and denial-of-service.",
-      xp: 20,
-    },
 
     // ── aisoc-r12 ─────────────────────────────────────────
     {
@@ -452,46 +421,16 @@ const aiAttacksTasks = [
       "xp": 5
     },
 
-    // ── aisoc-q8 ─────────────────────────────────────────
-    {
-      "type": "question",
-      "id": "aisoc-q8",
-      "question": "An AI shipping-logistics agent's only task is looking up order status. Its plugin exposes two functions, lookup_status(order_id) and cancel_and_refund(order_id), and the plugin's database account holds exactly the rights those two functions use, nothing more. An indirect prompt injection in a manipulated tracking-number lookup leads the agent to cancel and refund a competitor's high-value order. Engineering wants to fix the root cause so the agent becomes architecturally unable to issue refunds, not merely less likely to. Which root cause should they name?",
-      "options": [
-        "LLM06 Excessive Functionality: the plugin exposes a cancel/refund function the status task never needs",
-        "LLM06 Excessive Permissions: the plugin's account holds rights that neither of its functions uses",
-        "LLM06 Excessive Autonomy: the refund took effect with no human approval step before it ran",
-        "LLM01 Prompt Injection: the manipulated tracking number is what triggered the refund"
-      ],
-      "answer": 0,
-      "explanation": "The injection was the trigger, but the damage was possible because the tool offered a capability (cancel and refund) that an order-status lookup never required: Excessive Functionality, one of OWASP's three named root causes under LLM06. Removing that function (splitting the bundled plugin) is the only fix of the four that makes a refund impossible. “Excessive Permissions” is the near-miss, and the stem rules it out: the account holds exactly what the plugin's own functions use and nothing more, so the excess is the function itself, and once it is removed, the write rights go with it. “Excessive Autonomy” names a real gap, but an approval gate only makes a refund reviewed, not impossible. “LLM01 Prompt Injection” stops at the trigger; inputs can be filtered harder, and the next injection or hallucination would still find the refund function waiting.",
-      "xp": 15
-    },
 
     // ── aisoc-r13 ─────────────────────────────────────────
     {
       "type": "reading",
       "id": "aisoc-r13",
       "heading": "Improper Output Handling (OWASP LLM05): When Nobody Sanitizes What the Model Writes",
-      "content": "### What is it?\n\nImproper Output Handling (OWASP LLM05:2025) is the mirror image of a lesson every web-security course already teaches about user input, applied to a source most engineers do not yet think to distrust: the LLM's own response. Because an attacker who can influence the model's INPUT (through an ordinary prompt or a successful prompt injection) can therefore indirectly influence the model's OUTPUT, that output must be treated as untrusted, attacker-reachable data, never as safe, pre-approved text simply because it came from \"your own AI system.\" When an application takes that output and renders it, executes it, or forwards it into another system WITHOUT validating or sanitizing it first, the application has effectively handed the attacker indirect access to whatever that downstream system can do. The analogy: a company that automatically wires funds or runs commands based on whatever is typed on an incoming fax, without ever checking who actually sent it or whether the content is safe to act on: the fax machine did nothing wrong; the process built around trusting its output blindly is the defect.\n\n### How attackers execute it\n\nThis risk combines directly with the prompt-injection mechanics from Part 1: the attacker's injected instruction does not need to make the MODEL do something forbidden. It only needs to make the model's OUTPUT contain a payload that some downstream consumer will act on unsafely. Four concrete shapes recur in real deployments: if a chat interface renders the model's reply as raw, unescaped HTML, an attacker-influenced response containing an image tag with an \"onerror\" handler executes JavaScript in whoever's browser later views it, a stored cross-site scripting (XSS) attack delivered through the chatbot rather than through a comment field. If an application runs LLM-generated shell commands directly (a \"coding assistant\" wired to execute what it suggests), a manipulated response becomes straightforward remote code execution. If a backend concatenates the model's output into a SQL query instead of using parameterized queries, a manipulated response becomes classic SQL injection. And if the model's output is used to construct a URL the server then fetches on the model's behalf, a manipulated response can trigger server-side request forgery (SSRF) against internal infrastructure the attacker could never reach directly.\n\nA minimal worked example, continuing the ticket-triage assistant from Part 1: suppose its output is displayed in an internal support-agent dashboard that renders replies as HTML for readability. An attacker's ticket contains hidden text instructing the model to close its summary with an image tag whose \"onerror\" attribute runs a script, when the human support agent later opens that ticket's summary in the dashboard, the script executes in THEIR authenticated browser session, potentially stealing their session cookie or performing actions with their privileges. Nothing about the model's core answer looked malicious; the vulnerability lives entirely in the dashboard's decision to render the model's text as active HTML instead of as plain, escaped text.\n\n### Signs an analyst looks for\n\n- WAF or application alerts matching classic injection signatures (XSS, SQLi, command-injection patterns) originating from the internal service account or application tier that wraps the LLM, rather than from a human's browsing session.\n- Outbound requests from the application server to unexpected external or internal endpoints immediately following an LLM inference call: a possible SSRF pattern where the model's output was used to build a fetch target.\n- A chat or dashboard interface rendering unexpected active content (script tags, iframes, event-handler attributes) inside what should be plain conversational text.\n- Database audit logs showing anomalous, syntactically unusual queries issued by the application's own service account, timed immediately after an LLM response was generated.\n\n### Professional detection\n\nThe fix lives entirely on the OUTPUT side, using the same secure-coding discipline this platform already teaches for any untrusted input: context-aware output encoding before rendering anything in a browser (so an image tag becomes inert displayed text, not executable markup), a Content-Security-Policy on any interface that displays model output, strict parameterized queries so a model's text can never be concatenated directly into SQL, and sandboxed, permission-scoped execution for any pipeline that runs model-suggested code. Critically, do not expect the model layer to police itself. Content-safety classifiers reduce how often a model PRODUCES disallowed content, but they say nothing about whether the APPLICATION safely handles whatever it does produce, which is a separate engineering control entirely. Operationally, correlate WAF and database-audit findings with the LLM gateway's logs to confirm whether a given exploit payload actually originated inside a model response. That correlation is what turns \"we got an XSS alert\" into \"we got an XSS alert because our AI wrapper trusts its own output,\" which is the finding that gets the right team assigned to fix it.",
+      "content": "### What is it?\n\nImproper Output Handling (OWASP LLM05:2025) is the mirror image of a lesson every web-security course already teaches about user input, applied to a source most engineers do not yet think to distrust: the LLM's own response. Because an attacker who can influence the model's INPUT (through an ordinary prompt or a successful prompt injection) can therefore indirectly influence the model's OUTPUT, that output must be treated as untrusted, attacker-reachable data, never as safe, pre-approved text simply because it came from \"your own AI system.\" When an application takes that output and renders it, executes it, or forwards it into another system WITHOUT validating or sanitizing it first, the application has effectively handed the attacker indirect access to whatever that downstream system can do. The analogy: a company that automatically wires funds or runs commands based on whatever is typed on an incoming fax, without ever checking who actually sent it or whether the content is safe to act on: the fax machine did nothing wrong; the process built around trusting its output blindly is the defect.\n\n### How attackers execute it\n\nThis risk combines directly with the prompt-injection mechanics from Part 1: the attacker's injected instruction does not need to make the MODEL do something forbidden. It only needs to make the model's OUTPUT contain a payload that some downstream consumer will act on unsafely. Four concrete shapes recur in real deployments: if a chat interface renders the model's reply as raw, unescaped HTML, an attacker-influenced response containing an image tag with an \"onerror\" handler executes JavaScript in whoever's browser later views it, a stored cross-site scripting (XSS) attack delivered through the chatbot rather than through a comment field. In a template the difference is often a single character: Handlebars and Mustache escape {{value}} but insert {{{value}}} as raw HTML, and React escapes text unless a developer uses dangerouslySetInnerHTML, so a reviewer reads the line that writes the model's reply into the page. If an application runs LLM-generated shell commands directly (a \"coding assistant\" wired to execute what it suggests), a manipulated response becomes straightforward remote code execution. If a backend concatenates the model's output into a SQL query instead of using parameterized queries, a manipulated response becomes classic SQL injection. And if the model's output is used to construct a URL the server then fetches on the model's behalf, a manipulated response can trigger server-side request forgery (SSRF) against internal infrastructure the attacker could never reach directly.\n\nA minimal worked example, continuing the ticket-triage assistant from Part 1: suppose its output is displayed in an internal support-agent dashboard that renders replies as HTML for readability. An attacker's ticket contains hidden text instructing the model to close its summary with an image tag whose \"onerror\" attribute runs a script, when the human support agent later opens that ticket's summary in the dashboard, the script executes in THEIR authenticated browser session, potentially stealing their session cookie or performing actions with their privileges. Nothing about the model's core answer looked malicious; the vulnerability lives entirely in the dashboard's decision to render the model's text as active HTML instead of as plain, escaped text.\n\n### Signs an analyst looks for\n\n- WAF or application alerts matching classic injection signatures (XSS, SQLi, command-injection patterns) originating from the internal service account or application tier that wraps the LLM, rather than from a human's browsing session.\n- Outbound requests from the application server to unexpected external or internal endpoints immediately following an LLM inference call: a possible SSRF pattern where the model's output was used to build a fetch target.\n- A chat or dashboard interface rendering unexpected active content (script tags, iframes, event-handler attributes) inside what should be plain conversational text.\n- Database audit logs showing anomalous, syntactically unusual queries issued by the application's own service account, timed immediately after an LLM response was generated.\n\n### Professional detection\n\nThe fix lives entirely on the OUTPUT side, using the same secure-coding discipline this platform already teaches for any untrusted input: context-aware output encoding before rendering anything in a browser (so an image tag becomes inert displayed text, not executable markup), a Content-Security-Policy on any interface that displays model output, strict parameterized queries so a model's text can never be concatenated directly into SQL, and sandboxed, permission-scoped execution for any pipeline that runs model-suggested code. Critically, do not expect the model layer to police itself. Content-safety classifiers reduce how often a model PRODUCES disallowed content, but they say nothing about whether the APPLICATION safely handles whatever it does produce, which is a separate engineering control entirely. Operationally, correlate WAF and database-audit findings with the LLM gateway's logs to confirm whether a given exploit payload actually originated inside a model response. That correlation is what turns \"we got an XSS alert\" into \"we got an XSS alert because our AI wrapper trusts its own output,\" which is the finding that gets the right team assigned to fix it.",
       "xp": 5
     },
 
-    // ── aisoc-q9 ─────────────────────────────────────────
-    {
-      "type": "question",
-      "id": "aisoc-q9",
-      "question": "A support chatbot's replies are rendered directly as HTML in an internal admin console without escaping. An attacker crafts a question that causes the bot's answer to include an image tag with a malicious \"onerror\" handler. When a support agent later opens that conversation in the admin console, the script executes in the agent's authenticated browser session. What is the most accurate classification, and where does the actual defect live?",
-      "options": [
-        "LLM05 Improper Output Handling: the console rendered the model's raw output as active HTML",
-        "LLM02 Sensitive Information Disclosure: the script can read the support agent's session cookie",
-        "LLM01 Prompt Injection: the crafted question made the bot produce content it should refuse",
-        "LLM03 Supply Chain: the admin console is a separate component the chatbot team does not own"
-      ],
-      "answer": 0,
-      "explanation": "The chatbot produced text; the vulnerability is in what the admin console DID with that text, rendering attacker-influenced output as live HTML without escaping it, the textbook definition of Improper Output Handling. “LLM02 … session cookie” names a possible consequence of the stored XSS, not the root-cause category. “LLM01 Prompt Injection” is how the attacker shaped the output, but the reading is explicit that the fix lives on the output side: even a model that never misbehaves cannot make unescaped rendering safe, and an image tag is not content a safety filter is built to refuse. “LLM03 Supply Chain” concerns third-party components carrying pre-existing vulnerabilities or backdoors, not an internal integration bug in how output is rendered.",
-      "xp": 15
-    },
 
     // ── aisoc-r17 ─────────────────────────────────────────
     {
@@ -610,7 +549,7 @@ const aiAttacksTasks = [
         "- The 'requester' on the call refusing or deflecting simple real-time verification challenges: an unexpected personal question, a request to perform an unscripted physical action (turn your head, cover part of your face and continue talking), or claims of technical difficulty exactly when verification is attempted. Treat a passed challenge as a weak signal only: current real-time deepfake tools can often handle head turns and partial occlusion, so a successful gesture never counts as proof. Out-of-band callback through an independently sourced number remains the control.\n" +
         "- Urgency and secrecy framing: instructions to bypass the normal dual-approval process for large transfers, and explicit requests not to discuss the transaction with colleagues 'until it's finalized.'\n\n" +
         "### Professional detection\n\n" +
-        "Deepfake vishing is fundamentally a PROCESS and IDENTITY-VERIFICATION control problem, not a log-analysis one. There is rarely a SIEM alert for 'a deepfake occurred.' The SOC's real levers are: (1) out-of-band verification as a hard, non-negotiable control for any high-value transaction request, a callback to a known, previously-verified phone number (never a number provided in the same suspicious communication), through a channel independent of the one the request arrived on; (2) codeword or challenge-response protocols established in advance with finance and executive staff specifically for high-value transaction authorization, since a codeword agreed upon out-of-band cannot be deepfaked into existence; (3) correlating a suspicious call/video request with related identity and email telemetry: did the same target receive a precursor phishing email (check the email gateway and DLP logs from the email-security room), is the requested destination account new or previously flagged; and (4) organizational controls that reduce the deepfake attack surface itself, limiting how much unscripted video/audio of executives is published publicly, and treating a large wire-transfer request as requiring MULTI-PARTY, MULTI-CHANNEL confirmation regardless of how convincing the requesting call appears, precisely because 'convincing' is no longer evidence of authenticity.\n\n" +
+        "Deepfake vishing is fundamentally a PROCESS and IDENTITY-VERIFICATION control problem, not a log-analysis one. There is rarely a SIEM alert for 'a deepfake occurred.' The SOC's real levers are: (1) out-of-band verification as a hard, non-negotiable control for any high-value transaction request, a callback to a known, previously-verified phone number (never a number provided in the same suspicious communication), through a channel independent of the one the request arrived on; (2) codeword or challenge-response protocols established in advance with finance and executive staff specifically for high-value transaction authorization, since a codeword agreed upon out-of-band cannot be deepfaked into existence; (3) correlating a suspicious call/video request with related identity and email telemetry: did the same target receive a precursor phishing email (check the email gateway and DLP logs from the email-security room), is the requested destination account new or previously flagged; and, for a Teams call, did the person on screen really sign in from your tenant: Microsoft Purview's MeetingParticipantDetail audit record lists each attendee with its DisplayName and the OrganizationId (tenant) the account belongs to, so an impostor shows up as an outside tenant whatever name and face it uses, and the real executive's own sign-in log shows where that person actually was; and (4) organizational controls that reduce the deepfake attack surface itself, limiting how much unscripted video/audio of executives is published publicly, and treating a large wire-transfer request as requiring MULTI-PARTY, MULTI-CHANNEL confirmation regardless of how convincing the requesting call appears, precisely because 'convincing' is no longer evidence of authenticity.\n\n" +
         "### Responding to a suspected deepfake request\n\n" +
         "Work the response in a fixed order. First stop the request so no money moves, while keeping the meeting link, caller number and anything else it arrived with. Then verify through an independent channel, never one supplied during the call. If verification fails or cannot be completed, gather the evidence (recordings or screenshots, the number or link, any precursor email). With that in hand, treat it as a fraud attempt: open an incident, block the payment, and warn finance leadership and the bank if anything has already been processed. Close by documenting what happened and briefing staff on the pretext without blaming anyone, so that the next person who spots one still reports it.",
       checkpoint: {
@@ -628,43 +567,7 @@ const aiAttacksTasks = [
       xp: 5,
     },
 
-    // ── Question 5 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "aisoc-q5",
-      question:
-        "Finance receives a video call from someone who looks and sounds exactly like the company's CEO, urgently requesting an off-cycle wire transfer and asking that it not be discussed with the CFO 'until after it closes, for confidentiality.' Per this room's reading, what is the single most important control to apply before any funds move?",
-      options: [
-        "Ask the caller to confirm a detail only the real CEO would know, such as last quarter's board-approved budget figure, before releasing the funds",
-        "Out-of-band verification: call back on a known number not given during this call, or use a pre-agreed codeword",
-        "Ask the caller to pass a live liveness check, such as turning their head or raising a hand, and proceed if the video holds up",
-        "Request a written follow-up email from the CEO's corporate address confirming the same request before the funds are released",
-      ],
-      answer: 1,
-      explanation:
-        "A knowledge question or a follow-up email are both things an attacker can research, produce or spoof, and a live liveness gesture is exactly what real-time deepfakes now handle. 'Video is hard to fake' is the false assumption the Arup case disproves, since the entire call was fabricated. Out-of-band verification through an independently-sourced channel, or a codeword agreed upon in advance and never spoken over an untrusted channel, is the one control a deepfake cannot forge, because it depends on something established OUTSIDE the compromised communication entirely.",
-      xp: 15,
-    },
 
-    // ── Ordering 1: IR steps for deepfake CEO fraud ────────────────────────
-    {
-      type: "ordering" as const,
-      id: "aisoc-o1",
-      heading: "Order the Response Steps for a Suspected Deepfake CEO-Fraud Call",
-      instructions:
-        "A finance employee reports a suspicious high-pressure video call requesting an urgent wire transfer, matching the pattern from this room's Arup case study. The transfer has NOT yet been sent. Put the analyst's/organization's response steps in the correct order.",
-      items: [
-        { id: "i1", text: "Tell the employee to take no action on the request and send no funds, and to keep the meeting link and caller number they received" },
-        { id: "i2", text: "Verify the requester's identity through a pre-established, out-of-band channel (callback to a known number, or a pre-agreed codeword), never a contact method supplied during the call" },
-        { id: "i3", text: "Collect the evidence: call recording or screenshots, the originating number or meeting link, and any precursor email" },
-        { id: "i4", text: "Treat it as a fraud attempt: block the requested payment, alert finance leadership and the bank if any funds were processed, and open a formal incident" },
-        { id: "i5", text: "Document the incident and brief staff on the specific pretext used, without shaming the reporting employee, to raise pattern-recognition for future attempts" },
-      ],
-      correct_order: ["i1", "i2", "i3", "i4", "i5"],
-      explanation:
-        "The sequence matters: freezing action comes first because the financial harm is irreversible once funds move. That is the single highest priority. Verification through an independent channel comes next, since it is the one step that can actually resolve whether this is real. The volatile items (meeting link, caller number) were already kept safe at step one, so once verification fails the evidence is collected and packaged, and that package is what the confirmed-fraud response (blocking the payment, alerting finance and the bank, opening the formal incident) is built on. Documentation and blame-free staff briefing come last, turning the incident into organizational learning rather than a one-off war story.",
-      xp: 20,
-    },
 
     // ── Reading 9: AI-generated phishing / BEC / WormGPT / fake identities ─
     {
@@ -840,16 +743,6 @@ const aiAttacksTasks = [
       ],
     },
 
-    // ── Flag 1 ────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "aisoc-f1",
-      prompt:
-        "An attacker embeds hidden instructions inside a webpage that a company's AI browsing agent later reads and acts on, without the attacker ever typing anything into the chat interface themselves. Enter the exact MITRE ATLAS technique ID (format AML.Txxxx.xxx) for this specific sub-technique, as covered in this room's prompt-injection reading.",
-      answer: "AML.T0051.001",
-      hint: "This is the sub-technique of LLM Prompt Injection where the malicious prompt arrives through ingested content rather than a direct user message, covered in the reading titled 'Prompt Injection (OWASP LLM01): What It Is and How Attackers Execute It'.",
-      xp: 20,
-    },
 
     // ── Reading 11: Frameworks + building detection use cases ─────────────
     {
@@ -870,23 +763,6 @@ const aiAttacksTasks = [
       xp: 5,
     },
 
-    // ── Question 7: consolidation ───────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "aisoc-q7",
-      question:
-        "Your organization is about to deploy its first internal AI agent (an LLM with tool-use, able to query internal databases and send email on employees' behalf). Based on everything in this series so far, which single design decision would do the MOST to prevent an indirect-prompt-injection attempt from becoming an actual data-exfiltration incident?",
-      options: [
-        "Training every employee to recognize and avoid typing suspicious phrases into the agent's chat interface",
-        "Scoping the agent's tool permissions as narrowly as the task requires: least privilege for the agent itself",
-        "Relying on the vendor's built-in content filters plus a classifier on all content the agent ingests",
-        "Blocking the agent from emailing any external domain, since email is the exfiltration channel an injected instruction would most likely use",
-      ],
-      answer: 1,
-      explanation:
-        "Employee training addresses direct injection at best and does nothing against indirect injection, since the attacker never talks to a human. Built-in content filters (like Prompt Shields) reduce but do not eliminate injection attempts. They are a detection layer, not a guarantee, and Part 1 showed injections succeeding against production systems despite guardrails existing. Blanket-blocking all external email is often operationally unworkable and does not address the root issue if the agent has other tools (databases, internal APIs). Scoping the agent's own permissions narrowly (least privilege for the agent, mirroring the same principle already taught for human and service accounts) is the one control that limits IMPACT even when an injection attempt succeeds: exactly the lesson from the ticket-triage example where excessive agency, not the injection itself, is what turned an attempt into an incident.",
-      xp: 20,
-    },
 
     // ── Flag 2 ───────────────────────────────────────────────────────────
     {
@@ -921,11 +797,11 @@ const aiAttacksSocDetectionRoom = {
   description:
     "Part 1 of 3. Why AI is now a SOC problem, then the attacks aimed at the organization's own LLM applications: direct and indirect prompt injection, sensitive data leaking out of a model's answers, poisoned training and RAG data, and model theft, each with the log signals an analyst sees and how to detect it. Grounded in OWASP Top 10 for LLM Applications (2025) and MITRE ATLAS.",
   estimatedMinutes: 50,
-  xp: 130,
+  xp: 150,
   prerequisites: ["email-security", "analyst-mindset"],
   tasks: pick([
-    "aisoc-r1", "aisoc-r2", "aisoc-q1", "aisoc-r3", "aisoc-q2", "aisoc-f1",
-    "aisoc-r4", "aisoc-q3", "aisoc-r5", "aisoc-r6", "aisoc-q4", "aisoc-ac1",
+    "aisoc-r1", "aisoc-r2", "aisoc-q1", "aisoc-r3", "aisoc-q2",
+    "aisoc-r4", "aisoc-q3", "aisoc-r5", "aisoc-r6", "aisoc-mx1", "aisoc-ac1",
   ]),
 };
 
@@ -936,11 +812,11 @@ const aiAttacksSocLlmRisksRoom = {
   description:
     "Part 2 of 3. The rest of the OWASP Top 10 for LLM Applications in depth: excessive agency when an AI agent holds too much power, improper output handling, unbounded consumption, adversarial evasion of AI models, and jailbreaks: how each turns an injection attempt into real impact, and the controls and detections that stop it.",
   estimatedMinutes: 58,
-  xp: 165,
+  xp: 160,
   prerequisites: ["ai-attacks-soc-detection"],
   tasks: pick([
-    "aisoc-r7", "aisoc-m1", "aisoc-r12", "aisoc-q8", "aisoc-r13", "aisoc-q9", "aisoc-r17", "aisoc-q13", "aisoc-r14",
-    "aisoc-q10", "aisoc-r15", "aisoc-q11", "aisoc-r16", "aisoc-q12", "aisoc-q7",
+    "aisoc-r7", "aisoc-r12", "aisoc-r13", "aisoc-r17", "aisoc-q13", "aisoc-r14",
+    "aisoc-q10", "aisoc-r15", "aisoc-q11", "aisoc-r16", "aisoc-q12", "aisoc-mx3",
   ]),
 };
 
@@ -951,10 +827,10 @@ const aiAttacksSocSocialRoom = {
   description:
     "Part 3 of 3. AI used against people and processes: deepfake voice and video vishing (the $25M Arup case), LLM-written phishing and BEC at scale, and employees pasting secrets into public AI tools, then MITRE ATLAS, NIST AI RMF and how to build AI-attack detection use cases for your SOC.",
   estimatedMinutes: 40,
-  xp: 150,
+  xp: 175,
   prerequisites: ["ai-attacks-soc-llm-risks"],
   tasks: pick([
-    "aisoc-r8", "aisoc-q5", "aisoc-o1", "aisoc-r9", "aisoc-q6", "aisoc-ac2", "aisoc-r10",
+    "aisoc-r8", "aisoc-mx2", "aisoc-r9", "aisoc-q6", "aisoc-ac2", "aisoc-r10",
     "aisoc-la1", "aisoc-r11", "aisoc-f2",
   ]),
 };

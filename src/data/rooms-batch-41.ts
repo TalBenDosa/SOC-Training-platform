@@ -15,6 +15,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { MFAST_MX1 } from "@/lib/missions/rooms/g3Mfa";
 
 // ===========================================================================
 // ROOM — MFA Attacks & Session/Token Theft
@@ -174,7 +175,7 @@ const mfaSessionTokenAttacksRoom = {
   difficulty: "advanced" as const,
   category: "Identity",
   estimatedMinutes: 80,
-  xp: 195,
+  xp: 215,
   icon: "🔑",
   prerequisites: ["identity-basics", "auth-identity-monitoring", "okta-identity-fundamentals"],
   tasks: [
@@ -254,36 +255,6 @@ const mfaSessionTokenAttacksRoom = {
     },
 
     // ── Ordering task ──────────────────────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "mfast-o1",
-      heading: "Order the AiTM Reverse-Proxy Kill Chain",
-      instructions:
-        "Place these eight steps of a session-cookie-theft attack (T1539 + T1550.004) in the order they actually occur, from the initial lure to the attacker establishing persistence.",
-      items: [
-        { id: "step-lure", text: "A phishing lure delivers a link to a look-alike domain fronting a reverse proxy" },
-        { id: "step-click", text: "The victim clicks the link; their browser reaches the attacker's reverse proxy" },
-        { id: "step-password", text: "The victim submits their real password, which the proxy relays to the genuine identity provider" },
-        { id: "step-push", text: "The genuine identity provider sends a real MFA push to the victim's real phone" },
-        { id: "step-approve", text: "The victim approves the genuine push, believing the login is proceeding normally" },
-        { id: "step-copy", text: "The identity provider issues a valid session cookie, which the proxy copies while relaying it onward" },
-        { id: "step-replay", text: "The attacker replays the stolen session cookie from separate infrastructure, with no authentication step at all" },
-        { id: "step-persist", text: "The attacker registers a new authentication method or device on the account for persistence" },
-      ],
-      correct_order: [
-        "step-lure",
-        "step-click",
-        "step-password",
-        "step-push",
-        "step-approve",
-        "step-copy",
-        "step-replay",
-        "step-persist",
-      ],
-      explanation:
-        "The defining property of this kill chain is that the theft (copying the cookie) happens DURING a completely genuine login: the victim's password and MFA approval are both real, and the proxy is simply relaying them while secretly keeping a copy of what comes back. Everything after the copy is pure replay, requiring no further interaction with the victim at all. Persistence (registering a new device) typically comes last, so the attacker can pass MFA again even after the original session or password is invalidated.",
-      xp: 20,
-    },
 
     // ── Reading 5: session replay detection ──────────────────────────────────
     {
@@ -310,7 +281,7 @@ const mfaSessionTokenAttacksRoom = {
         "### The trap: risk score and Conditional Access both stay green\n\n" +
         "`riskLevelDuringSignIn` and `conditionalAccessStatus` frequently read 'none' and 'success' on the replayed sign-in, because the risk engine and Conditional Access both see a technically valid, MFA-satisfied token and often do not flag it as stolen (Entra ID Protection has token-theft detections, but they do not always fire). **A clean risk score is not proof of a clean sign-in for this technique**, which is exactly why the sessionId correlation matters more than any single risk field.\n\n" +
         "### Reading device and location fields as supporting, not primary, evidence\n\n" +
-        "`deviceDetail.isCompliant`, `deviceDetail.browser`, and `location.city`/`autonomousSystemNumber` are useful corroboration: a replay commonly shows an unmanaged, non-compliant device and a different browser than the user's known baseline, but geography alone is fragile (a legitimate VPN or business trip produces the same kind of change). The sessionId match across a different ASN and browser is what turns a plausible travel story into confirmed replay.",
+        "`deviceDetail.isCompliant`, `deviceDetail.browser`, and `location.city`/`autonomousSystemNumber` are useful corroboration: a replay commonly shows an unmanaged, non-compliant device and a different browser than the user's known baseline, but geography alone is fragile (a legitimate VPN or business trip produces the same kind of change). The sessionId match across a different ASN and browser is what turns a plausible travel story into confirmed replay.\n\n### From one case to the whole tenant, and how to end it\n\nTo find other victims of the same phishing run, hunt instead of waiting for alerts: put the interactive table (SigninLogs) and the non-interactive one (AADNonInteractiveUserSignInLogs) together, and look for any SessionId seen from more than one network (AutonomousSystemNumber). A user who connects through the corporate VPN gets a new SessionId from a fresh interactive sign-in, so a network change alone is not the signal; one SessionId on two networks is. Then read what the replaying address did with each stolen session in OfficeActivity. Containment is a pair of actions: revoke the user's sign-in sessions (Revoke sessions in the Microsoft Entra admin center, revokeSignInSessions in Microsoft Graph), which invalidates the refresh tokens and session cookies already issued, and reset the password the attacker may also hold. Microsoft's guidance for adversary-in-the-middle phishing pairs them: a stolen session already satisfied MFA, so a reset or a new MFA prompt on its own does not end it.",
       checkpoint: {
         question: "Why is a 'none' riskLevelDuringSignIn on the replayed sign-in specifically dangerous to trust?",
         options: [
@@ -364,6 +335,7 @@ const mfaSessionTokenAttacksRoom = {
         },
       ],
     },
+    MFAST_MX1,
 
     // ── Reading 2: MFA fatigue mechanics ────────────────────────────────────
     {
@@ -572,22 +544,6 @@ const mfaSessionTokenAttacksRoom = {
     },
 
     // ── Question 4 ─────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "mfast-q4",
-      question:
-        "A tenant has deployed Microsoft's Token Protection, binding Primary Refresh Tokens to the requesting device, but its MFA still runs through a third-party authenticator app that sends plain push approvals with no number matching, and it has NOT deployed FIDO2 security keys. Which statement about this room's attacks is fully accurate?",
-      options: [
-        "T1621 MFA fatigue still works: Token Protection does not affect it, since fatigue never involves a stolen token and the worn-down human is the attack surface",
-        "None of the room's attacks would succeed, since Token Protection closes every technique that depends on a stolen or replayed authentication artifact",
-        "T1550.004 session replay still works: Token Protection binds only the PRT, so a cookie lifted from the browser would still work, while fatigue is stopped by the same device binding",
-        "T1621 MFA fatigue is the attack that fails: Token Protection bundles number matching, so reflex approvals can no longer succeed and only token-based attacks remain",
-      ],
-      answer: 0,
-      explanation:
-        "Token Protection addresses artifact theft (binding a token to a device so a stolen copy fails elsewhere): it has nothing to do with fatigue, which targets the HUMAN during a live authentication attempt, not a token afterward. Saying none of the attacks would succeed overstates Token Protection's coverage: browser-based scenarios and non-covered resources remain exposed even with it deployed. The session-replay option may be right about browser cookies, but the statement as a whole is false: it credits device binding with stopping fatigue, which it cannot do, since no token exists yet at that point. The claim that Token Protection bundles number matching incorrectly links two unrelated features: Token Protection and number matching are separate controls addressing separate techniques.",
-      xp: 20,
-    },
 
     // ── Flag ──────────────────────────────────────────────────────────────
     {

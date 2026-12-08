@@ -222,7 +222,7 @@ export const ESXI_VIRTUALIZATION_SECURITY: RoomExperience = {
       topic: "vobd.log and esx.audit events · matching host records to vCenter",
       tagline: "One alarm, two logs",
       building: "lab",
-      taskIds: ["esxf-r5", "esxf-q2", "esxf-la2", "esxf-ac1"],
+      taskIds: ["esxf-r5", "esxf-q2", "esxf-la2", "esxf-cc1", "esxf-ac1"],
     },
     {
       id: "loop",
@@ -238,7 +238,7 @@ export const ESXI_VIRTUALIZATION_SECURITY: RoomExperience = {
       topic: "Ranking signals by earliness and fidelity · rebuilding the chain",
       tagline: "Finish the story",
       building: "ticket",
-      taskIds: ["esxf-r8", "esxf-q4", "esxf-m1", "esxf-o1"],
+      taskIds: ["esxf-r8", "esxf-q4", "esxf-mx1"],
       boss: true,
     },
   ],
@@ -251,8 +251,7 @@ export const ESXI_VIRTUALIZATION_SECURITY: RoomExperience = {
     "esxf-ac1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Same event as the bad night. Is it the same story?" },
     "esxf-q3": { name: "Callum Okafor", role: "Virtualization Engineer", line: "It's a good rule. What's wrong with having only that one?" },
     "esxf-q4": { name: "Callum Okafor", role: "Virtualization Engineer", line: "You get one rule on the top of the queue. Choose." },
-    "esxf-m1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Six artifacts. Say where each one lives." },
-    "esxf-o1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Write it the way it happened." },
+    "esxf-mx1": { name: "Callum Okafor", role: "Virtualization Engineer", line: "Write it the way it happened, with the numbers the report needs." },
   },
   briefings: {
     // ── Reading 1: the stack ──

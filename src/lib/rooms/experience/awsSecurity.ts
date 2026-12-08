@@ -55,7 +55,7 @@ export const AWS_SECURITY: RoomExperience = {
       topic: "What AWS is · IAM, S3, EC2, VPC · CloudTrail · management and data events",
       tagline: "It is copying itself. Who told it to?",
       building: "archive",
-      taskIds: ["aws-r1", "aws-r2", "aws-q1"],
+      taskIds: ["aws-r1", "aws-r2"],
     },
     {
       id: "policy",
@@ -63,7 +63,7 @@ export const AWS_SECURITY: RoomExperience = {
       topic: "Users, roles and keys · policy JSON · Condition · bucket policies · GuardDuty · IMDS",
       tagline: "Read it line by line",
       building: "vault",
-      taskIds: ["aws-r3", "aws-q3", "aws-r4", "aws-q2", "aws-m1"],
+      taskIds: ["aws-r3", "aws-r4", "aws-q2"],
     },
     {
       id: "credentials",
@@ -79,7 +79,7 @@ export const AWS_SECURITY: RoomExperience = {
       topic: "Logging calls · what each one stops · crypto-mining on stolen compute · defensive controls",
       tagline: "Something just went quiet",
       building: "control",
-      taskIds: ["aws-la-stoplogging", "aws-f1", "aws-r6", "aws-r-lambda", "aws-r8", "aws-q4"],
+      taskIds: ["aws-la-stoplogging", "aws-f1", "aws-mx1", "aws-r6", "aws-r-lambda", "aws-r8", "aws-q4"],
     },
     {
       id: "root",
@@ -92,11 +92,9 @@ export const AWS_SECURITY: RoomExperience = {
     },
   ],
   personas: {
-    "aws-q1": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "Legal wants to know what that log can prove. Think before you answer." },
-    "aws-q3": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "Two versions of one policy. Tell me how you'd log the change." },
     "aws-q2": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "The call went through. Say what it did, in plain words." },
     "aws-q4": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "Two calls, two accounts, twenty minutes apart. What did we just lose?" },
-    "aws-m1": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "A new responder starts Monday. Draw them the map." },
+    "aws-mx1": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "Before the morning call: what could that session really do? Policy by policy." },
     "aws-la1": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "An old case of mine. Take the fields in order." },
     "aws-la2": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "Same night, same case. Keep reading." },
     "aws-la-stoplogging": { name: "Eun-ji Falk", role: "Cloud Incident Responder", line: "One more record from that night. Read it closely." },

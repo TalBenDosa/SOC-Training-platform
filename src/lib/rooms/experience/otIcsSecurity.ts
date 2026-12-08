@@ -50,7 +50,7 @@ export const OT_ICS_SECURITY: RoomExperience = {
       topic: "OT and ICS · the AIC inversion · PLC, RTU, DCS, HMI, SCADA · the Purdue Model · industrial protocols · how exposure gets exploited",
       tagline: "Nothing here reboots quietly",
       building: "control",
-      taskIds: ["ot-r0", "ot-r1", "ot-r2", "ot-q1", "ot-m1"],
+      taskIds: ["ot-r0", "ot-r1", "ot-r2"],
     },
     {
       id: "cases",
@@ -66,7 +66,7 @@ export const OT_ICS_SECURITY: RoomExperience = {
       topic: "Sweeps and writes on the wire · Modbus function codes · reading Zeek records · who has history with a controller",
       tagline: "Same port, opposite verdict",
       building: "lab",
-      taskIds: ["ot-r5", "ot-la1", "ot-ac1"],
+      taskIds: ["ot-r5", "ot-la1", "ot-mx1", "ot-cc1", "ot-ac1"],
     },
     {
       id: "containment",
@@ -82,19 +82,17 @@ export const OT_ICS_SECURITY: RoomExperience = {
       topic: "The ICS kill chain from first foothold to physical effect",
       tagline: "Nine weeks, one register",
       building: "vault",
-      taskIds: ["ot-q4", "ot-f1"],
+      taskIds: ["ot-q4"],
       boss: true,
     },
   ],
   personas: {
-    "ot-q1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "This is Meridian Valley's file, page one. Start with what's on the wire." },
-    "ot-m1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "You'll meet all four on a plant network. Put names to them." },
     "ot-q2": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "An investigator's notes from a real case. Read both steps slowly." },
     "ot-la1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "There's no agent on that segment. All you have is what the sensor heard." },
     "ot-ac1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "Writes in the small hours, one controller. Tell me what you make of it." },
     "ot-q3": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "Operations is on the phone. What do you tell them?" },
     "ot-q4": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "Put Meridian's whole chain in order for me." },
-    "ot-f1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "One ID for the case file." },
+    "ot-mx1": { name: "Tariq Lindholm", role: "OT Security Engineer", line: "Operations wants a list: which controllers did it actually change?" },
   },
   briefings: {
     // ── Reading 0: why OT is a different discipline ──

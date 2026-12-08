@@ -1,4 +1,5 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { AWS_MX1 } from "@/lib/missions/rooms/g3Aws";
 
 // ── Event 1: Exposed access key used for S3 data theft from Tor exit node ─────
 const exposedKeyS3ExfilEvent: TelemetryEvent = {
@@ -199,7 +200,7 @@ const awsSecurityRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 85,
-  xp: 360,
+  xp: 345,
   icon: "☁️",
   prerequisites: ["cloud-security-monitoring"],
   tasks: [
@@ -314,22 +315,6 @@ const awsSecurityRoom = {
     },
 
     // ── Question 1 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "aws-q1",
-      question:
-        "Your organization has never explicitly enabled 'S3 data event logging.' A file was downloaded from a private S3 bucket last night. Which statement is TRUE?",
-      options: [
-        "CloudTrail records S3 GetObject calls automatically alongside bucket creation and permission changes, with no extra configuration",
-        "The GetObject data event was most likely not logged, although bucket-level management events would still appear",
-        "S3 server access logging is enabled by default and captures the download, so CloudTrail is not needed for object-level visibility",
-        "VPC Flow Logs record the object key and bytes read, so the download is visible in network telemetry instead",
-      ],
-      answer: 1,
-      explanation:
-        "Data events (like GetObject and PutObject on individual S3 objects) are NOT logged by CloudTrail by default because of their high volume: an organization must explicitly enable S3 data event logging on a trail. Management events (like creating the bucket, changing its policy, or enabling versioning) ARE logged by default. This gap is one of the most common visibility blind spots in real AWS environments, and a SOC analyst should always confirm whether data events are enabled before assuming 'no GetObject events' means 'no one downloaded anything.' S3 server access logging is a separate feature that is OFF by default, so it cannot be assumed to have captured the download. VPC Flow Logs record only IP addresses, ports and byte counts (never URLs or S3 object keys) so they cannot show which object was read. One nuance: if GuardDuty S3 Protection is enabled, GuardDuty reads its own independent stream of S3 data events and does NOT need data events on your trail, so it can still raise a finding, but the trail's S3 archive and your SIEM feed will have no record of the GetObject itself.",
-      xp: 20,
-    },
 
     // ── Reading 3: IAM policies & roles ─────────────────────────────────────
     {
@@ -343,6 +328,8 @@ const awsSecurityRoom = {
         `An **IAM role** is different: it is an identity with no long-term credentials attached at all. Instead, anyone (or anything, like an EC2 instance, a Lambda function, or another AWS account) who is allowed to "assume" the role receives **temporary credentials** that automatically expire, between 15 minutes and 12 hours after they are issued (one hour by default). Roles are the recommended way to grant permissions to applications running on EC2 instances, because there is no static secret sitting on disk waiting to be stolen, although, as you'll see later in this room, the temporary credentials themselves can still be stolen while they are valid.\n\n` +
         `**Anatomy of an IAM Policy**\n\n` +
         `A policy is a JSON document with, at minimum, an Effect (Allow or Deny), an Action (the specific API call(s) covered, e.g. s3:GetObject), and a Resource (which specific object(s) the policy applies to, e.g. a specific bucket ARN or * for everything). Two more elements matter for security even though they are optional: a Condition, which restricts WHEN an Allow applies, for example, only from a specific source IP range (aws:SourceIp), or only when the caller authenticated with MFA (aws:MultiFactorAuthPresent), and, on resource-based policies (a policy attached directly to a resource like an S3 bucket rather than to an identity), a Principal that names WHICH identity the rule applies to. Conditions are a common security guardrail, which is exactly why an attacker who edits a policy will often strip the Condition out: a CreatePolicyVersion that quietly removes an aws:SourceIp or MFA condition can turn a tightly-scoped, IP-locked permission into one usable from anywhere, so a SOC analyst comparing an old and new policy version should always check whether a protective Condition disappeared, not just whether the Action or Resource got broader.\n\n` +
+        `**How AWS Decides Allow or Deny**\n\n` +
+        `Several policies can apply to one call, and AWS evaluates them together. First, an explicit Deny in any of them wins, whether it sits in the identity policy, a permissions boundary, an organization service control policy (SCP) or the resource's own policy such as a bucket policy. Second, with no Deny, the call still needs an Allow from every layer that limits the identity: the identity policy AND the permissions boundary (a ceiling an administrator sets on a role or user) AND the SCPs on the account. An action the boundary does not list is denied even when the identity policy allows "Action": "*"; that is called an implicit deny. Resource policies add their own conditions: a bucket policy that denies every request not arriving through one VPC endpoint (aws:SourceVpce) stops a stolen credential used from the internet, whatever the identity policy says.\n\n` +
         `**The Most Dangerous Policy Pattern**\n\n` +
         `A policy that grants "Action": "*", "Resource": "*" with "Effect": "Allow" is the cloud equivalent of a master key that opens every door in the building, the safe, and the server room. It is functionally equivalent to full Administrator access. SOC analysts should always treat the creation or attachment of such a policy as a high-priority event requiring investigation, especially when it is created moments after suspicious activity, or attached to a role that should have narrow, task-specific permissions (like a role meant only to serve a web application).\n\n` +
         `**IAM Privilege Escalation**\n\n` +
@@ -407,22 +394,6 @@ const awsSecurityRoom = {
     },
 
     // ── Question 3 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "aws-q3",
-      question:
-        "CloudTrail shows CreatePolicyVersion with setAsDefault true on reports-reader-policy. Compared with the previous version, the Action (s3:GetObject) and the Resource (the reports bucket) are unchanged; the only difference is that the Condition limiting aws:SourceIp to NexaCorp's office range is gone. How should you treat this change?",
-      options: [
-        "As routine: the Action and Resource are unchanged, so the identity has gained no new permissions",
-        "As a possible escalation: the same permission now works from any IP address, not just the office",
-        "As routine: a Condition only labels the log entry for reviewers; it does not restrict the Allow",
-        "As low risk: only a policy granting '*' on '*' counts as dangerous, and this one is still scoped",
-      ],
-      answer: 1,
-      explanation:
-        "A Condition restricts when an Allow applies, so removing an aws:SourceIp Condition turns an office-only permission into one usable from anywhere: exactly what an attacker holding a stolen key needs, and the pattern the reading warns about when comparing an old and new policy version. “The Action and Resource are unchanged” checks only two of the elements that matter; the reading says to check whether a protective Condition disappeared, not just whether the Action or Resource got broader. “A Condition only labels the log entry” misdescribes Conditions: they are part of the permission itself. “Only a policy granting '*' on '*' counts as dangerous” treats the most extreme pattern as the only one; quietly widening where a permission works is also escalation.",
-      xp: 20,
-    },
 
     // ── Reading 4: GuardDuty, VPC Flow Logs, S3 buckets, IMDS ───────────────
     {
@@ -488,48 +459,6 @@ const awsSecurityRoom = {
     },
 
     // ── Matching: AWS service <-> what it does / what log it produces ──────
-    {
-      type: "matching" as const,
-      id: "aws-m1",
-      heading: "Match Each AWS Service to What It Does and What Log It Produces",
-      instructions:
-        "Match each AWS service or log source on the left to its correct description on the right.",
-      pairs: [
-        {
-          id: "iam",
-          left: "IAM (Identity and Access Management)",
-          right: "Controls who can do what: manages users, roles, and permission policies; changes appear as management events in CloudTrail",
-        },
-        {
-          id: "s3",
-          left: "S3 (Simple Storage Service)",
-          right: "Object storage organized into buckets; file downloads/uploads only appear in CloudTrail if S3 data event logging is explicitly enabled",
-        },
-        {
-          id: "ec2",
-          left: "EC2 (Elastic Compute Cloud)",
-          right: "Virtual servers ('instances'); each instance can reach IMDS at 169.254.169.254 to retrieve its attached IAM role's temporary credentials",
-        },
-        {
-          id: "cloudtrail",
-          left: "CloudTrail",
-          right: "Records every API call made in the account (who, what, when, from where); the primary audit-log source for AWS investigations",
-        },
-        {
-          id: "guardduty",
-          left: "GuardDuty",
-          right: "Managed threat-detection service that analyzes CloudTrail, VPC Flow Logs, and DNS logs to automatically raise pre-scored findings",
-        },
-        {
-          id: "vpcflow",
-          left: "VPC Flow Logs",
-          right: "Records network connection metadata (source/dest IP, port, protocol, bytes, accept/reject): the AWS equivalent of NetFlow or firewall traffic logs",
-        },
-      ],
-      explanation:
-        "These six services form the backbone of nearly every AWS security investigation. IAM defines the permission boundaries; EC2 and S3 are the most commonly attacked resource types; CloudTrail is the ground-truth audit log for almost every investigation; GuardDuty is the automated first-pass detector that surfaces likely threats without manual rule-writing; and VPC Flow Logs fill in the network-layer picture that CloudTrail (an API-call log, not a packet log) cannot show. A SOC analyst who understands what each source does (and, just as importantly, what each source does NOT capture by default) can quickly identify visibility gaps during an investigation.",
-      xp: 40,
-    },
 
     // ── Log Analysis 1: Exposed access key -> S3 exfil ──────────────────────
     {
@@ -675,6 +604,7 @@ const awsSecurityRoom = {
       hint: "The StopLogging record says which trail it targeted in the parameters of the request.",
       xp: 25,
     },
+    AWS_MX1,
 
     // ── Reading 6 (bonus context for the flag event): crypto-mining + CloudTrail disable ──
     {
