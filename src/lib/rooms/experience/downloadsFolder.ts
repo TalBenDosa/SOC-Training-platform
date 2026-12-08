@@ -73,7 +73,7 @@ export const DOWNLOADS_FOLDER: RoomExperience = {
       topic: "Prefetch and PECmd · hosting programs and their hashes · first run · files referenced · the timestomp method",
       tagline: "What ran, and when?",
       building: "control",
-      taskIds: ["downloads-folder-r4", "downloads-folder-mt1", "downloads-folder-m3"],
+      taskIds: ["downloads-folder-r4", "downloads-folder-m3"],
     },
     {
       id: "cleanup",
@@ -89,7 +89,7 @@ export const DOWNLOADS_FOLDER: RoomExperience = {
       topic: "ATT&CK mapping · the written finding · the timeline",
       tagline: "Can the payment run go ahead?",
       building: "ticket",
-      taskIds: ["downloads-folder-m5", "downloads-folder-o1"],
+      taskIds: ["downloads-folder-m5"],
       boss: true,
     },
   ],
