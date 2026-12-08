@@ -79,7 +79,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
       topic: "LOLBins · the three verdicts · change windows · what geolocation shows · business-logic enumeration",
       tagline: "Routine, or wearing routine?",
       building: "control",
-      taskIds: ["edge-r5", "edge-ac3", "edge-f1", "edge-ac1", "edge-q3", "edge-ac4"],
+      taskIds: ["edge-r5", "edge-mx2", "edge-ac3", "edge-ac1", "edge-mx1", "edge-q3", "edge-ac4"],
     },
     {
       id: "fineprint",
@@ -87,7 +87,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
       topic: "Which field would differ: the habit behind every case in this room",
       tagline: "One field decides",
       building: "ticket",
-      taskIds: ["edge-r6", "edge-m1"],
+      taskIds: ["edge-r6"],
       boss: true,
     },
   ],
@@ -99,11 +99,11 @@ export const EDGE_CASE_USECASES: RoomExperience = {
     "edge-la2": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Nothing on the laptop, nothing failed. Go through the fields." },
     "edge-ac2": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Another grant, another user. Your call." },
     "edge-ac3": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "The alert is on the screen. So is everything under it." },
-    "edge-f1": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "The change board wants an exact figure. Give me the number." },
+    "edge-mx2": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "The change board wants the ticket and an exact figure." },
     "edge-ac1": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Two sign-ins, eleven minutes. Read the whole record." },
+    "edge-mx1": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Tune it, do not mute it. Show me what it must never hide." },
     "edge-q3": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Every response looks the same to me. Walk me through it." },
     "edge-ac4": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Three controls logged this one. Your verdict?" },
-    "edge-m1": { name: "Ifeoma Larsen", role: "Senior Incident Analyst", line: "Last page before I sign. Line them up." },
   },
   briefings: {
     // ── Reading 1: the package that wins by version ──

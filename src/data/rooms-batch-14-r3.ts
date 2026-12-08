@@ -1,4 +1,5 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { EDGE_MX1, EDGE_MX2 } from "@/lib/missions/rooms/edgeCaseUsecases";
 
 // ── Event 1: Dependency-confusion / npm postinstall reverse shell ───────────
 const supplyChainEvent: TelemetryEvent = {
@@ -269,7 +270,7 @@ const edgeCaseRoom = {
   difficulty: "advanced" as const,
   category: "Threat Detection",
   estimatedMinutes: 90,
-  xp: 420,
+  xp: 445,
   icon: "🕵️",
   prerequisites: ["investigation-methodology", "alert-triage"],
   tasks: [
@@ -671,12 +672,13 @@ const edgeCaseRoom = {
     },
 
     // ── Analyst Choice 3: LOLBin regsvr32 that is actually legit admin work ─
+    EDGE_MX2,
     {
       type: "analyst_choice" as const,
       id: "edge-ac3",
       heading: "Verdict: Squiblydoo Attack or Legitimate Admin Deployment?",
       scenario:
-        "EDR fires a medium-severity alert on SRV-APP-0044: regsvr32.exe registered a DLL outside the scheduled maintenance window. The technique maps to T1218.010 (System Binary Proxy Execution: Regsvr32), a documented Stealth technique (the tactic formerly called Defense Evasion). regsvr32 is a well-known LOLBin used in the Squiblydoo attack chain. Three lookups are already done: change ticket CHG0041823 (deploy ReportEngine on SRV-APP-0044) has the approved window 2024-11-05 20:00:00 to 22:00:00 UTC; the DLL is signed by 'NexaCorp Internal Engineering'; and a DeviceNetworkEvents query for this regsvr32 process returns no connections. Before escalating this as an intrusion, review every field in the event, not just the alert title.",
+        "EDR fires a medium-severity alert on SRV-APP-0044: regsvr32.exe registered a DLL outside the scheduled maintenance window. The technique maps to T1218.010 (System Binary Proxy Execution: Regsvr32), a documented Stealth technique (the tactic formerly called Defense Evasion). regsvr32 is a well-known LOLBin used in the Squiblydoo attack chain. In the previous task you matched the run to its change ticket and measured how early it ran. Two more lookups are already done: the DLL is signed by 'NexaCorp Internal Engineering'; and a DeviceNetworkEvents query for this regsvr32 process returns no connections. Before escalating this as an intrusion, review every field in the event, not just the alert title.",
       event: lolbinEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -687,40 +689,6 @@ const edgeCaseRoom = {
     },
 
     // ── Flag ─────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "edge-f1",
-      prompt:
-        "The regsvr32 DLL registration on SRV-APP-0044 ran at 19:55:03 UTC on 2024-11-05. The record shown is the change ticket that approved the ReportEngine deployment; it stores its window in UTC. Exactly how many SECONDS before its approved change window opened did the registration actually run? (Enter a number only.)",
-      answer: "297",
-      hint: "The change record has a planned start and a planned end, and only one of them matters here. Subtract the run time from it, minutes and seconds included.",
-      xp: 25,
-      event: {
-        id: "evt-edge-f1-chg-001",
-        ts: "2024-11-04T15:12:40.000Z",
-        source: "itsm",
-        vendor: "ServiceNow",
-        event_type: "ticket_update",
-        severity: "low",
-        hostname: "itsm.nexacorp.com",
-        user_email: "t.mendes@nexacorp.com",
-        description: "Change request CHG0041823 moved to Scheduled",
-        raw: {
-          number: "CHG0041823",
-          sys_class_name: "change_request",
-          type: "Standard",
-          state: "Scheduled",
-          approval: "approved",
-          short_description: "Deploy ReportEngine on SRV-APP-0044",
-          cmdb_ci: "SRV-APP-0044",
-          assigned_to: "t.mendes",
-          start_date: "2024-11-05 20:00:00",
-          end_date: "2024-11-05 22:00:00",
-          sys_updated_on: "2024-11-04 15:12:40",
-          sys_updated_by: "change.mgr",
-        },
-      } as TelemetryEvent,
-    },
 
     // ── Analyst Choice 1: VPN impossible-travel false positive ─────────────
     {
@@ -737,6 +705,7 @@ const edgeCaseRoom = {
         "The alert title says 'impossible travel' and the raw geography genuinely IS impossible for a human traveler. It is tempting to treat the word 'impossible' as inherently high-severity and escalate immediately. But impossible travel detections were built before centralized VPN/SASE egress was common, and they systematically misfire whenever an organization routes remote traffic through geographically distant egress points. Always check the ASN/org name behind the IP (and isProxy, which flags anonymizing proxies) before trusting the geography at face value: the raw distance-over-time math is only meaningful if both IPs represent the user's true physical location.",
       xp: 30,
     },
+    EDGE_MX1,
 
     // ── Question 3 ────────────────────────────────────────────────────────
     {
@@ -798,53 +767,6 @@ const edgeCaseRoom = {
         "  you've only pattern-matched against the common case.",
     },
     // ── Matching ─────────────────────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "edge-m1",
-      heading: "Match Each Edge-Case Attack to the Field or Signal That Actually Catches It",
-      instructions:
-        "Each of these attacks is specifically designed to look routine. Match the attack on the left to the single detection tell on the right that most reliably separates it from normal, benign activity.",
-      pairs: [
-        {
-          id: "dep-confusion",
-          left: "Dependency confusion (malicious npm/pip package)",
-          right: "Package name matches an internal-only naming convention but resolves from the PUBLIC registry, combined with an inline-eval command spawning a network download",
-        },
-        {
-          id: "insider-lowslow",
-          left: "Insider low-and-slow data theft",
-          right: "Sustained multi-week deviation from the user's personal download baseline, even though no single session crosses a DLP threshold",
-        },
-        {
-          id: "magecart",
-          left: "Magecart-style third-party script injection",
-          right: "Unexpected new outbound POST destination from a checkout page, visible in Content-Security-Policy violation reports rather than server-side logs",
-        },
-        {
-          id: "oauth-phish",
-          left: "OAuth consent-grant phishing",
-          right: "The requested scope list includes offline_access from a generic, unverified application: the earliest and cheapest point to detect the attack chain",
-        },
-        {
-          id: "impossible-travel",
-          left: "Impossible-travel false positive",
-          right: "The second login's IP resolves to the company's own VPN egress ASN (asOrg names NexaCorp's VPN egress), rather than an unrelated hosting or residential ASN",
-        },
-        {
-          id: "lolbin",
-          left: "LOLBin abuse (regsvr32/certutil)",
-          right: "An outbound network connection immediately follows the binary's execution, and the target file/script is remote or unsigned rather than a local, version-controlled artifact",
-        },
-        {
-          id: "bizlogic",
-          left: "Password-reset / account enumeration",
-          right: "Response-time variance between the 'account exists' and 'account does not exist' code paths, observed across many sequential requests from one source",
-        },
-      ],
-      explanation:
-        "Every edge case in this room shares the same structural trick: the individual event, viewed in isolation, is indistinguishable from something benign. What separates a true positive from noise is always a specific contextual field or a cross-event pattern, never the event type alone. Train yourself to ask 'what field would look different if this were the malicious version of this exact same event?' before triaging any of these categories.",
-      xp: 35,
-    },
 
   ],
 };
