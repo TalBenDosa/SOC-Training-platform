@@ -1,3 +1,4 @@
+import { AUTH_MX1 } from "@/lib/missions/rooms/authIdentityMonitoring";
 
 const rooms = [
   // ─────────────────────────────────────────────────────────────
@@ -11,7 +12,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Threat Detection",
     estimatedMinutes: 45,
-    xp: 185,
+    xp: 180,
     icon: "🔑",
     // identity-basics teaches authn-vs-authz, MFA, sessions/tokens — the ground
     // this room assumes. It was authored later (batch 21) and never wired in as a
@@ -98,23 +99,6 @@ const rooms = [
           "This is a textbook password spray: one source IP, many target accounts, very low attempt count per account (1 attempt each, staying under lockout threshold), and SubStatus 0xC000006A meaning 'wrong password', the attacker is trying the same guessed password against every account. Credential stuffing would show mixed SubStatus results including some 4624 successes. Brute force concentrates many attempts on one account. Pass-the-Hash does not generate 4625 events with 0xC000006A.",
         xp: 20,
       },
-      // ── Question 2 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "auth-q2",
-        question:
-          "A user's account shows a successful logon (Event 4624) from London at 08:00 UTC, and another successful logon from Sydney at 08:50 UTC, 50 minutes later. The distance is approximately 17,000 km. What is this detection technique called, and what is the MOST likely conclusion?",
-        options: [
-          "Atypical location: a first-seen country for this user, which is low severity and closes once the user confirms recent travel",
-          "Impossible travel: the implied speed between the two logons is physically unachievable, so the account is likely compromised",
-          "Pass-the-Ticket: a stolen Kerberos ticket was replayed from Sydney, and the two 4624 events alone prove ticket theft",
-          "Concurrent session: the user is legitimately signed in on two devices, so the Sydney logon is benign without further evidence",
-        ],
-        answer: 1,
-        explanation:
-          "Impossible travel detection identifies when the implied speed between two consecutive successful logons is physically impossible. London to Sydney (17,000 km) in 50 minutes requires ~20,000 km/h: far beyond any aircraft. The most likely conclusion is account compromise: an attacker in Sydney obtained the user's credentials, though before acting you rule out the benign explanation, a VPN or proxy that exits in another country. An atypical-location alert only flags a first-seen country and ignores the time between logons, so it does not capture the physical impossibility here. A concurrent session on a second device cannot explain two continents within 50 minutes, and two 4624 events alone do not prove Kerberos ticket theft (Pass-the-Ticket would need ticket-level evidence such as 4768/4769 anomalies).",
-        xp: 20,
-      },
       // ── Reading 3 ──────────────────────────────────────────────
       {
         type: "reading",
@@ -123,24 +107,6 @@ const rooms = [
         content:
           "**Analogy:** When a fire alarm goes off in a building, a good fire marshal doesn't just check one room and declare 'all clear.' They check the source room, check adjacent rooms, look at the alarm panel history, and figure out *how* the fire started. An authentication alert works the same way: the first event is just the alarm; your job is to find the fire.\n\nHere is the step-by-step approach a SOC analyst uses when an authentication alert fires:\n\n**Step 1. Confirm the pattern.** Pull all 4625 events from the alerted source IP in the last 60 minutes. How many target accounts? What's the SubStatus? Is this one user mistyping their password (1 account, 5 attempts) or a spray (50 accounts, 1-2 attempts each)?\n\n**Step 2. Check for success.** Did any 4624 follow the failures from that same IP? A 4624 after a spray pattern is an 'access gained' indicator. Priority escalates immediately.\n\n**Step 3. Geolocate the source IP.** Every 4625 and 4624 event contains `IpAddress`. Plug it into your SIEM's IP enrichment or a threat intel feed. Is it from a known corporate VPN range? An employee's home ISP? A Tor exit node? A datacenter in a country you don't operate in?\n\n**Step 4. Examine the target accounts.** In a spray, the attacker usually tries all accounts alphabetically or from a harvested directory. Look at whether the targets are real accounts vs guesses. If `SubStatus = 0xC0000064` (account doesn't exist) appears alongside `0xC000006A`, the attacker is also doing user enumeration.\n\n**Step 5. Check lockout state.** Query Active Directory or SIEM for Event 4740 (lockout) on any of the targeted accounts. Multiple lockouts from a spray means the attacker got impatient and increased attempt frequency.\n\n**Step 6. Check for lateral movement after success.** If an account was successfully authenticated, did it immediately access file shares (Event 5140), log on to other hosts (4624 Type 3 from that account on a different machine), or run privileged commands?\n\n**Step 7. Document and escalate.** Write a timeline: first failure timestamp, last failure, any successes, source IP geolocation, affected accounts. If a success was recorded from a suspicious IP, escalate to Tier 2 immediately. That account should be disabled while investigation continues.\n\n**Threshold-based detection rules** in your SIEM automate Step 1. A typical rule looks like: 'Fire an alert if a single source IP generates more than 20 failed logon events (4625) targeting more than 10 distinct accounts within 5 minutes.' Tuning these thresholds is an ongoing process. Set them too low and you alert on every user who mistyped their password; set them too high and a slow spray goes undetected.\n\n**Key takeaway:** authentication logs are the most densely populated logs in any Windows environment. The skill is not reading individual events. It is recognizing patterns across thousands of events and knowing which patterns indicate human error versus an active attack.",
       },
-      // ── Ordering Task — Password Spray Attack Sequence ──────────
-      {
-        type: "ordering" as const,
-        id: "auth-o1",
-        heading: "Order the Password Spray Attack Stages",
-        instructions: "A password spray attack follows a specific sequence. Arrange these stages from the very first attacker action to the final post-compromise activity. Select an item on the right, then click a numbered slot on the left.",
-        items: [
-          { id: "recon",    text: "Username enumeration: attacker gathers a list of valid domain usernames (LinkedIn, email format guessing, LDAP query)" },
-          { id: "single",   text: "Single-password spray: one common password tried against ALL accounts to stay below lockout threshold" },
-          { id: "success",  text: "Credential validation: one or more accounts authenticate successfully with the sprayed password" },
-          { id: "logon",    text: "Logon and reconnaissance: attacker logs in as the compromised account and maps the environment" },
-          { id: "lateral",  text: "Lateral movement: attacker uses compromised credentials to access additional systems or elevate privileges" },
-        ],
-        correct_order: ["recon", "single", "success", "logon", "lateral"],
-        explanation: "Password spray must follow this sequence because each stage depends on the previous. Reconnaissance comes first because the attacker needs valid usernames before they can spray. Single-password spray is the distinguishing feature of spray vs. brute force: one guess per account stays under lockout thresholds (if nothing matches, the attacker simply repeats this stage later with the next common password). Successful authentication is the pivot point where the attack shifts from credential theft to active intrusion. Understanding this sequence helps analysts recognize spray at earlier stages, catching it at 'single-password spray' or even 'username enumeration' prevents the lateral movement stage entirely.",
-        xp: 30,
-      },
-
       // ── Log Analysis ───────────────────────────────────────────
       {
         type: "log_analysis",
@@ -228,16 +194,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "auth-flag1",
-        prompt:
-          "To find the three successful logons that followed the spray, you will search for 4624 events from the same origin as these failures. From the spray event above, enter the network address you would search on.",
-        answer: "10.20.40.87",
-        hint: "The event records both the server that logged the failure and where the attempt came from. You want the second.",
-        xp: 35,
-      },
+    AUTH_MX1,
     ],
   },
 
