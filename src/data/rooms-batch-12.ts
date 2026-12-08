@@ -1,4 +1,8 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { CC_P1_NOTICE } from "@/lib/missions/rooms/customerCommunication";
+import { ESC_PAGE } from "@/lib/missions/rooms/escalationProcedures";
+import { UCD_SHIP } from "@/lib/missions/rooms/useCaseDevelopment";
+import { REP_FIX_TICKET } from "@/lib/missions/rooms/reportingDocumentation";
 
 const rooms = [
   // ─── Room 1: Use Case Development ───────────────────────────────────────────
@@ -10,7 +14,7 @@ const rooms = [
     difficulty: "advanced",
     category: "SIEM",
     estimatedMinutes: 50,
-    xp: 155,
+    xp: 175,
     icon: "📐",
     prerequisites: ["siem-fundamentals", "mitre-attack"],
     tasks: [
@@ -50,7 +54,7 @@ const rooms = [
             "Exceptions / Suppressions: the patch run will fire the rule every Tuesday",
             "Response Playbook: the analyst will not know what to do when it fires",
             "Severity: nobody will know how urgent the alert is when it arrives",
-            "Data Source: the rule cannot see PowerShell without a second log feed",
+            "Data Source: the rule cannot see PowerShell without a second log feed"
           ],
           answer: 0,
           explanation:
@@ -58,22 +62,6 @@ const rooms = [
         },
       },
       // ── Question 1 ────────────────────────────────────────────────────────
-      {
-        type: "question",
-        id: "ucd-q1",
-        question:
-          "A SOC analyst writes a detection rule in their SIEM's query language but never documents it anywhere. Six months later, the analyst leaves the company. What is the PRIMARY risk?",
-        options: [
-          "The SIEM purges rules with no documented owner once the creating account is deactivated, so the detection stops running",
-          "Detection coverage is lost with the analyst, because the logic, purpose and tuning were never formalized in a Use Case Registry",
-          "The rule's alerts will route to the departed analyst's deactivated mailbox, so every future alert is silently dropped",
-          "Other analysts will edit the rule without understanding it and push a conflicting version that overloads the SIEM",
-        ],
-        answer: 1,
-        explanation:
-          "The reading's point is “if it's not documented, it doesn't exist”: when the author leaves, nobody knows the rule exists, what it is for, or how to maintain it. As the environment changes, it decays unnoticed, and nobody can answer “are we detecting this threat?”. The other options invent platform behavior. “The SIEM purges rules with no documented owner” and “alerts will route to the departed analyst's deactivated mailbox” are not how SIEM rules work, and neither is the risk the reading describes. “Other analysts will edit the rule ... overloads the SIEM” is a change-control worry, not the loss of knowledge that undocumented rules cause.",
-        xp: 20,
-      },
       // ── Reading 2 ─────────────────────────────────────────────────────────
       {
         type: "reading",
@@ -160,7 +148,7 @@ const rooms = [
             "The field mapping of the rule's logsource in the Sentinel backend's processing pipeline",
             "The status line, because experimental rules are skipped by the Sentinel converter",
             "The ATT&CK tags, because Sentinel drops rules whose technique ID it does not know",
-            "The level line, because Sentinel only runs converted rules marked high or critical",
+            "The level line, because Sentinel only runs converted rules marked high or critical"
           ],
           answer: 0,
           explanation:
@@ -168,59 +156,9 @@ const rooms = [
         },
       },
       // ── Question 2 ────────────────────────────────────────────────────────
-      {
-        type: "question",
-        id: "ucd-q2",
-        question:
-          "You are writing the Sigma version of the Encoded PowerShell use case. Your IT team legitimately runs encoded PowerShell during patching, and you want analysts to know to rule that out first, WITHOUT changing what the rule matches. Which Sigma section does this go in?",
-        options: [
-          "detection: add the patching scripts there so the rule records them as known activity",
-          "falsepositives: list the IT patching scripts as a known benign trigger to check first",
-          "references: link the IT patching runbook so analysts can look up the scripts later",
-          "logsource: scope the rule to the IT team's patch servers so their logs are labeled",
-        ],
-        answer: 1,
-        explanation:
-          "Reading 2 defines `falsepositives` as known benign triggers to be aware of: documentation for the analyst that leaves the matching logic untouched. “detection” is where the field values that trigger the alert live, so anything placed there changes what fires, which the stem rules out. “references” holds CVE links and blog posts about the threat (the ATT&CK mapping goes in tags), not triage guidance. “logsource” selects which product or category of logs the rule searches; changing it would alter (and here, break) what the rule matches.",
-        xp: 20,
-      },
       // ── Matching Task — ATT&CK Technique to Use Case ─────────────────────────
-      {
-        type: "matching" as const,
-        id: "ucd-m1",
-        heading: "Match the Observable Behavior to its ATT&CK Technique",
-        instructions: "A well-built use case starts with an observable behavior and maps it to an ATT&CK technique. Match each detection observable on the left to the correct ATT&CK technique ID on the right.",
-        pairs: [
-          {
-            id: "ps_enc",
-            left: "PowerShell launched with Base64 argument (-enc or -EncodedCommand)",
-            right: "T1027.010",
-          },
-          {
-            id: "lsass",
-            left: "Process opening a full-access handle to LSASS.exe memory (GrantedAccess 0x1FFFFF = PROCESS_ALL_ACCESS)",
-            right: "T1003.001",
-          },
-          {
-            id: "spray",
-            left: "Single password attempted against 50+ different accounts within 10 minutes",
-            right: "T1110.003",
-          },
-          {
-            id: "sched",
-            left: "New scheduled task created with action path inside %TEMP% or %APPDATA%",
-            right: "T1053.005",
-          },
-          {
-            id: "beacon",
-            left: "Outbound HTTPS to same destination every 4-5 minutes with tiny payload size",
-            right: "T1071.001",
-          },
-        ],
-        explanation: "Mapping observables to ATT&CK techniques is the foundation of use case development. A good use case starts with 'what can I actually see in logs?' and maps that observable to ATT&CK. This matters because: (1) it tells you whether you have log coverage for that technique; (2) it enables MITRE ATT&CK Navigator heatmaps showing your detection gaps; (3) it provides standardized language for reporting across teams. The mapping is not always 1:1: some techniques (like T1059 Command and Scripting Interpreter) appear in dozens of use cases depending on the specific command interpreter used. The encoded-PowerShell observable is an example: the obfuscation itself maps to T1027.010, while the same use case (UC-ENDPOINT-0089 in the log analysis) is also tagged T1059.001 for the PowerShell execution it rides on, both tags are correct.",
-        xp: 40,
-      },
       // ── Reading 3 ─────────────────────────────────────────────────────────
+      UCD_SHIP,
       {
         type: "reading",
         id: "ucd-read-3",
@@ -264,7 +202,7 @@ const rooms = [
           "Disable the rule for the duration of the onboarding wave, then re-enable it once password-reset volume returns to normal",
           "Route the daily alert batch to Tier 3 for manual review until the merger's onboarding wave completes and volume subsides",
           "Tune the rule: add a scoped exception for the onboarding reset process or adjust the threshold, keeping it live",
-          "Rewrite the detection from scratch with a fixed threshold of 50 failures, and retire the original use case immediately",
+          "Rewrite the detection from scratch with a fixed threshold of 50 failures, and retire the original use case immediately"
         ],
         answer: 2,
         explanation:
@@ -319,7 +257,7 @@ const rooms = [
               "Suppress any alert where the parent process is cmd.exe, since patching scripts are usually started from a shell",
               "Suppress alerts from hosts outside the IT department, since only IT is expected to run encoded PowerShell",
               "Suppress alerts whose command line includes -WindowStyle Hidden, since patch jobs run without a visible window",
-              "Suppress only the patching tool's own parent process and service account, scoped to its patch window",
+              "Suppress only the patching tool's own parent process and service account, scoped to its patch window"
             ],
             answer: 3,
             explanation:
@@ -333,15 +271,15 @@ const rooms = [
               "Running from C:\\Windows\\Temp shows the process already holds admin rights, so privilege escalation has happened",
               "A cmd.exe parent shows the user typed this at a prompt by hand, which points to a deliberate insider action",
               "Real scripts rarely run from Temp, and cmd.exe starting hidden, encoded PowerShell is a common staging chain",
-              "Temp is where browsers save downloads, so the working directory proves the user opened a phishing attachment",
+              "Temp is where browsers save downloads, so the working directory proves the user opened a phishing attachment"
             ],
             answer: 2,
             explanation:
               "Legitimate enterprise scripts run from known script or application folders. A writable Temp directory plus a cmd.exe parent launching hidden, encoded PowerShell is a common attacker staging chain, so the context raises confidence beyond the -enc match alone. “Already holds admin rights” is wrong: ordinary users can write to and run from Temp, which is exactly why attackers use it. “Typed this at a prompt by hand” misreads the parent: scripts, macros and droppers start cmd.exe all the time. “Temp is where browsers save downloads” is false. Browsers use the user's Downloads folder, and the working directory alone proves nothing about phishing.",
             xp: 25,
-          },
+          }
         ],
-      },
+      }
     ],
   },
 
@@ -354,7 +292,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "SOC Operations",
     estimatedMinutes: 35,
-    xp: 115,
+    xp: 135,
     icon: "📝",
     prerequisites: ["alert-triage", "soc-structure"],
     tasks: [
@@ -391,7 +329,7 @@ const rooms = [
             "With no record there is no audit trail, evidence or handover, so in practice the response did not happen",
             "The containment is not technically complete until a ticket entry confirms the host isolation",
             "It only distorts the shift's KPI dashboard, since uncounted incidents make the alert volume look lower",
-            "It breaks the rule that a contained incident needs a verbal handover to the shift lead before closure",
+            "It breaks the rule that a contained incident needs a verbal handover to the shift lead before closure"
           ],
           answer: 0,
           explanation:
@@ -408,7 +346,7 @@ const rooms = [
           "It does not name the ransomware family, which the ticket needs before the incident can be categorized",
           "It records no timeline, affected systems, IOCs, actions or root cause, so the record cannot be audited",
           "It belongs in the shift handover report instead, since a contained incident no longer needs a full ticket",
-          "It lacks the plain-language executive summary, which has to be written into the ticket before closure",
+          "It lacks the plain-language executive summary, which has to be written into the ticket before closure"
         ],
         answer: 1,
         explanation:
@@ -450,7 +388,7 @@ const rooms = [
             "The average time from an alert firing to an analyst first opening it",
             "The average time from an attack beginning to the SOC spotting it",
             "The average time from detection to the first containment action",
-            "The average time from detection to the incident being fully closed",
+            "The average time from detection to the incident being fully closed"
           ],
           answer: 1,
           explanation:
@@ -467,7 +405,7 @@ const rooms = [
           "0.8%: computed by dividing the 800 true positives by ten thousand, which shows very few false alarms",
           "92%: most alert volume is noise, which indicates poorly tuned rules that waste significant analyst time",
           "92%: normal for a mature SOC, because broad rules deliberately trade precision for coverage and need no tuning",
-          "8%: the share of alerts that were true positives, which indicates accurate rules that need little tuning",
+          "8%: the share of alerts that were true positives, which indicates accurate rules that need little tuning"
         ],
         answer: 1,
         explanation:
@@ -559,7 +497,7 @@ const rooms = [
           "15 minutes",
           "1 hour 30 minutes",
           "2 hours 15 minutes",
-          "45 minutes",
+          "45 minutes"
         ],
         answer: 1,
         explanation:
@@ -613,7 +551,7 @@ const rooms = [
               "The IOC list names the C2 address, and IOCs should be removed from a ticket once legal is involved",
               "The root cause names the user's action, which a blameless review requires to be taken out of the record",
               "The memory dump has no recorded collector, hash or storage location, so its chain of custody is unproven",
-              "The lessons_learned field is too brief to count as the post-incident review the ticket requires",
+              "The lessons_learned field is too brief to count as the post-incident review the ticket requires"
             ],
             answer: 2,
             explanation:
@@ -627,55 +565,17 @@ const rooms = [
               "Respond: 145 min runs from ticket creation to the first containment step, the host isolation",
               "Resolve: 145 min runs from creation to resolution; first containment came 17 min in",
               "Resolve: 145 min runs from creation to resolution; first containment came 23 min in",
-              "Resolve: 145 min runs from creation to resolution; first containment came 38 min in",
+              "Resolve: 145 min runs from creation to resolution; first containment came 38 min in"
             ],
             answer: 1,
             explanation:
               "09:14 → 11:39 (resolved_at) is 145 minutes, so the ticket's MTTR is the Resolve definition. The first containment action was the 09:31 work note “Host isolated from network”, 17 minutes after creation, which is the Respond figure. The Respond reading fails because isolation was at 09:31, not 145 minutes in. “23 min” reuses the dashboard's MTTD, which measures time before detection, not time to containment. “38 min” points to the firewall block at 09:52, which came after the host had already been isolated.",
             xp: 20,
-          },
+          }
         ],
       },
       // ── Analyst Choice — Incident Severity Classification ─────────────────────
-      {
-        type: "analyst_choice" as const,
-        id: "rep-ac1",
-        heading: "Verdict: What Should Happen Before This Ticket Is Closed?",
-        scenario: "You are writing the post-incident report. The incident involved: a phishing email that bypassed filters, one user clicked and credential was stolen, attacker logged in for 22 minutes and accessed 3 SharePoint document libraries. DLP shows 0 uploads, but nobody has yet pulled the SharePoint audit log for what the attacker viewed or downloaded in those libraries. The attacker's session was ended by revoking the user's sessions and refresh tokens, together with a password reset. MTTR was 145 minutes (SLA is 120 minutes). The affected user was a junior marketing analyst with no access to sensitive financial or PII data. The ticket is now in pending_closure and you are the assigned analyst, a.okafor; the caller, p.nguyen, is the phished user. The attack itself is already confirmed and contained, so that is not the open question. Which verdict fits what must happen to this ticket before it is closed?",
-        event: {
-          id: "evt-rep-ac-001",
-          ts: "2026-06-18T16:30:00.000Z",
-          source: "itsm" as const,
-          vendor: "ServiceNow ITSM",
-          event_type: "ticket_update" as const,
-          severity: "medium" as const,
-          hostname: "SOAR-PLATFORM-01",
-          user_email: "p.nguyen@contoso.example",
-          description: "Incident closure review: credential theft, brief access, SharePoint access not yet scoped, SLA breach",
-          mitre_technique: "T1566.002",
-          mitre_tactic: "Initial Access",
-          raw: {
-            "servicenow.table": "incident",
-            "servicenow.number": "INC0048470",
-            "servicenow.state": "6",
-            "servicenow.priority": "2",
-            "servicenow.category": "Security Incident",
-            "servicenow.subcategory": "Credential Theft",
-            "servicenow.short_description": "Credential theft via phishing, marketing analyst",
-            "servicenow.caller_id": "p.nguyen",
-            "servicenow.assigned_to": "a.okafor",
-            "servicenow.assignment_group": "SOC Tier 1",
-            "servicenow.opened_at": "2026-06-18 14:05:00",
-            "servicenow.resolved_at": "2026-06-18 16:30:00",
-            "servicenow.work_notes": "2026-06-18 16:30:00 - a.okafor (Work notes)\nAttacker session (22 min) ended: all sessions and refresh tokens revoked, password reset. Accessed: 3 SharePoint document libraries (marketing collateral). DLP: 0 uploads. SharePoint file access not reviewed yet. Pending closure.",
-            "servicenow.sys_updated_on": "2026-06-18 16:30:00",
-          },
-        },
-        correct_verdict: "escalate",
-        explanation: "Escalation (to a supervisor or senior analyst for sign-off) is correct before closing this incident. Here is why: (1) The scope is not finished. DLP counting 0 uploads does not prove nothing left: an attacker who opens or downloads files from SharePoint creates no upload at all, so the 22-minute session has to be scoped from the SharePoint audit log (FileAccessed and FileDownloaded records) and everything accessed documented before the report can say no data was taken. Some documents in those libraries may also hold more than standard marketing material. Note too that what ended the session was revoking the sessions and refresh tokens: changing or revoking MFA alone does not end a session that is already signed in. (2) The SLA was breached by 25 minutes. This must be documented, and this SOC's procedure (Reading 2) requires shift-lead or management sign-off before closing an SLA-breach incident. Simply classifying it as a true positive and closing it yourself skips that required review, and closing without noting the breach would be a reporting integrity failure. (3) A post-incident review should be triggered to understand why the phishing email bypassed filters.",
-        fp_trap: "It is tempting to call this 'informational' because: the user had no access to sensitive data, DLP saw no uploads, and the attacker was contained in 22 minutes. But the SharePoint access is not yet scoped, and the SLA breach (145 vs 120 minutes) is a contractual finding that this SOC's procedure says needs documentation and a lead's sign-off before closing. It cannot be silently ignored in the report.",
-        xp: 30,
-      },
+      REP_FIX_TICKET
     ],
   },
 
@@ -688,7 +588,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "SOC Operations",
     estimatedMinutes: 30,
-    xp: 115,
+    xp: 140,
     icon: "📞",
     prerequisites: ["alert-triage", "soc-structure"],
     tasks: [
@@ -721,7 +621,7 @@ const rooms = [
             "Keep the ATT&CK technique ID in the text so the client's team can look the activity up",
             "Lead with the impact and the actions already taken, not with the technical mechanics",
             "Keep the internal alert's wording so the client sees exactly what the SOC detected",
-            "Walk through the attack chain step by step before saying what the SOC did about it",
+            "Walk through the attack chain step by step before saying what the SOC did about it"
           ],
           answer: 1,
           explanation:
@@ -738,7 +638,7 @@ const rooms = [
           "It omits the full IOC list and the detection rule ID, which the client's team needs before it can act",
           "It reports the detection before the SOC finished investigating, so it should wait until scope is known",
           "It is written in jargon (T1078, IOA) a business contact won't follow; it should state the impact plainly",
-          "It names the technique but not the SIEM product that raised it, so the client cannot verify the finding",
+          "It names the technique but not the SIEM product that raised it, so the client cannot verify the finding"
         ],
         answer: 2,
         explanation:
@@ -782,7 +682,7 @@ const rooms = [
             "In the next weekly report",
             "Ticket update within 4 hours",
             "Email within 1 hour",
-            "Phone call within 15 minutes",
+            "Phone call within 15 minutes"
           ],
           answer: 3,
           explanation:
@@ -799,7 +699,7 @@ const rooms = [
           "Keep it at P2 and email the client within the hour, since the password reset already contained the account",
           "Add the new evidence to the P2 ticket in the portal so the client's team sees it at its next check",
           "Re-classify it as P1 and phone the client within 15 minutes, because the compromise is still active",
-          "Re-classify it as P1 and email the details to the CEO, so the warning and the evidence stay in writing",
+          "Re-classify it as P1 and email the details to the CEO, so the warning and the evidence stay in writing"
         ],
         answer: 2,
         explanation:
@@ -816,7 +716,7 @@ const rooms = [
           "Agree to wait until after the presentation, but raise the ticket to P1 and watch the machine closely overnight",
           "Isolate the machine anyway as policy requires, and tell the client afterwards in the end-of-shift report",
           "Explain the concrete risk of waiting, recommend isolating now, and offer the CFO a temporary device",
-          "Pass the conversation to Tier 3, since pushback on a containment decision is outside Tier 1's remit",
+          "Pass the conversation to Tier 3, since pushback on a containment decision is outside Tier 1's remit"
         ],
         answer: 2,
         explanation:
@@ -893,7 +793,7 @@ const rooms = [
               "Coach r.cohen to check the queue more often, since the P1 sat unnoticed in the queue during the shift",
               "Auto-page an on-call lead if no P1 call is logged by about minute 12, before the 15-minute limit",
               "Move P1 notices from phone to email, so a busy analyst can send them in between other client calls",
-              "Raise the P1 notification SLA to 20 minutes, since the backup analyst needed 18 minutes to respond",
+              "Raise the P1 notification SLA to 20 minutes, since the backup analyst needed 18 minutes to respond"
             ],
             answer: 1,
             explanation:
@@ -908,51 +808,11 @@ const rooms = [
             explanation:
               "The P1 clock starts at confirmation: opened_at 09:14 + 15 minutes = 09:29 UTC, the planned end the task SLA shows. The call went out at 09:32 (the newest work note), 3 minutes late, and even a 3-minute breach is a breach. “09:32” is the actual send time, not the deadline. “09:26” is the 12-minute auto-page point from Reading 3's corrective action. “09:47” wrongly starts the 15 minutes from the send time instead of from confirmation.",
             xp: 15,
-          },
+          }
         ],
       },
       // ── Analyst Choice — Customer SLA Notification ────────────────────────────
-      {
-        type: "analyst_choice" as const,
-        id: "cc-ac1",
-        heading: "Verdict: Work It Alone or Escalate?",
-        scenario: "18:07 UTC. You are a Tier 1 analyst at an MSSP. Your client GlobalFinance Inc. experienced a confirmed ransomware detection on one workstation. The endpoint was isolated by EDR at 18:04 UTC. The first malicious process ran about 6 minutes before isolation. No file encryption was confirmed by EDR (the ransomware was caught before encryption started). Your MSSP contract with GlobalFinance defines P1 (Critical) to include any confirmed ransomware detection on a client endpoint, and states: 'P1 incidents must be communicated to the client within 15 minutes of confirmation.' The detection was confirmed when EDR isolated the host. Your runbook: a P1 client notice needs the Tier 2 lead's approval before the call. It is now 18:07 UTC. Which verdict fits what you do now?",
-        event: {
-          id: "evt-cc-ac-001",
-          ts: "2026-06-19T18:07:22.000Z",
-          source: "itsm" as const,
-          vendor: "ServiceNow ITSM",
-          event_type: "ticket_update" as const,
-          severity: "critical" as const,
-          hostname: "WKSTN-GF-FINANCE-07",
-          user_email: "d.levy@globalfinance.example",
-          description: "Ransomware detected and isolated pre-encryption. SLA notification clock started at 18:04",
-          mitre_technique: "T1486",
-          mitre_tactic: "Impact",
-          raw: {
-            "servicenow.table": "incident",
-            "servicenow.number": "INC0051206",
-            "servicenow.state": "2",
-            "servicenow.priority": "1",
-            "servicenow.impact": "1",
-            "servicenow.urgency": "1",
-            "servicenow.category": "Security Incident",
-            "servicenow.subcategory": "Ransomware",
-            "servicenow.short_description": "Ransom:Win64/BlackCat.B detected on WKSTN-GF-FINANCE-07, host isolated by EDR",
-            "servicenow.cmdb_ci": "WKSTN-GF-FINANCE-07",
-            "servicenow.caller_id": "d.levy",
-            "servicenow.assignment_group": "MSSP SOC Tier 1",
-            "servicenow.opened_at": "2026-06-19 18:04:00",
-            "servicenow.sys_created_on": "2026-06-19 18:04:00",
-            "servicenow.work_notes": "2026-06-19 18:04:00 - soc.automation (Work notes)\nEDR isolated the host. Threat Ransom:Win64/BlackCat.B, no encryption observed. First malicious process 6 minutes before isolation.",
-            "servicenow.sys_updated_on": "2026-06-19 18:07:22",
-          },
-        },
-        correct_verdict: "escalate",
-        explanation: "Escalation to the Tier 2 lead on shift and immediate start of the SLA notification process is correct. The detection is real, but your runbook says a P1 client notice needs the lead's approval, so working it alone as a true positive is not enough. The clock started at 18:04 (opened_at), so the call is due by 18:19 and fewer than 12 minutes remain. Even though the ransomware was stopped before encryption, a confirmed ransomware detection on a client endpoint IS a P1 (Critical) incident under this contract: the fact that encryption was prevented does not downgrade the classification. The right sequence: (1) Start drafting the client notification now; (2) Alert the Tier 2 lead so they can approve it, then make the call; (3) Document the timeline precisely because the client will ask. Waiting until you know more risks SLA breach: the contract says 'within 15 minutes of confirmation', not 'within 15 minutes of fully understanding the scope'.",
-        fp_trap: "Because no files were encrypted and the host was isolated 6 minutes after the first malicious process, it is tempting to classify this as Informational or wait for more information before notifying the client. But MSSP contracts are precise: under this one, P1 (Critical) = any confirmed ransomware detection, period. The containment outcome (good news) is included in the notification. It is not a reason to delay or skip it.",
-        xp: 30,
-      },
+      CC_P1_NOTICE
     ],
   },
 
@@ -965,7 +825,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "SOC Operations",
     estimatedMinutes: 35,
-    xp: 130,
+    xp: 115,
     icon: "🚨",
     prerequisites: ["alert-triage", "incident-response-methodology"],
     tasks: [
@@ -1014,7 +874,7 @@ const rooms = [
             "Tier 1, under its playbook",
             "Tier 2",
             "Tier 3, as incident lead",
-            "The SOC manager",
+            "The SOC manager"
           ],
           answer: 1,
           explanation:
@@ -1031,7 +891,7 @@ const rooms = [
           "Escalate to Tier 2, since any failed login could be the first event of a brute-force attack",
           "Escalate to Tier 3 for a forensic check that rules out account takeover before closure",
           "Note the playbook match in the ticket and close the alert yourself",
-          "Ask the user to confirm the attempt was theirs, and keep the ticket open until they reply",
+          "Ask the user to confirm the attempt was theirs, and keep the ticket open until they reply"
         ],
         answer: 2,
         explanation:
@@ -1082,7 +942,7 @@ const rooms = [
             "Escalate now, since an uncertain alert is safer in more experienced hands",
             "Close it as benign with a short note, since an unconfirmed alert does not justify a ticket",
             "Finish the remaining steps yourself, then decide from what they show",
-            "Hand it to the next shift with your notes, so a fresh analyst can take a look at it",
+            "Hand it to the next shift with your notes, so a fresh analyst can take a look at it"
           ],
           answer: 2,
           explanation:
@@ -1090,22 +950,6 @@ const rooms = [
         },
       },
       // ── Question 2 ────────────────────────────────────────────────────────
-      {
-        type: "question",
-        id: "esc-q2",
-        question:
-          "Ransomware is hitting 40 of a client's servers. The SOC's Tier 2/3 lead, the client's security team, IT operations and legal all need to make decisions at the same time. What does the reading recommend setting up?",
-        options: [
-          "A shared incident ticket in the client's ITSM, which each team updates in turn as it works",
-          "An escalation bridge: a live call or war room where all parties coordinate in real time",
-          "A formal Tier 1 to Tier 2 handover note listing status, IOCs and the actions taken so far",
-          "An after-action review with all stakeholders to agree on the timeline and the action items",
-        ],
-        answer: 1,
-        explanation:
-          "For P1 incidents affecting many systems, the reading recommends an escalation bridge: a conference call or video meeting where the SOC leads, the client's security team, IT operations and sometimes legal and executives coordinate in real time. A shared ticket is updated in turn, which is too slow when decisions are needed simultaneously. A handover note moves the case between tiers but does not bring the stakeholders together. An after-action review happens after the incident, not during it.",
-        xp: 15,
-      },
       // ── Reading 3 ─────────────────────────────────────────────────────────
       {
         type: "reading",
@@ -1137,22 +981,6 @@ const rooms = [
           `These contacts must be tested quarterly: a phone number that's been disconnected for six months is worthless at 2am during a ransomware outbreak. Runbooks (step-by-step procedural guides) for each escalation scenario ensure that even a brand-new analyst can follow the correct process under pressure.`,
       },
       // ── Question 3 ────────────────────────────────────────────────────────
-      {
-        type: "question",
-        id: "esc-q3",
-        question:
-          "A Tier 1 analyst confirms active ransomware spreading across 12 endpoints. The analyst escalates to Tier 2. After handing over the ticket, what should the Tier 1 analyst do?",
-        options: [
-          "Return to other alerts and leave the case alone, since Tier 2 now owns it and has the full ticket",
-          "Stay reachable for Tier 2's questions, watch for related alerts, and follow how the case develops",
-          "Phone the client with the ransomware details now, since early notice outranks the escalation chain",
-          "Give Tier 2 only the confirmed conclusion, keeping uncertain early findings out of the handover",
-        ],
-        answer: 1,
-        explanation:
-          "Reading 3 says to hand over your notes, not the incident: the first analyst has context nobody else has, Tier 2 may have questions, and following the case is a learning opportunity. Ransomware campaigns also tend to trigger related alerts. Mentally disengaging once Tier 2 owns the case is the common mistake the reading warns about. Phoning the client yourself bypasses the escalation chain and the agreed notification process. Holding back uncertain findings removes the context that makes your handover valuable; Tier 2 can judge it.",
-        xp: 20,
-      },
       // ── Log Analysis ──────────────────────────────────────────────────────
       {
         type: "log_analysis",
@@ -1199,7 +1027,7 @@ const rooms = [
               "It came too early: Tier 1 should have finished blocking the C2 address before handing the case over",
               "It came too late: ransomware was confirmed at 09:14, yet Tier 2 was only engaged at 09:45",
               "It went to the wrong tier: a named ransomware family should go straight to Tier 3 for attribution",
-              "It lacked detail: the record gives Tier 2 no IOCs or affected-host scope to start containment",
+              "It lacked detail: the record gives Tier 2 no IOCs or affected-host scope to start containment"
             ],
             answer: 1,
             explanation:
@@ -1213,57 +1041,19 @@ const rooms = [
               "It shows the attack is confined to workstations, so server-side checks can wait until containment ends",
               "The DC controls authentication for the whole domain, so its clean status sets how urgent the VLAN isolation is",
               "It allows the incident to be downgraded from P1, since the most critical server is still unaffected",
-              "It shows the SMB spread is limited to the FINANCE VLAN, so no hosts outside it need monitoring",
+              "It shows the SMB spread is limited to the FINANCE VLAN, so no hosts outside it need monitoring"
             ],
             answer: 1,
             explanation:
               "Domain controllers are listed among the sensitive systems that drive escalation, because they control authentication for every account and system. An attacker who reaches a DC with domain-admin rights can push ransomware to every machine in the domain and destroy Active Directory itself, which makes recovery far harder. “NOT yet affected” tells Tier 2 there is still a window, which is why the analyst recommends immediate VLAN isolation. It does not mean servers can wait or that the P1 can be downgraded: 12 hosts are encrypting and the DC is the next prize. The FINANCE VLAN note describes where the spread is now, not a guarantee that it stops there.",
             xp: 25,
-          },
+          }
         ],
       },
       // ── Analyst Choice — Escalation Tier Decision ─────────────────────────────
-      {
-        type: "analyst_choice" as const,
-        id: "esc-ac1",
-        heading: "Verdict: The 02:30 Night-Shift Case",
-        scenario: "02:30 AM. You are a Tier-1 analyst on night shift and the only analyst on duty. You have opened the incident ticket for this case and matched the IOCs in threat intel. The EDR's automatic prevention policy is acting on affected hosts, and the SOAR record below shows where things stand. Calling your Tier-2 on-call now would mean waking them at 2:30 AM; the day shift starts at 07:00. Read the record. What is your verdict?",
-        event: {
-          id: "evt-esc-ac-001",
-          ts: "2026-06-21T02:30:44.000Z",
-          source: "soar" as const,
-          vendor: "SOAR platform",
-          event_type: "edr_alert" as const,
-          severity: "critical" as const,
-          hostname: "SOAR-CONSOLE-01",
-          user_email: "night-analyst@mssp.com",
-          description: "SOAR incident record for the night-shift case, status at 02:30",
-          mitre_technique: "T1486",
-          mitre_tactic: "Impact",
-          raw: {
-            "incident.type": "ransomware_active",
-            "incident.confirmed_at": "2026-06-21T02:22:00Z",
-            "escalation.affected_hosts_count": 12,
-            "escalation.new_hosts_last_5min": 3,
-            "escalation.isolation_completed": 7,
-            "escalation.isolation_pending": 5,
-            "escalation.c2_ip_blocked": false,
-            "escalation.c2_ip": "203.0.113.47",
-            "escalation.lateral_movement_active": true,
-            "analyst.shift": "night",
-            "analyst.tier": "T1",
-            "analyst.on_shift_count": 1,
-            "tier2.oncall.available": true,
-            "tier2.oncall.name": "r.goldberg@mssp.com",
-          },
-        },
-        correct_verdict: "escalate",
-        explanation: "Escalate immediately, this meets several of the reading's escalation triggers at once: confirmed malicious activity (ransomware, which also carries legal implications), multiple systems involved and still spreading (3 new hosts in 5 minutes), and actions needed that exceed Tier-1 authority (isolating the 5 remaining and 3 new hosts, blocking the C2 address at the firewall). Tier-2 will: (1) take incident command; (2) approve and drive isolation and the C2 block; (3) trigger client and crisis communication; (4) begin forensic investigation. The concern about 'waking someone at 2:30 AM' is exactly the feeling that causes incidents to spiral. T2 on-call exists to be woken for this. Waiting for the 07:00 day shift would leave more than four hours of active encryption. 'EDR already isolated 7 hosts' is a good briefing to give T2, not a reason to delay the call.",
-        fp_trap: "The EDR has already isolated 7 hosts and you have opened the ticket, so it can feel as if the situation is 'under control'. But 5 hosts are still connected, 3 new hosts just appeared, the C2 address is still reachable, and the actions that remain need authority Tier-1 does not hold. Solo analysts under pressure tend to underestimate scope. Escalation is not admitting failure. It is the correct process for a confirmed P1 ransomware incident.",
-        xp: 35,
-      },
+      ESC_PAGE
     ],
-  },
+  }
 ];
 
 export default rooms;

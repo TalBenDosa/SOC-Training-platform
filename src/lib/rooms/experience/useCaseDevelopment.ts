@@ -14,7 +14,7 @@ import type { RoomExperience } from "./types";
 //
 // TASK ORDER CHANGED. The room lists all three readings first, then the questions, so it cannot
 // be cut into stations. New order, for the integrator:
-//   ucd-read-1, ucd-q1 | ucd-read-2, ucd-q2, ucd-m1 | ucd-read-3, ucd-q3 | ucd-log-1
+//   ucd-read-1 | ucd-read-2, ucd-mx1 | ucd-read-3, ucd-q3 | ucd-log-1  (wave 2: q1, q2 and m1 became the shipped use case: rule, test and card)
 //
 // Lab data differs from the graded tasks: the worked detection is shadow copy deletion (T1490),
 // never encoded PowerShell (q2, log-1); the mapping drill uses T1490, T1486, T1543.003,
@@ -58,7 +58,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
       topic: "What a use case is · the six parts · the lifecycle · the Use Case Registry",
       tagline: "Plenty of rules. Which ones count?",
       building: "control",
-      taskIds: ["ucd-read-1", "ucd-q1"],
+      taskIds: ["ucd-read-1"],
     },
     {
       id: "build",
@@ -66,7 +66,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
       topic: "Prioritizing with ATT&CK · Sigma rules · SPL · testing a detection · mapping behavior to techniques",
       tagline: "From a sentence to a query",
       building: "lab",
-      taskIds: ["ucd-read-2", "ucd-q2", "ucd-m1"],
+      taskIds: ["ucd-read-2", "ucd-mx1"],
     },
     {
       id: "tune",
@@ -87,9 +87,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
     },
   ],
   personas: {
-    "ucd-q1": { name: "Paloma Ferreira", role: "Detection Engineer", line: "Before we write another line, one question about keeping what we build." },
-    "ucd-q2": { name: "Paloma Ferreira", role: "Detection Engineer", line: "Open the rule file with me. Where does this go?" },
-    "ucd-m1": { name: "Paloma Ferreira", role: "Detection Engineer", line: "Five observables from the backlog. Tag them." },
+    "ucd-mx1": { name: "Paloma Ferreira", role: "Detection Engineer", line: "Rule, test and card. It ships with all three or not at all." },
     "ucd-q3": { name: "Paloma Ferreira", role: "Detection Engineer", line: "A loud rule just landed on my desk. What's your first move?" },
     "ucd-log-1": { name: "Paloma Ferreira", role: "Detection Engineer", line: "A rule went live minutes ago and something fired. Read it with me." },
   },
@@ -275,7 +273,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
       },
     ],
     // ── Drill before the matching task ──
-    "ucd-m1": [
+    "ucd-mx1": [
       {
         kind: "match",
         title: "Read the Name, Not the Tool",

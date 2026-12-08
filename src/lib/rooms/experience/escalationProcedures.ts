@@ -5,7 +5,7 @@ import type { RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // Task order changed so each reading sits with the tasks it teaches:
-// esc-read-1, esc-q1 | esc-read-2, esc-q2 | esc-read-3, esc-q3, esc-log-1 | esc-ac1
+// esc-read-1, esc-q1 | esc-read-2 | esc-read-3, esc-log-1 | esc-mx1 (wave 2: the escalate verdict and two recall questions became the routed, written page)
 // (room order was esc-read-1, esc-read-2, esc-read-3, esc-q1, esc-q2, esc-q3, esc-log-1, esc-ac1).
 // esc-q1 sits after reading 1 because that reading says Tier 1 closes clear false positives with
 // documentation and works from playbooks. The room has no flag task.
@@ -101,7 +101,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
     "Renata Volkova holds the on-call pager and keeps one rule: a wasted page costs sleep, a held page costs an hour, and neither is free.",
     "Tonight the desk is yours. Learn who can do what, then decide who gets woken, and with what message.",
   ],
-  mission: "Learn whose desk each job lands on, close a known pattern properly, set the night pager, work the night queue, wake Renata with a message that can be acted on, see who gets called next, read the record back, then give the verdict on the graded case.",
+  mission: "Learn whose desk each job lands on, close a known pattern properly, set the night pager, work the night queue, wake Renata with a message that can be acted on, see who gets called next, read the record back, then route and write the page for the graded case.",
   estimate: "~45 min",
   look: { primary: "#f7b267", secondary: "#7bdff2", warn: "#f25f5c" },
   scene: "facilitychainofcommand",
@@ -121,7 +121,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
       topic: "When to escalate · when not to · what a good escalation says · escalation bridges",
       tagline: "Wake them or wait?",
       building: "office",
-      taskIds: ["esc-read-2", "esc-q2"],
+      taskIds: ["esc-read-2"],
     },
     {
       id: "handover",
@@ -129,24 +129,22 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
       topic: "External parties · 24/7 contacts and runbooks · after you escalate · reading an escalation record",
       tagline: "The page is sent. Now what?",
       building: "archive",
-      taskIds: ["esc-read-3", "esc-q3", "esc-log-1"],
+      taskIds: ["esc-read-3", "esc-log-1"],
     },
     {
       id: "verdict",
-      label: "Night Verdict",
-      topic: "Weighing what has stopped against what hasn't",
+      label: "The 02:30 Page",
+      topic: "Routing by matrix and roster, then writing the page",
       tagline: "One analyst. One decision.",
       building: "ticket",
-      taskIds: ["esc-ac1"],
+      taskIds: ["esc-mx1"],
       boss: true,
     },
   ],
   personas: {
     "esc-q1": { name: "Renata Volkova", role: "SOC Shift Lead", line: "One small alert on your screen. What happens to it?" },
-    "esc-q2": { name: "Renata Volkova", role: "SOC Shift Lead", line: "Several teams, one incident. What gets set up?" },
-    "esc-q3": { name: "Renata Volkova", role: "SOC Shift Lead", line: "It's gone up to Tier 2. What does your next hour look like?" },
     "esc-log-1": { name: "Renata Volkova", role: "SOC Shift Lead", line: "Read the whole record, times included." },
-    "esc-ac1": { name: "Renata Volkova", role: "SOC Shift Lead", line: "Your shift, your decision. What's the verdict?" },
+    "esc-mx1": { name: "Renata Volkova", role: "SOC Shift Lead", line: "Your shift. Find who is really on call, and give them a message they can act on." },
   },
   briefings: {
     // ── Reading 1: the tiers and what Tier 1 finishes alone ──
@@ -627,7 +625,7 @@ export const ESCALATION_PROCEDURES: RoomExperience = {
       },
     ],
     // ── Boss warm-up: partly handled is not handled ──
-    "esc-ac1": [
+    "esc-mx1": [
       {
         kind: "reactor",
         title: "Finished, or Only Half Done?",

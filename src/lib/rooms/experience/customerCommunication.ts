@@ -5,7 +5,7 @@ import type { RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // Task order changed so each reading sits with the tasks it teaches:
-// cc-read-1, cc-q2 | cc-read-2, cc-q1, cc-q3 | cc-read-3, cc-log-1 | cc-ac1
+// cc-read-1, cc-q2 | cc-read-2, cc-q1, cc-q3 | cc-read-3, cc-log-1 | cc-mx1 (wave 2: the escalate verdict became the written P1 notice)
 // (room order was cc-read-1, cc-read-2, cc-read-3, cc-q1, cc-q2, cc-q3, cc-log-1, cc-ac1).
 //
 // Lanternwatch Managed SOC (fictional MSSP) and its client Pennywhistle Toys (fictional), not the
@@ -135,10 +135,10 @@ export const CUSTOMER_COMMUNICATION: RoomExperience = {
     {
       id: "badnews",
       label: "Bad News",
-      topic: "Weighing a contract clause against a good outcome",
+      topic: "Writing the P1 notice inside the SLA, in plain words",
       tagline: "It's stopped. Now what?",
       building: "ticket",
-      taskIds: ["cc-ac1"],
+      taskIds: ["cc-mx1"],
       boss: true,
     },
   ],
@@ -147,7 +147,7 @@ export const CUSTOMER_COMMUNICATION: RoomExperience = {
     "cc-q1": { name: "Dmitri Asante", role: "Client Services Lead", line: "This ticket is twenty minutes old. Look at it again." },
     "cc-q3": { name: "Dmitri Asante", role: "Client Services Lead", line: "The client has said no. What do you say back?" },
     "cc-log-1": { name: "Dmitri Asante", role: "Client Services Lead", line: "The tracker flagged this one. Read all of it." },
-    "cc-ac1": { name: "Dmitri Asante", role: "Client Services Lead", line: "18:07 on the clock. Your call." },
+    "cc-mx1": { name: "Dmitri Asante", role: "Client Services Lead", line: "18:07 on the clock. Twelve minutes, then they read every word." },
   },
   briefings: {
     // ── Reading 1: client language and the first update ──
@@ -459,8 +459,8 @@ export const CUSTOMER_COMMUNICATION: RoomExperience = {
         ],
       },
     ],
-    // ── Boss drill: the signal the verdict turns on ──
-    "cc-ac1": [
+    // ── Boss drill: the clock the P1 notice runs on, on another client ──
+    "cc-mx1": [
       {
         kind: "queue",
         title: "What Stops the Clock?",
