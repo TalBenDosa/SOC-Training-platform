@@ -5,8 +5,8 @@ import type { BriefingLab, RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // NEW TASK ORDER (the room's own order keeps all six readings first, so it cannot be staged):
-// email-r1, email-o1, email-r2, email-q1 | email-r3, email-q3 |
-// email-r4, email-r5, email-r6, email-q2, email-m1 |
+// email-r1, email-r2, email-q1 | email-r3, email-q3 |
+// email-r4, email-r5, email-r6, email-q2, email-mx1 |
 // email-la1, email-f1, email-qf1, email-la2 | email-ac1
 // o1 follows the SMTP reading; q1 follows envelope vs header; q3 follows the Received reading; q2
 // and m1 need DMARC and ARC; f1 and qf1 both say they read la1; la2 follows la1 as the reading
@@ -95,7 +95,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
       topic: "The SMTP conversation · envelope-from vs header-from · display names",
       tagline: "Two senders, one message",
       building: "reception",
-      taskIds: ["email-r1", "email-o1", "email-r2", "email-q1"],
+      taskIds: ["email-r1", "email-r2", "email-q1"],
     },
     {
       id: "chain",
@@ -111,7 +111,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
       topic: "SPF qualifiers and lookups · DKIM body and header hashes · DMARC alignment · ARC",
       tagline: "What each seal really covers",
       building: "vault",
-      taskIds: ["email-r4", "email-r5", "email-r6", "email-q2", "email-m1"],
+      taskIds: ["email-r4", "email-r5", "email-r6", "email-q2", "email-mx1"],
     },
     {
       id: "sidebyside",
@@ -132,11 +132,10 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
     },
   ],
   personas: {
-    "email-o1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Put the session back in the order it ran on the wire." },
     "email-q1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Two sender addresses, and they disagree. Walk me through it." },
     "email-q3": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Three lines, three authors. Which one do you lean on?" },
     "email-q2": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Three results on one line. Tell me how you read them." },
-    "email-m1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Before the next case, tell me what each field is for." },
+    "email-mx1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Three reports from Accounts Payable. Work out what each pass really passed for." },
     "email-la1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Read the raw fields, not the name on the message." },
     "email-f1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "Give me the exact string, copied from the header." },
     "email-qf1": { name: "Ikaika Moretti", role: "Email Forensics Analyst", line: "You've read it by hand. Now write it so a rule can read it." },
