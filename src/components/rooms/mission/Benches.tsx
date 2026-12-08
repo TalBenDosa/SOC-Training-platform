@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { sigmaErrorTip, sigmaFieldWarnings, yaraErrorTip } from "@/lib/missions/codeTips";
 import { CodeEditor } from "./CodeEditor";
 import { useAddIoc } from "./Notebook";
+import { artifactBlocks, type ArtifactBlock } from "./artifactBlocks";
 
 // ─── Evidence ─────────────────────────────────────────────────────────────────
 
@@ -37,12 +38,71 @@ export function ArtifactView({ roomId, artifact, collect }: { roomId: string; ar
           </button>
         )}
       </figcaption>
-      {artifact.format === "mono"
-        ? <pre tabIndex={0} className="max-h-96 overflow-auto whitespace-pre-wrap break-all px-3 py-2 font-mono text-[12px] leading-5 text-slate-200">{artifact.body}</pre>
-        : <div className="whitespace-pre-wrap px-3 py-2 text-sm leading-relaxed text-slate-200">{artifact.body}</div>}
+      <div tabIndex={0} className="max-h-[32rem] space-y-3 overflow-auto px-3 py-3">
+        {artifactBlocks(artifact.body).map((b, i) => <ArtifactBlockView key={i} block={b} mono={artifact.format === "mono"} />)}
+      </div>
       {msg && <p role="status" className="border-t border-border/60 px-3 py-1 text-[11px] text-slate-400">{msg}</p>}
     </figure>
   );
+}
+
+function ArtifactBlockView({ block, mono }: { block: ArtifactBlock; mono: boolean }) {
+  if (block.kind === "table") {
+    return (<>
+      {/* Narrow screens: one card per row, each value under its column name. */}
+      <ul className="space-y-2 md:hidden">
+        {block.rows.map((r, i) => (
+          <li key={i} className="rounded-md border border-border/70 bg-white/[0.02] px-3 py-2">
+            <div className="mb-1 font-mono text-[13px] font-semibold text-cyber-100">{r[0]}</div>
+            <dl className="grid grid-cols-[minmax(5.5rem,max-content)_1fr] gap-x-3 gap-y-0.5 text-[13px] leading-5">
+              {r.slice(1).map((c, j) => (
+                <div key={j} className="contents">
+                  <dt className="text-slate-500">{block.head[j + 1]}</dt>
+                  <dd className="min-w-0 break-words text-slate-100">{c}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-md border border-border/70 md:block">
+        <table className="w-full border-collapse text-left text-[13px] leading-5">
+          <thead className="bg-white/[0.04]">
+            <tr>{block.head.map((h, i) => (
+              <th key={i} scope="col" className="whitespace-nowrap border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{h}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {block.rows.map((r, i) => (
+              <tr key={i} className="border-b border-border/40 last:border-0 odd:bg-white/[0.015] hover:bg-cyber-500/[0.06]">
+                {r.map((c, j) => (
+                  <td key={j} className={cn("px-3 py-2 align-top text-slate-100", j === 0 ? "whitespace-nowrap font-mono text-cyber-100" : "min-w-[7rem]")}>{c}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>);
+  }
+  if (block.kind === "record") {
+    return (
+      <div className="rounded-md border border-border/70 bg-black/20">
+        {block.prefix && <div className="border-b border-border/50 px-3 py-1.5 font-mono text-[12px] text-slate-400">{block.prefix}</div>}
+        <dl className="grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-1 px-3 py-2 font-mono text-[12.5px] leading-5">
+          {block.pairs.map((p, i) => (
+            <div key={i} className="contents">
+              <dt className="text-slate-500">{p.key}</dt>
+              <dd className="min-w-0 break-words text-slate-100">{p.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
+  return mono
+    ? <pre className="whitespace-pre-wrap break-words font-mono text-[12.5px] leading-6 text-slate-200">{block.text}</pre>
+    : <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">{block.text}</div>;
 }
 
 // ─── Typed fields ─────────────────────────────────────────────────────────────
