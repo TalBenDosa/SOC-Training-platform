@@ -18,7 +18,7 @@ export const key: PhishKey = {
     { spot: "s12", explain: "An early-bird date is a normal sales deadline. Pressure alone, with no request for credentials or a payment change, is not a tell." },
     { spot: "h4", explain: "SPF fails here: the envelope domain alpinefintechforum.ch only authorises the organiser's own servers (198.51.100.64/30 and .70), not the provider's 198.51.100.206. " +
         "A failed SPF check is not a verdict. DMARC needs only one aligned pass, and the organiser's DKIM signature gives it. The organiser should add Sendrift to its SPF record; we have nothing to do." },
-    { spot: "h5", explain: "The mail entered from o6.sendrift.net, an email service provider, not from the organiser. That is how almost all newsletters are sent; the provider's own SPF record lists this address." },
+    { spot: "h5", explain: "The mail entered from mta206.sendrift.net, an email service provider, not from the organiser. That is how almost all newsletters are sent; the provider's own SPF record lists this address." },
   ],
   auth: {
     sendingIp: "198.51.100.206",
@@ -32,7 +32,7 @@ export const key: PhishKey = {
     dmarcPolicy: "quarantine",
     dmarcPass: true,
     explain:
-      "Sending IP: 'Received: from o6.sendrift.net (198.51.100.206)' is the hop into Microsoft; the line below is Sendrift's internal pickup. " +
+      "Sending IP: 'Received: from mta206.sendrift.net (198.51.100.206)' is the hop into Microsoft; the line below is Sendrift's internal pickup. " +
       "SPF: Return-Path bounces+7731-...@alpinefintechforum.ch, so SPF is checked against alpinefintechforum.ch: 'v=spf1 ip4:198.51.100.64/30 ip4:198.51.100.70 -all'. 198.51.100.206 is not in it: fail, even though the domain is aligned with From. " +
       "DKIM: the first signature is d=alpinefintechforum.ch s=sr1; the key is published at sr1._domainkey.alpinefintechforum.ch and the signature verifies; d= equals the From domain (aligned). The second signature (d=sendrift.net) also verifies but is not aligned and does not count for DMARC. " +
       "DMARC: _dmarc.alpinefintechforum.ch p=quarantine; SPF failed but DKIM passed aligned, and one aligned pass is enough: DMARC passes and the policy is never applied. " +

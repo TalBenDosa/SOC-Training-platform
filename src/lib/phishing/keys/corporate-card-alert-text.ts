@@ -35,7 +35,7 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s2", explain: "The 3 December card payment is a genuine past transaction alert; it is not part of this attempt." },
-    { spot: "s3", explain: "+49 69 2400 7700 is the bank's real number, printed on the card. Calling it yourself is the right move; only an incoming call showing it cannot be trusted." },
+    { spot: "s3", explain: "+49 69 90009 770 is the bank's real number, printed on the card. Calling it yourself is the right move; only an incoming call showing it cannot be trusted." },
     { spot: "s4", explain: "The 3 December sign-in code is genuine and was used by t.braun herself; a code message alone is not a lure." },
     { spot: "s9", explain: "The warning never to share the code is the bank's genuine wording." },
   ],

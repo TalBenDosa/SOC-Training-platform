@@ -4,20 +4,21 @@ export const key: PhishKey = {
   id: "mailbox-storage-notice",
   verdict: "malicious",
   summary:
-    "Credential phishing dressed as a Nimbus 365 quota warning. It copies the Nimbus mail look (blue band, square 'N' mark, Dublin footer), " +
-    "but the wordmark and the display name both read 'Nimbos 365', and the sender domain nimbos365-mailcenter.com was registered three days ago. " +
-    "The link text shows a mail.nimbus365.net address; the real target is a plain-HTTP page on mailquota-upgrade.top, with 'mail.nimbus365.net' placed as a subdomain to look familiar, " +
+    "Credential phishing dressed as a NexaCorp IT Service Desk quota warning. It copies our own IT look (blue logo, ext. 4400, a ticket reference), " +
+    "but it came from the internet, from nexacorp-itdesk.com, a domain registered three days ago that only borrows our name. " +
+    "The link text shows a portal.nexacorp.com address; the real target is a plain-HTTP page on mailquota-upgrade.top, with 'portal.nexacorp.com' placed as a subdomain to look familiar, " +
     "that asks for the user's password with the address pre-filled. SPF passes only because the attacker published SPF for their own domain; there is no DKIM signature and no DMARC record. " +
-    "Real quota warnings for NexaCorp mailboxes are generated inside our own tenant, carry no link to buy or 'upgrade' storage, and NexaCorp raises quota by IT ticket.",
+    "Real quota warnings for NexaCorp mailboxes are generated inside our own tenant, carry no link to 'upgrade' storage, and NexaCorp raises quota by IT ticket.",
   indicators: [
     {
       spots: ["s1"], type: "lookalike_domain", weight: "required",
-      explain: "nimbos365-mailcenter.com is not the suite's domain (nimbus365.net): 'Nimbos' changes one letter of the brand and adds a word. Read the address letter by letter, not by shape.",
-      proof: "WHOIS: registered 2026-12-05 through a retail registrar, privacy-masked; nimbus365.net dates from 2011.",
+      explain: "nexacorp-itdesk.com is not our domain (nexacorp.com): it adds '-itdesk' to our name. Anyone can register a domain that contains a company name; only the part before the last dot pair that we own counts.",
+      proof: "WHOIS: registered 2026-12-05 through a retail registrar, privacy-masked; nexacorp.com dates from 1998.",
     },
     {
-      spots: ["s6", "s1"], type: "brand_inconsistency", weight: "required",
-      explain: "The logo says 'Nimbos 365' and so does the display name. A brand never misspells its own name; a copied template with a typo is the classic beginner tell.",
+      spots: ["s4", "h2"], type: "external_origin", weight: "required",
+      explain: "A message from our own IT Service Desk is sent inside our tenant. This one carries the [EXTERNAL] banner and arrived from the internet as an anonymous sender.",
+      proof: "Headers: AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mail.nexacorp-itdesk.com (203.0.113.41).",
     },
     {
       spots: ["s9", "s2"], type: "urgency", weight: "required",
@@ -25,8 +26,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s11", "s12"], type: "link_text_mismatch", weight: "required",
-      explain: "The text shows https://mail.nimbus365.net/..., but hovering shows the real target on mailquota-upgrade.top. Only the target counts.",
-      proof: "URL tool: the href resolves to 203.0.113.42, a sign-in page that is not the suite's.",
+      explain: "The text shows https://portal.nexacorp.com/..., but hovering shows the real target on mailquota-upgrade.top. Only the target counts.",
+      proof: "URL tool: the href resolves to 203.0.113.42, a sign-in page that is not ours.",
     },
     {
       spots: ["s11", "s12"], type: "no_https", weight: "required",
@@ -35,16 +36,11 @@ export const key: PhishKey = {
     },
     {
       spots: ["s11", "s12"], type: "subdomain_trick", weight: "bonus",
-      explain: "mail.nimbus365.net.mailquota-upgrade.top: the registered domain is the last part, mailquota-upgrade.top. Everything before it is a subdomain the attacker chose.",
-    },
-    {
-      spots: ["s4", "h2"], type: "external_origin", weight: "bonus",
-      explain: "Quota warnings for our mailboxes are generated inside our own tenant. This one came from the internet: [EXTERNAL] banner and AuthAs Anonymous.",
-      proof: "Headers: AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mail.nimbos365-mailcenter.com (203.0.113.41).",
+      explain: "portal.nexacorp.com.mailquota-upgrade.top: the registered domain is the last part, mailquota-upgrade.top. Everything before it is a subdomain the attacker chose.",
     },
     {
       spots: ["s7"], type: "generic_greeting", weight: "bonus",
-      explain: "'Dear User' is typical of a bulk mail sent to many addresses.",
+      explain: "'Dear User' from our own IT desk, which knows every user's name, is typical of a bulk mail sent to many addresses.",
     },
     {
       spots: ["s10"], type: "threat_consequence", weight: "bonus",
@@ -52,7 +48,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s10"], type: "language_errors", weight: "bonus",
-      explain: "'loose access' and 'Kindly upgrade' are not how a large software vendor writes its notices.",
+      explain: "'loose access' and 'Kindly upgrade' are not how our IT department writes its notices.",
     },
     {
       spots: ["s1"], type: "new_domain", weight: "bonus",
@@ -61,21 +57,23 @@ export const key: PhishKey = {
     },
     {
       spots: ["h3"], type: "brand_inconsistency", weight: "bonus",
-      explain: "Suite notices are generated by the mail service itself, not by a PHP mailing script on a rented server.",
+      explain: "Our IT notices are generated by our own systems inside the tenant, not by a PHP mailing script on a rented server.",
       proof: "X-Mailer: PHPMailer 6.9.1.",
     },
   ],
   decoys: [
-    { spot: "s20", explain: "The Help Centre link goes to the genuine help.nimbus365.net. The kit copied a real Nimbus mail, footer and all; real links in a footer prove nothing. The one link that matters is the button." },
-    { spot: "s16", explain: "The vendor's real postal address, copied from a genuine notice. Addresses are public and prove nothing either way." },
-    { spot: "h4", explain: "203.0.113.41 is the address in the attacker's own SPF record, so SPF passes. It only says the server may send for nimbos365-mailcenter.com, a domain the attacker owns." },
-    { spot: "h1", explain: "Return-Path matches the From domain, so SPF is checked against nimbos365-mailcenter.com and is aligned. Alignment with the attacker's own domain proves nothing about the vendor." },
+    { spot: "s15", explain: "ext. 4400 and the opening hours are the real IT Service Desk details. They are on the intranet for anyone to copy; they prove nothing either way. Calling that number yourself is the right check." },
+    { spot: "s20", explain: "A ticket reference looks official, but anyone can invent one. It neither proves nor disproves anything." },
+    { spot: "s16", explain: "Our company name and department, copied from a genuine notice. Public details prove nothing either way." },
+    { spot: "s6", explain: "The logo is a copy of ours. A familiar logo is the easiest thing to copy; where the mail came from and where the link goes decide." },
+    { spot: "h4", explain: "203.0.113.41 is the address in the attacker's own SPF record, so SPF passes. It only says the server may send for nexacorp-itdesk.com, a domain the attacker owns." },
+    { spot: "h1", explain: "Return-Path matches the From domain, so SPF is checked against nexacorp-itdesk.com and is aligned. Alignment with the attacker's own domain proves nothing about NexaCorp." },
     { spot: "s3", explain: "06:47 on a Tuesday is an ordinary start of day in London; the time is not a tell here." },
   ],
   auth: {
     sendingIp: "203.0.113.41",
-    envelopeDomain: "nimbos365-mailcenter.com",
-    fromDomain: "nimbos365-mailcenter.com",
+    envelopeDomain: "nexacorp-itdesk.com",
+    fromDomain: "nexacorp-itdesk.com",
     dkimDomain: "none",
     spfAuthorizes: true,
     dkimValid: false,
@@ -84,17 +82,17 @@ export const key: PhishKey = {
     dmarcPolicy: "no record",
     dmarcPass: false,
     explain:
-      "Sending IP: the lowest gateway hop says 'Received: from mail.nimbos365-mailcenter.com (203.0.113.41)'; the Postfix hop below it is the attacker's own server talking to itself. " +
-      "Envelope: Return-Path no-reply@nimbos365-mailcenter.com. SPF: TXT nimbos365-mailcenter.com is 'v=spf1 ip4:203.0.113.41 -all', so 203.0.113.41 is authorised (pass), and the envelope domain equals the From domain (aligned). " +
+      "Sending IP: the lowest gateway hop says 'Received: from mail.nexacorp-itdesk.com (203.0.113.41)'; the Postfix hop below it is the attacker's own server talking to itself. " +
+      "Envelope: Return-Path no-reply@nexacorp-itdesk.com. SPF: TXT nexacorp-itdesk.com is 'v=spf1 ip4:203.0.113.41 -all', so 203.0.113.41 is authorised (pass), and the envelope domain equals the From domain (aligned). " +
       "DKIM: there is no DKIM-Signature header at all, so there is nothing to verify (none). " +
-      "DMARC: _dmarc.nimbos365-mailcenter.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
-      "Every check is about the attacker's own domain: none of it says anything about nimbus365.net.",
+      "DMARC: _dmarc.nexacorp-itdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
+      "Every check is about the attacker's own domain: none of it says anything about nexacorp.com.",
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
   reference:
-    "Mailbox-quota credential harvest against a cloud work suite, one of the most reported IT-notice lures (work-suite brands lead the brand phishing reports of Check Point Research through 2025); " +
+    "Mailbox-quota credential harvest that impersonates the victim's own IT department, one of the most reported internal-notice lures; " +
     "pattern described in CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",
 };

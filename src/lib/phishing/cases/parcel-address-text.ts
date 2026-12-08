@@ -149,6 +149,14 @@ export const case_: PhishCase = {
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Logistics", "Parcel delivery"],
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=www.veltrapost.com, O=Veltra Post N.V.",
+          san: ["veltrapost.com", "www.veltrapost.com"],
+          notBefore: "2026-10-31",
+          notAfter: "2027-05-18",
+          ctFirstSeen: "2026-10-31",
+        },
       },
     ],
     ips: [

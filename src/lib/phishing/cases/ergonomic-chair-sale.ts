@@ -2,7 +2,7 @@ import type { PhishCase } from "../types";
 
 const SHOP = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IS?u=8f2kq7";
 const QUOTE = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IT?u=8f2kq7";
-const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=a.weber%40gl-spedition.de";
+const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de";
 const PRIVACY = "https://kadeo-supply.com/privacy";
 
 export const case_: PhishCase = {
@@ -13,7 +13,6 @@ export const case_: PhishCase = {
   company: "globallogis",
   brief:
     "a.weber (Logistics) used the Report button in the mail client at 10:20 on a message offering office chairs. " +
-    "Since the GL Spedition merger in 2025, the old @gl-spedition.de addresses still forward to the new mailboxes through the old mail host. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -21,7 +20,7 @@ export const case_: PhishCase = {
     fromName: "Kadeo Office Supply",
     fromAddress: "deals@kadeo-supply.com",
     fromSpot: "s1",
-    to: "a.weber@gl-spedition.de",
+    to: "a.weber@globallogis.de",
     date: "Tue 08/12/2026 10:02",
     dateSpot: "s3",
     subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only",
@@ -64,16 +63,13 @@ export const case_: PhishCase = {
         { t: "link", spot: "s17", text: "Privacy policy", href: PRIVACY },
       ] },
       { t: "small", inl: [{ t: "spot", spot: "s18", text: "Kadeo Supply GmbH, Hafenstrasse 12, 20457 Hamburg, Germany. Managing director: Lena Kadow. Register court Hamburg HRB 158822." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s19", text: "-- Checked by Kornwerk MailGuard. Forwarded from a.weber@gl-spedition.de." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Received", match: "relay03.kornwerk-mail.de (192.0.2.47)" },
+      { spot: "h1", header: "Received", match: "mta202.sendrift.net (198.51.100.202)" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:6" },
       { spot: "h3", header: "List-Unsubscribe", match: "<https://kadeo-supply.com/u/8f2kq7" },
       { spot: "h4", header: "Precedence", match: "bulk" },
       { spot: "h5", header: "Return-Path", match: "bounce-8f2kq7@bounce.kadeo-supply.com" },
-      { spot: "h6", header: "X-Kornwerk-MailGuard", match: "footer=added" },
-      { spot: "h7", header: "X-Original-To", match: "a.weber@gl-spedition.de" },
     ],
     reportedBy: "a.weber@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:20",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
@@ -89,22 +85,11 @@ Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:7c::14) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 09:02:13 +0000
-Received: from relay03.kornwerk-mail.de (192.0.2.47) by
+Received: from mta202.sendrift.net (198.51.100.202) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
- SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
-Received: from mx01.kornwerk-mail.de (mx01.kornwerk-mail.de [10.12.0.11])
-	by relay03.kornwerk-mail.de (Postfix) with ESMTP id 4dR3Nf3Vxbz9sKt
-	for <a.weber@globallogis.de>; Tue,  8 Dec 2026 10:02:11 +0100 (CET)
-X-Kornwerk-MailGuard: clean; footer=added; action=forward;
- forward-to=a.weber@globallogis.de
-X-Original-To: a.weber@gl-spedition.de
-Delivered-To: a.weber@gl-spedition.de
-Received: from mta202.sendrift.net (mta202.sendrift.net [198.51.100.202])
-	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits))
-	by mx01.kornwerk-mail.de (Postfix) with ESMTPS id 4dR3Nf1Qz8z2Lmq
-	for <a.weber@gl-spedition.de>; Tue,  8 Dec 2026 10:02:10 +0100 (CET)
-Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@gl-spedition.de>;
+Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@globallogis.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
 	s=sr1; t=1796720529; h=from:to:subject:date:message-id:list-unsubscribe:
@@ -113,11 +98,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
 	b=Vb2kT8mQ1xR0sZ4pJcL7eN3uA9yW6hF5gD2iK8oP1qS0tU4vX7zB3nM6cE9rT2yH
 	 5wQ8jL1fK4aS7dG0hZ3xC6vB9nM2qW5eR8tY1uI4oP7aS0dF3gH6jK9lZ2xC5vB8n
 From: Kadeo Office Supply <deals@kadeo-supply.com>
-To: a.weber@gl-spedition.de
+To: a.weber@globallogis.de
 Subject: Winter Office Sale: up to 60% off ergonomic chairs, this week only
 Date: Tue, 08 Dec 2026 09:02:09 +0000
 Message-ID: <7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>
-List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=a.weber%40gl-spedition.de>,
+List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de>,
  <mailto:unsub-8f2kq7@bounce.kadeo-supply.com>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 Precedence: bulk
@@ -147,7 +132,7 @@ X-MS-Office365-Filtering-Correlation-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:6;ARA:13230040|1800799024|376014|69100299015;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.47;CTRY:DE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:relay03.kornwerk-mail.de;PTR:relay03.kornwerk-mail.de;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
+ CIP:198.51.100.202;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:mta202.sendrift.net;PTR:mta202.sendrift.net;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:12.2127
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
@@ -199,7 +184,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         finalUrl: UNSUB,
         finalTitle: "You have been unsubscribed | Kadeo",
         httpRequests: [{ method: "GET", url: UNSUB, status: 200, note: "text/html, 4 KB" }],
-        screenshotNote: "A confirmation page on kadeo-supply.com: 'a.weber@gl-spedition.de will no longer receive Kadeo offers.'",
+        screenshotNote: "A confirmation page on kadeo-supply.com: 'a.weber@globallogis.de will no longer receive Kadeo offers.'",
       },
       {
         url: PRIVACY,
@@ -266,56 +251,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         categories: ["Email service provider"],
       },
-      {
-        domain: "gl-spedition.de",
-        registered: "2009-06-30",
-        registrar: "DENIC eG (registry)",
-        registrant: "GlobalLogis Distribution SA (formerly GL Spedition GmbH)",
-        nameServers: ["ns1.kornwerk-mail.de", "ns2.kornwerk-mail.de"],
-        mx: ["10 mx01.kornwerk-mail.de", "20 mx02.kornwerk-mail.de"],
-        spf: "v=spf1 include:_spf.kornwerk-mail.de -all",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Transportation and logistics"],
-      },
-      {
-        domain: "kornwerk-mail.de",
-        registered: "2001-11-08",
-        registrar: "DENIC eG (registry)",
-        registrant: "Kornwerk GmbH",
-        nameServers: ["ns1.kornwerk-mail.de", "ns2.kornwerk-mail.de"],
-        mx: ["10 mx01.kornwerk-mail.de"],
-        a: ["192.0.2.40"],
-        asn: "AS64618 (Kornwerk GmbH, DE)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Web and email hosting"],
-      },
     ],
     ips: [
-      {
-        ip: "192.0.2.47",
-        asn: "AS64618 (Kornwerk GmbH)",
-        country: "Germany",
-        rdns: "relay03.kornwerk-mail.de",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean", note: "Outbound relay of a German hosting provider, shared by many customers" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-      },
       {
         ip: "198.51.100.202",
         asn: "AS64600 (Sendrift Ltd.)",
@@ -334,8 +271,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       recipients: 312,
       delivered: 312,
       clicked: 4,
-      note: "312 GlobalLogis mailboxes between 09:02 and 09:19 UTC, all addresses published on the company website or in trade directories. 297 copies were addressed to @globallogis.de and entered straight from mta202.sendrift.net (198.51.100.202); " +
-        "15 were addressed to old @gl-spedition.de addresses and entered from relay03.kornwerk-mail.de (192.0.2.47) after the forward. 4 users opened the shop page; nothing was downloaded and no form was posted.",
+      note: "312 GlobalLogis mailboxes between 09:02 and 09:19 UTC, all addresses published on the company website or in trade directories. Every copy entered straight from the Sendrift pool (198.51.100.200/29). " +
+        "4 users opened the shop page; nothing was downloaded and no form was posted.",
     },
   },
   skills: ["Spam versus phishing", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],

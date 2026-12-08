@@ -13,7 +13,7 @@ export const case_: PhishCase = {
   company: "quantumbank",
   brief:
     "m.huber (Compliance Officer) reported a voice message notification at 08:31. She says she pressed Play in the message, a file appeared in her Downloads, " +
-    "she double-clicked it, a folder window opened with one item, she double-clicked that too and nothing played. Her workstation is WKS-QB-033; her Zscaler web log for the morning is attached. Work the report and choose the response.",
+    "she double-clicked it, a folder window opened with one item, she double-clicked that too, clicked Open on a security warning, and nothing played. Her workstation is WKS-QB-033; her Zscaler web log for the morning is attached. Work the report and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -23,7 +23,7 @@ export const case_: PhishCase = {
     to: "m.huber@quantumbank.ch",
     date: "Tue 08/12/2026 08:12",
     dateSpot: "s3",
-    subject: "Voice message from +41 44 512 88 07 (0:47)",
+    subject: "Voice message from +44 20 7946 0807 (0:47)",
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "[EXTERNAL] This email comes from outside QuantumBank. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
@@ -33,7 +33,7 @@ export const case_: PhishCase = {
       { t: "logo", spot: "s6", brand: "QuantumBank", color: "#4c1d95", sub: "Voice Services" },
       { t: "h", inl: [{ t: "spot", spot: "s7", text: "You have a new voice message" }] },
       { t: "table", rows: [
-        [["Caller"], [{ t: "spot", spot: "s8", text: "+41 44 512 88 07" }]],
+        [["Caller"], [{ t: "spot", spot: "s8", text: "+44 20 7946 0807" }]],
         [["Received"], [{ t: "spot", spot: "s9", text: "Tue 08.12.2026 08:11" }]],
         [["Duration"], [{ t: "spot", spot: "s10", text: "0:47" }]],
         [["Mailbox"], [{ t: "spot", spot: "s11", text: "Martina Huber (ext. 4127)" }]],
@@ -51,27 +51,26 @@ export const case_: PhishCase = {
     attachments: [
       {
         spot: "a1",
-        name: "VM_+41445128807_0812.html",
+        name: "VM_+442079460807_0812.svg",
         size: "1.42 MB",
-        mime: "text/html",
-        sha256: "cefb5be13e1d83b081160cb902ad920fe249b12faec3ed8a210e5cc0b7556bf6",
+        mime: "image/svg+xml",
+        sha256: "c7d709a98b31bd4232c95ee4722354d719d2a6c8497ce5968962ef02a17567c4",
         analysis: {
-          magic: "HTML document, UTF-8 text, with very long lines",
+          magic: "SVG Scalable Vector Graphics image, UTF-8 text, with very long lines",
           details: [
-            "One <script> block of 1,481,206 characters; the visible page is a grey audio player with the text 'Loading message...'.",
-            "The script holds a 1.38 MB base64 string, decodes it with atob() into a Uint8Array and wraps it in a Blob of type application/octet-stream.",
-            "It creates an invisible <a download=\"VM_0812.iso\"> element, points it at URL.createObjectURL(blob) and clicks it: the file is built inside the browser (HTML smuggling), so no download ever crosses the proxy.",
-            "Decoded payload: ISO 9660 image 'VM_0812.iso', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7.",
-            "ISO contents: VM_0812.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54) and a hidden folder 'data' holding vm.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a).",
-            "LNK target: C:\\Windows\\System32\\rundll32.exe data\\vm.dll,DllRegisterServer ; icon borrowed from an audio file type.",
-            "Hash lookup (HTML): Arclight malicious, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
+            "The image draws a grey audio player with the text 'Loading message...'. Inside it, one <script> block in a CDATA section of 1,481,206 characters.",
+            "The script decodes a 1.38 MB base64 string with atob() into a Uint8Array and wraps it in a Blob of type application/zip.",
+            "It creates an <a download=\"VM_0812.zip\"> element in the XHTML namespace, points it at URL.createObjectURL(blob) and clicks it: the archive is built inside the browser (SVG smuggling), so no download ever crosses the proxy.",
+            "Decoded payload: ZIP archive 'VM_0812.zip', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. One entry, VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes of data are appended after the end of the archive, which Explorer ignores.",
+            "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes it to %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); window minimised; icon borrowed from an audio file type.",
+            "Hash lookup (SVG): Arclight malicious, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
           ],
           sandbox: [
-            "msedge.exe opens the HTML; VM_0812.iso is written to C:\\Users\\<user>\\Downloads without any network request.",
-            "explorer.exe mounts VM_0812.iso as drive E: when it is double-clicked.",
-            "Opening E:\\VM_0812.lnk starts rundll32.exe E:\\data\\vm.dll,DllRegisterServer.",
+            "msedge.exe opens the SVG; VM_0812.zip is written to C:\\Users\\<user>\\Downloads with a Zone.Identifier stream (Mark-of-the-Web), without any network request.",
+            "explorer.exe opens VM_0812.zip as a folder. Double-clicking VM_0812_play.lnk shows 'Open File - Security Warning' because the Mark-of-the-Web was carried to the extracted shortcut; the sandbox clicks Open.",
+            "The shortcut starts powershell.exe with a hidden window, which writes C:\\Users\\<user>\\AppData\\Roaming\\Helio\\vmsvc.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a) from the data appended to the ZIP.",
+            "powershell.exe starts rundll32.exe vmsvc.dll,DllRegisterServer and creates the scheduled task 'HelioMediaSync' (at logon).",
             "rundll32.exe connects to cdn-sync.helioport-media.com (203.0.113.117:443) and POSTs to /api/v2/check every 60 seconds.",
-            "rundll32.exe copies vm.dll to C:\\Users\\<user>\\AppData\\Roaming\\Helio\\vmsvc.dll and creates the scheduled task 'HelioMediaSync' (at logon).",
           ],
         },
       },
@@ -115,7 +114,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
 	b=kR2f0YxLb8Qe1vT5mNw3zHq7cJ0sUa9dPi4gEo6yXrBn2WlKtFh8VjMuCs1ZeA
 From: QuantumBank Voice <info@alpenrand-immobilien.ch>
 To: m.huber@quantumbank.ch
-Subject: Voice message from +41 44 512 88 07 (0:47)
+Subject: Voice message from +44 20 7946 0807 (0:47)
 Date: Tue, 08 Dec 2026 08:11:58 +0100
 Message-ID: <a81c0f2e9d4b7e3015cf6b2a9e7d4410@alpenrand-immobilien.ch>
 X-Sender: info@alpenrand-immobilien.ch
@@ -371,5 +370,5 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "Same sender, attachment name and Play link to 9 QuantumBank mailboxes (Compliance and Risk) at 08:12. Zscaler: only m.huber (WKS-QB-033) requested msg.voxpath-relay.com; WKS-QB-033 connects to cdn-sync.helioport-media.com from 08:24, once a minute; no other host.",
     },
   },
-  skills: ["HTML smuggling", "ISO and LNK delivery chains", "Display name versus sending address", "Authentication passes on a compromised sender", "Links that show the sandbox a different page", "Scoping after a file was opened"],
+  skills: ["SVG and HTML smuggling", "ZIP and LNK delivery chains", "Mark-of-the-Web is a warning, not a block", "Display name versus sending address", "Authentication passes on a compromised sender", "Links that show the sandbox a different page", "Scoping after a file was opened"],
 };

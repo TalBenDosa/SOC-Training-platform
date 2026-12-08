@@ -51,7 +51,7 @@ export const case_: PhishCase = {
         "The booking 48817 for container NHSU 4471882 is confirmed on vessel NORDIC ARROW, ETA Hamburg 20 October. Please find the bill of lading attached. ",
         "I will share the customs documents as soon as we receive them from the broker.",
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s17", text: "Med venlig hilsen / Kind regards, Marta Lindholm, Export Coordinator, Nordhavn Shipping A/S, Esbjerg, Denmark, +45 75 12 40 88" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s17", text: "Med venlig hilsen / Kind regards, Marta Lindholm, Export Coordinator, Nordhavn Shipping A/S, Esbjerg, Denmark" }] },
     ],
     attachments: [
       {
@@ -123,7 +123,7 @@ Subject: RE: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Topic: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Index: AdtAk3c2ZbV0e1JkQ1y8bH4n7Fq2wAAB4kPQ
 Date: Tue, 8 Dec 2026 09:26:02 +0100
-Message-ID: <20261208092602.4dR2Kq6vWbz1xYt@brunvik-atelier.no>
+Message-ID: <7b2e4c19-3f8a-4d61-9e05-c2a8f1d63b47@brunvik-atelier.no>
 In-Reply-To:
  <FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>
 References:

@@ -5,21 +5,21 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Malware delivery dressed as a voicemail notice. The mail looks like our own telephony, but it was sent from the hijacked webmail account of a small Swiss real-estate firm, " +
-    "which is why SPF, DKIM and DMARC all pass: they pass for alpenrand-immobilien.ch, not for QuantumBank. The .html attachment carries a base64 ISO that JavaScript rebuilds " +
-    "inside the browser and saves to Downloads (HTML smuggling), so the proxy never sees a download. The Play button leads to the same page, but only for real victims: " +
+    "which is why SPF, DKIM and DMARC all pass: they pass for alpenrand-immobilien.ch, not for QuantumBank. The .svg attachment is not a picture: it carries a base64 ZIP that its JavaScript rebuilds " +
+    "inside the browser and saves to Downloads (SVG smuggling, the form of HTML smuggling that took over in 2025 and 2026), so the proxy never sees a download. The Play button leads to the same page, but only for real victims: " +
     "msg.voxpath-relay.com sends the sandbox (hosting IP) to the genuine www.quantumbank.ch, while the reporter's browser was sent to media.helioport-media.com and received a 1.48 MB page, " +
-    "the size of the smuggling attachment. The ISO holds an LNK that runs rundll32 on a hidden DLL, which then beacons to a domain registered nine days ago. " +
-    "The reporter double-clicked the downloaded file, and WKS-QB-033 has been beaconing since 08:24: this is an endpoint incident, not just a mail.",
+    "the size of the smuggling attachment. The ZIP holds one shortcut that starts a hidden PowerShell, which cuts a DLL out of data appended to the ZIP and runs it with rundll32; the DLL beacons to a domain registered nine days ago. " +
+    "Mark-of-the-Web did its job and showed a security warning, but a warning is not a block: the reporter clicked Open, and WKS-QB-033 has been beaconing since 08:24: this is an endpoint incident, not just a mail.",
   indicators: [
     {
       spots: ["a1"], type: "risky_attachment", weight: "required",
-      explain: "A voicemail does not arrive as an .html file. An HTML attachment can run script in the browser and build any file locally.",
-      proof: "Attachment tool: 1.4 MB script with a base64 blob decoded to VM_0812.iso and saved through a scripted <a download> click.",
+      explain: "A voicemail does not arrive as an image file. An .svg is XML that can carry JavaScript: opened in the browser it can run script and build any file locally.",
+      proof: "Attachment tool: SVG with a 1.4 MB script; a base64 blob decoded to VM_0812.zip and saved through a scripted <a download> click.",
     },
     {
       spots: ["a1"], type: "malicious_hash", weight: "required",
-      explain: "The HTML is already known as a smuggler and the ISO, LNK and DLL it drops are the hashes to block on every endpoint.",
-      proof: "Attachment tool: hash lookup Arclight malicious, Kestrel suspicious; sandbox shows the LNK running rundll32 on vm.dll and C2 traffic.",
+      explain: "The SVG is already known as a smuggler, and the ZIP, LNK and DLL it drops are the hashes to block on every endpoint.",
+      proof: "Attachment tool: hash lookup Arclight malicious, Kestrel suspicious; sandbox shows the LNK starting PowerShell, rundll32 on vmsvc.dll and C2 traffic.",
     },
     {
       spots: ["s1", "h1"], type: "display_name_spoof", weight: "required",
@@ -54,7 +54,7 @@ export const key: PhishKey = {
   decoys: [
     { spot: "h3", explain: "192.0.2.21 is the Swiss relay inside spf.helvenmail.ch, which alpenrand-immobilien.ch includes, so SPF passes. It says nothing about whether the account was hijacked." },
     { spot: "h6", explain: "The DKIM signature is the firm's own (key at hm2024._domainkey.alpenrand-immobilien.ch) and verifies: the hosting provider signs every mail sent through its webmail, including a hijacked one." },
-    { spot: "s8", explain: "A normal Zurich number. Caller numbers in a notification prove nothing either way." },
+    { spot: "s8", explain: "A London number. Bank clients call from anywhere; caller numbers in a notification prove nothing either way." },
     { spot: "s6", explain: "Copying our name and colours is free. The logo is neither proof of trust nor a tell on its own." },
   ],
   auth: {
@@ -79,5 +79,6 @@ export const key: PhishKey = {
     wrong: ["release_message", "mark_spam"],
   },
   reference:
-    "HTML smuggling delivering ISO and LNK loaders: Microsoft Threat Intelligence 'HTML smuggling surges' (Nov 2021); Qakbot and IcedID voicemail and ISO/LNK campaigns (Proofpoint, 2022); links that send scanners to the impersonated brand's real site through a traffic distribution system (Proofpoint reporting on TDS use, 2022 to 2024).",
+    "SVG smuggling with voicemail lures: INKY / Kaseya 'Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign' (2026); SVG attachments that write a ZIP: IBM X-Force 'Weaponized SVGs' (2025) and ESET on SVG-to-AsyncRAT (2025); " +
+    "ZIP archives with LNK shortcuts that start PowerShell and rundll32: Check Point Research 'ZipLine' (Aug 2025), Blackpoint 'Paperwork to Payload' (2025); links that send scanners to the impersonated brand's real site through a traffic distribution system (Proofpoint reporting on TDS use, 2022 to 2024).",
 };

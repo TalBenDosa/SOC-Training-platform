@@ -84,7 +84,7 @@ From: "Cartwell" <membership@cartwell.co.uk>
 To: m.torres@nexacorp.com
 Subject: Action needed: your Cartwell Plus renewal didn't go through
 Date: Tue, 8 Dec 2026 07:36:40 +0000
-Message-ID: <20261208073640.4dQBz81TmLz7wPq@mta2.trivanto-mail.com>
+Message-ID: <4dQBz81TmLz7wPq@mta2.trivanto-mail.com>
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="----=_Part_88213_19044762.1796715400"
@@ -235,11 +235,11 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         registered: "2026-11-19",
         registrar: "PDR Ltd. d/b/a PublicDomainRegistry.com",
         registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.hostvex-dns.net", "ns2.hostvex-dns.net"],
+        nameServers: ["ns1.prutline-dns.net", "ns2.prutline-dns.net"],
         mx: ["10 mta2.trivanto-mail.com"],
         spf: "v=spf1 ip4:203.0.113.94 ip4:203.0.113.95 -all",
         a: ["203.0.113.94"],
-        asn: "AS64537 (Hostvex SRL, MD)",
+        asn: "AS64537 (Prutline Hosting SRL, MD)",
         reputation: [
           { engine: "Arclight", verdict: "suspicious", note: "Bulk sender seen with many unrelated From domains" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -255,9 +255,9 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         registered: "2026-12-06",
         registrar: "PDR Ltd. d/b/a PublicDomainRegistry.com",
         registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.hostvex-dns.net", "ns2.hostvex-dns.net"],
+        nameServers: ["ns1.prutline-dns.net", "ns2.prutline-dns.net"],
         a: ["203.0.113.96"],
-        asn: "AS64537 (Hostvex SRL, MD)",
+        asn: "AS64537 (Prutline Hosting SRL, MD)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -280,7 +280,7 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
     ips: [
       {
         ip: "203.0.113.94",
-        asn: "AS64537 (Hostvex SRL)",
+        asn: "AS64537 (Prutline Hosting SRL)",
         country: "Moldova",
         rdns: "mta2.trivanto-mail.com",
         reputation: [

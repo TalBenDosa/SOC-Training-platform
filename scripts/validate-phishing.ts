@@ -9,7 +9,8 @@ import { PHISH_CASES } from "../src/lib/phishing/cases";
 import { INDICATOR_TYPES, RESPONSE_ACTIONS, type Block, type Inline, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
 import { collectCase } from "../src/lib/phishing/collect";
 import { parseHeaders } from "../src/lib/phishing/headers";
-import { parseUrl, registrableDomain } from "../src/lib/phishing/urlTools";
+import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
+import { COMPANY_ASSETS } from "../src/lib/sim/companyProfilesMeta";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -208,6 +209,168 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     const text = JSON.stringify(c) + JSON.stringify(k);
     if (text.includes("—")) err(c.id, "contains an em dash");
   }
+
+  // ── Consistency checks (review 2026-12-09, E5). Strict: every case must pass. ──
+  const DAY = 86400000;
+  const caseDay = Date.parse(`${REPORT_DATE}T00:00:00Z`);
+  const COUNTRY_ISO: Record<string, string> = {
+    "Bulgaria": "BG", "Germany": "DE", "Hong Kong": "HK", "Indonesia": "ID", "Ireland": "IE", "Israel": "IL", "Lithuania": "LT",
+    "Luxembourg": "LU", "Moldova": "MD", "Netherlands": "NL", "Norway": "NO", "Romania": "RO", "Switzerland": "CH",
+    "United Kingdom": "GB", "United States": "US", "Vietnam": "VN", "Sweden": "SE", "Denmark": "DK", "Latvia": "LV",
+    "France": "FR", "Poland": "PL", "Austria": "AT", "Belgium": "BE", "Spain": "ES", "Italy": "IT", "Czechia": "CZ", "Finland": "FI",
+  };
+  const offices = Object.entries(COMPANY_ASSETS).filter(([, a]) => a.office).map(([id, a]) => ({ id, ip: a.office!.ip }));
+  const ipRe = (ip: string) => new RegExp(`(^|[^0-9.])${ip.replace(/\./g, "\\.")}(?![0-9]|\\.[0-9])`);
+  const asnOrgs = new Map<string, Map<string, string>>(); // AS number -> org text -> first case
+  const orgAsns = new Map<string, Map<string, string>>(); // org name -> AS number -> first case
+  const domainBlocks = new Map<string, { json: string; id: string }>();
+  const banners = new Map<string, { text: string; id: string }>();
+  const rosterVictims = new Map<string, string>();
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const noteAsn = (id: string, asn?: string) => {
+    if (!asn) return;
+    const m = /^AS(\d+)\s*\((.+)\)\s*$/.exec(asn.trim());
+    if (!m) { err(id, `ASN not in the form "AS<number> (<organisation>, <country>)": ${asn}`); return; }
+    const name = m[2].trim().replace(/,\s*[A-Z]{2}$/, "").trim();
+    const org = name;
+    const a = asnOrgs.get(m[1]) ?? new Map(); if (!a.has(org)) a.set(org, id); asnOrgs.set(m[1], a);
+    const o = orgAsns.get(name) ?? new Map(); if (!o.has(m[1])) o.set(m[1], id); orgAsns.set(name, o);
+  };
+
+  for (const c of PHISH_CASES) {
+    const k = keyById.get(c.id);
+    const caseText = JSON.stringify(c);
+
+    // Certificates: 200-day cap from 2026-03-15 (CA/B Forum SC-081v3) and valid on the case date.
+    for (const d of c.tools.domains) {
+      noteAsn(c.id, d.asn);
+      if (!d.cert) continue;
+      const nb = Date.parse(d.cert.notBefore), na = Date.parse(d.cert.notAfter);
+      if (Number.isNaN(nb) || Number.isNaN(na)) { err(c.id, `${d.domain}: unparseable certificate dates`); continue; }
+      if (d.cert.notBefore.slice(0, 10) >= "2026-03-15" && (na - nb) / DAY > 200) err(c.id, `${d.domain}: certificate valid ${Math.round((na - nb) / DAY)} days (max 200 since 2026-03-15)`);
+      if (nb > caseDay + DAY || na < caseDay) err(c.id, `${d.domain}: certificate not valid on ${REPORT_DATE}`);
+    }
+    for (const ip of c.tools.ips ?? []) noteAsn(c.id, ip.asn);
+
+    // One WHOIS/DNS block per domain across cases.
+    for (const d of c.tools.domains) {
+      const { domain, registered, registrar, registrant, nameServers, mx, spf, dmarc, a, asn, cert, dkim } = d;
+      const json = JSON.stringify({ registered, registrar, registrant, nameServers, mx, spf, dmarc, a, asn, cert, dkim });
+      const prev = domainBlocks.get(domain.toLowerCase());
+      if (!prev) domainBlocks.set(domain.toLowerCase(), { json, id: c.id });
+      else if (prev.json !== json) err(c.id, `${domain}: WHOIS/DNS block differs from the one in ${prev.id}`);
+    }
+
+    // Company office IPs are never an outside address.
+    for (const o of offices) {
+      if (!ipRe(o.ip).test(caseText)) continue;
+      if (o.id !== c.company) { err(c.id, `uses ${o.ip}, the office address of ${o.id}`); continue; }
+      const asOutside = c.tools.domains.some(d => d.a?.includes(o.ip)) || k?.auth?.sendingIp === o.ip;
+      if (asOutside) err(c.id, `the company's own office address ${o.ip} is used as an outside host or sender`);
+    }
+
+    // Email: DKIM t= near the Date header; Forefront CTRY matches the IP tool; one banner per company.
+    const a = c.artifact;
+    if (a.kind === "email") {
+      const h = parseHeaders(a.rawHeaders);
+      const sig = h.get("DKIM-Signature");
+      const t = sig ? /\bt=(\d+)/.exec(sig)?.[1] : undefined;
+      const date = Date.parse(h.get("Date") ?? "");
+      // t= is optional (Microsoft 365 signs without it); when present it must sit next to the Date header.
+      if (t) {
+        if (Number.isNaN(date)) err(c.id, "Date header is unparseable");
+        else {
+          const dt = Number(t) * 1000 - date;
+          if (dt < -300000 || dt > 120000) err(c.id, `DKIM t= is ${Math.round(dt / 1000)} s from the Date header (allowed: 300 s before to 120 s after)`);
+        }
+      }
+      // A Postfix-generated Message-ID names the queue id of the Postfix hop that created it:
+      // <QUEUEID@host> with long queue ids, <YYYYMMDDhhmmss.QUEUEID@host> (UTC) with short hex ids. A client cannot know a queue id in advance.
+      const midRaw = (h.get("Message-ID") ?? "").trim();
+      const midM = /^<(?:(\d{14})\.)?([0-9A-Za-z]+)@([^>]+)>$/.exec(midRaw);
+      const hopIds = h.received.filter(r => /\(Postfix/.test(r.raw)).map(r => ({ id: / id ([0-9A-Za-z]{10,})\b/.exec(r.raw)?.[1], by: r.by.toLowerCase() })).filter(x => x.id);
+      if (midM) {
+        const [, stamp, qid, host] = midM;
+        const hop = hopIds.find(x => x.id === qid);
+        const longId = qid.length >= 12 && !/^[0-9A-F]+$/.test(qid);
+        if (hop && !hop.by.startsWith(host.toLowerCase())) err(c.id, `Message-ID host ${host} is not the host that queued ${qid} (${hop.by})`);
+        if (stamp && longId) err(c.id, `Message-ID mixes a timestamp with the long queue id ${qid}; Postfix writes <QUEUEID@host> for long ids`);
+        if (stamp && hop) {
+          const dh = h.get("Date"); const dd = dh ? new Date(Date.parse(dh)).toISOString().replace(/[-:T]/g, "").slice(0, 14) : "";
+          if (dd && dd !== stamp) err(c.id, `Message-ID time ${stamp} does not match the Date header (${dd} UTC)`);
+        }
+      }
+      for (const x of hopIds) if (x.id && midRaw.includes(x.id) && !(midM && midM[2] === x.id)) err(c.id, `Message-ID embeds the queue id ${x.id} in a form Postfix does not write`);
+      const fo = h.get("X-Forefront-Antispam-Report");
+      if (fo) {
+        const cip = /CIP:([\d.]+)/.exec(fo)?.[1], ctry = /CTRY:([A-Z]{2})/.exec(fo)?.[1];
+        const ipi = c.tools.ips?.find(x => x.ip === cip);
+        if (!cip || !ctry) err(c.id, "X-Forefront-Antispam-Report lacks CIP or CTRY");
+        else if (!ipi) err(c.id, `Forefront CIP ${cip} has no entry in tools.ips`);
+        else if (COUNTRY_ISO[ipi.country] !== ctry) err(c.id, `Forefront CTRY:${ctry} but tools.ips says ${cip} is in ${ipi.country}`);
+        if (k?.auth && cip && cip !== k.auth.sendingIp) err(c.id, `Forefront CIP ${cip} is not the worksheet sending IP ${k.auth.sendingIp}`);
+      }
+      for (const b of a.clientBanners ?? []) {
+        if (!/^\[EXTERNAL\]/.test(b.text)) continue;
+        const prev = banners.get(c.company);
+        if (!prev) banners.set(c.company, { text: b.text, id: c.id });
+        else if (prev.text !== b.text) err(c.id, `external banner differs from the one in ${prev.id}`);
+      }
+    }
+
+    // SMS: weekday matches the 2026 calendar; the case day is "Today".
+    if (a.kind === "sms") for (const m of a.messages) {
+      if (/^Today\b/.test(m.time)) continue;
+      const d = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.exec(m.time);
+      if (!d) { err(c.id, `SMS time "${m.time}" is neither "Today HH:MM" nor "Ddd D Mon"`); continue; }
+      const when = Date.UTC(2026, MONTHS.indexOf(d[3]), Number(d[2]));
+      if (WEEKDAYS[new Date(when).getUTCDay()] !== d[1]) err(c.id, `SMS time "${m.time}": that date is a ${WEEKDAYS[new Date(when).getUTCDay()]} in 2026`);
+      if (when >= caseDay) err(c.id, `SMS time "${m.time}" is on or after the case day; write "Today HH:MM"`);
+    }
+
+    // Roster users keep their roster title; one incident per roster user.
+    const roster = COMPANY_ASSETS[c.company]?.roster ?? [];
+    for (const u of roster) {
+      const re = new RegExp(`(^|[^a-z.])${u.name.replace(/[.-]/g, "\\$&")} \\(([^,)]+)`, "g");
+      for (const m of caseText.matchAll(re)) {
+        const title = m[2].trim();
+        if (/\d/.test(title)) continue; // "m.huber (WKS-QB-033)": a host, not a title
+        if (!title.toLowerCase().startsWith(u.title.toLowerCase())) err(c.id, `${u.name} shown as "${title}", roster title is "${u.title}"`);
+      }
+      if (new RegExp(`(^|[^a-z.])${u.name.replace(/[.-]/g, "\\$&")} \\(`).test(c.brief)) {
+        const prev = rosterVictims.get(`${c.company}/${u.name}`);
+        if (prev) err(c.id, `${u.name} is the subject of ${prev} on the same day`);
+        else rosterVictims.set(`${c.company}/${u.name}`, c.id);
+      }
+    }
+
+    // Phone numbers come only from ranges reserved for drama and fiction (review O4):
+    // UK Ofcom drama ranges; Germany (Bundesnetzagentur drama blocks); Sweden (PTS fiction series); France (ARCEP); Ireland (ComReg).
+    const FICTION = [
+      /^447700900\d{3}$/, /^442079460\d{3}$/, /^441632960\d{3}$/, /^44(113|114|115|116|117|118|121|131|141|151|161)4960\d{3}$/,
+      /^441914980\d{3}$/, /^442890180\d{3}$/, /^442920180\d{3}$/, /^443069990\d{3}$/, /^448081570\d{3}$/, /^449098790\d{3}$/,
+      /^493023125\d{3}$/, /^496990009\d{3}$/, /^494066969\d{3}$/, /^492214710\d{3}$/, /^498999998\d{3}$/,
+      /^467017406(0[5-9]|[1-9]\d)$/, /^46313900[6]\d{2}$/, /^46406280[4]\d{2}$/, /^468465004\d{2}$/, /^46980319[2]\d{2}$/,
+      /^33(199|261|353|465|536|639)\d{6}$/, /^3532091\d{5}$/, /^353890110\d{3}$/,
+    ];
+    for (const m of (caseText + (k ? JSON.stringify(k) : "")).matchAll(/\+\d[\d ]{6,}\d/g)) {
+      const digits = m[0].replace(/\D/g, "");
+      if (!FICTION.some(r => r.test(digits))) err(c.id, `phone number ${m[0]} is not in a range reserved for fiction`);
+    }
+
+    // A key never names another case (spoils it).
+    if (k) {
+      const kt = JSON.stringify(k);
+      for (const o of PHISH_CASES) if (o.id !== c.id && kt.includes(o.id)) err(c.id, `key names another case: ${o.id}`);
+    }
+  }
+  for (const [asn, orgs] of asnOrgs) if (orgs.size > 1) err(`AS${asn}`, `one ASN, several organisations: ${[...orgs].map(([o, id]) => `"${o}" (${id})`).join(", ")}`);
+  const stems = new Map<string, Set<string>>(); // "Hostvex" -> legal names: one provider, one legal name
+  for (const org of orgAsns.keys()) { const st = org.split(/[\s,]/)[0].toLowerCase(); stems.set(st, (stems.get(st) ?? new Set()).add(org)); }
+  for (const [st, names] of stems) if (names.size > 1) err(st, `one provider name, several legal entities: ${[...names].join(" / ")}`);
+  for (const [org, asns] of orgAsns) if (asns.size > 1) err(org, `one organisation, several ASNs: ${[...asns].map(([n, id]) => `AS${n} (${id})`).join(", ")}`);
+
   for (const k of keys) if (!PHISH_CASES.some(c => c.id === k.id)) err(k.id, "key without a registered case");
 
   // The client bundle must never import the keys.

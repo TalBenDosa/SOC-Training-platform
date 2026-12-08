@@ -19,7 +19,7 @@ export const case_: PhishCase = {
         "OrvaneBank: Card payment of ",
         { t: "spot", spot: "s2", text: "EUR 318.40 at RHEINRAIL FRANKFURT" },
         " with your corporate card ending 4417. Not you? Call ",
-        { t: "spot", spot: "s3", text: "+49 69 2400 7700" },
+        { t: "spot", spot: "s3", text: "+49 69 90009 770" },
         " (also on the back of your card).",
       ] },
       { from: "them", time: "Thu 3 Dec 14:15", inl: [
@@ -42,7 +42,7 @@ export const case_: PhishCase = {
       ] },
       { from: "them", time: "Today 10:06", inl: [
         "OrvaneBank Fraud Team: Our fraud officer is calling you now from ",
-        { t: "spot", spot: "s10", text: "+49 69 2400 7700" },
+        { t: "spot", spot: "s10", text: "+49 69 90009 770" },
         ". ",
         { t: "spot", spot: "s11", text: "Read him the 6-digit cancellation code you just received to stop the payment." },
       ] },

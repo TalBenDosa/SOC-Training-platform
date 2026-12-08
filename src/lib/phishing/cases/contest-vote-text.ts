@@ -20,7 +20,7 @@ export const case_: PhishCase = {
     messages: [
       {
         from: "them",
-        time: "Tue 13:02",
+        time: "Today 13:02",
         inl: [
           { t: "spot", spot: "s2", text: "Hi! It's Noa from the office" },
           ", ", { t: "spot", spot: "s3", text: "this is my UK number" }, ". ",
@@ -30,10 +30,10 @@ export const case_: PhishCase = {
           ": ", { t: "link", spot: "s6", text: VOTE, href: VOTE },
         ],
       },
-      { from: "me", time: "Tue 13:04", inl: [{ t: "spot", spot: "s13", text: "Sure, which one is she?" }] },
+      { from: "me", time: "Today 13:04", inl: [{ t: "spot", spot: "s13", text: "Sure, which one is she?" }] },
       {
         from: "them",
-        time: "Tue 13:05",
+        time: "Today 13:05",
         inl: [
           { t: "spot", spot: "s7", text: "Number 14, the blue whale" },
           ". ", { t: "spot", spot: "s8", text: "When you tap Vote it sends you a Chirpa code to check you're a real person" },
@@ -43,7 +43,7 @@ export const case_: PhishCase = {
       },
       {
         from: "them",
-        time: "Tue 13:09",
+        time: "Today 13:09",
         inl: [
           { t: "spot", spot: "s11", text: "Did it come? It's 6 digits" },
           ", ", { t: "spot", spot: "s12", text: "quick please, it expires in a few minutes" },

@@ -14,7 +14,7 @@ import { key as voicemailNotification } from "./voicemail-notification";
 import { key as ssoSessionPage } from "./sso-session-page";
 import { key as fintechForumProgramme } from "./fintech-forum-programme";
 import { key as supplierRemittanceUpdate } from "./supplier-remittance-update";
-import { key as crmNewSignIn } from "./crm-new-sign-in";
+import { key as contractSignatureRequest } from "./contract-signature-request";
 import { key as sharedFileViewer } from "./shared-file-viewer";
 import { key as corporateCardAlertText } from "./corporate-card-alert-text";
 import { key as streamingPaymentUpdate } from "./streaming-payment-update";
@@ -39,7 +39,7 @@ export const PHISH_KEYS: PhishKey[] = [
   ssoSessionPage,
   fintechForumProgramme,
   supplierRemittanceUpdate,
-  crmNewSignIn,
+  contractSignatureRequest,
   sharedFileViewer,
   corporateCardAlertText,
   streamingPaymentUpdate,

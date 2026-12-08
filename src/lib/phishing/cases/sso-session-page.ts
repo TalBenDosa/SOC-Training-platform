@@ -1,11 +1,11 @@
 import type { PhishCase } from "../types";
 
-const HOST = "login.xn--rocketstck-6qi.io";
+const HOST = "login.xn--rocketstck-lj3e.com";
 const PAGE = `https://${HOST}/signin/verify?login_hint=j.lee%40rocketstack.io`;
 const FIRST = `https://${HOST}/signin?login_hint=j.lee%40rocketstack.io`;
 const REDIRECTOR =
-  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--rocketstck-6qi.io%2Fsignin%3Flogin_hint%3Dj.lee%2540rocketstack.io&cid=wbn-58213";
-const FORM_ACTION = `https://${HOST}/api/v1/authn`;
+  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--rocketstck-lj3e.com%2Fsignin%3Flogin_hint%3Dj.lee%2540rocketstack.io&cid=wbn-58213";
+const FORM_ACTION = `https://${HOST}/idp/idx/identify`;
 const FORGOT = `https://${HOST}/signin/forgot-password`;
 const HELP = "https://www.rocketstack.io/help/sign-in";
 const HOME = "https://www.rocketstack.io/";
@@ -83,7 +83,7 @@ export const case_: PhishCase = {
           { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN). 0 bytes, no Set-Cookie; Location: https://www.rocketstack.io/" },
           { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB, RocketStack public website" },
         ],
-        screenshotNote: "The public RocketStack homepage on www.rocketstack.io: product overview, 'Request a demo' button, no sign-in form. After the redirect no request went to login.xn--rocketstck-6qi.io.",
+        screenshotNote: "The public RocketStack homepage on www.rocketstack.io: product overview, 'Request a demo' button, no sign-in form. After the redirect no request went to login.xn--rocketstck-lj3e.com.",
       },
       {
         url: FIRST,
@@ -149,7 +149,7 @@ export const case_: PhishCase = {
     ],
     domains: [
       {
-        domain: "xn--rocketstck-6qi.io",
+        domain: "xn--rocketstck-lj3e.com",
         registered: "2026-12-07",
         registrar: "NiceNIC International Group Co., Limited",
         registrant: "REDACTED FOR PRIVACY",
@@ -160,15 +160,15 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "IDN; Unicode form rocketstаck.io (U+0430 CYRILLIC SMALL LETTER A)" },
+          { engine: "Kestrel", verdict: "suspicious", note: "IDN; Unicode form rocketstạck.com (U+1EA1 LATIN SMALL LETTER A WITH DOT BELOW)" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt R10",
-          subject: "CN=login.xn--rocketstck-6qi.io",
-          san: ["login.xn--rocketstck-6qi.io"],
+          subject: "CN=login.xn--rocketstck-lj3e.com",
+          san: ["login.xn--rocketstck-lj3e.com"],
           notBefore: "2026-12-07",
           notAfter: "2027-03-07",
           ctFirstSeen: "2026-12-07",
@@ -247,9 +247,9 @@ export const case_: PhishCase = {
       { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
       { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: `https://${HOST}/fs/bco/1/fs0rk7a2LqWm8RocK417`, status: 200, bytes: 7408, userAgent: MAC_UA, category: "Newly Registered Domain" },
       { time: "2026-12-08 10:56:04", user: "j.lee", method: "POST", url: FORM_ACTION, status: 200, bytes: 1204, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:05", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:09", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:13", user: "j.lee", method: "POST", url: `https://${HOST}/api/v1/authn/factors/opf3k2vq7XwL/verify`, status: 200, bytes: 1890, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:05", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/challenge`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:09", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:13", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 1890, userAgent: MAC_UA, category: "Newly Registered Domain" },
       { time: "2026-12-08 10:56:14", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
     ],
     messageTrace: {

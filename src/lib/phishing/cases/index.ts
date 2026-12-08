@@ -13,7 +13,7 @@ import { case_ as voicemailNotification } from "./voicemail-notification";
 import { case_ as ssoSessionPage } from "./sso-session-page";
 import { case_ as fintechForumProgramme } from "./fintech-forum-programme";
 import { case_ as supplierRemittanceUpdate } from "./supplier-remittance-update";
-import { case_ as crmNewSignIn } from "./crm-new-sign-in";
+import { case_ as contractSignatureRequest } from "./contract-signature-request";
 import { case_ as sharedFileViewer } from "./shared-file-viewer";
 import { case_ as corporateCardAlertText } from "./corporate-card-alert-text";
 import { case_ as streamingPaymentUpdate } from "./streaming-payment-update";
@@ -38,7 +38,7 @@ export const PHISH_CASES: PhishCase[] = [
   ssoSessionPage,
   fintechForumProgramme,
   supplierRemittanceUpdate,
-  crmNewSignIn,
+  contractSignatureRequest,
   sharedFileViewer,
   corporateCardAlertText,
   streamingPaymentUpdate,

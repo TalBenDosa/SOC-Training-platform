@@ -68,7 +68,7 @@ export const case_: PhishCase = {
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:3" },
       { spot: "h3", header: "List-Unsubscribe", match: "news.alpinefintechforum.ch" },
       { spot: "h4", header: "Return-Path", match: "e.steiner=quantumbank.ch@alpinefintechforum.ch" },
-      { spot: "h5", header: "Received", match: "o6.sendrift.net (198.51.100.206)" },
+      { spot: "h5", header: "Received", match: "mta206.sendrift.net (198.51.100.206)" },
     ],
     reportedBy: "e.steiner@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 09:47",
     rawHeaders: `Received: from GV0P278MB0519.CHEP278.PROD.OUTLOOK.COM (::1) by
@@ -84,12 +84,12 @@ Received: from ZR1PEPF0000A2C4.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:40::9) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 08:30:04 +0000
-Received: from o6.sendrift.net (198.51.100.206) by
+Received: from mta206.sendrift.net (198.51.100.206) by
  ZR1PEPF0000A2C4.mail.protection.outlook.com (10.167.247.23) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 08:30:03 +0000
-Received: by o6.sendrift.net with SMTP id 7731-e8f4a2c9b1d06f35
-	for <e.steiner@quantumbank.ch>; Tue, 08 Dec 2026 08:30:02.418 +0000 (UTC)
+Received: by mta206.sendrift.net id 7731e8f4a2c9 for <e.steiner@quantumbank.ch>;
+	Tue, 8 Dec 2026 08:30:02 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpinefintechforum.ch;
 	s=sr1; t=1796718602; h=from:to:subject:date:list-unsubscribe:list-unsubscribe-post;
 	bh=3Kq9vT2mXcZ0pLr7YwN4bHs8dFe1Ga6Ju5Vi0Ok2Mn8=;
@@ -102,7 +102,7 @@ From: Alpine FinTech Forum <news@alpinefintechforum.ch>
 To: e.steiner@quantumbank.ch
 Subject: Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March
 Date: Tue, 08 Dec 2026 08:30:02 +0000
-Message-ID: <7731.e8f4a2c9b1d06f35@news.alpinefintechforum.ch>
+Message-ID: <7731e8f4a2c9.dec26-programme.b6f1@sendrift.net>
 List-Unsubscribe: <https://news.alpinefintechforum.ch/u/7731/e.steiner%40quantumbank.ch?t=b6f1c2>,
  <mailto:unsub-7731-b6f1c2@news.alpinefintechforum.ch>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
@@ -132,7 +132,7 @@ X-MS-Office365-Filtering-Correlation-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:3;ARA:13230040|4022899009|69100299015|8096899003;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:o6.sendrift.net;PTR:o6.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
+ CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:mta206.sendrift.net;PTR:mta206.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:30:03.8650
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
@@ -249,7 +249,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         registrar: "Gandi SAS",
         registrant: "Sendrift Ltd.",
         nameServers: ["ns1.sendrift.net", "ns2.sendrift.net"],
-        spf: "v=spf1 ip4:198.51.100.200/28 -all",
+        mx: ["10 mx.bounce.sendrift.net"],
+        spf: "v=spf1 include:_spf.sendrift.net -all",
         dkim: [{ selector: "esp1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw7mR2kTz5Hq0Lv9Xb4Ns1Pf8Dj3Gy6Ua2Oi5Ke7Mt0Bq4Zr9Lx3Vh6Cn1Sd8EpRb3Vk7Xn1Tq5Wz9Lc2Hf6Jm0Pd4QIDAQAB" }],
         asn: "AS64600 (Sendrift Ltd., IE)",
         reputation: [
@@ -261,13 +262,26 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
         categories: ["Email marketing service"],
       },
+      {
+        domain: "_spf.sendrift.net",
+        registrant: "Sendrift Ltd. (SPF include for customer bounce domains)",
+        spf: "v=spf1 ip4:198.51.100.200/29 -all",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Email service provider"],
+      },
     ],
     ips: [
       {
         ip: "198.51.100.206",
         asn: "AS64600 (Sendrift Ltd.)",
         country: "Ireland",
-        rdns: "o6.sendrift.net",
+        rdns: "mta206.sendrift.net",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },

@@ -31,27 +31,27 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s8", text: "Thank you for confirming that both invoices are approved for payment." }] },
       { t: "p", inl: [
         "Please note that ",
-        { t: "spot", spot: "s9", text: "following our annual bank audit, our account at Nordbank has been closed for incoming payments" },
+        { t: "spot", spot: "s9", text: "following our annual bank audit, our account at Varnsund Bank has been closed for incoming payments" },
         ". ",
         { t: "spot", spot: "s10", text: "Please update our remittance details before Friday's payment run and use the new account below for INV-2026-1184 and INV-2026-1201 (total EUR 86,420.00)." },
       ] },
       { t: "table", rows: [
         [["Account holder"], [{ t: "spot", spot: "s11", text: "LMS Trading SIA" }]],
-        [["Bank"], [{ t: "spot", spot: "s12", text: "Baltica Commerce Bank, Riga, Latvia" }]],
-        [["IBAN"], [{ t: "spot", spot: "s13", text: "LV61 BCBA 0000 4417 2093 8" }]],
-        [["BIC"], ["BCBALV2X"]],
+        [["Bank"], [{ t: "spot", spot: "s12", text: "Daugmala Commercial Bank, Riga, Latvia" }]],
+        [["IBAN"], [{ t: "spot", spot: "s13", text: "LV31 DGML 0000 4417 2093 8" }]],
+        [["BIC"], ["DGMLLV2X"]],
       ] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "The confirmation letter on our letterhead is attached for your records. Kindly confirm once the details are updated." }] },
       { t: "p", inl: ["Kind regards,"] },
       { t: "p", inl: [{ t: "spot", spot: "s15", text: "Anna Berg", bold: true }] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 120 44 790 | Sveavägen 41, 111 34 Stockholm" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 90 | Sveavägen 41, 111 34 Stockholm" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "From: Jeroen van Dijk <j.vandijk@medcorehealth.org> | Sent: Monday, 7 December 2026 16:41 | To: Anna Berg <anna.berg@lindqvistmedical.se> | Cc: Accounts Payable | Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
       { t: "p", inl: [{ t: "spot", spot: "s18", text: "Hi Anna, both invoices are approved and scheduled for our payment run on Friday 11 December. Best regards, Jeroen" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 10:12 | To: Jeroen van Dijk <j.vandijk@medcorehealth.org> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
       { t: "p", inl: [{ t: "spot", spot: "s20", text: "Dear Jeroen, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 120 44 700 | Sveavägen 41, 111 34 Stockholm" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm" }] },
     ],
     attachments: [
       {
@@ -65,7 +65,7 @@ export const case_: PhishCase = {
           details: [
             "Producer: Microsoft Word for Microsoft 365; created 2026-12-07 22:48 +01:00; Author field empty.",
             "No JavaScript, no embedded files, no launch actions, no form fields, no links.",
-            "Text: a letter on Lindqvist Medical Supplies letterhead announcing the account LMS Trading SIA, IBAN LV61 BCBA 0000 4417 2093 8, signed 'Anna Berg, Accounts Receivable'.",
+            "Text: a letter on Lindqvist Medical Supplies letterhead announcing the account LMS Trading SIA, IBAN LV31 DGML 0000 4417 2093 8, signed 'Anna Berg, Accounts Receivable'.",
             "The signature is a pasted image; the PDF carries no digital signature.",
             "Hash lookup: unknown to all five engines.",
           ],
@@ -76,7 +76,7 @@ export const case_: PhishCase = {
       { spot: "h1", header: "DKIM-Signature", match: "d=lindqvistmedical.se" },
       { spot: "h2", header: "Reply-To", match: "lindqvist-medical.se" },
       { spot: "h3", header: "X-OriginatorOrg", match: "lindqvistmedical.se" },
-      { spot: "h4", header: "Received", match: "EUR05-DB8-obe.outbound.protection.outlook.com (192.0.2.31)" },
+      { spot: "h4", header: "Received", match: "EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58)" },
       { spot: "h5", header: "Return-Path", match: "anna.berg@lindqvistmedical.se" },
     ],
     reportedBy: "j.vandijk@medcorehealth.org forwarded as attachment to soc@medcorehealth.org, Tue 08/12/2026 14:20",
@@ -93,7 +93,7 @@ Received: from AM4PEPF00027A63.eurprd04.prod.outlook.com
  (2603:10a6:20b:460::21) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 13:06:14 +0000
-Received: from EUR05-DB8-obe.outbound.protection.outlook.com (192.0.2.31) by
+Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
  AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 13:06:13 +0000
@@ -163,7 +163,7 @@ X-MS-Office365-Filtering-Correlation-Id: 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|82310400026;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.31;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2031.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;
+ CIP:40.107.20.58;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2058.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 13:06:13.9012
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
@@ -205,8 +205,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       },
       {
         domain: "spf.protection.outlook.com",
-        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include)",
-        spf: "v=spf1 ip4:192.0.2.0/27 ip6:2a01:111:f400::/48 -all",
+        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include; record as published on 2026-12-09)",
+        spf: "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -239,10 +239,10 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     ],
     ips: [
       {
-        ip: "192.0.2.31",
+        ip: "40.107.20.58",
         asn: "AS8075 (Microsoft Corporation)",
         country: "Ireland",
-        rdns: "mail-db8eur05on2031.outbound.protection.outlook.com",
+        rdns: "mail-db8eur05on2058.outbound.protection.outlook.com",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -257,8 +257,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       delivered: 2,
       replied: 0,
       note:
-        "Delivered to j.vandijk and the shared ap@medcorehealth.org mailbox. 12 earlier messages from anna.berg@lindqvistmedical.se since March 2026, all with the signature 'Tel. +46 8 120 44 700' and none with a Reply-To. " +
-        "ERP vendor master: Lindqvist Medical Supplies AB, IBAN SE31 6000 0000 0004 4170 2093 at Nordbank AB, Stockholm, last changed 2023-02-14; vendor call-back number +46 8 120 44 700.",
+        "Delivered to j.vandijk and the shared ap@medcorehealth.org mailbox. 12 earlier messages from anna.berg@lindqvistmedical.se since March 2026, all with the signature 'Tel. +46 8 465 004 70' and none with a Reply-To. " +
+        "ERP vendor master: Lindqvist Medical Supplies AB, account at Varnsund Bank AB, Stockholm (IBAN masked in the ERP view: SE** **** **** **** **** 2093), last changed 2023-02-14; vendor call-back number +46 8 465 004 70.",
     },
   },
   skills: ["Vendor email compromise", "Reply-To on a look-alike domain", "Authentication pass from a real but hijacked account", "Comparing a message with its own thread history", "Out-of-band verification of payment changes"],

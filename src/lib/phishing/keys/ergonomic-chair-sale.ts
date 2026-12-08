@@ -4,11 +4,9 @@ export const key: PhishKey = {
   id: "ergonomic-chair-sale",
   verdict: "spam",
   summary:
-    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through an email service provider to 312 GlobalLogis addresses scraped from directories. " +
-    "This copy went to a.weber's old gl-spedition.de address and was forwarded by the old mail host, Kornwerk, which also appended a footer. That breaks authentication honestly: " +
-    "our gateway saw Kornwerk's relay (192.0.2.47), which is not in the shop's SPF; the footer changed the body, so the shop's DKIM signature no longer verifies; with neither aligned check passing, DMARC fails, " +
-    "and the shop's p=none policy tells us to deliver anyway. The 297 copies sent straight to @globallogis.de entered from the provider itself. The tracking links end on the shop's own pages, " +
-    "nothing asks for a password, payment details or a download, and the unsubscribe works. Microsoft scored it bulk (BCL 6). Junk it and tune the bulk filter, then tell the user; there is no incident.",
+    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 312 GlobalLogis addresses taken from directories. " +
+    "The headers are clean and simple: Sendrift's server 198.51.100.202 handed the mail to us, the shop's own bounce subdomain is the envelope, SPF passes through the shop's include of Sendrift, the shop's DKIM signature verifies, and both align, so DMARC passes. " +
+    "The tracking links end on the shop's own pages, nothing asks for a password, payment details or a download, and the unsubscribe works. The gateway scored it bulk (BCL 6). Junk it and tune the bulk filter, then tell the user; there is no incident.",
   indicators: [
     {
       spots: ["s9"], type: "too_good", weight: "bonus",
@@ -28,29 +26,26 @@ export const key: PhishKey = {
     { spot: "s4", explain: "Our banner marks every outside message. It says 'outside', not 'bad'." },
     { spot: "s11", explain: "The long click.kadeo-supply.com link is the shop's own click tracking through its email provider; the chain ends on www.kadeo-supply.com, an ordinary shop page." },
     { spot: "s16", explain: "The unsubscribe link goes to the sender's own domain and works with one click. For a real, identifiable sender like this, unsubscribing is safe." },
-    { spot: "h1", explain: "The mail entered our gateway from relay03.kornwerk-mail.de (192.0.2.47), the forwarding host of the old gl-spedition.de mailboxes, not from the shop's provider. SPF fails because of the forward, not because the sender is forged: the hop below shows mta202.sendrift.net handing it to Kornwerk." },
-    { spot: "h6", explain: "Kornwerk added a footer to the body while forwarding. DKIM signs a hash of the body (bh=), so any change after signing makes the signature fail. That is why DKIM does not verify on this copy." },
-    { spot: "s19", explain: "The footer is Kornwerk's forwarding notice, added by our own legacy mail host. It explains the DKIM failure; it is not part of the sender's message." },
-    { spot: "h7", explain: "X-Original-To shows the old gl-spedition.de address the shop had from a directory. The forward to globallogis.de is our own configuration." },
-    { spot: "h5", explain: "The Return-Path is the shop's bounce subdomain at its email provider; bounce.kadeo-supply.com is aligned with kadeo-supply.com under relaxed alignment. Its SPF fails here only because the last hop was the forwarder." },
+    { spot: "h1", explain: "mta202.sendrift.net (198.51.100.202) is the shop's email service provider. A shop sending through a provider is normal, and the provider's range is in the shop's SPF record." },
+    { spot: "h5", explain: "The Return-Path is the shop's bounce subdomain, bounce.kadeo-supply.com; it shares the organisational domain kadeo-supply.com with the From address, so SPF is aligned." },
     { spot: "s5", explain: "The first-contact tip only says nobody here has mailed with this sender before; it is not a verdict." },
   ],
   auth: {
-    sendingIp: "192.0.2.47",
+    sendingIp: "198.51.100.202",
     envelopeDomain: "bounce.kadeo-supply.com",
     fromDomain: "kadeo-supply.com",
     dkimDomain: "kadeo-supply.com",
-    spfAuthorizes: false,
-    dkimValid: false,
+    spfAuthorizes: true,
+    dkimValid: true,
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: false,
+    dmarcPass: true,
     explain:
-      "Sending IP: the hop into Microsoft is 'Received: from relay03.kornwerk-mail.de (192.0.2.47)'. SPF is always checked against the server that handed the mail to us, which here is the forwarder; the original sender mta202.sendrift.net (198.51.100.202) is two hops lower. " +
-      "SPF: Return-Path bounce-8f2kq7@bounce.kadeo-supply.com (Kornwerk forwards without rewriting it); TXT bounce.kadeo-supply.com is 'include:_spf.sendrift.net', which lists 198.51.100.200/29 only: 192.0.2.47 is not authorised, fail. The domain is aligned with kadeo-supply.com, but a failed check cannot pass DMARC. " +
-      "DKIM: d=kadeo-supply.com s=sr1; the key is published at sr1._domainkey.kadeo-supply.com, but X-Kornwerk-MailGuard says footer=added and the body ends with Kornwerk's footer: the body no longer matches bh=, so the signature fails (aligned, but not valid). " +
-      "DMARC: _dmarc.kadeo-supply.com p=none; no aligned pass, so DMARC fails, and p=none means deliver and report. A forward that rewrites nothing and changes the body produces exactly this pattern; compare it with the 297 direct copies.",
+      "Sending IP: the hop into our gateway is 'Received: from mta202.sendrift.net (198.51.100.202)', also CIP in X-Forefront-Antispam-Report. " +
+      "SPF: Return-Path bounce-8f2kq7@bounce.kadeo-supply.com; TXT bounce.kadeo-supply.com is 'include:_spf.sendrift.net', which lists 198.51.100.200/29: 198.51.100.202 is authorised, pass. bounce.kadeo-supply.com and kadeo-supply.com share the organisational domain: aligned. " +
+      "DKIM: d=kadeo-supply.com s=sr1, key published at sr1._domainkey.kadeo-supply.com: verifies, aligned with the From domain. " +
+      "DMARC: _dmarc.kadeo-supply.com p=none; both checks pass and align, so DMARC passes. A real sender with clean authentication can still be unwanted: authentication tells you who sent it, not whether you asked for it.",
   },
   actions: {
     required: ["mark_spam", "notify_user"],
