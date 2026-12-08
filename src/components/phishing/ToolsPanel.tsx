@@ -146,18 +146,42 @@ function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string;
     ranges.sort((x, y) => x.from - y.from);
     const out: React.ReactNode[] = [];
     let pos = 0;
+    // Plain text with header names picked out, the way a mail source viewer shows them.
+    const plain = (t: string, k: string) => t.split(/(^|\n)([A-Za-z0-9-]+:)/).map((part, j) =>
+      j % 3 === 2 ? <span key={`${k}-${j}`} className="font-semibold text-cyber-300">{part}</span> : part);
     ranges.forEach((r, n) => {
-      if (r.from > pos) out.push(raw.slice(pos, r.from));
+      if (r.from > pos) out.push(...plain(raw.slice(pos, r.from), `p${n}`));
       out.push(<Spot key={n} id={r.spot} label={r.label} inline>{raw.slice(r.from, r.to)}</Spot>);
       pos = r.to;
     });
-    out.push(raw.slice(pos));
+    out.push(...plain(raw.slice(pos), "end"));
     return out;
   }, [raw, spots]);
+  const [wide, setWide] = useState(false);
+  const lines = raw.split("\n").length;
+  const pre = (big: boolean) => (
+    <pre className={cn("overflow-auto rounded-lg border border-border bg-bg/60 p-3 font-mono leading-relaxed text-slate-200",
+      big ? "max-h-[calc(100vh-11rem)] whitespace-pre text-[12px]" : "max-h-[560px] whitespace-pre-wrap break-all text-[11px]")}>{segs}</pre>
+  );
   return (
     <>
-      <p className="text-[11.5px] leading-relaxed text-slate-400">The original message source as our gateway received it. The verification stamps are not part of this copy: read the identifiers, check them yourself with DNS query, and click a value to flag it.</p>
-      <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-bg/60 p-3 font-mono text-[11px] leading-relaxed text-slate-200">{segs}</pre>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[11.5px] leading-relaxed text-slate-400">The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line. The verification stamps are not part of this copy: read the identifiers, check them with DNS query, and click a value to flag it.</p>
+        <button type="button" onClick={() => setWide(true)} className="shrink-0 rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
+      </div>
+      {pre(false)}
+      {wide && (
+        <div role="dialog" aria-modal="true" aria-label="Message source" className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6" onClick={() => setWide(false)}>
+          <div className="w-full max-w-[1100px] rounded-xl border border-border-strong bg-bg-elevated p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-[14px] font-semibold text-white">Message source</h3>
+              <span className="text-[11.5px] text-slate-400">Ctrl+F searches the source. Lines are not wrapped.</span>
+              <button type="button" autoFocus onClick={() => setWide(false)} className="rounded-md border border-border px-2.5 py-1 text-[12px] text-slate-200 hover:bg-white/5">Close</button>
+            </div>
+            {pre(true)}
+          </div>
+        </div>
+      )}
     </>
   );
 }
