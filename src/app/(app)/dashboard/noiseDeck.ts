@@ -73,7 +73,8 @@ export class NoiseDeck {
 
   /** The first `n` rows of a fresh shift (diverse sources: drawn from a shuffle of the whole pool). */
   backfill(n: number): TelemetryEvent[] {
-    const pick = this.shuffle(this.pool).slice(0, n);
+    // The warm-up keeps alarming rows off the hosts already set to avoid, like next() does.
+    const pick = this.shuffle(this.pool).filter(e => !this.blocked(e)).slice(0, n);
     for (const e of pick) this.markUsed(e);
     const taken = new Set(pick.map(e => e.id));
     this.deck = this.deck.filter(e => !taken.has(e.id)).concat(this.deck.filter(e => taken.has(e.id)));

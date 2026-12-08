@@ -405,7 +405,21 @@ export function threadEndpointStory(events: TelemetryEvent[]): TelemetryEvent[] 
     if (!cur.md5 && md5 && (!sha256 || lc(cur.sha256) === lc(sha256))) cur.md5 = md5;
     hashBy.set(key, cur);
   };
-  const procHashKey = (v: View, p: PView) => hkey(v.host, resolve(v.host, p), p.name);
+  // A binary the story overwrites on disk (file rows write two different hashes to one path, a service binary swap)
+  // and runs again is two instances (split above): each keeps the hash its own row shows. Elsewhere one hash per path.
+  const writtenHashes = new Map<string, Set<string>>();
+  for (const v of vs) if (v.f.kind === "file" && v.filePath && v.fileSha) {
+    const k = hkey(v.host, v.filePath)!;
+    writtenHashes.set(k, (writtenHashes.get(k) ?? new Set<string>()).add(lc(v.fileSha)));
+  }
+  const replaced = (k: string | undefined) => !!k && (writtenHashes.get(k)?.size ?? 0) > 1;
+  const instKey = (h: string, p: PView, path = resolve(h, p)) => {
+    const k = hkey(h, path, p.name); const i = instOf(h, p);
+    return k && i && replaced(k) ? `${k}#${i}` : k;
+  };
+  const procHashKey = (v: View, p: PView) => instKey(v.host, p);
+  const hashOf = (h: string, p: PView, path: string | undefined) =>
+    hashBy.get(instKey(h, p, path) ?? "") ?? hashBy.get(hkey(h, path, p.name) ?? "") ?? {};
   for (const v of vs) if (v.f.kind === "process") noteHash(procHashKey(v, v.proc), v.proc.sha256, v.proc.md5);
   for (const v of vs) if (v.f.kind === "detection") noteHash(procHashKey(v, v.proc), v.proc.sha256, v.proc.md5);
   for (const v of vs) if (v.filePath && v.f.kind !== "detection") noteHash(hkey(v.host, v.filePath), v.fileSha, v.fileMd5);
@@ -428,7 +442,7 @@ export function threadEndpointStory(events: TelemetryEvent[]): TelemetryEvent[] 
     if (!p.name && !p.path) return undefined;
     const path = resolve(v.host, p);
     const inst = instOf(v.host, p);
-    const h = hashBy.get(hkey(v.host, path, p.name) ?? "") ?? {};
+    const h = hashOf(v.host, p, path);
     const own = p.name ? ownBy.get(`${k2(v.host, p.name)}|${inst ?? ""}`) : undefined;
     const svc = SERVICE_ACCOUNT[lc(p.name)];
     const t: ThreadProc = {
@@ -467,7 +481,7 @@ export function threadEndpointStory(events: TelemetryEvent[]): TelemetryEvent[] 
     if (!w) return undefined;
     const path = resolve(w.host, w.p);
     const inst = instOf(w.host, w.p);
-    const h = hashBy.get(hkey(w.host, path, w.p.name) ?? "") ?? {};
+    const h = hashOf(w.host, w.p, path);
     const own = w.p.name ? ownBy.get(`${k2(w.host, w.p.name)}|${inst ?? ""}`) : undefined;
     return { name: w.p.name ?? baseOf(path), path, sha256: h.sha256, md5: h.md5, inst, cmdline: own?.cmdline ?? w.p.cmdline, integrity: own?.integrity, user: own?.user, pid: w.p.pid };
   };

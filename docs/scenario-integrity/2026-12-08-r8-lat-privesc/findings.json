@@ -1,0 +1,233 @@
+[
+ {
+  "id": "INT-001",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "high",
+  "row": "lla2a/3a/4a",
+  "problem": "RID 500 network logon ElevatedToken No",
+  "fix": "ElevatedToken %%1842",
+  "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/user-account-control-and-remote-restriction",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-002",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "medium",
+  "row": "lla2b/3b/4b",
+  "problem": "5145 SubjectLogonId differs from 4624 TargetLogonId",
+  "fix": "shared logon id",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-003",
+  "story": "lat-local-admin-reuse",
+  "area": "order",
+  "severity": "medium",
+  "row": "lla10",
+  "problem": "SAM saved without SYSTEM hive",
+  "fix": "added lla12 reg save HKLM\\SYSTEM",
+  "source": "https://attack.mitre.org/techniques/T1003/002/",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-004",
+  "story": "lat-local-admin-reuse",
+  "area": "edr",
+  "severity": "medium",
+  "row": "lla2e/3e/4e",
+  "problem": "alert name states pass-the-hash conclusion",
+  "fix": "RemoteServiceFromAdminShare",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-005",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "medium",
+  "row": "lla46/lla48",
+  "problem": "cmd.exe command line was the net command; two cmd instances",
+  "fix": "one cmd.exe /c ... & ...",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-006",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "high",
+  "row": "lla47/lla49",
+  "problem": "SYSTEM subject realm = computer; local account UPN set",
+  "fix": "SubjectDomainName domain, UPN -, DisplayName %%1793",
+  "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-007",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "high",
+  "row": "lla4a",
+  "problem": "duplicate row id",
+  "fix": "alert renamed lla4f",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-008",
+  "story": "lat-local-admin-reuse",
+  "area": "world",
+  "severity": "high",
+  "row": "lla04",
+  "problem": "literal NexaCorp host in WorkstationName on other companies; host collision",
+  "fix": "removed literal",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-009",
+  "story": "all",
+  "area": "log",
+  "severity": "low",
+  "row": "lla04,lwh10,pdg10,pdg20",
+  "problem": "type 10 4624 ProcessName '-'",
+  "fix": "winlogon.exe",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-010",
+  "story": "lat-local-admin-reuse",
+  "area": "order",
+  "severity": "low",
+  "row": "lla49",
+  "problem": "4732 timing after one-liner",
+  "fix": "+1 s",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-011",
+  "story": "lat-winrm-hop-chain,pe-ad-delegated-group-add",
+  "area": "world",
+  "severity": "high",
+  "row": "lwh10,pdg10",
+  "problem": "VPN pool IP remapped into office LAN",
+  "fix": "engine remapIp keeps .200.x pool",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-012",
+  "story": "pe-weak-service-system",
+  "area": "log",
+  "severity": "high",
+  "row": "pws01/pws15",
+  "problem": "restarted service same pid as look-alike",
+  "fix": "single cmd lets instance split apply",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-013",
+  "story": "pe-weak-service-system",
+  "area": "log",
+  "severity": "medium",
+  "row": "pws20-24",
+  "problem": "as INT-005",
+  "fix": "one cmd",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-014",
+  "story": "pe-weak-service-system",
+  "area": "log",
+  "severity": "high",
+  "row": "pws21/pws23",
+  "problem": "as INT-006",
+  "fix": "as INT-006",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-015",
+  "story": "pe-weak-service-system",
+  "area": "log",
+  "severity": "medium",
+  "row": "pws30/31",
+  "problem": "new admin logon not Secondary Logon; no shared logon id",
+  "fix": "seclogo, svchost, subject j.chen, %%1842, shared id",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-016",
+  "story": "pe-ad-delegated-group-add",
+  "area": "edr",
+  "severity": "medium",
+  "row": "pdg13",
+  "problem": "EDR claims group semantics at High",
+  "fix": "behaviour detail, Medium",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-017",
+  "story": "pe-ad-delegated-group-add",
+  "area": "log",
+  "severity": "low",
+  "row": "pdg16",
+  "problem": "klist purge mapped to T1550.003",
+  "fix": "T1078.002",
+  "source": "https://attack.mitre.org/techniques/T1550/003/",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-018",
+  "story": "pe-ad-delegated-group-add",
+  "area": "log",
+  "severity": "low",
+  "row": "pdg20/21",
+  "problem": "4624/4672 logon id not shared",
+  "fix": "shared id",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-019",
+  "story": "pe-weak-service-system",
+  "area": "log",
+  "severity": "high",
+  "row": "pws15,pws16,pws20,pws25",
+  "problem": "native records of the replaced service binary carried the vendor's signed hash (one hash per path)",
+  "fix": "_proc-identity.ts: per-instance hash when file rows write two hashes to one path; endpointConsistency gates allow it",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-020",
+  "story": "lat-winrm-hop-chain,pe-ad-delegated-group-add",
+  "area": "noise",
+  "severity": "medium",
+  "row": "medcore mc_fp_003",
+  "problem": "NoiseDeck.backfill ignored avoidAlarmsOn; alarming FP row on the attack desk",
+  "fix": "backfill skips blocked rows; production order in shiftTimeline.ts still open",
+  "source": "",
+  "status": "fixed"
+ },
+ {
+  "id": "INT-021",
+  "story": "lat-local-admin-reuse",
+  "area": "log",
+  "severity": "low",
+  "row": "lla2a/3a/4a",
+  "problem": "QA gate keyed accounts by name only; local Administrators on three computers flagged",
+  "fix": "key = realm + name for machine-local accounts",
+  "source": "",
+  "status": "fixed"
+ }
+]

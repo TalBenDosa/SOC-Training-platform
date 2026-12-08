@@ -93,7 +93,10 @@ describe("Windows Security QA rules (2026-11-12)", () => {
     for (const { c, r } of rendered) for (const [n, s] of [["TargetUserName", "TargetUserSid"], ["TargetUserName", "TargetSid"], ["SubjectUserName", "SubjectUserSid"]] as const) {
       const name = String(r[n] ?? ""), sid = String(r[s] ?? "");
       if (!name || name === "-" || name.endsWith("$") || name.includes("@") || !/^S-1-5-21-/.test(sid) || /^(4728|4729|4732|4733|4756|4757)$/.test(String(r.EventID))) continue;
-      const key = `${c.companyId}:${name.toLowerCase()}`;
+      // An account is realm + name: WS-A\Administrator and WS-B\Administrator are two machine-local accounts, two SIDs.
+      const realm = String(r[n === "SubjectUserName" ? "SubjectDomainName" : "TargetDomainName"] ?? "").toUpperCase();
+      const local = !!realm && realm === String(r.Computer ?? "").split(".")[0].toUpperCase();
+      const key = `${c.companyId}:${local ? `${realm}\\` : ""}${name.toLowerCase()}`;
       if (!sids.has(key)) sids.set(key, new Set());
       sids.get(key)!.add(sid);
     }
