@@ -14,6 +14,11 @@ const Body = z.object({
     spot: z.string().min(1).max(40),
     type: z.enum(Object.keys(INDICATOR_TYPES) as [keyof typeof INDICATOR_TYPES, ...(keyof typeof INDICATOR_TYPES)[]]),
   })).max(60),
+  auth: z.object({
+    sendingIp: z.string().max(64), envelopeDomain: z.string().max(255), fromDomain: z.string().max(255), dkimDomain: z.string().max(255),
+    spfAuthorizes: z.boolean(), dkimValid: z.boolean(), spfAligned: z.boolean(), dkimAligned: z.boolean(), dmarcPass: z.boolean(),
+    dmarcPolicy: z.enum(["none", "quarantine", "reject", "no record"]),
+  }).partial().optional(),
   actions: z.array(z.enum(Object.keys(RESPONSE_ACTIONS) as [keyof typeof RESPONSE_ACTIONS, ...(keyof typeof RESPONSE_ACTIONS)[]])).max(20),
 });
 

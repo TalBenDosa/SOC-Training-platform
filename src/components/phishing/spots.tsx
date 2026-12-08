@@ -145,6 +145,23 @@ function BlockView({ b }: { b: Block }) {
         </div>
       </Spot>
     );
+    case "popup": return (
+      <Spot id={b.spot} label={`Window: ${b.title}`}>
+        <div className="overflow-hidden rounded-lg border border-[#c9ced6] bg-white shadow-[0_20px_45px_-18px_rgba(0,0,0,0.45)]">
+          <div className="flex items-center justify-between bg-[#eef0f4] px-3 py-1.5 text-[12px] text-[#374151]">
+            <span className="truncate font-medium">{b.title}</span>
+            <span className="flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#c3c8d1]" /><span className="h-2.5 w-2.5 rounded-full bg-[#c3c8d1]" /></span>
+          </div>
+          <div className="border-b border-[#e5e7eb] bg-white px-2 py-1.5">
+            <Spot id={b.urlSpot} label={`Window address bar: ${b.url}`} className="flex items-center gap-1.5 rounded-full bg-[#f1f3f6] px-2.5 py-1">
+              {b.secure ? <span aria-label="Secure" className="text-[11px]">&#128274;</span> : <span className="text-[11px] font-medium text-[#b42318]">Not secure</span>}
+              <span className="truncate font-mono text-[11.5px] text-[#111827]">{b.url}</span>
+            </Spot>
+          </div>
+          <div className="px-5 py-5"><Blocks blocks={b.body} /></div>
+        </div>
+      </Spot>
+    );
     case "form": return (
       <Spot id={b.spot} label="Sign-in form">
         <form onSubmit={e => e.preventDefault()} className="space-y-3 rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-sm">

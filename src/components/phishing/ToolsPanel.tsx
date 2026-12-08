@@ -4,14 +4,14 @@
  * suspicious items), so opening a tool is investigation, not a hint.
  */
 import { useMemo, useState } from "react";
-import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, ShieldCheck, ShieldX, ShieldAlert, Play, Loader2 } from "lucide-react";
+import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase } from "@/lib/phishing/types";
-import { parseHeaders } from "@/lib/phishing/headers";
 import { collectCase } from "@/lib/phishing/collect";
+import { Spot } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
 
-type Tab = "headers" | "urls" | "domains" | "ips" | "files" | "qr" | "source" | "trace";
+type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy";
 
 const VERDICT_CLS = {
   malicious: "border-rose-500/50 bg-rose-500/10 text-rose-300",
@@ -19,19 +19,6 @@ const VERDICT_CLS = {
   clean: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
   unrated: "border-slate-600 bg-slate-700/30 text-slate-300",
 } as const;
-
-function AuthPill({ label, v }: { label: string; v?: string }) {
-  const cls = v === "pass" ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-    : v === "fail" ? "border-rose-500/60 bg-rose-500/10 text-rose-300"
-    : v ? "border-amber-500/50 bg-amber-500/10 text-amber-300" : "border-slate-600 bg-slate-700/30 text-slate-400";
-  const Icon = v === "pass" ? ShieldCheck : v === "fail" ? ShieldX : ShieldAlert;
-  return (
-    <div className={cn("flex items-center justify-between rounded-md border px-2.5 py-1.5", cls)}>
-      <span className="text-[11px] font-semibold uppercase tracking-wider">{label}</span>
-      <span className="flex items-center gap-1 font-mono text-[12px] font-bold"><Icon className="h-3.5 w-3.5" aria-hidden />{v ?? "absent"}</span>
-    </div>
-  );
-}
 
 function KV({ k, v, mono = true }: { k: string; v?: React.ReactNode; mono?: boolean }) {
   if (v === undefined || v === null || v === "") return null;
@@ -72,10 +59,12 @@ export function ToolsPanel({ c }: { c: PhishCase }) {
   if (a.kind === "web") tabs.push({ id: "source", label: "Page source", Icon: Code2 });
   if (urls.length || qrs.length) tabs.push({ id: "urls", label: "URLs", Icon: Link2 });
   tabs.push({ id: "domains", label: "Domain lookup", Icon: Globe });
+  if (a.kind === "email") tabs.push({ id: "dns", label: "DNS query", Icon: Terminal });
   if (c.tools.ips?.length) tabs.push({ id: "ips", label: "IP lookup", Icon: Network });
   if (a.kind === "email" && a.attachments?.length) tabs.push({ id: "files", label: "Attachments", Icon: FileSearch });
   if (qrs.length) tabs.push({ id: "qr", label: "QR decoder", Icon: QrCode });
   if (c.tools.messageTrace) tabs.push({ id: "trace", label: "Message trace", Icon: Search });
+  if (c.tools.proxyLogs?.length) tabs.push({ id: "proxy", label: "Proxy logs", Icon: ScrollText });
   const [tab, setTab] = useState<Tab>(tabs[0].id);
   // A decoded QR payload joins the URL list, so the analyst can break it down and detonate it.
   const [decoded, setDecoded] = useState<Record<number, boolean>>({});
@@ -96,7 +85,7 @@ export function ToolsPanel({ c }: { c: PhishCase }) {
         ))}
       </div>
       <div className="space-y-4 pt-3" role="tabpanel">
-        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} />}
+        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
@@ -104,6 +93,20 @@ export function ToolsPanel({ c }: { c: PhishCase }) {
         )}
         {tab === "urls" && (allUrls.length ? <UrlTool c={c} urls={allUrls} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
         {tab === "domains" && <DomainTool domains={c.tools.domains} />}
+        {tab === "dns" && <DnsTool domains={c.tools.domains} />}
+        {tab === "proxy" && c.tools.proxyLogs && (
+          <Section title="Web proxy, reporting user, around the click">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left font-mono text-[10.5px]">
+                <thead className="text-slate-500"><tr><th className="py-1 pr-2 font-medium">time</th><th className="pr-2 font-medium">user</th><th className="pr-2 font-medium">method</th><th className="pr-2 font-medium">status</th><th className="pr-2 font-medium">url</th><th className="font-medium">category</th></tr></thead>
+                <tbody>{c.tools.proxyLogs.map((r, i) => (
+                  <tr key={i} className="border-t border-border/50 align-top text-slate-200" title={r.userAgent}>
+                    <td className="py-1 pr-2 whitespace-nowrap">{r.time}</td><td className="pr-2">{r.user}</td><td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td><td className="break-all pr-2">{r.url}</td><td className="text-slate-400">{r.category ?? ""}</td>
+                  </tr>))}</tbody>
+              </table>
+            </div>
+          </Section>
+        )}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
             <KV k="ASN" v={ip.asn} /><KV k="Country" v={ip.country} mono={false} /><KV k="Reverse DNS" v={ip.rdns} />
@@ -126,51 +129,35 @@ export function ToolsPanel({ c }: { c: PhishCase }) {
   );
 }
 
-function HeadersTool({ raw }: { raw: string }) {
-  const h = useMemo(() => parseHeaders(raw), [raw]);
-  const [view, setView] = useState<"parsed" | "raw">("parsed");
+function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string; header: string; match: string }[] }) {
+  // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
+  // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
+  // values that can be flagged are spots like any other (benign ones too).
+  const segs = useMemo(() => {
+    const ranges: { from: number; to: number; spot: string; label: string }[] = [];
+    for (const h of spots) {
+      // Header names are letters, digits and dashes only, so they need no escaping.
+      const at = /^[A-Za-z0-9-]+$/.test(h.header) ? raw.search(new RegExp(`^${h.header}:`, "im")) : -1;
+      if (at < 0) continue;
+      const i = raw.indexOf(h.match, at);
+      if (i < 0 || ranges.some(r => i < r.to && i + h.match.length > r.from)) continue;
+      ranges.push({ from: i, to: i + h.match.length, spot: h.spot, label: `${h.header}: ${h.match}` });
+    }
+    ranges.sort((x, y) => x.from - y.from);
+    const out: React.ReactNode[] = [];
+    let pos = 0;
+    ranges.forEach((r, n) => {
+      if (r.from > pos) out.push(raw.slice(pos, r.from));
+      out.push(<Spot key={n} id={r.spot} label={r.label} inline>{raw.slice(r.from, r.to)}</Spot>);
+      pos = r.to;
+    });
+    out.push(raw.slice(pos));
+    return out;
+  }, [raw, spots]);
   return (
     <>
-      <div className="flex gap-1">
-        {(["parsed", "raw"] as const).map(v => (
-          <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
-            className={cn("rounded px-2 py-1 text-[11.5px] font-medium", view === v ? "bg-white/10 text-white" : "text-slate-400 hover:text-white")}>
-            {v === "parsed" ? "Parsed" : "Raw source"}
-          </button>
-        ))}
-      </div>
-      {view === "raw" ? (
-        <pre className="max-h-[520px] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-bg/60 p-3 font-mono text-[11px] leading-relaxed text-slate-200">{raw}</pre>
-      ) : (
-        <>
-          <Section title="Authentication results">
-            <div className="grid grid-cols-3 gap-2 py-1">
-              <AuthPill label="SPF" v={h.auth.spf} /><AuthPill label="DKIM" v={h.auth.dkim} /><AuthPill label="DMARC" v={h.auth.dmarc} />
-            </div>
-            {h.auth.compauth && <KV k="compauth" v={h.auth.compauth} />}
-            <KV k="Full result" v={h.auth.raw} />
-          </Section>
-          <Section title="Addresses">
-            <KV k="From" v={h.get("From")} /><KV k="Reply-To" v={h.get("Reply-To")} /><KV k="Return-Path" v={h.get("Return-Path")} />
-            <KV k="To" v={h.get("To")} /><KV k="Message-ID" v={h.get("Message-ID")} /><KV k="Date" v={h.get("Date")} />
-            <KV k="X-Mailer" v={h.get("X-Mailer") ?? h.get("User-Agent")} />
-          </Section>
-          <Section title={`Delivery path (${h.received.length} hops, origin first)`}>
-            <ol className="space-y-2 py-1">
-              {h.received.map((r, i) => (
-                <li key={i} className="flex gap-2 text-[11.5px]">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/10 text-[9px] font-bold text-slate-300">{i + 1}</span>
-                  <div className="min-w-0 space-y-0.5 font-mono">
-                    <div className="break-all text-slate-100"><span className="text-slate-500">from </span>{r.from || "-"}</div>
-                    <div className="break-all text-slate-300"><span className="text-slate-500">by </span>{r.by || "-"} {r.with && <span className="text-slate-500">with {r.with}</span>}</div>
-                    <div className="text-slate-400">{r.date}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Section>
-        </>
-      )}
+      <p className="text-[11.5px] leading-relaxed text-slate-400">The original message source as our gateway received it. The verification stamps are not part of this copy: read the identifiers, check them yourself with DNS query, and click a value to flag it.</p>
+      <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-bg/60 p-3 font-mono text-[11px] leading-relaxed text-slate-200">{segs}</pre>
     </>
   );
 }
@@ -197,9 +184,9 @@ function UrlTool({ c, urls }: { c: PhishCase; urls: { url: string; where: string
                 {p.params.map(q => <KV key={q.k} k={`?${q.k}`} v={q.v} />)}
               </div>
             )}
-            {intel && (intel.redirects?.length || intel.finalUrl || intel.screenshotNote) ? (
+            {intel && (intel.redirects?.length || intel.finalUrl || intel.screenshotNote || intel.httpRequests?.length) ? (
               <div className="border-t border-border/60 pt-2">
-                <Running label="Detonate in sandbox browser" done={!!ran[url]} onRun={() => setRan(r => ({ ...r, [url]: true }))}>
+                <Running label="Open in sandbox browser" done={!!ran[url]} onRun={() => setRan(r => ({ ...r, [url]: true }))}>
                   <div className="space-y-1.5">
                     {intel.redirects?.map((r, i) => (
                       <div key={i} className="flex gap-2 font-mono text-[11px]">
@@ -208,7 +195,19 @@ function UrlTool({ c, urls }: { c: PhishCase; urls: { url: string; where: string
                     ))}
                     <KV k="Final URL" v={intel.finalUrl} />
                     <KV k="Page title" v={intel.finalTitle} mono={false} />
-                    <KV k="Rendered" v={intel.screenshotNote} mono={false} />
+                    <KV k="Screenshot" v={intel.screenshotNote} mono={false} />
+                    <KV k="Form posts to" v={intel.formAction} />
+                    {intel.httpRequests && intel.httpRequests.length > 0 && (
+                      <div className="pt-1">
+                        <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">HTTP requests</div>
+                        {intel.httpRequests.map((r, i) => (
+                          <div key={i} className="flex gap-2 font-mono text-[10.5px] text-slate-200">
+                            <span className="w-10 shrink-0 text-slate-400">{r.method}</span><span className="w-8 shrink-0">{r.status}</span>
+                            <span className="break-all">{r.url}{r.note && <span className="text-slate-500"> ({r.note})</span>}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </Running>
               </div>
@@ -262,10 +261,10 @@ function DomainTool({ domains }: { domains: DomainIntel[] }) {
             <KV k="Name servers" v={d.nameServers?.join(", ")} /><KV k="First seen" v={d.firstSeen} />
             <KV k="Categories" v={d.categories?.join(", ")} mono={false} />
           </Section>
-          <Section title="DNS">
+          <Section title="DNS (A, MX, NS)">
             <KV k="A" v={d.a?.join(", ")} /><KV k="ASN" v={d.asn} mono={false} /><KV k="MX" v={d.mx?.join(", ")} />
-            <KV k="SPF (TXT)" v={d.spf} /><KV k="DMARC" v={d.dmarc} />
-            {!d.a && !d.mx && !d.spf && !d.dmarc && <p className="py-1 text-[12px] text-slate-400">No DNS records returned.</p>}
+            <KV k="NS" v={d.nameServers?.join(", ")} />
+            {!d.a && !d.mx && <p className="py-1 text-[12px] text-slate-400">No A or MX records returned.</p>}
           </Section>
           {d.cert && (
             <Section title="TLS certificate">
@@ -310,6 +309,51 @@ function QrTool({ payloads, open, setOpen }: { payloads: string[]; open: Record<
           </Running>
         </Section>
       ))}
+    </>
+  );
+}
+
+/** A dig-style TXT/MX/A query box: SPF, _dmarc and <selector>._domainkey records are proven here. */
+function DnsTool({ domains }: { domains: DomainIntel[] }) {
+  const [name, setName] = useState("");
+  const [type, setType] = useState<"TXT" | "MX" | "A">("TXT");
+  const [out, setOut] = useState<{ q: string; lines: string[] }[]>([]);
+  const run = () => {
+    const q = name.trim().toLowerCase().replace(/\.$/, "");
+    if (!q) return;
+    const lines: string[] = [];
+    const dm = /^_dmarc\.(.+)$/.exec(q);
+    const dk = /^([^.]+)\._domainkey\.(.+)$/.exec(q);
+    const find = (d: string) => domains.find(x => x.domain.toLowerCase() === d);
+    if (type === "TXT" && dm) { const d = find(dm[1]); if (d?.dmarc) lines.push(`"${d.dmarc}"`); }
+    else if (type === "TXT" && dk) { const d = find(dk[2]); const rec = d?.dkim?.find(k => k.selector.toLowerCase() === dk[1]); if (rec) lines.push(`"${rec.record}"`); }
+    else { const d = find(q);
+      if (d && type === "TXT" && d.spf) lines.push(`"${d.spf}"`);
+      if (d && type === "MX") d.mx?.forEach(m => lines.push(m));
+      if (d && type === "A") d.a?.forEach(a => lines.push(a)); }
+    setOut(o => [{ q: `${type} ${q}`, lines }, ...o].slice(0, 12));
+  };
+  return (
+    <>
+      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); run(); }}>
+        <label className="sr-only" htmlFor="dns-type">Record type</label>
+        <select id="dns-type" value={type} onChange={e => setType(e.target.value as "TXT" | "MX" | "A")} className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-[12px] text-slate-100">
+          <option>TXT</option><option>MX</option><option>A</option>
+        </select>
+        <label className="sr-only" htmlFor="dns-name">Name</label>
+        <input id="dns-name" value={name} onChange={e => setName(e.target.value)} placeholder="example.com, _dmarc.example.com, s1._domainkey.example.com"
+          className="min-w-0 flex-1 rounded-md border border-border bg-bg px-2.5 py-1.5 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />
+        <button type="submit" className="rounded-md bg-cyber-500 px-3 py-1.5 text-[12px] font-semibold text-on-accent hover:bg-cyber-400">Query</button>
+      </form>
+      <div className="space-y-2">
+        {out.length === 0 && <p className="text-[11.5px] leading-relaxed text-slate-400">SPF lives in the TXT record of the envelope domain. DMARC lives at _dmarc.&lt;From domain&gt;. A DKIM key lives at &lt;s=&gt;._domainkey.&lt;d=&gt;.</p>}
+        {out.map((r, i) => (
+          <div key={i} className="rounded-lg border border-border bg-bg/60 px-3 py-2 font-mono text-[11px]">
+            <div className="text-slate-400">;; QUESTION: {r.q}</div>
+            {r.lines.length ? r.lines.map((l, j) => <div key={j} className="break-all text-slate-100">{l}</div>) : <div className="text-amber-300">;; no answer (NXDOMAIN or no record of this type)</div>}
+          </div>
+        ))}
+      </div>
     </>
   );
 }

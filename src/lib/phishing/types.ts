@@ -198,6 +198,13 @@ export type Artifact = EmailArtifact | SmsArtifact | WebArtifact;
 
 export interface UrlIntel {
   url: string;                       // full URL as found in the artifact
+  /**
+   * Raw sandbox report. NEVER a verdict line. In advanced cases the kit may cloak (serve a
+   * benign page to the sandbox by IP, user agent or CAPTCHA); the truth is then in
+   * tools.proxyLogs (what the victim's browser really reached).
+   */
+  httpRequests?: { method: string; url: string; status: number; note?: string }[];
+  formAction?: string;               // where a form on the final page posts, if any
   /** Redirect chain after detonation in the sandbox, first to last. */
   redirects?: { url: string; status: number }[];
   finalUrl?: string;
@@ -220,6 +227,8 @@ export interface DomainIntel {
   categories?: string[];
   firstSeen?: string;
   cert?: { issuer: string; subject: string; san: string[]; notBefore: string; notAfter: string; ctFirstSeen?: string };
+  /** DKIM public keys published at <selector>._domainkey.<domain>. Missing selector = no key. */
+  dkim?: { selector: string; record: string }[];
 }
 export interface IpIntel {
   ip: string;
@@ -233,6 +242,8 @@ export interface PhishTools {
   urls: UrlIntel[];
   domains: DomainIntel[];
   ips?: IpIntel[];
+  /** Web proxy log rows for the reporting user around the click (cloaking cases need them). */
+  proxyLogs?: { time: string; user: string; method: string; url: string; status: number; bytes?: number; userAgent?: string; category?: string }[];
   /** Mailbox search: how many users got the same message (for scoping). */
   messageTrace?: { recipients: number; delivered: number; clicked?: number; replied?: number; note?: string };
 }
@@ -266,6 +277,26 @@ export interface KeyIndicator {
   proof?: string;
 }
 
+/**
+ * Authentication worksheet answers (email cases). The analyst derives each value from the raw
+ * headers and the DNS tool; there is no Authentication-Results line to copy from.
+ */
+export interface AuthKey {
+  sendingIp: string;                 // the IP in the Received hop where the mail entered our gateway
+  envelopeDomain: string;            // Return-Path domain (SPF is checked against it)
+  fromDomain: string;                // header From domain (what DMARC protects)
+  dkimDomain: string;                // DKIM-Signature d=, or "none" when there is no signature
+  spfAuthorizes: boolean;            // does the envelope domain's SPF record authorise sendingIp?
+  dkimValid: boolean;                // does a published key exist for s=/d= and does the signature verify (stated by the case)?
+  spfAligned: boolean;               // envelope domain aligned (relaxed) with From domain
+  dkimAligned: boolean;              // d= aligned (relaxed) with From domain
+  dmarcPolicy: "none" | "quarantine" | "reject" | "no record";
+  /** DMARC passes when (SPF passes AND aligned) OR (DKIM passes AND aligned). */
+  dmarcPass: boolean;
+  /** One line per field for the debrief: where the value comes from. */
+  explain: string;
+}
+
 export interface PhishKey {
   id: string;
   verdict: Verdict;
@@ -275,6 +306,8 @@ export interface PhishKey {
   /** Spots that look suspicious but are fine (the trap list). Flagging one costs a little. */
   decoys?: { spot: string; explain: string }[];
   actions: { required: ResponseAction[]; wrong: ResponseAction[] };
+  /** Email cases: the authentication worksheet answers. */
+  auth?: AuthKey;
   /** The real-world pattern this case is modelled on (campaign family, public report). */
   reference: string;
 }

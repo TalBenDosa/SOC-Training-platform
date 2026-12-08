@@ -6,6 +6,7 @@ import { Topbar } from "@/components/nav/Topbar";
 import { IsoScene } from "@/components/illustrations/IsoScene";
 import { useCoverAccent } from "@/lib/brand/BrandContext";
 import { cn } from "@/lib/utils";
+import { companyName } from "@/lib/phishing/company";
 import { PHISH_CASES } from "@/lib/phishing/cases";
 import { LEVELS } from "@/lib/phishing/order";
 import { readPhishProgress, type PhishProgress } from "@/lib/phishing/progress";
@@ -82,7 +83,7 @@ export default function PhishingPage() {
                       className="group flex flex-col justify-between gap-4 rounded-xl border border-border bg-bg-panel p-4 transition-colors hover:border-cyber-500/50 hover:bg-bg-hover">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-400"><Ch.Icon className="h-3.5 w-3.5" aria-hidden />{Ch.label} · {c.company}</span>
+                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-slate-400"><Ch.Icon className="h-3.5 w-3.5" aria-hidden />{Ch.label} · {companyName(c.company)}</span>
                           {p && <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold tabular-nums text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden />{p.best}</span>}
                         </div>
                         <h3 className="text-[15px] font-semibold leading-snug text-white">{c.title}</h3>

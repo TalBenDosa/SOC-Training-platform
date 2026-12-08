@@ -14,6 +14,7 @@ function fromBlocks(blocks: Block[], out: FoundUrl[], qrs: string[]) {
     else if (b.t === "button") out.push({ url: b.href, where: `Button: "${b.text}"` });
     else if (b.t === "qr") qrs.push(b.payload);
     else if (b.t === "form") out.push({ url: b.action, where: "Form action (where the form sends data)" });
+    else if (b.t === "popup") { out.push({ url: b.url, where: `Window inside the page: "${b.title}"` }); fromBlocks(b.body, out, qrs); }
   }
 }
 

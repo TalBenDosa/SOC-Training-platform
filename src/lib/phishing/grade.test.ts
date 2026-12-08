@@ -20,13 +20,30 @@ describe("gradePhish", () => {
       flags: [{ spot: "from", type: "lookalike_domain" }, { spot: "btn", type: "link_text_mismatch" }] });
     expect(r.score).toBe(100);
     expect(r.indicators[1].found).toBe(true); // the second indicator on the same spot
-    expect(r.parts.verdict).toBe(40);
+    expect(r.parts.verdict).toBe(35);
     expect(r.parts.actions).toBe(20);
     expect(r.indicators[0].found).toBe(true);
     expect(r.indicators[2].found).toBe(true);
   });
   it("a wrong verdict on a malicious message earns nothing for the verdict", () => {
     expect(gradePhish(key, { verdict: "legitimate", actions: [], flags: [] }).parts.verdict).toBe(0);
+  });
+  it("a right verdict with no cited identifier is a guess (half)", () => {
+    const r = gradePhish(key, { verdict: "malicious", actions: [], flags: [] });
+    expect(r.guessed).toBe(true);
+    expect(r.parts.verdict).toBe(17.5);
+  });
+  it("grades the authentication worksheet field by field and accepts it as evidence", () => {
+    const k2: PhishKey = { ...key, indicators: [], verdict: "legitimate", actions: { required: [], wrong: [] }, auth: {
+      sendingIp: "203.0.113.7", envelopeDomain: "bounce.esp.example", fromDomain: "vendor.example", dkimDomain: "vendor.example",
+      spfAuthorizes: true, dkimValid: true, spfAligned: false, dkimAligned: true, dmarcPolicy: "reject", dmarcPass: true, explain: "e" } };
+    const r = gradePhish(k2, { verdict: "legitimate", actions: [], flags: [], auth: {
+      sendingIp: " 203.0.113.7 ", envelopeDomain: "bounces@Bounce.ESP.example", fromDomain: "vendor.example", dkimDomain: "vendor.example",
+      spfAuthorizes: true, dkimValid: true, spfAligned: false, dkimAligned: true, dmarcPolicy: "reject", dmarcPass: true } });
+    expect(r.auth?.every(a => a.ok)).toBe(true);
+    expect(r.parts.auth).toBe(20);
+    expect(r.guessed).toBe(false);
+    expect(r.score).toBe(100);
   });
   it("flagging everything is penalised", () => {
     const spray = gradePhish(key, { verdict: "malicious", actions: ["purge_mailboxes", "block_url"],
