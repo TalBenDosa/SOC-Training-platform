@@ -11,6 +11,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { INTRO_CYBER_TICKET } from "@/lib/missions/rooms/introCyberTicket";
 import { SOC_STRUCT_HANDOVER } from "@/lib/missions/rooms/socStructureHandover";
 import { CKC_EVIDENCE } from "@/lib/missions/rooms/cyberKillChainEvidence";
+import { MITRE_COVERAGE_GAP } from "@/lib/missions/rooms/mitreCoverageGap";
 
 // ---------------------------------------------------------------------------
 // Room 1 — Introduction to Cybersecurity
@@ -1202,7 +1203,7 @@ const mitreAttackRoom = {
   difficulty: "beginner" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 45,
-  xp: 185,
+  xp: 170,
   icon: "🎯",
   prerequisites: ["intro-cybersecurity", "soc-structure", "cyber-kill-chain"],
   tasks: [
@@ -1344,22 +1345,6 @@ Every ATT&CK technique entry at attack.mitre.org contains:
     // ------------------------------------------------------------------
     // Question 1
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "mitre-q1",
-      question:
-        "In ATT&CK terminology, what is the difference between a Tactic and a Technique? Choose the most accurate answer.",
-      options: [
-        "A Tactic is the specific method; a Technique is the broader goal it serves",
-        "A Tactic is the attacker's goal (the 'why'); a Technique is the method (the 'how')",
-        "A Tactic is one threat group's campaign; a Technique is a single step within it",
-        "Tactics use T-numbers (T1566); techniques use TA-numbers (TA0001)",
-      ],
-      answer: 1,
-      explanation:
-        "In ATT&CK, Tactics (TA-numbers such as TA0001, TA0043 or TA0112) represent the attacker's objectives: what they are trying to accomplish at each stage of their operation. Techniques (numbered T1001, T1002, etc.) are the specific methods used to achieve those objectives. Sub-techniques add further specificity. For example, the Tactic might be 'Credential Access' (steal passwords) and the Technique might be 'T1110.003 Password Spraying' (a specific method of stealing passwords). The first option reverses the two terms. A threat group's campaign is described by a group profile, not by a tactic. And the numbering runs the other way: tactics use TA (TA0001), techniques use T (T1566).",
-      xp: 20,
-    },
 
     // ------------------------------------------------------------------
     // Question 2
@@ -1449,22 +1434,7 @@ This is the ATT&CK framework in action: observation → identification → detec
     // ------------------------------------------------------------------
     // Question 3
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "mitre-q3",
-      question:
-        "Your SOC manager wants to improve your team's defenses against APT29, a Russian threat group known to be targeting your industry. Which ATT&CK tool would you use to visualize which of APT29's known techniques are already covered by your detection rules, and which techniques represent blind spots?",
-      options: [
-        "The ATT&CK technique detail pages: read each of APT29's 40+ techniques manually",
-        "ATT&CK Navigator: color-code APT29's techniques against your detection coverage",
-        "The Kill Chain framework: map APT29's activity onto the 7 Kill Chain phases",
-        "ATT&CK Evaluations: read vendor test results from the APT29 emulation round",
-      ],
-      answer: 1,
-      explanation:
-        "ATT&CK Navigator (available free at mitre-attack.github.io/attack-navigator) is specifically designed for this use case. You can load APT29's threat actor profile to see all their known techniques highlighted in the matrix, then overlay your current detection coverage to instantly visualize gaps. This 'coverage map' view is one of the most valuable outputs of ATT&CK Navigator for a SOC team. Reading 40+ technique pages manually would work but is extremely inefficient. That's exactly the problem Navigator solves.",
-      xp: 25,
-    },
+    MITRE_COVERAGE_GAP,
 
     // ------------------------------------------------------------------
     // Log Analysis Task
@@ -1525,41 +1495,6 @@ This is the ATT&CK framework in action: observation → identification → detec
     // ------------------------------------------------------------------
     // Matching Task — MITRE ATT&CK Tactics
     // ------------------------------------------------------------------
-    {
-      type: "matching" as const,
-      id: "mitre-m1",
-      heading: "Match ATT&CK Tactics to Their Definitions",
-      instructions: "ATT&CK organizes attacker techniques into 15 tactics: each representing a goal. Match these 5 tactics to the correct definition.",
-      pairs: [
-        {
-          id: "ia",
-          left: "Initial Access",
-          right: "Gaining the very first foothold in the environment, via phishing, exploiting a public app, or stolen credentials",
-        },
-        {
-          id: "pers",
-          left: "Persistence",
-          right: "Surviving reboots and password resets: scheduled tasks, registry run keys, new admin accounts",
-        },
-        {
-          id: "lm",
-          left: "Lateral Movement",
-          right: "Moving from the initial victim machine to other systems inside the network",
-        },
-        {
-          id: "coll",
-          left: "Collection",
-          right: "Gathering files, emails and other business data that will later be stolen",
-        },
-        {
-          id: "exfil",
-          left: "Exfiltration",
-          right: "Transferring stolen data out of the organization, via cloud storage, email, or DNS tunneling",
-        },
-      ],
-      explanation: "Understanding ATT&CK tactics is how SOC analysts classify what an attacker is doing at each moment. The sequence is intentional: attackers need Initial Access before Lateral Movement, and must complete Collection before Exfiltration. In a SIEM alert, the tactic attached to a technique tells you what phase of the attack you have detected and what is likely to come next. Note that a technique can serve more than one tactic (T1078 Valid Accounts appears under Initial Access, Persistence, Privilege Escalation and Stealth), so the surrounding context tells you which goal it served in this incident.",
-      xp: 30,
-    },
 
     // ------------------------------------------------------------------
     // Question 4 — Additional
