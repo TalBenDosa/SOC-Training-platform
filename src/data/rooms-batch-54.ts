@@ -4654,7 +4654,7 @@ export const roomsBatch54 = [
         "type": "analyst_choice",
         "id": "irrpt-ac2",
         "heading": "A Draft Summary on the Review Queue",
-        "scenario": "25 November, 14:20 UTC. Ravensworth's runbook flags any draft report line that contains an absolute word (all, no, none, fully) and sends it to the IR lead's review queue. The flag fired on the work note below. Lysander Saltash wrote the draft. Ingeborg must decide whether the flag caught a real defect (true positive) or a sound sentence it did not need to stop (false positive).",
+        "scenario": "25 November, 14:20 UTC. Ravensworth's runbook flags any draft report line that contains an absolute word (all, no, none, fully) and sends it to the IR lead's review queue. The flag fired on the work note below. Lysander Saltash wrote the draft. Ingeborg must decide whether the flag caught a real defect (true positive) or a sound sentence it did not need to stop (false positive). The flag is a quality check, not a threat.",
         "event": {
           "id": "evt-irrpt-ac2-001",
           "ts": "2026-11-25T14:18:40.000Z",

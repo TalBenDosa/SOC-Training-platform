@@ -96,7 +96,7 @@ The NetBIOS type byte says what is wanted: \`<00>\` a workstation or a plain nam
 Two kinds of lookup reach the subnet every day on a normal network:
 
 - **Mistyped and stale names**: a typo on a printed sheet, a decommissioned server in an old shortcut. DNS says NXDOMAIN, the PC asks the room.
-- **wpad**: WPAD (Web Proxy Auto-Discovery) is how a browser or the WinHTTP Auto-Proxy service finds a proxy configuration when "Automatically detect settings" is on. It tries DHCP option 252, then DNS for \`wpad.<domain>\`. Windows DNS servers block \`wpad\` and \`isatap\` on purpose (the Global Query Block List), so DNS returns NXDOMAIN and the PC asks for \`wpad\` over LLMNR and NBT-NS. Its HTTP requests carry the user agent \`WinHttp-Autoproxy-Service/5.1\` and fetch \`/wpad.dat\`.
+- **wpad**: WPAD (Web Proxy Auto-Discovery) is how a browser or the WinHTTP Auto-Proxy service finds a proxy configuration when "Automatically detect settings" is on. It tries DHCP option 252, then DNS for \`wpad.<domain>\`. Windows DNS servers block \`wpad\` and \`isatap\` on purpose (the Global Query Block List), so DNS returns NXDOMAIN and the PC asks for \`wpad\` over LLMNR and mDNS (since the MS16-077 update of 2016, WPAD no longer asks NBT-NS). Its HTTP requests carry the user agent \`WinHttp-Autoproxy-Service/5.1\` and fetch \`/wpad.dat\`, a PAC (proxy auto-config) file that tells the PC which proxy to use.
 
 ### What a poisoned answer looks like
 
@@ -116,7 +116,7 @@ Other tells: the answer arrives within a few milliseconds, every time, for every
 
 ### The bait: NTLM authentication
 
-The answer is only the lure. The PC now connects to the impostor for the thing it wanted: SMB on TCP 445 for a share, HTTP on TCP 80 for \`wpad.dat\`. For a name that is not in Active Directory, Kerberos cannot help (the DC has no service principal for it and returns \`KDC_ERR_S_PRINCIPAL_UNKNOWN\`, logged as event 4769 with failure code 0x7), so Windows falls back to **NTLM**, which has three messages:
+The answer is only the lure. The PC now connects to the impostor for the thing it wanted: SMB on TCP 445 for a share, HTTP on TCP 80 for \`wpad.dat\`. Since 2016 Windows no longer sends credentials for the PAC file itself, so the impostor serves a PAC that names itself as the proxy (\`PROXY 192.168.88.99:3128\`). The PC's next web request goes to that "proxy", which answers \`407 Proxy Authentication Required\` with \`Proxy-Authenticate: NTLM\`, and Windows answers with NTLM in \`Proxy-Authorization\` on its own. For a name that is not in Active Directory, Kerberos cannot help (the DC has no service principal for it and returns \`KDC_ERR_S_PRINCIPAL_UNKNOWN\`, logged as event 4769 with failure code 0x7), so Windows falls back to **NTLM**, which has three messages:
 
 | Message | Sent by | Carries |
 |---|---|---|
@@ -131,7 +131,7 @@ That NTLMv2 response (often written NetNTLMv2) is **not** the user's NT hash and
 
 ### Why SMB signing stops a relay
 
-With SMB signing, every message after logon is signed with a session key derived from the user's password hash. The relaying host never has that key, so a server that **requires** signing drops it right after logon. Domain controllers require SMB signing by default. Many member servers, above all older application servers, still only "enable" it (the client may sign, but does not have to), and those can be relayed into. A relay tool checks this first: it opens SMB to likely targets, reads the security mode in the Negotiate Protocol Response (\`smb2.sec_mode.sign_required\`) and hangs up. HTTP has no signing at all, which is why an NTLM exchange that starts over HTTP (a WPAD fetch) can be relayed into SMB on another server: a cross-protocol relay.
+With SMB signing, every message after logon is signed with a session key derived from the user's password hash. The relaying host never has that key, so a server that **requires** signing drops it right after logon. Domain controllers require SMB signing by default. Many member servers, above all older application servers, still only "enable" it (the client may sign, but does not have to), and those can be relayed into. A relay tool checks this first: it opens SMB to likely targets, reads the security mode in the Negotiate Protocol Response (\`smb2.sec_mode.sign_required\`) and hangs up. HTTP has no signing at all, which is why an NTLM exchange that starts over HTTP (the proxy authentication after a WPAD fetch) can be relayed into SMB on another server: a cross-protocol relay.
 
 ### The trace on the server: name and address disagree
 
@@ -150,10 +150,10 @@ When the name and the address disagree, look for a relay. The domain controller'
 | The PC asks the room | \`llmnr\`, \`nbns\`, \`mdns\` queries | dns.log rows to 224.0.0.252:5355, the broadcast address:137, 224.0.0.251:5353 with \`answers\` "-" | |
 | The false answer | responses from a client: \`dns.a\` or \`nbns.addr\` = the sender | dns.log rows whose \`answers\` is the responder's own address | |
 | Kerberos fails | \`kerberos.msg_type == 30\` (KRB-ERROR) | conn.log to the DC on 88 | DC 4769, failure code 0x7 |
-| The bait | \`ntlmssp.messagetype == 0x00000003\` | ntlm.log (SMB only), http.log \`401\` on \`/wpad.dat\` | |
+| The bait | \`ntlmssp.messagetype == 0x00000003\` | ntlm.log (SMB only), http.log \`407\` from the impostor | |
 | A relay | the impostor sends an AUTHENTICATE of its own | ntlm.log with the impostor as \`id.orig_h\` and \`success\` T | target 4624 name and address disagree; DC 4776 |
 
-Zeek parses LLMNR, mDNS and NBT-NS with its DNS analyzer (its DNS ports include 5355, 5353 and 137), so all three land in dns.log. An NBT-NS question is logged with its name decoded (\`FILESHARE-OLD\`) and \`qtype_name\` NIMLOC: NetBIOS reuses DNS type 32 for its NB records, and NIMLOC is the DNS name of type 32 in Zeek's table. Two direction quirks: an LLMNR answer comes back from a different address than the multicast query went to, so it is its own connection, and because 5355 is a known server port and the PC's port is not, Zeek turns it so the asking PC is \`id.orig_h\` and the responder is \`id.resp_h\` on port 5355 (\`history\` starts with \`^\`). An NBT-NS answer goes from port 137 to port 137, both server ports, so Zeek keeps the first packet's sender, the responder, as \`id.orig_h\`. Such an answer-only row has no question in its flow: \`qtype\` is \`-\`, and \`query\` is the name as the answer record spells it, lower case and, for NBT-NS, still NetBIOS-encoded (\`fhfaebee...caaa\` is WPAD). Read the \`answers\` column, not only the direction. Zeek's ntlm.log comes from NTLM inside SMB and DCE-RPC; NTLM in an HTTP Authorization header is in the capture and in http.log's 401s, but not in ntlm.log.`,
+Zeek parses LLMNR, mDNS and NBT-NS with its DNS analyzer (its DNS ports include 5355, 5353 and 137), so all three land in dns.log. An NBT-NS question is logged with its name decoded (\`FILESHARE-OLD\`) and \`qtype_name\` NIMLOC: NetBIOS reuses DNS type 32 for its NB records, and NIMLOC is the DNS name of type 32 in Zeek's table. Two direction quirks: an LLMNR answer comes back from a different address than the multicast query went to, so it is its own connection, and because 5355 is a known server port and the PC's port is not, Zeek turns it so the asking PC is \`id.orig_h\` and the responder is \`id.resp_h\` on port 5355 (\`history\` starts with \`^\`). An NBT-NS answer goes from port 137 to port 137, both server ports, so Zeek keeps the first packet's sender, the responder, as \`id.orig_h\`. Such an answer-only row has no question in its flow: \`qtype\` is \`-\`, and \`query\` is the name as the answer record spells it, lower case and, for NBT-NS, still NetBIOS-encoded (\`egejemef...caaa\` is FILESHARE-OLD). Read the \`answers\` column, not only the direction. Zeek's ntlm.log comes from NTLM inside SMB and DCE-RPC; NTLM in an HTTP Authorization or Proxy-Authorization header is in the capture and in http.log's 401 or 407 rows, but not in ntlm.log.`,
         image: {
           src: "/lesson-images/network/name-resolution-poisoning.svg",
           alt: "A sequence diagram on a lab subnet. PC-10 asks the DNS server for fileshare-old.lab.local and gets NXDOMAIN. It then asks the whole subnet over LLMNR to 224.0.0.252 port 5355, NBT-NS to the broadcast address on port 137 and mDNS to 224.0.0.251 port 5353. Only the impostor at 192.168.88.99 answers, naming itself. PC-10 connects to it and runs NTLM: NEGOTIATE, a CHALLENGE of 8 random bytes, and an AUTHENTICATE with the user, the workstation name and the NTLMv2 response. The impostor either keeps the response to crack offline or relays the exchange live to FILE-07, a server without SMB signing, which logs on PC-10 from the impostor's address. A right-hand column lists each step's trace: NXDOMAIN in dns.log, unanswered multicast queries, answers whose address is the responder's own, NTLMSSP type 3 messages, and a 4624 whose workstation name and source address disagree.",
@@ -175,7 +175,7 @@ Zeek parses LLMNR, mDNS and NBT-NS with its DNS analyzer (its DNS ports include 
       {
         type: "question" as const,
         id: "loud-neighbour-q1",
-        question: "On another network, an impostor relays a PC's NTLM authentication from a WPAD fetch over HTTP. The relay into the domain controller's SMB fails, but the relay into an old application server's SMB succeeds. What explains the difference?",
+        question: "On another network, an impostor relays the NTLM a PC sent over HTTP to answer its proxy authentication (407). The relay into the domain controller's SMB fails, but the relay into an old application server's SMB succeeds. What explains the difference?",
         options: [
           "The domain controller requires SMB signing, and the relaying host cannot sign because it never has the session key derived from the user's password",
           "Domain controllers only accept Kerberos, so they reject every NTLM logon",
@@ -270,7 +270,7 @@ tshark is Wireshark without the window. \`-r FILE\` reads a capture; with nothin
 | \`ip.src != 192.168.88.2\` | no source address equal to it |
 | \`&&\` \`and\`, \`\\|\\|\` \`or\`, \`!\` \`not\`, \`( )\` | combine |
 | \`dns.qry.name contains "share"\` | substring, case-sensitive |
-| \`nbns.name matches "^wpad"\` | regular expression, case-insensitive |
+| \`nbns.name matches "^fileshare"\` | regular expression, case-insensitive |
 | \`ip.dst in {192.168.88.2 192.168.88.5}\` | any of a set |
 
 Fields for this case. LLMNR and mDNS use the DNS field names, so \`dns.qry.name\` matches all three of DNS, LLMNR and mDNS, while the protocol names tell them apart:
@@ -356,15 +356,15 @@ Type \`help\` for the tool list. Up and Down walk your history, Tab completes a 
       {
         type: "question" as const,
         id: "loud-neighbour-q2",
-        question: "In a lab network's dns.log you find an NBT-NS row with id.orig_h 192.168.88.99, id.resp_h 192.168.88.10, id.orig_p and id.resp_p both 137, query fhfaebeecacacacacacacacacacacaaa (WPAD in NetBIOS encoding), qtype -, and answers 192.168.88.99. 192.168.88.10 is a Windows PC. What is the right reading?",
+        question: "In a lab network's dns.log you find an NBT-NS row with id.orig_h 192.168.88.99, id.resp_h 192.168.88.10, id.orig_p and id.resp_p both 137, query egejemeffdeiebfcefcnepemeecacaaa (FILESHARE-OLD in NetBIOS encoding), qtype -, and answers 192.168.88.99. 192.168.88.10 is a Windows PC. What is the right reading?",
         options: [
-          "192.168.88.99 told 192.168.88.10 that WPAD is 192.168.88.99: Zeek made the responder the originator because both ports are 137 and it sent the first packet of this flow",
-          "192.168.88.99 asked 192.168.88.10 where WPAD is, and the answer field shows its own address by mistake",
-          "192.168.88.10 is the WPAD server, because it is the responder",
-          "The row is an NBT-NS registration in which 192.168.88.99 legitimately claims the name WPAD",
+          "192.168.88.99 told 192.168.88.10 that FILESHARE-OLD is 192.168.88.99: Zeek made the responder the originator because both ports are 137 and it sent the first packet of this flow",
+          "192.168.88.99 asked 192.168.88.10 where FILESHARE-OLD is, and the answer field shows its own address by mistake",
+          "192.168.88.10 is the FILESHARE-OLD server, because it is the responder",
+          "The row is an NBT-NS registration in which 192.168.88.99 legitimately claims the name FILESHARE-OLD",
         ],
         answer: 0,
-        explanation: "With port 137 on both sides Zeek cannot use a well-known port to decide direction, so the sender of the flow's first packet becomes id.orig_h: here that is the host sending the answer, and the answers column says what it claimed. The encoded name and the empty qtype say the same thing: Zeek saw only an answer in this flow, never a question. A query has no answers, so the second reading contradicts the row. The PC is the one that broadcast the question; being id.resp_h in this flow does not make it a server. A registration would be a broadcast to the subnet, not a unicast reply to one PC, and no host legitimately owns the name WPAD on a network whose DNS blocks it.",
+        explanation: "With port 137 on both sides Zeek cannot use a well-known port to decide direction, so the sender of the flow's first packet becomes id.orig_h: here that is the host sending the answer, and the answers column says what it claimed. The encoded name and the empty qtype say the same thing: Zeek saw only an answer in this flow, never a question. A query has no answers, so the second reading contradicts the row. The PC is the one that broadcast the question; being id.resp_h in this flow does not make it a server. A registration would be a broadcast to the subnet, not a unicast reply to one PC, and FILESHARE-OLD is a stale name that no live host owns.",
         xp: 30,
       },
       LOUD_NEIGHBOUR_M1,

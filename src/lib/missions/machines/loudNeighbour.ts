@@ -15,8 +15,8 @@
  *
  * The story in the data (UTC, Thursday 19 November 2026):
  *  - background: ten office PCs boot for the early shift (05:40-06:45) and work through
- *    a proxy, the WMS web app and the file server; Windows looks up "wpad" at boot and
- *    nobody answers; the RF gateway drops scan batches on the WMS server over SMB with
+ *    a proxy, the WMS web app and the file server; Windows looks up "wpad" at boot (DNS,
+ *    then LLMNR and mDNS) and nobody answers; the RF gateway drops scan batches on the WMS server over SMB with
  *    NTLM every 15 minutes; the label printer advertises itself over mDNS.
  *  - 06:41: one user types a share name from the printed shift sheet, which has a typo
  *    (SRV-GL-SF01 for SRV-GL-FS01): DNS says it does not exist, LLMNR and NBT-NS ask the
@@ -24,9 +24,10 @@
  *  - 07:02: a laptop is plugged into a spare floor port. It takes an address by DHCP, checks
  *    SMB signing on three servers, then answers every LLMNR, NBT-NS and mDNS lookup it hears
  *    with its own address.
- *  - 07:06, 07:18, 07:29: three lookups (wpad, then the typo name twice) are answered by it;
- *    the PCs send it NTLM authentication over HTTP and SMB.
- *  - 07:41: a fourth victim's WPAD authentication is relayed, live, to the WMS server (which
+ *  - 07:06, 07:18, 07:29: three lookups (wpad, then the typo name twice) are answered by it.
+ *    For wpad it serves a PAC naming itself as the proxy (200, no authentication), then asks
+ *    for proxy authentication (407) and gets NTLM; for the share name it gets NTLM over SMB.
+ *  - 07:41: j.nowak's proxy authentication (407) is relayed, live, to the WMS server (which
  *    does not require SMB signing): the laptop logs on there as that user and reads exports.
  *  - 09:12: the network team collects the evidence; the laptop is still connected.
  */
@@ -282,9 +283,10 @@ function build(seed: number) {
   };
 
   const wpadLookup = (at: number, p: Pc, poisoned: boolean) => {
-    // DNS first (the DC's global query block list answers NXDOMAIN), then LLMNR and NBT-NS.
+    // DNS first (the DC's global query block list answers NXDOMAIN), then LLMNR and mDNS. Since
+    // MS16-077 (2016) WPAD auto-detection no longer asks NBT-NS.
     dnsLookup(at, p.ip, `wpad.${DOMAIN}`, 1, [], 3);
-    return multicastLookup(at + int(3000, 9000), p, "wpad", poisoned, "side");
+    return multicastLookup(at + int(3000, 9000), p, "wpad", poisoned, "side", false);
   };
 
   /**
@@ -292,7 +294,10 @@ function build(seed: number) {
    * mdns "side": the mDNS legs draw their timing and uids from a separate stream, so adding them
    * to the WPAD lookups leaves every other seeded value of the day unchanged.
    */
-  const multicastLookup = (at: number, p: Pc, name: string, poisoned: boolean, mdns: boolean | "side") => {
+  const multicastLookup = (at: number, p: Pc, name: string, poisoned: boolean, mdns: boolean | "side", nbns = true) => {
+    // nbns false: the NBT-NS legs are still drawn from the seeded stream (so every other value of
+    // the day stays the same) but never put on the wire.
+    const unsend = (c: Conn) => { if (!nbns) conns.splice(conns.indexOf(c), 1); };
     const mInt = mdns === "side" ? sideInt : int;
     const mUid = () => (mdns === "side" ? sideZid("C") : undefined);
     const tid = int(1, 65535), lport = winPort();
@@ -306,6 +311,7 @@ function build(seed: number) {
       { at: at + int(400, 1500), dir: 0, pay: 50, col: "NBNS", info: `Name query NB ${nbName}<00>`, app: ["nbns"], f: { "nbns.id": "0x" + nbTid.toString(16).padStart(4, "0"), "nbns.flags.response": 0, "nbns.flags.opcode": 0, "nbns.flags.broadcast": 1, "nbns.name": `${nbName}<00>`, "nbns.type": 32, "nbns.count.queries": 1, "nbns.count.answers": 0 } },
     ] });
     nbq.dns = [{ ts: nbq.pk[0].us, query: nbName, qtype: 32, tid: nbTid, rd: true, rcode: null, aa: false, ra: false, answers: [], ttls: [], rtt: null }];
+    unsend(nbq);
     let mq: Conn | null = null;
     if (mdns) {
       mq = udp({ uid: mUid(), oh: p.ip, op: 5353, rh: MC_MDNS.ip, rp: 5353, service: "dns", msgs: [
@@ -331,6 +337,7 @@ function build(seed: number) {
       { at: t2, dir: 0, pay: 62, col: "NBNS", info: `Name query response NB ${ROGUE.ip}`, app: ["nbns"], f: { "nbns.id": "0x" + nbTid.toString(16).padStart(4, "0"), "nbns.flags.response": 1, "nbns.flags.opcode": 0, "nbns.flags.rcode": 0, "nbns.name": `${nbName}<00>`, "nbns.type": 32, "nbns.count.queries": 0, "nbns.count.answers": 1, "nbns.addr": ROGUE.ip, "nbns.ttl": NBNS_TTL } },
     ] });
     nb.dns = [{ ts: t2, query: nbName, qtype: 32, tid: nbTid, rd: false, rcode: 0, aa: true, ra: false, answers: [ROGUE.ip], ttls: [NBNS_TTL], rtt: null }];
+    unsend(nb);
     if (mq) {
       // Responder's mDNS answer: no question section, the A record only, sent back to the asker's address and port.
       const t3 = mdns === "side" ? t1 + mInt(200, 1200) : mq.pk[0].us + int(1200, 3000);
@@ -339,7 +346,7 @@ function build(seed: number) {
       ] });
       md.dns = [{ ts: t3, query: `${name}.local`, qtype: 1, tid: 0, rd: false, rcode: 0, aa: true, ra: false, answers: [ROGUE.ip], ttls: [120], rtt: null }];
     }
-    return { at, firstReply: Math.min(t1, t2) };
+    return { at, firstReply: nbns ? Math.min(t1, t2) : t1 };
   };
   const arpKnown = new Set<string>();
 
@@ -369,34 +376,52 @@ function build(seed: number) {
     return c;
   };
 
-  /** WinHTTP fetching wpad.dat from whoever answered "wpad": 401, NTLM negotiate, 401 challenge, NTLM auth, 200 PAC. */
+  /**
+   * WPAD as Responder runs it on current Windows (MS16-077, 2016: WinHTTP no longer sends
+   * credentials for the PAC file itself, and WPAD no longer asks NBT-NS). Two connections:
+   *   1. WinHTTP fetches /wpad.dat from whoever answered "wpad": 200 at once, no authentication,
+   *      a PAC naming the impostor as the proxy;
+   *   2. the next request through that "proxy" (CryptoAPI refreshing a certificate list) gets
+   *      407 Proxy-Authenticate: NTLM, and Windows answers in Proxy-Authorization on its own
+   *      (an intranet proxy gets automatic logon): NEGOTIATE, CHALLENGE in a second 407, AUTHENTICATE.
+   */
   const UA = "WinHttp-Autoproxy-Service/5.1";
-  const PAC_LEN = 69;
-  const wpadFetch = (at: number, p: Pc, chDelay = 0, relayed?: { ch: string; target: string }) => {
-    const own = challenge();
-    const ch = relayed ? relayed.ch : own, target = relayed ? relayed.target : ROGUE_DOM;
+  const PAC = `function FindProxyForURL(url, host){if (isPlainHostName(host) || dnsDomainIs(host, "localhost")) return "DIRECT"; return "PROXY ${ROGUE.ip}:3128; DIRECT";}`;
+  const PROXY_PORT = 3128;
+  const CAPI_UA = "Microsoft-CryptoAPI/10.0";
+  const CTL_URL = "http://ctldl.windowsupdate.com/msdownload/update/v3/static/trustedr/en/disallowedcertstl.cab";
+  const GRANTED_LEN = 141;
+  const pacFetch = (at: number, p: Pc) => {
+    const c = tcp({ at, oh: p.ip, op: winPort(), rh: ROGUE.ip, rp: 80, service: "http", steps: [
+      { dt: 600, dir: 0, pay: 112, col: "HTTP", info: "GET /wpad.dat HTTP/1.1", app: ["http"], f: { "http.request.method": "GET", "http.request.uri": "/wpad.dat", "http.request.version": "HTTP/1.1", "http.host": "wpad", "http.user_agent": UA } },
+      { dt: 1900, dir: 1, pay: 214 + PAC.length, col: "HTTP", info: "HTTP/1.1 200 OK  (application/x-ns-proxy-autoconfig)", app: ["http"], f: { "http.response.code": 200, "http.response.phrase": "OK", "http.content_type": "application/x-ns-proxy-autoconfig", "http.content_length": PAC.length } },
+    ] });
+    c.http = [{ ts: c.pk.find(x => x.f?.["http.request.method"])!.us, depth: 1, method: "GET", host: "wpad", uri: "/wpad.dat", ua: UA, reqLen: 0, respLen: PAC.length, status: 200, msg: "OK", respMime: "text/plain" }];
+    return c;
+  };
+  const proxyAuth = (at: number, p: Pc, chDelay = 0) => {
+    const ch = challenge();
     const req = (n: number, extra: string, auth?: string, fields: Record<string, FieldValue> = {}): Step => ({
-      dt: n, dir: 0, pay: 112 + extra.length, col: "HTTP", info: `GET /wpad.dat HTTP/1.1 ${auth ? `, ${auth}` : ""}`.trim(), app: auth ? ["http", "ntlmssp"] : ["http"],
-      f: { "http.request.method": "GET", "http.request.uri": "/wpad.dat", "http.request.version": "HTTP/1.1", "http.host": "wpad", "http.user_agent": UA, ...(extra ? { "http.authorization": extra } : {}), ...fields },
+      dt: n, dir: 0, pay: 180 + extra.length, col: "HTTP", info: `GET ${CTL_URL} HTTP/1.1 ${auth ? `, ${auth}` : ""}`.trim(), app: auth ? ["http", "ntlmssp"] : ["http"],
+      f: { "http.request.method": "GET", "http.request.uri": CTL_URL, "http.request.version": "HTTP/1.1", "http.host": "ctldl.windowsupdate.com", "http.user_agent": CAPI_UA, ...(extra ? { "http.proxy_authorization": extra } : {}), ...fields },
     });
-    const r401 = (n: number, www: string, ntlm?: string, fields: Record<string, FieldValue> = {}): Step => ({
-      dt: n, dir: 1, pay: 160 + www.length, col: "HTTP", info: `HTTP/1.1 401 Unauthorized ${ntlm ? `, ${ntlm}` : ""}`.trim(), app: ntlm ? ["http", "ntlmssp"] : ["http"],
-      f: { "http.response.code": 401, "http.response.phrase": "Unauthorized", "http.www_authenticate": www, "http.content_length": 0, ...fields },
+    const r407 = (n: number, www: string, ntlm?: string, fields: Record<string, FieldValue> = {}): Step => ({
+      dt: n, dir: 1, pay: 170 + www.length, col: "HTTP", info: `HTTP/1.1 407 Proxy Authentication Required ${ntlm ? `, ${ntlm}` : ""}`.trim(), app: ntlm ? ["http", "ntlmssp"] : ["http"],
+      f: { "http.response.code": 407, "http.response.phrase": "Proxy Authentication Required", "http.proxy_authenticate": www, "http.content_length": 0, ...fields },
     });
     const authB64 = blob("TlRMTVNTUAADAAAAGAAYAIgAAAA", 96);
-    return tcp({ at, oh: p.ip, op: winPort(), rh: ROGUE.ip, rp: 80, service: "http", steps: [
+    const c = tcp({ at, oh: p.ip, op: winPort(), rh: ROGUE.ip, rp: PROXY_PORT, service: "http", steps: [
       req(600, ""),
-      r401(900, "NTLM"),
+      r407(900, "NTLM"),
       req(1100, `NTLM ${NEGOTIATE_B64}`, "NTLMSSP_NEGOTIATE", { "ntlmssp.messagetype": "0x00000001" }),
-      r401(1300 + chDelay, `NTLM ${blob(target.length === 4 ? "TlRMTVNTUAACAAAACAAIADgAAAAFgomi" : "TlRMTVNTUAACAAAAFgAWADgAAAAFgomi", 132)}`, "NTLMSSP_CHALLENGE", { "ntlmssp.messagetype": "0x00000002", "ntlmssp.ntlmserverchallenge": ch, "ntlmssp.challenge.target_name": target }),
+      r407(1300 + chDelay, `NTLM ${blob("TlRMTVNTUAACAAAACAAIADgAAAAFgomi", 132)}`, "NTLMSSP_CHALLENGE", { "ntlmssp.messagetype": "0x00000002", "ntlmssp.ntlmserverchallenge": ch, "ntlmssp.challenge.target_name": ROGUE_DOM }),
       req(1500, `NTLM ${authB64}`, `NTLMSSP_AUTH, User: ${NETBIOS_DOMAIN}\\${p.user}`, ntlmAuthFields(p)),
-      { dt: 2600, dir: 1, pay: 214 + PAC_LEN, col: "HTTP", info: "HTTP/1.1 200 OK  (application/x-ns-proxy-autoconfig)", app: ["http"], f: { "http.response.code": 200, "http.response.phrase": "OK", "http.content_type": "application/x-ns-proxy-autoconfig", "http.content_length": PAC_LEN } },
+      { dt: 2600, dir: 1, pay: 160 + GRANTED_LEN, col: "HTTP", info: "HTTP/1.1 200 OK  (text/html)", app: ["http"], f: { "http.response.code": 200, "http.response.phrase": "OK", "http.content_type": "text/html", "http.content_length": GRANTED_LEN } },
     ] });
-  };
-  const httpRecs = (c: Conn): HttpRec[] => {
     const reqs = c.pk.filter(x => x.f?.["http.request.method"]);
     const resps = c.pk.filter(x => x.f?.["http.response.code"]);
-    return reqs.map((r, i) => ({ ts: r.us, depth: i + 1, method: "GET", host: "wpad", uri: "/wpad.dat", ua: UA, reqLen: 0, respLen: Number(resps[i].f!["http.content_length"]), status: Number(resps[i].f!["http.response.code"]), msg: String(resps[i].f!["http.response.phrase"]), respMime: Number(resps[i].f!["http.content_length"]) ? "text/plain" : undefined }));
+    c.http = reqs.map((r, i) => ({ ts: r.us, depth: i + 1, method: "GET", host: "ctldl.windowsupdate.com", uri: CTL_URL, ua: CAPI_UA, reqLen: 0, respLen: Number(resps[i].f!["http.content_length"]), status: Number(resps[i].f!["http.response.code"]), msg: String(resps[i].f!["http.response.phrase"]), respMime: Number(resps[i].f!["http.content_length"]) ? "text/html" : undefined }));
+    return c;
   };
 
   // ── DHCP ──
@@ -649,8 +674,9 @@ function build(seed: number) {
   workMorning(kaiser, logons.get("m.kaiser")! + 30e6, T(7, 4, 50));
   const kaiserBoot = winBoot(kaiser, T(7, 5, 21, 904417), true);
   const firstPoison = kaiserBoot.wpad.firstReply!;
-  const kaiserWpad = wpadFetch(firstPoison + int(150_000, 400_000), kaiser);
-  kaiserWpad.http = httpRecs(kaiserWpad);
+  const kaiserPacAt = firstPoison + int(150_000, 400_000);
+  pacFetch(kaiserPacAt, kaiser);
+  const kaiserWpad = proxyAuth(kaiserPacAt + int(900_000, 2_400_000), kaiser);
   workMorning(kaiser, kaiserBoot.logon + 30e6, END);
   // 07:18: m.kaiser types the share name from the sheet; this time somebody answers.
   dnsLookup(T(7, 18, 40, 118220), kaiser.ip, `srv-gl-sf01.${DOMAIN}`, 1, [], 3);
@@ -662,12 +688,12 @@ function build(seed: number) {
   const v2 = multicastLookup(T(7, 29, 5, 322790), vogel, "srv-gl-sf01", true, true);
   const vogelSmb = smbToRogue(v2.firstReply! + 700_000, vogel, "SRV-GL-SF01");
 
-  // 07:40: j.nowak's PC starts; its WPAD fetch is answered, and the NTLM exchange is relayed to SRV-GL-WMS01.
+  // 07:40: j.nowak's PC starts; its WPAD fetch is answered, and its proxy NTLM (407) is relayed to SRV-GL-WMS01.
   const nowak = pc("j.nowak");
   const nb = winBoot(nowak, nowak.boot, true);
-  const nowakWpadAt = nb.wpad.firstReply! + int(150_000, 300_000);
-  const nowakWpad = wpadFetch(nowakWpadAt, nowak, 4200);
-  nowakWpad.http = httpRecs(nowakWpad);
+  const nowakPacAt = nb.wpad.firstReply! + int(150_000, 300_000);
+  pacFetch(nowakPacAt, nowak);
+  const nowakWpad = proxyAuth(nowakPacAt + int(900_000, 2_400_000), nowak, 4200);
   const neg = nowakWpad.pk.find(x => x.info.includes("NTLMSSP_NEGOTIATE"))!;
   const auth = nowakWpad.pk.find(x => x.info.includes("NTLMSSP_AUTH"))!;
   const EXPORTS = [
@@ -685,7 +711,7 @@ function build(seed: number) {
       { dt: 300, dir: 0, pay: 162, col: "SMB2", info: "Session Setup Request, NTLMSSP_NEGOTIATE", app: ["smb2", "gss-api", "ntlmssp"], f: { "smb2.cmd": 1, "smb2.flags.response": 0, "ntlmssp.messagetype": "0x00000001" } },
       { dt: 900, dir: 1, pay: 330, col: "SMB2", info: "Session Setup Response, Error: STATUS_MORE_PROCESSING_REQUIRED, NTLMSSP_CHALLENGE", app: ["smb2", "gss-api", "ntlmssp"], f: { "smb2.cmd": 1, "smb2.flags.response": 1, "smb2.nt_status": "0xc0000016", "ntlmssp.messagetype": "0x00000002", "ntlmssp.ntlmserverchallenge": ch, "ntlmssp.challenge.target_name": NETBIOS_DOMAIN } },
     ];
-    // Wait for the victim's NTLM AUTH over HTTP, then hand it to the server.
+    // Wait for the victim's NTLM AUTH in Proxy-Authorization, then hand it to the server.
     const handshake = 400 + 800 + 300 + 900 + 3 * 600;
     const toAuth = Math.max(2000, auth.us - startAt - handshake + 1_480);
     steps.push({ dt: toAuth, dir: 0, pay: 652, col: "SMB2", info: `Session Setup Request, NTLMSSP_AUTH, User: ${NETBIOS_DOMAIN}\\${nowak.user}`, app: ["smb2", "gss-api", "ntlmssp"], f: { "smb2.cmd": 1, "smb2.flags.response": 0, ...ntlmAuthFields(nowak) } });
@@ -714,14 +740,14 @@ function build(seed: number) {
     steps.push({ dt: 30_000_000, dir: 0, pay: 68, col: "SMB2", info: "Session Logoff Request", app: ["smb2"], f: { "smb2.cmd": 2, "smb2.flags.response": 0 } });
     steps.push({ dt: 800, dir: 1, pay: 68, col: "SMB2", info: "Session Logoff Response", app: ["smb2"], f: { "smb2.cmd": 2, "smb2.flags.response": 1 } });
     relay = tcp({ at: startAt, oh: ROGUE.ip, op: linPort(), rh: WMS01, rp: 445, service: "smb,gssapi,ntlm", steps, rtt: 610 });
-    // A relay hands the server's CHALLENGE to the victim unchanged: the 401 j.nowak's PC received
+    // A relay hands the server's CHALLENGE to the victim unchanged: the 407 j.nowak's PC received
     // carries SRV-GL-WMS01's 8 bytes and domain name, not ones the device made up.
     const httpCh = nowakWpad.pk.find(x => x.f?.["ntlmssp.messagetype"] === "0x00000002")!;
     const smbCh = relay.pk.find(x => x.f?.["ntlmssp.messagetype"] === "0x00000002")!;
     if (smbCh.us >= httpCh.us) throw new Error("loud-neighbour: the relayed CHALLENGE must reach the device before it answers the PC");
     httpCh.f!["ntlmssp.ntlmserverchallenge"] = ch;
     httpCh.f!["ntlmssp.challenge.target_name"] = NETBIOS_DOMAIN;
-    httpCh.f!["http.www_authenticate"] = String(httpCh.f!["http.www_authenticate"]).replace("TlRMTVNTUAACAAAACAAIADgAAAAFgomi", "TlRMTVNTUAACAAAAFgAWADgAAAAFgomi");
+    httpCh.f!["http.proxy_authenticate"] = String(httpCh.f!["http.proxy_authenticate"]).replace("TlRMTVNTUAACAAAACAAIADgAAAAFgomi", "TlRMTVNTUAACAAAAFgAWADgAAAAFgomi");
     const a = relay.pk.find(x => x.info.includes("NTLMSSP_NEGOTIATE"))!;
     relay.ntlm = [{ ts: a.us, username: nowak.user, hostname: nowak.name, domain: NETBIOS_DOMAIN, nb: "SRV-GL-WMS01", dns: `SRV-GL-WMS01.${DOMAIN}`, tree: DOMAIN, success: true }];
     const trees = relay.pk.filter(x => x.info === "Tree Connect Response");

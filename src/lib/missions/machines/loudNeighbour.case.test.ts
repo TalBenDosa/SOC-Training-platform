@@ -93,7 +93,7 @@ describe("loud-neighbour image: realism and consistency", () => {
     const ok = (ip: string) => /^(10\.|192\.168\.|203\.0\.113\.|198\.51\.100\.|192\.0\.2\.|127\.|224\.0\.0\.25[12]$|255\.255\.255\.255$|0\.0\.0\.0$)/.test(ip) || ip.split(".").some(o => Number(o) > 255) || ip.startsWith("5.15.") || ip === "130.0.0.0" || ip.startsWith("6.6.") || ip.startsWith("9.4.") || ip.startsWith("1.30.");
     expect(ips.filter(ip => !ok(ip))).toEqual([]);
     const domains = [...new Set([...blob.matchAll(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co|uk|de|ru|cn|info|biz|xyz|top))\b/gi)].map(m => m[1].toLowerCase()))];
-    const allowed = (d: string) => /(^|\.)(microsoft|office|office365)\.com$/.test(d);
+    const allowed = (d: string) => /(^|\.)(microsoft|office|office365|windowsupdate)\.com$/.test(d);
     expect(domains.filter(d => !allowed(d))).toEqual([]);
     expect(blob.includes(String.fromCharCode(0x2014))).toBe(false);
   });
@@ -131,6 +131,11 @@ describe("loud-neighbour: the learner's commands give the missions' answers", ()
     const auth = sh(`tshark -r ${CAP} -Y 'ntlmssp.messagetype == 0x00000003 && ip.dst == 10.50.20.77' -T fields -e ntlmssp.auth.username`).split("\n");
     expect(String(auth.length)).toBe(field(LOUD_NEIGHBOUR_M2, "victims", "count").accept[0]);
     expect([...new Set(auth)].sort()).toEqual([...field(LOUD_NEIGHBOUR_M2, "victims", "users").accept].sort());
+    // WPAD after MS16-077: the PAC is served without authentication, and the NTLM comes in the proxy's 407.
+    expect(sh(`tshark -r ${CAP} -Y 'ip.dst == 10.50.20.77 && http.request.uri == "/wpad.dat" && http.proxy_authorization' -T fields -e ip.src | wc -l`)).toBe("0");
+    expect(sh(`tshark -r ${CAP} -Y 'ip.src == 10.50.20.77 && http.response.code == 401' -T fields -e ip.dst | wc -l`)).toBe("0");
+    expect(sh(`tshark -r ${CAP} -Y 'ntlmssp.messagetype == 0x00000003 && ip.dst == 10.50.20.77 && http' -T fields -e tcp.dstport | sort -u`)).toBe("3128");
+    expect(sh("zeek-cut id.resp_h id.resp_p status_code < zeek/http.log | grep 10.50.20.77 | sort | uniq -c")).toBe("      2 10.50.20.77\t3128\t200\n      4 10.50.20.77\t3128\t407\n      2 10.50.20.77\t80\t200");
     // The trap "2": ntlm.log shows only the SMB captures, with success unset (the refusal carries no GSSAPI result).
     expect(sh("zeek-cut id.resp_h success < zeek/ntlm.log | grep 10.50.20.77")).toBe("10.50.20.77\t-\n10.50.20.77\t-");
   });
@@ -139,7 +144,10 @@ describe("loud-neighbour: the learner's commands give the missions' answers", ()
     // NBT-NS questions are decoded, and type 32 is NIMLOC in Zeek's table.
     expect(sh("zeek-cut query qtype_name < zeek/dns.log | grep -c 'SRV-GL-SF01\tNIMLOC'")).toBe("3");
     // The device's NBT-NS answers have no question: the name stays encoded, qtype unset.
-    expect(sh("zeek-cut id.orig_h query qtype_name answers < zeek/dns.log | grep '^10.50.20.77' | grep fhfaeb | sort -u")).toBe("10.50.20.77\tfhfaebeecacacacacacacacacacacaaa\t-\t10.50.20.77");
+    expect(sh("zeek-cut id.orig_h query qtype_name answers < zeek/dns.log | grep '^10.50.20.77' | grep fdfcfg | sort -u")).toBe("10.50.20.77\tfdfcfgcnehemcnfdegdadbcacacacaaa\t-\t10.50.20.77");
+    // Since MS16-077 WPAD does not use NetBIOS: no PC asks NBT-NS for wpad, and nobody answers it there.
+    expect(sh("zeek-cut query qtype_name < zeek/dns.log | grep -c 'WPAD\tNIMLOC'")).toBe("0");
+    expect(sh("zeek-cut query < zeek/dns.log | grep -c fhfaeb")).toBe("0");
     // LLMNR answers: flipped so the PC is the originator and the device answers from 5355.
     expect(sh("zeek-cut id.orig_h id.resp_h id.resp_p query < zeek/dns.log | grep -c '10.50.20.77\t5355'")).toBe("4");
     // A relay forwards the server's CHALLENGE to the victim unchanged.
@@ -150,11 +158,11 @@ describe("loud-neighbour: the learner's commands give the missions' answers", ()
   });
 
   it("m3: the relay into SRV-GL-WMS01, and the 4624 that proves it", () => {
-    expect(sh("zeek-cut -u ts id.orig_h id.resp_h username hostname success < zeek/ntlm.log | grep '10.50.20.77\t10.50.5.10'")).toBe("2026-11-19T07:41:09+0000\t10.50.20.77\t10.50.5.10\tj.nowak\tWS-GL-WH-022\tT");
-    expect(field(LOUD_NEIGHBOUR_M3, "relay", "time").accept[0]).toBe("2026-11-19 07:41:09");
+    expect(sh("zeek-cut -u ts id.orig_h id.resp_h username hostname success < zeek/ntlm.log | grep '10.50.20.77\t10.50.5.10'")).toBe("2026-11-19T07:41:25+0000\t10.50.20.77\t10.50.5.10\tj.nowak\tWS-GL-WH-022\tT");
+    expect(field(LOUD_NEIGHBOUR_M3, "relay", "time").accept[0]).toBe("2026-11-19 07:41:25");
     expect(sh("zeek-cut id.orig_h path < zeek/smb_mapping.log | grep 10.50.20.77")).toBe("10.50.20.77\t\\\\SRV-GL-WMS01\\IPC$\n10.50.20.77\t\\\\SRV-GL-WMS01\\WMS-EXPORT");
     const ev = sh("grep -B 42 'Source Network Address:.10.50.20.77' winevt/SRV-GL-WMS01_Security_0700-0800.txt");
-    expect(ev).toMatch(/Date: 2026-11-19T07:41:09\.\d{3}/);
+    expect(ev).toMatch(/Date: 2026-11-19T07:41:25\.\d{3}/);
     expect(ev).toMatch(/Event ID: 4624/);
     expect(ev).toMatch(/Account Name:\t\tj\.nowak/);
     expect(ev).toMatch(/Workstation Name:\tWS-GL-WH-022/);
@@ -162,10 +170,10 @@ describe("loud-neighbour: the learner's commands give the missions' answers", ()
     const files = sh("zeek-cut id.orig_h path name < zeek/smb_files.log | grep 10.50.20.77 | grep WMS-EXPORT | grep -vc share_root");
     expect(files).toBe(field(LOUD_NEIGHBOUR_M3, "proof", "files").accept[0]);
     // Facts the traps and the worked answers quote.
-    expect(sh("grep -A 9 'Date: 2026-11-19T07:40:57' winevt/DC-GL-FRA01_Security_0700-0800.txt | grep -c 'Event ID: 4768'")).toBe("1");
+    expect(sh("grep -A 9 'Date: 2026-11-19T07:41:02' winevt/DC-GL-FRA01_Security_0700-0800.txt | grep -c 'Event ID: 4768'")).toBe("1");
     expect(sh("zeek-cut -u ts host_name < zeek/dhcp.log | grep WS-GL-WH-022")).toBe("2026-11-19T07:40:22+0000\tWS-GL-WH-022");
     expect(sh("grep 'GigabitEthernet1/0/23, changed state to up' netops/FRA-WH-ACC02_show-logging.txt")).toMatch(/07:02:29\.\d{3} UTC/);
-    expect(sh(`tshark -r ${CAP} -Y '(llmnr || nbns || mdns) && (dns.flags.response == 1 || nbns.flags.response == 1)' -T fields -e ip.src | sort | uniq -c`)).toBe("      3 10.50.20.60\n     12 10.50.20.77");
+    expect(sh(`tshark -r ${CAP} -Y '(llmnr || nbns || mdns) && (dns.flags.response == 1 || nbns.flags.response == 1)' -T fields -e ip.src | sort | uniq -c`)).toBe("      3 10.50.20.60\n     10 10.50.20.77");
     // The signing checks: the device never authenticated to the DC or the file server.
     expect(sh(`tshark -r ${CAP} -Y 'ip.src == 10.50.20.77 && smb2.cmd == 1 && smb2.flags.response == 0' -T fields -e ip.dst | sort -u`)).toBe("10.50.5.10");
     expect(sh(`tshark -r ${CAP} -Y 'ip.dst == 10.50.20.77 && smb2.sec_mode.sign_required == 1' -T fields -e ip.src | sort -u`)).toBe("10.50.1.30\n10.50.1.5");
