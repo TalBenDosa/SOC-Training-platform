@@ -238,22 +238,24 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
   // dlllist: every module of the user-mode processes (the kernel's own and the session managers skipped).
   const dRows: (string | number)[][] = []; const dKeys: string[] = []; const dTimes: (number | null)[] = [];
   for (const p of procs) {
-    if (SYSTEM_NAMES.has(p.name.toLowerCase())) continue;
+    // Every process with a user-mode PEB is listed; the kernel's System and Registry processes have none.
+    if (/^(system|registry|memcompression|memory compression)$/i.test(p.name)) continue;
     // The case already carries the image loads its rows name (T3V-004); a module is listed once, at
     // the feed instant of its row.
     const own = logged.get(p.pid) ?? [];
     const ownPaths = new Set(own.map(m => m.path.toLowerCase()));
     const withLogged: EdrProcess = own.length ? { ...p, modules: [...(p.modules ?? []).filter(m => !ownPaths.has(m.path.toLowerCase())), ...own.map(({ atMs, ...m }) => ({ ...m, loadedAt: Number.isFinite(atMs) ? `@${atMs}` : undefined }))] } : p;
-    for (const m of processModules(withLogged) as (EdrModule & { _base?: string; _size?: string })[]) {
+    for (const m of processModules(withLogged, { host: inv.host.name, fileFacts: inv.fileFacts })) {
       const at = m.loadedAt?.startsWith("@") ? Number(m.loadedAt.slice(1)) : m.loadedMs !== undefined ? m.loadedMs : m.loadedAt && m.loadedAt !== "-" ? clockToMs(m.loadedAt, undefined, snapshotMs) : procTime(p);
       const name = m.path.split("\\").pop() ?? m.path;
-      dRows.push([p.pid, p.name, m._base ?? "", m._size ?? "", name, m.path, at != null ? volTime(at) : "N/A", "Disabled"]);
+      // T3V-008: Volatility 3's columns, Base and Size as hex, LoadCount, in load order (image first).
+      dRows.push([p.pid, p.name, m._base, m._size, name, m.path, m._loadCount, at != null ? volTime(at) : "N/A", "Disabled"]);
       dKeys.push(`dll:${p.pid}|${m.path.toLowerCase()}`); dTimes.push(at);
     }
   }
   const dlllist: ToolTable = {
     plugin: "windows.dlllist", label: "dlllist", command: `vol -f ${id}.raw windows.dlllist`,
-    columns: ["PID", "Process", "Base", "Size", "Name", "Path", "LoadTime", "File output"],
+    columns: ["PID", "Process", "Base", "Size", "Name", "Path", "LoadCount", "LoadTime", "File output"],
     rows: dRows, refs: dRows.map((_, i) => ref("dlllist", i)), times: dTimes, keys: dKeys,
     notes: ["Look for a module loaded from a folder users can write to (AppData, Temp, ProgramData), or a Windows DLL name loaded from the program's own folder instead of System32."],
   };

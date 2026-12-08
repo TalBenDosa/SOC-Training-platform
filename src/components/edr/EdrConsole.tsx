@@ -743,7 +743,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                 {tab === "modules" && (
                   <div className="px-4 py-3 text-[12px]">
                     <div className="space-y-0.5 font-mono text-[11px]">
-                      {processModules(sel).map((m, i) => {
+                      {processModules(sel, { host: inv.host.name, fileFacts: inv.fileFacts }).map((m, i) => {
                         const suspicious = !m.signed && /\\AppData\\|\\Temp\\|\\ProgramData\\/i.test(m.path);
                         return (
                           <div key={i} className={`flex items-start gap-2 rounded px-1 py-0.5 ${suspicious ? "bg-severity-high/10" : ""}`}>

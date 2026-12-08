@@ -137,7 +137,7 @@ describe.each([["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["globallogi
       const dl = mem.tables.find(t => t.plugin === "windows.dlllist")!;
       const hits = dl.rows.filter(r => String(r[5]).toLowerCase() === dll.toLowerCase());
       expect(hits).toHaveLength(1);
-      expect(String(hits[0][6])).toBe(`${new Date(load.atMs).toISOString().replace("T", " ").slice(0, 19)}.000000 UTC`);
+      expect(String(hits[0][7])).toBe(`${new Date(load.atMs).toISOString().replace("T", " ").slice(0, 19)}.000000 UTC`);
     });
     it("T3V-006: an image load is never a file write; only the file-create rows are", () => {
       const writes = (p: { files?: { action: string; path: string }[] }) => (p.files ?? []).filter(f => f.action === "write").map(f => f.path.toLowerCase());
