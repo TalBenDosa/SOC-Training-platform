@@ -12,6 +12,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import type { MissionTask } from "@/lib/missions/types";
 import { S1_MX1 } from "@/lib/missions/rooms/sentinelOne";
 import { IOC_MX1 } from "@/lib/missions/rooms/iocAnalysis";
+import { CS_FALCON_MX1 } from "@/lib/missions/rooms/crowdstrikeFalcon";
 import { MAFUND_MX1, MAFUND_MX2 } from "@/lib/missions/rooms/malwareAnalysisFundamentals";
 
 // ---------------------------------------------------------------------------
@@ -107,7 +108,7 @@ const crowdstrikeFalcon: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 50,
-  xp: 395,
+  xp: 370,
   icon: "🦅",
   prerequisites: ["endpoint-security-fundamentals", "security-products-behaviour"],
   tasks: [
@@ -226,24 +227,6 @@ Beyond protecting managed endpoints, **Falcon Discover** lists devices that do *
       },
     },
 
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q3",
-      question:
-        "Your company has no night shift. At 03:00 a managed detection appears in the Falcon console with a written analysis of hands-on-keyboard activity that no automated detection had flagged. Who produced it?",
-      options: [
-        "Falcon Prevent, whose ML model blocked a file and annotated why",
-        "OverWatch, CrowdStrike's managed 24/7 threat-hunting team",
-        "Falcon Discover, which flagged a device that has no sensor",
-        "Falcon Insight's behavioral rules running in the cloud",
-      ],
-      answer: 1,
-      explanation:
-        "OverWatch is CrowdStrike's team of human threat hunters who search customer telemetry around the clock for activity automated detections miss, and send a managed detection with their analysis to the console, which fits a written analysis of activity no rule flagged. Falcon Prevent blocks files automatically; it does not write analyses of hands-on activity. Falcon Discover reports unmanaged devices, not attacker activity. Falcon Insight's behavioral rules are the automated detections, and the stem says none of them fired.",
-      xp: 35,
-    },
-
     // ── Reading 3: RTR & Real-World Scenarios ─────────────────────────────────
     {
       type: "reading",
@@ -301,6 +284,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
 6. Kills the malicious processes and removes what would start them again
 7. Documents findings, updates tickets, requests remediation`,
     },
+    CS_FALCON_MX1,
 
     // ── Question 1 ────────────────────────────────────────────────────────────
     {
@@ -335,24 +319,6 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       answer: 2,
       explanation:
         "The Falcon Sensor records activity from kernel mode, the most privileged layer, so malware running in user mode struggles to hide from it. That is why attackers try to blind or unload the sensor itself (EDR-killer tools and vulnerable signed drivers (BYOVD)) and why a sensor going silent right after a driver load is an alert. 'A reboot is pending' explains the silence away without evidence. 'Local signature database' misdescribes Falcon: it is cloud-native and does not depend on a local signature file. 'Cloud proxy' confuses the sensor with a web proxy: it streams telemetry to the cloud, it does not route the host's web traffic.",
-      xp: 35,
-    },
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q4",
-      question:
-        "You need a copy of the suspicious file C:\\Users\\Public\\upd.exe from a laptop in another country so it can be analyzed. Which approach fits Falcon's tooling?",
-      options: [
-        "Search its hash in Investigate, which copies the file from the endpoint",
-        "Ask OverWatch to collect it, since file collection is the hunters' role",
-        "Open an RTR session to the laptop and retrieve the file with 'get'",
-        "Download it from the device's page in Host Management's inventory",
-      ],
-      answer: 2,
-      explanation:
-        "Real Time Response opens a remote shell through the sensor's existing channel, and its 'get' command retrieves a file from the endpoint for analysis: no VPN or RDP needed. Investigate searches telemetry (for example, which hosts ran this hash) but does not pull files off a device. OverWatch hunts and sends managed detections; collecting evidence from your endpoints is your team's job through RTR. Host Management shows sensor health and inventory details, not the files on the device.",
       xp: 35,
     },
 
@@ -460,24 +426,6 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       answer: "640",
       hint: "Several numbers in this log are process IDs. Only one of them is passed as an argument in the command that was run.",
       xp: 40,
-    },
-
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q5",
-      question:
-        "A Falcon process tree shows PsExec on one compromised workstation launching the same command on five different servers within two minutes, using an admin account. Which ATT&CK tactic best describes this activity?",
-      options: [
-        "Initial Access",
-        "Lateral Movement",
-        "Credential Access",
-        "Exfiltration",
-      ],
-      answer: 1,
-      explanation:
-        "Using a remote-administration utility from one compromised machine to run code on several others in quick succession is the lateral-movement pattern Falcon flags for PsExec. Initial Access is how the attacker first got into the network (for example a phishing attachment); here they are already on a workstation. Credential Access is stealing credentials (like the LSASS dump earlier): the admin account is being used here, not stolen. Exfiltration is moving data out of the network, and nothing in this activity sends data out.",
-      xp: 35,
     },
 
     // ── Analyst Choice: Office macro spawning PowerShell that injects into explorer.exe ──
