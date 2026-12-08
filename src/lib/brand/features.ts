@@ -12,6 +12,7 @@ export const FEATURES = {
   live_soc: { label: "Live SOC Dashboard + EDR", routes: ["/dashboard", "/edr"] },
   learning_path: { label: "Learning Path", routes: ["/learn"] },
   scenarios: { label: "Scenarios", routes: ["/scenarios"] },
+  phishing: { label: "Phishing Investigation", routes: ["/phishing"] },
   quizzes: { label: "Quizzes", routes: ["/quizzes"] },
   achievements: { label: "Achievements & certificates", routes: ["/achievements"] },
   college_materials: { label: "College Materials", routes: ["/resources"] },
