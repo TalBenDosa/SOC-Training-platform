@@ -62,6 +62,7 @@ const BY_ID: Record<string, StoryCategory> = {
   // Solo round 8 (2026-12-02).
   "lat-local-admin-reuse": "ad", "lat-winrm-hop-chain": "ad", "pe-ad-delegated-group-add": "ad",
   "pe-weak-service-system": "endpoint", "bf-ssh-sudo-pivot": "exploit", "bf-legacy-spray-internal-phish": "identity",
+  "net-c2-dga-dns-burst": "endpoint", "net-c2-dga-wordlist-sysmon": "endpoint", // Round 9, network C2 (DGA)
 
   "qb-swift-wire-fraud": "fraud", "qb-fraud-monitoring-tampering": "fraud", "qb-cyberark-mule-payout": "fraud",
 };

@@ -1,0 +1,944 @@
+{
+  "use_case": "Network-level C2 detection: command and control rendezvous through a domain generation algorithm (many NXDOMAIN, one live name, then TLS beacons)",
+  "family": "net-c2-dga",
+  "stories": [
+    "net-c2-dga-dns-burst",
+    "net-c2-dga-wordlist-sysmon"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "MITRE ATT&CK T1568.002 Dynamic Resolution: Domain Generation Algorithms",
+      "url": "https://attack.mitre.org/techniques/T1568/002/",
+      "publisher": "MITRE",
+      "used_for": "technique, procedure examples (Conficker, QakBot, Ursnif, Bazar), detection"
+    },
+    {
+      "id": "S2",
+      "title": "DNS logging and diagnostics",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics",
+      "publisher": "Microsoft Learn",
+      "used_for": "Analytical event 257 fields; analytic log not enabled by default"
+    },
+    {
+      "id": "S3",
+      "title": "Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Sysinternals",
+      "used_for": "Event 1, 3, 22 fields; Event 3 off by default; Event 22 success or failure"
+    },
+    {
+      "id": "S4",
+      "title": "Highly Evasive Attacker Leverages SolarWinds Supply Chain to Compromise Multiple Global Victims With SUNBURST Backdoor",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor",
+      "publisher": "Mandiant / Google Cloud",
+      "used_for": "real case: avsvmcloud.com DGA subdomains, CNAME hand-off, dormancy"
+    },
+    {
+      "id": "S5",
+      "title": "AA20-352A Advanced Persistent Threat Compromise of Government Agencies, Critical Infrastructure, and Private Sector Organizations",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+      "publisher": "CISA",
+      "used_for": "real case: SUNBURST DGA C2 and detection guidance"
+    },
+    {
+      "id": "S6",
+      "title": "An Analysis of Conficker C (addendum)",
+      "url": "http://www.csl.sri.com/users/vinod/papers/Conficker/addendumC/index.html",
+      "publisher": "SRI International",
+      "used_for": "real case: 50,000 domains/day, 500 queried, NXDOMAIN volume"
+    },
+    {
+      "id": "S7",
+      "title": "New action to disrupt world's largest online criminal network (Necurs)",
+      "url": "https://blogs.microsoft.com/on-the-issues/2020/03/10/necurs-botnet-cyber-crime-disrupt/",
+      "publisher": "Microsoft",
+      "used_for": "real case: Necurs DGA, 6 million domains over 25 months"
+    },
+    {
+      "id": "S8",
+      "title": "DNS Essentials analytic rules: ExcessiveNXDOMAINDNSQueriesStaticThresholdBased.yaml and PotentialDGADetectedviaRepetitiveFailuresStaticThresholdBased.yaml",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/DNS%20Essentials/Analytic%20Rules/ExcessiveNXDOMAINDNSQueriesStaticThresholdBased.yaml",
+      "publisher": "Microsoft (Azure-Sentinel GitHub)",
+      "used_for": "rule name, display format, description, severity, tactics, techniques, custom details, query period, thresholds (second file: https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/DNS%20Essentials/Analytic%20Rules/PotentialDGADetectedviaRepetitiveFailuresStaticThresholdBased.yaml)"
+    },
+    {
+      "id": "S9",
+      "title": "ASIM DNS normalization schema",
+      "url": "https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-dns",
+      "publisher": "Microsoft Learn",
+      "used_for": "DnsResponseCodeName NXDOMAIN, SrcIpAddr semantics"
+    },
+    {
+      "id": "S10",
+      "title": "ASIM parsers list and vimDnsMicrosoftSysmon.yaml",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Parsers/ASimDns/Parsers/vimDnsMicrosoftSysmon.yaml",
+      "publisher": "Microsoft",
+      "used_for": "Sysmon 22 is an ASIM DNS source; 9003 maps to NXDOMAIN, '-' results to empty; parsers list https://learn.microsoft.com/en-us/azure/sentinel/normalization-parsers-list"
+    },
+    {
+      "id": "S11",
+      "title": "Chromium's impact on root DNS traffic",
+      "url": "https://blog.apnic.net/2020/08/21/chromiums-impact-on-root-dns-traffic/",
+      "publisher": "APNIC / Verisign",
+      "used_for": "look-alike: 3 random single-label names, 7 to 15 letters, at browser start"
+    },
+    {
+      "id": "S11b",
+      "title": "Chrome Enterprise policy IntranetRedirectBehavior",
+      "url": "https://chromeenterprise.google/policies/#IntranetRedirectBehavior",
+      "publisher": "Google",
+      "used_for": "look-alike: the intranet redirect detector is a documented, configurable behaviour"
+    },
+    {
+      "id": "S12",
+      "title": "Configure domain suffix search list on DNS clients",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/configure-domain-suffix-search-list-domain-name-system-clients",
+      "publisher": "Microsoft Learn",
+      "used_for": "look-alike: single-label names get the primary DNS suffix appended"
+    },
+    {
+      "id": "S12b",
+      "title": "DNS client resolution timeouts",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-client-resolution-timeouts",
+      "publisher": "Microsoft Learn",
+      "used_for": "client resolution behaviour for suffixed names"
+    },
+    {
+      "id": "S13",
+      "title": "A Comprehensive Measurement Study of Domain Generating Malware (Plohmann et al., USENIX Security 2016)",
+      "url": "https://www.usenix.org/system/files/conference/usenixsecurity16/sec16_paper_plohmann.pdf",
+      "publisher": "USENIX",
+      "used_for": "DGA taxonomy; wordlist DGAs Matsnu, Suppobox, Gozi; collisions with real domains"
+    },
+    {
+      "id": "S14",
+      "title": "CloudFront: format of URLs / distribution domain names, and AWS ip-ranges.json",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LinkFormat.html",
+      "publisher": "AWS",
+      "used_for": "solo look-alike: dNNNN.cloudfront.net name shape; 52.84.0.0/15 CLOUDFRONT range (https://ip-ranges.amazonaws.com/ip-ranges.json)"
+    },
+    {
+      "id": "S15",
+      "title": "Bilbo the bagging model: inline detection of dictionary DGAs (arXiv 2003.12805)",
+      "url": "https://arxiv.org/abs/2003.12805",
+      "publisher": "arXiv",
+      "used_for": "dictionary DGAs evade character-based detection"
+    },
+    {
+      "id": "S16",
+      "title": "DeviceNetworkEvents table",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "RemoteIP, RemotePort, RemoteUrl, InitiatingProcess* fields"
+    },
+    {
+      "id": "S17",
+      "title": "Elastic infoblox_nios test-dns.log",
+      "url": "https://raw.githubusercontent.com/elastic/integrations/main/packages/infoblox_nios/data_stream/log/_dev/test/pipeline/test-dns.log",
+      "publisher": "Elastic",
+      "used_for": "Infoblox named query/response line with NXDOMAIN"
+    },
+    {
+      "id": "S18",
+      "title": "PAN-OS 11.1 traffic log fields",
+      "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/use-syslog-for-monitoring/syslog-field-descriptions/traffic-log-fields",
+      "publisher": "Palo Alto Networks",
+      "used_for": "TRAFFIC end fields; no domain field in traffic logs"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r9dga_tb1",
+      "step": "benign look-alike (Chrome intranet redirect probe)",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "query answered NXDOMAIN, internal zone",
+      "doc": "S2",
+      "locator": "Analytical 257 RESPONSE_SUCCESS template; S11 three random 7-15 letter names; S12 suffix append",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_tb2",
+      "step": "benign look-alike (Chrome intranet redirect probe)",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "query answered NXDOMAIN, internal zone",
+      "doc": "S2",
+      "locator": "Analytical 257 RESPONSE_SUCCESS template; S11 three random 7-15 letter names; S12 suffix append",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_tb3",
+      "step": "benign look-alike (Chrome intranet redirect probe)",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "query answered NXDOMAIN, internal zone",
+      "doc": "S2",
+      "locator": "Analytical 257 RESPONSE_SUCCESS template; S11 three random 7-15 letter names; S12 suffix append",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t01",
+      "step": "helper starts at sign-in",
+      "source": "edr (mde DeviceProcessEvents / sentinelone)",
+      "operation": "ProcessCreated",
+      "doc": "S16",
+      "locator": "MDE advanced hunting tables, emitter card",
+      "fields_checked": [
+        "FileName",
+        "FolderPath",
+        "ProcessCommandLine",
+        "InitiatingProcessFileName",
+        "SHA256"
+      ]
+    },
+    {
+      "event_id": "r9dga_t03",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t04",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t05",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t06",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t07",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t08",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t09",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t10",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t11",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t12",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t13",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t14",
+      "step": "generated name, no answer",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 3 / NXDOMAIN",
+      "doc": "S2",
+      "locator": "257 template fields; S17 sample NXDOMAIN line",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address"
+      ]
+    },
+    {
+      "event_id": "r9dga_t15",
+      "step": "generated name answers",
+      "source": "dns (windows_dns 257 / infoblox)",
+      "operation": "RCODE 0 / NOERROR with A answer",
+      "doc": "S2",
+      "locator": "257 template",
+      "fields_checked": [
+        "QNAME / qname",
+        "QTYPE",
+        "RCODE / rcode",
+        "AA",
+        "Zone",
+        "client address",
+        "answer"
+      ]
+    },
+    {
+      "event_id": "r9dga_t16",
+      "step": "helper connects to answered address",
+      "source": "edr (mde DeviceNetworkEvents / sentinelone)",
+      "operation": "ConnectionSuccess",
+      "doc": "S16",
+      "locator": "DeviceNetworkEvents columns",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "RemoteUrl",
+        "LocalIP",
+        "InitiatingProcessFileName",
+        "InitiatingProcessId"
+      ]
+    },
+    {
+      "event_id": "r9dga_t17",
+      "step": "TLS session to C2",
+      "source": "firewall (paloalto TRAFFIC)",
+      "operation": "TRAFFIC end, app ssl, allow",
+      "doc": "S18",
+      "locator": "traffic log fields",
+      "fields_checked": [
+        "type",
+        "subtype",
+        "src",
+        "dst",
+        "natsrc",
+        "app",
+        "action",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "srcuser"
+      ]
+    },
+    {
+      "event_id": "r9dga_t18",
+      "step": "TLS session to C2",
+      "source": "firewall (paloalto TRAFFIC)",
+      "operation": "TRAFFIC end, app ssl, allow",
+      "doc": "S18",
+      "locator": "traffic log fields",
+      "fields_checked": [
+        "type",
+        "subtype",
+        "src",
+        "dst",
+        "natsrc",
+        "app",
+        "action",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "srcuser"
+      ]
+    },
+    {
+      "event_id": "r9dga_t19",
+      "step": "analytic fires",
+      "source": "siem (sentinel SecurityAlert)",
+      "operation": "Detect excessive NXDOMAIN DNS queries - Static threshold based (ASIM DNS Solution)",
+      "doc": "S8",
+      "locator": "name, alertDisplayNameFormat, description, severity Medium, tactics CommandAndControl, relevantTechniques T1568/T1008, customDetails DNSQueries/NXDOMAINthreshold/NXDOMAINCount, queryFrequency 1h",
+      "fields_checked": [
+        "AlertName",
+        "DisplayName",
+        "Description",
+        "AlertSeverity",
+        "Tactics",
+        "Techniques",
+        "ExtendedProperties.Custom Details",
+        "CompromisedEntity",
+        "Entities"
+      ]
+    },
+    {
+      "event_id": "r9dga_s01",
+      "step": "tray app starts",
+      "source": "sysmon",
+      "operation": "Event 1 Process creation",
+      "doc": "S3",
+      "locator": "Event ID 1",
+      "fields_checked": [
+        "ProcessGuid",
+        "Image",
+        "CommandLine",
+        "ParentImage",
+        "Hashes",
+        "IntegrityLevel"
+      ]
+    },
+    {
+      "event_id": "r9dga_s02",
+      "step": "benign look-alike (browser resolves CloudFront name)",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, status 0",
+      "doc": "S3",
+      "locator": "Event ID 22; S14 distribution domain name shape and CLOUDFRONT range",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s03",
+      "step": "benign look-alike (browser session)",
+      "source": "sysmon",
+      "operation": "Event 3 Network connection",
+      "doc": "S3",
+      "locator": "Event ID 3",
+      "fields_checked": [
+        "ProcessGuid",
+        "Image",
+        "DestinationIp",
+        "DestinationHostname",
+        "DestinationPort",
+        "Initiated"
+      ]
+    },
+    {
+      "event_id": "r9dga_s04",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s05",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s06",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s07",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s08",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s09",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s10",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s11",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s12",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s13",
+      "step": "wordlist name, no answer",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, QueryStatus 9003",
+      "doc": "S10",
+      "locator": "vimDnsMicrosoftSysmon.yaml maps 9003 to NXDOMAIN and '-' QueryResults to empty; S3 Event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s14",
+      "step": "wordlist name resolves",
+      "source": "sysmon",
+      "operation": "Event 22 DNSEvent, status 0",
+      "doc": "S3",
+      "locator": "Event ID 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image",
+        "ProcessGuid",
+        "ProcessId",
+        "User"
+      ]
+    },
+    {
+      "event_id": "r9dga_s15",
+      "step": "app connects to C2",
+      "source": "sysmon",
+      "operation": "Event 3 Network connection",
+      "doc": "S3",
+      "locator": "Event ID 3 (off by default)",
+      "fields_checked": [
+        "ProcessGuid",
+        "Image",
+        "DestinationIp",
+        "DestinationHostname",
+        "DestinationPort"
+      ]
+    },
+    {
+      "event_id": "r9dga_s16",
+      "step": "TLS session ends",
+      "source": "firewall (paloalto TRAFFIC / cisco_ftd 430003)",
+      "operation": "TRAFFIC end, ssl, allow",
+      "doc": "S18",
+      "locator": "traffic log fields",
+      "fields_checked": [
+        "src",
+        "dst",
+        "app",
+        "action",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed"
+      ]
+    },
+    {
+      "event_id": "r9dga_s17",
+      "step": "analytic fires",
+      "source": "siem (sentinel SecurityAlert)",
+      "operation": "Potential DGA(Domain Generation Algorithm) detected via Repetitive Failures - Static threshold based (ASIM DNS Solution)",
+      "doc": "S8",
+      "locator": "name, alertDisplayNameFormat, description, severity Medium, customDetails DNSQueries/DNSQueryThreshold/DNSQueryCount, queryPeriod 10d",
+      "fields_checked": [
+        "AlertName",
+        "DisplayName",
+        "Description",
+        "AlertSeverity",
+        "Techniques",
+        "ExtendedProperties.Query Period",
+        "ExtendedProperties.Custom Details",
+        "CompromisedEntity"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1568.002",
+      "name": "Dynamic Resolution: Domain Generation Algorithms",
+      "tactic": "Command and Control",
+      "row": "r9dga_t03 .. r9dga_t15, r9dga_t19, r9dga_s04 .. r9dga_s14, r9dga_s17",
+      "source": "S1"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactic": "Command and Control",
+      "row": "r9dga_t16, r9dga_t17, r9dga_t18, r9dga_s15, r9dga_s16",
+      "source": "S1"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "client workstation address (team)",
+      "rows": [
+        "r9dga_t01",
+        "r9dga_t03",
+        "r9dga_t15",
+        "r9dga_t16",
+        "r9dga_t17",
+        "r9dga_t18",
+        "r9dga_t19"
+      ]
+    },
+    {
+      "value_kind": "C2 address (team)",
+      "rows": [
+        "r9dga_t15",
+        "r9dga_t16",
+        "r9dga_t17",
+        "r9dga_t18"
+      ]
+    },
+    {
+      "value_kind": "live domain rkxwqvzmtbhpnl.com",
+      "rows": [
+        "r9dga_t15",
+        "r9dga_t16"
+      ]
+    },
+    {
+      "value_kind": "process pqassist.exe pid and path",
+      "rows": [
+        "r9dga_t01",
+        "r9dga_t16"
+      ]
+    },
+    {
+      "value_kind": "failed names list (team)",
+      "rows": [
+        "r9dga_t03 .. r9dga_t14",
+        "r9dga_t19"
+      ]
+    },
+    {
+      "value_kind": "ProcessGuid of notesnap.exe (solo)",
+      "rows": [
+        "r9dga_s01",
+        "r9dga_s04 .. r9dga_s13",
+        "r9dga_s14",
+        "r9dga_s15"
+      ]
+    },
+    {
+      "value_kind": "C2 address (solo)",
+      "rows": [
+        "r9dga_s14",
+        "r9dga_s15",
+        "r9dga_s16"
+      ]
+    },
+    {
+      "value_kind": "failed names list (solo)",
+      "rows": [
+        "r9dga_s04 .. r9dga_s13",
+        "r9dga_s17"
+      ]
+    },
+    {
+      "value_kind": "client workstation address (solo)",
+      "rows": [
+        "r9dga_s01",
+        "r9dga_s16",
+        "r9dga_s17"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "delivery and installation of the helper",
+      "why": "out of scope of the story; no row is authored, Tier-3 flags the entry point as open",
+      "source": "S1"
+    },
+    {
+      "step": "DNS server query/response records",
+      "why": "Windows DNS Analytical logging is not enabled by default; the story assumes the SOC enabled it",
+      "source": "S2"
+    },
+    {
+      "step": "process-level network connection (solo)",
+      "why": "Sysmon Event 3 is off in the default configuration; the story assumes a SOC config that enables it",
+      "source": "S3"
+    },
+    {
+      "step": "domain on the firewall session",
+      "why": "PAN-OS TRAFFIC records carry no domain; pivot is DNS answer address to firewall dst",
+      "source": "S18"
+    },
+    {
+      "step": "C2 content",
+      "why": "TLS; only bytes and duration are visible",
+      "source": "S18"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Which SecurityAlert column carries the alertDisplayNameFormat override",
+      "why": "Sentinel docs describe the override but no published sample row was fetched",
+      "handled": "AlertName = rule name, DisplayName = formatted display name (matches how the native module and existing stories split them)"
+    },
+    {
+      "item": "Thresholds 10 (NXDOMAIN) and 8 (distinct names)",
+      "why": "template defaults are 200 per 15-minute bin and 100 distinct names; a SOC tunes them",
+      "handled": "declared as tuned in the descriptions and STORY.md; decision listed for Tal"
+    },
+    {
+      "item": "The generated names could exist as real registered domains",
+      "why": "names are invented; random or word-built names may collide by chance (S13 notes 74% Suppobox collisions)",
+      "handled": "broken-word and random strings chosen to lower the chance; not checked against live DNS or WHOIS"
+    },
+    {
+      "item": "Lookup rate and gaps",
+      "why": "not tied to a specific family's documented rate",
+      "handled": "softened to irregular script-pace gaps of 9 to 22 s, no family named in rows"
+    },
+    {
+      "item": "Windows DNS 257 Flags and Zone values on an NXDOMAIN for an external name",
+      "why": "carried over from the log-schemas card's UNVERIFIED notes",
+      "handled": "left as the native module renders them; no field added"
+    },
+    {
+      "item": "Chrome probe suffixing with the primary DNS suffix",
+      "why": "depends on resolver search-list configuration",
+      "handled": "documented in STORY.md as an environment assumption"
+    },
+    {
+      "item": "Firewall packet counts",
+      "why": "shared firewall layer derives packets as bytes/1180, giving 1 packet for small TLS sessions",
+      "handled": "shared engine code, reported in VERIFY.md, not changed"
+    }
+  ]
+}
