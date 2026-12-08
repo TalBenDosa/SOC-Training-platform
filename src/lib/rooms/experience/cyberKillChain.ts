@@ -50,7 +50,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
       topic: "Reconnaissance to Actions on Objectives · what each stage looks like in evidence",
       tagline: "Map Brightwater's intrusion, then hunt its foothold",
       building: "lab",
-      taskIds: ["ckc-r2", "ckc-q1", "ckc-q3"],
+      taskIds: ["ckc-r2", "ckc-q1"],
     },
     {
       id: "break",
@@ -63,18 +63,17 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
     {
       id: "debrief",
       label: "The Debrief",
-      topic: "The chain end to end · its limits · the Diamond Model beside it",
-      tagline: "Put the whole story in order and know where the model stops",
+      topic: "The chain end to end on real records · where it stopped · the Diamond Model beside it",
+      tagline: "Place a whole intrusion on the chain and find where the defenses held",
       building: "ticket",
-      taskIds: ["ckc-o1", "ckc-q4"],
+      taskIds: ["ckc-evidence"],
       boss: true,
     },
   ],
   personas: {
     "ckc-q1": { name: "Ayla Demir", role: "Threat Hunt Lead", line: "Different case: an accountant enables macros. Which link is that?" },
     "ckc-q2": { name: "Ayla Demir", role: "Threat Hunt Lead", line: "Thirty-second heartbeat, all night, a few hundred bytes. Where are they?" },
-    "ckc-q3": { name: "Ayla Demir", role: "Threat Hunt Lead", line: "A scheduled task that phones home at every boot. Which stage is creating it?" },
-    "ckc-q4": { name: "Ayla Demir", role: "Threat Hunt Lead", line: "Last one. Where does this model fall short?" },
+    "ckc-evidence": { name: "Ingrid Haug", role: "Incident Lead, Halvorsen Freight", line: "Seven records, one intrusion. Tell the board how far they got and where we stopped them." },
   },
   briefings: {
     // ── Reading 1: the model ──
@@ -230,8 +229,8 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
         summary: "The beacon was cut at the C2 link by a DNS control, exactly where the defense matrix places it. Now read the graded record: same firewall family, a different channel.",
       },
     ],
-    // Drill before q4: the Diamond Model beside the chain.
-    "ckc-q4": [
+    // Drill before the evidence mission: the Diamond Model beside the chain.
+    "ckc-evidence": [
       {
         kind: "worksheet",
         title: "The Diamond Beside the Chain",

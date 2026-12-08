@@ -40,7 +40,7 @@ export const SOC_STRUCTURE: RoomExperience = {
       topic: "What a SOC does · SOC models · MTTD and MTTR · who the SOC works with",
       tagline: "Walk the floor: the SOC's six jobs, how it is built, how it is measured",
       building: "control",
-      taskIds: ["soc-struct-r1", "soc-struct-q2"],
+      taskIds: ["soc-struct-r1"],
     },
     {
       id: "tiers",
@@ -48,7 +48,7 @@ export const SOC_STRUCTURE: RoomExperience = {
       topic: "Tier 1, 2 and 3 · other SOC roles · triage · escalation · shift handover",
       tagline: "Sit at a Tier 1 desk, clear a live queue, and hand the shift over properly",
       building: "office",
-      taskIds: ["soc-struct-r2", "soc-struct-q1", "soc-struct-q3"],
+      taskIds: ["soc-struct-r2", "soc-struct-q3", "soc-struct-handover"],
     },
     {
       id: "tools",
@@ -56,7 +56,7 @@ export const SOC_STRUCTURE: RoomExperience = {
       topic: "SIEM · EDR · SOAR · TIP · ticketing, and how they work together",
       tagline: "Recognize every tool by its screen, then follow one alert through all of them",
       building: "lab",
-      taskIds: ["soc-struct-r3", "soc-struct-m1", "soc-struct-q4"],
+      taskIds: ["soc-struct-r3", "soc-struct-m1"],
     },
     {
       id: "night",
@@ -69,25 +69,10 @@ export const SOC_STRUCTURE: RoomExperience = {
     },
   ],
   personas: {
-    "soc-struct-q2": {
-      name: "Priya Nair",
-      role: "SOC Manager",
-      line: "The board will ask me this number on Monday. Tell me what the industry usually sees.",
-    },
-    "soc-struct-q1": {
-      name: "Priya Nair",
-      role: "SOC Manager",
-      line: "Five hundred alerts overnight, and you are on the front line. What is your job on each one?",
-    },
     "soc-struct-q3": {
       name: "Tom Becker",
       role: "Tier 2 Lead",
       line: "Something big is spreading on the network. Who should be driving this?",
-    },
-    "soc-struct-q4": {
-      name: "Tom Becker",
-      role: "Tier 2 Lead",
-      line: "I am tired of clicking the same ten steps for every bad IP. Which tool fixes that?",
     },
   },
   briefings: {
