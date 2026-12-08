@@ -86,7 +86,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
       topic: "The one idea behind MFA bypass · five techniques · AiTM reverse-proxy phishing · T1539 and T1550.004",
       tagline: "MFA passed. Then what?",
       building: "reception",
-      taskIds: ["mfast-r1", "mfast-r4", "mfast-o1"],
+      taskIds: ["mfast-r1", "mfast-r4"],
     },
     {
       id: "twoplaces",
@@ -94,7 +94,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
       topic: "Reading Entra ID sign-in logs side by side · sessionId · risk and Conditional Access on a replay",
       tagline: "One session, one browser. Supposedly.",
       building: "wing",
-      taskIds: ["mfast-r5", "mfast-la1"],
+      taskIds: ["mfast-r5", "mfast-la1", "mfast-mx1"],
     },
     {
       id: "push",
@@ -118,18 +118,17 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
       topic: "The defense ladder: number matching, Conditional Access, Token Protection, FIDO2, session lifetime",
       tagline: "What would have stopped it?",
       building: "control",
-      taskIds: ["mfast-r8", "mfast-q4", "mfast-f1"],
+      taskIds: ["mfast-r8", "mfast-f1"],
       boss: true,
     },
   ],
   personas: {
-    "mfast-o1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "The board wants this as a timeline. Put it in order." },
+    "mfast-mx1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "The phish went to the whole team. Find every session that was used twice." },
     "mfast-la1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "Different company, same desk. Tell me what you can prove." },
     "mfast-q1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "The duty manager asks why this one got a phone call. What do you say?" },
     "mfast-q2": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "Give me the fields you'd quote in the ticket." },
     "mfast-ac1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "It fired, so it's yours. Work it and tell me how it closes." },
     "mfast-q3": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "Somebody else filled in this ticket. Tell me what you make of it." },
-    "mfast-q4": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "The board asks what's still open. One answer, please." },
     "mfast-f1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "One scope decides how long that app stays in. Find it." },
   },
   briefings: {
