@@ -96,7 +96,7 @@ export const SECOND_SVCHOST: RoomExperience = {
           title: "Four checks before analysis",
           points: [
             "**Hash:** sha256sum of the file must equal the SHA-256 on the acquisition record. A copy with a different hash is a different file.",
-            "**Size:** a raw image is as large as the host's RAM, so 16 GiB of RAM gives 17,179,869,184 bytes.",
+            "**Size:** a raw image covers the physical address space, which is usually a little larger than the installed RAM (device and reserved ranges are padded). Match the size to the record, not to the RAM figure.",
             "**Time:** windows.info's SystemTime must fall inside the recorded capture window.",
             "**Host:** the record names the host; the image's own data must agree.",
           ],

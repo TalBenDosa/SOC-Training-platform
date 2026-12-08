@@ -83,7 +83,7 @@ Every line has the same front: \`Mmm dd HH:MM:SS host program[pid]: message\`. T
 | \`Accepted password for alice from IP ...\` | a successful password login |
 | \`Accepted publickey for alice from IP ... ED25519 SHA256:...\` | a successful key login (the fingerprint names the key) |
 | \`Connection closed by authenticating user alice IP port P [preauth]\` | the client hung up before logging in |
-| \`pam_unix(sshd:session): session opened for user alice(uid=1001)\` | the session starts; \`closed\` when it ends |
+| \`pam_unix(sshd:session): session opened for user alice(uid=1001) by (uid=0)\` | the session starts; \`closed\` when it ends |
 | \`systemd-logind[..]: New session 12 of user alice.\` | the session number for that login |
 | \`sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update\` | a command run as root; \`TTY=unknown\` means no terminal (a script) |
 | \`useradd[..]: new user: name=...\`, \`usermod[..]: add 'x' to group 'y'\`, \`passwd[..]: ... password changed for x\` | account changes |
@@ -122,6 +122,10 @@ A login without a terminal (a script that runs one command, or a tool that only 
 ### Files and their times
 
 \`ls -la\` shows owner, mode and the last-modified time; \`ls -lt\` sorts newest first. \`find . -newermt '2026-11-09 06:00' -type f\` lists every file changed after a moment. On Linux, the usual places to keep a way back in are the authorized_keys files under ~/.ssh, /etc/cron.d, /etc/crontab and the users' crontabs in /var/spool/cron/crontabs, and /etc/sudoers.d.
+
+A cron line is five time fields (minute, hour, day of month, month, day of week), then, in /etc/crontab and /etc/cron.d only, the user, then the command. \`*/20\` in the minute field means every 20 minutes.
+
+A sudo rule that allows a program which can run another program (an editor, a pager, a scripting tool, a file-search tool with an execute option) is a root shell: \`sudo awk 'BEGIN {system("/bin/bash")}'\` starts bash as root.
 
 ### The workstation
 

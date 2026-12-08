@@ -280,6 +280,15 @@ So triage every hit with four questions: what do the bytes look like (PE, shellc
 
 Injection usually comes with masquerading: choosing a process name, file name or folder that looks like Windows (T1036.005, Match Legitimate Resource Name or Location).
 
+### The rest of a macro intrusion
+
+| Step | ATT&CK |
+|---|---|
+| A malicious document arrives as a mail attachment | T1566.001 Phishing: Spearphishing Attachment |
+| The user opens it | T1204.002 User Execution: Malicious File |
+| A loader runs through rundll32.exe | T1218.011 System Binary Proxy Execution: Rundll32 |
+| The implant talks to its server over HTTP or HTTPS | T1071.001 Application Layer Protocol: Web Protocols |
+
 ### windows.netscan
 
 netscan scans memory for the kernel's TCP and UDP endpoint objects, so, like psscan, it finds endpoints that are already closed if their memory has not been reused. Columns: Offset, Proto (TCPv4, TCPv6, UDPv4, UDPv6), LocalAddr, LocalPort, ForeignAddr, ForeignPort, State, PID, Owner, Created.
