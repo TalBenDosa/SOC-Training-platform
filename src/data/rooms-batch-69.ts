@@ -155,7 +155,7 @@ Two details matter when you read a log of it. A route can be called as \`/wp-jso
 A classic theme declares widget areas (\`register_sidebar( array( 'id' => 'sidebar-footer', ... ) )\`) and prints one with \`dynamic_sidebar( 'sidebar-footer' )\`, usually in footer.php or sidebar.php. What sits in each area is not in any file:
 
 - **\`sidebars_widgets\`** maps each area to an ordered list of widget ids, plus \`wp_inactive_widgets\` and \`array_version\` (3). A widget id is the type and a number: \`text-2\`, \`custom_html-4\`.
-- **\`widget_TYPE\`** holds every widget of that type, keyed by its number, plus \`_multiwidget => 1\`: \`widget_custom_html\` holds \`a:2:{i:4;a:2:{s:5:"title";...;s:7:"content";...}s:12:"_multiwidget";i:1;}\`. A new widget takes the next free number.
+- **\`widget_TYPE\`** holds every widget of that type, keyed by its number, plus \`_multiwidget => 1\`: \`widget_custom_html\` holds \`a:2:{i:4;a:2:{s:5:"title";...;s:7:"content";...}s:12:"_multiwidget";i:1;}\`. A new widget takes the number after the highest one of its type.
 
 The **Custom HTML** widget (\`custom_html\`) stores a title and raw HTML. When it is saved, the content is kept exactly as sent only if the saving user has the \`unfiltered_html\` capability; otherwise it is filtered like a post. On a single site, administrators and editors hold \`unfiltered_html\` unless wp-config.php defines \`DISALLOW_UNFILTERED_HTML\` as true. Through the REST API, \`POST /wp-json/wp/v2/widgets\` with \`{"id_base":"custom_html","sidebar":"sidebar-footer","instance":{"raw":{"title":"","content":"<script>...</script>"}}}\` creates one in one request and answers 201.
 
