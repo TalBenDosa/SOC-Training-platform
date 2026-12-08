@@ -59,7 +59,7 @@ export const POWERSHELL_FOR_SOC_ANALYST: RoomExperience = {
       topic: "Process, service, event log, files and hashes, tasks, local groups",
       tagline: "Interrogate a live host",
       building: "office",
-      taskIds: ["ps-soc-r3", "ps-soc-q1", "ps-soc-q2"],
+      taskIds: ["ps-soc-r3", "ps-soc-q1"],
     },
     {
       id: "pivot",
@@ -75,15 +75,15 @@ export const POWERSHELL_FOR_SOC_ANALYST: RoomExperience = {
       topic: "Sweeping scheduled tasks · evidence before cleanup",
       tagline: "Hunt it, then collect it",
       building: "ticket",
-      taskIds: ["ps-soc-la1", "ps-soc-match1", "ps-soc-flag1"],
+      taskIds: ["ps-soc-la1", "ps-soc-live"],
       boss: true,
     },
   ],
   personas: {
     "ps-soc-q1": { name: "Tomás Ibarra", role: "Senior SOC Analyst", line: "svchost shows CPU 5400 on a 30-day server. Is it pegged right now?" },
-    "ps-soc-q2": { name: "Tomás Ibarra", role: "Senior SOC Analyst", line: "The contractor left. Do they still have local admin on that box?" },
     "ps-soc-q3": { name: "Tomás Ibarra", role: "Senior SOC Analyst", line: "Port 4444 outbound and no process name. Which cmdlet do you reach for?" },
     "ps-soc-la1": { name: "Tomás Ibarra", role: "Senior SOC Analyst", line: "A task on a finance box that IT has never heard of. Read the 4698 with me." },
+    "ps-soc-live": { name: "Tomás Ibarra", role: "Senior SOC Analyst", line: "I ran the cmdlets. You read what they said." },
   },
   briefings: {
     // ── Reading 1: same binary, different context ──

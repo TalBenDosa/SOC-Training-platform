@@ -22,6 +22,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { PS_LIVE_RESPONSE } from "@/lib/missions/rooms/psLiveResponse";
 
 // ---------------------------------------------------------------------------
 // Event — Windows Security Event ID 4698 (scheduled task created), the
@@ -66,7 +67,7 @@ const powershellForSocRoom: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 55,
-  xp: 245,
+  xp: 260,
   icon: "🛡️",
   prerequisites: ["windows-fundamentals"],
   tasks: [
@@ -167,22 +168,6 @@ const powershellForSocRoom: Room = {
     // -----------------------------------------------------------------------
     // Question 2 — cmdlet selection, privilege check scenario
     // -----------------------------------------------------------------------
-    {
-      type: "question",
-      id: "ps-soc-q2",
-      question:
-        "A helpdesk ticket says a contractor's account may still have local admin rights on a shared workstation after their engagement ended. Which single cmdlet lets you check, directly on that workstation, exactly which accounts currently belong to the local Administrators group?",
-      options: [
-        "Get-LocalGroupMember -Group \"Administrators\"",
-        "Get-LocalUser -Name \"Administrator\"",
-        "Get-LocalGroup -Name \"Administrators\"",
-        "Get-ADGroupMember -Identity \"Administrators\"",
-      ],
-      answer: 0,
-      explanation:
-        "Get-LocalGroupMember -Group \"Administrators\" enumerates the exact members of the local Administrators group right now: the direct answer to 'who has admin rights on this box.' Get-LocalUser -Name \"Administrator\" returns the single built-in account, not who belongs to the group. Get-LocalGroup -Name \"Administrators\" returns the group object itself (name, description, SID) without listing its members. Get-ADGroupMember queries a domain group in Active Directory, not the workstation's own local group.",
-      xp: 25,
-    },
 
     // -----------------------------------------------------------------------
     // Question 3 — Get-NetTCPConnection scenario
@@ -280,66 +265,11 @@ const powershellForSocRoom: Room = {
     // -----------------------------------------------------------------------
     // Matching — cmdlet to investigative role
     // -----------------------------------------------------------------------
-    {
-      type: "matching",
-      id: "ps-soc-match1",
-      heading: "Match Each Cmdlet to What an Analyst Actually Uses It For",
-      instructions:
-        "Match each defensive PowerShell cmdlet on the left to the investigative task it is genuinely used for in a SOC, on the right.",
-      pairs: [
-        {
-          id: "pair-process",
-          left: "Get-Process",
-          right: "See what is executing on the host right now, with PID, CPU time and memory for each entry",
-        },
-        {
-          id: "pair-service",
-          left: "Get-Service",
-          right: "Confirm the EDR sensor or Windows Defender is still running and was not disabled",
-        },
-        {
-          id: "pair-winevent",
-          left: "Get-WinEvent",
-          right: "Pull every failed logon from the last hour, filtered at the source, without opening a viewer",
-        },
-        {
-          id: "pair-childitem",
-          left: "Get-ChildItem",
-          right: "Check what has been dropped into %TEMP%, %APPDATA% or C:\\Users\\Public",
-        },
-        {
-          id: "pair-nettcp",
-          left: "Get-NetTCPConnection",
-          right: "Go from an alert on an unfamiliar outbound IP to the PID holding that session open",
-        },
-        {
-          id: "pair-schtask",
-          left: "Get-ScheduledTask",
-          right: "Find persistence that fires at logon or on a timer and survives a reboot, with its author",
-        },
-        {
-          id: "pair-localgroup",
-          left: "Get-LocalGroupMember",
-          right: "Check that a workstation's Administrators match what IT change control has on record",
-        },
-      ],
-      explanation:
-        "These seven cmdlets are the core defensive toolkit from Reading 3, and each answers a different investigative question: what's running (Get-Process), what's installed as a service (Get-Service), what happened historically (Get-WinEvent), what's sitting on disk (Get-ChildItem), what's connected right now (Get-NetTCPConnection), what's scheduled to run later (Get-ScheduledTask), and who has privileged access (Get-LocalGroupMember). Chained through Where-Object, Select-Object, and Export-Csv, each one turns from a raw system query into a piece of case evidence.",
-      xp: 35,
-    },
+    PS_LIVE_RESPONSE,
 
     // -----------------------------------------------------------------------
     // Flag
     // -----------------------------------------------------------------------
-    {
-      type: "flag",
-      id: "ps-soc-flag1",
-      prompt:
-        "Before the scheduled task on CORP-FIN-014 is removed, you want to collect the script it loads and hash it. Enter the file name of that script (name and extension only, no folder path).",
-      answer: "upd.ps1",
-      hint: "The 4698 record carries the full task definition, not just the program it starts.",
-      xp: 25,
-    },
   ],
 };
 
