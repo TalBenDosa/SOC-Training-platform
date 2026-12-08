@@ -206,8 +206,6 @@ const winProtoRoom = {
       },
     },
 
-    // ── Ordering: Kerberos AS/TGS exchange for a normal service logon ────────
-
     // ── Reading 3: Kerberoasting/AS-REP roasting/PtT at the protocol level ───
     {
       type: "reading" as const,
@@ -472,8 +470,6 @@ const winProtoRoom = {
       xp: 25,
     },
 
-    // ── Matching: lateral movement tool -> transport ─────────────────────────
-
     // ── Log Analysis 1: admin share / named pipe access ──────────────────────
     {
       type: "log_analysis" as const,
@@ -539,11 +535,7 @@ const winProtoRoom = {
       xp: 25,
     },
     WINPROTO_MX1,
-    // ── Log Analysis 2: Kerberoasting sweep ──────────────────────────────────
-
-    // ── Query Fill: KQL for detecting a Kerberoasting sweep ──────────────────
-
-    // ── Analyst Choice: authorized helpdesk remote service install ──────────
+    // ── Request check, then the authorized helpdesk remote service install ──
     WINPROTO_CHG1,
     {
       type: "analyst_choice" as const,

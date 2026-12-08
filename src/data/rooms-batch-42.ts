@@ -517,7 +517,7 @@ const discoveryEnumerationRoom = {
       xp: 20,
     },
 
-    // ── Analyst choice: benign true positive control case ──────────────────────────────────────
+    // ── Tuning exception, then the benign true positive control case ──────
     DISC_MX1,
     {
       type: "analyst_choice" as const,
@@ -533,8 +533,6 @@ const discoveryEnumerationRoom = {
         "The alert rule fires on ANY execution of this command anywhere in the environment, with no allowlist for the very source this room's detection-discipline reading names explicitly: a scheduled, IT-confirmed nightly audit script. Escalating this without checking source, schedule, and IT verification is the textbook mistake this room is built to correct.",
       xp: 20,
     },
-
-    // ── Matching task ──────────────────────────────────────────────────────
 
     // ── Flag ──────────────────────────────────────────────────────────────
     {

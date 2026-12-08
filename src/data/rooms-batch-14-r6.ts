@@ -173,8 +173,6 @@ const soarRoom = {
       },
     },
 
-    // ── Question 1 ──────────────────────────────────────────────────────
-
     // ── Reading 2: Playbooks, workflows, and enrichment automation ─────────
     {
       type: "reading" as const,
@@ -206,10 +204,6 @@ const soarRoom = {
         "  a full context package attached, in seconds, not minutes of\n" +
         "  manual clicking across five different consoles.",
     },
-
-    // ── Question 2 ──────────────────────────────────────────────────────
-
-    // ── Ordering: phishing-report playbook ────────────────────────────────
 
     // ── Reading 3: Automated containment + the human approval gate ─────────
     {
@@ -274,8 +268,6 @@ const soarRoom = {
         "The approval gate exists because containment actions are not reversible-and-harmless the way enrichment lookups are: they actively change something (blocking traffic, disabling a login). No detection or reputation signal is ever 100% certain, so a playbook that fires disruptive actions with no human check will eventually act on a false positive, and at that point the automation itself becomes an incident (e.g., blocking a legitimate business partner's IP). The gate keeps the speed of automation while bounding the cost of being wrong.",
       xp: 30,
     },
-
-    // ── Matching: SOAR action ↔ what it does ─────────────────────────────
 
     // ── Log analysis 1: raw vs enriched brute-force ─────────────────────
     {
@@ -394,7 +386,7 @@ const soarRoom = {
     },
     SOAR_MX1,
 
-    // ── Analyst choice: the over-automation trap ─────────────────────────
+    // ── Change calendar check, then the over-automation trap ──────────────
     SOAR_CHG1,
     {
       type: "analyst_choice" as const,
@@ -411,7 +403,6 @@ const soarRoom = {
       xp: 40,
     },
 
-    // ── Flag ──────────────────────────────────────────────────────────────
   ],
 };
 
