@@ -87,11 +87,11 @@ const introRoom = {
 
 **Why does this matter?** We live in a world where almost everything runs on computers. Your bank account, your medical records, the power grid in your city, the traffic lights on your street, and even your microwave. All are increasingly connected to digital networks. If an attacker can break into these systems, they can steal money, expose private information, shut down hospitals, or even cause physical harm.
 
-**A very brief history.** Cybersecurity was not always a big concern. In the early days of computing (1970s–1980s), computers were expensive, rare, and mostly isolated from each other. The first computer worm, called the **Morris Worm**, appeared in 1988 and infected roughly 6,000 machines (about 10% of the entire internet at the time). That incident shocked the world and gave birth to the modern cybersecurity industry.
+**A very brief history.** Cybersecurity was not always a big concern. In the early days of computing (1970s–1980s), computers were expensive, rare, and mostly isolated from each other. The first worm to spread widely across the internet, the **Morris Worm**, appeared in 1988 and infected roughly 6,000 machines (about 10% of the entire internet at the time). That incident shocked the world and gave birth to the modern cybersecurity industry.
 
 Today, the numbers are staggering:
-- A cyberattack happens every **39 seconds** worldwide.
-- The global cost of cybercrime is expected to reach **$10.5 trillion per year** by 2025.
+- A 2007 University of Maryland study found that a single internet-connected computer with a weak password was attacked by automated password-guessing scripts about every **39 seconds**.
+- Industry forecasts put the global cost of cybercrime in the **trillions of dollars per year**; treat any single figure as an estimate and name its source.
 - In 2020, the **SolarWinds** breach hid a backdoor inside a software update that about 18,000 organizations installed; the attackers then hand-picked a much smaller set of high-value targets (around 100 companies and 9 US federal agencies, including the Treasury and Department of Homeland Security) for follow-on intrusion.
 - In 2021, the **Colonial Pipeline** ransomware attack caused fuel shortages across the US East Coast and cost the company $4.4 million in ransom.
 
@@ -284,7 +284,7 @@ Next, the people who attack these systems, and how they do it.`,
       id: "intro-cyber-la1",
       heading: "Analyzing Your First Security Alert",
       context:
-        "You are a Tier-1 SOC Analyst at ACME Corp. Your SIEM (Security Information and Event Management) dashboard just flagged an alert from Microsoft Defender: the antivirus software installed on employee workstations. Review the log event below (Windows event 1117: Defender took an action on a threat) and answer the questions. Focus on the key fields: Threat Name, Path, Process Name, Action Name and Error Description.",
+        "You are a Tier-1 SOC Analyst at ACME Corp. Your SIEM (Security Information and Event Management) dashboard just flagged an alert from Microsoft Defender: the antivirus software installed on employee workstations. Review the log event below (Windows event 1117: Defender took an action on a threat) and answer the questions. Focus on the key fields: Threat Name, Path, Process Name (msedge.exe is Microsoft Edge, the web browser), Action Name and Error Description.",
       event: introToCyberEvent,
       questions: [
         {
@@ -345,7 +345,7 @@ Next, the people who attack these systems, and how they do it.`,
 SolarWinds makes software called **Orion** that thousands of organizations use to monitor their IT networks. In 2020, attackers (later attributed to Russian intelligence, APT29) compromised SolarWinds' own software build process and inserted malicious code into an Orion update. When organizations installed the update (trusting SolarWinds as a legitimate vendor) they unknowingly installed a backdoor. About 18,000 organizations installed the backdoored update; the attackers then chose a much smaller set of high-value victims (around 100 companies and 9 US federal agencies, including the US Treasury, the Department of Homeland Security and major tech companies) for hands-on follow-on intrusion. This attack is called a **supply chain attack**: instead of attacking a target directly, the attacker compromises a trusted supplier.
 
 **Case Study 2: Colonial Pipeline (2021)**
-Colonial Pipeline operates the largest fuel pipeline in the United States, carrying 45% of the East Coast's fuel supply. In May 2021, a ransomware group called **DarkSide** gained access using a compromised VPN (Virtual Private Network: a secure remote access tool) password. They encrypted critical systems and demanded ransom. The company proactively shut down pipeline operations, causing fuel shortages across the southeastern US. Panic buying led to long queues at petrol stations. Colonial paid $4.4 million in Bitcoin, though US authorities later recovered about $2.3 million of it.
+Colonial Pipeline operates the largest fuel pipeline in the United States, carrying 45% of the East Coast's fuel supply. In May 2021, a ransomware group called **DarkSide** gained access using a compromised VPN (Virtual Private Network: a secure remote access tool) password. They encrypted critical systems and demanded ransom. The company proactively shut down pipeline operations, causing fuel shortages across the southeastern US. Panic buying led to long lines at gas stations. Colonial paid $4.4 million in Bitcoin, though US authorities later recovered about $2.3 million of it.
 
 **Key lesson from both:** Modern attacks often exploit the weakest link: a trusted software update, a reused password, a single employee clicking the wrong email. Cybersecurity is not purely a technology problem; it is a human problem.
 
@@ -353,7 +353,7 @@ Colonial Pipeline operates the largest fuel pipeline in the United States, carry
 - Industry breach-cost studies in recent years (e.g. IBM's Cost of a Data Breach reports) have put the average data breach at roughly **$4.4–4.9 million**.
 - The healthcare industry has consistently had the highest breach costs of any sector.
 - Those same studies find it takes organizations around **200 days** just to *detect* a breach, and roughly another **70 days** to contain it. That is close to nine months of an attacker being inside before it is fully dealt with.
-- The global shortage of cybersecurity professionals has been estimated in the millions of unfilled jobs (ISC2 has put it around **3.5–4 million** in recent years).
+- The global shortage of cybersecurity professionals has been estimated in the millions of unfilled jobs (ISC2 has put it at roughly **4 to 5 million** in recent years).
 
 *Where these numbers come from:* no single report is the last word: a good analyst cross-checks several. The most-cited annual sources are the **IBM Cost of a Data Breach Report** (breach cost and detection/containment times), the **Verizon Data Breach Investigations Report (DBIR)** (how breaches actually happen: the mix of phishing, stolen credentials, and misconfiguration), and **Mandiant M-Trends** (dwell time and attacker behavior). When you quote a statistic in a report, name the source and the year.
 
@@ -564,13 +564,13 @@ This is the entry-level position and where most security careers begin. Tier 1 a
 
 Responsibilities of a T1 Analyst:
 - Monitor the SIEM dashboard continuously for new alerts
-- **Triage** each alert: is this a real threat (True Positive) or a false alarm (False Positive)?
+- **Triage** each alert: is this a real threat (True Positive) or a false alarm (False Positive)? A third answer exists too: a **benign true positive** is a rule that fired correctly on real but authorized activity, such as a scheduled scan with an approved change ticket.
 - Collect initial data: which computer was involved? Which user? What time? What IP address?
 - Open a ticket in the ticketing system (tools like ServiceNow or Jira) to document the alert
 - Follow **playbooks**: step-by-step response procedures for common alert types
 - Escalate to Tier 2 when the alert is confirmed as a real threat or is too complex to resolve quickly
 
-A T1 analyst might handle 20–50 alerts per shift. The vast majority will turn out to be false positives, tuning this signal-to-noise ratio is one of the SOC's most important ongoing tasks.
+A T1 analyst might handle 20–50 alerts per shift. The vast majority will turn out to be false positives; tuning this signal-to-noise ratio is one of the SOC's most important ongoing tasks.
 
 **Tier 2 (T2): Incident Response Analyst**
 T2 analysts receive escalations from T1. They are more experienced and have deeper technical skills. Where a T1 analyst confirms that something is wrong, a T2 analyst figures out *exactly* what is wrong and starts the response.
@@ -673,7 +673,7 @@ This handoff process is critical. Poor handoffs have allowed attackers to operat
 **SIEM: Security Information and Event Management**
 The SIEM is the **brain and central hub** of the SOC. It is a software platform that collects log data from every source in the organization (firewalls, servers, workstations, cloud services, applications) and centralizes it in one place. The SIEM then applies correlation rules to automatically detect suspicious patterns and generate alerts.
 
-Popular SIEM products: **Microsoft Sentinel**, **Splunk**, **IBM QRadar**, **Elastic SIEM**, **Exabeam**.
+Popular SIEM products: **Microsoft Sentinel**, **Splunk**, **IBM QRadar**, **Elastic Security**, **Exabeam**.
 
 Example: The SIEM notices that user "jsmith" failed to log in 47 times in 2 minutes from an IP address in the Netherlands (a country where ACME Corp has no offices), and then succeeded on the 48th attempt. No individual log shows anything alarming. But the SIEM correlates all 48 events and fires a "brute-force login followed by success" alert.
 
@@ -687,7 +687,7 @@ Where an antivirus (AV) tool looks for known malware signatures (like recognizin
 **SOAR: Security Orchestration, Automation, and Response**
 A SOAR platform automates repetitive tasks in the SOC. Instead of an analyst manually clicking through 10 steps to check whether an IP address is malicious, a SOAR **playbook** does it automatically in seconds: look up the IP in threat intelligence databases, check if the user has logged in from that IP before, quarantine the device if the IP is confirmed malicious, all without human intervention.
 
-Popular SOAR products: **Palo Alto XSOAR**, **Splunk SOAR**, **Microsoft Sentinel's automation rules**.
+Popular SOAR products: **Cortex XSOAR** (Palo Alto Networks), **Splunk SOAR**, **Microsoft Sentinel automation rules and playbooks**.
 
 **Firewall and IPS**
 A **firewall** sits at the boundary between parts of a network and decides which connections may pass. An **IPS (Intrusion Prevention System)** looks inside the traffic and tries to stop attacks it recognizes. Both also send logs to the SIEM showing who talked to whom.
@@ -697,7 +697,7 @@ A TIP aggregates intelligence from multiple sources about known malicious actors
 
 A lookup may label an address as a **Tor exit node**. Tor is a network that relays traffic through several computers so the real sender cannot be seen, and the exit node is the last of them, the address the destination sees. Tor has lawful privacy uses, but repeated failed logons arriving through it point away from a normal employee and towards someone deliberately hiding who they are.
 
-Popular TIP products: **MISP**, **ThreatConnect**, **Recorded Future**, **Mandiant Advantage**.
+Popular TIP products: **MISP**, **ThreatConnect**, **Recorded Future**, **Google Threat Intelligence** (formerly Mandiant Advantage).
 
 **Ticketing System**
 Every alert handled in the SOC is documented in a ticketing system. This creates an audit trail, enables management to track workload, and ensures nothing falls through the cracks.
@@ -804,7 +804,7 @@ That entire sequence (from first email to automated response) might happen in un
           ],
           answer: 1,
           explanation:
-            "The Tor (The Onion Router) network is commonly used by attackers to anonymize their traffic and hide their true location. While Tor has legitimate uses (journalists, activists), seeing a Tor exit node as the source of 47 failed login attempts against a bank's domain controller at 3:47 AM is a very strong indicator of a malicious attack, not legitimate employee access. This finding would significantly raise the severity of your triage assessment.\n\nAnd again, watch which system knew what. Windows wrote down an IP address; it has no idea what Tor is and never will. Turning '203.0.113.47' into 'Tor exit node, Amsterdam' is enrichment: the SIEM looking that address up against threat-intelligence and geolocation feeds. Two of the strongest signals in this alert, the count and the Tor attribution, are both things the log did not contain.",
+            "The Tor (The Onion Router) network is commonly used by attackers to anonymize their traffic and hide their true location. While Tor has legitimate uses (journalists, activists), seeing a Tor exit node as the source of 47 failed login attempts against a bank's domain controller at 3:47 AM is a very strong indicator of a malicious attack, not legitimate employee access. This finding would significantly raise the severity of your triage assessment.\n\nAnd again, watch which system knew what. Windows wrote down an IP address; it has no idea what Tor is and never will. Turning '203.0.113.47' into 'Tor exit node, Amsterdam' is enrichment: the SIEM looking that address up against threat-intelligence and geolocation feeds. Two of the strongest signals in this alert, the count and the Tor attribution, are both things the log did not contain.\n\nOne more thing a professional notices: a domain controller that records an internet address directly is itself exposed to the internet. In a normal design, sign-ins from outside land first on a VPN or remote-access gateway, and the domain controller records the gateway, not the outside client. Report that exposure in your escalation too.",
           xp: 25,
         },
       ],
@@ -928,7 +928,7 @@ The Kill Chain model is powerful but not perfect. It was designed primarily for 
 - **Cloud and SaaS attacks** may look very different from the traditional kill chain
 - The model is **linear**: real attacks often involve multiple kill chains or iterations
 
-Despite these limitations, the Cyber Kill Chain remains one of the most influential frameworks in cybersecurity and is used in threat intelligence, incident response, and detection engineering worldwide. It laid the groundwork for more modern frameworks like MITRE ATT&CK, which we will cover in Room 4.`,
+Despite these limitations, the Cyber Kill Chain remains one of the most influential frameworks in cybersecurity and is used in threat intelligence, incident response, and detection engineering worldwide. It laid the groundwork for more modern frameworks like MITRE ATT&CK, which we will cover in the MITRE ATT&CK room later in this track.`,
       checkpoint: {
         question: "According to the reading, which organization developed the Cyber Kill Chain framework, and when was it published?",
         options: [
@@ -985,7 +985,7 @@ This is how the attacker gets their malicious tool in front of the victim. Commo
 **Stage 4: Exploitation**
 *The weapon is triggered.*
 
-Exploitation is when the malicious code executes. In the SolarWinds case, exploitation was automatically triggered when IT administrators installed the Orion update: the SUNBURST code ran as part of the installation process.
+Exploitation is when the malicious code executes. In the SolarWinds case, exploitation happened when the updated Orion service loaded the trojanized component (a DLL) and the SUNBURST code began to run.
 
 *Defensive actions:* Patch management (keeping systems up to date); disabling macros in Office documents; endpoint protection platforms.
 
@@ -998,7 +998,7 @@ After exploitation, attackers typically install mechanisms to maintain access, e
 - Installing a **web shell** on a web server (a backdoor disguised as a web page)
 - Creating **new user accounts** with administrator privileges
 
-**SolarWinds example:** SUNBURST installed itself as a service within the SolarWinds Orion application, ensuring it would run automatically with every Orion startup.
+**SolarWinds example:** SUNBURST lived inside a legitimate, signed Orion component (a DLL), so the Orion service itself loaded it every time it started: persistence for free.
 
 *Defensive actions:* Monitor for new scheduled tasks; registry change detection; EDR tools that track persistence mechanisms.
 
@@ -1024,7 +1024,7 @@ The final stage is when the attacker does what they came to do. Goals vary by at
 - **Hacktivists:** Deface websites, leak internal documents (doxing)
 - **Insiders:** Delete data, plant backdoors for future use
 
-**SolarWinds example:** APT29 used SUNBURST to conduct espionage, accessing internal emails, documents, and communications of US government agencies. They were inside some networks for over a year before being discovered.
+**SolarWinds example:** APT29 used SUNBURST to conduct espionage, accessing internal emails, documents, and communications of US government agencies. They were inside some victim networks for up to nine months, and inside SolarWinds' own build environment for over a year, before being discovered.
 
 *Defensive actions:* Data loss prevention (DLP) systems; monitoring for large data transfers; user behavior analytics (UEBA) to detect anomalous access patterns.`,
       checkpoint: {
@@ -1112,7 +1112,7 @@ The Kill Chain is not the only way to model attacker behavior. Two other importa
 
 **The Diamond Model of Intrusion Analysis**: Developed in 2013, this model focuses on the *relationship* between four elements of every intrusion: Adversary (who is attacking), Infrastructure (what they are using), Capability (the tools and techniques), and Victim (the target). Where the Kill Chain shows you *when* something happens, the Diamond Model helps you understand *who* is doing it and *why*.
 
-**MITRE ATT&CK**: We will cover this in depth in Room 4, but briefly: MITRE ATT&CK is a much more granular framework that catalogs hundreds of specific attack techniques. If the Kill Chain is a roadmap of a road trip (7 major stops), MITRE ATT&CK is a detailed turn-by-turn GPS with hundreds of alternative routes. The Kill Chain answers "which phase of the attack are we in?" while ATT&CK answers "which specific technique is the attacker using?"
+**MITRE ATT&CK**: We will cover this in depth in the MITRE ATT&CK room later in this track, but briefly: MITRE ATT&CK is a much more granular framework that catalogs hundreds of specific attack techniques. If the Kill Chain is a roadmap of a road trip (7 major stops), MITRE ATT&CK is a detailed turn-by-turn GPS with hundreds of alternative routes. The Kill Chain answers "which phase of the attack are we in?" while ATT&CK answers "which specific technique is the attacker using?"
 
 **When to use the Kill Chain in your SOC career:**
 - When writing **incident reports**: you map each observed attacker action to a kill chain stage, which helps communicate what happened clearly to non-technical management
@@ -1241,8 +1241,6 @@ const mitreAttackEvent: TelemetryEvent = {
   hostname: "ENTRA-CLOUD",
   user_email: "admin.service@fintech-global.com",
   description: "Entra ID alert: failed sign-ins from one source address across several accounts",
-  mitre_technique: "T1110.003",
-  mitre_tactic: "Credential Access",
   src_ip: "198.51.100.214",
   geo: {
     country: "Ukraine",
@@ -1341,7 +1339,7 @@ ATT&CK for Enterprise (the version covering Windows, macOS, Linux, and cloud env
 Don't memorize the exact counts: they change every release. Check attack.mitre.org for the current version's numbers.
 
 **Why is ATT&CK better than just the Kill Chain?**
-The Cyber Kill Chain (from Room 3) gives you 7 broad phases. ATT&CK gives you granular detail. If the Kill Chain says "Stage 6: Command and Control," ATT&CK has an entire category of C2 techniques with dozens of entries: Web Protocols (T1071.001), DNS (T1071.004), Application Layer Protocol (T1071), and more, each with detection guidance, mitigation advice, and real attacker examples.
+The Cyber Kill Chain (from the Cyber Kill Chain room) gives you 7 broad phases. ATT&CK gives you granular detail. If the Kill Chain says "Stage 6: Command and Control," ATT&CK has an entire category of C2 techniques with dozens of entries: Web Protocols (T1071.001), DNS (T1071.004), Application Layer Protocol (T1071), and more, each with detection guidance, mitigation advice, and real attacker examples.
 
 **Three ATT&CK matrices**
 ATT&CK is organized into three separate matrices for different environments:
@@ -1435,7 +1433,7 @@ Every ATT&CK technique entry at attack.mitre.org contains:
 - **Name and ID:** e.g., T1566.001, Phishing: Spearphishing Attachment
 - **Description:** What the technique is and how it is used
 - **Procedure Examples:** Real documented cases of this technique used by specific threat groups
-- **Detections:** How to detect this technique (log sources, SIEM rules, behavioral indicators)
+- **Detection Strategies:** How to detect it (log sources and analytics)
 - **Mitigations:** How to prevent or minimize the technique's effectiveness
 - **Threat Group associations:** Which real-world attacker groups have been observed using this technique`,
       checkpoint: {
@@ -1522,13 +1520,13 @@ When your organization learns that APT29 is targeting your industry sector, you 
 **3. Detection Engineering**
 Every ATT&CK technique includes detection guidance: which log sources to monitor, what behavioral indicators to look for, and often links to example SIEM queries. Detection engineers use this to build new detection rules systematically, ensuring rules are grounded in real attacker behavior rather than guesswork.
 
-**Example:** Technique T1110.003 (Password Spraying) states that detection involves monitoring for "many failed authentication attempts across many different accounts from a single source IP in a short time window." This directly translates into a SIEM rule.
+**Example:** The detection strategy for technique T1110.003 (Password Spraying) watches for many failed sign-ins across many accounts from one source in a short window. This directly translates into a SIEM rule.
 
 **4. Incident Response and Reporting**
 During and after an incident, analysts use ATT&CK to document *exactly* what the attacker did:
 - "The attacker used T1566.001 (Spearphishing Attachment) for Initial Access"
 - "They used T1053.005 (Scheduled Task) for Persistence"
-- "They used T1003.001 (LSASS Memory Dumping) for Credential Access"
+- "They used T1003.001 (OS Credential Dumping: LSASS Memory) for Credential Access"
 
 This ATT&CK-tagged incident report is valuable for multiple reasons:
 - Makes the report understandable to any security professional worldwide (common language)

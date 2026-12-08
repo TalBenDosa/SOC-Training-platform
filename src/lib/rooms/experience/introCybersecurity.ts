@@ -155,7 +155,7 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
           { id: "colonial", text: "Ransomware shuts down the largest US fuel pipeline", note: "Colonial Pipeline, 2021: fuel shortages along the East Coast." },
           { id: "isolated", text: "Computers are rare, expensive and mostly unconnected", note: "1970s: little to attack, so security is barely a topic." },
           { id: "solarwinds", text: "A backdoor ships inside a trusted software update", note: "SolarWinds, 2020: about 18,000 organizations install it." },
-          { id: "morris", text: "The first worm spreads across the young internet", note: "Morris Worm, 1988: about 6,000 machines, roughly 10% of the internet." },
+          { id: "morris", text: "The first worm to spread widely across the young internet", note: "Morris Worm, 1988: about 6,000 machines, roughly 10% of the internet." },
         ],
         order: ["isolated", "morris", "solarwinds", "colonial"],
         doneNote: "From isolated machines to attacks that empty petrol stations. The more we connect, the bigger the attack surface, and that is why SOCs exist.",

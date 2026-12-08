@@ -8,7 +8,7 @@ import type { RoomExperience } from "./types";
 // the intrusion is an ISO/LNK loader with a Run-key foothold and DNS TXT C2,
 // never q1's macro invoice, q3's 'WindowsUpdateHelper' scheduled task, or q2's
 // and la1's 30-second HTTPS beacon to updates.microsoft-cdn-services.net /
-// 91.92.248.115; the analogy match pairs bank-heist steps, not the stage list
+// 198.51.100.73; the analogy match pairs bank-heist steps, not the stage list
 // in order (o1); and the Diamond Model sheet never names the chain's
 // limitations (q4).
 export const CYBER_KILL_CHAIN: RoomExperience = {
@@ -82,7 +82,7 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
       {
         kind: "match",
         title: "The Heist Chain",
-        prompt: "The reading compares an attack to a bank robbery. Match each step of the heist to the kill chain stage it plays. The seven-stage Cyber Kill Chain was developed by Lockheed Martin and published in 2011.",
+        prompt: "The reading compares an attack to a bank robbery. Match each step of the heist to the kill chain stage it plays.",
         pairs: [
           { id: "recon", left: "Sitting in a café for a week, noting guard shifts and camera angles", right: "Reconnaissance", why: "Learning the target before touching it." },
           { id: "weapon", left: "Cloning a cleaner's keycard onto a blank card at home", right: "Weaponization", why: "Building the tool, still far from the target." },
@@ -235,11 +235,11 @@ export const CYBER_KILL_CHAIN: RoomExperience = {
       {
         kind: "worksheet",
         title: "The Diamond Beside the Chain",
-        prompt: "The kill chain tells you when. The Diamond Model asks who, with what, against whom. Put Brightwater's case on its four corners. Note one limit of the chain: it models an outsider working through the stages, so an insider with authorized access, who can skip most early stages, fits it poorly.",
+        prompt: "The kill chain tells you when. The Diamond Model asks who, with what, against whom. Put Brightwater's case on its four corners.",
         caption: "Brightwater intrusion · Diamond Model worksheet",
         columns: ["evidence", "vertex"],
         rows: [
-          ["telemetry-node42.example, brightwater-payments.example, 198.51.100.73", "?"],
+          ["telemetry-node42.example, brightwater-payments.example, 198.51.100.140", "?"],
           ["ISO with shortcut, rundll32 DLL loader, DNS TXT channel", "?"],
           ["WS-ENG-14, j.okoro, the engineering department", "?"],
           ["Unknown operator; same ISO builder seen in two other water utilities", "?"],
