@@ -178,7 +178,7 @@ export const WAZUH_FUNDAMENTALS: RoomExperience = {
         ],
         diffs: [
           { line: 0, why: "A new sha256 and a Nov 4 mtime on the sshd binary, with no package upgrade in the change log: a replaced binary, not an edit. Confirm against the package manager's own checksum before anything else." },
-          { line: 3, why: "A sudoers drop-in that was root-owned 0440 is now owned by ci-runner and world-writable 0666. The hash is unchanged, so only the owner and mode attributes reveal it: whoever controls this file controls root." },
+          { line: 3, why: "A sudoers drop-in that was root-owned 0440 is now owned by ci-runner and world-writable 0666, with an unchanged hash: only the owner and mode attributes reveal it. sudo itself would refuse a file with these permissions, so this is someone preparing the file: anyone can now write a rule into it and restore root ownership. Treat it as tampering." },
           { line: 7, why: "A file that was not present now exists. ld.so.preload loads a library into every dynamic program, so a new entry on a CDN node is a finding with no ticket to excuse it." },
         ],
         decoys: [

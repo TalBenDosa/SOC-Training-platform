@@ -65,7 +65,7 @@ const fortigateIpsEvent: TelemetryEvent = {
   severity: "critical",
   hostname: "SRV-DB07.meridian.local",
   description:
-    "FortiGate's IPS engine on the DMZ segment logged this signature match. The vendor's built-in severity rating for this signature family is 'critical' by default, regardless of the source or destination.",
+    "FortiGate's IPS engine logged this signature match on traffic to the DMZ segment.",
   it_verify_result: "confirmed",
   it_verify_message:
     "Change ticket CHG-91004 confirms this falls inside the monthly authorized vulnerability-scan window (02:00-04:00), run by the internal Qualys scanner at 10.20.1.50 against the DMZ subnet.",
@@ -90,7 +90,7 @@ const fortigateIpsEvent: TelemetryEvent = {
     dstip: "10.20.4.17",
     dstport: 443,
     dstintf: "vlan40",
-    dstintfrole: "lan",
+    dstintfrole: "dmz",
     sessionid: 40377125,
     action: "detected",
     proto: 6,
@@ -133,12 +133,12 @@ const logEntryAnatomyRoom: Room = {
         `Hold onto this five-question frame: it is also the method. When you meet an unfamiliar log format for the first time: find the timestamp, find the identity field, find the action field, find the outcome field, and only then go looking for any additional fields the specific question in front of you actually requires. Every reading after this one hands you a different format (plain text, key-value pairs, JSON, spreadsheets) but the same five questions apply to all of them.`,
       diagram:
         "flowchart TD\n" +
-        "  L[\"Raw syslog line: Jun 24 14:32:11 fw-edge-01 sshd -- Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2\"]\n" +
-        "  L --> Q1[\"WHEN -- Jun 24 14:32:11 (the timestamp)\"]\n" +
-        "  L --> Q2[\"WHERE -- fw-edge-01 is the host; 203.0.113.55 is the source IP\"]\n" +
-        "  L --> Q3[\"WHO -- invalid user admin (the identity that was attempted)\"]\n" +
-        "  L --> Q4[\"WHAT + OUTCOME -- sshd reported Failed password (a failed authentication)\"]\n" +
-        "  L --> Q5[\"HOW CONFIDENT -- priority code 134 decodes to a low, informational-level severity\"]\n",
+        "  L[\"Raw syslog line: Jun 24 14:32:11 fw-edge-01 sshd: Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2\"]\n" +
+        "  L --> Q1[\"WHEN: Jun 24 14:32:11 (the timestamp)\"]\n" +
+        "  L --> Q2[\"WHERE: fw-edge-01 is the host; 203.0.113.55 is the source IP\"]\n" +
+        "  L --> Q3[\"WHO: invalid user admin (the identity that was attempted)\"]\n" +
+        "  L --> Q4[\"WHAT + OUTCOME: sshd reported Failed password (a failed authentication)\"]\n" +
+        "  L --> Q5[\"HOW CONFIDENT: priority code 38 decodes to a low, informational-level severity\"]\n",
       diagramCaption: "Mapping the five-question frame onto a real log line",
       checkpoint: {
         question: "Which of the five questions does a log's severity or level field answer?",
@@ -150,7 +150,7 @@ const logEntryAnatomyRoom: Room = {
         ],
         answer: 3,
         explanation:
-          "Severity/level is the HOW CONFIDENT question -- most logs carry some rating of how urgent the vendor thinks the entry is, which Reading 7 later explains deserves more suspicion than the other four fields.",
+          "Severity/level is the HOW CONFIDENT question: most logs carry some rating of how urgent the vendor thinks the entry is, which Reading 7 later explains deserves more suspicion than the other four fields.",
       },
     },
     // ----- Reading 2: Plain syslog ------------------------------------------
@@ -161,19 +161,19 @@ const logEntryAnatomyRoom: Room = {
       content:
         `Syslog is the original standard for log messages on Unix and Linux systems, standardized decades ago and still the default output format for network devices, routers, older Linux daemons, and a large share of the security appliances you will meet on the job.\n\n` +
         `**The shape of a syslog line.** A classic syslog entry (the RFC 3164 style) opens with a priority code in angle brackets, followed by a month, day, and time with no year, a hostname, a process name with its process ID in brackets, a colon, and then a free-text message the process wrote itself. Look at the sample below with that shape in mind.\n\n` +
-        `**The priority code.** The number in brackets at the start (134, in this sample) is not random. It is calculated as facility times 8 plus severity, where facility says which kind of system component logged it (mail, auth, kernel, and so on) and severity is a 0-7 scale built into the protocol itself, completely separate from whatever severity field a SIEM later assigns to the same event. Most analysts never decode it by hand; the collecting tool does that automatically.\n\n` +
+        `**The priority code.** The number in brackets at the start (38, in this sample: facility 4, auth, times 8, plus severity 6, informational) is not random. It is calculated as facility times 8 plus severity, where facility says which kind of system component logged it (mail, auth, kernel, and so on) and severity is a 0-7 scale built into the protocol itself, completely separate from whatever severity field a SIEM later assigns to the same event. Most analysts never decode it by hand; the collecting tool does that automatically.\n\n` +
         `**No year in the timestamp.** Notice the timestamp has no year, just month, day, and time. This is a real limitation of the original standard, and it means the *collector* has to stamp the ingestion year onto the message itself. Around New Year's Eve, a message that arrives a little late can be misdated by a year if a collector is not handling this carefully: a small but genuinely reported source of timeline errors in investigations.\n\n` +
         `**Why it is still everywhere.** Syslog's message body is free text: whatever the process author decided to write, in whatever shape they chose. That makes it flexible and cheap to implement, which is why so many devices still emit it, and it also makes it the hardest format on this list to parse reliably at scale, because there is no guaranteed structure inside the message itself beyond whatever convention the author happened to follow.\n\n` +
         `Apply the five-question frame to the sample: the timestamp is easy to find; the destination is the hostname sshd is running on; the identity is buried inside the free text itself ("invalid user admin"); the outcome is also inside the free text ("Failed password"). Notice how much of the useful information here is not in a clean, labeled field. It is inside a sentence a human wrote for another human to read. That is plain syslog's central weakness, and the reason the next two readings exist.`,
       codeExample:
-        "<134>Jun 24 14:32:11 fw-edge-01 sshd[19442]: Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2",
+        "<38>Jun 24 14:32:11 fw-edge-01 sshd[19442]: Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2",
     },
     // ----- Question 1 --------------------------------------------------------
     {
       type: "question",
       id: "loganat-q1",
       question:
-        "Using the five-question frame, what is the WHO in this syslog line: <134>Jun 24 14:32:11 fw-edge-01 sshd[19442]: Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2 ?",
+        "Using the five-question frame, what is the WHO in this syslog line: <38>Jun 24 14:32:11 fw-edge-01 sshd[19442]: Failed password for invalid user admin from 203.0.113.55 port 51422 ssh2 ?",
       options: [
         "fw-edge-01: the device that generated and logged the event",
         "\"admin\": the account name the attempt tried, inside the free-text message",
@@ -250,7 +250,7 @@ const logEntryAnatomyRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "The dots are a path, not decoration -- winlog.event_data.TargetUserName means go into winlog, then into event_data, then read TargetUserName, exactly like folders inside folders on a hard drive.",
+          "The dots are a path, not decoration: winlog.event_data.TargetUserName means go into winlog, then into event_data, then read TargetUserName, exactly like folders inside folders on a hard drive.",
       },
     },
     // ----- Matching ------------------------------------------------------------
@@ -287,14 +287,14 @@ const logEntryAnatomyRoom: Room = {
       checkpoint: {
         question: "Why is skipping the #Fields header line dangerous when reading a W3C/IIS log?",
         options: [
-          "It isn't dangerous -- columns always follow the same fixed order across all IIS logs",
+          "It isn't dangerous: columns always follow the same fixed order across all IIS logs",
           "Because a column's meaning depends entirely on that header line, and two IIS logs can have completely different column orders",
           "Because the header line contains the actual severity rating for every row",
           "Because W3C logs are encrypted without the header",
         ],
         answer: 1,
         explanation:
-          "CSV/W3C is like a spreadsheet: the third value in a row means whatever the third column header says it means, and that order can differ between differently-configured IIS logs -- skip the header and you misread every row with total confidence and no idea you're wrong.",
+          "CSV/W3C is like a spreadsheet: the third value in a row means whatever the third column header says it means, and that order can differ between differently-configured IIS logs: skip the header and you misread every row with total confidence and no idea you're wrong.",
       },
     },
     // ----- Ordering ------------------------------------------------------------
@@ -321,7 +321,7 @@ const logEntryAnatomyRoom: Room = {
       id: "loganat-r6",
       heading: "Field Naming Chaos, and Why a SIEM Normalizes Everything",
       content:
-        `Here is the same fact: a source IP address of 10.10.4.55, as it might appear, completely unedited, in five different real products: srcip in a Fortinet log, source.ip in an Elastic Common Schema-normalized event, id.orig_h in Zeek network monitoring records, c-ip in an older-style IIS log, and ClientIP in an Azure AD sign-in log.\n\n` +
+        `Here is the same fact: a source IP address of 10.10.4.55, as it might appear, completely unedited, in five different real products: srcip in a Fortinet log, source.ip in an Elastic Common Schema-normalized event, id.orig_h in Zeek network monitoring records, c-ip in an older-style IIS log, and IPAddress in a Microsoft Entra ID sign-in log.\n\n` +
         `**Why this happens.** Every vendor designed their own logging schema independently, often years apart, often before any industry-wide convention existed. Nobody sat down and agreed on one name for "the IP address a connection came from" across the entire security industry. Each product just picked something that made sense to its own engineers at the time.\n\n` +
         `**Why this matters to you.** If you had to write five completely different search queries, one per vendor's field name, every time you wanted to check whether a single suspicious IP address touched anything anywhere in your environment, correlation across log sources would be nearly impossible at any real scale. This is exactly the problem a SIEM's normalization layer solves: it maps every vendor's own field name onto one common schema field, so a single query for source.ip: 10.10.4.55 can search across your firewall, your web server, your identity provider, and your network sensor all at once, regardless of what each one originally called that field.\n\n` +
         `**What this means practically.** When you open raw logs, as this room has done throughout, you will see the vendor's own native field names, because that is literally what the product emits. When you search inside a SIEM, you are almost always querying the normalized names instead. Knowing both matters: you need the normalized name to write a cross-source query, and you need the native name to correctly read a raw log sample, a vendor's documentation, or a support ticket that quotes the product's own field directly.`,
@@ -330,7 +330,7 @@ const logEntryAnatomyRoom: Room = {
         "  A[\"Fortinet FortiGate: srcip = 10.10.4.55\"] --> N[\"Normalized SIEM field: source.ip = 10.10.4.55\"]\n" +
         "  B[\"Zeek/Bro: id.orig_h = 10.10.4.55\"] --> N\n" +
         "  C[\"Legacy IIS: c-ip = 10.10.4.55\"] --> N\n" +
-        "  D[\"Azure AD sign-in: ClientIP = 10.10.4.55\"] --> N\n" +
+        "  D[\"Entra ID sign-in: IPAddress = 10.10.4.55\"] --> N\n" +
         "  E[\"Older Suricata: src_ip = 10.10.4.55\"] --> N\n" +
         "  N --> Q[\"One query now works across every source: source.ip: 10.10.4.55\"]\n",
       diagramCaption: "Five vendors, one fact, one normalized field",
@@ -340,10 +340,10 @@ const logEntryAnatomyRoom: Room = {
       type: "question",
       id: "loganat-q3",
       question:
-        "A SIEM correlation rule needs to check whether the same IP address appears in both your firewall logs (which use srcip) and your identity provider's sign-in logs (which use ClientIP). What makes this possible without writing two separate field names into the rule?",
+        "A SIEM correlation rule needs to check whether the same IP address appears in both your firewall logs (which use srcip) and your identity provider's sign-in logs (which use IPAddress). What makes this possible without writing two separate field names into the rule?",
       options: [
         "Both products must export logs in one vendor-neutral format such as CEF at the source before the SIEM can correlate them",
-        "The SIEM's normalization layer maps srcip and ClientIP onto a common schema field such as source.ip, so one condition matches both",
+        "The SIEM's normalization layer maps srcip and IPAddress onto a common schema field such as source.ip, so one condition matches both",
         "The SIEM matches on the raw IP value regardless of which field holds it, so field names play no part in correlation",
         "The identity provider must be configured to log the address in a field named srcip, since correlation needs exact name matches at the source",
       ],
@@ -366,14 +366,14 @@ const logEntryAnatomyRoom: Room = {
       checkpoint: {
         question: "According to Reading 7, what does a vendor's 'critical' severity rating actually tell you?",
         options: [
-          "How the vendor classifies that category of finding in general -- not the real-world impact of this specific occurrence",
+          "How the vendor classifies that category of finding in general, not the real-world impact of this specific occurrence",
           "The exact financial cost this specific event will cause",
           "Whether this specific event succeeded or was blocked",
           "That every source, once rated critical, should be blocked automatically",
         ],
         answer: 0,
         explanation:
-          "Severity is a rating the vendor assigned to a category of event, not an objective measurement of this occurrence's real impact -- two 'criticals' from two products, or against two very different targets, can mean very different things in practice.",
+          "Severity is a rating the vendor assigned to a category of event, not an objective measurement of this occurrence's real impact: two 'criticals' from two products, or against two very different targets, can mean very different things in practice.",
       },
     },
     // ----- Analyst choice (benign true positive) -----------------------------------------
@@ -403,10 +403,10 @@ const logEntryAnatomyRoom: Room = {
         `**How to actually tell these apart.** Check whether the sensor is known to cover this activity at all: read its documentation or configuration, do not assume. Check whether the agent or forwarder for that specific host is healthy and has recent heartbeat activity. Check a nearby, related log source for corroborating evidence, if a workstation shows a login attempt but the domain controller has no matching authentication event at all, that gap itself is worth escalating, not dismissing as "nothing happened." Never write "no evidence of X" in a finding without first confirming X would have been logged at all if it had occurred.`,
       diagram:
         "flowchart LR\n" +
-        "  D1[\"Device generates the event (endpoint, firewall, server)\"] --> A1[\"Agent / forwarder ships it -- can crash, fall behind, or skip event types if misconfigured\"]\n" +
-        "  A1 --> P1[\"Parser / normalizer maps raw fields to schema -- an unrecognized format can be dropped or mis-filed\"]\n" +
-        "  P1 --> I1[\"Index / storage -- retention limits mean old events silently age out\"]\n" +
-        "  I1 --> Q1[\"Your query -- you only ever see what survived every step before this one\"]\n",
+        "  D1[\"Device generates the event (endpoint, firewall, server)\"] --> A1[\"Agent / forwarder ships it: can crash, fall behind, or skip event types if misconfigured\"]\n" +
+        "  A1 --> P1[\"Parser / normalizer maps raw fields to schema: an unrecognized format can be dropped or mis-filed\"]\n" +
+        "  P1 --> I1[\"Index / storage: retention limits mean old events silently age out\"]\n" +
+        "  I1 --> Q1[\"Your query: you only ever see what survived every step before this one\"]\n",
       diagramCaption: "Where a log entry can be lost before it ever reaches your query",
     },
     // ----- Log analysis --------------------------------------------------------------
@@ -523,8 +523,7 @@ const oktaPushEvent: TelemetryEvent = {
     "actor.alternateId": "l.marsh@meridian.local",
     "client.ipAddress": "10.44.8.12",
     "client.device": "Computer",
-    "authenticationContext.credentialType": "OKTA_VERIFY_PUSH",
-    "debugContext.debugData.factor": "PUSH",
+    "debugContext.debugData.factor": "OKTA_VERIFY_PUSH",
   },
 };
 
@@ -562,7 +561,7 @@ const identityBasicsRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "The login itself was completely legitimate, so this isn't an authentication problem -- the failure is in what the already-proven identity was permitted to do, which is exactly what authorization governs. The password check was not bypassed: the stem says the password was fully valid. Help-desk staff do reset passwords, but this role was never meant to include executive accounts, which is exactly the boundary that failed. And a valid login followed by misuse does not prove theft: Reading 1's example is the rightful owner going beyond their permissions, so the question to investigate is why the permissions allowed it.",
+          "The login itself was completely legitimate, so this isn't an authentication problem: the failure is in what the already-proven identity was permitted to do, which is exactly what authorization governs. The password check was not bypassed: the stem says the password was fully valid. Help-desk staff do reset passwords, but this role was never meant to include executive accounts, which is exactly the boundary that failed. And a valid login followed by misuse does not prove theft: Reading 1's example is the rightful owner going beyond their permissions, so the question to investigate is why the permissions allowed it.",
       },
     },
     // ----- Reading 2: three factors -------------------------------------------
@@ -619,7 +618,7 @@ const identityBasicsRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "The reading names this directly: in protocols like NTLM, the hash itself can be presented to satisfy the check, so an attacker who steals a hash from memory doesn't need to crack it at all -- that's the pass-the-hash technique. Hashes are one-way by design, so they cannot be reversed. Weak or common passwords can be recovered by guessing candidates and hashing them until one matches, but pass-the-hash skips even that step. Systems store the hash instead of the plaintext, not alongside it. And a hash is not a session token: a token proves a login that already happened and expires, while a hash stands in for the password itself and stays valid until the password changes.",
+          "The reading names this directly: in protocols like NTLM, the hash itself can be presented to satisfy the check, so an attacker who steals a hash from memory doesn't need to crack it at all: that's the pass-the-hash technique. Hashes are one-way by design, so they cannot be reversed. Weak or common passwords can be recovered by guessing candidates and hashing them until one matches, but pass-the-hash skips even that step. Systems store the hash instead of the plaintext, not alongside it. And a hash is not a session token: a token proves a login that already happened and expires, while a hash stands in for the password itself and stays valid until the password changes.",
       },
     },
     // ----- Matching --------------------------------------------------------------------
@@ -633,7 +632,7 @@ const identityBasicsRoom: Room = {
         { id: "hash", left: "Attacker steals the password HASH (not the password itself)", right: "In older protocols such as NTLM, direct sign-in as the user with nothing to crack first" },
         { id: "token", left: "Attacker steals a session token/cookie after MFA already succeeded", right: "Instant entry as the logged-in user, no second factor asked, and a reset alone will not end it" },
         { id: "apikey", left: "Attacker steals a long-lived API key issued to a service account", right: "Scripted access with whatever rights were granted, and no person likely to notice the theft" },
-        { id: "cert", left: "Attacker steals a client certificate used for authentication", right: "Sign-in as the named holder on any system that trusts the issuer, using the matching private key" },
+        { id: "cert", left: "Attacker steals a client certificate together with its private key (for example a .pfx file)", right: "Sign-in as the named holder on any system that trusts the issuer, using the matching private key" },
       ],
       explanation:
         "Each of these follows directly from Reading 3's core point: a credential is anything the system accepts as proof of identity, and what an attacker gains depends entirely on which form they stole and how that specific protocol validates it, a hash, a token, a key, and a certificate each behave differently once stolen, even though all four are 'just' credentials in the broad sense.",
@@ -657,7 +656,7 @@ const identityBasicsRoom: Room = {
         "  U->>Id: Present credential + MFA\n" +
         "  Id-->>U: Session token issued\n" +
         "  U->>App: Request + token (no password sent again)\n" +
-        "  App-->>U: Access granted -- token trusted\n" +
+        "  App-->>U: Access granted: token trusted\n" +
         "  Note over App: Every later request reuses this same token, not the original password or MFA proof\n",
       diagramCaption: "How a login becomes a reusable token",
     },
@@ -730,7 +729,7 @@ const identityBasicsRoom: Room = {
         `**MFA fatigue attacks exploit the first gap.** An attacker who already has a valid password can trigger repeated push notification prompts, often late at night or in a burst, hoping the legitimate user eventually taps "approve" just to make the notifications stop, not because they intended to authorize anything, but because a wall of interruptions wears a person down. The user did hold the factor and did approve the prompt; they simply didn't understand what they were approving. MFA "worked" exactly as designed and still let an attacker in.\n\n` +
         `**A burst of prompts is not proof by itself.** In a fatigue attack the sign-ins come from the attacker's device, but a user retrying their own sign-in also gets one prompt per attempt. So check whose device started the sign-ins and whether the user confirms them. Then close the alert with the right label: a true positive is a real attack, a false positive is a rule that misfired, and a benign true positive is a rule that fired correctly on real activity that turned out to be legitimate.\n\n` +
         `**Token replay exploits the second gap.** As Reading 4 covered, a stolen session token represents a login where MFA already succeeded, for someone else, at an earlier point in time. Presenting that token doesn't ask MFA anything at all. MFA is simply never consulted again for that same session, because the system's whole reason for asking has already been satisfied once.\n\n` +
-        `**Not all factors resist this equally.** Push notifications and SMS-based one-time codes are convenient but comparatively weak: SMS specifically can be intercepted through SIM-swapping (convincing a carrier to transfer a phone number to an attacker's device) and has no protection at all against a user who simply approves a fraudulent prompt. TOTP (time-based one-time codes from an authenticator app) is somewhat stronger since it isn't tied to the phone network, but a user can still be phished into typing a valid code into a fake login page in real time.\n\n` +
+        `**Not all factors resist this equally.** Push notifications and SMS-based one-time codes are convenient but comparatively weak: SMS specifically can be intercepted through SIM-swapping (convincing a carrier to transfer a phone number to an attacker's device) and has no protection at all against a user who types the code into a fake sign-in page. TOTP (time-based one-time codes from an authenticator app) is somewhat stronger since it isn't tied to the phone network, but a user can still be phished into typing a valid code into a fake login page in real time.\n\n` +
         `**FIDO2/WebAuthn: the one that actually breaks the AitM chain.** Phishing-resistant authentication standards like FIDO2 and WebAuthn cryptographically bind the authentication to the specific website's real domain, a security key or platform authenticator will simply refuse to complete authentication against a fraudulent look-alike site, because the cryptographic challenge itself is tied to the legitimate domain and cannot be replayed elsewhere. This is the one MFA method here that a proxy-based AitM attack, of the kind described in Reading 4, structurally cannot defeat, not because it's harder to fool a human, but because the protocol itself refuses to complete against the wrong domain at all.`,
       diagram:
         "flowchart LR\n" +
@@ -738,8 +737,8 @@ const identityBasicsRoom: Room = {
         "  B -->|Factor approved| C[\"Session token issued\"]\n" +
         "  C --> D[\"Token presented on every later request\"]\n" +
         "  E[\"Attacker steals the token after step C\"] --> D\n" +
-        "  D --> F[\"Application grants access -- token alone is checked, MFA is never asked again\"]\n",
-      diagramCaption: "Where MFA sits in the flow -- and where a replayed token skips it",
+        "  D --> F[\"Application grants access: token alone is checked, MFA is never asked again\"]\n",
+      diagramCaption: "Where MFA sits in the flow, and where a replayed token skips it",
       checkpoint: {
         question:
           "Why can a FIDO2/WebAuthn security key resist an adversary-in-the-middle (AitM) proxy attack in a way SMS codes and TOTP apps cannot?",
@@ -751,7 +750,7 @@ const identityBasicsRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "FIDO2/WebAuthn ties the cryptographic challenge to the legitimate domain itself, so a proxy sitting in front of a fake login page cannot get a valid response relayed through it -- SMS and TOTP have no such binding and can still be phished in real time. A security key does not produce a short-lived code for the user to type, so code expiry is not where its protection comes from. A physical tap proves someone is present, but a user on a convincing fake page taps just as readily, Reading 6 stresses that the protection is in the protocol, not in fooling the human less. And a security key is something you have, not something you are.",
+          "FIDO2/WebAuthn ties the cryptographic challenge to the legitimate domain itself, so a proxy sitting in front of a fake login page cannot get a valid response relayed through it: SMS and TOTP have no such binding and can still be phished in real time. A security key does not produce a short-lived code for the user to type, so code expiry is not where its protection comes from. A physical tap proves someone is present, but a user on a convincing fake page taps just as readily, Reading 6 stresses that the protection is in the protocol, not in fooling the human less. And a security key is something you have, not something you are.",
       },
     },
     // ----- Analyst choice (benign true positive) --------------------------------------------------
@@ -809,7 +808,8 @@ const identityBasicsRoom: Room = {
         `**Event 4624: successful logon.** Recorded every time a logon genuinely succeeds. Key fields include TargetUserName (who logged on), IpAddress (where the attempt came from), and LogonType, a number describing how the logon happened: 2 is an interactive console logon (someone physically at the keyboard), 3 is a network logon (connecting to a file share or similar, no interactive session), and 10 is RemoteInteractive, meaning Remote Desktop Protocol (RDP). The same username logging on with LogonType 3 to a file server and LogonType 10 to a workstation are very different situations worth reading differently.\n\n` +
         `**Event 4625: failed logon.** Recorded every time a logon attempt is rejected, wrong password, disabled account, expired account, and so on. On its own, a single 4625 usually means nothing more than someone mistyped their password, which happens constantly and is rarely worth investigating in isolation.\n\n` +
         `**The pattern that matters far more than either event alone: a burst of failures immediately followed by one success.** Several 4625 events against the same account, from the same source, in a short window, followed immediately by a 4624 for that same account, is one of the most reliable shapes in authentication monitoring. It looks exactly like an attacker guessing passwords (brute-forcing one account, or trying a short list of likely passwords) who eventually guessed correctly. The single success sitting right after a run of failures is far more significant than either fact would be alone; a 4624 by itself just means someone logged in, and a handful of 4625s by themselves often mean nothing at all.\n\n` +
-        `**What to check once you see this pattern.** Whether the account has any MFA on the authentication path it used: an NTLM network logon to a file server, for instance, very often has none at all, as Reading 6 covered, because a burst-then-success pattern against an MFA-protected account is a very different risk than the same pattern against one with no second factor standing between a guessed password and full access.`,
+        `**What to check once you see this pattern.** Whether the account has any MFA on the authentication path it used: an NTLM network logon to a file server, for instance, very often has none at all, because MFA is usually enforced at one entry point (the VPN or the identity provider's sign-in page), not on every protocol. It matters because a burst-then-success pattern against an MFA-protected account is a very different risk than the same pattern against one with no second factor standing between a guessed password and full access.\n\n` +
+        `**Lockout, or the lack of it.** Most domains set an account lockout threshold (for example 10 bad passwords) that locks the account. A long run of failures with no lockout means that threshold is missing, set higher than the run, or reset between attempts, which is worth flagging on its own.`,
       checkpoint: {
         question: "A 4624 on workstation WKS-22 shows TargetUserName d.kim, LogonType 10, IpAddress 10.1.4.7. What happened?",
         options: [
@@ -857,7 +857,7 @@ const identityBasicsRoom: Room = {
           ],
           answer: 1,
           explanation:
-            "This ties Reading 4 and Reading 8 together: NTLM network logons directly to a resource like a file share frequently sit outside where MFA gets enforced, because MFA is usually bound to a specific entry point (a VPN, an identity provider's login page) rather than every possible authentication path. A VPN's second factor protects the VPN path; this logon came straight from an external address to the published share, so it never passed through it. Nothing suggests the record is incomplete: a 4624 like this one is exactly what a successful NTLM network logon looks like. And LogonType 3 is precisely how files on a share are reached, so a network logon is real access to data, not a harmless one.",
+            "This is Reading 8's point: NTLM network logons directly to a resource like a file share frequently sit outside where MFA gets enforced, because MFA is usually bound to a specific entry point (a VPN, an identity provider's login page) rather than every possible authentication path. A VPN's second factor protects the VPN path; this logon came straight from an external address to the published share, so it never passed through it. Nothing suggests the record is incomplete: a 4624 like this one is exactly what a successful NTLM network logon looks like. And LogonType 3 is precisely how files on a share are reached, so a network logon is real access to data, not a harmless one.",
           xp: 20,
         },
         {

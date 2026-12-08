@@ -152,7 +152,7 @@ Every log entry typically contains:
 - **Endpoints**: Windows PCs, Linux servers, and macOS machines all generate logs. Windows logs go to the Windows Event Log; Linux logs typically go to /var/log/. These tell you what processes ran, who logged in, and what files changed.
 - **Network devices**: Firewalls, routers, and switches log every allowed and blocked network connection. These tell you what traffic moved between which IP addresses.
 - **Applications**: Web servers (Apache, Nginx), databases (SQL Server, MySQL), and SaaS services (Microsoft 365, Salesforce) log user activity and errors.
-- **Cloud platforms**: AWS CloudTrail records every API call made in an AWS account. Azure Activity Logs and Azure AD Sign-In Logs do the same for Microsoft cloud services.
+- **Cloud platforms**: AWS CloudTrail records every API call made in an AWS account. Azure Activity Logs and Microsoft Entra ID sign-in logs do the same for Microsoft cloud services.
 
 **Common log formats:**
 
@@ -160,7 +160,7 @@ Logs come in many different formats depending on the vendor and application. The
 
 - **Plain-text Syslog**: the oldest and most widespread format. A single line per event, human-readable but inconsistently structured. Example: \`Jun 24 14:32:11 fw01 kernel: DROP IN=eth0 SRC=203.0.113.45 DST=10.0.0.5\`
 - **Structured JSON**: modern applications write logs as JSON objects with named fields. Easy for machines to parse. Example: \`{"timestamp":"2025-06-24T14:32:11Z","user":"j.smith","action":"login","result":"success"}\`
-- **CEF (Common Event Format)**: a standard created by ArcSight/Micro Focus, widely used by security appliances. Looks like: \`CEF:0|Palo Alto|PAN-OS|10.1|TRAFFIC|Traffic log|3|src=10.1.1.5 dst=8.8.8.8\`
+- **CEF (Common Event Format)**: a standard created by ArcSight/Micro Focus, widely used by security appliances. Looks like: \`CEF:0|Palo Alto Networks|PAN-OS|10.1|TRAFFIC|Traffic log|3|src=10.1.1.5 dst=8.8.8.8\`
 - **LEEF (Log Event Extended Format)**: similar to CEF, created by IBM QRadar. Used by many network appliances.
 
 The key challenge is that every vendor uses a slightly different format. A firewall from Palo Alto logs in a different structure than a firewall from Fortinet. A Windows login event looks nothing like a Linux SSH login. This is why **log normalization** exists. We will cover that next.`,
@@ -505,7 +505,7 @@ const siemFundamentals: Room = {
 - **Microsoft Sentinel**: cloud-native SIEM built into Azure. Ideal for Microsoft-heavy environments. Uses KQL (Kusto Query Language).
 - **IBM QRadar**: long-established enterprise SIEM, strong in financial services and government sectors.
 - **Elastic SIEM**: built on the Elastic Stack (Elasticsearch, Kibana). Open-core, highly customizable.
-- **Wazuh**: fully open-source SIEM and XDR platform. No licensing cost. Popular in smaller organizations and for training (we cover this in the next room).
+- **Wazuh**: fully open-source SIEM and XDR platform. No licensing cost. Popular in smaller organizations and for training (the Wazuh Fundamentals room covers it in depth).
 
 **SIEM architecture: how data flows:**
 
@@ -627,7 +627,7 @@ Alert fatigue occurs when SOC analysts are overwhelmed by a high volume of alert
 - Miss real threats buried in the noise
 - Experience burnout and leave the profession
 
-Studies have found that some large SOC environments generate thousands of alerts per day, with false positive rates exceeding 50-70%. A 2022 industry survey found that 45% of SOC analysts consider "too many alerts" the biggest challenge in their role.
+Studies have found that some large SOC environments generate thousands of alerts per day, with false positive rates exceeding 50-70%.
 
 **How to reduce alert fatigue: rule tuning:**
 
@@ -798,13 +798,13 @@ Good rule tuning is an ongoing process, not a one-time task. A mature SOC has a 
 
 **Two languages, one job**
 
-The two query languages you will meet most often are **KQL** (Kusto Query Language (used by Microsoft Sentinel and Microsoft Defender) and **SPL** (Search Processing Language) used by Splunk). They look different on the page, but they are answering the exact same kind of question. Take a common triage question: "which accounts had a failed Windows logon in the last hour?"
+The two query languages you will meet most often are **KQL** (Kusto Query Language, used by Microsoft Sentinel and Microsoft Defender) and **SPL** (Search Processing Language, used by Splunk). They look different on the page, but they are answering the exact same kind of question. Take a common triage question: "which accounts had a failed Windows logon in the last hour?"
 
 In KQL:
 \`\`\`
 SecurityEvent
-| where EventID == 4625
 | where TimeGenerated > ago(1h)
+| where EventID == 4625
 | summarize FailCount = count() by Account
 \`\`\`
 
@@ -814,14 +814,14 @@ index=windows EventCode=4625 earliest=-1h
 | stats count by Account_Name
 \`\`\`
 
-Same question, same answer, different syntax. KQL builds the query as a pipeline of separate lines. Start with the table (SecurityEvent), narrow it with where, narrow it again by time, then summarize. SPL front-loads its filtering into the base search itself: index=windows picks the data source, EventCode=4625 is the filter condition, and earliest=-1h is the time scope, all on one line, before the pipe hands the filtered results to stats for the count. Splunk analysts and Sentinel analysts are doing identical mental work; they are just typing it differently. (One Splunk detail: the Windows add-on extracts the account as Account_Name, and on a 4625 that field holds two values (the subject and the target account) so production searches often group by the CIM field user instead.)
+Same question, same answer, different syntax. KQL builds the query as a pipeline of separate lines. Start with the table (SecurityEvent), narrow it by time first, narrow it again with where, then summarize. SPL front-loads its filtering into the base search itself: index=windows picks the data source, EventCode=4625 is the filter condition, and earliest=-1h is the time scope, all on one line, before the pipe hands the filtered results to stats for the count. Splunk analysts and Sentinel analysts are doing identical mental work; they are just typing it differently. (One Splunk detail: the Windows add-on extracts the account as Account_Name, and on a 4625 that field holds two values (the subject and the target account) so production searches often group by the CIM field user instead.)
 
-**The shared anatomy: filter, scope, aggregate**
+**The shared anatomy: scope, filter, aggregate**
 
 Strip away the vendor syntax and every triage query (in any SIEM you will ever touch) follows the same three-step shape:
 
-1. **Filter** to the events that actually matter (a table/index and a condition: EventID == 4625, or EventCode=4625).
-2. **Scope** to a time range (ago(1h) in KQL, earliest=-1h in SPL). Skip this step and you are searching the entire retention period of your SIEM by accident.
+1. **Scope** to a table or index and a time range (SecurityEvent and ago(1h) in KQL, index=windows and earliest=-1h in SPL). Skip the time range and you are searching the entire retention period of your SIEM by accident.
+2. **Filter** to the events that actually matter (a condition: EventID == 4625, or EventCode=4625).
 3. **Aggregate or summarize** into something a human can read in one glance (a count grouped by account, by IP, by host) rather than scrolling through thousands of raw rows one at a time.
 
 Learn this three-step shape once and you can transfer it to any query language a future job throws at you. The keywords change; the shape does not.
@@ -834,13 +834,13 @@ A SIEM can hold billions of events across every index and every retention day it
           "According to the reading, what three-step pattern do both KQL and SPL follow when you write a triage query, regardless of vendor syntax?",
         options: [
           "Aggregate first, then scope to a time range, then filter the results",
-          "Filter to the relevant events, scope to a time range, then aggregate or summarize",
+          "Scope to the table and time range, filter to the relevant events, then aggregate or summarize",
           "Scope to a time range, aggregate the results, then filter by severity",
           "Filter by severity, aggregate by host, then scope to a time range",
         ],
         answer: 1,
         explanation:
-          "The reading's shared anatomy is filter to what matters, scope the time range, then aggregate or summarize into a readable shape, matching where/EventID then TimeGenerated then summarize in KQL, and the base search terms then earliest= then stats in SPL. The other orderings don't match either language: aggregating before you've filtered or scoped scans (and counts) far more data than necessary, which is exactly the performance problem the reading warns about.",
+          "The reading's shared anatomy is scope to the table and time range, filter to what matters, then aggregate or summarize into a readable shape, matching SecurityEvent and TimeGenerated, then where EventID, then summarize in KQL, and index= with earliest=, then the EventCode condition, then stats in SPL (Splunk takes all of the base search on one line). The other orderings don't match either language: aggregating before you've filtered or scoped scans (and counts) far more data than necessary, which is exactly the performance problem the reading warns about.",
       },
     } satisfies ReadingTask,
 
@@ -853,14 +853,14 @@ A SIEM can hold billions of events across every index and every retention day it
       context:
         "The reading just showed you the same triage question answered in KQL and SPL side by side. Now build the KQL version yourself. A shift-lead question just landed in your queue: \"How many failed Windows logons did each account have in the last hour?\" Fill in the blanks to build that query from the SecurityEvent table.",
       template:
-        "SecurityEvent\n| where EventID == {{eventid}}\n| where TimeGenerated > ago({{window}})\n| summarize {{aggregation}} by Account",
+        "SecurityEvent\n| where TimeGenerated > ago({{window}})\n| where EventID == {{eventid}}\n| summarize FailCount = {{aggregation}} by Account",
       blanks: [
         { id: "eventid", answers: ["4625"], placeholder: "event ID for a failed logon" },
-        { id: "window", answers: ["1h", "60m"], placeholder: "time window" },
-        { id: "aggregation", answers: ["FailCount = count()", "FailCount=count()", "count()", "Failures = count()", "Failures=count()", "FailureCount = count()", "FailureCount=count()", "FailedLogons = count()", "FailedLogons=count()", "Count = count()", "Count=count()"], placeholder: "aggregation expression" },
+        { id: "window", answers: ["1h", "60m", "60min", "1hr", "3600s"], placeholder: "time window" },
+        { id: "aggregation", answers: ["count()"], placeholder: "aggregation function" },
       ],
       explanation:
-        "4625 is the Windows Security Event ID for a failed logon attempt: 4624 is its easily-confused twin, a successful logon. ago(1h) (or the equivalent ago(60m)) scopes TimeGenerated to the last hour, the same relative-time shorthand you saw in the reading (30m, 1h, 24h, 7d all work). The alias before count() is your choice: FailCount = count(), Failures = count() or a bare count() all work. summarize ... by Account groups every matching failure row by account and counts them, turning a flat list of raw events into the exact shape a triage answer needs: how many failures per account. This is the identical logic the reading's SPL example reached with stats count by Account_Name: same three steps, different keywords.",
+        "4625 is the Windows Security Event ID for a failed logon attempt: 4624 is its easily-confused twin, a successful logon. ago(1h) (or the equivalent ago(60m)) scopes TimeGenerated to the last hour, the same relative-time shorthand you saw in the reading (30m, 1h, 24h, 7d all work). Here the count is named FailCount, as in the reading; in your own queries you can name it anything, or leave count() unnamed. summarize ... by Account groups every matching failure row by account and counts them, turning a flat list of raw events into the exact shape a triage answer needs: how many failures per account. This is the identical logic the reading's SPL example reached with stats count by Account_Name: same three steps, different keywords.",
       xp: 25,
     } satisfies QueryFillTask,
   ],
@@ -889,7 +889,7 @@ const wazuhFundamentals: Room = {
       heading: "Wazuh Architecture: Open-Source SIEM and XDR",
       content: `**What is Wazuh?**
 
-Wazuh (pronounced "Wah-zoo") is a free, open-source security platform that combines SIEM, EDR (Endpoint Detection and Response), and compliance capabilities in a single product. Unlike commercial SIEMs that cost tens of thousands of dollars per year in licensing, Wazuh is completely free and can be deployed by anyone, making it the most popular SIEM for training, small-to-medium organizations, and security professionals learning the field.
+Wazuh is a free, open-source security platform that combines SIEM, EDR (Endpoint Detection and Response), and compliance capabilities in a single product. Unlike commercial SIEMs that cost tens of thousands of dollars per year in licensing, Wazuh is completely free and can be deployed by anyone, making it a common choice for training labs, small-to-medium organizations, and security professionals learning the field.
 
 Wazuh was originally a fork of OSSEC (Open Source HIDS Security), an older host-based intrusion detection system. The Wazuh team modernized the platform significantly, adding a cloud-scale indexer, a rich web dashboard, and a comprehensive rule library covering hundreds of attack techniques.
 
@@ -920,7 +920,7 @@ The Manager listens on TCP 1514 (agent communication) and TCP 55000 (API for the
 **3. Wazuh Indexer (OpenSearch)**
 After the Manager generates an alert, the alert is sent to the **Wazuh Indexer**: an OpenSearch cluster (OpenSearch is the open-source fork of Elasticsearch). The Indexer stores and indexes all alerts and enriched events, enabling fast search, filtering, and analytics across millions of records.
 
-**4. Wazuh Dashboard (Kibana-based)**
+**4. Wazuh Dashboard (OpenSearch Dashboards-based)**
 A web-based visualization interface built on OpenSearch Dashboards (forked from Kibana). Analysts use the dashboard to:
 - View real-time alert feeds
 - Search and filter historical events
@@ -1006,7 +1006,7 @@ By default, Wazuh writes an alert for any rule that fires at **level 3 or above*
 | 500-599 | Wazuh internal: rootcheck (e.g. 510) and file-integrity/syscheck (e.g. 550, 554) |
 | 60000-61999 | Windows eventchannel: Security, System and Sysmon channels |
 | 80000+ | Integrations and vendor-specific decoders |
-| 100000+ | Reserved for YOUR custom rules, never write below this |
+| 100000-120000 | Reserved for YOUR custom rules, never write below this |
 
 That last row is the one that actually bites people: custom rules must live at 100000 or above, because anything lower can be overwritten when you upgrade the ruleset.
 
@@ -1159,7 +1159,7 @@ The Wazuh Dashboard includes several built-in sections:
         raw: {
           timestamp: "2025-06-24T02:44:17.000+0000",
           "rule.id": "5902",
-          "rule.level": "8",
+          "rule.level": 8,
           "rule.description": "New user added to the system",
           "rule.groups": ["syslog", "adduser"],
           "rule.firedtimes": 1,
@@ -1345,11 +1345,11 @@ Each data connector populates specific tables in the Log Analytics Workspace. Ke
 |-----------|---------|
 | **SecurityEvent** | Windows Security Event Log (Event IDs 4624, 4625, 4688, etc.) |
 | **Syslog** | Linux syslog messages from agents or syslog forwarders |
-| **SigninLogs** | Azure Active Directory / Entra ID sign-in events |
-| **AuditLogs** | Azure AD directory changes (user create/delete, group changes, role assignments) |
+| **SigninLogs** | Microsoft Entra ID (formerly Azure AD) sign-in events |
+| **AuditLogs** | Entra ID directory changes (user create/delete, group changes, role assignments) |
 | **OfficeActivity** | Microsoft 365 activity (Exchange, SharePoint, Teams, OneDrive) |
 | **DeviceEvents** | Microsoft Defender for Endpoint raw events |
-| **DeviceAlertEvents** | MDE alert-level events |
+| **DeviceProcessEvents** | Defender for Endpoint process launches (file name, command line, parent) |
 | **AzureActivity** | Azure resource management operations (create VM, delete storage, etc.) |
 | **Heartbeat** | Agent health check-ins from connected VMs |
 | **SecurityAlert** | Alerts from Microsoft security products (Defender, Sentinel analytics rules) |
@@ -1415,6 +1415,12 @@ SecurityEvent
 | summarize FailureCount = count() by Account
 \`\`\`
 Groups rows by the Account column and counts how many failures per account. \`count()\` is the most common aggregation: others include \`sum()\`, \`avg()\`, \`dcount()\` (distinct count), \`max()\`, \`min()\`.
+
+A few more you will need in real hunts:
+- \`distinct Col\` returns each value of a column once (a short list of unique hosts, accounts or addresses).
+- \`make_set(Col)\` inside summarize lists the distinct values per group, for example every account one address tried.
+- \`countif(condition)\` and \`dcountif(Col, condition)\` count only the rows that match a condition, so one summarize can count failures and successes side by side: \`summarize Failures = countif(ResultType != "0"), Successes = countif(ResultType == "0") by IPAddress\`.
+- \`bin(TimeGenerated, 30m)\` rounds each time down to a 30-minute slot, so \`summarize count() by IPAddress, bin(TimeGenerated, 30m)\` counts per address per half hour.
 
 **5. Time filters, where TimeGenerated**
 \`\`\`
@@ -1539,7 +1545,7 @@ When multiple alerts are related (same user, same IP, within a short timeframe),
 
 Each incident has:
 - **Title** and **description** (from the analytics rule)
-- **Severity**: Critical / High / Medium / Low / Informational
+- **Severity**: High / Medium / Low / Informational (Sentinel has no Critical level)
 - **Status**: New → Active → Closed
 - **Owner**: the analyst assigned to investigate
 - **Evidence**: all linked alerts and their underlying events
@@ -1559,34 +1565,34 @@ Sentinel's SOAR capability uses **Azure Logic Apps** as playbooks. A playbook is
 
 Examples of what playbooks can do:
 - **Auto-isolate a host**: call the Microsoft Defender for Endpoint API to isolate a compromised machine from the network
-- **Disable a user account**: call the Azure AD API to disable a user account when credential theft is detected
+- **Disable a user account**: call the Microsoft Graph API to disable the user in Entra ID when credential theft is detected
 - **Notify the SOC**: send a Teams message or email with incident details to the on-call analyst
 - **Create a ticket**: automatically open a ServiceNow or Jira ticket for the incident
 - **Enrich with threat intelligence**: query VirusTotal or other threat intel sources and add the results to the incident
 - **Block an IP**: call the firewall API to block a malicious source IP
 
-Playbooks can run **automatically** (triggered by an analytics rule) or **manually** (an analyst clicks "Run playbook" during investigation). They dramatically reduce response time for common, well-understood incidents.
+Playbooks run **automatically** (an automation rule runs them when an incident is created or updated) or **manually** (an analyst clicks "Run playbook" during investigation). They dramatically reduce response time for common, well-understood incidents.
 
 **Sentinel Workbooks: Dashboards**
 
 Workbooks are Sentinel's built-in dashboards, built on Azure Monitor Workbooks. Sentinel includes dozens of pre-built workbooks including:
-- Azure Active Directory Sign-in and Audit logs overview
+- Microsoft Entra ID sign-in and audit logs overview
 - Microsoft 365 activity overview
 - Defender for Endpoint alert summary
 - Network traffic analysis
 - Threat Intelligence overview
 - MITRE ATT&CK coverage map`,
       checkpoint: {
-        question: "According to the reading, what is the correct hierarchy of concepts in Microsoft Sentinel?",
+        question: "An analytics rule raised 50 failed-logon alerts on one account in 10 minutes, and your Sentinel queue shows them as one item. What is that item, and what made it?",
         options: [
-          "Incident → Alert → Log event",
-          "Log event → Alert → Incident",
-          "Alert → Log event → Incident",
-          "Log event → Incident → Alert",
+          "One alert: the analytics rule merged the 50 log events into a single alert",
+          "One incident: alert grouping linked the 50 related alerts into a single case",
+          "One log event: the data connector dropped the duplicate rows before ingestion",
+          "One workbook tile: the dashboard summarized the alerts for the queue",
         ],
         answer: 1,
         explanation:
-          "The hierarchy flows from raw data up: a log event is a single row, an analytics rule matching events generates an alert, and related alerts are grouped together into a single incident for investigation.",
+          "The hierarchy flows from raw data up: a log event is a single row, an analytics rule matching events generates an alert, and alert grouping links related alerts into a single incident, which is what the queue shows. The rule produced 50 alerts, not one; connectors do not deduplicate security events; and workbooks are dashboards, not queue items.",
       },
     } satisfies ReadingTask,
 

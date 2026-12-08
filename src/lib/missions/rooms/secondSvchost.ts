@@ -395,9 +395,9 @@ export const SECOND_SVCHOST_M5: MissionTask = {
           traps: [{ value: "T1218", say: "T1218 is the parent. Name the rundll32 sub-technique." }],
         },
         {
-          id: "inject", label: "The DLL written into svchost.exe", format: "text", placeholder: "Txxxx.xxx", accept: ["T1055.001", "T1055"],
+          id: "inject", label: "The DLL written into svchost.exe", format: "text", placeholder: "Txxxx.xxx", accept: ["T1055.001"],
           coach: "Process Injection, and its sub-technique for a DLL written into another process.",
-          traps: [{ value: "T1055.012", say: "T1055.012 is Process Hollowing: unmapping the real image and replacing it. Here the real svchost.exe image is still mapped (dlllist) and an extra DLL sits beside it in private memory." }],
+          traps: [{ value: "T1055", say: "T1055 is the parent. Name the DLL injection sub-technique." }, { value: "T1055.012", say: "T1055.012 is Process Hollowing: unmapping the real image and replacing it. Here the real svchost.exe image is still mapped (dlllist) and an extra DLL sits beside it in private memory." }],
         },
         {
           id: "masq", label: "The loader's name and folder, chosen to look like Windows", format: "text", placeholder: "Txxxx.xxx", accept: ["T1036.005"],

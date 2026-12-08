@@ -60,7 +60,7 @@ export const COLD_BASTION_M1: MissionTask = {
           coach: "Keep only the three spray addresses, put the user name in one field for both kinds of line, then count unique names.",
           traps: [
             { value: "22", say: "22 is every name in today's failures, the internet scanners and the VPN typo included. Keep only the three spray addresses first." },
-            { value: "30", say: "30 counts every failure in all the rotated logs too. The spray is one night, from three addresses." },
+            { value: "30", say: "30 is every distinct name in all the rotated logs, a month of scanner noise included. The spray is one night, from three addresses." },
             { value: "8", say: "8 is only the names that do NOT exist (the `invalid user` lines). The names that exist were tried too." },
             { value: "6", say: "6 is only the names that exist on the host. The spray also tried names that do not." },
             { value: "83", say: "83 is the number of failed attempts, not of distinct names. Count each name once." },
@@ -89,7 +89,7 @@ export const COLD_BASTION_M2: MissionTask = {
   heading: "The Way In: The Password That Worked",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"The failures stop a little after three,\" Noor says. \"A spray stops for one of two reasons: it ran out of names, or one of them worked. Find out which. Then rebuild what came next from the login records, not only from auth.log: two sources that agree are worth more than one.\"",
+  story: "\"The failures stop a little after three,\" Noor says. \"Either the list ran out, or the tool got what it came for and finished the round. Find out which. Then rebuild what came next from the login records, not only from auth.log: two sources that agree are worth more than one.\"",
   objective: "Name the account that fell, when and from where the spray got in, and the hands-on session that followed.",
   steps: [
     {
@@ -334,7 +334,7 @@ export const COLD_BASTION_M4: MissionTask = {
           checks: [
             { label: "States the verdict (true positive)", anyOf: ["true positive"] },
             { label: "Names the account that fell (svc-vulnscan)", anyOf: ["svc-vulnscan"] },
-            { label: "Says the attacker reached root", anyOf: ["root"] },
+            { label: "Says the attacker reached root", anyOf: ["re:\\broot\\b(?!\\s*cause)"] },
           ],
           forbidden: [
             { pattern: "re:(?<!not a )\\bfalse positive\\b", say: "A password that worked from a spray host, a root shell and three planted doors: nothing supports a false positive." },
@@ -345,7 +345,7 @@ export const COLD_BASTION_M4: MissionTask = {
           id: "how", label: "How they got in and got root", maxWords: 60, placeholder: "Entry, and the privilege path",
           checks: [
             { label: "Names the entry (a password spray)", anyOf: ["spray"] },
-            { label: "Names the sudo rule or the program abused", anyOf: ["40-vulnscan", "find", "sudoers"] },
+            { label: "Names the sudo rule or the program abused", anyOf: ["40-vulnscan", "re:\\bfind\\b", "sudoers"] },
           ],
         },
         {
@@ -369,7 +369,7 @@ export const COLD_BASTION_M4: MissionTask = {
           checks: [
             { label: "Removes the attacker's access", anyOf: ["disable", "lock", "remove", "delete", "revoke", "isolate"] },
             { label: "Turns password logins off (keys only)", anyOf: ["PasswordAuthentication", "password auth", "password login", "keys only", "key-only", "key only", "key authentication"] },
-            { label: "Fixes the sudo rule", anyOf: ["sudoers", "40-vulnscan", "sudo rule", "find"] },
+            { label: "Fixes the sudo rule", anyOf: ["sudoers", "40-vulnscan", "sudo rule", "re:\\bfind\\b"] },
           ],
         },
       ],

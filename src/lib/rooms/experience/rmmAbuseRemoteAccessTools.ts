@@ -98,7 +98,7 @@ export const RMM_ABUSE_REMOTE_ACCESS_TOOLS: RoomExperience = {
   personas: {
     "rmm-q1": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "The partners want one line on why anyone would use this. Give me the line." },
     "rmm-q2": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "Go back to the very start of that chain." },
-    "rmm-f1": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "The supplier file needs a build number. Which one?" },
+    "rmm-f1": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "Our own three consoles are on the inventory. Which one still has the hole?" },
     "rmm-q3": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "An alert is open on someone else's estate. What do you weigh first?" },
     "rmm-m1": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "Put each name with what it did." },
     "rmm-q4": { name: "Sofie Njoroge", role: "Endpoint Security Analyst", line: "Read the tree and tell me what changes." },

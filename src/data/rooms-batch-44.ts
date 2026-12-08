@@ -47,7 +47,7 @@ const teamViewerProxyEvent: TelemetryEvent = {
   dst_port: 443,
   protocol: "tcp",
   description:
-    "Zscaler recorded an outbound TCP/443 connection from WKS-CF-118 to master7.teamviewer.com (TeamViewer falls back to 443 when its native port 5938 has no direct way out), three minutes after d.abara's line received an inbound call routed through the company switchboard requesting IT assistance. Cascadia Freight's only sanctioned remote-support tool is ConnectWise ScreenConnect.",
+    "Zscaler recorded an outbound TCP/443 connection from WKS-CF-118 to master7.teamviewer.com.",
   raw: {
     "zscaler.action": "Allowed",
     "zscaler.reason": "Category allowed",
@@ -131,7 +131,7 @@ const rmmAbuseRoom = {
           "Initial Access (TA0001): installing the client is how an intruder first enters the network",
         ],
         answer: 0,
-        explanation: "T1219 sits on Command and Control (TA0011) because its defining behavior is giving an outside operator a live interactive session into the environment. That is what a command-and-control channel is. Persistence is a separate tactic for surviving reboots/logoffs, which an RMM client may incidentally provide but is not what earns it its own technique ID. Discovery describes reconnaissance commands, which typically happen THROUGH an RMM session rather than being what the technique itself describes. RMM is one of many possible initial-access vectors' follow-on tooling, not a required first step of every intrusion.",
+        explanation: "T1219 sits on Command and Control (TA0011) because its defining behavior is giving an outside operator a live interactive session into the environment. That is what a command-and-control channel is. Persistence is a separate tactic for surviving reboots/logoffs, which an RMM client may incidentally provide but is not what earns it its own technique ID. Discovery describes reconnaissance commands, which typically happen THROUGH an RMM session rather than being what the technique itself describes. An RMM tool usually arrives after initial access (a call, a paste-and-run, an exploited server); installing it is not itself how the intruder first gets in.",
       },
       xp: 5,
     },
@@ -253,10 +253,10 @@ const rmmAbuseRoom = {
       type: "flag" as const,
       id: "rmm-f1",
       prompt:
-        "A self-hosted ConnectWise ScreenConnect server is running version 23.9.7 and is therefore exposed to the authentication-bypass vulnerability from this room's console case study. According to that case study, which exact version must the administrator upgrade to in order to remediate it? Answer in the exact major.minor.patch format.",
-      answer: "23.9.8",
+        "Your asset inventory lists three self-hosted ConnectWise ScreenConnect servers: SC-EU-01 on version 23.9.8, SC-US-02 on version 23.9.7 and SC-AP-03 on version 23.9.8. Using this room's console case study, which one is still exposed to the authentication-bypass vulnerability? Answer with the hostname exactly as written.",
+      answer: "SC-US-02",
       event: null,
-      hint: "The reading 'Case Study: Attacking the RMM Console Itself' states the affected versions and the single version self-hosted deployments had to patch up to.",
+      hint: "The reading 'Case Study: Attacking the RMM Console Itself' states which versions were affected and which build fixed self-hosted deployments.",
       xp: 15,
     },
     // ── Reading 5: concrete signs of abuse ─────────────────────────────────
@@ -325,9 +325,9 @@ const rmmAbuseRoom = {
         "flowchart TD\n" +
         "  A[RMM process or connection observed] --> B{Matches the allowlisted\\ntool AND an authorized\\ntechnician account?}\n" +
         "  B -->|Yes| C{Matching ITSM ticket\\nexists for this session?}\n" +
-        "  C -->|Yes| D[Confirm and close -- expected IT activity]\n" +
-        "  C -->|No| E[Investigate -- verify with IT before closing]\n" +
-        "  B -->|No, unlisted tool or\\nunexpected account| F[Escalate -- check host for\\nfollow-on discovery/lateral activity]\n",
+        "  C -->|Yes| D[Confirm and close: expected IT activity]\n" +
+        "  C -->|No| E[Investigate: verify with IT before closing]\n" +
+        "  B -->|No, unlisted tool or\\nunexpected account| F[Escalate: check host for\\nfollow-on discovery/lateral activity]\n",
       diagramCaption: "The allowlist-plus-ticket decision flow this reading teaches",
       checkpoint: {
         question: "Why does trying to blocklist 'remote access software' as a whole category fail as a detection strategy, per this reading?",
@@ -338,7 +338,7 @@ const rmmAbuseRoom = {
           "Attackers switch RMM products faster than a category block can keep up",
         ],
         answer: 0,
-        explanation: "The reading's core point is that a whole-category block is unworkable precisely because IT's own legitimate daily use of this exact category of software would be blocked along with any attacker's use of it: the allowlist (specific product + account + install pattern) is what actually distinguishes abuse. Encryption does not hide the product: this room's own proxy record names it in zscaler.appname. A valid signature says a file is genuine; it does not override a block rule. And a category block by definition covers every product in the category, so switching products would not escape it.",
+        explanation: "The reading's core point is that a whole-category block is unworkable precisely because IT's own legitimate daily use of this exact category of software would be blocked along with any attacker's use of it: the allowlist (specific product + account + install pattern) is what actually distinguishes abuse. Encryption does not hide the product: a proxy that identifies applications names the product in its app field, as you will see in the proxy record later in this room. A valid signature says a file is genuine; it does not override a block rule. And a category block by definition covers every product in the category, so switching products would not escape it.",
       },
       xp: 5,
     },
@@ -406,7 +406,7 @@ const rmmAbuseRoom = {
       id: "rmm-la1",
       heading: "Investigate: A Proxy Record From WKS-CF-118",
       context:
-        "Cascadia Freight's only licensed remote-support tool is ConnectWise ScreenConnect, run as a ConnectWise-hosted cloud instance at cascadia.hostedrmm.com and operated only by two named IT technician accounts. The proxy record below shows outbound traffic from an Accounts Receivable workstation.",
+        "Cascadia Freight's only licensed remote-support tool is ConnectWise ScreenConnect, run as a ConnectWise-hosted cloud instance at cascadia.hostedrmm.com and operated only by two named IT technician accounts. The proxy record below shows outbound traffic from an Accounts Receivable workstation, three minutes after d.abara's line received an inbound call, routed through the company switchboard, asking for IT assistance.",
       event: teamViewerProxyEvent,
       questions: [
         {
@@ -420,7 +420,7 @@ const rmmAbuseRoom = {
           ],
           answer: 1,
           explanation:
-            "zscaler.appname naming TeamViewer is the direct tool-identity mismatch: the allowlist names only ScreenConnect. zscaler.action \"Allowed\" just means the proxy permitted this category: the same value appears on the benign ScreenConnect control case, so it names no product. Port 443 is TeamViewer's fallback and is shared by almost all web traffic, so it identifies no product at all. The urlcategory \"Remote Access Tools\" is accurate yet also describes Cascadia's own sanctioned ScreenConnect sessions, so it does not single out a mismatch.",
+            "zscaler.appname naming TeamViewer is the direct tool-identity mismatch: the allowlist names only ScreenConnect. zscaler.action \"Allowed\" just means the proxy permitted this category: a sanctioned ScreenConnect session would show the same value, so it names no product. Port 443 is TeamViewer's fallback and is shared by almost all web traffic, so it identifies no product at all. The urlcategory \"Remote Access Tools\" is accurate yet also describes Cascadia's own sanctioned ScreenConnect sessions, so it does not single out a mismatch.",
           xp: 15,
         },
         {

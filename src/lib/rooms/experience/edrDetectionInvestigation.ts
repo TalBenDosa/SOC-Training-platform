@@ -45,7 +45,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
     "Kilnworth Ceramics. 620 people, two factories, and a book of glaze recipes that took four generations to get right.",
     "Overnight, the workstation in the glaze lab started sending files somewhere new.",
     "The EDR console caught it, killed it and called it Critical, and the plant manager has already asked whether that means it's over.",
-    "Mateusz Oyelaran runs the sensors here and and has seen this go wrong before.",
+    "Mateusz Oyelaran runs the sensors here and has seen this go wrong before.",
   ],
   mission: "Read a detection field by field, walk a process tree past the loudest node to the root cause, meet each evasion with the telemetry that survives it, tie sibling behaviors into one story, reassess a severity, scope the fleet, cut ahead of the spread, then write the hunt yourself.",
   estimate: "~70 min",
@@ -770,7 +770,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
         primer: {
           title: "Two hashes on one row",
           points: [
-            "Each row of this table is one process that started. `FileName`, `ProcessCommandLine` and `SHA256` describe that process.",
+            "Each row of this table is one process that started. `FileName`, `ProcessCommandLine` and `SHA1` describe that process.",
             "Every column beginning `InitiatingProcess` describes the process **one level up**, the one that launched it.",
             "So one hash can sit in either column, and each answers a different question: what is it, or what did it start?",
           ],
@@ -784,8 +784,8 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
           },
           fold: true,
         },
-        caption: "Advanced Hunting · DeviceProcessEvents · hashes shortened",
-        columns: ["Timestamp", "DeviceName", "AccountName", "FileName", "SHA256", "InitiatingProcessFileName", "InitiatingProcessSHA256"],
+        caption: "Advanced Hunting · process-start events · SHA1 hashes shortened",
+        columns: ["Timestamp", "DeviceName", "AccountName", "FileName", "SHA1", "InitiatingProcessFileName", "InitiatingProcessSHA1"],
         rows: [
           ["Sun 23:52", "kw-glz-ws04", "a.lindqvist", "pf.exe", "c41e9a03", "rundll32.exe", "7f2e40b1"],
           ["Sun 23:53", "kw-glz-ws04", "a.lindqvist", "whoami.exe", "77d2b0ce", "pf.exe", "c41e9a03"],

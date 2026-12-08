@@ -173,7 +173,7 @@ export const WINDOWS_FUNDAMENTALS: RoomExperience = {
         diffs: [
           { line: 3, why: "Same value name, different folder. The real Zoom lives under Roaming\\Zoom\\bin; a Zoom.exe sitting in Temp is a copy. It sits in HKCU, so the user's own rights were enough to plant it." },
           { line: 5, why: "Dnscache ran as NetworkService and now runs as LocalSystem with the same path. Always read the service account column: a quiet upgrade to SYSTEM is a foothold with more power than an administrator." },
-          { line: 8, why: "A built-in service whose ImagePath now points into C:\\Users\\Public. A service binary in a folder every user can write is the signature of a planted or hijacked service; real svchost.exe only runs from System32." },
+          { line: 8, why: "A built-in service whose ImagePath now points into C:\\Users\\Public. A service binary in a folder every user can write is the signature of a planted or hijacked service; a service host binary outside the Windows system folder is not the real one." },
         ],
         decoys: [
           { line: 6, why: "Chrome's folder is named after its version, and the new build is still under Program Files. A version bump is an update, not tampering." },

@@ -89,7 +89,7 @@ export const KUBERNETES_CONTAINER_SECURITY: RoomExperience = {
     },
   ],
   personas: {
-    "k8s-q1": { name: "Dae-jung Whitaker", role: "Platform Security Engineer", line: "One field from a pod spec. Tell me what it really does." },
+    "k8s-q1": { name: "Dae-jung Whitaker", role: "Platform Security Engineer", line: "One patch on a DaemonSet. Tell me what it really changed." },
     "k8s-q2": { name: "Dae-jung Whitaker", role: "Platform Security Engineer", line: "Put this in words the on-call team will remember." },
     "k8s-la2": { name: "Dae-jung Whitaker", role: "Platform Security Engineer", line: "Medium severity, one pod. Read the event and tell me what you make of it." },
     "k8s-m1": { name: "Dae-jung Whitaker", role: "Platform Security Engineer", line: "Five terms for the handover note. Get them straight." },

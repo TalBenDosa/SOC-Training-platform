@@ -33,7 +33,7 @@ const vulnScanEvent: TelemetryEvent = {
     "The nightly authenticated scan of portal-web03 (the public customer login portal) reported a reflected XSS finding. The platform's displayed severity is Critical, driven by the Vulnerability Priority Rating rather than the CVSS base score alone. Compare the two fields in the raw record below.",
   raw: {
     "plugin.id": "212344",
-    "plugin.name": "Reflected XSS in Login Parameter Handling",
+    "plugin.name": "Northgate CustomerPortal 5.x < 5.2.1 Reflected XSS in Login Parameter",
     "plugin.family": "Web Applications",
     "plugin.cve": "CVE-2025-31337",
     "plugin.cwe": "CWE-79",
@@ -174,7 +174,7 @@ const vulnerabilityManagementRoom = {
       heading: "Inside a CVSS Score: Base, Temporal, and Environmental Metrics",
       content:
         "A CVSS score is not one opaque number. It is built from a vector string you can read metric by metric, and understanding that vector is what lets you explain to a stakeholder exactly why a finding scored what it did, instead of just repeating the number.\n\n" +
-        "**The Base score: intrinsic to the vulnerability itself.** This is the part everyone sees, built from eight metrics that never change once assigned (they describe the flaw, not the environment it happens to be running in). Attack Vector (AV) is how reachable it is: N for Network (reachable over the internet or a routed network), A for Adjacent (same broadcast domain/segment), L for Local, P for Physical (requires hands on the device). Attack Complexity (AC) is L (Low, reliably exploitable) or H (High, requires specific conditions the attacker doesn't fully control). Privileges Required (PR) is N, L, or H. User Interaction (UI) is N (none needed) or R (a victim has to click or open something). Scope (S) is U (Unchanged (the impact stays inside the vulnerable component) or C (Changed) exploiting it lets the attacker affect resources beyond its own security boundary, which is a significant severity multiplier). Finally Confidentiality, Integrity, and Availability Impact (C/I/A) are each N, L, or H, describing what the attacker actually gains. A vector like CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, network-reachable, low complexity, no privileges or interaction needed, full impact on all three properties, is what a 9.8 looks like.\n\n" +
+        "**The Base score: intrinsic to the vulnerability itself.** This is the part everyone sees, built from eight metrics that never change once assigned (they describe the flaw, not the environment it happens to be running in). Attack Vector (AV) is how reachable it is: N for Network (reachable over the internet or a routed network), A for Adjacent (same broadcast domain/segment), L for Local, P for Physical (requires hands on the device). Attack Complexity (AC) is L (Low, reliably exploitable) or H (High, requires specific conditions the attacker doesn't fully control). Privileges Required (PR) is N, L, or H. User Interaction (UI) is N (none needed) or R (a victim has to click or open something). Scope (S) is U (Unchanged: the impact stays inside the vulnerable component) or C (Changed: exploiting it lets the attacker affect resources beyond its own security boundary, which raises the score significantly). Finally Confidentiality, Integrity, and Availability Impact (C/I/A) are each N, L, or H, describing what the attacker actually gains. A vector like CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, network-reachable, low complexity, no privileges or interaction needed, full impact on all three properties, is what a 9.8 looks like.\n\n" +
         "**Score bands you should know cold:** None is 0.0, Low is 0.1–3.9, Medium is 4.0–6.9, High is 7.0–8.9, and Critical is 9.0–10.0.\n\n" +
         "**The Temporal score: how the picture changes over time.** Temporal metrics adjust the base score as real-world circumstances evolve: Exploit Code Maturity (E) ranges from Unproven through Proof-of-Concept, Functional, and High (weaponized/automated); Remediation Level (RL) is Official Fix, Temporary Fix, Workaround, or Unavailable; Report Confidence (RC) reflects how solid the technical details are. A vulnerability with a widely available, automated exploit and no official patch scores meaningfully differently, in practice, than the same base flaw the week it was disclosed with only a theoretical write-up.\n\n" +
         "**The Environmental score: specific to your organization.** This lets you re-score a vulnerability against your own actual deployment: Confidentiality/Integrity/Availability Requirements (CR/IR/AR) reflect how much each property actually matters for this asset in your business, and Modified Base Metrics let you reflect compensating controls already in place (a vulnerable service sitting behind strict network segmentation might get a Modified Attack Vector of Local instead of Network, lowering the effective score for your environment specifically, even though the vendor's published base score never changes).\n\n" +
@@ -197,11 +197,11 @@ const vulnerabilityManagementRoom = {
         "None 0.0 | Low 0.1-3.9 | Medium 4.0-6.9 | High 7.0-8.9\n" +
         "Critical 9.0-10.0\n" +
         "=======================================================\n" +
-        "TEMPORAL METRICS -- change as the world changes\n" +
+        "TEMPORAL METRICS: change as the world changes\n" +
         "  E  Exploit Code Maturity   U / POC / F / H\n" +
         "  RL Remediation Level       OF / TF / W / U\n" +
         "  RC Report Confidence       U / R / C\n" +
-        "ENVIRONMENTAL METRICS -- specific to YOUR org\n" +
+        "ENVIRONMENTAL METRICS: specific to YOUR org\n" +
         "  CR/IR/AR  Security requirement for this asset\n" +
         "  Modified base metrics reflecting compensating controls\n" +
         "=======================================================",
@@ -214,12 +214,12 @@ const vulnerabilityManagementRoom = {
       heading: "Why CVSS Alone Prioritizes Badly: EPSS and the CISA KEV Catalog",
       content:
         "CVSS answers one question well: if this vulnerability IS exploited, how bad is the technical impact? It says almost nothing about whether it is actually being exploited, or how likely that is to happen soon, and prioritizing a patch backlog by CVSS score alone routinely gets the order wrong.\n\n" +
-        "**EPSS (Exploit Prediction Scoring System)** answers a different question: how likely is this specific CVE to be exploited in the wild in the next 30 days? Published by FIRST (the same organization that maintains the CVSS standard) and updated daily, EPSS is a machine-learning model trained on real-world attacker activity (scanning traffic, exploit-kit inclusion, dark-web chatter, and more) and it outputs a probability from 0 to 100%, plus a percentile ranking against every other scored CVE. A CVE with a high CVSS score but an EPSS of 0.4% has a real technical impact but very little evidence anyone is actually going after it. A CVE with a middling CVSS score and an EPSS of 94% is, statistically, something attackers are already actively working against right now.\n\n" +
+        "**EPSS (Exploit Prediction Scoring System)** answers a different question: how likely is this specific CVE to be exploited in the wild in the next 30 days? Published by FIRST (the same organization that maintains the CVSS standard) and updated daily, EPSS is a machine-learning model trained on observed exploitation activity (honeypot and intrusion-detection data from partners), published exploit code, and the CVE's own metadata and it outputs a probability from 0 to 100%, plus a percentile ranking against every other scored CVE. A CVE with a high CVSS score but an EPSS of 0.4% has a real technical impact but very little evidence anyone is actually going after it. A CVE with a middling CVSS score and an EPSS of 94% is, statistically, something attackers are already actively working against right now.\n\n" +
         "**The CISA KEV (Known Exploited Vulnerabilities) catalog** answers a third, even sharper question: has this CVE actually, confirmedly, already been used by attackers? It is a curated list maintained by the U.S. Cybersecurity and Infrastructure Security Agency, and getting added requires real evidence of in-the-wild exploitation, not a theoretical risk, a confirmed one. Under Binding Operational Directive 22-01, U.S. federal agencies must remediate KEV entries by a published due date; most private-sector security teams have adopted the same catalog as a prioritization signal regardless of whether they're a federal agency, because 'this is proven to be exploited' is about as strong a prioritization signal as exists.\n\n" +
         "**Three different questions, three different signals:** CVSS says how bad IF it happens. EPSS says how likely it is to happen soon. KEV says whether it has already happened, confirmed. A mature vulnerability management program combines all three with asset context. You'll see exactly that combination in this room's log analysis exercise.\n\n" +
         "**A real worked example: the lower CVSS score is the more urgent one.** Imagine your scan run turns up two findings the same week. Finding A: CVSS 8.8 (High), a local privilege-escalation flaw in an internal accounting application, reachable only by an already-authenticated user on an isolated finance VLAN accessible from a single jump host, no public exploit code exists, and it is not in the KEV catalog; EPSS sits at 0.4%. Finding B: CVSS 6.1 (Medium), a reflected XSS on your internet-facing customer login portal, but this exact CVE IS in the CISA KEV catalog with a two-week remediation due date, EPSS is 94% (99th percentile), and a public, functional exploit is confirmed to exist. On CVSS alone, Finding A looks more urgent: 8.8 beats 6.1. In reality, Finding B is the fire: it is reachable by anyone on the internet, it is being actively exploited against organizations like yours right now, and the exploitation probability is about as high as EPSS ever reports. Finding A matters and should still be scheduled, but it is not this week's emergency. This is exactly the gap between 'severe if it happens' and 'actually happening' that CVSS alone cannot tell you.",
       codeExample:
-        "THREE PRIORITIZATION SIGNALS -- THREE DIFFERENT QUESTIONS\n" +
+        "THREE PRIORITIZATION SIGNALS: THREE DIFFERENT QUESTIONS\n" +
         "=======================================================\n" +
         "CVSS   \"How bad IS this, technically, IF exploited?\"\n" +
         "       Static. Published once by the vendor/NVD.\n" +
@@ -230,7 +230,7 @@ const vulnerabilityManagementRoom = {
         "CISA KEV  \"Is this CONFIRMED already being exploited?\"\n" +
         "          Binary flag. Evidence-based, not predictive.\n" +
         "=======================================================\n" +
-        "WORKED EXAMPLE -- lower CVSS, higher real urgency\n" +
+        "WORKED EXAMPLE: lower CVSS, higher real urgency\n" +
         "=======================================================\n" +
         "Finding A: CVSS 8.8 (High)\n" +
         "  - internal-only, isolated finance VLAN\n" +
@@ -300,7 +300,7 @@ const vulnerabilityManagementRoom = {
         "Only option for 3rd-party    Best for assets you control\n" +
         "  or unmanaged assets\n" +
         "=======================================================\n" +
-        "CONTEXT MULTIPLIERS -- not in the CVE record at all\n" +
+        "CONTEXT MULTIPLIERS, not in the CVE record at all\n" +
         "=======================================================\n" +
         "Internet-facing?      -> raises real-world urgency\n" +
         "Business-critical?    -> raises real-world urgency\n" +
@@ -316,7 +316,7 @@ const vulnerabilityManagementRoom = {
       id: "vm-la1",
       heading: "One Finding, Two Severity Numbers",
       context:
-        "Solvix's Tenable.io tenant is configured to display severity based on VPR (Tenable's own Vulnerability Priority Rating, a proprietary 0 to 10 score that folds in threat intelligence, not just CVSS) rather than raw CVSS. For comparison, the same scan run also flagged CVE-2025-40021 on ACCT-INTERNAL-07: CVSS 8.8 (High), a local privilege-escalation flaw reachable only from a single finance-team jump host on an isolated VLAN, no public exploit code, and not listed in CISA KEV. Review the finding below and decide how the two should actually be prioritized against each other.",
+        "Solvix's Tenable.io tenant is configured to display severity based on VPR (Tenable's own Vulnerability Priority Rating, a proprietary 0 to 10 score that folds in threat intelligence, not just CVSS) rather than raw CVSS. For comparison, the same scan run also flagged CVE-2025-40021 on ACCT-INTERNAL-07 (both CVE IDs in this exercise are fictional): CVSS 8.8 (High), a local privilege-escalation flaw reachable only from a single finance-team jump host on an isolated VLAN, no public exploit code, and not listed in CISA KEV. Review the finding below and decide how the two should actually be prioritized against each other.",
       event: vulnScanEvent,
       questions: [
         {
@@ -556,7 +556,7 @@ const shadowCopyEvent: TelemetryEvent = {
     parent_pid: 2244,
     cmdline: "vssadmin.exe delete shadows /for=D: /oldest",
     user: "SOLVIX\\svc-veeam-backup",
-    integrity: "system",
+    integrity: "high",
   },
   description:
     "vssadmin.exe deleted a shadow copy on volume D: of FS-BACKUP-02.",
@@ -592,20 +592,20 @@ const memoryDiskForensicsRoom = {
       content:
         "You already know the order of volatility from the basics room: memory before disk, disk before backups. This reading is about the part that order alone doesn't cover. HOW you touch a live, running, possibly-compromised machine without your own investigation becoming part of the evidence you're trying to read.\n\n" +
         "**Every tool you run changes the system.** Launching any executable on a live host creates a process, allocates memory, may write a Prefetch entry, and touches the filesystem's access timestamps, on the very machine you're trying to examine cleanly. The goal isn't zero footprint (that's impossible on a live system), it's minimum, known, documented footprint: use trusted, statically-linked binaries run from read-only or write-protected external media (a USB drive you control, not something copied onto the target's own disk), so you aren't relying on any DLL or library already present on a machine that might itself be compromised, and so you leave the smallest possible trace of your own presence in the artifact you'll later be reading for attacker activity.\n\n" +
-        "**Order of operations on a live host, in practice:** RAM is the most volatile evidence on the machine, so the full memory dump starts first, as soon as your trusted tool is running from the external media. Do not burn minutes running separate network and process queries before it: every extra command you launch is more footprint inside the very RAM you are about to capture, and the active connections and process list are already inside the dump. After acquisition, windows.netscan recovers the sockets together with the process that owned each one, and windows.pslist / windows.psscan recover the process list, including processes a rootkit unlinked from the live view. Quick live snapshots (a netstat-style connection list, a process listing) are only a stopgap for when the dump genuinely cannot start yet, for example while you wait for a large enough collection drive. Only after memory is safely captured and hashed do you move to disk imaging, which is comparatively low-risk to the live system's state because you're imaging, not booting into, the disk.\n\n" +
+        "**Order of operations on a live host, in practice:** RAM is the most volatile evidence on the machine, so the full memory dump starts first, as soon as your trusted tool is running from the external media. Older guidance (RFC 3227 and NIST SP 800-86) lists network connections and the process table alongside or before memory, and that is why live queries were once run first. This room's approach is different: do not burn minutes running separate network and process queries before the dump: every extra command you launch is more footprint inside the very RAM you are about to capture, and the active connections and process list are already inside the dump. After acquisition, windows.netscan recovers the sockets together with the process that owned each one, and windows.pslist / windows.psscan recover the process list, including processes a rootkit unlinked from the live view. Quick live snapshots (a netstat-style connection list, a process listing) are only a stopgap for when the dump genuinely cannot start yet, for example while you wait for a large enough collection drive. Only after memory is safely captured and hashed do you move to disk imaging, which is comparatively low-risk to the live system's state because you're imaging, not booting into, the disk.\n\n" +
         "**Never install anything.** Never run a setup wizard, never write your tool to the target's own C: drive, and never use a GUI tool that requires installation. Every one of those actions writes registry keys, creates Prefetch entries, and potentially overwrites evidence you haven't collected yet. The forensic tools built for this (DumpIt, winpmem, Velociraptor's agent-based collection) are specifically designed to run standalone from removable media with no installation step.\n\n" +
         "**Document as you go, not after.** Write down the exact command you ran, the exact timestamp, and the exact tool version before you run it, not from memory afterward. If your actions ever need to be defended (in a legal proceeding, or just to a skeptical colleague reviewing your findings), a contemporaneous log of exactly what you touched and when is what makes your findings credible instead of disputable. This is the practical extension of chain of custody: it isn't just about the evidence you collected, it's about being able to account for every action you personally took on the live system before you collected it.",
       codeExample:
-        "LIVE ACQUISITION -- ORDER OF OPERATIONS\n" +
+        "LIVE ACQUISITION: ORDER OF OPERATIONS\n" +
         "=======================================================\n" +
-        "1. Full memory dump       -- start AT ONCE, RAM is the\n" +
+        "1. Full memory dump      : start AT ONCE, RAM is the\n" +
         "                             most volatile source\n" +
         "   (connections + processes are inside the dump:\n" +
         "    windows.netscan, windows.pslist / psscan)\n" +
         "   Stopgap ONLY if the dump cannot start yet:\n" +
         "    quick connection + process snapshots\n" +
-        "2. Hash the memory image  -- before anything else moves\n" +
-        "3. Disk imaging           -- lower risk to LIVE state,\n" +
+        "2. Hash the memory image : before anything else moves\n" +
+        "3. Disk imaging          : lower risk to LIVE state,\n" +
         "                             comparatively slow\n" +
         "=======================================================\n" +
         "RULES FOR TOUCHING A LIVE, POSSIBLY-COMPROMISED HOST\n" +
@@ -613,14 +613,14 @@ const memoryDiskForensicsRoom = {
         "- Run trusted, statically-linked binaries only\n" +
         "- Run FROM external/write-protected media, never copy\n" +
         "  your tool onto the target's own disk\n" +
-        "- Never install anything -- no setup wizard, no registry\n" +
+        "- Never install anything: no setup wizard, no registry\n" +
         "  writes, no Prefetch entry for your own tooling\n" +
         "- Document command + timestamp + tool version BEFORE\n" +
         "  you run it, not reconstructed afterward\n" +
         "=======================================================",
       checkpoint: {
         question:
-          "You reach a live, suspected-compromised host with a write-protected USB of trusted tools. What should your FIRST collection step be?",
+          "Following this reading's approach, you reach a live, suspected-compromised host with a write-protected USB of trusted tools. What should your FIRST collection step be?",
         options: [
           "Start the full memory dump at once, since RAM is the most volatile evidence",
           "Record active network connections and the process list with quick queries before the dump",
@@ -629,7 +629,7 @@ const memoryDiskForensicsRoom = {
         ],
         answer: 0,
         explanation:
-          "Start the memory dump at once: RAM is the most volatile evidence (RFC 3227 order of volatility), and the dump already contains the active connections and the process list, which windows.netscan and windows.pslist / windows.psscan recover afterward, with the owning process for every socket. “Record active network connections and the process list” first is the tempting answer, but each extra live command adds footprint inside the RAM you are about to capture and delays the dump; quick snapshots are only a stopgap when the dump cannot start yet. “Image the disk first” has the order backwards: disk is the least volatile source and can wait until memory is safe. “Install the forensic agent on C:” breaks the never-install rule. It writes registry keys and Prefetch entries onto the evidence you are about to read.",
+          "Start the memory dump at once. Older guidance (RFC 3227, NIST SP 800-86) lists network connections and the process table alongside or before memory, but a full dump already contains both, which windows.netscan and windows.pslist / windows.psscan recover afterward, with the owning process for every socket. “Record active network connections and the process list” first is the tempting answer, but each extra live command adds footprint inside the RAM you are about to capture and delays the dump; quick snapshots are only a stopgap when the dump cannot start yet. “Image the disk first” has the order backwards: disk is the least volatile source and can wait until memory is safe. “Install the forensic agent on C:” breaks the never-install rule. It writes registry keys and Prefetch entries onto the evidence you are about to read.",
       },
     },
 
@@ -650,7 +650,7 @@ const memoryDiskForensicsRoom = {
         "=======================================================\n" +
         "1. INJECTED CODE\n" +
         "   Executable memory region, NO backing file on disk.\n" +
-        "   Disk imaging finds nothing -- there's nothing there.\n" +
+        "   Disk imaging finds nothing: there's nothing there.\n" +
         "\n" +
         "2. DECRYPTED STRINGS\n" +
         "   Malware ships encrypted on disk, decrypts to run.\n" +
@@ -661,10 +661,10 @@ const memoryDiskForensicsRoom = {
         "   window captures them. Memory = a live snapshot.\n" +
         "\n" +
         "4. UNLINKED / HIDDEN PROCESSES (DKOM rootkits)\n" +
-        "   Unlinked from the OS's own process list -- invisible\n" +
+        "   Unlinked from the OS's own process list: invisible\n" +
         "   to Task Manager AND to the live host itself.\n" +
         "   Memory tools scan for the raw structure signature,\n" +
-        "   not the (tampered) list -- and leave no disk artifact.\n" +
+        "   not the (tampered) list, and leave no disk artifact.\n" +
         "=======================================================",
     },
 
@@ -698,7 +698,7 @@ const memoryDiskForensicsRoom = {
         "**What the chain of custody form needs for live acquisition specifically:** the exact tool and version used, the exact command line, the analyst's name, the start and end timestamp of the collection, the SHA256 of the resulting file, and (this is the part live acquisition adds beyond the basics room's version) an explicit note of what else was running or being touched on the system during collection (was antivirus actively scanning? was a backup job mid-run? did you have to kill a process that was locking a file you needed?). None of that is optional detail; it's exactly the kind of thing a defense attorney or a skeptical peer reviewer asks about, and having it documented at the time is the difference between a credible answer and a shrug.\n\n" +
         "**Storage after collection.** Evidence files get copied to write-once or access-controlled storage immediately, with access logged, not left sitting on a shared drive with default permissions. Every subsequent person who opens the file for analysis gets logged as an access event in the chain of custody, same as the original collection.",
       codeExample:
-        "CHAIN OF CUSTODY -- LIVE ACQUISITION FIELDS\n" +
+        "CHAIN OF CUSTODY: LIVE ACQUISITION FIELDS\n" +
         "=======================================================\n" +
         "Standard fields (from the basics room):\n" +
         "  - Evidence item, analyst name, collection method\n" +
@@ -711,7 +711,7 @@ const memoryDiskForensicsRoom = {
         "    (AV scan running? backup job mid-write? a process you\n" +
         "    had to kill to unlock a needed file?)\n" +
         "  - Explicit note: NO hardware write blocker was possible\n" +
-        "    -- the OS was writing to its own disk throughout\n" +
+        "   : the OS was writing to its own disk throughout\n" +
         "=======================================================",
       checkpoint: {
         question:
@@ -841,7 +841,7 @@ const memoryDiskForensicsRoom = {
       heading: "Anti-Forensics: What Event 1102, Timestomping, and Shadow-Copy Deletion Still Leave Behind",
       content:
         "Attackers who know they're being investigated (or who simply follow standard post-exploitation playbooks) actively try to destroy or falsify the evidence you're looking for. None of the three most common techniques actually achieves a clean erasure, and knowing exactly what each one still leaves behind is what separates 'the logs are gone, dead end' from a continued investigation.\n\n" +
-        "**Event ID 1102: the Security log was cleared.** Running wevtutil cl Security (or the GUI equivalent, Clear Log) wipes the contents of the Windows Security event log, which sounds like a clean erasure of exactly the evidence an analyst most wants. But the act of clearing the log is itself logged: Windows writes a fresh Event ID 1102 ('The audit log was cleared') as the very first, often only, entry in the newly emptied log, recording the account that did it and the timestamp. An attacker who clears the log to hide their tracks leaves behind unambiguous proof that SOMETHING was hidden, at a precise, known time, which immediately tells an analyst to go looking in every OTHER log source (Sysmon, if configured to a separate channel; EDR telemetry, which is usually not stored on the host at all; network logs; the $UsnJrnl, which is unaffected by clearing a Windows event log) for whatever happened right around that timestamp.\n\n" +
+        "**Event ID 1102: the Security log was cleared.** Running wevtutil cl Security (or the GUI equivalent, Clear Log) wipes the contents of the Windows Security event log, which sounds like a clean erasure of exactly the evidence an analyst most wants. But the act of clearing the log is itself logged: Windows writes a fresh Event ID 1102 ('The audit log was cleared') as the very first, often only, entry in the newly emptied log, recording the account that did it and the timestamp. An attacker who clears the log to hide their tracks leaves behind unambiguous proof that SOMETHING was hidden, at a precise, known time, which immediately tells an analyst to go looking in every OTHER log source (Sysmon, if configured to a separate channel; EDR telemetry, which is usually not stored on the host at all; network logs; the $UsnJrnl, which is unaffected by clearing a Windows event log) for whatever happened right around that timestamp. Clearing any other channel (System, Application, Sysmon) is recorded differently: Event ID 104 in the System log names the channel that was cleared and the account that did it.\n\n" +
         "**Timestomping: covered at the field level in Reading 4.** The practical anti-forensics summary: it convincingly fools any tool or analyst who only checks $STANDARD_INFORMATION, but leaves $FILE_NAME, $UsnJrnl, and $LogFile largely untouched, because forging all of them consistently requires far more sophisticated, direct MFT manipulation than the common consumer tools attempt. A file's true creation time doesn't disappear. It moves to a place most casual review doesn't look.\n\n" +
         "**Shadow-copy deletion: vssadmin delete shadows, or the PowerShell/WMI equivalent.** Windows' Volume Shadow Copy Service periodically creates point-in-time snapshots of a volume, which ransomware operators specifically target and delete (this is MITRE ATT&CK T1490, Inhibit System Recovery) because those shadow copies are exactly what lets a victim recover files without paying, and they can also contain forensically useful older versions of files an attacker has since modified or deleted. Deleting shadow copies genuinely does destroy that specific recovery/forensic source; unlike the previous two techniques, there usually isn't a hidden backup copy of the shadow copies themselves. But the DELETION ACTION is itself a highly visible artifact: the vssadmin.exe (or PowerShell Get-WmiObject Win32_ShadowCopy | Remove-WmiObject, or wmic shadowcopy delete) process execution is exactly the kind of event Sysmon Event ID 1 or EDR process-creation telemetry captures cleanly, complete with the parent process, the command line, and the executing account, which is precisely why this technique, meant to erase evidence, instead functions as one of the highest-confidence indicators of an active ransomware precursor once you know to look for the process itself rather than what it deleted.\n\n" +
         "**A deletion is not always an attack.** Backup retention jobs can delete old shadow copies on a schedule, so before escalating check the parent process, the account, the change record, and how much the command removes: /oldest removes only one volume's oldest copy, which fits retention, while /all wipes every copy on that volume. When a rule fires correctly on real activity that a change record authorizes, the verdict is a benign true positive: nothing misfired, so the analyst closes it citing that record and does not weaken the rule.\n\n" +
@@ -849,22 +849,22 @@ const memoryDiskForensicsRoom = {
       codeExample:
         "ANTI-FORENSICS: WHAT'S DESTROYED vs WHAT'S LEFT BEHIND\n" +
         "=======================================================\n" +
-        "EVENT 1102 -- Security log cleared\n" +
+        "EVENT 1102: Security log cleared\n" +
         "  Destroys: prior Security log contents\n" +
         "  Leaves:   Event 1102 itself (who, when) as the new\n" +
-        "            first entry -- proof something was hidden,\n" +
+        "            first entry: proof something was hidden,\n" +
         "            at a known time. Go check every OTHER log.\n" +
         "\n" +
-        "TIMESTOMPING -- $SI timestamps forged\n" +
+        "TIMESTOMPING: $SI timestamps forged\n" +
         "  Destroys: the story a casual $SI-only check tells\n" +
         "  Leaves:   $FILE_NAME (rarely touched), $UsnJrnl,\n" +
-        "            $LogFile -- all largely intact\n" +
+        "            $LogFile: all largely intact\n" +
         "\n" +
-        "SHADOW COPY DELETION -- vssadmin/WMI/PowerShell\n" +
+        "SHADOW COPY DELETION: vssadmin/WMI/PowerShell\n" +
         "  Destroys: the shadow copies themselves (usually for\n" +
-        "            real -- no hidden backup of a backup)\n" +
+        "            real: no hidden backup of a backup)\n" +
         "  Leaves:   the DELETION PROCESS ITSELF as a Sysmon/EDR\n" +
-        "            process-creation event -- command line,\n" +
+        "            process-creation event: command line,\n" +
         "            parent process, account, all captured\n" +
         "=======================================================",
       checkpoint: {
@@ -947,7 +947,7 @@ const memoryDiskForensicsRoom = {
         "                      DESTROYS ALL of RAM instantly.\n" +
         "\n" +
         "Network isolation      Stops the bleeding, memory\n" +
-        "(EDR contain/cable)    survives -- BUT changes what a\n" +
+        "(EDR contain/cable)    survives: BUT changes what a\n" +
         "                       live C2 connection would show you\n" +
         "\n" +
         "PRACTICAL MIDDLE PATH (most of the time, if time allows):\n" +
