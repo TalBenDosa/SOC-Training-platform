@@ -495,7 +495,7 @@ const dlpRoom = {
       prompt:
         "Look at the USB bulk-copy DLP event analyzed earlier in this room. The asset team needs to find the exact physical drive used in the blocked copy. Which value should you give them? Enter it exactly as shown.",
       answer: "4C531001551122117402",
-      hint: "A manufacturer and model name fit thousands of drives; one value names this drive alone."
+      hint: "A manufacturer and model name fit thousands of drives; one value names this drive alone.",
       xp: 30,
     },
     // ── Log Analysis 2: email to personal Gmail blocked ──────────────────
