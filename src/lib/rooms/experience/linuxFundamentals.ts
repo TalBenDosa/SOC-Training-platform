@@ -241,7 +241,7 @@ export const LINUX_FUNDAMENTALS: RoomExperience = {
         source: "auditd · /var/log/audit/audit.log · web-srv-02",
         fields: [
           { key: "type", value: "SYSCALL", label: "Record type", note: "A system call the kernel recorded. Other record types (EXECVE, PATH, CWD) with the same msg ID belong to the same event." },
-          { key: "msg", value: "audit(1762137141.512:4412)", label: "When, and which event", note: "Epoch time plus a serial number. Every record of one event shares this ID." },
+          { key: "msg", value: "audit(1793673141.512:4412)", label: "When, and which event", note: "Epoch time plus a serial number. Every record of one event shares this ID." },
           { key: "arch", value: "c000003e" },
           { key: "syscall", value: "59", label: "Which call", note: "59 is execve on x86_64: a program was started." },
           { key: "success", value: "yes" },

@@ -167,11 +167,11 @@ export const WINDOWS_EVENT_LOGS: RoomExperience = {
       {
         kind: "trace",
         title: "From Spray to the Next Host",
-        prompt: "A spray alert on MB-DC-02. Follow it: who got in, and where did they go next?",
-        lead: "02:30: SIEM rule 'Many failed logons, many users, one source' fired on MB-DC-02.",
+        prompt: "A spray alert on MB-RDGW-01. Follow it: who got in, and where did they go next?",
+        lead: "02:30: SIEM rule 'Many failed logons, many users, one source' fired on the internet-facing RD Gateway MB-RDGW-01.",
         steps: [
           {
-            id: "burst", source: "4625 grouped by IpAddress · MB-DC-02 · 02:20-02:40",
+            id: "burst", source: "4625 grouped by IpAddress · MB-RDGW-01 · 02:20-02:40",
             ask: "Which source is spraying?",
             columns: ["IpAddress", "distinct TargetUserName", "failures", "SubStatus"],
             rows: [["10.40.9.12", "1", "3", "0xC000006A"], ["198.51.100.200", "64", "64", "0xC000006A"], ["10.40.2.18", "2", "2", "0xC0000064"]],
@@ -180,7 +180,7 @@ export const WINDOWS_EVENT_LOGS: RoomExperience = {
             learned: "Spray from 198.51.100.200 against 64 real accounts",
           },
           {
-            id: "hit", source: "4624 from 198.51.100.200 · MB-DC-02",
+            id: "hit", source: "4624 from 198.51.100.200 · MB-RDGW-01",
             ask: "Did any account fall?",
             columns: ["time", "TargetUserName", "LogonType", "AuthenticationPackageName"],
             rows: [["02:34:51", "k.lindgren", "3", "NTLM"]],
