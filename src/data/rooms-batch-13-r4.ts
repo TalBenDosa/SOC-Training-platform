@@ -1,3 +1,4 @@
+import { NAC_MAB_SPOOF } from "@/lib/missions/rooms/nacMasterclass";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 // ── NAC posture quarantine event ─────────────────────────────────────────────
@@ -221,23 +222,6 @@ const nacMasterclass = {
         answer: 0,
         explanation: "EAP-TLS uses mutual certificate authentication with no username or password, so a rogue server has no reusable password to collect: the reading calls it resistant to password spray, phishing and credential theft. ‘The TLS tunnel hides the password’ is the classic PEAP misconception: the tunnel is built to whatever server answers, so if the client does not validate the server certificate the rogue RADIUS server is the tunnel endpoint and receives the inner exchange (the reading lists this rogue-RADIUS weakness for PEAP). ‘Challenge-response means the password is never exposed’ ignores that the captured MS-CHAPv2 exchange is exactly the credential material a rogue RADIUS server harvests (covered in the bypass reading). ‘A rogue AP cannot reach AD’ confuses validating a login with capturing it: the attacker does not need AD, only the credentials the supplicant hands over.",
       },
-    },
-    // ── Question 1 ─────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "nac-q1",
-      question:
-        "An engineer connects a laptop to an 802.1X-enabled access port. While authentication is still in progress, the laptop's DHCP Discover messages get no reply and it has no IP address. What best explains this?",
-      options: [
-        "The port sits in a guest VLAN whose DHCP scope stays closed until authentication completes",
-        "The port is UNAUTHORIZED and forwards only EAPOL frames until the endpoint authenticates",
-        "The switch holds DHCP back until ISE has profiled the device from its CDP and LLDP data",
-        "The port stays administratively down until ISE sends an Access-Accept that enables it",
-      ],
-      answer: 1,
-      explanation:
-        "Before authentication succeeds, an 802.1X port is UNAUTHORIZED and passes only EAPOL (EAP over LAN) frames (no IP, DHCP, DNS or HTTP) so the DHCP Discover is dropped; after the Access-Accept the port becomes AUTHORIZED and DHCP works. A guest VLAN is an authorization RESULT that ISE or the switch assigns, not the pre-authentication state, and the reading puts guests on an internet-capable VLAN with working DHCP. Profiling does not gate DHCP. ISE profiling is passive and actually uses DHCP options as one of its inputs. An administratively down port would carry no frames at all, including EAPOL, so authentication could never start.",
-      xp: 20,
     },
     // ── Reading 4 ──────────────────────────────────────────────────────────────
     {
@@ -621,7 +605,8 @@ const nacMasterclass = {
         "The first and most common bypass is MAC address spoofing. Every network device has a hardware MAC address burned into its network card. NAC can be configured to use MAC Authentication Bypass (MAB) for devices that cannot participate in 802.1X (IoT devices, printers, legacy equipment). In MAB, the switch sends the device's MAC address to ISE, and ISE checks whether that MAC is in an approved list. An attacker on the same network segment can observe authorized MAC addresses (by sniffing ARP traffic, reading LLDP frames, or simply checking the label on a printer) and then change their own MAC address to match an authorized one. The switch will then see what appears to be the authorized printer, and ISE may grant network access. Detection relies on ISE profiling: ISE has fingerprinted the real printer and knows its device profile. When the attacker's Windows laptop sends DHCP options and HTTP traffic inconsistent with a printer, the profiler flags a profile mismatch. The SIEM should alert when ISE flags a MAB-authenticated endpoint whose profile has changed, such as a printer now profiled as a workstation.\n\n" +
         "The second bypass technique is 802.1X pass-through via multi-host mode. Some switch configurations allow a port to be in 'multi-host' mode: once one device on the port authenticates, the port is opened for all traffic from all MAC addresses on that port. An attacker plugs a small unmanaged hub or switch between an authorized device and the wall port. The authorized device authenticates normally (or was already authenticated). The hub allows the attacker's device to also send traffic through the now-authorized port, bypassing NAC entirely. Detection: multi-host mode logs no violation, so detection means counting MAC addresses per port: the switch CAM table, ISE session counts, or SNMP polling. More than one MAC on an 802.1X wired port is an alert condition. If the port is in single-host mode instead, the extra MAC is blocked and the switch logs a 'security-violation' syslog event on the dot1x port, which is a sign of a failed attempt rather than a working bypass.\n\n" +
         "The third bypass is guest VLAN abuse. If the guest VLAN is misconfigured with routes to corporate subnets, or if firewall rules permit guest-to-corporate traffic for 'convenience,' an attacker who obtains guest network access can reach corporate resources directly. Detection: firewall logs showing traffic from guest VLAN (VLAN 30 subnet) destined for corporate VLAN (VLAN 10 subnet) are an immediate alert condition. This traffic should never occur in a properly configured environment.\n\n" +
-        "A fourth technique is rogue 802.1X server (evil RADIUS). An attacker sets up a rogue RADIUS server on the network and configures a rogue wireless access point advertising the corporate SSID. When a user attempts to authenticate to what they believe is the corporate wireless, their supplicant sends credentials to the rogue RADIUS server. If the supplicant is not configured to validate the RADIUS server's certificate, credentials are captured. Detection: wireless intrusion prevention (WIPS) or the WLAN controller's rogue-AP detection seeing the corporate SSID from a BSSID not in the AP inventory; clients reporting an untrusted RADIUS server certificate; and, on the ISE side, users who suddenly stop authenticating through ISE while still being active. (An unknown NAS-IP-Address in ISE logs is a different sign: an unauthorized device acting as a switch or AP towards ISE.)",
+        "A fourth technique is rogue 802.1X server (evil RADIUS). An attacker sets up a rogue RADIUS server on the network and configures a rogue wireless access point advertising the corporate SSID. When a user attempts to authenticate to what they believe is the corporate wireless, their supplicant sends credentials to the rogue RADIUS server. If the supplicant is not configured to validate the RADIUS server's certificate, credentials are captured. Detection: wireless intrusion prevention (WIPS) or the WLAN controller's rogue-AP detection seeing the corporate SSID from a BSSID not in the AP inventory; clients reporting an untrusted RADIUS server certificate; and, on the ISE side, users who suddenly stop authenticating through ISE while still being active. (An unknown NAS-IP-Address in ISE logs is a different sign: an unauthorized device acting as a switch or AP towards ISE.)\n\n" +
+        "Responding to a spoofed MAB endpoint uses Change of Authorization (CoA, RFC 5176): ISE tells the switch to act on a live session. A CoA Reauth re-runs the authorization policy; it only helps if the policy now gives a different answer, and when printer access is granted by membership of a static MAC list, the impostor simply gets the same access back. A Port Bounce takes the port down and up, which also ends in a fresh authentication. A Port Shutdown disables the port until an engineer re-enables it. For a spoofed MAC, shut the port and take the MAC out of the approved list (or move it to a blocked group) until the real device is checked, and consider adding the endpoint profile as a condition of the printer rule. Keep posture failures apart: a known machine that passed 802.1X and failed posture (old antivirus definitions, missing updates) is placed in the remediation VLAN by design. That is a hygiene ticket, not a security incident.",
       codeExample:
         "BYPASS TECHNIQUE 1: MAC ADDRESS SPOOFING\n" +
         "==========================================\n\n" +
@@ -672,23 +657,9 @@ const nacMasterclass = {
         "  Alert: any traffic from VLAN 30 subnet to VLAN 10 subnet\n" +
         "  SIEM rule: src_ip in 192.168.30.0/24 AND dst_ip in 10.10.0.0/16",
     },
-    // ── Question 2 ─────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "nac-q2",
-      question:
-        "For months ISE has profiled the endpoint behind MAB entry 0C:4B:7E:21:9A:F3 as a network printer in VLAN 40. Today that same MAC authenticates via MAB on a switch port on another floor, and the ISE profiler now reports Windows DHCP options and a desktop browser User-Agent for it. What is the most likely explanation?",
-      options: [
-        "A printer firmware update changed the DHCP fingerprint the device sends",
-        "A Windows host has copied the printer's MAC to pass MAC Authentication Bypass",
-        "A hub was inserted on the printer's port, adding a second MAC behind it",
-        "The printer's 802.1X certificate expired, so ISE fell back to profiling it",
-      ],
-      answer: 1,
-      explanation:
-        "This is the MAC-spoofing pattern from the NAC-bypass reading: MAB only checks that the MAC is on the approved list, so a laptop using the printer's MAC is admitted, but the profiler sees traffic inconsistent with a printer (Windows DHCP options, a browser User-Agent) and raises a profile mismatch, the alert the SIEM should fire on for a MAB endpoint. A firmware update might alter some DHCP details, but it would not make a printer send a Windows option set and a desktop browser User-Agent, nor move it to another floor. Hub insertion shows up as an EXTRA MAC on the same port (found by counting MACs per port; in single-host mode also a SECURITY_VIOLATION), not the same MAC with a new profile on a different port. Printers sit on MAB precisely because they cannot do 802.1X, so there is no 802.1X certificate to expire.",
-      xp: 25,
-    },
+
+    // Signature exercise: triage a spoofed MAB endpoint from the ISE live log (replaces nac-q1 and nac-q2).
+    NAC_MAB_SPOOF,
     // ── Log Analysis ───────────────────────────────────────────────────────────
     {
       type: "log_analysis" as const,

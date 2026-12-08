@@ -60,7 +60,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
       topic: "Why NAC exists · authenticate, assess, authorize · supplicant, authenticator, server · 802.1X and EAP",
       tagline: "Plugged in proves nothing",
       building: "reception",
-      taskIds: ["nac-r1", "nac-r2", "nac-r3", "nac-q1"],
+      taskIds: ["nac-r1", "nac-r2", "nac-r3"],
     },
     {
       id: "decision",
@@ -84,7 +84,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
       topic: "MAC Authentication Bypass · profiling · multi-host ports · guest VLAN abuse · rogue RADIUS",
       tagline: "How the door gets cheated",
       building: "vault",
-      taskIds: ["nac-r10", "nac-q2"],
+      taskIds: ["nac-r10", "nac-m1"],
     },
     {
       id: "record",
@@ -97,9 +97,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
     },
   ],
   personas: {
-    "nac-q1": { name: "Lwazi Petrov", role: "Network Security Engineer", line: "A technician is on the phone asking me this. What do I say?" },
     "nac-q3": { name: "Lwazi Petrov", role: "Network Security Engineer", line: "The outage review is at two. Where do I put the failure?" },
-    "nac-q2": { name: "Lwazi Petrov", role: "Network Security Engineer", line: "Someone has to explain this entry before lunch. What's your read?" },
     "nac-la1": { name: "Lwazi Petrov", role: "Network Security Engineer", line: "One alert, one record. Read all of it before you tell me what it means." },
     "nac-f1": { name: "Lwazi Petrov", role: "Network Security Engineer", line: "Give me the name exactly as the log has it." },
   },
