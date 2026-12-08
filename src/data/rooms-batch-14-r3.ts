@@ -698,9 +698,9 @@ const edgeCaseRoom = {
       event: {
         id: "evt-edge-f1-chg-001",
         ts: "2024-11-04T15:12:40.000Z",
-        source: "app_log",
+        source: "itsm",
         vendor: "ServiceNow",
-        event_type: "policy_modification",
+        event_type: "ticket_update",
         severity: "low",
         hostname: "itsm.nexacorp.com",
         user_email: "t.mendes@nexacorp.com",

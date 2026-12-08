@@ -5077,9 +5077,9 @@ export const roomsBatch53 = [
         "event": {
           "id": "evt-irlegal-la2-001",
           "ts": "2026-11-23T11:20:44.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "ARB-PORTAL-API01",
           "description": "ServiceNow incident record, Table API view, work notes newest first.",
@@ -5161,9 +5161,9 @@ export const roomsBatch53 = [
         "event": {
           "id": "evt-irlegal-ac2-001",
           "ts": "2026-11-23T15:02:17.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "ARB-PORTAL-API01",
           "description": "ServiceNow incident record, Table API view, newest work note shown first.",

@@ -93,6 +93,7 @@ const SOURCE_LABEL: Record<string, string> = {
   web_server:       "Web",
   vuln_scanner:     "Vulnerability Scanner",
   forensics:        "Forensics",
+  itsm:             "ITSM",
   db_monitor:       "Database (DAM)",
   iam:              "IAM",
   siem:             "SIEM",

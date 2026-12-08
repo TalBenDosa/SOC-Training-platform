@@ -216,6 +216,7 @@ const SOURCE_COLORS: Record<string, { border: string; bg: string; text: string; 
   infra_monitor:    { border: "border-gray-500/40",    bg: "bg-gray-500/10",    text: "text-gray-300",    label: "Infra Monitor"    },
   vuln_scanner:     { border: "border-amber-500/40",   bg: "bg-amber-500/10",   text: "text-amber-400",   label: "Vulnerability Scanner" },
   forensics:        { border: "border-cyan-500/40",    bg: "bg-cyan-500/10",    text: "text-cyan-400",    label: "Forensics"        },
+  itsm:             { border: "border-slate-500/40",   bg: "bg-slate-500/10",   text: "text-slate-300",   label: "ITSM"             },
   k8s_audit:        { border: "border-blue-500/40",    bg: "bg-blue-500/10",    text: "text-blue-400",    label: "Kubernetes"       },
   // Neutral fallback for any source without a dedicated entry
   log:              { border: "border-slate-500/40",   bg: "bg-slate-500/10",   text: "text-slate-300",   label: "Log"              },
@@ -1177,13 +1178,13 @@ export function ReadOnlyEventCard({ event }: { event: TelemetryEvent }) {
 
 // ─── Analyst Choice Task ─────────────────────────────────────────────────────────
 export const ANALYST_VERDICTS = [
-  { key: "true_positive",  label: "True Positive",   desc: "Real threat — take action now",   activeClass: "border-red-500/70 bg-red-500/15 text-red-300"          },
+  { key: "true_positive",  label: "True Positive",   desc: "Real threat: take action now",     activeClass: "border-red-500/70 bg-red-500/15 text-red-300"          },
   // A rule that caught exactly what it targets, on activity that is real but authorized, is a
   // benign true positive, not a false positive (the lessons teach the two apart).
   { key: "benign_true_positive", label: "Benign True Positive", desc: "Real activity, but authorized: close with the justification", activeClass: "border-cyber-500/70 bg-cyber-500/15 text-cyber-300" },
   { key: "false_positive", label: "False Positive",  desc: "The rule misfired: close it and tune the rule", activeClass: "border-neon-green/70 bg-neon-green/15 text-neon-green"  },
-  { key: "escalate",       label: "Escalate to T2",  desc: "Needs senior analyst review",     activeClass: "border-neon-amber/70 bg-neon-amber/15 text-neon-amber"  },
-  { key: "informational",  label: "Informational",   desc: "Log and monitor — no action",     activeClass: "border-slate-500/70 bg-slate-500/15 text-slate-300"     },
+  { key: "escalate",       label: "Escalate",        desc: "Hand to the next role named in the runbook", activeClass: "border-neon-amber/70 bg-neon-amber/15 text-neon-amber"  },
+  { key: "informational",  label: "Informational",   desc: "Log and monitor, no action",      activeClass: "border-slate-500/70 bg-slate-500/15 text-slate-300"     },
 ] as const;
 
 function AnalystChoicePlayer({ roomId, task, onComplete, isCompleted, onRecord }: { roomId: string; task: AnalystChoiceTask; onComplete: (xp: number, passCredit?: number) => void; isCompleted: boolean; onRecord: RecordFn }) {

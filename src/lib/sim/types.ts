@@ -21,6 +21,8 @@ export type LogSource =
   | "dlp" | "ueba" | "threat_intel" | "db_monitor" | "siem" | "soar"
   // Vulnerability scanners (Tenable, Qualys) and offline forensic tooling (memory and disk analysis)
   | "vuln_scanner" | "forensics"
+  // IT service management (ServiceNow incident, change and request records)
+  | "itsm"
   // Business systems / infrastructure (non-security sources that still
   // surface in an investigation — HR lifecycle events, source-control /
   // CI audit trails, hypervisor management planes, infra monitoring)
@@ -63,7 +65,8 @@ export type EventType =
   | "siem_alert"
   | "vulnerability_finding"
   | "artifact_collection" | "memory_analysis"
-  | "app_consent" | "saas_activity";
+  | "app_consent" | "saas_activity"
+  | "ticket_update" | "device_inventory";
 
 export interface TelemetryEvent {
   id: string;

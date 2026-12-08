@@ -61,6 +61,8 @@ const FLAG_ALIASES: Record<string, string[]> = {
   "enterprise-ai-anomalous-use:aianu-f1": ["4.50", "4.5x"],
   // The same path written with forward slashes.
   "incident-report-writing:doc-f1": ["C:/ProgramData/OneDriveSyncHelper/sync.exe"],
+  // Dwell time in minutes, often written with a thousands separator or a unit.
+  "post-incident-review-closure:irpir-f1": ["3,272", "3272 minutes", "3272 min"],
 };
 
 function fail(error: string, status = 400): GradeResult {

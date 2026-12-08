@@ -46,6 +46,7 @@ export const EVENT_TYPES: EventType[] = [
   "db_failed", "k8s_pod_create", "k8s_pod_delete", "k8s_exec", "k8s_rbac",
   "create_remote_thread", "siem_alert", "vulnerability_finding",
   "artifact_collection", "memory_analysis", "app_consent", "saas_activity",
+  "ticket_update", "device_inventory",
 ];
 
 export const IOC_TYPES: IOC["type"][] = ["ip", "domain", "url", "sha256", "md5", "email", "user", "host"];

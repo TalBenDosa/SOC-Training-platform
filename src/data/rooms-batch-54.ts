@@ -2056,9 +2056,9 @@ export const roomsBatch54 = [
         "event": {
           "id": "evt-irdec-la1-001",
           "ts": "2026-12-01T02:19:52.000Z",
-          "source": "app_log",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "policy_modification",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "SBH-HL7-01",
           "description": "ServiceNow change_request record for the compensating controls on SBH-HL7-01.",
@@ -2259,6 +2259,7 @@ export const roomsBatch54 = [
             "Operation": "Created",
             "User": "NORRSTEEL\\adm.nightops",
             "Name": "\"NsPerfWatch\"",
+            "Type": "Command Line",
             "Destination": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoP -W Hidden -File C:\\ProgramData\\NsDiag\\perf.ps1"
           }
         },
@@ -3493,7 +3494,7 @@ export const roomsBatch54 = [
           "ts": "2026-11-25T06:40:12.000Z",
           "source": "edr",
           "vendor": "Microsoft Defender for Endpoint",
-          "event_type": "policy_modification",
+          "event_type": "device_inventory",
           "severity": "informational",
           "hostname": "pwf-hist02.penmarric.example",
           "description": "Newest DeviceInfo record for pwf-hist02.",
@@ -4226,9 +4227,9 @@ export const roomsBatch54 = [
         "event": {
           "id": "evt-irrca-ac2-001",
           "ts": "2026-11-19T15:02:11.000Z",
-          "source": "app_log",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "medium",
           "description": "ServiceNow incident record for the RCA work, newest work note shown.",
           "raw": {
@@ -4658,9 +4659,9 @@ export const roomsBatch54 = [
         "event": {
           "id": "evt-irrpt-ac2-001",
           "ts": "2026-11-25T14:18:40.000Z",
-          "source": "app_log",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "medium",
           "description": "ServiceNow incident record, newest work note shown.",
           "raw": {
@@ -5003,9 +5004,9 @@ export const roomsBatch54 = [
         "event": {
           "id": "evt-irpir-ac2-001",
           "ts": "2026-12-02T09:40:12.000Z",
-          "source": "app_log",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "medium",
           "description": "ServiceNow Security Incident Response record, newest work note shown.",
           "raw": {

@@ -250,9 +250,7 @@ export const roomsBatch52 = [
             "Tactics": "Discovery",
             "Techniques": "T1046",
             "SystemAlertId": "c3447fba-c30c-42c2-b979-f225881e8692",
-            "ExtendedProperties.SourceIp": "10.40.8.15",
-            "ExtendedProperties.DistinctDestinationHosts": "214",
-            "ExtendedProperties.DistinctDestinationPorts": "1024",
+            "ExtendedProperties": "{\"SourceIp\":\"10.40.8.15\",\"DistinctDestinationHosts\":\"214\",\"DistinctDestinationPorts\":\"1024\"}",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -355,9 +353,7 @@ export const roomsBatch52 = [
             "Tactics": "LateralMovement",
             "Techniques": "T1021",
             "SystemAlertId": "fc687dd1-5e14-4d69-a63a-c7a192da7520",
-            "ExtendedProperties.SourceHost": "BRK-WS-0417",
-            "ExtendedProperties.TargetHosts": "BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03",
-            "ExtendedProperties.LogonType": "10",
+            "ExtendedProperties": "{\"SourceHost\":\"BRK-WS-0417\",\"TargetHosts\":\"BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03\",\"LogonType\":\"10\"}",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -374,9 +370,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irlc-la2-001",
           "ts": "2026-10-14T03:05:41.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "auth_success",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "BRK-TTP-APP02",
           "description": "ServiceNow Incident Management record, incident table.",
@@ -568,9 +564,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irraci-la1-001",
           "ts": "2026-11-12T03:11:02.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "policy_modification",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "HDG-PMS01",
           "description": "ServiceNow incident record INC0047215 as read at 03:11.",
@@ -637,9 +633,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irraci-ac1-001",
           "ts": "2026-11-12T03:13:10.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "policy_modification",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "HDG-PMS01",
           "description": "ServiceNow incident record INC0047215 as read at 03:13.",
@@ -726,10 +722,26 @@ export const roomsBatch52 = [
                 "type": "User",
                 "userPrincipalName": "quillmark.oncall@halloway-dental.example",
                 "modifiedProperties": [
-                  { "displayName": "Role.ObjectID", "oldValue": null, "newValue": "\"5adba335-a053-47bd-946a-344a62c7b4f4\"" },
-                  { "displayName": "Role.DisplayName", "oldValue": null, "newValue": "\"Security Operator\"" },
-                  { "displayName": "Role.TemplateId", "oldValue": null, "newValue": "\"5f2222b1-57c3-48ba-8ad5-d4759f1fde6f\"" },
-                  { "displayName": "Role.WellKnownObjectName", "oldValue": null, "newValue": "\"SecurityOperator\"" }
+                  {
+                    "displayName": "Role.ObjectID",
+                    "oldValue": null,
+                    "newValue": "\"5adba335-a053-47bd-946a-344a62c7b4f4\""
+                  },
+                  {
+                    "displayName": "Role.DisplayName",
+                    "oldValue": null,
+                    "newValue": "\"Security Operator\""
+                  },
+                  {
+                    "displayName": "Role.TemplateId",
+                    "oldValue": null,
+                    "newValue": "\"5f2222b1-57c3-48ba-8ad5-d4759f1fde6f\""
+                  },
+                  {
+                    "displayName": "Role.WellKnownObjectName",
+                    "oldValue": null,
+                    "newValue": "\"SecurityOperator\""
+                  }
                 ]
               }
             ],
@@ -1501,9 +1513,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irttx-ac2-001",
           "ts": "2026-11-18T21:39:10.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "policy_modification",
+          "event_type": "ticket_update",
           "severity": "high",
           "hostname": "EVH-FS01",
           "description": "ServiceNow incident record INC0094418 as read at 21:41.",
@@ -1658,9 +1670,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irdecl-ac2-001",
           "ts": "2026-11-18T08:19:40.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "mfa_challenge",
+          "event_type": "ticket_update",
           "severity": "low",
           "user": {
             "full_name": "Lena Hartwick",
@@ -1726,9 +1738,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irdecl-la1-001",
           "ts": "2026-11-18T09:12:58.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "edr_alert",
+          "event_type": "ticket_update",
           "severity": "medium",
           "hostname": "LOS-APP-02",
           "description": "ServiceNow incident record opened by the SOC, Table API view.",
@@ -2082,9 +2094,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-ircmd-001",
           "ts": "2026-11-18T02:12:00.000Z",
-          "source": "siem",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "edr_alert",
+          "event_type": "ticket_update",
           "severity": "critical",
           "hostname": "RDG-LINE-07",
           "description": "Incident record INC0081342 as pulled from ServiceNow at 02:12 UTC, work notes newest first.",
@@ -2917,8 +2929,7 @@ export const roomsBatch52 = [
             "StartTime": "2026-12-08T14:28:30Z",
             "EndTime": "2026-12-08T14:59:48Z",
             "Entities": "[{\"$id\":\"2\",\"Address\":\"10.40.12.114\",\"Type\":\"ip\"},{\"$id\":\"3\",\"Address\":\"198.51.100.23\",\"Type\":\"ip\"}]",
-            "ExtendedProperties.DestinationIP": "198.51.100.23",
-            "ExtendedProperties.ConnectionCount": "41",
+            "ExtendedProperties": "{\"DestinationIP\":\"198.51.100.23\",\"ConnectionCount\":\"41\"}",
             "SystemAlertId": "ed4e6a46-e52a-4c03-88cd-9229e8944389"
           }
         },
@@ -3077,9 +3088,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irintake-ac2-001",
           "ts": "2026-12-08T15:49:03.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "threat_intel_match",
+          "event_type": "ticket_update",
           "severity": "high",
           "src_ip": "203.0.113.60",
           "dst_ip": "198.51.100.23",
@@ -3276,9 +3287,9 @@ export const roomsBatch52 = [
         "event": {
           "id": "evt-irfp-la1-001",
           "ts": "2026-11-22T01:34:05.000Z",
-          "source": "soar",
+          "source": "itsm",
           "vendor": "ServiceNow ITSM",
-          "event_type": "privileged_operation",
+          "event_type": "ticket_update",
           "severity": "informational",
           "hostname": "GPW-FS02",
           "description": "ServiceNow change request for the file server migration, form view with display values.",

@@ -78,7 +78,7 @@ const SOURCE_LABEL: Record<string, string> = {
   dlp: "DLP", k8s_audit: "K8s",
   hr: "HR System", vcs: "Source Control", virtualization: "Virtualization",
   infra_monitor: "Infra Monitoring",
-  vuln_scanner: "Vulnerability Scanner", forensics: "Forensics",
+  vuln_scanner: "Vulnerability Scanner", forensics: "Forensics", itsm: "IT Service Management",
 };
 
 /**

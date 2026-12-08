@@ -112,7 +112,7 @@ const SOURCE_LABEL: Record<string, string> = {
   dns: "DNS", vpn: "VPN", cloudtrail: "AWS/Azure", proxy: "Proxy", dlp: "DLP",
   hr: "HR System", vcs: "Source Control", virtualization: "Virtualization",
   infra_monitor: "Infra Monitoring",
-  vuln_scanner: "Vulnerability Scanner", forensics: "Forensics",
+  vuln_scanner: "Vulnerability Scanner", forensics: "Forensics", itsm: "IT Service Management",
 };
 const SOURCE_COLORS: Record<string, string> = {
   edr: "bg-cyber-500/20 text-cyber-300 border-cyber-500/30",

@@ -146,6 +146,10 @@ describe("directory-notes: the learner's commands give the missions' answers", (
     const f = field(DIRECTORY_NOTES_M1, "sweep", "filter");
     const rendered = x.split("\n").find(l => l.includes("description=*pass*"))!.replace(/^\s*<Data>|<\/Data>\s*$/g, "").replace(/&amp;/g, "&");
     expect(gradeMissionStep(DIRECTORY_NOTES_M1, 0, { values: { filter: rendered, ip: "10.100.1.61", host: "WKS-QB-061", user: "QUANTUMBANK\\n.frei", returned: "16" } }, 1, 0)).toMatchObject({ ok: true, correct: true });
+    // Pasted straight from evtx_dump, the XML escape &amp; is still in the filter: that grades correct too.
+    const asDumped = x.split("\n").find(l => l.includes("description=*pass*"))!.replace(/^\s*<Data>|<\/Data>\s*$/g, "");
+    expect(asDumped).toContain("&amp;");
+    expect(gradeMissionStep(DIRECTORY_NOTES_M1, 0, { values: { filter: asDumped, ip: "10.100.1.61", host: "WKS-QB-061", user: "QUANTUMBANK\\n.frei", returned: "16" } }, 1, 0)).toMatchObject({ ok: true, correct: true });
     expect(gradeMissionStep(DIRECTORY_NOTES_M1, 0, { values: { filter: DN.sweep, ip: "10.100.1.61:60343", host: "wks-qb-061.corp.quantumbank.ch", user: "n.frei", returned: "16" } }, 1, 0)).toMatchObject({ ok: true, correct: true });
     expect(f.traps!.map(t => t.value)).toContain(DN.adminSweep);
     expect(sh(`evtx_dump ${DSLOG} | grep -A2 'adminCount=1'`)).toContain("<Data>5</Data>");

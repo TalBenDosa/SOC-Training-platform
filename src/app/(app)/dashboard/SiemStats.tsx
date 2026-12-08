@@ -8,7 +8,7 @@ const SOURCE_LABEL: Record<string, string> = {
   cloudtrail: "Cloud", proxy: "Proxy",
   windows_security: "WinSec", linux_audit: "auditd", email_gateway: "Email GW",
   waf: "WAF", web_server: "Web", db_monitor: "DAM", iam: "IAM", siem: "SIEM", soar: "SOAR",
-  vuln_scanner: "Vuln Scan", forensics: "Forensics",
+  vuln_scanner: "Vuln Scan", forensics: "Forensics", itsm: "ITSM",
 };
 
 function mode<T>(arr: T[]): T | undefined {

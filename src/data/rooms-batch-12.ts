@@ -577,8 +577,8 @@ const rooms = [
           id: "evt-rep-001",
           vendor: "ServiceNow ITSM",
           ts: "2026-06-24T11:45:00.000Z",
-          source: "siem",
-          event_type: "edr_alert",
+          source: "itsm",
+          event_type: "ticket_update",
           hostname: "TICKETING-SYS-01",
           severity: "high",
           raw: {
@@ -645,9 +645,9 @@ const rooms = [
         event: {
           id: "evt-rep-ac-001",
           ts: "2026-06-18T16:30:00.000Z",
-          source: "soar" as const,
+          source: "itsm" as const,
           vendor: "ServiceNow ITSM",
-          event_type: "edr_alert" as const,
+          event_type: "ticket_update" as const,
           severity: "medium" as const,
           hostname: "SOAR-PLATFORM-01",
           user_email: "p.nguyen@contoso.example",
@@ -861,9 +861,9 @@ const rooms = [
         event: {
           id: "evt-cc-001",
           ts: "2026-06-24T09:32:00.000Z",
-          source: "soar",
+          source: "itsm",
           vendor: "ServiceNow ITSM",
-          event_type: "edr_alert",
+          event_type: "ticket_update",
           hostname: "SOAR-PLATFORM-01",
           severity: "high",
           raw: {
@@ -920,9 +920,9 @@ const rooms = [
         event: {
           id: "evt-cc-ac-001",
           ts: "2026-06-19T18:07:22.000Z",
-          source: "soar" as const,
+          source: "itsm" as const,
           vendor: "ServiceNow ITSM",
-          event_type: "edr_alert" as const,
+          event_type: "ticket_update" as const,
           severity: "critical" as const,
           hostname: "WKSTN-GF-FINANCE-07",
           user_email: "d.levy@globalfinance.example",
@@ -1164,8 +1164,8 @@ const rooms = [
           id: "evt-esc-001",
           vendor: "ServiceNow ITSM",
           ts: "2026-06-24T09:45:00.000Z",
-          source: "siem",
-          event_type: "edr_alert",
+          source: "itsm",
+          event_type: "ticket_update",
           hostname: "TICKETING-SYS-01",
           severity: "critical",
           raw: {
