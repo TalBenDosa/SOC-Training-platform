@@ -64,11 +64,11 @@ const powershellDownloadEvent: TelemetryEvent = {
   raw: {
     "event.module": "crowdstrike",
     "event.dataset": "crowdstrike.falcon",
-    "crowdstrike.EventType": "ProcessRollup2",
+    "crowdstrike.event_simpleName": "ProcessRollup2",
     "crowdstrike.FileName": "powershell.exe",
     "crowdstrike.CommandLine":
       "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"Invoke-WebRequest -Uri https://raw.githubusercontent.com/nexacorp-it/deploy-scripts/main/patch-agent.ps1 -OutFile C:\\Temp\\patch-agent.ps1; C:\\Temp\\patch-agent.ps1\"",
-    "crowdstrike.ParentImageFileName": "cmd.exe",
+    "crowdstrike.ParentBaseFileName": "cmd.exe",
     "crowdstrike.ParentProcessId": "6210",
     "crowdstrike.UserName": "CORP\\d.okafor",
     "crowdstrike.ComputerName": "WS-IT-0912",
@@ -92,7 +92,7 @@ const analystChoiceEvent: TelemetryEvent = {
   raw: {
     "event.module": "crowdstrike",
     "event.dataset": "crowdstrike.falcon",
-    "crowdstrike.EventType": "ProcessRollup2",
+    "crowdstrike.event_simpleName": "ProcessRollup2",
     "crowdstrike.FileName": "powershell.exe",
     "crowdstrike.CommandLine":
       "powershell.exe -enc VwByAGkAdABlAC0ASABvAHMAdAAgACIAQgBhAGMAawB1AHAAIABjAG8AbQBwAGwAZQB0AGUAIgA=",
@@ -123,7 +123,7 @@ const analystMindsetRoom = {
       heading: "What Does It Mean to \"Think Like an Analyst\"?",
       content:
         "Imagine two people looking at the exact same pile of evidence. The first person sees a list of facts and moves on. The second person sees a list of facts and starts asking questions: *Why is this here? What does this normally look like? What would I expect to find if my theory is correct, and did I find it?* The second person is thinking like an analyst. The facts did not change. The thinking did.\n\n" +
-        "This room is not about the mechanical steps of an investigation. You already learned that workflow (trigger, scope, collect, analyze, conclude, document) in the Investigation Methodology room. This room is about what happens INSIDE your head during that 'analyze' step, and honestly, during every step. It is about the questions you ask, the assumptions you refuse to make, and the discipline it takes to change your mind when the evidence tells you to.\n\n" +
+        "This room is not about the mechanical steps of an investigation. An investigation moves through a workflow (trigger, scope, collect, analyze, conclude, document), which a later room covers step by step. This room is about what happens INSIDE your head during that 'analyze' step, and honestly, during every step. It is about the questions you ask, the assumptions you refuse to make, and the discipline it takes to change your mind when the evidence tells you to.\n\n" +
         "**The Detective Analogy**\n\n" +
         "A good detective does not look at a crime scene and immediately announce a suspect. A good detective looks at the evidence and asks: *what story does this evidence tell, and what OTHER stories could also explain it?* They form a working theory, then they deliberately go looking for evidence that would prove that theory WRONG, not just evidence that confirms it. If the theory survives that stress test, it graduates from 'guess' to 'conclusion.'\n\n" +
         "**The ER Doctor Analogy**\n\n" +
@@ -231,19 +231,19 @@ const analystMindsetRoom = {
         "**WHAT IS THE BLAST RADIUS?**: If this turns out to be a real attack, what is the worst-case scope? One workstation, or a domain admin account that touches everything? A guest Wi-Fi laptop, or a server holding customer payment data? You do not need to know the full scope to ask this question, asking it early tells you how urgently to move and who to notify if things escalate.\n\n" +
         "Run every alert through this list, even briefly, even mentally. Most of the time you will answer three or four of these questions in ten seconds and immediately know whether this is routine. The value of the framework is in the harder 10% of cases, where forcing yourself through the whole list stops you from missing something a rushed glance would skip.",
       codeExample:
-        "THE SIX-QUESTION ALERT FRAMEWORK\n" +
-        "==================================\n" +
-        "  1. WHO      -- real user? service account? does this fit their role?\n" +
-        "  2. WHAT     -- can I explain this event in one plain sentence?\n" +
-        "  3. WHERE    -- which host/segment? high-value asset or low-value?\n" +
-        "  4. WHEN     -- normal hours? tied to a known change window?\n" +
-        "  5. WHY      -- what is the INNOCENT explanation? (ask this first!)\n" +
-        "  6. BLAST RADIUS -- if this is real, how bad could it get, and who\n" +
-        "                     needs to know if it escalates?\n" +
-        "  PLUS, for WHO, WHERE and WHEN: is this normal for THIS entity?\n\n" +
+        "THE SEVEN-QUESTION ALERT FRAMEWORK\n" +
+        "====================================\n" +
+        "  1. WHO     : real user? service account? does this fit their role?\n" +
+        "  2. WHAT    : can I explain this event in one plain sentence?\n" +
+        "  3. WHERE   : which host/segment? high-value asset or low-value?\n" +
+        "  4. WHEN    : normal hours? tied to a known change window?\n" +
+        "  5. WHY     : what is the INNOCENT explanation? (ask this first!)\n" +
+        "  6. NORMAL? : is this normal for THIS user, host or app?\n" +
+        "  7. BLAST RADIUS: if this is real, how bad could it get, and who\n" +
+        "                   needs to know if it escalates?\n\n" +
         "RULE OF THUMB:\n" +
         "  If you can't answer WHY (innocent explanation) AND the WHO/WHERE/WHEN\n" +
-        "  all look abnormal together -- that convergence of multiple abnormal\n" +
+        "  all look abnormal together: that convergence of multiple abnormal\n" +
         "  answers is what should raise your suspicion, not any single field\n" +
         "  alone.",
       checkpoint: {
@@ -265,7 +265,7 @@ const analystMindsetRoom = {
       id: "mind-la1",
       heading: "Practice the Framework: A 3 AM Logon on a Finance Workstation",
       context:
-        "You are a Tier 1 analyst and this alert just landed in your queue: a successful interactive logon on a finance workstation at 03:12 AM. Your first instinct might be alarm, but instead of reacting, walk through the six-question framework deliberately.\n\n**Context note (from other systems, attached by the SIEM's enrichment):** r.patel is a financial analyst. The badge system shows r.patel badged into the building at 03:05 AM using their own badge. Calendar shows a note: 'quarter close - late night'.\n\nRead the event and the context note, and answer the questions below by reasoning through WHO, WHEN, WHY, and what is/is not verified.",
+        "You are a Tier 1 analyst and this alert just landed in your queue: a successful interactive logon on a finance workstation at 03:12 AM. Your first instinct might be alarm, but instead of reacting, walk through the seven-question framework deliberately.\n\n**Context note (from other systems, attached by the SIEM's enrichment):** r.patel is a financial analyst. The badge system shows r.patel badged into the building at 03:05 AM using their own badge. Calendar shows a note: 'quarter close - late night'.\n\nRead the event and the context note, and answer the questions below by reasoning through WHO, WHEN, WHY, and what is/is not verified.",
       event: midnightLogonEvent,
       questions: [
         {
@@ -407,7 +407,7 @@ const analystMindsetRoom = {
       content:
         "Your brain has shortcuts built in to help you make fast decisions with limited information. Those shortcuts are extremely useful in daily life and extremely dangerous in a SOC, because attackers benefit every time your shortcuts lead you to the wrong conclusion. Knowing these biases by name is the first step to catching them in yourself.\n\n" +
         "**Confirmation Bias**: Once you form a hypothesis, you unconsciously start noticing evidence that supports it and glossing over evidence that contradicts it. If you decide early that 'this is probably just IT doing maintenance,' you will read every subsequent log line through that lens, even ones that do not actually fit. The fix: deliberately look for the piece of evidence that would PROVE you wrong, not just more evidence that confirms you right.\n\n" +
-        "**Alert Fatigue**: After triaging your two-hundredth false positive of the shift, your brain starts pattern-matching alert #201 to 'probably also nothing' before you have actually looked at it. This is not laziness, it is a real neurological response to repetitive low-stakes decisions. The fix: build in a hard rule that every alert, no matter how routine-looking, gets at least the six-question framework applied, even if it takes fifteen seconds. Routine checks catch the rare real attack hiding inside a flood of noise.\n\n" +
+        "**Alert Fatigue**: After triaging your two-hundredth false positive of the shift, your brain starts pattern-matching alert #201 to 'probably also nothing' before you have actually looked at it. This is not laziness, it is a real neurological response to repetitive low-stakes decisions. The fix: build in a hard rule that every alert, no matter how routine-looking, gets at least the seven-question framework applied, even if it takes fifteen seconds. Routine checks catch the rare real attack hiding inside a flood of noise.\n\n" +
         "**Anchoring**: The first piece of information you see disproportionately shapes everything after it. If the alert title says 'Likely Benign: Known Scanner IP,' you will subconsciously interpret every subsequent fact as supporting that label, even when a fact is genuinely ambiguous. The fix: try to look at the raw evidence BEFORE reading any pre-existing severity label, verdict, or analyst note, when practical, or at least consciously ask 'would I read this fact the same way if the label said the opposite?'\n\n" +
         "**Tunnel Vision**: Once you lock onto one theory, you stop looking for alternative explanations or additional scope. You find the compromised laptop and stop there, without asking 'did this attacker touch anything ELSE?' The fix: before closing any confirmed incident, explicitly ask 'what ELSE would I expect to see if this is bigger than what I've found so far?' (the blast-radius question from the framework) even after you already have an answer that feels satisfying.\n\n" +
         "**Availability Bias**: You judge how likely something is by how easily an example comes to mind. If your team just dealt with a ransomware incident last week, you will over-weight ransomware as an explanation for an unrelated alert this week, simply because it is fresh in memory. The fix: consciously generate a full list of possible explanations rather than going with the first (most memorable) one.\n\n" +
@@ -500,13 +500,13 @@ const analystMindsetRoom = {
         "**The Danger of Silent Assumptions**\n\n" +
         "The most dangerous assumptions are the ones you do not even notice you are making. 'The user said it was them logging in from that new country, so it's fine' quietly assumes the user's account was not already compromised and being used to explain away the very evidence that would reveal the compromise. 'MFA was approved, so it must be legitimate' quietly assumes MFA cannot be bypassed or that the user did not approve a push notification by mistake (MFA fatigue). Whenever you catch yourself about to close a case, go back through your reasoning and ask: 'which of these statements did I actually verify, and which am I just trusting?'\n\n" +
         "**When to Keep Digging**\n\n" +
-        "Keep investigating when: you have an unanswered question from the six-question framework that you CAN answer with available data but have not checked yet; a fact you found does not fit your current hypothesis at all (do not paper over it. That is confirmation bias in action); the blast-radius question is still open (you know one host is affected but have not checked whether the attacker moved laterally); or a claim from the user or another team is unverified and verification is possible.\n\n" +
+        "Keep investigating when: you have an unanswered question from the seven-question framework that you CAN answer with available data but have not checked yet; a fact you found does not fit your current hypothesis at all (do not paper over it. That is confirmation bias in action); the blast-radius question is still open (you know one host is affected but have not checked whether the attacker moved laterally); or a claim from the user or another team is unverified and verification is possible.\n\n" +
         "**When to Stop and Close**\n\n" +
         "Stop when: every question in the framework has either been answered by verified fact or is genuinely unanswerable with reasonably available data (and you have documented that gap honestly, rather than guessing to fill it); the evidence you predicted you would find (from your 'so what?' chain) either appeared or clearly did not, giving you a real answer either way; you have checked for related activity (blast radius) and found none; and your conclusion could be independently reproduced by another analyst reading only your documented facts, not your gut feeling.\n\n" +
         "**A Useful Gut-Check**\n\n" +
         "Before closing any case, ask yourself one final question: 'if I am wrong about this, what would that cost, and did I do enough work to justify that risk?' Closing a low-value kiosk machine's odd DNS query after a five-minute check is reasonable. Closing a domain administrator's odd DNS query after the same five-minute check is not: the cost of being wrong is completely different, and your depth of digging should scale with that cost, not just with how busy your queue is.",
       codeExample:
-        "FACT vs ASSUMPTION -- LABEL EVERY STATEMENT\n" +
+        "FACT vs ASSUMPTION: LABEL EVERY STATEMENT\n" +
         "=============================================\n" +
         "  FACT       : \"the log shows...\"      (directly observed, verifiable)\n" +
         "  ASSUMPTION  : \"this suggests...\"       (your inference)\n" +
@@ -521,7 +521,7 @@ const analystMindsetRoom = {
         "  - your predicted evidence was checked (found OR clearly absent)\n" +
         "  - blast radius was checked, nothing further found\n" +
         "  - another analyst could reach your conclusion from your notes alone\n\n" +
-        "GUT-CHECK: \"If I'm wrong, what does that cost -- and did my digging\n" +
+        "GUT-CHECK: \"If I'm wrong, what does that cost, and did my digging\n" +
         "            match that cost?\"",
     },
 
@@ -557,7 +557,7 @@ const analystMindsetRoom = {
         },
         {
           id: "framework",
-          text: "Using what the alert and your first quick lookups can tell you, answer the six framework questions: who, what, where, when, why (innocent explanation first), and blast radius",
+          text: "Using what the alert and your first quick lookups can tell you, answer the seven framework questions: who, what, where, when, why (innocent explanation first), is this normal for this entity, and blast radius",
         },
         {
           id: "hypothesis",
@@ -578,7 +578,7 @@ const analystMindsetRoom = {
       ],
       correct_order: ["react", "framework", "hypothesis", "predict", "verify", "decide"],
       explanation:
-        "The mental sequence starts with catching your own instinct so it doesn't drive premature conclusions, then structures your thinking with the six-question framework, then turns that structured understanding into competing testable hypotheses, then makes a specific prediction from your leading hypothesis, then actually verifies that prediction against real evidence, and only then decides whether to keep digging or close. Skipping straight from 'gut reaction' to 'decide' is exactly how false positives get escalated and real attacks get dismissed.",
+        "The mental sequence starts with catching your own instinct so it doesn't drive premature conclusions, then structures your thinking with the seven-question framework, then turns that structured understanding into competing testable hypotheses, then makes a specific prediction from your leading hypothesis, then actually verifies that prediction against real evidence, and only then decides whether to keep digging or close. Skipping straight from 'gut reaction' to 'decide' is exactly how false positives get escalated and real attacks get dismissed.",
       xp: 40,
     },
 

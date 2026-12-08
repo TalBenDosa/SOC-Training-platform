@@ -13,7 +13,7 @@ import type { RoomExperience } from "./types";
 // show no technique names (m1), no Zeek states (q2, r2 checkpoint) and no closed-port
 // replies (q1); the fingerprints avoid flow exports (r4 checkpoint) and the graded
 // sessions (la2, f1); the blitz has no conn_state values (la1, qf1) and no health
-// checks (ac1); the capture is a blocked host, with no filter-type question (r7).
+// checks (ac1); the capture is a blocked host, and its filter question asks the opposite case (capture) to the r7 checkpoint (display).
 export const TCPIP_DEEP_DIVE: RoomExperience = {
   roomId: "tcpip-deep-dive",
   codename: "Operation Wire Level",
@@ -115,7 +115,7 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
           est: "The final ACK arrived. Only now does the application see a connection.",
           closewait: "The client's FIN arrived and was acknowledged. The server can still send; it just knows the client is done.",
           lastack: "The server sent its own FIN and waits for the very last acknowledgment.",
-          closed: "Done. The side that closes second never has to linger. The side that closes first passes through TIME_WAIT: held for about two minutes, so a straggler from the old connection is dropped instead of landing in a new one on the same port pair.",
+          closed: "Done. The side that closes second never has to linger. The side that closes first passes through TIME_WAIT for twice the maximum segment lifetime (60 seconds on Linux, 120 seconds by default on Windows) before the port pair is free again.",
         },
         traps: {
           syn: "SYN_SENT is the client's state: it means this machine dialed out. A socket in LISTEN that starts sending SYNs isn't what happened here.",
@@ -223,24 +223,24 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
         prompt: "A customer's app can't reach its license server, and they blame Kelvin Point. Anneke captured it at the rack. Read the capture and find out where the packets stop.",
         capture: "hall2_rack14_licence.pcapng",
         packets: [
-          { no: 1, time: "0.000000", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
-            tree: ["Internet Protocol Version 4, Src: 10.8.3.22, Dst: 198.51.100.61", "    Time to Live: 64", "Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)"] },
-          { no: 2, time: "1.003118", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
-            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
-          { no: 3, time: "3.011402", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
-            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
-          { no: 4, time: "7.027760", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
-            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
-          { no: 5, time: "7.204511", src: "10.8.3.22", dst: "10.8.3.1", proto: "DNS", len: 78, info: "Standard query 0x41c2 A license.vendor.example",
+          { no: 1, time: "0.000000", src: "10.8.3.22", dst: "10.8.3.1", proto: "DNS", len: 78, info: "Standard query 0x41c2 A license.vendor.example",
             tree: ["User Datagram Protocol, Src Port: 53810, Dst Port: 53", "Domain Name System (query)", "    Queries: license.vendor.example: type A, class IN"] },
-          { no: 6, time: "7.219034", src: "10.8.3.1", dst: "10.8.3.22", proto: "DNS", len: 94, info: "Standard query response 0x41c2 A license.vendor.example A 198.51.100.61",
+          { no: 2, time: "0.014523", src: "10.8.3.1", dst: "10.8.3.22", proto: "DNS", len: 94, info: "Standard query response 0x41c2 A license.vendor.example A 198.51.100.61",
             tree: ["Domain Name System (response)", "    Answers: license.vendor.example: type A, class IN, addr 198.51.100.61"] },
+          { no: 3, time: "0.180000", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
+            tree: ["Internet Protocol Version 4, Src: 10.8.3.22, Dst: 198.51.100.61", "    Time to Live: 64", "Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)"] },
+          { no: 4, time: "1.183118", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
+            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
+          { no: 5, time: "3.191402", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
+            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
+          { no: 6, time: "7.207760", src: "10.8.3.22", dst: "198.51.100.61", proto: "TCP", len: 66, info: "[TCP Retransmission] 50412 → 8443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460",
+            tree: ["Transmission Control Protocol, Src Port: 50412, Dst Port: 8443", "    Flags: 0x002 (SYN)", "    [This frame is a (suspected) retransmission]"] },
         ],
         objectives: [
           { id: "n", task: "How many SYN packets did the client send to port 8443 in total?", hint: "tcp", answer: ["4"], why: "One original and three retransmissions." },
           { id: "back", task: "How many packets came back from 198.51.100.61?", hint: "ip.addr==198.51.100.61", answer: ["0"], why: "Silence. Nothing refused it; the SYNs simply vanished somewhere past the rack." },
-          { id: "filter", task: "You want only the DNS frames on screen, but must keep every other frame in the file. Capture filter or display filter?", hint: "A capture filter (BPF, like tcp port 445) throws packets away while recording; a display filter (like dns) only hides rows.", answer: ["display", "display filter"], why: "A display filter only hides rows of a capture that already exists, so you can change it freely. A capture filter discards non-matching packets at capture time and they can never be recovered from that file." },
-          { id: "gap", task: "Frames 3 and 4 are both retries. How many seconds apart are they, rounded?", hint: "Subtract the time of frame 3 from frame 4.", answer: ["4"], why: "1, 2, then 4 seconds: the kernel doubles its wait. That doubling is how you tell a TCP stack retrying from a tool on a timer." },
+          { id: "filter", task: "Anneke will leave a sensor recording overnight and the disk is small, so she wants it to store only traffic to port 8443 from the start. Capture filter or display filter?", hint: "A capture filter (BPF, like tcp port 445) throws packets away while recording; a display filter (like dns) only hides rows.", answer: ["capture", "capture filter"], why: "Only a capture filter decides what is written to disk while recording, so it saves space. A display filter hides rows of a capture that already exists and saves nothing." },
+          { id: "gap", task: "Frames 5 and 6 are both retries. How many seconds apart are they, rounded?", hint: "Subtract the time of frame 5 from frame 6.", answer: ["4"], why: "1, 2, then 4 seconds: the kernel doubles its wait. That doubling is how you tell a TCP stack retrying from a tool on a timer." },
         ],
       },
     ],
