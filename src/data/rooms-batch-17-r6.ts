@@ -11,6 +11,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { TUNNEL_CC1, TUNNEL_MX1 } from "@/lib/missions/rooms/g3Tunneling";
 
 // ── Log analysis event 1: plink.exe reverse SSH tunnel process creation ─────
 const plinkReverseTunnelEvent: TelemetryEvent = {
@@ -106,7 +107,7 @@ const tunnelingRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 70,
-  xp: 410,
+  xp: 420,
   icon: "🕳️",
   prerequisites: ["tcpip-deep-dive", "dns-deep-dive"],
   tasks: [
@@ -373,27 +374,9 @@ const tunnelingRoom = {
         "With a 90-second interval and symmetric 30% jitter, the band runs from 90 minus 27 (63 seconds) to 90 plus 27 (117 seconds). 66 and 114 seconds sit near the edges but inside the band, and 88 seconds is close to the base, so all three fit. 60 seconds is just below the 63-second floor, reading 30% as ±30 seconds (a 60 to 120 band) would wrongly accept it. A gap outside the band means either it came from a different cause or the beacon's real configuration differs from what is assumed.",
       xp: 30,
     },
+    TUNNEL_MX1,
 
     // ── Ordering: beacon detection workflow ──────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "tunnel-o1",
-      heading: "Order the Beacon Detection Workflow",
-      instructions: "You are running a beacon hunt that starts from proxy logs only: no endpoint alert exists yet, so you do not know which host or process to look at. Each step below consumes the output of the step before it. Arrange them in that dependency order.",
-      items: [
-        { id: "collect", text: "Pull every proxy-log connection timestamp for each host/destination pair over a multi-hour window" },
-        { id: "deltas", text: "Turn each pair's timestamp list into inter-arrival deltas (the gap between successive connections)" },
-        { id: "band", text: "From those deltas, compute mean and standard deviation to test for a tight, bounded cluster" },
-        { id: "bytes", text: "Combine the clustering result with repetition count and bytes-per-connection consistency into a beacon score" },
-        { id: "rarity", text: "Keep only the high-scoring pairs whose destination is rare across the environment, dropping widely used services" },
-        { id: "ancestry", text: "On each host that survives that filter, pivot to endpoint telemetry to find the owning process and its command line" },
-        { id: "verdict", text: "With the owning process identified, check for a documented legitimate explanation, then close or escalate" },
-      ],
-      correct_order: ["collect", "deltas", "band", "bytes", "rarity", "ancestry", "verdict"],
-      explanation:
-        "Each step needs the previous step's output: timestamps must exist before deltas can be computed; deltas before their mean and spread; the clustering result before it can be scored together with repetition and byte consistency; scores before the high-scoring pairs can be filtered by destination rarity (which removes busy update/telemetry services that also look regular); the surviving hosts before you know where to pull endpoint process context; and the owning process before you can ask its owner for a legitimate explanation and decide. Reading 6 puts process ancestry first when an endpoint alert already names the process, in a hunt that starts from network data alone, you only reach the endpoint once the timing math has told you which host to look at.",
-      xp: 35,
-    },
 
     // ── Reading 5: LOLBin tunneling tools ────────────────────────────────────
     {
@@ -653,33 +636,15 @@ const tunnelingRoom = {
     },
 
     // ── Query Fill: KQL to surface beacon-shaped connections by interval ────
-    {
-      type: "query_fill" as const,
-      id: "tunnel-qf1",
-      heading: "Write It Yourself: Surface Beacon-Shaped Connections in KQL",
-      language: "kql",
-      context:
-        "Turn the pattern from Log Analysis 2 into a one-hour hunt over Defender for Endpoint network events. The rows are sorted per device and destination so prev() can compute each gap, and the first row of every pair gets a null gap. Requirements: (1) HTTPS only; (2) measure the SPREAD of the gaps, not their average, Reading 4's signal is tight clustering; (3) the count threshold must ignore pairs with fewer than 10 connections in the hour, yet still keep a beacon that sleeps at most 120 seconds (about 30 connections per hour); (4) the spread threshold, a whole number of seconds, must keep Log Analysis 2's beacon (standard deviation 6.8 s) while dropping human browsing, whose gaps typically vary with a standard deviation of 30 s or more.",
-      template:
-        "DeviceNetworkEvents\n| where Timestamp > ago(1h)\n| where RemotePort == {{port}}\n| sort by DeviceName asc, RemoteUrl asc, Timestamp asc\n| extend Delta = iff(DeviceName == prev(DeviceName) and RemoteUrl == prev(RemoteUrl), datetime_diff('second', Timestamp, prev(Timestamp)), long(null))\n| summarize ConnectionCount = count(), AvgDelta = avg(Delta), StdDelta = {{agg}}(Delta) by DeviceName, RemoteUrl\n| where ConnectionCount > {{threshold}} and StdDelta < {{maxstd}}",
-      blanks: [
-        { id: "port", answers: ["443"], placeholder: "standard HTTPS port" },
-        { id: "agg", answers: ["stdev", "stdevp"], placeholder: "KQL aggregation that measures the spread of the gaps" },
-        { id: "threshold", answers: ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"], placeholder: "connection-count threshold (see requirement 3)" },
-        { id: "maxstd", answers: ["7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"], placeholder: "maximum standard deviation in whole seconds (see requirement 4)" },
-      ],
-      explanation:
-        "RemotePort == 443 limits the hunt to HTTPS. Sorting by device, destination and time serializes the rows so prev() works, and the iff() stops a gap from being computed across two different device/destination pairs. stdev (or the population variant stdevp) measures how tightly the gaps cluster (the beacon signal from Reading 4) whereas an average alone cannot tell a tight 60 s beacon from human traffic that happens to average 60 s. For the count, ConnectionCount > N drops pairs with 9 or fewer connections only if N is at least 9, and keeps a 30-connection beacon only if N is at most 29, so any value from 9 to 29 is correct. For the spread, StdDelta < X keeps Log Analysis 2 (6.8 s) only if X is at least 7, and drops a standard deviation of 30 s only if X is at most 30, so any whole number from 7 to 30 is correct.",
-      xp: 35,
-    },
 
     // ── Analyst Choice: approved pentest / verified dev use benign true positive trap ──────────
+    TUNNEL_CC1,
     {
       type: "analyst_choice" as const,
       id: "tunnel-ac1",
       heading: "Verdict: An Engineer's Laptop Using ngrok During a Sprint Demo",
       scenario:
-        "A detection rule flagged WKS-DEV27, a software engineer's laptop, for establishing a TLS session with SNI connect.ngrok-agent.com, ngrok's agent service, during business hours: the same tunneling service seen in the SRV-DB07 investigation, this time from the agent side. The record below is the proxy's web transaction. The SIEM adds what one record cannot show: a single session in the last hour, held open for 2,640 seconds, and the EDR join attributes it to ngrok.exe. Before deciding, review that and the context you gathered from IT and the change calendar, shown under the log.",
+        "A detection rule flagged WKS-DEV27, a software engineer's laptop, for establishing a TLS session with SNI connect.ngrok-agent.com, ngrok's agent service, during business hours: the same tunneling service seen in the SRV-DB07 investigation, this time from the agent side. The record below is the proxy's web transaction. The SIEM adds what one record cannot show: a single session in the last hour, held open for 2,640 seconds, and the EDR join attributes it to ngrok.exe. In the task before this one you checked the exception register; IT's note is shown under the log. Decide.",
       event: {
         id: "evt-tunnel-ac1-001",
         ts: "2026-07-02T14:30:00.000Z",
@@ -694,7 +659,7 @@ const tunnelingRoom = {
         protocol: "tcp",
         network: { domain: "connect.ngrok-agent.com" },
         it_verify_result: "confirmed",
-        it_verify_message: "Standing exception on file since 2026-01: developer approved for ngrok use for stakeholder demos. Calendar shows a sprint demo at this exact time.",
+        it_verify_message: "Exception EXC-0117 on file (renewed for 1 July to 31 December 2026): developer approved for ngrok use for stakeholder demos. Calendar shows a sprint demo at this exact time.",
         description:
           "WKS-DEV27's ngrok agent held a session to connect.ngrok-agent.com, publishing c4a91f.ngrok-free.app for the demo; connection duration matches the meeting's scheduled length",
         raw: {
@@ -723,7 +688,7 @@ const tunnelingRoom = {
       },
       correct_verdict: "benign_true_positive",
       explanation:
-        "This is the same tunneling service as Log Analysis 2, seen from the agent side, but the surrounding evidence differs on every axis that matters: the process is ngrok.exe (the developer's own tunneling client) on a developer laptop, not sqlservr.exe on a production database server; and it_verify_result confirms a standing, documented, six-month-old exception specifically authorizing this exact behavior for this exact user, the timing precisely matches a scheduled calendar event (a sprint demo, the documented legitimate use case), the connection count is a single session (not dozens of repeating beacon-shaped connections), and the duration (44 minutes) matches a plausible meeting length rather than an indefinitely-sustained tunnel. This is exactly the dual-use, legitimate case Reading 5 described. That makes this a benign true positive: the rule correctly caught a real ngrok tunnel, and the standing exception plus the calendar entry are the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the ngrok rule that also caught the real compromise on SRV-DB07.",
+        "This is the same tunneling service as Log Analysis 2, seen from the agent side, but the surrounding evidence differs on every axis that matters: the process is ngrok.exe (the developer's own tunneling client) on a developer laptop, not sqlservr.exe on a production database server; and the exception register holds a current, documented exception (EXC-0117) specifically authorizing this exact behavior for this exact user, the timing precisely matches a scheduled calendar event (a sprint demo, the documented legitimate use case), the connection count is a single session (not dozens of repeating beacon-shaped connections), and the duration (44 minutes) matches a plausible meeting length rather than an indefinitely-sustained tunnel. This is exactly the dual-use, legitimate case Reading 5 described. That makes this a benign true positive: the rule correctly caught a real ngrok tunnel, and the standing exception plus the calendar entry are the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the ngrok rule that also caught the real compromise on SRV-DB07.",
       fp_trap:
         "After Log Analysis 2's finding that an ngrok connection from a database server was a serious active compromise, it's tempting to treat ANY ngrok traffic as inherently high-severity from now on. But the room was explicit throughout: the tool's presence alone is never sufficient; context is everything. Here, unlike the database server case, there IS a documented business justification, an authorized user with a standing exception, a single (not repeating/beacon-shaped) session, and calendar corroboration, none of which existed in the malicious example. Escalating this identically to the database server finding, purely because both involve the string 'ngrok', would ignore every contextual differentiator this room has spent six readings teaching you to weigh.",
       xp: 30,

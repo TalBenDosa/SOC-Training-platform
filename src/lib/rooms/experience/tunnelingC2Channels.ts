@@ -88,7 +88,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
       topic: "ICMP tunnels · beacon interval and jitter · delta clustering · the beacon hunt",
       tagline: "What rides inside the allowed traffic",
       building: "lab",
-      taskIds: ["tunnel-r3", "tunnel-r4", "tunnel-q2", "tunnel-o1"],
+      taskIds: ["tunnel-r3", "tunnel-r4", "tunnel-q2", "tunnel-mx1"],
     },
     {
       id: "signed",
@@ -112,20 +112,20 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
       topic: "Beacon evidence · the process behind a connection · a KQL hunt · a verdict on a dual-use tool",
       tagline: "Whose wire is it?",
       building: "ticket",
-      taskIds: ["tunnel-la2", "tunnel-qf1", "tunnel-ac1"],
+      taskIds: ["tunnel-la2", "tunnel-cc1", "tunnel-ac1"],
       boss: true,
     },
   ],
   personas: {
     "tunnel-q1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "One flag on one command line. Tell me what it opened." },
     "tunnel-q2": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Do the arithmetic before you trust the plot." },
-    "tunnel-o1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "No alert, no host, just proxy logs. Put the hunt in order." },
+    "tunnel-mx1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Four destinations, all regular. Do the arithmetic on the timestamps yourself." },
     "tunnel-q3": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Legal will ask what we do with this one. What's your answer?" },
     "tunnel-m1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Six names on the whiteboard. Say how each one actually works." },
     "tunnel-la1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Another team's record, sent over for a second opinion. Read all of it." },
     "tunnel-f1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "I need one number for the firewall query." },
     "tunnel-la2": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Same team, a different server. Take it field by field." },
-    "tunnel-qf1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Now write it down, so nobody has to rely on luck." },
+    "tunnel-cc1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "Before anyone says demo, show me the exception that covers it." },
     "tunnel-ac1": { name: "Jorge Mbatha", role: "Network Threat Analyst", line: "One more from their queue. Everything you need is on the screen. Your call." },
   },
   briefings: {
@@ -525,7 +525,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
       },
     ],
     // ── Warm-up for the beacon hunt ──
-    "tunnel-o1": [
+    "tunnel-mx1": [
       {
         kind: "trace",
         title: "From Gap to Owner",
@@ -956,42 +956,6 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
         ],
         order: ["contain", "memory", "block", "hunt", "root", "data"],
         doneNote: "Stop the channel without losing the machine, secure what's volatile, protect the other hosts, then ask who else, how it got in, and what it touched. Each step keeps the next one possible.",
-      },
-    ],
-    // ── Boss: write the hunt ──
-    "tunnel-qf1": [
-      {
-        kind: "inspect",
-        title: "Read a Hunt Line by Line",
-        prompt: "Before you write your own, read one of Jorge's. This hunt has nothing to do with the network: it looks for accounts that sign in on a clock, which usually means a script. Tap each line to see what it does.",
-        primer: {
-          fold: true,
-          title: "Reading KQL from the top down",
-          points: [
-            "KQL, the Kusto Query Language, is what Microsoft's hunting consoles use. A query is a pipeline: each `|` takes the rows from the line above.",
-            "`summarize ... by` collapses rows to one per group, using aggregations such as `count()` and `avg()`.",
-            "`prev()` reads a column from the row above, so the rows must be sorted first.",
-          ],
-          example: {
-            label: "Worked example: a short pipeline",
-            lines: [
-              "`DeviceProcessEvents`",
-              "`| summarize Runs = count() by FileName`",
-              "`| where Runs > 100`",
-              "One row per file name. `>` is strict, so exactly 100 runs is dropped.",
-            ],
-          },
-        },
-        artifact: "Advanced hunting · scripted-logon hunt",
-        items: [
-          { id: "l1", text: "DeviceLogonEvents", tag: "Table", tone: "info", note: "One row per sign-in on a device." },
-          { id: "l2", text: "| where Timestamp > ago(7d)", tag: "Window", tone: "info", note: "Seven days: long enough for a daily or hourly job to repeat." },
-          { id: "l3", text: "| where ActionType == \"LogonSuccess\"", tag: "Filter", tone: "info", note: "Successful sign-ins only." },
-          { id: "l4", text: "| sort by AccountName asc, DeviceName asc, Timestamp asc", tag: "Order", tone: "info", note: "Groups each account and device together, oldest first. prev() needs this." },
-          { id: "l5", text: "| extend Gap = iff(AccountName == prev(AccountName) and DeviceName == prev(DeviceName), datetime_diff('minute', Timestamp, prev(Timestamp)), long(null))", tag: "Gap", tone: "info", note: "Minutes since the row above, but only within the same account and device. The first row of each pair gets null, so no gap is measured across two pairs." },
-          { id: "l6", text: "| summarize Logons = count(), AvgGap = avg(Gap), GapSpread = stdev(Gap) by AccountName, DeviceName", tag: "Aggregate", tone: "info", note: "One row per pair. stdev() is KQL's standard deviation aggregation (stdevp() is the population form). AvgGap sits beside it for reading, but the filter below uses the spread." },
-          { id: "l7", text: "| where Logons > 40 and GapSpread < 5", tag: "Thresholds", tone: "trust", note: "Each limit is a range, not one magic value. An hourly job signs in 168 times a week: Logons > N drops 40 or fewer and keeps it for any N from 40 to 167. The job's gaps vary by 2 minutes and people's by 90 or more: GapSpread < X keeps one and drops the other for any X from 3 to 90." },
-        ],
       },
     ],
     // ── Boss: the verdict ──
