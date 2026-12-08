@@ -40,9 +40,8 @@ const tlsBeaconEvent: TelemetryEvent = {
     "issuer": "CN=cdn-assets-static.example",
     "subject": "CN=cdn-assets-static.example",
     "validation_status": "self signed certificate",
-    duration: 0.891,
-    orig_bytes: 216,
-    resp_bytes: 198,
+    uid: "CkT3a21WqzLr0Fh9pe",
+    conn: { uid: "CkT3a21WqzLr0Fh9pe", duration: 0.891, orig_bytes: 216, resp_bytes: 198 },
   },
 };
 
@@ -74,7 +73,7 @@ const certInvestigationEvent: TelemetryEvent = {
     "certificate.not_valid_before": 1775289600,
     "certificate.not_valid_after": 1806825600,
     "validation_status": "self signed certificate",
-    "ja3": "72a589da586844d7f0818ce684948eea",
+    "ja3": "3c0e7a19d54b82f61e9a07d2c4b8f53a",
   },
 };
 
@@ -202,7 +201,7 @@ const tlsRoom = {
         `**Self-signed and short-lived certificates as a red flag**\n\n` +
         `A **self-signed certificate** is one where the issuer and subject are identical: the certificate vouches for itself, with no independent, trusted third party (a CA) attesting that the holder actually controls the claimed domain. Legitimate infrastructure sometimes uses self-signed certs deliberately (internal-only tools, some IoT/embedded device management interfaces, lab/dev environments), but they are also the path of least resistance for attacker infrastructure and are, notably, the **default TLS certificate behavior of several popular C2 frameworks** unless the operator specifically configures something else. A certificate that is both self-signed AND was issued within the last day or two (trivial to generate on demand, and cheap to discard and regenerate the moment it's flagged) is a substantially stronger combined signal than either fact alone: legitimate infrastructure certificates, even self-signed internal ones, are typically provisioned once and left in place for a long time, not regenerated every session or every day.\n\n` +
         `**The Let's Encrypt nuance**\n\n` +
-        `It's worth being precise here: publicly-trusted, free, short-lived certificates from providers like Let's Encrypt (typically valid 90 days) are used by an enormous share of entirely legitimate websites today. Short validity alone is not a red flag in isolation, since it's now the industry norm, not the exception. What matters is the **combination**: is the cert self-signed (not from any trusted CA at all), was it issued suspiciously recently relative to when this destination first appeared in your traffic, and does the certificate's claimed identity make any sense for what the destination is actually being used for.`,
+        `It's worth being precise here: publicly-trusted, free, short-lived certificates from providers like Let's Encrypt (typically valid 90 days) are used by an enormous share of entirely legitimate websites today. Short validity alone is not a red flag in isolation, since it's now the industry norm, not the exception: since March 2026 no publicly trusted certificate may be valid for more than 200 days, and the cap keeps falling, so short validity is the rule, not a signal. What matters is the **combination**: is the cert self-signed (not from any trusted CA at all), was it issued suspiciously recently relative to when this destination first appeared in your traffic, and does the certificate's claimed identity make any sense for what the destination is actually being used for.`,
       codeExample:
         "openssl x509 -noout -text -in leaf.pem (excerpt)\n" +
         "=======================================================\n" +
@@ -335,7 +334,7 @@ const tlsRoom = {
         `**What a bare-bones or hand-rolled TLS stack looks like**\n\n` +
         `Many malware families and simple/legacy tools use minimal TLS libraries, older language runtime defaults, or deliberately stripped-down implementations that offer a much shorter cipher suite list (sometimes just 3-6 options), negotiate an older TLS version (1.2 rather than 1.3) even when talking to a server that would happily support 1.3, and lack modern extensions entirely. None of this is proof of malice on its own. Plenty of legitimate embedded devices, older enterprise software, and simple internal automation scripts have exactly this same "thin" TLS fingerprint, but it is a meaningful anomaly specifically when observed FROM a device that should be running a modern, fully-patched browser or standard enterprise software stack, and isn't.\n\n` +
         `**Downgrade attacks: a related but distinct concern**\n\n` +
-        `Historically, protocol downgrade attacks (like POODLE, exploiting fallback to SSLv3) tricked a connection into negotiating a deliberately weaker, exploitable protocol version even when both endpoints actually supported something stronger, typically via an on-path attacker manipulating the negotiation. Modern browsers and servers have largely closed this specific class of attack through protocol version intolerance detection and the removal of SSLv3/TLS 1.0/1.1 support entirely from current software. For a SOC today, seeing ANY internal system still negotiating SSLv3, TLS 1.0, or TLS 1.1 at all is primarily a **compliance and legacy-system** finding (unpatched, end-of-life software still in production) rather than an active-attack finding, but it remains worth flagging and tracking, both because such systems are often unpatched in other ways too, and because some threat actors specifically target legacy protocol support as an easier initial foothold.\n\n` +
+        `Historically, protocol downgrade attacks (like POODLE, exploiting fallback to SSLv3) tricked a connection into negotiating a deliberately weaker, exploitable protocol version even when both endpoints actually supported something stronger, typically via an on-path attacker manipulating the negotiation. Modern browsers and servers have largely closed this class of attack: the TLS_FALLBACK_SCSV signal stops forced fallback, TLS 1.3 adds a downgrade marker the client checks, and current software has dropped SSLv3, TLS 1.0 and TLS 1.1 entirely. For a SOC today, seeing ANY internal system still negotiating SSLv3, TLS 1.0, or TLS 1.1 at all is primarily a **compliance and legacy-system** finding (unpatched, end-of-life software still in production) rather than an active-attack finding, but it remains worth flagging and tracking, both because such systems are often unpatched in other ways too, and because some threat actors specifically target legacy protocol support as an easier initial foothold.\n\n` +
         `**Putting version/cipher observations to use**\n\n` +
         `As a lightweight, no-tooling-required first pass before reaching for full JA3 computation: does the TLS version and rough cipher suite richness match what you'd expect from the claimed application on that host? A "browser" claiming to be Chrome but negotiating TLS 1.2 with four cipher suites and no ALPN is a mismatch worth a second look: exactly the kind of anomaly that a full JA3 lookup would confirm or refute definitively, but that a quick glance at the raw handshake fields can already flag.`,
       codeExample:
@@ -484,7 +483,7 @@ const tlsRoom = {
       id: "tls-la1",
       heading: "Investigating a Repeating TLS Session Pattern",
       context:
-        "WKS-MKT09 belongs to a member of the marketing team whose normal daily traffic is almost entirely to well-known SaaS marketing/analytics platforms. A network anomaly rule flagged repeated sessions to 198.51.100.201, an IP with no prior history on this network before today: 96 sessions over 96 minutes, averaging one every 60.4 seconds with a standard deviation of only 5.1 seconds, and the bytes sent per session vary by a standard deviation of just 4.2 bytes. Review the representative session record below.",
+        "WKS-MKT09 belongs to a member of the marketing team whose normal daily traffic is almost entirely to well-known SaaS marketing/analytics platforms. A network anomaly rule flagged repeated sessions to 198.51.100.201, an IP with no prior history on this network before today: 96 sessions over 96 minutes, averaging one every 60.4 seconds with a standard deviation of only 5.1 seconds, and the bytes sent per session vary by a standard deviation of just 4.2 bytes. The record below joins one session's ssl.log entry to its conn.log row on uid. Review it.",
       event: tlsBeaconEvent,
       questions: [
         {
@@ -683,7 +682,7 @@ const tlsRoom = {
           "subject": "CN=pbs-appliance",
           "issuer": "CN=pbs-appliance",
           "validation_status": "self signed certificate",
-          "ja3": "6734f37431670b3ab4292b8f60f29984",
+          "ja3": "b5e1c0d47a92f3186e04d7c2a9f8135e",
         },
       },
       correct_verdict: "benign_true_positive",
