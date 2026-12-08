@@ -13,8 +13,8 @@ import type { RoomExperience } from "./types";
 //
 // New task order (m1 belongs with the blast radius reading, f1 reads la1 and needs to follow it,
 // and the room otherwise ends on a one-number flag instead of its hardest task, o1):
-// asset-r1, asset-r2, asset-q1 | asset-r3, asset-q2, asset-m1, asset-la1, asset-f1 |
-// asset-r4, asset-q3, asset-r5, asset-ac1 | asset-r6, asset-r7 | asset-o1
+// asset-r1, asset-r2, asset-q1 | asset-r3, asset-la1, asset-f1 |
+// asset-r4, asset-r5, asset-chg1, asset-ac1 | asset-r6, asset-r7, asset-mx1 | asset-o1
 //
 // Lab data differs from the graded tasks: the repeated alert is a scheduled task (4698), never a
 // failed logon burst (r1, la1, ac1); the low-value host is a wall menu display, and the recovery idea sits
@@ -67,7 +67,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
       topic: "Blast radius · domain controllers, hypervisors, backups, jump hosts, CI/CD · reading a burst against its target",
       tagline: "Take this box. Then what?",
       building: "control",
-      taskIds: ["asset-r3", "asset-q2", "asset-m1", "asset-la1", "asset-f1"],
+      taskIds: ["asset-r3", "asset-la1", "asset-f1"],
     },
     {
       id: "priority",
@@ -75,7 +75,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
       topic: "Internet-facing, internal-only, segmented · what CVSS can't see · business context · closing with evidence",
       tagline: "The tool scored it. Who ranks it?",
       building: "office",
-      taskIds: ["asset-r4", "asset-q3", "asset-r5", "asset-ac1"],
+      taskIds: ["asset-r4", "asset-r5", "asset-chg1", "asset-ac1"],
     },
     {
       id: "pager",
@@ -83,7 +83,7 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
       topic: "The CMDB problem · chasing an unknown host · severity, criticality and confidence · writing down why",
       tagline: "Who gets woken, and for what",
       building: "emergency",
-      taskIds: ["asset-r6", "asset-r7"],
+      taskIds: ["asset-r6", "asset-r7", "asset-mx1"],
     },
     {
       id: "crownjewels",
@@ -97,12 +97,11 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
   ],
   personas: {
     "asset-q1": { name: "Jonas Mbeki", role: "SOC Manager", line: "Two detections, same score, same second. Tell me how you read them." },
-    "asset-q2": { name: "Jonas Mbeki", role: "SOC Manager", line: "Walk me through what that takeover means." },
-    "asset-m1": { name: "Jonas Mbeki", role: "SOC Manager", line: "The board wants the blast map explained, box by box." },
     "asset-la1": { name: "Jonas Mbeki", role: "SOC Manager", line: "Read the record before anyone picks up a phone." },
     "asset-f1": { name: "Jonas Mbeki", role: "SOC Manager", line: "I need that machine's name for the ticket." },
-    "asset-q3": { name: "Jonas Mbeki", role: "SOC Manager", line: "The patch team is asking about those two servers." },
+    "asset-chg1": { name: "Jonas Mbeki", role: "SOC Manager", line: "Show me the record. This host, this window, this source." },
     "asset-ac1": { name: "Jonas Mbeki", role: "SOC Manager", line: "Same rule, new host. What goes on the ticket?" },
+    "asset-mx1": { name: "Jonas Mbeki", role: "SOC Manager", line: "Pull the CMDB beside the queue. Which one first, and which host has no name?" },
     "asset-o1": { name: "Jonas Mbeki", role: "SOC Manager", line: "One analyst, a full queue, and the whole company watching. Your order." },
   },
   briefings: {
@@ -326,8 +325,8 @@ export const ASSET_CONTEXT_PRIORITISATION: RoomExperience = {
         lesson: "Severity is a property of the finding, built from what a product can measure: the score, the exploit, its confidence. Priority is your judgment of response order, built by folding in what only the organization knows. Neither is wrong. A Medium on the system the business is leaning on this week can outrank a High on a box nobody needs. Use severity as an input, and never as the final word.",
       },
     ],
-    // ── Analyst choice warm-up: the verdict needs evidence ──
-    "asset-ac1": [
+    // ── Before the paperwork check: the verdict needs evidence ──
+    "asset-chg1": [
       {
         kind: "queue",
         title: "What Goes on the Ticket?",
