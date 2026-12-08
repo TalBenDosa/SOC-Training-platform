@@ -6,6 +6,8 @@
  * structure as rooms.ts (reading / question / log_analysis / flag).
  */
 
+import { EMAIL_SEC_REPORTED } from "@/lib/missions/rooms/emailSecurity";
+import { DFIR_VERIFY } from "@/lib/missions/rooms/digitalForensicsBasics";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { LOOSE_THREAD_M1, LOOSE_THREAD_M2A, LOOSE_THREAD_M2B, LOOSE_THREAD_M3, LOOSE_THREAD_M4 } from "@/lib/missions/rooms/looseThread";
 
@@ -691,7 +693,7 @@ Chain of custody is the documented history of evidence: who collected it, when, 
 - It protects analysts from accusations of tampering
 - If the incident does lead to legal action, proper chain of custody means the evidence is admissible
 
-A chain of custody document records: evidence item (e.g., "RAM dump from HOST-FINANCE-01"), date/time collected, analyst name, collection method, hash values (MD5/SHA256 of the collected image), and any subsequent access (who accessed it and why).`,
+A chain of custody document records: evidence item (e.g., "RAM dump from HOST-FINANCE-01"), date/time collected, analyst name, collection method, hash values (MD5/SHA256 of the collected image), and any subsequent access (who accessed it and why).\n\n**Verifying the chain.** The hash recorded at collection is checked again at every hand-over: whoever receives the item re-computes the SHA-256 (for example with sha256sum) and compares the full value with the one in the collector's log. A hand-over with no re-check is where the chain breaks, and copying an item to a system that may open it (an indexing share, a scanner) is the classic way a file changes. If an item fails, record it: its own findings can no longer stand alone, while items that still verify keep their value. Check the collection order in the log too: a live triage tool run before the memory capture loads itself into memory and changes the state the memory image was meant to preserve.`,
       checkpoint: {
         question: "You reach a compromised server that is still running. Of these four, which do you capture first?",
         options: [
@@ -705,22 +707,6 @@ A chain of custody document records: evidence item (e.g., "RAM dump from HOST-FI
       },
     },
 
-    // ── Question 1 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "dfir-q1",
-      question: "On a live, compromised server a colleague plans to image the disk first and dump RAM afterwards. What is wrong with this plan?",
-      options: [
-        "Nothing, provided the server stays powered on until the RAM dump is done",
-        "RAM keeps changing and is lost at power-off; the disk persists and can wait",
-        "Event logs rotate fastest, so they should be collected before both of these",
-        "Order does not matter as long as both images are hashed after collection",
-      ],
-      answer: 1,
-      explanation:
-        "RAM is the most volatile source: it changes while the host runs and is gone at power-off, while the disk persists and can be imaged later. “Nothing, provided the server stays powered on” is wrong because imaging can take 30+ minutes, during which in-memory malware can exit or clean up, so staying powered on is not enough. “Event logs rotate fastest” is wrong because logs sit on disk and rotate over hours or days; they are less volatile than RAM. “Order does not matter as long as both are hashed” confuses integrity with volatility: a hash proves the copy did not change after collection, but it cannot bring back memory that was lost before collection.",
-      xp: 30,
-    },
 
     // ── Reading 2: Memory Forensics ───────────────────────────────────────
     {
@@ -851,6 +837,9 @@ A supertimeline might contain millions of events, so you filter it to the releva
 By combining memory forensics (what was running), disk forensics (what files existed), and event log analysis (what actions were taken), you can reconstruct the complete attacker narrative, from initial access to final impact. This narrative becomes the foundation of your incident report.`,
     },
 
+    // Signature exercise: verify delivered evidence against the log and custody form (replaces q1 and q2).
+    DFIR_VERIFY,
+
     // ── Question 4 ───────────────────────────────────────────────────────
     {
       type: "question" as const,
@@ -941,22 +930,6 @@ By combining memory forensics (what was running), disk forensics (what files exi
       xp: 50,
     },
 
-    // ── Question 2 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "dfir-q2",
-      question: "Two weeks after you dumped RAM from HOST-FINANCE-01, legal asks you to show the file has not changed since collection. What shows that?",
-      options: [
-        "The handler list on the custody form, showing only you accessed it",
-        "Re-hashing the dump and matching the SHA256 recorded at collection",
-        "Loading it in Volatility: if the plugins still parse it, it is intact",
-        "The file's last-modified time still matching the collection time",
-      ],
-      answer: 1,
-      explanation:
-        "A SHA256 hash is a fingerprint of the exact bytes. If the hash you compute now matches the one recorded in the chain of custody at collection time, not one byte has changed. “The handler list on the custody form” records who touched the file, but a list of names cannot show the bytes are unchanged; the hash recorded on the same form does that. “If the plugins still parse it” is wrong because a modified dump can still parse perfectly. “The file's last-modified time” is metadata that can be changed or kept by copying tools, so it proves nothing about the content.",
-      xp: 30,
-    },
 
     // ── Question 5 ───────────────────────────────────────────────────────
     {
@@ -1126,39 +1099,7 @@ If corp.com has no DMARC policy, the email still reaches the inbox even with SPF
       },
     },
 
-    // ── Question 1 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "email-sec-q1",
-      question: "An email shows From: ceo@corp.com and Authentication-Results reports dkim=pass, but its DKIM-Signature carries d=newsletter-tool.com. What does that tell you?",
-      options: [
-        "DKIM passed, so the message is proven to come from corp.com",
-        "The signature is valid, but its domain is not aligned with corp.com",
-        "The message was altered in transit, since d= differs from From",
-        "DKIM really failed, since the s= selector must equal the From domain",
-      ],
-      answer: 1,
-      explanation:
-        "dkim=pass only proves that newsletter-tool.com signed the message and that it was not changed. For DMARC, DKIM counts only if d= aligns with the From domain, and newsletter-tool.com does not align with corp.com. “Proven to come from corp.com” ignores alignment: a pass for another domain says nothing about corp.com. “Altered in transit” is wrong because tampering would make the signature fail, and it passed. “The s= selector must equal the From domain” confuses fields: s= only tells the receiver where to find the public key in DNS.",
-      xp: 25,
-    },
 
-    // ── Question 2 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "email-sec-q2",
-      question: "An email shows 'From: CEO John Smith <ceo@corp.com>' but the Authentication-Results header shows 'spf=fail smtp.mailfrom=corp.com'. What does this most likely mean?",
-      options: [
-        "The CEO's real mailbox was taken over, so reset the CEO's password first",
-        "The sending server is not authorized for corp.com, which suggests spoofing",
-        "SPF is advisory only, so a fail can be ignored when the display name matches",
-        "The SPF lookup timed out, so the result reflects a DNS problem, not the sender",
-      ],
-      answer: 1,
-      explanation:
-        "spf=fail means the server that sent this message is not listed in corp.com's SPF record, so the message most likely did not come from corp.com's mail system and the From address is spoofed. SPF checks the envelope sender (Return-Path); DMARC alignment ties the result back to the visible From. “The CEO's real mailbox was taken over” is unlikely here, because mail sent from a compromised real mailbox leaves through corp.com's authorized servers and passes SPF. “SPF is advisory only” is wrong: a display name is the easiest thing to fake. “The SPF lookup timed out” describes temperror, a different result from fail.",
-      xp: 25,
-    },
 
     // ── Question 4 ───────────────────────────────────────────────────────
     {
@@ -1216,6 +1157,7 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
 - Authentication-Results (SPF/DKIM/DMARC pass or fail)
 - X-Originating-IP (where did it actually come from?)
 - Discrepancies between From, Reply-To, and Return-Path
+- Which Received hop to trust: the lowest one written by YOUR mail service (in Microsoft 365, a server ending in mail.protection.outlook.com) shows the real address that handed the message over. Hops below it were written by servers you do not control and can be invented.
 
 **Step 3: Check sender reputation.** If the sending IP is external, look it up in threat intelligence: VirusTotal, AbuseIPDB, MXToolbox Blacklists. Is the IP known-malicious? Is the domain newly registered? Does the domain look like a typosquat?
 
@@ -1233,27 +1175,16 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
 **Step 6: Determine scope.** Query your email gateway logs: how many employees received this email? Did anyone click the link or open the attachment? Who interacted with it, and when?
 
 **Step 7: Respond.** Based on your analysis:
-- If malicious: quarantine/delete the email from all mailboxes, block the sender domain and IP in your email gateway, investigate any users who interacted with it
+- If malicious: remove the email from every mailbox that still holds it. Read each recipient's current delivery location (in Defender, LatestDeliveryLocation): Inbox, Junk and Deleted Items are all folders inside the mailbox, so those copies must be purged; a copy in Quarantine is already outside the mailbox and simply stays there.
+- Block what the attacker controls: the look-alike Reply-To or sender domain, the sending relay and its IP. When the From line spoofs a real partner (a supplier you pay every month), blocking the partner's real domain stops real business mail and does nothing against the attacker; warn the partner and verify any bank change by phone on a number you already hold.
+- Investigate any users who interacted with it
 - Notify affected users and provide guidance
 - Write up the case`,
     },
 
-    // ── Question 3 ───────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "email-sec-q3",
-      question: "An attacker who has taken over the CFO's real mailbox emails the payables team, with no link or attachment, asking them to urgently wire $80,000 to a new account. How do you classify this?",
-      options: [
-        "Mass phishing, since it relies on a common business pretext",
-        "Whaling, since an executive's mailbox is involved in the attack",
-        "BEC, since a trusted executive mailbox is used to request a wire",
-        "Malicious attachment, since payment requests carry an invoice",
-      ],
-      answer: 2,
-      explanation:
-        "Business Email Compromise uses a compromised or convincingly spoofed executive mailbox to get staff to send money or data, which is exactly this. “Mass phishing” is sent broadly to many recipients; this is one targeted request. “Whaling” means the executive is the target of the phishing; here the executive's account is the tool and the payables team is the target. “Malicious attachment” does not fit, because the message has no attachment: BEC usually works through text alone, which is why gateways often miss it.",
-      xp: 25,
-    },
+    // Signature exercise: work a user-reported message to verdict and action (replaces q1, q2, q3).
+    EMAIL_SEC_REPORTED,
+
 
     // ── Log Analysis ─────────────────────────────────────────────────────
     {

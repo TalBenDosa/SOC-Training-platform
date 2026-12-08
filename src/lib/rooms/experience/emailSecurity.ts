@@ -50,7 +50,7 @@ export const EMAIL_SECURITY: RoomExperience = {
       topic: "SPF, DKIM, DMARC · alignment · what each one proves",
       tagline: "Ask DNS what a domain allows",
       building: "vault",
-      taskIds: ["email-sec-r2", "email-sec-q1", "email-sec-q2", "email-sec-q4"],
+      taskIds: ["email-sec-r2", "email-sec-q4"],
     },
     {
       id: "con",
@@ -58,7 +58,7 @@ export const EMAIL_SECURITY: RoomExperience = {
       topic: "Phishing, spear phishing, whaling, BEC · the analysis workflow",
       tagline: "Find the tells in a hijacked thread",
       building: "office",
-      taskIds: ["email-sec-r3", "email-sec-q3"],
+      taskIds: ["email-sec-r3", "email-sec-m1"],
     },
     {
       id: "wire",
@@ -71,9 +71,6 @@ export const EMAIL_SECURITY: RoomExperience = {
     },
   ],
   personas: {
-    "email-sec-q1": { name: "Hannah Cole", role: "Email Security Analyst", line: "dkim=pass, but the signature says d=newsletter-tool.com and From says corp.com. What does that mean?" },
-    "email-sec-q2": { name: "Hannah Cole", role: "Email Security Analyst", line: "'From: the CEO' with spf=fail. Read that for me." },
-    "email-sec-q3": { name: "Hannah Cole", role: "Email Security Analyst", line: "The CFO's real mailbox asks payables to wire $80,000. No link, no attachment. What is it?" },
     "email-sec-q4": { name: "Hannah Cole", role: "Email Security Analyst", line: "A forwarded newsletter: SPF fails, DKIM passes and aligns, p=reject. What does DMARC do?" },
   },
   briefings: {

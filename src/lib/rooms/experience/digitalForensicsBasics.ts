@@ -42,7 +42,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       topic: "Digital forensics · the order of volatility · chain of custody",
       tagline: "Evidence that holds up",
       building: "vault",
-      taskIds: ["dfir-r1", "dfir-q1"],
+      taskIds: ["dfir-r1"],
     },
     {
       id: "memory",
@@ -58,7 +58,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       topic: "Imaging and write blockers · MFT, Amcache, ShimCache, LNK, browser · Plaso",
       tagline: "Put the night back in order",
       building: "office",
-      taskIds: ["dfir-r3", "dfir-q4"],
+      taskIds: ["dfir-r3", "dfir-m1", "dfir-q4"],
     },
     {
       id: "finding",
@@ -74,15 +74,13 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       topic: "Proving integrity · memory leads",
       tagline: "Make it stand up",
       building: "ticket",
-      taskIds: ["dfir-q2", "dfir-q5"],
+      taskIds: ["dfir-q5"],
       boss: true,
     },
   ],
   personas: {
-    "dfir-q1": { name: "Rosalind Achebe", role: "Forensic Investigator", line: "A colleague wants to image the disk first and dump RAM after. Stop them?" },
     "dfir-q3": { name: "Rosalind Achebe", role: "Forensic Investigator", line: "Four svchost.exe in memory. Which one is real?" },
     "dfir-la1": { name: "Rosalind Achebe", role: "Forensic Investigator", line: "pslist shows an svchost with an odd parent. Read it." },
-    "dfir-q2": { name: "Rosalind Achebe", role: "Forensic Investigator", line: "Legal wants proof the RAM image hasn't changed in two weeks. What do we show them?" },
   },
   briefings: {
     // ── Reading 1: signature mechanic, the evidence bag ──
