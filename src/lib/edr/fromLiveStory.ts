@@ -69,7 +69,7 @@ function epochOf(ts?: string): number | undefined {
  * The OS the company's asset inventory records for a host (COMPANY_ASSETS hostOs), else Linux when the
  * name says so (LINUX_HOST_NAME). Undefined when the inventory is silent: the rows then decide.
  */
-function inventoryHostOs(host: string): HostOs | undefined {
+export function inventoryHostOs(host: string): HostOs | undefined {
   const h = host.toLowerCase();
   for (const a of Object.values(COMPANY_ASSETS)) {
     for (const [name, os] of Object.entries(a.hostOs ?? {})) if (name.toLowerCase() === h) return os;
@@ -902,9 +902,13 @@ export function buildInvestigationFromStory(
     for (const p of procByPid.values()) {
       const n = p.name.toLowerCase();
       if ((n === "services.exe" || n === "lsass.exe") && p.ppid === 0 && wininit != null && wininit !== p.pid) p.ppid = wininit;
-      if (n === "explorer.exe" && p.ppid === 0) {
+      // Only the kernel's System process has PPID 0 on Windows: any other process whose parent the
+      // logs never show (explorer's exited userinit, a stub started before the window) names a PID
+      // that no live process holds.
+      if (n === "smss.exe" && p.ppid === 0) p.ppid = 4;
+      if (p.ppid === 0 && p.pid !== 4 && !/^(system|registry|memcompression|memory compression)$/.test(n)) {
         let h = 2166136261;
-        for (const c of `${hostName}|userinit.exe`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+        for (const c of `${hostName}|${n === "explorer.exe" ? "userinit.exe" : `parent-of-${n}`}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
         let dead = 6000 + (Math.abs(h) % 1000) * 4;
         while (usedPids.has(dead) || procByPid.has(dead)) dead += 4;
         usedPids.add(dead);

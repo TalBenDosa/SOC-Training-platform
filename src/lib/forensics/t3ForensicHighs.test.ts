@@ -415,3 +415,36 @@ describe("T3V-022: capa rules come from mandiant/capa-rules", () => {
     expect(out.join("\n")).not.toMatch(/HTTP\/HTTPS server|send and receive|resolve API by name|export a DLL entry point/);
   });
 });
+
+// ── Re-check follow-ups (render kit, 2026-12-09) ──
+describe("T3V-021 follow-up: only System has PPID 0 on any dealt Windows host", () => {
+  for (const [company, edr] of [["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["medcore", "crowdstrike"]] as const) {
+    it(`core-dll-sideload ${company}/${edr}: every host`, () => {
+      const d = deal("core-dll-sideload", company, edr);
+      for (const host of [...new Set(d.rows.map(x => String(x.r.ev.hostname)))]) {
+        const ps = table(d.view(host, "memory", d.lastOn(host) + 60_000), "windows.pslist");
+        if (!ps) continue;
+        expect(ps.rows.filter(r => Number(r[1]) === 0).map(r => String(r[2])), host).toEqual(["System"]);
+      }
+    });
+  }
+});
+describe("T3V-011 follow-up: a host whose own rows are Sysmon only still runs the session's EDR agent", () => {
+  it("globallogis/crowdstrike WS-GL-ACC-04", () => {
+    const d = deal("core-dll-sideload", "globallogis", "crowdstrike");
+    const host = [...new Set(d.rows.map(x => String(x.r.ev.hostname)))].find(h => d.feed.filter(r => hostKey(String(r.ev.hostname)) === hostKey(h)).every(r => r.ev.source === "sysmon"));
+    if (!host) return;
+    const i = d.inv(host, d.lastOn(host) + 60_000);
+    expect(i.edrAgent?.name).toBe("CSFalconService.exe");
+    expect(i.sysmon).toBe(true);
+  });
+});
+describe("T3V-010 follow-up: an empty collection lists no OS-specific artifacts", () => {
+  it("web-charts-01 before its first row", () => {
+    const d = deal("web-inj-proto-shell", "nexacorp", "mde");
+    const host = String(d.rows[0].r.ev.hostname);
+    const first = Math.min(...d.rows.filter(x => hostKey(String(x.r.ev.hostname)) === hostKey(host)).map(x => x.r.atMs));
+    const v = d.view(host, "triage", first - 1);
+    expect(v.tables.map(t => t.plugin)).toEqual(["none"]);
+  });
+});

@@ -20,7 +20,7 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { EdrInvestigation, EdrModule, EdrProcess } from "@/lib/edr/investigations";
-import { buildInvestigationFromStory, isLoadRow, regTypeOf } from "@/lib/edr/fromLiveStory";
+import { buildInvestigationFromStory, inventoryHostOs, isLoadRow, regTypeOf } from "@/lib/edr/fromLiveStory";
 import { canonicalKey, SERVICE_DLL } from "@/lib/edr/registry";
 import { hostProcesses, hostAutostarts, asepCategory, serviceTypeOf } from "@/lib/edr/rtr";
 import { imageSize, processModules } from "@/lib/edr/modules";
@@ -136,8 +136,9 @@ export function hostInvestigation(feed: FeedRow[], host: string, untilMs: number
   const own = feed.filter(r => r.atMs <= untilMs && r.ev.hostname && hostKey(r.ev.hostname) === k).map(r => r.ev);
   if (!own.length) return null;
   // T3V-011: the session's EDR product runs on every endpoint, also on a host whose own rows came
-  // from Sysmon or the Windows Security log only.
-  const sessionEdrVendors = [...new Set(feed.filter(r => r.atMs <= untilMs && r.ev.source === "edr").map(r => r.ev.vendor ?? ""))];
+  // from Sysmon or the Windows Security log only. Which product is installed is a fact of the
+  // environment, read from any EDR row the session has released (only its vendor name is used).
+  const sessionEdrVendors = [...new Set(feed.filter(r => r.ev.source === "edr").map(r => r.ev.vendor ?? ""))];
   return buildInvestigationFromStory({ id: `fw-${sessionId}-${k}`, title: host, events: own, iocTruth: null, sessionEdrVendors });
 }
 
@@ -604,6 +605,8 @@ function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: s
   const out: ToolTable[] = [];
   // T3V-010: a Linux host is triaged with Linux artifacts (cron, systemd, authorized_keys, auth/audit logs).
   if (inv && isLinuxHost(inv.host)) return linuxTriageTables(inv, hostRows, host, id);
+  if (!inv && inventoryHostOs(host) === "linux")
+    return [{ plugin: "none", label: "Nothing", command: "", columns: [], rows: [], refs: [], times: [], keys: [], notes: [`Nothing collected from ${host} before ${hhmmss(snapshotMs)}: no Linux logs or sensor records yet.`] }];
   if (inv) {
     const a = hostAutostarts(inv);
     const rows: (string | number)[][] = [
@@ -640,7 +643,8 @@ function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: s
   out.push({ plugin: "evtx", label: "Event logs", command: `hayabusa csv-timeline -d ./${id}/evtx -o ${id}-timeline.csv`, columns: ["Timestamp", "Computer", "Channel", "EventID", "Level", "Details"],
     rows, refs: rows.map((_, i) => ref("evtx", i)), times: logRows.map(r => r.atMs), keys: logRows.map(r => `ev:${r.ev.id ?? ""}`),
     notes: logRows.length ? [] : ["No Windows event logs from this host in the collection window."] });
-  if (!inv && !logRows.length) out[0] ??= { plugin: "none", label: "Nothing", command: "", columns: [], rows: [], refs: [], times: [], keys: [], notes: [`Nothing collected from ${host} before ${hhmmss(snapshotMs)}.`] };
+  // Nothing from the host yet: no OS-specific artifact list (the OS is not known from an empty collection).
+  if (!inv && !logRows.length) return [{ plugin: "none", label: "Nothing", command: "", columns: [], rows: [], refs: [], times: [], keys: [], notes: [`Nothing collected from ${host} before ${hhmmss(snapshotMs)}.`] }];
   return out;
 }
 
