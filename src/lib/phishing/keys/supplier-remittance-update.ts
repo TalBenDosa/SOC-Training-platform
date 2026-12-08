@@ -1,0 +1,57 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "supplier-remittance-update",
+  verdict: "malicious",
+  summary:
+    "Vendor email compromise. The message really comes from the supplier's Microsoft 365 account: SPF, DKIM and DMARC pass and align for lindqvistmedical.se, and it sits in a genuine " +
+    "invoice thread. That is exactly why it is dangerous. The request moves EUR 86,420.00 from the supplier's long-standing Swedish account to a Latvian account in another company's name, " +
+    "by email, three days before the payment run. Replies are steered to lindqvist-medical.se, registered on 2 December, so any confirmation question would reach the impostor. " +
+    "The signature phone number has changed against the quoted genuine signature and the ERP call-back number. Do not change the master data; call the supplier on the number in the ERP and tell them their mailbox is compromised.",
+  indicators: [
+    {
+      spots: ["s10", "s13"], type: "payment_request", weight: "required",
+      explain: "A request to redirect payment of approved invoices to new bank details is the core of every BEC fraud. It is what makes this an incident, whoever sent it.",
+    },
+    {
+      spots: ["s9", "s11", "s12"], type: "unusual_request", weight: "required",
+      explain: "Our supplier-change procedure needs a signed form and a call-back on the number already in the ERP. A Swedish supplier moving to a Latvian bank, under the account name 'LMS Trading SIA', breaks the pattern of 12 earlier invoices.",
+      proof: "Message trace note: ERP master record IBAN SE31 ... at Nordbank AB, unchanged since 2023; earlier messages never mention a new bank.",
+    },
+    {
+      spots: ["s5", "h2"], type: "reply_to_mismatch", weight: "required",
+      explain: "From is the real supplier, but Reply-To points to lindqvist-medical.se (with a hyphen). Pressing Reply would send the answer to the attacker. Outlook does not show Reply-To until you reply.",
+      proof: "Headers: Reply-To: anna.berg@lindqvist-medical.se; none of the 12 earlier messages carried a Reply-To.",
+    },
+    {
+      spots: ["s5", "h2"], type: "new_domain", weight: "required",
+      explain: "The Reply-To domain is six days old, registered privately, hosted far from the supplier, with no DMARC record.",
+      proof: "WHOIS lindqvist-medical.se: registered 2026-12-02; real domain lindqvistmedical.se: 2004.",
+    },
+    {
+      spots: ["s16"], type: "brand_inconsistency", weight: "bonus",
+      explain: "The new signature gives +46 8 120 44 790. The quoted signature from yesterday and the ERP both say +46 8 120 44 700: a call to the new number would reach the attacker.",
+      proof: "Compare s16 with s21 in the quoted thread and the ERP call-back number.",
+    },
+    {
+      spots: ["s5"], type: "lookalike_domain", weight: "bonus",
+      explain: "lindqvist-medical.se differs from lindqvistmedical.se only by a hyphen.",
+    },
+    {
+      spots: ["s10"], type: "urgency", weight: "bonus",
+      explain: "'Before Friday's payment run' uses the date the attacker read in our own reply to leave no time for checks.",
+    },
+  ],
+  decoys: [
+    { spot: "s1", explain: "The From address is the real supplier address. Flagging it as a look-alike is wrong: the account itself is compromised." },
+    { spot: "h1", explain: "DMARC passes because the real account sent it. Pass proves the domain, not the intent." },
+    { spot: "a1", explain: "The PDF is clean: no script, no links. The fraud is in the bank details it repeats, not in the file." },
+    { spot: "s4", explain: "The external banner is on every supplier mail and says nothing here." },
+  ],
+  actions: {
+    required: ["verify_out_of_band", "report_brand", "notify_user"],
+    wrong: ["release_message", "mark_spam", "isolate_host", "block_hash"],
+  },
+  reference:
+    "Vendor email compromise with bank-detail change; FBI IC3 2025 Internet Crime Report (BEC about USD 3.04 billion in reported losses). Account takeover feeding BEC: Microsoft Threat Intelligence 'From cookie theft to BEC' (Jul 2022).",
+};

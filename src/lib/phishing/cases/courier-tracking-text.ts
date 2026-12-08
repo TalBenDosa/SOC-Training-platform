@@ -1,0 +1,134 @@
+import type { PhishCase } from "../types";
+
+const NEW_LINK = "https://vltr.post/t/8KQ2ZM";
+const OLD_LINK = "https://vltr.post/t/3JW9DA";
+
+export const case_: PhishCase = {
+  id: "courier-tracking-text",
+  title: "Courier tracking text",
+  channel: "sms",
+  level: "intermediate",
+  company: "rocketstack",
+  brief:
+    "d.shapira (Product) sent the SOC a screenshot of a text on her company iPhone at 08:40 and asks whether she can open the link. " +
+    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+  artifact: {
+    kind: "sms",
+    sender: "VeltraPost",
+    senderSpot: "s1",
+    device: "ios",
+    messages: [
+      {
+        from: "them",
+        time: "Thu 13 Nov, 16:22",
+        inl: [
+          { t: "spot", spot: "s2", text: "VeltraPost:" },
+          " ",
+          { t: "spot", spot: "s3", text: "Your parcel VP 3917 5520 48 from Halvard Interiors has been delivered to the reception desk." },
+          " Proof of delivery: ",
+          { t: "link", spot: "s4", text: OLD_LINK, href: OLD_LINK },
+        ],
+      },
+      {
+        from: "them",
+        time: "Today 08:31",
+        inl: [
+          { t: "spot", spot: "s5", text: "VeltraPost:" },
+          " ",
+          { t: "spot", spot: "s6", text: "Your parcel VP 4108 3392 71 from Northbeam Electronics" },
+          " ",
+          { t: "spot", spot: "s7", text: "is out for delivery today between 10:00 and 13:00." },
+          " ",
+          { t: "spot", spot: "s8", text: "Track or change delivery:" },
+          " ",
+          { t: "link", spot: "s9", text: NEW_LINK, href: NEW_LINK },
+          " ",
+          { t: "spot", spot: "s10", text: "Reply STOP to opt out of delivery texts." },
+        ],
+      },
+    ],
+  },
+  tools: {
+    urls: [
+      {
+        url: NEW_LINK,
+        redirects: [
+          { url: NEW_LINK, status: 301 },
+          { url: "https://www.veltrapost.com/track/VP4108339271?src=sms", status: 200 },
+        ],
+        finalUrl: "https://www.veltrapost.com/track/VP4108339271?src=sms",
+        finalTitle: "Track parcel VP 4108 3392 71 | Veltra Post",
+        screenshotNote:
+          "Veltra Post tracking page: 'Out for delivery, estimated 10:00 to 13:00', sender Northbeam Electronics, destination shown only as 'Tel Aviv'. " +
+          "Buttons to leave the parcel with a neighbour or move it to a pickup point. No sign-in, no payment, no form asking for card or personal data.",
+      },
+      {
+        url: OLD_LINK,
+        redirects: [
+          { url: OLD_LINK, status: 301 },
+          { url: "https://www.veltrapost.com/track/VP3917552048?src=sms", status: 200 },
+        ],
+        finalUrl: "https://www.veltrapost.com/track/VP3917552048?src=sms",
+        finalTitle: "Track parcel VP 3917 5520 48 | Veltra Post",
+        screenshotNote: "Tracking page: 'Delivered 13 Nov 16:20, signed by RECEPTION', with a photo of the parcel at a reception desk. No forms.",
+      },
+    ],
+    domains: [
+      {
+        domain: "vltr.post",
+        registered: "2021-03-14",
+        registrar: "CSC Corporate Domains, Inc.",
+        registrant: "Veltra Post N.V.",
+        nameServers: ["ns1.veltrapost.com", "ns2.veltrapost.com"],
+        a: ["198.51.100.35"],
+        asn: "AS64524 (Veltra Post N.V., NL)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["URL shortener (brand-owned)", "Shipping and logistics"],
+        firstSeen: "2021-04-02",
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=vltr.post, O=Veltra Post N.V.",
+          san: ["vltr.post"],
+          notBefore: "2026-08-11",
+          notAfter: "2027-08-10",
+          ctFirstSeen: "2026-08-11",
+        },
+      },
+      {
+        domain: "veltrapost.com",
+        registered: "2008-05-20",
+        registrar: "CSC Corporate Domains, Inc.",
+        registrant: "Veltra Post N.V.",
+        nameServers: ["ns1.veltrapost.com", "ns2.veltrapost.com"],
+        mx: ["10 mx1.veltrapost.com", "20 mx2.veltrapost.com"],
+        spf: "v=spf1 ip4:198.51.100.32/29 include:_spf.sendrift.net -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@veltrapost.com",
+        a: ["198.51.100.36"],
+        asn: "AS64524 (Veltra Post N.V., NL)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Shipping and logistics"],
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=www.veltrapost.com, O=Veltra Post N.V.",
+          san: ["veltrapost.com", "www.veltrapost.com"],
+          notBefore: "2026-05-02",
+          notAfter: "2027-05-01",
+          ctFirstSeen: "2026-05-02",
+        },
+      },
+    ],
+  },
+  skills: ["Brand-owned short links", "Reading a text thread's history", "Expanding a short link safely", "Telling a delivery notice from a redelivery lure"],
+};

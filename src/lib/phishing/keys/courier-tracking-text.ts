@@ -1,0 +1,24 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "courier-tracking-text",
+  verdict: "legitimate",
+  summary:
+    "A genuine Veltra Post delivery update. It sits in the same thread as last month's genuine delivery text, the tracking number follows the same format, " +
+    "and the short link is on vltr.post, a domain Veltra Post N.V. has owned since 2021 (.post is a sponsored domain reserved for postal operators). " +
+    "Expanded, it lands on the tracking page on veltrapost.com, which shows the parcel and asks for nothing: no fee, no card, no sign-in. " +
+    "Short links and 'today' are normal in delivery texts; what makes the redelivery lures malicious is a stranger's number, a fresh domain and a payment request, none of which are here.",
+  indicators: [],
+  decoys: [
+    { spot: "s9", explain: "A short link, but on the brand's own short domain: WHOIS registrant Veltra Post N.V. since 2021, and it redirects only to veltrapost.com tracking." },
+    { spot: "s1", explain: "The alphanumeric sender is the same one that delivered the genuine November text. Sender IDs can be forged, so this alone proves nothing, but the link and the content agree with it." },
+    { spot: "s7", explain: "A delivery window for today is information, not pressure: there is no deadline, no penalty and nothing to pay." },
+    { spot: "s10", explain: "An opt-out line is a legal requirement for these texts and is normal for a genuine courier." },
+  ],
+  actions: {
+    required: ["notify_user"],
+    wrong: ["block_url", "report_brand", "reset_credentials", "purge_mailboxes", "isolate_host"],
+  },
+  reference:
+    "Genuine courier notification used as the contrast case to parcel-redelivery smishing (FBI IC3 PSA I-041224-PSA on toll and delivery texts; APWG Q4 2025 on rising smishing).",
+};

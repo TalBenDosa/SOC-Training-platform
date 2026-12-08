@@ -1,0 +1,57 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "shared-file-viewer",
+  verdict: "malicious",
+  summary:
+    "Browser-in-the-browser credential phishing, delivered from a partner's mailbox. The page on filevane-share.com (registered 2026-12-06, certificate issued the same day) imitates a Filevane " +
+    "document share. 'Continue with QuantumBank SSO' does not open a real window: it shows a div drawn to look like one, with a title bar, a padlock and the address of our real sign-in. " +
+    "The form inside posts to filevane-share.com, and it asks for a password, which our real sign-in never does because QuantumBank signs in with FIDO2 keys only. " +
+    "p.meier posted the form once. The password is not enough to sign in here, but it is her directory password and may work elsewhere: reset it, block the domain, find the other clicks, and warn the partner whose mailbox sent the link.",
+  indicators: [
+    {
+      spots: ["s9", "s10"], type: "fake_browser_ui", weight: "required",
+      explain: "The 'window' is part of the page. A real pop-up is a separate browser window you can drag outside the page and whose address bar you can click and edit; this one is an element of filevane-share.com.",
+      proof: "URL tool: pressing the button opens no new window; no request was ever made to login.quantumbank.ch. Page source: div#sso-window with a drawn title bar and address line.",
+    },
+    {
+      spots: ["s12"], type: "form_offsite", weight: "required",
+      explain: "The window shows login.quantumbank.ch, but the form sends the username and password to filevane-share.com/auth/session.",
+      proof: "Page source: <form method=\"post\" action=\"https://filevane-share.com/auth/session\">.",
+    },
+    {
+      spots: ["s1"], type: "new_domain", weight: "required",
+      explain: "filevane-share.com is two days old. A file-sharing brand serves shares from its own long-lived domain, not from a fresh one with a hyphenated word.",
+      proof: "WHOIS 2026-12-06; Let's Encrypt certificate notBefore 2026-12-06, CT first seen the same day; genuine filevane.com dates from 2012.",
+    },
+    {
+      spots: ["s14"], type: "unusual_request", weight: "required",
+      explain: "Our real sign-in asks for a username and a FIDO2 key touch, never a password. A QuantumBank sign-in box that wants a password is not ours.",
+      proof: "URL tool: the genuine login.quantumbank.ch page has no password field.",
+    },
+    {
+      spots: ["s1"], type: "lookalike_domain", weight: "bonus",
+      explain: "filevane-share.com borrows the Filevane name; the real service is filevane.com.",
+    },
+    {
+      spots: ["s13"], type: "prefilled_victim", weight: "bonus",
+      explain: "The username is already filled in: the link was built for p.meier, which also tells you the attacker knows who received it.",
+    },
+    {
+      spots: ["s1"], type: "cert_issue", weight: "bonus",
+      explain: "The padlock is real but means only that the connection to filevane-share.com is encrypted. A free certificate issued the day the domain was registered says nothing about who runs it.",
+    },
+  ],
+  decoys: [
+    { spot: "s4", explain: "Marco Brunner is a real contact at a partner firm and the email came from his genuine mailbox (auth passes). His account was likely taken over; his name is not the tell." },
+    { spot: "s17", explain: "The Privacy link goes to the genuine filevane.com. Copying real links into a kit is common and proves nothing either way." },
+    { spot: "s15", explain: "Ext. 4100 is our real IT Service Desk number, copied from public material." },
+    { spot: "s5", explain: "Share links that expire are a normal file-sharing feature." },
+  ],
+  actions: {
+    required: ["block_url", "reset_credentials", "check_clicks", "purge_mailboxes"],
+    wrong: ["release_message", "mark_spam"],
+  },
+  reference:
+    "Browser-in-the-browser technique published by mr.d0x ('Browser In The Browser (BITB) Attack', March 2022) and seen in the wild in Ghostwriter campaigns reported by Google TAG (2022); delivery from a compromised partner mailbox as in Microsoft Threat Intelligence reporting on multi-stage AiTM and BEC chains (2023).",
+};

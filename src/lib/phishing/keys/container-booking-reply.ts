@@ -1,0 +1,59 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "container-booking-reply",
+  verdict: "malicious",
+  summary:
+    "Reply-chain (thread hijacking) malware delivery. The attacker stole an October conversation between Klaus Schmidt and Nordhavn Shipping, probably from an infected mailbox, " +
+    "and replied to it seven weeks later from a different compromised mailbox, office@brunvik-atelier.no, with Marta's name in the display field. SPF, DKIM and DMARC pass, " +
+    "but for brunvik-atelier.no, a Norwegian craft studio with nothing to do with shipping, and the message was submitted from a residential proxy in Indonesia. " +
+    "The short generic text does not sound like Marta, the attachment is an encrypted ZIP whose password is in the body so the gateway cannot scan it, and inside is " +
+    "Booking_48817_docs.pdf.js, a JScript downloader that pulls a loader DLL and runs it with rundll32. Qakbot and Pikabot campaigns worked exactly this way.",
+  indicators: [
+    {
+      spots: ["s2", "h3", "s12"], type: "unexpected_thread", weight: "required",
+      explain: "A real thread, quiet since 16 October, suddenly gets an answer that ignores Klaus's last question (the MRN) and only pushes an archive. Stolen threads make a lure feel expected.",
+      proof: "Headers: In-Reply-To and References point to Klaus's October message, but the reply comes from a mailbox that was never in the thread.",
+    },
+    {
+      spots: ["s1", "h1", "s5"], type: "display_name_spoof", weight: "required",
+      explain: "The name is Marta Lindholm; the address is office@brunvik-atelier.no. Marta writes from nordhavn-shipping.dk, as the quoted text shows. Outlook even warns that this address is new to the recipient.",
+      proof: "Authentication-Results: all pass for header.from=brunvik-atelier.no, an unrelated small business (WHOIS registrant Brunvik Atelier AS).",
+    },
+    {
+      spots: ["a1", "s8"], type: "password_archive", weight: "required",
+      explain: "Encrypting the ZIP and giving the password in the same mail has one purpose: stop the mail gateway from looking inside. Real partners send PDFs.",
+      proof: "Attachment tool: ZipCrypto-encrypted, gateway verdict unscannable (X-MS-Exchange-AtpMessageProperties SA|SL).",
+    },
+    {
+      spots: ["a1"], type: "double_extension", weight: "required",
+      explain: "Booking_48817_docs.pdf.js shows as 'Booking_48817_docs.pdf' in Explorer because Windows hides known extensions. Double-clicking runs a script, not a PDF reader.",
+      proof: "Attachment tool: the only entry is a JScript file; the sandbox shows wscript.exe, a download and rundll32.",
+    },
+    {
+      spots: ["a1"], type: "risky_attachment", weight: "bonus",
+      explain: "JScript inside an archive runs with the user's rights through Windows Script Host; there is no business reason to receive one.",
+    },
+    {
+      spots: ["a1"], type: "malicious_hash", weight: "bonus",
+      explain: "The inner script hash was first seen this morning and is already tagged as a loader downloader; the dropped DLL talks to a known C2.",
+      proof: "Attachment tool: inner SHA-256 2570e299...; sandbox DLL e8345de5...; C2 203.0.113.87:2222.",
+    },
+    {
+      spots: ["s6", "s7", "s10"], type: "brand_inconsistency", weight: "bonus",
+      explain: "Marta writes 'Dear Klaus' and signs with her full signature; this reply is 'Hello', one generic line and a bare first name. Hijack replies are templated across thousands of threads.",
+    },
+  ],
+  decoys: [
+    { spot: "s4", explain: "The external banner is correct but says nothing new: Marta's genuine mails are external too." },
+    { spot: "s17", explain: "Marta's quoted signature is genuine; it was copied from the stolen thread. Comparing it with the new message is useful, but the quoted text itself is not an indicator." },
+    { spot: "h2", explain: "SPF pass is real: 203.0.113.78 is the studio's own mail server. The mailbox was compromised, so authentication cannot help here." },
+    { spot: "s15", explain: "The quoted From line of Marta's October mail is the genuine partner address." },
+  ],
+  actions: {
+    required: ["purge_mailboxes", "block_hash", "block_url", "check_clicks"],
+    wrong: ["release_message", "mark_spam"],
+  },
+  reference:
+    "Qakbot and Pikabot reply-chain (thread hijacking) campaigns with password-protected archives and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research); password-protected archives as described in CISA AA20-280A (Emotet).",
+};

@@ -1,0 +1,58 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "staff-portal-login",
+  verdict: "malicious",
+  summary:
+    "A credential harvesting page that copies the MedCore staff portal. It is served over plain HTTP from a bare IP address on a rented Romanian VPS, the nurse's address is already " +
+    "filled in from the tracked link, and the form posts the password to formrelay-sync.xyz, a domain registered five days ago, which then bounces the victim to the real " +
+    "MedCore sign-on so the attempt looks like a typo. The gateway logged a POST from WS-NURS-033 to that domain: her password must be treated as stolen.",
+  indicators: [
+    {
+      spots: ["s1"], type: "ip_literal_url", weight: "required",
+      explain: "MedCore sign-in lives on sso.medcorehealth.org. A login page on a bare IP address has no name to trust and no certificate to check.",
+      proof: "IP tool: 203.0.113.55 is a Romanian VPS with phishing reputation.",
+    },
+    {
+      spots: ["s1"], type: "no_https", weight: "required",
+      explain: "http:// with 'Not secure': anything typed travels in clear text. No real MedCore login page is served without TLS.",
+    },
+    {
+      spots: ["s7"], type: "form_offsite", weight: "required",
+      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with MedCore.",
+      proof: "View source: form action http://formrelay-sync.xyz/collect.php; URL tool shows it bounces to the real SSO afterwards.",
+    },
+    {
+      spots: ["s8"], type: "prefilled_victim", weight: "required",
+      explain: "Her address is already in the box because the link carried it (u= in the URL). The attacker knew who would open it, and the pre-fill makes the page feel familiar.",
+    },
+    {
+      spots: ["s9"], type: "credential_request", weight: "bonus",
+      explain: "The page exists to collect the password.",
+    },
+    {
+      spots: ["s12"], type: "brand_inconsistency", weight: "bonus",
+      explain: "A 2025 copyright on a page that should be current: copied from an old capture of the portal.",
+    },
+    {
+      spots: ["s1"], type: "bad_reputation", weight: "bonus",
+      explain: "Two engines already list the hosting address as serving fake hospital portals.",
+      proof: "IP tool: Arclight and Kestrel malicious.",
+    },
+    {
+      spots: ["s7"], type: "new_domain", weight: "bonus",
+      explain: "The collection domain was registered on 2026-12-03.",
+      proof: "WHOIS formrelay-sync.xyz.",
+    },
+  ],
+  decoys: [
+    { spot: "s11", explain: "ext. 2200 is the real ICT Service Desk number. Attackers copy real details; they prove nothing either way." },
+    { spot: "s3", explain: "The real portal also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },
+  ],
+  actions: {
+    required: ["block_url", "reset_credentials", "check_clicks"],
+    wrong: ["release_message", "mark_spam"],
+  },
+  reference:
+    "Credential harvesting kits on rented VPS addresses imitating hospital and staff portals; CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",
+};

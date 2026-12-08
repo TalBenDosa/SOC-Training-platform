@@ -1,8 +1,39 @@
 /** Every visible phishing case (client-safe: NO verdicts, indicators or explanations). */
 import type { PhishCase } from "../types";
+import { case_ as mailboxStorageNotice } from "./mailbox-storage-notice";
+import { case_ as parcelAddressText } from "./parcel-address-text";
+import { case_ as staffPortalLogin } from "./staff-portal-login";
+import { case_ as ergonomicChairSale } from "./ergonomic-chair-sale";
+import { case_ as authenticatorReregistration } from "./authenticator-reregistration";
+import { case_ as ceoQuickTask } from "./ceo-quick-task";
+import { case_ as courierTrackingText } from "./courier-tracking-text";
+import { case_ as mobilePlanText } from "./mobile-plan-text";
+import { case_ as containerBookingReply } from "./container-booking-reply";
+import { case_ as voicemailNotification } from "./voicemail-notification";
+import { case_ as ssoSessionPage } from "./sso-session-page";
+import { case_ as fintechForumProgramme } from "./fintech-forum-programme";
+import { case_ as supplierRemittanceUpdate } from "./supplier-remittance-update";
+import { case_ as crmNewSignIn } from "./crm-new-sign-in";
+import { case_ as sharedFileViewer } from "./shared-file-viewer";
+import { case_ as corporateCardAlertText } from "./corporate-card-alert-text";
 
 export const PHISH_CASES: PhishCase[] = [
-  // Register each case here: import { case_ } from "./<id>";
+  mailboxStorageNotice,
+  parcelAddressText,
+  staffPortalLogin,
+  ergonomicChairSale,
+  authenticatorReregistration,
+  ceoQuickTask,
+  courierTrackingText,
+  mobilePlanText,
+  containerBookingReply,
+  voicemailNotification,
+  ssoSessionPage,
+  fintechForumProgramme,
+  supplierRemittanceUpdate,
+  crmNewSignIn,
+  sharedFileViewer,
+  corporateCardAlertText,
 ];
 
 export function getPhishCase(id: string): PhishCase | undefined {

@@ -1,0 +1,57 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "parcel-address-text",
+  verdict: "malicious",
+  summary:
+    "Parcel redelivery smishing. Two texts from a random UK mobile number use the Veltra Post name, invent an address problem and then a EUR 1.99 fee. " +
+    "The short link expands to veltra-post-redelivery.com, registered the day before, where a page in courier colours collects the address and then the full card details. " +
+    "The small fee is the hook: the card data is the goal. 'Reply Y, then reopen' is a known trick to make the phone turn an unknown sender's link clickable.",
+  indicators: [
+    {
+      spots: ["s1"], type: "sender_number", weight: "required",
+      explain: "A courier texts from its own sender ID or short code, not from a private +44 mobile number to a German phone.",
+    },
+    {
+      spots: ["s6", "s10"], type: "url_shortener", weight: "required",
+      explain: "A public shortener hides where the link goes. Expand it before deciding anything.",
+      proof: "URL tool: sniplink.cc/vP7x2 redirects to veltra-post-redelivery.com.",
+    },
+    {
+      spots: ["s5", "s8"], type: "urgency", weight: "required",
+      explain: "'Within 12 hours' and 'Final notice' are there to make the reader pay before thinking.",
+    },
+    {
+      spots: ["s9"], type: "payment_request", weight: "required",
+      explain: "A tiny fee by card is the classic hook: the real target is the card number, expiry and CVV typed into the page.",
+      proof: "URL tool: the final page asks for full card details.",
+    },
+    {
+      spots: ["s5"], type: "threat_consequence", weight: "bonus",
+      explain: "'It will be returned to sender' adds a loss to the deadline.",
+    },
+    {
+      spots: ["s11"], type: "unusual_request", weight: "bonus",
+      explain: "The phone disables links from unknown senders until you reply. Asking for a 'Y' reply is how this kit gets around that protection, and also confirms the number is live.",
+    },
+    {
+      spots: ["s6", "s10"], type: "new_domain", weight: "bonus",
+      explain: "The landing domain is one day old; the real courier uses veltrapost.com, registered in 2008.",
+      proof: "WHOIS 2026-12-07; certificate and CT first seen 2026-12-07.",
+    },
+    {
+      spots: ["s6", "s10"], type: "lookalike_domain", weight: "bonus",
+      explain: "veltra-post-redelivery.com borrows the brand and adds words; it is not the courier's domain.",
+    },
+  ],
+  decoys: [
+    { spot: "s3", explain: "A plausible parcel number means nothing: GlobalLogis receives parcels every day and the attacker sends the same text to thousands of numbers." },
+    { spot: "s4", explain: "Failed deliveries really happen; the story is not the tell, the sender, link and fee are." },
+  ],
+  actions: {
+    required: ["block_url", "check_clicks", "notify_user"],
+    wrong: ["release_message", "purge_mailboxes", "isolate_host", "block_hash", "mark_spam"],
+  },
+  reference:
+    "Parcel and toll smishing by the 'Smishing Triad' kit family (Resecurity 2023, Palo Alto Unit 42 2025); FBI IC3 PSA I-041224-PSA (12 Apr 2024) on the same text pattern for unpaid tolls.",
+};
