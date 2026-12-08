@@ -383,7 +383,10 @@ function itsmRecordFor(ev: TelemetryEvent, companyId: string): TelemetryEvent | 
     const summary = approvalSummaryOf(ev);
     // The same ServiceNow shape as every other ticket (itsmNoise.ts ticketRecord). An approved request
     // item is in Work in Progress (approval "Approved"): "Approved" is not a request-item state.
-    return ticketRecord({ table: "sc_req_item", number: ref, state: "Work in Progress", short: summary, ...(ev.user_email ? { requestedFor: ev.user_email } : {}) }, companyId, `itsm_${ev.id}`, ev.ts);
+    // The table follows the number: an INC is an incident (the service desk's own ticket), a CHG a change.
+    const tbl = /^INC/.test(ref) ? "incident" : /^CHG/.test(ref) ? "change_request" : "sc_req_item";
+    const st = tbl === "incident" ? "In Progress" : tbl === "change_request" ? "Implement" : "Work in Progress";
+    return ticketRecord({ table: tbl, number: ref, state: st, short: summary, ...(ev.user_email ? { requestedFor: ev.user_email } : {}) }, companyId, `itsm_${ev.id}`, ev.ts);
   }
   // A ticket format the IT message uses (CHG / INC / RITM …), else any approval
   // reference it or the explanation cites (e.g. an access request AR-QB-0302).
@@ -1180,6 +1183,19 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
       ordered[i].ev = { ...ordered[i].ev, it_verify_result: "confirmed",
         it_verify_message: `IT has the approval on file in ServiceNow: ${String(rec.description ?? r["servicenow.number"]).replace(/^Ticket /, "")}${who}. This activity is covered by that request.` };
     }
+  }
+  // The attack twin asks IT too. A story decoy that cites a ticket gets IT's answer, so "Verify with IT" shows on it;
+  // the story's attack rows of the same kind (same source and event type) must offer the same call, or the button
+  // itself tells the decoy from the attack. IT answers them with what it really has: nothing on file.
+  const askedKinds = new Set(ordered.filter(p => p.incident && !isMalicious(p.verdict) && p.ev.it_verify_result === "confirmed" && !itVerifyApplies({ ...p.ev, it_verify_result: undefined, it_verify_message: undefined } as TelemetryEvent))
+    .map(p => `${p.incident}|${p.ev.source}|${p.ev.event_type}`));
+  if (askedKinds.size) for (const p of ordered) {
+    if (!p.incident || !isMalicious(p.verdict) || p.ev.it_verify_result || p.ev.it_context) continue;
+    if (!askedKinds.has(`${p.incident}|${p.ev.source}|${p.ev.event_type}`)) continue;
+    const where = p.ev.hostname ? ` on ${p.ev.hostname}` : "";
+    const who = p.ev.user_email ? ` for ${p.ev.user_email}` : "";
+    p.ev = { ...p.ev, it_verify_result: "unverified",
+      it_verify_message: `IT searched ServiceNow: there is no ticket, request or change covering this activity${where}${who}, and nobody at the service desk asked for it.` };
   }
   linkedTickets.forEach(({ alert, spec }, k) => {
     const i = indexOf.get(alert);

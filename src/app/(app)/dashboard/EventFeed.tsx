@@ -22,7 +22,7 @@ import { windowsEventSections, windowsValueMeaning } from "@/lib/logs/windowsEve
 import { hashString } from "@/lib/sim/rng";
 import { techniqueById, tacticById } from "@/lib/mitre/attack";
 import { mitreVisible } from "@/lib/sim/mitreVisible";
-import { itVerifyAnswer, itVerifyApplies, remoteToolOf, type ItVerifyAnswer } from "@/lib/sim/itVerify";
+import { itVerifyAnswer, itVerifyApplies, remoteToolOf, type ItVerifyAnswer, IT_ADMIN_EVENT_TYPES } from "@/lib/sim/itVerify";
 import { ItVerifyContext } from "./itVerifyContext";
 import { EscalateCopyContext } from "./escalateCopyContext";
 import { EdrPivotContext } from "./edrPivotContext";
@@ -797,7 +797,9 @@ export function DetailPanelBody({
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   {tool
                     ? `This log shows ${tool}, a remote-access tool. Ask the IT Help Desk whether it is approved here and whether anyone requested it.`
-                    : "This event involves a privileged administrative action. Verify with the IT Help Desk whether a change ticket was raised for this activity."}
+                    : IT_ADMIN_EVENT_TYPES.has(event.event_type)
+                      ? "This event involves a privileged administrative action. Verify with the IT Help Desk whether a change ticket was raised for this activity."
+                      : "Ask the IT Help Desk whether this activity is expected: whether a ticket, request or change covers it."}
                 </p>
                 <button
                   onClick={handleItVerify}
@@ -1029,8 +1031,9 @@ export function DetailPanelBody({
 }
 
 /** Table-cell wrapper - the feed renders the expanded row as a <tr><td colSpan>. */
-export function DetailPanel(props: DetailPanelProps) {
-  return <td colSpan={8} className="bg-bg-elevated p-0"><DetailPanelBody {...props} /></td>;
+export function DetailPanel({ columns = 8, ...props }: DetailPanelProps & { columns?: number }) {
+  // Exactly the table's column count: a span past the last column makes table-fixed add a phantom column on the right.
+  return <td colSpan={columns} className="bg-bg-elevated p-0"><DetailPanelBody {...props} /></td>;
 }
 
 
@@ -1430,7 +1433,7 @@ const EventRow = memo(function EventRow({
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
           >
-            <DetailPanel event={event} onThreatQuery={onThreatQuery} onXp={onXp} onPivot={onPivot} onAddIoc={onAddIoc} onEscalate={onEscalate} onCloseAlert={onCloseAlert} onAddToCase={onAddToCase} rowStatus={rowStatus} />
+            <DetailPanel columns={wide ? 8 : 7} event={event} onThreatQuery={onThreatQuery} onXp={onXp} onPivot={onPivot} onAddIoc={onAddIoc} onEscalate={onEscalate} onCloseAlert={onCloseAlert} onAddToCase={onAddToCase} rowStatus={rowStatus} />
           </motion.tr>
         )}
       </AnimatePresence>
