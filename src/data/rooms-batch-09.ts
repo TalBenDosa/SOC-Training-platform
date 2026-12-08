@@ -320,7 +320,7 @@ const threatHuntingFundamentals = {
   difficulty: "advanced" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 60,
-  xp: 280,
+  xp: 205,
   icon: "🎯",
   prerequisites: ["investigation-methodology", "mitre-attack"],
   tasks: [
@@ -909,7 +909,7 @@ const emailSecurity = {
   difficulty: "intermediate" as const,
   category: "Threat Detection",
   estimatedMinutes: 45,
-  xp: 210,
+  xp: 195,
   icon: "📨",
   prerequisites: ["networking-protocols"],
   tasks: [

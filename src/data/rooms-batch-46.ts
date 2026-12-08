@@ -191,7 +191,7 @@ const cloudAttackerDefenseEvasionRoom = {
   "difficulty": "advanced",
   "category": "Cloud Security",
   "estimatedMinutes": 60,
-  "xp": 260,
+  "xp": 255,
   "icon": "🔓",
   "prerequisites": [
     "aws-security",

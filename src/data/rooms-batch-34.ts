@@ -189,7 +189,7 @@ const becInvestigationRoom = {
   difficulty: "intermediate" as const,
   category: "Identity",
   estimatedMinutes: 65,
-  xp: 400,
+  xp: 330,
   icon: "💸",
   prerequisites: ["phishing-analysis", "remote-email-collection"],
   tasks: [

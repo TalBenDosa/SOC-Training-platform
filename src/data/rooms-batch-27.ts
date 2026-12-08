@@ -113,7 +113,7 @@ const remoteEmailCollectionRoom = {
   difficulty: "intermediate" as const,
   category: "Identity",
   estimatedMinutes: 55,
-  xp: 320,
+  xp: 340,
   icon: "📬",
   prerequisites: ["identity-basics", "auth-identity-monitoring"],
   tasks: [
@@ -509,7 +509,7 @@ const deviceRegistrationPersistenceRoom = {
   difficulty: "intermediate" as const,
   category: "Identity",
   estimatedMinutes: 55,
-  xp: 320,
+  xp: 340,
   icon: "📲",
   prerequisites: ["identity-basics", "auth-identity-monitoring"],
   tasks: [

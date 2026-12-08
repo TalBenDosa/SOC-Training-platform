@@ -32,7 +32,7 @@ const activeDirectory: Room = {
   difficulty: "intermediate",
   category: "Identity",
   estimatedMinutes: 50,
-  xp: 425,
+  xp: 445,
   icon: "🏢",
   // windows-event-logs is required, not optional: this room quotes Event IDs
   // (4768/4769/4624/4625) from its first reading onward and assumes the student
@@ -523,7 +523,7 @@ const windowsEventLogs: Room = {
   difficulty: "intermediate",
   category: "Log Analysis",
   estimatedMinutes: 50,
-  xp: 195,
+  xp: 185,
   icon: "📋",
   prerequisites: ["windows-fundamentals", "log-entry-anatomy"],
   tasks: [
@@ -717,7 +717,7 @@ const linuxFundamentals: Room = {
   difficulty: "beginner",
   category: "Endpoint Security",
   estimatedMinutes: 45,
-  xp: 150,
+  xp: 125,
   icon: "🐧",
   prerequisites: ["networking-fundamentals"],
   tasks: [
@@ -870,7 +870,7 @@ const linuxLogAnalysis: Room = {
   difficulty: "intermediate",
   category: "Log Analysis",
   estimatedMinutes: 45,
-  xp: 200,
+  xp: 140,
   icon: "🔍",
   prerequisites: ["linux-fundamentals", "log-entry-anatomy"],
   tasks: [

@@ -55,7 +55,7 @@ const firewallMasterclass = {
   difficulty: "intermediate" as const,
   category: "Network Security",
   estimatedMinutes: 70,
-  xp: 170,
+  xp: 155,
   icon: "🔥",
   prerequisites: ["networking-protocols", "firewall-network-security"],
   tasks: [

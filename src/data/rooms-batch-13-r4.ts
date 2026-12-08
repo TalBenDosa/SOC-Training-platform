@@ -48,7 +48,7 @@ const nacMasterclass = {
   difficulty: "intermediate" as const,
   category: "Network Security",
   estimatedMinutes: 65,
-  xp: 170,
+  xp: 185,
   icon: "🔐",
   prerequisites: ["networking-protocols", "active-directory"],
   tasks: [

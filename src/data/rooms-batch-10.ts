@@ -390,7 +390,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Log Analysis",
     estimatedMinutes: 35,
-    xp: 175,
+    xp: 160,
     icon: "🔒",
     prerequisites: ["networking-protocols", "siem-fundamentals"],
     tasks: [
@@ -596,7 +596,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Log Analysis",
     estimatedMinutes: 40,
-    xp: 175,
+    xp: 160,
     icon: "🧱",
     prerequisites: ["firewall-network-security", "siem-fundamentals"],
     tasks: [
@@ -832,7 +832,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Threat Detection",
     estimatedMinutes: 40,
-    xp: 175,
+    xp: 180,
     icon: "🌐",
     prerequisites: ["networking-protocols", "siem-fundamentals"],
     tasks: [

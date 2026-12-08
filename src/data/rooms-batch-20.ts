@@ -102,7 +102,7 @@ const encodingRoom: Room = {
   difficulty: "beginner",
   category: "Foundations",
   estimatedMinutes: 60,
-  xp: 270,
+  xp: 290,
   icon: "🔐",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -535,7 +535,7 @@ const timelineRoom: Room = {
   difficulty: "beginner",
   category: "Foundations",
   estimatedMinutes: 50,
-  xp: 245,
+  xp: 225,
   icon: "🕒",
   prerequisites: ["intro-cybersecurity"],
   tasks: [

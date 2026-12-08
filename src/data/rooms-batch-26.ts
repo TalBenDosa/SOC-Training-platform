@@ -214,7 +214,7 @@ const playbookExecutionRoom: Room = {
   difficulty: "intermediate",
   category: "Incident Response",
   estimatedMinutes: 50,
-  xp: 345,
+  xp: 285,
   icon: "📋",
   prerequisites: ["incident-response-methodology"],
   tasks: [

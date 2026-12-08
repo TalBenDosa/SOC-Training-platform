@@ -90,7 +90,7 @@ const tlsRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 70,
-  xp: 400,
+  xp: 370,
   icon: "🔐",
   prerequisites: ["tcpip-deep-dive"],
   tasks: [

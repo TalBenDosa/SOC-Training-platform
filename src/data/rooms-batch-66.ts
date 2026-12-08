@@ -45,7 +45,7 @@ export const roomsBatch66 = [
     difficulty: "advanced" as const,
     category: "Network Security",
     estimatedMinutes: 100,
-    xp: 310,
+    xp: 335,
     icon: "📡",
     prerequisites: ["tcpip-deep-dive", "tls-encrypted-traffic"],
     tasks: [
