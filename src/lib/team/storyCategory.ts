@@ -61,6 +61,8 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "webshell-rce": "exploit", "edge-vpn-cve-exploit": "exploit", "linux-ssh-persistence": "exploit",
   "globallogis-chain-d": "exploit", "linux-privesc-suid": "exploit",
+  // Round 9: protocol tunneling for remote access (net-c2-tunnel).
+  "net-c2-tunnel-connector-rdp-loopback": "endpoint", "net-c2-tunnel-ssh-over-443": "exploit",
 
   // Solo round 8 (2026-12-02).
   "lat-local-admin-reuse": "ad", "lat-winrm-hop-chain": "ad", "pe-ad-delegated-group-add": "ad",
