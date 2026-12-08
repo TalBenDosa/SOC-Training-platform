@@ -1102,9 +1102,9 @@ export function IsoScene({ kind, accent, className }: { kind: IsoSceneKind; acce
               </g>
             ))}
           </g>
-          <circle className="iso-led" cx="-48" cy="-118" r="3.5" fill="#DDD6FE" />
+          <circle className="iso-led" cx="-48" cy="-118" r="3.5" fill="#E2E8F0" />
           <circle className="iso-led2" cx="56" cy="-86" r="3" fill="#F97316" />
-          <circle className="iso-led2" cx="-58" cy="-84" r="3" fill="#DDD6FE" />
+          <circle className="iso-led2" cx="-58" cy="-84" r="3" fill="#E2E8F0" />
         </g>
       </g>
     ),
@@ -1125,9 +1125,9 @@ export function IsoScene({ kind, accent, className }: { kind: IsoSceneKind; acce
           <path d="M30 -70 L50 -48" stroke="#64748B" strokeWidth="8" strokeLinecap="round" />
           <path d="M44 -55 L50 -48" stroke={a} strokeWidth="8" strokeLinecap="round" />
           <circle cx="14" cy="-88" r="25" fill={a} fillOpacity=".14" stroke={a} strokeWidth="5" />
-          <circle cx="14" cy="-88" r="25" fill="none" stroke="#F3E8FF" strokeOpacity=".35" strokeWidth="1" />
+          <circle cx="14" cy="-88" r="25" fill="none" stroke="#FFFFFF" strokeOpacity=".35" strokeWidth="1" />
           <path d="M-2 -94 A17 17 0 0 1 8 -104" fill="none" stroke="#FFF" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
-          <circle className="iso-led" cx="-56" cy="-118" r="3.5" fill="#DDD6FE" />
+          <circle className="iso-led" cx="-56" cy="-118" r="3.5" fill="#E2E8F0" />
           <circle className="iso-led2" cx="60" cy="-110" r="3" fill="#F97316" />
         </g>
       </g>
@@ -1158,7 +1158,7 @@ export function IsoScene({ kind, accent, className }: { kind: IsoSceneKind; acce
             <path d="M58 -112 A66 21 0 0 1 -64 -84" fill="none" stroke="#34D399" strokeOpacity=".85" strokeWidth="2.2" />
             <path d="M-64 -84 l2 9 m-2 -9 l9 2" fill="none" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" />
             <circle className="iso-led" cx="58" cy="-112" r="3.5" fill="#34D399" />
-            <circle className="iso-led2" cx="-46" cy="-132" r="3" fill="#DDD6FE" />
+            <circle className="iso-led2" cx="-46" cy="-132" r="3" fill="#E2E8F0" />
           </g>
         </g>
       );
