@@ -16,6 +16,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { SECPROD_CC1, SECPROD_MX1 } from "@/lib/missions/rooms/g3SecurityProducts";
 
 // =============================================================================
 // TelemetryEvents
@@ -144,7 +145,7 @@ const securityProductsRoom: Room = {
   difficulty: "beginner",
   category: "Foundations",
   estimatedMinutes: 65,
-  xp: 280,
+  xp: 295,
   icon: "🧭",
   prerequisites: ["soc-structure", "networking-protocols"],
   tasks: [
@@ -683,12 +684,13 @@ Its two characteristic sources of benign alerts are worth knowing by name, becau
     // ------------------------------------------------------------------
     // Analyst choice: vuln scanner triggers IDS alert (benign true positive)
     // ------------------------------------------------------------------
+    SECPROD_CC1,
     {
       type: "analyst_choice",
       id: "secprod-ac1",
       heading: "Verdict: A Scanner Signature Firing at 2 AM",
       scenario:
-        "SENSOR-CORE-02, Meridian's internal Suricata IDS, fired the alert below overnight. In the two minutes surrounding this event, the same source host generated 217 connection attempts across 40 distinct internal ports and hostnames: the kind of breadth that, on an unfamiliar host, would usually justify immediate escalation. Review the representative alert and the change-ticket note attached to it before deciding.",
+        "SENSOR-CORE-02, Meridian's internal Suricata IDS, fired the alert below overnight. In the two minutes surrounding this event, the same source host generated 217 connection attempts across 40 distinct internal ports and hostnames: the kind of breadth that, on an unfamiliar host, would usually justify immediate escalation. In the task before this one you matched the alert to the change calendar. Decide on the representative alert below.",
       event: nessusScanIdsEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -838,52 +840,10 @@ A SOAR (Security Orchestration, Automation and Response) platform sits one layer
     },
 
     // ------------------------------------------------------------------
-    // Matching — product to unique visibility
+    // Signature: where is the record? (room review wave 2; replaces the
+    // product-to-visibility matching and the product ordering)
     // ------------------------------------------------------------------
-    {
-      type: "matching",
-      id: "secprod-m1",
-      heading: "Match Each Product to the One Thing Only It Sees",
-      instructions:
-        "Match each security product to the visibility that most uniquely belongs to it among everything covered in this room.",
-      pairs: [
-        { id: "av", left: "Antivirus", right: "Files on disk matched against known-malicious signatures and heuristics" },
-        { id: "edr", left: "EDR/XDR", right: "Full process trees and command lines from kernel-level hooks on the specific host it's installed on" },
-        { id: "ngfw", left: "NGFW", right: "Which application and which authenticated user generated a network connection, inline, able to block it" },
-        { id: "ids", left: "IDS", right: "Signature matches against a copy of traffic, with no ability to stop the original packet" },
-        { id: "waf", left: "WAF", right: "The actual HTTP request body reaching one specific web application" },
-        { id: "email-gw", left: "Email Security Gateway", right: "Attachments, links and SPF/DKIM/DMARC on mail crossing its inspection point, usually inbound, not internal-to-internal" },
-        { id: "ndr", left: "NDR", right: "Beaconing and east-west traffic patterns from connection metadata, even inside TLS" },
-        { id: "identity-casb", left: "Identity Protection/CASB", right: "Sign-in risk, impossible travel, and OAuth consent events at the cloud identity layer" },
-        { id: "siem", left: "SIEM", right: "Nothing on its own, only what every other product forwards to it, correlated together" },
-      ],
-      explanation:
-        "Each pairing is the direct consequence of where the product sits, as covered across this room: file-scanning on disk (AV), kernel-level behavior on one host (EDR), inline network+identity awareness (NGFW), out-of-band packet copies (IDS), HTTP bodies in front of one app (WAF), mail-flow inspection (email gateway), metadata patterns on internal traffic (NDR), cloud identity signals (Identity Protection/CASB), and (the one that trips people up) nothing at all of its own for a SIEM, whose entire value is correlating everyone else's telemetry.",
-      xp: 40,
-    },
-
-    // ------------------------------------------------------------------
-    // Ordering — progression of visibility across an attack chain
-    // ------------------------------------------------------------------
-    {
-      type: "ordering",
-      id: "secprod-o1",
-      heading: "Order the Products by When They'd First See a Phishing-to-Cloud-Exfiltration Attack",
-      instructions:
-        "An incident review lists what happened, in no particular order: customer data left through a monitored egress channel; the attacker hopped between internal servers; a token stolen from one of those servers was used for a cloud sign-in; a phishing email reached a user's inbox; the infected workstation opened a connection to a command-and-control server; the user opened the attachment and a malicious process started. Work out the real sequence of the attack, then order these products by which one would see its part of it first.",
-      items: [
-        { id: "email-gw", text: "Email Security Gateway" },
-        { id: "edr", text: "EDR" },
-        { id: "ngfw-ips", text: "NGFW/IPS" },
-        { id: "ndr", text: "NDR" },
-        { id: "identity-casb", text: "Identity Protection/CASB" },
-        { id: "dlp", text: "DLP" },
-      ],
-      correct_order: ["email-gw", "edr", "ngfw-ips", "ndr", "identity-casb", "dlp"],
-      explanation:
-        "This follows the attack's own physical progression through the environment, and therefore through the products positioned at each stage: delivery is visible to the email gateway first, execution on the host to EDR next, the first network egress to the NGFW/IPS, movement between internal hosts to NDR, cloud identity abuse to Identity Protection/CASB, and finally data leaving through a monitored channel to DLP. A SIEM could, in principle, surface all six as correlated alerts, but it only does so because each of these six products fed it telemetry in this order first, which is exactly the SIEM and SOAR reading's point about a SIEM having no sensor of its own.",
-      xp: 35,
-    },
+    SECPROD_MX1,
 
   ],
 };

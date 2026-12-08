@@ -75,7 +75,7 @@ export const SECURITY_PRODUCTS_BEHAVIOUR: RoomExperience = {
       topic: "Secure web and email gateways · vulnerability scanners as probers",
       tagline: "Read mail authentication the way the gateway does",
       building: "office",
-      taskIds: ["secprod-r6", "secprod-r6b", "secprod-ac1"],
+      taskIds: ["secprod-r6", "secprod-r6b", "secprod-cc1", "secprod-ac1"],
     },
     {
       id: "signals",
@@ -83,7 +83,7 @@ export const SECURITY_PRODUCTS_BEHAVIOUR: RoomExperience = {
       topic: "NDR, DLP, identity protection and CASB · SIEM and SOAR see only what reaches them",
       tagline: "Triage cloud and network signals, then map the whole stack",
       building: "ticket",
-      taskIds: ["secprod-r7", "secprod-r8", "secprod-q3", "secprod-q4", "secprod-m1", "secprod-o1"],
+      taskIds: ["secprod-r7", "secprod-r8", "secprod-q3", "secprod-q4", "secprod-mx1"],
       boss: true,
     },
   ],
