@@ -23,7 +23,7 @@ import type { RoomExperience } from "./types";
 // a sender-side setup question (q6); the style queue is a translation tool, a template and a
 // hijack, never a sales renewal drafted with Copilot (ac2); the channel sort uses rotas and
 // letters, never source code (r10 checkpoint); the DLP record is a blocked file upload to an
-// unapproved tool from a finance laptop, never a paste to chat.openai.com, and the worksheet puts
+// unapproved tool from a finance laptop, never a paste to chatgpt.com, and the worksheet puts
 // the graded mode on a USB copy, never on an AI upload or with the graded actions (la1); the locks
 // use press drafts and contributor addresses and their wrong options mirror no graded option
 // (la1); the path is a OneDrive project folder, never a repos folder (f2).
@@ -587,7 +587,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
           { key: "data.office365.ObjectId", value: "C:\\Users\\n.forde\\OneDrive\\contributor-payments\\2026-q4\\run-07.xlsx", label: "Where it came from", note: "Read a path from the left: the user's profile, then the storage, then the project folder, then the period, then the file. The project folder tells you what you're scoping." },
           { key: "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName", value: "International Banking Account Number (IBAN)", label: "Why it matched", note: "The classifier found contributors' account numbers. That's what sets how much this matters." },
           { key: "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count", value: "212", label: "How much" },
-          { key: "data.office365.PolicyDetails.Rules.RuleMode", value: "Enable", label: "Is the rule live?", note: "Enable means the rule's actions really run." },
+          { key: "data.office365.PolicyDetails.Rules.RuleMode", value: "Enforce", label: "Is the rule live?", note: "Enforce means the rule's actions really run." },
           { key: "data.office365.PolicyDetails.Rules.Actions", value: "BlockAccess, NotifyUser, GenerateIncidentReport", label: "What the rule does", note: "BlockAccess is the action that stops the upload. The other two tell people about it." },
           { key: "event.outcome", value: "failure", label: "How it ended", note: "The upload didn't complete. Nothing left, and Nadia saw a block message." },
         ],
@@ -603,7 +603,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         primer: {
           title: "Two Fields Decide Whether It Left",
           points: [
-            "`RuleMode` says whether a rule is live. `Enable` runs its actions. `TestWithNotifications` and `TestWithoutNotifications` are trial modes: the rule matches and records, and the user's action carries on.",
+            "`RuleMode` in the audit record says whether a rule is live. `Enforce` runs its actions. `Audit with Notify` and `Audit only` come from policies still on trial (test mode): the rule matches and records, and the user's action carries on.",
             "`Actions` says what a live rule does. Only a blocking action, such as `BlockAccess`, stops anything.",
             "Read the mode first, then the action list. To have stopped something, a rule needs both.",
             "Where your feed carries `event.outcome`, use it to confirm your reading.",
@@ -611,7 +611,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
           example: {
             label: "Worked on a network share",
             lines: [
-              "`RuleMode: Enable`, `Actions: NotifyUser`, on a payroll sheet copied to a network share.",
+              "`RuleMode: Enforce`, `Actions: NotifyUser`, on a payroll sheet copied to a network share.",
               "The rule is live, but its only action is a notice to the user. **The copy finished.**",
             ],
           },
@@ -619,16 +619,16 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
         caption: "Endpoint DLP matches · Friday morning",
         columns: ["Time", "User", "Activity", "Destination", "RuleMode", "Actions"],
         rows: [
-          ["09:12", "j.marsh", "FileUploadedToCloud", "sendbig.example", "Enable", "BlockAccess, NotifyUser"],
-          ["09:40", "n.forde", "FileUploadedToCloud", "voicecheck-ai.example", "Enable", "BlockAccess, NotifyUser, GenerateIncidentReport"],
-          ["10:05", "b.kerr", "FileCopiedToRemovableMedia", "USB drive", "TestWithNotifications", "NotifyUser"],
-          ["10:51", "s.lund", "FilePrinted", "FIN-PRN-02", "Enable", "GenerateIncidentReport"],
-          ["11:20", "m.quill", "FileUploadedToCloud", "quicknotes-ai.example", "TestWithoutNotifications", "GenerateIncidentReport"],
+          ["09:12", "j.marsh", "FileUploadedToCloud", "sendbig.example", "Enforce", "BlockAccess, NotifyUser"],
+          ["09:40", "n.forde", "FileUploadedToCloud", "voicecheck-ai.example", "Enforce", "BlockAccess, NotifyUser, GenerateIncidentReport"],
+          ["10:05", "b.kerr", "FileCopiedToRemovableMedia", "USB drive", "Audit with Notify", "NotifyUser"],
+          ["10:51", "s.lund", "FilePrinted", "FIN-PRN-02", "Enforce", "GenerateIncidentReport"],
+          ["11:20", "m.quill", "FileUploadedToCloud", "quicknotes-ai.example", "Audit only", "GenerateIncidentReport"],
         ],
         questions: [
-          { id: "stopped", q: "How many of these five actions were actually stopped?", hint: "A row counts only if the rule is live and its actions include a block.", answer: ["2", "two"], why: "Only the 09:12 and 09:40 rows have Enable and BlockAccess together. The other three all completed." },
+          { id: "stopped", q: "How many of these five actions were actually stopped?", hint: "A row counts only if the rule is live and its actions include a block.", answer: ["2", "two"], why: "Only the 09:12 and 09:40 rows have Enforce and BlockAccess together. The other three all completed." },
           { id: "who", q: "Which user's upload to an AI tool went through?", hint: "Find the AI destinations, then read the mode.", answer: ["m.quill", "quill"], why: "n.forde's upload hit a live blocking rule. m.quill's rule is on trial and only writes a report, so nothing stood in the way of that upload." },
-          { id: "mode", q: "The 10:05 rule comes off trial next week. Which RuleMode value will make its actions run?", hint: "The value on the rows whose rule is live.", answer: ["Enable"], why: "Enable. It would also need a blocking action to stop a copy: right now its only action is a notice to the user." },
+          { id: "mode", q: "The 10:05 rule comes off trial next week. Which RuleMode value will make its actions run?", hint: "The value on the rows whose rule is live.", answer: ["Enforce"], why: "Enforce. It would also need a blocking action to stop a copy: right now its only action is a notice to the user." },
         ],
       },
       {

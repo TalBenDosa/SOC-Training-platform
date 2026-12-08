@@ -61,7 +61,7 @@ export const PROTOCOLS_MASTERCLASS: RoomExperience = {
     {
       id: "plumbing",
       label: "The Plumbing",
-      topic: "ICMP, ARP, DHCP · 50 ports every analyst knows",
+      topic: "ICMP, ARP, DHCP · the ports every analyst knows",
       tagline: "Catch a spoofed gateway and a rogue DHCP server",
       building: "vault",
       taskIds: ["proto-r8", "proto-r9", "proto-q3"],

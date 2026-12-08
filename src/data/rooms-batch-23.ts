@@ -122,10 +122,10 @@ const nessusScanIdsEvent: TelemetryEvent = {
     alert: {
       action: "allowed",
       gid: 1,
-      signature_id: 2101201,
-      rev: 9,
-      signature: "ET SCAN Nessus Vulnerability Scanner User-Agent Detected",
-      category: "Detection of a Network Scan",
+      signature_id: 2002664,
+      rev: 12,
+      signature: "ET SCAN Nessus User Agent",
+      category: "Attempted Information Leak",
       severity: 2,
     },
     host: "SENSOR-CORE-02",
@@ -159,7 +159,7 @@ const securityProductsRoom: Room = {
 
 The answer is almost always physical. A security product's visibility is a direct consequence of where someone installed it: on the device itself, inline in the network path, off to the side reading a copy of traffic, inside a cloud tenant's control plane, or in front of one specific application. That placement is called its detection surface, and it is not a bug or a vendor shortcoming. It is a structural fact. An agent installed on a laptop cannot see traffic between two servers it isn't running on. A tool reading a copy of network traffic cannot reach out and stop a connection, because by the time it reads the copy, the original packet has already been delivered. A tool that only receives what other systems forward to it cannot report on a source nobody connected.
 
-This matters to you as an analyst in three concrete ways. First, when an alert fires, knowing which product raised it tells you immediately what kind of thing it could be about: a WAF alert is always about an HTTP request, never about a file on disk. Second, when you're asked to investigate something and no product raised an alert about it, the first question is not "did nothing happen" but "was anything positioned to see it." Third, and this is the idea the platform's own scenarios keep testing: a gap in coverage is not the same as a gap in the attack. The ESXi ransomware scenario you may already have investigated is built entirely around this. Ninety-six virtual machines were encrypted and the endpoint EDR platform raised no ransomware detection at all, not because the attack was subtle, but because the encryptor ran on the hypervisor itself, a layer below every guest operating system, where no EDR sensor has ever been able to run. The attack was loud. The product was simply never positioned to hear it.
+This matters to you as an analyst in three concrete ways. First, when an alert fires, knowing which product raised it tells you immediately what kind of thing it could be about: a WAF alert is always about an HTTP request, never about a file on disk. Second, when you're asked to investigate something and no product raised an alert about it, the first question is not "did nothing happen" but "was anything positioned to see it." Third, and this is the idea the platform's own scenarios keep testing: a gap in coverage is not the same as a gap in the attack. The ESXi ransomware scenario you may already have investigated is built entirely around this. Ninety-six virtual machines were encrypted and the endpoint EDR platform raised no ransomware detection at all, not because the attack was subtle, but because the encryptor ran on the hypervisor itself, a layer below every guest operating system, where, on ESXi 8 and earlier, no EDR sensor can run. The attack was loud. The product was simply never positioned to hear it.
 
 Two distinctions will repeat throughout every reading in this room, so it's worth stating them once, clearly, before you see the first product.
 
@@ -168,9 +168,9 @@ Detection surface: every product's visibility is bounded by its position, on the
 Prevent vs. detect: a product sitting inline in the path of the traffic or the process (an IPS, a WAF, an NGFW, an EDR agent) can act before the bad thing completes: block the connection, drop the request, kill the process. A product sitting out-of-band, reading a copy (an IDS, most SIEMs, most NDR sensors) can only tell you afterward that something happened. And critically, even an inline, block-capable product can be deliberately configured to only observe: the platform's LockBit scenario is built on exactly this. CrowdStrike's sensor on the file server correctly identified wu_update.exe as LockBit 3.0 and scored it 91 out of 100, well above the block threshold, and did nothing, because the server's prevention policy was set to Detection Only. The product could have stopped it. The policy chose not to let it.`,
       diagram:
         "flowchart LR\n" +
-        "  INTERNET([Internet]) --> NGFW[NGFW / IPS\\ninline -- can block]\n" +
-        "  NGFW --> SWG[SWG / Proxy\\ninline -- user web traffic]\n" +
-        "  SWG --> WAF[WAF\\ninline -- in front of the app]\n" +
+        "  INTERNET([Internet]) --> NGFW[NGFW / IPS\\ninline: can block]\n" +
+        "  NGFW --> SWG[SWG / Proxy\\ninline: user web traffic]\n" +
+        "  SWG --> WAF[WAF\\ninline: in front of the app]\n" +
         "  WAF --> APP[(Web Application)]\n" +
         "  NGFW --> SRV[Server / Endpoint\\nAV + EDR agents]\n" +
         "  IDS([IDS\\nout-of-band tap]) -. reads a copy of .-> NGFW\n" +
@@ -184,7 +184,7 @@ Prevent vs. detect: a product sitting inline in the path of the traffic or the p
       diagramCaption: "The placement map: detection surface is a consequence of where a product sits",
       checkpoint: {
         question:
-          "In the LockBit example from Reading 1, CrowdStrike's EDR sensor scored wu_update.exe 91/100 -- well above its block threshold -- yet took no action. Why?",
+          "In the LockBit example from Reading 1, CrowdStrike's EDR sensor scored wu_update.exe 91/100, well above its block threshold, yet took no action. Why?",
         options: [
           "The sensor sits out-of-band on that server, so it could observe the threat but not block it",
           "The server's policy was set to Detection Only, so the sensor identified the threat but did not act",
@@ -212,7 +212,7 @@ EDR (Endpoint Detection and Response) and XDR (Extended Detection and Response, 
 
 But EDR's blind spot is not about behavior: it's about coverage. An EDR agent can only see what happens on a machine it is installed on. Network appliances, hypervisors, IoT devices, most operational-technology equipment, and any BYOD device an employee brought without company software all run with zero EDR visibility, by policy or by physical impossibility. This is precisely the ESXi ransomware scenario from Reading 1: the hypervisor host running dozens of virtual machines has no EDR agent running on it at all, so the ransomware that encrypted the datastore directly produced no endpoint detection whatsoever, not a missed detection, a structurally absent one. When EDR detects, it can log-only, alert, kill the offending process, or fully isolate the host from the network, all genuinely inline actions, but only if the policy governing that specific host is set to allow them; a sensor set to Detection Only, as in the LockBit example, will identify the threat and take no action at all. EDR's characteristic benign alert is admin tooling, and it is a benign true positive rather than a false positive: a legitimate sysadmin script using PsExec, WMI or PowerShell for routine remote administration really is remote execution, so on the process tree alone it looks almost identical to lateral movement. The detection is right about the behavior; only the context (a change ticket, a known admin account, a schedule) shows that it is authorized, and that context, not a weaker rule, is how it gets closed.`,
       codeExample:
-        "MICROSOFT DEFENDER ANTIVIRUS -- DETECTION EVENT (Event ID 1116/1117)\n" +
+        "MICROSOFT DEFENDER ANTIVIRUS: DETECTION EVENT (Event ID 1116/1117)\n" +
         "===========================================================\n" +
         "Threat Name:        Trojan:Win32/Wacatac.B!ml\n" +
         "Severity Name:       Severe\n" +
@@ -222,7 +222,7 @@ But EDR's blind spot is not about behavior: it's about coverage. An EDR agent ca
         "Action Name:         Quarantine\n" +
         "Action Status:       Success\n" +
         "===========================================================\n\n" +
-        "MICROSOFT DEFENDER FOR ENDPOINT -- DeviceProcessEvents\n" +
+        "MICROSOFT DEFENDER FOR ENDPOINT: DeviceProcessEvents\n" +
         "===========================================================\n" +
         "Timestamp:                 2026-04-08 14:22:37\n" +
         "DeviceName:                WKS-OPS14\n" +
@@ -251,9 +251,9 @@ But EDR's blind spot is not about behavior: it's about coverage. An EDR agent ca
       type: "question",
       id: "secprod-q1",
       question:
-        "Ninety-six VMs on an ESXi host were encrypted by ransomware that ran directly on the hypervisor. Which statement correctly identifies what each host-based product could and could not have caught?",
+        "Ninety-six VMs on an ESXi host were encrypted by ransomware that ran directly on the hypervisor. The host runs ESXi 8, with EDR on every guest VM. Which statement correctly identifies what each host-based product could and could not have caught?",
       options: [
-        "Neither product could have caught it: both install only on guest or endpoint operating systems, so the hypervisor layer was outside their coverage",
+        "Neither product could have caught it: on that ESXi version both run only inside guest or endpoint operating systems, so the hypervisor layer was outside their coverage",
         "AV could have caught it: file-scanning engines read any mounted storage volume, so the shared VMFS datastore would have been scanned even without a local agent",
         "EDR could have caught it: the sensors on the guest VMs hook the shared host kernel, so encryption executed by the hypervisor is visible to each sensor",
         "Only EDR could have caught it, by flagging the encryptor's behavior; AV would have missed it because the binary had no known file signature",
@@ -271,7 +271,7 @@ But EDR's blind spot is not about behavior: it's about coverage. An EDR agent ca
       type: "reading",
       id: "secprod-r2b",
       heading: "If EDR Can't See the Hypervisor, What Can? vCenter and ESXi Logs",
-      content: `The Antivirus and EDR/XDR reading and the question that followed it established the gap: no EDR agent has ever run on an ESXi hypervisor, so a ransomware encryptor executing there produces zero endpoint detections. That gap is real and permanent, but it does not mean the SOC is blind. It means the SOC has to look somewhere else: at the hypervisor's own management and audit logs, which are a completely different log source from anything discussed so far.
+      content: `The Antivirus and EDR/XDR reading and the question that followed it established the gap: on ESXi 8 and earlier, VMware does not support installing EDR agents on the host, so a ransomware encryptor running there produces zero endpoint detections. vSphere 9.1 (2026) added a framework for partner EDR agents on the hypervisor, but most estates do not run it yet, so for most SOCs the gap is still real. It does not mean the SOC is blind. It means the SOC has to look somewhere else: at the hypervisor's own management and audit logs, which are a completely different log source from anything discussed so far.
 
 ESXi is VMware's hypervisor: the thin layer of software that runs directly on physical server hardware and hosts multiple virtual machines (VMs) on top of it, each unaware the others exist. Think of an apartment building: EDR watches what happens inside each individual apartment (each VM's guest operating system), but it has no view of the building's shared utility room, elevator machinery or front door, that shared infrastructure is the hypervisor layer, and vCenter is the building's management office. vCenter is VMware's centralized management server: a separate system that administrators log into to manage many ESXi hosts and their VMs at once (create/delete VMs, assign permissions, start/stop hosts) rather than logging into each hypervisor individually.
 
@@ -282,11 +282,11 @@ Because neither one is a Windows or Linux endpoint, neither produces Sysmon or E
 
 This is also where the room's second running theme lands precisely: the "prevent vs. detect" framing from Reading 1 applies here too, but with a twist. vCenter and ESXi logs are almost always detect-only from the SOC's perspective (the SIEM receives them after the fact, the same as an IDS reading a copy of traffic) even though the actions they describe (powering off a VM, granting a permission) happened inline, directly, on infrastructure with no intermediary to block them. There is usually no equivalent of a WAF or an IPS sitting in front of vCenter's management plane. That absence is exactly why unusual vCenter/ESXi activity (permission grants, SSH being enabled, VMs being individually powered off outside a maintenance window) deserves faster escalation than a comparable finding on an endpoint that has EDR standing guard.
 
-One more MITRE ATT&CK distinction belongs here, because ESXi ransomware operators consistently perform it as a separate step before the encryption itself. The technique commonly discussed for this room's ransomware scenario, T1486: Data Encrypted for Impact, covers the encryptor actually scrambling the datastore's files. But before an operator runs that encryptor, a running VM normally holds its virtual disk files open, which can prevent them from being encrypted cleanly. So the standard playbook is to first force every VM off (a separate technique, T1489) Service Stop, which covers an attacker deliberately stopping a service or process to disable a defense or enable a further impact. On ESXi this is usually done with the host's own built-in command-line tool, vim-cmd, run over the SSH access enabled in the step above: an attacker lists every running VM and powers each one off in sequence, then runs the encryptor against the now-unlocked datastore. Recognizing T1489 as its own, earlier step matters operationally: a wave of vim-cmd vmsvc/power.off calls or a burst of VM power-off events in vCenter is a detectable warning several minutes before T1486's encryption impact lands, and it is the kind of signal that only vCenter/ESXi logs, not EDR, will ever surface.
+One more MITRE ATT&CK distinction belongs here, because ESXi ransomware operators consistently perform it as a separate step before the encryption itself. The technique commonly discussed for this room's ransomware scenario, T1486: Data Encrypted for Impact, covers the encryptor actually scrambling the datastore's files. But before an operator runs that encryptor, a running VM normally holds its virtual disk files open, which can prevent them from being encrypted cleanly. So the standard playbook is to first force every VM off (a separate technique, T1489 Service Stop), which covers an attacker deliberately stopping a service or process to disable a defense or enable a further impact. On ESXi this is usually done with the host's own built-in command-line tool, vim-cmd, run over the SSH access enabled in the step above: an attacker lists every running VM and powers each one off in sequence, then runs the encryptor against the now-unlocked datastore. Recognizing T1489 as its own, earlier step matters operationally: a wave of vim-cmd vmsvc/power.off calls or a burst of VM power-off events in vCenter is a detectable warning several minutes before T1486's encryption impact lands, and it is the kind of signal that only vCenter/ESXi logs, not EDR, will ever surface.
 
 **Compensating control, not a fix.** None of this makes the hypervisor blind spot from Reading 2 go away. It means the SOC compensates for a coverage gap at one layer (endpoint agents) by adding visibility from a completely different layer (hypervisor and management-plane audit logs). The lesson generalizes: whenever you learn that a product cannot see a particular layer, the next question is always "what native logging does that layer produce on its own, and is the SOC ingesting it?"`,
       codeExample:
-        "ESXi HOST -- SSH ENABLED (esx.audit.ssh.enabled)\n" +
+        "ESXi HOST: SSH ENABLED (esx.audit.ssh.enabled)\n" +
         "===========================================================\n" +
         "Timestamp:      2026-05-02T01:47:12Z\n" +
         "Host:           esxi-host-07.meridian.local\n" +
@@ -294,7 +294,7 @@ One more MITRE ATT&CK distinction belongs here, because ESXi ransomware operator
         "TriggeredBy:    root (local ESXi account, not a named admin)\n" +
         "Message:        SSH access has been enabled for the host\n" +
         "===========================================================\n\n" +
-        "ESXi HOST -- ATTACKER SHELL SESSION (vim-cmd, over the SSH above)\n" +
+        "ESXi HOST: ATTACKER SHELL SESSION (vim-cmd, over the SSH above)\n" +
         "===========================================================\n" +
         "$ vim-cmd vmsvc/getallvms\n" +
         "Vmid  Name              File                          Guest OS\n" +
@@ -305,7 +305,7 @@ One more MITRE ATT&CK distinction belongs here, because ESXi ransomware operator
         "$ vim-cmd vmsvc/power.off 18        <- MITRE T1489: Service Stop\n" +
         "$ vim-cmd vmsvc/power.off 23        <- MITRE T1489: Service Stop\n" +
         "===========================================================\n\n" +
-        "VCENTER -- PermissionAddedEvent (vsphere.event.*)\n" +
+        "VCENTER: PermissionAddedEvent (vsphere.event.*)\n" +
         "===========================================================\n" +
         "Timestamp:       2026-05-02T01:12:04Z\n" +
         "EventType:       PermissionAddedEvent\n" +
@@ -344,7 +344,7 @@ What an NGFW sees is connection metadata and, for unencrypted traffic, the actua
 
 Because it sits inline, an NGFW's detection is always potentially preventive: it can allow, deny, or drop a connection outright, and it does this in real time as each new session is evaluated against its rule base. Its characteristic false positive is an App-ID misclassification: a legitimate but unusual application (an internally built tool, a SaaS product using a nonstandard protocol pattern, a vendor appliance with idiosyncratic traffic) gets fingerprinted as a different, riskier application than it actually is, and traffic that should be routine gets blocked or flagged.`,
       codeExample:
-        "PALO ALTO NGFW -- TRAFFIC LOG (allowed session)\n" +
+        "PALO ALTO NGFW: TRAFFIC LOG (allowed session)\n" +
         "===========================================================\n" +
         "src:              10.20.4.18            dst: 203.0.113.44\n" +
         "sport:            51288                 dport: 443\n" +
@@ -357,14 +357,14 @@ Because it sits inline, an NGFW's detection is always potentially preventive: it
         "session_end_reason: tcp-fin\n" +
         "===========================================================\n" +
         "Note: this is everything the log shows for a TLS session with\n" +
-        "no decryption policy applied -- ports, byte counts, App-ID's\n" +
+        "no decryption policy applied: ports, byte counts, App-ID's\n" +
         "best-effort classification, and the authenticated user. Not\n" +
         "one byte of the encrypted payload itself.",
       diagram:
         "flowchart TD\n" +
         "  D[Sensor detects malicious activity\\ne.g. a threat score of 91/100] --> P{Is prevention enabled\\nfor this asset or policy?}\n" +
-        "  P -->|Yes -- NGFW block rule,\\nEDR Full Prevention policy| B[BLOCK / DROP / KILL\\nAttack stopped before completion]\n" +
-        "  P -->|No -- Detection Only policy,\\nor an out-of-band IDS| L[LOG ONLY\\nAlert fires, attack proceeds unimpeded]",
+        "  P -->|Yes: NGFW block rule,\\nEDR Full Prevention policy| B[BLOCK / DROP / KILL\\nAttack stopped before completion]\n" +
+        "  P -->|No: Detection Only policy,\\nor an out-of-band IDS| L[LOG ONLY\\nAlert fires, attack proceeds unimpeded]",
       diagramCaption: "Same detection, two different outcomes: policy decides, not confidence",
       checkpoint: {
         question: "Without TLS inspection enabled, what can an NGFW see about an HTTPS session?",
@@ -402,7 +402,7 @@ An IDS (Intrusion Detection System) sits out-of-band. It does not sit in the pat
 
 An IPS (Intrusion Prevention System) sits inline, in the direct path of the traffic, exactly like the NGFW from the NGFW reading (in fact, on a modern NGFW, IPS functionality is usually built in as a "Threat Prevention" or "vulnerability protection" profile rather than shipped as a separate box). Because the IPS is the thing the packet must physically pass through, it can evaluate the packet against its signature and behavioral rules and decide, in real time, whether to let it continue, drop it, or reset the connection, before the payload ever reaches its target.
 
-Both use the same underlying detection technique (signature matching against known attack patterns, plus protocol anomaly detection) so a "smarter" IDS is not the fix for its structural limitation, and a "dumber" IPS still gets to block. The only variable that matters for prevent-vs-detect is where the box sits in the wire. This is also why the same detection engine can run in either mode: Suricata, one of the most widely deployed open-source engines, produces identical alerts whether deployed as an out-of-band IDS or an inline IPS, the field that changes is alert.action, reporting "allowed" in IDS mode (nothing was ever capable of being blocked) versus "blocked" or "dropped" in IPS mode.
+Both use the same underlying detection technique (signature matching against known attack patterns, plus protocol anomaly detection) so a "smarter" IDS is not the fix for its structural limitation, and a "dumber" IPS still gets to block. The only variable that matters for prevent-vs-detect is where the box sits in the wire. This is also why the same detection engine can run in either mode: Suricata, one of the most widely deployed open-source engines, produces identical alerts whether deployed as an out-of-band IDS or an inline IPS, the field that changes is alert.action: always "allowed" in IDS mode (nothing was ever capable of being blocked), and "blocked" in IPS mode when the matching rule is a drop or reject rule.
 
 The characteristic false positive for both is identical, because it comes from the shared detection method, not the placement: a signature written broadly enough to catch a real attack pattern also matches some class of legitimate traffic that happens to share the same byte pattern or protocol anomaly, a vulnerability scanner's default banners, a load balancer's health-check probes, or a legacy application using a deprecated but harmless protocol feature.`,
       codeExample:
@@ -414,7 +414,7 @@ The characteristic false positive for both is identical, because it comes from t
         "                      via TAP/SPAN port)         path of the packet)\n" +
         "Sees traffic          Slightly after the fact,   In real time, before\n" +
         "                       already delivered           delivery\n" +
-        "Can it block?          NO -- can only alert       YES -- can drop, reset,\n" +
+        "Can it block?          NO, can only alert         YES, can drop, reset,\n" +
         "                                                     or block\n" +
         "Suricata field         alert.action: allowed      alert.action: blocked\n" +
         "===========================================================\n" +
@@ -423,12 +423,12 @@ The characteristic false positive for both is identical, because it comes from t
         "the product is physically capable of doing about a match.",
       diagram:
         "flowchart TB\n" +
-        "  subgraph INLINE[Inline -- IPS]\n" +
+        "  subgraph INLINE[Inline: IPS]\n" +
         "    P1[Packet arrives] --> IPS{IPS evaluates\\nin the direct path}\n" +
         "    IPS -->|malicious: DROP| X1[Packet never delivered]\n" +
         "    IPS -->|benign: forward| D1[Delivered to target]\n" +
         "  end\n" +
-        "  subgraph OOB[Out-of-band -- IDS]\n" +
+        "  subgraph OOB[Out-of-band: IDS]\n" +
         "    P2[Packet arrives] --> D2[Delivered to target\\nimmediately, unconditionally]\n" +
         "    P2 -. copy via TAP/SPAN port .-> IDS{IDS evaluates\\na copy, after the fact}\n" +
         "    IDS -->|malicious: ALERT ONLY| A2[Alert fired --\\noriginal already delivered]\n" +
@@ -473,7 +473,7 @@ An AWS WAF log records the verdict and the request headers, not the body. So whe
 
 When a WAF does detect a match, its action is genuinely inline and preventive. It can block the request, respond with a CAPTCHA challenge, or simply log and continue (a "count" mode commonly used while tuning a new rule before enforcing it). Its characteristic false positive is a legitimate request that happens to contain a substring resembling an attack pattern: a customer support form where a user pastes a snippet of SQL-like text describing their own problem, or a search field containing punctuation that coincidentally matches part of an XSS signature.`,
       codeExample:
-        "AWS WAF LOG -- BLOCKED REQUEST (normal-size body, rule matched)\n" +
+        "AWS WAF LOG: BLOCKED REQUEST (normal-size body, rule matched)\n" +
         "===========================================================\n" +
         "action:              BLOCK\n" +
         "terminatingRuleId:   AWS-AWSManagedRulesSQLiRuleSet\n" +
@@ -582,22 +582,25 @@ An Email Security Gateway sits in the path of inbound (and often outbound) mail,
 
 Its blind spots are specific and worth knowing by name. Many organizations route internal-to-internal mail directly through their mail platform without passing it back through the gateway at all, meaning a compromised mailbox sending phishing to colleagues internally can bypass inspection entirely. And because sandboxing and reputation checks happen at delivery time, a link that is genuinely benign when the message is sent (an empty page, a not-yet-weaponized domain) but is swapped for malicious content afterward defeats delivery-time analysis completely; link-rewriting mitigates this by re-checking at click-time, but only if the gateway rewrote that specific link in the first place. When it detects a threat, an email gateway acts inline and preventively on mail flow: quarantine, block outright, or strip the attachment before delivery. Its characteristic false positive is an aggressive spam/phish score on a legitimate but unusual sender: a new vendor whose domain has no sending history yet, or a legitimate bulk-mail platform sharing IP space with less reputable senders.`,
       codeExample:
-        "PROOFPOINT TAP -- MESSAGE SUMMARY (representative fields)\n" +
+        "PROOFPOINT TAP: MESSAGE RECORD (selected fields)\n" +
         "===========================================================\n" +
         "sender:            billing@newvendor-partners.com\n" +
-        "recipient:         ap@meridian-corp.com\n" +
+        "recipients:        ap@meridian-corp.com\n" +
         "subject:           Invoice #48213 - Payment Due\n" +
-        "spf:               pass\n" +
-        "dkim:              none\n" +
-        "dmarc:             none\n" +
+        "senderIP:          203.0.113.61\n" +
         "phishScore:        62\n" +
+        "spamScore:         40\n" +
+        "impostorScore:     0\n" +
         "malwareScore:      4\n" +
-        "quarantineFolder:  none\n" +
-        "urlsCount:         1\n" +
+        "quarantineFolder:  null\n" +
+        "===========================================================\n" +
+        "Authentication-Results header on the same message:\n" +
+        "  spf=pass smtp.mailfrom=newvendor-partners.com; dkim=none;\n" +
+        "  dmarc=none header.from=newvendor-partners.com\n" +
         "===========================================================\n" +
         "SPF passing but DKIM/DMARC entirely absent is common for a\n" +
         "genuinely new, small vendor that hasn't finished configuring\n" +
-        "outbound mail authentication -- not proof of spoofing by\n" +
+        "outbound mail authentication, not proof of spoofing by\n" +
         "itself, but exactly the combination worth a closer look.",
       checkpoint: {
         question:
@@ -637,7 +640,7 @@ Its two characteristic sources of benign alerts are worth knowing by name, becau
 
 - The scanner as everyone else's benign true positive. This is the flip side, and it is the exact situation the next task walks through: a scanner's own probing traffic (hundreds of connections to many ports and hosts in a short burst) is, by shape, indistinguishable from the reconnaissance phase of a real attack, so an IDS or NDR will dutifully raise "scan detected" alerts every single time an authorized scan runs. The scanner did nothing wrong and the IDS did nothing wrong; the traffic that is a scanner's entire legitimate purpose simply has the same shape as hostile reconnaissance. Those alerts are benign true positives, not false positives: the IDS correctly saw a real scan, and the authorized schedule is what makes it benign. That is why an authorized scanner's schedule and source host must be known facts on the SOC floor, so those alerts can be triaged in seconds instead of chased for hours.`,
       codeExample:
-        "TENABLE NESSUS -- REPRESENTATIVE FINDING (from the report, not an alert)\n" +
+        "TENABLE NESSUS: REPRESENTATIVE FINDING (from the report, not an alert)\n" +
         "===========================================================\n" +
         "Host:            10.44.20.31\n" +
         "Plugin ID:       42873   (one Tenable plugin = one vulnerability check)\n" +
@@ -648,12 +651,12 @@ Its two characteristic sources of benign alerts are worth knowing by name, becau
         "Plugin Output:   Negotiated a 64-bit block cipher (DES-CBC3-SHA)\n" +
         "===========================================================\n" +
         "A scanner FINDING is not an ALERT. Nothing was blocked, and\n" +
-        "nothing is known to be under attack -- this is a report line\n" +
+        "nothing is known to be under attack: this is a report line\n" +
         "saying 'this weakness exists here,' carrying a CVE and a CVSS\n" +
         "base score, handed off to a remediation process that is\n" +
         "entirely separate from the scanner itself.\n" +
         "===========================================================\n\n" +
-        "CREDENTIALED vs UNCREDENTIALED -- WHY IT DECIDES ACCURACY\n" +
+        "CREDENTIALED vs UNCREDENTIALED: WHY IT DECIDES ACCURACY\n" +
         "===========================================================\n" +
         "Uncredentialed  -> sees only what an outside attacker sees:\n" +
         "                   open ports, banners, externally visible\n" +
@@ -708,9 +711,9 @@ Network Detection and Response (NDR) sits out-of-band inside the network, typica
 
 Data Loss Prevention (DLP) sits on egress channels (email, USB, cloud uploads, web forms, print) and, unlike NDR, it does inspect content directly: file contents, form field values, clipboard data, depending on which channels are configured. It's built to recognize sensitive data patterns (a credit card number format, a national ID pattern, a labeled "Confidential" document classification, source code signatures) as that data attempts to leave through a monitored channel. Its blind spot is entirely a configuration question: DLP only watches the channels it has been explicitly told to watch. A channel nobody configured (a personal cloud-storage app not on the monitored list, a lesser-used file-sharing tool, a USB device class the policy forgot) is completely invisible to it, not because the data pattern wasn't sensitive, but because nothing was ever inspecting that path. When it detects, DLP's action depends entirely on policy mode: it can block the transfer inline, or merely notify/log it, and a channel set to notify-only will let the sensitive data leave while still generating a record of it having done so. Its characteristic false positive is content that only looks sensitive: an internal report containing test data that matches a real PII pattern by coincidence. Its characteristic benign true positive is a legitimate business process that really does move sensitive data: a payroll export to an approved third-party provider, which DLP correctly detects and which the approval makes authorized.
 
-Identity Protection tools (like Azure AD/Entra Identity Protection) and CASB (Cloud Access Security Broker) platforms sit inside the cloud identity and SaaS layer rather than on the network or an endpoint at all, reading sign-in logs, token issuance events, and OAuth consent grants directly from the identity provider and connected cloud applications. This gives them a vantage point nothing else in this room has: they can flag sign-in risk (an "impossible travel" pattern, the same account authenticating from two geographically distant locations closer together in time than travel allows), anomalous OAuth app consent (a user granting a new third-party application broad access to their mailbox or files), and session-token reuse patterns that never touch a corporate network or endpoint at all, because the whole transaction happened cloud-to-cloud. Their blind spot mirrors that strength: anything happening entirely within a device or network they have no visibility into a compromised account's activity in a SaaS app the CASB isn't integrated with, and they generally can't see what a user did before or after the specific sign-in or API event they're evaluating. Detection here is inline in one important sense: a risky sign-in can be blocked or forced into step-up MFA in real time by the identity provider itself, but investigating what happened afterward inside the application often requires pulling logs from that application directly. Their characteristic false positive is the "impossible travel" false alarm caused by a VPN: an employee connecting through a corporate VPN exit node in a different country produces a sign-in that looks geographically impossible compared to their last known location, when no travel happened at all.`,
+Identity Protection tools (like Microsoft Entra ID Protection, formerly Azure AD Identity Protection) and CASB (Cloud Access Security Broker) platforms sit inside the cloud identity and SaaS layer rather than on the network or an endpoint at all, reading sign-in logs, token issuance events, and OAuth consent grants directly from the identity provider and connected cloud applications. This gives them a vantage point nothing else in this room has: they can flag sign-in risk (an "impossible travel" pattern, the same account authenticating from two geographically distant locations closer together in time than travel allows), anomalous OAuth app consent (a user granting a new third-party application broad access to their mailbox or files), and session-token reuse patterns that never touch a corporate network or endpoint at all, because the whole transaction happened cloud-to-cloud. Their blind spot mirrors that strength: anything happening entirely inside a device or network they have no visibility into, such as a compromised account's activity in a SaaS app the CASB isn't integrated with, and they generally can't see what a user did before or after the specific sign-in or API event they're evaluating. Detection here is inline in one important sense: a risky sign-in can be blocked or forced into step-up MFA in real time by the identity provider itself, but investigating what happened afterward inside the application often requires pulling logs from that application directly. Their characteristic false positive is the "impossible travel" false alarm caused by a VPN: an employee connecting through a corporate VPN exit node in a different country produces a sign-in that looks geographically impossible compared to their last known location, when no travel happened at all.`,
       codeExample:
-        "AZURE AD IDENTITY PROTECTION -- RISK DETECTION (representative)\n" +
+        "MICROSOFT ENTRA ID PROTECTION: RISK DETECTION (representative)\n" +
         "===========================================================\n" +
         "riskEventType:      unfamiliarFeatures\n" +
         "riskLevel:          medium\n" +
@@ -720,7 +723,7 @@ Identity Protection tools (like Azure AD/Entra Identity Protection) and CASB (Cl
         "userPrincipalName:  m.oduya@meridian-corp.com\n" +
         "correlationId:      7e3f1a92-8c4d-4b7e-9a1f-2d6c8e4a7f3b\n" +
         "===========================================================\n" +
-        "This is a sign-in risk signal from the identity plane -- it\n" +
+        "This is a sign-in risk signal from the identity plane: it\n" +
         "says nothing about what the user did inside any application\n" +
         "after signing in. That's a separate log, from a separate\n" +
         "product, at a separate layer.",
@@ -753,7 +756,7 @@ This is exactly why a SIEM's blind spot deserves to be internalized as a rule, n
 
 A SOAR (Security Orchestration, Automation and Response) platform sits one layer further downstream still: it doesn't even receive raw telemetry the way a SIEM does. It acts on findings, usually SIEM alerts or alerts forwarded directly from individual tools, through playbooks: predefined sequences of automated steps like looking up an IP in threat intelligence, pulling additional context from an EDR platform, or (where confidence is high enough and the action is reversible) automatically isolating a host or disabling an account. Because some of those actions are consequential and not everything should happen without a human decision, mature SOAR playbooks include approval gates: steps that pause and wait for an analyst to confirm before an automated action proceeds, particularly for anything hard to reverse. A SOAR's "detection" capability is entirely borrowed. It has no visibility of its own, and a SOAR playbook that never gets triggered because the upstream SIEM or tool never fired in the first place will never run, no matter how well the playbook itself is built.`,
       codeExample:
-        "WHAT A 'SIEM GAP' USUALLY MEANS -- A CHECKLIST\n" +
+        "WHAT A 'SIEM GAP' USUALLY MEANS: A CHECKLIST\n" +
         "===========================================================\n" +
         "Symptom: no SIEM alerts for a suspected intrusion path\n" +
         "\n" +
@@ -765,7 +768,7 @@ A SOAR (Security Orchestration, Automation and Response) platform sits one layer
         "3. If a rule exists, is it actually enabled and not muted\n" +
         "   from an earlier noise-reduction pass?\n" +
         "Only after all three come back 'yes' does 'nothing happened'\n" +
-        "become a reasonable working theory -- not before.\n" +
+        "become a reasonable working theory, not before.\n" +
         "===========================================================",
       diagram:
         "sequenceDiagram\n" +
@@ -777,10 +780,10 @@ A SOAR (Security Orchestration, Automation and Response) platform sits one layer
         "  participant DLP as DLP\n" +
         "  participant SIEM as SIEM\n" +
         "  Note over EmailGW: SEES the phishing message at delivery\n" +
-        "  Note over EDR,DLP: Silent -- nothing to see yet\n" +
+        "  Note over EDR,DLP: Silent, nothing to see yet\n" +
         "  EmailGW->>SIEM: forwards delivery log\n" +
         "  Note over EDR: SEES the malicious process created on click\n" +
-        "  Note over NGFW,DLP: Silent -- their stage hasn't happened yet\n" +
+        "  Note over NGFW,DLP: Silent, their stage hasn't happened yet\n" +
         "  EDR->>SIEM: forwards process-create alert\n" +
         "  Note over NGFW: SEES the outbound C2 connection, can block if inline\n" +
         "  NGFW->>SIEM: forwards connection log\n" +

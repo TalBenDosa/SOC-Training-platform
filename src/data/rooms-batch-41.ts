@@ -125,6 +125,47 @@ const sessionReplaySignInEvent: TelemetryEvent = {
   },
 };
 
+const consentGrantEvent: TelemetryEvent = {
+  id: "evt-mfast-f1-001",
+  ts: "2026-08-03T15:21:06.000Z",
+  source: "iam",
+  vendor: "Microsoft Entra ID",
+  event_type: "privileged_operation",
+  severity: "high",
+  hostname: "login.microsoftonline.com",
+  user_email: "d.okafor@castellanrisk.com",
+  user_title: "Senior Underwriter",
+  description: "Microsoft Entra ID audit log record: Consent to application.",
+  raw: {
+    "azure.auditlogs.operationName": "Consent to application",
+    "azure.auditlogs.category": "ApplicationManagement",
+    "azure.auditlogs.properties.id": "Directory_8c41f27a-5d09-4e3b-a6f2-19d7c0b84e55_X7QMB_61273095",
+    "azure.auditlogs.properties.activityDateTime": "2026-08-03T15:21:06.4410000Z",
+    "azure.auditlogs.properties.loggedByService": "Core Directory",
+    "azure.auditlogs.properties.operationType": "Assign",
+    "azure.auditlogs.properties.result": "success",
+    "azure.auditlogs.properties.correlationId": "e19b4c72-30a8-4f5d-9b61-8d2f07a3c4e9",
+    "azure.auditlogs.properties.initiatedBy.user.userPrincipalName": "d.okafor@castellanrisk.com",
+    "azure.auditlogs.properties.initiatedBy.user.id": "5c9e2b40-71af-4d86-9013-5b7a2c9e04d1",
+    "azure.auditlogs.properties.targetResources": [
+      {
+        id: "b4f7e2a0-6c13-4d8e-9a57-3e0c1f9b2d68",
+        displayName: "Castellan Docs Viewer",
+        type: "ServicePrincipal",
+        modifiedProperties: [
+          { displayName: "ConsentContext.IsAdminConsent", oldValue: null, newValue: "\"False\"" },
+          { displayName: "ConsentContext.OnBehalfOfAll", oldValue: null, newValue: "\"False\"" },
+          {
+            displayName: "ConsentAction.Permissions",
+            oldValue: null,
+            newValue: "\"[] => [[Id: 3NnnS7VYn0-KQ8uKZ1F4x2a6Y1c3; ClientId: b4f7e2a0-6c13-4d8e-9a57-3e0c1f9b2d68; PrincipalId: 5c9e2b40-71af-4d86-9013-5b7a2c9e04d1; ResourceId: 2a8f0c51-7b39-4e6d-81f4-c09d5e3a7b12; ConsentType: Principal; Scope: Mail.Read Files.Read.All offline_access User.Read; CreatedDateTime: ; LastModifiedDateTime: ]];\"",
+          },
+        ],
+      },
+    ],
+  },
+};
+
 const mfaSessionTokenAttacksRoom = {
   id: "mfa-session-token-attacks",
   title: "MFA Attacks & Session/Token Theft: When 'MFA Enabled' Isn't 'Solved'",
@@ -181,7 +222,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-r4",
       heading: "Adversary-in-the-Middle Phishing and Session-Cookie Theft (T1539 + T1550.004)",
       content:
-        "This technique family makes MFA fatigue look almost quaint, because it defeats MFA even when the user does everything right: the real password is entered, a genuine push is approved deliberately, and the account is still taken over. ATT&CK tracks the theft as **T1539, Steal Web Session Cookie** (Credential Access), and the reuse as **T1550.004, Use Alternate Authentication Material: Web Session Cookie** (Lateral Movement), two IDs for two moments in one attack.\n\n" +
+        "This technique family defeats MFA even when the user does everything right: the real password is entered, a genuine push is approved deliberately, and the account is still taken over. ATT&CK tracks the theft as **T1539, Steal Web Session Cookie** (Credential Access), and the reuse as **T1550.004, Use Alternate Authentication Material: Web Session Cookie** (Lateral Movement), two IDs for two moments in one attack.\n\n" +
         "### The mechanism: adversary-in-the-middle (AiTM) reverse-proxy phishing\n\n" +
         "**Adversary-in-the-middle (AiTM)** describes any attack where the attacker's infrastructure sits transparently between the victim and the real service, relaying traffic both ways while secretly recording it. Applied to phishing, this is a **reverse-proxy phishing kit**: public toolkits in this category include Evilginx, Tycoon 2FA, and EvilProxy. CISA's 2025 update to the Scattered Spider advisory names this class of tooling as the mechanism behind the group's 'near-universal' MFA bypass.\n\n" +
         "1. The victim clicks a link to a look-alike domain (e.g. `login.company-sso-secure.com` instead of the real IdP domain).\n" +
@@ -194,7 +235,7 @@ const mfaSessionTokenAttacksRoom = {
         "### The replay\n\n" +
         "With the stolen cookie, the attacker imports it into their own browser and presents it directly to the real service. Because a session cookie is a bearer credential (whoever holds it is treated as the logged-in user), the service accepts it exactly as it would from the original device: **no password, no MFA push, no authentication step of any kind runs on the attacker's side.** The replay is often from a completely different country, IP address, autonomous system, and even browser than the victim ever used, because none of that is checked by a bearer-credential model.\n\n" +
         "### The distinction this room keeps returning to\n\n" +
-        "Contrast this against fatigue: in push bombing, the attacker never had the real second factor and had to trick a human into supplying it. Here, **MFA was performed completely correctly, by the real, willing user**: the failure is in what happened to the artifact afterward, not in the authentication ceremony itself. This is 'MFA made irrelevant' rather than 'MFA bypassed.'",
+        "Contrast this with MFA fatigue (push bombing, covered later in this room), where the attacker never had the real second factor and had to trick a human into supplying it. Here, **MFA was performed completely correctly, by the real, willing user**: the failure is in what happened to the artifact afterward, not in the authentication ceremony itself. This is 'MFA made irrelevant' rather than 'MFA bypassed.'",
       codeExample:
         "AiTM reverse-proxy phishing, request flow:\n\n" +
         "  Victim's browser        Attacker's reverse proxy         Real IdP\n" +
@@ -240,7 +281,7 @@ const mfaSessionTokenAttacksRoom = {
         "step-persist",
       ],
       explanation:
-        "The defining property of this kill chain is that the theft (copying the cookie) happens DURING a completely genuine login -- the victim's password and MFA approval are both real, and the proxy is simply relaying them while secretly keeping a copy of what comes back. Everything after the copy is pure replay, requiring no further interaction with the victim at all. Persistence (registering a new device) typically comes last, so the attacker can pass MFA again even after the original session or password is invalidated.",
+        "The defining property of this kill chain is that the theft (copying the cookie) happens DURING a completely genuine login: the victim's password and MFA approval are both real, and the proxy is simply relaying them while secretly keeping a copy of what comes back. Everything after the copy is pure replay, requiring no further interaction with the victim at all. Persistence (registering a new device) typically comes last, so the attacker can pass MFA again even after the original session or password is invalidated.",
       xp: 20,
     },
 
@@ -263,7 +304,7 @@ const mfaSessionTokenAttacksRoom = {
         "  sessionId: 3d8a6f21-0c47-4e91-...   <-- IDENTICAL to sign-in #1\n" +
         "  ipAddress: <a different country/ASN entirely>\n" +
         "  isInteractive: false\n" +
-        "  authenticationDetails: [\"Previously satisfied\" -- \"MFA requirement satisfied by claim in the token\"]\n" +
+        "  authenticationDetails: [\"Previously satisfied\"- \"MFA requirement satisfied by claim in the token\"]\n" +
         "```\n\n" +
         "That last line (an authentication step whose detail literally reads 'satisfied by a claim in the token,' with no challenge actually presented) is the log's own admission that no fresh authentication occurred.\n\n" +
         "### The trap: risk score and Conditional Access both stay green\n\n" +
@@ -290,7 +331,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-la1",
       heading: "Investigate: A Second Sign-In for d.okafor",
       context:
-        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not traveled recently.",
+        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 UTC (09:41 in Chicago) this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not traveled recently.",
       event: sessionReplaySignInEvent,
       questions: [
         {
@@ -358,14 +399,14 @@ const mfaSessionTokenAttacksRoom = {
       question:
         "Why is a burst of 11 denied Okta pushes followed by one accepted push, all within 12 minutes, treated as far more significant than a single accidental approval on its own?",
       options: [
-        "It isn't more significant -- the 11 denials show the user was being careful, which makes the final approval more likely to be a considered, genuine one",
-        "The pattern over time -- many denials tied to the same source, then one acceptance -- is the evidence; every individual push looked legitimate on its own",
+        "It isn't more significant: the 11 denials show the user was being careful, which makes the final approval more likely to be a considered, genuine one",
+        "The pattern over time (many denials tied to the same source, then one acceptance) is the evidence; every individual push looked legitimate on its own",
         "Okta's default policy locks an account after 10 denied pushes, so an 11th denial plus an acceptance proves the lockout control was bypassed",
         "MFA fatigue only works when the attacker also holds the victim's session cookie, so an acceptance after denials proves a stolen token was in play",
       ],
       answer: 1,
       explanation:
-        "Every single push in the sequence is genuinely legitimate -- it really came from a correct-password login attempt. What flags the pattern is the burst shape over time: many denials from one correlated source followed by an acceptance, which an isolated accidental tap would never produce. The denials do not make the approval more trustworthy -- they are what an attacker's repeated attempts look like. The claim that Okta locks the account after 10 denied pushes is false (no such automatic block exists at that count), and the idea that fatigue needs a stolen session cookie misunderstands the attack entirely -- it requires only a working password, not a stolen session cookie or any other artifact.",
+        "Every single push in the sequence is genuinely legitimate: it really came from a correct-password login attempt. What flags the pattern is the burst shape over time: many denials from one correlated source followed by an acceptance, which an isolated accidental tap would never produce. The denials do not make the approval more trustworthy: they are what an attacker's repeated attempts look like. The claim that Okta locks the account after 10 denied pushes is false (no such automatic block exists at that count), and the idea that fatigue needs a stolen session cookie misunderstands the attack entirely: it requires only a working password, not a stolen session cookie or any other artifact.",
       xp: 15,
     },
 
@@ -407,7 +448,7 @@ const mfaSessionTokenAttacksRoom = {
         options: [
           "Reflex-tap push bombing itself, since number matching directly and completely stops exactly that specific failure mode",
           "A reverse-proxy phishing kit relaying the real number to the victim, or any technique reusing an already-issued session cookie with no new push generated at all",
-          "Nothing at all -- Number Challenge fully closes every single technique and attack family this entire room covers",
+          "Nothing at all: Number Challenge fully closes every single technique and attack family this entire room covers",
           "Any sign-in that uses an Okta Verify push approval, since Number Challenge is never applied to push approvals at all",
         ],
         answer: 1,
@@ -444,9 +485,9 @@ const mfaSessionTokenAttacksRoom = {
       event: singleDeniedPushEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "This is exactly the pattern the fatigue-detection reading warned against escalating on reflex: ONE denial, immediately followed by a correct approval, from the same IP and the same registered device, at a normal working hour. There is no burst, no off-hours timing, and no geographic mismatch -- none of the signature elements of push bombing are present. IT verification confirms a mundane cause (a notification mix-up). This is the control case: a real MFA denial event that is not an attack. In verdict terms it is a benign true positive: the rule correctly caught a real denial, and the IT-confirmed notification mix-up is the justification you cite when closing it. It is not a false positive, because the rule did not misfire, and that label would invite switching off the denial signal that push-bombing detection is built on.",
+        "This is exactly the pattern the fatigue-detection reading warned against escalating on reflex: ONE denial, immediately followed by a correct approval, from the same IP and the same registered device, at a normal working hour. There is no burst, no off-hours timing, and no geographic mismatch: none of the signature elements of push bombing are present. IT verification confirms a mundane cause (a notification mix-up). This is the control case: a real MFA denial event that is not an attack. In verdict terms it is a benign true positive: the rule correctly caught a real denial, and the IT-confirmed notification mix-up is the justification you cite when closing it. It is not a false positive, because the rule did not misfire, and that label would invite switching off the denial signal that push-bombing detection is built on.",
       fp_trap:
-        "The alert rule that fired here watches for ANY denial, which is exactly the kind of overly broad rule that trains analysts to escalate reflexively. A single denial immediately corrected by the same device and network is common, ordinary user behavior -- treating it as a true positive without checking for the burst pattern (multiple denials, then acceptance, from a mismatched source) is the mistake this task is built to catch.",
+        "The alert rule that fired here watches for ANY denial, which is exactly the kind of overly broad rule that trains analysts to escalate reflexively. A single denial immediately corrected by the same device and network is common, ordinary user behavior: treating it as a true positive without checking for the burst pattern (multiple denials, then acceptance, from a mismatched source) is the mistake this task is built to catch.",
       xp: 20,
     },
 
@@ -458,10 +499,10 @@ const mfaSessionTokenAttacksRoom = {
       content:
         "These two techniques are frequently confused because both are called 'token theft' in casual conversation, but they sit on entirely different layers, with entirely different telemetry.\n\n" +
         "### T1134.001: a Windows endpoint technique, not a cloud one\n\n" +
-        "**Access Token Manipulation: Token Impersonation/Theft** is mapped by MITRE ATT&CK to the **Privilege Escalation** and **Stealth (TA0005)** tactics (Stealth is the ATT&CK v19 name for TA0005, called Defense Evasion before v19; you will still see the old name in older reports and some vendor tooling). It has nothing to do with a browser cookie or an IdP: it abuses Windows APIs (`DuplicateToken`, `DuplicateTokenEx`, `ImpersonateLoggedOnUser`) to copy an existing Windows security token already present on a compromised machine.\n\n" +
+        "**Access Token Manipulation: Token Impersonation/Theft** is mapped by MITRE ATT&CK to the **Privilege Escalation** and **Stealth (TA0005)** tactics (in ATT&CK v19, Defense Evasion was split into Stealth, which keeps the ID TA0005, and Defense Impairment, TA0112; you will still see the old name in older reports and some vendor tooling). It has nothing to do with a browser cookie or an IdP: it abuses Windows APIs (`DuplicateToken`, `DuplicateTokenEx`, `ImpersonateLoggedOnUser`) to copy an existing Windows security token already present on a compromised machine.\n\n" +
         "The classic pattern is a 'potato'-family tool that coerces a SYSTEM-level Windows service (commonly the Print Spooler) into connecting to an attacker-controlled named pipe, then impersonates the resulting SYSTEM token. This is detected entirely through **endpoint telemetry**: Sysmon Event ID 18 (Pipe Connected) showing a SYSTEM process connecting to a suspicious pipe, Sysmon Event ID 10 (ProcessAccess) showing a GrantedAccess value like `0x1410` against that SYSTEM process, and Windows Event IDs 4672/4673 showing `SeImpersonatePrivilege` assigned and then exercised. **If a case file shows a browser, a phishing link, or an IdP sign-in log, it is not T1134.001**. It is almost certainly one of the cloud-identity techniques below.\n\n" +
         "### T1528: the cloud-native cousin, detected through sign-in and consent logs\n\n" +
-        "**Steal Application Access Token** (Credential Access tactic) is the technique actually detected through identity-provider telemetry. Its most common real-world form is **illicit OAuth consent grant**: an attacker registers a malicious application with an innocuous name, then phishes the victim with a link asking them to 'sign in with Microsoft' and grant that application permissions (read mail, read files), a real, working OAuth consent screen, not a fake login page. If the victim clicks Accept, the malicious app receives a genuine access token and refresh token, valid until the grant is revoked, requiring no password or MFA ever again. OAuth delegated access was never designed to be re-challenged on every use.\n\n" +
+        "**Steal Application Access Token** (Credential Access tactic) is the technique actually detected through identity-provider telemetry. Its most common real-world form is **illicit OAuth consent grant**: an attacker registers a malicious application with an innocuous name, then phishes the victim with a link asking them to 'sign in with Microsoft' and grant that application permissions (read mail, read files), a real, working OAuth consent screen, not a fake login page. If the victim clicks Accept, the malicious app receives a genuine access token and refresh token, valid until the grant is revoked, requiring no password or MFA ever again. The refresh token comes from the offline_access scope: an app granted offline_access can keep minting new access tokens on its own, and a malicious app that runs as a confidential client (with its own secret) keeps that refresh token working even after the user changes her password. Only revoking the grant, or the user's sessions, stops it. In the audit record, the granted scopes sit in the Scope list of the ConsentAction.Permissions property. OAuth delegated access was never designed to be re-challenged on every use.\n\n" +
         "Detection means auditing **application consent events** (in Entra ID: the 'Consent to application' audit log operation) for unusual publishers, newly registered apps, or overly broad requested scopes, such as full mailbox read access requested by an app with no plausible reason to need it.\n\n" +
         "### The one-sentence rule for telling them apart\n\n" +
         "Ask: is the evidence sitting in Sysmon/Windows Security on one endpoint (T1134.001), or in an identity provider's sign-in/consent log spanning the whole tenant (T1528)? The answer determines which log source, which team, and which containment action apply.",
@@ -475,14 +516,14 @@ const mfaSessionTokenAttacksRoom = {
       question:
         "A ticket is labeled 'T1134.001' but its only evidence is an Entra ID audit log entry titled 'Consent to application' showing a newly registered app requesting full mailbox read access. What is the most accurate assessment?",
       options: [
-        "The label is correct -- T1134.001 covers token theft in general, so a consent grant that yields an access token qualifies whenever the evidence appears in a cloud audit log",
-        "The label is likely wrong -- T1134.001 is endpoint token impersonation seen in Sysmon/Windows Security telemetry, while a consent grant matches T1528, Steal Application Access Token",
+        "The label is correct: T1134.001 covers token theft in general, so a consent grant that yields an access token qualifies whenever the evidence appears in a cloud audit log",
+        "The label is likely wrong: T1134.001 is endpoint token impersonation seen in Sysmon/Windows Security telemetry, while a consent grant matches T1528, Steal Application Access Token",
         "The label is wrong, but the correct ID is T1566.002 (Spearphishing Link), since an illicit consent grant is the initial-access step that delivers the attacker's app",
-        "Neither T1134.001 nor T1528 applies -- a consent record for a newly registered app is the footprint of forged SAML tokens, so T1606.002 (Golden SAML) is the accurate technique",
+        "Neither T1134.001 nor T1528 applies: a consent record for a newly registered app is the footprint of forged SAML tokens, so T1606.002 (Golden SAML) is the accurate technique",
       ],
       answer: 1,
       explanation:
-        "T1134.001's telemetry lives entirely on the endpoint (Sysmon Event 10/18, Windows 4672/4673) -- it has no relationship to a cloud consent-grant event. A 'Consent to application' entry describing a newly registered app requesting broad mailbox permissions is the textbook signature of T1528's illicit-consent-grant variant, not T1134.001. A phishing lure may well have delivered the consent link, but the evidence here is the grant itself, which maps to T1528 rather than to the lure (T1566.002). T1606.002 (Golden SAML) is a different technique again, identified by a federated sign-in with no matching on-prem token issuance -- not by a consent-grant record.",
+        "T1134.001's telemetry lives entirely on the endpoint (Sysmon Event 10/18, Windows 4672/4673): it has no relationship to a cloud consent-grant event. A 'Consent to application' entry describing a newly registered app requesting broad mailbox permissions is the textbook signature of T1528's illicit-consent-grant variant, not T1134.001. A phishing lure may well have delivered the consent link, but the evidence here is the grant itself, which maps to T1528 rather than to the lure (T1566.002). T1606.002 (Golden SAML) is a different technique again, identified by a federated sign-in with no matching on-prem token issuance: not by a consent-grant record.",
       xp: 20,
     },
 
@@ -544,7 +585,7 @@ const mfaSessionTokenAttacksRoom = {
       ],
       answer: 0,
       explanation:
-        "Token Protection addresses artifact theft (binding a token to a device so a stolen copy fails elsewhere) -- it has nothing to do with fatigue, which targets the HUMAN during a live authentication attempt, not a token afterward. Saying none of the attacks would succeed overstates Token Protection's coverage: browser-based scenarios and non-covered resources remain exposed even with it deployed. The session-replay option may be right about browser cookies, but the statement as a whole is false: it credits device binding with stopping fatigue, which it cannot do, since no token exists yet at that point. The claim that Token Protection bundles number matching incorrectly links two unrelated features -- Token Protection and number matching are separate controls addressing separate techniques.",
+        "Token Protection addresses artifact theft (binding a token to a device so a stolen copy fails elsewhere): it has nothing to do with fatigue, which targets the HUMAN during a live authentication attempt, not a token afterward. Saying none of the attacks would succeed overstates Token Protection's coverage: browser-based scenarios and non-covered resources remain exposed even with it deployed. The session-replay option may be right about browser cookies, but the statement as a whole is false: it credits device binding with stopping fatigue, which it cannot do, since no token exists yet at that point. The claim that Token Protection bundles number matching incorrectly links two unrelated features: Token Protection and number matching are separate controls addressing separate techniques.",
       xp: 20,
     },
 
@@ -553,10 +594,10 @@ const mfaSessionTokenAttacksRoom = {
       type: "flag" as const,
       id: "mfast-f1",
       prompt:
-        "This room covered five ATT&CK techniques. Which exact technique ID (format Txxxx) covers an attacker stealing an OAuth access token through a malicious application's illicit consent grant -- the cloud-native cousin of Windows OS token impersonation?",
-      answer: "T1528",
-      event: null,
-      hint: "Think about where the evidence lives: a tenant-wide identity/consent log, not endpoint telemetry. The room's overview names all five technique IDs.",
+        "At 15:21 UTC, half an hour after the session replay, Entra ID writes the audit record shown with this task: d.okafor consented to Castellan Docs Viewer, an app the tenant has never seen. Her password will be reset within the hour. Which single delegated permission in this consent lets the app keep getting new access tokens after that reset? Enter the scope name exactly as it appears in the record.",
+      answer: "offline_access",
+      event: consentGrantEvent,
+      hint: "Read the Scope list inside ConsentAction.Permissions. Mail.Read and Files.Read.All say what the app may read; one scope says how long it can keep doing so.",
       xp: 15,
     },
   ],

@@ -130,7 +130,7 @@ export const MFA_SESSION_TOKEN_ATTACKS: RoomExperience = {
     "mfast-ac1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "It fired, so it's yours. Work it and tell me how it closes." },
     "mfast-q3": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "Somebody else filled in this ticket. Tell me what you make of it." },
     "mfast-q4": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "The board asks what's still open. One answer, please." },
-    "mfast-f1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "One ID for the case file, then we're done." },
+    "mfast-f1": { name: "Hyun-woo Salazar", role: "Identity Threat Hunter", line: "One scope decides how long that app stays in. Find it." },
   },
   briefings: {
     // ── Reading 1: what MFA leaves behind ──

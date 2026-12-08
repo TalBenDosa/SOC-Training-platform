@@ -238,7 +238,7 @@ export const HOSTILE_JAVASCRIPT_ANALYSIS: RoomExperience = {
           ],
           example: { label: "A different loader", lines: [
             "const _0x1a = ['bG9n', ...]",
-            "(function(a, n){ while(--n){ a.push(a.shift()); } })(_0x1a, 0x5)",
+            "(function(a, n){ while(n--){ a.push(a.shift()); } })(_0x1a, 0x5)",
             "_0x2b(0x3) returns a decoded string from the rotated array",
           ] },
         },
