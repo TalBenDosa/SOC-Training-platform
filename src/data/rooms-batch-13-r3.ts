@@ -1,4 +1,5 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { EDR_MX1 } from "@/lib/missions/rooms/avVsEdrMasterclass";
 
 const edrInjectEvent: TelemetryEvent = {
   id: "evt-edr-inject-001",
@@ -57,7 +58,7 @@ const avVsEdrMasterclass = {
   difficulty: "intermediate" as const,
   category: "Endpoint Security",
   estimatedMinutes: 70,
-  xp: 180,
+  xp: 175,
   icon: "🛡️",
   prerequisites: ["endpoint-security-fundamentals"],
   tasks: [
@@ -271,42 +272,6 @@ const avVsEdrMasterclass = {
         "  ALERT: PowerShell writing to explorer.exe process memory\n" +
         "  ALERT: GrantedAccess 0x1FFFFF on target process\n" +
         "  -> CRITICAL DETECTION, host isolated",
-    },
-
-    // ── Question 1 ───────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "edr-q1",
-      question:
-        "An attacker uses PowerShell with a base64-encoded payload to download and execute malware entirely in memory, without writing any file to disk. Which endpoint security technology is BEST suited to detect this?",
-      options: [
-        "Traditional signature-based AV: it scans every running process in memory against its known malware signatures",
-        "EDR with AMSI integration: it scans the decoded PowerShell script content before the script executes",
-        "File-integrity monitoring: it alerts when the malicious executable is written into the Temp directory",
-        "A host-based firewall with application rules. It recognizes the encoded command line and blocks the execution",
-      ],
-      answer: 1,
-      explanation:
-        "Fileless malware running entirely in memory bypasses signature-based AV because there is no file to scan. EDR with AMSI (Antimalware Scan Interface) integration hooks into the PowerShell execution engine and scans the decoded script content before it runs, even if the payload was base64-encoded. This allows detection even when no file is written to disk. The perimeter firewall and host firewall can block network connections but cannot inspect the script content.",
-      xp: 25,
-    },
-
-    // ── Question 2 ───────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "edr-q2",
-      question:
-        "In the context of EDR, what is a 'Living-Off-the-Land' (LOLBin) attack, and why does it evade traditional AV?",
-      options: [
-        "Malware with no persistence mechanism, so a reboot clears it and AV never has a lasting file to scan",
-        "Abuse of trusted built-in Windows tools such as PowerShell, WMI or certutil.exe, which AV treats as legitimate",
-        "Malware packed with a custom crypter that changes its file hash on every build, so signature AV never matches it",
-        "An attack that stays entirely inside the victim network after the first foothold, so border sensors and AV never see it",
-      ],
-      answer: 1,
-      explanation:
-        "LOLBin (Living-Off-the-Land Binary) attacks use legitimate, pre-installed Windows tools to perform malicious actions. PowerShell, WMI, certutil.exe, and regsvr32.exe are all signed Microsoft binaries trusted by AV. Traditional AV sees 'powershell.exe' and considers it safe. It cannot detect that the PowerShell script being executed is malicious. EDR detects LOLBin abuse by analyzing BEHAVIOR: PowerShell spawning from Word, PowerShell connecting to an external IP, PowerShell injecting into another process.",
-      xp: 25,
     },
 
     // ── Reading 5 ────────────────────────────────────────────────────────────
@@ -647,6 +612,7 @@ const avVsEdrMasterclass = {
         "The access mask 0x1FFFFF (2097151 in Falcon's decimal DesiredAccess field) is the hexadecimal value for PROCESS_ALL_ACCESS in Windows: ALL possible permissions over the target process (in this case LSASS). DesiredAccess records what the caller asked for, and Windows checks that request before it hands over a handle, so this field alone does not prove the access was granted. If it is granted, an attacker can use MiniDumpWriteDump() to dump credentials stored in LSASS memory, extracting NTLM hashes and Kerberos tickets. This is the LSASS credential dumping technique (MITRE T1003.001). Any process requesting 0x1FFFFF on LSASS should be treated as credential dumping until proven otherwise.",
       xp: 25,
     },
+    EDR_MX1,
 
     // ── Reading 10 ───────────────────────────────────────────────────────────
     {

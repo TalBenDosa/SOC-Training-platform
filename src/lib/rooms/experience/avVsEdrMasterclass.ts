@@ -50,7 +50,7 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
       topic: "Why AV is not enough: fileless malware and living off the land",
       tagline: "What the scanner never saw",
       building: "lab",
-      taskIds: ["edr-r4", "edr-q1", "edr-q2"],
+      taskIds: ["edr-r4"],
     },
     {
       id: "sensor",
@@ -66,7 +66,7 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
       topic: "CrowdStrike Falcon · SentinelOne · Microsoft Defender XDR",
       tagline: "Hunt like you own one",
       building: "vault",
-      taskIds: ["edr-r7", "edr-r8", "edr-r9", "edr-q3"],
+      taskIds: ["edr-r7", "edr-r8", "edr-r9", "edr-q3", "edr-mx1"],
     },
     {
       id: "opinion",
@@ -79,11 +79,10 @@ export const AV_VS_EDR_MASTERCLASS: RoomExperience = {
     },
   ],
   personas: {
-    "edr-q1": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "Nothing touches the disk. Which tool catches it?" },
-    "edr-q2": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "The board asked what 'living off the land' means. Give me one clear answer." },
     "edr-q3": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "0x1FFFFF on LSASS. What does that mask mean?" },
     "edr-la1": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "A Falcon Critical on an executive's laptop. Read the detection." },
     "edr-f1": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "Where is the attacker's code running now? Give me the PID." },
+    "edr-mx1": { name: "Beatriz Monteiro", role: "Head of IT Security", line: "The AV console says quarantined, no action needed. Put the two logs side by side." },
   },
   briefings: {
     // ── Reading 2: beat a signature ──
