@@ -23,7 +23,7 @@ import type { BriefingLab, RoomExperience } from "./types";
 // supplier messages, and its Return-Path example is a mail vendor (q1); the worked chain has five
 // lines with a boundary at inbound1 (q3); SPF is evaluated by CIDR and qualifier, and the lookup
 // count reaches 11 for one vendor, never 12 for two (r4 checkpoint); the DMARC sheet carries p=none,
-// p=quarantine with pct=25, p=quarantine with a local override and strict DKIM, never p=reject with
+// p=quarantine with t=y, p=quarantine with a local override and strict DKIM, never p=reject with
 // dis=none (la1, r6 checkpoint); the either-or rule is shown through forwarding (q2); the lookalike
 // adds a word and a hyphen, 6 days old, for a bank change, never a swapped letter, 2 days old, or
 // direct deposit (la2); the KQL sheet counts rows and uses CompAuth, outside every graded blank
@@ -651,15 +651,15 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
         columns: ["Msg", "_dmarc record", "dmarc= in Authentication-Results", "Went to"],
         rows: [
           ["1", "v=DMARC1; p=none; rua=mailto:r@harbourtea.example", "fail (p=none dis=none)", "Inbox"],
-          ["2", "v=DMARC1; p=quarantine; pct=100", "fail (p=quarantine dis=quarantine)", "Junk"],
-          ["3", "v=DMARC1; p=quarantine; pct=25", "fail (p=quarantine dis=none)", "Inbox"],
-          ["4", "v=DMARC1; p=quarantine; pct=100", "fail (p=quarantine dis=none)", "Inbox"],
+          ["2", "v=DMARC1; p=quarantine", "fail (p=quarantine dis=quarantine)", "Junk"],
+          ["3", "v=DMARC1; p=quarantine; t=y", "fail (p=quarantine dis=none)", "Inbox"],
+          ["4", "v=DMARC1; p=quarantine", "fail (p=quarantine dis=none)", "Inbox"],
           ["5", "v=DMARC1; p=reject; adkim=s; aspf=s", "fail (p=reject dis=reject)", "Refused"],
         ],
         questions: [
           { id: "mon", q: "Which message's domain is only monitoring, and asks for nothing to be done?", hint: "Look for the policy that takes no action.", answer: ["1", "msg 1", "message 1"], why: "p=none collects reports and enforces nothing. Delivery to the inbox is what that owner asked for." },
-          { id: "tag", q: "Message 3 has dis=none and went to the inbox. Which tag in its record explains that?", hint: "Which tag differs from message 4's record?", answer: ["pct", "pct=25"], why: "pct=25 applies the policy to a quarter of failing mail. The rest is treated one step down, so dis=none here is what the owner's own rollout setting produced. On p=reject the unselected share drops to quarantine, never to none, so pct alone can't produce dis=none there." },
-          { id: "gap", q: "Which message was delivered although nothing in its own record allows it?", hint: "Same p= and dis= as the row above it. What's different about the record?", answer: ["4", "msg 4", "message 4"], why: "Full policy, 100 percent, and dis=none. dis= records what the receiver really did, so the gap is local: an allow rule or override on your own gateway. Take that to whoever runs it." },
+          { id: "tag", q: "Message 3 has dis=none and went to the inbox. Which tag in its record explains that?", hint: "Which tag differs from message 4's record?", answer: ["t", "t=y"], why: "t=y is testing mode: receivers treat failing mail one policy level down, so a quarantine record is handled like p=none and dis=none is what the owner's own rollout setting produced. On p=reject, testing mode drops to quarantine, never to none." },
+          { id: "gap", q: "Which message was delivered although nothing in its own record allows it?", hint: "Same p= and dis= as the row above it. What's different about the record?", answer: ["4", "msg 4", "message 4"], why: "Full policy, no testing mode, and dis=none. dis= records what the receiver really did, so the gap is local: an allow rule or override on your own gateway. Take that to whoever runs it." },
           { id: "strict", q: "Under a record with adkim=s like message 5's, does d=news.harbourtea.example align with From harbourtea.example? (yes/no)", hint: "s means strict.", answer: ["no"], why: "Strict alignment needs an exact match, so a subdomain doesn't count. Under the default relaxed mode the same pair would align, because they share an organizational domain." },
         ],
         primer: {
@@ -667,7 +667,7 @@ export const EMAIL_PROTOCOLS_FORENSICS: RoomExperience = {
           fold: true,
           points: [
             "A domain publishes DMARC at `_dmarc.<domain>`. `p=` is the request: `none` (monitor), `quarantine` (treat as junk), `reject` (refuse).",
-            "`pct=` applies the policy to that share of failing mail. Its default is 100.",
+            "`t=y` puts the policy in testing mode: receivers apply the next level down (quarantine is treated as none, reject as quarantine). It replaced the older `pct=` tag when DMARC was revised as RFC 9989 in 2026.",
             "`adkim=` and `aspf=` set alignment: `r` relaxed, the default, or `s` strict.",
             "In a receiver's Authentication-Results, `dis=` records what was **actually done**.",
             "So `p=` is for the domain owner to write, and `dis=` is for the receiver to answer. When they differ, find out why.",

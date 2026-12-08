@@ -292,7 +292,7 @@ Authentication-Results: spf=pass (sender IP is 192.0.2.83)
 
 **Every check answers one question: does the sending domain stand behind this message?** A domain the attacker registered stands behind his message perfectly. A look-alike passes everything, so the verdict comes from reading the domain, the Reply-To and the request.
 
-Received-SPF repeats the SPF verdict in words (\`Pass (protection.outlook.com: domain of D designates X as permitted sender) ... client-ip=X; helo=H\`). **X-Forefront-Antispam-Report** carries the filter's own view: \`CIP\` (connecting IP), \`CTRY\` (its country), \`H\` (HELO), \`PTR\` (reverse DNS), \`SFV\` (NSPM not spam, SPM spam, SKN/SKA filtering skipped by a mail flow rule or an allowed sender, SKI skipped for another reason such as intra-organization mail (the IP Allow List shows as IPV:CAL), SKS marked as spam by a rule before filtering), \`CAT\` (the policy that acted: PHSH, HPHISH, SPOOF, UIMP, DIMP, NONE ...), \`SCL\`, \`DIR:INB\`, and \`SFTY\` when a safety tip was added (9.19 domain impersonation, 9.20 user impersonation, 9.25 first contact). **X-Microsoft-Antispam** holds the bulk level \`BCL\`.
+Received-SPF repeats the SPF verdict in words (\`Pass (protection.outlook.com: domain of D designates X as permitted sender) ... client-ip=X; helo=H\`). **X-Forefront-Antispam-Report** carries the filter's own view: \`CIP\` (connecting IP), \`CTRY\` (its country), \`H\` (HELO), \`PTR\` (reverse DNS), \`SFV\` (NSPM not spam, SPM spam, SKN/SKA filtering skipped by a mail flow rule or an allowed sender, SKI skipped because the connecting IP is in the connection filter's IP Allow List (IPV:CAL says the same), SKS marked as spam by a rule before filtering), \`CAT\` (the policy that acted: PHSH, HPHISH, SPOOF, UIMP, DIMP, NONE ...), \`SCL\`, \`DIR:INB\`, and \`SFTY\` when a safety tip was added (9.19 domain impersonation, 9.20 user impersonation, 9.25 first contact). **X-Microsoft-Antispam** holds the bulk level \`BCL\`.
 
 ### Three addresses, three jobs
 
@@ -387,7 +387,7 @@ Quote or escape folder names that contain a space (\`'mailbox/Sent Items/5.eml'\
 | Behavior | ID | Name |
 |---|---|---|
 | A message with a link to a sign-in page | T1566.002 | Phishing: Spearphishing Link (T1598.003 when the goal is information for later targeting) |
-| An HTML attachment with a password form | T1566.001 | Phishing: Spearphishing Attachment |
+| An HTML attachment with a password form | T1566.001 | Phishing: Spearphishing Attachment (T1598.002 when the attachment only harvests information) |
 | The user clicked the link | T1204.001 | User Execution: Malicious Link |
 | A look-alike of the supplier's domain | T1583.001 | Acquire Infrastructure: Domains |
 
