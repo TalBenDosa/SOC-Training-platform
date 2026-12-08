@@ -342,7 +342,7 @@ The Security log excerpts in this case were exported with \`wevtutil qe Security
 
 Type \`help\` for the tool list. Up and Down walk your history, Tab completes a path, and a click on a file in the evidence tree puts its path at the prompt. Each step offers starting commands: they type the command for you, and you still press Enter.`,
         checkpoint: {
-          question: "You want the time, the asking host and the answer of every LLMNR, NBT-NS and mDNS row in a Zeek dns.log, with readable UTC times. Which command does it?",
+          question: "You want the time, the originator, the port and the answer of every LLMNR, NBT-NS and mDNS row in a Zeek dns.log, with readable UTC times. Which command does it?",
           options: [
             "zeek-cut -u ts id.orig_h query answers < dns.log | grep -v ' 53 '",
             "zeek-cut -u ts id.orig_h id.resp_p query answers < dns.log | awk -F'\\t' '$3 != 53'",
