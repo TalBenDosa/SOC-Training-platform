@@ -48,7 +48,7 @@ export const SENTINEL_ONE: RoomExperience = {
     {
       id: "shell",
       label: "Remote Shell",
-      topic: "Threats page, Storyline, Deep Visibility · Kill, Quarantine, Remediate, Rollback, Isolate",
+      topic: "Threats page, Storyline, Deep Visibility · Kill, Quarantine, Remediate, Rollback, Disconnect from Network",
       tagline: "Into the brewery server",
       building: "lab",
       taskIds: ["s1-r2", "s1-q1"],

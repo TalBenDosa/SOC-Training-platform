@@ -44,13 +44,13 @@ Think of email delivery like a package moving through several inspection checkpo
 2. **MX Record lookup**: The sending server queries DNS for the recipient domain's **MX record** (Mail Exchanger). The MX record says "send mail for corp.com to mail.protection.outlook.com." This tells the internet that Microsoft is handling email for that domain.
 3. **Exchange Online Protection (EOP)**: Every inbound message first hits EOP, Microsoft's built-in filtering layer. EOP performs connection filtering (blocking known-bad IP ranges), anti-spam analysis, anti-malware scanning, and email authentication checks (SPF, DKIM, DMARC).
 4. **Microsoft Defender for Office 365 (MDO)**: If the organization has licensed MDO (formerly Advanced Threat Protection), the message additionally passes through **Safe Attachments** (detonates attachments in a sandbox) and **Safe Links** (rewrites URLs and checks them at click-time).
-5. **Mailbox delivery**: If the message passes all checks, it lands in the recipient's inbox. If it is flagged as spam or malicious, it goes to the **Quarantine** instead.
+5. **Mailbox delivery**: If the message passes all checks, it lands in the recipient's inbox. If it is flagged as spam it usually goes to the Junk Email folder; high-confidence phishing and malware go to **Quarantine**.
 
 **Exchange Online Protection (EOP): The Free First Line**
 
 Every Exchange Online subscription includes EOP at no extra cost. EOP provides:
 - **Connection filtering**: Blocks emails from IP addresses that appear on known-bad reputation lists.
-- **Anti-spam**: Assigns a **Spam Confidence Level (SCL)** from -1 (bypass, explicitly whitelisted) to 9 (high-confidence spam). SCL 5 and above usually routes to the Junk folder.
+- **Anti-spam**: Assigns a **Spam Confidence Level (SCL)** from -1 (filtering bypassed by an allow entry) to 9. Spam is 5-6 and high-confidence spam 7-9, but in Exchange Online read the verdict from \`SFV\` and \`CAT\` in the X-Forefront-Antispam-Report header (for example \`SFV:SPM\` = spam, \`SFV:NSPM\` = not spam).
 - **Bulk mail filtering**: A separate **Bulk Complaint Level (BCL)** score (0–9) identifies mass-marketing mail.
 - **Anti-malware**: Scans attachments for known malware signatures.
 - **Zero-hour Auto Purge (ZAP)**: Even after delivery, if a message is later reclassified as malware or phishing, ZAP retroactively moves it out of the inbox.
@@ -77,7 +77,7 @@ The EAC is the web portal where administrators manage Exchange Online. A SOC ana
         ],
         answer: 0,
         explanation:
-          "SCL -1 is the bypass value: the message was explicitly allowed, so spam filtering did not apply. Find out who created that allow and why. “High-confidence spam” is the other end of the scale (SCL 9), and anything at 5 or above would normally have gone to Junk. Safe Attachments is an MDO sandbox verdict, not part of the SCL score. An SPF lookup error shows up in the Authentication-Results header; it does not produce SCL -1.",
+          "SCL -1 is the bypass value: the message was explicitly allowed, so spam filtering did not apply. Find out who created that allow and why. “High-confidence spam” is the other end of the scale (SCL 9), and a spam verdict (SFV:SPM) would normally have sent it to Junk. Safe Attachments is an MDO sandbox verdict, not part of the SCL score. An SPF lookup error shows up in the Authentication-Results header; it does not produce SCL -1.",
       },
     } satisfies ReadingTask,
 
@@ -213,7 +213,7 @@ Breaking this down:
 - **dkim=none**: No DKIM signature was present at all. Legitimate email from Microsoft 365 always has DKIM.
 - **dmarc=fail**: Because both SPF and DKIM failed, DMARC also fails.
 - **action=none**: The DMARC policy is \`p=none\`, so the email was delivered anyway (just monitored). That policy is the one published by the domain in the visible From: header, not by the company receiving the mail, so an attacker who owns the sending domain sets it themselves.
-- **Other values of action=** you will meet in Exchange Online: \`action=quarantine\` and \`action=reject\` follow the domain's \`p=quarantine\` and \`p=reject\`. \`action=oreject\` (sometimes written \`o.reject\`) means **override reject**: the domain publishes \`p=reject\`, but by default Microsoft 365 does not throw the message away; it delivers it to the **Junk Email** folder instead. So a message with \`action=oreject\` still exists in the mailbox and a user can open it from Junk. \`pct.quarantine\` and \`pct.reject\` mean the domain applies its policy to only a percentage of failing mail (the DMARC record carries a \`pct=\` tag lower than 100), and this message fell outside that percentage, so the policy was not applied.
+- **Other values of action=** you will meet in Exchange Online: \`action=quarantine\` follows \`p=quarantine\`, and \`action=oreject\` follows \`p=reject\`. \`action=oreject\` means the From domain publishes \`p=reject\` and the message failed DMARC. With Microsoft 365 defaults (Honor DMARC record policy on), such a message is rejected during delivery, and quarantine-policy failures are quarantined. If you find a delivered message carrying \`action=oreject\`, someone turned that setting off or allowed the sender, so find out who and why. \`pct.quarantine\` and \`pct.reject\` mean the domain applies its policy to only a percentage of failing mail (the DMARC record carries a \`pct=\` tag lower than 100), and this message fell outside that percentage, so the policy was not applied.
 
 **Key insight for analysts**: An email with \`dmarc=fail action=none\` was delivered to the inbox despite failing authentication. This is a critical finding, especially if the "From:" domain appears to be a trusted organization like your CEO's company.
 
@@ -296,15 +296,15 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
 |---|---|---|
 | **Message Trace** | admin.exchange.microsoft.com → Mail flow → Message trace | Track individual emails: was it delivered, quarantined, or blocked? What was the spam confidence level? |
 | **Quarantine Review** | security.microsoft.com → Email & collaboration → Quarantine | Review and release quarantined messages; look for false positives or attacker-released malware |
-| **Unified Audit Log** | Microsoft Purview portal (purview.microsoft.com → Audit) or via Search-UnifiedAuditLog | Find MailItemsAccessed, SendAs, AddDelegate, New-InboxRule, UpdateInboxRules, Set-Mailbox events |
+| **Unified Audit Log** | Microsoft Purview portal (purview.microsoft.com → Audit) or via Search-UnifiedAuditLog | Find MailItemsAccessed, SendAs, Add-MailboxPermission, New-InboxRule, UpdateInboxRules, Set-Mailbox events |
 | **Threat Explorer** | security.microsoft.com → Email & collaboration → Explorer | Hunt for phishing campaigns, see email delivery status, trace URLs clicked by users |
-| **Alert Policies** | security.microsoft.com → Alerts | Pre-built alerts for forwarding rules, unusual send volumes, impersonation detection |
+| **Alert Policies** | security.microsoft.com → Email & collaboration → Policies & rules → Alert policy | Pre-built alerts for forwarding rules, unusual send volumes, impersonation detection |
 
 **Key Audit Log Operations to Know**
 
 - \`MailItemsAccessed\`: Someone accessed specific emails (critical for OAuth token compromise investigations)
 - \`SendAs\`: Someone sent email as another user
-- \`AddDelegate\`: A delegate (another user) was given access to a mailbox
+- \`Add-MailboxPermission\`: another user was given Full Access to a mailbox (an admin cmdlet, logged in the audit log)
 - \`New-InboxRule\` / \`Set-InboxRule\`: An inbox rule was created / changed from Outlook on the web or PowerShell (check the forwarding and delete parameters)
 - \`UpdateInboxRules\`: An inbox rule was created or modified from the Outlook desktop client (check the external address in the rule details)
 - \`Set-Mailbox\`: Mailbox settings changed; with \`ForwardingSmtpAddress\` it means mailbox-level forwarding, no inbox rule needed
@@ -345,10 +345,10 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
         "MailItemsAccessed",
         "SendAs",
         "Set-Mailbox",
-        "AddDelegate"
+        "Add-MailboxPermission"
       ],
       answer: 2,
-      explanation: "Forwarding without any inbox rule is **mailbox-level forwarding**, logged as **Set-Mailbox** with the ForwardingSmtpAddress parameter. That is why an empty search for the three rule operations does not close the question. MailItemsAccessed records items being read (important for scoping what the attacker saw) but it does not create a forwarding path. SendAs records mail sent as another user, which is outbound impersonation, not a copy of incoming mail. AddDelegate gives another user access to the mailbox inside the tenant; it does not push mail to an external address.",
+      explanation: "Forwarding without any inbox rule is **mailbox-level forwarding**, logged as **Set-Mailbox** with the ForwardingSmtpAddress parameter. That is why an empty search for the three rule operations does not close the question. MailItemsAccessed records items being read (important for scoping what the attacker saw) but it does not create a forwarding path. SendAs records mail sent as another user, which is outbound impersonation, not a copy of incoming mail. Add-MailboxPermission gives another user access to the mailbox inside the tenant; it does not push mail to an external address.",
       xp: 30,
     } satisfies QuestionTask,
 
@@ -367,7 +367,7 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
         description: "Inbound email to finance team: authentication failures detected",
         hostname: "mail.protection.outlook.com",
         user_email: "finance@corp.com",
-        mitre_technique: "T1566.002",
+        mitre_technique: "T1566",
         mitre_tactic: "Initial Access",
         vendor: "Microsoft Defender for Office 365",
         // The internet headers Exchange Online Protection stamped on the delivered message.
@@ -376,7 +376,7 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
         raw: {
           "email.headers.Received": "from mail.c0rp.com (198.51.100.27) by AM6EUR05FT012.mail.protection.outlook.com (10.167.240.12) with Microsoft SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8158.14 via Frontend Transport; Fri, 14 Nov 2025 09:23:41 +0000",
           "email.headers.Received-SPF": "Fail (protection.outlook.com: domain of c0rp.com does not designate 198.51.100.27 as permitted sender) receiver=protection.outlook.com; client-ip=198.51.100.27; helo=mail.c0rp.com;",
-          "email.headers.Authentication-Results": "spf=fail (sender IP is 198.51.100.27) smtp.mailfrom=c0rp.com; dkim=none (message not signed) header.d=none;dmarc=fail action=none header.from=c0rp.com;",
+          "email.headers.Authentication-Results": "spf=fail (sender IP is 198.51.100.27) smtp.mailfrom=c0rp.com; dkim=none (message not signed) header.d=none;dmarc=fail action=none header.from=c0rp.com;compauth=fail reason=001",
           "email.headers.From": "\"Daniel Hayes\" <ceo@c0rp.com>",
           "email.headers.To": "finance@corp.com",
           "email.headers.Subject": "URGENT: Wire Transfer Required, Confidential",
@@ -399,7 +399,7 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
             "A tenant allow entry for the sender overrode the authentication failures"
           ],
           answer: 1,
-          explanation: "DMARC is evaluated for the From domain, c0rp.com, and `dmarc=fail action=none` means that domain publishes `p=none`, so the failure carried no reject or quarantine instruction. Here p=none is the attacker's own choice for a domain they control. With SCL 1 the spam filter judged the content clean (below the Junk threshold of 5), so nothing else stopped it. EOP was clearly running: it produced the SCL, BCL and Authentication-Results values in this record. corp.com's DMARC policy plays no part, because the message never claims to come from corp.com. An allow entry would have bypassed filtering and shown SCL -1, not SCL 1.",
+          explanation: "DMARC is evaluated for the From domain, c0rp.com, and `dmarc=fail action=none` means that domain publishes `p=none`, so the failure carried no reject or quarantine instruction. Here p=none is the attacker's own choice for a domain they control. \`SFV:NSPM\` and \`CAT:NONE\` show the spam filter judged it clean (SCL 1 agrees), so nothing else stopped it. compauth failed too, but a compauth failure alone does not block a message. EOP was clearly running: it produced the SCL, BCL and Authentication-Results values in this record. corp.com's DMARC policy plays no part, because the message never claims to come from corp.com. An allow entry would have bypassed filtering and shown SCL -1, not SCL 1.",
           xp: 40,
         },
         {
@@ -619,7 +619,7 @@ SiteUrl, then SourceRelativeUrl, then SourceFileName, joined together, give Obje
 
 Know the limits of the log before you trust a gap in it:
 - **It is on by default** for enterprise tenants, but some records need Audit (Premium) licenses.
-- **It is late.** For SharePoint, OneDrive and Teams, records typically arrive 60 to 90 minutes after the event, and sometimes later. A search five minutes after an alert can come back empty.
+- **It is late.** For SharePoint, OneDrive and Teams, records typically arrive 60 to 90 minutes after the event, and can take up to 24 hours. A search five minutes after an alert can come back empty.
 - **It expires.** Audit (Standard) keeps 180 days. With Audit (Premium), SharePoint, OneDrive, Exchange and Entra records are kept one year.
 - **You can query it in four places:** Purview Audit search, Search-UnifiedAuditLog in Exchange Online PowerShell, the OfficeActivity table in Microsoft Sentinel, and CloudAppEvents in Microsoft Defender XDR advanced hunting.
 
@@ -1020,7 +1020,7 @@ OfficeActivity
       type: "log_analysis",
       id: "spt-teams-la1",
       heading: "Mass File Download Alert: SharePoint",
-      context: "You are reviewing alerts in the Microsoft Purview compliance portal. A bulk-download alert has fired for a user in the Finance department. The alert counted 847 FileDownloaded operations from the Finance site in 4 minutes; below is one of them, the audit record exactly as the Unified Audit Log stores it. The user's last day of employment is in 3 days according to HR records. The office reaches Microsoft 365 through one public egress address, 203.0.113.60.",
+      context: "You are reviewing alerts in the Microsoft Purview portal. A bulk-download alert has fired for a user in the Finance department. The alert counted 847 FileDownloaded operations from the Finance site in 4 minutes; below is one of them, the audit record exactly as the Unified Audit Log stores it. The user's last day of employment is in 3 days according to HR records. The office reaches Microsoft 365 through one public egress address, 203.0.113.60.",
       event: {
         id: "spt-la1-001",
         ts: "2025-11-21T22:47:15.000Z",
@@ -1175,7 +1175,7 @@ This **telemetry stream** flows to a central cloud platform where it is analyzed
 - **SentinelOne Singularity**: Best autonomous response (can auto-remediate without analyst intervention, including ransomware rollback).
 - **Microsoft Defender for Endpoint Plan 2 (MDE)**: Excellent value for Microsoft 365 E5 customers; deep Windows integration; native integration with Entra ID and Purview.
 - **Palo Alto Cortex XDR**: Strong in mixed-OS environments (Windows, macOS, Linux).
-- **VMware Carbon Black**: Popular in regulated industries.
+- **Carbon Black (Broadcom, formerly VMware)**: Popular in regulated industries.
 
 ---
 
@@ -1355,7 +1355,7 @@ CrowdStrike Falcon is one of the most widely deployed EDR platforms. When it fir
 | \`UserName\` | Who was logged in | CORP\\j.smith |
 | \`ComputerName\` | Which machine | LAPTOP-JSMITH |
 | \`LocalIP\` | IP address of the machine | 10.0.1.55 |
-| \`SHA256HashData\` | Cryptographic hash of the process executable | a1b2c3... |
+| \`SHA256String\` | Cryptographic hash of the process executable (in raw process telemetry the same value is \`SHA256HashData\`) | a1b2c3... |
 | \`PatternDispositionDescription\` | What the sensor did about it | "Prevention, process killed." |
 | confidence (console / Alerts API) | How confident CrowdStrike is (0–100) | 95 |
 
@@ -1544,7 +1544,7 @@ Think of Defender XDR as the "mother platform" that aggregates signals from four
 |---|---|---|
 | **Defender for Endpoint (MDE)** | Windows, macOS, Linux, mobile devices | EDR telemetry, device risk score, live response, vulnerability management |
 | **Defender for Office 365 (MDO)** | Exchange email, Teams, SharePoint, OneDrive | Anti-phishing, Safe Attachments, Safe Links, Threat Explorer |
-| **Defender for Identity (MDI)** | Active Directory Domain Controllers, Entra ID | Detect Kerberoasting, DCSync, lateral movement, Pass-the-Hash |
+| **Defender for Identity (MDI)** | On-premises identity: AD DS domain controllers, AD FS, AD CS and Entra Connect servers | Detect Kerberoasting, DCSync, lateral movement, Pass-the-Hash |
 | **Defender for Cloud Apps (MDCA)** | SaaS apps (Salesforce, Box, Dropbox, ServiceNow, etc.) | Shadow IT discovery, anomaly detection, Cloud App policies |
 
 When an attack spans multiple domains (e.g. phishing email → compromised account → lateral movement via PSEXEC), Defender XDR automatically **correlates** all the related alerts from all components into a single **incident**. This is what sets XDR apart from standalone tools.
@@ -1556,7 +1556,7 @@ When an attack spans multiple domains (e.g. phishing email → compromised accou
 **MDE Onboarding**: Getting devices under MDE management:
 
 - **GPO (Group Policy)**: Deploy the MDE onboarding package to domain-joined Windows machines via Active Directory Group Policy. Most common in enterprise environments.
-- **Microsoft Intune / Endpoint Manager**: Mobile Device Management (MDM) deployment, ideal for modern cloud-managed devices (Azure AD-joined laptops, BYOD).
+- **Microsoft Intune**: Mobile Device Management (MDM) deployment, ideal for modern cloud-managed devices (Microsoft Entra joined laptops, BYOD).
 - **Microsoft Configuration Manager (SCCM/MECM)**: For organizations with existing SCCM infrastructure.
 - **Local script**: Download and run the onboarding script manually. Used for testing or very small deployments.
 - **Linux / macOS**: Manual package deployment or management tool-based deployment.
@@ -1567,8 +1567,8 @@ Once onboarded, each device appears in the **Device Inventory** (security.micros
 
 Each device in the inventory shows:
 - **Device name and OS**: LAPTOP-JSMITH, Windows 11 22H2
-- **Risk Level**: Critical / High / Medium / Low. Calculated from active alerts and unpatched vulnerabilities
-- **Exposure Score**: How vulnerable is this device to known attack techniques? (0–100)
+- **Risk level**: High / Medium / Low / Informational, from active alerts
+- **Exposure level**: Low / Medium / High, how exposed the device is through its vulnerabilities and misconfigurations (the organization as a whole gets a 0-100 exposure score)
 - **Onboarding status**: Whether the MDE agent is active and reporting
 - **Last seen**: When the device last checked in
 - **Installed software**: Complete software inventory for vulnerability management
@@ -1601,7 +1601,7 @@ MDE Live Response provides a remote interactive shell to any onboarded endpoint,
 - Collect specific files for analysis
 - Run investigative commands (\`processes\`, \`connections\`, \`dir\`)
 - Upload and execute response scripts
-- Collect memory dumps
+- Run tools uploaded to the Live Response library (for example a process memory dump with ProcDump)
 
 This eliminates the need for physical access to investigate a compromised device.`,
       checkpoint: {
@@ -1734,15 +1734,15 @@ Based on your investigation:
 
 **Defender for Identity (MDI) Alerts**
 
-MDI monitors your on-premises Active Directory domain controllers and Azure Entra ID for identity-based attacks. Key alerts SOC analysts see from MDI:
+MDI monitors your on-premises Active Directory infrastructure (domain controllers, AD FS, AD CS, Entra Connect) for identity-based attacks; cloud sign-in risk comes from Microsoft Entra ID Protection. Key alerts SOC analysts see from MDI:
 
 | MDI Alert | Attack Technique |
 |---|---|
-| Suspected Kerberoasting activity | T1558.003, Kerberoasting: request TGS tickets for service accounts to crack offline |
-| Suspected DCSync attack | T1003.006, DCSync: simulate a DC to replicate all password hashes from AD |
-| Lateral movement path to sensitive entity | Graph-based lateral movement risk |
-| Pass-the-Hash / Pass-the-Ticket | T1550: Credential reuse without the plaintext password |
-| Reconnaissance using LDAP queries | T1087: Account enumeration via LDAP |
+| Suspected Kerberos SPN exposure | T1558.003, Kerberoasting: request TGS tickets for service accounts to crack offline |
+| Suspected DCSync attack (replication of directory services) | T1003.006, DCSync: simulate a DC to replicate all password hashes from AD |
+| Lateral movement paths (a report, not an alert) | Which accounts could reach a sensitive account |
+| Suspected identity theft (pass-the-hash) / (pass-the-ticket) | T1550: Credential reuse without the plaintext password |
+| Security principal reconnaissance (LDAP) | T1087: Account enumeration via LDAP |
 | Suspicious additions to sensitive groups | T1098, Adding a backdoor account to Domain Admins |`,
       checkpoint: {
         question: "An MDE alert fires at 14:05 for a PsExec launch on a workstation. Why should you open the device Timeline well before 14:05 instead of starting at the alert time?",
@@ -1883,7 +1883,7 @@ Defender XDR exposes raw telemetry in structured tables. Key tables:
 | \`DeviceProcessEvents\` | Process creation events: name, command line, parent, user, SHA256 |
 | \`DeviceNetworkEvents\` | Network connections: process, remote IP, remote port, URL |
 | \`DeviceFileEvents\` | File creation, modification, deletion events |
-| \`DeviceRegistryEvents\` | Registry key reads and writes |
+| \`DeviceRegistryEvents\` | Registry keys and values created, changed or deleted (reads are not recorded) |
 | \`DeviceLogonEvents\` | Sign-ins on the device: account, logon type (interactive, network, RDP), remote IP and device |
 | \`DeviceEvents\` | Miscellaneous security events: ASR and exploit-protection events, antivirus detections, PowerShell commands and more |
 | \`AlertInfo\` / \`AlertEvidence\` | Alerts from all Defender products, and the devices, files, users and IPs attached to each alert |
@@ -1991,7 +1991,7 @@ SOC analysts often track Secure Score as a KPI for endpoint security health.`,
       id: "def-xdr-ac1",
       heading: "Verdict: High-Risk Sign-In Followed by a New OAuth App Consent",
       scenario:
-        "Defender XDR groups three signals into one incident at 04:47 AM: (1) Entra ID Identity Protection flags a High-risk sign-in for the CFO's account (m.reyes@corp.com) that nonetheless succeeded, including MFA, from an IP address never associated with this account before; (2) two minutes later the same account grants OAuth consent to a newly-registered third-party application requesting Mail.Read and Mail.ReadWrite permissions; (3) Defender for Cloud Apps flags the application as an unverified publisher, first seen today across the whole tenant. Review the Unified Audit Log sign-in record below and render your verdict.",
+        "Defender XDR groups three signals into one incident at 04:47 AM: (1) Microsoft Entra ID Protection flags a High-risk sign-in for the CFO's account (m.reyes@corp.com) that nonetheless succeeded, including MFA, from an IP address never associated with this account before; (2) two minutes later the same account grants OAuth consent to a newly-registered third-party application requesting Mail.Read and Mail.ReadWrite permissions; (3) Defender for Cloud Apps flags the application as an unverified publisher, first seen today across the whole tenant. Review the Unified Audit Log sign-in record below and render your verdict.",
       event: {
         id: "def-xdr-ac1-evt-001",
         ts: "2026-02-11T04:47:03Z",

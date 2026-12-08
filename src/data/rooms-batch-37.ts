@@ -128,20 +128,20 @@ const oktaIdentityFundamentalsRoom = {
       content:
         "Every organization needs one authoritative place that answers the question 'is this really the person they claim to be, and what are they allowed to do': an identity provider (IdP). This platform teaches Microsoft's answer, Entra ID, in depth elsewhere. Okta is a separate, independent company's answer to the exact same problem, used heavily by organizations that are not built primarily on Microsoft's stack, or that want a single-sign-on layer sitting in front of a mix of Microsoft, Google, and dozens of other cloud applications at once.\n\n" +
         "**The mental model.** Okta is a cloud-hosted identity platform providing three things together: a directory of users and groups (Okta calls this the Universal Directory, and it can hold its own accounts or synchronize from an existing on-prem Active Directory or another HR system), a single sign-on layer letting one Okta login carry a user into dozens of connected applications without re-authenticating to each one, and a policy engine deciding when a sign-in needs a second factor, what device posture is required, and from where access is allowed at all. None of that is conceptually new to a student who has learned Entra ID: the shapes rhyme closely. What differs, and what this room exists to teach, is the vocabulary, the log schema, and a handful of behavioral specifics that do not carry over.\n\n" +
-        "**Why an analyst cannot skip this room even after learning Entra.** The single most common real mistake a Windows/Entra-trained analyst makes on their first Okta investigation is assuming a field name from one platform exists on the other. Entra's sign-in logs use fields like ResultType and ConditionalAccessStatus; Okta's System Log uses an entirely different structure built around outcome.result, outcome.reason, and a dot-notation eventType taxonomy. Querying an Okta System Log for an Entra field name returns nothing, not an error, just silence, which is exactly the kind of silent gap that lets a real incident slip past an analyst who assumes their old queries still work.\n\n" +
+        "**Why an analyst cannot skip this room even after learning Entra.** The single most common real mistake a Windows/Entra-trained analyst makes on their first Okta investigation is assuming a field name from one platform exists on the other. Entra's sign-in logs use fields like ResultType and ConditionalAccessStatus; Okta's System Log uses an entirely different structure built around outcome.result, outcome.reason, and a dot-notation eventType taxonomy. In Splunk or Elastic, a search of Okta System Log data on an Entra field name returns nothing, not an error, just silence (KQL at least raises an error for a missing column), which is exactly the kind of silent gap that lets a real incident slip past an analyst who assumes their old queries still work.\n\n" +
         "**What Okta calls itself, structurally.** An Okta customer's whole tenant is called an org (sometimes 'org' also refers to sub-organizational structures for larger customers running multiple orgs, but for a typical single-tenant customer, one org is the whole company's Okta presence). Every event this room covers is written to that org's System Log, viewable in the Okta Admin Console or exported to a SIEM, and it is the single authoritative activity record for that org, comparable in role, though not in schema, to Entra's sign-in and audit logs combined into one feed.\n\n" +
         "**What this room does and does not cover.** This room is entirely about reading Okta's own telemetry correctly. It does not re-teach identity fundamentals already covered elsewhere (authentication vs authorization, what MFA actually is, session tokens). Those concepts transfer directly from Entra ID and Identity Basics. What's new here is Okta's specific vocabulary for expressing them, and the small number of places where Okta's actual behavior, not just its naming, genuinely differs from what an Entra-trained analyst would expect.",
       checkpoint: {
-        question: "An Entra-trained analyst runs a saved hunt that filters on ResultType and ConditionalAccessStatus against the Okta System Log data in the SIEM. It returns zero rows, with no error. What is the most likely explanation?",
+        question: "An Entra-trained analyst runs a saved hunt that filters on ResultType and ConditionalAccessStatus against the Okta System Log data in Splunk. It returns zero rows, with no error. What is the most likely explanation?",
         options: [
-          "Okta's log has no such fields, so the filter matched nothing -- not that nothing happened",
+          "Okta's log has no such fields, so the filter matched nothing: not that nothing happened",
           "No sign-in failures happened in that window, so the empty result is genuinely reassuring",
           "Okta exports to the SIEM in a daily batch, so today's events have simply not arrived yet",
           "The fields exist in Okta but in lowercase, so the query just needs a change of case",
         ],
         answer: 0,
         explanation:
-          "Okta's System Log is built around outcome.result/outcome.reason and a dot-notation eventType, so Entra field names simply do not exist there; a filter on them silently matches nothing instead of failing. 'Nothing happened' is exactly the false comfort this causes -- an empty result from a query on non-existent fields says nothing about activity. 'A daily batch delay' is speculation with no evidence -- and even once the data arrived, a filter on fields that do not exist would still match nothing. 'Same fields in lowercase' assumes the schemas match; they differ in structure, not just spelling.",
+          "Okta's System Log is built around outcome.result/outcome.reason and a dot-notation eventType, so Entra field names simply do not exist there; a filter on them silently matches nothing instead of failing. 'Nothing happened' is exactly the false comfort this causes: an empty result from a query on non-existent fields says nothing about activity. 'A daily batch delay' is speculation with no evidence, and even once the data arrived, a filter on fields that do not exist would still match nothing. 'Same fields in lowercase' assumes the schemas match; they differ in structure, not just spelling.",
       },
     },
     // ── Reading 2: System Log / eventType ─────────────────────────────────────
@@ -199,9 +199,9 @@ const oktaIdentityFundamentalsRoom = {
       question:
         "A ticket describes an Okta account that received 80 sign-in failures overnight, all outcome.result FAILURE, and zero sessions were ever created. The analyst closes it as 'blocked, no impact.' Based on this room, what is wrong with that closure, if one more event from the same source, in the middle of the burst, was policy.evaluate_sign_on with outcome.result CHALLENGE?",
       options: [
-        "Nothing is wrong -- CHALLENGE means the MFA stage blocked the attempt, so no password exposure occurred and zero sessions confirms the account was never actually reached",
+        "Nothing is wrong: CHALLENGE means the MFA stage blocked the attempt, so no password exposure occurred and zero sessions confirms the account was never actually reached",
         "It ignores that the sign-on policy answers CHALLENGE only after the password stage succeeded, so whoever made the attempts now knows the real password even though no session was created",
-        "The closure needs revising only to flag a policy gap -- CHALLENGE means the account has no enrolled factor, so the finding is an enrollment problem rather than credential exposure",
+        "The closure needs revising only to flag a policy gap: CHALLENGE means the account has no enrolled factor, so the finding is an enrollment problem rather than credential exposure",
         "The closure holds, since a CHALLENGE in a failing burst most often reflects a legitimate user's autofill retrying a stale credential, with no external party involved",
       ],
       answer: 1,
@@ -233,7 +233,7 @@ const oktaIdentityFundamentalsRoom = {
         "**Factor enrollment.** Before a user can authenticate with a given factor, that factor has to be enrolled, registered to their account, usually during their first Okta setup or when an admin policy newly requires an additional factor. Okta's System Log tracks this lifecycle through its own event category (an AuthenticatorEnrollment target object appears on related events), and okta.target.0.displayName on an MFA event names the specific enrolled factor involved (for example, 'Okta Verify') letting an analyst confirm exactly which factor a given challenge or response event refers to.\n\n" +
         "**The common factor types.** Okta Verify push is the most widely deployed: Okta's own mobile app receives a real-time approve/deny prompt tied to a specific sign-in attempt. Okta Verify can also generate a one-time passcode (OTP) the user types in manually, useful when push notifications aren't practical. WebAuthn/FIDO2 (physical security keys, or a platform authenticator like Touch ID) provides phishing-resistant authentication, meaningfully stronger than push, because it's cryptographically tied to the specific site being authenticated to and cannot be tricked into approving a login on a different, spoofed site. SMS and voice-call factors exist but are considered materially weaker, because a phone number can be hijacked (SIM-swapped) independently of anything the legitimate user does wrong.\n\n" +
         "**Why push factors specifically are a favorite attacker target.** A push notification demands only a single tap from the legitimate user to approve: no code to read or type, no cryptographic binding to the specific site requesting it. An attacker who already has a valid password can simply trigger repeated push challenges, hoping the user eventually approves one out of habit, annoyance, or genuine confusion about which login is legitimate. This pattern is significant enough that it has its own name and its own detection posture, covered in this platform's dedicated MFA fatigue content. This room's job is only to make sure the underlying Okta factor vocabulary (which factor, enrolled when, challenged how) is already familiar before that pattern is studied.\n\n" +
-        "**Reading a full mfa-related event.** Put together, a single mfa_challenge or mfa_denied event names: which account (actor), which factor (target.0.displayName), what happened (outcome.result/reason), and from where the challenge was ultimately triggered (client.ipAddress on the challenge, which is the requester's address, not the device the factor notification itself was delivered to).",
+        "**Reading a full mfa-related event.** Put together, a single MFA event (for example system.push.send_factor_verify_push or user.mfa.okta_verify.deny_push) names: which account (actor), which factor (target.0.displayName), what happened (outcome.result/reason), and from where the challenge was ultimately triggered (client.ipAddress on the challenge, which is the requester's address, not the device the factor notification itself was delivered to).",
     },
     // ── Question 2 ───────────────────────────────────────────────────────────
     {
@@ -242,14 +242,14 @@ const oktaIdentityFundamentalsRoom = {
       question:
         "Why is a WebAuthn/FIDO2 security key considered meaningfully stronger against phishing than an Okta Verify push notification, even though both count as a second factor?",
       options: [
-        "WebAuthn is cryptographically bound to the specific site being authenticated to, so it cannot approve a login on a spoofed site -- a push only asks for a single tap with no such binding",
+        "WebAuthn is cryptographically bound to the specific site being authenticated to, so it cannot approve a login on a spoofed site: a push only asks for a single tap with no such binding",
         "WebAuthn responses have a much shorter validity window than a push approval, so a phished credential expires before an attacker can relay it to the real site",
         "Push approvals are delivered through the carrier network and are exposed to SIM swapping, while a WebAuthn key exchanges nothing over any network path that could be intercepted",
         "WebAuthn keeps the user's password inside a hardware secure element, so a phishing page has no password to collect, whereas a push still requires typing one",
       ],
       answer: 0,
       explanation:
-        "Reading 5 named this precisely: WebAuthn's cryptographic binding to the requesting site is what makes it phishing-resistant, whereas a push approval is just a tap with no such binding -- which is exactly why push-fatigue attacks work at all against push but not against WebAuthn. Validity-window timing is not the actual security distinction, and push notifications are not carrier-delivered or SIM-swappable -- Okta Verify push uses the app's own secure channel, not SMS. WebAuthn also does not store or replace the password; it is a second factor tied to the site's origin.",
+        "Reading 5 named this precisely: WebAuthn's cryptographic binding to the requesting site is what makes it phishing-resistant, whereas a push approval is just a tap with no such binding, which is exactly why push-fatigue attacks work at all against push but not against WebAuthn. Validity-window timing is not the actual security distinction, and push notifications are not carrier-delivered or SIM-swappable: Okta Verify push uses the app's own secure channel, not SMS. WebAuthn also does not store or replace the password; it is a second factor tied to the site's origin.",
       xp: 25,
     },
     // ── Reading 6: Okta vs Entra contrast ─────────────────────────────────────
@@ -275,7 +275,7 @@ const oktaIdentityFundamentalsRoom = {
         ],
         answer: 1,
         explanation:
-          "Okta writes sign-ins, admin actions, group and policy changes into one unified System Log, told apart by eventType -- a policy rule change appears as policy.rule.update (or .add). 'A separate audit log' carries Entra's structure over to Okta, which is the habit this reading warns about. 'The Admin Console's policy history' is wrong: policy changes are logged events in the System Log and can be exported to a SIEM. ConditionalAccessStatus is an Entra sign-in field; Okta has no such field, and a policy edit is its own event rather than a property of later sign-ins.",
+          "Okta writes sign-ins, admin actions, group and policy changes into one unified System Log, told apart by eventType: a policy rule change appears as policy.rule.update (or .add). 'A separate audit log' carries Entra's structure over to Okta, which is the habit this reading warns about. 'The Admin Console's policy history' is wrong: policy changes are logged events in the System Log and can be exported to a SIEM. ConditionalAccessStatus is an Entra sign-in field; Okta has no such field, and a policy edit is its own event rather than a property of later sign-ins.",
       },
     },
     // ── Log Analysis 1: password accepted, escalating ────────────────────────
@@ -291,14 +291,14 @@ const oktaIdentityFundamentalsRoom = {
           question:
             "This event closes a burst of failed sign-ins, and a junior analyst files it as 'one more failed guess'. Which field in the event contradicts that reading, and why?",
           options: [
-            "eventType policy.evaluate_sign_on with result CHALLENGE -- the policy asks for a factor only after the password is accepted",
-            "authenticationStep 0 -- the attempt stopped at step zero, so the password check failed",
-            "threatSuspected false -- Okta judged the request benign, so it was the real user signing in",
-            "requestUri /api/v1/authn -- the classic API was called, so this was one more scripted guess",
+            "eventType policy.evaluate_sign_on with result CHALLENGE: the policy asks for a factor only after the password is accepted",
+            "authenticationStep 0: the attempt stopped at step zero, so the password check failed",
+            "threatSuspected false: Okta judged the request benign, so it was the real user signing in",
+            "requestUri /api/v1/authn: the classic API was called, so this was one more scripted guess",
           ],
           answer: 0,
           explanation:
-            "The wrong guesses in the burst are user.session.start FAILURE with INVALID_CREDENTIALS. This event is a different record: the sign-on policy answered CHALLENGE, which it does only once the password stage is satisfied -- so the password on this attempt was correct and is now known to whoever controls 198.51.100.44. authenticationStep cannot show where an attempt stopped: Okta documents it as unused and always 0. threatSuspected false means Okta's own heuristics did not flag the request; it is not a verdict that the real user signed in, and the hosting-provider network says otherwise. requestUri /api/v1/authn is the ordinary classic authentication endpoint that browsers and scripts both call; it says nothing about whether the password was right.",
+            "The wrong guesses in the burst are user.session.start FAILURE with INVALID_CREDENTIALS. This event is a different record: the sign-on policy answered CHALLENGE, which it does only once the password stage is satisfied, so the password on this attempt was correct and is now known to whoever controls 198.51.100.44. authenticationStep cannot show where an attempt stopped: Okta documents it as unused and always 0. threatSuspected false means Okta's own heuristics did not flag the request; it is not a verdict that the real user signed in, and the hosting-provider network says otherwise. requestUri /api/v1/authn is the ordinary classic authentication endpoint that browsers and scripts both call; it says nothing about whether the password was right.",
           xp: 25,
         },
         {
@@ -312,7 +312,7 @@ const oktaIdentityFundamentalsRoom = {
           ],
           answer: 0,
           explanation:
-            "A hosting-provider ASN is one of the highest-signal, lowest-effort fields in an Okta investigation, because real employees sign in from residential, mobile or corporate networks, not datacenter address space -- and Nkem's normal pattern is a residential ISP. 'Company VPN egress' would have to match her usual pattern, which it does not. 'isProxy false clears it' over-trusts one flag: plenty of hosting and VPN infrastructure is never flagged as a proxy, so a false value does not clear an attempt. 'A plausible city outweighs the ASN' gets it backwards: geography and network type are separate signals, and the wrong kind of network is worth flagging even in a believable city.",
+            "A hosting-provider ASN is one of the highest-signal, lowest-effort fields in an Okta investigation, because real employees sign in from residential, mobile or corporate networks, not datacenter address space, and Nkem's normal pattern is a residential ISP. 'Company VPN egress' would have to match her usual pattern, which it does not. 'isProxy false clears it' over-trusts one flag: plenty of hosting and VPN infrastructure is never flagged as a proxy, so a false value does not clear an attempt. 'A plausible city outweighs the ASN' gets it backwards: geography and network type are separate signals, and the wrong kind of network is worth flagging even in a believable city.",
           xp: 25,
         },
         {
@@ -326,7 +326,7 @@ const oktaIdentityFundamentalsRoom = {
           ],
           answer: 0,
           explanation:
-            "The lost asset is the password, so invalidate it and check what else that source or account did around this window -- which is exactly what the next task investigates. 'Block the IP' helps, but the password works from any address, so the exposure remains. 'Reset the MFA factors' targets the control that held; it does nothing about the known password and briefly weakens the account further. 'Monitor and wait for a session' repeats the 'no session, no impact' mistake -- by the time a session appears, the attacker is already in.",
+            "The lost asset is the password, so invalidate it and check what else that source or account did around this window, which is exactly what the next task investigates. 'Block the IP' helps, but the password works from any address, so the exposure remains. 'Reset the MFA factors' targets the control that held; it does nothing about the known password and briefly weakens the account further. 'Monitor and wait for a session' repeats the 'no session, no impact' mistake: by the time a session appears, the attacker is already in.",
           xp: 30,
         },
       ],
@@ -349,22 +349,22 @@ const oktaIdentityFundamentalsRoom = {
       heading: "Admin Actions in the System Log: Users, Groups, and Policy Changes",
       content:
         "The events that most directly matter for detecting persistence or privilege abuse in an Okta org are rarely the sign-in events themselves. They're the administrative changes that follow a successful compromise.\n\n" +
-        "**user.lifecycle and user.account events.** Actions like deactivating, reactivating, or unsuspending a user account, or resetting its password/factors, are tracked individually with their own eventType values. An attacker who has compromised one account sometimes uses it to reset another user's factors (clearing their enrolled MFA so a new, attacker-controlled factor can be enrolled instead): a pattern only visible by reading the target of the event carefully, since the actor and the affected account are different identities in that case.\n\n" +
+        "**user.lifecycle and user.account events.** Actions like deactivating, reactivating, or unsuspending a user account, or resetting its password/factors (user.mfa.factor.reset_all clears every factor, user.mfa.factor.deactivate removes one), are tracked individually with their own eventType values. An attacker who has compromised one account sometimes uses it to reset another user's factors (clearing their enrolled MFA so a new, attacker-controlled factor can be enrolled instead): a pattern only visible by reading the target of the event carefully, since the actor and the affected account are different identities in that case.\n\n" +
         "**group.user_membership.add and .remove.** Group membership changes are one of the highest-value events to monitor, because Okta group membership frequently controls real, consequential access, which applications a user can single-sign-on into, and in many orgs, administrative rights over Okta itself. An account added to an administrative group is an account whose admin access just changed, full stop, regardless of anything else in its recent history. A group that holds admin roles is stricter still: only a Super Administrator can manage its membership. An account that already holds Super Administrator gains no new privilege from such an add, but it still matters: it is persistence, a way to keep access after one route is closed, because the group is a second route to admin that survives removal of the direct role.\n\n" +
         "**policy.rule.add / policy.rule.update.** Changes to sign-on or authentication policy rules are exactly the kind of action a sophisticated actor makes to weaken defenses quietly rather than trigger a loud, obvious alert, for example, narrowing an MFA requirement, or adding a new network zone exception. These events are comparatively rare in a healthy org, which makes an unexpected one (especially one actioned outside change-management hours) a high-priority review item on its own.\n\n" +
         "**Why actor and target both matter here, precisely.** For every one of these event types, the question 'who did this' (actor) and 'who or what was affected' (target) can be the same identity or different identities, and the distinction changes the finding completely. An account adding a completely different, previously low-privilege service account into an admin group is a different, and often more concerning, finding than an admin adding a new hire to a standard group, even though both are the exact same eventType. Reading the full event, not just recognizing its type, is what separates routine administration from an attacker consolidating access.\n\n" +
         "**Containing a stolen account that changed privileges.** When one account shows a stolen credential and a live session used for a privilege change, every foothold has to go in the same step: the credential, any open sessions, and each access the account gained or still holds, including old delegated roles nobody removed. Then review what that access was used for, because fixing only one of these leaves the others working.",
       checkpoint: {
-        question: "An event resets all enrolled factors for c.lee (finance director) -- actor j.ortiz (helpdesk), target.0 c.lee. An hour later a new factor is enrolled on c.lee's account from a hosting-provider network, and no helpdesk ticket mentions c.lee. What is the main concern?",
+        question: "An event resets all enrolled factors for c.lee (finance director): actor j.ortiz (helpdesk), target.0 c.lee. An hour later a new factor is enrolled on c.lee's account from a hosting-provider network, and no helpdesk ticket mentions c.lee. What is the main concern?",
         options: [
-          "Little -- helpdesk staff reset factors routinely, and the actor is a real named user",
+          "Little: helpdesk staff reset factors routinely, and the actor is a real named user",
           "j.ortiz's account may be compromised and used to clear c.lee's MFA for a new factor",
           "c.lee reset her own factors, because target names the account that performed it",
           "It is Okta housekeeping by a SystemPrincipal, since factor resets are automated",
         ],
         answer: 1,
         explanation:
-          "Resetting another user's factors so a new, attacker-controlled factor can be enrolled is the pattern this reading describes -- and it is only visible by reading actor and target as different identities. With no ticket and a new factor enrolled from hosting infrastructure, the helpdesk account that made the change is itself suspect. 'Helpdesk resets are routine' is true in general, but the missing ticket and the follow-on enrollment are what make this one different. 'c.lee reset her own factors' swaps the roles: actor performs the action, target is affected. 'SystemPrincipal housekeeping' is wrong because the actor is a named user, j.ortiz.",
+          "Resetting another user's factors so a new, attacker-controlled factor can be enrolled is the pattern this reading describes, and it is only visible by reading actor and target as different identities. With no ticket and a new factor enrolled from hosting infrastructure, the helpdesk account that made the change is itself suspect. 'Helpdesk resets are routine' is true in general, but the missing ticket and the follow-on enrollment are what make this one different. 'c.lee reset her own factors' swaps the roles: actor performs the action, target is affected. 'SystemPrincipal housekeeping' is wrong because the actor is a named user, j.ortiz.",
       },
     },
     // ── Question 3 ───────────────────────────────────────────────────────────
@@ -374,14 +374,14 @@ const oktaIdentityFundamentalsRoom = {
       question:
         "At 03:19, about six minutes after n.abara@globallogis.com's password was confirmed correct in the earlier finding, a system.org.rate_limit.warning event appears for the authentication endpoint during the same burst of traffic. A junior analyst reasons that this rate-limit event means the incident is now resolved. What is the correct assessment?",
       options: [
-        "Correct -- once Okta's rate limiter engages, further authentication is blocked, so the confirmed password can no longer be used",
-        "Incorrect -- a rate limiter only slows or rejects later requests; it does not undo or assess the confirmed-correct password that was already obtained",
-        "Correct -- a system.org.rate_limit.warning means Okta's threat detection judged the source malicious and queued the account for a forced password reset",
+        "Correct: once Okta's rate limiter engages, further authentication is blocked, so the confirmed password can no longer be used",
+        "Incorrect: a rate limiter only slows or rejects later requests; it does not undo or assess the confirmed-correct password that was already obtained",
+        "Correct: a system.org.rate_limit.warning means Okta's threat detection judged the source malicious and queued the account for a forced password reset",
         "Incorrect, but only because the warning shows the attacker's tooling was fingerprinted, so blocking the source IP is the fix and the password question can be deferred",
       ],
       answer: 1,
       explanation:
-        "Reading 7 covered this precisely: a rate limiter's job is to slow down volume going forward -- it has no bearing on whether something inside that volume, like a correct password guess, already happened. Treating throttling as resolution is the exact mistake to avoid. Blocking one source does not stop the same password being used from any other address; rate-limit events do not trigger password resets on their own; and blocking the IP while deferring the credential question still leaves a known-correct password live.",
+        "Reading 7 covered this precisely: a rate limiter's job is to slow down volume going forward: it has no bearing on whether something inside that volume, like a correct password guess, already happened. Treating throttling as resolution is the exact mistake to avoid. Blocking one source does not stop the same password being used from any other address; rate-limit events do not trigger password resets on their own; and blocking the IP while deferring the credential question still leaves a known-correct password live.",
       xp: 25,
     },
     // ── Log Analysis 2: group membership self-add ────────────────────────────
@@ -397,14 +397,14 @@ const oktaIdentityFundamentalsRoom = {
           question:
             "Compare okta.actor.alternateId and okta.target.0.alternateId on this event. What do you find, and why does it matter?",
           options: [
-            "Same account -- it added itself to Okta-Admins, a persistence move, not routine admin",
-            "Same account -- but a Super Administrator adding itself is routine delegated work",
-            "Different accounts -- target.0 is the group, so the actor added Okta-Admins itself",
-            "Different accounts -- an admin with a separate ID granted access to a colleague",
+            "Same account: it added itself to Okta-Admins, a persistence move, not routine admin",
+            "Same account: but a Super Administrator adding itself is routine delegated work",
+            "Different accounts: target.0 is the group, so the actor added Okta-Admins itself",
+            "Different accounts: an admin with a separate ID granted access to a colleague",
           ],
           answer: 0,
           explanation:
-            "actor.alternateId and target.0.alternateId are both n.abara@globallogis.com (and the IDs match too), and target.1 is the Okta-Admins group -- so this account added itself to an administrative group. It already held Super Administrator, so the add gains no privilege: it is persistence, a second route to admin that survives removal of the direct role, and it deserves more scrutiny than an admin granting access to someone else. 'Routine delegated work' misses the point: the stale Super Administrator role is what made the change possible, not what makes it legitimate -- and it was used minutes after a session opened from a hosting network. 'target.0 is the group' misreads the order: target.0 is the User and target.1 is the UserGroup. 'An admin with a separate ID' is contradicted by the identical actor.id and target.0.id.",
+            "actor.alternateId and target.0.alternateId are both n.abara@globallogis.com (and the IDs match too), and target.1 is the Okta-Admins group, so this account added itself to an administrative group. It already held Super Administrator, so the add gains no privilege: it is persistence, a second route to admin that survives removal of the direct role, and it deserves more scrutiny than an admin granting access to someone else. 'Routine delegated work' misses the point: the stale Super Administrator role is what made the change possible, not what makes it legitimate, and it was used minutes after a session opened from a hosting network. 'target.0 is the group' misreads the order: target.0 is the User and target.1 is the UserGroup. 'An admin with a separate ID' is contradicted by the identical actor.id and target.0.id.",
           xp: 25,
         },
         {
@@ -412,13 +412,13 @@ const oktaIdentityFundamentalsRoom = {
             "The source IP on this group-membership change is the same 198.51.100.44 seen in the earlier password-confirmation event. What does that shared value let you conclude?",
           options: [
             "It links the group change to whoever confirmed the password, extending one incident",
-            "Little -- hosting IPs are shared by many customers, so the match is likely chance",
+            "Little: hosting IPs are shared by many customers, so the match is likely chance",
             "It shows Nkem made the change herself, since the push was approved on her phone",
             "It shows the change was automated by Okta, since the request went to an /api/v1 path",
           ],
           answer: 0,
           explanation:
-            "The same account, the same hosting-provider IP and a few minutes apart: that ties the password confirmation, the approved push, the new session and the group change into one timeline driven by one actor. 'Shared hosting, so chance' would need an unrelated party to act as this exact account minutes later -- far less likely than one actor. 'The push was approved on her phone' is the trap: an approval only means someone tapped Approve -- possibly a tired or confused user -- while the session itself came from the hosting network, not from Nkem's normal ISP. 'An /api/v1 path means Okta automated it' confuses the API endpoint with the actor; actor.type is User, not SystemPrincipal.",
+            "The same account, the same hosting-provider IP and a few minutes apart: that ties the password confirmation, the approved push, the new session and the group change into one timeline driven by one actor. 'Shared hosting, so chance' would need an unrelated party to act as this exact account minutes later: far less likely than one actor. 'The push was approved on her phone' is the trap: an approval only means someone tapped Approve (possibly a tired or confused user), while the session itself came from the hosting network, not from Nkem's normal ISP. 'An /api/v1 path means Okta automated it' confuses the API endpoint with the actor; actor.type is User, not SystemPrincipal.",
           xp: 25,
         },
         {
@@ -445,10 +445,10 @@ const oktaIdentityFundamentalsRoom = {
       instructions: "Match each Okta System Log eventType prefix to the category of activity it represents.",
       pairs: [
         { id: "usersession", left: "user.session.*", right: "A person signing in to Okta, successfully or not, and the session that follows" },
-        { id: "usermfa", left: "user.mfa.*", right: "A second-factor challenge and the response to it, such as a push being approved or denied" },
+        { id: "usermfa", left: "user.mfa.*", right: "An MFA factor's lifecycle on an account, such as a factor being enrolled, reset or removed (user.mfa.factor.activate, .deactivate, .reset_all), plus a few verify results such as a denied Okta Verify push" },
         { id: "groupmembership", left: "group.user_membership.*", right: "Someone gaining or losing access because they were added to or removed from a collection of users" },
         { id: "policyrule", left: "policy.rule.*", right: "A change to the rules deciding when a second factor is demanded, such as loosening an MFA requirement" },
-        { id: "systemorg", left: "system.org.*", right: "Okta's own infrastructure acting on itself, such as a rate-limit warning -- actor.type is SystemPrincipal" },
+        { id: "systemorg", left: "system.org.*", right: "Okta's own infrastructure acting on itself, such as a rate-limit warning: actor.type is SystemPrincipal" },
       ],
       explanation:
         "The dot-notation pattern is the whole point: once you recognize object.verb, an eventType value you've never seen before is still readable at a glance from its leading segment alone.",
@@ -461,16 +461,16 @@ const oktaIdentityFundamentalsRoom = {
       heading: "Order the Triage of an Okta Sign-In Anomaly",
       instructions: "Arrange these steps in the order an analyst should actually work them when a burst of Okta sign-in activity is flagged.",
       items: [
-        { id: "securitycontext", text: "Check securityContext (asOrg, asNumber, isProxy) on the source of the activity -- is this infrastructure an ordinary employee would plausibly use" },
+        { id: "securitycontext", text: "Check securityContext (asOrg, asNumber, isProxy) on the source of the activity: is this infrastructure an ordinary employee would plausibly use" },
         { id: "outcome", text: "Read outcome.result AND outcome.reason together across the whole burst, watching specifically for any reason value that differs from the rest" },
         { id: "step", text: "Check the MFA events that follow for the same account and transaction (push sent, denied, or approved) to confirm how far the sign-in actually progressed" },
-        { id: "pivot", text: "Pivot on the account and the source IP to find any other System Log events in the surrounding window -- group, policy, or admin changes" },
+        { id: "pivot", text: "Pivot on the account and the source IP to find any other System Log events in the surrounding window: group, policy, or admin changes" },
         { id: "scope", text: "Scope the full impact: was a password confirmed correct, was any privilege or group membership changed, was a session ever created" },
-        { id: "contain", text: "Contain based on everything actually found -- reset credentials, revert privilege changes, document the full chain" },
+        { id: "contain", text: "Contain based on everything actually found: reset credentials, revert privilege changes, document the full chain" },
       ],
       correct_order: ["securitycontext", "outcome", "step", "pivot", "scope", "contain"],
       explanation:
-        "Start with the network context, since a hosting-ASN source is a fast, high-signal reason to keep investigating at all. From there, read the outcome fields across the whole burst rather than just the final event, since the single most important fact -- a password confirmed correct -- can sit anywhere inside a long run of ordinary-looking failures. Checking the follow-on MFA events (a push sent, denied or approved) corroborates that reading independently. Only once the sign-in picture is clear does it make sense to pivot on the account and source IP for follow-on activity, exactly the way the group-membership finding in this room extended the password finding into a larger incident. Scoping and containment come last, once the full chain -- not just the first event -- is actually known.",
+        "Start with the network context, since a hosting-ASN source is a fast, high-signal reason to keep investigating at all. From there, read the outcome fields across the whole burst rather than just the final event, since the single most important fact, a password confirmed correct, can sit anywhere inside a long run of ordinary-looking failures. Checking the follow-on MFA events (a push sent, denied or approved) corroborates that reading independently. Only once the sign-in picture is clear does it make sense to pivot on the account and source IP for follow-on activity, exactly the way the group-membership finding in this room extended the password finding into a larger incident. Scoping and containment come last, once the full chain (not just the first event) is actually known.",
       xp: 35,
     },
     // ── Flag ──────────────────────────────────────────────────────────────────
@@ -491,7 +491,7 @@ const oktaIdentityFundamentalsRoom = {
         "An analyst is handed two tickets on the same morning: one from a company running Entra ID, one from a company running Okta. Both describe a suspicious sign-in. Which statement correctly reflects how the analyst should approach the two investigations?",
       options: [
         "Reuse the Entra query logic on the Okta tenant, since SIEM normalization maps both vendors onto the same field names",
-        "Carry the concepts across, but read each tenant's native fields -- Entra status codes and ConditionalAccessStatus, Okta outcome and eventType",
+        "Carry the concepts across, but read each tenant's native fields: Entra status codes and ConditionalAccessStatus, Okta outcome and eventType",
         "Triage the Okta ticket from IP and geography, the attributes both platforms share, and escalate anything deeper",
         "Assume Okta's System Log covers sign-ins alone, since Entra keeps admin and policy changes in a separate audit log",
       ],
@@ -507,10 +507,10 @@ const oktaIdentityFundamentalsRoom = {
       question:
         "Applying this room's central lesson to a different ticket: a second Okta account shows a run of INVALID_CREDENTIALS failures from a hosting-provider ASN, then one policy.evaluate_sign_on CHALLENGE from the same source, then the push that followed was denied by the user, then a rate-limit warning, and no session is ever created and no other activity follows. What is the single most accurate way to classify this incident?",
       options: [
-        "A blocked password-guessing attack with a confirmed password exposure -- the password is known to an outside party though no session was obtained, so reset and pivot checks are still required",
-        "A contained brute-force attempt -- MFA stopped the attacker and the rate limiter capped the volume, so the account needs monitoring but no reset since no session ever existed",
-        "A false positive -- INVALID_CREDENTIALS dominates the burst, so the single CHALLENGE event is most likely a legitimate user retry and the ticket can be closed",
-        "A misconfigured integration -- a datacenter-ASN burst plus a rate-limit warning is typical of a service retrying stale credentials, so the ticket belongs with the Okta admin team",
+        "A blocked password-guessing attack with a confirmed password exposure: the password is known to an outside party though no session was obtained, so reset and pivot checks are still required",
+        "A contained brute-force attempt: MFA stopped the attacker and the rate limiter capped the volume, so the account needs monitoring but no reset since no session ever existed",
+        "A false positive: INVALID_CREDENTIALS dominates the burst, so the single CHALLENGE event is most likely a legitimate user retry and the ticket can be closed",
+        "A misconfigured integration: a datacenter-ASN burst plus a rate-limit warning is typical of a service retrying stale credentials, so the ticket belongs with the Okta admin team",
       ],
       answer: 0,
       explanation:

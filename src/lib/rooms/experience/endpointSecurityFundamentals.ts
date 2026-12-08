@@ -210,7 +210,7 @@ export const ENDPOINT_SECURITY_FUNDAMENTALS: RoomExperience = {
           { key: "DetectionSource", value: "EDR", label: "Which engine", note: "EDR behavioral detection, not antivirus." },
           { key: "DeviceName", value: "kcu-lt-0622.kestrel.local", label: "Where", note: "Step 2: which machine, and what is its role?" },
           { key: "AccountName", value: "m.osei", label: "Who" },
-          { key: "InitiatingProcessFileName", value: "rundll32.exe", label: "Parent", note: "Step 4: who launched what." },
+          { key: "InitiatingProcessFileName", value: "rundll32.exe", label: "Acting process", note: "The process that did the injection. Its own parent is in InitiatingProcessParentFileName: step 4, who launched what." },
           { key: "ProcessCommandLine", value: "rundll32.exe C:\\ProgramData\\vmsync\\vmsync.dll,DllRegisterServer", label: "Command line", note: "Step 3: a DLL from ProgramData, called by its export name." },
           { key: "SHA256", value: "3e9b7a0c41d2f85e6b17c09a4d38e2f1b5c6a7d80e9f1a2b3c4d5e6f70819a2b", label: "Hash", note: "Step 5: look it up in threat intel." },
           { key: "RemoteIP", value: "203.0.113.31", label: "Network evidence", note: "Step 6: follow-on activity." },

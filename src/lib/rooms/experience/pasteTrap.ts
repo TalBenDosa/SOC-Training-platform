@@ -207,7 +207,7 @@ export const PASTE_TRAP: RoomExperience = {
           "    return _0x5a[_0x61];",
           "};",
           "var _0x8b = navigator[_0x3f(0x10)][_0x3f(0x11)](_0x3f(0x15)) !== -0x1;",
-          "var _0x4c = _0x8b ? _0x9c(_0x3f(0x19), 0xc) : _0x9c(_0x3f(0x1a), 0x4);",
+          "var _0x4c = _0x8b ? _0x9c(_0x3f(0x1a), 0x4) : _0x9c(_0x3f(0x19), 0xc);",
           "navigator[_0x3f(0x13)][_0x3f(0x14)](_0x4c);",
         ],
         notes: {
@@ -224,7 +224,7 @@ export const PASTE_TRAP: RoomExperience = {
         objectives: [
           { id: "rot", type: "line", task: "Tap the line that sets how many times the array is rotated.", hint: "The count is the second argument of the call that runs the function.", answer: [8], why: "0x2f (47) is passed as _0x7c, and _0x2e(++_0x7c) loops while(--c): 47 left rotations. With 12 strings that is 47 mod 12 = 11 places." },
           { id: "off", type: "value", task: "Type the accessor's offset as written (hex).", hint: "The accessor subtracts it before reading the array.", answer: ["0x10"], why: "Every call's argument minus 0x10 is the index into the rotated array: _0x3f(0x15) reads rotated index 5." },
-          { id: "branch", type: "line", task: "Tap the line that decides which command is built.", hint: "Look for the ternary.", answer: [14], why: "_0x8b (true when the user agent contains the string _0x3f(0x15) resolves to) picks blob 0x19 with offset 0xc, otherwise blob 0x1a with 0x4. Two commands, one victim: you will need her browser." },
+          { id: "branch", type: "line", task: "Tap the line that decides which command is built.", hint: "Look for the ternary.", answer: [14], why: "_0x8b (true when the user agent contains the string _0x3f(0x15) resolves to) picks blob 0x1a with offset 0x4, otherwise blob 0x19 with 0xc. Two commands, one victim: you will need her browser." },
         ],
         lesson: "A beautified loader reads in three moves: the rotation count in the IIFE's call, the offset in the accessor, and the condition that picks the payload. Everything else is lookups through the accessor.",
         fieldNote: "This is the same shape that public JavaScript obfuscators produce by default. On a real case, save the beautified file to your case folder and work on that copy; the original goes into evidence with its hash.",
@@ -253,13 +253,13 @@ export const PASTE_TRAP: RoomExperience = {
         caption: "js-beautify -x fc.js | sed -n 1p | grep -o \"'[^']*'\" | cat -n",
         columns: ["line", "string as written"],
         rows: [
-          ["1", "indexOf"], ["2", "Windows"], ["3", "clipboard"], ["4", "writeText"], ["5", "Edg/"], ["6", "split"],
+          ["1", "indexOf"], ["2", "Windows"], ["3", "clipboard"], ["4", "writeText"], ["5", "Firefox/"], ["6", "split"],
           ["7", "fromCharCode"], ["8", "click"], ["9", "MTI0LDEyMyw..."], ["10", "MTEzLDExOSw..."], ["11", "getElementById"], ["12", "userAgent"],
         ],
         questions: [
           { id: "ua", q: "What does _0x3f(0x10) return?", hint: "0x10 - 0x10 = 0; (0 + 11) mod 12 = 11; line 12.", answer: ["userAgent"], why: "Rotated index 0 is written index 11, line 12: navigator[userAgent], which is exactly what the code needs there. A call whose context you can predict is how you check your arithmetic." },
-          { id: "edge", q: "What does _0x3f(0x15) return (the string the branch tests for)?", hint: "0x15 - 0x10 = 5; (5 + 11) mod 12 = 4; line 5.", answer: ["Edg/"], why: "Written index 4, line 5: 'Edg/'. The branch is true for Microsoft Edge, whose user agent ends in Edg/142.0.0.0." },
-          { id: "blob", q: "On which listing line is the blob the Edge branch decodes, _0x3f(0x19)?", hint: "0x19 - 0x10 = 9; (9 + 11) mod 12 = 8.", answer: ["9"], why: "Written index 8, line 9: MTI0LDEyMyw..., Base64 of 124,123,... and 124 - 12 is 'p', the start of powershell." },
+          { id: "edge", q: "What does _0x3f(0x15) return (the string the branch tests for)?", hint: "0x15 - 0x10 = 5; (5 + 11) mod 12 = 4; line 5.", answer: ["Firefox/"], why: "Written index 4, line 5: 'Firefox/'. The test is true only for Firefox, so the victim's Edge browser (Edg/142.0.0.0 in the proxy log) takes the other branch." },
+          { id: "blob", q: "On which listing line is the blob a non-Firefox browser such as her Edge decodes, _0x3f(0x19)?", hint: "0x19 - 0x10 = 9; (9 + 11) mod 12 = 8.", answer: ["9"], why: "Written index 8, line 9: MTI0LDEyMyw..., Base64 of 124,123,... and 124 - 12 is 'p', the start of powershell." },
           { id: "trap", q: "If you forgot the rotation, which string would you wrongly take for _0x3f(0x15)?", hint: "Index 5 straight from the written list, line 6.", answer: ["split"], why: "Line 6, 'split': plausible in a loader, and wrong. That is why you check against a call whose meaning the context gives away." },
         ],
         fieldNote: "Analysts keep a small awk or spreadsheet for this arithmetic. The same two numbers (rotation count mod length, and the offset) resolve every call in the file, so write them at the top of your notes.",

@@ -66,10 +66,10 @@ const loaderBeaconEvent: TelemetryEvent = {
     "winlog.event_data.Protocol": "tcp",
     "winlog.event_data.Initiated": "true",
     "winlog.event_data.SourceIp": "10.40.12.61",
-    "winlog.event_data.SourcePort": 51422,
+    "winlog.event_data.SourcePort": "51422",
     "winlog.event_data.DestinationHostname": "cdn-assets-delivery.example",
     "winlog.event_data.DestinationIp": "203.0.113.47",
-    "winlog.event_data.DestinationPort": 443,
+    "winlog.event_data.DestinationPort": "443",
     "winlog.event_data.DestinationPortName": "https",
     "winlog.event_data.SourceIsIpv6": "false",
     "winlog.event_data.DestinationIsIpv6": "false",
@@ -102,7 +102,7 @@ const infostealerEvent: TelemetryEvent = {
     "SystemHealthCheck.exe, downloaded from a third-party 'PC optimizer' site roughly two hours earlier, opened Chrome's local credential-store file directly, then opened the equivalent file inside the Edge browser profile on the same host within the same second.",
   raw: {
     DeviceName: "WKS-SALES19.meridian.local",
-    ActionType: "FileAccessed",
+    ActionType: "SensitiveFileRead",
     FileName: "Login Data",
     FolderPath: "C:\\Users\\r.deluca\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data",
     InitiatingProcessFileName: "SystemHealthCheck.exe",
@@ -168,9 +168,9 @@ const malwareTypesRoom: Room = {
       diagram:
         "flowchart TD\n" +
         "  A[Malware] --> B{Does it need a user to run it?}\n" +
-        "  B -->|Yes -- needs a host file AND a user| C[Virus]\n" +
-        "  B -->|Yes -- disguises itself, user launches it| D[Trojan]\n" +
-        "  B -->|No -- spreads itself across the network| E[Worm]\n" +
+        "  B -->|Yes, needs a host file AND a user| C[Virus]\n" +
+        "  B -->|Yes, disguises itself, user launches it| D[Trojan]\n" +
+        "  B -->|No, spreads itself across the network| E[Worm]\n" +
         "  C --> F{What does the payload DO once running?}\n" +
         "  D --> F\n" +
         "  E --> F\n" +
@@ -219,29 +219,29 @@ const malwareTypesRoom: Room = {
         "  participant N as Network\n" +
         "  Note over D: DROPPER PATH\n" +
         "  U->>D: double-clicks the attachment\n" +
-        "  D->>D: payload already embedded -- extracts and runs locally\n" +
-        "  Note over D: No network request needed -- nothing to intercept\n" +
+        "  D->>D: payload already embedded, extracts and runs locally\n" +
+        "  Note over D: No network request needed, nothing to intercept\n" +
         "  Note over L: LOADER PATH\n" +
         "  U->>L: double-clicks the attachment\n" +
         "  L->>N: reaches out for stage 2 within seconds\n" +
-        "  Note over N: DETECTION WINDOW -- domain/IP can be blocked here\n" +
+        "  Note over N: DETECTION WINDOW, domain/IP can be blocked here\n" +
         "  N-->>L: stage 2 payload delivered (if not blocked)\n" +
         "  L->>L: executes the downloaded stage 2",
       diagramCaption: "Dropper vs loader, where the network gives you a chance",
       codeExample:
-        "DROPPER vs LOADER -- WHAT EACH ONE GIVES YOU TO WORK WITH\n" +
+        "DROPPER vs LOADER: WHAT EACH ONE GIVES YOU TO WORK WITH\n" +
         "=======================================================\n" +
         "Dropper\n" +
         "  Payload location at execution:  already embedded inside the file\n" +
         "  Network request for payload:    none\n" +
-        "  What to prioritize in response:  the file itself -- hash, on-disk\n" +
+        "  What to prioritize in response:  the file itself: hash, on-disk\n" +
         "                                    content, full IR from execution\n" +
         "\n" +
         "Loader / Stager\n" +
         "  Payload location at execution:  fetched over the network after launch\n" +
         "  Network request for payload:    yes, usually within seconds\n" +
         "  What to prioritize in response:  block the destination domain/IP\n" +
-        "                                    FAST -- you may still be able to\n" +
+        "                                    FAST: you may still be able to\n" +
         "                                    stop stage 2 from ever landing\n" +
         "=======================================================",
       checkpoint: {
@@ -254,7 +254,7 @@ const malwareTypesRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "A dropper carries its full payload inside itself with no network step needed, while a loader is a small fetch mechanism that reaches out over the network shortly after launch -- that stage-2 download is the blockable window a dropper never offers. Neither term is about privilege level, and both arrive by email, download or USB alike. Persistence is something either one's payload may set up; it is not what separates them.",
+          "A dropper carries its full payload inside itself with no network step needed, while a loader is a small fetch mechanism that reaches out over the network shortly after launch: that stage-2 download is the blockable window a dropper never offers. Neither term is about privilege level, and both arrive by email, download or USB alike. Persistence is something either one's payload may set up; it is not what separates them.",
       },
     },
     {
@@ -276,7 +276,7 @@ const malwareTypesRoom: Room = {
           ],
           answer: 1,
           explanation:
-            "A 'document' that reaches the network before showing any of its claimed content, seconds after launching from an email attachment, matches the loader pattern from Reading 2 far better than an update check, and an invoice has no vendor to check in with. The dropper option gets the definition backwards: a dropper's defining trait is that it does NOT need a network connection, because its payload is already embedded inside it. Port 443 just means TLS was used; it says nothing about legitimacy, and it is the most common way malware blends in with everything else on a network.",
+            "A 'document' that reaches the network before showing any of its claimed content, seconds after launching from an email attachment, matches the loader pattern from Reading 2 far better than an update check, and an invoice has no vendor to check in with. The dropper option gets the definition backwards: a dropper's defining trait is that it does NOT need a network connection, because its payload is already embedded inside it. And the connection came from quarterly_invoice.exe itself (Image), not from a payload it wrote out and started, which is what a dropper's call home would look like. Port 443 just means TLS was used; it says nothing about legitimacy, and it is the most common way malware blends in with everything else on a network.",
           xp: 25,
         },
         {
@@ -338,7 +338,7 @@ const malwareTypesRoom: Room = {
         "\n" +
         "RAT/backdoor beaconing   -->  RECURRING connections to the same\n" +
         "                              destination, continuing for hours\n" +
-        "                              or days -- the attacker checking\n" +
+        "                              or days: the attacker checking\n" +
         "                              back in for instructions\n" +
         "=======================================================",
     },
@@ -380,7 +380,7 @@ const malwareTypesRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "An infostealer's objective is often complete within seconds, so by the time it's detected the credentials are already gone -- cleaning the endpoint does nothing about that, which is why revocation and password resets come first. Infostealers usually grab and leave rather than persist, so reinstallation is not the core problem. Whether a scan catches the file does not change what already left. Wiping the host is cleanup too; it does not stop someone from using the stolen cookies and passwords.",
+          "An infostealer's objective is often complete within seconds, so by the time it's detected the credentials are already gone: cleaning the endpoint does nothing about that, which is why revocation and password resets come first. Infostealers usually grab and leave rather than persist, so reinstallation is not the core problem. Whether a scan catches the file does not change what already left. Wiping the host is cleanup too; it does not stop someone from using the stolen cookies and passwords.",
       },
     },
     {
@@ -410,10 +410,10 @@ const malwareTypesRoom: Room = {
       diagram:
         "flowchart TD\n" +
         "  A[Initial Access] --> B[Discovery and Credential Access]\n" +
-        "  B --> C[Data Exfiltration -- double extortion copy]\n" +
-        "  C --> D[Shadow Copy Deletion -- vssadmin]\n" +
-        "  D --> E[Security Log Clearing -- Event 1102]\n" +
-        "  E --> F[Mass File Access -- read+write burst across shares]\n" +
+        "  B --> C[Data Exfiltration, double extortion copy]\n" +
+        "  C --> D[Shadow Copy Deletion, vssadmin]\n" +
+        "  D --> E[Security Log Clearing, Event 1102]\n" +
+        "  E --> F[Mass File Access, read+write burst across shares]\n" +
         "  F --> G{Encryption routine runs}\n" +
         "  G -->|Real key exists, decryptor sold for payment| H[Ransomware: files encrypted, ransom note dropped]\n" +
         "  G -->|No key, no intent to ever decrypt| I[Wiper: files destroyed, ransom note is a lie]\n" +
@@ -455,14 +455,14 @@ const malwareTypesRoom: Room = {
         `**Why "just" resource theft is the wrong way to think about it**\n\n` +
         `It's tempting to treat a cryptominer detection as low priority. Degraded performance and a higher power bill feel minor compared to ransomware or data theft. That instinct misses the actual point: the access that successfully delivered a cryptominer to a machine is the exact same access that could have delivered ransomware, a RAT, or an infostealer instead. A cryptominer often shows up because it's the payload an opportunistic, low-effort attacker happened to choose, or because it's what an access broker sells to first while deciding what to do with the foothold next, but the vulnerability, weak credential, or misconfiguration that let it in is unchanged by which payload happened to arrive. Investigating a cryptominer detection as thoroughly as any other malware finding (how did it get here, what else could that same path have delivered, is that path still open) is the difference between closing a minor nuisance ticket and catching the fact that the same open door is still available for something far worse.`,
       codeExample:
-        "WIPER vs RANSOMWARE -- SAME SEQUENCE, DIFFERENT INTENT\n" +
+        "WIPER vs RANSOMWARE: SAME SEQUENCE, DIFFERENT INTENT\n" +
         "=======================================================\n" +
         "                    Ransomware              Wiper\n" +
         "-------------------------------------------------------\n" +
         "Pre-encryption steps   Shadow copy deletion,   Same steps\n" +
         "                       log clearing, mass       often identical\n" +
         "                       file access\n" +
-        "Decryption key          Real, sold for payment   None -- does not exist\n" +
+        "Decryption key          Real, sold for payment   None: does not exist\n" +
         "Ransom note              Genuine payment demand   Often present but a lie\n" +
         "Recovery options         Pay, negotiate, restore   Offline backup only --\n" +
         "                         from clean backup          assume total loss\n" +
@@ -523,7 +523,7 @@ const malwareTypesRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "A rootkit runs in the kernel or the boot chain, below where ordinary user-mode tools look -- it isn't hiding within the system the agent sees, it's controlling what the agent is told, which is why a clean scan doesn't rule it out. A look-alike process name is masquerading: it fools a person reading a list, but the process still appears in it. An encrypted file is still visible as a file. And the rootkit does not need to leave and return around a scan, because it can answer the scan's questions falsely.",
+          "A rootkit runs in the kernel or the boot chain, below where ordinary user-mode tools look: it isn't hiding within the system the agent sees, it's controlling what the agent is told, which is why a clean scan doesn't rule it out. A look-alike process name is masquerading: it fools a person reading a list, but the process still appears in it. An encrypted file is still visible as a file. And the rootkit does not need to leave and return around a scan, because it can answer the scan's questions falsely.",
       },
     },
     {
@@ -599,21 +599,21 @@ const sandboxSprayEvent: TelemetryEvent = {
   hostname: "SANDBOX-DET04.meridian.local",
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-91004 confirms SANDBOX-DET04 is a malware-detonation VM on its own isolated VLAN with no route to the corporate domain; its nightly detonation script intentionally submits a list of known-bad test credentials to observe how each sample reacts to failed authentication.",
+    "Change ticket CHG-91004 confirms SANDBOX-DET04 is a malware-detonation VM on its own isolated VLAN with no route to the corporate domain; its nightly detonation controller (172.31.9.5) submits a list of known-bad test credentials over the network to each sample VM to observe how each sample reacts to failed authentication.",
   description:
-    "SANDBOX-DET04 recorded a failed logon for account test_operator from local source 172.31.9.5; this is one of a run of failed logon attempts against 9 local test accounts from the same source within a three-minute window, all on a host with no connectivity to the production domain.",
+    "SANDBOX-DET04 recorded a failed logon for account test_operator from the detonation controller 172.31.9.5 on the same isolated VLAN; this is one of a run of failed logon attempts against 9 local test accounts from the same source within a three-minute window, all on a host with no connectivity to the production domain.",
   raw: {
     "event.code": "4625",
     "winlog.channel": "Security",
     "winlog.computer_name": "SANDBOX-DET04.meridian.local",
     "winlog.event_data.TargetUserName": "test_operator",
     "winlog.event_data.TargetDomainName": "SANDBOX-DET04",
-    "winlog.event_data.LogonType": "10",
+    "winlog.event_data.LogonType": "3",
     "winlog.event_data.Status": "0xC000006D",
     "winlog.event_data.SubStatus": "0xC000006A",
-    "winlog.event_data.WorkstationName": "SANDBOX-DET04",
+    "winlog.event_data.WorkstationName": "DET-CTRL01",
     "winlog.event_data.IpAddress": "172.31.9.5",
-    "winlog.event_data.IpPort": "0",
+    "winlog.event_data.IpPort": "50412",
     "winlog.event_id": 4625,
   },
 };
@@ -645,9 +645,9 @@ const assetContextRoom: Room = {
         "  A[Alert: 12 failed logons in 3 minutes] --> B[Asset: isolated lab VM, no prod data]\n" +
         "  A --> C[Asset: finance workstation, production network]\n" +
         "  A --> D[Asset: domain controller]\n" +
-        "  B --> B1[Log for context -- no urgent action]\n" +
+        "  B --> B1[Log for context, no urgent action]\n" +
         "  C --> C1[Check for lockout, contact user, monitor for a follow-up success]\n" +
-        "  D --> D1[Escalate immediately -- identity infrastructure for the whole domain]",
+        "  D --> D1[Escalate immediately, identity infrastructure for the whole domain]",
       diagramCaption: "Same alert text, three different assets, three different responses",
       checkpoint: {
         question: "Per Reading 1, one detection rule fires three times with identical alert text. What should set the response to each firing?",
@@ -680,12 +680,12 @@ const assetContextRoom: Room = {
       codeExample:
         "FOUR QUESTIONS TO ASK ABOUT ANY ASSET\n" +
         "=======================================================\n" +
-        "What does it HOLD?      -- sensitive data, or nothing valuable?\n" +
-        "What does it CONTROL?    -- identities, other machines, recovery\n" +
+        "What does it HOLD?     : sensitive data, or nothing valuable?\n" +
+        "What does it CONTROL?   : identities, other machines, recovery\n" +
         "                            capability, deployment pipelines?\n" +
-        "WHO uses it?             -- admin/exec/service account, or a\n" +
+        "WHO uses it?            : admin/exec/service account, or a\n" +
         "                            low-privilege single-purpose login?\n" +
-        "Is it INTERNET-FACING?   -- reachable by anyone, or only from\n" +
+        "Is it INTERNET-FACING?  : reachable by anyone, or only from\n" +
         "                            inside a controlled network?\n" +
         "=======================================================",
     },
@@ -719,7 +719,7 @@ const assetContextRoom: Room = {
         "flowchart LR\n" +
         "  DC[Domain Controller compromised] --> DC1[Every identity in the domain]\n" +
         "  HV[Hypervisor compromised] --> HV1[Every VM it hosts, simultaneously]\n" +
-        "  BK[Backup infrastructure compromised] --> BK1[Ability to recover from ransomware -- gone]\n" +
+        "  BK[Backup infrastructure compromised] --> BK1[Ability to recover from ransomware, gone]\n" +
         "  JH[Jump host / bastion compromised] --> JH1[Direct path into every segmented network it bridges]\n" +
         "  CI[CI/CD pipeline compromised] --> CI1[Every system that trusts its build output]",
       diagramCaption: "Blast radius: what a compromise of THIS asset hands the attacker next",
@@ -733,7 +733,7 @@ const assetContextRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "A domain controller's blast radius comes from what it controls, not necessarily what it stores -- full control of the KDC means an attacker can potentially impersonate any user, including domain admins, across every trusting system.",
+          "A domain controller's blast radius comes from what it controls, not necessarily what it stores: full control of the KDC means an attacker can potentially impersonate any user, including domain admins, across every trusting system.",
       },
     },
     {
@@ -827,7 +827,7 @@ const assetContextRoom: Room = {
       prompt:
         "Look at Log Analysis 1, the failed-logon burst against DC02. Containment applies to the machine the attempts came from, not to the asset under attack. Enter that machine's name exactly as logged.",
       answer: "DESKTOP-4LK92P",
-      hint: "The log names two machines: the one that recorded the failed logon and the one that sent the attempt.",
+      hint: "The log names two machines: the one that recorded the failed logon and the one that sent the attempt. The sender's name is reported by the client itself, so in a real case confirm it by resolving the source IP in DHCP or DNS before you isolate anything.",
       xp: 25,
     },
     {
@@ -933,13 +933,13 @@ const assetContextRoom: Room = {
         `The final habit this room asks you to build: whenever you consciously rank something lower than its raw severity label would suggest, write down why, briefly, in the ticket or triage note, which asset-context factor drove the decision, and what evidence supports it (an isolated VLAN, a confirmed change ticket, a documented low-value asset). This turns an invisible judgment call into a reviewable decision: a teammate, a shift handover, or an auditor looking at the same ticket later can see exactly why a CRITICAL-labeled alert sat lower in the queue than a MEDIUM one, instead of just seeing that it did.`,
       diagram:
         "flowchart TD\n" +
-        "  A[Alert Severity -- from the product] --> D{Combine}\n" +
-        "  B[Asset Criticality -- holds/controls/who/exposure] --> D\n" +
-        "  C[Confidence -- how sure this is real] --> D\n" +
+        "  A[Alert Severity, from the product] --> D{Combine}\n" +
+        "  B[Asset Criticality, holds/controls/who/exposure] --> D\n" +
+        "  C[Confidence, how sure this is real] --> D\n" +
         "  D --> E[Analyst-assigned Priority]\n" +
         "  E --> F1[MEDIUM severity + payment system during launch = ranked above its label]\n" +
         "  E --> F2[HIGH severity + isolated, decommissioned lab box = ranked below its label]",
-      diagramCaption: "Severity times criticality times confidence -- not severity alone",
+      diagramCaption: "Severity times criticality times confidence: not severity alone",
     },
     {
       type: "ordering",
@@ -951,12 +951,12 @@ const assetContextRoom: Room = {
         { id: "exec-laptop", text: "HIGH severity malware, still running and not quarantined, on an executive's laptop that holds saved VPN credentials and standing admin access to the CI/CD pipeline" },
         { id: "payment-launch", text: "MEDIUM severity suspicious PowerShell execution, not yet confirmed as malicious, on the production payment-processing server, during the first hours of a live product launch" },
         { id: "guest-wifi", text: "CRITICAL severity (per the product) anomalous login on an isolated guest Wi-Fi captive-portal server with no route to any production system" },
-        { id: "printer-quarantined", text: "HIGH severity malware automatically detected and quarantined by AV on a shared marketing team print server holding no sensitive data" },
+        { id: "adware-blocked", text: "HIGH severity adware installer blocked and quarantined by AV before it ran, on a marketing laptop; the download source is a known bundling site and a full scan came back clean" },
         { id: "lab-scan", text: "LOW severity port scan against a decommissioned test server sitting in an isolated lab VLAN" },
       ],
-      correct_order: ["exec-laptop", "payment-launch", "guest-wifi", "printer-quarantined", "lab-scan"],
+      correct_order: ["exec-laptop", "payment-launch", "guest-wifi", "adware-blocked", "lab-scan"],
       explanation:
-        "Raw severity labels alone would put the guest Wi-Fi CRITICAL alert first and the payment-server MEDIUM alert near the bottom: exactly backwards. The executive's laptop ranks first because the malware is live and the blast radius is huge: standing CI/CD admin access and saved VPN credentials mean this compromise reaches far beyond the laptop itself. The payment server ranks second on business context: an unconfirmed MEDIUM alert during a live launch, on a system that directly touches revenue and payment data, outranks alerts on lower-value assets regardless of the product's label, but it does not outrank a live compromise with wider reach. The guest Wi-Fi alert, despite its CRITICAL label, drops to third once exposure and blast radius are considered. Isolated, with no path to anything that matters, it still needs review but not urgent action. The quarantined printer detection is already contained and touches no sensitive data, so it ranks below the unresolved guest Wi-Fi alert. The decommissioned lab box ranks last: lowest technical severity, isolated, no production role, exactly the shape of a finding to log and move past, not chase first.",
+        "Raw severity labels alone would put the guest Wi-Fi CRITICAL alert first and the payment-server MEDIUM alert near the bottom: exactly backwards. The executive's laptop ranks first because the malware is live and the blast radius is huge: standing CI/CD admin access and saved VPN credentials mean this compromise reaches far beyond the laptop itself. The payment server ranks second on business context: an unconfirmed MEDIUM alert during a live launch, on a system that directly touches revenue and payment data, outranks alerts on lower-value assets regardless of the product's label, but it does not outrank a live compromise with wider reach. The guest Wi-Fi alert, despite its CRITICAL label, drops to third once exposure and blast radius are considered. Isolated, with no path to anything that matters, it still needs review but not urgent action. The blocked adware installer never ran, the scan is clean and its source explains it, so it is already resolved and ranks below the unresolved guest Wi-Fi alert. The decommissioned lab box ranks last: lowest technical severity, isolated, no production role, exactly the shape of a finding to log and move past, not chase first.",
       xp: 40,
     },
   ],

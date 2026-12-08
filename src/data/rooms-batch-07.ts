@@ -120,7 +120,7 @@ The result is **Falcon**, a cloud-native endpoint protection platform. "Cloud-na
 
 Think of the Falcon Sensor like a security camera permanently installed inside the operating system. It runs in **kernel mode** (the deepest, most privileged layer of Windows or Linux) which makes it very hard for anything on the system to hide from it. (Not impossible: attackers use "EDR killer" tools and vulnerable signed drivers, BYOVD, to blind or unload sensors, which is why a sensor suddenly going offline is itself an alert.) Every time a program starts, accesses a file, makes a network connection, or touches the registry, the Sensor records it and streams that telemetry to CrowdStrike's cloud in near real-time.
 
-The Sensor is deliberately tiny (under 5 MB) and uses very little CPU. Users generally can't tell it's there. It doesn't slow down the computer or interfere with normal work.
+The Sensor is lightweight and uses little CPU. Users generally can't tell it's there. It doesn't slow down the computer or interfere with normal work.
 
 **The CrowdStrike Cloud: Where the Intelligence Lives**
 
@@ -132,7 +132,7 @@ When the cloud spots something suspicious, it sends a detection back to the Falc
 
 **CrowdStrike's Adversary Focus**
 
-CrowdStrike publicly names and tracks over 200 threat actor groups using animal-themed codenames: **FANCY BEAR** (Russian state actors), **COZY BEAR** (another Russian group), **LABYRINTH CHOLLIMA** (North Korea, part of what other vendors call the Lazarus Group; HIDDEN COBRA is the US-government name), **SCATTERED SPIDER** (English-speaking cybercriminal group). The animal tells you the origin: BEAR = Russia, PANDA = China, KITTEN = Iran, CHOLLIMA = North Korea, SPIDER = eCrime (financially motivated criminals). This adversary intelligence approach helps SOC teams understand *who* is attacking them and *why*, not just *what malware* was used.
+CrowdStrike publicly names and tracks hundreds of threat actor groups using animal-themed codenames: **FANCY BEAR** (Russian state actors), **COZY BEAR** (another Russian group), **LABYRINTH CHOLLIMA** (North Korea, part of what other vendors call the Lazarus Group; HIDDEN COBRA is the US-government name), **SCATTERED SPIDER** (English-speaking cybercriminal group). The animal tells you the origin: BEAR = Russia, PANDA = China, KITTEN = Iran, CHOLLIMA = North Korea, SPIDER = eCrime (financially motivated criminals). This adversary intelligence approach helps SOC teams understand *who* is attacking them and *why*, not just *what malware* was used.
 
 **Prevention vs Detection: Two Modes of Falcon**
 
@@ -168,11 +168,11 @@ Both modules run from the same sensor. You don't need two products.`,
 
 The landing page shows a summary of recent threats, active detections, and the overall health of your environment. Think of it like an air traffic controller's radar screen: a bird's-eye view of what's happening across hundreds or thousands of endpoints.
 
-**Detections Page**
+**Alerts (Endpoint detections)**
 
-This is where CrowdStrike sends alerts. Each detection card shows:
+This is where Falcon raises detections (Endpoint security > Alerts in the current console). Each detection shows:
 - **Detection name:** A human-readable name like "CREDENTIAL ACCESS: Credential Dumping via comsvcs.dll"
-- **Severity:** Critical, High, Medium, or Low (similar to a traffic light: red = urgent)
+- **Severity:** Critical, High, Medium, Low or Informational (similar to a traffic light: red = urgent)
 - **MITRE Tactic/Technique:** The ATT&CK framework category (e.g., *Credential Access / T1003.001 LSASS Memory*)
 - **Confidence:** How certain Falcon is that this is malicious (expressed as a percentage or level)
 - **Process tree:** A visual diagram showing *exactly* what happened, which program launched which program, what commands were run, what files were touched
@@ -191,7 +191,7 @@ When you open a detection, these fields are critical for analysis:
 
 **Investigate / Threat Graph**
 
-The **Investigate** module (sometimes called Threat Graph) lets you do visual, interactive investigation. You can:
+The **Investigate** module (event search over the data in Threat Graph) lets you do visual, interactive investigation. You can:
 - Search for a process hash across your entire environment ("has any endpoint run this file?")
 - See all network connections an endpoint made in the last 7 days
 - Pivot from an IP address to all processes that contacted it
@@ -205,9 +205,9 @@ Here you manage the inventory of all endpoints with the Falcon Sensor installed.
 
 **OverWatch** is CrowdStrike's 24/7 elite threat hunting team. They proactively hunt through Falcon telemetry across all customers, looking for attacker activity that automated detections might miss. When OverWatch finds something, they send a **managed detection** to the customer's Falcon console with their analysis. For organizations without a 24/7 SOC, OverWatch is like having CrowdStrike's expert hunters watching your environment around the clock.
 
-**Falcon Discover**
+**Asset discovery (Falcon Discover, now part of Falcon Exposure Management)**
 
-Beyond protecting managed endpoints, **Falcon Discover** scans your network for devices that do *not* have the Falcon Sensor installed: rogue laptops, network printers, IoT cameras, BYOD phones. Finding unmanaged devices is critical because attackers love to pivot through systems that security can't see.`,
+Beyond protecting managed endpoints, **Falcon Discover** lists devices that do *not* have the Falcon Sensor installed, seen passively by the sensors around them: rogue laptops, network printers, IoT cameras, BYOD phones. Finding unmanaged devices is critical because attackers love to pivot through systems that security can't see.`,
       checkpoint: {
         question: "During an incident, SRV-APP04 stops sending any Falcon telemetry and you suspect its sensor was blinded. Where in the console do you confirm when the host last checked in and whether its sensor is healthy?",
         options: [
@@ -582,7 +582,7 @@ SentinelOne doesn't rely on a single detection method. Two AI engines run simult
 
 2. **Behavioral AI (Real-Time):** Once a process is running, the Behavioral AI engine monitors every action it takes: what files it reads or writes, what registry keys it touches, what network connections it makes, what child processes it spawns. If the *behavior* matches known attack patterns (even if the file itself looks clean), Behavioral AI triggers an alert. This is how SentinelOne catches "fileless" attacks: attacks that use legitimate system tools like PowerShell and never write a traditional malware file to disk.
 
-3. **Deep Visibility (EDR Telemetry, the data layer rather than a third engine):** Every action by every process is recorded and stored with full fidelity for 365 days. SOC analysts can search this raw telemetry to hunt for threats, investigate incidents, and understand exactly what happened on any endpoint.
+3. **Deep Visibility (EDR Telemetry, the data layer rather than a third engine):** Every action by every process is recorded. Standard retention is 14 days; tenants can buy 30 to 365 days, so check yours before you promise how far back a hunt can go. SOC analysts can search this raw telemetry to hunt for threats, investigate incidents, and understand exactly what happened on any endpoint.
 
 **Storyline: SentinelOne's Killer Feature**
 
@@ -651,7 +651,7 @@ This is SentinelOne's equivalent of CrowdStrike's Threat Graph: a raw telemetry 
 - "Find every endpoint where chrome_update.exe has ever executed"
 - "Show me all files created with a .lockbit extension in the last 24 hours"
 
-Deep Visibility stores 365 days of telemetry and allows hunting across the entire fleet simultaneously.
+Deep Visibility searches the fleet's telemetry for as long as your retention allows (14 days by default), across every endpoint at once.
 
 **Sentinels (Agents) Page**
 
@@ -663,14 +663,15 @@ When a threat is confirmed, SentinelOne offers several response options:
 
 - **Quarantine Threat:** Moves the malicious file to an isolated quarantine folder where it cannot execute. The original file path is preserved so you can see where it came from.
 - **Kill Process:** Immediately terminates the malicious process in memory. This stops active damage but does not remove the file from disk.
-- **Isolate Network:** Cuts the endpoint off from the network entirely (while keeping the agent connected to the SentinelOne cloud). The infected machine can't communicate with other systems, preventing spread, but analysts can still investigate it remotely.
+- **Disconnect from Network (network quarantine):** Cuts the endpoint off from the network entirely (while keeping the agent connected to the SentinelOne cloud). The infected machine can't communicate with other systems, preventing spread, but analysts can still investigate it remotely.
+- **Remediate:** Removes what the threat changed (files, registry keys, scheduled tasks) after it is killed.
 - **Rollback (the unique SentinelOne feature):** SentinelOne continuously takes shadow-copy-style snapshots of file changes on the endpoint. If ransomware encrypts files, the Rollback feature can *undo* those changes, restoring encrypted files to their pre-attack state. This can be the difference between a minor security incident and a catastrophic data loss event.`,
       checkpoint: {
         question: "Ransomware encrypted about 2,000 files on a Windows laptop before the agent stopped it. The process is dead and the file is quarantined. Which action can return the encrypted documents to their pre-attack state?",
-        options: ["Kill Process", "Quarantine Threat", "Isolate Network", "Rollback"],
+        options: ["Kill Process", "Quarantine Threat", "Disconnect from Network", "Rollback"],
         answer: 3,
         explanation:
-          "Rollback uses the snapshots the agent took of file changes to restore encrypted files to their pre-attack state. Kill Process has already done its job. It stops the running process but changes nothing on disk. Quarantine Threat moves the malicious file where it cannot run; the documents it encrypted stay encrypted. Isolate Network stops the laptop talking to other systems, which limits spread but does not repair any file.",
+          "Rollback uses the snapshots the agent took of file changes to restore encrypted files to their pre-attack state. Kill Process has already done its job. It stops the running process but changes nothing on disk. Quarantine Threat moves the malicious file where it cannot run; the documents it encrypted stay encrypted. Disconnect from Network stops the laptop talking to other systems, which limits spread but does not repair any file.",
       },
     },
 
@@ -682,13 +683,13 @@ When a threat is confirmed, SentinelOne offers several response options:
         "A file server's agent (in Detect Mode) shows signs of a beacon calling out every 60 seconds, but you do not yet know which processes or files are involved, and the server can reach dozens of other hosts. You want to stop any spread while you keep investigating it remotely. Which response action fits best right now?",
       options: [
         "Kill Process: terminate the process you think is beaconing",
-        "Isolate Network: cut the server off but keep the agent connected",
+        "Disconnect from Network: cut the server off but keep the agent connected",
         "Quarantine Threat: move the suspected file where it cannot run",
         "Rollback: restore the server's files to their state before the alert",
       ],
       answer: 1,
       explanation:
-        "Isolate Network cuts the endpoint off from every other system while keeping its agent connected to the SentinelOne cloud, so spread stops at once and you can still investigate: the right move when you do not yet know what to kill or remove. Kill Process stops one process, but you have not identified which one, and an injected beacon may live inside a legitimate process. Quarantine Threat needs a known malicious file, which you do not have yet. Rollback undoes file changes such as ransomware encryption; it does nothing about an active network beacon.",
+        "Disconnect from Network cuts the endpoint off from every other system while keeping its agent connected to the SentinelOne cloud, so spread stops at once and you can still investigate: the right move when you do not yet know what to kill or remove. Kill Process stops one process, but you have not identified which one, and an injected beacon may live inside a legitimate process. Quarantine Threat needs a known malicious file, which you do not have yet. Rollback undoes file changes such as ransomware encryption; it does nothing about an active network beacon.",
       xp: 35,
     },
 
@@ -702,7 +703,7 @@ When a threat is confirmed, SentinelOne offers several response options:
 Traditional EDR (Endpoint Detection and Response) only sees what happens on the endpoint itself. **XDR (Extended Detection and Response)** expands visibility to *all* data sources in the environment (firewalls, email gateways, cloud logs, identity providers, network traffic) and correlates them together.
 
 SentinelOne Singularity's XDR capabilities connect:
-- **SIEM integration:** SentinelOne can ingest logs from Splunk, Microsoft Sentinel, and other SIEM platforms, enriching those events with endpoint context
+- **Data lake and SIEM integration:** SentinelOne ingests firewall, email, identity and cloud logs into its Singularity Data Lake, and can also send its alerts to an existing SIEM such as Splunk or Microsoft Sentinel
 - **Identity integration:** Alert data is correlated with Microsoft Entra ID (formerly Azure Active Directory) or Okta user risk scores, so you know not just *which endpoint* was compromised but *which user account* and whether that user has been flagged for risky behavior elsewhere
 - **Cloud workload protection:** The same Singularity agent can protect Linux-based containers and cloud VMs, giving visibility into attacks that pivot from an endpoint to cloud infrastructure
 - **Threat Intelligence:** SentinelOne maintains an embedded global threat intelligence database that automatically matches file hashes, IP addresses, and domains against known malicious indicators
@@ -780,7 +781,7 @@ SentinelOne detects Cobalt Strike through:
       id: "s1-la1",
       heading: "SentinelOne Alert: Ransomware Encryption Cascade",
       context:
-        "It is 09:14 AM on a Monday morning. A Critical severity detection fires in your SentinelOne console. The threat name is 'chrome_update.exe', the classification is Ransomware, and the affected machine belongs to a finance department employee. Files are actively being encrypted right now. Every minute of delay means more files locked.\n\n**What Deep Visibility tells you:** a query on this detection's storyline counts 15,847 File Rename events by chrome_update.exe in the last 9 minutes, each new name ending in .lockbit. The threat record itself does not carry that count.\n\nAnalyze the detection and answer the questions.",
+        "It is 09:14 AM on a Monday morning. A Critical severity detection fires in your SentinelOne console. The threat name is 'chrome_update.exe', the classification is Ransomware, and the affected machine belongs to a finance department employee. Protect Mode killed and quarantined the process at 09:14, after it had renamed 15,847 files in 9 minutes. The files are still encrypted, and the console offers Rollback for this threat.\n\n**What Deep Visibility tells you:** a query on this detection's storyline counts 15,847 File Rename events by chrome_update.exe in the last 9 minutes, each new name ending in .lockbit. The threat record itself does not carry that count.\n\nAnalyze the detection and answer the questions.",
       event: {
         id: "s1-evt-ransomware-001",
         ts: "2025-06-16T09:14:22.000Z",
@@ -793,7 +794,7 @@ SentinelOne detects Cobalt Strike through:
         mitre_technique: "T1486",
         mitre_tactic: "Impact",
         description:
-          "SentinelOne detected ransomware actively encrypting files on LAPTOP-JSMITH.",
+          "SentinelOne mitigated ransomware on LAPTOP-JSMITH after it encrypted files.",
         process: {
           name: "chrome_update.exe",
           pid: 7291,
@@ -817,25 +818,28 @@ SentinelOne detects Cobalt Strike through:
           extension: ".exe",
         },
         raw: {
-          "s1.threatName": "chrome_update.exe",
-          "s1.classification": "Ransomware",
-          "s1.confidenceLevel": "malicious",
-          "s1.processName": "chrome_update.exe",
-          "s1.processPath":
-            "C:\\Users\\j.smith\\AppData\\Local\\Temp\\chrome_update.exe",
-          "s1.sha256":
+          "sentinelone.threatInfo.threatName": "chrome_update.exe",
+          "sentinelone.threatInfo.classification": "Ransomware",
+          "sentinelone.threatInfo.confidenceLevel": "malicious",
+          "sentinelone.threatInfo.originatorProcess": "explorer.exe",
+          "sentinelone.threatInfo.filePath":
+            "\\Device\\HarddiskVolume3\\Users\\j.smith\\AppData\\Local\\Temp\\chrome_update.exe",
+          "sentinelone.threatInfo.sha256":
             "a9d6850fd4a3c9d16b93129250a8d61de131cd7a9551e768ca1426d4766f859b",
-          "s1.storylineId": "9F2C6A1E4B7D3058",
-          "s1.agentComputerName": "LAPTOP-JSMITH",
-          "s1.userName": "j.smith",
-          "s1.action": "Quarantine",
-          "s1.rollbackStatus": "Available",
+          "sentinelone.threatInfo.storyline": "9F2C6A1E4B7D3058",
+          "sentinelone.threatInfo.processUser": "CORP\\j.smith",
+          "sentinelone.threatInfo.mitigationStatus": "mitigated",
+          "sentinelone.agentRealtimeInfo.agentComputerName": "LAPTOP-JSMITH",
+          "sentinelone.mitigationStatus": [
+            { action: "kill", status: "success" },
+            { action: "quarantine", status: "success" },
+          ],
         },
       },
       questions: [
         {
           question:
-            "Look at s1.processName and s1.processPath together. What should you conclude from the name and location of this process?",
+            "Look at threatInfo.threatName and threatInfo.filePath together. What should you conclude from the name and location of this process?",
           options: [
             "Probably routine: Chrome does ship separate updater programs, so the name fits a browser update",
             "A borrowed trusted name: Chrome's real updater is Google-signed under Google\\Update, not in Temp",
@@ -849,30 +853,30 @@ SentinelOne detects Cobalt Strike through:
         },
         {
           question:
-            "Read s1.action and s1.rollbackStatus together. What is the state of the laptop right now?",
+            "Read threatInfo.mitigationStatus and the mitigationStatus list together, with the context. What is the state of the laptop right now?",
           options: [
-            "Already recovered: the quarantine restored the files, and 'Available' confirms the restore",
+            "Already recovered: 'mitigated' means the quarantine also restored the files",
             "The binary is quarantined, but the renamed files stay encrypted until a rollback is run",
             "Cut off from the network: quarantine isolates the laptop, so the shares are safe now",
             "Unrecoverable, quarantining the file also removed the snapshots taken while it ran",
           ],
           answer: 1,
           explanation:
-            "s1.action 'Quarantine' means the malicious file was moved where it cannot run. It does not touch the documents it already encrypted. s1.rollbackStatus 'Available' means the agent's snapshots exist and a rollback can be run to restore those files: it has not happened yet, so it is a next step for you. 'Already recovered' misreads 'Available' as 'completed'. 'Cut off from the network' confuses Quarantine with Isolate Network, which is a separate action. 'Quarantine removed the snapshots' contradicts the field itself. Rollback is still listed as available.",
+            "The mitigation list shows two actions, kill and quarantine, both successful: the process is dead and the file was moved where it cannot run. Neither touches the documents it already encrypted. 'mitigated' means the threat was stopped, not that the damage was undone; no rollback action appears in the list, and the console still offers Rollback, so restoring the files is your next step. 'Already recovered' misreads 'mitigated' as 'restored'. 'Cut off from the network' confuses Quarantine with Disconnect from Network, which is a separate action and is not in the list. 'Quarantine removed the snapshots' is contradicted by the console still offering Rollback.",
           xp: 50,
         },
         {
           question:
             "You need to see how chrome_update.exe got onto the laptop and everything it did afterwards. Which value from this detection do you pivot on?",
           options: [
-            "s1.threatName = chrome_update.exe",
-            "s1.storylineId = 9F2C6A1E4B7D3058",
-            "s1.userName = j.smith",
-            "s1.sha256 = a9d6850fd4a3c9d1...",
+            "threatInfo.threatName = chrome_update.exe",
+            "threatInfo.storyline = 9F2C6A1E4B7D3058",
+            "threatInfo.processUser = CORP\\j.smith",
+            "threatInfo.sha256 = a9d6850fd4a3c9d1...",
           ],
           answer: 1,
           explanation:
-            "s1.storylineId is the tag SentinelOne puts on every related event in one attack chain (the parent that launched the dropper, the file writes, network connections and renames) so pivoting on 9F2C6A1E4B7D3058 gives you the whole story in one timeline. The threat name is only the detected file's name, so searching it returns any file called chrome_update.exe anywhere in the fleet and none of the steps taken by the other processes in the chain. The username returns everything j.smith did all day, attack or not. The SHA-256 finds events involving that one file, but not the steps before it existed on disk or the other processes in the chain.",
+            "threatInfo.storyline is the tag SentinelOne puts on every related event in one attack chain (the parent that launched the dropper, the file writes, network connections and renames) so pivoting on 9F2C6A1E4B7D3058 gives you the whole story in one timeline. The threat name is only the detected file's name, so searching it returns any file called chrome_update.exe anywhere in the fleet and none of the steps taken by the other processes in the chain. The username returns everything j.smith did all day, attack or not. The SHA-256 finds events involving that one file, but not the steps before it existed on disk or the other processes in the chain.",
           xp: 50,
         },
       ],
@@ -968,7 +972,7 @@ Before analyzing malware, it helps to know the major categories:
 
 Most professional SOC analysts use online sandboxes for quick dynamic analysis. They upload the suspicious file to a website that runs it in an isolated virtual machine and reports all the observed behavior. No setup required.`,
       checkpoint: {
-        question: "An analyst first reviews a sample's strings and imports in PEStudio, then uploads it to ANY.RUN to watch the process tree it creates. How are these two steps classified?",
+        question: "An analyst first reads a sample's strings and imported functions without opening it, then runs it in an isolated online sandbox and watches the processes it starts. How are these two steps classified?",
         options: [
           "Static analysis first, then dynamic analysis",
           "Dynamic analysis first, then static analysis",
@@ -999,7 +1003,7 @@ Think of a sandbox like a quarantine room in a hospital. The patient (malware) i
 For SOC analysts, the fastest approach is to use a public online sandbox. Upload the suspicious file, wait a few minutes, and receive a full behavioral report:
 
 - **ANY.RUN** (any.run): Interactive sandbox, you can actually *click* inside the running VM in real-time, seeing the malware execute step by step. Shows API calls, network connections, file system changes, process tree. Has a free tier.
-- **Hybrid Analysis** (hybrid-analysis.com): Combines sandbox results from multiple engines (Falcon Sandbox, Cuckoo). Extensive reporting. Free tier available.
+- **Hybrid Analysis** (hybrid-analysis.com): CrowdStrike's free public service built on Falcon Sandbox. Extensive reporting.
 - **Joe Sandbox** (joesandbox.com): Enterprise-grade analysis with deep behavioral reporting. More detailed than most free tools.
 - **Tria.ge** (tria.ge): Fast public sandbox, popular in the malware analysis community. Free with registration.
 - **VirusTotal** (virustotal.com): Not just antivirus scanning, VirusTotal runs uploaded files through multiple sandbox engines and displays behavior reports. Useful first stop.
@@ -1092,7 +1096,7 @@ Binary programs (.exe files) are mostly machine code that humans can't read. But
 - **Function names:** \`CreateRemoteThread, VirtualAllocEx\`: signs of process injection
 - **Error messages:** Attackers often leave debugging text in their code, revealing what the malware was designed to do
 
-Tools: **strings** (Linux command), **BinText** (Windows GUI), **FLOSS** (FireEye Labs Obfuscated String Solver, specifically designed to extract obfuscated strings that simple tools miss).
+Tools: **strings** (Linux command), **BinText** (Windows GUI), **FLOSS** (FLARE Obfuscated String Solver, from Mandiant's FLARE team, specifically designed to extract obfuscated strings that simple tools miss).
 
 **Step 3: PE File Analysis**
 
@@ -1103,7 +1107,8 @@ Most Windows malware is in **PE (Portable Executable)** format: the standard for
 - **Sections:** PE files are divided into sections. \`.text\` contains executable code. \`.data\` contains global variables. \`.rsrc\` contains resources (icons, strings, embedded files). If \`.text\` is unusually large or has a very high entropy (randomness), the malware may be packed/obfuscated.
 - **Imports:** A list of Windows API functions the program calls. This tells you what the malware can *do*:
   - Imports **WinINet.dll** functions (InternetOpen, InternetConnect) → makes HTTP connections → probably communicates with a C2 server
-  - Imports **Crypt32.dll** functions → performs encryption → possibly ransomware
+  - Imports **bcrypt.dll** (BCryptEncrypt) or **advapi32.dll** crypto functions (CryptEncrypt, CryptGenKey) → encrypts data → with mass file writes, possibly ransomware
+  - Imports **Crypt32.dll** CryptUnprotectData → decrypts DPAPI secrets such as saved browser passwords → typical of infostealers
   - Imports **WS2_32.dll** functions (socket, connect, send) → raw network sockets → advanced network communication
   - Imports **Advapi32.dll** (RegSetValueEx, CreateService) → modifies registry or creates services → persistence mechanisms
 
@@ -1229,7 +1234,7 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       id: "malware-la1",
       heading: "Microsoft Defender Alert: Malware Detected in Downloads Folder",
       context:
-        "A Level 1 SOC analyst receives a Microsoft Defender alert from an employee's workstation. The alert was triggered by a file in the Downloads folder. The employee says they opened what they thought was an invoice PDF from a supplier. The file extension was .exe, not .pdf. Analyze the detection below.",
+        "A Level 1 SOC analyst receives a Microsoft Defender alert from an employee's workstation. The alert was triggered by a file in the Downloads folder. The employee says they opened what they thought was an invoice PDF from a supplier. The file extension was .exe, not .pdf. The record below is the antivirus detection row from Defender advanced hunting (DeviceEvents). The file page in the portal shows that the file's version information has an empty CompanyName. Analyze the detection below.",
       event: {
         id: "av-evt-emotet-001",
         ts: "2025-06-17T14:23:05.000Z",
@@ -1258,24 +1263,25 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
           user: "j.smith",
         },
         raw: {
-          "data.ms365.ThreatName": "Trojan:Win32/Emotet.A!ml",
-          "data.ms365.Action": "Quarantine",
-          "data.ms365.FilePath":
-            "C:\\Users\\j.smith\\Downloads\\Invoice_2025_06.exe",
-          "data.ms365.SHA256":
+          Timestamp: "2025-06-17T14:23:05.000Z",
+          DeviceName: "desktop-finance01",
+          ActionType: "AntivirusDetection",
+          FileName: "Invoice_2025_06.exe",
+          FolderPath: "C:\\Users\\j.smith\\Downloads\\Invoice_2025_06.exe",
+          SHA256:
             "fdfb6e68f7fa7fe7728986f3d076bbc3c436c35af43070949c1d22bbbbe20ae1",
-          "data.ms365.MD5": "a9dc4004efb5cd5cd343345bc9f7f25e",
-          "data.ms365.FileSize": "245760",
-          "data.ms365.OriginalFileName": "Invoice_2025_06.exe",
-          "data.ms365.CompanyName": "",
-          "data.ms365.ProcessName": "explorer.exe",
-          "data.ms365.UserName": "j.smith",
+          MD5: "a9dc4004efb5cd5cd343345bc9f7f25e",
+          FileSize: 245760,
+          InitiatingProcessFileName: "explorer.exe",
+          InitiatingProcessAccountName: "j.smith",
+          AdditionalFields:
+            "{\"ThreatName\":\"Trojan:Win32/Emotet.A!ml\",\"WasRemediated\":true,\"WasExecutingWhileDetected\":false}",
         },
       },
       questions: [
         {
           question:
-            "data.ms365.Action is 'Quarantine', and the user says they opened the file. What does that mean for your next steps?",
+            "AdditionalFields shows WasRemediated true (Defender quarantined the file), and the user says they opened the file. What does that mean for your next steps?",
           options: [
             "Fully remediated: Defender removed the file, so the alert can be closed",
             "Contained here, but check whether it ran before and whether it reached others",
@@ -1284,12 +1290,12 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
           ],
           answer: 1,
           explanation:
-            "Quarantine means Defender moved this copy of the file where it cannot run. It says nothing about what happened before the detection: the user says they opened it, and this family (Emotet) is a loader whose job is to fetch further malware, or about other recipients of the same email. So the work continues: check this host for execution and follow-on activity, and hunt for the file elsewhere. 'Fully remediated' stops exactly that work. 'Cut off from the network' confuses quarantining a file with isolating a device. 'Held for approval' is wrong: the action has already been taken, and the threat name identifies a known malware family.",
+            "WasRemediated true here means Defender quarantined this copy of the file, moving it where it cannot run. It says nothing about what happened before the detection: the user says they opened it, and this family (Emotet) is a loader whose job is to fetch further malware, or about other recipients of the same email. So the work continues: check this host for execution and follow-on activity, and hunt for the file elsewhere. 'Fully remediated' stops exactly that work. 'Cut off from the network' confuses quarantining a file with isolating a device. 'Held for approval' is wrong: the action has already been taken, and the threat name identifies a known malware family.",
           xp: 50,
         },
         {
           question:
-            "The data.ms365.CompanyName field is empty. How should that weigh in your assessment of this file?",
+            "The file's version information has an empty CompanyName. How should that weigh in your assessment of this file?",
           options: [
             "No weight: the field is optional, so a blank value tells you nothing about the file",
             "Vendor software usually carries publisher info; a blank one on a fake invoice adds suspicion",
@@ -1535,7 +1541,7 @@ Shodan continuously scans the entire internet and indexes information about ever
 
 Submit any URL and URLScan.io visits it in an isolated browser, taking screenshots and recording all HTTP transactions, JavaScript execution, and resources loaded, without you ever clicking the link yourself. Perfect for safely analyzing phishing URLs.
 
-**AlienVault OTX (otx.alienvault.com): Community Threat Intelligence**
+**LevelBlue OTX (formerly AlienVault OTX, otx.alienvault.com): Community Threat Intelligence**
 
 OTX (Open Threat Exchange) is a free platform where security researchers worldwide share threat intelligence in **pulses**: collections of IOCs linked to a specific campaign or malware family. You can:
 - Look up any IOC to see if it appears in a known pulse
@@ -1573,7 +1579,7 @@ Essential for phishing investigations:
         "AbuseIPDB: its report categories show the services an IP runs",
         "Shodan: it indexes each IP's open ports and service banners",
         "MXToolbox: its blacklist check lists the ports a server opens",
-        "AlienVault OTX: its pulses record every port an IP exposes",
+        "LevelBlue OTX: its pulses record every port an IP exposes",
       ],
       answer: 1,
       explanation:
@@ -1596,7 +1602,7 @@ Here is how IOC pivoting works:
 
 **Step 1: Look up the IP on VirusTotal and AbuseIPDB**
 - VirusTotal shows the IP has been reported by 7 vendors as malicious
-- AbuseIPDB shows 3,847 reports, tagged as "Phishing / Web App Attack / Scanning", hosted on a small VPS provider rather than a shared anonymizer
+- AbuseIPDB shows 212 reports in the last 30 days, tagged "Phishing / Web App Attack", on a small VPS provider rather than a shared anonymizer
 - You look at the **Relations tab** in VirusTotal → Passive DNS shows 4 other domains have pointed to this IP: \`secure-login-portal.cc\`, \`invoice-verify.net\`, \`billing-auth.com\`, \`payment-update.org\`
 
 **Step 2: Research the related domains**
@@ -1743,7 +1749,7 @@ Before adding an IOC to your blocklist, ask:
           ],
           answer: 1,
           explanation:
-            "Tor routes traffic through three encrypted relays (guard (entry), middle and exit) so a Tor client inside your company connects OUT to its guard relay, and monitoring sees traffic to Tor relay IPs, never to the final server. An outbound connection from LAPTOP-JSMITH to a known Tor relay therefore suggests a Tor client on the laptop. The opposite direction (an exit-node IP as the SOURCE of inbound traffic) would mean someone using Tor to reach your systems. On the laptop, the cause could be malware hiding its C2 or an employee bypassing web filters; both need investigation. 'A commercial VPN for home access' is wrong. Tor is not a corporate VPN, and this traffic leaves the laptop rather than coming in. 'The match proves infection' confuses Tor with the threat feed that labeled it; a Tor connection alone does not tell you whether malware or a person started it. 'Microsoft 365 traffic' is invented. Microsoft services do not route through Tor.",
+            "Tor routes traffic through three encrypted relays (guard (entry), middle and exit) so a Tor client inside your company connects OUT to its guard relay, and monitoring sees traffic to Tor relay IPs, never to the final server. An outbound connection from LAPTOP-JSMITH to a known Tor relay therefore suggests a Tor client on the laptop. The heavy abuse history comes from this relay also acting as an exit for other people's traffic; for your laptop it is the first hop, so the reports say nothing about what the laptop did. The opposite direction (an exit-node IP as the SOURCE of inbound traffic) would mean someone using Tor to reach your systems. On the laptop, the cause could be malware hiding its C2 or an employee bypassing web filters; both need investigation. 'A commercial VPN for home access' is wrong. Tor is not a corporate VPN, and this traffic leaves the laptop rather than coming in. 'The match proves infection' confuses Tor with the threat feed that labeled it; a Tor connection alone does not tell you whether malware or a person started it. 'Microsoft 365 traffic' is invented. Microsoft services do not route through Tor.",
           xp: 50,
         },
         {
