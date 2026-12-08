@@ -32,6 +32,7 @@ const BY_ID: Record<string, StoryCategory> = {
   "seo-poisoned-installer": "endpoint", "clickfix-fake-captcha": "endpoint", "windows-privesc-token": "endpoint",
   "scheduled-task-persistence": "endpoint", "lolbins": "endpoint", "dns-tunneling": "endpoint",
   "globallogis-chain-b": "endpoint",
+  "clickfix-meeting-stealer-session": "endpoint",
 
   "impossible-travel": "identity", "impossible-travel-basic": "identity", "mfa-fatigue": "identity",
   "okta-password-burst": "identity", "bruteforce-single": "identity", "helpdesk-mfa-reset": "identity",
@@ -42,6 +43,7 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "bec": "bec", "oauth": "bec", "oauth-consent": "bec", "rs-oauth-consent-chaining": "bec",
   "nexacorp-chain-b": "bec",
+  "bec-ap-vendor-bank-change": "bec",
 
   "dcsync": "ad", "kerberoasting": "ad", "asrep-roasting": "ad", "ntlm-relay": "ad", "nexacorp-chain-d": "ad",
   "lateral-movement-pth": "ad", "golden-saml": "ad",
@@ -51,6 +53,7 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "insider": "insider", "nexacorp-chain-c": "insider", "medcore-chain-b": "insider",
   "globallogis-chain-c": "insider", "quantumbank-chain-c": "insider",
+  "insider-leaver-supplier-contracts": "insider",
 
   "aws-key-leak-s3-exfil": "cloud", "k8s-pod-escape": "cloud", "supply-chain": "cloud",
   "rs-cicd-pipeline-poisoning": "cloud", "rs-terraform-iac-backdoor": "cloud", "rocketstack-chain-b": "cloud",
@@ -58,10 +61,16 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "webshell-rce": "exploit", "edge-vpn-cve-exploit": "exploit", "linux-ssh-persistence": "exploit",
   "globallogis-chain-d": "exploit", "linux-privesc-suid": "exploit",
+  // Round 9: protocol tunneling for remote access (net-c2-tunnel).
+  "net-c2-tunnel-connector-rdp-loopback": "endpoint", "net-c2-tunnel-ssh-over-443": "exploit",
 
   // Solo round 8 (2026-12-02).
   "lat-local-admin-reuse": "ad", "lat-winrm-hop-chain": "ad", "pe-ad-delegated-group-add": "ad",
   "pe-weak-service-system": "endpoint", "bf-ssh-sudo-pivot": "exploit", "bf-legacy-spray-internal-phish": "identity",
+  "net-c2-dga-dns-burst": "endpoint", "net-c2-dga-wordlist-sysmon": "endpoint", // Round 9, network C2 (DGA)
+
+  // Round 9 (2026-12-08): network C2, beaconing.
+  "net-c2-beacon-proxy-api-poll": "endpoint", "net-c2-beacon-direct-tls-sni": "endpoint",
 
   "qb-swift-wire-fraud": "fraud", "qb-fraud-monitoring-tampering": "fraud", "qb-cyberark-mule-payout": "fraud",
 };
@@ -100,6 +109,7 @@ const ALSO: Record<string, StoryCategory> = {
   "ai-agent-skill-host-cloud-azure": "cloud", "ai-claude-shared-secret": "cloud", "ai-agent-prod-delete-aws": "cloud", "ai-agent-prod-delete-azure": "cloud",
   "ai-training-data-poisoning-aws": "cloud", "ai-agent-rules-file-tamper": "cloud",
   "ai-exposed-inference-endpoint": "exploit", "ai-exposed-vector-store": "exploit", "ai-malicious-model-pickle": "exploit",
+  "clickfix-meeting-stealer-session": "identity",
   "ai-helpdesk-agent-tap-reset": "identity", "cloud-aws-console-guess-admin": "identity",
   "web-cred-stuffing-portal": "identity", "web-mft-sqli-shell": "exploit", "web-template-injection-wiki": "exploit", "web-viewstate-machinekey": "exploit",
   "web-ssrf-cloud-metadata": "cloud", "web-upload-webshell": "exploit",

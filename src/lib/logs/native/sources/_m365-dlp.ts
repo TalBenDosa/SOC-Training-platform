@@ -121,7 +121,9 @@ export function dlpRecord(ev: TelemetryEvent, ctx: NativeCtx, user: string | und
     rec.ExchangeMetaData = {
       MessageID: rs(raw, "ExchangeMetaData.MessageID", "email.message_id") ?? `<${ctx.hex(`${ev.id}:msgid`, 24).toUpperCase()}@${user.split("@")[1]}>`,
       From: rs(raw, "ExchangeMetaData.From", "email.from.address") ?? user, To: to, CC: [], BCC: [],
-      Subject: rs(raw, "ExchangeMetaData.Subject", "email.subject") ?? "", Sent: new Date(Date.parse(ev.ts)).toISOString().slice(0, 19), RecipientCount: Math.max(1, to.length),
+      Subject: rs(raw, "ExchangeMetaData.Subject", "email.subject") ?? "",
+      // When the message was sent (an authored instant, re-timed with the story, so it stays on the Send record's time), else the match time.
+      Sent: new Date(Date.parse(rs(raw, "ExchangeMetaData.Sent") ?? "") || Date.parse(ev.ts)).toISOString().slice(0, 19), RecipientCount: Math.max(1, to.length),
     };
   } else if (workload === "Endpoint") {
     const enforce = actions.includes("BlockAccess") ? (rec.PolicyDetails as { Rules: { OverriddenActions: string[] }[] }[])[0].Rules[0].OverriddenActions.length ? "Warn" : "Block" : "Audit";

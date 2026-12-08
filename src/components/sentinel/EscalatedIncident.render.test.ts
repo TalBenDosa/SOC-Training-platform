@@ -44,7 +44,12 @@ afterEach(() => { act(() => root?.unmount()); el?.remove(); root = null; el = nu
 describe("XDR: an escalated incident", () => {
   const plain = buildWorkspace(events, { companyId: "nexacorp" });
   const raised = new Set(Object.values(plain.alertEventIds).flat());
-  const quiet = events.find(e => !raised.has(e.id))!;
+  // A row no alert raised, on a host and user no alert touches: its escalation opens an incident of its own
+  // (a row on an alerted host joins that host's incident, which is a different test).
+  const alerted = events.filter(e => raised.has(e.id));
+  const hosts = new Set(alerted.map(e => e.hostname).filter(Boolean));
+  const users = new Set(alerted.map(e => e.user_email).filter(Boolean));
+  const quiet = events.find(e => !raised.has(e.id) && e.hostname && !hosts.has(e.hostname) && (!e.user_email || !users.has(e.user_email)))!;
   const log = escalate(quiet, 1000);
   const ws = buildWorkspace(events, { companyId: "nexacorp", escalated: escalatedCases(log, nameOf) });
   const inc = ws.incidents.find(i => i.alertIds.some(a => (ws.alertEventIds[a] ?? []).includes(quiet.id)))!;

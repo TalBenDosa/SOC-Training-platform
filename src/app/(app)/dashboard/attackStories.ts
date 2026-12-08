@@ -116,6 +116,12 @@ import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { SOLO_ROUND8_STORIES } from "./solo-round8";
+import { BEC_AP_VENDOR_BANK_CHANGE } from "./team-round9/bec-ap-vendor-bank-change";
+import { ROUND9_CLICKFIX_STORIES } from "./round9/clickfix-infostealer";
+import { NET_C2_BEACON_STORIES } from "./net-stories/c2-beacon";
+import { TEAM_R9_INSIDER_LEAVER } from "./team-round9/insider-leaver";
+import { NET_C2_DGA_STORIES } from "./net-stories/net-c2-dga";
+import { NET_C2_TUNNEL_STORIES } from "./net-stories/net-c2-tunnel";
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -1010,6 +1016,14 @@ const AI_STORIES: AttackStory[] = [
   ...CLOUD_ROUND7_STORIES.map(aiStory),
   // Solo round 8 (2026-12-02): attacks that succeed and move (lateral movement, privilege escalation, a brute force, an AI agent, a cloud account).
   ...SOLO_ROUND8_STORIES.map(aiStory),
+  ...BEC_AP_VENDOR_BANK_CHANGE.map(aiStory),
+  ...ROUND9_CLICKFIX_STORIES.map(aiStory),
+  // Round 9 (2026-12-08): network C2, beaconing (a team variant and a single-player twin).
+  ...NET_C2_BEACON_STORIES.map(aiStory),
+  // Team round 9 (2026-12-08): a departing employee takes supplier files (Team Training only).
+  ...TEAM_R9_INSIDER_LEAVER.map(aiStory),
+  // Round 9, network C2 (2026-12-08): a domain generation algorithm, seen in DNS server logs (team) and Sysmon Event 22 (solo).
+  ...NET_C2_DGA_STORIES.map(aiStory),
   story("ai-llmjacking-bedrock", { title: "Stolen CI Key Used for Bedrock Inference (LLMjacking)", events: aiLlmJackingScenarioEvents().events }, "advanced", ["quantumbank"]),
 ];
 
@@ -1094,6 +1108,8 @@ export const ATTACK_STORIES: AttackStory[] = [
   ...WEB_INJECTION,
   // Team Training only: the single-player dashboard never picks these (pickStoryForCompany).
   ...CORE_STORIES.map(d => ({ ...story(d.id, { title: d.title, events: d.events }, d.complexity, d.companies), teamOnly: true, ...(d.seat ? { seat: d.seat } : {}) })),
+  // Round 9 (2026-12-08): protocol tunneling for remote access, a Team Training and a single-player variant.
+  ...NET_C2_TUNNEL_STORIES.map(aiStory),
 ].filter(s => !EXCLUDED_STORIES.has(s.id)).map(s => (TEAM_ASSIGNED.has(s.id) ? { ...s, teamOnly: true } : s)).map(s => {
   const more = TEAM_WIDER[s.id];
   const own = OWN_SERVERS.has(s.id) ? { ...s, ownServers: true } : s;

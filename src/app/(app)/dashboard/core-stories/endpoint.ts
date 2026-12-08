@@ -249,7 +249,7 @@ function rmmFirstStage(): TelemetryEvent[] {
     }),
     { ...csAlert({
       ...c, id: "crm09", ts: T(2710), threatName: "Remote access tool installed", detail: "A remote support client was installed and connected to its relay.",
-      mitre: "T1219.002", tactic: "Command and Control", technique: "Remote Access Tools: Remote Desktop Software", severity: "high", action: "detected", processName: "ScreenConnect.ClientService.exe", processPath: svc, sha256: svcHash, pid: 6520,
+      mitre: "T1219.002", tactic: "Command and Control", technique: "Remote Access Tools: Remote Desktop Software", severity: "high", action: "detected", processName: "ScreenConnect.ClientService.exe", processPath: svc, sha256: svcHash, pid: 6520, runAsUser: "NT AUTHORITY\\SYSTEM",
       parentPath: "C:\\Windows\\System32\\services.exe", processTree: "services.exe > ScreenConnect.ClientService.exe",
       description: "EDR alert on WS-HR-1182: ScreenConnect.ClientService.exe (pid 6520) with relay host instance-82kd-relay.fastsupport-desk.example.",
     }), edr_scope: "edr" as const },

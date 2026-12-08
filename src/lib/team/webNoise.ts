@@ -51,8 +51,9 @@ const WAF_HITS: ((c: Ctx) => TelemetryEvent)[] = [
 
 /** Rows a WAF writes on traffic nobody attacked with. */
 const WAF: ((c: Ctx) => TelemetryEvent)[] = [
-  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 18000, 42000), isBaseline: true, description: "WAF passed a request" }),
-  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/account/profile", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 4000, 9000), isBaseline: true, description: "WAF passed a request" }),
+  // Real traffic carries query strings too (a newsletter link's campaign tags, a page's tab): a query is not the attack's alone.
+  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/", query: "utm_source=newsletter&utm_medium=email&utm_campaign=dec-2026", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 18000, 42000), isBaseline: true, description: "WAF passed a request" }),
+  c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, path: "/account/profile", query: "tab=security", action: "allow", ua: pick(UAS, c.rnd), bytes: size(c.rnd, 4000, 9000), isBaseline: true, description: "WAF passed a request" }),
   ...WAF_HITS,
   c => wafRequest(c.w, { id: c.id, ts: c.ts, srcIp: c.ip, method: "POST", path: "/account/documents", action: "count", rule: "size_body", ua: pick(UAS, c.rnd), sent: size(c.rnd, 24000, 96000), bytes: 244, severity: "low", isBaseline: true, description: "WAF rule evaluated a large request body" }),
 ];

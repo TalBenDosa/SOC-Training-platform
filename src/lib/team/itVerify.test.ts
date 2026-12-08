@@ -18,7 +18,7 @@ function routeReply(body: Record<string, unknown>, a: Record<string, unknown>) {
 
 // Story steps that are authorised but still part of the incident (a defender's own containment
 // action, a genuine HR record): IT confirms them through it_context.
-const AUTHORISED_INCIDENT_STEPS = new Set(["aicld1", "rsoc8", "rsoc9", "aiag12"]);
+const AUTHORISED_INCIDENT_STEPS = new Set(["aicld1", "rsoc8", "rsoc9", "aiag12", "r9lv01"]);
 
 describe("Verify with IT (team)", () => {
   const rows: { oid: string; company: string; body: Record<string, unknown>; a: Record<string, unknown> }[] = [];
