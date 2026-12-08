@@ -83,6 +83,9 @@ function inbound(o: {
       Subject: o.subject, InternetMessageId: o.msgId, SenderIPv4: o.senderIp, EmailDirection: "Inbound",
       DeliveryAction: "Delivered", DeliveryLocation: "Inbox/folder", AuthenticationDetails: auth("pass", "pass", "pass", "pass"),
       AttachmentCount: "0", UrlCount: o.url ? "1" : "0", EmailLanguage: "en", IsFirstContact: o.firstContact ? "1" : "0",
+      SenderFromDomain: o.from.split("@")[1], SenderMailFromDomain: o.from.split("@")[1], RecipientDomain: o.to.split("@")[1],
+      BulkComplaintLevel: "0", EmailSize: String(14_000 + o.subject.length * 211 + (o.url ? 1_900 : 0)),
+      LatestDeliveryLocation: "Inbox/folder", LatestDeliveryAction: "Delivered",
       ...(o.url ? { "email.url": o.url } : {}),
     },
   };

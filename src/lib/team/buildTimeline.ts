@@ -209,6 +209,72 @@ function keepAuthBursts(timed: { p: { ev: TelemetryEvent; origin: string; incide
     }
   }
 }
+/** A series to one destination from one host is periodic when it holds this many rows... */
+const PERIODIC_MIN_ROWS = 5;
+/** ...a mean authored gap of at least this long (shorter is a burst, kept by keepAuthBursts)... */
+const PERIODIC_MIN_GAP_MS = 20_000;
+/** ...and gaps this regular (standard deviation over mean: a beacon's jitter stays well under it). */
+const PERIODIC_MAX_CV = 0.35;
+
+/**
+ * A beacon stays a beacon (round 9, 2026-12-08). An implant that calls home every minute is caught by
+ * the regularity of its calls, but the feed cadence spread a story's rows a dozen seconds apart, so a
+ * sixty-second rhythm with jitter became an even trickle and the decisive tell was gone. A story's rows
+ * to one destination (domain, else address) from one host, through one source, that are periodic keep
+ * their authored spacing: every row of the incident inside the series' authored window is shown at the
+ * window's start plus its authored offset, scaled down only if it would reach the story's next row.
+ * Positions do not change (the feed is sorted by time afterwards), so the rhythm may be faster than
+ * authored but never uneven.
+ */
+function keepPeriodicRuns(timed: { p: { ev: TelemetryEvent; origin: string; incident?: string; held?: boolean }; at: number }[]): void {
+  const lastAt = timed.reduce((m, x) => Math.max(m, x.at), 0);
+  const byIncident = new Map<string, { k: number; ms: number }[]>();
+  timed.forEach((x, k) => {
+    if (x.p.origin !== "story" || !x.p.incident) return;
+    const ms = Date.parse(x.p.ev.ts);
+    if (!Number.isFinite(ms)) return;
+    const key = `${x.p.held ? "bonus" : "feed"}|${x.p.incident}`;
+    (byIncident.get(key) ?? byIncident.set(key, []).get(key)!).push({ k, ms });
+  });
+  for (const rows of byIncident.values()) {
+    const s = [...rows].sort((a, b) => a.ms - b.ms || a.k - b.k);
+    const series = new Map<string, { k: number; ms: number }[]>();
+    for (const r of s) {
+      const e = timed[r.k].p.ev;
+      const dest = e.network?.domain || e.dst_ip;
+      if (!dest || !e.hostname) continue;
+      const key = `${e.source}|${dest}|${e.hostname}`;
+      (series.get(key) ?? series.set(key, []).get(key)!).push(r);
+    }
+    // A beacon changes pace (it sleeps a minute, then polls every few seconds once it has a task):
+    // each stretch of calls at least PERIODIC_MIN_GAP_MS apart is judged on its own.
+    const stretches: { k: number; ms: number }[][] = [];
+    for (const rowsTo of series.values()) {
+      let cur: { k: number; ms: number }[] = [rowsTo[0]];
+      for (let n = 1; n < rowsTo.length; n++) {
+        if (rowsTo[n].ms - rowsTo[n - 1].ms >= PERIODIC_MIN_GAP_MS) cur.push(rowsTo[n]);
+        else { stretches.push(cur); cur = [rowsTo[n]]; }
+      }
+      stretches.push(cur);
+    }
+    for (const run of stretches) {
+      if (run.length < PERIODIC_MIN_ROWS) continue;
+      const gaps = run.slice(1).map((r, i) => r.ms - run[i].ms);
+      const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      const sd = Math.sqrt(gaps.reduce((a, g) => a + (g - mean) ** 2, 0) / gaps.length);
+      if (sd / mean > PERIODIC_MAX_CV) continue;
+      const i = s.findIndex(r => r.ms >= run[0].ms), j = s.findLastIndex(r => r.ms <= run[run.length - 1].ms);
+      if (i < 0 || j <= i) continue;
+      const win = s.slice(i, j + 1);
+      const head = win[0], start = Math.min(...win.map(r => timed[r.k].at));
+      const span = win[win.length - 1].ms - head.ms;
+      // Never past the story's next row, nor past the end of the timeline the shift was fitted to.
+      const limit = j + 1 < s.length ? timed[s[j + 1].k].at - 1_000 : lastAt;
+      const f = span > 0 ? Math.max(0, Math.min(1, (limit - start) / span)) : 1;
+      for (const r of win) timed[r.k].at = start + Math.round((r.ms - head.ms) * f);
+    }
+  }
+}
 export function classifyStoryEvent(ev: TelemetryEvent): TeamVerdict {
   if (ev.is_baseline) return "benign";
   // One rule for context rows in every story (expert review P0-6): a user's ordinary internal
@@ -1201,6 +1267,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     carried.push([timed[k], next]);
   }
   keepAuthBursts(timed);
+  keepPeriodicRuns(timed);
   const span = timed.length ? timed[timed.length - 1].at : 0;
   // A change ticket's window, now that times are final: minutes around the alert it covers (or around
   // the record itself). Written relative to the record's own time, since the public row is re-timed
