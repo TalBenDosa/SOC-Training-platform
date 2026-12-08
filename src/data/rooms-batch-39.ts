@@ -64,7 +64,7 @@ const permissionGrantEvent: TelemetryEvent = {
 const sshEnabledEvent: TelemetryEvent = {
   id: "evt-esxf-la2-001",
   ts: "2026-07-19T23:44:52.000Z",
-  source: "linux_audit",
+  source: "virtualization",
   vendor: "VMware ESXi",
   event_type: "policy_modification",
   severity: "critical",
@@ -74,33 +74,23 @@ const sshEnabledEvent: TelemetryEvent = {
   user_email: "svc-backup@vsphere.local",
   src_ip: "10.60.9.14",
   description:
-    "TSM-SSH was started on sk-esx-05 and its startup policy was set to 'on'; the SIEM attributes the change to svc-backup, and no change record exists for a maintenance window at this time.",
+    "SSH was enabled on sk-esx-05; the SIEM attributes the change to svc-backup, and no change record exists for a maintenance window at this time.",
   raw: {
     "vsphere.event.eventTypeId": "esx.audit.ssh.enabled",
-    "vsphere.event.severity": "info",
-    "vsphere.event.createdTime": "2026-07-19T23:44:52.611Z",
-    "vsphere.event.host.name": "sk-esx-05.skerryline.example",
-    "vsphere.event.host.moref": "host-2091",
-    "vsphere.event.computeResource.name": "FERRY-A",
-    "vsphere.event.datacenter.name": "Skerry",
-    "vsphere.event.fullFormattedMessage": "SSH access has been enabled.",
-    "esxi.service.key": "TSM-SSH",
-    "esxi.service.label": "SSH",
-    "esxi.service.running": "true",
-    "esxi.service.policy": "on",
+    "syslog.message": "[esx.audit.ssh.enabled] SSH access has been enabled.",
     "log.file.path": "/var/log/vobd.log",
     "syslog.hostname": "sk-esx-05.skerryline.example",
     "syslog.program": "vobd",
     "syslog.pid": "3310217",
     "event.original":
-      "2026-07-19T23:44:52.611Z sk-esx-05.skerryline.example vobd[3310217]: [GenericCorrelator] [esx.audit.ssh.enabled] SSH access has been enabled.",
+      "2026-07-19T23:44:52.611Z: [UserLevelCorrelator] 4187731552us: [esx.audit.ssh.enabled] SSH access has been enabled.",
   },
 };
 
 const benignMaintenanceSshEvent: TelemetryEvent = {
   id: "evt-esxf-ac1-001",
   ts: "2026-07-11T02:10:00.000Z",
-  source: "linux_audit",
+  source: "virtualization",
   vendor: "VMware ESXi",
   event_type: "policy_modification",
   severity: "informational",
@@ -113,23 +103,13 @@ const benignMaintenanceSshEvent: TelemetryEvent = {
     "TSM-SSH was started on sk-esx-01 by j.marchetti during the scheduled maintenance window, and disabled again forty minutes later at the end of the update run.",
   raw: {
     "vsphere.event.eventTypeId": "esx.audit.ssh.enabled",
-    "vsphere.event.severity": "info",
-    "vsphere.event.createdTime": "2026-07-11T02:10:00.000Z",
-    "vsphere.event.host.name": "sk-esx-01.skerryline.example",
-    "vsphere.event.host.moref": "host-2033",
-    "vsphere.event.computeResource.name": "FERRY-B",
-    "vsphere.event.datacenter.name": "Skerry",
-    "vsphere.event.fullFormattedMessage": "SSH access has been enabled.",
-    "esxi.service.key": "TSM-SSH",
-    "esxi.service.label": "SSH",
-    "esxi.service.running": "true",
-    "esxi.service.policy": "on",
+    "syslog.message": "[esx.audit.ssh.enabled] SSH access has been enabled.",
     "log.file.path": "/var/log/vobd.log",
     "syslog.hostname": "sk-esx-01.skerryline.example",
     "syslog.program": "vobd",
     "syslog.pid": "2207741",
     "event.original":
-      "2026-07-11T02:10:00.000Z sk-esx-01.skerryline.example vobd[2207741]: [GenericCorrelator] [esx.audit.ssh.enabled] SSH access has been enabled.",
+      "2026-07-11T02:10:00.000Z: [UserLevelCorrelator] 3512094418us: [esx.audit.ssh.enabled] SSH access has been enabled.",
   },
 };
 
@@ -220,7 +200,7 @@ const esxiVirtualizationSecurityRoom = {
         "Because vCenter is where nearly all meaningful administrative action happens, understanding exactly how it decides who is allowed to do what is essential before any vCenter log event can be read correctly.\n\n" +
         "**Privileges.** A privilege is the smallest unit of permission in vSphere: a specific, narrow capability like Host.Config.Settings (change a host's configuration) or VirtualMachine.Interact.PowerOff (stop a running VM). There are hundreds of individual privileges covering every meaningful action across the platform.\n\n" +
         "**Roles.** A role is a named bundle of privileges. vCenter ships several built-in roles: most importantly Administrator (roleId -1), which bundles essentially every privilege in the system, and administrators can define their own custom roles bundling a narrower, purpose-specific set of privileges (for example, a role for a backup operator that can browse VMs and take snapshots but cannot delete anything or reconfigure a host).\n\n" +
-        "**Permissions: attaching a role to an identity, at an entity, with a scope.** A role by itself grants nothing. It has to be attached as a permission, which is the combination of a role, a principal (a user or group), and an entity (a specific object in the vCenter inventory: a single VM, a host, a cluster, a datacenter, or a folder). The permission also carries a propagate flag: when true, the permission cascades downward to every child object in the inventory hierarchy beneath the entity it was attached to. A permission granted at the very top of the inventory, the root Datacenters folder, with propagation enabled effectively hands that role's privileges over every single object in the entire vSphere environment, current and future.\n\n" +
+        "**Permissions: attaching a role to an identity, at an entity, with a scope.** A role by itself grants nothing. It has to be attached as a permission, which is the combination of a role, a principal (a user or group), and an entity (a specific object in the vCenter inventory: a single VM, a host, a cluster, a datacenter, or a folder). The permission also carries a propagate flag: when true, the permission cascades downward to every child object in the inventory hierarchy beneath the entity it was attached to. A permission granted at the very top of the inventory, the root Datacenters folder, with propagation enabled effectively hands that role's privileges over every single object in the entire vSphere environment, current and future.\n\nEvery inventory object also has an internal managed object reference (moref) that never changes when the object is renamed, for example datacenter-21 for a datacenter or host-2091 for a host; the root Datacenters folder has one too. A permission event carries the moref of the entity it was attached to. To find every record about one object, search on its moref, not its display name.\n\n" +
         "**PermissionAddedEvent: the moment authorization actually happened.** Every time a permission is created, vCenter logs a PermissionAddedEvent naming the affected entity, the principal being granted access, the roleId and roleName, and the propagate flag. This is not a side detail. It is the single event in a vCenter-based investigation that pinpoints exactly when a given account first became capable of the privileged actions that followed. An account that later enables SSH on a host, or powers off a VM, was only ABLE to do either of those things because some earlier PermissionAddedEvent granted it a role carrying the corresponding privilege, and that earlier event is precisely what an investigation needs to find to establish how the actor got there.\n\n" +
         "**Why this matters more than the more visible steps that follow.** An analyst who focuses only on the visible, dramatic actions (SSH being turned on, a VM being stopped) without tracing back to the specific permission grant that authorized them, is investigating symptoms without finding the actual root cause: which account was empowered, over what scope, and by whom.",
       checkpoint: {
@@ -242,8 +222,8 @@ const esxiVirtualizationSecurityRoom = {
       id: "esxf-r4",
       heading: "Reading vpxd.log and the vCenter Event Feed",
       content:
-        "Every action taken through vCenter, by a human or by vCenter's own automated processes, is recorded as a structured event, and vpxd.log is where that record lives.\n\n" +
-        "**What vpxd is.** vpxd is the core vCenter Server daemon: the process that actually implements the management logic administrators interact with through the web client or the API. Its own log file, conventionally at /var/log/vmware/vpxd/vpxd.log on the vCenter Server Appliance, is the vCenter-level equivalent of a Windows Security event log: the authoritative record of what vCenter itself did and observed.\n\n" +
+        "Every action taken through vCenter, by a human or by vCenter's own automated processes, is recorded as a structured event. vCenter stores each event in its database (Monitor > Events in the client, or the API) and can forward it by syslog; vpxd.log is the vpxd daemon's own log and records the tasks and events it processes.\n\n" +
+        "**What vpxd is.** vpxd is the core vCenter Server daemon: the process that actually implements the management logic administrators interact with through the web client or the API. Its own log file, conventionally at /var/log/vmware/vpxd/vpxd.log on the vCenter Server Appliance, is the daemon's diagnostic log on the appliance. It rotates on its own schedule, so the event database (or your SIEM's forwarded copy) is the record to rely on when the file has already rolled over.\n\n" +
         "**eventTypeId: vCenter's own taxonomy.** Every vCenter event carries an eventTypeId naming exactly what happened: UserLoginSessionEvent for a successful sign-in, BadUsernameSessionEvent for a failed one, PermissionAddedEvent for the authorization grants covered in the previous reading, VmPoweredOffEvent for a VM being stopped, and many more. As with the other event-taxonomy systems this platform teaches (Okta's eventType, for example), recognizing the pattern (a specific, well-defined name per distinct action) lets an analyst reason about an unfamiliar eventTypeId value from context, without needing to have memorized every one in advance.\n\n" +
         "**fullFormattedMessage: the human-readable summary.** Alongside the structured eventTypeId, every event carries a plain-English fullFormattedMessage, for example, 'User VSPHERE.LOCAL\\Administrator@10.60.9.14 logged in as VMware vim-java 1.0', useful for a quick read, though the structured fields are what a real detection rule should key on.\n\n" +
         "**chainId: linking related events.** Some events share a chainId, tying together records that stem from the same underlying operation or session, useful for reconstructing a sequence rather than reading isolated, disconnected log lines.\n\n" +
@@ -323,7 +303,7 @@ const esxiVirtualizationSecurityRoom = {
         "**vobd: the VMkernel Observation Daemon.** vobd is a process running on each ESXi host that watches for and logs significant host-level events into its own log file, conventionally at /var/log/vobd.log on that specific host. This is a genuinely separate log source from vpxd.log. It lives on the host, not on the vCenter appliance, and it captures host-local activity regardless of whether that activity was ever reflected up into vCenter's own event feed.\n\n" +
         "**The esx.audit.* naming convention.** A large and important category of vobd-logged events uses a consistent esx.audit. prefix, naming a specific host-level security-relevant change: esx.audit.ssh.enabled records the SSH service being turned on, esx.audit.net.firewall.config.changed records a host firewall ruleset being modified, esx.audit.account.locked records a local account being locked after repeated failed logins, and esx.audit.dcui.login.passwd.changed records the login password being changed at the host's own console (DCUI). (A root password changed over the shell or the API leaves its trace in hostd instead, as the line 'Password was changed for account root', next to the esxcli system account set command in shell.log.)As with every other event-taxonomy system in this room, the naming pattern itself carries information: the esx.audit prefix specifically flags 'this is a security-relevant host configuration change,' distinct from vobd's other, more routine housekeeping entries.\n\n" +
         "**Why esx.audit.ssh.enabled specifically is such a high-confidence signal.** ESXi ships with SSH disabled by default, and VMware's own hardening guidance recommends leaving it disabled except during specific, deliberate maintenance activity. Because of that default-off posture, any occurrence of this event at all is a deviation from the host's normal running state: it is not a routine, frequently-occurring event the way a login attempt is. An esx.audit.ssh.enabled event with no corresponding, pre-approved change record is about as close to a certain finding as a single log line gets in this entire room. When a matching change record does exist, the alert is still correct, so the closing label matters: a true positive is real malicious activity, a benign true positive is real activity the rule was built to catch but which is authorized, and a false positive is the rule misfiring on something it was never meant to catch.\n\n" +
-        "**Why an analyst needs both vpxd.log and vobd.log, not just one.** vCenter's own event feed shows the administrative action that ultimately CAUSED SSH to be enabled (the permission grant, the login session that used it) but the actual esx.audit.ssh.enabled confirmation that the change genuinely took effect on that specific host lives in that host's own vobd.log. An investigation that only reads one of the two logs is missing either the authorization chain (vpxd.log) or the on-host confirmation and exact timing (vobd.log): both matter, and they are genuinely different files, often on genuinely different machines. Note what vobd.log does NOT give you: a change pushed through vCenter executes on the host as vCenter's own agent account, vpxuser, so the vobd entry names no vCenter SSO user. Attribution comes from matching the host and timestamp to the vCenter task that made the change (for SSH, the start of the TSM-SSH service) recorded in vpxd.log.",
+        "**Why an analyst needs both vpxd.log and vobd.log, not just one.** vCenter's own event feed shows the administrative action that ultimately CAUSED SSH to be enabled (the permission grant, the login session that used it) but the actual esx.audit.ssh.enabled confirmation that the change genuinely took effect on that specific host lives in that host's own vobd.log. hostd.log on the same host records it too ('SSH access has been enabled.' from the ha-eventmgr), and vCenter shows a copy as an event on the host object; only the host files are the host's own record. An investigation that only reads one of the two logs is missing either the authorization chain (vpxd.log) or the on-host confirmation and exact timing (vobd.log): both matter, and they are genuinely different files, often on genuinely different machines. Note what vobd.log does NOT give you: a change pushed through vCenter executes on the host as vCenter's own agent account, vpxuser, so the vobd entry names no vCenter SSO user. Attribution comes from matching the host and timestamp to the vCenter task that made the change (for SSH, the start of the TSM-SSH service) recorded in vpxd.log.",
     },
     // ── Question 2 ───────────────────────────────────────────────────────────
     {
@@ -417,7 +397,7 @@ const esxiVirtualizationSecurityRoom = {
       heading: "Shell Access and shell.log: When an Attacker Gets an Interactive Session",
       content:
         "Enabling SSH, as the previous readings covered, opens the door. This reading covers what happens once someone actually walks through it: an interactive shell session on the hypervisor itself.\n\n" +
-        "**ESXi Shell and SSH access.** Beyond the SSH service being merely enabled, an actual interactive login (whether over SSH remotely, or at the host's local console (DCUI) directly) starts a real shell session on the host, running as whichever local account authenticated (commonly root, ESXi's built-in administrative account). This is functionally similar to gaining an interactive shell on a Linux server, and everything this platform already teaches about investigating a suspicious Linux shell session transfers directly here.\n\n" +
+        "**ESXi Shell and SSH access.** Beyond the SSH service being merely enabled, an actual interactive login (whether over SSH remotely, or through the ESXi Shell at the host's local console, reached with Alt+F1 once the ESXi Shell service is enabled) starts a real shell session on the host, running as whichever local account authenticated (commonly root, ESXi's built-in administrative account). This is functionally similar to gaining an interactive shell on a Linux server, and everything this platform already teaches about investigating a suspicious Linux shell session transfers directly here.\n\n" +
         "**shell.log: the command record.** Every command executed inside an interactive ESXi shell session is recorded in /var/log/shell.log, the direct hypervisor equivalent of a Linux shell history file or auditd command-execution record. This is frequently the single richest piece of evidence in a hypervisor investigation, because it shows literally, verbatim, every command the actor typed.\n\n" +
         "**vim-cmd: VMware's own command-line VM management tool.** vim-cmd is a utility built into ESXi specifically for managing VMs from the command line, listing every VM registered on the host (vmsvc/getallvms), and controlling a specific VM's power state (vmsvc/power.off, among others), all without needing to go through vCenter's graphical interface at all. A shell-history entry showing a loop over vim-cmd vmsvc/getallvms feeding into repeated vmsvc/power.off calls is a specific, recognizable pattern: someone is programmatically discovering every VM on this host and shutting each one down in sequence, not performing routine, one-off host administration.\n\n" +
         "**Why this specific artifact matters so much for scoping impact.** shell.log doesn't just prove that a shell session happened, its verbatim command record is frequently the only place that shows the FULL SCOPE of what was actually done: exactly which VMs were targeted, in what order, and, as the next reading covers, exactly what was run against the datastore afterward. An investigation missing shell.log is often missing the single most complete account of the actor's actual actions on the host.",
@@ -478,7 +458,7 @@ const esxiVirtualizationSecurityRoom = {
       id: "esxf-r8",
       heading: "Detecting Fast, Not Just Detecting True: Ranking Signals in a vSphere Intrusion",
       content:
-        "This room has now covered several genuinely different signals across a hypervisor intrusion: a VPN or initial access event, an authentication attempt, a permission grant, an SSH-enable event, a shell session, and a mass power-off. A skill worth teaching explicitly, on top of recognizing each one individually, is how to rank them by which combination of earliness and confidence actually makes the best detection rule.\n\n" +
+        "This room has now covered several genuinely different signals across a hypervisor intrusion: an authentication attempt, a permission grant, an SSH-enable event, a shell session, and a mass power-off. Real intrusions add earlier ones, such as a VPN sign-in. A skill worth teaching explicitly, on top of recognizing each one individually, is how to rank them by which combination of earliness and confidence actually makes the best detection rule.\n\n" +
         "**Earliness and fidelity are different qualities, and the best rule needs both.** The very first event in a real intrusion timeline is often the lowest-confidence one. Initial network access alone (a VPN login, a reachable management interface) is usually far too common and far too weakly correlated with an actual attack to alert on by itself; nearly every legitimate remote worker or contractor produces the same shape of event constantly. Waiting for the highest-confidence signal available, on the other hand, often means waiting until the attack has already caused its impact.\n\n" +
         "**Where esx.audit.ssh.enabled sits on that spectrum.** This event is not the earliest possible signal in a real intrusion: a permission grant or an authentication event typically precedes it. But it combines unusually high confidence (Reading 5's default-off posture argument) with still being well ahead of any actual damage: it names the specific host and the specific vSphere principal responsible, it can be automatically checked against a change-management calendar, and, critically, it still occurs before the mass power-off and before any encryption. A detection rule built around this event captures most of the achievable earliness without sacrificing much confidence at all. A root-level Administrator grant with propagation, like the one in this room's first log, deserves a complementary rule of its own alongside it.\n\n" +
         "**Why the loudest, most certain signal is often also the latest.** A burst of guest EDR sensors going offline simultaneously (the consequence of the mass power-off covered in Reading 7) is about as close to certain as a signal gets, but by the time it fires, every VM on that host has already been forcibly stopped, and the encryptor may already be running. It is an excellent signal for confirming and scoping an incident already underway; it is a poor signal for preventing one.\n\n" +
