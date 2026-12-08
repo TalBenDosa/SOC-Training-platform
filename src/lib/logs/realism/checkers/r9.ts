@@ -1,7 +1,7 @@
 /**
  * R9 No answer leaks in what the learner reads before deciding.
  *  a. Verdict keys in a record: is_malicious, attack_stage, expected_verdict, ground_truth, is_attack,
- *     fp_explanation, correct_verdict, it_verify_result, is_baseline, kill_chain_stage; a boolean
+ *     fp_explanation, blend_note, correct_verdict, it_verify_result, is_baseline, kill_chain_stage; a boolean
  *     `malicious: true`; `maintenance_window` / `in_maintenance` set to true.
  *  b. Verdict words in an identity value (user, account, host, sender): attacker, hacker, evil,
  *     malicious, pwned, backdoor.
@@ -12,7 +12,7 @@
 import type { Checker, Violation } from "../types";
 import { leaves } from "../util";
 
-const LEAK_KEY = /^(is_?malicious|attack_?stage|expected_?verdict|verdict_?expected|ground_?truth|is_?attack|is_?fp|fp_?explanation|correct_?verdict|it_?verify_?result|is_?baseline|kill_?chain_?stage|attack_?phase|is_?decoy)$/i;
+const LEAK_KEY = /^(is_?malicious|attack_?stage|expected_?verdict|verdict_?expected|ground_?truth|is_?attack|is_?fp|fp_?explanation|blend_?note|correct_?verdict|it_?verify_?result|is_?baseline|kill_?chain_?stage|attack_?phase|is_?decoy)$/i;
 const ID_KEY = /^(user|username|user_name|userprincipalname|upn|account|accountname|accountupn|targetusername|subjectusername|actor|alternateid|initiatedby|caller|hostname|host|computer|computername|devicename|workstation|workstationname|src_?user|dst_?user|suser|duser|email|sender|recipient|mailbox|owner|name)$/i;
 const ID_PARENT = /(user|account|actor|host|device|computer|sender|recipient|initiat|identity|principal)/i;
 const VERDICT_WORD = /(?:^|[^a-z])(attacker|hacker|evil|malicious|pwned|backdoor)(?:[^a-z]|$)/i;

@@ -81,6 +81,7 @@ for (const st of ATTACK_STORIES) {
   if (typeof st.id === "string" && st.id.length >= 12) pushExact(`"${st.id}"`, `story ${st.id} id`);
   for (const e of st.events ?? []) {
     push(e.fp_explanation, `story ${st.id} fp_explanation`);
+    push(e.blend_note, `story ${st.id} blend_note`);
     push(e.it_verify_message, `story ${st.id} it_verify_message`);
     push(e.it_context?.message, `story ${st.id} it_context`);
   }

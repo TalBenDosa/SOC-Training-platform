@@ -172,7 +172,7 @@ const LOCATION: Record<string, string> = {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 /** Fields the public payload never carries (buildTimeline TEAM_ANSWER_FIELDS and the story's own marks). */
-const ANSWER_FIELDS = ["expected_verdict", "fp_explanation", "incident_id", "edr_scope", "is_baseline", "it_verify_result", "it_verify_message", "it_context",
+const ANSWER_FIELDS = ["expected_verdict", "fp_explanation", "blend_note", "incident_id", "edr_scope", "is_baseline", "it_verify_result", "it_verify_message", "it_context",
   "supports_inject", "feed_origin", "attack_name", "bonus_attack", "auto_contained", "tier"];
 function publicOf(ev: TelemetryEvent): TelemetryEvent {
   const out = { ...ev } as unknown as Record<string, unknown>;

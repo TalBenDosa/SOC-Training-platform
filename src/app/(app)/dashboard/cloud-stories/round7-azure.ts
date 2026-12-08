@@ -338,7 +338,7 @@ function storageSasPull(): TelemetryEvent[] {
     benign(sasGet("r7azss03", -1296, "controls/change-sample-q3.xlsx", 204_872, auditor, "auditor", UA_EDGE, "informational", false),
       "The same auditor session, the same link, the next file of the sample."),
     entraSignIn({
-      companyId: CX, id: "r7azss04", ts: T(0), user: u, srcIp: issuer, app: "Azure Portal", resource: "Windows Azure Service Management API", isInteractive: true, mfa: true,
+      companyId: CX, id: "r7azss04", ts: T(0), user: u, srcIp: issuer, geo: { country: AMS.country, city: AMS.city, latitude: AMS.lat, longitude: AMS.lon, countryCode: AMS.iso }, app: "Azure Portal", resource: "Windows Azure Service Management API", isInteractive: true, mfa: true,
       userAgent: UA_EDGE, os: "Windows 10", browser: "Edge 141.0.0", riskLevel: "medium", riskEventTypes: ["unfamiliarFeatures"], severity: "medium", mitre: "T1078.004", tactic: "Initial Access",
       description: `Entra ID sign-in for ${u} to the Azure Portal from ${issuer}, MFA satisfied, risk medium (unfamiliarFeatures).`,
     }),

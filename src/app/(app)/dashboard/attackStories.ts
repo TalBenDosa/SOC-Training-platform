@@ -333,7 +333,7 @@ const GENERIC_STORIES: AttackStory[] = [
   story("scheduled-task-persistence", _scheduledTaskPersistence, "foundation"),
 
   // core - contained identity/AD attacks that need correlating a few events
-  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "rocketstack", "quantumbank"]),
+  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "quantumbank"]),
   story("rogue-admin",       _rogueAdmin,            "core", ["nexacorp", "medcore", "globallogis"]),
 
   // advanced - full kill chains on infrastructure the on-prem/cloud estates run
@@ -424,7 +424,7 @@ const CHAIN_TITLES: Record<string, string[]> = {
     "Okta Credential Stuffing → AWS Console Compromise",
   ],
   quantumbank: [
-    "MFA Fatigue → Cobalt Strike → Core Banking Session Takeover",
+    "Outlook Dropper → Cobalt Strike → MFA Fatigue → Core Banking Token",
     "CyberArk Vault Abuse - Unauthorized Privilege Escalation",
     "Rogue Trading - Market Manipulation via Authorized Account",
     "SWIFT Password Spray → Core Banking Session Hijack",
@@ -560,7 +560,7 @@ const QB_SWIFT_WIRE_FRAUD: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-swift-app was checked back in to the vault, but the mandatory PSM session recording for the checkout is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbwf9", ts: "2026-06-15T08:33:00.000Z", source: "edr", event_type: "process_create",
@@ -662,7 +662,7 @@ const QB_FRAUD_MONITORING_TAMPERING: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-fraud-monitor was checked back in, but the PSM session recording for the entire window is flagged incomplete",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
 ];
 
@@ -687,7 +687,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", user_email: "e.steiner@quantumbank.ch", src_ip: "10.100.1.44",
     description: "The PSM session opened for svc-corebanking-admin shows session recording disabled before connecting to the core-banking admin console",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp4", ts: "2026-06-25T13:18:00.000Z", source: "cloudtrail", event_type: "cloud_api_call",
@@ -715,7 +715,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.44",
     description: "svc-corebanking-admin was checked back in; the vault confirms the PSM recording for the session is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp8", ts: "2026-06-25T14:26:00.000Z", source: "edr", event_type: "process_create",
@@ -2088,6 +2088,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       // The decoy's explanation and IT's answer name the same people and tenant (the report
       // shows them; an approved-ticket record in the feed quotes the explanation).
       fp_explanation: e.fp_explanation ? subStr(e.fp_explanation) : e.fp_explanation,
+      blend_note: e.blend_note ? subStr(e.blend_note) : e.blend_note,
       it_verify_message: e.it_verify_message ? subStr(e.it_verify_message) : e.it_verify_message,
       it_context: e.it_context ? { ...e.it_context, message: subStr(e.it_context.message) } : e.it_context,
       process: rep(e.process),

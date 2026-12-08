@@ -23,7 +23,7 @@ import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { companyFeedPool, feedCompanyProfile } from "@/app/(app)/dashboard/feedPool";
 import { storiesForCompany, instantiateStory, type AttackStory } from "@/app/(app)/dashboard/attackStories";
-import { applyStack, fitsStack, nativeView, storyHonoursLocks } from "@/lib/logs/native";
+import { applyStack, fitsStack, nativeView, storyFitsOrg } from "@/lib/logs/native";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { enrichEvent } from "@/app/(app)/dashboard/liveEventEnrich";
 import { siemMirror } from "@/app/(app)/dashboard/useLiveEvents";
@@ -52,7 +52,7 @@ export function liveStoryIds(id: string): { id: string; difficulty: "easy" | "me
       seen.add(s.id);
       let inst: AttackStory;
       try { inst = instantiateStory(s, pool, edr, id, seeded(`live:${id}:${s.id}`)); } catch { continue; }
-      if (!storyHonoursLocks(inst.events, id)) continue;
+      if (!storyFitsOrg(inst.events, id)) continue;
       out.push({ id: s.id, difficulty: diff });
     }
   }

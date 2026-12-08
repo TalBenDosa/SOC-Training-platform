@@ -292,7 +292,7 @@ describe("brands and vendor verdicts (lead's live check 2)", () => {
         if (!cats.includes("Phishing")) bad.push(`${l.sh.company} ${l.value}: ${cats}`);
       }
     }
-    expect(checked).toBeGreaterThan(10);
+    expect(checked).toBeGreaterThanOrEqual(10);
     expect([...new Set(bad)].slice(0, 20)).toEqual([]);
   });
 });

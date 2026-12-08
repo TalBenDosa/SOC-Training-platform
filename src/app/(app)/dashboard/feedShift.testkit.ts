@@ -10,7 +10,7 @@ import { BENIGN_EVENTS } from "./benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "./feedPool";
 import { ATTACK_STORIES, instantiateStory, pickStoryForCompany, type AttackStory } from "./attackStories";
-import { applyStack, fitsStack, nativeView, storyHonoursLocks } from "@/lib/logs/native";
+import { applyStack, fitsStack, nativeView, storyFitsOrg } from "@/lib/logs/native";
 import { enrichEvent, injectAdvancedFidelityNoise, type LiveEvent } from "./liveEventEnrich";
 import { backfillTimes, benignTimes, siemMirror } from "./feedEngine";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
@@ -54,7 +54,16 @@ export function playShift(company: string, difficulty: "easy" | "medium" | "hard
     const cpool = companyFeedPool(SIM, company);
     const picked = storyId
       ? ATTACK_STORIES.find(s => s.id === storyId)!
-      : pickStoryForCompany(company, difficulty, st => storyHonoursLocks(instantiateStory(st, cpool, edr, company).events, company));
+      : pickStoryForCompany(company, difficulty, st => {
+        // As soloShift.soloCandidates: a fixed draw, and nothing taken from the shift's seeded stream (the fit
+        // check decides which stories may run, never which seed plays which story, so a row added to one story
+        // does not reshuffle every other shift of the sample).
+        const seeded = Math.random;
+        Math.random = () => 0.5;
+        try { return storyFitsOrg(instantiateStory(st, cpool, edr, company, () => 0.5).events, company); }
+        catch { return false; }
+        finally { Math.random = seeded; }
+      });
     const st0 = instantiateStory(picked, cpool, edr, company);
     const story: AttackStory = { ...st0, events: feedStoryEvents(st0.events, company).map(e => applyStack(e, company, {})) };
     const pool = cpool.filter(e => fitsStack(e, company, {})).map(e => applyStack(e, company, {}));

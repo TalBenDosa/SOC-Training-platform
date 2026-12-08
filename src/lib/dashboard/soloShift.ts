@@ -19,7 +19,7 @@ import { ATTACK_STORIES, instantiateStory, pickSoloStory, storiesForCompany, typ
 import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "@/app/(app)/dashboard/feedPool";
 import { extractIndicators, isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
 import { decoyValues, resourceIndicators } from "./reportEvidence";
-import { applyStack, storyHonoursLocks } from "@/lib/logs/native";
+import { applyStack, storyFitsOrg } from "@/lib/logs/native";
 import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 import { hashSeed, mulberry32 } from "@/lib/team/variety";
 import type { OrgCompanyContent } from "@/lib/content/publicContent";
@@ -97,8 +97,8 @@ function asFed(story: AttackStory, companyId: string): AttackStory {
 }
 
 /**
- * The single-player stories that fit a built-in company at a level: its solo pool minus any story written
- * about another vendor's artifacts (page.tsx stackedStory's lock rule). Deterministic, so kept per process.
+ * The single-player stories that fit a built-in company at a level: its solo pool minus any story with a step
+ * its products would show as a record they never write (storyFitsOrg). Deterministic, so kept per process.
  */
 const fittingMemo = new Map<string, AttackStory[]>();
 export function soloCandidates(companyId: string, difficulty: SoloDifficulty): AttackStory[] {
@@ -109,7 +109,7 @@ export function soloCandidates(companyId: string, difficulty: SoloDifficulty): A
   const edr = feedCompanyProfile(companyId).architecture?.edr;
   const all = storiesForCompany(companyId, difficulty, true);
   const fitting = all.filter(st => {
-    try { return storyHonoursLocks(instantiateStory(st, pool, edr, companyId, () => 0.5).events, companyId); }
+    try { return storyFitsOrg(instantiateStory(st, pool, edr, companyId, () => 0.5).events, companyId); }
     catch { return false; }
   });
   const out = fitting.length ? fitting : all;
