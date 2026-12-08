@@ -434,7 +434,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe("ir-capstone-case-file: fictional values", () => {
-  const OWN = /nightShift|rooms-batch-55|roomsMeta|ircapstone|g1ItemTraps|caseFile/;
+  // answerLeakGate.allowlist.json quotes room answers on purpose (the leak gate's list of known failures).
+  const OWN = /nightShift|rooms-batch-55|roomsMeta|ircapstone|g1ItemTraps|caseFile|answerLeakGate/;
   const files = walk(join(process.cwd(), "src")).filter(p => !OWN.test(p));
   const elsewhere = files.map(p => readFileSync(p, "utf8").toLowerCase()).join("\n");
 
