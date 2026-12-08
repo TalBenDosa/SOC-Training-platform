@@ -13,13 +13,13 @@ import type { RoomExperience } from "./types";
 // Game mix: intercept + rush + spotdiff.
 //
 // New task order: rep-read-1, rep-q1 | rep-read-2, rep-q3 | rep-read-3 | rep-read-4, rep-q2,
-// rep-log-1 | rep-ac1. The stored order keeps all four readings at the start, so no station could
+// rep-log-1 | rep-mx1 (wave 2: the closure verdict became a repaired ticket note). The stored order keeps all four readings at the start, so no station could
 // hold a graded task. Readings stay in their own order because q2 and log-1 cite "Reading 3" and
 // "Reading 4" by number. log-1 needs both of those readings, so it follows Reading 4.
 //
 // Lab data differs from the graded tasks: the incident is a web shell on a tenant portal, never
 // ransomware (q1), a stolen VPN credential (q2), a PowerShell cradle (log-1) or credential phishing
-// (ac1). The ticket is INC-2026-3318, never INC-2026-4892 or INC-2026-0847. Clock figures are 8, 34,
+// (the retired ac1); the repaired ticket in rep-mx1 is INC0049173 from log-1, never a lab ticket. The ticket is INC-2026-3318, never INC-2026-4892 or INC-2026-0847. Clock figures are 8, 34,
 // 47 and 217 minutes and 89 hours, so q2's 1 h 30 and log-1's 17 and 145 never appear. FP rates are
 // 85% and 95%, never 92%. Custody is taught on a disk image and IIS logs, never a memory dump.
 // The closure gate tickets use other incidents and other SLA figures, never 145 against 120.
@@ -35,7 +35,7 @@ export const REPORTING_DOCUMENTATION: RoomExperience = {
     "At 03:00 Aroha Tremblay hands you that ticket, and a red pen to go with it.",
     "Learn to write what the 3 am analyst can act on and an auditor can prove a year from now. Then protect the evidence, read the clocks and make the closing call.",
   ],
-  mission: "Pull the facts out of a raw ticket, red-pen a weak note, run a handover and a board page, stop what would destroy evidence, time the clocks on one incident, then decide what the last ticket needs before it closes.",
+  mission: "Pull the facts out of a raw ticket, red-pen a weak note, run a handover and a board page, stop what would destroy evidence, time the clocks on one incident, then repair the last ticket so it stands up when Legal reads it.",
   estimate: "~50 min",
   look: { primary: "#e9d8a6", secondary: "#7dd3fc", warn: "#f43f5e" },
   scene: "facilitypapertrail",
@@ -84,10 +84,10 @@ export const REPORTING_DOCUMENTATION: RoomExperience = {
     {
       id: "signoff",
       label: "The Sign-Off",
-      topic: "Deciding what a ticket needs before it closes",
-      tagline: "One last read before the archive",
+      topic: "Repairing a closed ticket so it stands up to Legal",
+      tagline: "Add, never erase",
       building: "ticket",
-      taskIds: ["rep-ac1"],
+      taskIds: ["rep-mx1"],
       boss: true,
     },
   ],
@@ -96,7 +96,7 @@ export const REPORTING_DOCUMENTATION: RoomExperience = {
     "rep-q3": { name: "Aroha Tremblay", role: "SOC Team Lead", line: "The board wants this week's number in one line. Read it to me." },
     "rep-q2": { name: "Aroha Tremblay", role: "SOC Team Lead", line: "Forensics has finished. Give me the figure for the report." },
     "rep-log-1": { name: "Aroha Tremblay", role: "SOC Team Lead", line: "Closed ticket, two questions. Read every field before you answer." },
-    "rep-ac1": { name: "Aroha Tremblay", role: "SOC Team Lead", line: "This ticket has your name on it. What happens to it next?" },
+    "rep-mx1": { name: "Aroha Tremblay", role: "SOC Team Lead", line: "Counsel reads this next week. Make every line checkable." },
   },
   briefings: {
     // ── Reading 1: why we write, what a ticket holds, how a note reads ──
@@ -499,7 +499,7 @@ export const REPORTING_DOCUMENTATION: RoomExperience = {
     ],
 
     // ── Warm-up for the boss: the closure decision, on other tickets ──
-    "rep-ac1": [
+    "rep-mx1": [
       {
         kind: "intercept",
         title: "The Closure Gate",
