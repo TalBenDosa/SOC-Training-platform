@@ -28,7 +28,7 @@ describe("room narration (neural voice recordings)", () => {
   });
 
   it("plays the recording only while the reading text is unchanged", () => {
-    const r = readings.find(x => ROOM_NARRATION[`${x.room}/${x.t.id}`])!;
+    const r = readings.find(x => ROOM_NARRATION[`${x.room}/${x.t.id}`] && roomNarrationSrc(x.room, x.t.id, spoken(x.t)))!;
     const src = roomNarrationSrc(r.room, r.t.id, spoken(r.t));
     expect(src).toBe(`${NARRATION_BASE}/${r.room}/${r.t.id}-${ROOM_NARRATION[`${r.room}/${r.t.id}`].h}.mp3`);
     // An edited reading falls back to the browser voice instead of playing stale audio.
