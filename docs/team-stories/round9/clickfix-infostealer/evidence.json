@@ -1,0 +1,601 @@
+{
+  "use_case": "ClickFix lure leading to an infostealer and a replayed Entra session (Team Training, foundation, defender-side telemetry only)",
+  "family": "clickfix-infostealer",
+  "stories": [
+    "clickfix-meeting-stealer-session"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Think before you Click(Fix): Analyzing the ClickFix social engineering technique",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "RunMRU, Win+R, MDE alert 'Suspicious command in RunMRU registry', Lumma most common payload"
+    },
+    {
+      "id": "S2",
+      "title": "Lumma Stealer: Breaking down the delivery techniques and capabilities of a prolific infostealer",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "mshta then PowerShell chain, steals passwords and session cookies, HTTPS POST C2, MDE alerts 'Possible theft of passwords and other sensitive web browser information', 'Suspicious mshta process launched'"
+    },
+    {
+      "id": "S3",
+      "title": "AA25-141B Threat Actors Deploy LummaC2 Malware to Exfiltrate Sensitive Data",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-141b",
+      "publisher": "CISA / FBI",
+      "used_for": "in-memory operation (no files staged), browser data theft, HTTP POST to C2, ATT&CK mapping"
+    },
+    {
+      "id": "S4",
+      "title": "Disrupting Lumma Stealer: Microsoft leads global action",
+      "url": "https://blogs.microsoft.com/on-the-issues/2025/05/21/microsoft-leads-global-action-against-favored-cybercrime-tool/",
+      "publisher": "Microsoft DCU",
+      "used_for": "takedown facts: 394,000 infected computers, about 2,300 domains"
+    },
+    {
+      "id": "S5",
+      "title": "ClickFix tactic: The Phantom Meet",
+      "url": "https://www.sekoia.com/blog/clickfix-tactic-the-phantom-meet",
+      "publisher": "Sekoia",
+      "used_for": "fake meeting page, microphone/headset problem, Try Fix, mshta and HTA, StealC/Rhadamanthys"
+    },
+    {
+      "id": "S6",
+      "title": "Security Brief: ClickFix Social Engineering Technique Floods Threat Landscape",
+      "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-clickfix-social-engineering-technique-floods-threat-landscape",
+      "publisher": "Proofpoint",
+      "used_for": "lure variety, MSHTA in a ClickFix chain, Lumma among payloads"
+    },
+    {
+      "id": "S7",
+      "title": "Preventing the ClickFix Attack Vector",
+      "url": "https://unit42.paloaltonetworks.com/preventing-clickfix-attack-vector/",
+      "publisher": "Palo Alto Networks Unit 42",
+      "used_for": "Lumma chain led by mshta, RunMRU key path, process-lineage detection"
+    },
+    {
+      "id": "S8",
+      "title": "Malicious Copy and Paste, Threat Detection Report",
+      "url": "https://redcanary.com/threat-detection-report/techniques/malicious-copy-and-paste/",
+      "publisher": "Red Canary",
+      "used_for": "prevalence (#8, 13.9%), RunMRU monitoring, explorer-spawned interpreters"
+    },
+    {
+      "id": "S9",
+      "title": "Token theft playbook",
+      "url": "https://learn.microsoft.com/en-us/security/operations/token-theft-playbook",
+      "publisher": "Microsoft Learn",
+      "used_for": "Anomalous token is offline, containment: revoke sessions, reset password, isolate device"
+    },
+    {
+      "id": "S10",
+      "title": "Track and investigate identity activities with linkable identifiers",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-track-linkable-identifiers",
+      "publisher": "Microsoft Learn",
+      "used_for": "SID shared by all tokens and session cookies of one root sign-in; Exchange AADSessionId"
+    },
+    {
+      "id": "S11",
+      "title": "Microsoft Entra ID Session Reuse with Suspicious Graph Access",
+      "url": "https://www.elastic.co/guide/en/security/current/prebuilt-rule-8-19-4-microsoft-entra-id-session-reuse-with-suspicious-graph-access.html",
+      "publisher": "Elastic",
+      "used_for": "detection: same session_id from a different IP"
+    },
+    {
+      "id": "S12",
+      "title": "DeviceRegistryEvents table",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table",
+      "publisher": "Microsoft Learn",
+      "used_for": "registry row columns"
+    },
+    {
+      "id": "S13",
+      "title": "signIn resource type (v1.0)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/signin?view=graph-rest-1.0",
+      "publisher": "Microsoft Learn",
+      "used_for": "riskLevelDuringSignIn values, riskEventTypes_v2, isInteractive"
+    },
+    {
+      "id": "S14",
+      "title": "authenticationDetail resource type (beta)",
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/authenticationdetail?view=graph-rest-beta",
+      "publisher": "Microsoft Learn",
+      "used_for": "authenticationMethod 'Previously satisfied'"
+    },
+    {
+      "id": "S15",
+      "title": "Learn about the sign-in log activity details",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details",
+      "publisher": "Microsoft Learn",
+      "used_for": "Primary authentication row not always logged; requirements satisfied by token claims"
+    },
+    {
+      "id": "S16",
+      "title": "Clear the Teams client cache",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache",
+      "publisher": "Microsoft Learn",
+      "used_for": "benign look-alike: users told to use Win+R for the Teams cache"
+    },
+    {
+      "id": "S17",
+      "title": "T1204.004 Malicious Copy and Paste",
+      "url": "https://attack.mitre.org/techniques/T1204/004/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique and detection chain"
+    },
+    {
+      "id": "S18",
+      "title": "Katz and mouse game: MaaS infostealers adapt to patched Chrome defenses",
+      "url": "https://www.elastic.co/security-labs/katz-and-mouse-game",
+      "publisher": "Elastic Security Labs",
+      "used_for": "background on stealer browser access (not used in rows)"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r9cf01",
+      "step": "baseline sign-in",
+      "source": "entra_signin",
+      "operation": "Sign-in activity (interactive)",
+      "doc": "S13",
+      "locator": "sessionId, isInteractive",
+      "fields_checked": [
+        "sessionId",
+        "deviceDetail",
+        "authenticationRequirement",
+        "riskLevelDuringSignIn"
+      ]
+    },
+    {
+      "event_id": "r9cf02",
+      "step": "look-alike context",
+      "source": "servicenow",
+      "operation": "incident INC0071346",
+      "doc": "S16",
+      "locator": "card itsm-servicenow",
+      "fields_checked": [
+        "number",
+        "state",
+        "short_description",
+        "caller_id"
+      ]
+    },
+    {
+      "event_id": "r9cf03",
+      "step": "look-alike RunMRU",
+      "source": "edr_registry",
+      "operation": "RegistryValueSet / Sysmon 13",
+      "doc": "S12",
+      "locator": "RegistryKey, RegistryValueName",
+      "fields_checked": [
+        "RegistryKey",
+        "RegistryValueName",
+        "RegistryValueData (redacted)",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf04",
+      "step": "look-alike process",
+      "source": "edr_process",
+      "operation": "ProcessCreated",
+      "doc": "S16",
+      "locator": "Win+R by the KB",
+      "fields_checked": [
+        "FileName",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf05",
+      "step": "look-alike session reuse",
+      "source": "entra_signin",
+      "operation": "Sign-in activity",
+      "doc": "S10",
+      "locator": "sid shared by tokens of one root sign-in",
+      "fields_checked": [
+        "sessionId",
+        "authenticationDetails",
+        "deviceDetail"
+      ]
+    },
+    {
+      "event_id": "r9cf06",
+      "step": "look-alike mailbox read",
+      "source": "m365_audit",
+      "operation": "MailItemsAccessed",
+      "doc": "S10",
+      "locator": "AADSessionId within AppAccessContext",
+      "fields_checked": [
+        "MailAccessType",
+        "OperationCount",
+        "AppAccessContext.AADSessionId",
+        "SessionId"
+      ]
+    },
+    {
+      "event_id": "r9cf07",
+      "step": "lure page",
+      "source": "firewall_url",
+      "operation": "THREAT/url GET",
+      "doc": "S5",
+      "locator": "fake meeting page",
+      "fields_checked": [
+        "category",
+        "url",
+        "referer",
+        "http_method"
+      ]
+    },
+    {
+      "event_id": "r9cf08",
+      "step": "Run-dialog value",
+      "source": "edr_registry",
+      "operation": "RegistryValueSet / Sysmon 13",
+      "doc": "S1",
+      "locator": "RunMRU under CurrentVersion\\Explorer",
+      "fields_checked": [
+        "RegistryKey",
+        "RegistryValueName",
+        "RegistryValueData (redacted)",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf09",
+      "step": "mshta from explorer",
+      "source": "edr_process",
+      "operation": "ProcessCreated",
+      "doc": "S2",
+      "locator": "mshta command in Run utility",
+      "fields_checked": [
+        "FileName",
+        "InitiatingProcessFileName",
+        "ProcessCommandLine (image only)"
+      ]
+    },
+    {
+      "event_id": "r9cf10",
+      "step": "alert RunMRU",
+      "source": "edr_alert",
+      "operation": "AlertEvidence",
+      "doc": "S1",
+      "locator": "'Suspicious command in RunMRU registry'",
+      "fields_checked": [
+        "Title",
+        "Categories",
+        "AttackTechniques"
+      ]
+    },
+    {
+      "event_id": "r9cf11",
+      "step": "mshta outbound",
+      "source": "edr_network",
+      "operation": "ConnectionSuccess",
+      "doc": "S7",
+      "locator": "outbound connections after mshta",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf12",
+      "step": "PowerShell from mshta",
+      "source": "edr_process",
+      "operation": "ProcessCreated",
+      "doc": "S2",
+      "locator": "mshta ran JavaScript which ran PowerShell",
+      "fields_checked": [
+        "FileName",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf13",
+      "step": "download",
+      "source": "firewall_url",
+      "operation": "THREAT/file",
+      "doc": "S2",
+      "locator": "PowerShell fetched the executable",
+      "fields_checked": [
+        "filetype",
+        "filedigest",
+        "bytes_received"
+      ]
+    },
+    {
+      "event_id": "r9cf14",
+      "step": "file written",
+      "source": "edr_file",
+      "operation": "FileCreated",
+      "doc": "S17",
+      "locator": "file drop in %TEMP%",
+      "fields_checked": [
+        "FolderPath",
+        "SHA256",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf15",
+      "step": "program start",
+      "source": "edr_process",
+      "operation": "ProcessCreated",
+      "doc": "S2",
+      "locator": "launched the executable",
+      "fields_checked": [
+        "FileName",
+        "InitiatingProcessFileName",
+        "signature"
+      ]
+    },
+    {
+      "event_id": "r9cf16",
+      "step": "program outbound",
+      "source": "edr_network",
+      "operation": "ConnectionSuccess",
+      "doc": "S3",
+      "locator": "HTTP POST to callback domains",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "r9cf17",
+      "step": "first POST",
+      "source": "firewall_url",
+      "operation": "THREAT/url POST",
+      "doc": "S3",
+      "locator": "first request checks domain",
+      "fields_checked": [
+        "http_method",
+        "bytes_sent",
+        "bytes_received"
+      ]
+    },
+    {
+      "event_id": "r9cf18",
+      "step": "second POST",
+      "source": "firewall_url",
+      "operation": "THREAT/url POST",
+      "doc": "S2",
+      "locator": "SEND_MESSAGE sends stolen data in chunks",
+      "fields_checked": [
+        "http_method",
+        "bytes_sent",
+        "bytes_received"
+      ]
+    },
+    {
+      "event_id": "r9cf19",
+      "step": "alert browser theft",
+      "source": "edr_alert",
+      "operation": "AlertEvidence",
+      "doc": "S2",
+      "locator": "'Possible theft of passwords and other sensitive web browser information'",
+      "fields_checked": [
+        "Title",
+        "Categories",
+        "FileName",
+        "SHA256"
+      ]
+    },
+    {
+      "event_id": "r9cf20",
+      "step": "session reuse from abroad",
+      "source": "entra_signin",
+      "operation": "Sign-in activity",
+      "doc": "S10",
+      "locator": "SID inherited by session cookies",
+      "fields_checked": [
+        "sessionId",
+        "authenticationDetails",
+        "deviceDetail",
+        "location",
+        "riskLevelDuringSignIn"
+      ]
+    },
+    {
+      "event_id": "r9cf21",
+      "step": "mailbox read Inbox",
+      "source": "m365_audit",
+      "operation": "MailItemsAccessed",
+      "doc": "S10",
+      "locator": "AADSessionId",
+      "fields_checked": [
+        "MailAccessType",
+        "OperationCount",
+        "AppAccessContext.AADSessionId",
+        "ClientIPAddress"
+      ]
+    },
+    {
+      "event_id": "r9cf22",
+      "step": "mailbox read Sent Items",
+      "source": "m365_audit",
+      "operation": "MailItemsAccessed",
+      "doc": "S10",
+      "locator": "AADSessionId",
+      "fields_checked": [
+        "MailAccessType",
+        "OperationCount",
+        "Folders.Path",
+        "AppAccessContext.AADSessionId"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1566.002",
+      "name": "Phishing: Spearphishing Link",
+      "tactic": "Initial Access",
+      "row": "r9cf07",
+      "source": "S5"
+    },
+    {
+      "id": "T1204.004",
+      "name": "User Execution: Malicious Copy and Paste",
+      "tactic": "Execution",
+      "row": "r9cf08",
+      "source": "S17"
+    },
+    {
+      "id": "T1218.005",
+      "name": "System Binary Proxy Execution: Mshta",
+      "tactic": "Stealth",
+      "row": "r9cf09",
+      "source": "S2"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "Command and Control",
+      "row": "r9cf13",
+      "source": "S3"
+    },
+    {
+      "id": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "tactic": "Execution",
+      "row": "r9cf12",
+      "source": "S2"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactic": "Command and Control",
+      "row": "r9cf17",
+      "source": "S3"
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel",
+      "tactic": "Exfiltration",
+      "row": "r9cf18",
+      "source": "S3"
+    },
+    {
+      "id": "T1555.003",
+      "name": "Credentials from Password Stores: Credentials from Web Browsers",
+      "tactic": "Credential Access",
+      "row": "r9cf19",
+      "source": "S2"
+    },
+    {
+      "id": "T1550.004",
+      "name": "Use Alternate Authentication Material: Web Session Cookie",
+      "tactic": "Lateral Movement",
+      "row": "r9cf20",
+      "source": "S9"
+    },
+    {
+      "id": "T1114.002",
+      "name": "Email Collection: Remote Email Collection",
+      "tactic": "Collection",
+      "row": "r9cf21",
+      "source": "S10"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "Entra session id / AADSessionId",
+      "rows": [
+        "r9cf01",
+        "r9cf05",
+        "r9cf06",
+        "r9cf20",
+        "r9cf21",
+        "r9cf22"
+      ]
+    },
+    {
+      "value_kind": "outside sign-in address",
+      "rows": [
+        "r9cf20",
+        "r9cf21",
+        "r9cf22"
+      ]
+    },
+    {
+      "value_kind": "stage host and address",
+      "rows": [
+        "r9cf11",
+        "r9cf13"
+      ]
+    },
+    {
+      "value_kind": "program SHA-256",
+      "rows": [
+        "r9cf13",
+        "r9cf14",
+        "r9cf15",
+        "r9cf16",
+        "r9cf19"
+      ]
+    },
+    {
+      "value_kind": "relay host and address",
+      "rows": [
+        "r9cf16",
+        "r9cf17",
+        "r9cf18"
+      ]
+    },
+    {
+      "value_kind": "process ids (explorer > mshta > powershell > program)",
+      "rows": [
+        "r9cf09",
+        "r9cf12",
+        "r9cf14",
+        "r9cf15",
+        "r9cf16",
+        "r9cf19"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "clipboard write and paste",
+      "why": "no product in the stack logs it; scope rule keeps the text out",
+      "source": "S7"
+    },
+    {
+      "step": "reads of browser credential and cookie stores",
+      "why": "no file-read event in the EDR streams; LummaC2 stages no files",
+      "source": "S3"
+    },
+    {
+      "step": "Entra ID Protection Anomalous token",
+      "why": "offline detection, after the shift",
+      "source": "S9"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "BITS user agent version string",
+      "why": "not confirmed in a fetched source",
+      "handled": "left out"
+    },
+    {
+      "item": "trailing \\1 in RunMRU value data",
+      "why": "not confirmed in a fetched source",
+      "handled": "left out (data redacted)"
+    },
+    {
+      "item": "'First factor requirement satisfied by claim in the token'",
+      "why": "not confirmed in a fetched source",
+      "handled": "left out: only the documented MFA step is printed"
+    },
+    {
+      "item": "RunMRU value data",
+      "why": "owner scope rule (no pasted text)",
+      "handled": "replaced by the marker [redacted]"
+    }
+  ]
+}
