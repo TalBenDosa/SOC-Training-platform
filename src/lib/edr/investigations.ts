@@ -60,6 +60,19 @@ export interface EdrModule {
   signed: boolean;
   signer?: string;         // "Microsoft Windows", the app vendor, or undefined when unsigned
   loadedAt?: string;       // HH:MM:SS, "-" before the window
+  /** The instant behind `loadedAt` (epoch ms), when the case was built from timed telemetry. */
+  loadedMs?: number;
+}
+
+/** A file as the host's own logs record it (file write, image / driver load, process image): the
+ *  identity the Static Lab gives a collected sample. Fields the logs do not carry stay undefined. */
+export interface EdrFileFact {
+  path: string;
+  sha256?: string;
+  size?: number;
+  signed?: boolean;
+  /** The signer the log names (Sysmon Signature, code_signature.subject_name); never invented. */
+  signer?: string;
 }
 
 export interface EdrProcess {
@@ -132,6 +145,8 @@ export interface EdrInvestigation {
     services?: { name: string; binPath: string; account?: string; start?: string; running?: boolean }[];
     wmi?: { filter: string; query?: string; consumer: string; command: string }[];
   };
+  /** Per file (lower-case full path): hash, size and signature from the case's own rows (T3V-002). */
+  fileFacts?: Record<string, EdrFileFact>;
   /** PIDs the telemetry names for background processes (e.g. the lsass.exe an
    *  LSASS-dump targeted) so the RTR `ps` baseline prints the same PID. */
   knownPids?: Record<string, number>;

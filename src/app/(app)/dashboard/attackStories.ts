@@ -1542,6 +1542,9 @@ function reshapeEdrRaw(e: TelemetryEvent, target: EdrNs): Record<string, unknown
   put("file.path", e.file?.path); put("file.hash.sha256", e.file?.sha256); put("file.size", e.file?.size);
   put("url.full", e.network?.url); put("destination.ip", e.dst_ip); put("destination.port", e.dst_port);
   put("registry.path", e.registry?.path); put("registry.value", e.registry?.value);
+  // A registry record names the process that wrote the value (Falcon's FileName on AsepValueUpdate,
+  // Defender's InitiatingProcessFileName, Sysmon's Image): the reshape keeps the writer (T3V-004).
+  if (/^registry/.test(et) && typeof src["crowdstrike.FileName"] === "string") put("process.name", src["crowdstrike.FileName"]);
   for (const [k, v] of Object.entries(ecsTechnique(e.mitre_technique))) put(k, v);
   return { ...block, ...ecs, ...neutral };
 }
