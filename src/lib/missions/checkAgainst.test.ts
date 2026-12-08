@@ -14,7 +14,7 @@ describe("check-against bar (alert facts above change-check evidence)", () => {
       expect(t, `mission ${taskId}`).toBeDefined();
       const step = t!.steps.find(s => s.id === stepId);
       expect(step?.kind, `${key} is a fields step`).toBe("fields");
-      const visible = [t!.story, ...t!.artifacts.map(a => `${a.title}\n${a.body}`)].join("\n");
+      const visible = [t!.story, ...(t!.artifacts ?? []).map(a => `${a.title}\n${a.body}`)].join("\n");
       const answers = step!.kind === "fields"
         ? step!.fields.flatMap(f => ((f as { accept?: unknown }).accept as string[] | undefined) ?? []).map(a => String(a).toLowerCase())
         : [];
