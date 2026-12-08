@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   level: "beginner",
   company: "nexacorp",
   brief:
-    "j.chen (Financial Analyst) used the Report button in Outlook at 07:12 on a message about her mailbox storage. " +
+    "j.chen (Financial Analyst) used the Report button in her mail client at 07:12 on a message about her mailbox storage. " +
     "NexaCorp mail and files run on Nimbus 365. Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -67,7 +67,7 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Received", match: "mail.nimbos365-mailcenter.com (203.0.113.41)" },
       { spot: "h5", header: "X-Forefront-Antispam-Report", match: "SFV:NSPM" },
     ],
-    reportedBy: "j.chen@nexacorp.com via the Outlook Report button, Tue 08/12/2026 07:12",
+    reportedBy: "j.chen@nexacorp.com via the Report button, Tue 08/12/2026 07:12",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
  CWLP265MB5129.GBRP265.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 06:47:21
  +0000

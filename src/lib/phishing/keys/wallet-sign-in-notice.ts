@@ -1,0 +1,44 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "wallet-sign-in-notice",
+  verdict: "legitimate",
+  summary:
+    "A genuine Paylio login alert. It has the same layout as the Paylio phishing mail in this set (green wordmark, pill button, Luxembourg footer), which is the point: the look decides nothing. " +
+    "What decides is the infrastructure and the facts. It was sent by Paylio's own server mta-21.em.paylio.money (192.0.2.141, inside the em.paylio.money SPF range), signed d=paylio.money, " +
+    "and passes DMARC aligned under p=reject. Its links go through Paylio's own click-tracking host and end on www.paylio.money. " +
+    "And the login it reports is ours: f.zimmermann's replacement phone enrolled in Intune at 07:41, the Paylio app was installed at 07:52, and the phone reached api.paylio.money at 07:58 from the office Wi-Fi, the minute in the alert.",
+  indicators: [],
+  decoys: [
+    { spot: "s12", explain: "'Change your password right away' is standard wording in a real alert; it is conditional ('if it wasn't you') and the facts say it was him." },
+    { spot: "s13", explain: "The button goes through click.paylio.money, Paylio's own tracking host, and lands on www.paylio.money. A redirect on the brand's own domain is normal." },
+    { spot: "s7", explain: "'A device we haven't seen before' is true: it is the replacement phone enrolled this morning." },
+    { spot: "s8", explain: "Zurich is where the office is; the location matches the Zscaler record." },
+    { spot: "h2", explain: "The Return-Path is a per-message bounce address on em.paylio.money. It differs from From by design; em.paylio.money is under paylio.money, so SPF is aligned (relaxed)." },
+    { spot: "h4", explain: "192.0.2.141 is Paylio's own sending server, listed in TXT em.paylio.money (192.0.2.136/29), with matching reverse DNS. The same servers sent Treasury's earlier Paylio mail." },
+    { spot: "s21", explain: "The external banner is on every outside message, genuine ones included." },
+  ],
+  auth: {
+    sendingIp: "192.0.2.141",
+    envelopeDomain: "em.paylio.money",
+    fromDomain: "paylio.money",
+    dkimDomain: "paylio.money",
+    spfAuthorizes: true,
+    dkimValid: true,
+    spfAligned: true,
+    dkimAligned: true,
+    dmarcPolicy: "reject",
+    dmarcPass: true,
+    explain:
+      "Sending IP: 'Received: from mta-21.em.paylio.money (192.0.2.141)' is the hop into our gateway (CIP 192.0.2.141); below it is Paylio's internal notifier (10.62.4.14). " +
+      "SPF: Return-Path bounce-q8f2k1@em.paylio.money; TXT em.paylio.money 'v=spf1 ip4:192.0.2.136/29 -all' covers .141: pass; em.paylio.money and paylio.money share the organisational domain: aligned. " +
+      "DKIM: d=paylio.money s=pl2026, key published at pl2026._domainkey.paylio.money, signature verifies: aligned. " +
+      "DMARC: _dmarc.paylio.money 'p=reject'; both aligned checks pass: pass. Compare with wallet-activity-review: same look, but there everything authenticated for paylio-resolution.com.",
+  },
+  actions: {
+    required: ["notify_user"],
+    wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
+  },
+  reference:
+    "Genuine new-device login alerts are among the most reported legitimate mails in a reported-phish queue; validating them by sending infrastructure and by correlation with device and proxy records follows NIST SP 800-61r3 triage guidance. Brand is fictional.",
+};

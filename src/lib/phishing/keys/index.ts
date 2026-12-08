@@ -17,6 +17,13 @@ import { key as supplierRemittanceUpdate } from "./supplier-remittance-update";
 import { key as crmNewSignIn } from "./crm-new-sign-in";
 import { key as sharedFileViewer } from "./shared-file-viewer";
 import { key as corporateCardAlertText } from "./corporate-card-alert-text";
+import { key as streamingPaymentUpdate } from "./streaming-payment-update";
+import { key as socialPageNotice } from "./social-page-notice";
+import { key as walletActivityReview } from "./wallet-activity-review";
+import { key as contestVoteText } from "./contest-vote-text";
+import { key as membershipRenewalHold } from "./membership-renewal-hold";
+import { key as walletSignInNotice } from "./wallet-sign-in-notice";
+import { key as networkMessagePage } from "./network-message-page";
 
 export const PHISH_KEYS: PhishKey[] = [
   mailboxStorageNotice,
@@ -35,6 +42,13 @@ export const PHISH_KEYS: PhishKey[] = [
   crmNewSignIn,
   sharedFileViewer,
   corporateCardAlertText,
+  streamingPaymentUpdate,
+  socialPageNotice,
+  walletActivityReview,
+  contestVoteText,
+  membershipRenewalHold,
+  walletSignInNotice,
+  networkMessagePage,
 ];
 
 export function getPhishKey(id: string): PhishKey | undefined {

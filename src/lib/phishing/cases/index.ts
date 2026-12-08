@@ -16,6 +16,13 @@ import { case_ as supplierRemittanceUpdate } from "./supplier-remittance-update"
 import { case_ as crmNewSignIn } from "./crm-new-sign-in";
 import { case_ as sharedFileViewer } from "./shared-file-viewer";
 import { case_ as corporateCardAlertText } from "./corporate-card-alert-text";
+import { case_ as streamingPaymentUpdate } from "./streaming-payment-update";
+import { case_ as socialPageNotice } from "./social-page-notice";
+import { case_ as walletActivityReview } from "./wallet-activity-review";
+import { case_ as contestVoteText } from "./contest-vote-text";
+import { case_ as membershipRenewalHold } from "./membership-renewal-hold";
+import { case_ as walletSignInNotice } from "./wallet-sign-in-notice";
+import { case_ as networkMessagePage } from "./network-message-page";
 
 export const PHISH_CASES: PhishCase[] = [
   mailboxStorageNotice,
@@ -34,6 +41,13 @@ export const PHISH_CASES: PhishCase[] = [
   crmNewSignIn,
   sharedFileViewer,
   corporateCardAlertText,
+  streamingPaymentUpdate,
+  socialPageNotice,
+  walletActivityReview,
+  contestVoteText,
+  membershipRenewalHold,
+  walletSignInNotice,
+  networkMessagePage,
 ];
 
 export function getPhishCase(id: string): PhishCase | undefined {

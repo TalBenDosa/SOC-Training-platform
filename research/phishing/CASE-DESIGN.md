@@ -5,7 +5,7 @@ Owner: soc-phishing-case-designer. Reviewed by soc-phishing-lead. Branch `feat/p
 
 This file is the characterisation of the /phishing page: the level ladder, the indicator taxonomy per
 channel and level, the decoys, the lure themes with their references, the authoring conventions, and the
-coverage matrix of the 16 cases in `src/lib/phishing/cases/` (visible) and `src/lib/phishing/keys/` (answer).
+coverage matrix of the 23 cases in `src/lib/phishing/cases/` (visible) and `src/lib/phishing/keys/` (answer).
 
 ---
 
@@ -74,6 +74,11 @@ Added to `types.ts` for this set (additive only):
 | Sandbox lands on the brand's real homepage | A cloaking kit sends scanners away. A harmless sandbox result is not a clean verdict; check the user's proxy log. | sso-session-page, voicemail-notification |
 | A clean PDF attached to a malicious BEC mail | The lie is in the text, not in the file. | supplier-remittance-update |
 | Reply STOP / unsubscribe footer | Normal in legal bulk mail and texts. | mobile-plan-text, ergonomic-chair-sale, fintech-forum-programme |
+| The brand's real footer (address, Help, Privacy links) on a phishing mail | Footers are copied with the layout; they prove nothing either way. (Footer links are not clickable spots in the current engine.) | streaming-payment-update, social-page-notice, wallet-activity-review, membership-renewal-hold |
+| Mail sent through a big email service provider's IP pool | ESP pools carry both genuine and abused senders; the From domain and its age decide, not the sending IP's reputation. | wallet-activity-review, ergonomic-chair-sale, fintech-forum-programme |
+| A clean, long-lived hosting domain with a valid certificate in the address bar | Legitimate publishing services host user pages; the page content (brand that does not match the host, off-site form) decides. | network-message-page |
+| A genuine sign-in alert in exactly the same layout as a phish of the same brand | The look is copied by attackers; the sending infrastructure and the correlation with device records decide. | wallet-sign-in-notice |
+| A case or reference number, "Paylio will never ask" safety line | Attackers copy them; genuine mail has them too. | wallet-activity-review, wallet-sign-in-notice |
 
 ## 4. Lure themes from the current threat picture
 
@@ -89,7 +94,13 @@ Added to `types.ts` for this set (additive only):
 | Open redirect on a trusted site, look-alike via punycode, AiTM page | Microsoft "Widespread credential phishing campaign abuses open redirector links" (Aug 2021); Xudong Zheng "Phishing with Unicode domains" (2017); Sekoia on Tycoon 2FA AiTM kit (2024) | sso-session-page |
 | Browser-in-the-browser sign-in window | mr.d0x "Browser In The Browser (BITB) Attack" (Mar 2022); Google TAG reporting on Ghostwriter use of BITB (2022) | shared-file-viewer |
 | Bank fraud-team impersonation asking for a one-time code | UK Finance Annual Fraud Report (impersonation scams); alphanumeric sender ID spoofing into the genuine thread | corporate-card-alert-text |
-| Genuine newsletter, genuine security notice, genuine courier text | Over-reporting cost: legitimate look-alikes are a large share of every reported-phish queue | fintech-forum-programme, crm-new-sign-in, courier-tracking-text |
+| Streaming subscription "payment declined" | Check Point Research brand phishing reports 2024 and 2025 (a streaming brand in the top ten most quarters); FTC consumer alerts on streaming billing phishing | streaming-payment-update |
+| Social business-page "will be disabled" notice | Fake policy and copyright-violation notices to page admins (Trustwave SpiderLabs, Guardio Labs research 2023 to 2025) | social-page-notice |
+| Payment wallet "unusual activity" through an ESP | APWG 2025 reports (payment services among the most targeted sectors); ESP abuse described by Proofpoint and Abnormal Security (2024) | wallet-activity-review |
+| Messaging-app takeover by one-time code ("vote for my niece") | National CERT and police warnings on WhatsApp code-theft takeovers 2023 to 2025 | contest-vote-text |
+| Exact-domain spoof of a marketplace, quarantine release request | Spoof intelligence and quarantine release guidance (Microsoft Defender for Office 365); DMARC adoption reports (M3AAWG, Valimail 2024 and 2025) | membership-renewal-hold |
+| Professional-network message on a trusted publishing host | "Living off trusted sites" (Netskope Threat Labs Cloud and Threat Reports 2024 and 2025) | network-message-page |
+| Genuine newsletter, genuine security notice, genuine courier text, genuine wallet sign-in alert | Over-reporting cost: legitimate look-alikes are a large share of every reported-phish queue | fintech-forum-programme, crm-new-sign-in, courier-tracking-text, wallet-sign-in-notice |
 | Unsolicited bulk promos (email and SMS) | Spam is not phishing: different response (junk, filter tuning), no incident | ergonomic-chair-sale, mobile-plan-text |
 
 Volumes and trends: APWG Phishing Activity Trends Reports 2025 (Q1 to Q4, apwg.org/trendreports): 853,244 attacks in Q4 2025, smishing up, QR use down 9% in Q4 after the Q1 surge. FBI IC3 2025 report: over one million complaints, about USD 20.9 billion losses.
@@ -103,8 +114,8 @@ World:
   - globallogis.de (Frankfurt, UTC+1): Microsoft 365, tenant `062738da-ff32-4310-817a-678429717760`, region DEUP281 (FR hosts), MX `globallogis-de.mail.protection.outlook.com`, Cisco at the edge.
   - quantumbank.ch (Zurich, UTC+1): Microsoft 365, DMARC p=reject, tenant `8e255764-ac4c-4d52-a270-3746a0b6357e`, region CHEP278 (ZR hosts), MX `quantumbank-ch.mail.protection.outlook.com`; Okta custom domain `login.quantumbank.ch`; FIDO2 security keys only (no passwords at sign-in); Zscaler egress.
   - rocketstack.io (Tel Aviv, UTC+2): Google Workspace (ARC, `mx.google.com`), Okta custom domain `login.rocketstack.io`, office egress 198.51.100.220.
-- Impersonated brands are fictional: Veltra Post (courier, veltrapost.com, short domain vltr.post), Orvane Bank (orvanebank.de), Kadeo Office Supply, TelVanta (Dutch mobile carrier), Alpine FinTech Forum, Corvana (CRM SaaS), Filevane (file sharing), Lindqvist Medical Supplies AB (supplier), Nordhavn Shipping (forwarder), Postmeld (free webmail), Sendrift (email service provider). Our own drawn `logo` blocks only.
-- Attacker domains are invented and never a real brand's typo.
+- Brands are fictional and come from the registry `src/lib/phishing/brands.ts` (section 7); each has its own drawn wordmark and one mail look reused in every case. No real brand name, logo, trade dress or real-brand typo on any artifact (legal memo, 2026-12-09).
+- Attacker domains are typosquats, combo-squats or homoglyphs of the fictional brands only, and every domain is checked as in section 8.
 
 Network data:
 - Public addresses come from the documentation ranges the platform already uses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), never the office addresses of the companies (192.0.2.150/220/240/250, 198.51.100.220/240) except where a case deliberately shows a company's own egress.
@@ -122,82 +133,141 @@ Files:
 - Spot ids: `s1..` artifact, `h1..` header lines, `a1..` attachments. Benign spots at least as many as indicator spots.
 - Titles and briefs neutral (no verdict words: no "phish", "fake", "scam", "spam", "malicious", "legit", "suspicious").
 
-## 6. The 16 cases
+## 6. The 23 cases
 
-| # | id | Channel | Level | Company | Verdict | Theme | Required indicators (type) | Tool that proves |
+| # | id | Channel | Level | Company | Brand on the artifact | Verdict | Required indicators (type) | Tool that proves |
 |---|---|---|---|---|---|---|---|---|
-| 1 | mailbox-storage-notice | email | beginner | nexacorp | malicious | Mailbox quota, credential harvest | lookalike_domain, external_origin, urgency, link_text_mismatch, no_https | URL (no TLS, subdomain trick), WHOIS |
-| 2 | parcel-address-text | sms | beginner | globallogis | malicious | Parcel redelivery smishing | sender_number, url_shortener, urgency, payment_request | URL (shortener expansion), WHOIS |
-| 3 | staff-portal-login | web | beginner | medcore | malicious | Plain-HTTP staff login | ip_literal_url, no_https, form_offsite, prefilled_victim | Page source, IP intel, WHOIS |
-| 4 | ergonomic-chair-sale | email | beginner | globallogis | spam | Office-supply promo, forwarded copy | none (bonus: too_good, urgency, mass_recipients) | Headers (BCL, forward hop), DNS, URL chain, message trace |
-| 5 | authenticator-reregistration | email | intermediate | medcore | malicious | MFA re-registration by QR (quishing) | qr_code, lookalike_domain, threat_consequence, new_domain | QR decode, WHOIS/CT |
-| 6 | ceo-quick-task | email | intermediate | nexacorp | malicious | CEO gift cards | freemail_sender, reply_to_mismatch, payment_request, new_domain | Headers (Reply-To), WHOIS |
-| 7 | courier-tracking-text | sms | intermediate | rocketstack | legitimate | Genuine courier update with brand short link | none | URL chain, WHOIS of short domain |
-| 8 | mobile-plan-text | sms | intermediate | medcore | spam | Carrier promo to a non-customer | none (bonus: urgency, too_good) | URL chain, WHOIS |
-| 9 | container-booking-reply | email | advanced | globallogis | malicious | Thread hijack, password ZIP with JS | unexpected_thread, display_name_spoof, password_archive, double_extension | Headers, attachment tool and sandbox |
-| 10 | voicemail-notification | email | advanced | quantumbank | malicious | Voicemail lure, HTML smuggling to ISO/LNK, cloaked Play link | risky_attachment, display_name_spoof, external_origin, malicious_hash, new_domain (cloaked link) | Attachment tool and sandbox, headers, proxy log |
-| 11 | sso-session-page | web | advanced | rocketstack | malicious | Open redirect to punycode AiTM sign-in, cloaked from the sandbox | lookalike_domain, new_domain, prefilled_victim, aitm_proxy | Punycode decode, CT/WHOIS, proxy log, IdP log, saved page source |
-| 12 | fintech-forum-programme | email | advanced | quantumbank | legitimate | Newsletter with tracking links, external banner, SPF fail | none | Headers + DNS (SPF fail, aligned DKIM, DMARC pass), URL chain |
-| 13 | supplier-remittance-update | email | expert | medcore | malicious | BEC bank change from a compromised supplier account | payment_request, unusual_request, reply_to_mismatch, new_domain | Headers (Reply-To), WHOIS, thread history |
-| 14 | crm-new-sign-in | email | expert | rocketstack | legitimate | Genuine new-device notice | none | Headers, URL chain, IP intel (company egress) |
-| 15 | shared-file-viewer | web | expert | quantumbank | malicious | Browser-in-the-browser SSO window | fake_browser_ui, form_offsite, new_domain, unusual_request | Page source, WHOIS/CT, company process (FIDO2 only) |
-| 16 | corporate-card-alert-text | sms | expert | globallogis | malicious | Bank fraud-team impersonation for a payee code | spoofed_sender_id, credential_request, unusual_request | Thread history (earlier genuine texts) |
+| 1 | mailbox-storage-notice | email | beginner | nexacorp | Nimbus 365 (typo "Nimbos 365") | malicious | lookalike_domain, brand_inconsistency, urgency, link_text_mismatch, no_https | URL (no TLS, subdomain trick), WHOIS |
+| 2 | parcel-address-text | sms | beginner | globallogis | Veltra Post | malicious | sender_number, url_shortener, urgency, payment_request | URL (shortener expansion), WHOIS |
+| 3 | staff-portal-login | web | beginner | medcore | Nimbus 365 sign-in clone | malicious | ip_literal_url, no_https, form_offsite, prefilled_victim | Page source, IP intel, WHOIS |
+| 4 | ergonomic-chair-sale | email | beginner | globallogis | Kadeo Office Supply | spam | none (bonus: too_good, urgency, mass_recipients) | Headers (BCL, forward hop), DNS, URL chain, message trace |
+| 5 | streaming-payment-update | email | beginner | medcore | Flickwave (typo "Flikwave") | malicious | brand_inconsistency, lookalike_domain, link_text_mismatch, no_https, urgency | URL (no TLS, card form), WHOIS |
+| 6 | social-page-notice | email | beginner | globallogis | circlo (typo "cirlo") | malicious | brand_inconsistency, lookalike_domain, link_text_mismatch, urgency, credential_request | URL (password then code), WHOIS/CT |
+| 7 | authenticator-reregistration | email | intermediate | medcore | internal IT | malicious | qr_code, lookalike_domain, threat_consequence, new_domain | QR decode, WHOIS/CT |
+| 8 | ceo-quick-task | email | intermediate | nexacorp | Orbimail free webmail | malicious | freemail_sender, reply_to_mismatch, payment_request, new_domain | Headers (Reply-To), WHOIS |
+| 9 | courier-tracking-text | sms | intermediate | rocketstack | Veltra Post | legitimate | none | URL chain, WHOIS of short domain |
+| 10 | mobile-plan-text | sms | intermediate | medcore | Telvio | spam | none (bonus: urgency, too_good) | URL chain, WHOIS |
+| 11 | wallet-activity-review | email | intermediate | rocketstack | Paylio (correct wordmark, combo-squat domain) | malicious | lookalike_domain, new_domain, link_text_mismatch, credential_request | WHOIS/CT, headers (ESP pool), URL |
+| 12 | contest-vote-text | sms | intermediate | rocketstack | Chirpa (landing page) | malicious | credential_request, sender_number, new_domain, unusual_request | URL (code form), WHOIS, brief (unrequested code) |
+| 13 | container-booking-reply | email | advanced | globallogis | partner thread | malicious | unexpected_thread, display_name_spoof, password_archive, double_extension | Headers, attachment tool and sandbox |
+| 14 | voicemail-notification | email | advanced | quantumbank | internal voice service | malicious | risky_attachment, display_name_spoof, external_origin, malicious_hash, new_domain | Attachment tool and sandbox, headers, proxy log |
+| 15 | sso-session-page | web | advanced | rocketstack | company SSO (via meetro open redirect) | malicious | lookalike_domain, new_domain, prefilled_victim, aitm_proxy | Punycode decode, CT/WHOIS, proxy log, IdP log |
+| 16 | fintech-forum-programme | email | advanced | quantumbank | Alpine FinTech Forum | legitimate | none | Headers + DNS (SPF fail, aligned DKIM, DMARC pass), URL chain |
+| 17 | membership-renewal-hold | email | advanced | nexacorp | Cartwell (exact-domain spoof, in quarantine) | malicious | dmarc_fail, return_path_mismatch, link_text_mismatch, new_domain | Worksheet (DMARC fail under p=quarantine), WHOIS |
+| 18 | wallet-sign-in-notice | email | advanced | quantumbank | Paylio (genuine mail) | legitimate | none | Worksheet (aligned SPF and DKIM, p=reject), URL chain, Intune and proxy records |
+| 19 | supplier-remittance-update | email | expert | medcore | supplier thread | malicious | payment_request, unusual_request, reply_to_mismatch, new_domain | Headers (Reply-To), WHOIS, thread history |
+| 20 | crm-new-sign-in | email | expert | rocketstack | Corvana (genuine mail) | legitimate | none | Headers, URL chain, IP intel (company egress) |
+| 21 | shared-file-viewer | web | expert | quantumbank | Boxlane share clone with BITB window | malicious | fake_browser_ui, form_offsite, new_domain, unusual_request | Page source, WHOIS/CT, company process (FIDO2 only) |
+| 22 | corporate-card-alert-text | sms | expert | globallogis | Orvane Bank | malicious | spoofed_sender_id, credential_request, unusual_request | Thread history (earlier genuine texts) |
+| 23 | network-message-page | web | expert | quantumbank | Workvine sign-in on Boxlane Pages (legit host abused) | malicious | brand_inconsistency, form_offsite, new_domain | Address bar host, page source, WHOIS/CT, proxy log |
 
-Totals: 9 email, 4 SMS, 3 web; 4 per level; 11 malicious, 3 legitimate, 2 spam; at least one non-malicious per level.
+Totals: 13 email, 5 SMS, 5 web; 6 beginner, 6 intermediate, 6 advanced, 5 expert; 17 malicious, 4 legitimate, 2 spam; every level has at least one non-malicious case.
+
+Typosquat ladder (Tal, 2026-12-08 / 2026-12-09), all on fictional brands:
+- beginner: misspelled wordmark and display name plus an obvious look-alike domain (Nimbos 365 / nimbos365-mailcenter.com, Flikwave / flikwave-billing.com, cirlo / cirlo-security.net).
+- intermediate: correct wordmark, combo-squat domain (paylio-resolution.com) or subdomain trick (mail.nimbus365.net.mailquota-upgrade.top).
+- advanced: exact-domain spoof caught only by DMARC (cartwell.co.uk from trivanto-mail.com), homoglyph/punycode (xn--rocketstck-6qi.io).
+- expert: a legitimate host abused (pages.boxlane.net), browser-in-the-browser on a fresh domain.
 
 ### Authentication outcome per email case (what the analyst must derive)
 
 | Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | Aligned | DMARC policy | DMARC |
 |---|---|---|---|---|---|---|---|---|---|
-| mailbox-storage-notice | 203.0.113.41 | nexacorp-helpdesk.com | nexacorp-helpdesk.com | none | pass | none | SPF yes | no record | no result |
+| mailbox-storage-notice | 203.0.113.41 | nimbos365-mailcenter.com | nimbos365-mailcenter.com | none | pass | none | SPF yes | no record | no result |
 | ergonomic-chair-sale | 192.0.2.47 (forwarder) | bounce.kadeo-supply.com | kadeo-supply.com | kadeo-supply.com | fail | fail (body changed) | both yes | none | fail, delivered |
+| streaming-payment-update | 203.0.113.83 | flikwave-billing.com | flikwave-billing.com | none | pass | none | SPF yes | no record | no result |
+| social-page-notice | 203.0.113.88 | cirlo-security.net | cirlo-security.net | cirlo-security.net | pass | pass | both yes | none | pass (look-alike) |
 | authenticator-reregistration | 203.0.113.60 | medcorehealth-it.org | medcorehealth-it.org | medcorehealth-it.org | pass | pass | both yes | none | pass (wrong brand) |
-| ceo-quick-task | 198.51.100.211 | postmeld.com | postmeld.com | postmeld.com | pass | pass | both yes | reject | pass (webmail) |
+| ceo-quick-task | 198.51.100.211 | orbimail.io | orbimail.io | orbimail.io | pass | pass | both yes | reject | pass (webmail) |
+| wallet-activity-review | 198.51.100.205 (ESP pool) | bounce.paylio-resolution.com | paylio-resolution.com | paylio-resolution.com | pass | pass | both yes (relaxed) | none | pass (combo-squat) |
 | container-booking-reply | 203.0.113.78 | brunvik-atelier.no | brunvik-atelier.no | brunvik-atelier.no | pass | pass | both yes | none | pass (compromised) |
 | voicemail-notification | 192.0.2.21 | alpenrand-immobilien.ch | alpenrand-immobilien.ch | alpenrand-immobilien.ch | pass | pass | both yes | none | pass (compromised) |
 | fintech-forum-programme | 198.51.100.206 | alpinefintechforum.ch | alpinefintechforum.ch | alpinefintechforum.ch | fail | pass | both yes | quarantine | pass (on DKIM) |
+| membership-renewal-hold | 203.0.113.94 | trivanto-mail.com | cartwell.co.uk | none | pass (unaligned) | none | no | quarantine | fail, quarantined |
+| wallet-sign-in-notice | 192.0.2.141 | em.paylio.money | paylio.money | paylio.money | pass | pass | both yes (relaxed) | reject | pass (genuine) |
 | supplier-remittance-update | 192.0.2.31 | lindqvistmedical.se | lindqvistmedical.se | lindqvistmedical.se | pass | pass | both yes | quarantine | pass (compromised) |
-| crm-new-sign-in | 192.0.2.66 | notify.corvana.com | notify.corvana.com | corvana.com | pass | pass | both yes (relaxed) | reject (org domain) | pass |
+| crm-new-sign-in | 192.0.2.66 | notify.corvana.io | notify.corvana.io | corvana.io | pass | pass | both yes (relaxed) | reject (org domain) | pass |
 
-Gap to close in a later round: no malicious case yet fails DMARC (an exact-domain spoof of a p=none partner would add the third direction).
+The gap noted in the first round is closed: membership-renewal-hold is a malicious mail that fails DMARC (exact-domain spoof under p=quarantine, with a user asking for release).
 
 ### Coverage matrix (requested patterns)
 
 | Pattern | Case(s) |
 |---|---|
-| Credential phishing with link mismatch | mailbox-storage-notice |
-| QR / quishing (MFA notice) | authenticator-reregistration |
-| Plain-HTTP login page | staff-portal-login (also mailbox-storage-notice link) |
-| Newly registered look-alike domain, typo | mailbox-storage-notice, authenticator-reregistration, ceo-quick-task (Reply-To), supplier-remittance-update (Reply-To), shared-file-viewer |
-| Newly registered look-alike domain, punycode / homoglyph | sso-session-page (`login.xn--rocketstck-6qi.io` = rocketstаck.io with Cyrillic a) |
-| Reply-To mismatch | ceo-quick-task, supplier-remittance-update |
-| BEC vendor bank change (compromised account) | supplier-remittance-update |
-| Thread hijack | container-booking-reply |
-| HTML smuggling and ISO/LNK | voicemail-notification |
-| Password-protected archive | container-booking-reply |
-| Open redirect abuse of a trusted site | sso-session-page |
+| Everyday consumer brand lures (streaming, social, wallet, marketplace, messaging, professional network) | streaming-payment-update, social-page-notice, wallet-activity-review, membership-renewal-hold, contest-vote-text, network-message-page |
+| Credential phishing with link mismatch | mailbox-storage-notice, streaming-payment-update, social-page-notice, wallet-activity-review, membership-renewal-hold |
+| Typo'd wordmark (beginner) | mailbox-storage-notice, streaming-payment-update, social-page-notice |
+| Combo-squat with correct wordmark | wallet-activity-review |
+| Exact-domain spoof and DMARC fail | membership-renewal-hold |
+| Legit host abused | network-message-page |
+| Genuine brand mail with the same look as the brand's phishing | wallet-sign-in-notice (pairs with wallet-activity-review) |
+| QR / quishing | authenticator-reregistration |
+| Plain-HTTP login page | staff-portal-login (also mailbox-storage-notice, streaming-payment-update links) |
+| Messaging-app takeover by one-time code | contest-vote-text |
+| Punycode / homoglyph, open redirect, AiTM | sso-session-page |
+| Reply-To mismatch, CEO gift cards, vendor bank change | ceo-quick-task, supplier-remittance-update |
+| Thread hijack, password archive, HTML smuggling | container-booking-reply, voicemail-notification |
 | Browser-in-the-browser | shared-file-viewer |
-| Parcel smishing with short link | parcel-address-text |
-| Bank smishing asking for an OTP | corporate-card-alert-text |
-| Legitimate marketing mail with tracking links and external banner | fintech-forum-programme |
-| Legitimate real-vendor security notice that looks scary | crm-new-sign-in |
-| Spam promo | ergonomic-chair-sale (email), mobile-plan-text (SMS) |
+| Bank and parcel smishing | corporate-card-alert-text, parcel-address-text |
+| Legitimate look-alikes | courier-tracking-text, fintech-forum-programme, wallet-sign-in-notice, crm-new-sign-in |
+| Spam | ergonomic-chair-sale, mobile-plan-text |
 
 ### Case notes (what each one teaches)
 
-1. **mailbox-storage-notice**: "NexaCorp IT Helpdesk" from `nexacorp-helpdesk.com` (registered 2026-12-05) with our own external banner and the Exchange first-contact tip; link text shows `https://portal.nexacorp.com/mailbox/upgrade`, the target is `http://nexacorp-helpdesk.com.mailquota-upgrade.top/...` (subdomain trick, no TLS). SPF passes for the attacker's own domain, no DKIM, no DMARC record: pass is not trust.
-2. **parcel-address-text**: Veltra Post brand on a random +44 mobile number, `sniplink.cc` short link expanding to `veltra-post-redelivery.com` (registered the day before) asking for a EUR 1.99 fee by card. Compare with case 7.
-3. **staff-portal-login**: MedCore staff login served over HTTP from a raw IP; the form posts to `formrelay-sync.xyz`; the nurse's address is pre-filled from the tracked link. The proxy saw the POST, so credentials must be reset.
-4. **ergonomic-chair-sale**: bulk promo through an email service provider, BCL 6, working unsubscribe and List-Unsubscribe; addresses taken from a business directory; 312 recipients. This copy went to the old gl-spedition.de address and was forwarded by the legacy host Mainhost, which kept the envelope and appended a footer: SPF fails (forwarder IP), DKIM fails (body hash), DMARC fails under p=none. The 297 direct copies pass. Junk it and tune the filter, no incident.
-5. **authenticator-reregistration**: only a QR code, no clickable link (evades URL scanning); `medcorehealth-it.org` registered 2026-12-04 passes SPF, DKIM and DMARC for itself; the QR payload lands on an AiTM sign-in. Scans happen on phones, off the proxy: scope through sign-in logs.
-6. **ceo-quick-task**: CEO display name on a free webmail account, Reply-To on `nexacorp-ceo.com` (registered 2026-12-05), gift-card codes "discreetly". Auth passes for the webmail provider.
-7. **courier-tracking-text**: genuine Veltra Post text in the same thread as last month's genuine text; `vltr.post` is the brand's own short domain (registrant Veltra Post N.V., 2021) and lands on `veltrapost.com` tracking with no form. No payment, no data asked.
-8. **mobile-plan-text**: TelVanta promo from short code 4411 to a non-customer; the link goes to the carrier's own established domain. Unwanted, not harmful.
-9. **container-booking-reply**: reply quoting a real October thread with Nordhavn Shipping, sent from an unrelated compromised Norwegian mailbox with the partner's display name; encrypted ZIP with the password in the body; inside, `Booking_48817_docs.pdf.js` (JScript downloader) that the sandbox runs to fetch a DLL. Qakbot/Pikabot reply-chain pattern.
-10. **voicemail-notification**: polished "QuantumBank Voice" notice from a compromised Swiss sender (auth passes for that domain, external origin); the `.html` attachment rebuilds an ISO from a base64 blob with JavaScript (HTML smuggling); ISO holds an LNK that runs `rundll32` on a hidden DLL. The Play button goes to msg.voxpath-relay.com, which sends the sandbox to www.quantumbank.ch; the reporter's Zscaler log shows her browser sent to media.helioport-media.com (1,482,915 bytes, the smuggler) and the C2 POSTs from 08:24. Isolate.
-11. **sso-session-page**: page reached through an open redirect on a widely allowed webinar platform; address bar shows `login.xn--rocketstck-6qi.io` (Cyrillic a), Let's Encrypt cert from 2026-12-07, username pre-filled, page proxies the real `login.rocketstack.io` (AiTM). The artifact is the copy j.lee saved from his browser; the sandbox is cloaked (hosting egress sent to www.rocketstack.io, residential egress gets a CAPTCHA); the FortiGate log shows his POST to /api/v1/authn and the push verification on the homoglyph host, and Okta shows the session from the page's own IP.
-12. **fintech-forum-programme**: genuine conference newsletter; tracking redirector `click.alpinefintechforum.ch` (CNAME to the ESP), external banner, early-bird deadline; Return-Path on the organiser's own domain whose SPF does not list the ESP (SPF fail), organiser's DKIM aligned and valid, DMARC pass under p=quarantine; domain from 2016, recipient registered for the 2026 forum.
-13. **supplier-remittance-update**: reply in a genuine invoice thread from the real supplier account (SPF, DKIM, DMARC pass, aligned) asking to move EUR 86,420.00 to a Latvian account in another company name; Reply-To on `lindqvist-medical.se` (registered 2026-12-02); signature phone differs from the quoted genuine signature. Verify by the known phone number; tell the supplier.
-14. **crm-new-sign-in**: Corvana new-device notice, aligned DKIM, links through Corvana's own tracking domain to `app.corvana.com`; the sign-in IP is RocketStack's own office egress 198.51.100.220 at the time the user was in the office. Leave it.
-15. **shared-file-viewer**: Filevane-style viewer on `filevane-share.com` (registered 2026-12-06); "Continue with QuantumBank SSO" opens a window drawn inside the page showing `https://login.quantumbank.ch/...` with a padlock; the form asks for a password (QuantumBank signs in with FIDO2 keys only) and posts to `filevane-share.com`.
-16. **corporate-card-alert-text**: forged "OrvaneBank" sender ID drops two texts into the genuine bank thread: a payment "on hold" and a "fraud officer" who will ask for the code. Between them, the genuine bank text says the code is to *approve a new payee* and must never be shared: the attacker already has the online-banking login. Verify with the bank by the number on the card, reset the banking credentials, look for how they were stolen.
+1. **mailbox-storage-notice**: Nimbus 365 quota notice in the Nimbus mail look, but the wordmark and display name read "Nimbos 365"; sender `nimbos365-mailcenter.com` (registered 2026-12-05); link text shows `https://mail.nimbus365.net/settings/storage`, the target is `http://mail.nimbus365.net.mailquota-upgrade.top/...` (subdomain trick, no TLS). SPF passes for the attacker's own domain, no DKIM, no DMARC record: pass is not trust.
+2. **parcel-address-text**: Veltra Post brand on a random +44 mobile number, `sniplink.cc` short link expanding to `veltra-post-redelivery.com` (registered the day before) asking for a EUR 1.99 fee by card. Compare with case 9.
+3. **staff-portal-login**: Nimbus 365 sign-in clone (Nimbus favicon and theme, MedCore organisation name) served over HTTP from a raw IP; the form posts to `formrelay-sync.xyz`; the nurse's address is pre-filled from the tracked link; after the POST the kit bounces to the real `login.nimbus365.net`. The proxy saw the POST, so credentials must be reset.
+4. **ergonomic-chair-sale**: bulk promo through an email service provider, BCL 6, working unsubscribe and List-Unsubscribe; addresses taken from a business directory; 312 recipients. This copy went to the old gl-spedition.de address and was forwarded by the legacy host Kornwerk, which kept the envelope and appended a footer: SPF fails (forwarder IP), DKIM fails (body hash), DMARC fails under p=none. The 297 direct copies pass. Junk it and tune the filter, no incident.
+5. **streaming-payment-update**: Flickwave payment-declined notice in the Flickwave look with the wordmark "Flikwave"; `flikwave-billing.com` (registered 2026-12-06); link text `flickwave.tv/account/billing`, target a plain-HTTP card form; 118 recipients; SPF pass for itself, no DKIM, no DMARC record.
+6. **social-page-notice**: circlo "page will be disabled" notice to the GlobalLogis page admin, "cirlo" in the wordmark and sender; `cirlo-security.net` passes SPF, DKIM and DMARC (p=none) for itself; the appeal page asks for the password, then the login code.
+7. **authenticator-reregistration**: only a QR code, no clickable link (evades URL scanning); `medcorehealth-it.org` registered 2026-12-04 passes SPF, DKIM and DMARC for itself; the QR payload lands on an AiTM sign-in. Scans happen on phones, off the proxy: scope through sign-in logs.
+8. **ceo-quick-task**: CEO display name on a free Orbimail account, Reply-To on `nexacorp-ceo.com` (registered 2026-12-05), gift-card codes "discreetly". Auth passes for the webmail provider.
+9. **courier-tracking-text**: genuine Veltra Post text in the same thread as last month's genuine text; `vltr.post` is the brand's own short domain (registrant Veltra Post N.V., 2021) and lands on `veltrapost.com` tracking with no form. No payment, no data asked.
+10. **mobile-plan-text**: Telvio promo from short code 4411 to a non-customer; the link goes to the carrier's own established domain `telvio.eu`. Unwanted, not harmful.
+11. **wallet-activity-review**: polished Paylio "unusual activity" notice with the correct wordmark and the exact Paylio look; `paylio-resolution.com` (registered 2026-12-06) sent through the Sendrift ESP pool with an aligned bounce subdomain and its own DKIM, so SPF, DKIM and DMARC all pass; the button goes to a sign-in form on the same fresh domain. The look is not the proof; the domain age is.
+12. **contest-vote-text**: unknown +44 7700 900461 number claims to be a colleague and asks for a vote for a niece's drawing; the vote page asks for the phone number and the 6-digit Chirpa code; the unrequested code text in the brief proves a takeover attempt. Messaging account takeover by one-time code.
+13. **container-booking-reply**: reply quoting a real October thread with Nordhavn Shipping, sent from an unrelated compromised Norwegian mailbox with the partner's display name; encrypted ZIP with the password in the body; inside, `Booking_48817_docs.pdf.js` (JScript downloader) that the sandbox runs to fetch a DLL. Qakbot/Pikabot reply-chain pattern.
+14. **voicemail-notification**: polished "QuantumBank Voice" notice from a compromised Swiss sender (auth passes for that domain, external origin); the `.html` attachment rebuilds an ISO from a base64 blob with JavaScript (HTML smuggling); ISO holds an LNK that runs `rundll32` on a hidden DLL. The Play button goes to msg.voxpath-relay.com, which sends the sandbox to www.quantumbank.ch; the reporter's Zscaler log shows her browser sent to media.helioport-media.com (1,482,915 bytes, the smuggler) and the C2 POSTs from 08:24. Isolate.
+15. **sso-session-page**: page reached through an open redirect on the meetro meetings platform; address bar shows `login.xn--rocketstck-6qi.io` (Cyrillic a), Let's Encrypt cert from 2026-12-07, username pre-filled, page proxies the real `login.rocketstack.io` (AiTM). The artifact is the copy j.lee saved from his browser; the sandbox is cloaked (hosting egress sent to www.rocketstack.io, residential egress gets a CAPTCHA); the FortiGate log shows his POST to /api/v1/authn and the push verification on the homoglyph host, and Okta shows the session from the page's own IP.
+16. **fintech-forum-programme**: genuine conference newsletter; tracking redirector `click.alpinefintechforum.ch` (CNAME to the ESP), external banner, early-bird deadline; Return-Path on the organiser's own domain whose SPF does not list the ESP (SPF fail), organiser's DKIM aligned and valid, DMARC pass under p=quarantine; domain from 2016, recipient registered for the 2026 forum.
+17. **membership-renewal-hold**: Cartwell membership notice in the Cartwell look, From `membership@cartwell.co.uk` exactly, sent by `mta2.trivanto-mail.com` (203.0.113.94) with that domain in the Return-Path and no DKIM; SPF passes only for trivanto-mail.com, so DMARC fails under Cartwell's p=quarantine and the mail sits in quarantine; the user asks for release; links go to `plusrenew-uk.com` (registered 2026-12-06). Do not release.
+18. **wallet-sign-in-notice**: genuine Paylio sign-in alert in exactly the same layout as case 11; Paylio's own `mta-21.em.paylio.money` (192.0.2.141, inside SPF 192.0.2.136/29), DKIM d=paylio.money s=pl2026, DMARC p=reject pass; links through `click.paylio.money` to `www.paylio.money`; Intune enrolment and the Zscaler record place the sign-in on the user's new phone at the reported minute. Tell the user it is genuine.
+19. **supplier-remittance-update**: reply in a genuine invoice thread from the real supplier account (SPF, DKIM, DMARC pass, aligned) asking to move EUR 86,420.00 to a Latvian account in another company name; Reply-To on `lindqvist-medical.se` (registered 2026-12-02); signature phone differs from the quoted genuine signature. Verify by the known phone number; tell the supplier.
+20. **crm-new-sign-in**: Corvana new-device notice, aligned DKIM, links through Corvana's own tracking domain `links.corvana.io` to `app.corvana.io`; the sign-in IP is RocketStack's own office egress 198.51.100.220 at the time the user was in the office. Leave it.
+21. **shared-file-viewer**: Boxlane share clone on `boxlane-share.com` (registered 2026-12-06); "Continue with QuantumBank SSO" opens a window drawn inside the page showing `https://login.quantumbank.ch/...` with a padlock; the form asks for a password (QuantumBank signs in with FIDO2 keys only) and posts to `boxlane-share.com`.
+22. **corporate-card-alert-text**: forged "OrvaneBank" sender ID drops two texts into the genuine bank thread: a payment "on hold" and a "fraud officer" who will ask for the code. Between them, the genuine bank text says the code is to *approve a new payee* and must never be shared: the attacker already has the online-banking login. Verify with the bank by the number on the card, reset the banking credentials, look for how they were stolen.
+23. **network-message-page**: Workvine sign-in clone published on Boxlane Pages (`pages.boxlane.net`, a clean 2012 domain with a valid certificate), reached from a recruiter message; the form posts to `inmail-relay.top` (registered 2026-12-07); Zscaler proves the POST. Reputation of the host is clean, so the proof is the brand that does not match the host and the off-site form. Block the page path and the collector, not boxlane.net; report it to Boxlane.
+
+## 7. Fictional brands and their mail looks (one look per brand, reused in every case)
+
+Registry: `src/lib/phishing/brands.ts` (legal memo `research/phishing/legal/TRADEMARK-CASELAW-he.md`, 2026-12-09: no real brands, no real-brand typos). Every brand's genuine domain is used the same way in every case it appears in.
+
+| Brand | Genuine domain(s) | Mail look (theme) | Button | Logo | Footer |
+|---|---|---|---|---|---|
+| Nimbus 365 | nimbus365.net (login.nimbus365.net, mail.nimbus365.net, help.nimbus365.net) | page #eef2f7, white card, system font, 600 px | rect #1D4ED8 | brandmark left, blue hero band under it | Privacy, Help Centre; "Nimbus Software Ltd., 12 Larkfield Row, Dublin 2, Ireland" |
+| Flickwave | flickwave.tv | page #120b1f, card #1a1230, light text, sans, 560 px | rect amber #F59E0B, full width, dark text | brandmark left | Help Centre, Terms of Use, Privacy; "Flickwave Media B.V., Rozenhof 14, 1012 AB Amsterdam" |
+| circlo | circlo.network | page #f0f2f5, white card with border, teal header bar, 560 px | pill #0E9F9A | brandmark left | Help Centre, Privacy, Unsubscribe; "circlo Inc., 500 Tidewater Lane, Austin, TX 78701" |
+| Paylio | paylio.money (em.paylio.money, click.paylio.money) | page #f5f7f6, white bordered card, sans, 600 px | pill #05704F | brandmark left | Help, Security Centre, Privacy; "Paylio will never ask..." line; "Paylio Payments Europe S.A., 7 rue Lumen, L-1350 Luxembourg" |
+| Cartwell | cartwell.co.uk | page #eaeded, white card, dark #1F2937 header bar, 600 px | rect #E2571B | brandmark left | Your orders, Your account, Help; "Cartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY" |
+| Workvine | workvine.io | web page #f4f2ee | form card | brandmark top | User Agreement, Privacy Policy, Cookie Policy |
+| Boxlane | boxlane.net (www, pages) | web page #f7f9fb | rect #0369A1 full | brandmark top | copyright and Privacy |
+| Orbimail | orbimail.io | free webmail (plain personal mail, no template) | none | none | none |
+| Veltra Post | veltrapost.com, vltr.post | SMS only | | | |
+| Telvio | telvio.eu | SMS only | | | |
+| Chirpa | chirpa.net | landing page in the URL tool only | | | |
+| meetro | meetro.io | open redirect host only | | | |
+| Orvane Bank | orvanebank.de | SMS only | | | |
+
+Not in the registry but used as one-off fictional organisations (no drawn mark, `logo` block): Corvana (CRM, corvana.io), Kadeo Office Supply, Alpine FinTech Forum, Lindqvist Medical Supplies, Nordhavn Shipping, Sendrift (email service provider).
+
+## 8. Domain checks (2026-12-09)
+
+Method: for every domain a case uses (genuine fictional-brand domains, attacker domains, infrastructure domains), an RDAP query through rdap.org (HTTP 404 = not registered) plus a live DNS NS lookup through 8.8.8.8 and 1.1.1.1 (ENOTFOUND = not delegated). RDAP through rdap.org gives no answer for .io, .co, .ch, .de and .eu, so for those the NS lookup decided. Exact-string web searches for the new attacker domains returned no pages about them. A domain had to be both unregistered by RDAP (where available) and undelegated in DNS.
+
+Clear (not registered, no DNS) on 2026-12-09: flickwave.tv, circlo.network, orbimail.io, cartwell.co.uk, paylio.money, workvine.io, boxlane.net, inkpath.net, meetro.io, telvio.eu, chirpa.net, nimbus365.net, tripsela.com, veltrapost.com, vltr.post, orvanebank.de, corvana.io; flikwave-billing.com, cirlo-security.net, nimbos365-mailcenter.com, mailquota-upgrade.top, paylio-resolution.com, kidsart-vote.com, plusrenew-uk.com, trivanto-mail.com, inmail-relay.top, workvine-inbox.com, boxlane-share.com, veltra-post-redelivery.com, sniplink.cc, formrelay-sync.xyz, kornwerk-mail.de, helvenmail.ch, hostvero-dns.net, sendrift.net, alpenrand-immobilien.ch, alpinefintechforum.ch, alpstein-vv.ch, kadeo-supply.com, brunvik-atelier.no, gl-spedition.de, helioport-media.com, lindqvist-medical.se, lindqvistmedical.se, medcorehealth-it.org, nexacorp-ceo.com, nordhavn-shipping.dk, voxpath-relay.com, xn--rocketstck-6qi.io, dravonhost.net, hostinglane-dns.net, hostvex-dns.net, strovia-cloud.net, nordreg-dns.se, ilanfiber.net.
+
+Found registered by someone else and replaced in this pass: postmeld.com (now orbimail.io), mainhost.de (now kornwerk-mail.de), webinarly.com (now meetro.io), helvetiamail.ch (now helvenmail.ch), corvana.com (now corvana.io), filevane.com (now boxlane.net, the registry brand), hostvero.net (now hostvero-dns.net), telvanta.net (dropped with the Telvio rebrand). Also registered, so not used as brand domains: flickwave.com/.net, circlo.com/.net/.io/.app/.club/.chat/.social/.org, orbimail.com/.net, cartwell.com/.store/.shop, paylio.com/.net/.io/.org/.app/.co.uk, workvine.com/.net, inkpath.com/.io, boxlane.com, meetro.com/.app, telvio.com/.net/.nl, chirpa.com/.app, nimbus365.com.
+
+Open (platform-wide, not changed here): the company-world domains nexacorp.com, quantumbank.ch and rocketstack.io are registered by third parties (nexacorp.com is listed for sale; quantumbank.ch and rocketstack.io have live delegations). They are used across the whole platform, so a change belongs to the platform owner, not to this page.
+
+Real-world data that remains on purpose (infrastructure, never on the artifact as a brand): Exchange Online header layout and host names for the company tenants, Google Workspace headers for RocketStack, public registrar names (NameSilo, Gname, NameCheap, MarkMonitor, PublicDomainRegistry, Hostinger), certificate authorities (Let's Encrypt, DigiCert), and browser user-agent strings in proxy logs.

@@ -1,0 +1,50 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "network-message-page",
+  verdict: "malicious",
+  summary:
+    "Credential phishing hosted on a legitimate service. The page is a clean copy of the Workvine sign-in, but it is published on Boxlane Pages, the page-hosting feature of the Boxlane file-sharing service. " +
+    "Everything an analyst checks first about the host is clean: boxlane.net is from 2012, has a valid DigiCert certificate and a spotless reputation, because it is a real service. The attacker only rented a page on it. " +
+    "The proof is elsewhere: Workvine signs in on workvine.io, never on a file-sharing host; the form posts to inmail-relay.top, registered yesterday; the address was pre-filled from the link; " +
+    "and Zscaler shows m.huber's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the HR recruiting portal.",
+  indicators: [
+    {
+      spots: ["s1"], type: "brand_inconsistency", weight: "required",
+      explain: "A Workvine sign-in served from pages.boxlane.net. The brand on the page and the owner of the address do not match: Workvine never asks you to sign in on another company's domain.",
+      proof: "Address bar host pages.boxlane.net; HTTP header x-bxp-owner (a Boxlane user page published 2026-12-07 21:14 UTC); genuine sign-in lives on www.workvine.io.",
+    },
+    {
+      spots: ["s5"], type: "form_offsite", weight: "required",
+      explain: "The form sends the email and password to inmail-relay.top, neither Boxlane nor Workvine.",
+      proof: "Page source: <form method=\"POST\" action=\"https://inmail-relay.top/api/v2/collect\">; proxy log POST 09:47:31.",
+    },
+    {
+      spots: ["s5"], type: "new_domain", weight: "required",
+      explain: "The collection domain was registered and got its certificate the evening before the mail.",
+      proof: "WHOIS inmail-relay.top 2026-12-07; Let's Encrypt notBefore 2026-12-07 20:58, CT the same day.",
+    },
+    {
+      spots: ["s6"], type: "prefilled_victim", weight: "bonus",
+      explain: "The script copies the u= parameter into the email box: the link was built for her.",
+      proof: "Page source: URLSearchParams(location.search).get('u').",
+    },
+    {
+      spots: ["s5"], type: "credential_request", weight: "bonus",
+      explain: "The page exists to collect the password; after the POST it forwards to the real Workvine feed to hide what happened.",
+    },
+  ],
+  decoys: [
+    { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the address and the form target are what matter." },
+    { spot: "s13", explain: "The 'Made with Boxlane Pages' badge is added by the host to every user page. It is the hint that this is user content, not a sign of the attacker." },
+    { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },
+    { spot: "s14", explain: "The 'Report abuse' link is Boxlane's own, and it is exactly how to get the page removed." },
+  ],
+  actions: {
+    required: ["block_url", "reset_credentials", "report_brand", "check_clicks"],
+    wrong: ["release_message", "isolate_host", "block_hash", "mark_spam"],
+  },
+  reference:
+    "Phishing pages hosted on legitimate file-sharing, form and site-builder services to inherit their reputation and certificates ('living off trusted sites'), described in Netskope Threat Labs Cloud and Threat Reports 2024 and 2025 and CISA guidance on phishing via trusted cloud services. " +
+    "Block the exact page URL and the collector domain, not the whole hosting service the company also uses. Brands are fictional.",
+};

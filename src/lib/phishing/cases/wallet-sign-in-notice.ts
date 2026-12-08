@@ -1,0 +1,240 @@
+import type { PhishCase } from "../types";
+
+const BTN = "https://click.paylio.money/ls/click?upn=u001.c2VjX2FjdGl2aXR5X2RfMjAyNjEyMDg-2FqLz9vT3xNa7cR1mWe4sYb0Ku2hJg8Do6iFl3nQ";
+const HELP = "https://click.paylio.money/ls/click?upn=u001.aGVscF9uZXdfbG9naW5fMjAyNg-2Bk7Rz1pM4vX8tWq0nB3sYe6Ld9Hc2Jf5Gu1oA";
+
+export const case_: PhishCase = {
+  id: "wallet-sign-in-notice",
+  title: "Wallet sign-in message",
+  channel: "email",
+  level: "advanced",
+  company: "quantumbank",
+  brief:
+    "f.zimmermann (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
+    "Intune shows his replacement company phone (Android) enrolled at 07:41 this morning. Decide, flag what supports your decision and choose the response.",
+  artifact: {
+    kind: "email",
+    folder: "Reported",
+    fromName: "Paylio",
+    fromAddress: "service@paylio.money",
+    fromSpot: "s1",
+    avatar: "paylio",
+    to: "f.zimmermann@quantumbank.ch",
+    date: "Tue 08/12/2026 08:05",
+    dateSpot: "s3",
+    subject: "New login to your Paylio account",
+    subjectSpot: "s2",
+    clientBanners: [
+      { spot: "s21", text: "EXTERNAL: This message comes from outside QuantumBank." },
+    ],
+    theme: { page: "#f5f7f6", card: "#ffffff", text: "#1a1a1a", muted: "#6b6b6b", link: "#05704F", font: "sans", width: 600, border: true },
+    body: [
+      { t: "brandmark", spot: "s4", brand: "paylio", size: 26 },
+      { t: "h", inl: [{ t: "spot", spot: "s5", text: "New login to your account" }] },
+      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello QuantumBank Treasury," }] },
+      { t: "p", inl: ["We noticed a login to your Paylio Business account from a device we haven't seen before."] },
+      { t: "table", rows: [
+        [["Device"], [{ t: "spot", spot: "s7", text: "Paylio app on Android" }]],
+        [["Location"], [{ t: "spot", spot: "s8", text: "Zurich, Switzerland (approximate)" }]],
+        [["Time"], [{ t: "spot", spot: "s9", text: "8 December 2026, 07:58 CET" }]],
+        [["User"], [{ t: "spot", spot: "s10", text: "f.zimmermann@quantumbank.ch (admin)" }]],
+      ] },
+      { t: "p", inl: [
+        { t: "spot", spot: "s11", text: "If this was you, there's nothing else to do." },
+        " If it wasn't, ", { t: "spot", spot: "s12", text: "change your password right away and review your recent activity", bold: true }, ".",
+      ] },
+      { t: "button", spot: "s13", text: "Review activity", href: BTN, color: "#05704F", shape: "pill" },
+      { t: "p", inl: [
+        "Not sure why you got this? ", { t: "link", spot: "s14", text: "Learn about login alerts", href: HELP }, ".",
+      ] },
+      { t: "p", inl: ["Thanks,", " ", { t: "spot", spot: "s15", text: "Paylio Account Security" }] },
+      { t: "hr" },
+      { t: "footerlinks", links: [
+        { spot: "s16", text: "Help", href: "https://www.paylio.money/help" },
+        { spot: "s17", text: "Security Centre", href: "https://www.paylio.money/security" },
+        { spot: "s18", text: "Privacy", href: "https://www.paylio.money/legal/privacy" },
+      ] },
+      { t: "small", inl: [{ t: "spot", spot: "s19", text: "Paylio will never ask you for your password or full card number by email." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s20", text: "Paylio Payments Europe S.A., 7 rue Lumen, L-1350 Luxembourg." }] },
+    ],
+    headerSpots: [
+      { spot: "h1", header: "From", match: "service@paylio.money" },
+      { spot: "h2", header: "Return-Path", match: "bounce-q8f2k1@em.paylio.money" },
+      { spot: "h3", header: "DKIM-Signature", match: "d=paylio.money" },
+      { spot: "h4", header: "Received", match: "mta-21.em.paylio.money (192.0.2.141)" },
+    ],
+    reportedBy: "f.zimmermann@quantumbank.ch via the Outlook Report button, Tue 08/12/2026 08:20",
+    rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
+ ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:05:19
+ +0000
+Received: from ZR0P278CA0102.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:22::2a)
+ by GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (2603:10a6:710:3e::7) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ 2026 07:05:18 +0000
+Received: from ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
+ (2603:10a6:910:22:cafe::4d) by ZR0P278CA0102.outlook.office365.com
+ (2603:10a6:910:22::2a) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ 8 Dec 2026 07:05:18 +0000
+Received: from mta-21.em.paylio.money (192.0.2.141) by
+ ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
+ SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 07:05:17 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio.money;
+	s=pl2026; t=1796713515; h=from:to:subject:date:message-id:mime-version:
+	content-type:feedback-id; bh=Wm3qT8zK1vR6pL0yN4sB7cE2uH9jA5gD1oF3iX8kQ2s=;
+	b=Fq9Lk2PaR6nX0tV3mW8yB5dE1uH7cJ4gA9oK2iF6lQ3vT0xN8zM5pR2wY9sB6dE1uHc
+	 3Jg7Ao0Ki4Fl8Qv1Tx5Nz9Mp2Rw6Ys0Bd3Eu7Hc4Jg1Ao5Ki9Fl2Qv6Tx3Nz0Mp8Rw
+Received: from pl-notify-14.int.paylio.money (pl-notify-14.int.paylio.money [10.62.4.14])
+	by mta-21.em.paylio.money (Postfix) with ESMTP id 4dQBm52vKpz9xRt
+	for <f.zimmermann@quantumbank.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
+From: Paylio <service@paylio.money>
+To: f.zimmermann@quantumbank.ch
+Subject: New login to your Paylio account
+Date: Tue, 08 Dec 2026 07:05:15 +0000
+Message-ID: <0102019a3f81d4c2-e7b3a915-2c4f-4d6a-9a1e-6f0b2c8d3e71-000000@em.paylio.money>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="--=_pl_3b7e91c0d2"
+Feedback-ID: security.new_login:paylio:pl
+Return-Path: bounce-q8f2k1@em.paylio.money
+X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:05:18.0612
+ (UTC)
+X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
+X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
+X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
+X-MS-Exchange-Organization-Network-Message-Id:
+ 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+X-EOPAttributedMessage: 0
+X-EOPTenantAttributedMessage: 8e255764-ac4c-4d52-a270-3746a0b6357e:0
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic:
+ ZR1PEPF0000A2C1:EE_|GV0P278MB0384:EE_|ZR0P278MB0712:EE_
+X-MS-Exchange-Organization-AuthSource:
+ ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
+X-MS-Exchange-Organization-AuthAs: Anonymous
+X-MS-Office365-Filtering-Correlation-Id: 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
+X-Forefront-Antispam-Report:
+ CIP:192.0.2.141;CTRY:LU;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-21.em.paylio.money;PTR:mta-21.em.paylio.money;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:05:17.7734
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+X-MS-Exchange-CrossTenant-Id: 8e255764-ac4c-4d52-a270-3746a0b6357e
+X-MS-Exchange-CrossTenant-AuthSource:
+ ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0384
+X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.4407713
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
+  },
+  tools: {
+    urls: [
+      {
+        url: BTN,
+        redirects: [
+          { url: BTN, status: 302 },
+          { url: "https://www.paylio.money/security/activity?utm_source=email&utm_medium=security", status: 302 },
+          { url: "https://www.paylio.money/login?next=%2Fsecurity%2Factivity", status: 200 },
+        ],
+        finalUrl: "https://www.paylio.money/login?next=%2Fsecurity%2Factivity",
+        finalTitle: "Log in | Paylio",
+        httpRequests: [
+          { method: "GET", url: BTN, status: 302, note: "Location: https://www.paylio.money/security/activity?utm_source=email&utm_medium=security" },
+          { method: "GET", url: "https://www.paylio.money/security/activity?utm_source=email&utm_medium=security", status: 302, note: "No session cookie; Location: /login?next=%2Fsecurity%2Factivity" },
+          { method: "GET", url: "https://www.paylio.money/login?next=%2Fsecurity%2Factivity", status: 200, note: "text/html, 31 KB" },
+          { method: "GET", url: "https://static.paylio.money/web/login.8c21f0.js", status: 200, note: "application/javascript, 188 KB" },
+        ],
+        formAction: "https://www.paylio.money/api/auth/login",
+        screenshotNote: "The Paylio login page on www.paylio.money: email box, 'Next' pill button, passkey option. All requests went to paylio.money hosts.",
+      },
+      {
+        url: HELP,
+        redirects: [
+          { url: HELP, status: 302 },
+          { url: "https://www.paylio.money/help/articles/login-alerts", status: 200 },
+        ],
+        finalUrl: "https://www.paylio.money/help/articles/login-alerts",
+        finalTitle: "Why did I get a login alert? | Paylio Help",
+        httpRequests: [
+          { method: "GET", url: HELP, status: 302, note: "Location on www.paylio.money" },
+          { method: "GET", url: "https://www.paylio.money/help/articles/login-alerts", status: 200, note: "text/html, 44 KB" },
+        ],
+        screenshotNote: "Help article: Paylio sends a login alert whenever a new device or app installation signs in to an account.",
+      },
+    ],
+    domains: [
+      {
+        domain: "paylio.money",
+        registered: "2015-03-02",
+        registrar: "MarkMonitor Inc.",
+        registrant: "Paylio Payments Europe S.A.",
+        nameServers: ["ns1.paylio.money", "ns2.paylio.money", "ns3.paylio.money"],
+        mx: ["10 mx1.paylio.money", "20 mx2.paylio.money"],
+        spf: "v=spf1 include:em.paylio.money -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@paylio.money",
+        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5Rm8Kq2Vx4Pz9Ow1Lu6Tc3Hd0Ye7Jb2Ni5Gk8Fm1Qx4Sv7Zr0Bt3Cd6Ew9Hf2Ig5Kj8Lm1No4Pq7QIDAQAB" }],
+        a: ["192.0.2.130"],
+        asn: "AS64626 (Paylio Payments Europe S.A., LU)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Finance", "Online payments"],
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=*.paylio.money, O=Paylio Payments Europe S.A., C=LU",
+          san: ["*.paylio.money", "paylio.money"],
+          notBefore: "2026-04-14",
+          notAfter: "2027-04-13",
+          ctFirstSeen: "2026-04-14",
+        },
+      },
+      {
+        domain: "em.paylio.money",
+        registrant: "Paylio Payments Europe S.A. (mail subdomain)",
+        mx: ["10 mta-20.em.paylio.money", "10 mta-21.em.paylio.money"],
+        spf: "v=spf1 ip4:192.0.2.136/29 -all",
+        a: ["192.0.2.141"],
+        asn: "AS64626 (Paylio Payments Europe S.A., LU)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Finance", "Transactional email"],
+      },
+    ],
+    ips: [
+      {
+        ip: "192.0.2.141",
+        asn: "AS64626 (Paylio Payments Europe S.A.)",
+        country: "Luxembourg",
+        rdns: "mta-21.em.paylio.money",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+      },
+    ],
+    messageTrace: {
+      recipients: 1,
+      delivered: 1,
+      note:
+        "Only f.zimmermann received this message. Intune: device QB-MOB-0447 (Android 15) enrolled for f.zimmermann at 07:41 CET, Paylio Business installed from the managed store at 07:52. " +
+        "Zscaler: QB-MOB-0447 connected to api.paylio.money at 07:58 CET from the Zurich office Wi-Fi. Earlier Paylio mail to Treasury (14 messages since September) came from the same em.paylio.money servers.",
+    },
+  },
+  skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],
+};

@@ -1,0 +1,134 @@
+import type { PhishCase } from "../types";
+
+const VOTE = "https://kidsart-vote.com/v/48213";
+const VERIFY = "https://kidsart-vote.com/v/48213/verify";
+
+export const case_: PhishCase = {
+  id: "contest-vote-text",
+  title: "Text from an unknown number",
+  channel: "sms",
+  level: "intermediate",
+  company: "rocketstack",
+  brief:
+    "s.amir (DevOps) sent the SOC a screenshot of a text thread on his company phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
+    "Decide what this is, flag what supports your decision and choose the response.",
+  artifact: {
+    kind: "sms",
+    sender: "+44 7700 900461",
+    senderSpot: "s1",
+    device: "android",
+    messages: [
+      {
+        from: "them",
+        time: "Tue 13:02",
+        inl: [
+          { t: "spot", spot: "s2", text: "Hi! It's Noa from the office" },
+          ", ", { t: "spot", spot: "s3", text: "this is my UK number" }, ". ",
+          { t: "spot", spot: "s4", text: "My niece is in the final of a kids' drawing contest" },
+          " and the votes close tonight. ",
+          { t: "spot", spot: "s5", text: "Could you vote for her? It takes one tap" },
+          ": ", { t: "link", spot: "s6", text: VOTE, href: VOTE },
+        ],
+      },
+      { from: "me", time: "Tue 13:04", inl: [{ t: "spot", spot: "s13", text: "Sure, which one is she?" }] },
+      {
+        from: "them",
+        time: "Tue 13:05",
+        inl: [
+          { t: "spot", spot: "s7", text: "Number 14, the blue whale" },
+          ". ", { t: "spot", spot: "s8", text: "When you tap Vote it sends you a Chirpa code to check you're a real person" },
+          ", ", { t: "spot", spot: "s9", text: "just type it on the page or send it to me here and I'll add your vote" },
+          " ", { t: "spot", spot: "s10", text: "Thank you so much!!" },
+        ],
+      },
+      {
+        from: "them",
+        time: "Tue 13:09",
+        inl: [
+          { t: "spot", spot: "s11", text: "Did it come? It's 6 digits" },
+          ", ", { t: "spot", spot: "s12", text: "quick please, it expires in a few minutes" },
+        ],
+      },
+    ],
+  },
+  tools: {
+    urls: [
+      {
+        url: VOTE,
+        finalUrl: VOTE,
+        finalTitle: "Vote | Young Artists Cup 2026",
+        httpRequests: [
+          { method: "GET", url: VOTE, status: 200, note: "text/html, 22 KB, Server: nginx" },
+          { method: "GET", url: "https://kidsart-vote.com/static/gallery/14.jpg", status: 200, note: "image/jpeg, 61 KB" },
+          { method: "POST", url: "https://kidsart-vote.com/api/vote", status: 200, note: "Body phone=+447700900000 (sandbox test number); response {\"next\":\"verify\"}" },
+          { method: "GET", url: VERIFY, status: 200, note: "text/html, 6 KB: one input 'Enter the 6-digit code Chirpa sent you'" },
+          { method: "POST", url: "https://kidsart-vote.com/api/confirm", status: 200, note: "Body code=000000 (sandbox test value); response {\"status\":\"pending\"}" },
+        ],
+        formAction: "https://kidsart-vote.com/api/confirm",
+        screenshotNote:
+          "A gallery of 16 children's drawings with 'Vote' buttons. Pressing 'Vote' on number 14 opens a box with a yellow round 'c' logo: 'Log in with Chirpa to vote' and a phone number field. " +
+          "The next screen asks for the 6-digit code 'Chirpa sent you'. The page never contacts chirpa.net; it sends the phone number to its own /api/vote.",
+      },
+    ],
+    domains: [
+      {
+        domain: "kidsart-vote.com",
+        registered: "2026-12-07",
+        registrar: "Gname.com Pte. Ltd.",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.gname-dns.com", "ns2.gname-dns.com"],
+        a: ["203.0.113.122"],
+        asn: "AS64513 (Kolvex Networks Ltd., HK)",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered; voting pages that ask for a messaging-app login code" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+        categories: ["Newly registered domain"],
+        firstSeen: "2026-12-07",
+        cert: {
+          issuer: "Let's Encrypt R11",
+          subject: "CN=kidsart-vote.com",
+          san: ["kidsart-vote.com", "www.kidsart-vote.com"],
+          notBefore: "2026-12-07T09:51:30Z",
+          notAfter: "2027-03-07T09:51:29Z",
+          ctFirstSeen: "2026-12-07",
+        },
+      },
+      {
+        domain: "chirpa.net",
+        registered: "2014-10-21",
+        registrar: "MarkMonitor Inc.",
+        registrant: "Chirpa Ltd.",
+        nameServers: ["ns1.chirpa.net", "ns2.chirpa.net"],
+        a: ["192.0.2.150"],
+        asn: "AS64628 (Chirpa Ltd., IE)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Messaging"],
+      },
+    ],
+    ips: [
+      {
+        ip: "203.0.113.122",
+        asn: "AS64513 (Kolvex Networks Ltd.)",
+        country: "Hong Kong",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Hosts 9 'vote' and 'contest' domains registered in December 2026" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+    ],
+  },
+  skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Reading what a one-time code is for", "WHOIS age of a landing page"],
+};
