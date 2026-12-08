@@ -62,27 +62,27 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
     },
     {
       id: "vector",
-      label: "Surface or Vector",
-      topic: "Every possible door vs the one door used · shadow IT",
-      tagline: "Review who is plugged into the CRM",
+      label: "Rank the Export",
+      topic: "Every possible door · exposure, exploitation and data in a real export",
+      tagline: "Review who is plugged into the CRM, then rank the scanner export",
       building: "office",
-      taskIds: ["riskfund-q2", "riskfund-q3"],
+      taskIds: ["riskfund-m3"],
     },
     {
       id: "board",
       label: "This Week's Queue",
       topic: "Prioritizing real findings with threat, vulnerability and impact together",
-      tagline: "Rank the findings the way the risk lead will",
+      tagline: "Judge the VPN finding, then write it into the risk register",
       building: "ticket",
-      taskIds: ["riskfund-ac1", "riskfund-m1", "riskfund-f1"],
+      taskIds: ["riskfund-ac1", "riskfund-m2"],
       boss: true,
     },
   ],
   personas: {
     "riskfund-q1": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "Same CVE, same score, two servers. Are they the same risk?" },
-    "riskfund-q2": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "The board keeps saying 'surface' and 'vector' as if they mean the same. Fix that." },
-    "riskfund-q3": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "Marketing plugged something into the CRM. No CVE, no attack. Has anything changed?" },
+    "riskfund-m3": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "Here is the export and the inventory. Rank it the way the attackers would." },
     "riskfund-ac1": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "A 'medium' finding just got new intel attached. Does it jump the queue?" },
+    "riskfund-m2": { name: "Marta Novak", role: "Risk and Vulnerability Lead", line: "It jumps the queue. Now write it into the register so the owner signs for it." },
   },
   briefings: {
     // ── Reading 1: threat, vulnerability, impact ──
@@ -248,7 +248,8 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
       },
     ],
     // Drill before q3: what is connected to the CRM, and who approved it.
-    "riskfund-q3": [
+    // Drills before the ranking: an attack-surface export, then a different week's findings, triaged.
+    "riskfund-m3": [
       {
         kind: "worksheet",
         title: "Who's Plugged Into the CRM?",
@@ -266,9 +267,6 @@ export const RISK_FUNDAMENTALS: RoomExperience = {
           { id: "n", q: "How many apps were connected without a security review?", hint: "Count 'None' in the last column.", answer: ["2", "two"], why: "Self-service consent lets anyone add a door. Each of these is surface the security team never saw being built." },
         ],
       },
-    ],
-    // Drill before the graded flag: a different week's findings, triaged.
-    "riskfund-f1": [
       {
         kind: "queue",
         title: "Patch Triage Board",
