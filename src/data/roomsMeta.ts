@@ -14615,8 +14615,7 @@ export const ROOMS_META: RoomMeta[] = [
     "xp": 200,
     "icon": "🧱",
     "prerequisites": [
-      "firewall-network-security",
-      "linux-log-analysis"
+      "firewall-network-security"
     ],
     "tasks": [
       {
@@ -14661,9 +14660,7 @@ export const ROOMS_META: RoomMeta[] = [
     "xp": 200,
     "icon": "🔑",
     "prerequisites": [
-      "identity-basics",
-      "windows-event-logs",
-      "linux-log-analysis"
+      "identity-basics"
     ],
     "tasks": [
       {

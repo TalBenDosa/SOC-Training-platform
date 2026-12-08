@@ -686,7 +686,7 @@ const tlsRoom = {
           "subject": "CN=pbs-appliance",
           "issuer": "CN=pbs-appliance",
           "validation_status": "self signed certificate",
-          "ja3": "b5e1c0d47a92f3186e04d7c2a9f8135e",
+          "ja3": "eaa1b1820110a54623e92eec39d21f3d",
         },
       },
       correct_verdict: "benign_true_positive",
