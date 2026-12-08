@@ -141,7 +141,7 @@ export const roomsBatch60 = [
       {
         "type": "question",
         "id": "es-q1",
-        "question": "Brightwater's analysts see Security events from 40 servers in Discover, but nothing from bw-ehr-app02 since 23:10 yesterday. The data view is logs-*, and bw-ehr-app02 runs Elastic Agent with the System integration. What should you check first?",
+        "question": "Brightwater's analysts see Security events from 40 servers in Discover, but nothing from bw-pacs-02 since 23:10 yesterday. The data view is logs-*, and bw-pacs-02 runs Elastic Agent with the System integration. What should you check first?",
         "options": [
           "The agent's status in Fleet, because a stopped or unhealthy agent leaves a gap that looks like a quiet host",
           "The Lucene setting in the query bar, because Discover hides hosts whose names contain a hyphen",
@@ -323,7 +323,7 @@ export const roomsBatch60 = [
               "event.outcome : \"success\" across all hosts, because failures are noise once an account is disabled"
             ],
             "answer": 0,
-            "explanation": "The pivot is the source: one workstation failing against a contractor account that no longer exists is a lead, and counting the distinct accounts it tried tells you whether this is one stale credential or a spray. Limiting to a.feld for an hour misses the other 33 failures. Reading every event from bw-fs-01 drowns the signal. Successes across all hosts without the source filter have no link to this lead; the useful success search is the one for 10.30.40.77.",
+            "explanation": "The pivot is the source: one workstation failing against a contractor account that was disabled when the contract ended is a lead, and counting the distinct accounts it tried tells you whether this is one stale credential or a spray. Limiting to a.feld for an hour misses the other 33 failures. Reading every event from bw-fs-01 drowns the signal. Successes across all hosts without the source filter have no link to this lead; the useful success search is the one for 10.30.40.77.",
             "xp": 15
           }
         ]
@@ -488,10 +488,10 @@ export const roomsBatch60 = [
       {
         "type": "query_fill",
         "id": "es-qf1",
-        "heading": "Write the KQL: Service Accounts on Remote Desktop",
+        "heading": "Write the KQL: Vendor Accounts on the Network",
         "language": "kql",
-        "context": "Brightwater's service accounts all start with svc_ and must never log on interactively. Mira wants every successful Remote Desktop logon by a service account, except those from the IT jump host 10.30.5.10, where an approved runbook uses svc_patch over RDP. Data view logs-*. Fill in the event code, the Windows field that carries the logon type number, the account pattern and the operator that excludes the jump host.",
-        "template": "event.code : \"{{code}}\"\nand {{ltfield}} : \"10\"\nand user.name : {{pattern}}\nand {{neg}} source.ip : \"10.30.5.10\"",
+        "context": "Brightwater's vendor support accounts all start with vnd_ and may reach servers over the network only through the vendor gateway 10.30.5.22. Mira wants every successful network logon (the kind a file share access makes) by a vendor account from anywhere else. Data view logs-*. Fill in the event code, the Windows field that carries the logon type number, the logon type number, the account pattern and the operator that excludes the gateway.",
+        "template": "event.code : \"{{code}}\"\nand {{ltfield}} : \"{{lt}}\"\nand user.name : {{pattern}}\nand {{neg}} source.ip : \"10.30.5.22\"",
         "blanks": [
           {
             "id": "code",
@@ -504,9 +504,14 @@ export const roomsBatch60 = [
             "placeholder": "winlog field with the logon type number"
           },
           {
+            "id": "lt",
+            "answers": ["3"],
+            "placeholder": "network logon type number"
+          },
+          {
             "id": "pattern",
-            "answers": ["svc_*"],
-            "placeholder": "every account starting with svc_"
+            "answers": ["vnd_*"],
+            "placeholder": "every account starting with vnd_"
           },
           {
             "id": "neg",
@@ -514,21 +519,21 @@ export const roomsBatch60 = [
             "placeholder": "exclude"
           }
         ],
-        "explanation": "4624 is a successful logon, and logon type 10 (RemoteInteractive) is Remote Desktop. The number lives in winlog.event_data.LogonType; the pipeline's text version, winlog.logon.type : \"RemoteInteractive\", would work just as well. The wildcard must be unquoted, because \"svc_*\" in quotes is the literal text. not removes the jump host, and and joins the lines. Read the results by source.ip and host.name: a service account on Remote Desktop from a workstation is someone using its password by hand.",
+        "explanation": "4624 is a successful logon, and logon type 3 (Network) is how a file share or other network access arrives. The number lives in winlog.event_data.LogonType; the pipeline's text version, winlog.logon.type : \"Network\", would work just as well. The wildcard must be unquoted, because \"vnd_*\" in quotes is the literal text. not removes the vendor gateway, and and joins the lines. Read the results by source.ip and host.name: a vendor account reaching a server from an inside workstation is someone using its password away from the gateway.",
         "xp": 20
       },
       {
         "type": "question",
         "id": "es-q3",
-        "question": "A colleague's saved KQL search below was meant to catch failed logons against admin accounts named like adm_jdoe, but it has returned nothing for weeks, although Discover shows such failures.\n\nevent.code : \"4625\" and user.name : \"adm_*\"\n\nWhat is wrong?",
+        "question": "A colleague's saved KQL search below was meant to catch failed logons on the EHR servers, whose host names start with bw-ehr- (such as bw-ehr-app02), but it has returned nothing for weeks, although Discover shows such failures.\n\nevent.code : \"4625\" and host.name : \"bw-ehr-*\"\n\nWhat is wrong?",
         "options": [
-          "The wildcard is inside quotes, so KQL searches for the literal text adm_* and finds nothing",
+          "The wildcard is inside quotes, so KQL searches for the literal text bw-ehr-* and finds nothing",
           "event.code is a number, so \"4625\" in quotes never matches and must be written without them",
           "KQL needs upper case AND between conditions, so the lower case and is read as a word",
-          "user.name is a text field, so wildcards only work on it after switching the bar to Lucene"
+          "host.name is a text field, so wildcards only work on it after switching the bar to Lucene"
         ],
         "answer": 0,
-        "explanation": "In KQL a quoted value is an exact phrase, so the asterisk is a literal character; remove the quotes (user.name : adm_*). event.code is a keyword field, and \"4625\" in quotes matches it. Upper case AND is required in Lucene, while KQL operators are case-insensitive. user.name is a keyword field in ECS, and KQL wildcards work on keyword fields.",
+        "explanation": "In KQL a quoted value is an exact phrase, so the asterisk is a literal character; remove the quotes (host.name : bw-ehr-*). event.code is a keyword field, and \"4625\" in quotes matches it. Upper case AND is required in Lucene, while KQL operators are case-insensitive. host.name is a keyword field in ECS, and KQL wildcards work on keyword fields.",
         "xp": 15
       },
       {
@@ -585,7 +590,7 @@ export const roomsBatch60 = [
           "",
           "### Three different KQLs and friends",
           "",
-          "| Question | Kibana KQL | EQL | ES-QL (written ES pipe QL) | Kusto KQL (Sentinel, Defender) |",
+          "| Question | Kibana KQL | EQL | ES\\|QL | Kusto KQL (Sentinel, Defender) |",
           "|---|---|---|---|---|",
           "| Filter documents | yes | yes | yes | yes |",
           "| Ordered sequence of events | no | yes, sequence | no | with joins and time windows |",
@@ -694,7 +699,7 @@ export const roomsBatch60 = [
           "Breakdown:  Top 5 values of user.name",
           "```",
           "",
-          "One tall single-colour bar is one account hammered (brute force, or a device with a stale password). Many small bars of different accounts in the same hour is the shape of a spray. Add a second panel, a table of Top values of source.ip with Unique count of user.name and Count, to tell them apart: a spray has a high unique count from one source.",
+          "One tall single-color bar is one account hammered (brute force, or a device with a stale password). Many small bars of different accounts in the same hour is the shape of a spray. Add a second panel, a table of Top values of source.ip with Unique count of user.name and Count, to tell them apart: a spray has a high unique count from one source.",
           "",
           "### Use case 2: logons by disabled accounts",
           "",
@@ -768,7 +773,7 @@ export const roomsBatch60 = [
         "id": "es-qf3",
         "heading": "Write the KQL: Who Changed Local Administrators?",
         "language": "kql",
-        "context": "Brightwater's endpoint management service account svc_sccm adds and removes support staff from local Administrators all day under approved change tickets. Mira wants every addition to a local Administrators group made by any other account. Fill in the event code for an add to a local group, the ECS field that holds the group name, and the operator that removes svc_sccm.",
+        "context": "Brightwater's endpoint management service account svc_sccm adds and removes support staff from local Administrators all day under approved change tickets. Mira wants every addition to a local Administrators group made by any other account. Fill in the event code for an add to a local group, the field that holds the group name (ECS or winlog), and the operator that removes svc_sccm.",
         "template": "event.code : \"{{code}}\"\nand {{groupfield}} : \"Administrators\"\nand {{neg}} winlog.event_data.SubjectUserName : \"svc_sccm\"",
         "blanks": [
           {
@@ -808,7 +813,7 @@ export const roomsBatch60 = [
           "| Indicator match | A field in your events equals a field in a threat indicator index | source.ip matches threat.indicator.ip in logs-ti_* |",
           "| Machine learning | An anomaly detection job's anomaly score passes the rule's threshold | rare process or unusual logon time for a user |",
           "| New terms | A value (or combination) appears that was not seen in a history window | a user's first RDP logon to a host in 14 days |",
-          "| ES-QL (ES pipe QL) | The piped query returns rows | STATS ... BY source.ip with WHERE accounts >= 10 |",
+          "| ES\\|QL | The piped query returns rows | STATS ... BY source.ip with WHERE accounts >= 10 |",
           "",
           "### Schedule and look-back",
           "",
@@ -923,6 +928,8 @@ export const roomsBatch60 = [
             "event.code": "4625",
             "event.action": "logon-failed",
             "event.category": ["authentication"],
+            "event.type": ["start"],
+            "event.provider": "Microsoft-Windows-Security-Auditing",
             "event.outcome": "failure",
             "event.dataset": "system.security",
             "host.name": "bw-sql-02",
@@ -1174,7 +1181,7 @@ export const roomsBatch60 = [
         "type": "written_report",
         "id": "es-wr1",
         "heading": "Write the Hunt Record for 18 November",
-        "context": "Facts from the night. 01:52 to 01:58 UTC: bw-ws-0412 (10.30.40.77) failed network logons against 31 accounts on bw-fs-01, including the disabled contractor account a.feld (SubStatus 0xc0000072). 02:03:12: svc_backup logged on to bw-fs-01 from 10.30.40.77 (4624 type 3). 02:14:37: svc_backup opened a Remote Desktop session on bw-ehr-app02 from 10.30.40.77 (4624 type 10, logon ID 0x1f6a2c3). 02:18:55: the local account helpdesk_tmp was created there (4720). 02:19:02: the same session added helpdesk_tmp (MemberSid ending -1009) to local Administrators (4732). The EQL sequence over 30 days found no other host. IT confirms no planned work.",
+        "context": "Facts from the night. 01:52 to 01:58 UTC: bw-ws-0412 (10.30.40.77) failed network logons against 31 accounts on bw-fs-01, including the disabled contractor account a.feld (SubStatus 0xc0000072). 02:03:12: svc_backup logged on to bw-fs-01 from 10.30.40.77 (4624 type 3). 02:14:37: svc_backup opened a Remote Desktop session on bw-ehr-app02 from 10.30.40.77 (4624 type 10, logon ID 0x1f6a2c3). 02:18:55: the same session (SubjectLogonId 0x1f6a2c3) created the local account helpdesk_tmp there (4720). 02:19:02: the same session added helpdesk_tmp (MemberSid ending -1009) to local Administrators (4732). The EQL sequence over 30 days found no other host. IT confirms no planned work.",
         "prompt": "Write the hunt record: the hypothesis, the data and period you searched, the queries you ran (name the language of each), what you found with times and evidence, what you ruled out, the actions you recommend, and the detection you will create.",
         "rubricHints": [
           "State the hypothesis and the data stream and period searched",

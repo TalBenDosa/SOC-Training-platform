@@ -1083,7 +1083,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
             "id": "k3",
             "clue": "The section that groups events by a variable over a time window",
             "answer": "MATCH",
-            "why": "match names the grouping variables and the window, for example $user over 15m."
+            "why": "match names the grouping variables and the window, for example $host over 30m."
           },
           {
             "id": "k4",
@@ -1093,7 +1093,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
           },
           {
             "id": "k5",
-            "clue": "The section that decides whether a detection fires, such as #fail >= 5",
+            "clue": "The section that decides whether a detection fires, such as #fail >= 6",
             "answer": "CONDITION",
             "why": "condition holds the logic that must be true for the rule to fire."
           },
@@ -1116,7 +1116,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
           "points": [
             "A rule needs meta, events and condition. match and outcome are added when the logic needs them.",
             "Sections always appear in the same order: meta, events, match, outcome, condition.",
-            "$e style names are event variables. $user style names are placeholder variables that tie events to the same value."
+            "$e style names are event variables. $host style names are placeholder variables that tie events to the same value."
           ],
           "example": {
             "label": "A small rule on other data",
@@ -1268,7 +1268,7 @@ export const GOOGLE_SECOPS_FUNDAMENTALS: RoomExperience = {
         "primer": {
           "title": "Thresholds and windows",
           "points": [
-            "A threshold such as #fail >= 5 asks how many events. A window such as over 15m asks how close together they must be.",
+            "A threshold such as #fail >= 6 asks how many events. A window such as over 30m asks how close together they must be.",
             "A low threshold or a long window raises more alerts, including ones nobody should read.",
             "A high threshold or a short window misses slow attackers. Look at what normal looks like before you set either."
           ]

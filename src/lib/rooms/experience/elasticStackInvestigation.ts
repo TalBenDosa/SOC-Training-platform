@@ -13,7 +13,7 @@ import type { RoomExperience } from "./types";
 // chain (bw-ws-0412, 10.30.40.77, a.feld, svc_backup, bw-ehr-app02, helpdesk_tmp) used by la1, ac2,
 // la2, f1 and wr1, nor the bw-vscan01 scanner of ac1. The tune lab's threshold is 10 failures and 10
 // accounts, not the 25-failure rule in ac1; the EQL inspect lab is a net.exe to 4732 sequence, not the
-// spray sequence of qf2; the spotdiff uses adm_* accounts, not svc_* (qf1) or the quoted adm_* of q3
+// spray sequence of qf2; the spotdiff uses adm_* accounts, not svc_* (qf1) or the quoted host pattern bw-ehr-* of q3
 // as a question.
 
 export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
@@ -559,7 +559,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
           { id: "w1", q: "With a 1 hour date histogram, how tall is the 07:00 bar (Count of records)?", hint: "Count the rows from 07:00:00 to 07:59:59.", answer: ["6"], why: "Five rows at 07:03 plus k.osei at 07:41: six failures in that hour." },
           { id: "w2", q: "In the 07:00 bar, broken down by Top 10 values of user.name, how many different colors will you see?", hint: "Count distinct user names in the 07:00 hour.", answer: ["6"], why: "adm_kosei, adm_tmalik, j.ruiz, svc_print, p.lund and k.osei: six accounts. Many thin segments in one bar is the spray shape." },
           { id: "w3", q: "In the table panel (Top values of source.ip, Unique count of user.name), what is the unique count for 10.30.62.40?", hint: "Count the distinct accounts that source tried.", answer: ["5"], why: "Five different accounts in ten seconds from one source: a spray in miniature." },
-          { id: "w4", q: "Which user.name forms the tallest single-colour segment in the 08:00 bar?", hint: "Look at who failed in the 08:00 hour.", answer: ["t.berg"], why: "t.berg failed three times from one workstation: one person, one account, most likely a mistyped password." },
+          { id: "w4", q: "Which user.name forms the tallest single-color segment in the 08:00 bar?", hint: "Look at who failed in the 08:00 hour.", answer: ["t.berg"], why: "t.berg failed three times from one workstation: one person, one account, most likely a mistyped password." },
         ],
       },
     ],
@@ -592,7 +592,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
           { id: "e2", label: "10.30.60.55 (lab PC 55)", bad: true, values: { fails: 12, accts: 12 } },
           { id: "e3", label: "10.30.61.12 (lab PC 12)", bad: true, values: { fails: 45, accts: 20 } },
           { id: "e4", label: "10.30.60.21 (k.osei's phone mail client)", bad: false, values: { fails: 60, accts: 1 } },
-          { id: "e5", label: "10.30.8.16 (authenticated scanner)", bad: false, values: { fails: 58, accts: 1 } },
+          { id: "e5", label: "10.30.70.16 (lab scanner)", bad: false, values: { fails: 58, accts: 1 } },
           { id: "e6", label: "10.30.5.10 (IT jump host)", bad: false, values: { fails: 6, accts: 3 } },
           { id: "e7", label: "10.30.9.4 (new-starter script)", bad: false, values: { fails: 8, accts: 8 } },
         ],
@@ -624,7 +624,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
         ],
         alerts: [
           {
-            id: "a1", time: "16 Nov 09:12", severity: "Medium", rule: "Brightwater - RDP by service account", entity: "svc_patch on bw-lab-05",
+            id: "a1", time: "15 Nov 09:12", severity: "Medium", rule: "Brightwater - RDP by service account", entity: "svc_patch on bw-lab-05",
             fields: [
               { k: "kibana.alert.rule.type", v: "query" },
               { k: "user.name", v: "svc_patch" },
@@ -635,7 +635,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
             context: "10.30.5.10 is the IT jump host. Runbook RB-112 has svc_patch log on over RDP to lab servers during the Sunday patch window, 09:00 to 11:00 UTC.",
             answer: "close",
             why: "The jump host, the patch account and the patch window all agree with an approved runbook. Close it and ask for a documented exception for svc_patch from 10.30.5.10 so the rule stays quiet for this case only.",
-            verify: { result: "confirmed", message: "IT: patch run for the lab servers started at 09:05 from the jump host under RB-112." },
+            verify: { result: "confirmed", message: "IT: patch run for the lab servers started at 09:05 on Sunday 15 Nov from the jump host under RB-112." },
           },
           {
             id: "a2", time: "16 Nov 10:47", severity: "High", rule: "Threat Intel IP Address Indicator Match", entity: "bw-lab-11",
@@ -691,7 +691,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
           { id: "escalate", label: "Likely foothold: escalate and pivot", tone: "escalate" }
         ],
         alerts: [
-          { id: "s1", time: "15 Nov", severity: "Low", rule: "Failed logon source", entity: "bw-lab-21 (10.30.60.21)",
+          { id: "s1", time: "15 Nov", severity: "Low", rule: "Failed logon source", entity: "k.osei's phone (10.30.60.21)",
             fields: [{ k: "failures sent", v: "44" }, { k: "distinct user.name", v: "1 (k.osei)" }, { k: "success after failures", v: "yes, k.osei" }],
             context: "k.osei says their phone mail client kept an old password after a reset.", answer: "close", why: "44 failures against one account, then that same user signing in: a device with a stale password, not a spray." },
           { id: "s2", time: "15 Nov", severity: "High", rule: "Failed logon source", entity: "bw-lab-40 (10.30.62.40)",
@@ -705,8 +705,8 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
             fields: [{ k: "failures sent", v: "6" }, { k: "distinct user.name", v: "3" }, { k: "success after failures", v: "yes, adm_tmalik" }],
             context: "IT admin T. Malik says they mistyped while switching between three admin accounts.", answer: "close", why: "A few failures across the admin's own three accounts, then a success, explained and confirmed by IT's change record for that maintenance.",
             verify: { result: "confirmed", message: "IT change CHG-8790: T. Malik maintenance on bw-jump, 15 Nov 07:30 to 08:30, using adm_tmalik, adm_tmalik2 and adm_tmalik_sql." } },
-          { id: "s5", time: "15 Nov", severity: "Low", rule: "Failed logon source", entity: "bw-vscan02 (10.30.8.16)",
-            fields: [{ k: "failures sent", v: "58" }, { k: "distinct user.name", v: "1 (svc_vscan)" }, { k: "success after failures", v: "no" }],
+          { id: "s5", time: "15 Nov", severity: "Low", rule: "Failed logon source", entity: "bw-lab-scan01 (10.30.70.16)",
+            fields: [{ k: "failures sent", v: "58" }, { k: "distinct user.name", v: "1 (svc_nessus_lab)" }, { k: "success after failures", v: "no" }],
             context: "The vulnerability team says the scanner's credential expired on Monday.", answer: "close", why: "58 failures against the scanner's own account and no success: an expired credential. Close it and ask the vulnerability team to fix the stored password." }
         ]
       },
