@@ -5,8 +5,8 @@ import type { RoomExperience } from "./types";
 // and a server-only hidden set within a false-positive budget (src/lib/missions/rooms/forgeRunKeys.ts).
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
-// TASK ORDER: r1 (forge brief), r2 (Run keys in Sysmon) | r3 (writing and tuning Sigma), q1, mt1, o1 |
-// fx1 (read the replay) | fx2 (write: the morning) | fx3 (tune: the whole day) | fx4 (sign-off: boss).
+// TASK ORDER: r1 (forge brief), r2 (Run keys in Sysmon) | r3 (writing and tuning Sigma), q1, mt1 |
+// fx1 (read the replay) | fx2 (repair: the production rule) | fx3 (tune: the whole day) | fx4 (pull request: boss).
 // The missions ARE the practice (mission rooms are exempt from the game mix, labIntegrity.test.ts);
 // the two readings that teach a skill each get one field lab over a different host's evidence.
 // Signature mechanic: the forge bench itself, the same rule replayed against the attack and a day.
@@ -43,7 +43,7 @@ export const FORGE_RUN_KEYS: RoomExperience = {
       topic: "registry_set · blocks and brackets · |all fingerprints · the backslash trap · filter, accept or fix",
       tagline: "Ask where and what",
       building: "lab",
-      taskIds: ["forge-run-keys-r3", "forge-run-keys-q1", "forge-run-keys-mt1", "forge-run-keys-o1"],
+      taskIds: ["forge-run-keys-r3", "forge-run-keys-q1", "forge-run-keys-mt1"],
     },
     {
       id: "replay",
@@ -56,8 +56,8 @@ export const FORGE_RUN_KEYS: RoomExperience = {
     {
       id: "morning",
       label: "The Morning",
-      topic: "The muted rule · the key plus a launcher or a folder · budget: one false hit",
-      tagline: "Write the first rule",
+      topic: "The production rule · two defects · the key plus a launcher or a folder · budget: one false hit",
+      tagline: "Repair the rule in production",
       building: "factory",
       taskIds: ["forge-run-keys-fx2"],
     },
@@ -71,9 +71,9 @@ export const FORGE_RUN_KEYS: RoomExperience = {
     },
     {
       id: "signoff",
-      label: "Sign It Off",
-      topic: "What it catches · the accepted false hit · why the filters are safe · T1547.001",
-      tagline: "The note the next analyst reads",
+      label: "The Pull Request",
+      topic: "What changed · the tests · the accepted false hit · why the filters are safe · T1547.001",
+      tagline: "The description the reviewer and the next analyst read",
       building: "ticket",
       taskIds: ["forge-run-keys-fx4"],
       boss: true,

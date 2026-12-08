@@ -1,4 +1,4 @@
-// Detection Forge "forge-run-keys": the bench is fair. The muted rule fails, the write-step rule
+// Detection Forge "forge-run-keys": the bench is fair. The broken production rule fails, the write-step rule
 // passes the morning but not the whole day, the tuned rule passes, and the shortcuts a learner might
 // try (a value-name allowlist, a folder-wide filter, a filter that forgot UNC escaping) are caught by
 // the hidden set or the budget.
@@ -15,10 +15,14 @@ const pass = (t: MissionTask, source: string) => { const g = grade(t, source); r
 const reveal = (t: MissionTask, source: string) => { const g = grade(t, source); if (!g.ok) throw new Error(g.error); return g.reveal.rule as { falseHits: number; hiddenMissed: unknown[]; visibleWrong: string[] }; };
 
 describe("forge-run-keys", () => {
-  it("the muted starter catches the replay but drowns in false hits", () => {
-    const r = reveal(FORGE_RUN_KEYS_WRITE, FORGE_RUN_KEYS_WRITE.steps[0].kind === "rule" ? FORGE_RUN_KEYS_WRITE.steps[0].starter : "");
-    expect(r.hiddenMissed).toEqual([]);
-    expect(r.falseHits).toBeGreaterThan(5);
+  it("the broken production starter misses every replay event and fires on AppData software", () => {
+    const starter = FORGE_RUN_KEYS_WRITE.steps[0].kind === "rule" ? FORGE_RUN_KEYS_WRITE.steps[0].starter ?? "" : "";
+    const p = parseSigma(starter);
+    if (!p.ok) throw new Error(p.error.message);
+    const ev = FORGE_RUN_KEYS_WRITE.events ?? [];
+    expect(ev.filter(e => e.label === "bad" && matchSigma(p.rule, e.fields).matched)).toEqual([]);
+    expect(ev.filter(e => e.label === "good" && matchSigma(p.rule, e.fields).matched).length).toBeGreaterThan(3);
+    expect(pass(FORGE_RUN_KEYS_WRITE, starter)).toBe(false);
   });
 
   it("the write rule passes the morning with exactly one hidden false hit, inside the budget", () => {
