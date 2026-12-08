@@ -12,7 +12,7 @@ import type { RoomExperience } from "./types";
 // under w3wp.exe, not Word spawning encoded PowerShell (q3); and the spray
 // trace follows 198.51.100.200 to a lateral 4648, never la1's 203.0.113.45, and
 // its group step is a 4732 on a Builtin local group: no 4728, no global group
-// and no Domain Admins change (flag1).
+// and no Domain Admins change (win-evtlogs-m1, which uses svc_scanbridge and MB-DC-03).
 export const WINDOWS_EVENT_LOGS: RoomExperience = {
   roomId: "windows-event-logs",
   codename: "Operation Flight Recorder",
@@ -52,7 +52,7 @@ export const WINDOWS_EVENT_LOGS: RoomExperience = {
       topic: "4624/4625 and every logon type · account-management IDs",
       tagline: "Read the logon types most analysts skip",
       building: "control",
-      taskIds: ["win-evtlogs-r2", "win-evtlogs-q1", "win-evtlogs-q4"],
+      taskIds: ["win-evtlogs-r2"],
     },
     {
       id: "process",
@@ -68,15 +68,13 @@ export const WINDOWS_EVENT_LOGS: RoomExperience = {
       topic: "Password spray, lateral movement and building detections from sequences",
       tagline: "Follow a spray from the burst to the next host",
       building: "ticket",
-      taskIds: ["win-evtlogs-r3", "win-evtlogs-la1", "win-evtlogs-flag1"],
+      taskIds: ["win-evtlogs-r3", "win-evtlogs-la1", "win-evtlogs-m1"],
       boss: true,
     },
   ],
   personas: {
-    "win-evtlogs-q1": { name: "Rhea Kapoor", role: "DFIR Lead", line: "A 4624 type 3 on SERVER01 from a workstation's IP. Why might that matter?" },
     "win-evtlogs-q2": { name: "Rhea Kapoor", role: "DFIR Lead", line: "Saturday, 23:47, a 1102 from a domain controller. Talk to me." },
     "win-evtlogs-q3": { name: "Rhea Kapoor", role: "DFIR Lead", line: "Word, then cmd, then encoded PowerShell in a 4688. What is it?" },
-    "win-evtlogs-q4": { name: "Rhea Kapoor", role: "DFIR Lead", line: "Quick one: which logon type is Remote Desktop?" },
   },
   briefings: {
     // ── Reading 1: the black box ──

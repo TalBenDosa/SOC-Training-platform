@@ -17,6 +17,7 @@ import type {
 } from "@/data/rooms";
 import { AD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 import { LINUX_FUND_PERSISTENCE } from "@/lib/missions/rooms/linuxFundamentals";
+import { WIN_EVT_ESCALATION } from "@/lib/missions/rooms/windowsEventLogs";
 
 // ---------------------------------------------------------------------------
 // Room 1 — Active Directory Fundamentals
@@ -586,45 +587,7 @@ const windowsEventLogs: Room = {
       },
     } satisfies ReadingTask,
 
-    // -------------------------------------------------------------------------
-    // Question 1
-    // -------------------------------------------------------------------------
-    {
-      type: "question",
-      id: "win-evtlogs-q1",
-      question:
-        "You see Event ID 4624 on SERVER01. The LogonType field is 3, and the IpAddress is the IP of a user workstation (WKST22). Why is this potentially suspicious and what attack technique does it suggest?",
-      options: [
-        "LogonType 3 is an interactive console logon, so an administrator was typing at SERVER01's keyboard",
-        "LogonType 3 is a network logon from WKST22 to SERVER01. Possible lateral movement if the account does not normally do this",
-        "LogonType 3 is a batch logon, so a scheduled task running on WKST22 authenticated to SERVER01",
-        "LogonType 3 is RemoteInteractive, so a user on WKST22 opened an RDP session to SERVER01",
-      ],
-      answer: 1,
-      explanation:
-        "LogonType 3 = network logon. This means a process on WKST22 authenticated to SERVER01 across the network (like accessing a file share or using PsExec/WMI to run commands). On its own, a workstation-to-server Type 3 logon is routine (file shares, printers, SYSVOL/GPO pulls generate it all day), so the logon type alone proves nothing. It becomes a lateral movement indicator only against the baseline: an account that does not normally touch SERVER01, a privileged/admin account, or a logon followed by remote execution (e.g., 7045 service install, 4688 from PsExec/WMI). That is why the answer is 'possible' lateral movement, pending that baseline check. LogonType 2 is the console/interactive value, and LogonType 10 is RDP: neither is 3, and batch logons (scheduled tasks) are LogonType 4.",
-      xp: 25,
-    } satisfies QuestionTask,
 
-    // -------------------------------------------------------------------------
-    // Question 4 — LogonType
-    // -------------------------------------------------------------------------
-    {
-      type: "question",
-      id: "win-evtlogs-q4",
-      question:
-        "Which LogonType in Event ID 4624 indicates that a user connected via Remote Desktop Protocol (RDP)?",
-      options: [
-        "LogonType 2",
-        "LogonType 3",
-        "LogonType 10",
-        "LogonType 5",
-      ],
-      answer: 2,
-      explanation:
-        "LogonType 10 = RemoteInteractive, which is the value for RDP sessions. LogonType 2 is a console logon (physically at the keyboard). LogonType 3 is a network logon (accessing shared resources like file shares). LogonType 5 is a service account logon when a Windows service starts. Knowing these values is essential for understanding how a user or attacker accessed a system.",
-      xp: 20,
-    } satisfies QuestionTask,
     // -------------------------------------------------------------------------
     // Question 3 — 4688 command line
     // -------------------------------------------------------------------------
@@ -652,7 +615,7 @@ const windowsEventLogs: Room = {
       type: "reading",
       id: "win-evtlogs-r3",
       heading: "Attack Patterns in Event Logs and How to Build Detections",
-      content: `Knowing individual Event IDs is only step one. Real SOC work is about recognizing **patterns**: combinations and sequences of events that together tell a story of an attack.\n\n**Pattern 1: Password Spray Attack**\nA password spray is when an attacker tries one common password (like "Company2024!" or "Summer2024") against many different user accounts. It is the opposite of brute force (many passwords against one account). Spraying works because each account sees only one or two wrong guesses, which stays under the lockout threshold, while across hundreds of accounts a weak password is likely to match somewhere.\n\nWhat you see in logs:\n- Dozens or hundreds of **Event ID 4625** (failed logon) within a short time window\n- **LogonType 3** (network): the attacker is not physically present\n- **SubStatus 0xC000006A** (wrong password): consistent, meaning the accounts DO exist\n- **Multiple different TargetUserNames** from the **same IpAddress**\n- Possibly 1–2 **Event ID 4624** (successful logon) at the end, indicating the spray found a valid credential\n\nResponse: Block the source IP, check if any account had a successful logon (4624) immediately following the failures, reset any accounts that were successfully compromised, alert the user.\n\n**Pattern 2: Lateral Movement**\nOnce inside the network, attackers move horizontally, from the initial foothold machine to other more valuable systems (servers, domain controllers).\n\nWhat you see in logs:\n- **Event ID 4624 LogonType 3** on a server. A workstation opening a Type 3 logon to a *server* is itself routine. SMB file shares, printers, pulling GPOs from SYSVOL, and DFS generate exactly this all day long, so it is **not** suspicious on its own. What stands out against a normal baseline is **workstation-to-workstation** Type 3 logons, or a **privileged/admin account** authenticating to a server it never normally touches\n- The account used may be a **local administrator account** with the same password across multiple machines (common misconfiguration). Pass-the-hash with a shared local admin credential is a classic lateral-movement path\n- Shortly after, **Event ID 4688** on the server showing reconnaissance commands (whoami, ipconfig, net group)\n- Possibly **Event ID 4648** on the source workstation showing explicit credential use\n\n**Pattern 3: Privilege Escalation**\nAn attacker who gained access as a low-privilege user attempts to gain admin rights.\n\nWhat you see in logs:\n- **Event ID 4728 or 4732**: user added to an admin group\n- **Event ID 4672** appearing for that account on the next logon\n- The account performing the change may itself be a recently compromised account\n\n**Pattern 4: Persistence via Scheduled Task**\nAn attacker creates a scheduled task to maintain access even if their initial foothold is discovered and removed.\n\nWhat you see in logs:\n- **Event ID 4698**: new scheduled task created\n- The task runs from an unusual location (\`C:\\Users\\Public\\\`, \`C:\\Temp\\\`, \`C:\\ProgramData\\\`)\n- The task runs under **SYSTEM** or an admin account\n- **Event ID 4688** showing the task executing at the scheduled time\n\n**Pattern 5: Log Clearing (Last Resort Attacker Action)**\n- **Event ID 1102**: Security log cleared\n- This often means the attacker is done and cleaning up, OR they became alarmed and are trying to erase evidence\n- Even if the log is cleared, events may still exist in SIEM if forwarding was in place\n- Always check SIEM for activity in the minutes/hours before the log clear event\n\n**Correlating Events Across Machines**\n\nA single event on a single machine rarely tells the full story. The power of a SIEM is correlating events across thousands of machines:\n- 4625 failures on DC01 + 4624 success on FILESERVER01 from same IP = lateral movement\n- 4688 (whoami) on WORKSTATION15 + 4648 on WORKSTATION15 + 4624 LogonType3 on DC01 from WORKSTATION15 = lateral movement to DC\n\n**Investigation Workflow**\nWhen an alert fires:\n1. Identify the **who** (user account), **what** (Event ID), **when** (timestamp), **where** (source and destination machines), and **from where** (source IP)\n2. Look back in time: what happened before this event on the same machine?\n3. Look at other machines: is the same account active on multiple systems simultaneously?\n4. Look forward: what happened after this event?\n5. Check if the account has a legitimate reason for this activity (are they in IT? is this during business hours? does a change ticket exist?)\n6. Escalate or close based on findings`,
+      content: `Knowing individual Event IDs is only step one. Real SOC work is about recognizing **patterns**: combinations and sequences of events that together tell a story of an attack.\n\n**Pattern 1: Password Spray Attack**\nA password spray is when an attacker tries one common password (like "Company2024!" or "Summer2024") against many different user accounts. It is the opposite of brute force (many passwords against one account). Spraying works because each account sees only one or two wrong guesses, which stays under the lockout threshold, while across hundreds of accounts a weak password is likely to match somewhere.\n\nWhat you see in logs:\n- Dozens or hundreds of **Event ID 4625** (failed logon) within a short time window\n- **LogonType 3** (network): the attacker is not physically present\n- **SubStatus 0xC000006A** (wrong password): consistent, meaning the accounts DO exist\n- **Multiple different TargetUserNames** from the **same IpAddress**\n- Possibly 1–2 **Event ID 4624** (successful logon) at the end, indicating the spray found a valid credential\n\nResponse: Block the source IP, check if any account had a successful logon (4624) immediately following the failures, reset any accounts that were successfully compromised, alert the user.\n\n**Pattern 2: Lateral Movement**\nOnce inside the network, attackers move horizontally, from the initial foothold machine to other more valuable systems (servers, domain controllers).\n\nWhat you see in logs:\n- **Event ID 4624 LogonType 3** on a server. A workstation opening a Type 3 logon to a *server* is itself routine. SMB file shares, printers, pulling GPOs from SYSVOL, and DFS generate exactly this all day long, so it is **not** suspicious on its own. What stands out against a normal baseline is **workstation-to-workstation** Type 3 logons, or a **privileged/admin account** authenticating to a server it never normally touches\n- The account used may be a **local administrator account** with the same password across multiple machines (common misconfiguration). Pass-the-hash with a shared local admin credential is a classic lateral-movement path\n- Shortly after, **Event ID 4688** on the server showing reconnaissance commands (whoami, ipconfig, net group)\n- Possibly **Event ID 4648** on the source workstation showing explicit credential use\n\n**Pattern 3: Privilege Escalation**\nAn attacker who gained access as a low-privilege user attempts to gain admin rights.\n\nWhat you see in logs:\n- **Event ID 4728 or 4732**: user added to an admin group\n- **Event ID 4672** appearing for that account on the next logon\n- The account performing the change may itself be a recently compromised account\n\n**Pattern 4: Persistence via Scheduled Task**\nAn attacker creates a scheduled task to maintain access even if their initial foothold is discovered and removed.\n\nWhat you see in logs:\n- **Event ID 4698**: new scheduled task created\n- The task runs from an unusual location (\`C:\\Users\\Public\\\`, \`C:\\Temp\\\`, \`C:\\ProgramData\\\`)\n- The task runs under **SYSTEM** or an admin account\n- **Event ID 4688** showing the task executing at the scheduled time\n\n**Pattern 5: Log Clearing (Last Resort Attacker Action)**\n- **Event ID 1102**: Security log cleared\n- This often means the attacker is done and cleaning up, OR they became alarmed and are trying to erase evidence\n- Even if the log is cleared, events may still exist in SIEM if forwarding was in place\n- Always check SIEM for activity in the minutes/hours before the log clear event\n- The 1102 itself names who cleared the log (SubjectUserName) and the session that did it (SubjectLogonId). Match that logon ID to the TargetLogonId of a 4624 and the SubjectLogonId of a 4672 to tie the clear to one specific privileged logon\n\n**Correlating Events Across Machines**\n\nA single event on a single machine rarely tells the full story. The power of a SIEM is correlating events across thousands of machines:\n- 4625 failures on DC01 + 4624 success on FILESERVER01 from same IP = lateral movement\n- 4688 (whoami) on WORKSTATION15 + 4648 on WORKSTATION15 + 4624 LogonType3 on DC01 from WORKSTATION15 = lateral movement to DC\n\n**Investigation Workflow**\nWhen an alert fires:\n1. Identify the **who** (user account), **what** (Event ID), **when** (timestamp), **where** (source and destination machines), and **from where** (source IP)\n2. Look back in time: what happened before this event on the same machine?\n3. Look at other machines: is the same account active on multiple systems simultaneously?\n4. Look forward: what happened after this event?\n5. Check if the account has a legitimate reason for this activity (are they in IT? is this during business hours? does a change ticket exist?)\n6. Escalate or close based on findings\n\n**Writing the escalation note.** The person you escalate to may read it on a phone. Give three things: what happened as a short chain in time order (source, account, change, with UTC times), the impact with its reason (for example P1 because an outside attacker now holds domain admin rights), and the actions you need approved now, each naming the exact account, group or address. On 4728 and 4732, remember that TargetUserName is the group and MemberName is the account that was added.`,
     } satisfies ReadingTask,
 
     // -------------------------------------------------------------------------
@@ -734,23 +697,9 @@ const windowsEventLogs: Room = {
       ],
     } satisfies LogAnalysisTask,
 
-    // -------------------------------------------------------------------------
-    // Flag Task: what the attacker does with a sprayed account. SubStatus codes are already
-    // asked in the Reading 2 checkpoint and Log Analysis 1, and a SubStatus flag repeated
-    // them (learner reports 2026-10-17 and 2026-10-19). Reading 2 teaches the account-
-    // management IDs that no other task tests, so the flag applies one of those: a
-    // global group (Domain Admins) is 4728, a machine-local group is 4732.
-    // -------------------------------------------------------------------------
-    {
-      type: "flag",
-      id: "win-evtlogs-flag1",
-      logTask: "win-evtlogs-la1",
-      prompt:
-        "The password spray above lands: a few minutes later 203.0.113.45 logs on successfully as svc_backup (Event ID 4624). svc_backup was wrongly delegated the right to manage the Domain Admins group, and the attacker uses that right to add svc_backup to it. Which Event ID will the domain controller's Security log record for this group change? Enter the number only.",
-      answer: "4728",
-      hint: "Domain Admins is a domain-wide global group, not a group local to one machine. Reading 2 lists separate Event IDs for a member added to a global group and to a local group.",
-      xp: 30,
-    } satisfies FlagTask,
+    // Rule 1 production task: chain raw Security events and write the escalation note (replaces q1, q4 and flag1).
+    WIN_EVT_ESCALATION,
+
 
   ],
 };
