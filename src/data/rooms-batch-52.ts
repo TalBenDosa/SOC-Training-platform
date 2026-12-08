@@ -250,7 +250,9 @@ export const roomsBatch52 = [
             "Tactics": "Discovery",
             "Techniques": "T1046",
             "SystemAlertId": "c3447fba-c30c-42c2-b979-f225881e8692",
-            "ExtendedProperties": "{\"Analytic Rule Name\":\"One internal host connecting to many hosts on many ports\",\"Query Period\":\"00:15:00\",\"Query Frequency\":\"00:15:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"SourceIp\\\":[\\\"10.40.8.15\\\"],\\\"DistinctDestinationHosts\\\":[\\\"214\\\"],\\\"DistinctDestinationPorts\\\":[\\\"1024\\\"]}\"}",
+            "ExtendedProperties.SourceIp": "10.40.8.15",
+            "ExtendedProperties.DistinctDestinationHosts": "214",
+            "ExtendedProperties.DistinctDestinationPorts": "1024",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -353,7 +355,9 @@ export const roomsBatch52 = [
             "Tactics": "LateralMovement",
             "Techniques": "T1021",
             "SystemAlertId": "fc687dd1-5e14-4d69-a63a-c7a192da7520",
-            "ExtendedProperties": "{\"Analytic Rule Name\":\"Account used for remote desktop on servers it has not used before\",\"Query Period\":\"01:00:00\",\"Query Frequency\":\"01:00:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"SourceHost\\\":[\\\"BRK-WS-0417\\\"],\\\"TargetHosts\\\":[\\\"BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03\\\"],\\\"LogonType\\\":[\\\"10\\\"]}\"}",
+            "ExtendedProperties.SourceHost": "BRK-WS-0417",
+            "ExtendedProperties.TargetHosts": "BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03",
+            "ExtendedProperties.LogonType": "10",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -2913,7 +2917,8 @@ export const roomsBatch52 = [
             "StartTime": "2026-12-08T14:28:30Z",
             "EndTime": "2026-12-08T14:59:48Z",
             "Entities": "[{\"$id\":\"2\",\"Address\":\"10.40.12.114\",\"Type\":\"ip\"},{\"$id\":\"3\",\"Address\":\"198.51.100.23\",\"Type\":\"ip\"}]",
-            "ExtendedProperties": "{\"Analytic Rule Name\":\"Library PCs: repeated connections to one outside address\",\"Query Period\":\"01:00:00\",\"Query Frequency\":\"01:00:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"DestinationIP\\\":[\\\"198.51.100.23\\\"],\\\"ConnectionCount\\\":[\\\"41\\\"]}\"}",
+            "ExtendedProperties.DestinationIP": "198.51.100.23",
+            "ExtendedProperties.ConnectionCount": "41",
             "SystemAlertId": "ed4e6a46-e52a-4c03-88cd-9229e8944389"
           }
         },
