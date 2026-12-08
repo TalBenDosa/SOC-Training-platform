@@ -125,6 +125,47 @@ const sessionReplaySignInEvent: TelemetryEvent = {
   },
 };
 
+const consentGrantEvent: TelemetryEvent = {
+  id: "evt-mfast-f1-001",
+  ts: "2026-08-03T15:21:06.000Z",
+  source: "iam",
+  vendor: "Microsoft Entra ID",
+  event_type: "privileged_operation",
+  severity: "high",
+  hostname: "login.microsoftonline.com",
+  user_email: "d.okafor@castellanrisk.com",
+  user_title: "Senior Underwriter",
+  description: "Microsoft Entra ID audit log record: Consent to application.",
+  raw: {
+    "azure.auditlogs.operationName": "Consent to application",
+    "azure.auditlogs.category": "ApplicationManagement",
+    "azure.auditlogs.properties.id": "Directory_8c41f27a-5d09-4e3b-a6f2-19d7c0b84e55_X7QMB_61273095",
+    "azure.auditlogs.properties.activityDateTime": "2026-08-03T15:21:06.4410000Z",
+    "azure.auditlogs.properties.loggedByService": "Core Directory",
+    "azure.auditlogs.properties.operationType": "Assign",
+    "azure.auditlogs.properties.result": "success",
+    "azure.auditlogs.properties.correlationId": "e19b4c72-30a8-4f5d-9b61-8d2f07a3c4e9",
+    "azure.auditlogs.properties.initiatedBy.user.userPrincipalName": "d.okafor@castellanrisk.com",
+    "azure.auditlogs.properties.initiatedBy.user.id": "5c9e2b40-71af-4d86-9013-5b7a2c9e04d1",
+    "azure.auditlogs.properties.targetResources": [
+      {
+        id: "b4f7e2a0-6c13-4d8e-9a57-3e0c1f9b2d68",
+        displayName: "Castellan Docs Viewer",
+        type: "ServicePrincipal",
+        modifiedProperties: [
+          { displayName: "ConsentContext.IsAdminConsent", oldValue: null, newValue: "\"False\"" },
+          { displayName: "ConsentContext.OnBehalfOfAll", oldValue: null, newValue: "\"False\"" },
+          {
+            displayName: "ConsentAction.Permissions",
+            oldValue: null,
+            newValue: "\"[] => [[Id: 3NnnS7VYn0-KQ8uKZ1F4x2a6Y1c3; ClientId: b4f7e2a0-6c13-4d8e-9a57-3e0c1f9b2d68; PrincipalId: 5c9e2b40-71af-4d86-9013-5b7a2c9e04d1; ResourceId: 2a8f0c51-7b39-4e6d-81f4-c09d5e3a7b12; ConsentType: Principal; Scope: Mail.Read Files.Read.All offline_access User.Read; CreatedDateTime: ; LastModifiedDateTime: ]];\"",
+          },
+        ],
+      },
+    ],
+  },
+};
+
 const mfaSessionTokenAttacksRoom = {
   id: "mfa-session-token-attacks",
   title: "MFA Attacks & Session/Token Theft: When 'MFA Enabled' Isn't 'Solved'",
@@ -181,7 +222,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-r4",
       heading: "Adversary-in-the-Middle Phishing and Session-Cookie Theft (T1539 + T1550.004)",
       content:
-        "This technique family makes MFA fatigue look almost quaint, because it defeats MFA even when the user does everything right: the real password is entered, a genuine push is approved deliberately, and the account is still taken over. ATT&CK tracks the theft as **T1539, Steal Web Session Cookie** (Credential Access), and the reuse as **T1550.004, Use Alternate Authentication Material: Web Session Cookie** (Lateral Movement), two IDs for two moments in one attack.\n\n" +
+        "This technique family defeats MFA even when the user does everything right: the real password is entered, a genuine push is approved deliberately, and the account is still taken over. ATT&CK tracks the theft as **T1539, Steal Web Session Cookie** (Credential Access), and the reuse as **T1550.004, Use Alternate Authentication Material: Web Session Cookie** (Lateral Movement), two IDs for two moments in one attack.\n\n" +
         "### The mechanism: adversary-in-the-middle (AiTM) reverse-proxy phishing\n\n" +
         "**Adversary-in-the-middle (AiTM)** describes any attack where the attacker's infrastructure sits transparently between the victim and the real service, relaying traffic both ways while secretly recording it. Applied to phishing, this is a **reverse-proxy phishing kit**: public toolkits in this category include Evilginx, Tycoon 2FA, and EvilProxy. CISA's 2025 update to the Scattered Spider advisory names this class of tooling as the mechanism behind the group's 'near-universal' MFA bypass.\n\n" +
         "1. The victim clicks a link to a look-alike domain (e.g. `login.company-sso-secure.com` instead of the real IdP domain).\n" +
@@ -194,7 +235,7 @@ const mfaSessionTokenAttacksRoom = {
         "### The replay\n\n" +
         "With the stolen cookie, the attacker imports it into their own browser and presents it directly to the real service. Because a session cookie is a bearer credential (whoever holds it is treated as the logged-in user), the service accepts it exactly as it would from the original device: **no password, no MFA push, no authentication step of any kind runs on the attacker's side.** The replay is often from a completely different country, IP address, autonomous system, and even browser than the victim ever used, because none of that is checked by a bearer-credential model.\n\n" +
         "### The distinction this room keeps returning to\n\n" +
-        "Contrast this against fatigue: in push bombing, the attacker never had the real second factor and had to trick a human into supplying it. Here, **MFA was performed completely correctly, by the real, willing user**: the failure is in what happened to the artifact afterward, not in the authentication ceremony itself. This is 'MFA made irrelevant' rather than 'MFA bypassed.'",
+        "Contrast this with MFA fatigue (push bombing, covered later in this room), where the attacker never had the real second factor and had to trick a human into supplying it. Here, **MFA was performed completely correctly, by the real, willing user**: the failure is in what happened to the artifact afterward, not in the authentication ceremony itself. This is 'MFA made irrelevant' rather than 'MFA bypassed.'",
       codeExample:
         "AiTM reverse-proxy phishing, request flow:\n\n" +
         "  Victim's browser        Attacker's reverse proxy         Real IdP\n" +
@@ -290,7 +331,7 @@ const mfaSessionTokenAttacksRoom = {
       id: "mfast-la1",
       heading: "Investigate: A Second Sign-In for d.okafor",
       context:
-        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not traveled recently.",
+        "d.okafor, Senior Underwriter at Castellan Risk Partners, signed in interactively at 14:41 UTC (09:41 in Chicago) this morning from her usual Chicago office network on her Entra-joined laptop: that sign-in carried sessionId 3d8a6f21-0c47-4e91-b3d0-7f2e9a541c86, isInteractive true, a fresh Microsoft Authenticator push approval in its authenticationDetails, and deviceDetail.isCompliant true. Eleven minutes later, the event below was recorded for the same account. d.okafor is currently at her desk in Chicago and has not traveled recently.",
       event: sessionReplaySignInEvent,
       questions: [
         {
@@ -458,10 +499,10 @@ const mfaSessionTokenAttacksRoom = {
       content:
         "These two techniques are frequently confused because both are called 'token theft' in casual conversation, but they sit on entirely different layers, with entirely different telemetry.\n\n" +
         "### T1134.001: a Windows endpoint technique, not a cloud one\n\n" +
-        "**Access Token Manipulation: Token Impersonation/Theft** is mapped by MITRE ATT&CK to the **Privilege Escalation** and **Stealth (TA0005)** tactics (Stealth is the ATT&CK v19 name for TA0005, called Defense Evasion before v19; you will still see the old name in older reports and some vendor tooling). It has nothing to do with a browser cookie or an IdP: it abuses Windows APIs (`DuplicateToken`, `DuplicateTokenEx`, `ImpersonateLoggedOnUser`) to copy an existing Windows security token already present on a compromised machine.\n\n" +
+        "**Access Token Manipulation: Token Impersonation/Theft** is mapped by MITRE ATT&CK to the **Privilege Escalation** and **Stealth (TA0005)** tactics (in ATT&CK v19, Defense Evasion was split into Stealth, which keeps the ID TA0005, and Defense Impairment, TA0112; you will still see the old name in older reports and some vendor tooling). It has nothing to do with a browser cookie or an IdP: it abuses Windows APIs (`DuplicateToken`, `DuplicateTokenEx`, `ImpersonateLoggedOnUser`) to copy an existing Windows security token already present on a compromised machine.\n\n" +
         "The classic pattern is a 'potato'-family tool that coerces a SYSTEM-level Windows service (commonly the Print Spooler) into connecting to an attacker-controlled named pipe, then impersonates the resulting SYSTEM token. This is detected entirely through **endpoint telemetry**: Sysmon Event ID 18 (Pipe Connected) showing a SYSTEM process connecting to a suspicious pipe, Sysmon Event ID 10 (ProcessAccess) showing a GrantedAccess value like `0x1410` against that SYSTEM process, and Windows Event IDs 4672/4673 showing `SeImpersonatePrivilege` assigned and then exercised. **If a case file shows a browser, a phishing link, or an IdP sign-in log, it is not T1134.001**. It is almost certainly one of the cloud-identity techniques below.\n\n" +
         "### T1528: the cloud-native cousin, detected through sign-in and consent logs\n\n" +
-        "**Steal Application Access Token** (Credential Access tactic) is the technique actually detected through identity-provider telemetry. Its most common real-world form is **illicit OAuth consent grant**: an attacker registers a malicious application with an innocuous name, then phishes the victim with a link asking them to 'sign in with Microsoft' and grant that application permissions (read mail, read files), a real, working OAuth consent screen, not a fake login page. If the victim clicks Accept, the malicious app receives a genuine access token and refresh token, valid until the grant is revoked, requiring no password or MFA ever again. OAuth delegated access was never designed to be re-challenged on every use.\n\n" +
+        "**Steal Application Access Token** (Credential Access tactic) is the technique actually detected through identity-provider telemetry. Its most common real-world form is **illicit OAuth consent grant**: an attacker registers a malicious application with an innocuous name, then phishes the victim with a link asking them to 'sign in with Microsoft' and grant that application permissions (read mail, read files), a real, working OAuth consent screen, not a fake login page. If the victim clicks Accept, the malicious app receives a genuine access token and refresh token, valid until the grant is revoked, requiring no password or MFA ever again. The refresh token comes from the offline_access scope: an app granted offline_access can keep minting new access tokens on its own, and a malicious app that runs as a confidential client (with its own secret) keeps that refresh token working even after the user changes her password. Only revoking the grant, or the user's sessions, stops it. In the audit record, the granted scopes sit in the Scope list of the ConsentAction.Permissions property. OAuth delegated access was never designed to be re-challenged on every use.\n\n" +
         "Detection means auditing **application consent events** (in Entra ID: the 'Consent to application' audit log operation) for unusual publishers, newly registered apps, or overly broad requested scopes, such as full mailbox read access requested by an app with no plausible reason to need it.\n\n" +
         "### The one-sentence rule for telling them apart\n\n" +
         "Ask: is the evidence sitting in Sysmon/Windows Security on one endpoint (T1134.001), or in an identity provider's sign-in/consent log spanning the whole tenant (T1528)? The answer determines which log source, which team, and which containment action apply.",
@@ -553,10 +594,10 @@ const mfaSessionTokenAttacksRoom = {
       type: "flag" as const,
       id: "mfast-f1",
       prompt:
-        "This room covered five ATT&CK techniques. Which exact technique ID (format Txxxx) covers an attacker stealing an OAuth access token through a malicious application's illicit consent grant: the cloud-native cousin of Windows OS token impersonation?",
-      answer: "T1528",
-      event: null,
-      hint: "Think about where the evidence lives: a tenant-wide identity/consent log, not endpoint telemetry. The room's overview names all five technique IDs.",
+        "At 15:21 UTC, half an hour after the session replay, Entra ID writes the audit record below: d.okafor consented to Castellan Docs Viewer, an app the tenant has never seen. Her password will be reset within the hour. Which single delegated permission in this consent lets the app keep getting new access tokens after that reset? Enter the scope name exactly as it appears in the record.",
+      answer: "offline_access",
+      event: consentGrantEvent,
+      hint: "Read the Scope list inside ConsentAction.Permissions. Mail.Read and Files.Read.All say what the app may read; one scope says how long it can keep doing so.",
       xp: 15,
     },
   ],
