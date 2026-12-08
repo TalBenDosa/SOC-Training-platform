@@ -20,11 +20,11 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { EdrInvestigation, EdrModule, EdrProcess } from "@/lib/edr/investigations";
-import { buildInvestigationFromStory, regTypeOf } from "@/lib/edr/fromLiveStory";
+import { buildInvestigationFromStory, isLoadRow, regTypeOf } from "@/lib/edr/fromLiveStory";
 import { canonicalKey, SERVICE_DLL } from "@/lib/edr/registry";
 import { hostProcesses, hostAutostarts, asepCategory, serviceTypeOf } from "@/lib/edr/rtr";
-import { processModules } from "@/lib/edr/modules";
-import { connTransport, hostListeners, isDnsLookup, socketLocalPort } from "@/lib/edr/netstat";
+import { imageSize, processModules } from "@/lib/edr/modules";
+import { connTransport, hostListeners, hostSockets, isDnsLookup, socketLocalPort } from "@/lib/edr/netstat";
 import { isLinuxHost } from "@/lib/edr/hostBaseline";
 import { hostKey } from "@/lib/team/format";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
@@ -135,7 +135,10 @@ export function hostInvestigation(feed: FeedRow[], host: string, untilMs: number
   const k = hostKey(host);
   const own = feed.filter(r => r.atMs <= untilMs && r.ev.hostname && hostKey(r.ev.hostname) === k).map(r => r.ev);
   if (!own.length) return null;
-  return buildInvestigationFromStory({ id: `fw-${sessionId}-${k}`, title: host, events: own, iocTruth: null });
+  // T3V-011: the session's EDR product runs on every endpoint, also on a host whose own rows came
+  // from Sysmon or the Windows Security log only.
+  const sessionEdrVendors = [...new Set(feed.filter(r => r.atMs <= untilMs && r.ev.source === "edr").map(r => r.ev.vendor ?? ""))];
+  return buildInvestigationFromStory({ id: `fw-${sessionId}-${k}`, title: host, events: own, iocTruth: null, sessionEdrVendors });
 }
 
 /** Build the tool views of one evidence item. */
@@ -159,6 +162,8 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
   const killedPids = new Set(killedBefore.map(k => k.pid).filter((x): x is number => typeof x === "number"));
   const procs = hostProcesses(inv, killedPids);
   const isolated = state.isolatedAtMs != null && state.isolatedAtMs <= snapshotMs;
+  // T3V-010: a Linux image gets Volatility's Linux plugins, never Windows structures.
+  if (isLinuxHost(inv.host)) return linuxMemoryTables(inv, procs, killedPids, isolated, id, snapshotMs, killedBefore.length);
   // Process start times: the instant of the process's first feed row (R4: the same instant the feed
   // and the EDR console show), else its HH:MM:SS read on the feed's clock on the snapshot's day.
   const procTime = (p: EdrProcess): number | null => clockToMs(p.startedAt, p.startedMs, snapshotMs);
@@ -404,7 +409,150 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
     refs: svcs.map((_, i) => ref("svcscan", i)), times: svcs.map(() => null), keys: svcs.map(v => `svc:${v.name.toLowerCase()}`),
     notes: ["A service whose binary sits outside Windows and Program Files, or runs a script or an encoded command, deserves a second look."],
   };
-  return [dlllist, malfind, printkey, svcscan];
+  return [dlllist, malfind, printkey, svcscan, kernelModules(inv, procs, id, hostRows)];
+}
+
+// Kernel modules every Windows 10/11 host loads at boot, in load order (ntoskrnl first), plus the
+// Defender filter and the session's EDR / Sysmon drivers. The EDR driver file names are
+// well-known product names, unverified in this run.
+const BOOT_MODULES = ["ntoskrnl.exe", "hal.dll", "kd.dll", "mcupdate_GenuineIntel.dll", "CLFS.SYS", "tm.sys", "PSHED.dll", "BOOTVID.dll",
+  "FLTMGR.SYS", "msrpc.sys", "ksecdd.sys", "clipsp.sys", "cmimcext.sys", "werkernel.sys", "ntosext.sys", "CI.dll", "cng.sys",
+  "Wdf01000.sys", "WDFLDR.SYS", "acpiex.sys", "ACPI.sys", "pci.sys", "volmgr.sys", "volmgrx.sys", "partmgr.sys", "disk.sys",
+  "Ntfs.sys", "NETIO.SYS", "ndis.sys", "tcpip.sys", "fwpkclient.sys", "WdFilter.sys", "afd.sys", "http.sys", "srv2.sys"];
+const EDR_DRIVER: [RegExp, string][] = [
+  [/^mssense\.exe$/i, "MsSecFlt.sys"], [/^csfalconservice\.exe$/i, "CrowdStrike\\CSAgent.sys"],
+  [/^sentinelagent\.exe$/i, "SentinelMonitor.sys"], [/^sedservice\.exe$/i, "SophosED.sys"],
+];
+/**
+ * T3V-018: windows.modules (modules.py columns Offset, Base, Size, Name, Path, File output): the
+ * loaded kernel modules in load order. A driver the host's logs show loading (a Sysmon 6 / EDR
+ * driver-load row, the System process's module) joins the list from its load time, with the path
+ * the loader records (\??\ for a file outside the system root).
+ */
+function kernelModules(inv: EdrInvestigation, procs: EdrProcess[], id: string, hostRows: FeedRow[]): ToolTable {
+  const host = inv.host.name;
+  const kbase = (name: string) => `0xfffff80${(hash(`${host}|k|${name}`) % 8).toString(16)}${hex((hash(`${host}|kb|${name}`) & 0xfffff000) >>> 0, 8)}`;
+  type K = { name: string; path: string; size: string; at: number | null };
+  const boot: K[] = BOOT_MODULES.map(n => ({ name: n, path: `\\SystemRoot\\system32\\${/\.sys$/i.test(n) && !/^(ntoskrnl|hal|kd)/i.test(n) ? "drivers\\" : ""}${n}`, size: imageSize(n), at: null }));
+  const agent = inv.edrAgent ? EDR_DRIVER.find(([re]) => re.test(inv.edrAgent!.name))?.[1] : undefined;
+  if (agent) boot.push({ name: agent.split("\\").pop()!, path: `\\SystemRoot\\system32\\drivers\\${agent}`, size: imageSize(agent), at: null });
+  if (inv.sysmon) boot.push({ name: "SysmonDrv.sys", path: "\\SystemRoot\\SysmonDrv.sys", size: imageSize("SysmonDrv.sys"), at: null });
+  const system = procs.find(p => p.pid === 4);
+  const loaded: K[] = (system?.modules ?? [])
+    .filter(m => /\.sys$/i.test(m.path))
+    .sort((a, b) => (a.loadedMs ?? 0) - (b.loadedMs ?? 0))
+    .map(m => ({
+      name: m.path.split("\\").pop() ?? m.path,
+      path: /^[a-z]:\\windows\\/i.test(m.path) ? m.path.replace(/^[a-z]:\\windows/i, "\\SystemRoot") : `\\??\\${m.path}`,
+      size: imageSize(m.path, inv.fileFacts?.[m.path.toLowerCase()]?.size),
+      at: m.loadedMs ?? null,
+    }));
+  // The host's own driver-load rows (Sysmon 6, an EDR driver-load record), in time order.
+  for (const r of [...hostRows].sort((a, b) => a.atMs - b.atMs)) {
+    if (!isLoadRow(r.ev)) continue;
+    const raw = (r.ev.raw ?? {}) as Record<string, unknown>;
+    const path = String(raw["winlog.event_data.ImageLoaded"] ?? raw["ImageLoaded"] ?? r.ev.file?.path ?? "");
+    if (!/\.sys$/i.test(path) || loaded.some(l => l.name.toLowerCase() === (path.split("\\").pop() ?? "").toLowerCase())) continue;
+    loaded.push({
+      name: path.split("\\").pop() ?? path,
+      path: /^[a-z]:\\windows\\/i.test(path) ? path.replace(/^[a-z]:\\windows/i, "\\SystemRoot") : `\\??\\${path}`,
+      size: imageSize(path, inv.fileFacts?.[path.toLowerCase()]?.size ?? r.ev.file?.size),
+      at: r.atMs,
+    });
+  }
+  const all = [...boot, ...loaded.filter(l => !boot.some(b => b.name.toLowerCase() === l.name.toLowerCase()))];
+  return {
+    plugin: "windows.modules", label: "modules", command: `vol -f ${id}.raw windows.modules`,
+    columns: ["Offset", "Base", "Size", "Name", "Path", "File output"],
+    rows: all.map(k => [offset(`${host}:kldr:${k.name}`), kbase(k.name), k.size, k.name, k.path, "Disabled"]),
+    refs: all.map((_, i) => `${id}/modules#${i}`), times: all.map(k => k.at), keys: all.map(k => `kmod:${k.name.toLowerCase()}`),
+    notes: ["The kernel's loaded-module list in load order: the boot drivers first, then anything loaded later."],
+  };
+}
+
+// ── Linux (T3V-010) ─────────────────────────────────────────────────────────
+// Volatility 3 Linux plugins as they print (linux/pslist.py, psaux.py, sockstat.py, bash.py) and
+// Velociraptor Linux artifacts for triage. No Prefetch, registry, EVTX or PE modules on Linux.
+const LINUX_UIDS: Record<string, number> = { root: 0, daemon: 1, "www-data": 33, nobody: 65534, "systemd-resolve": 101, "systemd-network": 100, syslog: 104, messagebus: 102, sshd: 105 };
+function linuxUid(user: string): number {
+  const u = (user || "root").split(/[\\/@]/).filter(Boolean).pop()!.toLowerCase();
+  return LINUX_UIDS[u] ?? 1000 + (hash(u) % 5);
+}
+function linuxMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, id: string, snapshotMs: number, killedCount: number): ToolTable[] {
+  const host = inv.host.name;
+  const taskOff = (pid: number) => `0xffff888${(hash(`${host}|t|${pid}`) % 16).toString(16)}${hex((hash(`${host}|tl|${pid}`) & 0xffffffc0) >>> 0, 8)}`;
+  const t = (p: EdrProcess) => clockToMs(p.startedAt, p.startedMs, snapshotMs);
+  const comm = (p: EdrProcess) => p.name.replace(/^\[|\]$/g, "").slice(0, 15);   // TASK_COMM_LEN is 16 with the NUL
+  const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
+  const notes = killedCount ? [`${killedCount} process${killedCount > 1 ? "es were" : " was"} terminated through RTR before this capture: no longer in memory.`] : [];
+  const pslist: ToolTable = {
+    plugin: "linux.pslist", label: "pslist", command: `vol -f ${id}.lime linux.pslist`,
+    columns: ["OFFSET (V)", "PID", "TID", "PPID", "COMM", "UID", "GID", "EUID", "EGID", "CREATION TIME", "File output"],
+    rows: procs.map(p => { const uid = linuxUid(p.user); const c = t(p); return [taskOff(p.pid), p.pid, p.pid, p.ppid, comm(p), uid, uid, uid, uid, c != null ? volTime(c) : "N/A", "Disabled"]; }),
+    refs: procs.map((_, i) => ref("pslist", i)), times: procs.map(t), keys: procs.map(p => `pid:${p.pid}`), notes,
+  };
+  const psaux: ToolTable = {
+    plugin: "linux.psaux", label: "psaux", command: `vol -f ${id}.lime linux.psaux`,
+    columns: ["PID", "PPID", "COMM", "ARGS"],
+    rows: procs.map(p => [p.pid, p.ppid, comm(p), p.cmdline || p.path || p.name]),
+    refs: procs.map((_, i) => ref("psaux", i)), times: procs.map(t), keys: procs.map(p => `pid:${p.pid}`), notes: [],
+  };
+  // One socket model with `netstat -tulpn` on the same host.
+  const socks = hostSockets(inv, procs, killed, isolated, true);
+  const sockstat: ToolTable = {
+    plugin: "linux.sockstat", label: "sockstat", command: `vol -f ${id}.lime linux.sockstat`,
+    columns: ["NetNS", "Process Name", "PID", "TID", "FD", "Sock Offset", "Family", "Type", "Proto", "Source Addr", "Source Port", "Destination Addr", "Destination Port", "State", "Filter"],
+    rows: socks.map((s, i) => [4026531840, s.name.slice(0, 15), s.pid, s.pid, 3 + (hash(`${host}|fd|${s.pid}|${i}`) % 20), `0xffff888${(hash(`${host}|s|${i}`) % 16).toString(16)}${hex((hash(`${host}|so|${s.pid}|${s.lport}`) & 0xffffff00) >>> 0, 8)}`,
+      "AF_INET", s.proto === "tcp" ? "STREAM" : "DGRAM", s.proto.toUpperCase(), s.local, String(s.lport), s.listen || s.proto === "udp" ? "0.0.0.0" : s.foreign, s.listen || s.proto === "udp" ? "0" : String(s.fport ?? 0),
+      s.proto === "udp" ? "UNCONNECTED" : s.listen ? "LISTEN" : "ESTABLISHED", "-"]),
+    refs: socks.map((_, i) => ref("sockstat", i)), times: socks.map(() => null), keys: socks.map(s => s.listen ? `listen:${s.proto}:${s.lport}` : `ip:${s.foreign}|pid:${s.pid}`),
+    notes: isolated ? ["The host was network-isolated before this capture: its outbound connections are gone; local listeners remain."] : [],
+  };
+  // linux.bash reads the history of interactive bash processes in memory: the commands their
+  // children ran, as the host's own process rows record them.
+  const byPid = new Map(procs.map(p => [p.pid, p]));
+  const hist = procs.filter(p => /^bash$/i.test(byPid.get(p.ppid)?.name ?? "") && t(p) != null).sort((a, b) => (t(a) ?? 0) - (t(b) ?? 0));
+  const bash: ToolTable = {
+    plugin: "linux.bash", label: "bash", command: `vol -f ${id}.lime linux.bash`,
+    columns: ["PID", "Process", "CommandTime", "Command"],
+    rows: hist.map(p => [p.ppid, "bash", volTime(t(p)!), p.cmdline || p.name]),
+    refs: hist.map((_, i) => ref("bash", i)), times: hist.map(t), keys: hist.map(p => `pid:${p.pid}`),
+    notes: hist.length ? [] : ["No interactive bash history in memory for this host."],
+  };
+  return [pslist, psaux, sockstat, bash];
+}
+
+function linuxTriageTables(inv: EdrInvestigation, hostRows: FeedRow[], host: string, id: string): ToolTable[] {
+  const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
+  const files = inv.processes.flatMap(p => (p.files ?? []).map(f => ({ path: f.path, p })));
+  const wrote = (re: RegExp) => files.filter(f => re.test(f.path));
+  // Crontab: the distribution's /etc/crontab plus any cron file the host's logs show being written.
+  const cronRows: (string | number)[][] = [
+    ["/etc/crontab", "17 * * * *", "root", "cd / && run-parts --report /etc/cron.hourly"],
+    ["/etc/crontab", "25 6 * * *", "root", "test -x /usr/sbin/anacron || ( cd / && run-parts --report /etc/cron.daily )"],
+    ...wrote(/^\/(etc\/cron|var\/spool\/cron)/i).map(f => [f.path, "(file written; contents not in the collected logs)", f.p.user || "root", `written by ${f.p.name} (pid ${f.p.pid})`]),
+  ];
+  const units = ["ssh.service", "cron.service", "rsyslog.service", "systemd-journald.service", "systemd-resolved.service", "systemd-udevd.service"];
+  if (inv.edrAgent && inv.edrAgent.stoppedMs == null) units.push(`${inv.edrAgent.service}.service`);
+  const unitRows: (string | number)[][] = [
+    ...units.map(u => [u, "loaded", "active", "running", "/lib/systemd/system/" + u]),
+    ...wrote(/\/systemd\/system\/[^/]+\.(service|timer)$/i).map(f => [f.path.split("/").pop()!, "loaded", "(not collected)", "(not collected)", f.path]),
+  ];
+  const keyRows = wrote(/\/\.ssh\/authorized_keys2?$/i).map(f => [f.path, f.p.user || "-", `written by ${f.p.name} (pid ${f.p.pid})`]);
+  const logRows = hostRows.filter(r => ["linux_audit", "syslog", "auth", "linux"].includes(String(r.ev.source))).sort((a, b) => a.atMs - b.atMs);
+  return [
+    { plugin: "linux.crontab", label: "Crontab", command: `velociraptor artifacts collect Linux.Sys.Crontab -- host ${host}`, columns: ["File", "Schedule", "User", "Command"],
+      rows: cronRows, refs: cronRows.map((_, i) => ref("crontab", i)), times: cronRows.map(() => null), keys: cronRows.map(r => `cron:${r[0]}|${r[3]}`), notes: [] },
+    { plugin: "linux.services", label: "systemd units", command: `velociraptor artifacts collect Linux.Sys.Services -- host ${host}`, columns: ["Unit", "Load", "Active", "Sub", "Path"],
+      rows: unitRows, refs: unitRows.map((_, i) => ref("units", i)), times: unitRows.map(() => null), keys: unitRows.map(r => `unit:${r[0]}`), notes: [] },
+    { plugin: "linux.authorized_keys", label: "authorized_keys", command: `velociraptor artifacts collect Linux.Ssh.AuthorizedKeys -- host ${host}`, columns: ["File", "Owner", "Change"],
+      rows: keyRows, refs: keyRows.map((_, i) => ref("authkeys", i)), times: keyRows.map(() => null), keys: keyRows.map(r => `akeys:${r[0]}`),
+      notes: keyRows.length ? [] : ["No authorized_keys file changed in this host's logs; key contents were not collected."] },
+    { plugin: "linux.logs", label: "auth.log / audit", command: `velociraptor artifacts collect Linux.Syslog.SSHLogin,Linux.Events.Auditd -- host ${host}`, columns: ["Timestamp", "Source", "Type", "Details"],
+      rows: logRows.map(r => [vqlTime(r.atMs), String(r.ev.source), String(r.ev.event_type ?? "event"), hayabusaDetails(r.ev).slice(0, 160)]),
+      refs: logRows.map((_, i) => ref("linuxlogs", i)), times: logRows.map(r => r.atMs), keys: logRows.map(r => `ev:${r.ev.id ?? ""}`),
+      notes: logRows.length ? [] : ["No auth.log or audit records from this host in the collection window."] },
+  ];
 }
 
 // ── triage package (autoruns, Prefetch, event logs) ─────────────────────────
@@ -454,6 +602,8 @@ function hayabusaDetails(e: TelemetryEvent): string {
 function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: string, id: string, snapshotMs: number): ToolTable[] {
   const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
   const out: ToolTable[] = [];
+  // T3V-010: a Linux host is triaged with Linux artifacts (cron, systemd, authorized_keys, auth/audit logs).
+  if (inv && isLinuxHost(inv.host)) return linuxTriageTables(inv, hostRows, host, id);
   if (inv) {
     const a = hostAutostarts(inv);
     const rows: (string | number)[][] = [

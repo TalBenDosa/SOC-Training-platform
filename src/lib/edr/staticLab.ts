@@ -254,22 +254,42 @@ export function flossOutput(s: SampleRef): string {
 }
 
 /** 4. Mandiant capa — capabilities mapped to ATT&CK (what it CAN do, not a verdict). */
+/**
+ * T3V-022: rules from the public mandiant/capa-rules set, with the name, namespace and the
+ * ATT&CK / MBC mappings each rule's own meta carries (verified 2026-12-09 against
+ * github.com/mandiant/capa-rules: connect-to-http-server.yml, send-http-request.yml,
+ * send-data-on-socket.yml, receive-data-on-socket.yml, read-file-on-windows.yml,
+ * write-file-on-windows.yml, gather-chrome-based-browser-login-information.yml,
+ * persist-via-run-registry-key.yml, parse-pe-header.yml, link-function-at-runtime-on-windows.yml).
+ * The ATT&CK and MBC tables list only what the matched rules map to, as capa does.
+ */
+interface CapaRule { name: string; ns: string; attack?: [string, string]; mbc?: [string, string] }
+const CAPA: Record<string, CapaRule> = {
+  httpConnect: { name: "connect to HTTP server", ns: "communication/http/client", mbc: ["COMMUNICATION", "HTTP Communication::Connect to Server [C0002.009]"] },
+  httpSend: { name: "send HTTP request", ns: "communication/http/client", mbc: ["COMMUNICATION", "HTTP Communication::Send Request [C0002.003]"] },
+  sockSend: { name: "send data on socket", ns: "communication/socket/send", mbc: ["COMMUNICATION", "Socket Communication::Send Data [C0001.007]"] },
+  sockRecv: { name: "receive data on socket", ns: "communication/socket/receive", mbc: ["COMMUNICATION", "Socket Communication::Receive Data [C0001.006]"] },
+  browser: { name: "gather chrome based browser login information", ns: "collection/browser", attack: ["CREDENTIAL ACCESS", "Credentials from Password Stores::Credentials from Web Browsers T1555.003"] },
+  readFile: { name: "read file on Windows", ns: "host-interaction/file-system/read", mbc: ["FILE SYSTEM", "Read File [C0051]"] },
+  writeFile: { name: "write file on Windows", ns: "host-interaction/file-system/write", mbc: ["FILE SYSTEM", "Writes File [C0052]"] },
+  runKey: { name: "persist via Run registry key", ns: "persistence/registry/run", attack: ["PERSISTENCE", "Boot or Logon Autostart Execution::Registry Run Keys / Startup Folder T1547.001"], mbc: ["PERSISTENCE", "Registry Run Keys / Startup Folder [F0012]"] },
+  parsePe: { name: "parse PE header", ns: "load-code/pe", attack: ["EXECUTION", "Shared Modules T1129"] },
+  linkRuntime: { name: "link function at runtime on Windows", ns: "linking/runtime-linking", attack: ["EXECUTION", "Shared Modules T1129"] },
+};
+
 export function capaOutput(s: SampleRef): string {
-  const attack: [string, string][] = [];
-  const caps: [string, string][] = [];
-  if (s.net.length) {
-    attack.push(["COMMAND AND CONTROL", "Application Layer Protocol: Web Protocols [T1071.001]"]);
-    caps.push(["connect to HTTP/HTTPS server", "communication/http/client"]);
-    caps.push(["send and receive data on a socket", "communication/socket"]);
-  }
-  if (s.touched.some(f => /login data|cookies/i.test(f))) {
-    attack.push(["CREDENTIAL ACCESS", "Credentials from Web Browsers [T1555.003]"]);
-    caps.push(["read a browser credential store", "collection/browser"]);
-  }
-  if (s.touched.length) caps.push(["write and read files", "host-interaction/file-system"]);
-  if (s.wroteRunKey) { attack.push(["PERSISTENCE", "Registry Run Keys / Startup Folder [T1547.001]"]); caps.push(["set a registry Run key", "host-interaction/registry"]); }
-  if (s.isDll && s.exports.length) caps.push([`export a DLL entry point (${s.exports.join(", ")})`, "executable/pe/export"]);
-  caps.push(["parse PE header", "load-code/pe"], ["resolve API by name at runtime", "linking/runtime-linking"]);
+  const hit: CapaRule[] = [];
+  const conns = s.net.filter(c => !/^dns$/i.test(c.application ?? "") && c.port !== 53);
+  if (conns.some(c => /^(https?|tls)$/i.test(c.application ?? "") || c.port === 80 || c.port === 443 || c.port === 8080)) hit.push(CAPA.httpConnect, CAPA.httpSend);
+  if (conns.some(c => !/^(https?|tls)$/i.test(c.application ?? "") && c.port !== 80 && c.port !== 443 && c.port !== 8080)) hit.push(CAPA.sockSend, CAPA.sockRecv);
+  if (s.touched.some(f => /login data|cookies/i.test(f))) hit.push(CAPA.browser);
+  if (s.touched.length) hit.push(CAPA.readFile, CAPA.writeFile);
+  if (s.wroteRunKey) hit.push(CAPA.runKey);
+  if (s.isPe) hit.push(CAPA.linkRuntime, CAPA.parsePe);
+  const uniq = (rows: [string, string][]) => [...new Map(rows.map(r => [r.join("|"), r])).values()];
+  const attack = uniq(hit.flatMap(r => r.attack ? [r.attack] : []));
+  const mbc = uniq(hit.flatMap(r => r.mbc ? [r.mbc] : []));
+  const caps: [string, string][] = hit.map(r => [r.name, r.ns]);
   const col = (rows: [string, string][], a: string, b: string) => {
     const w = Math.max(a.length, ...rows.map(r => r[0].length)) + 2;
     return [`${a.padEnd(w)}${b}`, "-".repeat(w + b.length), ...rows.map(r => `${r[0].padEnd(w)}${r[1]}`)];
@@ -279,6 +299,8 @@ export function capaOutput(s: SampleRef): string {
     s.signed ? "" : "WARNING: file is unsigned.",
     "",
     ...col(attack.length ? attack : [["(none identified)", ""]], "ATT&CK Tactic", "ATT&CK Technique"),
+    "",
+    ...col(mbc.length ? mbc : [["(none identified)", ""]], "MBC Objective", "MBC Behavior"),
     "",
     ...col(caps, "Capability", "Namespace"),
     "",

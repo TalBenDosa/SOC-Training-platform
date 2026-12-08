@@ -49,7 +49,8 @@ describe("Static Analysis Lab: consistency with the case", () => {
 
   it("capa maps observed behavior to ATT&CK and says it is not a verdict", () => {
     const out = capaOutput(s);
-    expect(out).toMatch(/T1071\.001/);
+    // T3V-022: ATT&CK rows come from the matched rules' own meta (connect to HTTP server maps to MBC only).
+    expect(out).toMatch(/connect to HTTP server\s+communication\/http\/client/);
     expect(out).toMatch(/T1555\.003/);
     expect(out).toMatch(/not whether it is malicious/);
   });

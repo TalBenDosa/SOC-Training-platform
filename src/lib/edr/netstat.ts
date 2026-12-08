@@ -17,7 +17,7 @@
 import type { EdrInvestigation, EdrProcess } from "./investigations";
 import { isServerHost } from "./hostBaseline";
 
-interface Sock {
+export interface Sock {
   proto: "tcp" | "udp";
   local: string; lport: number;
   foreign: string; fport: number | null; fname?: string;
@@ -89,7 +89,8 @@ export function hostListeners(inv: EdrInvestigation, procs: EdrProcess[], linux:
   return out;
 }
 
-function sockets(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, linux: boolean): Sock[] {
+/** Every socket on the host (listeners + the case's connections), the one model behind netstat, netscan and sockstat. */
+export function hostSockets(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, linux: boolean): Sock[] {
   const out: Sock[] = hostListeners(inv, procs, linux).map(l => ({ ...l, foreign: "", fport: null, listen: true }));
   if (isolated) return out;
   const seen = new Set<string>();
@@ -189,6 +190,6 @@ function linuxTable(inv: EdrInvestigation, all: Sock[], args: string[]): string 
 export function netstatWithSwitches(
   inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, linux: boolean, args: string[],
 ): string {
-  const all = sockets(inv, procs, killed, isolated, linux);
+  const all = hostSockets(inv, procs, killed, isolated, linux);
   return linux ? linuxTable(inv, all, args) : windows(inv, all, args);
 }

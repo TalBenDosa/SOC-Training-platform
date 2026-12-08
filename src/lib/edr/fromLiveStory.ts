@@ -611,6 +611,8 @@ export function buildInvestigationFromStory(
     /** A false-positive incident (resolved server-side from the full bundle): nothing on the
      *  host is the payload, and "Resolve as benign" is the right decision. */
     benign?: boolean;
+    /** The EDR vendors seen anywhere in the session (T3V-011): the product runs on every endpoint. */
+    sessionEdrVendors?: string[];
   },
 ): EdrInvestigation | null {
   // A copy — the synthesis step below appends events, and the caller's array (a
@@ -717,7 +719,16 @@ export function buildInvestigationFromStory(
     pickRaw(e.raw, ["host.os.name", "host.os.full", "os.name", "OSVersion", "OsVersion", "OSPlatform", "crowdstrike.ProductType"])));
   const server = !isLinux && (/server/i.test(rawOs ?? "") || isServerHost({ name: hostName })
     || /(^|-)(ADFS|PSM|VAULT|PKI|CA|MSSQL|RDS|JUMP|DEPLOY|SCCM|WSUS|PRINT|FILE)(-|\d|$)/i.test(hostName));
-  const edrAgent = isLinux ? undefined : (edrAgentFor(events.filter(e => ENDPOINT_SOURCES.has(e.source)).map(e => e.vendor ?? "")) ?? undefined);
+  // T3V-011: the sensor of the session's EDR product, on this host's OS; Sysmon when its rows are here.
+  const vendorPool = [...events.filter(e => ENDPOINT_SOURCES.has(e.source)).map(e => e.vendor ?? ""), ...(story.sessionEdrVendors ?? [])]
+    .filter(v => !/sysmon|windows security|auditd|linux audit/i.test(v));
+  const agentBase = edrAgentFor(vendorPool, isLinux);
+  const sysmon = !isLinux && events.some(e => e.source === "sysmon" || /sysmon/i.test(e.vendor ?? ""));
+  // T3V-018: a sensor that stopped reporting (the host's own "sensor offline" record) is no longer
+  // running from that time: its process is gone and its service reads STOPPED.
+  const silenced = events.filter(e => /^offline$/i.test(String(pickRaw(e.raw, ["ExtendedProperties.SensorStatus", "SensorStatus", "sensor.status"]) ?? "")))
+    .map(e => tsMs(e.ts)).filter(t => Number.isFinite(t)).sort((a, b) => a - b)[0];
+  const edrAgent = agentBase ? { ...agentBase, ...(silenced != null ? { stoppedMs: silenced } : {}) } : undefined;
 
   // PIDs the telemetry names for background processes — the lsass.exe an LSASS dump
   // targeted, so `ps` prints the same PID the access event did.
@@ -1425,6 +1436,7 @@ export function buildInvestigationFromStory(
     ...(Object.keys(fileFacts).length ? { fileFacts } : {}),
     ...(Object.keys(knownPids).length ? { knownPids } : {}),
     ...(edrAgent ? { edrAgent } : {}),
+    ...(sysmon ? { sysmon } : {}),
     ...(story.iocTruth ? { iocTruth: story.iocTruth } : {}),
     answer: { pid: payload?.pid ?? -1, explanation },
   };

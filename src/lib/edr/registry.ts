@@ -107,16 +107,17 @@ function baselineKeys(inv: EdrInvestigation): Map<string, { key: string; body: R
   ]);
   put(HKCU_CLSID, []);
 
-  const svc = baselineServices(inv.host, inv.edrAgent);
+  const svc = baselineServices(inv.host, inv.edrAgent, { sysmon: inv.sysmon });
   for (const s of svc) {
     const dll = SERVICE_DLL[s.name.toLowerCase()];
+    const driver = s.kind === "kernel" || s.kind === "filesys";
     put(`${SERVICES}\\${s.name}`, [
       { name: "DisplayName", type: "REG_SZ", data: s.display },
       { name: "ErrorControl", type: "REG_DWORD", data: "0x1" },
       { name: "ImagePath", type: "REG_EXPAND_SZ", data: s.binPath },
-      { name: "ObjectName", type: "REG_SZ", data: s.account },
+      ...(driver ? [] : [{ name: "ObjectName", type: "REG_SZ", data: s.account }]),
       { name: "Start", type: "REG_DWORD", data: START_CODE[s.start] ?? "0x3" },
-      { name: "Type", type: "REG_DWORD", data: dll ? "0x20" : "0x10" },
+      { name: "Type", type: "REG_DWORD", data: driver ? (s.kind === "kernel" ? "0x1" : "0x2") : dll ? "0x20" : "0x10" },
     ], dll ? ["Parameters", "Security"] : ["Security"]);
     if (dll) put(`${SERVICES}\\${s.name}\\Parameters`, [{ name: "ServiceDll", type: "REG_EXPAND_SZ", data: dll }, { name: "ServiceDllUnloadOnStop", type: "REG_DWORD", data: "0x1" }]);
   }

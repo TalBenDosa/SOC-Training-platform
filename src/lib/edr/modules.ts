@@ -53,7 +53,7 @@ const KNOWN_SIZE: Record<string, number> = {
   "mpoav.dll": 0x7e000, "mpengine.dll": 0x1468000,
 };
 /** SizeOfImage of a module (hex): the known one, else a page-aligned placeholder fixed by its path. */
-function imageSize(path: string, fileSize?: number): string {
+export function imageSize(path: string, fileSize?: number): string {
   const name = (path.split("\\").pop() ?? path).toLowerCase();
   const n = KNOWN_SIZE[name] ?? (fileSize ? Math.ceil((fileSize + 0x1000) / 0x1000) * 0x1000 : (0x10 + (fnv(path.toLowerCase()) % 0x900)) * 0x1000);
   return `0x${n.toString(16)}`;
@@ -108,6 +108,8 @@ export interface ModuleContext {
   host?: string;
   /** The case's file facts, for the image's and modules' logged size and signer. */
   fileFacts?: Record<string, EdrFileFact>;
+  /** A Linux host: ELF processes have no PE modules to list (T3V-010). */
+  linux?: boolean;
 }
 export type ModuleRow = EdrModule & { _base: string; _size: string; _loadCount: number; _image?: boolean };
 
@@ -116,6 +118,8 @@ export type ModuleRow = EdrModule & { _base: string; _size: string; _loadCount: 
  * system set in load order, then the modules the case's rows show it loading (by load time).
  */
 export function processModules(p: EdrProcess, ctx: ModuleContext = {}): ModuleRow[] {
+  // T3V-010: no Windows DLLs in a Linux process (an ELF image, a /path, or a Linux host).
+  if (ctx.linux || (p.path ?? "").startsWith("/")) return [];
   const host = ctx.host ?? "";
   const own = [...(p.modules ?? [])].sort((a, b) => (a.loadedMs ?? 0) - (b.loadedMs ?? 0));
   const ownPaths = new Set(own.map(m => m.path.toLowerCase()));

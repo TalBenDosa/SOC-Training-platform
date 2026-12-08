@@ -151,7 +151,9 @@ export interface EdrInvestigation {
    *  LSASS-dump targeted) so the RTR `ps` baseline prints the same PID. */
   knownPids?: Record<string, number>;
   /** The EDR sensor installed on the host (drives its service/process in the baseline). */
-  edrAgent?: { name: string; path: string; service: string; display: string };
+  edrAgent?: { name: string; path: string; service: string; display: string; /** T3V-018: the sensor stopped (killed or blinded) at this instant. */ stoppedMs?: number };
+  /** Sysmon is installed on the host (its rows are in the case): Sysmon64 service and SysmonDrv driver. */
+  sysmon?: boolean;
   /** Scenario IOC truth table (see iocIntel.ts) — makes "Look up hash" agree with the
    *  threat-intel drawer on the same case. */
   iocTruth?: IocTruth | null;

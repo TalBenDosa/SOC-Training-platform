@@ -64,7 +64,7 @@ function tasks(inv: EdrInvestigation): TaskEntry[] {
 }
 
 function services(inv: EdrInvestigation): ServiceEntry[] {
-  const out = baselineServices(inv.host, inv.edrAgent);
+  const out = baselineServices(inv.host, inv.edrAgent, { sysmon: inv.sysmon });
   for (const s of inv.persistence?.services ?? []) {
     if (out.some(x => x.name.toLowerCase() === s.name.toLowerCase())) continue;
     out.push({ name: s.name, display: s.name, state: s.running === false ? "STOPPED" : "RUNNING", start: s.start ?? "DEMAND_START", binPath: s.binPath, account: s.account ?? "LocalSystem", kind: s.kind, malicious: true });

@@ -743,7 +743,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                 {tab === "modules" && (
                   <div className="px-4 py-3 text-[12px]">
                     <div className="space-y-0.5 font-mono text-[11px]">
-                      {processModules(sel, { host: inv.host.name, fileFacts: inv.fileFacts }).map((m, i) => {
+                      {processModules(sel, { host: inv.host.name, fileFacts: inv.fileFacts, linux: isLinuxHost(inv.host) }).map((m, i) => {
                         const suspicious = !m.signed && /\\AppData\\|\\Temp\\|\\ProgramData\\/i.test(m.path);
                         return (
                           <div key={i} className={`flex items-start gap-2 rounded px-1 py-0.5 ${suspicious ? "bg-severity-high/10" : ""}`}>
@@ -755,7 +755,9 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                         );
                       })}
                     </div>
-                    <p className="mt-2 text-[11px] text-slate-500">Loaded modules (Sysmon Event 7 / ListDLLs). The tell is an unsigned DLL from a user-writable path (AppData / Temp), or a system-named DLL loaded from the app&apos;s own folder instead of System32.</p>
+                    {isLinuxHost(inv.host)
+                      ? <p className="mt-2 text-[11px] text-slate-500">Linux host: this view lists Windows PE modules only, and the sensor collected no shared-object list for this process.</p>
+                      : <p className="mt-2 text-[11px] text-slate-500">Loaded modules (Sysmon Event 7 / ListDLLs). The tell is an unsigned DLL from a user-writable path (AppData / Temp), or a system-named DLL loaded from the app&apos;s own folder instead of System32.</p>}
                   </div>
                 )}
                 </div>

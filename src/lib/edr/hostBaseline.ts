@@ -38,7 +38,7 @@ const NS = "NT AUTHORITY\\NETWORK SERVICE";
 
 interface Slot { key: string; name: string; parent?: string; user: string; path: string; cmdline: string; lo: number; hi: number }
 
-function windowsSlots(server: boolean, edrAgent: { name: string; path: string } | null): Slot[] {
+function windowsSlots(server: boolean, edrAgent: { name: string; path: string } | null, sysmon = false): Slot[] {
   const s32 = "C:\\Windows\\System32\\";
   const slots: Slot[] = [
     { key: "smss", name: "smss.exe", parent: "System", user: SYS, path: `${s32}smss.exe`, cmdline: "\\SystemRoot\\System32\\smss.exe", lo: 300, hi: 420 },
@@ -59,6 +59,8 @@ function windowsSlots(server: boolean, edrAgent: { name: string; path: string } 
     { key: "wmiprvse", name: "WmiPrvSE.exe", parent: "svc-dcom", user: NS, path: `${s32}wbem\\WmiPrvSE.exe`, cmdline: `${s32}wbem\\wmiprvse.exe -secured -Embedding`, lo: 2600, hi: 2900 },
   ];
   if (edrAgent) slots.push({ key: "edr", name: edrAgent.name, parent: "services.exe", user: SYS, path: edrAgent.path, cmdline: `"${edrAgent.path}"`, lo: 2900, hi: 3200 });
+  // Sysmon is a Windows service plus a boot-start driver (learn.microsoft.com/sysinternals/downloads/sysmon).
+  if (sysmon) slots.push({ key: "sysmon", name: "Sysmon64.exe", parent: "services.exe", user: SYS, path: "C:\\Windows\\Sysmon64.exe", cmdline: "C:\\Windows\\Sysmon64.exe", lo: 3600, hi: 3800 });
   if (server) {
     slots.push(
       { key: "svc-winrm", name: "svchost.exe", parent: "services.exe", user: NS, path: `${s32}svchost.exe`, cmdline: `${s32}svchost.exe -k NetworkService -p -s WinRM`, lo: 3200, hi: 3400 },
@@ -73,12 +75,26 @@ function windowsSlots(server: boolean, edrAgent: { name: string; path: string } 
   return slots;
 }
 
-/** Which EDR sensor is on the host, from the vendors the case's telemetry came from. */
-export function edrAgentFor(vendors: string[]): { name: string; path: string; service: string; display: string } | null {
+/**
+ * Which EDR sensor is on the host (T3V-011): the session's EDR product, on the host's OS.
+ * Windows: CrowdStrike CSFalconService, SentinelOne SentinelAgent, MDE MsSense (Sense), Sophos
+ * SEDService (Sophos Endpoint Defense Service). Linux: falcon-sensor, MDE wdavdaemon under the
+ * mdatp service, SentinelOne and Sophos agents (Linux image paths for MDE, SentinelOne and Sophos
+ * are unverified in this run). With no EDR product in the session there is no agent.
+ */
+export function edrAgentFor(vendors: string[], linux = false): { name: string; path: string; service: string; display: string } | null {
   const v = vendors.join(" ").toLowerCase();
+  if (linux) {
+    if (v.includes("crowdstrike")) return { name: "falcon-sensor", path: "/opt/CrowdStrike/falcon-sensor", service: "falcon-sensor", display: "CrowdStrike Falcon Sensor" };
+    if (v.includes("sentinelone")) return { name: "sentinelone-agent", path: "/opt/sentinelone/bin/sentinelone-agent", service: "sentinelone", display: "SentinelOne Agent" };
+    if (v.includes("defender for endpoint")) return { name: "wdavdaemon", path: "/opt/microsoft/mdatp/sbin/wdavdaemon", service: "mdatp", display: "Microsoft Defender for Endpoint" };
+    if (v.includes("sophos")) return { name: "sophos_watchdog", path: "/opt/sophos-spl/base/bin/sophos_watchdog", service: "sophos-spl", display: "Sophos Protection for Linux" };
+    return null;
+  }
   if (v.includes("crowdstrike")) return { name: "CSFalconService.exe", path: "C:\\Program Files\\CrowdStrike\\CSFalconService.exe", service: "CSFalconService", display: "CrowdStrike Falcon Sensor Service" };
   if (v.includes("sentinelone")) return { name: "SentinelAgent.exe", path: "C:\\Program Files\\SentinelOne\\Sentinel Agent 24.1.2.6\\SentinelAgent.exe", service: "SentinelAgent", display: "Sentinel Agent" };
   if (v.includes("defender for endpoint")) return { name: "MsSense.exe", path: "C:\\Program Files\\Windows Defender Advanced Threat Protection\\MsSense.exe", service: "Sense", display: "Windows Defender Advanced Threat Protection Service" };
+  if (v.includes("sophos")) return { name: "SEDService.exe", path: "C:\\Program Files\\Sophos\\Endpoint Defense\\SEDService.exe", service: "Sophos Endpoint Defense Service", display: "Sophos Endpoint Defense Service" };
   return null;
 }
 
@@ -99,7 +115,7 @@ function bp(name: string, pid: number, ppid: number, user: string, path: string,
  * The host's normal background processes, minus anything the investigation's own
  * tree already shows (so one process = one PID across tree and shell).
  */
-export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processes" | "knownPids" | "edrAgent">): EdrProcess[] {
+export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processes" | "knownPids" | "edrAgent" | "sysmon">): EdrProcess[] {
   const host = inv.host.name;
   const have = new Set(inv.processes.map(p => p.name.toLowerCase()));
   const used = new Set(inv.processes.map(p => p.pid));
@@ -114,8 +130,9 @@ export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processe
       ["rsyslogd", "/usr/sbin/rsyslogd", "/usr/sbin/rsyslogd -n -iNONE"], ["cron", "/usr/sbin/cron", "/usr/sbin/cron -f -P"],
       ["sshd", "/usr/sbin/sshd", "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"],
       ["systemd-resolved", "/lib/systemd/systemd-resolved", "/lib/systemd/systemd-resolved"],
-      ["falcon-sensor", "/opt/CrowdStrike/falcon-sensor", "/opt/CrowdStrike/falcon-sensor"],
     ];
+    // T3V-011: the session's EDR sensor for Linux, not a fixed CrowdStrike one; none if it stopped.
+    if (inv.edrAgent && inv.edrAgent.stoppedMs == null) nix.push([inv.edrAgent.name, inv.edrAgent.path, inv.edrAgent.path]);
     nix.forEach(([name, path, cmd], i) => {
       if (have.has(name)) return;
       const pid = name === "systemd" ? 1 : name === "kthreadd" ? 2 : 300 + (fnv(`${host}|${name}`) % 900) + i;
@@ -124,8 +141,9 @@ export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processe
     return out;
   }
 
-  const agent = inv.edrAgent ? { name: inv.edrAgent.name, path: inv.edrAgent.path } : null;
-  const slots = windowsSlots(isServerHost(inv.host), agent);
+  // T3V-018: a sensor that was killed or blinded has no process in memory from that time.
+  const agent = inv.edrAgent && inv.edrAgent.stoppedMs == null ? { name: inv.edrAgent.name, path: inv.edrAgent.path } : null;
+  const slots = windowsSlots(isServerHost(inv.host), agent, !!inv.sysmon);
   const pidOf = new Map<string, number>();   // slot key / process name → pid
   for (const p of inv.processes) pidOf.set(p.name.toLowerCase(), p.pid);
   if (!have.has("system")) take(bp("System", 4, 0, SYS, "System", "System"));
@@ -192,7 +210,7 @@ export function baselineTasks(host: EdrInvestigation["host"]): TaskEntry[] {
   return out;
 }
 
-export function baselineServices(host: EdrInvestigation["host"], agent: EdrInvestigation["edrAgent"]): ServiceEntry[] {
+export function baselineServices(host: EdrInvestigation["host"], agent: EdrInvestigation["edrAgent"], opts: { sysmon?: boolean } = {}): ServiceEntry[] {
   const s32 = "C:\\Windows\\system32\\";
   const out: ServiceEntry[] = [
     { name: "EventLog", display: "Windows Event Log", state: "RUNNING", start: "AUTO_START", binPath: `${s32}svchost.exe -k LocalServiceNetworkRestricted -p`, account: "NT AUTHORITY\\LocalService" },
@@ -206,7 +224,12 @@ export function baselineServices(host: EdrInvestigation["host"], agent: EdrInves
     { name: "wuauserv", display: "Windows Update", state: "STOPPED", start: "DEMAND_START", binPath: `${s32}svchost.exe -k netsvcs -p`, account: "LocalSystem" },
     { name: "BITS", display: "Background Intelligent Transfer Service", state: "STOPPED", start: "DEMAND_START", binPath: `${s32}svchost.exe -k netsvcs -p`, account: "LocalSystem" },
   ];
-  if (agent) out.push({ name: agent.service, display: agent.display, state: "RUNNING", start: "AUTO_START", binPath: `"${agent.path}"`, account: "LocalSystem" });
+  if (agent) out.push({ name: agent.service, display: agent.display, state: agent.stoppedMs != null ? "STOPPED" : "RUNNING", start: "AUTO_START", binPath: `"${agent.path}"`, account: "LocalSystem" });
+  if (opts.sysmon) out.push(
+    { name: "Sysmon64", display: "Sysmon64", state: "RUNNING", start: "AUTO_START", binPath: "C:\\Windows\\Sysmon64.exe", account: "LocalSystem" },
+    // Sysmon's driver installs boot-start (learn.microsoft.com/sysinternals/downloads/sysmon).
+    { name: "SysmonDrv", display: "SysmonDrv", state: "RUNNING", start: "BOOT_START", binPath: "SysmonDrv.sys", account: "", kind: "kernel" },
+  );
   if (isServerHost(host)) out.push({ name: "WinRM", display: "Windows Remote Management (WS-Management)", state: "RUNNING", start: "AUTO_START", binPath: `${s32}svchost.exe -k NetworkService -p`, account: "NT AUTHORITY\\NetworkService" });
   else out.push({ name: "Spooler", display: "Print Spooler", state: "RUNNING", start: "AUTO_START", binPath: `${s32}spoolsv.exe`, account: "LocalSystem" });
   return out;
@@ -218,6 +241,7 @@ export function baselineWmi(): WmiEntry[] {
     filter: "SCM Event Log Filter",
     query: "select * from MSFT_SCMEventLogEvent",
     consumer: "SCM Event Log Consumer (NTEventLogEventConsumer)",
-    command: "(writes to the System event log: built-in, benign)",
+    // T3V-017: the consumer as WMI stores it; no verdict words in a raw view.
+    command: "NTEventLogEventConsumer: writes an event log record (no command line)",
   }];
 }

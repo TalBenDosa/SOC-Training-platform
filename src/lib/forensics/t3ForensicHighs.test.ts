@@ -7,7 +7,9 @@ import type { EdrProcess } from "@/lib/edr/investigations";
 import { deal, table } from "./t3Deal.testkit";
 import { sessionIdOf, volHivePath } from "./workbench";
 import { regQuery } from "@/lib/edr/registry";
-import { candidateIocs, flossOutput } from "@/lib/edr/staticLab";
+import { candidateIocs, capaOutput, flossOutput } from "@/lib/edr/staticLab";
+import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
+import { hostKey } from "@/lib/team/format";
 import { runRtrCommand } from "@/lib/edr/rtr";
 import { regTypeOf, serviceKindOf, serviceStartOf } from "@/lib/edr/fromLiveStory";
 import { baselineRunKeys } from "@/lib/edr/hostBaseline";
@@ -286,5 +288,130 @@ describe("T3V-015/016: one socket model across netscan and netstat, no resolver 
     expect(f).toContain("c2.example:443");
     expect(f).toContain("sleep 60000");
     expect(candidateIocs(s).map(x => x.value)).not.toContain("resolver");
+  });
+});
+
+// ── Batch 5: Linux views, agents, leaks, sensor state, capa ──
+describe("T3V-010: a Linux host gets Linux views only", () => {
+  const d = deal("web-inj-proto-shell", "nexacorp", "mde");
+  const host = "web-charts-01";
+  const at = d.lastOn(host) + 60_000;
+  it("memory: linux.pslist / psaux / sockstat / bash, nothing Windows", () => {
+    const v = d.view(host, "memory", at);
+    const plugins = v.tables.map(t => t.plugin);
+    expect(plugins).toEqual(["linux.pslist", "linux.psaux", "linux.sockstat", "linux.bash"]);
+    const ps = table(v, "linux.pslist")!;
+    expect(ps.columns).toEqual(["OFFSET (V)", "PID", "TID", "PPID", "COMM", "UID", "GID", "EUID", "EGID", "CREATION TIME", "File output"]);
+    for (const r of ps.rows) expect(String(r[4]).length).toBeLessThanOrEqual(15);
+    const txt = JSON.stringify(v.tables);
+    expect(txt).not.toMatch(/SessionId|Wow64|\.dll|HKEY_|svchost/i);
+  });
+  it("triage: cron, systemd, authorized_keys, auth/audit; no Prefetch, autoruns or EVTX", () => {
+    const v = d.view(host, "triage", at);
+    const plugins = v.tables.map(t => t.plugin);
+    expect(plugins).toEqual(["linux.crontab", "linux.services", "linux.authorized_keys", "linux.logs"]);
+    expect(JSON.stringify(v.tables)).not.toMatch(/\.pf\b|Prefetch|hayabusa|Run key|WinDefend/i);
+  });
+  it("the EDR Modules tab lists no Windows DLLs for a Linux process", () => {
+    const i = d.inv(host, at);
+    for (const p of i.processes) expect(processModules(p, { host, linux: true })).toEqual([]);
+    const node = i.processes.find(p => /node/i.test(p.name));
+    if (node) expect(processModules(node, { host })).toEqual([]);
+  });
+});
+
+describe("T3V-011: the agent follows the session's EDR product and the host OS", () => {
+  it("MDE on Linux is wdavdaemon under mdatp, never falcon-sensor", () => {
+    const d = deal("web-inj-proto-shell", "nexacorp", "mde");
+    const i = d.inv("web-charts-01", d.lastOn("web-charts-01") + 60_000);
+    const ps = runRtrCommand("ps", { inv: i, killed: new Set(), isolated: false })!.out;
+    expect(ps).toContain("wdavdaemon");
+    expect(ps).not.toContain("falcon-sensor");
+  });
+  it("Sophos hosts run the Sophos agent and its service", () => {
+    const d = deal("core-dll-sideload", "globallogis", "sophos");
+    const host = String(d.byId("csl05").ev.hostname);
+    const i = d.inv(host, d.lastOn(host) + 60_000);
+    expect(i.edrAgent?.name).toBe("SEDService.exe");
+    expect(runRtrCommand("ps", { inv: i, killed: new Set(), isolated: false })!.out).toContain("SEDService.exe");
+    expect(runRtrCommand("sc query", { inv: i, killed: new Set(), isolated: false })!.out).toContain("Sophos Endpoint Defense Service");
+  });
+  it("a Sysmon-only host (no EDR product in the session) runs Sysmon64 and no EDR agent", () => {
+    const d = deal("core-dll-sideload", "globallogis", "sophos");
+    const host = String(d.byId("csl05").ev.hostname);
+    const sysmonRows = d.feed.filter(r => hostKey(String(r.ev.hostname)) === hostKey(host) && r.ev.source === "sysmon").map(r => r.ev);
+    if (!sysmonRows.length) return;
+    const i = buildInvestigationFromStory({ id: "x", title: host, events: sysmonRows, iocTruth: null })!;
+    expect(i.edrAgent).toBeUndefined();
+    expect(i.sysmon).toBe(true);
+    const ps = runRtrCommand("ps", { inv: i, killed: new Set(), isolated: false })!.out;
+    expect(ps).toContain("Sysmon64.exe");
+    expect(ps).not.toMatch(/MsSense|CSFalcon|SentinelAgent|SEDService/);
+    expect(runRtrCommand("sc query", { inv: i, killed: new Set(), isolated: false })!.out).toContain("SERVICE_NAME: Sysmon64");
+  });
+});
+
+describe("T3V-017: no judgement words in raw views", () => {
+  it("autoruns and RTR wmi carry the consumer's fields only", () => {
+    const d = deal("core-dll-sideload", "nexacorp", "mde");
+    const host = String(d.byId("csl05").ev.hostname);
+    const at = d.lastOn(host) + 60_000;
+    const auto = JSON.stringify(table(d.view(host, "triage", at), "autoruns"));
+    const wmi = runRtrCommand("wmi", { inv: d.inv(host, at), killed: new Set(), isolated: false })!.out;
+    for (const s of [auto, wmi]) expect(s).not.toMatch(/benign|malicious|suspicious|built-in/i);
+  });
+});
+
+describe("T3V-018: the sensor state and the kernel module list follow the EDR killer", () => {
+  for (const [company, edr, agent] of [["nexacorp", "mde", "MsSense.exe"], ["globallogis", "crowdstrike", "CSFalconService.exe"]] as const) {
+    it(`${company}/${edr}`, () => {
+      const d = deal("core-byovd-edr-killer", company, edr);
+      const off = d.byId("cbv11a");
+      const host = String(d.byId("cbv05").ev.hostname);
+      const before = d.view(host, "memory", off.atMs - 1);
+      const after = d.view(host, "memory", off.atMs + 60_000);
+      const names = (v: typeof before) => table(v, "windows.pslist")!.rows.map(r => String(r[2]));
+      expect(names(before)).toContain(agent);
+      expect(names(after)).not.toContain(agent);
+      const svc = (v: typeof before) => table(v, "windows.svcscan")!.rows.find(r => String(r[8] === "N/A" ? r[9] : r[8]).includes(agent))!;
+      expect(svc(before)[4]).toBe("SERVICE_RUNNING");
+      expect(svc(after)[4]).toBe("SERVICE_STOPPED");
+      // windows.modules: the vulnerable driver appears from its load time, with the loader's \??\ path.
+      const mods = (v: typeof before) => table(v, "windows.modules")!;
+      expect(mods(after).columns).toEqual(["Offset", "Base", "Size", "Name", "Path", "File output"]);
+      const rw = mods(after).rows.find(r => /^rwdrv\.sys$/i.test(String(r[3])))!;
+      expect(String(rw[4])).toMatch(/^\\\?\?\\C:\\Users\\.+\\rwdrv\.sys$/i);
+      expect(String(rw[1])).toMatch(/^0xfffff80[0-7][0-9a-f]{8}$/);
+      expect(mods(after).rows[0][3]).toBe("ntoskrnl.exe");
+      const load = d.byId("cbv05");
+      expect(mods(d.view(host, "memory", load.atMs - 1)).rows.some(r => /^rwdrv\.sys$/i.test(String(r[3])))).toBe(false);
+    });
+  }
+});
+
+describe("T3V-022: capa rules come from mandiant/capa-rules", () => {
+  // name -> namespace, from the rule files' meta (github.com/mandiant/capa-rules, fetched 2026-12-09)
+  const REAL: Record<string, string> = {
+    "connect to HTTP server": "communication/http/client", "send HTTP request": "communication/http/client",
+    "send data on socket": "communication/socket/send", "receive data on socket": "communication/socket/receive",
+    "gather chrome based browser login information": "collection/browser", "read file on Windows": "host-interaction/file-system/read",
+    "write file on Windows": "host-interaction/file-system/write", "persist via Run registry key": "persistence/registry/run",
+    "parse PE header": "load-code/pe", "link function at runtime on Windows": "linking/runtime-linking",
+  };
+  it("every capability line names a real rule with its namespace", () => {
+    const s = { name: "x.exe", path: "x.exe", sha256: "cd".repeat(32), signed: false, sizeBytes: 4096, isPe: true, isDll: false, exports: [], wroteRunKey: true,
+      touched: ["C:\\Users\\u\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data"],
+      net: [{ ts: "10:00:00", domain: "c2.example", ip: "203.0.113.5", port: 443, application: "TLS" }, { ts: "10:00:05", ip: "203.0.113.6", port: 4444, application: "tcp" }] } as unknown as Parameters<typeof capaOutput>[0];
+    const out = capaOutput(s).split("\n");
+    const start = out.findIndex(l => l.startsWith("Capability"));
+    const caps = out.slice(start + 2).filter(l => l && !/^capa reports|^match many/.test(l));
+    expect(caps.length).toBeGreaterThan(5);
+    for (const l of caps) {
+      const name = Object.keys(REAL).find(n => l.startsWith(n + " "));
+      expect(name, l).toBeDefined();
+      expect(l.trim().endsWith(REAL[name!])).toBe(true);
+    }
+    expect(out.join("\n")).toContain("Shared Modules T1129");
+    expect(out.join("\n")).not.toMatch(/HTTP\/HTTPS server|send and receive|resolve API by name|export a DLL entry point/);
   });
 });

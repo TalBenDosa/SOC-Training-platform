@@ -101,7 +101,7 @@ describe.each([["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["globallogi
       const d = sampleFromPath(inv, dll)!;
       expect(stringsOutput(d)).toContain(c2);
       expect(flossOutput(d)).toContain(c2);
-      expect(capaOutput(d)).toMatch(/T1071\.001/);
+      expect(capaOutput(d)).toMatch(/connect to HTTP server/);   // T3V-022: the real rule (MBC C0002.009, no ATT&CK mapping)
       expect(capaOutput(d)).toMatch(/T1547\.001/);
       expect(candidateIocs(d).map(i => i.value)).toContain(c2);
       const e = sampleFromPath(inv, exe.path)!;
