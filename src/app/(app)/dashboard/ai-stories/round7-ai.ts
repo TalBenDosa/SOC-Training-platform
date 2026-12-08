@@ -231,6 +231,10 @@ function amlDataVersionOutside(): TelemetryEvent[] {
   const person = { ...ws, caller: sci, role: "AzureML Data Scientist" };
   const pipe = { ...ws, caller: svc, ip: PIPELINE_EGRESS, role: "Contributor" };
   return withIncident([
+    benign(entraSignIn({ companyId: CX, id: "r7dp00", ts: T(-30_306), user: sci, srcIp: OFFICE_EGRESS, app: "Microsoft Azure CLI", appId: AZ_CLI_APP, resource: "Windows Azure Service Management API",
+      isInteractive: true, mfa: true, managed: true, compliant: true, os: "Windows 11", severity: "informational",
+      description: `Entra ID sign-in for ${sci} to Microsoft Azure CLI from the office address on a managed device, MFA satisfied.` }),
+      "Three weeks ago, the same person signing in to Azure from the office with MFA: MFA alone says nothing, the address and the device do."),
     benign(aml({ ...person, id: "r7dp01", ts: T(-30_300), ip: OFFICE_EGRESS, op: "DATASTORES/LISTSECRETS/ACTION", sub: "datastores/claimsdata", severity: "low",
       description: `Azure Activity Log: ${sci} listed the secrets of the datastore claimsdata in ${ws.ws} from the office address.` }),
       "Three weeks ago, from the office in working hours: mounting the datastore in a notebook reads its secrets. The same operation as tonight's, from where this person works."),

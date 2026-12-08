@@ -173,7 +173,7 @@ function sshOver443Solo(): TelemetryEvent[] {
   const T = clock("2026-11-24T13:20:00Z");
   const build = { host: "SRV-NXC-LNX07", ip: "10.10.20.87" };
   const store = { host: "SRV-NXC-LNX03", ip: "10.10.20.83" };
-  const outsideLogin = "203.0.113.77", relay = "203.0.113.140", vendorGw = "198.51.100.61";
+  const outsideLogin = "198.51.100.65", relay = "203.0.113.140", vendorGw = "198.51.100.61";
   const deployKey = "SHA256:q3Zb8wR1tLk0vYp6cN4mXe2uJh9sGd7aFo5iKz3TQwE";
   const vendorKey = "SHA256:Hn2dL8sQe5yVb1rWm7uZc4oPk9tXa6jF0gNi3EvYsDw";
   const sshPath = "/usr/bin/ssh", sshHash = makeSha256("r9-openssh-client-ubuntu-2404");

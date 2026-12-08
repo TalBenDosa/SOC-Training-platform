@@ -25,7 +25,8 @@ const roster = [{ role: "t1" }, { role: "t1" }, { role: "t2" }, { role: "t3" }, 
 const SESSION_STACK: Stack = stackForConsole({}, "sentinel");
 /** What the builders pass: useTeamSentinel and useSentinelIncidents strip the detection feed. */
 const STACK: Stack = withoutDetectionFeed(SESSION_STACK);
-const PRIVATE = /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/;
+// Not routable on the internet, so never attacker infrastructure (loopback: a tunnel's logins arrive from 127.0.0.1).
+const PRIVATE = /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.)/;
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const DOC_IP = /^(192\.0\.2|198\.51\.100|203\.0\.113)\./;
 const isAttack = (a?: Record<string, unknown>) => a?.expected_verdict === "tp" || a?.expected_verdict === "escalate";

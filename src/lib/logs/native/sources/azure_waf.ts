@@ -127,7 +127,8 @@ function accessRow(ev: TelemetryEvent, ctx: NativeCtx, f: WebFacts): NativeLog {
       httpMethod: f.method,
       originalRequestUriWithArgs: uriOf(f),
       requestUri: f.path,
-      requestQuery: f.query,
+      // The access log always carries the column: an empty string for a request with no query string.
+      requestQuery: f.query ?? "",
       userAgent: f.userAgent,
       httpStatus: f.status,
       httpVersion: "HTTP/1.1",

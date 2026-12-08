@@ -869,6 +869,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     id: "b_o365_mfa_success", ts: T(6), source: "o365", vendor: "Microsoft Entra ID",
     event_type: "mfa_challenge", severity: "informational",
+    authentication: { method: "MFA", result: "success", mfa_type: "Authenticator" },
     hostname: undefined, user_email: "s.levi@nexacorp.com", src_ip: "198.51.100.101",
     geo: { country: "United Kingdom", city: "London", latitude: 51.5074, longitude: -0.1278 },
     description: "s.levi completed two-factor auth challenge - Microsoft Authenticator push approved",
@@ -1840,6 +1841,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     id: "b_okta_02", ts: T(17), source: "o365", vendor: "Microsoft Entra ID",
     event_type: "auth_success", severity: "informational",
+    authentication: { method: "MFA", result: "success", mfa_type: "Authenticator" },
     user_email: "d.brown@nexacorp.com", user_title: "HR Manager", src_ip: "10.10.30.55",
     description: "d.brown signed in to Workday",
     raw: { "azure.operationName": "Sign-in activity", "azure.resultType": "0",
@@ -1851,6 +1853,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     id: "b_okta_03", ts: T(32), source: "o365", vendor: "Microsoft Entra ID",
     event_type: "mfa_challenge", severity: "low",
+    authentication: { method: "MFA", result: "success", mfa_type: "Authenticator" },
     user_email: "a.jones@nexacorp.com", src_ip: "198.51.100.110",
     description: "a.jones two-factor push for GitHub Enterprise approved",
     raw: { "azure.operationName": "Sign-in activity", "azure.resultType": "0",
@@ -1864,6 +1867,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   {
     id: "b_okta_04", ts: T(58), source: "o365", vendor: "Microsoft Entra ID",
     event_type: "auth_success", severity: "informational",
+    authentication: { method: "MFA", result: "success", mfa_type: "Authenticator" },
     user_email: "m.edwards@nexacorp.com", user_title: "Finance Manager", src_ip: "10.10.10.5",
     description: "m.edwards signed in to ServiceNow",
     raw: { "azure.operationName": "Sign-in activity", "azure.resultType": "0",

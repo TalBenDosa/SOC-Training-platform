@@ -84,7 +84,7 @@ move (reconnaissance of the domain).
 |---|---|---|---|---|---|---|---|
 | 0 | The beacon process starts (`ncb-00`): rundll32 loading a DLL from the user's AppData, parent explorer.exe | T1218.011 | CrowdStrike | `ProcessRollup2` | QUANTUMBANK\e.steiner | 10.100.1.33 | A rundll32 started on a DLL in a user-writable folder with the DllRegisterServer entry point |
 | 1 | Beacon process resolves its C2 host | T1071.001 | CrowdStrike | `DnsRequest` | rundll32.exe (ContextBaseFileName), host WKS-QB-033 | 10.100.1.33 | A rundll32 resolves a web host: rundll32 has no business browsing |
-| 2 | Beacon opens TLS to the CDN address | T1071.001 | CrowdStrike | `NetworkConnectIP4` | rundll32.exe | 10.100.1.33 -> 203.0.113.77:443 | The same process, the address in the DNS answer |
+| 2 | Beacon opens TLS to the CDN address | T1071.001 | CrowdStrike | `NetworkConnectIP4` | rundll32.exe | 10.100.1.33 -> 198.51.100.59:443 | The same process, the address in the DNS answer |
 | 3 | Check-ins, about 60 s apart with jitter, 8 rows | T1071.001 | Zscaler ZIA | web transaction `GET` `edge.kitecdn-assets.example/cdn/api/v2/session` | user e.steiner, devicehostname WKS-QB-033 | ClientIP 10.100.1.33 | Same URL, same old Chrome user agent, request and response sizes within a few bytes |
 | 4 | Tasking | T1105 | Zscaler ZIA | `GET` same URL, response about 245 KB | same | same | One response two orders of magnitude larger than the rest |
 | 5 | Discovery from the beacon process, 5 rows | T1033, T1016, T1082, T1018, T1069.002 | CrowdStrike | `ProcessRollup2` cmd.exe children of rundll32.exe: `whoami /all`, `ipconfig /all`, `systeminfo`, `nltest /dclist:`, `net group "domain admins" /domain` | QUANTUMBANK\e.steiner | 10.100.1.33 | rundll32 as a parent of shell commands is the endpoint confirmation |
@@ -115,7 +115,7 @@ product user agent, a business category, the signed agent process in Falcon, and
 | Value kind | Value | Rows |
 |---|---|---|
 | C2 hostname | `edge.kitecdn-assets.example` | ncb-01 (DnsRequest), ncb-03 to ncb-11, ncb-17 to ncb-20, ncb-22 to ncb-24 (ZIA) |
-| C2 address | 203.0.113.77 | ncb-01 (IP4Records), ncb-02 (RemoteAddressIP4), every ZIA attack row (`serverip`) |
+| C2 address | 198.51.100.59 | ncb-01 (IP4Records), ncb-02 (RemoteAddressIP4), every ZIA attack row (`serverip`) |
 | Host + address | WKS-QB-033 / 10.100.1.33 | every attack row |
 | Beacon process | rundll32.exe, pid 6148, DLL `C:\Users\e.steiner\AppData\Local\FontCache\fntcache.dll` | ncb-00 (TargetProcessId), ncb-01 and ncb-02 (ContextProcessId), ncb-12 to ncb-16 (ParentProcessId), ncb-21 (alert `local_process_id`, `process_start_time`, `cmdline`) |
 | User agent | `... Chrome/96.0.4664.110 ...` | every ZIA beacon row |

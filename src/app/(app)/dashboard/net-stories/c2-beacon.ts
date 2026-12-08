@@ -39,7 +39,7 @@ function proxyApiPollTeam(): TelemetryEvent[] {
   const user = "e.steiner", email = `${user}@quantumbank.ch`;
   const host = "WKS-QB-033", ip = ipFor(cx, host);
   const c = { companyId: cx, host, user: email, srcIp: ip };
-  const C2 = "edge.kitecdn-assets.example", C2_IP = "203.0.113.77";
+  const C2 = "edge.kitecdn-assets.example", C2_IP = "198.51.100.59";
   const URL = `https://${C2}/cdn/api/v2/session`;
   // A browser user agent two years older than the desks' browsers, sent by a process that is not a browser.
   const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36";
@@ -91,12 +91,12 @@ function proxyApiPollTeam(): TelemetryEvent[] {
     }),
     csDns({
       ...c, id: "ncb-01", ts: T(63), domain: C2, resolvedIp: C2_IP, ...beaconProc, cmdline: BEACON_CMD, severity: "low", mitre: "T1071.001", tactic: "Command and Control",
-      description: "Falcon DnsRequest on WKS-QB-033: rundll32.exe resolved edge.kitecdn-assets.example to 203.0.113.77.",
+      description: "Falcon DnsRequest on WKS-QB-033: rundll32.exe resolved edge.kitecdn-assets.example to 198.51.100.59.",
     }),
     csNetwork({
       ...c, id: "ncb-02", ts: T(64), remoteIp: C2_IP, remotePort: 443, application: "tls", domain: C2, ...beaconProc, cmdline: BEACON_CMD, severity: "low",
       mitre: "T1071.001", tactic: "Command and Control",
-      description: "Falcon NetworkConnectIP4 on WKS-QB-033: rundll32.exe connected to 203.0.113.77 on port 443.",
+      description: "Falcon NetworkConnectIP4 on WKS-QB-033: rundll32.exe connected to 198.51.100.59 on port 443.",
     }),
     poll("ncb-03", 64, { req: 418, resp: 331, description: "Zscaler: WKS-QB-033 (e.steiner) GET edge.kitecdn-assets.example/cdn/api/v2/session, 418 bytes up, 331 down, category Miscellaneous or Unknown." }),
     poll("ncb-04", 121, { req: 421, resp: 331, description: "Zscaler: WKS-QB-033 GET edge.kitecdn-assets.example/cdn/api/v2/session again, 421 bytes up, 331 down, same user agent." }),

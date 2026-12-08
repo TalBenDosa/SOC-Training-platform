@@ -1585,6 +1585,24 @@ function clampAlertWindow(raw: Record<string, unknown> | undefined, firstMs: num
   return changed ? out : raw;
 }
 
+/** A product's processing time (Defender for Cloud's timeGeneratedUtc): stamped a fixed lag after the activity. */
+const PROCESSING_DELAY_KEY = /(^|\.)timeGeneratedUtc$/i;
+/**
+ * The story clock spreads a story over the shift, so a time between two rows stretches with it. A processing lag
+ * does not: an alert generated 90 s after its row is generated 90 s after it in the shift too (realism R4).
+ */
+function keepProcessingDelay(raw: Record<string, unknown>, authored: Record<string, unknown> | undefined, oldMs: number, newMs: number): Record<string, unknown> {
+  if (!authored) return raw;
+  let out: Record<string, unknown> | undefined;
+  for (const [k, v] of Object.entries(authored)) {
+    if (typeof v !== "string" || !PROCESSING_DELAY_KEY.test(k)) continue;
+    const lag = Date.parse(v) - oldMs;
+    if (!Number.isFinite(lag) || lag < 0 || lag > 600_000) continue;
+    (out ??= { ...raw })[k] = mapTimeString(v, () => newMs + lag);
+  }
+  return out ?? raw;
+}
+
 function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: string, companyId: string, clock?: StoryClock): TimelineEntry {
   const body = entry.body as Record<string, unknown>;
   if (entry.channel === "inject") {
@@ -1613,7 +1631,9 @@ function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: stri
   const withEndpoint = f ? mapEndpointTimes(rest, f) : rest;
   const moved = (clock ? withMappedTime(withEndpoint as { ts?: string; raw?: Record<string, unknown> }, newTs, clock.map)
     : withRebasedTime(withEndpoint as { ts?: string; raw?: Record<string, unknown> }, newTs)) as Record<string, unknown>;
-  const windowed = clock && moved.raw ? { ...moved, raw: clampAlertWindow(moved.raw as Record<string, unknown>, clock.firstMs) } : moved;
+  const windowed0 = clock && moved.raw ? { ...moved, raw: clampAlertWindow(moved.raw as Record<string, unknown>, clock.firstMs) } : moved;
+  const windowed = clock && windowed0.raw && Number.isFinite(oldMs)
+    ? { ...windowed0, raw: keepProcessingDelay(windowed0.raw as Record<string, unknown>, rest.raw as Record<string, unknown> | undefined, oldMs, newMs) } : windowed0;
   const retimed = withPublicPids(windowed, companyId);
   // QA H1: a technique on a raw log, and empty structured fields, marked attack rows apart
   // from noise for anyone reading the payload — the technique moves to the answer key

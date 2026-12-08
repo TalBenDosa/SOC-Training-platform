@@ -38,6 +38,8 @@ const SERVICE_RANGES: [string, string][] = [
   ["Microsoft", "52.120.0.0/14"], ["AWS", "54.208.0.0/12"], ["AWS", "54.239.0.0/16"], ["AWS", "52.84.0.0/15"], ["Amazon SES", "54.240.0.0/18"],
   ["MEGA", "31.216.144.0/21"], ["Backblaze", "149.137.128.0/18"], ["SendGrid", "149.72.0.0/16"], ["SendGrid", "168.245.0.0/16"], ["SendGrid", "198.37.144.0/20"],
   ["Mimecast", "170.10.128.0/18"], ["LinkedIn", "108.174.0.0/20"], ["Qualys", "64.39.96.0/20"], ["Zoom", "170.114.0.0/16"], ["Canonical", "91.189.88.0/21"], ["Dropbox", "162.125.0.0/16"],
+  // Edgecast (Edgio), which answers ocsp.digicert.com: a Windows host checking a certificate's revocation.
+  ["Edgecast", "93.184.216.0/21"],
 ];
 
 export function serviceOf(ip: string): string | undefined {
