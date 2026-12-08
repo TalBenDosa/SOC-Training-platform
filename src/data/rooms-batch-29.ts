@@ -101,7 +101,7 @@ const inv7ScopeEvent: TelemetryEvent = {
   event_type: "auth_success",
   severity: "high",
   hostname: "FIN-DB02",
-  mitre_technique: "T1021.002",
+  mitre_technique: "T1078",
   mitre_tactic: "Lateral Movement",
   authentication: { method: "NTLM", result: "Success", logon_type: 3 },
   description:
@@ -116,7 +116,7 @@ const inv7ScopeEvent: TelemetryEvent = {
     "TargetDomainName": "CASTLETON",
     "TargetLogonId": "0x3ac9f21",
     "LogonType": "3",
-    "LogonProcessName": "NtLmSsp",
+    "LogonProcessName": "NtLmSsp ",
     "AuthenticationPackageName": "NTLM",
     "WorkstationName": "WKS-FIN07",
     "IpAddress": "10.14.6.52",
@@ -430,16 +430,16 @@ const investigateAlertRoom: Room = {
       heading: "Step 3: Collect and Preserve, in the Right Order",
       content:
         `Once scope has told you what to go collect, the order you collect it in is not a matter of convenience. It follows the volatility of the evidence itself, meaning how quickly it disappears if you don't capture it now. Collect from most volatile to least volatile, because the fast-vanishing evidence is gone forever if you get to it late, while the slow-vanishing evidence will still be there tomorrow.\n\n` +
-        `**The order, and why each rung sits where it does.** First, memory and live system state, running processes, open handles, loaded modules, active network sockets on the host itself. This is the most volatile evidence in the entire investigation: it evaporates the instant the process exits or the machine reboots, and a well-meaning "let's just restart it and see if that helps" from an unrelated IT ticket can erase it permanently before you ever get there. Second, network connections and flow data: session records showing what a host was actually talking to, which typically persist for some window in a firewall, proxy, or NDR platform but eventually roll off retention. Third, identity and SaaS logs (sign-in records, session tokens, mailbox rule changes, application consents) usually retained considerably longer than host-level artifacts, but still finite, and still capable of being partially overwritten by continued activity on the same account. Fourth and least volatile, disk: files, registry hives, scheduled tasks, persistence artifacts sitting on storage, which will typically still be recoverable well after everything above it has decayed, unless a wipe or reimage happens first.\n\n` +
+        `**The order, and why each rung sits where it does.** First, memory and live system state, running processes, open handles, loaded modules, active network sockets on the host itself. This is the most volatile evidence in the entire investigation: it evaporates the instant the process exits or the machine reboots, and a well-meaning "let's just restart it and see if that helps" from an unrelated IT ticket can erase it permanently before you ever get there. Second, network connections and flow data: session records showing what a host was actually talking to, which typically persist for some window in a firewall, proxy, or NDR platform but eventually roll off retention. Third, identity and SaaS logs (sign-in records, session tokens, mailbox rule changes, application consents) usually retained considerably longer than host-level artifacts, but still finite, and still capable of being partially overwritten by continued activity on the same account. Classic forensic guidance ranks log servers after disk, because on-premises logs are kept for a long time. Cloud identity and SaaS logs are different: many are kept only for days or weeks and cannot be extended after the fact, so pull them before disk. Fourth and least volatile, disk: files, registry hives, scheduled tasks, persistence artifacts sitting on storage, which will typically still be recoverable well after everything above it has decayed, unless a wipe or reimage happens first.\n\n` +
         `**Why this order matters practically, not just academically.** An analyst who documents everything from disk first because it's the easiest thing to query, and gets to live memory state last, may find the live evidence is simply gone by the time they turn to it: a process finished, a connection closed, a session token already expired. The volatility order is a deliberate answer to that risk: spend your first collection effort where time actually costs you evidence.\n\n` +
         `**Chain of custody is what makes any of this usable later.** Every piece of evidence you collect needs three things attached to it from the moment you touch it: a timestamp of when it was collected, a hash of the artifact itself if it's a file or export (so anyone can later confirm it hasn't been altered), and a record of who collected it. This is not paperwork for its own sake. Six months from now, if this case becomes a legal matter, an HR matter, or a regulatory finding, "I'm confident I remember what I saw" is worth nothing next to a timestamped, hashed record showing exactly what was pulled, when, and by whom. Chain of custody is what separates evidence from recollection.\n\n` +
         `**One more discipline worth naming here: collect before you act.** Every containment step (killing a session, resetting a password, isolating a host) changes state, and changed state cannot be un-changed to recover what you didn't capture first. This is why Step 3 sits before any containment decision in this workflow, not after it.`,
       codeExample:
-        "ORDER OF VOLATILITY -- COLLECT IN THIS ORDER\n" +
+        "ORDER OF VOLATILITY: COLLECT IN THIS ORDER\n" +
         "=================================================================\n" +
         "1. MEMORY / LIVE STATE     Running processes, open handles, loaded\n" +
         "                           modules, active sockets. Gone on exit\n" +
-        "                           or reboot. Most volatile -- collect\n" +
+        "                           or reboot. Most volatile: collect\n" +
         "                           first.\n\n" +
         "2. NETWORK CONNECTIONS     Flow data, firewall/proxy/NDR session\n" +
         "                           records. Persist for a retention\n" +
@@ -449,7 +449,7 @@ const investigateAlertRoom: Room = {
         "                           still finite.\n\n" +
         "4. DISK                    Files, registry, scheduled tasks,\n" +
         "                           persistence artifacts. Least volatile\n" +
-        "                           -- usually still there tomorrow.\n" +
+        "                          : usually still there tomorrow.\n" +
         "=================================================================\n" +
         "EVERY ITEM COLLECTED NEEDS: timestamp + hash (if a file/export)\n" +
         "+ who collected it. This is chain of custody, not paperwork.\n" +
@@ -479,7 +479,7 @@ const investigateAlertRoom: Room = {
       heading: "Step 4: Reconstruct the Timeline; Step 5, Map to ATT&CK and Find Root Cause",
       content:
         `**Step 4: the super-timeline.** Every source you collected in Step 3 records its own version of events in its own format, at its own timestamp precision, in its own timezone convention if you're not careful. EDR shows process creation. Windows Security shows logons. A firewall or NDR platform shows connections. Identity logs show sign-ins and session activity. None of these sources tells the whole story alone, and reading them one at a time, in isolation, is how an analyst misses the fact that a lateral logon happened 52 minutes after a suspicious process on the same host. Each individual record looks unremarkable enough by itself. A super-timeline is simply the discipline of merging every source into one chronological sequence, normalized to a single timezone, so the story reads the way it actually happened rather than the way each individual tool happened to log it. This is mechanical, sometimes tedious work, and it is also where most of the actual insight in an investigation comes from: the pattern is very often invisible until the sources sit next to each other in time order.\n\n` +
-        `**Step 5, first half: map to MITRE ATT&CK.** Once you have a timeline, classify each distinct behavior by tactic and technique. This case, reconstructed, maps cleanly: T1059.001 (Command and Scripting Interpreter: PowerShell) for the Execution stage, T1021.002 (Remote Services: SMB/Windows Admin Shares) for the Lateral Movement stage, and T1560.001 (Archive Collected Data: Archive via Utility) for the Collection stage. This is not a labeling exercise for its own sake: a technique name is a shared, precise vocabulary that lets you communicate exactly what happened to another analyst, a threat intel team, or a report reader without re-explaining the mechanics from scratch every time, and it lets you check this specific intrusion against what's typically known to follow those techniques (what usually comes after T1560.001 staging, for instance, is exfiltration).\n\n` +
+        `**Step 5, first half: map to MITRE ATT&CK.** Once you have a timeline, classify each distinct behavior by tactic and technique. This case, reconstructed, maps like this: T1059.001 (Command and Scripting Interpreter: PowerShell) for the Execution stage, T1078 (Valid Accounts) for d.reyes's logon onto FIN-DB02 in the Lateral Movement stage, refined to T1021.002 (Remote Services: SMB/Windows Admin Shares) once share access or a remote service on FIN-DB02 confirms how the session was used, and T1560.001 (Archive Collected Data: Archive via Utility) for the Collection stage. This is not a labeling exercise for its own sake: a technique name is a shared, precise vocabulary that lets you communicate exactly what happened to another analyst, a threat intel team, or a report reader without re-explaining the mechanics from scratch every time, and it lets you check this specific intrusion against what's typically known to follow those techniques (what usually comes after T1560.001 staging, for instance, is exfiltration).\n\n` +
         `**Step 5, second half: root cause, using "5 Whys."** ATT&CK mapping tells you what happened. Root cause asks why it was possible at all, and the discipline for getting past a shallow answer is to keep asking why, typically five times, until you land on something you could actually fix. "A user opened a malicious document" is where most analysts stop, and it is almost never the root cause: it describes the trigger, not the failure. Why did opening it lead to code execution? Because the macro was allowed to run. Why was it allowed to run? Because macro execution from internet-sourced documents wasn't blocked by policy on this workstation. Why not? Because that control exists for other business units but was never extended to Finance. Why not? Because the control rollout tracked departments requesting it, not risk exposure. That is a root cause you can actually act on (a policy gap with a specific, nameable owner) and it is nothing like "a user clicked something they shouldn't have," which blames the trigger and leaves the actual control gap sitting there for the next person to click into.\n\n` +
         `**Why this order (timeline, then classification, then root cause) and not some other order.** You cannot meaningfully classify a behavior you haven't placed in its correct sequence relative to everything else (was this lateral movement enabling the collection, or unrelated background activity?), and you cannot ask a useful "why" about root cause until you know precisely what happened and in what order. Each half of Step 5 depends on the timeline Step 4 just built.`,
       checkpoint: {
@@ -507,16 +507,16 @@ const investigateAlertRoom: Room = {
         `**Escalation is a decision this step forces you to make explicitly, not a fallback for when you're unsure.** The criteria are concrete, not a feeling: does the confirmed scope include data categories that may trigger breach notification obligations? Does it involve a privileged account, an executive, or a system whose compromise carries regulatory weight? Has the activity already progressed to a stage (collection, staging, active exfiltration) that changes the response timeline from "handle this shift" to "this needs legal and leadership now"? Answering these honestly, using what Steps 1 through 5 actually established, is what separates escalating because the evidence calls for it from escalating reflexively out of uncertainty, or, the more dangerous failure mode, not escalating because closing the ticket yourself feels like finishing the job.\n\n` +
         `**A last, practical point tying this back to Step 1's MTTI metric.** A hand-off package built from contemporaneous notes and a clean, already-classified timeline takes the next person minutes to act on. A hand-off assembled from memory after the fact, with gaps the analyst has to reconstruct under questioning, costs everyone downstream real time, which is exactly the kind of hidden cost that makes MTTI worse for the whole team, not just for the ticket in front of you.`,
       codeExample:
-        "STEP 7 HAND-OFF PACKAGE -- WHAT IT MUST CONTAIN\n" +
+        "STEP 7 HAND-OFF PACKAGE: WHAT IT MUST CONTAIN\n" +
         "=================================================================\n" +
         "1. DETECTION METHOD    What caught this, and how (rule / manual\n" +
         "                       pivot / analyst judgment).\n" +
-        "2. CONFIRMED SCOPE     Accounts, hosts, data touched -- stated\n" +
+        "2. CONFIRMED SCOPE     Accounts, hosts, data touched: stated\n" +
         "                       with its actual searched boundary.\n" +
         "3. TIMELINE            Full chronological reconstruction, with\n" +
         "                       timestamps, from Step 4.\n" +
         "4. ROOT CAUSE          The specific, actionable control gap from\n" +
-        "                       Step 5 -- not 'a user clicked something.'\n" +
+        "                       Step 5: not 'a user clicked something.'\n" +
         "5. CORRECTIVE ACTIONS  What changes so this gap doesn't produce\n" +
         "                       the same outcome again.\n" +
         "=================================================================\n" +
@@ -713,7 +713,7 @@ const writingIncidentReportRoom: Room = {
         `**The first audience: leadership, legal, and sometimes the board or a regulator.** They need to know, in plain language, in roughly the time it takes to read a paragraph: what happened, how bad is it, is it still happening, and what is being done about it. They do not need (and will usually not read past) a paragraph explaining ProcessCommandLine fields or ATT&CK sub-technique numbers. What they need is scope translated into business and risk terms: which systems, whether customer or financial data was involved, current containment status, and estimated impact where it can be responsibly estimated.\n\n` +
         `**The second audience: the technical team, and your future self.** Whoever remediates this, whoever reviews it for lessons learned, whoever has to explain a related finding eight months from now needs the actual mechanics: exact timestamps, exact field values, exact command lines, exact hashes, the methodology behind every conclusion. This audience is poorly served by a report that stays at the business-summary level throughout: they need to be able to reproduce your reasoning, not just trust your conclusion.\n\n` +
         `**Why one document, not two separate ones, is usually the right call.** Splitting into genuinely separate documents invites drift: the executive version says one thing, the technical version quietly says something slightly different six revisions later, and nobody notices until someone compares them line by line during a post-incident review. The standard, more defensible structure is one report with an Executive Summary section at the top, typically three to six sentences, followed by the full technical detail beneath it. Anyone can stop reading after the summary and walk away with an accurate, honest picture; anyone who needs the mechanics keeps reading.\n\n` +
-        `**What actually belongs in those three to six sentences.** State the incident type in plain terms, the systems and data categories affected, the current status (contained, under investigation, resolved), and, carefully, the business impact, translated: not "T1560.001 collection was observed on AP-SRV14" but "a persistence mechanism was found on a server hosting Accounts Payable processing tools; no confirmed data loss has occurred as of this writing; the affected server has been isolated." Every word in that summary should be something a non-technical reader can act on without a follow-up question, and nothing in it should be a claim you cannot back up in the technical section below.\n\n` +
+        `**What actually belongs in those three to six sentences.** State the incident type in plain terms, the systems and data categories affected, the current status (contained, under investigation, resolved), and, carefully, the business impact, translated: not "T1053.005 persistence was observed on AP-SRV14" but "a persistence mechanism was found on a server hosting Accounts Payable processing tools; no confirmed data loss has occurred as of this writing; the affected server has been isolated." Every word in that summary should be something a non-technical reader can act on without a follow-up question, and nothing in it should be a claim you cannot back up in the technical section below.\n\n` +
         `**The trap this room is built to catch.** It is tempting to write the executive summary as a shorter version of the technical narrative: the same content, condensed. That produces a summary full of jargon-adjacent phrasing that reads as technical-lite rather than genuinely translated, and it is the single most common failure mode in real incident reports. A good executive summary is not the technical section with details removed; it is a different piece of writing, aimed at a different question, not "what exactly happened" but "what does this mean for us."`,
       diagram:
         "flowchart LR\n" +
@@ -752,7 +752,7 @@ const writingIncidentReportRoom: Room = {
         `**Recommendations.** Concrete, assigned, verifiable corrective actions tied directly to the root cause identified above, not a generic list of best practices that would apply to any organization regardless of what actually happened here.\n\n` +
         `**Why this fixed structure matters more than it seems to.** A reader under time pressure (and every reader of an incident report is under time pressure) needs to be able to jump straight to the section relevant to their question. A regulator's counsel wants Affected Systems & Data. A remediation engineer wants the Timeline and Evidence Sources. A CISO preparing a board update wants the Executive Summary and Recommendations. A rigid, named structure is what makes that possible; a report that wanders through these ideas in whatever order occurred to the writer forces every reader to hunt.`,
       codeExample:
-        "INCIDENT REPORT -- SECTION ANATOMY\n" +
+        "INCIDENT REPORT: SECTION ANATOMY\n" +
         "=================================================================\n" +
         "1. EXECUTIVE SUMMARY          3-6 sentences. Scope, impact,\n" +
         "                              status. Business/risk language.\n" +
@@ -764,7 +764,7 @@ const writingIncidentReportRoom: Room = {
         "5. TECHNICAL TIMELINE         Per-event, formal timestamps,\n" +
         "                              compromise through recovery.\n" +
         "6. IOCs                      IPs, hashes, filenames, task names,\n" +
-        "                              domains -- directly searchable.\n" +
+        "                              domains: directly searchable.\n" +
         "7. ROOT CAUSE                 The actual control gap, not the\n" +
         "                              attacker's actions restated.\n" +
         "8. RECOMMENDATIONS            Assigned, verifiable actions tied\n" +
@@ -899,7 +899,7 @@ const writingIncidentReportRoom: Room = {
       id: "doc-f1",
       event: docScheduledTaskEvent, // show the scheduled-task log this IOC flag reads
       prompt:
-        "You are finalizing the IOCs section, and the binary this scheduled task runs needs its own line. Applying this room's rule for file IOCs, what exact value do you list? Enter it as recorded in the log.",
+        "You are finalizing the IOCs section, and the binary this scheduled task runs needs a file-path line. Applying this room's rule for file paths, enter the binary's full path exactly as recorded in FolderPath.",
       answer: "C:\\ProgramData\\OneDriveSyncHelper\\sync.exe",
       hint: "The same file name in a legitimate location and a suspicious one are different findings.",
       xp: 20,
@@ -935,7 +935,7 @@ const writingIncidentReportRoom: Room = {
         `**Writing for both audiences without contradicting yourself.** The discipline from Reading 1 (one document, two sections, no drift between them) is enforced by defensibility as much as by clarity: if the executive summary claims something the technical section doesn't actually support with evidence, that gap is exactly what a skeptical later reader will find first, and it undermines trust in the entire document, not just the one claim.\n\n` +
         `**A closing habit worth naming: say what you didn't check.** A report that states its own boundaries ("this scope reflects a review of the preceding 72 hours; earlier activity was not examined") is more defensible, not less, than one that implies completeness it hasn't earned. Reviewers trust a report more, not less, when it is honest about the edges of what was actually verified.`,
       codeExample:
-        "CHAIN-OF-CUSTODY LINE -- WHAT A DEFENSIBLE CITATION LOOKS LIKE\n" +
+        "CHAIN-OF-CUSTODY LINE: WHAT A DEFENSIBLE CITATION LOOKS LIKE\n" +
         "=================================================================\n" +
         "WEAK:   'We found a suspicious hash on the server.'\n\n" +
         "DEFENSIBLE:\n" +
@@ -950,14 +950,14 @@ const writingIncidentReportRoom: Room = {
       checkpoint: {
         question: "Per Reading 4, what six questions should every factual claim in a report be able to answer?",
         options: [
-          "Severity, priority, confidence, impact, likelihood, and cost -- the standard six-field scoring rubric Reading 4 says every claim should be rated against before it's included",
-          "Who, what, when, where, why, and how -- and a sentence missing several of these is one a reviewer will have to come back and ask about",
-          "Detection method, scope, timeline, root cause, recommendations, and owner -- the six section headings Reading 2 lists for the report as a whole, applied here to individual sentences",
-          "Vendor, product, version, hostname, IP, and hash -- the six technical fields Reading 4 says must accompany every claim drawn from a log record",
+          "Severity, priority, confidence, impact, likelihood, and cost: the standard six-field scoring rubric Reading 4 says every claim should be rated against before it's included",
+          "Who, what, when, where, why, and how, and a sentence missing several of these is one a reviewer will have to come back and ask about",
+          "Detection method, scope, timeline, root cause, recommendations, and owner: the six section headings Reading 2 lists for the report as a whole, applied here to individual sentences",
+          "Vendor, product, version, hostname, IP, and hash: the six technical fields Reading 4 says must accompany every claim drawn from a log record",
         ],
         answer: 1,
         explanation:
-          "The checklist is who/what/when/where/why/how -- applied to every factual claim in the report, not just the summary, so a reviewer never has to come back and ask a basic question the report should already have answered.",
+          "The checklist is who/what/when/where/why/how: applied to every factual claim in the report, not just the summary, so a reviewer never has to come back and ask a basic question the report should already have answered.",
       },
     },
     // -----------------------------------------------------------------------
@@ -1064,7 +1064,7 @@ const writingIncidentReportRoom: Room = {
         "The Executive Summary states scope, current status, and impact in business terms",
         "The Root Cause names a specific, fixable control gap. Think about what let this succeed (a privilege level, a missing detection), not just what the attacker did",
         "The Root Cause avoids vague causes like \"human error\" or \"an attacker created a scheduled task\"",
-        "At least two real, specific facts from the case are cited to ground the writing: a hostname, account, task name, or hash, exactly as it appeared in the evidence",
+        "The Root Cause cites at least two real, specific facts from the case exactly as they appeared (host, account, task name or hash). The Executive Summary may name the server in plain words but needs no hashes or account names",
         "The automatic score counts only your length and the exact case values you cite. The other points are the standard a human reviewer would hold this writing to",
       ],
       referenceIocs: ["AP-SRV14", "OneDriveSyncHelper", "svc-report", "d4b8f61a2e9c5073b6a1d8f4c2e7b905a3f6c8d1b4e7a9c2f5d8b1e4a7c9f0d2"],
