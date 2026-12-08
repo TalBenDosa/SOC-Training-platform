@@ -11,6 +11,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { DNS_RESOLVER_HUNT } from "@/lib/missions/rooms/dnsResolverHunt";
 
 // ── Log analysis event 1: DNS tunneling captured at the endpoint (Sysmon 22) ─
 const dnsTunnelEvent: TelemetryEvent = {
@@ -83,7 +84,7 @@ const dnsDeepDiveRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 65,
-  xp: 400,
+  xp: 385,
   icon: "🧭",
   prerequisites: ["networking-protocols", "dns-investigation"],
   tasks: [
@@ -142,26 +143,6 @@ const dnsDeepDiveRoom = {
     },
 
     // ── Ordering: DNS resolution path ────────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "dns-o1",
-      heading: "Order the Full DNS Resolution Path for a Cache-Miss Query",
-      instructions: "Arrange the steps in the order they actually occur when a client resolves a brand-new hostname with nothing cached anywhere.",
-      items: [
-        { id: "stub", text: "Stub resolver on the client checks its local cache: miss" },
-        { id: "ask-recursive", text: "Client asks its configured recursive resolver to resolve the name" },
-        { id: "ask-root", text: "Recursive resolver asks a root server which servers handle the TLD" },
-        { id: "ask-tld", text: "Recursive resolver asks the TLD server which servers are authoritative for the domain" },
-        { id: "ask-auth", text: "Recursive resolver asks the domain's authoritative nameserver for the actual record" },
-        { id: "answer", text: "Authoritative nameserver returns the answer with a TTL value" },
-        { id: "cache", text: "Recursive resolver caches the answer for the TTL duration and returns it to the client" },
-        { id: "clientcache", text: "Client's stub resolver also caches the answer locally" },
-      ],
-      correct_order: ["stub", "ask-recursive", "ask-root", "ask-tld", "ask-auth", "answer", "cache", "clientcache"],
-      explanation:
-        "This is the full iterative resolution chain: the client's stub resolver never talks to root/TLD/authoritative servers directly. It delegates the entire process to the recursive resolver, which walks the hierarchy step by step (root, then TLD, then authoritative) before returning a final answer that gets cached at multiple layers according to the TTL. Understanding exactly which hop does what is what lets you reason correctly about caching behavior, TTL abuse, and where in this chain your organization's visibility actually sits.",
-      xp: 35,
-    },
 
     // ── Reading 2: record types + DoH/DoT blind spots ────────────────────────
     {
@@ -564,15 +545,6 @@ const dnsDeepDiveRoom = {
     },
 
     // ── Flag ──────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "dns-f1",
-      prompt:
-        "Look at Log Analysis 2, the burst of failed lookups from WKS-OPS22. The domains in that burst that did NOT fail are the ones the attacker actually registered, and they are your pivot list for follow-on C2. The resolver aggregate in that log's context gives the total number of distinct domains queried and how many of them returned NXDOMAIN; the card shows one sample failed query. Read both numbers from Log Analysis 2. How many domains in the burst did NOT return NXDOMAIN? Enter the number only.",
-      answer: "22",
-      hint: "Every queried domain either failed with NXDOMAIN or did not. Subtract the failures from the total.",
-      xp: 25,
-    },
     // ── Reading 5: fast-flux and sinkholes ────────────────────────────────────
     {
       type: "reading" as const,
@@ -616,23 +588,7 @@ const dnsDeepDiveRoom = {
     },
 
     // ── Matching: record type <-> security relevance ────────────────────────
-    {
-      type: "matching" as const,
-      id: "dns-m1",
-      heading: "Match Each DNS Signal to What It Reveals in an Investigation",
-      instructions: "Match each DNS-related signal or record type to the investigative conclusion it supports.",
-      pairs: [
-        { id: "nxdomain", left: "High NXDOMAIN rate across many distinct, changing domains", right: "Strong indicator of DGA malware working through an algorithmically-generated candidate domain list" },
-        { id: "txt", left: "Disproportionate volume of TXT record queries/responses", right: "One of the favorite record types for DNS tunneling, since TXT carries more payload per response than an A record" },
-        { id: "ttl-short", left: "Same domain resolving to a rapidly-changing set of unrelated IPs, each with a very short TTL", right: "Fast-flux infrastructure, designed to survive individual IP blocks/takedowns" },
-        { id: "sinkhole", left: "An internal host querying/connecting to a known sinkholed domain", right: "High-confidence compromise indicator once the source is a real endpoint, not a proxy, scanner or analyst tool" },
-        { id: "unique-ratio", left: "Near-1:1 ratio of unique subdomains to total queries under one parent domain", right: "Signature of DNS tunneling: each query behaves like a distinct chunk of encoded data rather than a cacheable, reused hostname" },
-        { id: "doh", left: "TLS traffic on port 443 to a known public DoH provider with no matching corporate resolver logs", right: "Expected DoH blind spot, not malicious by itself: handle it with a resolver policy, and escalate only when the process, host or timing points to abuseisibility, not incident-by-incident escalation" },
-      ],
-      explanation:
-        "Each of these signals is drawn directly from a distinct detection technique covered in this room: NXDOMAIN rate and domain churn separate DGA malware from legitimate randomness; TXT-record concentration and unique-subdomain ratio are core DNS-tunneling statistics; short-TTL IP rotation is the fast-flux fingerprint; sinkhole hits are a uniquely high-confidence detection because of how sinkholing works by design; and DoH traffic is a known, expected visibility gap requiring a policy-level response rather than treating every instance as an incident.",
-      xp: 40,
-    },
+    DNS_RESOLVER_HUNT,
 
     // ── Analyst Choice: legitimate browser DoH configuration benign true positive trap ────────
     {
