@@ -282,7 +282,7 @@ const becInvestigationRoom = {
         ],
         answer: 2,
         explanation:
-          "A refreshToken is consistent with stolen-session replay, and Reading 3 says AiTM kits and infostealer cookie theft both produce it, so it does not separate those two methods. A value of none, not refreshToken, marks ordinary fresh authentication. A primaryRefreshToken is device-bound and requires the attacker to hold device-level secrets, not just a browser cookie, which makes it the stronger, rarer and more serious signal, not the weaker one.",
+          "A refreshToken is consistent with stolen-session replay, and Reading 3 says AiTM kits and infostealer cookie theft both produce it, so it does not separate those two methods. A value of none, not refreshToken, marks ordinary fresh authentication. A primaryRefreshToken is device-bound and requires the attacker to hold device-level secrets, not just a browser cookie, which makes it the more serious signal when the device is not the user's, not the weaker one. It is not rare in itself: every sign-in from a company Windows laptop presents its PRT, so the device is what you check.",
       },
     },
     // ── Log Analysis 1: the replayed sign-in ─────────────────────────────────

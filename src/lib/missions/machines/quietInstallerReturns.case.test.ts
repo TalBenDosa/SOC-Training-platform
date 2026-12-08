@@ -153,7 +153,8 @@ describe("quiet-installer-returns: the learner's commands give the missions' ans
   });
 
   it("m2: Monday's start is wuhelper.exe in ProgramData, OriginalFileName TrellisSync.exe, the agent's SHA256, parent explorer.exe", () => {
-    const s = sh(`chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.OriginalFileName: TrellisSync.exe' ${L} | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'`);
+    const s = sh(`chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.Hashes: i*65A827F7*' ${L} | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'`);
+    expect(s).toContain("OriginalFileName: TrellisSync.exe");
     expect(s).toContain("Image: C:\\ProgramData\\WindowsUpdateCache\\wuhelper.exe");
     expect(s).toContain("ParentImage: C:\\Windows\\explorer.exe");
     expect(s).toContain('UtcTime: "2026-11-23 06:49:');
@@ -232,7 +233,7 @@ describe("quiet-installer-returns: the learner's commands give the missions' ans
     const g1 = gradeMissionStep(QIR_M1, 0, { values: { deleted: "15:02", proof: "Security 4699 and TaskScheduler 141", fired: "No: its last run is Friday 06:52, and nothing names it after the deletion", monday: "0", last: "09:36" } }, 1, 0);
     expect(reveal(g1, "deleted")).toMatch(/local clock/);
     expect(reveal(g1, "last")).toMatch(/first collection/);
-    const g2 = gradeMissionStep(QIR_M2, 0, { values: { image: QIR.newImage, ofn: "wuhelper.exe", ioc: "The TrellisSync.exe SHA256", parent: "explorer.exe", time: "2026-11-23 06:49" } }, 1, 0);
+    const g2 = gradeMissionStep(QIR_M2, 0, { values: { image: QIR.newImage, ofn: "wuhelper.exe", ioc: "The Trellis agent's SHA256", parent: "explorer.exe", time: "2026-11-23 06:49" } }, 1, 0);
     expect(reveal(g2, "ofn")).toMatch(/name on disk/);
     const g4 = gradeMissionStep(QIR_M4, 0, { values: { domain: "cdn[.]lumenpath-static[.]example", ip: "203.0.113.142", interval: "300", s3: "0", why: "Config v3.2 logs network connections only for images under C:\\Users" } }, 1, 0);
     expect(reveal(g4, "interval")).toMatch(/Friday/);

@@ -205,7 +205,7 @@ export const SECOND_SVCHOST_M3: MissionTask = {
           coach: "malfind --pid 6904 lists two regions. A DLL image starts with its DOS header: the bytes 4d 5a ('MZ'), which the Notes column calls out.",
           traps: [
             { value: "0x21f4a650000", say: "0x21f4a650000 is the 4 KB stub: position-independent code that reads gs:[0x60] (the PEB) and walks the loaded-module list. It is the loader's bootstrap, not the DLL image." },
-            { value: "0x7ffc8a5b0000", say: "That region belongs to PID 3104, the MDLink updater, not to 6904." },
+            { value: "0x7ffc8a5b0000", say: "That region belongs to the other process malfind flags, not to 6904." },
           ],
         },
         {
@@ -265,13 +265,13 @@ export const SECOND_SVCHOST_M3: MissionTask = {
           coach: "Read what the regions contain (the disassembly), who the process is (path, parent, svcscan) and what it loads.",
           traps: [
             { value: "Malicious, because any PAGE_EXECUTE_READWRITE private region is injection", say: "That rule would flag every .NET program, every browser and most security products. malfind finds candidates; the content and the process decide." },
-            { value: "A second injected process: it must be contained too", say: "Its regions hold ordinary compiled code (a push rbp / sub rsp prologue) and movabs/jmp call stubs, it loads clr.dll and clrjit.dll, runs from Program Files as the MDLinkUpdate service under services.exe, and has no MZ header anywhere." },
+            { value: "A second injected process: it must be contained too", say: "Its regions hold ordinary compiled code (a push rbp / sub rsp prologue) and movabs/jmp call stubs, it loads the runtime's own modules, runs from Program Files as the MDLinkUpdate service under services.exe, and has no MZ header anywhere." },
           ],
         },
       ],
       hint: "Just-in-time compilers write machine code at run time into memory they allocate themselves, often writable and executable. Check which runtime the process loads and what the bytes look like.",
-      where: "`vol -f mem.raw windows.malfind | grep -E '^[0-9]+'`, then `vol -f mem.raw windows.dlllist --pid 3104 | grep -i -e clr -e mscor` and `vol -f mem.raw windows.svcscan | grep 3104`.",
-      try: ["vol -f mem.raw windows.malfind --pid 3104", "vol -f mem.raw windows.pslist --pid 3104"],
+      where: "`vol -f mem.raw windows.malfind | grep -E '^[0-9]+'` lists every flagged PID. For the one that is not your svchost: `vol -f mem.raw windows.dlllist --pid <that PID>` for the runtime it loads, and `vol -f mem.raw windows.svcscan | grep <that PID>` for who it is.",
+      try: ["vol -f mem.raw windows.malfind", "vol -f mem.raw windows.pslist --pid <that PID>"],
       worked: "PID **3104**, MDLinkUpdater.exe, the market-data vendor's update service (svcscan: MDLinkUpdate, started by services.exe from C:\\Program Files\\Meridian Data\\MDLink). dlllist shows **clr.dll** and **clrjit.dll**: it is a .NET program. Its two regions hold movabs r10 / movabs rax / jmp rax call stubs and a compiled method with a normal prologue, no MZ. **Known false positive.**",
       debrief: "malfind asks one question: is there private, writable and executable memory with something in it? JIT compilers (.NET, Java, JavaScript engines), some security products and packed or protected programs all say yes. The triage that follows is always the same: what do the bytes look like, does the process have a reason to generate code, and does the rest of the process (path, parent, user, services) fit. Record the false positive in the case so the next analyst does not chase it.",
     },

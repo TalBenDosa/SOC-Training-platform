@@ -238,7 +238,6 @@ export const LOUD_NEIGHBOUR_M3: MissionTask = {
           coach: "The ntlm.log row's ts (Zeek stamps it at the NTLM NEGOTIATE), the Session Setup in the capture, or the 4624 on the server: all three agree to the second.",
           traps: [
             { value: "07:03:52", say: "07:03:52 is the signing check: SMB negotiation only, no authentication." },
-            { value: "07:41:02", say: "07:41:02 is j.nowak's own logon at his PC (a Kerberos TGT from 10.50.20.42 on the DC). The relay came 23 seconds later." },
           ],
         },
         {

@@ -114,13 +114,13 @@ export const QIR_M1: MissionTask = {
 // ─── M2. What came back ──────────────────────────────────────────────────────
 
 const IOCS = [
-  "The TrellisSync.exe SHA256",
+  "The Trellis agent's SHA256",
   "The version.dll SHA256",
   "The installer SHA256",
   "The domain cdn.statuslink-api.example",
   "The address 203.0.113.77",
 ];
-const PARENTS = ["explorer.exe", "svchost.exe (the Schedule service)", "userinit.exe", "TrellisSync.exe in AppData\\Roaming", "services.exe"];
+const PARENTS = ["explorer.exe", "svchost.exe (the Schedule service)", "userinit.exe", "The old agent in AppData\\Roaming", "services.exe"];
 
 export const QIR_M2: MissionTask = {
   type: "mission",
@@ -175,9 +175,9 @@ export const QIR_M2: MissionTask = {
         },
       ],
       hint: "A hash does not care about names. The handover's INDICATORS block has three SHA256 values: search the process creations for each.",
-      where: `\`grep 'Process creation' ${CSV} | grep -c 65A827F7\` counts the starts with the agent's hash; \`chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.OriginalFileName: TrellisSync.exe' ${LOGS}\` shows every start, whatever the file is called.`,
-      try: ["grep -A3 INDICATORS HANDOVER-IR-2611-0207.txt", `grep 'Process creation' ${CSV} | grep 65A827F7 | cut -d, -f3`, `chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.OriginalFileName: TrellisSync.exe' ${LOGS} | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'`],
-      worked: "```\n$ chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.OriginalFileName: TrellisSync.exe' " + LOGS + " | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'\n    Image: C:\\Users\\AviMizrahi\\AppData\\Roaming\\TrellisSync\\TrellisSync.exe\n    OriginalFileName: TrellisSync.exe\n    ParentImage: C:\\Windows\\System32\\svchost.exe\n    UtcTime: \"2026-11-20 06:52:28.350\"\n    Image: C:\\ProgramData\\WindowsUpdateCache\\wuhelper.exe\n    OriginalFileName: TrellisSync.exe\n    ParentImage: C:\\Windows\\explorer.exe\n    UtcTime: \"2026-11-23 06:49:31.659\"\n```\nAt **06:49:31 UTC** on Monday **explorer.exe** started **C:\\ProgramData\\WindowsUpdateCache\\wuhelper.exe**, whose version resource says **TrellisSync.exe** (Trellis Sync Agent, Trellis Data Systems Inc., 2.14.7.1022). Its Hashes carry SHA256 65A827F7...94C4: **the TrellisSync.exe hash** from the handover, the genuine signed agent, renamed.",
+      where: `\`grep 'Process creation' ${CSV} | grep -c 65A827F7\` counts the starts with the agent's hash; \`chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.Hashes: i*65A827F7*' ${LOGS}\` shows every start with that hash, whatever the file is called.`,
+      try: ["grep -A3 INDICATORS HANDOVER-IR-2611-0207.txt", `grep 'Process creation' ${CSV} | grep 65A827F7 | cut -d, -f3`, `chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.Hashes: i*65A827F7*' ${LOGS} | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'`],
+      worked: "```\n$ chainsaw search -q -t 'Event.System.EventID: =1' -t 'Event.EventData.Hashes: i*65A827F7*' " + LOGS + " | grep -E '  Image|OriginalFileName|ParentImage|UtcTime'\n    Image: C:\\Users\\AviMizrahi\\AppData\\Roaming\\TrellisSync\\TrellisSync.exe\n    OriginalFileName: TrellisSync.exe\n    ParentImage: C:\\Windows\\System32\\svchost.exe\n    UtcTime: \"2026-11-20 06:52:28.350\"\n    Image: C:\\ProgramData\\WindowsUpdateCache\\wuhelper.exe\n    OriginalFileName: TrellisSync.exe\n    ParentImage: C:\\Windows\\explorer.exe\n    UtcTime: \"2026-11-23 06:49:31.659\"\n```\nAt **06:49:31 UTC** on Monday **explorer.exe** started **C:\\ProgramData\\WindowsUpdateCache\\wuhelper.exe**, whose version resource says **TrellisSync.exe** (Trellis Sync Agent, Trellis Data Systems Inc., 2.14.7.1022). Its Hashes carry SHA256 65A827F7...94C4: **the TrellisSync.exe hash** from the handover, the genuine signed agent, renamed.",
       debrief: "A rename changes one field, Image. Everything that comes from the file's bytes stays: the hashes, OriginalFileName, Description, Company, FileVersion. That is why the hash search caught it and why a rule on OriginalFileName would have too. Note the parent: explorer.exe 19 seconds after the logon is what a Run key launch looks like.",
     },
   ],

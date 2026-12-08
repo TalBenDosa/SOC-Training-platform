@@ -266,8 +266,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "mitre-la1",
         "type": "log_analysis",
-        "xp": 70,
-        "mitreTechnique": "T1110.003"
+        "xp": 70
       },
       {
         "id": "mitre-m1",
@@ -1934,8 +1933,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "osint-la1",
         "type": "log_analysis",
-        "xp": 100,
-        "mitreTechnique": "T1090.003"
+        "xp": 100
       },
       {
         "id": "osint-flag1",
@@ -3204,8 +3202,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "proto-la1",
         "type": "log_analysis",
-        "xp": 70,
-        "mitreTechnique": "T1048.003"
+        "xp": 70
       },
       {
         "id": "proto-f1",
@@ -6239,7 +6236,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "webapp-la1",
         "type": "log_analysis",
         "xp": 80,
-        "mitreTechnique": "T1083"
+        "mitreTechnique": "T1190"
       },
       {
         "id": "webapp-r4",
@@ -6255,7 +6252,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "webapp-la2",
         "type": "log_analysis",
         "xp": 80,
-        "mitreTechnique": "T1083"
+        "mitreTechnique": "T1190"
       },
       {
         "id": "webapp-ac1",
@@ -8216,7 +8213,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "unsecured-credentials-practice",
     "title": "Unsecured Credentials & Credential Stores",
-    "description": "The theory lesson 'Where Credentials Hide' taught you where secrets end up exposed without anyone actively dumping them: files, private keys, OS password stores, cloud secrets managers, and NTDS.dit's file-access telemetry. This room makes you find and interpret them from real artifacts: a GPP cpassword decrypt, a CloudTrail GetSecretValue burst, a Windows Event 4663 record with a Volume Shadow Copy device path, and the hardest professional skill in this whole domain, telling a compromised identity's secrets-manager sweep apart from a legitimate rotation job's own scheduled burst.",
+    "description": "The theory lesson 'Where Credentials Hide' taught you where secrets end up exposed without anyone actively dumping them: files, private keys, OS password stores, cloud secrets managers, and NTDS.dit's file-access telemetry. This room makes you find and interpret them from real artifacts: a GPP cpassword question about what MS14-025 did and did not fix, a CloudTrail GetSecretValue burst, a Windows Event 4663 record with a Volume Shadow Copy device path, and the hardest professional skill in this whole domain, telling a compromised identity's secrets-manager sweep apart from a legitimate rotation job's own scheduled burst.",
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 65,
@@ -8634,7 +8631,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ot-ics-security",
     "title": "OT/ICS Security for SOC Analysts: Investigating the Plant Floor",
-    "description": "SCADA, PLCs, HMIs, and industrial protocols look nothing like the Windows Event Logs, EDR telemetry, and cloud audit trails this platform's other rooms are built on -- and this room exists because a whole generation of SOC analysts reaches this platform's OT investigation scenario with zero background in what any of that vocabulary means. Follow Meridian Valley Water Authority's water treatment plant from the ground up: what a PLC, HMI, RTU, DCS, and SCADA architecture actually are and where each sits in the Purdue Model; why Modbus, DNP3, S7comm, and EtherNet/IP were built with no authentication at all, and what that means the moment IT and OT networks converge; four real, publicly documented incidents -- Stuxnet, TRITON/TRISIS, Industroyer/CRASHOVERRIDE, and Oldsmar -- mapped to their actual MITRE ATT&CK for ICS technique IDs; how to read genuine Zeek and Suricata telemetry for an unauthorized Modbus write; and why OT detection and response cannot look like a Windows workstation's, because you cannot install an agent on a programmable logic controller.",
+    "description": "SCADA, PLCs, HMIs, and industrial protocols look nothing like the Windows Event Logs, EDR telemetry, and cloud audit trails this platform's other rooms are built on: and this room exists because a whole generation of SOC analysts reaches this platform's OT investigation scenario with zero background in what any of that vocabulary means. Follow Meridian Valley Water Authority's water treatment plant from the ground up: what a PLC, HMI, RTU, DCS, and SCADA architecture actually are and where each sits in the Purdue Model; why Modbus, DNP3, S7comm, and EtherNet/IP were built with no authentication at all, and what that means the moment IT and OT networks converge; four real, publicly documented incidents (Stuxnet, TRITON/TRISIS, Industroyer/CRASHOVERRIDE, and Oldsmar) mapped to their actual MITRE ATT&CK for ICS technique IDs; how to read genuine Zeek and Suricata telemetry for an unauthorized Modbus write; and why OT detection and response cannot look like a Windows workstation's, because you cannot install an agent on a programmable logic controller.",
     "difficulty": "intermediate",
     "category": "OT/ICS Security",
     "estimatedMinutes": 75,
@@ -8835,7 +8832,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "html-smuggling-and-lolbins",
     "title": "HTML Smuggling and LOLBins: When Trusted Binaries Do the Attacker's Work",
-    "description": "Two of the most consistently effective evasion techniques in modern intrusions never touch a single unsigned or unknown file. HTML Smuggling (MITRE ATT&CK T1027.006) builds the actual malicious payload inside the victim's own browser, using ordinary JavaScript, so nothing resembling a malicious file ever crosses a network gateway for a proxy or sandbox to inspect. System Binary Proxy Execution (T1218 and its siblings -- Mshta, Regsvr32, Rundll32, Msiexec) then runs the attacker's code through a Windows binary that is already digitally signed by Microsoft and already allowlisted by policy, so the process a defender's console shows is a trusted name, not a suspicious one. This room follows both techniques end to end: how HTML Smuggling is actually built (Blobs, Data URLs, the download attribute) through real APT29/NOBELIUM (2021) and QakBot (2022) campaigns; how each major LOLBin (Living-Off-the-Land Binary) is abused, with the real command syntax attackers use and the real threat groups documented running it; the parent-process and command-line tells that separate an attacker's proxy execution from the identical binary's completely ordinary, constant, legitimate use; and the correlation logic and false-positive discipline a detection engineer needs to turn that distinction into a rule that fires on the right ten cases a year, not the wrong ten thousand.",
+    "description": "Two of the most consistently effective evasion techniques in modern intrusions never touch a single unsigned or unknown file. HTML Smuggling (MITRE ATT&CK T1027.006) builds the actual malicious payload inside the victim's own browser, using ordinary JavaScript, so nothing resembling a malicious file ever crosses a network gateway for a proxy or sandbox to inspect. System Binary Proxy Execution (T1218 and its siblings, Mshta, Regsvr32, Rundll32, Msiexec) then runs the attacker's code through a Windows binary that is already digitally signed by Microsoft and already allowlisted by policy, so the process a defender's console shows is a trusted name, not a suspicious one. This room follows both techniques end to end: how HTML Smuggling is actually built (Blobs, Data URLs, the download attribute) through real APT29/NOBELIUM (2021) and QakBot (2022) campaigns; how each major LOLBin (Living-Off-the-Land Binary) is abused, with the real command syntax attackers use and the real threat groups documented running it; the parent-process and command-line tells that separate an attacker's proxy execution from the identical binary's completely ordinary, constant, legitimate use; and the correlation logic and false-positive discipline a detection engineer needs to turn that distinction into a rule that fires on the right ten cases a year, not the wrong ten thousand.",
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 95,
@@ -13780,7 +13777,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "wls-la1",
         "type": "log_analysis",
         "xp": 40,
-        "mitreTechnique": "T1685"
+        "mitreTechnique": "T1685.001"
       },
       {
         "id": "wls-f1",

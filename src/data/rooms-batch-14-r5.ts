@@ -26,8 +26,8 @@ const createSaKeyEvent: TelemetryEvent = {
     "gcp.audit.request.name": "projects/-/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com",
     "gcp.audit.request.private_key_type": "TYPE_GOOGLE_CREDENTIALS_FILE",
     "gcp.audit.request.key_algorithm": "KEY_ALG_RSA_2048",
-    "gcp.audit.response.name": "projects/nexacorp-prod/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com/keys/8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
-    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
+    "gcp.audit.response.name": "projects/nexacorp-prod/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com/keys/bd73ffdacf96caac9700a969c52195bb1dec8180",
+    "gcp.audit.response.key_id": "bd73ffdacf96caac9700a969c52195bb1dec8180",
     "gcp.audit.response.key_type": "USER_MANAGED",
     "gcp.audit.log_type": "ADMIN_ACTIVITY",
     "gcp.audit.severity": "NOTICE",
@@ -190,7 +190,7 @@ const metadataKeyTheftEvent: TelemetryEvent = {
     "gcp.audit.request_metadata.caller_supplied_user_agent": "google-api-python-client/2.86.0",
     "gcp.audit.status.code": 0,
     "gcp.audit.status.message": "",
-    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
+    "gcp.audit.response.key_id": "bd73ffdacf96caac9700a969c52195bb1dec8180",
     "gcp.audit.response.key_type": "USER_MANAGED",
     "gcp.audit.log_type": "ADMIN_ACTIVITY",
     "gcp.audit.severity": "NOTICE",
@@ -754,7 +754,7 @@ const gcpRoom = {
       content:
         `The event referenced in the flag question above is the missing link that ties the whole incident timeline together: how did the attacker first get a foothold that let them later call SetIamPolicy from an external Tor IP?\n\n` +
         `**Reconstructing the Attack Chain**\n\n` +
-        `Look closely at the CreateServiceAccountKey event: it was called by web-frontend@nexacorp-prod.iam.gserviceaccount.com, NOT by svc-data itself, but the key it created belongs to svc-data. The entry's resource_name holds only the target account's numeric ID, so read request.name to see which account the key is for. This is the signature of a classic **lateral privilege chain**: the attacker first compromised a public-facing web application (likely via an SSRF vulnerability reaching the Compute Engine metadata server, exactly as described in the earlier reading on metadata-server credential theft, stealing the web-frontend service account's live token). That web-frontend service account, in turn, had been over-permissioned with iam.serviceAccountKeys.create rights on OTHER service accounts in the project: a common but dangerous misconfiguration. Using that stolen token, the attacker minted a brand-new, long-lived JSON key (key_id 8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93) for the far more powerful svc-data service account. From that point forward, the attacker no longer needed the original stolen web-frontend token at all. They now held a standalone, indefinitely-valid credential for svc-data, which is exactly what was used minutes later, from an external Tor IP, to call SetIamPolicy and self-grant roles/owner.\n\n` +
+        `Look closely at the CreateServiceAccountKey event: it was called by web-frontend@nexacorp-prod.iam.gserviceaccount.com, NOT by svc-data itself, but the key it created belongs to svc-data. The entry's resource_name holds only the target account's numeric ID, so read request.name to see which account the key is for. This is the signature of a classic **lateral privilege chain**: the attacker first compromised a public-facing web application (likely via an SSRF vulnerability reaching the Compute Engine metadata server, exactly as described in the earlier reading on metadata-server credential theft, stealing the web-frontend service account's live token). That web-frontend service account, in turn, had been over-permissioned with iam.serviceAccountKeys.create rights on OTHER service accounts in the project: a common but dangerous misconfiguration. Using that stolen token, the attacker minted a brand-new, long-lived JSON key (key_id bd73ffdacf96caac9700a969c52195bb1dec8180) for the far more powerful svc-data service account. From that point forward, the attacker no longer needed the original stolen web-frontend token at all. They now held a standalone, indefinitely-valid credential for svc-data, which is exactly what was used minutes later, from an external Tor IP, to call SetIamPolicy and self-grant roles/owner.\n\n` +
         `**Why This Pattern Is So Dangerous**\n\n` +
         `This chain: compromise a low-value, internet-facing identity via SSRF, then use a narrow-but-overlooked permission (iam.serviceAccountKeys.create) to mint a fresh credential for a higher-value identity. This lets an attacker "cash out" a temporary metadata-server foothold into a permanent, portable credential that works from anywhere, indefinitely. This is precisely why iam.serviceAccountKeys.create should be treated as a highly sensitive permission and restricted to only the humans and automation that genuinely need to mint keys, and why any CreateServiceAccountKey event targeting a DIFFERENT service account than the one making the call deserves immediate scrutiny.\n\n` +
         `**Defensive Best Practices Every SOC Should Verify**\n\n` +
@@ -773,7 +773,7 @@ const gcpRoom = {
         "02:41  CreateServiceAccountKey  Using the stolen token,\n" +
         "       attacker mints a NEW long-lived JSON key for the\n" +
         "       more powerful svc-data service account\n" +
-        "       (key_id: 8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93)\n" +
+        "       (key_id: bd73ffdacf96caac9700a969c52195bb1dec8180)\n" +
         "\n" +
         "02:47  SetIamPolicy  Using the freshly minted svc-data key\n" +
         "       from an external Tor IP, attacker grants svc-data\n" +

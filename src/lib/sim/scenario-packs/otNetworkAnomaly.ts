@@ -135,7 +135,7 @@ export function buildOtNetworkAnomalyScenario(scenarioId = "ot-network-anomaly-2
       ...(o.expected ? { expected_verdict: o.expected, fp_explanation: o.fp } : {}),
       description: o.description,
       raw: {
-        "event.dataset": "corelight.modbus",
+        "event.dataset": "zeek.modbus_detailed",
         "event.module": "corelight",
         "event.category": "network",
         "event.action": write ? "modbus-write" : "modbus-read",
@@ -149,13 +149,13 @@ export function buildOtNetworkAnomalyScenario(scenarioId = "ot-network-anomaly-2
         "network.community_id": o.cid,
         "zeek.conn.uid": o.uid,
         "zeek.conn.service": "modbus",
-        "zeek.modbus.func": o.func,
-        "zeek.modbus.unit": 1,
-        "zeek.modbus.address": o.address,
-        "zeek.modbus.quantity": o.quantity,
-        ...(o.values !== undefined ? { "zeek.modbus.values": o.values } : {}),
-        "zeek.modbus.request_response": o.rr,
-        "zeek.modbus.tid": o.tid,
+        "zeek.modbus_detailed.func": o.func,
+        "zeek.modbus_detailed.unit": 1,
+        "zeek.modbus_detailed.address": o.address,
+        "zeek.modbus_detailed.quantity": o.quantity,
+        ...(o.values !== undefined ? { "zeek.modbus_detailed.values": o.values } : {}),
+        "zeek.modbus_detailed.request_response": o.rr,
+        "zeek.modbus_detailed.tid": o.tid,
       },
     };
   };
@@ -256,13 +256,13 @@ export function buildOtNetworkAnomalyScenario(scenarioId = "ot-network-anomaly-2
     zeekConn({
       id: "evt_ot_02_point_discovery", at: 40 * SEC, srcPort: 49788, dst: plc2, uid: "Cr7kV2mB9nX1yQ4pd8", cid: cid.p12, bytes: 158, packets: 5, orig: 84, resp: 74, duration: 0.048,
       severity: "high", mitre: "T0846", tactic: "Discovery",
-      extra: { "zeek.modbus.func": "ENCAP_INTERFACE_TRANSPORT", "zeek.modbus.unit": 1, "zeek.modbus.request_response": "REQUEST" },
+      extra: { "zeek.modbus_detailed.func": "ENCAP_INTERFACE_TRANSPORT", "zeek.modbus_detailed.unit": 1, "zeek.modbus_detailed.request_response": "REQUEST" },
       description: `Within seconds ${attackerIp} opened further short Modbus/TCP connections across the controller range, ${plc2.ip} (${plc2.host}) and ${plc3.ip}, each a brief session probing which units respond. This one to ${plc2.ip} is representative of the sweep.`,
     }),
     zeekConn({
       id: "evt_ot_02b_point_discovery", at: 44 * SEC, srcPort: 49795, dst: plc3, uid: "CsM2xP9dK4bV7nQ1fy", cid: cid.p13, bytes: 158, packets: 5, orig: 84, resp: 74, duration: 0.051,
       severity: "high", mitre: "T0846", tactic: "Discovery",
-      extra: { "zeek.modbus.func": "ENCAP_INTERFACE_TRANSPORT", "zeek.modbus.unit": 1, "zeek.modbus.request_response": "REQUEST" },
+      extra: { "zeek.modbus_detailed.func": "ENCAP_INTERFACE_TRANSPORT", "zeek.modbus_detailed.unit": 1, "zeek.modbus_detailed.request_response": "REQUEST" },
       description: `A second short Modbus/TCP probe from ${attackerIp}, to ${plc3.ip}, four seconds after the first.`,
     }),
     mdeNetwork({
@@ -508,7 +508,7 @@ export function buildOtNetworkAnomalyScenario(scenarioId = "ot-network-anomaly-2
       hint: "Zeek decodes the Modbus payload. Compare that one decoded field between the two sources.",
       kind: "single",
       options: [
-        { value: "func_code", label: "zeek.modbus.func, WRITE_SINGLE_REGISTER and WRITE_MULTIPLE_REGISTERS from 10.20.8.44, READ_HOLDING_REGISTERS from the station" },
+        { value: "func_code", label: "zeek.modbus_detailed.func, WRITE_SINGLE_REGISTER and WRITE_MULTIPLE_REGISTERS from 10.20.8.44, READ_HOLDING_REGISTERS from the station" },
         { value: "dst_port", label: "id.resp_p 502 on the controller, the Modbus command port, which a read-only polling station has no need to open" },
         { value: "byte_count", label: "orig_bytes on the corporate host's sessions, writes carry register payloads, so more bytes than the polling marks a write" },
         { value: "conn_state", label: "conn_state SF on the corporate host's sessions versus REJ on the polling, Zeek's marker of a Modbus command being accepted" },
@@ -516,7 +516,7 @@ export function buildOtNetworkAnomalyScenario(scenarioId = "ot-network-anomaly-2
       answer: "func_code",
       xp: 70,
       explanation:
-        "It is the decoded Modbus function code. Zeek's protocol decode records zeek.modbus.func: for 10.20.8.44 it is WRITE_SINGLE_REGISTER (function 6) and WRITE_MULTIPLE_REGISTERS (function 16); for the engineering station 172.16.30.5 it is READ_HOLDING_REGISTERS. Read the source IP alongside it and the picture is complete, a write, from a host that is not the sanctioned station; the controller's RESPONSE records carry no exception, and the station's next poll shows the changed value. (b) is wrong: both reads and writes use port 502, so the port distinguishes nothing. (c) over-reads volume, byte counts vary with register quantity and prove nothing about direction. (d) misreads a field: SF just means the TCP session opened and closed cleanly (it applies equally to the benign reads); it says nothing about read vs write.",
+        "It is the decoded Modbus function code. Zeek's protocol decode records zeek.modbus_detailed.func: for 10.20.8.44 it is WRITE_SINGLE_REGISTER (function 6) and WRITE_MULTIPLE_REGISTERS (function 16); for the engineering station 172.16.30.5 it is READ_HOLDING_REGISTERS. Read the source IP alongside it and the picture is complete, a write, from a host that is not the sanctioned station; the controller's RESPONSE records carry no exception, and the station's next poll shows the changed value. (b) is wrong: both reads and writes use port 502, so the port distinguishes nothing. (c) over-reads volume, byte counts vary with register quantity and prove nothing about direction. (d) misreads a field: SF just means the TCP session opened and closed cleanly (it applies equally to the benign reads); it says nothing about read vs write.",
     },
     {
       id: "q3",
