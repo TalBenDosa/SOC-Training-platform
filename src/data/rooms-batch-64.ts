@@ -44,12 +44,12 @@ const md = (s: TemplateStringsArray, ...v: unknown[]) => String.raw(s, ...v).rep
 // provider's entry in the EventLog-Application autologger is switched off.
 const autologgerDisableEvent: TelemetryEvent = {
   id: "evt-wls-la1-001",
-  ts: "2026-11-09T21:47:12.000Z",
+  ts: "2026-11-09T21:47:12.604Z",
   source: "sysmon",
   vendor: "Microsoft Sysmon",
   event_type: "registry_set",
   severity: "high",
-  mitre_technique: "T1685",
+  mitre_technique: "T1685.001",
   mitre_tactic: "Defense Impairment",
   hostname: "CVS-WKS-0418.corvane.local",
   user_title: "IT Support Technician",
@@ -84,7 +84,7 @@ const autologgerDisableEvent: TelemetryEvent = {
 // creates a session rather than stopping or stripping one.
 const logmanDiagEvent: TelemetryEvent = {
   id: "evt-wls-ac1-001",
-  ts: "2026-11-12T10:05:31.000Z",
+  ts: "2026-11-12T10:05:31.118Z",
   source: "sysmon",
   vendor: "Microsoft Sysmon",
   event_type: "process_create",
@@ -325,7 +325,7 @@ Get-WinEvent -FilterXml $q -MaxEvents 500
 
 ### Getting fields out: three ways, one good one
 
-**Parsing Message text** breaks: it is localised, depends on provider metadata on your machine, and changes wording between builds. Avoid it.
+**Parsing Message text** breaks: it is localized, depends on provider metadata on your machine, and changes wording between builds. Avoid it.
 
 **Properties[n].Value** is an array of EventData values in template order. It is fast, and fine inside one known event version. Common indexes for Security 4624 (version 2): 5 TargetUserName, 8 LogonType, 10 AuthenticationPackageName, 11 WorkstationName, 18 IpAddress. For 4688 (version 2): 5 NewProcessName, 8 CommandLine, 13 ParentProcessName. The pitfall is versions: 4624 version 0 on old systems has fewer fields, and Sysmon schema updates add fields, so a hard-coded index silently reads the wrong column on another host.
 
@@ -729,7 +729,7 @@ The mask 0x2038 selects the Loader, JIT, NGen and Interop keywords of the .NET r
       type: "reading" as const,
       id: "wls-r6",
       heading: "Blinding ETW: Patching, Switches and Session Tampering, and Their Traces",
-      content: md`Attacks on ETW stop events from being produced or delivered, so the activity happens but the telemetry about it does not; ATT&CK v19 files them under T1685 Disable or Modify Tools in Defense Impairment (TA0112), formerly T1562.006 Indicator Blocking.
+      content: md`Attacks on ETW stop events from being produced or delivered, so the activity happens but the telemetry about it does not; ATT&CK files them under T1685 Disable or Modify Tools in the Defense Impairment tactic (TA0112); edits that silence an event log channel, such as switching a provider off in an autologger, are T1685.001 Disable or Modify Windows Event Log.
 After this reading you can explain each tampering method, say exactly what it does and does not hide, and name the evidence each one leaves.
 
 ### 1. Patching EtwEventWrite inside a process
