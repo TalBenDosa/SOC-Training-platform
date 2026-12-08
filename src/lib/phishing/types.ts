@@ -109,7 +109,7 @@ export type Block =
   | { t: "button"; spot: string; text: string; href: string; color?: string; textColor?: string; shape?: "rect" | "pill" | "outline"; full?: boolean }
   /**
    * A brand wordmark drawn by us in the brand's style (no downloaded logo files). `text`
-   * overrides the word, for look-alikes ("Netfflix", "Fackebook"). `size` in px of the word.
+   * overrides the word, for look-alikes of a FICTIONAL registry brand ("Flikwave", "cirlo"). `size` in px of the word.
    */
   | { t: "brandmark"; spot: string; brand: BrandId; text?: string; size?: number; align?: "left" | "center" }
   /** A full-width coloured band (hero) with a headline and optional sub line. */
@@ -144,10 +144,10 @@ export interface MailTheme {
   text: string;        // body text colour
   muted: string;       // footer / small text colour
   link: string;        // link colour
-  font?: "sans" | "google" | "apple" | "serif" | "system";
+  font?: "sans" | "google" | "apple" | "serif" | "system"; // generic stacks: sans, Roboto-style, system UI, serif, Segoe-style
   width?: number;      // card width in px (default 600)
-  border?: boolean;    // a thin border around the card (Google style)
-  headerBar?: string;  // a coloured bar across the top of the card (Facebook, DHL)
+  border?: boolean;    // a thin border around the card
+  headerBar?: string;  // a coloured bar across the top of the card
 }
 
 export interface Attachment {

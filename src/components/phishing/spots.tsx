@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Block, Inline, IndicatorType } from "@/lib/phishing/types";
 import { PseudoQr } from "./PseudoQr";
 import { Wordmark } from "./Brandmark";
+import { BRANDS } from "@/lib/phishing/brands";
 
 export type SpotMark = "hit" | "missed" | "decoy" | "benign" | "bonus";
 
@@ -128,7 +129,7 @@ function BlockView({ b }: { b: Block }) {
     }
     case "brandmark": return (
       <div className={b.align === "center" ? "flex justify-center" : "flex"}>
-        <Spot id={b.spot} label={`Logo: ${b.text ?? b.brand}`} inline className="inline-flex p-0.5">
+        <Spot id={b.spot} label={`Logo: ${b.text ?? BRANDS[b.brand].name}`} inline className="inline-flex p-0.5">
           <Wordmark brand={b.brand} text={b.text} size={b.size ?? 28} />
         </Spot>
       </div>

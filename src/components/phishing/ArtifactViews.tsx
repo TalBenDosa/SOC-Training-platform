@@ -16,8 +16,8 @@ import { BrandIcon } from "./Brandmark";
 
 const FONTS: Record<NonNullable<MailTheme["font"]>, string> = {
   sans: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-  google: "'Google Sans', Roboto, Arial, sans-serif",
-  apple: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+  google: "Roboto, 'Helvetica Neue', Arial, sans-serif",
+  apple: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
   serif: "Georgia, 'Times New Roman', serif",
   system: "'Segoe UI', 'Segoe UI Web', Tahoma, Arial, sans-serif",
 };
@@ -153,7 +153,7 @@ export function SmsView({ a }: { a: SmsArtifact }) {
           <div className="overflow-hidden rounded-[34px] bg-white">
             {/* status bar */}
             <div className="flex items-center justify-between px-6 pb-1 pt-3 text-[12px] font-semibold text-[#111]">
-              <span>9:41</span>
+              <span>{(a.messages[a.messages.length - 1]?.time.match(/\d{1,2}:\d{2}/)?.[0]) ?? "08:30"}</span>
               <span className={android ? "h-3 w-3 rounded-full bg-black" : "h-5 w-24 rounded-full bg-black"} aria-hidden />
               <span className="flex items-center gap-1" aria-hidden><Signal className="h-3.5 w-3.5" /><Wifi className="h-3.5 w-3.5" /><BatteryFull className="h-4 w-4" /></span>
             </div>
