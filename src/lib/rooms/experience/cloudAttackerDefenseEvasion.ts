@@ -215,7 +215,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
         columns: ["Rule", "Cited in the rule", "On attack.mitre.org", "Current ID", "Current tactic"],
         rows: [
           ["Trail stopped", "T1562.008", "Revoked", "T1685.002", "Defense Impairment (TA0112)"],
-          ["Detector deleted", "T1562.008", "Revoked", "T1685.002", "Defense Impairment (TA0112)"],
+          ["Detector deleted", "T1562.001", "Revoked", "T1685", "Defense Impairment (TA0112)"],
           ["Group opened to the internet", "T1562.007", "Revoked", "T1686.001", "Defense Impairment (TA0112)"],
           ["First launch by an identity", "T1578.002", "Current", "T1578.002", "Defense Impairment (TA0112)"],
           ["Snapshot taken outside the backup job", "T1578.001", "Current", "T1578.001", "Defense Impairment (TA0112)"],
@@ -225,7 +225,7 @@ export const CLOUD_ATTACKER_DEFENSE_EVASION: RoomExperience = {
           ["Code injected into a host process", "TA0005 (tactic only)", "Current, renamed", "TA0005", "Stealth (TA0005)"],
         ],
         questions: [
-          { id: "edit", q: "How many rules cite an ID that no longer resolves?", hint: "Count one column, not the IDs.", answer: ["3"], why: "Three rules, on two old IDs: one old number can sit on several rules. Search the pack for the number, not for one rule name." },
+          { id: "edit", q: "How many rules cite an ID that no longer resolves?", hint: "Count one column, not the IDs.", answer: ["3"], why: "Three rules, each on a different old ID. In a bigger pack one old number can sit on several rules, so search the pack for the number, not for one rule name." },
           { id: "new", q: "How many rules now sit under the tactic that did not exist before April 2026?", hint: "The tactic with the new TA number.", answer: ["6"], why: "Six. v19 kept TA0005 for hiding and gave breaking a defense its own tactic, and every cloud infrastructure rule here moved with it." },
           { id: "wrong", q: "A vendor pack from 2025 labels Sunday's stopped trail T1562.008. Is the alert wrong about what happened? (yes/no)", hint: "Which part is out of date: the event or the label?", answer: ["no"], why: "The event is real and the label is old. Older packs keep using the old numbers, so know both and write the current one in your ticket." },
         ],
