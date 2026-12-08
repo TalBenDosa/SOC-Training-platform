@@ -13,6 +13,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { GWSF_APP_REVIEW } from "@/lib/missions/rooms/googleWorkspaceSecurity";
 
 // ===========================================================================
 // ROOM — Google Workspace Security
@@ -175,7 +176,7 @@ const googleWorkspaceSecurityRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 60,
-  xp: 385,
+  xp: 375,
   icon: "📨",
   prerequisites: ["email-security", "microsoft-365-security"],
   tasks: [
@@ -479,41 +480,6 @@ const googleWorkspaceSecurityRoom = {
         "A token 'authorize' event is precisely the shape this room has taught you to scrutinize closely, since it's exactly how the FormFlow Sync compromise began. But real, legitimate productivity add-ons authorize this way constantly, requesting narrow, purpose-specific scopes and carrying real publisher verification. Escalating every OAuth consent event on shape alone, or on the offline token alone, without weighing scope breadth, the app's access setting and its publisher together, trains a team to drown in noise on the one pattern that most needs real scrutiny when it's genuinely malicious.",
       xp: 30,
     },
-    // ── Matching: GWS term to M365 equivalent ─────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "gwsf-m1",
-      heading: "Match the Google Workspace Concept to Its Microsoft 365 Equivalent",
-      instructions: "Match each Google Workspace concept to the Microsoft 365 concept that plays the same role.",
-      pairs: [
-        { id: "gmail", left: "Gmail", right: "Exchange Online: hosted mail with SPF/DKIM/DMARC support" },
-        { id: "drive", left: "Google Drive", right: "SharePoint / OneDrive: hosted file storage and sharing" },
-        { id: "admin", left: "Admin console", right: "Microsoft 365 admin center + Entra ID: tenant-wide configuration and identity administration" },
-        { id: "alertcenter", left: "Alert Center", right: "Microsoft Defender's own alerting layer: a pre-correlated view over the same underlying raw audit telemetry" },
-        { id: "tokenaudit", left: "Token audit (id.applicationName token)", right: "Azure AD / Entra sign-in and audit logs recording OAuth app consent and Microsoft Graph API activity" },
-      ],
-      explanation:
-        "Every pairing here plays the same SOC role across both suites, but reaches for a different field name and, for OAuth specifically, an entirely different permission-string vocabulary to express it, which is exactly why Reading 8's habit of confirming which suite you're looking at matters.",
-      xp: 35,
-    },
-    // ── Ordering: OAuth-abuse response ─────────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "gwsf-o1",
-      heading: "Order the Response to a Confirmed Malicious OAuth Grant",
-      instructions: "Arrange these steps in the order they should actually be carried out once a malicious third-party OAuth grant is confirmed.",
-      items: [
-        { id: "scope_activity", text: "Scope what the token was actually used for: check the token activity log for Drive/Calendar API calls and any download bursts" },
-        { id: "revoke", text: "Revoke the specific app's OAuth grant for the affected user (not just a password reset)" },
-        { id: "blocklist", text: "Add the app's client_id to the organization's app blocklist so it cannot be re-authorized by anyone" },
-        { id: "verify", text: "Confirm in the admin audit log that both the revocation and the blocklist entry actually took effect, rather than assuming they did" },
-        { id: "policy", text: "Review and tighten the organization's third-party app access policy so unlisted apps require admin approval going forward" },
-      ],
-      correct_order: ["revoke", "blocklist", "verify", "scope_activity", "policy"],
-      explanation:
-        "The grant is confirmed malicious and exfiltration is active, so contain first: revoke the grant directly. Reading 4 and Reading 6 both established that a password reset alone does not do this for a Drive/Calendar token. Blocklist the client_id so the same app cannot simply be re-authorized by the same or another user. Verify both actions in the admin log itself, rather than assuming they worked, exactly the way Question 2 in this room tested. Only then scope what the token was used for, because that list is final only once the app can no longer add to it. Revoking does not erase the token and Drive audit history, so nothing is lost by scoping after containment, while every minute spent scoping first is another minute of live exfiltration. And only once the immediate incident is closed does it make sense to address the underlying policy gap that allowed an unlisted, unverified app to be authorized in the first place.",
-      xp: 35,
-    },
     // ── Flag ──────────────────────────────────────────────────────────────────
     {
       type: "flag" as const,
@@ -559,6 +525,7 @@ const googleWorkspaceSecurityRoom = {
         "This draws the room's threads together: the broad-scope, unverified grant (Reading 4) is the persistence mechanism; the download burst tied to the same client_id (Reading 5) is the collection; and the token log, with no revoke event and activity still arriving (Reading 6), proves the password reset did not actually close the gap. Calling this a contained incident or a false positive both repeat mistakes this room specifically targeted. And limiting it to the downloaded files ignores that the token itself is still live: the grant spans full Drive and full Calendar together, and stays usable until it is explicitly revoked.",
       xp: 30,
     },
+    GWSF_APP_REVIEW,
   ],
 };
 
