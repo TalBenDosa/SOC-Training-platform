@@ -18,6 +18,7 @@ import type {
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { ReviewRecord, QuestionReview } from "./reviewStore";
 import { ReadingBody, ReadOnlyEventCard, ANALYST_VERDICTS } from "./TaskPlayer";
+import { applyVerdictLabels } from "@/lib/rooms/verdictLabels";
 
 interface TaskReviewProps {
   task: RoomTask;
@@ -209,7 +210,7 @@ export function TaskReview({ task, record, earnedXp, maxXp, prevLogEvent }: Task
           </div>
           <ReadOnlyEventCard event={task.event} />
           <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
-            {ANALYST_VERDICTS.map(v => {
+            {applyVerdictLabels(ANALYST_VERDICTS, task.labels).map(v => {
               const isAnswer = rev?.correctVerdict === v.key;
               const isMine = rev?.selected === v.key;
               return (

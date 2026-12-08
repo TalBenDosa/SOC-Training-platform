@@ -9,6 +9,7 @@ import { InlineMd } from "@/components/rooms/InlineMd";
 import { shuffleWithSeed, newShuffleSeed } from "@/lib/rooms/shuffle";
 import type { SanitizedAnalystChoiceTask } from "@/lib/rooms/sanitize";
 import { AlreadyCleared, ContinueButton, PersonaAvatar, Verdict, flattenRaw, useMechanic, type MechanicProps } from "../shared";
+import { applyVerdictLabels } from "@/lib/rooms/verdictLabels";
 
 const DESK_SECONDS = 90;
 
@@ -31,7 +32,8 @@ const VERDICT_STYLE: Record<(typeof ANALYST_VERDICTS)[number]["key"], { icon: Re
  */
 export function TriageDesk({ roomId, task, isCompleted, onComplete, onMistake, onSlow, persona }: MechanicProps<SanitizedAnalystChoiceTask>) {
   const { submit, record, complete, recordInteraction } = useMechanic(roomId, task.id, isCompleted, onComplete);
-  const verdicts = useMemo(() => shuffleWithSeed(ANALYST_VERDICTS, `${newShuffleSeed()}:${task.id}`), [task.id]);
+  const labelled = useMemo(() => applyVerdictLabels(ANALYST_VERDICTS, task.labels), [task.labels]);
+  const verdicts = useMemo(() => shuffleWithSeed(labelled, `${newShuffleSeed()}:${task.id}`), [labelled, task.id]);
   const fields = useMemo(() => flattenRaw(task.event.raw as Record<string, unknown>), [task.event]);
   const [left, setLeft] = useState(DESK_SECONDS);
   const [overtime, setOvertime] = useState(false);
@@ -77,7 +79,7 @@ export function TriageDesk({ roomId, task, isCompleted, onComplete, onMistake, o
   }
 
   const pct = Math.max(0, left / DESK_SECONDS);
-  const correctLabel = result?.verdict ? ANALYST_VERDICTS.find(v => v.key === result.verdict)?.label : null;
+  const correctLabel = result?.verdict ? labelled.find(v => v.key === result.verdict)?.label : null;
 
   return (
     <div className="space-y-5" onClickCapture={recordInteraction}>

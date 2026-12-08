@@ -227,6 +227,12 @@ export interface AnalystChoiceTask {
   explanation: string;
   fp_trap?: string;
   xp: number;
+  /**
+   * Optional wording for the verdict buttons when the defaults ("Escalate to T2", ...)
+   * do not fit the hand-off, e.g. an IR decision. Keys and grading are unchanged.
+   * Never rename the correct verdict alone. See src/lib/rooms/verdictLabels.ts.
+   */
+  labels?: import("@/lib/rooms/verdictLabels").VerdictLabels;
 }
 
 export interface MatchingTask {

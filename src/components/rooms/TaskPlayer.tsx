@@ -29,6 +29,7 @@ import { InlineMd } from "./InlineMd";
 import { saveTaskReview, type ReviewRecord } from "./reviewStore";
 import { ListenButton } from "@/components/media/ListenButton";
 import { roomNarrationSrc } from "@/lib/narration/roomNarration";
+import { applyVerdictLabels } from "@/lib/rooms/verdictLabels";
 
 /**
  * Render a raw-log value for display and IOC tagging. A value that is an array or
@@ -1187,7 +1188,8 @@ function AnalystChoicePlayer({ roomId, task, onComplete, isCompleted, onRecord }
   const reportError = useReportTaskError();
   // FB-002: verdict cards in a per-load order too, so "the answer is usually the
   // first card" can't become a habit. Submitted by verdict KEY — no index mapping.
-  const VERDICTS = React.useMemo(() => shuffleWithSeed(ANALYST_VERDICTS, `${pageSeed()}:${task.id}:verdicts`), [task.id]);
+  const LABELLED = React.useMemo(() => applyVerdictLabels(ANALYST_VERDICTS, task.labels), [task.labels]);
+  const VERDICTS = React.useMemo(() => shuffleWithSeed(LABELLED, `${pageSeed()}:${task.id}:verdicts`), [LABELLED, task.id]);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   // One forgiving second chance at half credit; a wrong first verdict does not
@@ -1336,7 +1338,7 @@ function AnalystChoicePlayer({ roomId, task, onComplete, isCompleted, onRecord }
           {/* Verdict cards are disabled once revealed — state the correct one in text. */}
           {!isCorrect && correctVerdict && (
             <p className="sr-only">
-              Correct verdict: {ANALYST_VERDICTS.find(v => v.key === correctVerdict)?.label ?? correctVerdict}
+              Correct verdict: {LABELLED.find(v => v.key === correctVerdict)?.label ?? correctVerdict}
             </p>
           )}
           <p className="text-slate-300"><InlineMd text={explanation} /></p>
