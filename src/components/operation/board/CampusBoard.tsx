@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Activity, BedDouble, Siren, Lock, Check, KeyRound, Star, Play, Film, RotateCcw, Clock, FlaskConical, Moon, Sunrise, Radio } from "lucide-react";
+import { Activity, BedDouble, Siren, Lock, Check, KeyRound, Star, Play, Film, RotateCcw, FlaskConical, Moon, Sunrise, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RoomExperience } from "@/lib/rooms/experience";
 import type { SanitizedRoom } from "@/lib/rooms/sanitize";
@@ -15,7 +15,6 @@ import type { StoryEntry } from "./MissionBoard";
 
 const DEFAULT_LOOK = { primary: "#2dd4bf", secondary: "#60a5fa", warn: "#f43f5e" };
 const pad2 = (n: number) => String(n).padStart(2, "0");
-const MINUTES: Record<string, number> = { reading: 6, log_analysis: 5, written_report: 8, query_fill: 4, analyst_choice: 4, mission: 12 };
 const SHIFT_START = 2 * 60 + 40, DAWN = 6 * 60 + 12;
 const clock = (m: number) => `${pad2(Math.floor(m / 60))}:${pad2(Math.round(m % 60))}`;
 
@@ -40,7 +39,6 @@ export function CampusBoard({ experience, room, stations, selected, onSelect, on
   const sel = stations[selected];
   const station = experience.stations[selected];
   const tasks = room.tasks.filter(t => station?.taskIds.includes(t.id));
-  const minutes = tasks.reduce((a, t) => a + (MINUTES[t.type] ?? 2), 0);
   const kinds = new Set(tasks.map(t => t.type));
   const kindLabel = kinds.has("reading") ? "Hands-on briefing" : kinds.has("log_analysis") ? "Evidence work" : "Challenge";
   const now = SHIFT_START + (DAWN - SHIFT_START) * prog;
@@ -158,7 +156,6 @@ export function CampusBoard({ experience, room, stations, selected, onSelect, on
             )}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
               <span className="inline-flex items-center gap-1.5"><FlaskConical className="h-3.5 w-3.5" /> {kindLabel}</span>
-              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> ~{minutes} min</span>
               <button
                 onClick={() => onEnter(sel.id)}
                 disabled={sel.status === "locked"}

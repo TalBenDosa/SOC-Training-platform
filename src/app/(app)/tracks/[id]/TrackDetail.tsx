@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronDown, Presentation, PlayCircle, CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Presentation, PlayCircle, CheckCircle2 } from "lucide-react";
 import { Topbar } from "@/components/nav/Topbar";
 import { SlideDeckViewer } from "@/components/lessons/SlideDeckViewer";
 import { findTrack } from "@/data/recommendedTracks";
 import { useFeatures } from "@/lib/brand/BrandContext";
-import { buildTrackView, hoursLabel, type StageView, type StepStatus } from "@/lib/tracks/progress";
+import { buildTrackView, type StageView, type StepStatus } from "@/lib/tracks/progress";
 import { KIND_LABEL, type ResolvedStep } from "@/lib/tracks/resolve";
 import { useLearnerRecords } from "@/lib/tracks/useLearnerRecords";
 import { setReadMark } from "@/lib/tracks/readMarks";
@@ -33,8 +33,6 @@ export function TrackDetail({ trackId }: { trackId: string }) {
     setOpen(currentStageId ? { [currentStageId]: true } : {});
   }, [ready, currentStageId, touched]);
   const toggle = (id: string) => { setTouched(true); setOpen(o => ({ ...o, [id]: !o[id] })); };
-
-  const remaining = view.stages.reduce((m, s) => m + s.core.filter(x => x.status !== "done").reduce((a, x) => a + x.minutes, 0), 0);
 
   return (
     <div>
@@ -73,7 +71,6 @@ export function TrackDetail({ trackId }: { trackId: string }) {
             <ProgressBar pct={ready ? view.pct : 0} label={`${track.title} progress`} />
             <p className="text-[12px] text-slate-400">
               {ready ? `${view.done} of ${view.total} core steps done` : "Loading your progress"}
-              {ready && !view.complete && <> · about {hoursLabel(remaining)} left</>}
             </p>
             {ready && view.next && (
               <StepLink step={view.next.step} className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-cyber-500 px-4 py-2.5 text-[13px] font-semibold text-slate-950 hover:bg-cyber-400">
@@ -161,7 +158,7 @@ function StageCard({ st, count, current, open, onToggle, onDeck, onMark }: {
             <span className="mt-1 block text-[13px] leading-relaxed text-slate-300">{st.stage.goal}</span>
             <span className="mt-3 flex items-center gap-3">
               <ProgressBar pct={st.total ? (100 * st.done) / st.total : 0} label={`${st.stage.title} progress`} className="max-w-[240px]" />
-              <span className="shrink-0 text-[12px] tabular-nums text-slate-400">{st.done}/{st.total} · {hoursLabel(st.minutes)}</span>
+              <span className="shrink-0 text-[12px] tabular-nums text-slate-400">{st.done}/{st.total}</span>
             </span>
           </span>
           <ChevronDown className={cn("mt-1 h-5 w-5 shrink-0 text-slate-400 transition-transform", open && "rotate-180")} aria-hidden />
@@ -256,9 +253,6 @@ function StepRow({ step, n, onDeck, onMark }: {
             <PlayCircle className="h-3.5 w-3.5" aria-hidden /> Video
           </span>
         )}
-        <span className="inline-flex items-center gap-1 text-[12px] tabular-nums text-slate-400">
-          <Clock className="h-3.5 w-3.5" aria-hidden /> {step.minutes} min
-        </span>
       </div>
     </li>
   );

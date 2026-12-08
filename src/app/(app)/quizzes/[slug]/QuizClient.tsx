@@ -309,10 +309,9 @@ export function QuizClient({ quiz: initialQuiz, slug }: { quiz: ClientQuiz; slug
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60">
+            <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
               {[
                 { label: "Questions", value: String(quiz.questions.length) },
-                { label: "Est. Time",  value: `~${quiz.estimatedMinutes} min` },
                 { label: "Max XP",    value: `+${quiz.questions.reduce((s, q) => s + q.xp, 0)}` },
               ].map(s => (
                 <div key={s.label} className="px-6 py-4 text-center">
@@ -414,7 +413,7 @@ export function QuizClient({ quiz: initialQuiz, slug }: { quiz: ClientQuiz; slug
             </div>
 
             {/* Time stat */}
-            <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60">
+            <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
               {[
                 { label: "Score",    value: `${scorePercent}%` },
                 { label: "Time",     value: formatTime(elapsed), icon: Clock },

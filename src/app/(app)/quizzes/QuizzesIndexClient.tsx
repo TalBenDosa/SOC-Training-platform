@@ -101,9 +101,6 @@ function QuizCard({ meta, href, assigned, done }: { meta: QuizCardMeta; href: st
         <span className="rounded bg-bg-elevated px-2 py-0.5 text-[10px] text-slate-400">
           {meta.questionCount} questions
         </span>
-        <span className="rounded bg-bg-elevated px-2 py-0.5 text-[10px] text-slate-400">
-          ~{meta.estimatedMinutes} min
-        </span>
         <span className="ml-auto rounded bg-cyber-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyber-300">
           +{meta.totalXp} XP
         </span>

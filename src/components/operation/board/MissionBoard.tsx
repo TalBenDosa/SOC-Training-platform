@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, ChevronsRight, ChevronsDown, Lock, Play, CheckCircle2, Star, KeyRound, Flag, Timer, Signal, Layers, RotateCcw, Film } from "lucide-react";
+import { ChevronRight, ChevronsRight, ChevronsDown, Lock, Play, CheckCircle2, Star, KeyRound, Flag, Signal, Layers, RotateCcw, Film } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RoomExperience, StoryClip } from "@/lib/rooms/experience";
 import type { HubStation } from "./types";
@@ -200,7 +200,6 @@ export function MissionBoard({ experience, roomTitle, difficulty, stations, toke
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200 md:border-l md:border-white/10 md:pl-6">
             <span className="inline-flex items-center gap-2"><Layers className="h-4 w-4" style={{ color: look.primary }} /> {stations.length} stations</span>
-            <span className="inline-flex items-center gap-2"><Timer className="h-4 w-4" style={{ color: look.primary }} /> {experience.estimate}</span>
             {difficulty && <span className="inline-flex items-center gap-2 capitalize"><Signal className="h-4 w-4" style={{ color: look.primary }} /> {difficulty}</span>}
           </div>
           {stories.length > 0 && (

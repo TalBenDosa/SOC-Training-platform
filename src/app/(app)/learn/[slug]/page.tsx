@@ -86,7 +86,6 @@ export default async function PathDetail({ params }: { params: Promise<{ slug: s
                       </span>
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-slate-400 shrink-0 ml-3">
-                      <span>{l.min} min</span>
                       <span className="font-mono text-cyber-300">+{l.xp} XP</span>
                       <Link href={lessonPath}>
                         <Button size="sm" variant={isFirst ? "primary" : "ghost"}>

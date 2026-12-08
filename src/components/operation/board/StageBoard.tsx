@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
-import { BookOpen, ChevronLeft, ChevronRight, Crosshair, Lock, Check, KeyRound, Star, FlaskConical, Clock, Play, Film, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Crosshair, Lock, Check, KeyRound, Star, FlaskConical, Play, Film, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RoomExperience } from "@/lib/rooms/experience";
 import type { SanitizedRoom } from "@/lib/rooms/sanitize";
@@ -18,7 +18,6 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 const shortLabel = (label: string) => label.replace(/^The /, "");
 // Only ": " separates a prefix ("Hop 3: ..."), so a time like "03:47" is kept.
 const coreName = (label: string) => shortLabel(label.includes(": ") ? label.slice(label.indexOf(": ") + 2).trim() : label);
-const MINUTES: Record<string, number> = { reading: 6, log_analysis: 5, written_report: 8, query_fill: 4, analyst_choice: 4, mission: 12 };
 
 export const coreLabel = coreName;
 
@@ -47,7 +46,6 @@ export function StageBoard({ experience, room, stations, selected, onSelect, onE
 
   // What the selected station holds, said the way a mission briefing would.
   const tasks = room.tasks.filter(t => station?.taskIds.includes(t.id));
-  const minutes = tasks.reduce((a, t) => a + (MINUTES[t.type] ?? 2), 0);
   const kinds = new Set(tasks.map(t => t.type));
   const kindLabel = kinds.has("reading") ? "Hands-on briefing"
     : kinds.has("log_analysis") || kinds.has("query_fill") ? "Evidence work"
@@ -165,7 +163,6 @@ export function StageBoard({ experience, room, stations, selected, onSelect, onE
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-200 md:border-l md:border-white/10 md:pl-5">
             <span className="inline-flex items-center gap-2"><FlaskConical className="h-4 w-4" /> {kindLabel}</span>
-            <span className="inline-flex items-center gap-2"><Clock className="h-4 w-4" /> ~{minutes} min</span>
             {sel.status === "cleared" && <span className="inline-flex gap-0.5">{[0, 1, 2].map(k => <Star key={k} className={cn("h-4 w-4", k < sel.stars ? "fill-amber-300 text-amber-300" : "text-slate-600")} />)}</span>}
           </div>
           <button
