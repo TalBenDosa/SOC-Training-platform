@@ -236,7 +236,7 @@ export const REPORTING_DOCUMENTATION: RoomExperience = {
           { id: "r10", text: "A growing open-ticket count is a warning sign.", answer: true, why: "Open tickets are unresolved incidents, and a growing backlog means work is arriving faster than it closes." },
           { id: "r11", text: "SLA compliance asks if commitments were met.", answer: true, why: "Service Level Agreement targets, such as a P1 acknowledged within 15 minutes." },
           { id: "r12", text: "Open tickets shows how fast attacks are detected.", answer: false, why: "That is MTTD. Open tickets is simply how many incidents are still unresolved." },
-          { id: "r13", text: "Under 1 hour is a mature SOC's MTTD benchmark for high severity.", answer: true, why: "That is the benchmark usually quoted for high-severity threats." },
+          { id: "r13", text: "One quoted industry MTTD figure fits every SOC.", answer: false, why: "Mature SOCs set their own targets, often in hours for high severity. Ask what a quoted figure measured before you compare." },
           { id: "r14", text: "In any report, MTTR means first containment.", answer: false, why: "Some teams mean Respond, others mean Resolve. Always ask which definition a report uses." },
         ],
         lesson: "A KPI is a dashboard needle: it says something needs a look, not what happened. Know where each number starts and stops, work out rates from the raw counts, and read a needle in the red as a question to ask.",

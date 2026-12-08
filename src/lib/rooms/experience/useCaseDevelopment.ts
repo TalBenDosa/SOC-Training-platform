@@ -184,7 +184,7 @@ export const USE_CASE_DEVELOPMENT: RoomExperience = {
           { key: "falsepositives", value: "Unknown", label: "Notes for the analyst", note: "The benign causes an analyst should expect. Converters ignore this field." },
           { key: "level", value: "high", note: "critical, high, medium or low." },
         ],
-        summary: "Sigma is vendor neutral. A converter such as pySigma, or the older sigmac, turns this YAML into SPL for Splunk, KQL for Microsoft Sentinel or EQL for Elastic, and the SIEM runs that query, never the YAML. Change SIEM and the rules come with you. Keep the sections straight: detection changes behavior, and falsepositives, references and description only change what people know.",
+        summary: "Sigma is vendor neutral. A converter such as pySigma (through sigma-cli; the older sigmac is retired) turns this YAML into SPL for Splunk, KQL for Microsoft Sentinel or a query language Elastic runs, such as EQL or ES|QL, and the SIEM runs that query, never the YAML. Change SIEM and the rules come with you. Keep the sections straight: detection changes behavior, and falsepositives, references and description only change what people know.",
       },
       {
         kind: "hunt",
