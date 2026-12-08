@@ -198,7 +198,7 @@ function stringLines(s: SampleRef): string[] {
   const real: string[] = [];
   for (const c of s.net) {
     if (c.domain) real.push(c.domain, `https://${c.domain}/${hex("uri" + c.domain, 6)}`);
-    else if (c.ip) real.push(`${c.ip}`);
+    else if (c.ip && isIp(c.ip)) real.push(`${c.ip}`);
   }
   if (s.net.length) real.push("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
   for (const f of s.touched) if (/login data|cookies/i.test(f)) real.push(baseName(f));
@@ -224,9 +224,17 @@ export function flossOutput(s: SampleRef): string {
   const stack = [...new Set(s.touched.map(f => f.replace(/^[A-Z]:\\Users\\[^\\]+\\AppData\\(Local|Roaming)\\/i, "")))];
   // Decoded strings: the C2 endpoint(s) once each, plus the beacon interval the logs imply
   // (the gap between repeated connections to the same destination).
-  const ends = [...new Set(s.net.map(c => `${c.domain ?? c.ip}:${c.port ?? 443}`))];
+  // A DNS lookup is the name the code carries, not an endpoint on port 53 (T3V-016): it shows as the
+  // bare domain unless the code also connects to that name.
+  const dns = (c: SampleRef["net"][number]) => /^dns$/i.test(c.application ?? "") || (c.port === 53 && !/^\d{1,3}(\.\d{1,3}){3}$/.test(c.ip ?? ""));
+  const conns = s.net.filter(c => !dns(c));
+  const connected = new Set(conns.map(c => (c.domain ?? "").toLowerCase()));
+  const ends = [...new Set([
+    ...conns.map(c => `${c.domain ?? c.ip}:${c.port ?? 443}`),
+    ...s.net.filter(c => dns(c) && c.domain && !connected.has(c.domain.toLowerCase())).map(c => c.domain!),
+  ])];
   const secs = (t?: string) => { const m = t?.match(/^(\d{2}):(\d{2}):(\d{2})$/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null; };
-  const times = s.net.map(c => secs(c.ts)).filter((x): x is number => x != null).sort((a, b) => a - b);
+  const times = (conns.length ? conns : s.net).map(c => secs(c.ts)).filter((x): x is number => x != null).sort((a, b) => a - b);
   const gap = times.length > 1 ? times[1] - times[0] : 0;
   const decoded = [...ends, ...(gap > 0 ? [`sleep ${gap * 1000}`] : [])];
   return [

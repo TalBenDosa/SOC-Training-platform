@@ -42,12 +42,36 @@ const isIp = (s: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s);
 /** Deterministic client port in the OS's dynamic range (Windows 49152-65535, Linux 32768-60999). */
 const ephemeral = (seed: string, linux: boolean) => (linux ? 32768 + (hash(seed) % 28232) : 49152 + (hash(seed) % 16383));
 const col = (s: string, w: number) => (s.length >= w ? s + " " : s.padEnd(w));
+type Conn = NonNullable<EdrProcess["network"]>[number];
 
-function sockets(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, linux: boolean): Sock[] {
-  const out: Sock[] = [];
+/** The transport of a logged connection (older practice cases store the layer-7 name in `proto`). */
+export function connTransport(c: Conn): "tcp" | "udp" | "icmp" {
+  const raw = (c.proto ?? "tcp").toLowerCase();
+  return raw === "icmp" ? "icmp" : raw === "udp" || raw === "dns" ? "udp" : "tcp";
+}
+/**
+ * T3V-016: a DNS lookup is not a socket of the application. Windows resolves names through the
+ * DNS Client service (Dnscache), so the app holds no UDP/53 endpoint in memory or in netstat;
+ * the lookup stays in the EDR's DNS events.
+ */
+export function isDnsLookup(c: Conn): boolean {
+  return c.application === "DNS" || (c.proto ?? "").toLowerCase() === "dns" || (c.remote_port === 53 && !isIp(c.remote_ip));
+}
+/**
+ * T3V-015: the one local port of a socket, shared by netstat and windows.netscan (same host,
+ * same instant, same number). Seeded by host, pid, transport, direction and remote end.
+ */
+export function socketLocalPort(hostName: string, pid: number, c: Conn, linux: boolean): number {
+  const key = `${pid}|${connTransport(c)}|${c.direction}|${c.remote_ip}|${c.remote_port}`;
+  return ephemeral(`${hostName}|${key}`, linux);
+}
+
+/** The host's normal listening endpoints (one list for netstat and netscan). */
+export function hostListeners(inv: EdrInvestigation, procs: EdrProcess[], linux: boolean): { proto: "tcp" | "udp"; local: string; lport: number; pid: number; name: string }[] {
+  const out: { proto: "tcp" | "udp"; local: string; lport: number; pid: number; name: string }[] = [];
   const find = (pred: (p: EdrProcess) => boolean) => procs.find(pred);
   const listen = (proto: "tcp" | "udp", local: string, lport: number, p: EdrProcess | undefined) => {
-    if (p) out.push({ proto, local, lport, foreign: "", fport: null, listen: true, pid: p.pid, name: p.name });
+    if (p) out.push({ proto, local, lport, pid: p.pid, name: p.name });
   };
   if (linux) {
     listen("tcp", "0.0.0.0", 22, find(p => p.name === "sshd"));
@@ -62,30 +86,32 @@ function sockets(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet
     listen("tcp", inv.host.ip, 139, find(p => p.pid === 4));
     listen("udp", "0.0.0.0", 5353, find(p => /-k NetworkService -p$/i.test(p.cmdline)));
   }
-  // A contained host has had its connections torn down; local listeners remain.
+  return out;
+}
+
+function sockets(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, linux: boolean): Sock[] {
+  const out: Sock[] = hostListeners(inv, procs, linux).map(l => ({ ...l, foreign: "", fport: null, listen: true }));
   if (isolated) return out;
   const seen = new Set<string>();
   for (const p of inv.processes) {
     if (killed.has(p.pid)) continue;
     for (const c of p.network ?? []) {
-      // `proto` is the transport; older practice cases store the layer-7 name there (HTTP / TLS / DNS).
-      const raw = (c.proto ?? "tcp").toLowerCase();
-      if (raw === "icmp") continue;
-      const proto: "tcp" | "udp" = raw === "udp" || raw === "dns" ? "udp" : "tcp";
+      const proto = connTransport(c);
+      if (proto === "icmp" || isDnsLookup(c)) continue;
       const key = `${p.pid}|${proto}|${c.direction}|${c.remote_ip}|${c.remote_port}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const seed = `${inv.host.name}|${key}`;
+      const port = socketLocalPort(inv.host.name, p.pid, c, linux);
       if (proto === "udp") {
-        // An unconnected UDP client socket: netstat shows only its local end.
-        out.push({ proto: "udp", local: "0.0.0.0", lport: ephemeral(seed, linux), foreign: "", fport: null, listen: false, pid: p.pid, name: p.name });
+        // A UDP endpoint: netstat shows only its local end.
+        out.push({ proto: "udp", local: "0.0.0.0", lport: port, foreign: "", fport: null, listen: false, pid: p.pid, name: p.name });
         continue;
       }
       if (!isIp(c.remote_ip)) continue;
       if (c.direction === "inbound") {
-        out.push({ proto: "tcp", local: inv.host.ip, lport: c.remote_port, foreign: c.remote_ip, fport: ephemeral(seed, linux), listen: false, pid: p.pid, name: p.name });
+        out.push({ proto: "tcp", local: inv.host.ip, lport: c.remote_port, foreign: c.remote_ip, fport: port, listen: false, pid: p.pid, name: p.name });
       } else {
-        out.push({ proto: "tcp", local: inv.host.ip, lport: ephemeral(seed, linux), foreign: c.remote_ip, fport: c.remote_port, fname: c.domain, listen: false, pid: p.pid, name: p.name });
+        out.push({ proto: "tcp", local: inv.host.ip, lport: port, foreign: c.remote_ip, fport: c.remote_port, fname: c.domain, listen: false, pid: p.pid, name: p.name });
       }
     }
   }

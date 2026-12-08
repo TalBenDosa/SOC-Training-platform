@@ -14,7 +14,7 @@ import {
   isLinuxHost, isServerHost, RUN_HKLM,
   type RunKeyEntry, type ServiceEntry, type TaskEntry, type WmiEntry,
 } from "./hostBaseline";
-import { netstatWithSwitches } from "./netstat";
+import { netstatWithSwitches, isDnsLookup } from "./netstat";
 import { canonicalKey, regQuery } from "./registry";
 
 export interface RtrState {
@@ -154,6 +154,8 @@ export function runRtrCommand(raw: string, st: RtrState): RtrResult | null {
       const procs = hostProcesses(inv, killed);
       const live = inv.processes.filter(p => !killed.has(p.pid));
       const rows = live.flatMap(p => (p.network ?? []).map(c => {
+        // A name lookup is a DNS event of the process, not a socket to a "resolver" (T3V-016).
+        if (isDnsLookup(c)) return `DNS  ${p.name}(${p.pid}) query ${c.domain ?? "-"}  [${c.ts}]`;
         const arrow = c.direction === "inbound" ? "<-" : "->";
         const app = c.application ? `/${c.application}` : "";
         return `${(c.proto ?? "tcp").toUpperCase()}${app}  ${p.name}(${p.pid}) ${arrow} ${c.remote_ip}:${c.remote_port}${c.domain ? ` (${c.domain})` : ""}  ${c.direction.toUpperCase()}  [${c.ts}]`;

@@ -7,6 +7,7 @@ import type { EdrProcess } from "@/lib/edr/investigations";
 import { deal, table } from "./t3Deal.testkit";
 import { sessionIdOf, volHivePath } from "./workbench";
 import { regQuery } from "@/lib/edr/registry";
+import { candidateIocs, flossOutput } from "@/lib/edr/staticLab";
 import { runRtrCommand } from "@/lib/edr/rtr";
 import { regTypeOf, serviceKindOf, serviceStartOf } from "@/lib/edr/fromLiveStory";
 import { baselineRunKeys } from "@/lib/edr/hostBaseline";
@@ -235,5 +236,55 @@ describe("T3V-014: drivers are kernel drivers and start types are the SCM's", ()
     const name = String((svcRow.r.ev.raw as Record<string, unknown>)["winlog.event_data.ServiceName"]);
     const sv = table(view(host, "memory", lastOn(host) + 60_000), "windows.svcscan")!;
     expect(sv.rows.find(x => x[6] === name)![3]).toBe("SERVICE_AUTO_START");
+  });
+});
+
+// ── Batch 4: network ──
+describe("T3V-015/016: one socket model across netscan and netstat, no resolver pseudo-sockets", () => {
+  for (const [story, company, edr] of [["core-dll-sideload", "nexacorp", "mde"], ["core-dll-sideload", "globallogis", "crowdstrike"], ["net-c2-tunnel-connector-rdp-loopback", "nexacorp", "mde"]] as const) {
+    it(`${story} ${company}/${edr}`, () => {
+      const d = deal(story, company, edr);
+      const hosts = [...new Set(d.rows.map(x => String(x.r.ev.hostname)).filter(h => !/^(-|undefined)$/.test(h)))];
+      let checked = 0;
+      for (const host of hosts) {
+        const at = d.lastOn(host) + 60_000;
+        const v = d.view(host, "memory", at);
+        const ns = table(v, "windows.netscan");
+        if (!ns) continue;
+        const i = d.inv(host, at);
+        const out = runRtrCommand("netstat -ano", { inv: i, killed: new Set(), isolated: false })!.out;
+        const lines = out.split("\n").map(l => l.trim().split(/\s+/)).filter(p => /^(TCP|UDP)$/.test(p[0]));
+        // every netstat row is a netscan row: same proto, local port and owner pid
+        const nsKey = new Set(ns.rows.map(r => `${String(r[1]).slice(0, 3)}|${r[3]}|${r[7]}`));
+        for (const p of lines) {
+          const lport = Number(p[1].split(":").pop());
+          const pid = Number(p[p.length - 1]);
+          expect(nsKey.has(`${p[0]}|${lport}|${pid}`), `${host}: ${p.join(" ")}`).toBe(true);
+          checked++;
+        }
+        // and the other way round for non-closed sockets
+        const nsOpen = ns.rows.filter(r => r[6] !== "CLOSED");
+        expect(nsOpen.length).toBe(lines.length);
+        for (const r of ns.rows) {
+          expect(String(r[4])).not.toBe("resolver");
+          if (String(r[1]).startsWith("UDP")) { expect(r[4]).toBe("*"); expect(r[5]).toBe(0); expect(r[6]).toBe(""); }
+        }
+        expect(out).not.toContain("resolver");
+        expect(runRtrCommand("netstat", { inv: i, killed: new Set(), isolated: false })!.out).not.toContain("resolver");
+      }
+      expect(checked).toBeGreaterThan(0);
+    });
+  }
+  it("FLOSS decodes a looked-up name without a :53 endpoint", () => {
+    const s = { name: "x.exe", sha256: "ab".repeat(32), signed: false, net: [
+      { ts: "10:00:00", domain: "c2.example", ip: "resolver", port: 53, application: "DNS" },
+      { ts: "10:00:01", domain: "c2.example", ip: "203.0.113.5", port: 443, application: "TLS" },
+      { ts: "10:01:01", domain: "c2.example", ip: "203.0.113.5", port: 443, application: "TLS" },
+    ], touched: [], exports: [], isPe: true, isDll: false, wroteRunKey: false, path: "x.exe", sizeBytes: 4096 } as unknown as Parameters<typeof flossOutput>[0];
+    const f = flossOutput(s);
+    expect(f).not.toContain(":53");
+    expect(f).toContain("c2.example:443");
+    expect(f).toContain("sleep 60000");
+    expect(candidateIocs(s).map(x => x.value)).not.toContain("resolver");
   });
 });

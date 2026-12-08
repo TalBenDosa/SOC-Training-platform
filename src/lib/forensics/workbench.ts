@@ -24,6 +24,7 @@ import { buildInvestigationFromStory, regTypeOf } from "@/lib/edr/fromLiveStory"
 import { canonicalKey, SERVICE_DLL } from "@/lib/edr/registry";
 import { hostProcesses, hostAutostarts, asepCategory, serviceTypeOf } from "@/lib/edr/rtr";
 import { processModules } from "@/lib/edr/modules";
+import { connTransport, hostListeners, isDnsLookup, socketLocalPort } from "@/lib/edr/netstat";
 import { isLinuxHost } from "@/lib/edr/hostBaseline";
 import { hostKey } from "@/lib/team/format";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
@@ -203,20 +204,33 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
   const conns: (string | number)[][] = []; const cRefs: string[] = []; const cTimes: (number | null)[] = []; const cKeys: string[] = [];
   const localIp = inv.host.ip || "10.0.0.10";
   let i = 0;
+  // T3V-015/016: one socket model with RTR netstat: the same local port per socket, the same
+  // listeners; a DNS lookup is the DNS Client's work, not a socket of the app; a UDP endpoint
+  // prints "*" and 0 for its remote end and a blank state (netscan.py, UDP_ENDPOINT).
+  const seenSock = new Set<string>();
   for (const p of procs) for (const n of p.network ?? []) {
-    const tcp = (n.proto ?? "tcp").toLowerCase() !== "udp";
+    const proto = connTransport(n);
+    if (proto === "icmp" || isDnsLookup(n)) continue;
+    const sockKey = `${p.pid}|${proto}|${n.direction}|${n.remote_ip}|${n.remote_port}`;
+    if (seenSock.has(sockKey)) continue;
+    seenSock.add(sockKey);
+    const port = socketLocalPort(inv.host.name, p.pid, n, false);
     const external = !isInternal(n.remote_ip);
-    const st = !tcp ? "" : isolated && external ? "CLOSED" : n.direction === "inbound" ? "ESTABLISHED" : "ESTABLISHED";
     const at = connTime(n.ts, n.atMs);
-    conns.push([offset(`${id}:n${i}`), tcp ? "TCPv4" : "UDPv4", localIp, 49152 + (hash(`${p.pid}:${n.remote_ip}:${n.remote_port}`) % 16000), n.remote_ip, n.remote_port, st, p.pid, p.name, at != null ? volTime(at) : "N/A"]);
+    const created = at != null ? volTime(at) : "N/A";
+    if (proto === "udp") {
+      conns.push([offset(`${inv.host.name}:n:${sockKey}`), "UDPv4", "0.0.0.0", port, "*", 0, "", p.pid, p.name, created]);
+    } else {
+      const st = isolated && external ? "CLOSED" : "ESTABLISHED";
+      const [lport, fport] = n.direction === "inbound" ? [n.remote_port, port] : [port, n.remote_port];
+      conns.push([offset(`${inv.host.name}:n:${sockKey}`), "TCPv4", localIp, lport, n.remote_ip, fport, st, p.pid, p.name, created]);
+    }
     cRefs.push(ref("netscan", i)); cTimes.push(at); cKeys.push(`ip:${n.remote_ip}|pid:${p.pid}`); i++;
   }
-  const sys = procs.find(p => p.name.toLowerCase() === "system");
-  const rpc = procs.find(p => /-k RPCSS/i.test(p.cmdline));
-  for (const [port, owner] of [[445, sys], [135, rpc]] as const) {
-    if (!owner) continue;
-    conns.push([offset(`${id}:l${port}`), "TCPv4", "0.0.0.0", port, "0.0.0.0", 0, "LISTENING", owner.pid, owner.name, "N/A"]);
-    cRefs.push(ref("netscan", i)); cTimes.push(null); cKeys.push(`listen:${port}`); i++;
+  for (const l of hostListeners(inv, procs, false)) {
+    if (l.proto === "udp") conns.push([offset(`${inv.host.name}:l:udp:${l.lport}`), "UDPv4", l.local, l.lport, "*", 0, "", l.pid, l.name, "N/A"]);
+    else conns.push([offset(`${inv.host.name}:l:${l.lport}`), "TCPv4", l.local, l.lport, "0.0.0.0", 0, "LISTENING", l.pid, l.name, "N/A"]);
+    cRefs.push(ref("netscan", i)); cTimes.push(null); cKeys.push(`listen:${l.proto}:${l.lport}`); i++;
   }
   const netscan: ToolTable = {
     plugin: "windows.netscan", label: "netscan", command: `vol -f ${id}.raw windows.netscan`,
