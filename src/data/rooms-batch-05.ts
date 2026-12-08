@@ -31,10 +31,10 @@ The goal is simple but hard to achieve: **detect real attacker behavior while ig
 
 Every detection rule, regardless of what SIEM you use, has these core components:
 
-- **Name**: a short, descriptive label: "Password Spray via Azure AD Sign-in Failures"
+- **Name**: a short, descriptive label: "Password Spray via Entra ID Sign-in Failures"
 - **Description**: what the rule detects and why it matters
 - **Severity**: Critical / High / Medium / Low (drives how urgently analysts respond)
-- **Data Source**: which log type feeds this rule (Azure AD sign-in logs, Windows Security Events, firewall logs, etc.)
+- **Data Source**: which log type feeds this rule (Microsoft Entra ID sign-in logs, Windows Security Events, firewall logs, etc.)
 - **Detection Logic**: the actual filter or query that identifies suspicious events
 - **Time Window**: the period over which the logic is evaluated (last 5 minutes, last 1 hour)
 - **Grouping / Entity**: what to group results by (e.g., group by source IP address)
@@ -91,7 +91,7 @@ Compares current behavior to a learned **baseline** and alerts when there is a s
 The professional workflow for creating a new detection rule:
 
 1. **Hypothesis**: Start with an attacker behavior: "An attacker trying to guess passwords will generate many failed logins."
-2. **Data Source**: Find the log that captures this: Azure AD sign-in logs, Windows Event ID 4625.
+2. **Data Source**: Find the log that captures this: Microsoft Entra ID sign-in logs, Windows Event ID 4625.
 3. **Logic**: Write a query: filter for failed logins, group by source IP.
 4. **Threshold**: Decide the number: alert on >10 failures in 5 minutes.
 5. **Test**: Run the query against historical data. Are results reasonable?
@@ -149,27 +149,26 @@ Sigma is maintained by the open-source community and thousands of free rules are
 A Sigma rule is a YAML file with these key sections:
 
 \`\`\`yaml
-title: Password Spray via Azure AD Sign-in Failures
+title: Password Spray via Entra ID Sign-in Failures
 id: 8f8a9d4e-1b2c-4d4e-8f6a-7b8c9d0e1f2a
 status: stable
-description: Matches Azure AD invalid-credential sign-ins (ResultType 50126);
+description: Matches Microsoft Entra ID invalid-credential sign-ins (ResultType 50126);
   the per-IP threshold is applied in the SIEM rule.
 references:
   - https://attack.mitre.org/techniques/T1110/003/
 author: SOC Team
-date: 2024/01/15
+date: 2024-01-15
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1110.003
 logsource:
   product: azure
   service: signinlogs
 detection:
   selection:
-    ResultType: 50126              # Azure AD error code for invalid credentials
+    ResultType: 50126              # Entra ID error code for invalid credentials
   filter:
-    UserPrincipalName|endswith:
-      - '@servicenow.com'          # Exclude service accounts from monitoring
+    UserPrincipalName: 'svc-sync@corp.com'  # documented sync account with a known stale password, owner: IT
   condition: selection and not filter
 falsepositives:
   - Users legitimately forgetting their passwords
@@ -181,11 +180,11 @@ level: medium
 
 ## Breaking Down the Key Sections
 
-**\`logsource\`**: tells the converter which log type this rule applies to. "product: azure, service: signinlogs" means Azure AD sign-in logs. The converter knows how to find this data in each SIEM.
+**\`logsource\`**: tells the converter which log type this rule applies to. "product: azure, service: signinlogs" means Microsoft Entra ID sign-in logs (Sigma still uses the product name azure for them). The converter knows how to find this data in each SIEM.
 
 **\`detection\`**: the heart of the rule, with three parts:
-- \`selection\`: what to match (ResultType 50126 = invalid credentials in Azure AD)
-- \`filter\`: what to exclude (service accounts from servicenow.com)
+- \`selection\`: what to match (ResultType 50126 = invalid credentials in Entra ID)
+- \`filter\`: what to exclude (one documented, owned sync account, never a whole domain)
 - \`condition\`: the logic combining selection + filter
 
 **\`condition\` syntax examples:**
@@ -203,7 +202,7 @@ level: medium
 
 The rule above detects the **T1110.003, Password Spraying** technique:
 - An attacker tries one common password (like "Summer2024!") against many accounts
-- Each account shows a ResultType 50126 (invalid credentials) in Azure AD
+- Each account shows a ResultType 50126 (invalid credentials) in Entra ID
 - The attacker uses the same IP address, hoping to stay below per-account lockout thresholds
 - Our detection groups failures by IP: if one IP causes >10 failures in 5 minutes → alert
 
@@ -220,15 +219,15 @@ Once you have a Sigma rule, tools like \`sigma-cli\` can convert it:
 
 This means you can download hundreds of community Sigma rules and deploy them to your SIEM in minutes, instead of rewriting them from scratch.`,
       checkpoint: {
-        question: "According to the reading, what file format is a Sigma rule written in?",
+        question: "The rule above has the condition `selection and not filter`. A sign-in failure with ResultType 50126 arrives for svc-sync@corp.com. Does the rule match it?",
         options: [
-          "JSON",
-          "YAML",
-          "XML",
-          "CSV",
+          "Yes: ResultType 50126 matches the selection, and that is enough",
+          "No: the event matches the selection, but it also matches the filter, and the condition excludes the filter",
+          "No: Sigma rules only match after the per-IP threshold is reached",
+          "Yes: filters only apply to the falsepositives list, not to the condition",
         ],
         answer: 1,
-        explanation: "Sigma rules are written once in YAML format, then converters translate them into vendor-specific query languages like Splunk SPL or Microsoft Sentinel KQL.",
+        explanation: "The selection matches (ResultType 50126), but svc-sync@corp.com is exactly the account the filter names, and 'and not filter' throws out anything the filter matches. Thresholds are not part of a plain condition (they live in the SIEM rule), and falsepositives is documentation for the analyst, not logic.",
       },
     },
 
@@ -259,7 +258,7 @@ This means you can download hundreds of community Sigma rules and deploy them to
 
 Picture a smoke detector so sensitive it goes off every time you make toast. You start ignoring it, and then when there's a real fire, you ignore that too. This is **alert fatigue**: when a SOC receives too many false alarms, analysts stop trusting the alerts, and real threats get missed.
 
-According to industry surveys, SOC analysts receive an average of 1,000–10,000 alerts per day. Studies show that up to 50% of those alerts are false positives. Tuning is the practice of making your detection rules smarter, reducing noise while keeping real threat detection intact.
+Many SOCs receive thousands of alerts a day, and a large share of them turn out to be benign. Tuning is the practice of making your detection rules smarter, reducing noise while keeping real threat detection intact.
 
 ---
 
@@ -478,9 +477,9 @@ A mature SOC tracks which ATT&CK techniques they have detection rules for. This 
       type: "flag" as const,
       id: "det-rules-flag1",
       prompt:
-        "You are tuning a detection rule for PowerShell downloads that keeps firing on the patch server's known-good nightly job. Reading [3], Step 2, keeps a rule's user, IP, hostname and URL exclusions together in one place. What is that place called? Enter the two-word term.",
+        "You are tuning the 'Suspicious PowerShell Download' rule from the alert above: it keeps firing on the patch server's known-good nightly job. You will add a tight exclusion for svc-wsus on WSUS-SERVER-01 downloading from download.windowsupdate.com, documented and owned, instead of loosening the rule. Most SIEMs keep a rule's user, IP, hostname and URL exclusions together in one named place attached to that rule. What is that place called? Enter the two-word term.",
       answer: "exception list",
-      hint: "Reading [3]'s tuning methodology names it in the heading of Step 2. Two words.",
+      hint: "The tuning methodology names it in the heading of its second step. Two words.",
       xp: 50,
     },
   ],
@@ -513,7 +512,7 @@ Your SIEM is only as good as what feeds it. Before you can detect threats, you n
 
 **Network logs**: firewalls, routers, switches, proxies, IDS/IPS systems. These record traffic flows, blocked connections, and detected signatures.
 
-**Identity logs**: Active Directory, Azure Entra ID, Okta, LDAP. Who authenticated, when, from where, and whether it succeeded.
+**Identity logs**: Active Directory, Microsoft Entra ID, Okta, LDAP. Who authenticated, when, from where, and whether it succeeded.
 
 **Cloud logs**: AWS CloudTrail, Azure Activity Log, GCP Audit Logs. API calls, resource creation/deletion, configuration changes in cloud environments.
 
@@ -557,12 +556,12 @@ RFC 3164 (older "BSD Syslog") and RFC 5424 (modern structured Syslog) are the tw
 ---
 
 **CEF: Common Event Format**
-Developed by ArcSight (HP), now the dominant standard for security appliances. CEF messages are always sent over Syslog, but with a standardized structure inside the message body:
+Developed by ArcSight (HP), now the dominant standard for security appliances. CEF messages are usually sent over Syslog (the format is the same when written to a file), with a standardized structure inside the message body:
 
 \`CEF:Version|Device Vendor|Device Product|Device Version|Device Event Class ID|Name|Severity|Extension\`
 
 Real example from a Palo Alto firewall (a TRAFFIC log, shortened):
-\`CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:32:11 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=block-ssh-brute app=ssh cn1Label=SessionID cn1=88412093 spt=54321 dpt=22 proto=tcp act=deny\`
+\`CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:32:11 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=block-ssh-brute app=not-applicable cn1Label=SessionID cn1=88412093 spt=54321 dpt=22 proto=tcp act=deny\`
 
 Breaking it down:
 - \`CEF:0\`: CEF format version 0
@@ -572,7 +571,9 @@ Breaking it down:
 - \`deny\`: Device Event Class ID; PAN-OS puts the log subtype here (for a threat log, the threat name and ID)
 - \`TRAFFIC\`: Name; PAN-OS puts the log type here
 - \`1\`: severity (CEF allows 0-10; each vendor maps its own levels onto it)
-- Extension fields: \`rt\` (receive time), \`src\` (source IP), \`dst\` (destination IP), \`spt\` (source port), \`dpt\` (destination port), \`proto\` (protocol), \`act\` (action), \`cs1\` (custom string 1, here the rule name)
+- Extension fields: \`rt\` (receive time), \`src\` (source IP), \`dst\` (destination IP), \`spt\` (source port), \`dpt\` (destination port), \`proto\` (protocol), \`act\` (action), \`cs1\` (custom string 1, here the rule name), \`app\` (the application the firewall identified)
+
+On a session the firewall denied at the first packet, \`app\` reads \`not-applicable\`, because the firewall's application identification never saw any application data. The destination port is then your best clue to the service.
 
 CEF has a fixed set of standard fields plus custom extension fields (cs1-cs6, cn1-cn3, etc.). The \`cs1Label\` field tells you what \`cs1\` means.
 
@@ -660,7 +661,7 @@ A multi-purpose security agent that does more than just collect logs. It perform
 ## Microsoft Sentinel Data Connectors
 
 Microsoft Sentinel has 200+ built-in data connectors that simplify integration:
-- **Native connectors**: Azure AD, Office 365, Microsoft Defender, one click to enable, no agent required
+- **Native connectors**: Microsoft Entra ID, Microsoft 365, Microsoft Defender, one click to enable, no agent required
 - **CEF / Syslog via AMA connectors**: Install the Azure Monitor Agent (AMA) on a Linux server that acts as a Syslog/CEF collector, configured by a Data Collection Rule (DCR), the older Log Analytics agent (MMA/OMS) was retired in August 2024; network devices send to this server, which forwards to Sentinel
 - **API-based connectors**: Pull logs from cloud services (AWS CloudTrail, Okta, Salesforce) via scheduled API polling
 - **Custom connectors**: Send any data in JSON format via the DCR-based Logs Ingestion API (which replaces the legacy HTTP Data Collector API)
@@ -720,7 +721,7 @@ End-to-end, a log's journey looks like this:
 Here's a real-world headache for every SOC engineer: you have three security products all logging the same concept: "source IP address." But they each call it something different:
 
 - Palo Alto firewall: \`src\`
-- Cisco ASA: \`srcip\`
+- Cisco ASA: no named field at all; the address sits inside free text such as \`for outside:203.0.113.45/54321\`, so a parser has to cut it out
 - Fortinet FortiGate: \`srcip\` or \`src_ip\`
 - Windows Security Event: \`IpAddress\`
 - Elastic Common Schema (ECS): \`source.ip\`
@@ -809,7 +810,7 @@ If the test event appears: integration is working. If not: check the agent statu
       ],
       answer: 2,
       explanation:
-        "Normalization solves the field naming inconsistency problem. Palo Alto calls the source IP 'src', Cisco calls it 'srcip', Windows calls it 'IpAddress', and ECS calls it 'source.ip'. Without normalization, you'd need to write queries with every vendor's field name. With normalization, all sources use 'source.ip' and you can search across all vendors at once. This is essential for correlation rules that span multiple log sources.",
+        "Normalization solves the field naming inconsistency problem. Palo Alto calls the source IP 'src', FortiGate calls it 'srcip', Windows calls it 'IpAddress', and ECS calls it 'source.ip'. Without normalization, you'd need to write queries with every vendor's field name. With normalization, all sources use 'source.ip' and you can search across all vendors at once. This is essential for correlation rules that span multiple log sources.",
       xp: 30,
     },
 
@@ -840,8 +841,8 @@ If the test event appears: integration is working. If not: check the agent statu
       event: {
         id: "evt-log-src-001",
         ts: "2025-06-24T14:32:11Z",
-        source: "siem" as const,
-        event_type: "edr_alert" as const,
+        source: "firewall" as const,
+        event_type: "net_blocked" as const,
         severity: "high" as const,
         hostname: "palo-alto-01",
         src_ip: "203.0.113.45",
@@ -851,7 +852,7 @@ If the test event appears: integration is working. If not: check the agent statu
         // subtype|type|severity), plus the header fields as the SIEM's CEF parser splits them.
         raw: {
           message:
-            "CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:32:11 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=block-ssh-brute app=ssh cs4Label=Source Zone cs4=untrust cs5Label=Destination Zone cs5=dmz cn1Label=SessionID cn1=88412093 cnt=1 spt=54321 dpt=22 proto=tcp act=deny in=74 out=0 reason=policy-deny",
+            "CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:32:11 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=block-ssh-brute app=not-applicable cs4Label=Source Zone cs4=untrust cs5Label=Destination Zone cs5=dmz cn1Label=SessionID cn1=88412093 cnt=1 spt=54321 dpt=22 proto=tcp act=deny in=74 out=0 reason=policy-deny",
           "log.syslog.hostname": "palo-alto-01",
           "cef.version": "0",
           "cef.device.vendor": "Palo Alto Networks",
@@ -900,7 +901,7 @@ If the test event appears: integration is working. If not: check the agent statu
       id: "log-src-flag1",
       event: null,
       prompt:
-        "Parse the CEF message below, a later record from the same firewall. It blocked a connection to a destination port on the internal server. Name the application-layer service that listens on that destination port by default: the service the external source was trying to reach.\n\n`CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:41:52 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=inbound-default-deny app=ssh cs4Label=Source Zone cs4=untrust cs5Label=Destination Zone cs5=dmz cn1Label=SessionID cn1=88415726 cnt=1 spt=54388 dpt=22 proto=tcp act=deny in=74 out=0 reason=policy-deny`\n\nEnter the service name.",
+        "Parse the CEF message below, a later record from the same firewall. It blocked a connection to a destination port on the internal server. Name the application-layer service that listens on that destination port by default: the service the external source was trying to reach.\n\n`CEF:0|Palo Alto Networks|PAN-OS|10.1.6|deny|TRAFFIC|1|rt=Jun 24 2025 14:41:52 GMT deviceExternalId=013201004487 src=203.0.113.45 dst=10.0.1.50 cs1Label=Rule cs1=inbound-default-deny app=not-applicable cs4Label=Source Zone cs4=untrust cs5Label=Destination Zone cs5=dmz cn1Label=SessionID cn1=88415726 cnt=1 spt=54388 dpt=22 proto=tcp act=deny in=74 out=0 reason=policy-deny`\n\nEnter the service name.",
       answer: "SSH",
       hint: "First locate the destination port in the extension, then recall which well-known service listens on that port by default. The answer is a protocol, not a number.",
       xp: 50,
@@ -933,7 +934,7 @@ const microsoft365SecurityRoom = {
 Microsoft 365 (M365) is the world's most widely used business productivity suite. Hundreds of millions of people use Outlook email, SharePoint, Teams, OneDrive, and Word every day. For attackers, this makes M365 a high-value target. For SOC analysts, M365 is one of the most important environments to monitor because:
 
 - Business Email Compromise (BEC) attacks cost billions annually and operate entirely through email
-- Credential theft through phishing is the #1 initial access technique
+- Phishing and stolen credentials are among the most common ways in
 - Data exfiltration often happens through SharePoint/OneDrive external sharing
 - OAuth consent phishing exploits the M365 app permission model
 - Admin account compromise gives attackers access to the entire organization
@@ -967,18 +968,18 @@ The unified portal at **security.microsoft.com** (Microsoft Defender portal) bri
 **Microsoft Secure Score** is a measurement of your organization's security posture, displayed as a number (e.g., 342/800). Think of it like a credit score for security: higher is better.
 
 Secure Score works by evaluating your M365 configuration against best practices and awarding points for each recommendation you've implemented. Examples of Secure Score improvements:
-- Enable MFA for all admin accounts (+10 points)
-- Enable Safe Links in Defender for Office 365 (+15 points)
-- Block legacy authentication protocols (+20 points)
-- Enable Microsoft Defender for Endpoint on all devices (+30 points)
+- Enable MFA for all admin accounts
+- Enable Safe Links in Defender for Office 365
+- Block legacy authentication protocols
+- Enable Microsoft Defender for Endpoint on all devices
 
-Each recommendation shows: current status, how many points it's worth, and step-by-step implementation instructions.
+Each recommendation shows: current status, how many points it is worth in your tenant, and step-by-step implementation instructions.
 
 **Why it matters for SOC:** Secure Score gives you a prioritized list of security improvements. If your score is 30% and MFA is not enabled for admins, that's your highest-priority action, not because Microsoft said so, but because unprotected admin accounts are the most common path to total organizational compromise.
 
 ---
 
-## The Microsoft 365 Defender Portal (security.microsoft.com)
+## The Microsoft Defender Portal (security.microsoft.com)
 
 Your primary SOC workspace for M365. Key sections:
 
@@ -1011,7 +1012,7 @@ Your primary SOC workspace for M365. Key sections:
       heading: "Defender for Office 365: Email Security Deep Dive",
       content: `## Email: The #1 Attack Vector
 
-Studies consistently show that 90%+ of cyberattacks begin with a phishing email. Email security is therefore one of the most critical controls in any organization's security stack. Microsoft Defender for Office 365 (MDO) is Microsoft's answer: a set of email security capabilities built directly into Exchange Online (M365's email service).
+Phishing email is one of the most common ways attacks begin. Email security is therefore one of the most critical controls in any organization's security stack. Microsoft Defender for Office 365 (MDO) is Microsoft's answer: a set of email security capabilities built directly into Exchange Online (M365's email service).
 
 ---
 
@@ -1044,7 +1045,7 @@ When a user receives an email with an attachment, Safe Attachments checks it by:
 3. **Observing behavior**: does it try to phone home? Download additional malware? Modify system files?
 4. **Making a verdict**: clean / blocked / replaced
 
-This process takes a few seconds to minutes. During that time, the email is held in the "detonation" queue. If clean, it's delivered normally. If malicious, it's blocked and the user receives a notification.
+This process takes a few seconds to minutes. During that time, the email is held in the "detonation" queue. If clean, it's delivered normally. If malicious, the message is quarantined; whether the user is told depends on the quarantine policy (by default, no).
 
 *Key insight:* Traditional antivirus checks file signatures (known patterns). Safe Attachments checks behavior, it can detect brand-new "zero-day" malware that has never been seen before because it watches what the file actually does.
 
@@ -1066,7 +1067,7 @@ Phishing emails often include links to malicious websites. Safe Links protects u
 
 MDO's anti-phishing policies specifically protect against:
 
-**User impersonation**: An attacker sends email appearing to come from your CEO (e.g., from "ceo@corp-company.com" instead of "ceo@corp.com", one character different). MDO compares display names and domains against your configured protected users list.
+**User impersonation**: mail whose display name or address imitates a protected user, e.g. "Dana Levi (CEO)" <dana.levi.ceo@outlook.com> instead of the real CEO's corp.com address. MDO compares display names and domains against your configured protected users list.
 
 **Domain impersonation**: Protecting against typosquatted domains (corp-company.com, c0rp.com). MDO checks if the sender domain closely resembles your organization's domains.
 
@@ -1101,16 +1102,16 @@ The quarantine is accessible at security.microsoft.com → Email & Collaboration
       type: "question" as const,
       id: "m365-sec-q2",
       question:
-        "What does Microsoft Defender for Office 365 Safe Attachments do that traditional antivirus scanning cannot?",
+        "On Monday, Defender for Office 365 delivered a mail whose only link pointed to a harmless page. On Wednesday the same link starts serving a credential-harvesting page, and a user clicks it. Which control can still stop that click, and where would you confirm whether it did?",
       options: [
-        "It scans attachments against a signature database that refreshes hourly instead of daily, so known-malware definitions simply reach the mailbox faster than a standard antivirus feed would",
-        "It opens and executes attachments in an isolated sandbox to observe behavior, detecting zero-day malware with no known signature",
-        "It blocks any attachment whose sender domain fails SPF or DKIM authentication, regardless of what the attachment itself actually contains",
-        "It applies Microsoft Purview sensitivity labels to attachments in transit, encrypting them so a stolen copy of the mailbox export cannot be opened",
+        "Safe Attachments, which detonates the mail in a sandbox; confirm it in the quarantine view",
+        "Safe Links time-of-click checking, which re-checks the destination when the user clicks; confirm it in the UrlClickEvents table (ActionType ClickBlocked)",
+        "Spoof intelligence, which re-checks the sender domain on every click; confirm it in the sign-in logs",
+        "The anti-malware scan at delivery, which re-runs on Wednesday; confirm it in the delivery report",
       ],
       answer: 1,
       explanation:
-        "Traditional antivirus works by comparing file contents to a database of known malware signatures. It can't detect brand-new malware that isn't in the signature database (zero-day malware). Safe Attachments uses behavioral analysis. It actually runs the attachment in an isolated cloud sandbox and watches what it does. If the file tries to connect to a command-and-control server, download additional payloads, or modify system files, behaviors characteristic of malware, it's detected and blocked, even if no one has ever seen this specific malware before. A faster signature refresh is still signature-based detection (the exact limitation Safe Attachments overcomes); SPF/DKIM enforcement is what anti-phishing and anti-spoofing policies do, a separate MDO capability from attachment sandboxing; and sensitivity-label encryption is a Purview Information Protection feature, not what stops a malicious file from executing.",
+        "Only a check that runs at the moment of the click can catch a link that turned bad after delivery. Safe Links rewrites the URL at delivery, so the click goes through Microsoft first and the destination is re-checked then; the UrlClickEvents table in Defender XDR records the result (ClickBlocked, ClickAllowed or ClickBlockedByTenantPolicy). Safe Attachments sandboxes files, not links, and its verdict was reached before delivery. Spoof intelligence judges who sent the mail, not where a link leads, and the sign-in logs record authentication, not clicks. The anti-malware scan runs once at delivery; it does not run again on Wednesday.",
       xp: 30,
     },
 
@@ -1187,7 +1188,7 @@ Alert on any OAuth app consent that grants high-permission scopes (Mail.Read, Fi
 ---
 
 **6. Set-Mailbox (ForwardingSmtpAddress): Server-Side Forwarding**
-Different from inbox rules: this sets forwarding at the mailbox level (admin-level change). Silently copies all email to an external address. Attackers with admin access use this instead of inbox rules.
+Mailbox-level forwarding (Set-Mailbox ForwardingSmtpAddress). A user sets it from Outlook on the web, an admin from PowerShell; either way it does not show in the user's inbox rules, and it silently copies mail to an external address. Check who ran it, and check the outbound spam policy: by default Microsoft 365 blocks automatic forwarding to outside addresses, so the record shows intent even when mail did not leave.
 
 ---
 
@@ -1245,7 +1246,7 @@ The Sentinel rule fires → creates an incident → analyst investigates → wor
       id: "m365-sec-la1",
       heading: "Analyze This M365 Audit Log: Suspicious Inbox Rule",
       context:
-        "Your Microsoft Sentinel fired an alert: 'Inbox Forwarding Rule Created to External Domain'. The alert was triggered by a New-InboxRule operation in the Office 365 Unified Audit Log. Examine the event below to understand what happened.",
+        "Your SIEM fired an alert: 'Inbox Forwarding Rule Created to External Domain'. The alert was triggered by a New-InboxRule operation in the Microsoft 365 Unified Audit Log. The record below is that audit entry as the SIEM ingested it (the audit log's own fields, under the collector's data.office365 prefix). The SIEM's geolocation enrichment places the client IP 203.0.113.45 in Moscow, Russia. Examine the event below to understand what happened.",
       event: {
         id: "evt-m365-001",
         ts: "2025-06-24T03:47:22Z",
@@ -1282,10 +1283,6 @@ The Sentinel rule fires → creates an incident → analyst investigates → wor
           "data.office365.Parameters[3].Value": "d.morrison1988@protonmail.com",
           "data.office365.Parameters[4].Name": "DeleteMessage",
           "data.office365.Parameters[4].Value": "True",
-          "rule.description": "New-InboxRule operation detected",
-          "rule.groups": ["exchange", "audit"],
-          "GeoLocation.country_name": "Russia",
-          "GeoLocation.city_name": "Moscow",
         },
       } as TelemetryEvent,
       questions: [
@@ -1409,7 +1406,7 @@ Understanding the differences helps you understand what threats apply to each en
 | **Attack surface** | Domain Controllers (DCSync, Pass-the-Hash, Kerberoasting) | Cloud endpoints (password spray, token theft, OAuth abuse) |
 | **Management** | Group Policy (GPO), AD Users and Computers | Azure Portal, Microsoft Entra admin center |
 | **Location** | Your own servers in your data center | Microsoft's global cloud infrastructure |
-| **Join model** | Domain-joined machines | Azure AD Joined / Hybrid Joined / Registered |
+| **Join model** | Domain-joined machines | Microsoft Entra joined / Microsoft Entra hybrid joined / Microsoft Entra registered |
 
 **Hybrid environments** (the most common real-world setup) use both: on-premises AD for legacy systems and Entra ID for cloud services. Azure AD Connect (now "Microsoft Entra Connect") synchronizes user accounts between the two systems.
 
@@ -1505,7 +1502,7 @@ A Conditional Access policy has two parts: **Conditions** (when it applies) and 
 **Grant Controls (what to require):**
 - **Require MFA**: force multi-factor authentication
 - **Require compliant device**: require the device to be enrolled in Intune and meet security policies
-- **Require Hybrid Azure AD Joined device**: require the device to be joined to both on-prem AD and Entra ID
+- **Require Microsoft Entra hybrid joined device**: require the device to be joined to both on-prem AD and Entra ID
 - **Block access**: deny access entirely (used for high-risk locations or non-compliant states)
 - **Require terms of use**: force acknowledgment of acceptable use policy
 
@@ -1555,7 +1552,7 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
 **Authentication fields:**
 - \`AuthenticationRequirement\`: Single factor or Multi factor
 - \`Status\`: Success or Failure
-- \`ErrorCode\`: numeric code explaining failures
+- \`Status\` error code (\`status.errorCode\`, shown as \`ResultType\` in Sentinel's SigninLogs table, where 0 means success): numeric code explaining failures
 
 **Key error codes every SOC analyst must know:**
 - **50126**: Invalid username or password (credential is wrong)
@@ -1586,7 +1583,7 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
       type: "question" as const,
       id: "entra-q2",
       question:
-        "An Entra ID sign-in log shows ErrorCode 50126 for an account. What does this mean?",
+        "An Entra ID sign-in log shows error code 50126 (ResultType 50126 in Sentinel) for an account. What does this mean?",
       options: [
         "MFA was required but the user did not complete it",
         "The user's account has been disabled by an administrator",
@@ -1604,7 +1601,7 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
       type: "question" as const,
       id: "entra-q4",
       question:
-        "A Conditional Access policy is configured: Conditions = All users + All cloud apps + Location = 'Untrusted locations'. Grant control = 'Require MFA'. An employee tries to sign in from a hotel in Paris (not a corporate office). What happens?",
+        "A Conditional Access policy is configured: Conditions = All users + All cloud apps + Location = Include any network or location, Exclude all trusted networks and locations. Grant control = 'Require MFA'. An employee tries to sign in from a hotel in Paris (not a corporate office). What happens?",
       options: [
         "The sign-in is blocked outright, because untrusted locations are denied access",
         "The sign-in succeeds with the password alone, because the policy applies only to administrators",
@@ -1613,7 +1610,7 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
       ],
       answer: 2,
       explanation:
-        "With this Conditional Access policy, the hotel network (not a corporate IP range = 'untrusted location') triggers the condition. The grant control 'Require MFA' means access is granted only after the user proves their identity with a second factor. The sign-in flow: user enters username and password → Entra ID evaluates CA policies → location is untrusted → MFA is required → user gets an MFA prompt → if completed successfully, access is granted. If MFA is not completed (user lacks their phone, refuses), the sign-in is denied. The policy applies to ALL users, not just admins, and location conditions are time-independent.",
+        "With this Conditional Access policy, the hotel network is not one of the trusted networks and locations, so it is included by 'any network or location' and not excluded, and the policy applies. The grant control 'Require MFA' means access is granted only after the user proves their identity with a second factor. The sign-in flow: user enters username and password → Entra ID evaluates CA policies → location is untrusted → MFA is required → user gets an MFA prompt → if completed successfully, access is granted. If MFA is not completed (user lacks their phone, refuses), the sign-in is denied. The policy applies to ALL users, not just admins, and location conditions are time-independent.",
       xp: 30,
     },
 
@@ -1627,22 +1624,27 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
 
 **Entra ID Protection** (formerly Azure AD Identity Protection) is a risk-based identity security service. It uses machine learning and Microsoft's global threat intelligence to detect suspicious sign-in behavior and automatically apply remediation.
 
-**Risk Policies:**
-- **Sign-in risk policy**: Detects suspicious characteristics of a specific sign-in (new location, anonymous IP, atypical travel, malware-linked IPs). Risk levels: Low, Medium, High.
-- **User risk policy**: Tracks the overall risk of a user account over time (leaked credentials found on dark web, multiple risky sign-ins, suspicious behavior patterns).
+**Two kinds of risk:**
+- **Sign-in risk** describes one sign-in (unfamiliar properties, anonymous IP, atypical travel). Risk levels: Low, Medium, High.
+- **User risk** describes the account over time (leaked credentials, repeated risky activity).
 
-**Automatic Remediation:**
-You can configure ID Protection to automatically:
-- **Block** high-risk sign-ins (access denied until IT investigates)
-- **Require MFA** for medium-risk sign-ins
-- **Require password reset** when user risk is high (credentials may be compromised)
+**Risk-based Conditional Access:**
+You act on both through Conditional Access policies that use the Sign-in risk or User risk condition (the older risk policies configured inside ID Protection itself retired in October 2026). A typical setup:
+- **Sign-in risk Medium or High**: require MFA, which remediates the sign-in risk when it succeeds
+- **User risk High**: Require risk remediation (a secure password change after MFA, or session revocation for passwordless users), because the credentials may be compromised
+- **Block**: for organizations that prefer to stop risky access until IT investigates
 
-**Risky Sign-in Detections:**
-- **Impossible travel**: Sign-ins from two geographically distant locations within a time period impossible to travel between (e.g., New York at 9:00 AM, London at 10:00 AM)
+**Common risk detections:**
+
+*Sign-in risk:*
+- **Atypical travel**: two sign-ins from places too far apart for the time between them (e.g., New York at 9:00 AM, London at 10:00 AM). Defender for Cloud Apps reports a similar detection called **Impossible travel**, which ID Protection also shows.
 - **Unfamiliar sign-in properties**: Signing in from a new country, new device, or new IP range for the first time
-- **Anonymous IP**: Sign-in from Tor exit nodes or known VPN/proxy services
-- **Malware linked IP**: Sign-in from an IP known to be used by botnets
-- **Leaked credentials**: Microsoft detects the user's username/password listed on dark web paste sites or breach databases
+- **Anonymous IP address**: Sign-in from Tor exit nodes or anonymizing VPN/proxy services
+- **Malicious IP address**: Sign-in from an address with a bad reputation or a high rate of failed sign-ins
+- **Password spray**: raised only once a sprayed password was validated against an account
+
+*User risk:*
+- **Leaked credentials**: the user's valid username and password found in a breach or on a paste site
 
 ---
 
@@ -1657,7 +1659,7 @@ PIM implements **just-in-time (JIT) access**: privileged roles are not assigned 
 2. When they need to do admin work, they go to PIM and click "Activate"
 3. They enter a justification ("Applying emergency patch to tenant security policy")
 4. Optionally, their manager approves the request
-5. The role is assigned for 1-8 hours, then automatically expires
+5. The role is active for the duration the policy allows (8 hours by default, up to 24), then automatically expires
 6. An audit log records exactly when, why, and what they did
 
 **SOC monitoring for PIM:**
@@ -1699,7 +1701,8 @@ A failed sign-in from a suspicious location does not close the case. Entra repor
 **Role and privilege events:**
 - \`Add member to role\`: user added to privileged role (Global Admin, Security Admin, etc.)
 - \`Remove member from role\`: privileges revoked
-- \`Add eligible member to role in PIM\`: PIM eligibility granted
+- \`Add eligible member to role in PIM completed (permanent)\` or \`(timebound)\`: PIM eligibility granted
+- \`Add member to role completed (PIM activation)\`: an eligible user activated the role
 
 **Application events:**
 - \`Add application\`: new app registration created
@@ -1752,15 +1755,15 @@ A failed sign-in from a suspicious location does not close the case. Entra repor
     {
       type: "log_analysis" as const,
       id: "entra-la1",
-      heading: "Analyze This Entra ID Sign-In Log: High-Risk Failed Sign-In",
+      heading: "Analyze This Entra ID Sign-In Log: A Suspicious Failed Sign-In",
       context:
-        "Entra ID Protection flagged this sign-in as High risk (the risk score lives in the Entra sign-in log, separate from this O365 audit record). This is the failed sign-in record for ceo@corp.com. For context, the same account had a successful, routine sign-in from New York, NY at 07:55 UTC, about 38 minutes before the event below. Examine the record and answer the investigation questions.",
+        "Your identity analytics raised this failed sign-in for ceo@corp.com because the same account had a routine, successful sign-in from New York, NY at 07:55 UTC, about 38 minutes before the event below. This is the failed sign-in record as the Microsoft 365 audit log keeps it. Examine the record and answer the investigation questions.",
       event: {
         id: "evt-entra-001",
         ts: "2025-06-24T08:33:17Z",
         source: "cloud_azure" as const,
         event_type: "auth_failure" as const,
-        severity: "critical" as const,
+        severity: "high" as const,
         user_email: "ceo@corp.com",
         src_ip: "198.51.100.88",
         description:
@@ -1799,12 +1802,12 @@ A failed sign-in from a suspicious location does not close the case. Entra repor
           options: [
             "Leaked credentials: Microsoft matched this username and password to a known breach",
             "Anonymous IP: the source is a known Tor exit node or a public anonymizing proxy",
-            "Impossible travel: the gap between the two sign-ins rules out one person making both",
-            "Malware-linked IP: the source address is on a list of known botnet infrastructure",
+            "Impossible travel (Entra ID Protection's own version is Atypical travel): the gap between the two sign-ins rules out one person making both",
+            "Malicious IP address: the source address has a bad reputation or a high rate of failed sign-ins",
           ],
           answer: 2,
           explanation:
-            "The two events together are the tell: a routine New York sign-in at 07:55, then a Shanghai attempt 38 minutes later, is a distance no person could cover in that time, the definition of impossible travel, which usually means the second sign-in is a different person using the account. Leaked credentials would require a breach match, which nothing here shows. Anonymous IP would require evidence the source is a Tor or proxy node, which this record does not provide. Malware-linked IP would require the address to appear on a C2 blocklist, again not shown, so impossible travel is the only type the two events actually support.",
+            "The two events together are the tell: a routine New York sign-in at 07:55, then a Shanghai attempt 38 minutes later, is a distance no person could cover in that time, the definition of impossible travel, which usually means the second sign-in is a different person using the account. Leaked credentials would require a breach match, which nothing here shows. Anonymous IP would require evidence the source is a Tor or proxy node, which this record does not provide. Malicious IP address would require the address to show a bad reputation or a high failure rate, again not shown, so impossible travel is the only type the two events actually support.",
           xp: 40,
         },
         {

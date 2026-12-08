@@ -7,7 +7,7 @@ import type { RoomExperience } from "./types";
 // Fairhaven College (fictional), not the graded tasks' corp.com. Lab data
 // differs from the graded tasks: the consent game never ranks Secure Score
 // actions (q5); the inbound-mail sheet is about impersonation and spoofing and
-// shows Safe Attachments only as a verdict, never how it reaches one (q2); the
+// shows Safe Attachments only as a verdict and never a Safe Links click (q2); the
 // audit digest shows server-side forwarding, a role grant, a mailbox
 // permission, bulk downloads and an anonymous link, never an inbox rule (q1,
 // la1, flag1) or MailItemsAccessed (q3); and the consent game shows grants
