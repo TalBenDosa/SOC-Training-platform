@@ -4,15 +4,15 @@ export const key: PhishKey = {
   id: "ceo-quick-task",
   verdict: "malicious",
   summary:
-    "Business email compromise of the gift-card kind. The display name is our CEO, but the address is a free Postmeld webmail account, and every reply is steered by " +
+    "Business email compromise of the gift-card kind. The display name is our CEO, but the address is a free Orbimail webmail account, and every reply is steered by " +
     "Reply-To to nexacorp-ceo.com, a domain registered three days ago that the attacker reads. The text is classic pretexting: unreachable by phone, a secret, " +
-    "gift-card codes as photos within the hour, 'I will reimburse you personally'. SPF, DKIM and DMARC all pass, but for postmeld.com: they prove the webmail provider " +
+    "gift-card codes as photos within the hour, 'I will reimburse you personally'. SPF, DKIM and DMARC all pass, but for orbimail.io: they prove the webmail provider " +
     "sent it, not that Richard Hale wrote it. Gift cards are never bought this way at NexaCorp; check with the CEO on a known number.",
   indicators: [
     {
       spots: ["s1"], type: "freemail_sender", weight: "required",
       explain: "Our CEO writes from @nexacorp.com. A free webmail address with his name in the display field is the oldest executive impersonation trick.",
-      proof: "From domain postmeld.com: free webmail provider (WHOIS registrant Postmeld GmbH, category Free webmail).",
+      proof: "From domain orbimail.io: free webmail provider (WHOIS registrant Orbimail GmbH, category Free webmail).",
     },
     {
       spots: ["s16", "h1"], type: "reply_to_mismatch", weight: "required",
@@ -51,16 +51,16 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "h2", explain: "The DKIM signature is Postmeld's own (d=postmeld.com, key at pm2024._domainkey.postmeld.com) and it verifies. Postmeld signs every user's mail; it says nothing about who typed the message." },
-    { spot: "h6", explain: "198.51.100.211 is a Postmeld outbound server inside _spf.postmeld.com. SPF passes for the provider, as it does for every Postmeld user." },
+    { spot: "h2", explain: "The DKIM signature is Orbimail's own (d=orbimail.io, key at pm2024._domainkey.orbimail.io) and it verifies. Orbimail signs every user's mail; it says nothing about who typed the message." },
+    { spot: "h6", explain: "198.51.100.211 is an Orbimail outbound server inside _spf.orbimail.io. SPF passes for the provider, as it does for every Orbimail user." },
     { spot: "s14", explain: "Name and title are correct; they are on the public website. A correct signature is not evidence either way." },
     { spot: "h4", explain: "Return-Path matches From. That is normal for webmail; the mismatch that matters is Reply-To." },
   ],
   auth: {
     sendingIp: "198.51.100.211",
-    envelopeDomain: "postmeld.com",
-    fromDomain: "postmeld.com",
-    dkimDomain: "postmeld.com",
+    envelopeDomain: "orbimail.io",
+    fromDomain: "orbimail.io",
+    dkimDomain: "orbimail.io",
     spfAuthorizes: true,
     dkimValid: true,
     spfAligned: true,
@@ -68,9 +68,9 @@ export const key: PhishKey = {
     dmarcPolicy: "reject",
     dmarcPass: true,
     explain:
-      "Sending IP: 'Received: from out-04.smtp.postmeld.com (198.51.100.211)' is the hop into Microsoft; 203.0.113.74 below it is the webmail user's own connection (also in X-Originating-IP). " +
-      "SPF: Return-Path exec.richardhale@postmeld.com; TXT postmeld.com is 'include:_spf.postmeld.com', and _spf.postmeld.com lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
-      "DKIM: d=postmeld.com s=pm2024, key published, signature verifies, aligned. DMARC: _dmarc.postmeld.com p=reject, and both mechanisms pass aligned: pass. " +
+      "Sending IP: 'Received: from out-04.smtp.orbimail.io (198.51.100.211)' is the hop into Microsoft; 203.0.113.74 below it is the webmail user's own connection (also in X-Originating-IP). " +
+      "SPF: Return-Path exec.richardhale@orbimail.io; TXT orbimail.io is 'include:_spf.orbimail.io', and _spf.orbimail.io lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
+      "DKIM: d=orbimail.io s=pm2024, key published, signature verifies, aligned. DMARC: _dmarc.orbimail.io p=reject, and both mechanisms pass aligned: pass. " +
       "Everything authenticates the free webmail provider. Nothing in it ties the message to nexacorp.com, and the Reply-To domain is not part of any of these checks.",
   },
   actions: {

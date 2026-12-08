@@ -64,15 +64,15 @@ export const case_: PhishCase = {
         { t: "link", spot: "s17", text: "Privacy policy", href: PRIVACY },
       ] },
       { t: "small", inl: [{ t: "spot", spot: "s18", text: "Kadeo Supply GmbH, Hafenstrasse 12, 20457 Hamburg, Germany. Managing director: Lena Kadow. Register court Hamburg HRB 158822." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s19", text: "-- Checked by Mainhost MailGuard. Forwarded from a.weber@gl-spedition.de." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s19", text: "-- Checked by Kornwerk MailGuard. Forwarded from a.weber@gl-spedition.de." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Received", match: "relay03.mainhost.de (192.0.2.47)" },
+      { spot: "h1", header: "Received", match: "relay03.kornwerk-mail.de (192.0.2.47)" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:6" },
       { spot: "h3", header: "List-Unsubscribe", match: "<https://kadeo-supply.com/u/8f2kq7" },
       { spot: "h4", header: "Precedence", match: "bulk" },
       { spot: "h5", header: "Return-Path", match: "bounce-8f2kq7@bounce.kadeo-supply.com" },
-      { spot: "h6", header: "X-Mainhost-MailGuard", match: "footer=added" },
+      { spot: "h6", header: "X-Kornwerk-MailGuard", match: "footer=added" },
       { spot: "h7", header: "X-Original-To", match: "a.weber@gl-spedition.de" },
     ],
     reportedBy: "a.weber@globallogis.de via the Outlook Report button, Tue 08/12/2026 10:20",
@@ -89,20 +89,20 @@ Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:7c::14) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 09:02:13 +0000
-Received: from relay03.mainhost.de (192.0.2.47) by
+Received: from relay03.kornwerk-mail.de (192.0.2.47) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
-Received: from mx01.mainhost.de (mx01.mainhost.de [10.12.0.11])
-	by relay03.mainhost.de (Postfix) with ESMTP id 4dR3Nf3Vxbz9sKt
+Received: from mx01.kornwerk-mail.de (mx01.kornwerk-mail.de [10.12.0.11])
+	by relay03.kornwerk-mail.de (Postfix) with ESMTP id 4dR3Nf3Vxbz9sKt
 	for <a.weber@globallogis.de>; Tue,  8 Dec 2026 10:02:11 +0100 (CET)
-X-Mainhost-MailGuard: clean; footer=added; action=forward;
+X-Kornwerk-MailGuard: clean; footer=added; action=forward;
  forward-to=a.weber@globallogis.de
 X-Original-To: a.weber@gl-spedition.de
 Delivered-To: a.weber@gl-spedition.de
 Received: from mta202.sendrift.net (mta202.sendrift.net [198.51.100.202])
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits))
-	by mx01.mainhost.de (Postfix) with ESMTPS id 4dR3Nf1Qz8z2Lmq
+	by mx01.kornwerk-mail.de (Postfix) with ESMTPS id 4dR3Nf1Qz8z2Lmq
 	for <a.weber@gl-spedition.de>; Tue,  8 Dec 2026 10:02:10 +0100 (CET)
 Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@gl-spedition.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
@@ -147,7 +147,7 @@ X-MS-Office365-Filtering-Correlation-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:6;ARA:13230040|1800799024|376014|69100299015;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.47;CTRY:DE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:relay03.mainhost.de;PTR:relay03.mainhost.de;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
+ CIP:192.0.2.47;CTRY:DE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:relay03.kornwerk-mail.de;PTR:relay03.kornwerk-mail.de;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:12.2127
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
@@ -271,9 +271,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         registered: "2009-06-30",
         registrar: "DENIC eG (registry)",
         registrant: "GlobalLogis Distribution SA (formerly GL Spedition GmbH)",
-        nameServers: ["ns1.mainhost.de", "ns2.mainhost.de"],
-        mx: ["10 mx01.mainhost.de", "20 mx02.mainhost.de"],
-        spf: "v=spf1 include:_spf.mainhost.de -all",
+        nameServers: ["ns1.kornwerk-mail.de", "ns2.kornwerk-mail.de"],
+        mx: ["10 mx01.kornwerk-mail.de", "20 mx02.kornwerk-mail.de"],
+        spf: "v=spf1 include:_spf.kornwerk-mail.de -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -284,14 +284,14 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         categories: ["Transportation and logistics"],
       },
       {
-        domain: "mainhost.de",
+        domain: "kornwerk-mail.de",
         registered: "2001-11-08",
         registrar: "DENIC eG (registry)",
-        registrant: "Mainhost GmbH",
-        nameServers: ["ns1.mainhost.de", "ns2.mainhost.de"],
-        mx: ["10 mx01.mainhost.de"],
+        registrant: "Kornwerk GmbH",
+        nameServers: ["ns1.kornwerk-mail.de", "ns2.kornwerk-mail.de"],
+        mx: ["10 mx01.kornwerk-mail.de"],
         a: ["192.0.2.40"],
-        asn: "AS64618 (Mainhost GmbH, DE)",
+        asn: "AS64618 (Kornwerk GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -305,9 +305,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     ips: [
       {
         ip: "192.0.2.47",
-        asn: "AS64618 (Mainhost GmbH)",
+        asn: "AS64618 (Kornwerk GmbH)",
         country: "Germany",
-        rdns: "relay03.mainhost.de",
+        rdns: "relay03.kornwerk-mail.de",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -335,7 +335,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       delivered: 312,
       clicked: 4,
       note: "312 GlobalLogis mailboxes between 09:02 and 09:19 UTC, all addresses published on the company website or in trade directories. 297 copies were addressed to @globallogis.de and entered straight from mta202.sendrift.net (198.51.100.202); " +
-        "15 were addressed to old @gl-spedition.de addresses and entered from relay03.mainhost.de (192.0.2.47) after the forward. 4 users opened the shop page; nothing was downloaded and no form was posted.",
+        "15 were addressed to old @gl-spedition.de addresses and entered from relay03.kornwerk-mail.de (192.0.2.47) after the forward. 4 users opened the shop page; nothing was downloaded and no form was posted.",
     },
   },
   skills: ["Spam versus phishing", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],

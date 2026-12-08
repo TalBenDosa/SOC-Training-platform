@@ -13,7 +13,7 @@ export const case_: PhishCase = {
     kind: "email",
     folder: "Reported",
     fromName: "Richard Hale",
-    fromAddress: "exec.richardhale@postmeld.com",
+    fromAddress: "exec.richardhale@orbimail.io",
     fromSpot: "s1",
     replyTo: "richard.hale@nexacorp-ceo.com",
     replyToSpot: "s16",
@@ -24,7 +24,7 @@ export const case_: PhishCase = {
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "[EXTERNAL] This message came from outside NexaCorp. Do not click links or open attachments unless you know the sender." },
-      { spot: "s5", text: "You don't often get email from exec.richardhale@postmeld.com. Learn why this is important" },
+      { spot: "s5", text: "You don't often get email from exec.richardhale@orbimail.io. Learn why this is important" },
     ],
     body: [
       { t: "p", inl: [{ t: "spot", spot: "s6", text: "Adam," }] },
@@ -54,11 +54,11 @@ export const case_: PhishCase = {
     ],
     headerSpots: [
       { spot: "h1", header: "Reply-To", match: "richard.hale@nexacorp-ceo.com" },
-      { spot: "h2", header: "DKIM-Signature", match: "d=postmeld.com" },
+      { spot: "h2", header: "DKIM-Signature", match: "d=orbimail.io" },
       { spot: "h3", header: "X-Originating-IP", match: "203.0.113.74" },
-      { spot: "h4", header: "Return-Path", match: "exec.richardhale@postmeld.com" },
+      { spot: "h4", header: "Return-Path", match: "exec.richardhale@orbimail.io" },
       { spot: "h5", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h6", header: "Received", match: "out-04.smtp.postmeld.com (198.51.100.211)" },
+      { spot: "h6", header: "Received", match: "out-04.smtp.orbimail.io (198.51.100.211)" },
     ],
     reportedBy: "a.kaplan@nexacorp.com, forwarded as an attachment to soc@nexacorp.com, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
@@ -74,30 +74,30 @@ Received: from LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:13b::19) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 07:58:34 +0000
-Received: from out-04.smtp.postmeld.com (198.51.100.211) by
+Received: from out-04.smtp.orbimail.io (198.51.100.211) by
  LO1PEPF00002A51.mail.protection.outlook.com (10.167.242.71) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 07:58:33 +0000
 Received: from [10.44.3.17] (unknown [203.0.113.74])
-	by out-04.smtp.postmeld.com (Postmeld SMTP) with ESMTPSA id 7Hq2Lp0Xz4nR
+	by out-04.smtp.orbimail.io (Orbimail SMTP) with ESMTPSA id 7Hq2Lp0Xz4nR
 	for <a.kaplan@nexacorp.com>; Tue, 08 Dec 2026 08:58:31 +0100 (CET)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=postmeld.com;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=orbimail.io;
 	s=pm2024; t=1796716711;
 	h=From:Reply-To:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
 	bh=Wq3kX9vF2pLr8mZt0bYcN1hA6sJd4uEe7gIoK5nTqR0=;
 	b=hT2vQm8XcL0aPz4Rk7YsN3wBf9JdUe6GiOt1HpVx5CrMb2nKyAq8LsZe0WjDu4Fo
 	 Xg7RtYc3NvBm9QhLp1KsAa6ZeUw2JoIf5DrGx8Ty0Hn4Vb
-From: Richard Hale <exec.richardhale@postmeld.com>
+From: Richard Hale <exec.richardhale@orbimail.io>
 Reply-To: Richard Hale <richard.hale@nexacorp-ceo.com>
 To: a.kaplan@nexacorp.com
 Subject: Are you at your desk?
 Date: Tue, 08 Dec 2026 08:58:31 +0100
-Message-ID: <pm.1796716711.7Hq2Lp0Xz4nR@postmeld.com>
-X-Mailer: Postmeld Webmail 4.2
+Message-ID: <pm.1796716711.7Hq2Lp0Xz4nR@orbimail.io>
+X-Mailer: Orbimail Webmail 4.2
 X-Originating-IP: [203.0.113.74]
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
-Return-Path: exec.richardhale@postmeld.com
+Return-Path: exec.richardhale@orbimail.io
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:58:34.2210
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -118,7 +118,7 @@ X-MS-Office365-Filtering-Correlation-Id: b7e14d09-2c3a-4f81-0d55-08dd17a8f6c3
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.211;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:out-04.smtp.postmeld.com;PTR:out-04.smtp.postmeld.com;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
+ CIP:198.51.100.211;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:out-04.smtp.orbimail.io;PTR:out-04.smtp.orbimail.io;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:58:33.9871
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b7e14d09-2c3a-4f81-0d55-08dd17a8f6c3
@@ -137,17 +137,17 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     urls: [],
     domains: [
       {
-        domain: "postmeld.com",
+        domain: "orbimail.io",
         registered: "2011-04-19",
         registrar: "MarkMonitor Inc.",
-        registrant: "Postmeld GmbH",
-        nameServers: ["ns1.postmeld.com", "ns2.postmeld.com"],
-        mx: ["10 mx1.postmeld.com", "10 mx2.postmeld.com"],
-        spf: "v=spf1 include:_spf.postmeld.com -all",
-        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@postmeld.com",
+        registrant: "Orbimail GmbH",
+        nameServers: ["ns1.orbimail.io", "ns2.orbimail.io"],
+        mx: ["10 mx1.orbimail.io", "10 mx2.orbimail.io"],
+        spf: "v=spf1 include:_spf.orbimail.io -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orbimail.io",
         dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8Xq2Lp0Xz4nRHq7Vb0Nw5Kz8Pj1Fh6Sd3Ye2Ua7Io4Ox9Lr0Tb5Qm8Wn3Cv6Hk1Ez4JpGq7Lm2Xc9Rt4Vb0Nw5Kz8Pj1Fh6Sd3Ye2QIDAQAB" }],
         a: ["198.51.100.212"],
-        asn: "AS64610 (Postmeld GmbH, DE)",
+        asn: "AS64610 (Orbimail GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -158,16 +158,16 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         categories: ["Free webmail"],
         cert: {
           issuer: "Sectigo RSA Domain Validation Secure Server CA",
-          subject: "CN=postmeld.com",
-          san: ["postmeld.com", "www.postmeld.com", "mail.postmeld.com"],
+          subject: "CN=orbimail.io",
+          san: ["orbimail.io", "www.orbimail.io", "mail.orbimail.io"],
           notBefore: "2026-06-02",
           notAfter: "2027-06-01",
           ctFirstSeen: "2026-06-02",
         },
       },
       {
-        domain: "_spf.postmeld.com",
-        registrant: "Postmeld GmbH (SPF include of postmeld.com)",
+        domain: "_spf.orbimail.io",
+        registrant: "Orbimail GmbH (SPF include of orbimail.io)",
         spf: "v=spf1 ip4:198.51.100.208/29 ip4:198.51.100.216/30 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -220,9 +220,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     ips: [
       {
         ip: "198.51.100.211",
-        asn: "AS64610 (Postmeld GmbH)",
+        asn: "AS64610 (Orbimail GmbH)",
         country: "Germany",
-        rdns: "out-04.smtp.postmeld.com",
+        rdns: "out-04.smtp.orbimail.io",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },

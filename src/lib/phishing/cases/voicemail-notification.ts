@@ -79,7 +79,7 @@ export const case_: PhishCase = {
     headerSpots: [
       { spot: "h1", header: "From", match: "QuantumBank Voice <info@alpenrand-immobilien.ch>" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h3", header: "Received", match: "mx-out02.helvetiamail.ch (192.0.2.21)" },
+      { spot: "h3", header: "Received", match: "mx-out02.helvenmail.ch (192.0.2.21)" },
       { spot: "h4", header: "X-Forefront-Antispam-Report", match: "SFV:NSPM" },
       { spot: "h5", header: "User-Agent", match: "Roundcube Webmail/1.6.9" },
       { spot: "h6", header: "DKIM-Signature", match: "d=alpenrand-immobilien.ch" },
@@ -98,16 +98,16 @@ Received: from ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:22::18) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 07:12:04 +0000
-Received: from mx-out02.helvetiamail.ch (192.0.2.21) by
+Received: from mx-out02.helvenmail.ch (192.0.2.21) by
  ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 07:12:03 +0000
-Received: from webmail.helvetiamail.ch (webmail.helvetiamail.ch [192.0.2.22])
+Received: from webmail.helvenmail.ch (webmail.helvenmail.ch [192.0.2.22])
 	(Authenticated sender: info@alpenrand-immobilien.ch)
-	by mx-out02.helvetiamail.ch (Postfix) with ESMTPSA id 4dQ9mT2xKbz1xRq
+	by mx-out02.helvenmail.ch (Postfix) with ESMTPSA id 4dQ9mT2xKbz1xRq
 	for <m.huber@quantumbank.ch>; Tue,  8 Dec 2026 08:12:01 +0100 (CET)
 Received: from [203.0.113.104]
-	by webmail.helvetiamail.ch with HTTP (HTTP/1.1 POST); Tue, 08 Dec 2026 08:11:58 +0100
+	by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST); Tue, 08 Dec 2026 08:11:58 +0100
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
 	d=alpenrand-immobilien.ch; s=hm2024; t=1796713921;
 	bh=Qm4xT0r2c1ZpV3hYb0J6dE9kRk1YQ3pNbjlQd2tYcUE=;
@@ -145,7 +145,7 @@ X-MS-Exchange-AtpMessageProperties: SA|SL
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.21;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out02.helvetiamail.ch;PTR:mx-out02.helvetiamail.ch;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
+ CIP:192.0.2.21;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out02.helvenmail.ch;PTR:mx-out02.helvenmail.ch;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:12:03.9921
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: c2e81f04-7a9b-4d61-1f3a-08dd17b0a6e2
@@ -192,15 +192,15 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       {
         domain: "alpenrand-immobilien.ch",
         registered: "2011-05-19",
-        registrar: "HelvetiaMail GmbH",
+        registrar: "Helvenmail GmbH",
         registrant: "Not disclosed (.ch registry policy)",
-        nameServers: ["ns1.helvetiamail.ch", "ns2.helvetiamail.ch"],
-        mx: ["10 mx-in01.helvetiamail.ch", "20 mx-in02.helvetiamail.ch"],
-        spf: "v=spf1 include:spf.helvetiamail.ch -all",
+        nameServers: ["ns1.helvenmail.ch", "ns2.helvenmail.ch"],
+        mx: ["10 mx-in01.helvenmail.ch", "20 mx-in02.helvenmail.ch"],
+        spf: "v=spf1 include:spf.helvenmail.ch -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@alpenrand-immobilien.ch",
         dkim: [{ selector: "hm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkR2f0YxLb8Qe1vT5mNw3zHq7cJ0sUa9dPi4gEo6yXrBn2WlKtFh8VjMuCs1ZeAq4Tz7Hp1Lc9Vb3Xd6Ny0Rk2Mg5Js8Fa1Qw4Eo7IDAQAB" }],
         a: ["192.0.2.25"],
-        asn: "AS64530 (HelvetiaMail GmbH, CH)",
+        asn: "AS64530 (Helvenmail GmbH, CH)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "suspicious", note: "Abuse reports on 2026-12-08: voicemail notifications with HTML attachments sent to several companies" },
@@ -264,8 +264,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         },
       },
       {
-        domain: "spf.helvetiamail.ch",
-        registrant: "HelvetiaMail GmbH (SPF include for hosted customer domains)",
+        domain: "spf.helvenmail.ch",
+        registrant: "Helvenmail GmbH (SPF include for hosted customer domains)",
         spf: "v=spf1 ip4:192.0.2.16/29 ip4:192.0.2.24/30 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -306,9 +306,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     ips: [
       {
         ip: "192.0.2.21",
-        asn: "AS64530 (HelvetiaMail GmbH)",
+        asn: "AS64530 (Helvenmail GmbH)",
         country: "Switzerland",
-        rdns: "mx-out02.helvetiamail.ch",
+        rdns: "mx-out02.helvenmail.ch",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },

@@ -1,12 +1,12 @@
 import type { PhishCase } from "../types";
 
-const PAGE = "https://filevane-share.com/s/7Kq2mX9aRb/view";
-const SSO_BTN = "https://filevane-share.com/auth/sso?org=quantumbank.ch&file=7Kq2mX9aRb";
-const EMAIL_SIGNIN = "https://filevane-share.com/auth/email?file=7Kq2mX9aRb";
+const PAGE = "https://boxlane-share.com/s/7Kq2mX9aRb/view";
+const SSO_BTN = "https://boxlane-share.com/auth/sso?org=quantumbank.ch&file=7Kq2mX9aRb";
+const EMAIL_SIGNIN = "https://boxlane-share.com/auth/email?file=7Kq2mX9aRb";
 const WINDOW_URL =
-  "https://login.quantumbank.ch/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fapp.filevane.com%2Fsso%2Fcallback&state=7Kq2mX9aRb";
-const FORM_ACTION = "https://filevane-share.com/auth/session";
-const PRIVACY = "https://www.filevane.com/legal/privacy";
+  "https://login.quantumbank.ch/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fapp.boxlane.net%2Fsso%2Fcallback&state=7Kq2mX9aRb";
+const FORM_ACTION = "https://boxlane-share.com/auth/session";
+const PRIVACY = "https://www.boxlane.net/legal/privacy";
 
 export const case_: PhishCase = {
   id: "shared-file-viewer",
@@ -22,19 +22,21 @@ export const case_: PhishCase = {
     url: PAGE,
     urlSpot: "s1",
     secure: true,
-    tabTitle: "Q4 mandate review.pdf - Filevane",
-    favicon: "F",
+    tabTitle: "Q4 mandate review.pdf - Boxlane",
+    favicon: "B",
+    faviconBrand: "boxlane",
+    theme: { page: "#f7f9fb", text: "#1e293b", font: "sans" },
     arrivedFrom:
       "Link in an email from m.brunner@alpstein-vv.ch ('Q4 mandate review - please sign off by Thursday') to p.meier and three colleagues, opened at 10:22. Sandbox replay at 10:31.",
     body: [
-      { t: "logo", spot: "s2", brand: "Filevane", color: "#0f7b6c" },
+      { t: "brandmark", spot: "s2", brand: "boxlane", size: 24 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Q4 mandate review.pdf" }] },
       { t: "p", inl: [
         "Shared with you by ", { t: "spot", spot: "s4", text: "Marco Brunner (Alpstein Vermögensverwaltung AG)" },
         " | 2.4 MB | PDF | ", { t: "spot", spot: "s5", text: "Link expires in 7 days" },
       ] },
       { t: "banner", spot: "s6", tone: "info", text: "This file is protected. Sign in with your organisation account to view it." },
-      { t: "button", spot: "s7", text: "Continue with QuantumBank SSO", href: SSO_BTN, color: "#0f7b6c" },
+      { t: "button", spot: "s7", text: "Continue with QuantumBank SSO", href: SSO_BTN, color: "#0369A1", shape: "rect", full: true },
       { t: "small", inl: [
         "Not with QuantumBank? ",
         { t: "link", spot: "s8", text: "Continue with email", href: EMAIL_SIGNIN },
@@ -56,12 +58,12 @@ export const case_: PhishCase = {
       },
       { t: "hr" },
       { t: "small", inl: [
-        { t: "spot", spot: "s16", text: "© 2026 Filevane Inc. All rights reserved." }, " ",
+        { t: "spot", spot: "s16", text: "© 2026 Boxlane Inc. All rights reserved." }, " ",
         { t: "link", spot: "s17", text: "Privacy", href: PRIVACY },
       ] },
     ],
     source: `<!-- ${PAGE} (excerpt, as saved by the sandbox browser) -->
-<title>Q4 mandate review.pdf - Filevane</title>
+<title>Q4 mandate review.pdf - Boxlane</title>
 <button id="sso-btn" class="fv-btn-primary">Continue with QuantumBank SSO</button>
 
 <div id="sso-window" class="win win-chrome-light" hidden>
@@ -84,25 +86,25 @@ export const case_: PhishCase = {
     </form>
   </div>
 </div>
-<footer>&copy; 2026 Filevane Inc. All rights reserved. <a href="${PRIVACY}">Privacy</a></footer>`,
+<footer>&copy; 2026 Boxlane Inc. All rights reserved. <a href="${PRIVACY}">Privacy</a></footer>`,
   },
   tools: {
     urls: [
       {
         url: PAGE,
         finalUrl: PAGE,
-        finalTitle: "Q4 mandate review.pdf - Filevane",
+        finalTitle: "Q4 mandate review.pdf - Boxlane",
         httpRequests: [
           { method: "GET", url: PAGE, status: 200, note: "text/html, 19 KB, Server: nginx" },
-          { method: "GET", url: "https://filevane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, note: "image/jpeg, 88 KB" },
-          { method: "GET", url: "https://filevane-share.com/static/viewer.js", status: 200, note: "application/javascript, 14 KB" },
+          { method: "GET", url: "https://boxlane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, note: "image/jpeg, 88 KB" },
+          { method: "GET", url: "https://boxlane-share.com/static/viewer.js", status: 200, note: "application/javascript, 14 KB" },
         ],
         screenshotNote: "A document viewer with a blurred first page behind a sign-in prompt. No PDF is downloaded at any point in the session.",
       },
       {
         url: SSO_BTN,
         finalUrl: SSO_BTN,
-        finalTitle: "Q4 mandate review.pdf - Filevane",
+        finalTitle: "Q4 mandate review.pdf - Boxlane",
         httpRequests: [
           { method: "GET", url: SSO_BTN, status: 200, note: "application/json, 0.4 KB, {\"show\":\"sso-frame\"}; no other host contacted" },
         ],
@@ -113,10 +115,10 @@ export const case_: PhishCase = {
       {
         url: EMAIL_SIGNIN,
         finalUrl: EMAIL_SIGNIN,
-        finalTitle: "Sign in - Filevane",
+        finalTitle: "Sign in - Boxlane",
         httpRequests: [{ method: "GET", url: EMAIL_SIGNIN, status: 200, note: "text/html, 7 KB" }],
         formAction: FORM_ACTION,
-        screenshotNote: "An email and password form on filevane-share.com.",
+        screenshotNote: "An email and password form on boxlane-share.com.",
       },
       {
         url: WINDOW_URL,
@@ -127,30 +129,30 @@ export const case_: PhishCase = {
         ],
         screenshotNote:
           "Opened directly, this address shows the QuantumBank sign-in on Okta: a username box, then a prompt to touch a FIDO2 security key. It has no password field. " +
-          "During the sandbox session no request at all was made to login.quantumbank.ch: the address in the window was text drawn by filevane-share.com.",
+          "During the sandbox session no request at all was made to login.quantumbank.ch: the address in the window was text drawn by boxlane-share.com.",
       },
       {
         url: FORM_ACTION,
         finalUrl: FORM_ACTION,
         finalTitle: "405 Method Not Allowed",
         httpRequests: [{ method: "GET", url: FORM_ACTION, status: 405, note: "Allow: POST; text/plain, 18 bytes" }],
-        screenshotNote: "Endpoint on filevane-share.com that accepts only POST. The username and password fields in the window are submitted here.",
+        screenshotNote: "Endpoint on boxlane-share.com that accepts only POST. The username and password fields in the window are submitted here.",
       },
       {
         url: PRIVACY,
         finalUrl: PRIVACY,
-        finalTitle: "Privacy Policy | Filevane",
+        finalTitle: "Privacy Policy | Boxlane",
         httpRequests: [{ method: "GET", url: PRIVACY, status: 200, note: "text/html, 44 KB" }],
-        screenshotNote: "The Filevane privacy policy on www.filevane.com, linked from the page footer.",
+        screenshotNote: "The Boxlane privacy policy on www.boxlane.net, linked from the page footer.",
       },
     ],
     domains: [
       {
-        domain: "filevane-share.com",
+        domain: "boxlane-share.com",
         registered: "2026-12-06",
         registrar: "Tucows Domains Inc.",
         registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.hostvero.net", "ns2.hostvero.net"],
+        nameServers: ["ns1.hostvero-dns.net", "ns2.hostvero-dns.net"],
         a: ["203.0.113.150"],
         asn: "AS64542 (Hostvero SRL, RO)",
         reputation: [
@@ -164,21 +166,21 @@ export const case_: PhishCase = {
         firstSeen: "2026-12-07",
         cert: {
           issuer: "R11 (Let's Encrypt)",
-          subject: "CN=filevane-share.com",
-          san: ["filevane-share.com", "www.filevane-share.com"],
+          subject: "CN=boxlane-share.com",
+          san: ["boxlane-share.com", "www.boxlane-share.com"],
           notBefore: "2026-12-06",
           notAfter: "2027-03-06",
           ctFirstSeen: "2026-12-06",
         },
       },
       {
-        domain: "filevane.com",
+        domain: "boxlane.net",
         registered: "2012-02-21",
         registrar: "MarkMonitor Inc.",
-        registrant: "Filevane Inc.",
+        registrant: "Boxlane Inc.",
         nameServers: ["ns-310.awsdns-38.com", "ns-1544.awsdns-01.co.uk"],
         a: ["192.0.2.70"],
-        asn: "AS64544 (Filevane Inc.)",
+        asn: "AS64544 (Boxlane Inc.)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -189,8 +191,8 @@ export const case_: PhishCase = {
         categories: ["File sharing", "Business software"],
         cert: {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
-          subject: "CN=*.filevane.com, O=Filevane Inc., C=US",
-          san: ["*.filevane.com", "filevane.com"],
+          subject: "CN=*.boxlane.net, O=Boxlane Inc., C=US",
+          san: ["*.boxlane.net", "boxlane.net"],
           notBefore: "2026-05-02",
           notAfter: "2027-05-01",
           ctFirstSeen: "2026-05-02",
@@ -234,7 +236,7 @@ export const case_: PhishCase = {
       clicked: 2,
       note:
         "The carrying email came from m.brunner@alpstein-vv.ch (SPF, DKIM and DMARC pass for alpstein-vv.ch, a partner we exchange mail with weekly). " +
-        "Zscaler: p.meier and e.steiner opened filevane-share.com; p.meier sent one POST to /auth/session at 10:24. Okta: no sign-in attempt for p.meier since 08:02 (FIDO2).",
+        "Zscaler: p.meier and e.steiner opened boxlane-share.com; p.meier sent one POST to /auth/session at 10:24. Okta: no sign-in attempt for p.meier since 08:02 (FIDO2).",
     },
   },
   skills: ["Browser-in-the-browser windows", "Reading page source for form targets", "Certificate and WHOIS age", "Matching a sign-in page against the company's real sign-in method"],

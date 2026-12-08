@@ -4,7 +4,7 @@ const HOST = "login.xn--rocketstck-6qi.io";
 const PAGE = `https://${HOST}/signin/verify?login_hint=j.lee%40rocketstack.io`;
 const FIRST = `https://${HOST}/signin?login_hint=j.lee%40rocketstack.io`;
 const REDIRECTOR =
-  "https://go.webinarly.com/r?u=https%3A%2F%2Flogin.xn--rocketstck-6qi.io%2Fsignin%3Flogin_hint%3Dj.lee%2540rocketstack.io&cid=wbn-58213";
+  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--rocketstck-6qi.io%2Fsignin%3Flogin_hint%3Dj.lee%2540rocketstack.io&cid=wbn-58213";
 const FORM_ACTION = `https://${HOST}/api/v1/authn`;
 const FORGOT = `https://${HOST}/signin/forgot-password`;
 const HELP = "https://www.rocketstack.io/help/sign-in";
@@ -30,7 +30,7 @@ export const case_: PhishCase = {
     favicon: "R",
     arrivedFrom:
       "Saved by j.lee from his own browser ('Save page as') after the link in an email 'Your RocketStack session expires today' sent to him at 10:51. " +
-      "The link starts with go.webinarly.com, a webinar platform the marketing team uses and our web filter allows. Sandbox replay of the same link at 11:09.",
+      "The link starts with go.meetro.io, a webinar platform the marketing team uses and our web filter allows. Sandbox replay of the same link at 11:09.",
     body: [
       { t: "logo", spot: "s2", brand: "RocketStack", color: "#f05a28", sub: "Single sign-on" },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in" }] },
@@ -175,13 +175,13 @@ export const case_: PhishCase = {
         },
       },
       {
-        domain: "webinarly.com",
+        domain: "meetro.io",
         registered: "2015-09-03",
         registrar: "GoDaddy.com, LLC",
-        registrant: "Webinarly Inc.",
+        registrant: "Meetro Inc.",
         nameServers: ["ns-77.awsdns-09.com", "ns-1630.awsdns-11.co.uk"],
         a: ["192.0.2.80"],
-        asn: "AS64546 (Webinarly Inc.)",
+        asn: "AS64546 (Meetro Inc.)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -192,8 +192,8 @@ export const case_: PhishCase = {
         categories: ["Business", "Webinars and online meetings"],
         cert: {
           issuer: "Amazon RSA 2048 M02",
-          subject: "CN=*.webinarly.com",
-          san: ["*.webinarly.com", "webinarly.com"],
+          subject: "CN=*.meetro.io",
+          san: ["*.meetro.io", "meetro.io"],
           notBefore: "2026-08-19",
           notAfter: "2027-09-17",
           ctFirstSeen: "2026-08-19",
@@ -257,7 +257,7 @@ export const case_: PhishCase = {
       delivered: 9,
       clicked: 2,
       note:
-        "The carrying email reached 9 mailboxes (DevOps and SRE). FortiGate: j.lee and n.shapiro opened go.webinarly.com at 10:55 and 10:58. " +
+        "The carrying email reached 9 mailboxes (DevOps and SRE). FortiGate: j.lee and n.shapiro opened go.meetro.io at 10:55 and 10:58. " +
         "Okta System Log for j.lee: 08:56:12 UTC user.authentication.auth_via_mfa SUCCESS, client IP 203.0.113.160, user agent Chrome 131 on Windows 10 (j.lee works on a MacBook); " +
         "08:56:40 UTC new session, same IP, then app SSO to AWS and GitHub from 203.0.113.160. No sign-in for n.shapiro.",
     },

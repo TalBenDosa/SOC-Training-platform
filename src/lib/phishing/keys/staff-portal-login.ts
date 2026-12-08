@@ -4,22 +4,22 @@ export const key: PhishKey = {
   id: "staff-portal-login",
   verdict: "malicious",
   summary:
-    "A credential harvesting page that copies the MedCore staff portal. It is served over plain HTTP from a bare IP address on a rented Romanian VPS, the nurse's address is already " +
+    "A credential harvesting page that copies the Nimbus 365 sign-in page with MedCore's organisation name on it. It is served over plain HTTP from a bare IP address on a rented Romanian VPS, the nurse's address is already " +
     "filled in from the tracked link, and the form posts the password to formrelay-sync.xyz, a domain registered five days ago, which then bounces the victim to the real " +
-    "MedCore sign-on so the attempt looks like a typo. The gateway logged a POST from WS-NURS-033 to that domain: her password must be treated as stolen.",
+    "Nimbus 365 sign-in so the attempt looks like a typo. The gateway logged a POST from WS-NURS-033 to that domain: her password must be treated as stolen.",
   indicators: [
     {
       spots: ["s1"], type: "ip_literal_url", weight: "required",
-      explain: "MedCore sign-in lives on sso.medcorehealth.org. A login page on a bare IP address has no name to trust and no certificate to check.",
+      explain: "MedCore staff sign in to Nimbus 365 on login.nimbus365.net. A login page on a bare IP address has no name to trust and no certificate to check.",
       proof: "IP tool: 203.0.113.55 is a Romanian VPS with phishing reputation.",
     },
     {
       spots: ["s1"], type: "no_https", weight: "required",
-      explain: "http:// with 'Not secure': anything typed travels in clear text. No real MedCore login page is served without TLS.",
+      explain: "http:// with 'Not secure': anything typed travels in clear text. No genuine Nimbus 365 sign-in page is served without TLS.",
     },
     {
       spots: ["s7"], type: "form_offsite", weight: "required",
-      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with MedCore.",
+      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with Nimbus 365 or MedCore.",
       proof: "View source: form action http://formrelay-sync.xyz/collect.php; URL tool shows it bounces to the real SSO afterwards.",
     },
     {
@@ -32,7 +32,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s12"], type: "brand_inconsistency", weight: "bonus",
-      explain: "A 2025 copyright on a page that should be current: copied from an old capture of the portal.",
+      explain: "A 2025 copyright on a page that should be current: copied from an old capture of the sign-in page.",
     },
     {
       spots: ["s1"], type: "bad_reputation", weight: "bonus",
@@ -47,7 +47,8 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s11", explain: "ext. 2200 is the real ICT Service Desk number. Attackers copy real details; they prove nothing either way." },
-    { spot: "s3", explain: "The real portal also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },
+    { spot: "s14", explain: "The genuine Nimbus 365 sign-in also shows the organisation's name once it knows the tenant. Kits copy it from a real capture; the name proves nothing either way." },
+    { spot: "s3", explain: "The real sign-in also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },
   ],
   actions: {
     required: ["block_url", "reset_credentials", "check_clicks"],

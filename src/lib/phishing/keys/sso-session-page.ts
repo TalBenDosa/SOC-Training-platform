@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "sso-session-page",
   verdict: "malicious",
   summary:
-    "A copy of our sign-in page on a homoglyph domain, reached through an open redirect. The email link started on go.webinarly.com, a platform our filter trusts, which forwards to any address in its u= parameter. " +
+    "A copy of our sign-in page on a homoglyph domain, reached through an open redirect. The email link started on go.meetro.io, a platform our filter trusts, which forwards to any address in its u= parameter. " +
     "The landing host is login.xn--rocketstck-6qi.io: decoded, rocketstаck.io with a Cyrillic letter a, registered and certified on 2026-12-07. The username was pre-filled for j.lee. " +
     "The kit cloaks itself: our sandbox, coming from a hosting address, was sent to the public www.rocketstack.io and saw nothing, and a residential replay got a CAPTCHA. " +
     "The FortiGate log for j.lee shows what his browser really reached: the sign-in page on the homoglyph host, a POST of the form to /api/v1/authn on that host, three push-verification POSTs, then the same page again. " +
@@ -34,8 +34,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1"], type: "open_redirect", weight: "bonus",
-      explain: "The link began on go.webinarly.com, which our filter allows, and that site forwards to any address given in u=. The trusted first hop got the link past the mail and web filters.",
-      proof: "URL tool and proxy log: go.webinarly.com answers 302 straight to the value of u=, no interstitial.",
+      explain: "The link began on go.meetro.io, which our filter allows, and that site forwards to any address given in u=. The trusted first hop got the link past the mail and web filters.",
+      proof: "URL tool and proxy log: go.meetro.io answers 302 straight to the value of u=, no interstitial.",
     },
     {
       spots: ["s1"], type: "cert_issue", weight: "bonus",

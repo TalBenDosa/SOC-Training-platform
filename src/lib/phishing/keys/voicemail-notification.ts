@@ -29,7 +29,7 @@ export const key: PhishKey = {
     {
       spots: ["s4", "h2"], type: "external_origin", weight: "required",
       explain: "Our voicemail is delivered inside the tenant by Teams Phone. This message came from the internet through a Swiss hosting relay.",
-      proof: "Headers: X-MS-Exchange-Organization-AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mx-out02.helvetiamail.ch.",
+      proof: "Headers: X-MS-Exchange-Organization-AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mx-out02.helvenmail.ch.",
     },
     {
       spots: ["s16"], type: "new_domain", weight: "required",
@@ -52,7 +52,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "h3", explain: "192.0.2.21 is the Swiss relay inside spf.helvetiamail.ch, which alpenrand-immobilien.ch includes, so SPF passes. It says nothing about whether the account was hijacked." },
+    { spot: "h3", explain: "192.0.2.21 is the Swiss relay inside spf.helvenmail.ch, which alpenrand-immobilien.ch includes, so SPF passes. It says nothing about whether the account was hijacked." },
     { spot: "h6", explain: "The DKIM signature is the firm's own (key at hm2024._domainkey.alpenrand-immobilien.ch) and verifies: the hosting provider signs every mail sent through its webmail, including a hijacked one." },
     { spot: "s8", explain: "A normal Zurich number. Caller numbers in a notification prove nothing either way." },
     { spot: "s6", explain: "Copying our name and colours is free. The logo is neither proof of trust nor a tell on its own." },
@@ -69,8 +69,8 @@ export const key: PhishKey = {
     dmarcPolicy: "none",
     dmarcPass: true,
     explain:
-      "Sending IP: 'Received: from mx-out02.helvetiamail.ch (192.0.2.21)' is the hop into Microsoft. Below it, webmail.helvetiamail.ch (192.0.2.22) handed the mail to the relay for an authenticated sender, and the lowest hop is the HTTP POST from 203.0.113.104 to Roundcube. " +
-      "SPF: Return-Path info@alpenrand-immobilien.ch; TXT alpenrand-immobilien.ch is 'include:spf.helvetiamail.ch', which lists 192.0.2.16/29 (holds .21): pass, aligned. " +
+      "Sending IP: 'Received: from mx-out02.helvenmail.ch (192.0.2.21)' is the hop into Microsoft. Below it, webmail.helvenmail.ch (192.0.2.22) handed the mail to the relay for an authenticated sender, and the lowest hop is the HTTP POST from 203.0.113.104 to Roundcube. " +
+      "SPF: Return-Path info@alpenrand-immobilien.ch; TXT alpenrand-immobilien.ch is 'include:spf.helvenmail.ch', which lists 192.0.2.16/29 (holds .21): pass, aligned. " +
       "DKIM: d=alpenrand-immobilien.ch s=hm2024, key published, verifies, aligned. DMARC: _dmarc.alpenrand-immobilien.ch p=none, both aligned: pass. " +
       "The checks prove the real-estate firm's mailbox sent it. QuantumBank (p=reject) is only in the display name, which no check looks at.",
   },
