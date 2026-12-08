@@ -9,6 +9,8 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { EP_SEC_MX1, EP_SEC_MX2 } from "@/lib/missions/rooms/endpointSecurityFundamentals";
+import { EXCH_MX1 } from "@/lib/missions/rooms/exchangeOnlineSecurity";
+import { SPT_MX1 } from "@/lib/missions/rooms/sharepointTeamsMonitoring";
 import type { Room, ReadingTask, QuestionTask, LogAnalysisTask, FlagTask, AnalystChoiceTask } from "@/data/rooms";
 
 // ---------------------------------------------------------------------------
@@ -23,7 +25,7 @@ const exchangeOnlineSecurity: Room = {
   difficulty: "intermediate",
   category: "Cloud Security",
   estimatedMinutes: 45,
-  xp: 220,
+  xp: 210,
   icon: "📧",
   prerequisites: ["microsoft-365-security"],
   tasks: [
@@ -239,22 +241,6 @@ Breaking this down:
       },
     } satisfies ReadingTask,
 
-    // ── Question 1 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "exch-sec-q1",
-      question: "An email arrives at your company with the following header:\n\n`Authentication-Results: spf=pass; dkim=pass; dmarc=fail action=quarantine`\n\nWhat does this indicate?",
-      options: [
-        "SPF and DKIM both passed, so DMARC must have passed too: a false alarm",
-        "SPF and DKIM passed for a domain that does not match the visible From: domain",
-        "The DMARC record could not be fetched, so the message was quarantined",
-        "The message body was altered after signing, which DMARC detects separately"
-      ],
-      answer: 1,
-      explanation: "DMARC needs **alignment**: the SPF domain or the DKIM signing domain must match the visible From: domain. An attacker can pass SPF and DKIM for a domain they own while showing a different domain in From:, so DMARC fails. “DMARC must have passed too” is the misconception this header disproves: two passes are not enough without alignment. The record was clearly fetched: action=quarantine is the From domain's published p=quarantine policy, which the receiver could only apply after reading it. A body changed after signing would break DKIM itself, and here dkim=pass. action=quarantine means the From domain's policy sent the message to junk.",
-      xp: 30,
-    } satisfies QuestionTask,
-
     // ── Reading 3: BEC Detection & Monitoring ─────────────────────────────────
     {
       type: "reading",
@@ -320,38 +306,7 @@ Forwarding does not even need a rule: an attacker with admin rights, or a user i
 6. If the user clicked a link, check **Safe Links** reports in Threat Explorer.
 7. If mailbox compromise is suspected, check \`MailItemsAccessed\` for unusual activity.`,
     } satisfies ReadingTask,
-
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "exch-sec-q2",
-      question: "A finance employee reports receiving an urgent email from the CEO asking for a $200,000 wire transfer. The email passed SPF and DKIM, and its From: address is `ceo@c0rp.com`. Your company's domain is `corp.com`. What attack technique is this?",
-      options: [
-        "Exact-domain spoofing: a forged From: address that SPF failed to catch",
-        "Typosquatting: the attacker registered their own domain and authenticated it",
-        "Account takeover: the CEO's real mailbox was compromised and used to send it",
-        "Display-name spoofing: only the name shown was faked, on an unrelated domain"
-      ],
-      answer: 1,
-      explanation: "This is a **lookalike (typosquatted) domain**. The attacker registered `c0rp.com` and published SPF and DKIM for it, so authentication passes: the checks prove the mail really came from c0rp.com. DMARC is evaluated for the From domain, c0rp.com, which the attacker controls, so corp.com's own DMARC policy plays no part. Only lookalike/impersonation protection (MDO anti-phishing) or a careful look at the P2 sender domain catches it. Exact-domain spoofing would show corp.com in From:, and SPF would then fail. A taken-over CEO mailbox would send from the real corp.com address. Display-name spoofing pairs a CEO display name with an unrelated domain; here the domain itself imitates corp.com.",
-      xp: 30,
-    } satisfies QuestionTask,
-
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "exch-sec-q3",
-      question: "A compromised user's incoming mail is being copied to an external Gmail address. You searched the Unified Audit Log for New-InboxRule, Set-InboxRule and UpdateInboxRules on that mailbox and found nothing. Which operation should you search for next to explain the forwarding?",
-      options: [
-        "MailItemsAccessed",
-        "SendAs",
-        "Set-Mailbox",
-        "Add-MailboxPermission"
-      ],
-      answer: 2,
-      explanation: "Forwarding without any inbox rule is **mailbox-level forwarding**, logged as **Set-Mailbox** with the ForwardingSmtpAddress parameter. That is why an empty search for the three rule operations does not close the question. MailItemsAccessed records items being read (important for scoping what the attacker saw) but it does not create a forwarding path. SendAs records mail sent as another user, which is outbound impersonation, not a copy of incoming mail. Add-MailboxPermission gives another user access to the mailbox inside the tenant; it does not push mail to an external address.",
-      xp: 30,
-    } satisfies QuestionTask,
+    EXCH_MX1,
 
     // ── Log Analysis: BEC email with failed DMARC ─────────────────────────────
     {
@@ -443,7 +398,7 @@ const sharepointTeamsMonitoring: Room = {
   difficulty: "intermediate",
   category: "Cloud Security",
   estimatedMinutes: 60,
-  xp: 220,
+  xp: 180,
   icon: "💬",
   prerequisites: ["microsoft-365-security"],
   tasks: [
@@ -683,22 +638,6 @@ A worked example. NexaCorp's file Stadium_v3.pdf turns up at a rival firm.
       },
     } satisfies ReadingTask,
 
-    // ── Question 1 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "spt-teams-q1",
-      question: "An attacker creates an anonymous 'Anyone' link for a sensitive financial spreadsheet in SharePoint and shares the URL externally. What is the primary security limitation of this sharing method from a SOC analyst's perspective?",
-      options: [
-        "Anyone links grant view-only access, so the file itself cannot be downloaded",
-        "Anyone links expire after 24 hours by default, so the access evidence disappears",
-        "Anyone links need no sign-in, so logged access cannot be tied to a named person",
-        "Anyone links bypass the Unified Audit Log, so creation and use are not recorded"
-      ],
-      answer: 2,
-      explanation: "An **Anyone** link needs no authentication, so anyone holding the URL can open the file. Creation (`AnonymousLinkCreated`) and use (`AnonymousLinkUsed`, with client IP and user agent) are logged, but the use records have no identity: you can see that and from where the file was opened, not by whom. View-only is a choice made when the link is created, not a property of all Anyone links, and edit/download links are common. Expiry is an admin setting, not a fixed 24-hour default, and an expired link does not delete the audit records already written. The log does record both events, so the problem is attribution, not missing records.",
-      xp: 30,
-    } satisfies QuestionTask,
-
     // ── Reading 2: Microsoft Teams Security ───────────────────────────────────
     {
       type: "reading",
@@ -828,22 +767,6 @@ A user reports a strange Teams chat. You work from records, not from the chat wi
           "External Access (federation between tenants) lets anyone in another tenant start a chat with your users, and by default it is open. That is the path abused by fake help-desk tenants and by tools like TeamsPhisher. Guest Access would require the sender to be added to one of your teams as a #EXT# guest, which the scenario rules out. A compromised internal account would sit in your own tenant, not another organization's. A bot from an installed app is also part of your tenant and would show up as an AppInstalled event, not as an external sender.",
       },
     } satisfies ReadingTask,
-
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "spt-teams-q2",
-      question: "FileDownloaded events on your Finance SharePoint site show the user `vendor_externalco.com#EXT#@corp.onmicrosoft.com`. What does this UPN tell you, and what should you check first?",
-      options: [
-        "A sync service principal; check which permissions the app registration holds",
-        "A B2B guest from externalco.com; check which team or site granted it access",
-        "A hybrid-synced on-prem account; check AD Connect for a broken UPN rewrite",
-        "An External Access chat contact; check the Teams federation allow list"
-      ],
-      answer: 1,
-      explanation: "`#EXT#` marks an **Entra ID (Azure AD) B2B guest**: an external user (vendor@externalco.com, with @ replaced by _) invited into your tenant. Guests reach files through the team or site they were added to, so the first question is which membership gave this vendor access to Finance data. A service principal has no UPN of this form. A hybrid-synced employee keeps a normal corp.com-style UPN. External Access contacts chat from their own tenant and get no account in yours, so they cannot appear as a user downloading your SharePoint files.",
-      xp: 30,
-    } satisfies QuestionTask,
 
     // ── Reading 3: DLP and Insider Threat ─────────────────────────────────────
     {
@@ -999,22 +922,7 @@ OfficeActivity
           "Document Change means the content itself changed so that the rule no longer matched, for example the sensitive numbers were removed, and the earlier action was lifted. A user override carries Reason Override and the user's justification. A policy edit that triggers re-evaluation carries Reason Policy Change. A false positive that lifts nothing is logged as DlpInfo, not as DlpRuleUndo.",
       },
     } satisfies ReadingTask,
-
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "spt-teams-q3",
-      question: "HR suspects that a departing employee copied Finance files from SharePoint last week. No alert fired. Where do you look for that user's FileDownloaded operations?",
-      options: [
-        "Message Trace in the Exchange Admin Center",
-        "The user's Entra ID sign-in logs for last week",
-        "Audit search (Unified Audit Log) in Microsoft Purview",
-        "The tenant sharing settings in the SharePoint Admin Center"
-      ],
-      answer: 2,
-      explanation: "SharePoint file operations such as `FileDownloaded`, `FileSyncDownloadedFull` and `AnonymousLinkCreated` are recorded in the **Unified Audit Log**, which you search in the Microsoft Purview portal (purview.microsoft.com → Audit). They are there whether or not an alert fired. Message Trace tracks email delivery, not file activity. Sign-in logs show when and from where the user authenticated, not which files they took. The SharePoint Admin Center sharing page sets tenant policy (for example, whether Anyone links are allowed) and holds no record of user activity.",
-      xp: 30,
-    } satisfies QuestionTask,
+    SPT_MX1,
 
     // ── Log Analysis: Bulk SharePoint Download ────────────────────────────────
     {
