@@ -449,7 +449,7 @@ const investigateAlertRoom: Room = {
         "                           still finite.\n\n" +
         "4. DISK                    Files, registry, scheduled tasks,\n" +
         "                           persistence artifacts. Least volatile\n" +
-        "                          : usually still there tomorrow.\n" +
+        "                           (usually still there tomorrow).\n" +
         "=================================================================\n" +
         "EVERY ITEM COLLECTED NEEDS: timestamp + hash (if a file/export)\n" +
         "+ who collected it. This is chain of custody, not paperwork.\n" +
