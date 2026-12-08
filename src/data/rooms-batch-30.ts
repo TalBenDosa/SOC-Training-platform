@@ -50,7 +50,7 @@ const vpnThreatIntelEvent: TelemetryEvent = {
     "tenable.port": 443,
     "tenable.protocol": "TCP",
     "tenable.plugin_id": 246719,
-    "tenable.plugin_name": "SSL-VPN Web Management Interface Improper Authentication (CVE-2026-24819)",
+    "tenable.plugin_name": "SSL-VPN Web Management Interface: Authenticated Users Can Read Other Sessions (CVE-2026-24819)",
     "tenable.plugin_family": "Firewalls",
     "tenable.cve": "CVE-2026-24819",
     "tenable.cwe": "CWE-287",
@@ -95,7 +95,7 @@ const riskFundamentalsRoom: Room = {
 
 Security uses three precisely different words for the pieces of that story, and mixing them up is one of the most common, and most consequential, mistakes a new analyst makes.
 
-**Threat** is any actor, event, or circumstance with the potential to cause harm to an asset. Threats can be human (an external ransomware gang, a nation-state group, a disgruntled insider) or non-human, such as a hardware failure, a natural disaster, or a misconfigured automated process. A threat only matters in practice when it combines two things: capability (can this actor actually pull it off) and intent (do they want to target you specifically, your industry generally, or is their activity purely opportunistic and indiscriminate).
+**Threat** is any actor, event, or circumstance with the potential to cause harm to an asset. Threats can be human (an external ransomware gang, a nation-state group, a disgruntled insider) or non-human, such as a hardware failure, a natural disaster, or a misconfigured automated process. For a human threat, what matters in practice is the combination of two things: capability (can this actor actually pull it off) and intent (do they want to target you specifically, your industry generally, or is their activity purely opportunistic and indiscriminate). For a non-human threat such as a flood or a disk failure there is no intent; what matters is how likely the event is.
 
 **Vulnerability** is a weakness that a threat could exploit to cause harm. Most people picture a technical vulnerability, an unpatched CVE (Common Vulnerabilities and Exposures, the public catalog that gives every known software flaw a unique tracking ID like CVE-2024-3400), a misconfigured cloud storage bucket, a weak password policy, but vulnerabilities are just as often non-technical: an untrained employee who reliably clicks phishing links, an undocumented process, a missing approval step before a wire transfer goes out. A vulnerability with no known threat currently targeting it carries a lower likelihood, so it can usually wait behind weaknesses under confirmed attack, but its risk is not zero, because opportunistic, indiscriminate scanning can still find it, especially on an internet-facing system.
 
@@ -212,7 +212,7 @@ Security uses three precisely different words for the pieces of that story, and 
       id: "riskfund-ac1",
       heading: "Verdict: A 'Medium' Finding in a Queue Full of 'Critical' Ones",
       scenario:
-        "Your vulnerability management queue is full of dozens of findings rated Critical by CVSS score alone. This particular finding on SRV-EDGE-VPN02 is only rated Medium (CVSS 6.5), and would normally sit near the bottom of this week's patching list. The asset inventory lists SRV-EDGE-VPN02 as the internet-facing SSL-VPN gateway for all remote staff, owned by Remote Access Infrastructure. This morning's threat-intelligence brief adds that a financially motivated intrusion cluster linked to ransomware deployment has been exploiting CVE-2026-24819 in the wild since 29 June. The scanner's refreshed finding is below. Decide whether this finding should be escalated for expedited remediation, or left in its regularly scheduled patch cycle.",
+        "Your vulnerability management queue is full of dozens of findings rated Critical by CVSS score alone. This particular finding on SRV-EDGE-VPN02 is only rated Medium (CVSS 6.5), and would normally sit near the bottom of this week's patching list. The asset inventory lists SRV-EDGE-VPN02 as the internet-facing SSL-VPN gateway for all remote staff, owned by Remote Access Infrastructure. This morning's threat-intelligence brief adds that a financially motivated intrusion cluster linked to ransomware deployment has been exploiting CVE-2026-24819 (a fictional ID for this exercise) in the wild since 29 June. The scanner's refreshed finding is below. Decide whether this finding should be escalated for expedited remediation, or left in its regularly scheduled patch cycle.",
       event: vpnThreatIntelEvent,
       correct_verdict: "escalate",
       explanation:

@@ -79,7 +79,7 @@ const driveByMinerEvent: TelemetryEvent = {
   source: "firewall",
   vendor: "Palo Alto Networks PAN-OS",
   event_type: "net_connection",
-  severity: "critical",
+  severity: "medium",
   mitre_technique: "T1496",
   mitre_tactic: "Impact",
   hostname: "LAP-4471",
@@ -130,7 +130,7 @@ const legitPasteRunEvent: TelemetryEvent = {
   it_verify_message:
     "Change ticket CHG-44190 approves the DevOps team's rollout of the Chocolatey package manager across engineering workstations this week; y.cohen's install falls inside the approved rollout window.",
   description:
-    "explorer.exe launched a hidden-window PowerShell process on WS-6820 that downloaded a script from community.chocolatey.org and ran it in memory.",
+    "explorer.exe launched an elevated PowerShell process on WS-6820 that downloaded a script from community.chocolatey.org and ran it in memory.",
   process: {
     name: "powershell.exe",
     pid: 5502,
@@ -138,7 +138,7 @@ const legitPasteRunEvent: TelemetryEvent = {
     parent_name: "explorer.exe",
     parent_pid: 4108,
     cmdline:
-      "powershell.exe -NoProfile -WindowStyle Hidden -InputFormat None -ExecutionPolicy Bypass -Command \"[System.Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))\"",
+      "powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -Command \"[System.Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))\"",
     user: "NEXACORP\\y.cohen",
     integrity: "high",
     hash: { sha256: "b1e5d29a7c4f60831e9a5c7f4b28d6039e1a7c4f6b83d05e2c8f4e6b91d3a75c" },
@@ -151,7 +151,7 @@ const legitPasteRunEvent: TelemetryEvent = {
     "threat.technique.id": "T1059",
     "threat.technique.subtechnique.id": "T1059.001",
     "crowdstrike.SeverityName": "High",
-    "crowdstrike.PatternDispositionValue": "10",
+    "crowdstrike.PatternDispositionValue": "0",
     "crowdstrike.PatternDispositionDescription": "Detection, standard detection.",
     "crowdstrike.SensorId": "b71e04af9c2d4a86bf05e1cd8a3f7d29",
     "crowdstrike.NetworkContainmentState": "Not Contained",
@@ -159,7 +159,7 @@ const legitPasteRunEvent: TelemetryEvent = {
     "process.pid": "5502",
     "process.executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
     "process.command_line":
-      "powershell.exe -NoProfile -WindowStyle Hidden -InputFormat None -ExecutionPolicy Bypass -Command \"[System.Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))\"",
+      "powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -Command \"[System.Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))\"",
     "process.hash.sha256": "b1e5d29a7c4f60831e9a5c7f4b28d6039e1a7c4f6b83d05e2c8f4e6b91d3a75c",
     "process.code_signature.exists": true, "process.code_signature.trusted": true,
     "process.parent.name": "explorer.exe",
@@ -227,7 +227,7 @@ const commodityInitialAccessRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 2 named the places a 'fileless' paste-and-run still leaves traces: the Run dialog saves what was entered into it under HKCU\\...\\Explorer\\RunMRU, and Script Block Logging records the script text as Event ID 4104 (AMSI also sees it in memory). The browser's download history only lists files the browser saved; a clipboard write is not a download, so nothing appears there. The firewall cannot see the clipboard text either: the copy happens inside the browser's JavaScript sandbox and never crosses the network as its own object. And the one-liner pattern Reading 2 described runs the fetched script's text directly in memory, so there is no %TEMP% file_create to look for -- that absence is the ClickFix tell, not a gap to fill.",
+          "Reading 2 named the places a 'fileless' paste-and-run still leaves traces: the Run dialog saves what was entered into it under HKCU\\...\\Explorer\\RunMRU, and Script Block Logging records the script text as Event ID 4104 (AMSI also sees it in memory). The browser's download history only lists files the browser saved; a clipboard write is not a download, so nothing appears there. The firewall cannot see the clipboard text either: the copy happens inside the browser's JavaScript sandbox and never crosses the network as its own object. And the one-liner pattern Reading 2 described runs the fetched script's text directly in memory, so there is no %TEMP% file_create to look for: that absence is the ClickFix tell, not a gap to fill.",
       },
     },
     // ── Question 1 (applied — ClickFix process signature) ────────────────────
@@ -235,7 +235,7 @@ const commodityInitialAccessRoom = {
       type: "question" as const,
       id: "mcia-q1",
       question:
-        "An EDR alert shows explorer.exe launching powershell.exe directly, with a hidden window and a one-line command that downloads and runs a script -- and there is no file_create event anywhere before it. What does the absence of an antecedent file_create event tell you?",
+        "An EDR alert shows explorer.exe launching powershell.exe directly, with a hidden window and a one-line command that downloads and runs a script, and there is no file_create event anywhere before it. What does the absence of an antecedent file_create event tell you?",
       options: [
         "The command was run directly, most likely pasted into the Run dialog, rather than being a file the user downloaded and opened",
         "The sensor missed the download event, so the gap should be reported and the host treated as unmonitored for file activity",
@@ -244,22 +244,22 @@ const commodityInitialAccessRoom = {
       ],
       answer: 0,
       explanation:
-        "Reading 2 covered exactly this signature: a command run through the Run dialog never exists as a file at all, so there is nothing for a file_create event to record -- and explorer.exe as the direct parent fits, because the Run dialog belongs to Explorer. Assuming the sensor missed the download invents a failure with no supporting evidence. The in-memory argument mixes up two different files: fetching the second script into memory explains why that script leaves no file afterwards, but the question is what started PowerShell in the first place -- in a classic download chain a file is created and opened before PowerShell appears, and here none was. The download-then-instant-delete theory requires a delete event that also isn't present -- there is no evidence anything was ever written and removed.",
+        "Reading 2 covered exactly this signature: a command run through the Run dialog never exists as a file at all, so there is nothing for a file_create event to record, and explorer.exe as the direct parent fits, because the Run dialog belongs to Explorer. Assuming the sensor missed the download invents a failure with no supporting evidence. The in-memory argument mixes up two different files: fetching the second script into memory explains why that script leaves no file afterwards, but the question is what started PowerShell in the first place: in a classic download chain a file is created and opened before PowerShell appears, and here none was. The download-then-instant-delete theory requires a delete event that also isn't present: there is no evidence anything was ever written and removed.",
       xp: 20,
     },
     // ── Analyst Choice: legitimate paste-run install ────────────────────────────
     {
       type: "analyst_choice" as const,
       id: "mcia-ac1",
-      heading: "Verdict: A Hidden PowerShell Window, Launched by explorer.exe",
+      heading: "Verdict: PowerShell Download-and-Run, Launched by explorer.exe",
       scenario:
-        "A Falcon detection fires on WS-6820 for a High-severity PowerShell Command and Scripting Interpreter pattern: explorer.exe launching a hidden-window powershell.exe process that downloads a script from the internet and runs it in memory. Read the command line, the destination it pulls from, the user and host, and the IT verification note under the record, then give your verdict.",
+        "A Falcon detection fires on WS-6820 for a High-severity PowerShell Command and Scripting Interpreter pattern: explorer.exe launching a powershell.exe process that downloads a script from the internet and runs it in memory. Read the command line, the destination it pulls from, the user and host, and the IT verification note under the record, then give your verdict.",
       event: legitPasteRunEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The command line downloads and runs the install script from community.chocolatey.org: the real, publicly documented installation method for the Chocolatey package manager, not a lookalike or newly-registered domain. The IT verification on the record is 'confirmed': change ticket CHG-44190 approves the DevOps team's Chocolatey rollout across engineering workstations this week, and y.cohen's install falls inside that approved window on their own workstation. process.code_signature.trusted is true for powershell.exe itself, which is expected either way: powershell.exe is a Microsoft-signed interpreter on every Windows machine, so its signature says nothing about the intent of the script it is told to run: the deciding fields here are the verified domain and the confirmed change ticket, not the signature. This is a benign true positive: the detection fired correctly on a real hidden-window download-and-run, and change ticket CHG-44190 is the justification for closing it; it is not a false positive, because the pattern really happened, and calling it a misfire would invite weakening a ClickFix-style detection you need.",
+        "The command line downloads and runs the install script from community.chocolatey.org: the real, publicly documented installation method for the Chocolatey package manager, not a lookalike or newly-registered domain. The IT verification on the record is 'confirmed': change ticket CHG-44190 approves the DevOps team's Chocolatey rollout across engineering workstations this week, and y.cohen's install falls inside that approved window on their own workstation. process.code_signature.trusted is true for powershell.exe itself, which is expected either way: powershell.exe is a Microsoft-signed interpreter on every Windows machine, so its signature says nothing about the intent of the script it is told to run: the deciding fields here are the verified domain and the confirmed change ticket, not the signature. This is a benign true positive: the detection fired correctly on a real download-and-run, and change ticket CHG-44190 is the justification for closing it; it is not a false positive, because the pattern really happened, and calling it a misfire would invite weakening a ClickFix-style detection you need.",
       fp_trap:
-        "explorer.exe launching a hidden-window PowerShell process that pulls a script straight from the internet is precisely the shape this room has been teaching you to treat as ClickFix-style paste-and-run. But real software vendors, Chocolatey among them, genuinely publish official one-line install commands that look identical in telemetry to a malicious paste-and-run chain. Escalating this pattern on shape alone, without checking the destination domain and it_verify_result, trains a team to drown in noise on the exact pattern that most needs real scrutiny when it's actually malicious.",
+        "explorer.exe launching a PowerShell process that pulls a script straight from the internet is precisely the shape this room has been teaching you to treat as ClickFix-style paste-and-run. But real software vendors, Chocolatey among them, genuinely publish official one-line install commands that look identical in telemetry to a malicious paste-and-run chain. Escalating this pattern on shape alone, without checking the destination domain and it_verify_result, trains a team to drown in noise on the exact pattern that most needs real scrutiny when it's actually malicious.",
       xp: 30,
     },
     // ── Reading 3: Clipboard clippers ─────────────────────────────────────────
@@ -273,7 +273,7 @@ const commodityInitialAccessRoom = {
         "**What it actually does.** Once running, the clipper registers itself as a clipboard listener using standard, fully documented Windows APIs (AddClipboardFormatListener, GetClipboardData, SetClipboardData) and sits quietly, watching every copy operation. When the copied text matches the pattern of a cryptocurrency wallet address, it silently replaces it with an address the attacker controls, before the victim pastes it anywhere. The victim sees nothing: no popup, no crash, no visual change of any kind. They copy an address, paste what they believe is the same address, and send a payment, to the wrong destination.\n\n" +
         "**Why persistence usually shows up as a distinct, higher-signal event.** Most legitimate installers write their own startup registry entries directly through the installer framework's own APIs. A visibly separate step (a hidden cmd.exe process, spawned by the installer, running a 'reg add' command that points at a newly-dropped binary) is a different and more detectable pattern: a command interpreter carrying out persistence on the installer's behalf, tracked in ATT&CK as its own technique, T1059.003 (Command and Scripting Interpreter: Windows Command Shell), separate from the registry change it produces.\n\n" +
         "**Why this class of malware is so hard to catch quickly.** A clipper causes no crash, no ransom note, and no immediately visible symptom of any kind. The only outcome anyone ever notices is indirect and delayed: a payment that should have arrived somewhere never did. That gap between infection and discovery is frequently measured in days, and the trigger for investigation is often a business event (a vendor calling about a missing payment) rather than a security alert being worked promptly.\n\n" +
-        "**MITRE ATT&CK coverage.** T1115 (Clipboard Data) covers the actual theft mechanism; T1059.003 covers the command-shell step that often sets up its persistence.",
+        "**MITRE ATT&CK coverage.** T1115 (Clipboard Data) covers the actual theft mechanism; T1059.003 covers the command-shell step that often sets up its persistence; the Run key it writes is T1547.001 (Registry Run Keys / Startup Folder).",
     },
     // ── Question 2 (applied — clipper detection reasoning) ────────────────────
     {
@@ -289,7 +289,7 @@ const commodityInitialAccessRoom = {
       ],
       answer: 0,
       explanation:
-        "This is the exact pattern Reading 3 described: no crash, no visible symptom, and the only outcome anyone notices is a payment gone to the wrong place -- the specific artifact to check for is a clipboard-format listener substituting wallet addresses. Keylogging would produce a different downstream symptom (stolen credentials later used to log in, not a payment that went to a swapped address), and a keylogger also has to send what it captures somewhere. An infostealer and a remote-access tool both need network connections to send data out or receive commands, and the scenario states the process made none. A clipper is the one option that needs no network at all: it changes the address locally, and the victim's own payment does the rest.",
+        "This is the exact pattern Reading 3 described: no crash, no visible symptom, and the only outcome anyone notices is a payment gone to the wrong place: the specific artifact to check for is a clipboard-format listener substituting wallet addresses. Keylogging would produce a different downstream symptom (stolen credentials later used to log in, not a payment that went to a swapped address), and a keylogger also has to send what it captures somewhere. An infostealer and a remote-access tool both need network connections to send data out or receive commands, and the scenario states the process made none. A clipper is the one option that needs no network at all: it changes the address locally, and the victim's own payment does the rest.",
       xp: 20,
     },
     // ── Reading 4: SEO-poisoned / malvertised installers ──────────────────────
@@ -313,7 +313,7 @@ const commodityInitialAccessRoom = {
         ],
         answer: 0,
         explanation:
-          "Reading 4 drew exactly this line: a drive-by compromise requires breaking into a legitimate site, while SEO poisoning only needs a recently registered lookalike domain plus a bought or manipulated search placement -- which is also why its domain often has no abuse history. Treating it as a script injected into a trusted site is the drive-by story from Reading 6, not this one. Nothing about a sponsored result implies the search engine itself was breached; the attacker simply bid for the ad slot like any advertiser. And an in-transit swap is a different attack altogether -- here the user went to the attacker's own domain, so the file was malicious before it ever left the server.",
+          "Reading 4 drew exactly this line: a drive-by compromise requires breaking into a legitimate site, while SEO poisoning only needs a recently registered lookalike domain plus a bought or manipulated search placement, which is also why its domain often has no abuse history. Treating it as a script injected into a trusted site is the drive-by story from Reading 6, not this one. Nothing about a sponsored result implies the search engine itself was breached; the attacker simply bid for the ad slot like any advertiser. And an in-transit swap is a different attack altogether: here the user went to the attacker's own domain, so the file was malicious before it ever left the server.",
       },
     },
     // ── Log Analysis 1: SEO-poisoned installer fetch ──────────────────────────
@@ -336,7 +336,7 @@ const commodityInitialAccessRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 4 described exactly this shape: a fake installer that briefly shows a setup window, fails with a generic error, and in those few seconds fetches a different file from unrelated infrastructure is a loader -- the fetch-after-execution step is T1105. A genuine installer that fetches components does so from its own vendor's infrastructure and then installs a working product; here the domain is unrelated and the user never got a working copy. A standalone trojan already carries its malicious code, so it would not need to download a new executable seconds after launch, and helper_upd.exe is a full PE file, not an update check. Bundling (Reading 3) means the hidden binary arrives inside the original download; here the second file arrived afterwards, over the network, which is the loader pattern.",
+            "Reading 4 described exactly this shape: a fake installer that briefly shows a setup window, fails with a generic error, and in those few seconds fetches a different file from unrelated infrastructure is a loader: the fetch-after-execution step is T1105. A genuine installer that fetches components does so from its own vendor's infrastructure and then installs a working product; here the domain is unrelated and the user never got a working copy. A standalone trojan already carries its malicious code, so it would not need to download a new executable seconds after launch, and helper_upd.exe is a full PE file, not an update check. Bundling (Reading 3) means the hidden binary arrives inside the original download; here the second file arrived afterwards, over the network, which is the loader pattern.",
           xp: 25,
         },
         {
@@ -350,7 +350,7 @@ const commodityInitialAccessRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 4 explained that the attacker's domain 'often has no abuse history at all, because it was registered specifically and recently for this one purpose' -- exactly what a newly-registered-domain category reflects, and why reputation checks alone often miss it on first contact. A new domain is not evidence of a legitimate mirror: nothing ties cdn-pkg-mirror19.net to the 7-Zip project, and the installer failed without installing anything. The category describes the domain's age, not a verdict -- the firewall logged the download rather than stopping it, so the analyst still has to judge it. And cdn-pkg-mirror19.net does not resemble 7-Zip's name at all; Reading 4 describes lookalike domains, but a typosquat is not what this category value tells you.",
+            "Reading 4 explained that the attacker's domain 'often has no abuse history at all, because it was registered specifically and recently for this one purpose': exactly what a newly-registered-domain category reflects, and why reputation checks alone often miss it on first contact. A new domain is not evidence of a legitimate mirror: nothing ties cdn-pkg-mirror19.net to the 7-Zip project, and the installer failed without installing anything. The category describes the domain's age, not a verdict: the firewall logged the download rather than stopping it, so the analyst still has to judge it. And cdn-pkg-mirror19.net does not resemble 7-Zip's name at all; Reading 4 describes lookalike domains, but a typosquat is not what this category value tells you.",
           xp: 25,
         },
         {
@@ -364,7 +364,7 @@ const commodityInitialAccessRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 4 named the strongest single artifact: because Chrome keeps 'Login Data' locked while it runs, a stealer copies it, and that copy lands somewhere with no relationship to Chrome, such as a Temp subfolder the loader created. The same file inside Chrome's own profile is exactly where it belongs, and Chrome updates it during normal use, so a fresh modification time proves nothing. Chrome holding the file locked is normal browser behavior -- it is the reason a stealer has to copy the file, not evidence that one did. pan.filename on the THREAT record shows the second stage was downloaded, which you already know; it says nothing about whether credentials were read.",
+            "Reading 4 named the strongest single artifact: because Chrome keeps 'Login Data' locked while it runs, a stealer copies it, and that copy lands somewhere with no relationship to Chrome, such as a Temp subfolder the loader created. The same file inside Chrome's own profile is exactly where it belongs, and Chrome updates it during normal use, so a fresh modification time proves nothing. Chrome holding the file locked is normal browser behavior: it is the reason a stealer has to copy the file, not evidence that one did. pan.filename on the THREAT record shows the second stage was downloaded, which you already know; it says nothing about whether credentials were read.",
           xp: 30,
         },
       ],
@@ -387,7 +387,7 @@ const commodityInitialAccessRoom = {
       type: "question" as const,
       id: "mcia-q3",
       question:
-        "A user on a Windows 10 workstation that has not received security updates since mid-2022 double-clicks a shortcut sitting inside a mounted ISO volume that came from a downloaded file, and it launches cmd.exe with no SmartScreen warning at all -- even though the ISO file itself was tagged with a Mark-of-the-Web zone identifier when it was downloaded. Why didn't the warning appear?",
+        "A user on a Windows 10 workstation that has not received security updates since mid-2022 double-clicks a shortcut sitting inside a mounted ISO volume that came from a downloaded file, and it launches cmd.exe with no SmartScreen warning at all: even though the ISO file itself was tagged with a Mark-of-the-Web zone identifier when it was downloaded. Why didn't the warning appear?",
       options: [
         "Mark-of-the-Web belongs to the downloaded container; files exposed once Windows mounts it are read off the volume and get no tag of their own",
         "A Group Policy on this machine disables SmartScreen for removable and virtual volumes, so nothing launched from a mounted ISO is ever checked",
@@ -396,7 +396,7 @@ const commodityInitialAccessRoom = {
       ],
       answer: 0,
       explanation:
-        "Reading 5 covered exactly this mechanism: on a host without the November 2022 fix (CVE-2022-41091), the mark belongs to the container file object, not to anything exposed once it's mounted -- inner files never go through their own download path and so never get their own tag. (On a patched host Windows propagates the mark to the ISO's contents and the prompt would appear.) Nothing in the scenario supports an administrator disabling SmartScreen or a trusted-signature exemption for cmd.exe -- both invent facts not in evidence. ISO files aren't categorically excluded from SmartScreen either; the missing propagation of the mark, not the file extension itself, is what explains the missing prompt.",
+        "Reading 5 covered exactly this mechanism: on a host without the November 2022 fix (CVE-2022-41091), the mark belongs to the container file object, not to anything exposed once it's mounted: inner files never go through their own download path and so never get their own tag. (On a patched host Windows propagates the mark to the ISO's contents and the prompt would appear.) Nothing in the scenario supports an administrator disabling SmartScreen or a trusted-signature exemption for cmd.exe: both invent facts not in evidence. ISO files aren't categorically excluded from SmartScreen either; the missing propagation of the mark, not the file extension itself, is what explains the missing prompt.",
       xp: 25,
     },
     // ── Reading 6: Drive-by browser cryptomining ────────────────────────────────
@@ -420,7 +420,7 @@ const commodityInitialAccessRoom = {
         ],
         answer: 0,
         explanation:
-          "Reading 6 gave the reason directly: a browser cannot open a raw TCP connection to a pool the way desktop mining software can, so the mining protocol (Stratum) is wrapped in a WebSocket to a relay, which speaks Stratum to the real pool on the miner's behalf. Hiding victims from the pool is not the purpose the reading describes -- the relay exists because of what a browser can and cannot do. The computation happens in the tab: the WebAssembly module runs inside the renderer, which is why that renderer process burns CPU. And encryption is not the reason either; the firewall still classified the session as 'websocket', and what gives it away is its long, steady shape, not its content.",
+          "Reading 6 gave the reason directly: a browser cannot open a raw TCP connection to a pool the way desktop mining software can, so the mining protocol (Stratum) is wrapped in a WebSocket to a relay, which speaks Stratum to the real pool on the miner's behalf. Hiding victims from the pool is not the purpose the reading describes: the relay exists because of what a browser can and cannot do. The computation happens in the tab: the WebAssembly module runs inside the renderer, which is why that renderer process burns CPU. And encryption is not the reason either; the firewall still classified the session as 'websocket', and what gives it away is its long, steady shape, not its content.",
       },
     },
     // ── Log Analysis 2: drive-by browser miner connection ───────────────────────
@@ -434,16 +434,16 @@ const commodityInitialAccessRoom = {
       questions: [
         {
           question:
-            "pan.app on this connection is 'websocket' and pan.category is 'unknown' -- both extremely common for ordinary web traffic. What actually makes this specific connection worth a second look?",
+            "pan.app on this connection is 'websocket' and pan.category is 'unknown': both extremely common for ordinary web traffic. What actually makes this specific connection worth a second look?",
           options: [
-            "pan.elapsed_time of 1140 s to one destination, with small byte counts both ways -- a session pages rarely hold open",
+            "pan.elapsed_time of 1140 s to one destination, with small byte counts both ways: a session pages rarely hold open",
             "pan.bytes_received is more than three times pan.bytes_sent, which shows a payload was downloaded onto the laptop",
             "pan.subtype 'end' shows the firewall cut the session off after recognizing mining traffic partway through it",
             "pan.category 'unknown' means the firewall has flagged the destination as suspicious and wants it reviewed",
           ],
           answer: 0,
           explanation:
-            "Reading 6 said the classification fields rule nothing in or out on their own -- what stands out is the shape: pan.elapsed_time of 1140 seconds (nineteen minutes) against a single destination, with only about 15 KB sent and 51 KB received, is the long-lived, small-burst pattern of a mining relay, not a page's usual short-lived WebSocket. The received-versus-sent ratio is a misreading: 51 KB over nineteen minutes is far too little for a payload download, and steady two-way exchange is the point. pan.subtype 'end' only means this is the summary written when the session closed; pan.action is 'allow', and the description says it closed when the tab went to the background. 'unknown' means no category has been assigned yet, not that the firewall reached a verdict.",
+            "Reading 6 said the classification fields rule nothing in or out on their own: what stands out is the shape: pan.elapsed_time of 1140 seconds (nineteen minutes) against a single destination, with only about 15 KB sent and 51 KB received, is the long-lived, small-burst pattern of a mining relay, not a page's usual short-lived WebSocket. The received-versus-sent ratio is a misreading: 51 KB over nineteen minutes is far too little for a payload download, and steady two-way exchange is the point. pan.subtype 'end' only means this is the summary written when the session closed; pan.action is 'allow', and the description says it closed when the tab went to the background. 'unknown' means no category has been assigned yet, not that the firewall reached a verdict.",
           xp: 25,
         },
         {
@@ -457,12 +457,12 @@ const commodityInitialAccessRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 6 covered this directly: the 'payload' is a WebAssembly module that the browser's own renderer process -- a process every tab already gets -- compiles and runs inside its existing sandbox, so there is no separate executable and no unfamiliar process name, only one renderer using far more CPU than its page needs. An extension is installed into the browser's profile as files on disk, which is exactly what was not seen here. Injection into explorer.exe would put the CPU load on explorer.exe, not on a browser renderer, which contradicts CrowdStrike's finding. And a miner that survived the tab closing contradicts the record: the session ended when the tab went to the background, and Reading 6 notes that closing the tab ends the technical impact.",
+            "Reading 6 covered this directly: the 'payload' is a WebAssembly module that the browser's own renderer process (a process every tab already gets) compiles and runs inside its existing sandbox, so there is no separate executable and no unfamiliar process name, only one renderer using far more CPU than its page needs. An extension is installed into the browser's profile as files on disk, which is exactly what was not seen here. Injection into explorer.exe would put the CPU load on explorer.exe, not on a browser renderer, which contradicts CrowdStrike's finding. And a miner that survived the tab closing contradicts the record: the session ended when the tab went to the background, and Reading 6 notes that closing the tab ends the technical impact.",
           xp: 25,
         },
         {
           question:
-            "Given that closing the browser tab ends this technique's entire impact -- there is no separate process or file to remove -- what does that mean for how you scope the response?",
+            "Given that closing the browser tab ends this technique's entire impact: there is no separate process or file to remove: what does that mean for how you scope the response?",
           options: [
             "Confirm the tab is closed, block both the injected script's host and the relay, and tell the site's owner",
             "Confirm the tab is closed and close the case, since nothing persisted and so nothing is left to block or report",
@@ -471,7 +471,7 @@ const commodityInitialAccessRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 6 made this explicit: nothing here writes a persistence mechanism or touches a credential, so closing the tab ends the technical impact, and what remains is scoping the delivery -- blocking the injected script's domain and the mining relay, and notifying the legitimate site's owner that it is serving attacker content to its visitors. Closing the case once the tab is shut is the right first step stopped too early: both domains stay live for the next visit and the next visitor. Hunting the disk for a miner binary looks for something this technique never creates -- the code ran as WebAssembly inside the renderer -- and keeping the tab open only lets the mining continue. A password reset has no basis: no credential store or token was touched anywhere in this evidence.",
+            "Reading 6 made this explicit: nothing here writes a persistence mechanism or touches a credential, so closing the tab ends the technical impact, and what remains is scoping the delivery: blocking the injected script's domain and the mining relay, and notifying the legitimate site's owner that it is serving attacker content to its visitors. Closing the case once the tab is shut is the right first step stopped too early: both domains stay live for the next visit and the next visitor. Hunting the disk for a miner binary looks for something this technique never creates: the code ran as WebAssembly inside the renderer, and keeping the tab open only lets the mining continue. A password reset has no basis: no credential store or token was touched anywhere in this evidence.",
           xp: 30,
         },
       ],
@@ -493,10 +493,10 @@ const commodityInitialAccessRoom = {
       question:
         "A user calls the helpdesk saying their laptop has been 'running a little hot' for the past hour. They used a free browser-based tool for routine work, nothing appears in their Downloads folder, and Task Manager shows no unfamiliar process outside the browser itself. Which of this room's five techniques best fits, and why?",
       options: [
-        "Drive-by browser cryptomining -- the payload runs as WebAssembly in the browser's renderer, so there is no separate file or process, only CPU load tied to a tab",
-        "ClickFix paste-and-run -- a command was pasted into the Run dialog without the user registering it, leaving the browser as the only process they would notice",
-        "Clipboard clipper -- a background listener rewriting clipboard content runs with no visible window, and its constant clipboard polling accounts for the heat",
-        "ISO container smuggling -- the user mounted a downloaded ISO from the free tool without registering the new drive letter, and the payload runs from that volume",
+        "Drive-by browser cryptomining: the payload runs as WebAssembly in the browser's renderer, so there is no separate file or process, only CPU load tied to a tab",
+        "ClickFix paste-and-run: a command was pasted into the Run dialog without the user registering it, leaving the browser as the only process they would notice",
+        "Clipboard clipper: a background listener rewriting clipboard content runs with no visible window, and its constant clipboard polling accounts for the heat",
+        "ISO container smuggling: the user mounted a downloaded ISO from the free tool without registering the new drive letter, and the payload runs from that volume",
       ],
       answer: 0,
       explanation:
@@ -510,14 +510,14 @@ const commodityInitialAccessRoom = {
       heading: "Match the Technique to Its MITRE ATT&CK ID and Signature",
       instructions: "Match each technique covered in this room to the MITRE ATT&CK ID and the artifact that identifies it.",
       pairs: [
-        { id: "clickfix", left: "ClickFix / Fake CAPTCHA", right: "T1204.004 -- explorer.exe spawns a command interpreter directly, with no antecedent file download at all" },
-        { id: "clipper", left: "Clipboard Clipper", right: "T1115 -- a hidden listener replaces a payment destination the moment it matches a known pattern, with no visible symptom" },
-        { id: "seo", left: "SEO-Poisoned / Malvertised Installer", right: "T1608.006 (T1583.008 for paid placement) -- a lookalike domain ranks first, and its download exists only to fetch a second stage" },
-        { id: "iso", left: "ISO / Mark-of-the-Web Smuggling", right: "T1553.005 -- a shortcut on a brand-new drive letter runs with no SmartScreen prompt at all" },
-        { id: "miner", left: "Drive-by Browser Cryptomining", right: "T1496 -- one renderer process burns CPU while a WebSocket stays open to a Stratum relay" },
+        { id: "clickfix", left: "ClickFix / Fake CAPTCHA", right: "T1204.004: explorer.exe spawns a command interpreter directly, with no antecedent file download at all" },
+        { id: "clipper", left: "Clipboard Clipper", right: "T1115: a hidden listener replaces a payment destination the moment it matches a known pattern, with no visible symptom" },
+        { id: "seo", left: "SEO-Poisoned / Malvertised Installer", right: "T1608.006 (T1583.008 for paid placement): a lookalike domain ranks first, and its download exists only to fetch a second stage" },
+        { id: "iso", left: "ISO / Mark-of-the-Web Smuggling", right: "T1553.005: a shortcut on a brand-new drive letter runs with no SmartScreen prompt at all" },
+        { id: "miner", left: "Drive-by Browser Cryptomining", right: "T1496: one renderer process burns CPU while a WebSocket stays open to a Stratum relay" },
       ],
       explanation:
-        "Notice what all five have in common: none of them require a malicious document macro, and two of the five -- ClickFix and the browser miner -- begin without any downloaded file on disk before the first suspicious activity. That's exactly why file-download-focused controls, on their own, aren't enough to catch any of them.",
+        "Notice what all five have in common: none of them require a malicious document macro, and two of the five (ClickFix and the browser miner) begin without any downloaded file on disk before the first suspicious activity. That's exactly why file-download-focused controls, on their own, aren't enough to catch any of them.",
       xp: 35,
     },
     // ── Ordering: triage sequence for a fileless-looking initial-access alert ──
@@ -527,14 +527,14 @@ const commodityInitialAccessRoom = {
       heading: "Order the Triage of an Alert With No Obviously Malicious Downloaded File",
       instructions: "Arrange these steps in the order an analyst should actually work them for an alert where a legitimate-looking process chain led to unexpected activity, with no obviously malicious file ever downloaded. Use the sequence this room teaches.",
       items: [
-        { id: "ancestry", text: "Reconstruct how execution started -- which process launched the first suspicious one, whether that parent-child pair is normal, and whether any file existed on disk before it" },
-        { id: "domain", text: "Assess where it went -- the destination's category, registration age and reputation, whether the connection succeeded or was blocked, and what (if anything) left the host" },
+        { id: "ancestry", text: "Reconstruct how execution started, which process launched the first suspicious one, whether that parent-child pair is normal, and whether any file existed on disk before it" },
+        { id: "domain", text: "Assess where it went: the destination's category, registration age and reputation, whether the connection succeeded or was blocked, and what (if anything) left the host" },
         { id: "context", text: "Check for a verified IT ticket, change record, or other known legitimate business reason before deciding on a verdict" },
         { id: "verdict", text: "Assign a verdict and document the full timeline for the incident record" },
       ],
       correct_order: ["ancestry", "domain", "context", "verdict"],
       explanation:
-        "Start by reconstructing exactly what launched what -- an unusual parent-child pair, like explorer.exe launching a command interpreter directly, is the first fact worth establishing, together with whether a file was ever involved at all, since several of this room's techniques never touch disk the way a classic download does. Only once you know the technical shape of what happened does the destination's reputation and the connection's outcome tell you how far it actually got (those destination checks can be done in either order, so they form one step here). Checking for a verified business reason comes after the technical picture is complete, not before it -- deciding 'there's probably a ticket for this' too early is exactly how a real compromise gets waved through, while checking it before finalizing a verdict is exactly what turned the Chocolatey install in this room's analyst-choice task from an alarming-looking pattern into a correctly-closed benign true positive. Only with all of that in hand should you commit to a verdict and write it up.",
+        "Start by reconstructing exactly what launched what: an unusual parent-child pair, like explorer.exe launching a command interpreter directly, is the first fact worth establishing, together with whether a file was ever involved at all, since several of this room's techniques never touch disk the way a classic download does. Only once you know the technical shape of what happened does the destination's reputation and the connection's outcome tell you how far it actually got (those destination checks can be done in either order, so they form one step here). Checking for a verified business reason comes after the technical picture is complete, not before it: deciding 'there's probably a ticket for this' too early is exactly how a real compromise gets waved through, while checking it before finalizing a verdict is exactly what turned the Chocolatey install in this room's analyst-choice task from an alarming-looking pattern into a correctly-closed benign true positive. Only with all of that in hand should you commit to a verdict and write it up.",
       xp: 35,
     },
   ],
