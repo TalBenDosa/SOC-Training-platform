@@ -22,6 +22,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { PBK_WRITE_THE_PAGE } from "@/lib/missions/rooms/playbookExecutionAndEscalation";
 
 // ---------------------------------------------------------------------------
 // Event 1 — the alerted account. This is the sign-in the ticket was opened on.
@@ -278,40 +279,6 @@ const playbookExecutionRoom: Room = {
     },
     // -----------------------------------------------------------------------
     {
-      type: "ordering",
-      id: "pbk-o1",
-      heading: "Put IR-014 in Its Correct Running Order",
-      instructions:
-        "Arrange the five IR-014 stages in the order the playbook runs them. Think about which actions destroy evidence and which ones preserve it. That is what drives the sequence.",
-      items: [
-        {
-          id: "contain",
-          text: "Revoke the account's refresh tokens and active sessions, reset its password, and force MFA re-registration",
-        },
-        {
-          id: "collect",
-          text: "Pull the account's sign-in history, device state, mailbox rule changes and app consents, without altering anything",
-        },
-        {
-          id: "close",
-          text: "Restore the user's access, notify their line manager, write the ticket summary and close the incident",
-        },
-        {
-          id: "validate",
-          text: "Confirm the triggering sign-in actually occurred and is not a detection artifact or a duplicated record",
-        },
-        {
-          id: "scope",
-          text: "Establish the boundary of the activity by pivoting on the sign-in source, and confirm the playbook's scope condition still holds",
-        },
-      ],
-      correct_order: ["validate", "collect", "scope", "contain", "close"],
-      explanation:
-        "Validate first, because everything downstream is wasted effort if the triggering record turns out to be a duplicated or mis-parsed event, and that does happen. Collect second, because containment actions are destructive: resetting a password and killing sessions changes state, ends the visibility you had into what the intruder was doing, and signals to them that they have been seen. Anything you did not collect before that moment may be gone. Scope third, because the size of the problem determines the shape of the response, and you cannot know the size until you have the evidence from step two in hand. Only then contain, and only then close. Putting containment earlier is the single most common real-world sequencing error, and it feels right in the moment precisely because it feels like doing something, but it trades away the evidence and the element of surprise for a few minutes of speed. Closing before containment is worse still: it books the incident as handled while the access is still live.",
-      xp: 35,
-    },
-    // -----------------------------------------------------------------------
-    {
       type: "reading",
       id: "pbk-r2",
       heading: "The Scope Gate: Where a Playbook Checks Its Own Assumption",
@@ -414,49 +381,6 @@ const playbookExecutionRoom: Room = {
     },
     // -----------------------------------------------------------------------
     {
-      type: "matching",
-      id: "pbk-m1",
-      heading: "Match Each IR-014 Step to What It Actually Produces",
-      instructions:
-        "Match each playbook step to the specific artifact or outcome it is responsible for producing. Getting this straight is how you know whether a step has genuinely been completed or only ticked.",
-      pairs: [
-        {
-          id: "validate",
-          left: "Step 1: Validate",
-          right:
-            "A recorded determination that the triggering sign-in really occurred, based on the result code and the authentication detail, rather than being a duplicated or mis-parsed record",
-        },
-        {
-          id: "collect",
-          left: "Step 2: Collect",
-          right:
-            "An evidence set captured before any state is changed: sign-in history, device compliance and management state, mailbox rule changes, OAuth app consents, active session list",
-        },
-        {
-          id: "scope",
-          left: "Step 3: Scope",
-          right:
-            "A pivot query on the sign-in's own observable properties (source IP, autonomous system number, user agent, target application) returning every account across the tenant that matches, and an explicit answer to whether the playbook's one-account condition still holds",
-        },
-        {
-          id: "contain",
-          left: "Step 4: Contain",
-          right:
-            "Refresh tokens and active sessions revoked, the account password reset, and MFA registration cleared and re-enrolled: the first step at which system state is deliberately changed",
-        },
-        {
-          id: "close",
-          left: "Step 5: Recover and close",
-          right:
-            "Access restored to the legitimate user, the line manager notified, and a ticket summary written that a reader in six months can follow without asking anyone what happened",
-        },
-      ],
-      explanation:
-        "Each step owns exactly one deliverable, and naming it is how you tell a completed step from a ticked one. Validation produces a determination, not a feeling. Collection produces a captured evidence set, and it has to be captured before Step 4 because Step 4 is the first step that changes state. Scoping produces something very specific and easy to skip: a query pivoted on the sign-in's properties rather than on the username, plus a stated yes-or-no answer to whether one account is still the right model. That stated answer is the deliverable: an analyst who pivots but never explicitly asks the question has done the query and skipped the step. Containment produces changed state, which is why it sits behind the gate. Closure produces a written record, and the standard is that a stranger can follow it later without you in the room.",
-      xp: 35,
-    },
-    // -----------------------------------------------------------------------
-    {
       type: "log_analysis",
       id: "pbk-la2",
       heading: "Step 3: The Scope Query",
@@ -525,23 +449,6 @@ const playbookExecutionRoom: Room = {
     },
     // -----------------------------------------------------------------------
     {
-      type: "question",
-      id: "pbk-q2",
-      question:
-        "You have decided to stop at Step 3 and page the on-call IR lead, so Steps 4 and 5 stay unticked. What makes that stop correct rather than abandoned work?",
-      options: [
-        "Nothing in the moment: stopping short of an assigned playbook is a process error, so complete every step anyway and raise concerns afterwards",
-        "The stop is documented and communicated at the time: the ticket records the step you stopped at, the evidence that broke the scope condition, and the escalation raised",
-        "The stop is acceptable only if you personally complete the remaining steps yourself once the IR lead has independently confirmed your assessment",
-        "The stop is justified by being right: once the IR lead confirms the assessment, that confirmation serves as the record and the ticket needs no separate note",
-      ],
-      answer: 1,
-      explanation:
-        "The distinction is documentation and communication, made at the time, not afterwards. Write down which step you stopped at, the exact evidence that failed the scope condition: three distinct UserPrincipalName values sharing one IPAddress, AutonomousSystemNumber and UserAgent, with no failed sign-ins behind them, and that you escalated. A silent stop is the dangerous version even when the judgment is right, because the ticket then shows an incomplete playbook with no explanation, and the next analyst cannot tell whether you found something or simply abandoned the work. Completing the procedure and raising concerns later ignores that the playbook itself instructs you to stop. Waiting for confirmation before finishing the steps misreads what happened: the response is no longer a single-account containment for you to resume, it is a different and larger incident. And being right does not substitute for a record: an undocumented correct call is indistinguishable from an unfinished ticket to everyone who reads it after you.",
-      xp: 25,
-    },
-    // -----------------------------------------------------------------------
-    {
       type: "reading",
       id: "pbk-r3",
       heading: "Deviating Properly, and Why Your Ticket Is a Feedback Loop",
@@ -605,16 +512,9 @@ const playbookExecutionRoom: Room = {
           "IR-014 states its own branch for this exact situation: if the scope condition fails, stop and escalate. Taking that branch is executing the procedure as written, not going off-script, which is why the ticket needs to document it clearly rather than being filed as an exception.",
       },
     },
-    // -----------------------------------------------------------------------
-    {
-      type: "flag",
-      id: "pbk-f1",
-      prompt:
-        "The single strongest piece of evidence in this room is shared by all three sign-ins, a.brennan, t.okafor and m.devlin. One shared value is the exact address; another is the number of the whole network that address belongs to. Enter the network's number exactly as logged.",
-      answer: "64506",
-      hint: "Open any of the three sign-in records. An address has dots in it; the value you want is a plain number that sits beside it and is the same in all three.",
-      xp: 25,
-    },
+
+      // Rule 1 production task: pin the scope facts and write the escalation page (replaces o1, m1, q2 and f1).
+      PBK_WRITE_THE_PAGE,
   ],
 };
 
