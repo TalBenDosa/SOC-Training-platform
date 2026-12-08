@@ -3,7 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
-import { Lock, CheckCircle2, Clock, Zap, RotateCcw } from "lucide-react";
+import { Lock, CheckCircle2, Zap, RotateCcw } from "lucide-react";
 import type { RoomMeta } from "@/data/roomsMeta";
 import { ROOMS_META } from "@/data/roomsMeta";
 import { AssignedChip } from "@/components/plans/AssignedChip";
@@ -155,10 +155,6 @@ export function RoomCard({ room, progress, locked, href, assigned, suggestAfter 
       {/* Tags row */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge>{room.category}</Badge>
-        <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-          <Clock className="h-3 w-3" />
-          {room.estimatedMinutes} min
-        </span>
         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
           <Zap className="h-3 w-3 text-neon-amber" />
           {room.xp} XP

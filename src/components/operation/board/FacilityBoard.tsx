@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
-import { BookOpen, Check, Clock, Film, FlaskConical, KeyRound, Lock, Play, RotateCcw, Star } from "lucide-react";
+import { BookOpen, Check, Film, FlaskConical, KeyRound, Lock, Play, RotateCcw, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -10,7 +10,6 @@ import { ROLL_MS } from "./useClearRoll";
 // The theme's main screen. Left: the site's own logo and the learner's journey.
 // Bottom: what the selected station holds. What stands in the world is clickable too.
 
-const MINUTES: Record<string, number> = { reading: 6, log_analysis: 5, written_report: 8, query_fill: 4, analyst_choice: 4, mission: 12 };
 const DONE = "#34d399";
 
 function Ring({ pct, color }: { pct: number; color: string }) {
@@ -59,7 +58,6 @@ export function FacilityBoard({ experience, room, stations, selected, onSelect, 
   const sel = stations[selected];
   const station = experience.stations[selected];
   const tasks = room.tasks.filter(t => station?.taskIds.includes(t.id));
-  const minutes = tasks.reduce((a, t) => a + (MINUTES[t.type] ?? 2), 0);
   const kind = tasks.some(t => t.type === "reading") ? "Hands-on briefing" : "Evidence work";
 
   useEffect(() => {
@@ -134,7 +132,6 @@ export function FacilityBoard({ experience, room, stations, selected, onSelect, 
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-200">
             <span className="inline-flex items-center gap-2"><FlaskConical className="h-4 w-4" /> {kind}</span>
-            <span className="inline-flex items-center gap-2"><Clock className="h-4 w-4" /> ~{minutes} min</span>
           </div>
           <button onClick={() => onEnter(sel.id)} disabled={sel.status === "locked"}
             className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold text-[#04121a] enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-200"

@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, DoorOpen, ClipboardList, Target, Presentation, Cl
 import { Topbar } from "@/components/nav/Topbar";
 import { RECOMMENDED_TRACKS } from "@/data/recommendedTracks";
 import { useFeatures } from "@/lib/brand/BrandContext";
-import { buildTrackView, recommendedTrack, hoursLabel, type TrackView } from "@/lib/tracks/progress";
+import { buildTrackView, recommendedTrack, type TrackView } from "@/lib/tracks/progress";
 import { useLearnerRecords } from "@/lib/tracks/useLearnerRecords";
 import { LevelChip, ProgressBar, KIND_ICON } from "@/components/tracks/TrackParts";
 import { KIND_LABEL } from "@/lib/tracks/resolve";
@@ -26,7 +26,6 @@ function trackStats(v: TrackView) {
   const count = (k: string) => core.filter(s => s.kind === k).length;
   return {
     stages: v.stages.length,
-    hours: hoursLabel(v.minutes),
     rooms: count("room"),
     decks: core.filter(s => s.deck).length,
     investigations: count("scenario") + count("shift"),
@@ -154,7 +153,6 @@ function TrackCard({ v, rec, ready }: { v: TrackView; rec: TrackView | null; rea
         <p className="text-[13px] leading-relaxed text-slate-300">{v.track.summary}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px] text-slate-400">
           <Stat icon={Layers} label="Stages" value={s.stages} />
-          <Stat icon={Clock} label="Core time" value={s.hours} />
           <Stat icon={Presentation} label="Slide decks" value={s.decks} />
           <Stat icon={KIND_ICON.room} label="Rooms" value={s.rooms} />
           <Stat icon={KIND_ICON.scenario} label="Investigations" value={s.investigations} />

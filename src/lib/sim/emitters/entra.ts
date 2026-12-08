@@ -80,8 +80,8 @@ export interface EntraSignInOpts extends Ctx {
   sessionId?: string;
   deviceName?: string;              // deviceDetail.displayName
   incomingTokenType?: string;       // e.g. "primaryRefreshToken" - the token-replay tell
-  tokenIssuerType?: string;         // e.g. "AzureAD" | "ADFSFederated"
-  tokenIssuerName?: string;         // federation issuer URI (ADFSFederated sign-ins)
+  tokenIssuerType?: string;         // e.g. "AzureAD" | "ADFederationServices"
+  tokenIssuerName?: string;         // federation issuer URI (ADFederationServices sign-ins)
   federatedTokenId?: string;        // pairs a cloud sign-in with an on-prem AD FS issuance
   authenticationProtocol?: string;  // e.g. "saml20"
   authStepResultDetail?: string;    // authenticationDetails step detail (e.g. MFA-by-claim)

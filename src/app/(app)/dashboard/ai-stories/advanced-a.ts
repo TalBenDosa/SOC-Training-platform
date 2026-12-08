@@ -400,23 +400,24 @@ const AI_BEDROCK_KEY_ABUSE: TelemetryEvent[] = [
       "InvokeModel on anthropic.claude-v2 in us-east-1 by the same key from 198.51.100.11 returned errorCode ValidationException (max_tokens_to_sample: range: 1..1,000,000), 44 seconds after the logging-configuration read. A request that is rejected for a bad parameter only after authentication and authorization succeeded proves the key can call Bedrock, and no billable completion is generated.",
   }),
 
-  // 6. MODEL ENABLEMENT. The use-case form the console submits for a human (T1098).
+  // 6. MODEL ENABLEMENT. The one-time Anthropic use-case form, sent through the API (T1098).
   bkAtk({
     id: "aibk6", ts: "2026-09-22T08:01:12.550Z", name: "PutUseCaseForModelAccess", region: "us-east-1",
     host: "bedrock.us-east-1.amazonaws.com", requestId: "a7d45e10-2c98-4b36-8e0f-91b3c6a2d857",
     eventType: "cloud_api_call", severity: "high", mitre: "T1098", tactic: "Persistence",
     description:
-      "PutUseCaseForModelAccess in us-east-1 by access key AKIAXH3KQ7NZ6EXAMPLE from 198.51.100.11: the model-access use-case form the Bedrock console submits on behalf of a human, sent here by an AKIA key with a scripted agent, two minutes after the probe.",
+      "PutUseCaseForModelAccess in us-east-1 by access key AKIAXH3KQ7NZ6EXAMPLE from 198.51.100.11: the one-time use-case form Anthropic models older than Claude Opus 4.7 need before first use, which a person normally fills in once per account in the Bedrock console, sent here by an AKIA key with a scripted agent, two minutes after the probe.",
   }),
 
-  // 7. MODEL ENABLEMENT. The entitlement (T1098).
+  // 7. MODEL ENABLEMENT. The agreement that accepts the model offer (T1098). Since Oct 2025 there is no
+  // console model-access request in commercial Regions; this is the documented programmatic path.
   bkAtk({
-    id: "aibk7", ts: "2026-09-22T08:01:49.203Z", name: "PutFoundationModelEntitlement", region: "us-east-1",
+    id: "aibk7", ts: "2026-09-22T08:01:49.203Z", name: "CreateFoundationModelAgreement", region: "us-east-1",
     params: { modelId: "anthropic.claude-sonnet-4-20250514-v1:0" }, host: "bedrock.us-east-1.amazonaws.com",
     requestId: "3c8b90e6-d472-41a5-b60f-e5a12d7c8934",
     eventType: "cloud_api_call", severity: "high", mitre: "T1098", tactic: "Persistence",
     description:
-      "PutFoundationModelEntitlement for anthropic.claude-sonnet-4-20250514-v1:0 in us-east-1 by the same key from 198.51.100.11, 37 seconds after the use-case submission. Platform engineers enable models with this same API through an SSO session in the console; the credential class, user agent and address around this call are different.",
+      "CreateFoundationModelAgreement for anthropic.claude-sonnet-4-20250514-v1:0 in us-east-1 by the same key from 198.51.100.11, 37 seconds after the use-case submission: the call that accepts the model's offer and turns on access. Platform engineers make this same call from an SSO session; the credential class, user agent and address around this call are different.",
   }),
 
   // 8. DEFENSE IMPAIRMENT. The invocation-logging configuration is deleted (T1685.002).
@@ -425,7 +426,7 @@ const AI_BEDROCK_KEY_ABUSE: TelemetryEvent[] = [
     host: "bedrock.us-east-1.amazonaws.com", requestId: "e1a94c37-8b05-4d62-9f7e-0a6d3b58c412",
     eventType: "policy_modification", severity: "critical", mitre: "T1685.002", tactic: "Defense Impairment",
     description:
-      "DeleteModelInvocationLoggingConfiguration in us-east-1 by the same key from 198.51.100.11, two minutes after the entitlement, deleting the configuration the key read at 07:58. From this call on, Bedrock requests in that region leave metadata in CloudTrail but no request or response content.",
+      "DeleteModelInvocationLoggingConfiguration in us-east-1 by the same key from 198.51.100.11, two minutes after the agreement, deleting the configuration the key read at 07:58. From this call on, Bedrock requests in that region leave metadata in CloudTrail but no request or response content.",
   }),
 
   // 9. THE WAVE. One representative record of a continuous stream, in a second region (T1496.004, ATLAS AML.T0040).
@@ -469,7 +470,7 @@ const AI_BEDROCK_KEY_ABUSE: TelemetryEvent[] = [
     params: { userName: "svc-ci-artifacts", accessKeyId: BK_KEY, status: "Inactive" },
     requestId: "b6f3a09d-5e12-4c78-a4d1-38c7e0f92b64",
     description:
-      "UpdateAccessKey: an MFA-authenticated AWSReservedSSO_SecurityResponder session set access key AKIAXH3KQ7NZ6EXAMPLE of svc-ci-artifacts to Inactive, 54 minutes after its first use from 198.51.100.11. Deactivation stops the abuse and keeps the key's history; deleting it, re-enabling invocation logging, and adding guardrails on Bedrock regions and entitlements come next.",
+      "UpdateAccessKey: an MFA-authenticated AWSReservedSSO_SecurityResponder session set access key AKIAXH3KQ7NZ6EXAMPLE of svc-ci-artifacts to Inactive, 54 minutes after its first use from 198.51.100.11. Deactivation stops the abuse and keeps the key's history; deleting it, re-enabling invocation logging, and adding guardrails on Bedrock regions and model-agreement calls come next.",
   }),
 ];
 
@@ -967,7 +968,7 @@ const AI_COPILOT_INDIRECT_INJECTION: TelemetryEvent[] = [
       "WS-HR-1182 requested a link preview through the Teams URL-preview endpoint for https://www.reuters.com/markets/. Teams calls /urlp/ on this host whenever a user pastes a link into a chat, so requests to this path are normal. The url parameter is a well-known news site and the request carries no extra data parameter.",
   }),
 
-  // 6. THE COPILOT RECORD. External mail and a labelled payroll file in one session (T1213.002; ATLAS AML.T0051.001, AML.T0057).
+  // 6. THE COPILOT RECORD. External mail and a labelled payroll file in one session (T1213.002; ATLAS AML.T0051.001, AML.T0085.000).
   cpCopilot({
     id: "aicp6", ts: "2026-09-24T10:26:19.342Z", recordId: "6c2a8e14-b7d3-4590-a1f8-3e5b90c7d246",
     threadId: "19:Wq3nDz8YtR1bXc6VgL0mKe5HuPj2oIaA9sFv4TyNx7Cs@thread.v2",
