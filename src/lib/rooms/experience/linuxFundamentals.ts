@@ -48,7 +48,7 @@ export const LINUX_FUNDAMENTALS: RoomExperience = {
       topic: "Users and UIDs · file permissions · octal modes · SUID · sudo",
       tagline: "Read the account files and the permissions that decide who is really root",
       building: "vault",
-      taskIds: ["linux-fund-r2", "linux-fund-q1", "linux-fund-q2"],
+      taskIds: ["linux-fund-r2", "linux-fund-q2"],
     },
     {
       id: "persist",
@@ -56,7 +56,7 @@ export const LINUX_FUNDAMENTALS: RoomExperience = {
       topic: "Processes · cron jobs · SSH authorized keys · package history",
       tagline: "The intruder planned to come back. Find every door they left",
       building: "lab",
-      taskIds: ["linux-fund-r3", "linux-fund-q3"],
+      taskIds: ["linux-fund-r3", "linux-fund-m1"],
     },
     {
       id: "audit",
@@ -64,25 +64,15 @@ export const LINUX_FUNDAMENTALS: RoomExperience = {
       topic: "Reading an auditd record: uid, euid, auid",
       tagline: "auditd caught a service account reaching for root. Decide what really happened",
       building: "ticket",
-      taskIds: ["linux-fund-la1", "linux-fund-flag1"],
+      taskIds: ["linux-fund-la1"],
       boss: true,
     },
   ],
   personas: {
-    "linux-fund-q1": {
-      name: "Omar Haddad",
-      role: "Linux Incident Lead",
-      line: "The SUID sweep came back with one file I did not expect. Tell me why it worries you.",
-    },
     "linux-fund-q2": {
       name: "Lucy Park",
       role: "Compliance Officer",
       line: "The integrity monitor says a permission changed on a password file. How bad is it?",
-    },
-    "linux-fund-q3": {
-      name: "Omar Haddad",
-      role: "Linux Incident Lead",
-      line: "Found this in a cron file on the other web server. Read it to me like an analyst.",
     },
   },
   briefings: {

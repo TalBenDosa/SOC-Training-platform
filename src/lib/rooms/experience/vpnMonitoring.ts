@@ -47,7 +47,7 @@ export const VPN_MONITORING: RoomExperience = {
       topic: "What a VPN log records · full and split tunnels · normal behavior",
       tagline: "Read the gateway's arrivals board",
       building: "control",
-      taskIds: ["vpn-r1", "vpn-q3"],
+      taskIds: ["vpn-r1"],
     },
     {
       id: "knocking",
@@ -55,7 +55,7 @@ export const VPN_MONITORING: RoomExperience = {
       topic: "Impossible travel, brute force, spraying, stuffing, odd sessions",
       tagline: "Name the pattern",
       building: "lab",
-      taskIds: ["vpn-r2", "vpn-q2"],
+      taskIds: ["vpn-r2"],
     },
     {
       id: "baseline",
@@ -71,7 +71,7 @@ export const VPN_MONITORING: RoomExperience = {
       topic: "A suspicious login sequence, field by field",
       tagline: "Work the graded sequence",
       building: "vault",
-      taskIds: ["vpn-la1", "vpn-flag1"],
+      taskIds: ["vpn-la1", "vpn-m1"],
     },
     {
       id: "verdict",
@@ -84,8 +84,6 @@ export const VPN_MONITORING: RoomExperience = {
     },
   ],
   personas: {
-    "vpn-q3": { name: "Eilidh MacLeod", role: "Remote Access Security Lead", line: "Split tunnel, malicious download. Where do you look?" },
-    "vpn-q2": { name: "Eilidh MacLeod", role: "Remote Access Security Lead", line: "47 usernames, one password, three minutes. Name it." },
     "vpn-q1": { name: "Eilidh MacLeod", role: "Remote Access Security Lead", line: "São Paulo, then Tokyo, 33 minutes apart. Possible?" },
     "vpn-la1": { name: "Eilidh MacLeod", role: "Remote Access Security Lead", line: "Two sessions, one account, two continents. Read them." },
     "vpn-ac1": { name: "Eilidh MacLeod", role: "Remote Access Security Lead", line: "An engineer in Bangkok with no travel request. Your verdict." },

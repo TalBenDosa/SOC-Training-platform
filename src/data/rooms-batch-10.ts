@@ -1,3 +1,6 @@
+import { VPN_SESSION_SCOPE } from "@/lib/missions/rooms/vpnMonitoring";
+import { FW_WHO_ELSE } from "@/lib/missions/rooms/firewallLogAnalysis";
+import { DNS_ONE_NAME } from "@/lib/missions/rooms/dnsInvestigation";
 
 const rooms = [
   // ─────────────────────────────────────────────
@@ -387,7 +390,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Log Analysis",
     estimatedMinutes: 35,
-    xp: 175,
+    xp: 160,
     icon: "🔒",
     prerequisites: ["networking-protocols", "siem-fundamentals"],
     tasks: [
@@ -412,23 +415,6 @@ const rooms = [
         },
       },
 
-      // ── Question 3 ──
-      {
-        type: "question",
-        id: "vpn-q3",
-        question:
-          "A remote employee on a split-tunnel VPN session downloaded a malicious file from a public website. Where are you most likely to find evidence of that download?",
-        options: [
-          "In the corporate web proxy logs, because the user was connected to the VPN",
-          "In endpoint telemetry (EDR) on the laptop; the proxy and IDS never saw it",
-          "In the VPN gateway logs, which record each URL visited during a session",
-          "In the HQ firewall logs, because the VPN client sends all traffic through HQ",
-        ],
-        answer: 1,
-        explanation:
-          "With split tunneling, only corporate-bound traffic uses the tunnel; a download from a public site goes straight out of the home connection, so the corporate proxy, IDS/IPS and firewall never see it. What remains is the endpoint itself: EDR file, process and network events on the laptop. Being connected to the VPN does not route personal traffic through the proxy, VPN gateway logs record sessions (and, on some vendors, byte counts) rather than URLs, and sending everything through HQ describes a full tunnel, not a split one.",
-        xp: 20,
-      },
 
       // ── Reading 2 ──
       {
@@ -436,7 +422,7 @@ const rooms = [
         id: "vpn-r2",
         heading: "Impossible Travel, Brute Force, and Other VPN Attack Patterns",
         content:
-          "Imagine you stamp your passport at customs in New York at 9:00 AM. Then at 9:45 AM the same morning, your passport is stamped in London. That is impossible, you cannot cross the Atlantic Ocean in 45 minutes. If someone is presenting your passport in London while you're still in New York, either your passport has been cloned, or someone stole it.\n\nThis exact logic is the foundation of one of the most powerful security detections in modern SOC work: **impossible travel**.\n\n**Impossible travel detection**\n\nImpossible travel occurs when the same user account authenticates from two locations that are geographically too far apart to be physically possible given the time between logins.\n\nThe calculation: distance between Location A and Location B ÷ time between logins = required travel speed. If required speed > maximum possible travel speed (in practice about 800 km/h: an airliner cruises near 900 km/h, but the time between two logins also covers taxi, climb, descent and the trips to and from the airport, so a real journey averages well below 800 km/h), then it is impossible travel.\n\nFor example:\n- 09:12, user@company.com logs into VPN from Tel Aviv, Israel (IP: 212.143.x.x)\n- 09:41, user@company.com logs into VPN from Moscow, Russia (IP: 95.173.x.x)\n- Distance Tel Aviv → Moscow: approximately 2,760 km\n- Time elapsed: 29 minutes\n- Required speed: 2,760 km ÷ 0.48 hours = 5,750 km/h\n\nThis is physically impossible. The conclusion is one of: the account credentials were stolen and an attacker is using them from a different location; a shared account is being used by two different people simultaneously; or the user is using a VPN/proxy (the apparent location is not their real location).\n\n**VPN authentication brute force**\n\nBrute force against VPN endpoints is extremely common. Attackers use stolen username lists and either known passwords from data breaches (credential stuffing) or systematically try common passwords (password spraying).\n\nThree different credential attacks show up here, and you tell them apart by SHAPE (how the attempts are spread across accounts and passwords) not by how many source addresses are involved:\n- **Password guessing / classic brute force (T1110.001)**: many passwords against **one** account, usually fast and loud. In the logs: repeated auth_failure for the same username, high attempt count.\n- **Password spraying (T1110.003)**: **one** common password (e.g. Summer2024!) tried against **many** accounts, only once or twice each, so no single account ever reaches its lockout threshold. In the logs: many distinct usernames, very low attempt count per account.\n- **Credential stuffing (T1110.004)**: real username+password **pairs** leaked from someone else's breach, replayed against you. Attempts per account are low here too, but the giveaway is the success rate: stuffing produces actual successful logins, because some users reused that password.\n- A burst of failures followed immediately by a success: compromise confirmed, whichever of the three it was.\n\nOne caution about source addresses, because this is exactly where the distinction usually gets mangled: spraying is often described as arriving from many distributed IPs, and it frequently does, but plenty of real sprays come from a single host, and plenty of stuffing runs are spread across a botnet to evade rate limiting. IP spread is useful supporting context, not the thing that defines which attack you are looking at. Classify on the account-and-password shape first.\n\n**Anomalous session behavior post-authentication**\n\nOnce connected, what does the attacker do? Look for:\n- **Abnormally large bytes_out**: exfiltrating data through the VPN tunnel\n- **Connection at unusual hours**: 3:00 AM local time for a finance employee\n- **Connecting from a new country never seen before** for that user\n- **Persistent long-duration sessions**: an attacker might keep a VPN session alive for days\n- **Many rapid successive logins and logouts**: automated probing\n\n**GlobalProtect and AnyConnect specifics**\n\nPalo Alto GlobalProtect has its own log type, GLOBALPROTECT, since PAN-OS 9.1 (older releases wrote these events into the SYSTEM log with subtype globalprotect). Each line carries eventid (portal-auth, gateway-auth, gateway-connected, gateway-logout and others), status (success or failure), srcuser, public_ip, srcregion (a country code), private_ip (the tunnel address, 0.0.0.0 until the tunnel is up), auth_method, tunnel_type (IPSec or SSLVPN), device details (machinename, hostid, serialnumber, client_ver), error on a failure, repeatcnt (identical events within 5 seconds folded into one line, so sum it rather than counting lines), and login_duration in seconds on gateway-logout. It holds no byte counts and no destinations: what the session moved is in the PAN-OS TRAFFIC log for its private_ip. And when the portal authenticates with SAML, GlobalProtect never sees the password or the MFA prompt: wrong passwords, MFA denials and spray patterns are in the identity provider's sign-in log (in Entra ID, errorCode 50126 for a wrong password and 500121 for a failed or denied MFA step).\n\nCisco AnyConnect logs appear in ASA or FTD syslogs (message IDs: **113005** for AAA authentication rejected, **113004** for AAA authentication successful, **113039** when an AnyConnect parent session starts, **722051** for the internal address assigned to the session, and **113019** when the session ends) and include: username, group, client IP, assigned IP and, on 113019, duration, bytes transmitted and received, and the disconnect reason.\n\nBoth vendors export to SIEM via syslog, and modern SIEM platforms correlate VPN authentication events with other log sources (Office 365 sign-ins, EDR, badge access) to detect impossible travel even when an attacker uses a different authentication method on each platform.",
+          "Imagine you stamp your passport at customs in New York at 9:00 AM. Then at 9:45 AM the same morning, your passport is stamped in London. That is impossible, you cannot cross the Atlantic Ocean in 45 minutes. If someone is presenting your passport in London while you're still in New York, either your passport has been cloned, or someone stole it.\n\nThis exact logic is the foundation of one of the most powerful security detections in modern SOC work: **impossible travel**.\n\n**Impossible travel detection**\n\nImpossible travel occurs when the same user account authenticates from two locations that are geographically too far apart to be physically possible given the time between logins.\n\nThe calculation: distance between Location A and Location B ÷ time between logins = required travel speed. If required speed > maximum possible travel speed (in practice about 800 km/h: an airliner cruises near 900 km/h, but the time between two logins also covers taxi, climb, descent and the trips to and from the airport, so a real journey averages well below 800 km/h), then it is impossible travel.\n\nFor example:\n- 09:12, user@company.com logs into VPN from Tel Aviv, Israel (IP: 212.143.x.x)\n- 09:41, user@company.com logs into VPN from Moscow, Russia (IP: 95.173.x.x)\n- Distance Tel Aviv → Moscow: approximately 2,760 km\n- Time elapsed: 29 minutes\n- Required speed: 2,760 km ÷ 0.48 hours = 5,750 km/h\n\nThis is physically impossible. The conclusion is one of: the account credentials were stolen and an attacker is using them from a different location; a shared account is being used by two different people simultaneously; or the user is using a VPN/proxy (the apparent location is not their real location).\n\n**VPN authentication brute force**\n\nBrute force against VPN endpoints is extremely common. Attackers use stolen username lists and either known passwords from data breaches (credential stuffing) or systematically try common passwords (password spraying).\n\nThree different credential attacks show up here, and you tell them apart by SHAPE (how the attempts are spread across accounts and passwords) not by how many source addresses are involved:\n- **Password guessing / classic brute force (T1110.001)**: many passwords against **one** account, usually fast and loud. In the logs: repeated auth_failure for the same username, high attempt count.\n- **Password spraying (T1110.003)**: **one** common password (e.g. Summer2024!) tried against **many** accounts, only once or twice each, so no single account ever reaches its lockout threshold. In the logs: many distinct usernames, very low attempt count per account.\n- **Credential stuffing (T1110.004)**: real username+password **pairs** leaked from someone else's breach, replayed against you. Attempts per account are low here too, but the giveaway is the success rate: stuffing produces actual successful logins, because some users reused that password.\n- A burst of failures followed immediately by a success: compromise confirmed, whichever of the three it was.\n\nOne caution about source addresses, because this is exactly where the distinction usually gets mangled: spraying is often described as arriving from many distributed IPs, and it frequently does, but plenty of real sprays come from a single host, and plenty of stuffing runs are spread across a botnet to evade rate limiting. IP spread is useful supporting context, not the thing that defines which attack you are looking at. Classify on the account-and-password shape first.\n\n**Anomalous session behavior post-authentication**\n\nOnce connected, what does the attacker do? Look for:\n- **Abnormally large bytes_out**: exfiltrating data through the VPN tunnel\n- **Connection at unusual hours**: 3:00 AM local time for a finance employee\n- **Connecting from a new country never seen before** for that user\n- **Persistent long-duration sessions**: an attacker might keep a VPN session alive for days\n- **Many rapid successive logins and logouts**: automated probing\n\n**GlobalProtect and AnyConnect specifics**\n\nPalo Alto GlobalProtect has its own log type, GLOBALPROTECT, since PAN-OS 9.1 (older releases wrote these events into the SYSTEM log with subtype globalprotect). Each line carries eventid (portal-auth, gateway-auth, gateway-connected, gateway-logout and others), status (success or failure), srcuser, public_ip, srcregion (a country code), private_ip (the tunnel address, 0.0.0.0 until the tunnel is up), auth_method, tunnel_type (IPSec or SSLVPN), device details (machinename, hostid, serialnumber, client_ver), error on a failure, repeatcnt (identical events within 5 seconds folded into one line, so sum it rather than counting lines), and login_duration in seconds on gateway-logout. It holds no byte counts and no destinations: what the session moved is in the PAN-OS TRAFFIC log for its private_ip. And when the portal authenticates with SAML, GlobalProtect never sees the password or the MFA prompt: wrong passwords, MFA denials and spray patterns are in the identity provider's sign-in log (in Entra ID, errorCode 50126 for a wrong password and 500121 for a failed or denied MFA step).\n\nCisco AnyConnect logs appear in ASA or FTD syslogs (message IDs: **113005** for AAA authentication rejected, **113004** for AAA authentication successful, **113039** when an AnyConnect parent session starts, **722051** for the internal address assigned to the session, and **113019** when the session ends) and include: username, group, client IP, assigned IP and, on 113019, duration, bytes transmitted and received, and the disconnect reason.\n\n**Pivoting from a session to the inside.** The address in 722051 is the session's identity inside the network. On the same ASA, connections from the VPN pool to inside servers are logged as **302013** (Built inbound TCP connection, with source and destination address and port) and **302014** (Teardown, with duration and bytes). Search for the assigned address, but only between that session's 722051 and its 113019: the pool hands the same address to the next user once the session ends, and a connection after the disconnect belongs to someone else. Compare the bytes on each teardown with Bytes xmt on the 113019 to see which inside server the data came from.\n\nBoth vendors export to SIEM via syslog, and modern SIEM platforms correlate VPN authentication events with other log sources (Office 365 sign-ins, EDR, badge access) to detect impossible travel even when an attacker uses a different authentication method on each platform.",
         checkpoint: {
           question: "Which VPN authentication pattern best fits credential stuffing rather than brute force or password spraying?",
           options: [
@@ -451,23 +437,6 @@ const rooms = [
         },
       },
 
-      // ── Question 2 ──
-      {
-        type: "question",
-        id: "vpn-q2",
-        question:
-          "Your SIEM detects 47 VPN authentication failures from IP 198.51.100.33 targeting 47 different usernames over a 3-minute window, one failure per username. The logs never record the password, but the spraying tool later recovered from that host was configured with a single password, 'Welcome1!'. What attack technique does this describe?",
-        options: [
-          "Brute force: many passwords tried against one account until one works",
-          "Password spraying: one common password tried once across many accounts",
-          "Credential stuffing: leaked username and password pairs replayed in bulk",
-          "Confirmed compromise: a failure burst that one of the accounts did not survive",
-        ],
-        answer: 1,
-        explanation:
-          "One password ('Welcome1!') against 47 accounts, once each, is the spraying shape: no account gets enough failures to lock out. In the logs alone the shape is the tell (one source, many usernames, one failure each), because no authentication log ever records the password tried. Brute force would show many failures against one username. Credential stuffing uses a different, leaked password for each account, not one shared password. And nothing here is a success. Compromise is confirmed only when a failure burst is followed by a successful login, which this log does not show.",
-        xp: 20,
-      },
 
       // ── Reading 3 ──
       {
@@ -574,16 +543,9 @@ const rooms = [
         ],
       },
 
-      // ── Flag ──
-      {
-        type: "flag",
-        id: "vpn-flag1", logTask: "vpn-la1",
-        prompt:
-          "Back in the 'Investigating a Suspicious VPN Login Sequence' log (david.miller@northseawind.example, not the later j.petrov scenario): to learn which internal systems the attacker reached during the suspect session, you will search internal logs for that session's address inside the network. What is that address?",
-        answer: "10.200.45.88",
-        hint: "Each session has two addresses: the public one it connected from, and one the gateway handed out for use inside the network. You also need to pick the right session.",
-        xp: 35,
-      },
+      // Rule 1 production task: rebuild the suspect session from ASA syslog and write the scope (replaces q3, q2 and flag1).
+      VPN_SESSION_SCOPE,
+
       // ── Analyst Choice ──
       {
         type: "analyst_choice" as const,
@@ -634,7 +596,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Log Analysis",
     estimatedMinutes: 40,
-    xp: 175,
+    xp: 160,
     icon: "🧱",
     prerequisites: ["firewall-network-security", "siem-fundamentals"],
     tasks: [
@@ -659,23 +621,6 @@ const rooms = [
         },
       },
 
-      // ── Question 3 ──
-      {
-        type: "question",
-        id: "fw-q3",
-        question:
-          "In a FortiGate firewall log, you see: action=deny, srcip=10.10.22.87, dstip=198.51.100.208, dstport=443, proto=6 (TCP), sentbyte=0, rcvdbyte=0, duration=0. What do the zero byte counters tell you about this specific event?",
-        options: [
-          "The session completed first; FortiGate does not count bytes on denied sessions",
-          "The attempt was stopped before any data moved, so no session ever formed",
-          "The syslog forwarder truncated the byte fields, so the real size is unknown",
-          "The server answered with an empty response, so both counters stayed at zero",
-        ],
-        answer: 1,
-        explanation:
-          "Zero bytes in both directions with duration 0 means the policy matched the first packet (source, destination, port, protocol) and the TCP handshake never completed: no C2 data moved for this attempt. A completed session would show bytes, since counters are recorded for the traffic that actually passed. Truncation would leave the fields missing or malformed, not neatly zero in both directions alongside a zero duration. An “empty response” still needs a completed handshake, which carries bytes. The host 10.10.22.87 still needs investigating: the block stopped the connection, not whatever tried to make it.",
-        xp: 20,
-      },
 
       // ── Reading 2 ──
       {
@@ -716,23 +661,6 @@ const rooms = [
         xp: 20,
       },
 
-      // ── Question 2 ──
-      {
-        type: "question",
-        id: "fw-q2",
-        question:
-          "Firewall logs show that internal host 10.50.0.122 makes an outbound connection to 203.0.113.202:443 every 300 seconds (exactly 5 minutes) for the past 6 hours. Each connection transfers approximately 450 bytes out and 200 bytes in, then closes. What does this pattern indicate?",
-        options: [
-          "Normal web browsing: it is encrypted HTTPS on port 443 like most traffic",
-          "Data exfiltration: the connections have continued for six hours straight",
-          "Beaconing: fixed five-minute check-ins with tiny payloads to one external IP",
-          "An inbound probe: 203.0.113.202 keeps reaching the host every five minutes",
-        ],
-        answer: 2,
-        explanation:
-          "A fixed 300-second interval, ~450/200-byte payloads and one external destination over hours is the beacon shape, so treat it as possible C2 and identify the process behind it (some legitimate agents also poll on a timer, which is why you confirm before you conclude). Port 443 does not make traffic browsing: real browsing has irregular timing, varied sizes and many destinations. Six hours of 650-byte check-ins moves almost no data, so this is not exfiltration. And the internal host opens each connection outbound; the external IP is not reaching in.",
-        xp: 20,
-      },
 
       // ── Reading 3 ──
       {
@@ -740,7 +668,7 @@ const rooms = [
         id: "fw-r3",
         heading: "Firewall Investigation Methodology and Rule Analysis",
         content:
-          "A bank vault has a sophisticated alarm system. Every time someone touches the vault door, it logs the event. But the vault door is touched hundreds of times a day legitimately. The security guard's job is not to review every single log line: that is impossible. Their job is to find the patterns that indicate someone is testing the lock, probing for weaknesses, or has managed to open it when they shouldn't have.\n\nFirewall analysis is the same discipline. In a medium-sized enterprise, firewalls generate millions of log events per day. The SOC analyst needs efficient methods to find signal in all that noise.\n\n**Starting an investigation: what triggered the alert?**\n\nMost firewall investigations start with a SIEM alert, not raw log browsing. The alert tells you something anomalous was detected. Common starting points:\n- Threat intelligence match: a connection to/from a known malicious IP or domain\n- Volume anomaly: unusual spike in bytes transferred from a normally quiet machine\n- Policy violation: traffic on a port that should never appear (e.g., internal machine connecting to external on port 4444)\n- IDS/IPS signature: the NGFW's built-in intrusion detection fired on content inside a packet\n\n**Pivot: from alert to investigation**\n\nOnce you have a suspicious source IP (srcip), you pivot:\n\n1. **What else has this IP done?** Search all firewall logs for this srcip over the last 24 hours. What other destinations did it contact? What ports? Were any blocked?\n\n2. **What machine is this?** Look up the srcip in your DHCP logs or asset inventory to find the hostname and who owns the machine.\n\n3. **Has this destination IP (dstip) been contacted by others?** If one machine contacts a suspicious external IP, check whether other machines also contacted the same IP. If 20 machines all connect to 198.51.100.208:443 at regular intervals, you likely have a widespread malware infection.\n\n4. **What does threat intelligence say about the external IP?** Check VirusTotal, AbuseIPDB, and your SIEM's built-in threat feeds. If it is categorized as \"Malware C2\", the investigation becomes a confirmed incident.\n\n5. **What application/service?** If you have App-ID or proxy integration, determine the actual application. Is port 443 traffic actually HTTPS (benign-looking) or is it a known C2 framework tool like Cobalt Strike or Metasploit HTTPS listener?\n\n**Rule hit analysis**\n\nFirewall policies contain dozens or hundreds of rules. Rules are evaluated top-to-bottom, and the first matching rule wins. Monitoring rule hit counts reveals:\n- **High-hit deny rules**: which traffic is being blocked most often? High hits on an inbound-deny rule from diverse external IPs may indicate scanning activity against your perimeter.\n- **Permissive rules with unexpected traffic**: a rule that was created for a specific application but is now seeing traffic on unexpected ports. Someone may be using it as a bypass.\n- **Shadowed and unused rules**: a rule placed below a broader rule that already catches its traffic can never match (it is shadowed); a rule with zero hits may be shadowed, duplicated or outdated. Rules that used to have hits but suddenly stopped may indicate a service has moved.\n\n**Containment actions via firewall**\n\nWhen you confirm malicious activity, your firewall is a key containment tool:\n- **Block specific external IP**: add a deny rule for the malicious destination IP (C2 server). This may interrupt active malware but does not remove it from the endpoint.\n- **Block source IP**: if you identify an attacking external IP (scanning, brute force), block it inbound.\n- **Quarantine segment**: if a machine is confirmed compromised, work with network operations to move it to an isolated VLAN that has no access to the internal network (only access to the SOC's analysis systems).\n- **Emergency rule**: add a temporary \"log and alert\" rule above existing rules to capture all traffic from a suspicious internal IP in high resolution while you investigate.",
+          "A bank vault has a sophisticated alarm system. Every time someone touches the vault door, it logs the event. But the vault door is touched hundreds of times a day legitimately. The security guard's job is not to review every single log line: that is impossible. Their job is to find the patterns that indicate someone is testing the lock, probing for weaknesses, or has managed to open it when they shouldn't have.\n\nFirewall analysis is the same discipline. In a medium-sized enterprise, firewalls generate millions of log events per day. The SOC analyst needs efficient methods to find signal in all that noise.\n\n**Starting an investigation: what triggered the alert?**\n\nMost firewall investigations start with a SIEM alert, not raw log browsing. The alert tells you something anomalous was detected. Common starting points:\n- Threat intelligence match: a connection to/from a known malicious IP or domain\n- Volume anomaly: unusual spike in bytes transferred from a normally quiet machine\n- Policy violation: traffic on a port that should never appear (e.g., internal machine connecting to external on port 4444)\n- IDS/IPS signature: the NGFW's built-in intrusion detection fired on content inside a packet\n\n**Pivot: from alert to investigation**\n\nOnce you have a suspicious source IP (srcip), you pivot:\n\n1. **What else has this IP done?** Search all firewall logs for this srcip over the last 24 hours. What other destinations did it contact? What ports? Were any blocked?\n\n2. **What machine is this?** Look up the srcip in your DHCP logs or asset inventory to find the hostname and who owns the machine.\n\n3. **Has this destination IP (dstip) been contacted by others?** If one machine contacts a suspicious external IP, check whether other machines also contacted the same IP. If 20 machines all connect to 198.51.100.208:443 at regular intervals, you likely have a widespread malware infection.\n\n   When you map those sources to machines, use the source MAC (FortiGate writes srcmac) and the time of the session, not the IP alone. DHCP leases expire and addresses change hands: the Windows DHCP server audit log (DhcpSrvLog) records each Assign (ID 10), Renew (ID 11) and Release (ID 12) with the IP, the host name and the MAC without colons. Then separate the machines: an accept with bytes in both directions is a real conversation with the server; a deny with sentbyte=0 and rcvdbyte=0 is only an attempt.\n\n   After a block, look at what the blocked machine did next. Malware often carries a fallback: a DNS lookup for a backup name within seconds of the deny, then accepted sessions to a new address with the same duration and byte shape as the old ones.\n\n4. **What does threat intelligence say about the external IP?** Check VirusTotal, AbuseIPDB, and your SIEM's built-in threat feeds. If it is categorized as \"Malware C2\", the investigation becomes a confirmed incident.\n\n5. **What application/service?** If you have App-ID or proxy integration, determine the actual application. Is port 443 traffic actually HTTPS (benign-looking) or is it a known C2 framework tool like Cobalt Strike or Metasploit HTTPS listener?\n\n**Rule hit analysis**\n\nFirewall policies contain dozens or hundreds of rules. Rules are evaluated top-to-bottom, and the first matching rule wins. Monitoring rule hit counts reveals:\n- **High-hit deny rules**: which traffic is being blocked most often? High hits on an inbound-deny rule from diverse external IPs may indicate scanning activity against your perimeter.\n- **Permissive rules with unexpected traffic**: a rule that was created for a specific application but is now seeing traffic on unexpected ports. Someone may be using it as a bypass.\n- **Shadowed and unused rules**: a rule placed below a broader rule that already catches its traffic can never match (it is shadowed); a rule with zero hits may be shadowed, duplicated or outdated. Rules that used to have hits but suddenly stopped may indicate a service has moved.\n\n**Containment actions via firewall**\n\nWhen you confirm malicious activity, your firewall is a key containment tool:\n- **Block specific external IP**: add a deny rule for the malicious destination IP (C2 server). This may interrupt active malware but does not remove it from the endpoint.\n- **Block source IP**: if you identify an attacking external IP (scanning, brute force), block it inbound.\n- **Quarantine segment**: if a machine is confirmed compromised, work with network operations to move it to an isolated VLAN that has no access to the internal network (only access to the SOC's analysis systems).\n- **Emergency rule**: add a temporary \"log and alert\" rule above existing rules to capture all traffic from a suspicious internal IP in high resolution while you investigate.",
       },
 
       // ── Log Analysis ──
@@ -826,34 +754,9 @@ const rooms = [
         ],
       },
 
-      // ── Flag ──
-      {
-        type: "flag",
-        id: "fw-flag1",
-        prompt:
-          "The FortiGate denied an outbound connection from 10.10.22.87 (srcmac 00:1a:2b:3c:4d:5e) to the C2 server. You have decided to isolate that machine, and you pulled the DHCP server's lease record for the address to find out what it is. What is the machine's hostname?",
-        answer: "WKSTN-ACCT-087",
-        hint: "The firewall only knows the machine by IP and MAC. Read the client fields of the DHCP lease record; the DHCP server's own name is not the answer.",
-        event: {
-          id: "evt-fw-flag1-dhcp-001",
-          ts: "2026-06-24T08:02:41.000Z",
-          source: "dhcp",
-          event_type: "dhcp_lease",
-          hostname: "dhcp-01.caldersteel.example",
-          src_ip: "10.10.22.87",
-          severity: "informational",
-          vendor: "Windows DHCP Server",
-          raw: {
-            "event.code": "11",
-            "dhcp.event_type": "renew",
-            "dhcp.client_ip": "10.10.22.87",
-            "dhcp.client_hostname": "WKSTN-ACCT-087",
-            "dhcp.mac": "001A2B3C4D5E",
-            "dhcp.lease_duration_hours": "8",
-          },
-        },
-        xp: 35,
-      },
+      // Rule 1 production task: who else called the C2, by MAC and time, and the fallback channel (replaces q3, q2 and flag1).
+      FW_WHO_ELSE,
+
       // ── Analyst Choice ──
       {
         type: "analyst_choice" as const,
@@ -929,7 +832,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Threat Detection",
     estimatedMinutes: 40,
-    xp: 175,
+    xp: 180,
     icon: "🌐",
     prerequisites: ["networking-protocols", "siem-fundamentals"],
     tasks: [
@@ -993,23 +896,6 @@ const rooms = [
         xp: 20,
       },
 
-      // ── Question 3 ──
-      {
-        type: "question",
-        id: "dns-q3",
-        question:
-          "During a DNS investigation you notice that the domain c2.attacker-infra.net resolves to a different IP address every 90 seconds, and the IP addresses belong to residential ISPs in many different countries. What technique does this describe?",
-        options: [
-          "CDN load balancing: large sites rotate their edge-server IPs frequently, so this is expected",
-          "Fast Flux: rapidly changing DNS records across botnet proxies, making the C2 hard to block by IP address",
-          "DNS round-robin: a normal load-spreading technique that cycles through a fixed pool of server IPs",
-          "DNSSEC failure: a broken validation chain returns a different random IP on almost every query",
-        ],
-        answer: 1,
-        explanation:
-          "Fast flux has two defining characteristics: (1) Very rapid IP changes, legitimate CDNs change IPs too, but not every 90 seconds. (2) IPs belonging to residential ISPs in many countries. These are not datacenter IPs hosting servers; they are compromised home computers (botnet nodes) acting as traffic relay proxies. Standard CDN load balancing uses dedicated datacenter IPs that remain stable for hours or days. DNS round-robin changes infrequently. Fast flux is specifically an evasion technique designed to make IP-based blocking ineffective, by the time a security team adds a block rule for the current IP, the attacker has already moved to a different compromised node.",
-        xp: 20,
-      },
 
       // ── Reading 3 ──
       {
@@ -1017,26 +903,9 @@ const rooms = [
         id: "dns-r3",
         heading: "DNS Investigation Workflow: From NXDOMAIN Storm to Confirmed Malware",
         content:
-          "You receive an alert: \"NXDOMAIN Storm Detected, workstation WKSTN-DEV-044 queried 487 non-existent domains in the past 5 minutes.\" How do you investigate this efficiently and reach a verdict?\n\n**Step 1: Characterize the storm**\n\nCollect all the NXDOMAIN queries from the alerting machine in the time window:\n- How many unique domains were queried?\n- What is the structure of the domain names? (Random characters? Specific TLDs? Common length?)\n- What time interval separates queries? (Rapid-fire = DGA; slower, data-encoded = tunneling)\n- Are any domains on threat intelligence feeds?\n\nIf the domains look like random strings (xj4k9m2n.com, p8a3c7f1.net, q2r6b4z0.org), this is a strong DGA indicator. If the domains all share the same base domain with long encoded subdomains (abc123def456.exfil.attacker.com), this looks more like DNS tunneling.\n\n**Step 2: Identify the responsible process using Sysmon**\n\nNetwork-level DNS logs tell you the machine's IP but not the specific process. Pivot to Sysmon Event 22 logs for the same machine at the same timestamps:\n- Filter: `event.code: \"22\" AND winlog.computer_name: \"WKSTN-DEV-044\"`\n- Look at `winlog.event_data.Image`: which executable is generating the DNS queries?\n\nRed flags for the Image field:\n- Unexpected location: C:\\Users\\[username]\\AppData\\Roaming\\ or C:\\Temp\\ instead of C:\\Windows\\ or C:\\Program Files\\\n- Masquerading as a legitimate process but in the wrong location: C:\\Users\\bob\\svchost.exe (svchost.exe should only live in C:\\Windows\\System32\\)\n- Unknown executable name with suspicious characteristics\n\n**Step 3: Correlate with other telemetry**\n\nDNS investigation does not happen in isolation. Pivot to:\n- **EDR/Sysmon process creation logs** (Event ID 1): how was the suspicious process launched? What is its parent process? What command line was used?\n- **Firewall logs**: did any connection attempts follow the successful DNS resolution (if any domains resolved)? Did the firewall block them?\n- **AV/EDR**: has the endpoint security solution already flagged this process or file?\n\n**Step 4: Domain analysis**\n\nFor any domains that resolved (NOERROR), investigate the domain:\n- Check VirusTotal for the domain name\n- Check domain registration date (WHOIS): newly registered domains (hours or days old) are more suspicious than established domains\n- Check domain reputation on URLScan.io. What does the website show?\n- Look up the IP addresses the domain resolves to. Are they on threat feeds?\n\n**When the signals conflict**\n\nSometimes the evidence pulls both ways: for example, heavy traffic from a process nobody can explain, but a domain that resolves and is not newly registered, and a host where EDR has flagged nothing. An established domain is not proof of safety, and a clean EDR result only means nothing has been flagged on the host so far, so do not force a verdict. Pass the case to the next tier with what you checked and what is still open, such as the process's command line and parent, and the query types and label lengths across all the traffic.\n\n**Step 5: Scope the infection**\n\nIf one machine has DGA activity, how many others do?\n- Search your DNS logs for queries to the same DGA domains from other machines\n- Search for the same binary hash (from EDR) across your fleet\n- Check if the malware is a known family, if so, look for its known persistence mechanisms, other malware it drops, and known C2 infrastructure\n\n**Step 6: Contain and eradicate**\n\nFor confirmed DGA malware:\n1. Isolate the affected workstation(s) immediately\n2. Add the successfully-resolved malicious domains and IPs to your DNS sinkhole and firewall blocklist\n3. Run full forensic acquisition of the infected system\n4. Search for the malware binary hash across all endpoints using EDR\n5. Identify initial infection vector (check email for phishing, check web proxy for drive-by download, check USB activity)\n6. Eradicate: remove persistence mechanisms, remove malware binary, patch the vulnerability that allowed infection\n7. Recover: restore from clean backup or reimage the machine\n\n**Key metrics for DNS monitoring**\n\nA mature DNS monitoring program tracks:\n- NXDOMAIN rate per host (baseline and alerts on spikes)\n- Domains per host per hour (baseline and alert on spikes)\n- Queries to newly registered domains (less than 30 days old)\n- Queries matching threat intelligence feeds (immediate high-priority alert)\n- Direct queries to external DNS resolvers bypassing your corporate resolver (8.8.8.8, 1.1.1.1 from workstations is suspicious. Malware does this to bypass your DNS monitoring and sinkholes)",
+          "You receive an alert: \"NXDOMAIN Storm Detected, workstation WKSTN-DEV-044 queried 487 non-existent domains in the past 5 minutes.\" How do you investigate this efficiently and reach a verdict?\n\n**Step 1: Characterize the storm**\n\nCollect all the NXDOMAIN queries from the alerting machine in the time window:\n- How many unique domains were queried?\n- What is the structure of the domain names? (Random characters? Specific TLDs? Common length?)\n- What time interval separates queries? (Rapid-fire = DGA; slower, data-encoded = tunneling)\n- Are any domains on threat intelligence feeds?\n\nIf the domains look like random strings (xj4k9m2n.com, p8a3c7f1.net, q2r6b4z0.org), this is a strong DGA indicator. If the domains all share the same base domain with long encoded subdomains (abc123def456.exfil.attacker.com), this looks more like DNS tunneling.\n\n**Step 2: Identify the responsible process using Sysmon**\n\nNetwork-level DNS logs tell you the machine's IP but not the specific process. Pivot to Sysmon Event 22 logs for the same machine at the same timestamps:\n- Filter: `event.code: \"22\" AND winlog.computer_name: \"WKSTN-DEV-044\"`\n- Look at `winlog.event_data.Image`: which executable is generating the DNS queries?\n\nRed flags for the Image field:\n- Unexpected location: C:\\Users\\[username]\\AppData\\Roaming\\ or C:\\Temp\\ instead of C:\\Windows\\ or C:\\Program Files\\\n- Masquerading as a legitimate process but in the wrong location: C:\\Users\\bob\\svchost.exe (svchost.exe should only live in C:\\Windows\\System32\\)\n- Unknown executable name with suspicious characteristics\n\n**Step 3: Correlate with other telemetry**\n\nDNS investigation does not happen in isolation. Pivot to:\n- **EDR/Sysmon process creation logs** (Event ID 1): how was the suspicious process launched? What is its parent process? What command line was used?\n- **Firewall logs**: did any connection attempts follow the successful DNS resolution (if any domains resolved)? Did the firewall block them?\n- **AV/EDR**: has the endpoint security solution already flagged this process or file?\n\n**Step 4: Domain analysis**\n\nFor any domains that resolved (NOERROR), investigate the domain:\n- Check VirusTotal for the domain name\n- Check domain registration date (WHOIS): newly registered domains (hours or days old) are more suspicious than established domains\n- Check domain reputation on URLScan.io. What does the website show?\n- Look up the IP addresses the domain resolves to. Are they on threat feeds?\n\n**When the signals conflict**\n\nSometimes the evidence pulls both ways: for example, heavy traffic from a process nobody can explain, but a domain that resolves and is not newly registered, and a host where EDR has flagged nothing. An established domain is not proof of safety, and a clean EDR result only means nothing has been flagged on the host so far, so do not force a verdict. Pass the case to the next tier with what you checked and what is still open, such as the process's command line and parent, and the query types and label lengths across all the traffic.\n\n**Step 5: Scope the infection**\n\nIf one machine has DGA activity, how many others do?\n- Search your DNS logs for queries to the same DGA domains from other machines\n- Search for the same binary hash (from EDR) across your fleet\n- Check if the malware is a known family, if so, look for its known persistence mechanisms, other malware it drops, and known C2 infrastructure\n\n**Step 6: Contain and eradicate**\n\nFor confirmed DGA malware:\n1. Isolate the affected workstation(s) immediately\n2. Add the successfully-resolved malicious domains and IPs to your DNS sinkhole and firewall blocklist\n3. Run full forensic acquisition of the infected system\n4. Search for the malware binary hash across all endpoints using EDR\n5. Identify initial infection vector (check email for phishing, check web proxy for drive-by download, check USB activity)\n6. Eradicate: remove persistence mechanisms, remove malware binary, patch the vulnerability that allowed infection\n7. Recover: restore from clean backup or reimage the machine\n\n**Key metrics for DNS monitoring**\n\nA mature DNS monitoring program tracks:\n- NXDOMAIN rate per host (baseline and alerts on spikes)\n- Domains per host per hour (baseline and alert on spikes)\n- Queries to newly registered domains (less than 30 days old)\n- Queries matching threat intelligence feeds (immediate high-priority alert)\n- Direct queries to external DNS resolvers bypassing your corporate resolver (8.8.8.8, 1.1.1.1 from workstations is suspicious. Malware does this to bypass your DNS monitoring and sinkholes)\n\n**The one name that answers**\n\nIn a DGA storm, almost every query fails: Sysmon writes QueryStatus 9003 for a name that does not exist and 9501 when the name exists but has no record of the type asked. The attacker registers only one or a few of the day's names, so look for the query with QueryStatus 0: its QueryResults hold the C2 address, the storm usually stops right after it, and a Sysmon Event ID 3 connection from the same ProcessId follows within a second. Event ID 1 for that ProcessId gives the parent process and command line, which lead to how the malware arrived.\n\n**Turning the storm into a detection**\n\nA rule that lists the query names or the dropper's folder catches only this infection: tomorrow's names and folder will differ. Describe what stays the same. Droppers often borrow a Windows system binary's name (svchost.exe, RuntimeBroker.exe, dllhost.exe, lsass.exe, taskhostw.exe, csrss.exe) so they blend into a process list, but they cannot run from that binary's real home, C:\\Windows\\System32 (or C:\\Windows\\SysWOW64 for 32-bit copies). A Sigma rule on the dns_query log source (Sysmon Event ID 22) that fires on those names and filters out those two folders catches every planted copy. A user folder alone is not suspicious (Teams and OneDrive install there), and an NXDOMAIN alone is everyday noise.",
       },
 
-      // ── Question 2 ──
-      {
-        type: "question",
-        id: "dns-q2",
-        question:
-          "Sysmon Event ID 22 shows process C:\\Users\\frank\\AppData\\Roaming\\RuntimeBroker.exe making hundreds of DNS queries. RuntimeBroker.exe is the name of a standard Windows process. What technique does this most likely represent?",
-        options: [
-          "A per-user app in AppData that ships its own helper with the same name",
-          "A Windows servicing change that relocated the binary into the profile",
-          "Masquerading: malware running under the name of a trusted program",
-          "Typosquatting: a lookalike name chosen to fool people into trusting it",
-        ],
-        answer: 2,
-        explanation:
-          "A Windows system binary name running from a user's AppData folder is the masquerading red flag the workflow teaches: the real RuntimeBroker.exe lives in C:\\Windows\\System32\\, the name is chosen to blend into process lists, and the location gives it away. Per-user apps do install into AppData, but they use their own names, not the name of a core Windows process. Windows servicing replaces system binaries inside C:\\Windows, it does not move them into a user profile. Typosquatting is about registered domain names that look almost like trusted ones: nothing here is a domain, and the file name is spelled exactly right.",
-        xp: 20,
-      },
 
       // ── Log Analysis ──
       {
@@ -1103,17 +972,9 @@ const rooms = [
         ],
       },
 
-      // ── Flag ──
-      {
-        type: "flag",
-        id: "dns-flag1",
-        logTask: "dns-la1",
-        prompt:
-          "This is one of the Sysmon Event 22 entries from the DGA storm on WKSTN-HR-033. To count how many names failed across the whole window, you need the exact QueryStatus value Sysmon writes when a domain does not exist. Read it from this record and enter it.",
-        answer: "9003",
-        hint: "Look at the QueryName, then at QueryStatus and QueryResults together: a failed lookup has no answer in QueryResults.",
-        xp: 35,
-      },
+      // Rule 1 production task and signature: the one name that answered, then a Sigma rule for the disguise (replaces q3, q2 and flag1).
+      DNS_ONE_NAME,
+
       // ── Analyst Choice ──
       {
         type: "analyst_choice" as const,

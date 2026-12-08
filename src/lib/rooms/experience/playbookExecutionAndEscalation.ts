@@ -45,7 +45,7 @@ export const PLAYBOOK_EXECUTION_AND_ESCALATION: RoomExperience = {
       topic: "What a playbook is for · The situation it assumes · Why the steps run in this order",
       tagline: "Written in March. Used tonight.",
       building: "archive",
-      taskIds: ["pbk-r1", "pbk-o1"],
+      taskIds: ["pbk-r1"],
     },
     {
       id: "walk",
@@ -53,7 +53,7 @@ export const PLAYBOOK_EXECUTION_AND_ESCALATION: RoomExperience = {
       topic: "The scope gate · Stepping off with a reason · Validating a sign-in · What each step produces",
       tagline: "Every step, in order, eyes open",
       building: "office",
-      taskIds: ["pbk-r2", "pbk-la1", "pbk-q1", "pbk-m1"],
+      taskIds: ["pbk-r2", "pbk-la1", "pbk-q1"],
     },
     {
       id: "otherway",
@@ -69,19 +69,16 @@ export const PLAYBOOK_EXECUTION_AND_ESCALATION: RoomExperience = {
       topic: "Choosing the branch · Recording a step-off · A good escalation · How a ticket improves a page",
       tagline: "One action from a closed ticket",
       building: "control",
-      taskIds: ["pbk-ac1", "pbk-q2", "pbk-r3", "pbk-f1"],
+      taskIds: ["pbk-ac1", "pbk-r3", "pbk-esc1"],
       boss: true,
     },
   ],
   personas: {
-    "pbk-o1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "This one's from Northvale's binder, a case I keep for training. Put it in running order." },
     "pbk-la1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "Northvale's ticket, 03:10. Start where the page starts." },
     "pbk-q1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "A colleague has opinions about your ticket. They usually do." },
-    "pbk-m1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "Tell me what each step leaves behind." },
     "pbk-la2": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "Read this record beside the first one." },
     "pbk-ac1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "03:52, and the page is open in front of you. Your call." },
-    "pbk-q2": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "Six months from now, someone reads this ticket. What do they need?" },
-    "pbk-f1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "One number for the ticket. Read it off the records." },
+    "pbk-esc1": { name: "Sanaa Kowalczyk", role: "IR Coordinator", line: "Owen reads it on his phone. Make the first two lines count." },
   },
   briefings: {
     // ── Reading 1: what a page is, and why its order matters ──
@@ -354,29 +351,6 @@ export const PLAYBOOK_EXECUTION_AND_ESCALATION: RoomExperience = {
         ],
       },
     ],
-    // ── Task: what each step produces ──
-    "pbk-m1": [
-      {
-        kind: "sort",
-        title: "Done, or Only Ticked?",
-        prompt: "Sanaa reads tickets, not tick boxes. A step is done when it has left something another person can check. Sort these lines from old PB-22 tickets.",
-        buckets: [
-          { id: "done", label: "Done" },
-          { id: "ticked", label: "Only ticked" },
-        ],
-        items: [
-          { id: "a", text: "Step 1: Confirmed.", bucket: "ticked", why: "Confirmed from what? Step 1 should leave a determination with its basis, so nobody has to ask." },
-          { id: "b", text: "Step 1: File on disk, SHA256 recorded, not a repeat of GFD-INC-3271.", bucket: "done", why: "A decision that the detection is real, with what it rests on." },
-          { id: "c", text: "Step 2: Looked at the PC, nothing obvious.", bucket: "ticked", why: "Looked at what? Nothing was kept, so nothing can be checked." },
-          { id: "d", text: "Step 2: Package taken 23:02 before any change: process tree, connections, persistence, file copy.", bucket: "done", why: "A set of evidence, and the time shows it came before anything was changed." },
-          { id: "e", text: "Step 3: Searched GFD-PICK-04. Only GFD-PICK-04 came back.", bucket: "ticked", why: "It looks like a search, but a search on the host name can only return the host name. The step's question was never asked." },
-          { id: "f", text: "Step 3: Fleet search on SHA256 and domain, 24 hours: GFD-PICK-04 only. One-workstation line holds.", bucket: "done", why: "The search, its window, the result, and an explicit answer to the page's condition." },
-          { id: "g", text: "Step 4: Isolated 23:40, file removed, rebuild job logged.", bucket: "done", why: "The first deliberate changes to the host, each one traceable." },
-          { id: "h", text: "Step 5: Closed.", bucket: "ticked", why: "Nobody reading this in six months can tell what happened without asking someone." },
-          { id: "i", text: "Step 5: Back with Stock at 09:15, line manager told, summary says what ran, how it arrived and what was done.", bucket: "done", why: "The person has the PC back, and a stranger can follow the story." },
-        ],
-      },
-    ],
     // ── Task: the scope query ──
     "pbk-la2": [
       {
@@ -570,7 +544,27 @@ export const PLAYBOOK_EXECUTION_AND_ESCALATION: RoomExperience = {
       },
     ],
     // ── Task: what makes a step-off defensible ──
-    "pbk-q2": [
+    "pbk-esc1": [
+      {
+        kind: "sort",
+        title: "Done, or Only Ticked?",
+        prompt: "Sanaa reads tickets, not tick boxes. A step is done when it has left something another person can check. Sort these lines from old PB-22 tickets.",
+        buckets: [
+          { id: "done", label: "Done" },
+          { id: "ticked", label: "Only ticked" },
+        ],
+        items: [
+          { id: "a", text: "Step 1: Confirmed.", bucket: "ticked", why: "Confirmed from what? Step 1 should leave a determination with its basis, so nobody has to ask." },
+          { id: "b", text: "Step 1: File on disk, SHA256 recorded, not a repeat of GFD-INC-3271.", bucket: "done", why: "A decision that the detection is real, with what it rests on." },
+          { id: "c", text: "Step 2: Looked at the PC, nothing obvious.", bucket: "ticked", why: "Looked at what? Nothing was kept, so nothing can be checked." },
+          { id: "d", text: "Step 2: Package taken 23:02 before any change: process tree, connections, persistence, file copy.", bucket: "done", why: "A set of evidence, and the time shows it came before anything was changed." },
+          { id: "e", text: "Step 3: Searched GFD-PICK-04. Only GFD-PICK-04 came back.", bucket: "ticked", why: "It looks like a search, but a search on the host name can only return the host name. The step's question was never asked." },
+          { id: "f", text: "Step 3: Fleet search on SHA256 and domain, 24 hours: GFD-PICK-04 only. One-workstation line holds.", bucket: "done", why: "The search, its window, the result, and an explicit answer to the page's condition." },
+          { id: "g", text: "Step 4: Isolated 23:40, file removed, rebuild job logged.", bucket: "done", why: "The first deliberate changes to the host, each one traceable." },
+          { id: "h", text: "Step 5: Closed.", bucket: "ticked", why: "Nobody reading this in six months can tell what happened without asking someone." },
+          { id: "i", text: "Step 5: Back with Stock at 09:15, line manager told, summary says what ran, how it arrived and what was done.", bucket: "done", why: "The person has the PC back, and a stranger can follow the story." },
+        ],
+      },
       {
         kind: "queue",
         title: "Sign It Off, or Send It Back?",

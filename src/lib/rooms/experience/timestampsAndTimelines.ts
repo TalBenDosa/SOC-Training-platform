@@ -49,7 +49,7 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
       topic: "UTC storage, local display · stating the zone · sources that log local time",
       tagline: "The same moment, read in Tel Aviv, New York and Bengaluru",
       building: "control",
-      taskIds: ["time-r2", "time-q1", "time-f1"],
+      taskIds: ["time-r2", "time-q1"],
     },
     {
       id: "order",
@@ -57,7 +57,7 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
       topic: "Clock skew and NTP · normalize, then sort · detection order vs event order · dwell time",
       tagline: "Three clocks disagree. Correct them and rebuild what really happened first",
       building: "lab",
-      taskIds: ["time-r3", "time-r4", "time-q2"],
+      taskIds: ["time-r3", "time-r4", "time-tl1"],
     },
     {
       id: "instant",
@@ -73,13 +73,12 @@ export const TIMESTAMPS_AND_TIMELINES: RoomExperience = {
       topic: "DST · year-less logs · duplicate sightings · timestomping and log clearing",
       tagline: "The traps that break timelines, then a 03:50 logon that needs a verdict",
       building: "vault",
-      taskIds: ["time-r5", "time-m1", "time-o1", "time-ac1"],
+      taskIds: ["time-r5", "time-m1", "time-ac1"],
       boss: true,
     },
   ],
   personas: {
     "time-q1": { name: "Ines Moreau", role: "Incident Response Lead", line: "This field is a plain number. Before you convert it, tell me what unit it is in." },
-    "time-q2": { name: "Ines Moreau", role: "Incident Response Lead", line: "The alerts came in one order, the events happened in another. What do we do with that?" },
     "time-ac1": { name: "Raj Iyer", role: "IT Lead, Bengaluru office", line: "The SOC flagged a console logon on one of our desks. Can you take a look?" },
   },
   briefings: {

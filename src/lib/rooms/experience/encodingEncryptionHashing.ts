@@ -49,7 +49,7 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
       topic: "Base64 · hex · URL encoding · PowerShell -EncodedCommand (UTF-16LE)",
       tagline: "Decode what attackers encode, then judge an encoded scheduled task",
       building: "lab",
-      taskIds: ["enc-r2", "enc-f1", "enc-q1", "enc-ac1"],
+      taskIds: ["enc-r2", "enc-dec1", "enc-chg1", "enc-ac1"],
     },
     {
       id: "press",
@@ -78,7 +78,6 @@ export const ENCODING_ENCRYPTION_HASHING: RoomExperience = {
     },
   ],
   personas: {
-    "enc-q1": { name: "Tomas Reyes", role: "Senior Analyst", line: "Our detection rule looks for the word 'DownloadString'. It still missed this one. Why?" },
     "enc-q2": { name: "Tomas Reyes", role: "Senior Analyst", line: "Two names, one letter apart, and the hashes look nothing alike. What does that tell you?" },
     "enc-q3": { name: "Mei Tanaka", role: "Tier 2 Lead", line: "We can't decrypt it, and you still called it a beacon. What did you actually see?" },
   },

@@ -49,7 +49,7 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
       topic: "Reactive vs proactive · dwell time · the Hunting Maturity Model · the Pyramid of Pain · hypotheses · the Hunt Cycle",
       tagline: "Write down what would prove you wrong",
       building: "archive",
-      taskIds: ["threat-hunt-r1", "threat-hunt-r2", "threat-hunt-q1", "threat-hunt-q2"],
+      taskIds: ["threat-hunt-r1", "threat-hunt-r2"],
     },
     {
       id: "stack",
@@ -57,7 +57,7 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
       topic: "Hunting specific TTPs · which log holds what · stacking · rare values · what a null result means",
       tagline: "Count everything, then start at the bottom",
       building: "lab",
-      taskIds: ["threat-hunt-r3", "threat-hunt-q4"],
+      taskIds: ["threat-hunt-r3", "threat-hunt-m1"],
     },
     {
       id: "rhythm",
@@ -73,18 +73,14 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
       topic: "Reading a confirmed hit: command lines, signed tools, the process tree",
       tagline: "One record, read all the way up",
       building: "vault",
-      taskIds: ["threat-hunt-la1", "threat-hunt-flag1"],
+      taskIds: ["threat-hunt-la1"],
       boss: true,
     },
   ],
   personas: {
-    "threat-hunt-q1": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "The board likes that chart. What do I say to them?" },
-    "threat-hunt-q2": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "They may be back, and you get one hunt. Where do you look?" },
-    "threat-hunt-q4": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "The counts are in. Which line do you start on?" },
     "threat-hunt-q5": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "Four hosts, one hour. Which one do we open?" },
     "threat-hunt-q3": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "It's real, and the machine is still on. What happens now?" },
     "threat-hunt-la1": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "Read the record, field by field, before you tell me anything." },
-    "threat-hunt-flag1": { name: "Theresa Mwangi", role: "Threat Hunt Lead", line: "One level up. Give me the name." },
   },
   briefings: {
     // ── Reading 1: why hunt, how mature, how high ──
@@ -464,8 +460,8 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
         },
       },
     ],
-    // ── q4: which parent would it leave ──
-    "threat-hunt-q4": [
+    // ── Before the hunt: which parent a technique leaves, and following IDs up the tree ──
+    "threat-hunt-m1": [
       {
         kind: "match",
         title: "Which Parent Would the Technique Leave?",
@@ -495,6 +491,59 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
             ],
           },
         },
+      },
+      {
+        kind: "trace",
+        title: "Follow the IDs Up the Tree",
+        prompt: "One record is a starting point. Theresa wants the chain above it before IR's next call. Follow the IDs, not the names: names repeat, and the wrong row looks just like the right one.",
+        lead: "ASC-ENG-117, 2026-10-29 02:14 UTC: createdump.exe dumped PID 7316, and the dump's own record gives ParentProcessId 7355100886.",
+        steps: [
+          {
+            id: "s1",
+            ask: "First, the target. Which process was PID 7316 on this device?",
+            source: "Process snapshot · PID search · 2026-10-29 02:10 UTC",
+            columns: ["ComputerName", "PID", "ImageFileName", "UserName"],
+            rows: [
+              ["ASC-ENG-204", "7316", "chrome.exe", "ALDERNEYSEMI\\j.ferro"],
+              ["ASC-ENG-117", "7316", "dsvault.exe", "ALDERNEYSEMI\\m.tanaka"],
+              ["ASC-ENG-117", "7136", "lmutil.exe", "ALDERNEYSEMI\\m.tanaka"],
+              ["ASC-ENG-042", "7316", "msedge.exe", "ALDERNEYSEMI\\s.laurent"],
+            ],
+            answer: 1,
+            why: "PIDs repeat across devices, so a match needs the device as well. On ASC-ENG-117, 7316 is dsvault.exe, the design vault client. Its memory holds the signed-in engineer's vault session.",
+            learned: "Target: dsvault.exe, PID 7316, on ASC-ENG-117",
+          },
+          {
+            id: "s2",
+            ask: "ParentProcessId was 7355100886. Which row is that parent's own record?",
+            source: "EDR process events · ASC-ENG-117 · 2026-10-29",
+            columns: ["time", "ContextBaseFileName", "TargetProcessId", "ParentProcessId", "ParentBaseFileName", "UserName"],
+            rows: [
+              ["02:13:40", "wmiprvse.exe", "7355094112", "7354218830", "svchost.exe", "NT AUTHORITY\\NETWORK SERVICE"],
+              ["02:13:58", "powershell.exe", "7355099327", "7354871604", "WindowsTerminal.exe", "ALDERNEYSEMI\\m.tanaka"],
+              ["02:14:03", "powershell.exe", "7355100886", "7355094112", "wmiprvse.exe", "ALDERNEYSEMI\\adm-k.osei"],
+              ["02:14:09", "createdump.exe", "7355103751", "7355100886", "powershell.exe", "ALDERNEYSEMI\\adm-k.osei"],
+            ],
+            answer: 2,
+            why: "TargetProcessId is a process's own ID, so 7355100886 in that column is the parent. This is Falcon's long ID, not the OS PID, which sits in RawProcessId: OS PIDs get reused, so Falcon gives each process an ID of its own. The other powershell.exe has the same name and belongs to the engineer's own session. Follow a name and you'd have blamed the wrong one.",
+            learned: "Parent: powershell.exe, run as adm-k.osei",
+          },
+          {
+            id: "s3",
+            ask: "One more level. Which row started that PowerShell?",
+            source: "EDR process events · ASC-ENG-117 · 2026-10-29",
+            columns: ["time", "ContextBaseFileName", "TargetProcessId", "ParentProcessId", "ParentBaseFileName", "UserName"],
+            rows: [
+              ["02:14:09", "createdump.exe", "7355103751", "7355100886", "powershell.exe", "ALDERNEYSEMI\\adm-k.osei"],
+              ["02:14:03", "powershell.exe", "7355100886", "7355094112", "wmiprvse.exe", "ALDERNEYSEMI\\adm-k.osei"],
+              ["02:13:58", "powershell.exe", "7355099327", "7354871604", "WindowsTerminal.exe", "ALDERNEYSEMI\\m.tanaka"],
+              ["02:13:40", "wmiprvse.exe", "7355094112", "7354218830", "svchost.exe", "NT AUTHORITY\\NETWORK SERVICE"],
+            ],
+            answer: 3,
+            why: "That PowerShell's ParentProcessId is 7355094112, and that's wmiprvse.exe, the WMI provider host. Commands started remotely over WMI appear under it. That's how the intruder reached this workstation, and it's the route H1 could never have seen.",
+            learned: "Arrived by: WMI, through wmiprvse.exe",
+          },
+        ],
       },
     ],
     // ── q5: the second hypothesis ──
@@ -688,62 +737,6 @@ export const THREAT_HUNTING_FUNDAMENTALS: RoomExperience = {
             ],
           },
         },
-      },
-    ],
-    // ── flag1: up the tree ──
-    "threat-hunt-flag1": [
-      {
-        kind: "trace",
-        title: "Follow the IDs Up the Tree",
-        prompt: "One record is a starting point. Theresa wants the chain above it before IR's next call. Follow the IDs, not the names: names repeat, and the wrong row looks just like the right one.",
-        lead: "ASC-ENG-117, 2026-10-29 02:14 UTC: createdump.exe dumped PID 7316, and the dump's own record gives ParentProcessId 7355100886.",
-        steps: [
-          {
-            id: "s1",
-            ask: "First, the target. Which process was PID 7316 on this device?",
-            source: "Process snapshot · PID search · 2026-10-29 02:10 UTC",
-            columns: ["ComputerName", "PID", "ImageFileName", "UserName"],
-            rows: [
-              ["ASC-ENG-204", "7316", "chrome.exe", "ALDERNEYSEMI\\j.ferro"],
-              ["ASC-ENG-117", "7316", "dsvault.exe", "ALDERNEYSEMI\\m.tanaka"],
-              ["ASC-ENG-117", "7136", "lmutil.exe", "ALDERNEYSEMI\\m.tanaka"],
-              ["ASC-ENG-042", "7316", "msedge.exe", "ALDERNEYSEMI\\s.laurent"],
-            ],
-            answer: 1,
-            why: "PIDs repeat across devices, so a match needs the device as well. On ASC-ENG-117, 7316 is dsvault.exe, the design vault client. Its memory holds the signed-in engineer's vault session.",
-            learned: "Target: dsvault.exe, PID 7316, on ASC-ENG-117",
-          },
-          {
-            id: "s2",
-            ask: "ParentProcessId was 7355100886. Which row is that parent's own record?",
-            source: "EDR process events · ASC-ENG-117 · 2026-10-29",
-            columns: ["time", "ContextBaseFileName", "TargetProcessId", "ParentProcessId", "ParentBaseFileName", "UserName"],
-            rows: [
-              ["02:13:40", "wmiprvse.exe", "7355094112", "7354218830", "svchost.exe", "NT AUTHORITY\\NETWORK SERVICE"],
-              ["02:13:58", "powershell.exe", "7355099327", "7354871604", "WindowsTerminal.exe", "ALDERNEYSEMI\\m.tanaka"],
-              ["02:14:03", "powershell.exe", "7355100886", "7355094112", "wmiprvse.exe", "ALDERNEYSEMI\\adm-k.osei"],
-              ["02:14:09", "createdump.exe", "7355103751", "7355100886", "powershell.exe", "ALDERNEYSEMI\\adm-k.osei"],
-            ],
-            answer: 2,
-            why: "TargetProcessId is a process's own ID, so 7355100886 in that column is the parent. This is Falcon's long ID, not the OS PID, which sits in RawProcessId: OS PIDs get reused, so Falcon gives each process an ID of its own. The other powershell.exe has the same name and belongs to the engineer's own session. Follow a name and you'd have blamed the wrong one.",
-            learned: "Parent: powershell.exe, run as adm-k.osei",
-          },
-          {
-            id: "s3",
-            ask: "One more level. Which row started that PowerShell?",
-            source: "EDR process events · ASC-ENG-117 · 2026-10-29",
-            columns: ["time", "ContextBaseFileName", "TargetProcessId", "ParentProcessId", "ParentBaseFileName", "UserName"],
-            rows: [
-              ["02:14:09", "createdump.exe", "7355103751", "7355100886", "powershell.exe", "ALDERNEYSEMI\\adm-k.osei"],
-              ["02:14:03", "powershell.exe", "7355100886", "7355094112", "wmiprvse.exe", "ALDERNEYSEMI\\adm-k.osei"],
-              ["02:13:58", "powershell.exe", "7355099327", "7354871604", "WindowsTerminal.exe", "ALDERNEYSEMI\\m.tanaka"],
-              ["02:13:40", "wmiprvse.exe", "7355094112", "7354218830", "svchost.exe", "NT AUTHORITY\\NETWORK SERVICE"],
-            ],
-            answer: 3,
-            why: "That PowerShell's ParentProcessId is 7355094112, and that's wmiprvse.exe, the WMI provider host. Commands started remotely over WMI appear under it. That's how the intruder reached this workstation, and it's the route H1 could never have seen.",
-            learned: "Arrived by: WMI, through wmiprvse.exe",
-          },
-        ],
       },
     ],
   },

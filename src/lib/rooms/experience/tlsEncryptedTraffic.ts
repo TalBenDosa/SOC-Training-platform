@@ -213,7 +213,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
       topic: "TLS 1.2 and 1.3 message by message · SNI and ECH · certificate chains · self-signed and short-lived certificates",
       tagline: "What crosses before the seal?",
       building: "control",
-      taskIds: ["tls-r1", "tls-o1", "tls-r2", "tls-q1"],
+      taskIds: ["tls-r1", "tls-r2", "tls-q1"],
     },
     {
       id: "fingerprint",
@@ -229,7 +229,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
       topic: "Beacon timing and jitter · byte consistency · rarity · SNI against hosting · building a case from metadata",
       tagline: "It keeps a schedule nobody gave it",
       building: "office",
-      taskIds: ["tls-r4", "tls-q2", "tls-la1", "tls-f1", "tls-qf1"],
+      taskIds: ["tls-r4", "tls-q2", "tls-la1", "tls-f1", "tls-sweep1"],
     },
     {
       id: "proxy",
@@ -237,7 +237,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
       topic: "How TLS interception works · where it stops · excluded categories and unmanaged devices",
       tagline: "Why not just open it?",
       building: "vault",
-      taskIds: ["tls-r5", "tls-q3", "tls-m1"],
+      taskIds: ["tls-r5", "tls-q3"],
     },
     {
       id: "sealedroom",
@@ -245,20 +245,17 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
       topic: "Reading age, rarity, recurrence and owner into one verdict",
       tagline: "Read the values behind the flag",
       building: "ticket",
-      taskIds: ["tls-ac1"],
+      taskIds: ["tls-chg1", "tls-ac1"],
       boss: true,
     },
   ],
   personas: {
-    "tls-o1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Put the messages in the order they crossed the wire." },
     "tls-q1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "The firewall team asked me something simple this morning. Help me answer it." },
     "tls-la2": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "One session, one new destination. Walk me through it." },
     "tls-q2": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Four findings from one workstation. Weigh them for me." },
     "tls-la1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "The anomaly rule raised this one. Read the record before you read the rule." },
     "tls-f1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Give me one field, exactly as the sensor wrote it." },
-    "tls-qf1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Make it something that runs across the whole network." },
     "tls-q3": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "One application keeps failing at the inspection point. What am I looking at?" },
-    "tls-m1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Before the last alert, get the terms straight." },
     "tls-ac1": { name: "Ruaridh Banerjee", role: "Network Security Analyst", line: "Last alert of the shift, and the run starts at six. Your call." },
   },
   briefings: {
@@ -691,47 +688,6 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
         ],
         order: ["shape", "proc", "fp", "scope", "contain", "record"],
         doneNote: "A sensor on the wire sees addresses and ports, and the program that opened the socket exists only on the host.",
-      },
-    ],
-    // ── Warm-up for the query: thresholds that still catch it ──
-    "tls-qf1": [
-      {
-        kind: "worksheet",
-        title: "Thresholds That Would Still Catch It",
-        prompt: "Last quarter Ruaridh ran a beacon hunt over port 9443, where Tessellate's partner APIs live, and wants a second opinion on the thresholds. The query ends in `| where SessionCount > 200 | where StdevBytesOut < 40`. Here's what the summarize step returned, before those two lines.",
-        caption: "summarize SessionCount, StdevBytesOut by id_orig_h, id_resp_h, ja3",
-        primer: {
-          fold: true,
-          title: "Choosing a floor and a ceiling",
-          points: [
-            "`SessionCount` is a **floor**: it has to sit **below** the count of the host you want. Set it at or above that count, and the host drops out.",
-            "`StdevBytesOut` is a **ceiling**: it has to sit **above** that host's spread. `stdev()` gives low numbers for flat traffic.",
-            "There's no single right number. Any value that still catches the pattern and leaves the noise behind will do.",
-            "`by id_orig_h, id_resp_h, ja3` gives each destination its own row, with the hash in it to pivot on afterwards. To follow one source across rotating destinations in a single row, use `by id_orig_h, ja3` with `dcount(id_resp_h)`.",
-          ],
-          example: {
-            label: "One host from another network: 500 sessions, byte spread 50",
-            lines: [
-              "`SessionCount > 400`: keeps it. `SessionCount > 500`: loses it, because 500 is not above 500",
-              "`StdevBytesOut < 60`: keeps it. `StdevBytesOut < 50`: loses it",
-            ],
-          },
-        },
-        columns: ["id_orig_h", "id_resp_h", "ja3 (first 8)", "SessionCount", "StdevBytesOut"],
-        rows: [
-          ["10.72.31.4", "203.0.113.131", "a93c10d7", "288", "31"],
-          ["10.72.31.4", "198.51.100.61", "5d20c7e1", "64", "2210"],
-          ["10.72.5.60", "198.51.100.62", "a93c10d7", "22", "11"],
-          ["10.72.31.9", "203.0.113.140", "a93c10d7", "190", "28"],
-          ["10.72.20.77", "198.51.100.64", "c2e7f410", "310", "1840"],
-          ["10.72.20.58", "198.51.100.90", "d04a8e1b", "1440", "3"],
-        ],
-        questions: [
-          { id: "left", q: "How many rows survive both filters?", hint: "A row must clear the floor and sit under the ceiling.", answer: ["2", "two"], why: "288 with 31, and 1440 with 3. The busy browser fails the ceiling. The last row is telemetry, which is why these candidates still need a look." },
-          { id: "miss", q: "Row 4 has the same JA3 as row 1 but misses the rule. What is the highest whole-number floor that still keeps it?", hint: "The rule uses a strict greater-than.", answer: ["189"], why: "190 is above 189 and not above 190. A slower host on the same library shouldn't fall through a floor you set for a faster one." },
-          { id: "raise", q: "Someone raises the floor to 300 to cut noise. Does the rule still catch 10.72.31.4 in row 1? (yes/no)", hint: "Compare 300 with row 1's SessionCount.", answer: ["no", "n"], why: "288 is under the new floor, so the host you built the rule for has gone. Test every threshold against a known example before you ship it." },
-          { id: "group", q: "Rows 1 and 4 reach different destinations. Which column ties them together?", hint: "What's the same in both rows?", answer: ["ja3", "JA3 hash", "JA3Hash"], why: "The shared hash is your pivot once the rows are in front of you. This query still gives each destination its own row. To see a source rotating through destinations in one row, group by id_orig_h and ja3 and add dcount(id_resp_h)." },
-        ],
       },
     ],
     // ── Reading 5: interception and its limits ──

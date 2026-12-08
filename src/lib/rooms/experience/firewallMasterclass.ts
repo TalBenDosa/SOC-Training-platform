@@ -51,7 +51,7 @@ export const FIREWALL_MASTERCLASS: RoomExperience = {
       topic: "Gen 2 stateful inspection and connection tracking",
       tagline: "A wall with a memory",
       building: "lab",
-      taskIds: ["fw-r3", "fw-q2"],
+      taskIds: ["fw-r3"],
     },
     {
       id: "inside",
@@ -75,16 +75,13 @@ export const FIREWALL_MASTERCLASS: RoomExperience = {
       topic: "Reading firewall logs in the SIEM · a C2 beacon",
       tagline: "Work the graded case",
       building: "ticket",
-      taskIds: ["fw-r10", "fw-q3", "fw-la1", "fw-f1"],
+      taskIds: ["fw-r10", "fw-la1", "fwmc-m1"],
       boss: true,
     },
   ],
   personas: {
     "fw-q1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "One Cisco line, four packets. Which one does it match?" },
-    "fw-q2": { name: "Gideon Achterberg", role: "Network Security Architect", line: "We swapped the high-port ACL for a stateful pair. What did we actually gain?" },
-    "fw-q3": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Every 300 seconds, three days, nobody logged on. Tell me what it is." },
     "fw-la1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Fifteen sessions, same bytes, one outside address. Read the FortiGate log." },
-    "fw-f1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Scope it. How much did the workstation send?" },
   },
   briefings: {
     // ── Reading 1: history ──

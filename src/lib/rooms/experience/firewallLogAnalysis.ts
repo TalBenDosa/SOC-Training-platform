@@ -44,7 +44,7 @@ export const FIREWALL_LOG_ANALYSIS: RoomExperience = {
       topic: "Core fields · stateful inspection · FortiGate, PAN-OS and Check Point formats",
       tagline: "Read three vendors' handwriting",
       building: "control",
-      taskIds: ["fw-r1", "fw-q3"],
+      taskIds: ["fw-r1"],
     },
     {
       id: "patterns",
@@ -52,7 +52,7 @@ export const FIREWALL_LOG_ANALYSIS: RoomExperience = {
       topic: "Port scans, the ticking clock of C2, inbound attacks, direction",
       tagline: "Hear the rhythm in the timestamps",
       building: "lab",
-      taskIds: ["fw-r2", "fw-q1", "fw-q2"],
+      taskIds: ["fw-r2", "fw-q1"],
     },
     {
       id: "rulebase",
@@ -68,7 +68,7 @@ export const FIREWALL_LOG_ANALYSIS: RoomExperience = {
       topic: "A blocked C2 attempt, field by field",
       tagline: "Work the graded log",
       building: "office",
-      taskIds: ["fw-la1", "fw-flag1"],
+      taskIds: ["fw-la1", "fw-m1"],
     },
     {
       id: "verdict",
@@ -81,9 +81,7 @@ export const FIREWALL_LOG_ANALYSIS: RoomExperience = {
     },
   ],
   personas: {
-    "fw-q3": { name: "Viktor Halloran", role: "Network Security Lead", line: "Deny, zero bytes both ways. What does that tell you?" },
     "fw-q1": { name: "Viktor Halloran", role: "Network Security Lead", line: "Twelve ports in 90 seconds from one internal host. Name it." },
-    "fw-q2": { name: "Viktor Halloran", role: "Network Security Lead", line: "Every 300 seconds, 450 bytes out, for six hours. What is it?" },
     "fw-la1": { name: "Viktor Halloran", role: "Network Security Lead", line: "The firewall blocked it. Are we done?" },
     "fw-ac1": { name: "Viktor Halloran", role: "Network Security Lead", line: "A sales PC calling out at night. Beacon or updater?" },
   },

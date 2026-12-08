@@ -10,7 +10,8 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
-import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { TLS_ASSET_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
+import { TLS_FINGERPRINT_SWEEP } from "@/lib/missions/rooms/tlsEncryptedTraffic";
 
 // ── Log analysis event 1: TLS beacon session (metadata only, no decryption) ─
 const tlsBeaconEvent: TelemetryEvent = {
@@ -89,7 +90,7 @@ const tlsRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 70,
-  xp: 400,
+  xp: 370,
   icon: "🔐",
   prerequisites: ["tcpip-deep-dive"],
   tasks: [
@@ -161,36 +162,6 @@ const tlsRoom = {
       },
     },
 
-    // ── Ordering: TLS 1.2 handshake sequence ────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "tls-o1",
-      heading: "Order the TLS 1.2 Handshake, Message by Message",
-      instructions: "Arrange these handshake messages into the correct chronological order for a standard TLS 1.2 session.",
-      items: [
-        { id: "clienthello", text: "ClientHello (TLS version, cipher list, SNI, random value)" },
-        { id: "serverhello", text: "ServerHello (chosen cipher, server random value)" },
-        { id: "certificate", text: "Certificate (server sends its certificate chain)" },
-        { id: "serverhellodone", text: "ServerKeyExchange / ServerHelloDone" },
-        { id: "clientkeyexchange", text: "ClientKeyExchange (client sends its key material)" },
-        { id: "clientfinished", text: "ChangeCipherSpec + Finished (client)" },
-        { id: "serverfinished", text: "ChangeCipherSpec + Finished (server)" },
-        { id: "appdata", text: "Application Data (encrypted HTTP request/response begins)" },
-      ],
-      correct_order: [
-        "clienthello",
-        "serverhello",
-        "certificate",
-        "serverhellodone",
-        "clientkeyexchange",
-        "clientfinished",
-        "serverfinished",
-        "appdata",
-      ],
-      explanation:
-        "The client proposes parameters and states its target hostname via SNI; the server picks a cipher and presents its certificate chain; both sides exchange key material to independently derive the same session key; both sides confirm the handshake wasn't tampered with via their respective Finished messages (the first message actually encrypted with the new key); and only then does real application data begin flowing. Every field up through ClientKeyExchange is visible to network monitoring with zero decryption required, which is the entire basis for metadata-only TLS analysis.",
-      xp: 35,
-    },
 
     // ── Reading 2: SNI + cert chain validation ───────────────────────────────
     {
@@ -546,25 +517,9 @@ const tlsRoom = {
       hint: "The record carries two fingerprint hashes. One describes the client's stack and the other the server's. Work out which field is which.",
       xp: 25,
     },
-    // ── Query Fill: KQL to find beacon-shaped TLS sessions by JA3 + cadence ──
-    {
-      type: "query_fill" as const,
-      id: "tls-qf1",
-      heading: "Write It Yourself: Surface Beacon-Shaped TLS Sessions in KQL",
-      language: "kql",
-      context: KQL_PRIMER +
-        "Using the pattern confirmed in Log Analysis 1 (96 sessions to one destination, tight interval clustering, and a byte-count standard deviation of 4.2), write the KQL that flags the session-count and byte-consistency parts of that pattern across the whole network, so candidates surface without inspecting any single session first. Choose thresholds that would still catch the Log Analysis 1 host, with a session floor of at least 10 and a byte-count stdev ceiling of at most 20 so the hunt stays selective. (Interval clustering needs a separate time-delta step and is not part of this query.) The data is Zeek's: ssl.log lands in the custom table ZeekSsl_CL and conn.log in ZeekConn_CL, with the dots in field names turned into underscores (id.orig_h becomes id_orig_h). The JA3 package adds the `ja3` field to ssl.log, but ssl.log carries no byte counts, so the template joins each session to its conn.log row on the shared `uid` to read `orig_bytes`, the bytes the client sent.",
-      template:
-        "ZeekSsl_CL\n| where id_resp_p == {{port}}\n| join kind=inner (ZeekConn_CL | project uid, orig_bytes) on uid\n| summarize SessionCount = count(), AvgBytesOut = avg(orig_bytes), StdevBytesOut = stdev(orig_bytes) by id_orig_h, id_resp_h, ja3\n| where SessionCount > {{threshold}}\n| where StdevBytesOut < {{stdevlimit}}",
-      blanks: [
-        { id: "port", answers: ["443"], placeholder: "standard HTTPS port" },
-        { id: "threshold", answers: ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95"], placeholder: "minimum session count to consider a repeating pattern" },
-        { id: "stdevlimit", answers: ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], placeholder: "byte-count standard deviation ceiling (low = suspiciously consistent)" },
-      ],
-      explanation:
-        "This mirrors exactly the two signals you evaluated in Log Analysis 1: a high SessionCount to the same destination/JA3 pair, combined with a LOW standard deviation in bytes sent per session. Any session-count floor from 10 up to 95 and any stdev ceiling from 5 to 20 is accepted: each still catches the 96-session, 4.2-byte-stdev host, while a floor of 96 or more, or a ceiling of 4 or less, would miss it. Ordinary browsing produces high variance in request sizes; a beacon's repeated, near-identical check-in produces the opposite: many sessions, tightly clustered byte counts. Grouping by id_orig_h, id_resp_h and ja3 measures one host's sessions to one destination with one TLS fingerprint. The join on uid is what makes the byte test possible at all: ssl.log describes the handshake, conn.log counts the bytes. That also marks this query's limit: a beacon that rotates its destination IP splits across several rows and each row's count drops, so catching rotation takes a second query that leaves id_resp_h out of the grouping.",
-      xp: 35,
-    },
+
+    // Signature exercise: sweep ssl.log and x509.log for the fingerprint (replaces tls-o1, tls-m1 and tls-qf1).
+    TLS_FINGERPRINT_SWEEP,
 
     // ── Reading 5: when interception is/isn't possible ───────────────────────
     {
@@ -637,24 +592,9 @@ const tlsRoom = {
       xp: 25,
     },
 
-    // ── Matching: fingerprint/handshake concept -> definition ───────────────
-    {
-      type: "matching" as const,
-      id: "tls-m1",
-      heading: "Match Each TLS Concept to What It Actually Tells an Analyst",
-      instructions: "Match each TLS-related term to the correct description of what it reveals during an investigation.",
-      pairs: [
-        { id: "sni", left: "SNI (Server Name Indication)", right: "The hostname the client is requesting, sent in cleartext in the ClientHello, before any encryption is established: the last visible field even in TLS 1.3" },
-        { id: "ja3", left: "JA3", right: "Passive fingerprint of the CLIENT's TLS stack/configuration, built from its ClientHello. Stays consistent even as destination domains/IPs change" },
-        { id: "ja3s", left: "JA3S", right: "Passive fingerprint of the SERVER's TLS stack/configuration, built from its ServerHello response to an observed session" },
-        { id: "jarm", left: "JARM", right: "Active fingerprint built by sending 10 varied probe ClientHellos at a target server. Usable even against infrastructure your network hasn't talked to yet" },
-        { id: "pinning", left: "Certificate pinning", right: "An application hard-codes the exact certificate/key it trusts and refuses anything else, including a valid substitute from an SSL interception proxy: defeats interception by design" },
-        { id: "selfsigned", left: "Self-signed certificate", right: "Issuer and subject are identical; no independent CA vouches for it. Common on internal appliances and also the default behavior of several C2 frameworks" },
-      ],
-      explanation:
-        "Each of these concepts answers a distinct question during a TLS investigation: SNI tells you the intended destination, JA3/JA3S fingerprint the client and server TLS stacks respectively (useful for pivoting on known-malicious tooling), JARM lets you actively probe suspicious infrastructure, certificate pinning explains why some traffic will never be visible even with full interception deployed, and self-signed certificates are a common but not conclusive signal that requires context (age, rarity, IT verification) to interpret correctly.",
-      xp: 40,
-    },
+
+    // Verdict fix: the learner ties the session to the asset register before the verdict.
+    TLS_ASSET_CHECK,
 
     // ── Analyst Choice: internal self-signed appliance benign true positive ──────────────
     {
@@ -662,7 +602,7 @@ const tlsRoom = {
       id: "tls-ac1",
       heading: "Verdict: A Self-Signed Certificate With an Unusual JA3 on an Internal Segment",
       scenario:
-        "A detection rule flagged a TLS session from SRV-BACKUP02 to 10.40.1.40 on port 8007 using a self-signed certificate and a JA3 hash that does not match any common browser or standard library signature in the threat-intel feed. IT change records confirm 10.40.1.40 is the management interface of the company's on-premises backup appliance (a Proxmox Backup Server instance), which has used a vendor-default self-signed certificate since its installation eight months ago, and the connection recurs nightly at the scheduled backup job time. The SIEM shows this certificate first seen about 5,832 hours (8 months) ago, 244 sessions to this destination before today, nightly at 01:00 local.",
+        "A detection rule flagged a TLS session from SRV-BACKUP02 to 10.40.1.40 on port 8007 using a self-signed certificate and a JA3 hash that does not match any common browser or standard library signature in the threat-intel feed. In the previous task you matched the destination against the asset register and named the asset on the other end. The SIEM shows this certificate first seen about 5,832 hours (8 months) ago, 244 sessions to this destination before today, nightly at 01:00 local.",
       event: {
         id: "evt-tls-ac1-001",
         ts: "2026-04-06T01:00:04.000Z",
@@ -675,8 +615,6 @@ const tlsRoom = {
         dst_ip: "10.40.1.40",
         dst_port: 8007,
         protocol: "tcp",
-        it_verify_result: "confirmed",
-        it_verify_message: "10.40.1.40 is the Proxmox Backup Server management appliance, in production since 2025-08; self-signed cert is the vendor default and has not been rotated. Nightly connection matches the scheduled 01:00 backup job.",
         description:
           "SRV-BACKUP02 connects nightly at 01:00 to 10.40.1.40:8007 using a self-signed certificate that has been in place for eight months, with a JA3 not present in the standard-browser reference list",
         raw: {
@@ -691,9 +629,9 @@ const tlsRoom = {
       },
       correct_verdict: "benign_true_positive",
       explanation:
-        "Every individual element here (self-signed certificate, unrecognized JA3) is exactly the kind of raw signal that this room teaches you to weigh, but the surrounding context resolves it clearly as a benign true positive (the rule correctly saw a real self-signed certificate and an unlisted JA3, on traffic that is legitimate): it_verify_result is confirmed by IT (a legitimate management appliance with a documented, unrotated vendor-default certificate), the certificate was first seen nearly 5,832 hours (about 8 months) ago, not recently issued, and the SIEM counts 244 earlier sessions to this destination, meaning this is a well-established, frequently-used internal destination, not a rare, first-seen one. Many internal appliances and management interfaces (backup servers, hypervisor management, network gear web UIs) ship with self-signed certificates by default and are never issued a proper internal-CA certificate: this is common, if not ideal, practice, and does not by itself indicate compromise. Close it citing the IT confirmation and the nightly backup schedule; it is not a false positive, since the detection matched exactly what it looks for, and calling it a misfire invites loosening the rule instead of adding a narrow, owned exclusion for this one appliance.",
+        "Every individual element here (self-signed certificate, unrecognized JA3) is exactly the kind of raw signal that this room teaches you to weigh, but the surrounding context resolves it clearly as a benign true positive (the rule correctly saw a real self-signed certificate and an unlisted JA3, on traffic that is legitimate): the asset register ties 10.40.1.40:8007 to AT-21304, SOLVIX-PBS-01, the production backup appliance with a documented, unrotated vendor-default certificate (AT-21877 presents the same certificate but is 10.40.1.44), the certificate was first seen nearly 5,832 hours (about 8 months) ago, not recently issued, and the SIEM counts 244 earlier sessions to this destination, meaning this is a well-established, frequently-used internal destination, not a rare, first-seen one. Many internal appliances and management interfaces (backup servers, hypervisor management, network gear web UIs) ship with self-signed certificates by default and are never issued a proper internal-CA certificate: this is common, if not ideal, practice, and does not by itself indicate compromise. Close it citing the asset record and the nightly backup schedule; it is not a false positive, since the detection matched exactly what it looks for, and calling it a misfire invites loosening the rule instead of adding a narrow, owned exclusion for this one appliance.",
       fp_trap:
-        "A self-signed certificate plus an unfamiliar JA3 is exactly the combination Reading 3 and Reading 4 taught you to weigh as suspicious, but those readings were explicit that these signals build a case only in combination with rarity, recency, and lack of business justification. Here, the certificate is old (not recently issued), the destination has been seen from 244 hosts (not rare or first-seen), and IT has explicitly confirmed the appliance's identity and purpose. Escalating purely because a system triggers two individually-suspicious-sounding facts, without checking their actual values (age, rarity) or available IT verification, is exactly the kind of alert fatigue trap that erodes trust in a detection program over time. Not every self-signed certificate is a C2 beacon: most, in most networks, are boring internal appliances that were never properly issued a real certificate.",
+        "A self-signed certificate plus an unfamiliar JA3 is exactly the combination Reading 3 and Reading 4 taught you to weigh as suspicious, but those readings were explicit that these signals build a case only in combination with rarity, recency, and lack of business justification. Here, the certificate is old (not recently issued), the destination has been seen from 244 hosts (not rare or first-seen), and IT has explicitly confirmed the appliance's identity and purpose. Escalating purely because a system triggers two individually-suspicious-sounding facts, without checking their actual values (age, rarity) or the asset register, is exactly the kind of alert fatigue trap that erodes trust in a detection program over time. Not every self-signed certificate is a C2 beacon: most, in most networks, are boring internal appliances that were never properly issued a real certificate.",
       xp: 30,
     },
 

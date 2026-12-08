@@ -42,7 +42,7 @@ export const LINUX_LOG_ANALYSIS: RoomExperience = {
       topic: "rsyslog files, the systemd journal and auditd · Debian vs RHEL paths",
       tagline: "Put every event in the right drawer",
       building: "archive",
-      taskIds: ["linux-logs-r1", "linux-logs-q1"],
+      taskIds: ["linux-logs-r1"],
     },
     {
       id: "journal",
@@ -58,7 +58,7 @@ export const LINUX_LOG_ANALYSIS: RoomExperience = {
       topic: "SSH failures, successes and keys · noise vs a targeted attack",
       tagline: "Find who knocked, who got in, and the key they left",
       building: "vault",
-      taskIds: ["linux-logs-r2", "linux-logs-la1", "linux-logs-flag1"],
+      taskIds: ["linux-logs-r2", "linux-logs-la1"],
     },
     {
       id: "indicators",
@@ -66,15 +66,12 @@ export const LINUX_LOG_ANALYSIS: RoomExperience = {
       topic: "sudo, cron, web-server and audit indicators · tampering",
       tagline: "Hunt the cron job that keeps coming back",
       building: "ticket",
-      taskIds: ["linux-logs-r3", "linux-logs-q3", "linux-logs-q4"],
+      taskIds: ["linux-logs-r3", "linux-logs-m1"],
       boss: true,
     },
   ],
   personas: {
-    "linux-logs-q1": { name: "Arjun Mehta", role: "Incident Responder", line: "auth.log and audit.log. Why do we need both?" },
     "linux-logs-q2": { name: "Arjun Mehta", role: "Incident Responder", line: "Give me sshd's journal for the small hours of 22 November. Which command?" },
-    "linux-logs-q3": { name: "Arjun Mehta", role: "Incident Responder", line: "auid=1001, euid=0. Read that auditd record for me." },
-    "linux-logs-q4": { name: "Arjun Mehta", role: "Incident Responder", line: "Twelve hours missing from auth.log, and the file was modified after its last line. What now?" },
   },
   briefings: {
     // ── Reading 1: where Linux writes ──
