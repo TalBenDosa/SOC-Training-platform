@@ -51,7 +51,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       topic: "Threat, observable, data source, logic · MITRE ATLAS · tagging from the entry · the reason line",
       tagline: "From a threat name to a use case",
       building: "office",
-      taskIds: ["aiuc-r1", "aiuc-q1", "aiuc-m1"],
+      taskIds: ["aiuc-r1", "aiuc-q1"],
     },
     {
       id: "matrix",
@@ -75,7 +75,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
       topic: "The use-case card · the lifecycle · the logging switch · three verdicts",
       tagline: "Write it, prove it, ship it",
       building: "lab",
-      taskIds: ["aiuc-r3", "aiuc-o1", "aiuc-ac1"],
+      taskIds: ["aiuc-r3", "aiuc-mx1", "aiuc-ac1"],
     },
     {
       id: "alerts",
@@ -89,12 +89,10 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
   ],
   personas: {
     "aiuc-q1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "One roadmap item, half written. Tell me what goes on it." },
-    "aiuc-m1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "A technique is only useful when it points at a log. Point each one." },
     "aiuc-q2": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "The platform team has a view on Bedrock coverage. Check it against the reading." },
     "aiuc-la1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "One record. Tell me what it can carry and what it never will." },
     "aiuc-q3": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "An investigator wants an answer from the matrix. Find the cell." },
     "aiuc-f1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "Five rows, one slot this sprint. Apply the rule, then the score." },
-    "aiuc-o1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "Same threat, six steps. Put them in the order the card is really made." },
     "aiuc-ac1": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "A card fired in the middle of the night. Work it through and give me your verdict." },
     "aiuc-ac2": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "The overnight count is up and the rule raised an alert. Give me your verdict." },
     "aiuc-q4": { name: "Kasia Lindqvist", role: "Detection Engineer", line: "The first month's numbers are in, and a manager has an opinion on them." },

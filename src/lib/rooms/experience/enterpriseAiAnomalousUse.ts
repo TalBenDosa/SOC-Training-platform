@@ -57,7 +57,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       topic: "Anomalous is not malicious · the four questions · events a person causes · median and peer group",
       tagline: "What an ordinary day looks like",
       building: "archive",
-      taskIds: ["aianu-r1", "aianu-q1"],
+      taskIds: ["aianu-r1"],
     },
     {
       id: "dayshift",
@@ -65,7 +65,7 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       topic: "The ratio to the median · false positive, benign true positive and true positive · a shared cause",
       tagline: "Two alerts before the office closes",
       building: "office",
-      taskIds: ["aianu-ac1", "aianu-f1", "aianu-ac2", "aianu-m1"],
+      taskIds: ["aianu-ac1", "aianu-ac2", "aianu-m1", "aianu-mx1"],
     },
     {
       id: "signin",
@@ -81,21 +81,18 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       topic: "The search-engine pattern · benign explanations · rare and powerful events · what a rule needs · the order of work",
       tagline: "Somebody is still working",
       building: "control",
-      taskIds: ["aianu-ac3", "aianu-q2", "aianu-r3", "aianu-q3", "aianu-o1"],
+      taskIds: ["aianu-ac3", "aianu-q2", "aianu-r3", "aianu-q3"],
       boss: true,
     },
   ],
   personas: {
-    "aianu-q1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Before we tune anything, tell me what the rule should be counting." },
     "aianu-ac1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "First alert of the day, and the office is still dark. Work it through." },
-    "aianu-f1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "The rule changed and it fired again. I want the number it used." },
     "aianu-ac2": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A busy afternoon on one account. Give me your verdict and your reasons." },
     "aianu-m1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Four questions you ask every time. Show me where each answer comes from." },
     "aianu-la1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A sign-in landed after the office emptied. Read me the row, field by field." },
     "aianu-ac3": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Here is what that session did next. Your call." },
     "aianu-q2": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "New morning, a new address on another account. Where do you start?" },
     "aianu-q3": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "A week on, something read our compliance data at two in the morning." },
-    "aianu-o1": { name: "Gwendolen Tregarthen", role: "Security Operations Lead", line: "Walk me through the procedure in the order you would really work it." },
   },
   briefings: {
     // ── Reading 1: baselines, peers and the records a person causes ──
@@ -230,8 +227,8 @@ export const ENTERPRISE_AI_ANOMALOUS_USE: RoomExperience = {
       },
     ],
 
-    // ── Drill before the graded ratio ──
-    "aianu-f1": [
+    // ── Drill before the graded tuning mission (median and ratio on another account) ──
+    "aianu-mx1": [
       {
         kind: "worksheet",
         title: "Median, Ratio, Verdict",

@@ -87,7 +87,7 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
       topic: "The scoping worksheet · the account problem · recall and rotation · notification inputs",
       tagline: "How much really left",
       building: "control",
-      taskIds: ["ailk-r3", "ailk-q3", "ailk-o1", "ailk-f1"],
+      taskIds: ["ailk-r3", "ailk-mx1"],
       boss: true,
     },
   ],
@@ -99,9 +99,6 @@ export const AI_DATA_LEAKAGE_ANALYSIS: RoomExperience = {
     "ailk-la2": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "Morning shift, new alert, other team. Read the row before the title." },
     "ailk-ac2": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "The findings are in from the people who own the files. Your verdict." },
     "ailk-m1": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "Five sources on the case board. Put each one where it belongs." },
-    "ailk-q3": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "The user is on the phone and says it is all gone. What goes in the record?" },
-    "ailk-o1": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "Walk me through the worksheet in the order you would really fill it." },
-    "ailk-f1": { name: "Marit Kovalenko", role: "SOC Shift Lead", line: "The privacy team wants one number for line four. Make it a number that holds." },
   },
   briefings: {
     // ── Reading 1: four leak paths and one DLP match ──

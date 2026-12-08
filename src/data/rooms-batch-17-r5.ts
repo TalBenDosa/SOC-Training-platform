@@ -11,6 +11,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { EMAIL_ALIGNMENT } from "@/lib/missions/rooms/emailProtocolsForensics";
 
 // ── Log analysis event 1: spoofed message with envelope/header mismatch ─────
 const spoofedHeaderEvent: TelemetryEvent = {
@@ -75,7 +76,7 @@ const emailRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 65,
-  xp: 405,
+  xp: 390,
   icon: "✉️",
   prerequisites: ["email-security", "phishing-analysis"],
   tasks: [
@@ -143,26 +144,6 @@ const emailRoom = {
       },
     },
 
-    // ── Ordering: SMTP conversation sequence ────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "email-o1",
-      heading: "Order the Raw SMTP Conversation for Delivering One Message",
-      instructions: "Arrange these SMTP steps into the correct order, as they would actually occur on the wire.",
-      items: [
-        { id: "connect", text: "Sending server opens a TCP connection to the receiving mail server" },
-        { id: "ehlo", text: "Sending server issues EHLO, announcing its hostname (unverified at the protocol level)" },
-        { id: "starttls", text: "Sending server issues STARTTLS to encrypt the session, then repeats EHLO" },
-        { id: "mailfrom", text: "Sending server issues MAIL FROM, declaring the envelope sender" },
-        { id: "rcptto", text: "Sending server issues RCPT TO, declaring the recipient" },
-        { id: "data", text: "Sending server issues DATA, transmits headers, a blank line and the body, and ends with a lone period" },
-        { id: "quit", text: "Sending server issues QUIT, closing the connection" },
-      ],
-      correct_order: ["connect", "ehlo", "starttls", "mailfrom", "rcptto", "data", "quit"],
-      explanation:
-        "This is the actual, literal sequence of commands that deliver every email: connect, identify (unverified), upgrade to TLS only after the receiver's EHLO reply has advertised STARTTLS (and identify again inside the encrypted session), declare the envelope sender, declare the recipient, then transmit the full message content (including the header From, which is set here, independently of the earlier MAIL FROM step) before closing. Understanding this order is exactly what makes clear why MAIL FROM and the header From are two structurally separate pieces of data, set at two different points in the conversation, with nothing forcing them to agree.",
-      xp: 35,
-    },
 
     // ── Reading 2: envelope vs header From ────────────────────────────────────
     {
@@ -491,24 +472,7 @@ const emailRoom = {
       xp: 25,
     },
 
-    // ── Matching: header field <-> what it reveals ────────────────────────────
-    {
-      type: "matching" as const,
-      id: "email-m1",
-      heading: "Match Each Email Field to What It Actually Tells an Investigator",
-      instructions: "Match each header/protocol field to the correct description of what it reveals during forensic analysis.",
-      pairs: [
-        { id: "returnpath", left: "Return-Path (envelope sender / MAIL FROM)", right: "Where bounce notifications go, and the exact address SPF validates, independent of the header From a recipient sees" },
-        { id: "receivedchain", left: "Received-header chain", right: "The hop-by-hop server path a message traveled; read bottom-to-top for chronological order, with your own gateway's own added header being the most trustworthy" },
-        { id: "dkimd", left: "DKIM-Signature d= field", right: "The domain that actually cryptographically signed the message, which is what DMARC alignment compares against the header From domain" },
-        { id: "authresults", left: "Authentication-Results header", right: "The receiving server's own aggregated verdict on SPF, DKIM, and DMARC for this specific message" },
-        { id: "replyto", left: "Reply-To", right: "Where a reply the recipient sends will actually be delivered, often different from both From and Return-Path, and unchecked by SPF/DKIM/DMARC entirely" },
-        { id: "arc", left: "ARC-Authentication-Results", right: "A preserved record of what authentication results looked like BEFORE a legitimate forwarding intermediary's own modifications" },
-      ],
-      explanation:
-        "Each of these fields answers a distinct forensic question: Return-Path is what SPF actually checks; the Received chain reconstructs the true path a message took; DKIM's d= field is what DMARC alignment compares against the header From; Authentication-Results is the receiver's own summary verdict; Reply-To reveals where responses actually go (a favorite spoofing vector, since it's checked by nothing); and ARC preserves legitimate pre-forwarding authentication context that would otherwise be lost.",
-      xp: 40,
-    },
+    EMAIL_ALIGNMENT,
 
     // ── Log Analysis 1: spoofed header investigation ──────────────────────────
     {

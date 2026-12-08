@@ -266,7 +266,7 @@ describe("remittance-thread: grading", () => {
     expect(ok(gradeMissionStep(REMITTANCE_THREAD_M3, 2, { values: { when: "2026-11-18 09:06", to: RT.replyTo, said: field(REMITTANCE_THREAD_M3, "reply", "said").accept[0] } }, 1, 0))).toBe(true);
     expect(ok(gradeMissionStep(REMITTANCE_THREAD_M4, 0, { values: { url: RT.portal, nmid: RT.nmid.toUpperCase() } }, 1, 0))).toBe(true);
     expect(ok(gradeMissionStep(REMITTANCE_THREAD_M4, 1, { values: { first: "2026-11-18 08:58", count: "2", action: "ClickAllowed", mehmet: "ClickBlocked" } }, 1, 0))).toBe(true);
-    expect(ok(gradeMissionStep(REMITTANCE_THREAD_M5, 0, { values: { link: "T1566.002", att: "T1566.001", click: "T1204.001", domain: "T1583.001" } }, 1, 0))).toBe(true);
+    expect(ok(gradeMissionStep(REMITTANCE_THREAD_M5, 0, { values: { purge: "M.Yilmaz@globallogis.example, f.albers@globallogis.example", holder: "J.Hartmann@globallogis.example", status: field(REMITTANCE_THREAD_M5, "stop", "status").accept[0], callback: field(REMITTANCE_THREAD_M5, "stop", "callback").accept[0] } }, 1, 0))).toBe(true);
   });
 
   it("the classic mistakes are coached", () => {
@@ -277,6 +277,7 @@ describe("remittance-thread: grading", () => {
     expect(say(gradeMissionStep(REMITTANCE_THREAD_M3, 0, { values: { when: "2026-11-10 09:14", author: "x", realip: "1.1.1.1" } }, 1, 0), "when")).toMatch(/References/);
     expect(say(gradeMissionStep(REMITTANCE_THREAD_M3, 2, { values: { when: "2026-11-18 09:06", to: "s.kroll@nordfracht-speditlon.example", said: "x" } }, 1, 0), "to")).toMatch(/Reply-To/);
     expect(say(gradeMissionStep(REMITTANCE_THREAD_M4, 1, { values: { first: "2026-11-18 08:59", count: "2", action: "ClickAllowed", mehmet: "ClickBlocked" } }, 1, 0), "first")).toMatch(/second click/);
+    expect(say(gradeMissionStep(REMITTANCE_THREAD_M5, 0, { values: { purge: "f.albers@globallogis.example", holder: "x", status: "x", callback: field(REMITTANCE_THREAD_M5, "stop", "callback").options![1] } }, 1, 0), "callback")).toMatch(/copied the real signature/);
   });
 
   it("each report's own solution passes its checklist and trips no forbidden claim", () => {

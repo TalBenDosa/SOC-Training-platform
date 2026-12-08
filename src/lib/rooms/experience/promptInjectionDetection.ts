@@ -94,7 +94,7 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
       topic: "A clean verdict and a confirmed effect · the triage order · a narrow exemption · the receiving host",
       tagline: "Proof outside the application",
       building: "control",
-      taskIds: ["pidet-ac3", "pidet-o1", "pidet-q3", "pidet-f1"],
+      taskIds: ["pidet-ac3", "pidet-mx1"],
       boss: true,
     },
   ],
@@ -106,9 +106,6 @@ export const PROMPT_INJECTION_DETECTION: RoomExperience = {
     "pidet-ac2": { name: "Delphine Arkwright", role: "SOC Lead", line: "Monday morning, the document rule again. Work it through, then classify it." },
     "pidet-m1": { name: "Delphine Arkwright", role: "SOC Lead", line: "Five signals from our logs. Put each one on the chain." },
     "pidet-ac3": { name: "Delphine Arkwright", role: "SOC Lead", line: "An agent saw something odd in a draft. Collect the facts, then call it." },
-    "pidet-o1": { name: "Delphine Arkwright", role: "SOC Lead", line: "Walk me through it in the order you would really work it." },
-    "pidet-q3": { name: "Delphine Arkwright", role: "SOC Lead", line: "The same sender keeps tripping the rule. What do we change?" },
-    "pidet-f1": { name: "Delphine Arkwright", role: "SOC Lead", line: "Go back to that model call. Where was the data going?" },
   },
   briefings: {
     // ── Reading 1: the check call and its gateway row ──

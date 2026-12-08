@@ -75,7 +75,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       topic: "NIST SP 800-61 Rev. 3 and the six CSF 2.0 functions · the AI inventory and kill switches · five categories · severity",
       tagline: "Know the systems before they fail",
       building: "archive",
-      taskIds: ["aiir-r1", "aiir-q1", "aiir-q2"],
+      taskIds: ["aiir-r1", "aiir-q1"],
     },
     {
       id: "firstmove",
@@ -83,7 +83,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       topic: "Containment by category · copy before you switch · the IAM key record · two key IDs · verification",
       tagline: "Stop it, keep the evidence",
       building: "control",
-      taskIds: ["aiir-r2", "aiir-m1", "aiir-la1", "aiir-f1"],
+      taskIds: ["aiir-r2", "aiir-la1", "aiir-f1"],
     },
     {
       id: "backon",
@@ -99,7 +99,7 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       topic: "Eradicate · recover with a watch period · communicate · learn · the order of AI-IR-01 · tabletop exercises",
       tagline: "Make sure it stays stopped",
       building: "office",
-      taskIds: ["aiir-r3", "aiir-o1"],
+      taskIds: ["aiir-r3", "aiir-mx1"],
     },
     {
       id: "hand",
@@ -107,22 +107,19 @@ export const AI_INCIDENT_RESPONSE_PROCESS: RoomExperience = {
       topic: "The kill-switch rule · ticket entries · who decides on notification · watch periods · exercise findings",
       tagline: "A connector, gone at 02:31",
       building: "ticket",
-      taskIds: ["aiir-ac2", "aiir-q3", "aiir-q4", "aiir-q5"],
+      taskIds: ["aiir-cv1", "aiir-ac2", "aiir-q3", "aiir-q4"],
       boss: true,
     },
   ],
   personas: {
     "aiir-q1": { name: "Ines Okafor", role: "SOC Lead", line: "The inventory grows by one line. Tell me what kind of work that is." },
-    "aiir-q2": { name: "Ines Okafor", role: "SOC Lead", line: "The scores are in. Give me one word for the ticket." },
-    "aiir-m1": { name: "Ines Okafor", role: "SOC Lead", line: "Five situations, five first moves. Match them before I finish reading." },
     "aiir-la1": { name: "Ines Okafor", role: "SOC Lead", line: "This record is our proof. Read it as if an auditor will." },
     "aiir-f1": { name: "Ines Okafor", role: "SOC Lead", line: "Two key IDs in one record. The ticket needs the right one." },
     "aiir-ac1": { name: "Ines Okafor", role: "SOC Lead", line: "Customer Care is on the phone. Read the record before you answer them." },
-    "aiir-o1": { name: "Ines Okafor", role: "SOC Lead", line: "The cards are on the floor. Put the playbook back together." },
+    "aiir-mx1": { name: "Ines Okafor", role: "SOC Lead", line: "October first, then the entry. Write it so nobody waits for one person." },
     "aiir-ac2": { name: "Ines Okafor", role: "SOC Lead", line: "A rule fired at 02:31. Tell me what it is." },
     "aiir-q3": { name: "Ines Okafor", role: "SOC Lead", line: "Customer records were opened. Who decides what happens next?" },
     "aiir-q4": { name: "Ines Okafor", role: "SOC Lead", line: "Workplace IT wants to close. What does the playbook ask for?" },
-    "aiir-q5": { name: "Ines Okafor", role: "SOC Lead", line: "The exercise turned something up. What happens to it?" },
   },
   briefings: {
     // ── Reading 1: the model, the inventory, categories and severity ──

@@ -64,7 +64,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       topic: "The LLMjacking pattern · the access check · the Converse trap · the fields to read",
       tagline: "Calls built to fail",
       building: "lab",
-      taskIds: ["aikey-r2", "aikey-la2", "aikey-m1"],
+      taskIds: ["aikey-r2", "aikey-la2"],
     },
     {
       id: "enable",
@@ -72,7 +72,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       topic: "The enable stage · the order of the abuse, from exposure to cost",
       tagline: "From the leak to the bill",
       building: "emergency",
-      taskIds: ["aikey-ac1", "aikey-o1"],
+      taskIds: ["aikey-ac1"],
     },
     {
       id: "scope",
@@ -80,7 +80,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       topic: "Pivoting on the key · counting tokens · look-alikes · revoke, rotate, scope, quota",
       tagline: "How the bill grows",
       building: "office",
-      taskIds: ["aikey-r3"],
+      taskIds: ["aikey-r3", "aikey-mx1"],
     },
     {
       id: "close",
@@ -88,7 +88,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       topic: "Benign true positive · the pivot under pressure · revoke before delete",
       tagline: "Who made the spike, and from where?",
       building: "control",
-      taskIds: ["aikey-ac2", "aikey-f1", "aikey-q3"],
+      taskIds: ["aikey-cv1", "aikey-ac2"],
       boss: true,
     },
   ],
@@ -97,12 +97,9 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
     "aikey-la1": { name: "Wren Halloway", role: "Security Lead", line: "The audit log wrote something about the prototype repository. Read it with me." },
     "aikey-q2": { name: "Tomas Lindqvist", role: "Gameplay Programmer", line: "I pushed a commit that removes the file. Can we close the alert?" },
     "aikey-la2": { name: "Wren Halloway", role: "Security Lead", line: "A Bedrock error rule just fired. Walk me through the record." },
-    "aikey-m1": { name: "Wren Halloway", role: "Security Lead", line: "Five events from the key's trail. Tell me what each one says." },
     "aikey-ac1": { name: "Wren Halloway", role: "Security Lead", line: "The enablement rule fired. Work it through before you call it." },
-    "aikey-o1": { name: "Wren Halloway", role: "Security Lead", line: "Lay the case out in the order the logs wrote it." },
     "aikey-ac2": { name: "Wren Halloway", role: "Security Lead", line: "Two days on, the token rule fires. Read it before you react." },
-    "aikey-f1": { name: "Wren Halloway", role: "Security Lead", line: "One user, two keys. Show me where the stream came from." },
-    "aikey-q3": { name: "Wren Halloway", role: "Security Lead", line: "The incident lead wants the key gone. Tell me how we do it." },
+    "aikey-mx1": { name: "Wren Halloway", role: "Security Lead", line: "The key still works. Scope first, then tell me the order we kill it in." },
   },
   briefings: {
     // ── Reading 1: where a key leaks, and what GitHub writes down ──

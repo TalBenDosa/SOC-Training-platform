@@ -53,7 +53,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       topic: "The AI gateway · subscriptions and keys · the two gateway tables · pairing a gateway row with an audit record",
       tagline: "The same call, one step earlier",
       building: "factory",
-      taskIds: ["llmapi-r2", "llmapi-la2", "llmapi-m1"],
+      taskIds: ["llmapi-r2", "llmapi-la2"],
     },
     {
       id: "outside",
@@ -61,7 +61,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       topic: "The gateway rule · true positive, benign true positive and false positive",
       tagline: "A call nobody routed",
       building: "emergency",
-      taskIds: ["llmapi-ac1"],
+      taskIds: ["llmapi-cv1", "llmapi-ac1"],
     },
     {
       id: "volume",
@@ -69,7 +69,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       topic: "Token tables · rate limits · streaming events · the triage order",
       tagline: "Count calls, not records",
       building: "lab",
-      taskIds: ["llmapi-r3", "llmapi-qf1", "llmapi-o1"],
+      taskIds: ["llmapi-r3", "llmapi-qf1"],
     },
     {
       id: "switch",
@@ -77,7 +77,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       topic: "Invocation logging · pairing under pressure · streaming counts",
       tagline: "Who turned off the record?",
       building: "control",
-      taskIds: ["llmapi-ac2", "llmapi-f1", "llmapi-q3"],
+      taskIds: ["llmapi-ac2", "llmapi-q3", "llmapi-mx1"],
       boss: true,
     },
   ],
@@ -86,12 +86,9 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
     "llmapi-la1": { name: "Imani Okafor", role: "Platform Lead", line: "Read what the record says. Then read what it can't say." },
     "llmapi-q2": { name: "Imani Okafor", role: "Platform Lead", line: "Someone on the team thinks our trail is blind. Are they right?" },
     "llmapi-la2": { name: "Imani Okafor", role: "Platform Lead", line: "Same call, other side. What does this row add?" },
-    "llmapi-m1": { name: "Imani Okafor", role: "Platform Lead", line: "Six questions, six fields. Put each where it lives." },
     "llmapi-ac1": { name: "Imani Okafor", role: "Platform Lead", line: "The gateway rule fired. Work it through before you call it." },
     "llmapi-qf1": { name: "Imani Okafor", role: "Platform Lead", line: "I want the ranking before the finance meeting." },
-    "llmapi-o1": { name: "Imani Okafor", role: "Platform Lead", line: "Walk me through it in the order you would really work it." },
     "llmapi-ac2": { name: "Imani Okafor", role: "Platform Lead", line: "A setting changed late at night. Tell me what it means." },
-    "llmapi-f1": { name: "Imani Okafor", role: "Platform Lead", line: "One audit record, five gateway rows. Which one is its other half?" },
     "llmapi-q3": { name: "Imani Okafor", role: "Platform Lead", line: "The dashboard says twice as many calls. The gateway disagrees." },
   },
   briefings: {
@@ -564,8 +561,8 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
       },
     ],
 
-    // ── Drill before the graded triage order: another rule, same habit ──
-    "llmapi-o1": [
+    // ── Drill before the reconciliation mission: triage order on another rule ──
+    "llmapi-mx1": [
       {
         kind: "sequence",
         title: "The Trail Rule, Step by Step",

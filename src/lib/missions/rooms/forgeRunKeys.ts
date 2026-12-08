@@ -5,7 +5,7 @@
  *
  * The forge works in three passes, as the room teaches:
  *   fx1 study the replay      (fields: what the purple team's replay wrote, read off the events)
- *   fx2 write                 (rule: the replay plus a morning of ordinary Run writes; budget 1)
+ *   fx2 repair                (rule: the production rule against the replay and a morning; budget 1)
  *   fx3 tune                  (rule: the replay plus the whole day's look-alikes; budget 1)
  *   fx4 sign it off           (report: what it catches, the accepted false hit, the filters, ATT&CK)
  *
@@ -223,12 +223,14 @@ export const FORGE_RUN_KEYS_STUDY: MissionTask = {
 
 // ─── fx2: write ──────────────────────────────────────────────────────────────
 
-const STARTER_MUTED = P`title: Registry Run Key Modified
-id: 3b0d6f1e-8c2a-4d57-9e41-7a5c2b9f0d13
-status: deprecated
-description: Any write to a Run key. Muted in June after about 1,900 alerts a day.
+/** The rule in production today: copied from a community pack, it fires on OneDrive, Spotify and Discord
+ * and misses all five replay methods (key too narrow, payload list pointed at AppData). */
+const STARTER_BROKEN = P`title: Suspicious Run Key Value
+id: 6e2a9c47-1f5d-4b08-a3c6-58d0e7b2f491
+status: test
+description: Copied from a community rule pack in 2025. A Run value that points into AppData or calls PowerShell.
 author: GlobalLogis SOC
-date: 2026-03-02
+date: 2026-07-14
 tags:
   - attack.persistence
   - attack.t1547.001
@@ -236,11 +238,15 @@ logsource:
   category: registry_set
   product: windows
 detection:
-  selection:
-    TargetObject|contains: '\CurrentVersion\Run'
-  condition: selection
+  selection_key:
+    TargetObject|contains: '\CurrentVersion\Run\'
+  selection_payload:
+    Details|contains:
+      - '\AppData\'
+      - 'powershell'
+  condition: selection_key and selection_payload
 falsepositives:
-  - Everything that starts with Windows
+  - Unknown
 level: medium
 `;
 
@@ -303,21 +309,21 @@ const WRITE_HIDDEN: MissionEvent[] = [
 export const FORGE_RUN_KEYS_WRITE: MissionTask = {
   type: "mission",
   id: "forge-run-keys-fx2",
-  heading: "Write: the Replay Against a Morning",
+  heading: "Repair: the Production Rule Against the Replay",
   mentor: MENTOR,
-  story: "Ines puts the muted rule on the bench next to the replay and this morning's Run writes from the office floor. \"Run it first, so you know why it was muted. Then write what the five have in common that OneDrive and Edge do not. Budget: one false hit, on what you see and on what the grader holds back together. Miss one of the five and it does not ship.\"",
-  objective: "Write a Sigma rule that catches all five replay events within a budget of one false hit.",
+  story: "After the old rule was muted, someone put a community rule into production in July. It is live today, and it stayed quiet in September too. Ines puts it on the bench next to the replay and this morning's Run writes from the office floor. \"It fired on OneDrive all summer and nobody asked what it misses. Run it, find both defects, and repair it. Budget: one false hit, on what you see and on what the grader holds back together. Miss one of the five and it does not ship.\"",
+  objective: "Repair the production Run key rule so it catches all five replay events within a budget of one false hit.",
   events: [...REPLAY, ...MORNING],
   steps: [
     {
       kind: "rule", id: "write", xp: 100, language: "sigma", fpBudget: 1,
-      prompt: "The test set holds the replay (malicious) and a morning of ordinary Run writes (clean), as Sysmon Event ID 13 in Sigma's `registry_set` field names. **Catch every malicious event, here and in the hidden set, with at most one false hit in all.** The starter is the rule that was muted: run it before you change it.",
-      starter: STARTER_MUTED,
+      prompt: "The test set holds the replay (malicious) and a morning of ordinary Run writes (clean), as Sysmon Event ID 13 in Sigma's `registry_set` field names.\n1. Run the production rule as it is. Note which replay events it misses and which clean events it hits.\n2. Find the defect in the key block and the defect in the payload block.\n3. Repair both and run again. **Every malicious event must match, here and in the hidden set, with at most one false hit in all.**",
+      starter: STARTER_BROKEN,
       hidden: { events: WRITE_HIDDEN },
-      hint: "Keep the key selection, and add a second question about Details: does the value hand its payload to a Windows launcher, or start a file from a folder any user can write to?",
+      hint: "Two defects. The key block ends in a backslash after Run, so RunOnce and the policy Run key never match. The payload block asks about AppData, which is where OneDrive, Spotify and Discord live. Ask instead: does the value hand its payload to a Windows launcher, or start a file from a folder any user can write to?",
       where: "Put the key in one block, the launchers (rundll32, regsvr32, mshta, wscript, cscript, powershell) in a second and the user-writable folders (\\Users\\Public\\, \\ProgramData\\, \\AppData\\Local\\Temp\\, \\Windows\\Temp\\) in a third, then `selection_key and (selection_launcher or selection_folder)`. Data written as an expandable string keeps `%PUBLIC%`, `%ProgramData%` or `%TEMP%` unexpanded: list those spellings too. Do not filter on value names: an attacker picks the name.",
       worked: "```yaml\n" + WRITE_SOLUTION + "```\nThe key block keeps the rule on the autostart locations, including RunOnce, the WOW6432Node view and the policy Run key (all contain the listed paths). The launcher and folder blocks describe the payload, and `or` between them covers both kinds the replay used. OneDrive, Edge, Spotify, Discord and the scan agent start files from their own install folders, so they stay quiet. The one hidden false hit is a Python installer resuming from `C:\\ProgramData\\Package Cache`: inside the budget today, and the reason the next step exists.",
-      debrief: "The muted rule asked only where a value was written. The rule that ships asks where and what: a Run value that starts a script host or a proxy binary, or a file in a folder every user can write to. Matching on value names would have been beaten by a value simply called OneDrive.",
+      debrief: "The production rule asked the wrong two questions: a key path that left out RunOnce and the policy key, and a payload list built around AppData, which is where honest per-user software installs. The rule that ships asks where and what: a Run value that starts a script host or a proxy binary, or a file in a folder every user can write to. Matching on value names would have been beaten by a value simply called OneDrive.",
       solution: { source: WRITE_SOLUTION },
     },
   ],
@@ -417,15 +423,29 @@ export const FORGE_RUN_KEYS_TUNE: MissionTask = {
 export const FORGE_RUN_KEYS_SIGNOFF: MissionTask = {
   type: "mission",
   id: "forge-run-keys-fx4",
-  heading: "Sign It Off",
+  heading: "Open the Pull Request",
   mentor: MENTOR,
-  story: "Before a rule reaches production at GlobalLogis, its author writes the sign-off note the on-call analyst will read the first time it fires. Ines reads them with a red pen. \"Short. What it catches, what it lets through on purpose, why the filters are safe, and the technique.\"",
-  objective: "Write the four-part sign-off note for the tuned Run key rule.",
+  story: "At GlobalLogis a rule reaches production only through a pull request to the detection repository, and the on-call analyst reads its description the first time the rule fires. Ines reviews them with a red pen. \"Short. What was wrong and what you changed, what the tests showed, what you let through on purpose, why the filters are safe, and the technique.\"",
+  objective: "Write the pull request description that replaces the production Run key rule with the repaired and tuned one.",
   steps: [
     {
       kind: "report", id: "note", xp: 60,
-      prompt: "Write the sign-off note, one slot per part. The checklist reads for facts, not length.",
+      prompt: "Write the pull request description, one slot per section. The checklist reads for facts, not length.",
       slots: [
+        {
+          id: "change", label: "What was wrong and what changed", maxWords: 70, placeholder: "The two defects of the production rule, and the repair.",
+          checks: [
+            { label: "the key defect: RunOnce and the policy Run key were not matched", anyOf: ["runonce", "policy", "policies"] },
+            { label: "the payload defect: the AppData list hit honest software and missed the replay", anyOf: ["appdata"] },
+          ],
+        },
+        {
+          id: "tests", label: "Test results", maxWords: 50, placeholder: "The replay, the day, the budget.",
+          checks: [
+            { label: "all five replay methods match", anyOf: ["all five", "five of five", "5/5", "5 of 5", "every replay", "all 5"] },
+            { label: "the false hits stay within the budget of one", anyOf: ["one false", "1 false", "budget", "single false"] },
+          ],
+        },
         {
           id: "catches", label: "What the rule catches", maxWords: 60, placeholder: "Which keys, and which two kinds of payload.",
           checks: [
@@ -454,11 +474,13 @@ export const FORGE_RUN_KEYS_SIGNOFF: MissionTask = {
           checks: [{ label: "T1547.001 (Registry Run Keys / Startup Folder)", anyOf: ["T1547.001"] }],
         },
       ],
-      hint: "Four parts: the keys and the two payload signals, the one accepted false hit, the fingerprint each filter needs, the sub-technique.",
+      hint: "Six sections: the two defects and the repair, the test results, what the rule catches, the one accepted false hit, the fingerprint each filter needs, the sub-technique.",
       where: "The tuned rule's falsepositives line names the accepted value; its two filter blocks name what each requires; its tags carry the technique.",
-      worked: "- **Catches:** a value set under Run, RunOnce, the WOW6432Node Run view or the policy Run key whose data starts rundll32, regsvr32, mshta, wscript, cscript or powershell, or a file in Public, ProgramData or a Temp folder (also written as %PUBLIC%, %ProgramData%, %TEMP%).\n- **Accepted:** Logitech Download Assistant (rundll32 LogiLDA.dll,LogiFetch from System32). One known alert a day fits the budget of one false hit. Its data is fixed and its DLL sits in an admin-only folder, so an exact-match filter would also have been safe.\n- **Filters:** IT's drive mapping only when the data ends in the exact mapdrives.ps1 path on the NETLOGON share; Burn resumes only under RunOnce, from Package Cache, with /burn.runonce. Neither uses a value name or a user.\n- **ATT&CK:** T1547.001, Registry Run Keys / Startup Folder (Persistence).",
-      debrief: "The sign-off note is the rule's manual: the next analyst learns from it what an alert means, which alert is expected, and why the exceptions cannot hide the attack.",
+      worked: "- **What changed:** the production rule matched only the plain Run key path, so RunOnce and the policy Run key never fired, and its payload list asked for AppData, which hit OneDrive, Spotify and Discord and missed every replay value. The key block now covers Run, RunOnce, WOW6432Node and the policy key; the payload asks for a launcher or a user-writable folder.\n- **Tests:** all five replay methods match, on the test set and the hidden set; one false hit (Logitech) in the whole day, within the budget of one.\n- **Catches:** a value set under Run, RunOnce, the WOW6432Node Run view or the policy Run key whose data starts rundll32, regsvr32, mshta, wscript, cscript or powershell, or a file in Public, ProgramData or a Temp folder (also written as %PUBLIC%, %ProgramData%, %TEMP%).\n- **Accepted:** Logitech Download Assistant (rundll32 LogiLDA.dll,LogiFetch from System32). One known alert a day fits the budget of one false hit. Its data is fixed and its DLL sits in an admin-only folder, so an exact-match filter would also have been safe.\n- **Filters:** IT's drive mapping only when the data ends in the exact mapdrives.ps1 path on the NETLOGON share; Burn resumes only under RunOnce, from Package Cache, with /burn.runonce. Neither uses a value name or a user.\n- **ATT&CK:** T1547.001, Registry Run Keys / Startup Folder (Persistence).",
+      debrief: "The pull request is the rule's manual and its audit trail: the reviewer sees why the old rule failed and what the tests proved, and the next analyst learns what an alert means, which alert is expected, and why the exceptions cannot hide the attack.",
       solution: { slots: {
+        change: "The production rule matched only the plain Run key, so RunOnce and the policy Run key never fired, and its AppData payload list hit OneDrive, Spotify and Discord while missing the replay. Now the key block covers all Run keys and the payload asks for a launcher or a user-writable folder.",
+        tests: "All five replay methods match on the test set and the hidden set; one false hit in the day, within the budget of one.",
         catches: "Values set under Run, RunOnce or the policy Run key whose data starts rundll32, mshta or powershell, or a file in Public, ProgramData or Temp.",
         accepted: "The Logitech LogiLDA value through rundll32, accepted within the budget of one false hit; its fixed System32 data would also allow an exact-match filter.",
         filters: "Drive mapping only for the exact mapdrives.ps1 on the NETLOGON share; installer resumes only for RunOnce plus Package Cache plus /burn.runonce.",

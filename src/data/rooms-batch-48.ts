@@ -87,6 +87,8 @@
  *    authentication/howto-mfa-reporting)
  */
 
+import { VISH_AUDIT } from "@/lib/missions/rooms/vishingHelpdeskSocialEngineering";
+
 export const roomsBatch48 = [
 {
   "id": "vishing-helpdesk-social-engineering",
@@ -95,7 +97,7 @@ export const roomsBatch48 = [
   "difficulty": "intermediate",
   "category": "Threat Detection",
   "estimatedMinutes": 80,
-  "xp": 275,
+  "xp": 270,
   "icon": "☎️",
   "prerequisites": [
     "phishing-analysis",
@@ -153,43 +155,6 @@ export const roomsBatch48 = [
       "xp": 25
     },
     {
-      "type": "ordering" as const,
-      "id": "vish-o1",
-      "heading": "Reconstruct the Vishing-to-Takeover Chain",
-      "instructions": "Put these five stages of a help-desk vishing attack, as this room's reading described them, into the order they actually occur.",
-      "items": [
-        {
-          "id": "recon",
-          "text": "Attacker gathers the target's name, manager, and internal details from LinkedIn and public sources (T1589 / T1591)"
-        },
-        {
-          "id": "call",
-          "text": "Attacker calls the help desk, impersonating the employee (T1566.004 + T1684.001)"
-        },
-        {
-          "id": "ask",
-          "text": "Help-desk agent, believing the caller, resets the password and/or disables MFA"
-        },
-        {
-          "id": "login",
-          "text": "Attacker signs in using the now-valid credentials (T1078)"
-        },
-        {
-          "id": "persist",
-          "text": "Attacker registers their own MFA method on the account, so a later password reset alone will not remove their access (T1098.005)"
-        }
-      ],
-      "correct_order": [
-        "recon",
-        "call",
-        "ask",
-        "login",
-        "persist"
-      ],
-      "explanation": "This is the exact four-stage arc this room's second reading walked, with the optional fifth persistence step this room cross-references to the Device Registration & MFA Persistence room: reconnaissance builds the identity to steal (T1589/T1591), the call and impersonation follow (T1566.004 + T1684.001), the help desk performs the requested reset believing the caller, the attacker signs in with now-valid credentials (T1078), and only after all of that can the attacker optionally register their own MFA method to outlast a later remediation attempt (T1098.005). Reversing recon and the call would require the attacker to already know details they have not yet gathered; performing the reset before the call has no impersonation to act on; and registering a persistence method requires the working access that only comes after a successful login.",
-      "xp": 30
-    },
-    {
       "type": "reading" as const,
       "id": "vish-r2",
       "heading": "Real Incident: MGM Resorts and Caesars, September 2023 (Scattered Spider / UNC3944)",
@@ -226,36 +191,6 @@ export const roomsBatch48 = [
       "xp": 5
     },
     {
-      "type": "matching" as const,
-      "id": "vish-m1",
-      "heading": "Match Each Real Incident to Its Primary Vishing Mechanism",
-      "instructions": "Match each real, publicly documented incident this room covers to the mechanism this room's readings describe as its primary attack path.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "MGM Resorts (September 2023)",
-          "right": "A roughly ten-minute help-desk impersonation call led to a password reset that opened access into the victim's Okta identity environment"
-        },
-        {
-          "id": "p2",
-          "left": "Caesars Entertainment (September 2023)",
-          "right": "SIM swapping combined with help-desk social engineering convinced IT support to reset passwords or MFA tokens on high-value SSO accounts"
-        },
-        {
-          "id": "p3",
-          "left": "Retool (August 2023)",
-          "right": "SMS phishing harvested an MFA code, then a deepfake voice call impersonating a real colleague obtained one additional MFA code"
-        },
-        {
-          "id": "p4",
-          "left": "Cisco (May 2022)",
-          "right": "MFA-push spam combined with voice-phishing calls convinced the account owner directly to approve a login the attacker had already triggered"
-        }
-      ],
-      "explanation": "Each pairing matches this room's incident readings exactly: MGM's help-desk call led directly to a password reset and Okta access; Caesars combined SIM swapping with help-desk social engineering targeting SSO accounts; Retool combined smishing with a deepfake vishing call to extract a second MFA code; and Cisco's attacker, already holding a stolen password, used MFA-push spam plus vishing aimed at the account owner rather than a help desk at all. The MGM/Caesars pair and the Retool/Cisco pair illustrate this room's two distinct flavors: vishing a help desk to act on your behalf, versus vishing the account owner directly.",
-      "xp": 25
-    },
-    {
       "type": "question" as const,
       "id": "vish-q2",
       "question": "Incident A: an attacker who already held a stolen password called the employee directly to get them to approve a live MFA push. Incident B: an attacker called the company's help desk, impersonating the employee, to get an agent to reset the account's password and MFA method. Based on this room's incident readings, which technique and log-source pairing correctly matches each incident?",
@@ -268,14 +203,6 @@ export const roomsBatch48 = [
       "answer": 0,
       "explanation": "This room's Twilio/Cisco reading covers exactly Incident A's pattern (calling the account owner directly to approve a push) as T1621, visible in authentication/sign-in logs. This room's MGM/Caesars reading covers exactly Incident B's pattern (calling the help desk to get someone else to act) as T1684.001 (Impersonation, formerly T1656) leading to T1078, visible in identity-administration audit logs. The option that swaps the log sources has the right techniques but the wrong logs: the push approval shows up at sign-in, while the admin-performed reset shows up in the audit log. Calling both incidents T1621 collapses the two flavors into one: Incident B never involves the attacker generating MFA prompts, and this room's post-call-fingerprints reading is explicit that the two leave fingerprints in DIFFERENT log sources. The T1556.006 option applies Modify Authentication Process (MFA configuration changes) to Incident A, where the existing MFA is satisfied by the victim rather than altered.",
       "xp": 25
-    },
-    {
-      "type": "flag" as const,
-      "id": "vish-f1",
-      "prompt": "An employee's sign-in log shows eleven MFA push prompts in four minutes that she did not start, then one approval right after she took a call from someone claiming to be IT. Which MITRE ATT&CK technique ID names the prompt-flooding behavior behind this pattern? Enter the ID only.",
-      "answer": "T1621",
-      "hint": "One of the incidents in this room was built on exactly this pattern, aimed at the account owner rather than at a help desk.",
-      "xp": 15
     },
     {
       "type": "reading" as const,
@@ -377,6 +304,7 @@ export const roomsBatch48 = [
       "explanation": "This room's hardening reading quotes CISA's own advisory directly: FIDO/WebAuthn or PKI-based MFA is resistant to phishing and not susceptible to push bombing or SIM swap attacks. Number-matching push blunts blind push approval but a caller can still talk the victim into typing the code, and TOTP avoids SIM swap yet is still a code an employee can read aloud to a caller. Callback verification is a strong help-desk control this room recommends, but it is an industry best practice rather than the authenticator CISA names, and it does not remove voice from the process.",
       "xp": 25
     },
+    VISH_AUDIT,
     {
       "type": "log_analysis" as const,
       "id": "vish-la1",

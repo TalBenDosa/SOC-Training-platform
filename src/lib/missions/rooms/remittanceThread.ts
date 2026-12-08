@@ -8,7 +8,7 @@
  *   m2  inside the message: the parts, the attachment, its hash, its form              (fields, fields)
  *   m3  the thread behind it: what it answers, the logo, the reply she sent            (fields, fields, fields)
  *   m4  the click: the real URL, the pivot id, who clicked and what happened           (fields, fields)
- *   m5  ATT&CK and the finding                                                         (fields, report)
+ *   m5  purge, payment hold, then the finding with its ATT&CK line                     (fields, report)
  *
  * Every answer below was read off the image with the workstation's own tools;
  * remittanceThread.case.test.ts runs those commands and checks they still agree.
@@ -371,46 +371,65 @@ export const REMITTANCE_THREAD_M4: MissionTask = {
   ],
 };
 
-// ─── M5. ATT&CK and the finding ─────────────────────────────────────────────
+// ─── M5. Recall and hold, then the finding ─────────────────────────────────────────────
+
+const STATUS = [
+  "Not made: the old account is still in Friday's run, pending a signed letter",
+  "Made in SAP this morning, after Frauke signed in on the portal",
+  "Rejected, and Nordfracht has been told by phone",
+  "Unknown: nothing in the mailbox mentions it",
+];
+const CALLBACK = [
+  "The supplier master record, from before this thread",
+  "The signature of the 18 November message",
+  "The Questions line in the HTML attachment",
+  "A reply to the Reply-To address, asking them to call",
+];
 
 export const REMITTANCE_THREAD_M5: MissionTask = {
   type: "mission",
   id: "remittance-thread-m5",
-  heading: "ATT&CK and the Finding",
+  heading: "Purge, Hold the Payment, Write the Finding",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"Map it for the review, then write it up,\" Katarzyna says. \"Finance will read this. Short sentences, every claim from the evidence, and the actions in the order we do them.\"",
-  objective: "Map the case's behaviors to ATT&CK and write the finding.",
+  story: "\"Before we write anything, two things leave this room today,\" Katarzyna says. \"The purge list for the messaging team and the payment hold for finance. Then the finding: finance will read it. Short sentences, every claim from the evidence, the actions in the order we do them, and the ATT&CK line for the review.\"",
+  objective: "Give the purge list and the payment hold, then write the finding.",
   steps: [
     {
-      kind: "fields", id: "attack", xp: 35,
-      prompt: "The technique or sub-technique ID for each behavior (ATT&CK v19).",
+      kind: "fields", id: "stop", xp: 35,
+      prompt: "1. Find every mailbox that received the message (the headers and the click export).\n2. Find in the mailbox export who in finance decides the run, and what was agreed about the bank change.\n3. Fill in what the purge and the payment hold need.",
       fields: [
         {
-          id: "link", label: "A message with a link to a sign-in page", format: "text", placeholder: "Txxxx.xxx", accept: ["T1566.002", "T1598.003"],
-          coach: "Phishing has a sub-technique for links.",
-          traps: [{ value: "T1566", say: "T1566 is the parent. Name the link sub-technique." }, { value: "T1566.001", say: "T1566.001 is the attachment. The question is about the link." }],
+          id: "purge", label: "Mailboxes to purge the message from", format: "set", item: "email",
+          placeholder: "Addresses, separated by commas",
+          accept: ["f.albers@globallogis.example", "m.yilmaz@globallogis.example"],
+          coach: "Read To and Cc in the raw message, then the recipients with its Network Message ID in the click export.",
+          traps: [{ value: RT.replyTo, item: true, say: "That is the attacker's Reply-To. A purge removes the message from your own tenant's mailboxes." }],
         },
         {
-          id: "att", label: "The HTML attachment in the same message", format: "text", placeholder: "Txxxx.xxx", accept: ["T1566.001", "T1598.002"],
-          coach: "Phishing has a sub-technique for attachments.",
-          traps: [{ value: "T1204.002", say: "T1204.002 is a user running a malicious file. Nothing shows the attachment was opened; the question is about how it was delivered." }],
+          id: "holder", label: "Who in finance must hold the payment", format: "email",
+          accept: ["j.hartmann@globallogis.example"],
+          coach: "Who announced the payment run, and who answered Frauke about the Nordfracht account?",
+          traps: [{ value: "f.albers@globallogis.example", say: "Frauke is the user whose password was taken. The hold goes to the person who runs the payment: the Head of Finance Operations." }],
         },
         {
-          id: "click", label: "Frauke clicked the link", format: "text", placeholder: "Txxxx.xxx", accept: ["T1204.001"],
-          coach: "User Execution has a sub-technique for links.",
-          traps: [{ value: "T1204.004", say: "T1204.004 is pasting a command the page supplies. Here the user followed a link." }],
+          id: "status", label: "Where the bank change stands now", format: "choice", options: STATUS, accept: [STATUS[0]],
+          coach: "Read Frauke's 09:35 note to finance and the answer she got.",
+          traps: [{ value: STATUS[1], say: "Nothing in the mailbox shows a change in SAP. Frauke left the old account in the run and asked for a signed letter; Jana agreed." }],
         },
         {
-          id: "domain", label: "The attacker registered a look-alike of the supplier's domain", format: "text", placeholder: "Txxxx.xxx", accept: ["T1583.001"],
-          coach: "Acquire Infrastructure has a sub-technique for domains.",
-          traps: [{ value: "T1583", say: "T1583 is the parent. Name the Domains sub-technique." }],
+          id: "callback", label: "Where the number for the call-back comes from", format: "choice", options: CALLBACK, accept: [CALLBACK[0]],
+          coach: "Which source could the attacker not have written?",
+          traps: [
+            { value: CALLBACK[1], say: "The phish copied the real signature, number included. Today it happens to be right; next time it is the attacker's own line. A number from the message proves nothing." },
+            { value: CALLBACK[2], say: "The attachment is the attacker's page. Its Questions line is whatever the attacker typed." },
+          ],
         },
       ],
-      hint: "Delivery by link, delivery by attachment, the user's click, and the infrastructure behind it.",
-      where: "Phishing: Spearphishing Link and Spearphishing Attachment. User Execution: Malicious Link. Acquire Infrastructure: Domains.",
-      worked: "**T1566.002** (Spearphishing Link; T1598.003, Spearphishing Link under Phishing for Information, is also accepted because the link harvests credentials), **T1566.001** (Spearphishing Attachment; T1598.002 is also accepted because the attachment is a credential form), **T1204.001** (User Execution: Malicious Link), **T1583.001** (Acquire Infrastructure: Domains).",
-      debrief: "Two lines of ATT&CK describe this message: T1566 when the goal is access (here, a Microsoft 365 password that opens the mailbox), T1598 when it is information for later targeting. Either way the controls are the same: impersonation protection for supplier domains, a payment-change call-back rule, and phishing-resistant MFA.",
+      hint: "Recipients from the headers and the clicks; the hold from the finance mail around 09:35 and 09:51; the call-back from a record that existed before the thread was stolen.",
+      where: "message/ (To, Cc), clicks/ (the Network Message ID), and the mailbox export: Sent Items around 09:35 and Inbox around 09:51.",
+      worked: "Purge from **f.albers@globallogis.example** and **m.yilmaz@globallogis.example**. The hold goes to **j.hartmann@globallogis.example** (Jana Hartmann, Head of Finance Operations) for NF-2026-4471 (EUR 18,436.20, run of Friday 20 November). The bank change is **not made**: the old account is in the run until a signed letter arrives. The call-back number comes from **the supplier master record**, never from the message: the phish copied the real signature, phone number and all.",
+      debrief: "In supplier fraud the purge cleans up, but the payment hold is what saves the money. A signed letter can be forged as easily as an email, which is why the call-back goes to a number on file from before the thread was stolen.",
     },
     {
       kind: "report", id: "finding", xp: 50,
@@ -463,6 +482,13 @@ export const REMITTANCE_THREAD_M5: MissionTask = {
             { label: "Keeps the bank change on hold until verified", anyOf: ["hold", "verify", "call-back", "callback", "verified"] },
           ],
         },
+        {
+          id: "attack", label: "ATT&CK", maxWords: 40, placeholder: "Delivery and the user's action, as technique IDs",
+          checks: [
+            { label: "The delivery: phishing by link or attachment (T1566.002, T1566.001, or T1598)", anyOf: ["t1566", "t1598"] },
+            { label: "The click: User Execution: Malicious Link (T1204.001)", anyOf: ["t1204.001"] },
+          ],
+        },
       ],
       solution: {
         slots: {
@@ -470,12 +496,13 @@ export const REMITTANCE_THREAD_M5: MissionTask = {
           how: "It asked for a bank change and linked a fake supplier portal; an HTML attachment held a password form posting to docview-secure.example. Frauke clicked at 08:58 UTC (allowed) and wrote at 09:06 that she signed in.",
           evidence: "Headers: Received (203.0.113.77), Authentication-Results (all pass for the look-alike), In-Reply-To and References. emldump of the attachment. Mailbox export: Sent Items. UrlClickEvents: her two allowed clicks.",
           scope: "Frauke and Mehmet received it; Mehmet's click at 10:14 was blocked. No bank change and no payment: the old account stays in the run. The thread most likely leaked from the supplier's mailbox.",
+          attack: "T1566.002 Spearphishing Link and T1566.001 Spearphishing Attachment (T1598 if read as information gathering); T1204.001 User Execution: Malicious Link; the look-alike domain is T1583.001.",
           actions: "Reset Frauke's password, revoke her sessions and review her sign-ins and inbox rules; purge the message; block both attacker hosts and the Reply-To; call Nordfracht on a known number; hold any bank change until verified by call-back.",
         },
       },
       hint: "One slot, one job. The checklist looks for the facts, not for length.",
       where: "Everything is in your earlier answers: the domain and the thread, the request and the two lures, the click and her answer, Mehmet's block, the payment note.",
-      worked: "What: True positive, a look-alike domain replying inside the real supplier thread.\nHow: Bank change request, portal link and an HTML password form; first click 08:58 UTC, she says she signed in.\nEvidence: Received and Authentication-Results, In-Reply-To/References, emldump of the attachment, Sent Items in the mailbox export, UrlClickEvents.\nScope: Mehmet blocked at 10:14; no bank change made; the thread likely leaked from the supplier.\nActions: reset and revoke, purge, block, call the supplier on a known number, hold the bank change.",
+      worked: "What: True positive, a look-alike domain replying inside the real supplier thread.\nHow: Bank change request, portal link and an HTML password form; first click 08:58 UTC, she says she signed in.\nEvidence: Received and Authentication-Results, In-Reply-To/References, emldump of the attachment, Sent Items in the mailbox export, UrlClickEvents.\nScope: Mehmet blocked at 10:14; no bank change made; the thread likely leaked from the supplier.\nActions: reset and revoke, purge, block, call the supplier on a known number, hold the bank change.\nATT&CK: T1566.002 and T1566.001 for the delivery, T1204.001 for the click, T1583.001 for the look-alike domain.",
       debrief: "The finding ends with the control that matters most in supplier fraud: a bank change is never accepted from a message, only from a call-back to a number already on file. Everything else here (blocks, purges, resets) cleans up this one attempt; the call-back rule stops the next one, whatever domain it comes from.",
     },
   ],

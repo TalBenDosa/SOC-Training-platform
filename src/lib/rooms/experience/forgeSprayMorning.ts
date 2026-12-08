@@ -5,7 +5,7 @@ import type { RoomExperience } from "./types";
 // visible day and a hidden day within a false-positive budget (src/lib/missions/rooms/forgeSprayMorning.ts).
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
-// TASK ORDER: r1 (forge brief), r2 (sprays and resets) | r3 (KQL for the shape), q1, mt1, o1 |
+// TASK ORDER: r1 (forge brief), r2 (sprays and resets) | r3 (KQL for the shape), q1, mt1 |
 // sx1 (read the replay) | sx2 (write: the use case) | sx3 (tune: budget zero) | sx4 (sign-off: boss).
 // The missions ARE the practice (mission rooms are exempt from the game mix, labIntegrity.test.ts);
 // the two readings that teach a skill each get one field lab over another tenant's evidence.
@@ -43,7 +43,7 @@ export const FORGE_SPRAY_MORNING: RoomExperience = {
       topic: "summarize by source · dcountif · use case to where-clauses · thresholds from the noise · scheduling · the blind spot",
       tagline: "Breadth, then success, then codes",
       building: "lab",
-      taskIds: ["forge-spray-morning-r3", "forge-spray-morning-q1", "forge-spray-morning-mt1", "forge-spray-morning-o1"],
+      taskIds: ["forge-spray-morning-r3", "forge-spray-morning-q1", "forge-spray-morning-mt1"],
     },
     {
       id: "replay",
