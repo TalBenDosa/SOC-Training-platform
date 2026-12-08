@@ -392,7 +392,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
           title: "Event time, arrival time, one clock",
           fold: true,
           points: [
-            "**Event time** is when the thing happened. **TimeGenerated** is when the row reached the workspace.",
+            "**Event time** is when the thing happened. **TimeGenerated** is when the source created the record. `ingestion_time()` is when the row reached the workspace: that is the arrival time.",
             "Before comparing two event times, make sure both are UTC. `Z` at the end means UTC. `+01:00` means one hour ahead of UTC.",
             "A correlation window must be wider than the slowest feed's delay, or a late row misses its partner.",
           ],
@@ -405,7 +405,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         },
         prompt: "Monday 9 November. Ines did one test action in each AI tool with the account soc-test01 and noted when each record reached Sentinel. Work out what a join across these tables must allow for. Times are UTC unless the cell shows an offset.",
         caption: "Test records for soc-test01 · Monday 9 November 2026",
-        columns: ["Table", "Arrives by", "Event time as written", "TimeGenerated (UTC)"],
+        columns: ["Table", "Arrives by", "Event time as written", "ingestion_time() (UTC)"],
         rows: [
           ["CopilotActivity", "Microsoft-managed delivery", "2026-11-09T10:00:05Z", "2026-11-09T10:24:05Z"],
           ["AWSCloudTrail", "Trail files in S3, read by the AWS connector", "2026-11-09T10:02:00Z", "2026-11-09T10:07:00Z"],
@@ -416,7 +416,7 @@ export const AI_SIEM_SOURCE_INTEGRATION: RoomExperience = {
         questions: [
           { id: "tz", q: "Which table's event time is written in a local offset, not in UTC?", hint: "Find the event time that does not end in Z.", answer: ["ClaudeActivity_CL", "ClaudeActivity"], why: "Its event time ends +01:00. A parser in the pull job converted it to local time. Compared as written with the other tables, it looks an hour later than it was." },
           { id: "lag", q: "Read that row's event time in UTC. How many minutes passed between the event and its arrival?", hint: "Subtract one hour from the event time first.", answer: ["4"], why: "11:05:10 at +01:00 is 10:05:10 UTC. It arrived at 10:09:10 UTC." },
-          { id: "slow", q: "How many minutes did the slowest table take to arrive?", hint: "Work out each row's gap between event time and TimeGenerated.", answer: ["24"], why: "The Copilot record happened at 10:00:05 and arrived at 10:24:05. Every other feed took under ten minutes." },
+          { id: "slow", q: "How many minutes did the slowest table take to arrive?", hint: "Work out each row's gap between event time and ingestion_time().", answer: ["24"], why: "The Copilot record happened at 10:00:05 and arrived at 10:24:05. Every other feed took under ten minutes." },
           { id: "floor", q: "A scheduled rule joins two of these tables inside a window. Which table's delay sets the smallest width the window can have?", hint: "The window must outlast the slowest arrival.", answer: ["CopilotActivity"], why: "A rule that runs before the slowest feed's row arrives finds no partner. A window narrower than that delay misses pairs that involve that table." },
         ],
         fieldNote: "In KQL, compare event times only after converting both to UTC, for example with todatetime() on an ISO string with its offset. Re-run this test after any change to a parser or a collection job.",
