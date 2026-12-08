@@ -116,23 +116,11 @@ import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { SOLO_ROUND8_STORIES } from "./solo-round8";
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 import { BEC_AP_VENDOR_BANK_CHANGE } from "./team-round9/bec-ap-vendor-bank-change";
-=======
 import { ROUND9_CLICKFIX_STORIES } from "./round9/clickfix-infostealer";
->>>>>>> feat/r9-clickfix
-=======
 import { NET_C2_BEACON_STORIES } from "./net-stories/c2-beacon";
->>>>>>> feat/r9-c2-beacon
-=======
 import { TEAM_R9_INSIDER_LEAVER } from "./team-round9/insider-leaver";
->>>>>>> feat/r9-leaver
-=======
 import { NET_C2_DGA_STORIES } from "./net-stories/net-c2-dga";
->>>>>>> feat/r9-c2-dga
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -1027,26 +1015,14 @@ const AI_STORIES: AttackStory[] = [
   ...CLOUD_ROUND7_STORIES.map(aiStory),
   // Solo round 8 (2026-12-02): attacks that succeed and move (lateral movement, privilege escalation, a brute force, an AI agent, a cloud account).
   ...SOLO_ROUND8_STORIES.map(aiStory),
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
   ...BEC_AP_VENDOR_BANK_CHANGE.map(aiStory),
-=======
   ...ROUND9_CLICKFIX_STORIES.map(aiStory),
->>>>>>> feat/r9-clickfix
-=======
   // Round 9 (2026-12-08): network C2, beaconing (a team variant and a single-player twin).
   ...NET_C2_BEACON_STORIES.map(aiStory),
->>>>>>> feat/r9-c2-beacon
-=======
   // Team round 9 (2026-12-08): a departing employee takes supplier files (Team Training only).
   ...TEAM_R9_INSIDER_LEAVER.map(aiStory),
->>>>>>> feat/r9-leaver
-=======
   // Round 9, network C2 (2026-12-08): a domain generation algorithm, seen in DNS server logs (team) and Sysmon Event 22 (solo).
   ...NET_C2_DGA_STORIES.map(aiStory),
->>>>>>> feat/r9-c2-dga
   story("ai-llmjacking-bedrock", { title: "Stolen CI Key Used for Bedrock Inference (LLMjacking)", events: aiLlmJackingScenarioEvents().events }, "advanced", ["quantumbank"]),
 ];
 
