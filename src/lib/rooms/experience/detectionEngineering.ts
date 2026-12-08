@@ -29,7 +29,7 @@ import type { RoomExperience } from "./types";
 // token, never a spray or an account (la1); the status code anatomy is a retired scan job that
 // returns 0xC0000064, and the graded code only appears in its note as data, never asked (flag1);
 // the stats drill is shares per account on Event 5140, never accounts per source on 4625
-// (query fill), and dc() appears in the primer and the sheet, never as an answer to type.
+// (query fill); the sheet and primer use estdc(), so the graded function name never appears.
 
 /** The spotdiff renders in HTML, which drops plain leading spaces, and YAML needs its indent. */
 const y = (depth: number, line: string) => "\u00A0".repeat(depth * 2) + line;
@@ -665,7 +665,7 @@ export const DETECTION_ENGINEERING: RoomExperience = {
           { key: "LogonType", value: "3", label: "How", note: "Network logon." },
           { key: "AuthenticationPackageName", value: "NTLM" },
           { key: "Status", value: "0xC000006D", label: "General result", note: "The broad outcome: bad user name or authentication information." },
-          { key: "SubStatus", value: "0xC0000064", label: "Exact reason", note: "0xC0000064: no such user name. 0xC000006A: the user exists and the password was wrong. 0xC0000072: the account is disabled." },
+          { key: "SubStatus", value: "0xC0000064", label: "Exact reason", note: "0xC0000064: no such user name. 0xC0000072: the account is disabled. 0xC0000234: the account is locked out." },
         ],
         summary: "Status gives the broad result, and SubStatus gives the reason, in codes defined by Windows. Here the account is gone, which fits a forgotten job. A SIEM may index the field under another name, such as Sub_Status, and the codes stay the same.",
       },
@@ -691,23 +691,23 @@ export const DETECTION_ENGINEERING: RoomExperience = {
         ],
         questions: [
           { id: "count", q: "With stats count by Account_Name, which account comes out on top?", hint: "Count its rows.", answer: ["ca_backup"], why: "ca_backup has 5 rows and t.ferrante has 4. Rows measure activity, and a backup job is busy by design." },
-          { id: "dc", q: "With stats dc(Share_Name) by Account_Name, what is the value for ca_backup?", hint: "How many different shares does it touch?", answer: ["1", "one"], why: "One. Five visits to the same share. The job's size stopped mattering once the question became how many different things it touched." },
+          { id: "dc", q: "With stats estdc(Share_Name) by Account_Name, what is the value for ca_backup?", hint: "How many different shares does it touch?", answer: ["1", "one"], why: "One. Five visits to the same share. The job's size stopped mattering once the question became how many different things it touched." },
           { id: "actor", q: "And for t.ferrante, with that same line?", hint: "Count the different share names on its rows.", answer: ["4", "four"], why: "Four different shares in two minutes. That is the shape the draft rule is after, and it only shows when the counter is per account." },
-          { id: "host", q: "Now stats dc(Share_Name) by host. What is the value for CDZ-FS02?", hint: "Take every row logged by that server, whoever it was.", answer: ["2", "two"], why: "Two, and it no longer says anything about a person. host names the server that wrote the log, so t.ferrante's four shares split across two counters and mix with n.achebe's. The by field should name who is acting." },
+          { id: "host", q: "Now stats estdc(Share_Name) by host. What is the value for CDZ-FS02?", hint: "Take every row logged by that server, whoever it was.", answer: ["2", "two"], why: "Two, and it no longer says anything about a person. host names the server that wrote the log, so t.ferrante's four shares split across two counters and mix with n.achebe's. The by field should name who is acting." },
         ],
         primer: {
-          title: "count, dc and by",
+          title: "count, estdc and by",
           fold: true,
           points: [
             "`stats count` counts rows.",
-            "`stats dc(field)` is the distinct count: how many **different** values that field holds. The long form is `distinct_count(field)`.",
+            "`stats estdc(field)` estimates the distinct count: how many **different** values that field holds. On a handful of rows like these the estimate is exact.",
             "`by field` decides whose counter each row lands on, and you get one result row per value of that field.",
             "`stats` runs on the fields left at that point, and `AS` names the result so a later `| where` can test it.",
           ],
           example: {
             label: "Worked example: a library's loans",
             lines: [
-              "`| stats count AS loans, dc(title) AS titles by member`",
+              "`| stats count AS loans, estdc(title) AS titles by member`",
               "One member takes the same audiobook out 10 times: `loans=10, titles=1`.",
               "Another takes out 10 different books: `loans=10, titles=10`.",
               "`by branch` instead would mix every member of that branch together.",
