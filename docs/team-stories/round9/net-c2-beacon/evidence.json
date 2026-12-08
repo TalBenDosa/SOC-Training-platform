@@ -1,0 +1,1489 @@
+{
+  "use_case": "Network C2: HTTPS beaconing (regular check-ins with jitter, occasional tasking, follow-on action)",
+  "family": "net-c2-beacon",
+  "stories": [
+    "net-c2-beacon-proxy-api-poll",
+    "net-c2-beacon-direct-tls-sni"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "MITRE ATT&CK T1071.001 Application Layer Protocol: Web Protocols",
+      "url": "https://attack.mitre.org/techniques/T1071/001/",
+      "publisher": "MITRE",
+      "used_for": "technique, tactic, detection strategy DET0027 / AN0075"
+    },
+    {
+      "id": "S2",
+      "title": "Azure Sentinel analytic rule: Palo Alto - potential beaconing detected",
+      "url": "https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/PaloAlto-PAN-OS/Analytic%20Rules/PaloAlto-NetworkBeaconing.yaml",
+      "publisher": "Microsoft",
+      "used_for": "how a SIEM detects beaconing (deltas, thresholds, Low severity); why no SIEM beacon alert row is authored"
+    },
+    {
+      "id": "S3",
+      "title": "PAN-OS 11.1 Traffic Log Fields",
+      "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/use-syslog-for-monitoring/syslog-field-descriptions/traffic-log-fields",
+      "publisher": "Palo Alto Networks",
+      "used_for": "TRAFFIC end record fields: bytes_sent, bytes_received, elapsed, category, session_end_reason; no hostname/SNI field on TRAFFIC"
+    },
+    {
+      "id": "S4",
+      "title": "Defining Cobalt Strike Components So You Can BEA-CONfident in Your Analysis",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/defining-cobalt-strike-components",
+      "publisher": "Mandiant / Google Cloud",
+      "used_for": "sleep and jitter define the callback window; operator shortens sleep interactively"
+    },
+    {
+      "id": "S5",
+      "title": "Looking for the Sliver lining: hunting for emerging command-and-control frameworks",
+      "url": "https://www.microsoft.com/en-us/security/blog/2022/08/24/looking-for-the-sliver-lining-hunting-for-emerging-command-and-control-frameworks/",
+      "publisher": "Microsoft Threat Intelligence",
+      "used_for": "beacon mode periodic check-in, tasks and results; hunt by behaviour"
+    },
+    {
+      "id": "S6",
+      "title": "Elastic prebuilt rule: Cobalt Strike Command and Control Beacon",
+      "url": "https://www.elastic.co/guide/en/security/current/prebuilt-rule-8-19-28-cobalt-strike-command-and-control-beacon.html",
+      "publisher": "Elastic",
+      "used_for": "web C2 tells used: browser-like traffic from non-browser processes to unusual hosts"
+    },
+    {
+      "id": "S7",
+      "title": "Highly Evasive Attacker Leverages SolarWinds Supply Chain to Compromise Multiple Global Victims With SUNBURST Backdoor",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor",
+      "publisher": "Mandiant / Google Cloud",
+      "used_for": "C2 hidden as vendor telemetry, GET for tasks, POST for results, JSON bodies, random delays"
+    },
+    {
+      "id": "S8",
+      "title": "AA20-352A Advanced Persistent Threat Compromise of Government Agencies, Critical Infrastructure, and Private Sector Organizations",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+      "publisher": "CISA",
+      "used_for": "SUNBURST C2 behaviour; VPS addresses in victim country, IP reputation does not separate it"
+    },
+    {
+      "id": "S9",
+      "title": "Threat Detection Report: Cobalt Strike",
+      "url": "https://redcanary.com/threat-detection-report/threats/cobalt-strike/",
+      "publisher": "Red Canary",
+      "used_for": "rundll32.exe as a common beacon host process"
+    },
+    {
+      "id": "S10",
+      "title": "BumbleBee Roasts Its Way to Domain Admin",
+      "url": "https://thedfirreport.com/2022/08/08/bumblebee-roasts-its-way-to-domain-admin/",
+      "publisher": "The DFIR Report",
+      "used_for": "real case: beacon over 443 with sleep and jitter, then whoami, ipconfig /all, systeminfo, net group /domain, nltest /dclist from the beacon process"
+    },
+    {
+      "id": "S11",
+      "title": "Sysmon v15 (event IDs 1, 3, 22)",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Learn",
+      "used_for": "Event 1 process creation, 3 network connection, 22 DNS query; fields Image, ParentImage, CommandLine, DestinationIp, QueryName, QueryResults"
+    },
+    {
+      "id": "S12",
+      "title": "Zscaler and Splunk Deployment Guide (NSS web log feed format)",
+      "url": "https://help.zscaler.com/downloads/zscaler-technology-partners/operations/zscaler-and-splunk-deployment-guide/Zscaler-Splunk-Deployment-Guide-FINAL.pdf",
+      "publisher": "Zscaler",
+      "used_for": "NSS web feed fields: requestmethod, url, useragent, requestsize, responsesize, urlcategory, serverip, ClientIP, devicehostname, contenttype"
+    },
+    {
+      "id": "S13",
+      "title": "robocopy",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy",
+      "publisher": "Microsoft Learn",
+      "used_for": "syntax robocopy <source> <destination> [<file>] /s /r:<n> /w:<n>"
+    },
+    {
+      "id": "S14",
+      "title": "Nltest",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731935(v=ws.11)",
+      "publisher": "Microsoft Learn",
+      "used_for": "/dclist:[DomainName]"
+    },
+    {
+      "id": "S15",
+      "title": "DNS Logging and Diagnostics",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics",
+      "publisher": "Microsoft Learn",
+      "used_for": "analytic event 257 RESPONSE_SUCCESS; analytic logging not enabled by default"
+    },
+    {
+      "id": "S16",
+      "title": "bsdtar(1) manual (the tar.exe shipped in Windows is bsdtar)",
+      "url": "https://man.freebsd.org/cgi/man.cgi?query=bsdtar",
+      "publisher": "FreeBSD",
+      "used_for": "-a auto-compress by suffix (.zip), -c create, -f file, -C change directory"
+    },
+    {
+      "id": "S17",
+      "title": "MITRE ATT&CK technique pages T1105, T1033, T1082, T1016, T1041, T1218.011",
+      "url": "https://attack.mitre.org/techniques/T1105/",
+      "publisher": "MITRE",
+      "used_for": "names and tactics (fetched in one loop with curl: /T1105/, /T1033/, /T1082/, /T1016/, /T1041/, /T1218/011/)"
+    },
+    {
+      "id": "S18",
+      "title": "MITRE ATT&CK technique pages T1018, T1069.002, T1053.005, T1039, T1560.001",
+      "url": "https://attack.mitre.org/techniques/T1018/",
+      "publisher": "MITRE",
+      "used_for": "names and tactics (fetched with curl: /T1018/, /T1069/002/, /T1053/005/, /T1039/, /T1560/001/); nltest in T1018, net group in T1069.002, tar in T1560.001"
+    },
+    {
+      "id": "S19",
+      "title": "RITA (Real Intelligence Threat Analytics)",
+      "url": "https://github.com/activecm/rita",
+      "publisher": "Active Countermeasures",
+      "used_for": "beacon scoring by interval regularity and data-size regularity: why sizes and intervals are both carried"
+    }
+  ],
+  "repo_cards": [
+    "docs/log-schemas/proxy-zscaler-zia.md",
+    "docs/log-schemas/edr-crowdstrike.md",
+    "docs/log-schemas/fw-paloalto.md",
+    "docs/log-schemas/fw-cisco.md",
+    "docs/log-schemas/host-sysmon.md",
+    "docs/log-schemas/dns-windows.md"
+  ],
+  "rows": [
+    {
+      "event_id": "ncb-b01",
+      "step": "benign: LedgerLine agent lookup",
+      "source": "crowdstrike",
+      "operation": "DnsRequest",
+      "doc": "S1 + card docs/log-schemas/edr-crowdstrike.md",
+      "locator": "card 3c DnsRequest; Elastic FDR test-windows.log key set",
+      "fields_checked": [
+        "DomainName",
+        "IP4Records",
+        "ContextProcessId",
+        "ContextBaseFileName",
+        "aid",
+        "timestamp"
+      ]
+    },
+    {
+      "event_id": "ncb-b02",
+      "step": "benign poll",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET (LedgerLine heartbeat)",
+      "doc": "S12",
+      "locator": "NSS web feed field list",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-b03",
+      "step": "benign poll, second desk",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET (LedgerLine heartbeat)",
+      "doc": "S12",
+      "locator": "NSS web feed field list",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-b04",
+      "step": "benign poll",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET (LedgerLine heartbeat)",
+      "doc": "S12",
+      "locator": "NSS web feed field list",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-00",
+      "step": "beacon process start",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2",
+      "doc": "S9 + card docs/log-schemas/edr-crowdstrike.md",
+      "locator": "Red Canary: rundll32 as beacon host; card 3b ProcessRollup2",
+      "fields_checked": [
+        "ImageFileName",
+        "CommandLine",
+        "ParentBaseFileName",
+        "TargetProcessId",
+        "ParentProcessId",
+        "SHA256HashData",
+        "ProcessStartTime"
+      ]
+    },
+    {
+      "event_id": "ncb-01",
+      "step": "C2 host lookup",
+      "source": "crowdstrike",
+      "operation": "DnsRequest",
+      "doc": "card docs/log-schemas/edr-crowdstrike.md",
+      "locator": "card 3c DnsRequest",
+      "fields_checked": [
+        "DomainName",
+        "IP4Records",
+        "ContextProcessId",
+        "RequestType"
+      ]
+    },
+    {
+      "event_id": "ncb-02",
+      "step": "TLS connection to CDN address",
+      "source": "crowdstrike",
+      "operation": "NetworkConnectIP4",
+      "doc": "card docs/log-schemas/edr-crowdstrike.md",
+      "locator": "card NetworkConnectIP4",
+      "fields_checked": [
+        "RemoteAddressIP4",
+        "RemotePort",
+        "LocalAddressIP4",
+        "ContextProcessId",
+        "ConnectionDirection"
+      ]
+    },
+    {
+      "event_id": "ncb-03",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-04",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-05",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-06",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-07",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-08",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-09",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-10",
+      "step": "check-in (GET, about 60 s with jitter)",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET /cdn/api/v2/session",
+      "doc": "S12, S4",
+      "locator": "NSS web feed; Mandiant sleep and jitter",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-11",
+      "step": "tasking: large response",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET, responsesize 245906",
+      "doc": "S12, S7",
+      "locator": "SUNBURST: GET for tasks",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-12",
+      "step": "discovery from beacon process: whoami /all",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2 (cmd.exe child of rundll32.exe)",
+      "doc": "S10",
+      "locator": "DFIR Bumblebee discovery list; nltest /dclist:[DomainName]",
+      "fields_checked": [
+        "CommandLine",
+        "ParentProcessId",
+        "ParentBaseFileName",
+        "ImageFileName",
+        "UserSid"
+      ]
+    },
+    {
+      "event_id": "ncb-13",
+      "step": "discovery from beacon process: ipconfig /all",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2 (cmd.exe child of rundll32.exe)",
+      "doc": "S10",
+      "locator": "DFIR Bumblebee discovery list; nltest /dclist:[DomainName]",
+      "fields_checked": [
+        "CommandLine",
+        "ParentProcessId",
+        "ParentBaseFileName",
+        "ImageFileName",
+        "UserSid"
+      ]
+    },
+    {
+      "event_id": "ncb-14",
+      "step": "discovery from beacon process: systeminfo",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2 (cmd.exe child of rundll32.exe)",
+      "doc": "S10",
+      "locator": "DFIR Bumblebee discovery list; nltest /dclist:[DomainName]",
+      "fields_checked": [
+        "CommandLine",
+        "ParentProcessId",
+        "ParentBaseFileName",
+        "ImageFileName",
+        "UserSid"
+      ]
+    },
+    {
+      "event_id": "ncb-15",
+      "step": "discovery from beacon process: nltest /dclist:quantumbank.ch",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2 (cmd.exe child of rundll32.exe)",
+      "doc": "S10, S14",
+      "locator": "DFIR Bumblebee discovery list; nltest /dclist:[DomainName]",
+      "fields_checked": [
+        "CommandLine",
+        "ParentProcessId",
+        "ParentBaseFileName",
+        "ImageFileName",
+        "UserSid"
+      ]
+    },
+    {
+      "event_id": "ncb-16",
+      "step": "discovery from beacon process: net group \"domain admins\" /domain",
+      "source": "crowdstrike",
+      "operation": "ProcessRollup2 (cmd.exe child of rundll32.exe)",
+      "doc": "S10",
+      "locator": "DFIR Bumblebee discovery list; nltest /dclist:[DomainName]",
+      "fields_checked": [
+        "CommandLine",
+        "ParentProcessId",
+        "ParentBaseFileName",
+        "ImageFileName",
+        "UserSid"
+      ]
+    },
+    {
+      "event_id": "ncb-17",
+      "step": "results upload",
+      "source": "zscaler_zia",
+      "operation": "web transaction POST",
+      "doc": "S12, S7",
+      "locator": "SUNBURST: POST for results",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-18",
+      "step": "interactive phase check-in",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET",
+      "doc": "S12, S4",
+      "locator": "operator shortens sleep",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-19",
+      "step": "interactive phase check-in",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET",
+      "doc": "S12, S4",
+      "locator": "operator shortens sleep",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-20",
+      "step": "interactive phase check-in",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET",
+      "doc": "S12, S4",
+      "locator": "operator shortens sleep",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-21",
+      "step": "Falcon detection on the discovery chain",
+      "source": "crowdstrike",
+      "operation": "Alerts API v2 resource (product epp, type ldt)",
+      "doc": "card docs/log-schemas/edr-crowdstrike.md",
+      "locator": "card: Alerts API v2 resource key list (Elastic test-alert.log)",
+      "fields_checked": [
+        "product",
+        "type",
+        "severity",
+        "severity_name",
+        "tactic",
+        "technique_id",
+        "cmdline",
+        "local_process_id",
+        "process_start_time",
+        "parent_details",
+        "device.hostname"
+      ]
+    },
+    {
+      "event_id": "ncb-22",
+      "step": "second results upload",
+      "source": "zscaler_zia",
+      "operation": "web transaction POST",
+      "doc": "S12",
+      "locator": "",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-23",
+      "step": "back to the slow cadence",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET",
+      "doc": "S12",
+      "locator": "",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncb-24",
+      "step": "back to the slow cadence",
+      "source": "zscaler_zia",
+      "operation": "web transaction GET",
+      "doc": "S12",
+      "locator": "",
+      "fields_checked": [
+        "requestmethod",
+        "url",
+        "hostname",
+        "useragent",
+        "requestsize",
+        "responsesize",
+        "transactionsize",
+        "urlcategory",
+        "serverip",
+        "ClientIP",
+        "devicehostname",
+        "contenttype",
+        "status",
+        "action"
+      ]
+    },
+    {
+      "event_id": "ncd-b01",
+      "step": "benign: Kestrel agent connect",
+      "source": "sysmon",
+      "operation": "Event ID 3 NetworkConnect",
+      "doc": "S11",
+      "locator": "Sysmon event 3",
+      "fields_checked": [
+        "SourceIp",
+        "DestinationIp",
+        "DestinationPort",
+        "Image",
+        "User",
+        "ProcessGuid",
+        "ProcessId",
+        "DestinationHostname"
+      ]
+    },
+    {
+      "event_id": "ncd-b02",
+      "step": "benign: Kestrel check-in session",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "PAN traffic log fields; FTD 430003 fields InitiatorBytes, ResponderBytes",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-b03",
+      "step": "benign: Kestrel check-in session",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "PAN traffic log fields; FTD 430003 fields InitiatorBytes, ResponderBytes",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-b04",
+      "step": "benign: Kestrel check-in session",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "PAN traffic log fields; FTD 430003 fields InitiatorBytes, ResponderBytes",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-01",
+      "step": "implant started by Task Scheduler",
+      "source": "sysmon",
+      "operation": "Event ID 1 ProcessCreate",
+      "doc": "S11, S18",
+      "locator": "Sysmon event 1; T1053.005",
+      "fields_checked": [
+        "Image",
+        "CommandLine",
+        "ParentImage",
+        "ParentCommandLine",
+        "User",
+        "Hashes",
+        "IntegrityLevel"
+      ]
+    },
+    {
+      "event_id": "ncd-02",
+      "step": "C2 lookup by the implant",
+      "source": "sysmon",
+      "operation": "Event ID 22 DnsQuery",
+      "doc": "S11",
+      "locator": "Sysmon event 22",
+      "fields_checked": [
+        "QueryName",
+        "QueryStatus",
+        "QueryResults",
+        "Image"
+      ]
+    },
+    {
+      "event_id": "ncd-03",
+      "step": "C2 lookup on the DNS server",
+      "source": "windows_dns",
+      "operation": "analytic event 257 RESPONSE_SUCCESS",
+      "doc": "S15",
+      "locator": "event 257 RESPONSE_SUCCESS",
+      "fields_checked": [
+        "dns.question.name",
+        "dns.question.type",
+        "dns.answers.data",
+        "dns.response_code",
+        "source.ip"
+      ]
+    },
+    {
+      "event_id": "ncd-04",
+      "step": "socket to C2 address",
+      "source": "sysmon",
+      "operation": "Event ID 3 NetworkConnect",
+      "doc": "S11",
+      "locator": "Sysmon event 3",
+      "fields_checked": [
+        "SourceIp",
+        "DestinationIp",
+        "DestinationPort",
+        "Image",
+        "User",
+        "ProcessGuid",
+        "ProcessId",
+        "DestinationHostname"
+      ]
+    },
+    {
+      "event_id": "ncd-05",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-06",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-07",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-08",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-09",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-10",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-11",
+      "step": "check-in session (about 45 s with jitter)",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3 + card docs/log-schemas/fw-cisco.md",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-12",
+      "step": "second lookup at TTL expiry",
+      "source": "windows_dns",
+      "operation": "analytic event 257 RESPONSE_SUCCESS",
+      "doc": "S15",
+      "locator": "",
+      "fields_checked": [
+        "dns.question.name",
+        "dns.answers.data",
+        "dns.response_code",
+        "source.ip"
+      ]
+    },
+    {
+      "event_id": "ncd-13",
+      "step": "tasking: 1.3 MB in",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3",
+      "locator": "bytes_received",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-14",
+      "step": "copy spreadsheets from the file server",
+      "source": "sysmon",
+      "operation": "Event ID 1 ProcessCreate (robocopy)",
+      "doc": "S11, S13, S18",
+      "locator": "robocopy syntax /s /r:<n> /w:<n>; T1039",
+      "fields_checked": [
+        "Image",
+        "CommandLine",
+        "ParentImage"
+      ]
+    },
+    {
+      "event_id": "ncd-15",
+      "step": "SMB to the file server",
+      "source": "sysmon",
+      "operation": "Event ID 3 NetworkConnect",
+      "doc": "S11",
+      "locator": "",
+      "fields_checked": [
+        "SourceIp",
+        "DestinationIp",
+        "DestinationPort",
+        "Image",
+        "User",
+        "ProcessGuid",
+        "ProcessId"
+      ]
+    },
+    {
+      "event_id": "ncd-16",
+      "step": "archive with tar",
+      "source": "sysmon",
+      "operation": "Event ID 1 ProcessCreate (tar)",
+      "doc": "S11, S16, S18",
+      "locator": "bsdtar -a -c -f -C; T1560.001",
+      "fields_checked": [
+        "Image",
+        "CommandLine",
+        "ParentImage"
+      ]
+    },
+    {
+      "event_id": "ncd-16a",
+      "step": "EDR detection on the staging chain (robocopy then tar from the unsigned task process)",
+      "source": "crowdstrike (authored) -> mde | sophos (rendered per company EDR)",
+      "operation": "EDR behavioural alert",
+      "doc": "S6, S9 + cards edr-crowdstrike.md, edr-defender-endpoint.md, edr-sophos.md",
+      "locator": "alert record rendered by the existing native modules, zero violations",
+      "fields_checked": [
+        "Title / detectionRule",
+        "AttackTechniques",
+        "FileName",
+        "FolderPath",
+        "SHA256",
+        "ProcessCommandLine",
+        "DeviceName"
+      ]
+    },
+    {
+      "event_id": "ncd-17",
+      "step": "send out over the C2 channel",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3, S17",
+      "locator": "bytes_sent 38912004, elapsed 214; T1041",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    },
+    {
+      "event_id": "ncd-18",
+      "step": "small check-in again",
+      "source": "paloalto | cisco_ftd",
+      "operation": "TRAFFIC end / 430003 connection end",
+      "doc": "S3",
+      "locator": "",
+      "fields_checked": [
+        "src",
+        "dst",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "app",
+        "category",
+        "session_end_reason",
+        "start",
+        "subtype"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1218.011",
+      "name": "System Binary Proxy Execution: Rundll32",
+      "tactic": "Stealth",
+      "row": "ncb-00",
+      "source": "S17"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactic": "Command and Control",
+      "row": "ncb-03",
+      "source": "S1"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "Command and Control",
+      "row": "ncb-11",
+      "source": "S17"
+    },
+    {
+      "id": "T1033",
+      "name": "System Owner/User Discovery",
+      "tactic": "Discovery",
+      "row": "ncb-12",
+      "source": "S17"
+    },
+    {
+      "id": "T1016",
+      "name": "System Network Configuration Discovery",
+      "tactic": "Discovery",
+      "row": "ncb-13",
+      "source": "S17"
+    },
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "Discovery",
+      "row": "ncb-14",
+      "source": "S17"
+    },
+    {
+      "id": "T1018",
+      "name": "Remote System Discovery",
+      "tactic": "Discovery",
+      "row": "ncb-15",
+      "source": "S18"
+    },
+    {
+      "id": "T1069.002",
+      "name": "Permission Groups Discovery: Domain Groups",
+      "tactic": "Discovery",
+      "row": "ncb-16",
+      "source": "S18"
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "tactic": "Persistence",
+      "row": "ncd-01",
+      "source": "S18"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "Command and Control",
+      "row": "ncd-13",
+      "source": "S17"
+    },
+    {
+      "id": "T1039",
+      "name": "Data from Network Shared Drive",
+      "tactic": "Collection",
+      "row": "ncd-14",
+      "source": "S18"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactic": "Collection",
+      "row": "ncd-16",
+      "source": "S18"
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel",
+      "tactic": "Exfiltration",
+      "row": "ncd-17",
+      "source": "S17"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactic": "Collection",
+      "row": "ncd-16a",
+      "source": "S18"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "C2 hostname (team)",
+      "value": "edge.kitecdn-assets.example",
+      "rows": [
+        "ncb-01",
+        "ncb-03",
+        "ncb-04",
+        "ncb-05",
+        "ncb-06",
+        "ncb-07",
+        "ncb-08",
+        "ncb-09",
+        "ncb-10",
+        "ncb-11",
+        "ncb-17",
+        "ncb-18",
+        "ncb-19",
+        "ncb-20",
+        "ncb-22",
+        "ncb-23",
+        "ncb-24"
+      ]
+    },
+    {
+      "value_kind": "C2 address (team)",
+      "value": "203.0.113.77",
+      "rows": [
+        "ncb-01",
+        "ncb-02",
+        "ncb-03",
+        "ncb-11",
+        "ncb-17",
+        "ncb-24"
+      ]
+    },
+    {
+      "value_kind": "process id (team): TargetProcessId = ContextProcessId = ParentProcessId = alert local_process_id",
+      "rows": [
+        "ncb-00",
+        "ncb-01",
+        "ncb-02",
+        "ncb-12",
+        "ncb-13",
+        "ncb-14",
+        "ncb-15",
+        "ncb-16",
+        "ncb-21"
+      ]
+    },
+    {
+      "value_kind": "user agent (team)",
+      "value": "Chrome/96.0.4664.110",
+      "rows": [
+        "ncb-03",
+        "ncb-11",
+        "ncb-17",
+        "ncb-24"
+      ]
+    },
+    {
+      "value_kind": "benign host (team)",
+      "value": "api.ledgerline-data.example",
+      "rows": [
+        "ncb-b01",
+        "ncb-b02",
+        "ncb-b03",
+        "ncb-b04"
+      ]
+    },
+    {
+      "value_kind": "C2 hostname (solo)",
+      "value": "cdn.brightmeadow-static.example",
+      "rows": [
+        "ncd-02",
+        "ncd-03",
+        "ncd-04",
+        "ncd-12"
+      ]
+    },
+    {
+      "value_kind": "C2 address (solo)",
+      "value": "198.51.100.169",
+      "rows": [
+        "ncd-02",
+        "ncd-03",
+        "ncd-04",
+        "ncd-05",
+        "ncd-13",
+        "ncd-17",
+        "ncd-18"
+      ]
+    },
+    {
+      "value_kind": "implant image (solo)",
+      "value": "C:\\ProgramData\\MsUpdSvc\\msupdsvc.exe",
+      "rows": [
+        "ncd-01",
+        "ncd-02",
+        "ncd-04",
+        "ncd-14",
+        "ncd-16"
+      ]
+    },
+    {
+      "value_kind": "staging folder (solo)",
+      "value": "C:\\ProgramData\\MsUpdSvc\\c",
+      "rows": [
+        "ncd-14",
+        "ncd-16"
+      ]
+    },
+    {
+      "value_kind": "file server (solo)",
+      "value": "SRV-NXC-FS01",
+      "rows": [
+        "ncd-14",
+        "ncd-15"
+      ]
+    },
+    {
+      "value_kind": "benign host (solo)",
+      "value": "checkin.kestrelbackup.example / 198.51.100.143",
+      "rows": [
+        "ncd-b01",
+        "ncd-b02",
+        "ncd-b03",
+        "ncd-b04"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "DLL / executable delivery",
+      "why": "before the window; no row claims it",
+      "source": "S10"
+    },
+    {
+      "step": "team: firewall view of the beacon",
+      "why": "office web traffic rides the GRE tunnel to the cloud proxy; the firewall sees only the tunnel",
+      "source": "S12"
+    },
+    {
+      "step": "TLS client fingerprint (JA3/JA4), certificate",
+      "why": "not a field of the ZIA web feed, PAN-OS TRAFFIC, FTD 430003, Sysmon or Falcon records used here",
+      "source": "S3"
+    },
+    {
+      "step": "every check-in on the endpoint",
+      "why": "Falcon DnsRequest and Sysmon 22 fire on lookups; the answer is cached for its TTL, and connections are reused",
+      "source": "S11"
+    },
+    {
+      "step": "solo: URL path, method, user agent",
+      "why": "TLS not inspected on direct egress; PAN-OS TRAFFIC has no hostname",
+      "source": "S3"
+    },
+    {
+      "step": "solo: DNS server analytic log",
+      "why": "not enabled by default; the story assumes it was enabled",
+      "source": "S15"
+    },
+    {
+      "step": "command output content",
+      "why": "only its size (requestsize of the POST)",
+      "source": "S12"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Falcon alert display_name / name 'Discovery commands launched by rundll32'",
+      "why": "Falcon detection names are not published; the field shape is from the card, the wording is invented",
+      "handled": "kept neutral and descriptive; listed for Tal"
+    },
+    {
+      "item": "solo EDR alert title 'File-share data staged and archived by an unsigned process'",
+      "why": "vendor behavioural alert titles for this chain are not published",
+      "handled": "descriptive title; every element it names is in the rows (ncd-01, ncd-14, ncd-15, ncd-16)"
+    },
+    {
+      "item": "Windows tar.exe flags",
+      "why": "the Microsoft tar page returned 404",
+      "handled": "verified against the bsdtar manual (S16), the tar Windows ships"
+    },
+    {
+      "item": "ZIA requestsize/responsesize include headers or not",
+      "why": "the Zscaler field list does not say",
+      "handled": "values chosen small and steady; no claim depends on exact header accounting"
+    },
+    {
+      "item": "net group \"domain admins\" /domain exact syntax doc",
+      "why": "the Microsoft net group page was not fetched; the command appears in the DFIR Report case and in ATT&CK T1069.002",
+      "handled": "kept, from S10 and S18"
+    },
+    {
+      "item": "CrowdStrike FDR / alert field names",
+      "why": "vendor docs are behind login; verified from the repo card and its cited public samples (Elastic integration tests), not fetched this run",
+      "handled": "rendered by the existing native module, zero violations"
+    },
+    {
+      "item": "DFIR Report 'Cobalt Strike, a Defender's Guide'",
+      "why": "the fetch was stopped by a safety filter",
+      "handled": "not used; not retried"
+    }
+  ]
+}
