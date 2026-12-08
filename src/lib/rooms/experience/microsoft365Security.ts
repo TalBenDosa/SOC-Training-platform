@@ -51,7 +51,7 @@ export const MICROSOFT_365_SECURITY: RoomExperience = {
       topic: "Defender for Office 365 plans · Safe Links and Safe Attachments · impersonation and spoof intelligence",
       tagline: "Judge the sender, not the subject line",
       building: "lab",
-      taskIds: ["m365-sec-r2", "m365-sec-q2"],
+      taskIds: ["m365-sec-r2"],
     },
     {
       id: "audit",
@@ -59,7 +59,7 @@ export const MICROSOFT_365_SECURITY: RoomExperience = {
       topic: "Unified audit log · retention · the six operations to watch",
       tagline: "Read the tenant's confession",
       building: "vault",
-      taskIds: ["m365-sec-r3", "m365-sec-q1", "m365-sec-q3"],
+      taskIds: ["m365-sec-r3", "m365-sec-q1"],
     },
     {
       id: "rule",
@@ -67,7 +67,7 @@ export const MICROSOFT_365_SECURITY: RoomExperience = {
       topic: "A forwarding inbox rule, field by field",
       tagline: "Find where the mail is going",
       building: "office",
-      taskIds: ["m365-sec-la1", "m365-sec-flag1"],
+      taskIds: ["m365-sec-la1", "m365-sec-trace"],
     },
     {
       id: "boss",
@@ -81,7 +81,7 @@ export const MICROSOFT_365_SECURITY: RoomExperience = {
   ],
   personas: {
     "m365-sec-q1": { name: "Saoirse Doyle", role: "M365 Security Lead", line: "A finance manager's account is taken, and the first move is an inbox rule. Why?" },
-    "m365-sec-q3": { name: "Saoirse Doyle", role: "M365 Security Lead", line: "Did they read thousands of mails? Which operation tells me?" },
+    "m365-sec-trace": { name: "Dev Mistry", role: "Incident Responder, Northgate Supply", line: "Same pattern, another company. Follow the attacker's address through every row: what changed, what was read?" },
     "m365-sec-la1": { name: "Saoirse Doyle", role: "M365 Security Lead", line: "Sentinel caught a forwarding rule to an outside domain. Read it." },
     "m365-sec-q5": { name: "Saoirse Doyle", role: "M365 Security Lead", line: "Secure Score 35 out of 100. What do we fix first?" },
   },

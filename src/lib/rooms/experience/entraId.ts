@@ -162,7 +162,7 @@ export const ENTRA_ID: RoomExperience = {
       topic: "Cloud identity against on-prem AD · tenants, apps and service principals · sign-in methods",
       tagline: "What's actually in there?",
       building: "control",
-      taskIds: ["entra-r1", "entra-q5"],
+      taskIds: ["entra-r1"],
     },
     {
       id: "checkpoint",
@@ -170,7 +170,7 @@ export const ENTRA_ID: RoomExperience = {
       topic: "Conditional Access · reading sign-in logs and error codes",
       tagline: "Who has to prove what?",
       building: "office",
-      taskIds: ["entra-r2", "entra-q2", "entra-q4"],
+      taskIds: ["entra-r2", "entra-q4", "entra-ca-gap"],
     },
     {
       id: "jit",
@@ -178,7 +178,7 @@ export const ENTRA_ID: RoomExperience = {
       topic: "ID Protection · PIM · identity attack patterns · audit events",
       tagline: "Where did that right come from?",
       building: "lab",
-      taskIds: ["entra-r3", "entra-q1", "entra-q3"],
+      taskIds: ["entra-r3", "entra-q3"],
     },
     {
       id: "failed",
@@ -186,18 +186,15 @@ export const ENTRA_ID: RoomExperience = {
       topic: "Reading a high-risk failed sign-in to the end",
       tagline: "Finish the story",
       building: "ticket",
-      taskIds: ["entra-la1", "entra-flag1"],
+      taskIds: ["entra-la1"],
       boss: true,
     },
   ],
   personas: {
-    "entra-q5": { name: "Mirela Popescu", role: "Identity Engineer", line: "Half the sign-ins in this tenant aren't people. What's signing in?" },
-    "entra-q2": { name: "Mirela Popescu", role: "Identity Engineer", line: "One code. Say what it means without looking." },
     "entra-q4": { name: "Mirela Popescu", role: "Identity Engineer", line: "Read the policy as written. What happens to this sign-in?" },
-    "entra-q1": { name: "Mirela Popescu", role: "Identity Engineer", line: "Why bother with activation at all?" },
+    "entra-ca-gap": { name: "Mirela Popescu", role: "Identity Engineer", line: "MFA everywhere outside the office, on paper. Show me who got in on a password alone." },
     "entra-q3": { name: "Mirela Popescu", role: "Identity Engineer", line: "It's a person's phone, at two in the morning. How does this one work?" },
     "entra-la1": { name: "Mirela Popescu", role: "Identity Engineer", line: "It failed. That's not the end of the story." },
-    "entra-flag1": { name: "Mirela Popescu", role: "Identity Engineer", line: "Same record, one what-if." },
   },
   briefings: {
     // ── Reading 1: two worlds ──

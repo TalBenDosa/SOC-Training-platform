@@ -1,4 +1,8 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { LOG_SRC_HEALTH } from "@/lib/missions/rooms/logSourcesHealth";
+import { DET_RULES_TUNE } from "@/lib/missions/rooms/detectionRulesTune";
+import { M365_MAILBOX_TRACE } from "@/lib/missions/rooms/m365MailboxTrace";
+import { ENTRA_CA_GAP } from "@/lib/missions/rooms/entraCaGap";
 
 // ─── Room 1: Detection Rules & Tuning ────────────────────────────────────────
 
@@ -10,7 +14,7 @@ const detectionRulesTuningRoom = {
   difficulty: "intermediate" as const,
   category: "SIEM",
   estimatedMinutes: 50,
-  xp: 280,
+  xp: 270,
   icon: "⚙️",
   prerequisites: ["siem-fundamentals"],
   tasks: [
@@ -232,22 +236,6 @@ This means you can download hundreds of community Sigma rules and deploy them to
     },
 
     // ── Question 3 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "det-rules-q3",
-      question:
-        "What is the main advantage of writing detection rules in Sigma format instead of directly in your SIEM's native query language?",
-      options: [
-        "Sigma rules execute faster than native queries on large datasets",
-        "Sigma rules ship with built-in threat intelligence feeds for enrichment",
-        "Sigma rules are vendor-neutral and convert to any SIEM's query language",
-        "Sigma rules embed a response playbook that auto-contains matching hosts",
-      ],
-      answer: 2,
-      explanation:
-        "Sigma's key benefit is vendor neutrality. A rule written in Sigma YAML can be converted to Splunk SPL, Microsoft Sentinel KQL, Elastic EQL, IBM QRadar AQL, and many other formats using conversion tools. This means you can share detection logic across teams with different SIEMs, use community rules from SigmaHQ without rewriting them, and migrate SIEM platforms without losing your detection library.",
-      xp: 30,
-    },
 
     // ── Reading 3: Tuning Methodology ─────────────────────────────────────
     {
@@ -437,22 +425,6 @@ A mature SOC tracks which ATT&CK techniques they have detection rules for. This 
     },
 
     // ── Question 4 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "det-rules-q4",
-      question:
-        "In the context of detection rule quality, what does 'True Positive Rate' (also called Recall) measure?",
-      options: [
-        "The percentage of the alerts it fired that turned out to be real threats",
-        "The percentage of real attacks that the rule successfully detected",
-        "The percentage of benign events the rule correctly leaves unalerted",
-        "The average time between the start of an attack and the alert firing",
-      ],
-      answer: 1,
-      explanation:
-        "True Positive Rate (Recall) = of all real attacks that actually occurred, what percentage did the rule catch? A 100% TPR means no attacks went undetected. Note this is different from Precision, which measures 'of all alerts fired, what percentage were real threats?'. A good rule has high precision (few false alarms among its alerts) AND high recall (low miss rate), but tuning for one often trades off against the other.",
-      xp: 30,
-    },
 
     // ── Question 5 ────────────────────────────────────────────────────────
     {
@@ -473,15 +445,7 @@ A mature SOC tracks which ATT&CK techniques they have detection rules for. This 
     },
 
     // ── Flag Task ─────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "det-rules-flag1",
-      prompt:
-        "You are tuning the 'Suspicious PowerShell Download' rule from the alert above: it keeps firing on the patch server's known-good nightly job. You will add a tight exclusion for svc-wsus on WSUS-SERVER-01 downloading from download.windowsupdate.com, documented and owned, instead of loosening the rule. Most SIEMs keep a rule's user, IP, hostname and URL exclusions together in one named place attached to that rule. What is that place called? Enter the two-word term.",
-      answer: "exception list",
-      hint: "The tuning methodology names it in the heading of its second step. Two words.",
-      xp: 50,
-    },
+    DET_RULES_TUNE,
   ],
 };
 
@@ -495,7 +459,7 @@ const logSourcesIntegrationRoom = {
   difficulty: "intermediate" as const,
   category: "SIEM",
   estimatedMinutes: 45,
-  xp: 250,
+  xp: 230,
   icon: "🔌",
   prerequisites: ["log-management"],
   tasks: [
@@ -779,58 +743,11 @@ If the test event appears: integration is working. If not: check the agent statu
     },
 
     // ── Question 1 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "log-src-q1",
-      question:
-        "A PAN-OS firewall is sending CEF over Syslog UDP 514, and the events arrive in your SIEM, but every field is crammed into one 'message' blob instead of being broken out into src, dst, dpt, and so on. Where does the problem most likely sit, and what distinguishes transport from format here?",
-      options: [
-        "Transport: Syslog UDP 514 encrypts the payload, so the collector cannot separate the fields until a TLS session terminates the encryption first",
-        "Format parsing: Syslog (the transport) delivered the bytes fine, but no CEF parser is applied, so the CEF header and key=value extension are never split into fields",
-        "Normalization: the CEF fields were parsed correctly but not yet mapped to the common schema, which is why they still show as a single blob",
-        "Transport: the source is actually emitting LEEF, and Syslog is unable to carry LEEF, so the whole record collapses into one field",
-      ],
-      answer: 1,
-      explanation:
-        "Transport and format are different layers: Syslog is how the bytes travel, CEF is how those bytes are structured. The events arrived, so transport worked; a single unparsed blob means no CEF parser broke out the pipe-delimited header and key=value extension, which is the format layer. Syslog UDP 514 is plain text, not encrypted, so the TLS explanation is wrong. A normalization gap would show parsed-but-oddly-named fields, not one undifferentiated blob, so that option misreads the symptom. Syslog carries CEF and LEEF alike, and the source here is sending CEF, so the LEEF explanation is wrong on both counts.",
-      xp: 30,
-    },
+    LOG_SRC_HEALTH,
 
     // ── Question 2 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "log-src-q2",
-      question:
-        "Why is log normalization important in a SIEM that receives logs from multiple vendors?",
-      options: [
-        "It encrypts sensitive fields in transit so analysts never see raw credentials",
-        "It compresses logs so more events fit within the licensed storage quota",
-        "It maps vendor-specific field names to one schema so logs can be searched and correlated across sources",
-        "It filters out low-severity events at ingestion so only alert-worthy logs reach the SIEM",
-      ],
-      answer: 2,
-      explanation:
-        "Normalization solves the field naming inconsistency problem. Palo Alto calls the source IP 'src', FortiGate calls it 'srcip', Windows calls it 'IpAddress', and ECS calls it 'source.ip'. Without normalization, you'd need to write queries with every vendor's field name. With normalization, all sources use 'source.ip' and you can search across all vendors at once. This is essential for correlation rules that span multiple log sources.",
-      xp: 30,
-    },
 
     // ── Question 4 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "log-src-q4",
-      question:
-        "Your SIEM receives Syslog events from a Linux server in Tokyo. The log timestamps show '14:30:00' but the analyst in London (UTC) needs accurate timeline analysis. What is the best practice for handling timestamps in log ingestion?",
-      options: [
-        "Leave timestamps as logged: analysts add the offset when comparing sources",
-        "Replace the log's own timestamp with the time the SIEM received it",
-        "Normalize to UTC at ingestion and keep the original timezone in a separate field",
-        "Convert to the SOC's local time at ingestion and discard the original value",
-      ],
-      answer: 2,
-      explanation:
-        "Normalizing all timestamps to UTC at ingestion is the industry best practice. Security analysis, especially for correlation across sources, requires a single consistent time reference. If server A in Tokyo is UTC+9 and server B in London is UTC+0, events need to be on the same timeline to detect that A's suspicious login happened 5 minutes before B's privilege escalation. Deleting timestamps loses forensic data. Manual adjustment is error-prone. Many SIEMs store the original timestamp in a raw field while normalizing the indexed timestamp to UTC.",
-      xp: 30,
-    },
     // ── Log Analysis: CEF Firewall Log ─────────────────────────────────────
     {
       type: "log_analysis" as const,
@@ -920,7 +837,7 @@ const microsoft365SecurityRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 50,
-  xp: 280,
+  xp: 230,
   icon: "🏢",
   prerequisites: ["siem-fundamentals"],
   tasks: [
@@ -1098,22 +1015,6 @@ The quarantine is accessible at security.microsoft.com → Email & Collaboration
     },
 
     // ── Question 2 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "m365-sec-q2",
-      question:
-        "On Monday, Defender for Office 365 delivered a mail whose only link pointed to a harmless page. On Wednesday the same link starts serving a credential-harvesting page, and a user clicks it. Which control can still stop that click, and where would you confirm whether it did?",
-      options: [
-        "Safe Attachments, which detonates the mail in a sandbox; confirm it in the quarantine view",
-        "Safe Links time-of-click checking, which re-checks the destination when the user clicks; confirm it in the UrlClickEvents table (ActionType ClickBlocked)",
-        "Spoof intelligence, which re-checks the sender domain on every click; confirm it in the sign-in logs",
-        "The anti-malware scan at delivery, which re-runs on Wednesday; confirm it in the delivery report",
-      ],
-      answer: 1,
-      explanation:
-        "Only a check that runs at the moment of the click can catch a link that turned bad after delivery. Safe Links rewrites the URL at delivery, so the click goes through Microsoft first and the destination is re-checked then; the UrlClickEvents table in Defender XDR records the result (ClickBlocked, ClickAllowed or ClickBlockedByTenantPolicy). Safe Attachments sandboxes files, not links, and its verdict was reached before delivery. Spoof intelligence judges who sent the mail, not where a link leads, and the sign-in logs record authentication, not clicks. The anti-malware scan runs once at delivery; it does not run again on Wednesday.",
-      xp: 30,
-    },
 
     // ── Reading 3: M365 Audit Logs & SOC Monitoring ────────────────────────
     {
@@ -1223,22 +1124,6 @@ The Sentinel rule fires → creates an incident → analyst investigates → wor
     },
 
     // ── Question 3 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "m365-sec-q3",
-      question:
-        "A SOC analyst is investigating a suspected account compromise. Which M365 audit log operation would help them determine if the attacker read through thousands of emails to gather intelligence after the compromise?",
-      options: [
-        "New-InboxRule: shows the rules a mailbox uses to filter and forward its mail",
-        "MailItemsAccessed: shows a client reaching mail, so an unusual volume stands out",
-        "Set-Mailbox: shows forwarding set at the mailbox level, copying mail outside",
-        "FileDownloaded: shows items pulled down from SharePoint and OneDrive",
-      ],
-      answer: 1,
-      explanation:
-        "MailItemsAccessed records every access to mail items, including by REST API clients (which attackers often use to programmatically read email). Normally, a human reads maybe 50-100 emails per day. If MailItemsAccessed shows thousands of emails accessed within an hour by an API client from an unusual IP address, that's a strong indicator that an attacker is programmatically dumping the mailbox for intelligence. Note that since Microsoft's 2023 logging expansion, MailItemsAccessed is part of Audit (Standard) and is on by default for users with an E3/E5 license, but verify it per tenant before relying on it. New-InboxRule and Set-Mailbox record how mail is redirected, not what was read, and FileDownloaded covers SharePoint and OneDrive files, not mail.",
-      xp: 30,
-    },
 
     // ── Log Analysis: M365 Inbox Rule Creation ─────────────────────────────
     {
@@ -1311,15 +1196,7 @@ The Sentinel rule fires → creates an incident → analyst investigates → wor
     },
 
     // ── Flag Task ─────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "m365-sec-flag1",
-      prompt:
-        "Examine the M365 audit log event above. An attacker set up email forwarding so that all of j.chen@corp.com's incoming email is secretly sent to the attacker. What is the external email address that mail is being forwarded to? (Enter the exact email address from the log)",
-      answer: "d.morrison1988@protonmail.com",
-      hint: "The rule's settings are in the Parameters column, a JSON list of Name and Value pairs. Find the pair whose Name is 'ForwardTo' and read its Value.",
-      xp: 50,
-    },
+    M365_MAILBOX_TRACE,
 
     // ── Question 4 ────────────────────────────────────────────────────────
     {
@@ -1369,7 +1246,7 @@ const entraIdRoom = {
   difficulty: "intermediate" as const,
   category: "Identity",
   estimatedMinutes: 55,
-  xp: 280,
+  xp: 195,
   icon: "🆔",
   prerequisites: ["active-directory", "microsoft-365-security"],
   tasks: [
@@ -1448,22 +1325,6 @@ For SOC analysts, the authentication method matters when investigating an incide
     },
 
     // ── Question 5 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "entra-q5",
-      question:
-        "In Entra ID's tenant model, what is a 'Service Principal'?",
-      options: [
-        "A break-glass emergency-access administrator account, excluded from Conditional Access, kept for use only if every other admin is locked out",
-        "The instance of an application registration within a specific tenant, used by applications and automation to authenticate with Entra ID without a human user",
-        "A built-in system account Microsoft provisions in every tenant that cannot be deleted, renamed, or have its permissions modified by an admin",
-        "A Conditional Access policy component that allow-lists which registered applications are permitted to authenticate against the tenant",
-      ],
-      answer: 1,
-      explanation:
-        "A Service Principal is the 'local identity' of an application within a tenant. When you register an application in Entra ID (create an App Registration), it creates a Service Principal in your tenant representing that app. The Service Principal is what the application uses to authenticate. It has its own credentials (client secret or certificate) separate from any user. In a multi-tenant scenario, the same application registration can have Service Principals in multiple tenants. SOC relevance: attackers who compromise a Service Principal credential can make API calls as that application, bypassing per-user MFA and Conditional Access policies that apply to human users.",
-      xp: 30,
-    },
     // ── Reading 2: Conditional Access & Sign-in Logs ───────────────────────
     {
       type: "reading" as const,
@@ -1572,22 +1433,6 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
     },
 
     // ── Question 2 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "entra-q2",
-      question:
-        "An Entra ID sign-in log shows error code 50126 (ResultType 50126 in Sentinel) for an account. What does this mean?",
-      options: [
-        "MFA was required but the user did not complete it",
-        "The user's account has been disabled by an administrator",
-        "The username or password is incorrect: authentication credentials failed",
-        "The user's session has expired and they need to re-authenticate",
-      ],
-      answer: 2,
-      explanation:
-        "Error code 50126 in Azure AD / Entra ID means 'Invalid username or password, or invalid on-premises username or password.' This is the standard credential failure code. When you see many 50126 errors in sign-in logs targeting many different accounts from the same IP address, this is the signature pattern for a password spray attack. Important to distinguish: 50053 is account locked, 50076 is MFA required (this appears when a sign-in succeeds but Conditional Access demands MFA), 50057 is account disabled.",
-      xp: 30,
-    },
 
     // ── Question 4 ────────────────────────────────────────────────────────
     {
@@ -1606,6 +1451,7 @@ The sign-in logs at Entra admin center → Monitoring → Sign-in logs are one o
         "With this Conditional Access policy, the hotel network is not one of the trusted networks and locations, so it is included by 'any network or location' and not excluded, and the policy applies. The grant control 'Require MFA' means access is granted only after the user proves their identity with a second factor. The sign-in flow: user enters username and password → Entra ID evaluates CA policies → location is untrusted → MFA is required → user gets an MFA prompt → if completed successfully, access is granted. If MFA is not completed (user lacks their phone, refuses), the sign-in is denied. The policy applies to ALL users, not just admins, and location conditions are time-independent.",
       xp: 30,
     },
+    ENTRA_CA_GAP,
 
     // ── Reading 3: Identity Protection, Attacks & Monitoring ──────────────
     {
@@ -1709,22 +1555,6 @@ A failed sign-in from a suspicious location does not close the case. Entra repor
     },
 
     // ── Question 1 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "entra-q1",
-      question:
-        "What is the main security advantage of Microsoft Entra ID Privileged Identity Management (PIM)?",
-      options: [
-        "It encrypts every privileged account's password at rest with a hardware-backed key, so a compromise of the Entra ID database alone cannot recover the credential",
-        "It replaces standing privilege with just-in-time access. Admin roles are only active for a limited time when explicitly needed, reducing the window of exposure",
-        "It blocks admin sign-ins entirely outside a configured business-hours window, regardless of whether the role is currently activated or not",
-        "It automatically enables MFA for every privileged account the moment it is created, without requiring a Conditional Access policy to enforce it",
-      ],
-      answer: 1,
-      explanation:
-        "PIM's key benefit is eliminating 'standing privilege': the dangerous situation where admin accounts have elevated permissions 24/7, meaning a compromise at any moment gives instant admin access. With PIM, even if an admin account is compromised, the attacker only gets whatever role the account currently has (which may be none, if PIM hasn't been activated). Admins activate their roles on-demand with justification and time limits. This dramatically reduces the attack surface. PIM also provides a complete audit trail of every privileged action.",
-      xp: 30,
-    },
 
     // ── Question 3 ────────────────────────────────────────────────────────
     {
@@ -1821,15 +1651,6 @@ A failed sign-in from a suspicious location does not close the case. Entra repor
     },
 
     // ── Flag Task ─────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "entra-flag1",
-      prompt:
-        "This sign-in failed with ErrorNumber 50126 (invalid credentials). Per this room's reading, which five-digit Entra error code would instead have appeared if the password were correct but a Conditional Access MFA requirement blocked the sign-in? Enter the code.",
-      answer: "50076",
-      hint: "Reading the error-code distinction: 50126 is a wrong-credential failure, while a different 500xx code means the credential was accepted but MFA was then demanded. Enter that MFA-required code.",
-      xp: 50,
-    },
 
   ],
 };
