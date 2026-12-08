@@ -10,7 +10,7 @@ vi.mock("@/lib/auth/apiGuard", () => ({
   getAuthedUser: vi.fn(async () => ({ id: "u1", orgId: null, affiliationExpired: false })),
   canPreviewDrafts: () => false,
 }));
-const room = ROOMS.find(r => r.id === "exchange-online-security")!;
+const room = ROOMS.find(r => r.id === "rmm-abuse-remote-access-tools")!;
 vi.mock("@/lib/rooms/resolve", () => ({ getEffectiveRoom: vi.fn(async () => room) }));
 
 let attempts: { task_id: string; xp_awarded: number; question_index: number | null; correct: boolean }[] = [];
