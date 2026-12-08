@@ -47,7 +47,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
       topic: "Finding versus dumping · credentials in files · shell history · Group Policy Preferences",
       tagline: "Who read it before you did?",
       building: "archive",
-      taskIds: ["uc-r1", "uc-r2", "uc-q1"],
+      taskIds: ["uc-r1", "uc-r2"],
     },
     {
       id: "keyring",
@@ -55,7 +55,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
       topic: "Private keys · passphrases · detection on key material · the macOS Keychain",
       tagline: "Which keys open at once?",
       building: "vault",
-      taskIds: ["uc-r3", "uc-q2", "uc-r4", "uc-q3"],
+      taskIds: ["uc-r3", "uc-sweep", "uc-r4", "uc-q3"],
     },
     {
       id: "cloudvault",
@@ -71,7 +71,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
       topic: "Event 4663 · snapshots and locked databases · the techniques side by side · how one secret leads to the next",
       tagline: "How do you read a file that's locked?",
       building: "lab",
-      taskIds: ["uc-r7", "uc-q4", "uc-m1", "uc-o1"],
+      taskIds: ["uc-r7", "uc-q4", "uc-o1"],
     },
     {
       id: "lastread",
@@ -84,13 +84,11 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
     },
   ],
   personas: {
-    "uc-q1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "An old file and a patched domain. Tell me where we stand." },
-    "uc-q2": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Why is this rule treated differently from the rest?" },
+    "uc-sweep": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Grep finds strings. You decide which ones still work." },
     "uc-q3": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Where in the chain does this step sit, and why there?" },
     "uc-la1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "One record, one role. Read all of it before you tell me anything." },
     "uc-ac1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "This came in overnight. Read the ticket, read the record, make the call." },
     "uc-q4": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Someone asked me how replication shows up in this log. Answer them." },
-    "uc-m1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Put each technique next to what it exposes." },
     "uc-o1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "The report needs this chain in order." },
     "uc-la2": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "Three questions, one record. Take your time." },
     "uc-f1": { name: "Valentina Osei", role: "Credential Exposure Analyst", line: "One value from that record, exactly as written." },

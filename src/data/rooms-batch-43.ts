@@ -18,6 +18,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { UC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { UC_SHARE_SWEEP } from "@/lib/missions/rooms/ucShareSweep";
 
 // ===========================================================================
 // ROOM — Unsecured Credentials & Credential Stores
@@ -153,7 +154,7 @@ export const roomsBatch43 = [
     difficulty: "advanced",
     category: "Threat Detection",
     estimatedMinutes: 65,
-    xp: 415,
+    xp: 425,
     icon: "🗝️",
     prerequisites: ["credential-attacks-practice", "aws-security", "identity-basics"],
     tasks: [
@@ -208,22 +209,6 @@ export const roomsBatch43 = [
           "gpp-decrypt <ciphertext>   # works because the AES key is PUBLIC",
       },
       {
-        type: "question",
-        id: "uc-q1",
-        question:
-          "An analyst finds a Groups.xml file in SYSVOL with a cpassword attribute, on a domain that applied MS14-025 eighteen months ago. Is the value still decryptable, and why?",
-        options: [
-          "No: MS14-025 re-encrypted existing cpassword values under a new non-public key at the next Group Policy refresh cycle",
-          "Yes: MS14-025 only blocks creating new cpassword values in the GPP UI; old files in SYSVOL stay decryptable with the same public AES key",
-          "No: MS14-025 tightened SYSVOL permissions so only Domain Admins can read existing Policies XML files, blocking ordinary users",
-          "Yes, but only when read from a Domain Controller, since the patch moved the AES key into the DC's protected LSA secrets",
-        ],
-        answer: 1,
-        explanation:
-          "MS14-025 prevents creating new cpassword values through the GPP interface going forward; it does not touch files that already existed in SYSVOL, and the AES key itself was never changed, relocated, or made secret. SYSVOL remains readable by any domain user by design (that is the whole point of Group Policy distribution), both before and after the patch, so no Domain Controller or admin access is needed.",
-        xp: 25,
-      },
-      {
         type: "reading",
         id: "uc-r3",
         heading: "T1552.004, Private Keys: Immediate Access, No Guessing Required",
@@ -246,22 +231,7 @@ export const roomsBatch43 = [
             "A passphrase-protected private key file is still encrypted at rest: the client must decrypt it locally with the correct passphrase before it can be used to authenticate anywhere. That is why a stolen protected key still requires an offline cracking step, unlike an unprotected key, which is instantly usable the moment it is stolen. Possession of the file is not enough for a protected key, the destination server never sees the passphrase, and a passphrase does nothing to stop the file being copied.",
         },
       },
-      {
-        type: "question",
-        id: "uc-q2",
-        question:
-          "A DLP rule flags an outbound file upload containing the literal string '-----BEGIN OPENSSH PRIVATE KEY-----'. Why is this specific string such a high-fidelity detection signature?",
-        options: [
-          "The header also appears in ordinary PEM certificate and CSR files that teams upload constantly, so it fires on routine traffic",
-          "It is a fixed marker that only private-key content carries, so a match is rarely noise and almost always means key material",
-          "It is produced mainly by attacker tooling rather than by legitimate admins, so a single match conclusively proves a compromise",
-          "The header is written to a file only after the key has been used to authenticate, so a match means the key is already in active use",
-        ],
-        answer: 1,
-        explanation:
-          "The PEM header format is a fixed, standardized marker specific to private-key material. Public certificates and CSRs use different BEGIN CERTIFICATE / BEGIN CERTIFICATE REQUEST headers, so a match is a rare, high-confidence signal rather than noise. It says nothing about who created the file (legitimate developers generate real keys constantly) and nothing about whether the key was ever actually used to authenticate: the header exists from the moment the key is generated. It only confirms key-shaped content is present in the upload: sample keys in documentation and test fixtures carry the same header, so you still check whether the key is real.",
-        xp: 25,
-      },
+      UC_SHARE_SWEEP,
       {
         type: "reading",
         id: "uc-r4",
@@ -420,23 +390,6 @@ export const roomsBatch43 = [
         explanation:
           "AD replication operates through the DRSUAPI protocol between the AD DS processes themselves. The AD DS process (lsass.exe) opened ntds.dit at startup and keeps that handle for the life of the service, serving replication from it, so no new open of the file occurs and nothing is there for 4663 to audit, regardless of whether SACL auditing is enabled. Replication does not route through VSS snapshots, Windows does not exempt SYSTEM or non-interactive sessions from 4663 when a SACL matches, and 4663 auditing can be enabled on any system including Domain Controllers: it simply is not on by default anywhere.",
         xp: 25,
-      },
-      {
-        type: "matching",
-        id: "uc-m1",
-        heading: "Match Each Technique to What It Actually Exposes",
-        instructions: "Match each ATT&CK technique ID to the credential-store artifact and mechanism it describes.",
-        pairs: [
-          { id: "t1552001", left: "T1552.001", right: "Plaintext secrets in .env/config files, automation definitions or source code, found with grep/findstr searches" },
-          { id: "t1552006", left: "T1552.006", right: "A cpassword value in a SYSVOL XML file, 'encrypted' with an AES key Microsoft made public" },
-          { id: "t1552004", left: "T1552.004", right: "An unprotected SSH/TLS/GPG key file granting immediate access with no further guessing needed" },
-          { id: "t1552005", left: "T1552.005", right: "Temporary IAM role credentials from a link-local endpoint on the instance itself, never logged as a CloudTrail API call" },
-          { id: "t1555001", left: "T1555.001", right: "macOS's login-keychain vault, unlocked with the account's own login password by default" },
-          { id: "t1555006", left: "T1555.006", right: "A direct API call such as GetSecretValue or az keyvault secret show against a cloud-native secrets vault" },
-        ],
-        explanation:
-          "Each pairing comes straight from this room's readings: T1552.001 (Credentials In Files) and T1552.006 (Group Policy Preferences) are variations on files holding plaintext or trivially-decryptable secrets; T1552.004 (Private Keys) and T1552.005 (Cloud Instance Metadata API) both hand over immediately-usable credentials with no guessing needed, one from a stolen file and one from an unlogged local API; T1555.001 (Keychain) and T1555.006 (Cloud Secrets Management Stores) both reach a purpose-built vault, one via a local OS mechanism and one via a cloud-native service API.",
-        xp: 40,
       },
       {
         type: "ordering",
