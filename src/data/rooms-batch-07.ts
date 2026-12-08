@@ -9,6 +9,9 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import type { MissionTask } from "@/lib/missions/types";
+import { S1_MX1 } from "@/lib/missions/rooms/sentinelOne";
+import { MAFUND_MX1, MAFUND_MX2 } from "@/lib/missions/rooms/malwareAnalysisFundamentals";
 
 // ---------------------------------------------------------------------------
 // Task types (mirrored from rooms.ts for standalone use)
@@ -76,7 +79,7 @@ interface AnalystChoiceTask {
   xp: number;
 }
 
-type RoomTask = ReadingTask | QuestionTask | LogAnalysisTask | FlagTask | AnalystChoiceTask;
+type RoomTask = ReadingTask | QuestionTask | LogAnalysisTask | FlagTask | AnalystChoiceTask | MissionTask;
 
 interface Room {
   id: string;
@@ -548,7 +551,7 @@ const sentinelOne: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 50,
-  xp: 365,
+  xp: 305,
   icon: "🔮",
   prerequisites: ["endpoint-security-fundamentals", "security-products-behaviour"],
   tasks: [
@@ -598,24 +601,6 @@ Think of it as the difference between receiving 47 separate puzzle pieces in dif
         explanation:
           "Behavioral AI watches what running processes do (files touched, registry keys, network connections, child processes) so it can flag a 'fileless' attack even when every program involved is legitimate. Static AI screens files before they run, so an attack with no malware file gives it nothing to scan. Deep Visibility is the telemetry store analysts search when hunting; it records the activity but is not what raises the alarm here. Rollback is a response action that undoes file changes, not a detection engine.",
       },
-    },
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q4",
-      question:
-        "An attacker changes one byte in a known malware file, giving it a hash no antivirus vendor has seen. Why can SentinelOne's Static AI still block it before it runs, when a signature-based antivirus would not?",
-      options: [
-        "It matches files against a larger, faster-updated signature list than legacy antivirus uses",
-        "Its ML model judges the file's structural traits, so never-seen variants can still be flagged",
-        "It watches what the process does after launch and stops it once the behavior looks malicious",
-        "It restores the file's original state from the agent's snapshots before the file can execute",
-      ],
-      answer: 1,
-      explanation:
-        "Signature-based antivirus matches exact known samples, so a one-byte change produces a new hash and slips past it. Static AI uses machine-learning models trained on the structure of millions of files, so it recognizes malicious traits in a file it has never seen, including zero-days, before execution. 'A larger signature list' is still signature matching, and a brand-new hash is on no list. 'Watches the process after launch' describes Behavioral AI, not a pre-execution check. 'Restores from snapshots' describes Rollback, a response action used after damage, not a way to judge a file.",
-      xp: 35,
     },
 
     // ── Reading 2: Management Console & Response ──────────────────────────────
@@ -757,24 +742,6 @@ SentinelOne detects Cobalt Strike through:
       xp: 35,
     },
 
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q3",
-      question:
-        "After a ransomware incident on one laptop, you need to know whether the same dropper ran on any other endpoint in the last month, including machines where nothing was detected. Where in the SentinelOne console do you look?",
-      options: [
-        "The Sentinels (Agents) page, filtered to agents in Protect Mode",
-        "Deep Visibility, searching the telemetry of every endpoint",
-        "The Threats page, filtered to the dropper's threat name",
-        "The Endpoint (Devices) page, checking each device's software",
-      ],
-      answer: 1,
-      explanation:
-        "Deep Visibility is the raw telemetry search across the whole fleet. It records every process that ran, so it can find the dropper even on hosts where no threat was raised. The Sentinels page shows agent health and mode, not what executed. The Threats page lists only detected threats, so it misses exactly the quiet machines you are worried about. The Devices page shows installed software and hardware details; a dropped executable is not 'installed software', and checking device by device does not scale.",
-      xp: 35,
-    },
-
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
       type: "log_analysis",
@@ -893,24 +860,8 @@ SentinelOne detects Cobalt Strike through:
       hint: "The reading calls it the StorylineID. The threat record carries it as one of its fields, a 16-character hex value.",
       xp: 40,
     },
+    S1_MX1,
 
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q5",
-      question:
-        "During a new rollout, the team wants SentinelOne to show for two weeks what it would catch, without blocking anything, so false positives cannot break business applications. Which choice fits, and what changes when they move on?",
-      options: [
-        "Protect Mode with alerts muted, so it blocks threats while keeping the console quiet",
-        "Detect Mode, which logs threats for review; Protect Mode later responds automatically",
-        "Detect Mode, which blocks known malware; Protect Mode later adds behavioral blocking",
-        "Protect Mode, which asks an analyst to approve each block before the agent acts on it",
-      ],
-      answer: 1,
-      explanation:
-        "Detect Mode records and reports threats but takes no automatic blocking action, which is why it is used while a team calibrates a new deployment. Protect Mode then acts on its own (killing processes, quarantining files, even rolling back changes) without waiting for a human. 'Protect Mode with alerts muted' still blocks, which is exactly the risk the team wants to avoid. 'Detect Mode blocks known malware' is wrong: Detect Mode blocks nothing automatically. 'Protect Mode asks for approval' describes the opposite of autonomous response.",
-      xp: 35,
-    },
   ],
 };
 
@@ -926,7 +877,7 @@ const malwareAnalysisFundamentals: Room = {
   difficulty: "intermediate",
   category: "Threat Intelligence",
   estimatedMinutes: 55,
-  xp: 365,
+  xp: 385,
   icon: "🦠",
   prerequisites: ["endpoint-security-fundamentals", "malware-types"],
   tasks: [
@@ -1143,24 +1094,7 @@ YARA rules are widely shared in the security community. **VirusTotal** runs YARA
         "0/72 means none of the engines' signatures or models flagged the file, not that it is safe. Attackers test new samples against these engines and change them until nothing fires, so a zero score is expected for a fresh or tailored sample; the next step is behavioral (sandbox) analysis. 'Every engine examined the code' overstates what a score is: it is pattern matching, and a new sample matches no known pattern. 'A known supplier' does not help. Supplier mailboxes are compromised and spoofed, and the phishing context is the reason for suspicion. 'No record yet' is wrong: a hash VirusTotal has never seen returns no result at all, whereas 0/72 is a scan result.",
       xp: 35,
     },
-
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "malware-q2",
-      question:
-        "While performing PE file analysis in PEStudio, an analyst notices the malware imports functions from 'WS2_32.dll' and 'WinINet.dll'. What does this reveal about the malware's capabilities?",
-      options: [
-        "It manipulates the registry: WS2_32 and WinINet expose configuration-hive APIs",
-        "It can talk over the network: raw sockets plus HTTP/S, likely to reach a C2 server",
-        "It injects code into other processes: these DLLs provide memory-allocation routines",
-        "It encrypts files on disk: WS2_32 and WinINet are Windows cryptographic libraries",
-      ],
-      answer: 1,
-      explanation:
-        "Imports show what a program can do. WS2_32.dll (Winsock 2) provides raw TCP/UDP sockets and WinINet.dll provides HTTP/HTTPS functions, so together they point to network communication: most likely with a command-and-control (C2) server. The next step is a sandbox run to capture the actual IPs and domains. Registry functions such as RegSetValueEx come from Advapi32.dll, not these two. Injection relies on calls like VirtualAllocEx and CreateRemoteThread, which these DLLs do not provide. Neither DLL is a cryptographic library.",
-      xp: 35,
-    },
+    MAFUND_MX1,
 
     // ── Reading 4: Writing a YARA Rule ────────────────────────────────────────
     {
@@ -1227,6 +1161,7 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
           "'N of (...)' means at least N of the listed patterns must match, so $s1 and $s2 satisfy '2 of ($s1, $s2, $re1)', and '$s3 at 0' is satisfied because the file starts with MZ. Both clauses joined by 'and' are true. 'Every string must be found' describes 'all of them', which this rule does not use. 'Exactly two, including the regex' invents conditions: 'N of' is a minimum and treats every listed pattern equally. '$s1 must appear twice' confuses counting patterns with counting occurrences of one pattern.",
       },
     },
+    MAFUND_MX2,
 
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
@@ -1324,17 +1259,6 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       ],
     },
 
-    // ── Flag Task ─────────────────────────────────────────────────────────────
-    {
-      type: "flag",
-      id: "malware-flag1",
-      prompt:
-        "You are sharing the Defender sample above with a partner team. Use the hash type this room calls the preferred standard for malware IOCs, and enter its first 8 characters.",
-      answer: "fdfb6e68",
-      hint: "The detection carries more than one hash. Hash types can be told apart by their length.",
-      xp: 40,
-    },
-
     // ── Question 3 ────────────────────────────────────────────────────────────
     {
       type: "question",
@@ -1353,23 +1277,6 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       xp: 35,
     },
 
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "malware-q5",
-      question:
-        "A sandbox report for a suspicious executable shows it queried the Windows registry key 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' and wrote a new value pointing to itself. What does this behavior indicate?",
-      options: [
-        "The malware is registering itself as a Windows service so it runs at boot",
-        "The malware is establishing persistence: this key runs programs automatically at user logon",
-        "The malware is changing file-association handlers so it launches whenever a document opens",
-        "The malware is escalating privileges, writing to the Run key grants its process SYSTEM rights",
-      ],
-      answer: 1,
-      explanation:
-        "The Run registry key is one of the oldest and most common persistence mechanisms in Windows. A program listed under HKEY_CURRENT_USER\\...\\Run starts automatically every time that user logs on, so the malware comes back after a reboot or sign-out, which is why sandbox reports highlight Run-key writes. A Windows service is a different persistence mechanism (installed with CreateService and started by the system at boot), not a Run-key value. File-association handlers live under different keys and fire when a file type is opened. Writing to the user's own Run key needs no special rights and grants none: the program later runs with that user's normal privileges, not SYSTEM.",
-      xp: 35,
-    },
   ],
 };
 
