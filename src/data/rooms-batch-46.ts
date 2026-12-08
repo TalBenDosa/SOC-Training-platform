@@ -93,6 +93,7 @@
  *    (docs.aws.amazon.com/config/latest/developerguide/restricted-ssh.html)
  */
 
+import { CAD_IMPAIRMENT_INVENTORY } from "@/lib/missions/rooms/cloudAttackerDefenseEvasion";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 // ===========================================================================
@@ -253,20 +254,6 @@ const cloudAttackerDefenseEvasionRoom = {
       "xp": 5
     },
     {
-      "type": "question" as const,
-      "id": "cad-q1",
-      "question": "An identity that has never before called any EC2 API suddenly calls RunInstances in ap-southeast-1 (a region this organization has never operated in) attaching a security group that the SAME identity created four minutes earlier with CreateSecurityGroup and opened with an AuthorizeSecurityGroupIngress 0.0.0.0/0 rule. Which two techniques does this sequence describe, in the order they occurred, and what do both currently have in common per MITRE ATT&CK v19?",
-      "options": [
-        "T1686.001 (Disable or Modify System Firewall: Cloud Firewall) then T1578.002 (Create Cloud Instance). Both currently classified under the Defense Impairment tactic (TA0112)",
-        "T1578.002 (Create Cloud Instance) then T1686.001 (Disable or Modify System Firewall: Cloud Firewall). Both currently classified under the Stealth tactic (TA0005)",
-        "T1531 (Account Access Removal) then T1578.003 (Delete Cloud Instance). Both currently classified under the Impact tactic",
-        "T1068 (Exploitation for Privilege Escalation) then T1578.001 (Create Snapshot). Both currently classified under the Privilege Escalation tactic"
-      ],
-      "answer": 0,
-      "explanation": "The security-group rule came first (T1686.001, opening the group the new instance would use) and the instance launch followed (T1578.002, attaching that freshly-opened group). That is the correct order this room's own readings walked. MITRE ATT&CK v19 places BOTH of these current-generation ids under the new Defense Impairment tactic (TA0112), not the older, broader Defense Evasion or the new Stealth tactic that took over the 'avoid notice' half of the old Defense Evasion. The “Account Access Removal then Delete Cloud Instance” option substitutes two techniques (T1531, T1578.003) that describe the ENDGAME of an intrusion (locking users out and destroying instances) not this opening sequence. The “Exploitation for Privilege Escalation then Create Snapshot” option substitutes T1068 and T1578.001, which describe privilege escalation and snapshot creation, neither of which this scenario mentions at all.",
-      "xp": 20
-    },
-    {
       "type": "reading" as const,
       "id": "cad-r3",
       "heading": "T1578.001, Create Snapshot: The Copy Before the Exfiltration",
@@ -283,20 +270,6 @@ const cloudAttackerDefenseEvasionRoom = {
         "explanation": "createVolumePermission is, per AWS's API documentation quoted in this reading, the one attribute ModifySnapshotAttribute changes: which AWS account IDs may create a volume from the snapshot. Adding an external account ID is how an attacker shares the snapshot outside the organization without any network transfer crossing a monitored perimeter. “Which IAM users … are allowed to delete” describes IAM policy on the snapshot, not this attribute. “Copied into another Region within the same account” is a separate operation (CopySnapshot) that keeps the data inside the account. “Encrypted with the default KMS key” is set when the snapshot or its source volume is created, and the reading notes a default-key snapshot cannot be shared this way at all."
       },
       "xp": 5
-    },
-    {
-      "type": "question" as const,
-      "id": "cad-q2",
-      "question": "A backup automation script calls CreateSnapshot against every production EBS volume nightly and never calls ModifySnapshotAttribute on any of them. A separate, previously-unseen identity calls CreateSnapshot once against a single database volume, then calls ModifySnapshotAttribute on that new snapshot thirty seconds later, granting createVolumePermission to AWS account 999988887777: an account number with no record anywhere in NexaCorp's vendor or subsidiary documentation. Which of these two activities is snapshot exfiltration (T1578.001 followed by T1537), and why?",
-      "options": [
-        "The nightly backup script, snapshotting every production volume each night is the bulk volume-staging behavior this technique depends on",
-        "The previously-unseen identity: CreateSnapshot alone is routine, but the immediate grant to an undocumented external account is the sharing step",
-        "Neither: ModifySnapshotAttribute only edits tags and description metadata on a snapshot, so no data can reach another account through it",
-        "The previously-unseen identity, but only because it is new: the same grant from an established identity would be routine regardless of the target account"
-      ],
-      "answer": 1,
-      "explanation": "This reading is explicit that CreateSnapshot alone is routine. Every backup job does exactly that, which is why the nightly script is not the concerning activity, however many volumes it covers. What makes the second identity's activity exfiltration is the ModifySnapshotAttribute call immediately afterward (T1537, on top of the T1578.001 snapshot), granting createVolumePermission to an AWS account number with no documented relationship to the organization. That grant is the actual sharing mechanism, and it is precisely what the routine backup job never does. The “Neither, it only edits tags” option is factually wrong: ModifySnapshotAttribute with an add operation is exactly how a snapshot becomes accessible to an external account, which does move data outside the organization's boundary once that account creates its own volume from it. The “only because it is new” option misplaces the signal: a new identity is a useful aggravating factor, but the deciding detail is the undocumented destination account number, not the identity's age alone.",
-      "xp": 20
     },
     {
       "type": "reading" as const,
@@ -354,43 +327,6 @@ const cloudAttackerDefenseEvasionRoom = {
       "heading": "Putting It Together: The Attacker's Real Order of Operations",
       "content": "Every technique in this room has been presented on its own, but a real intrusion walks them in a fairly predictable sequence, because each stage depends on the capability the previous stage unlocked. Understanding this order is what turns seven isolated facts into a single coherent investigation.\n\n### The Chain\n\n1. PRIVILEGE ESCALATION FIRST (T1068). An attacker with only ordinary application-level access to a single workload cannot yet touch security groups, launch instances, or create snapshots: those are account-level, IAM-gated actions. Exploiting a vulnerability to escape a container or workload and take over the underlying host's EXISTING cloud identity (the role gains nothing: the attacker gains access to it) is very often the step that hands the attacker enough permission to do anything else in this room at all.\n\n2. OPEN THE FIREWALL (T1686.001). With a working, sufficiently privileged identity in hand, the attacker's next practical obstacle is network reachability: the existing security groups were not built with the attacker's own infrastructure in mind. Opening ingress on a security group, or creating a new permissive one, removes that obstacle.\n\n3. STAND UP INDEPENDENT INFRASTRUCTURE (T1578.002). Rather than risk disrupting, or being noticed on, a production instance the organization is actively watching, the attacker launches a fresh instance, attached to the security group just opened, that answers only to them.\n\n4. STAGE AND MOVE THE DATA (T1578.001, then T1537). If the objective includes data theft rather than pure disruption, the attacker creates a snapshot of a valuable volume and shares it directly to an account they control, moving the data out without a single byte crossing a monitored network perimeter.\n\n5. DESTROY THE EVIDENCE (T1578.003, and often T1685.002 alongside it). Once the attacker has what they came for, deleting the instances and snapshots they created, and, if they have not already done so earlier in the intrusion, disabling the logging and detection tooling that would otherwise reconstruct these very steps, removes as much of the forensic trail as possible.\n\n6. LOCK THE DOOR BEHIND THEM (T1531). If the intrusion is meant to end destructively (a ransomware-style operation, or simple maximum disruption) removing every legitimate administrator's access is the final act, and it is the one an organization is guaranteed to notice immediately, because it is the one that stops their own team from doing anything about any of the steps before it.\n\n### Why the Order Matters to an Analyst\n\nThis sequence is not a rigid law: a real intrusion can skip steps, reorder them, or repeat them across multiple sessions over days or weeks. But knowing the TYPICAL order gives an analyst something extremely practical: if you catch step 2 (a security-group change) in progress, you now know exactly what to hunt for both BEFORE it (a workload suddenly using a more powerful identity's credentials with no IAM change, per T1068) and AFTER it (a RunInstances call using the newly-opened group, per T1578.002). A single alert stops being an isolated data point and becomes a known position on a known map, which is precisely what turns a Tier-1 'suspicious event' ticket into a Tier-2 confirmed, scoped incident.",
       "xp": 5
-    },
-    {
-      "type": "ordering" as const,
-      "id": "cad-o1",
-      "heading": "Order the Chain: Inside a Compromised Tenant",
-      "instructions": "Place these five stages of this room's attacker chain in the order a real intrusion typically performs them.",
-      "items": [
-        {
-          "id": "step-privesc",
-          "text": "Exploit a vulnerability in a workload or container runtime to escape to the host and take over the cloud identity there (T1068 exploit, T1611 Escape to Host, Privilege Escalation)"
-        },
-        {
-          "id": "step-firewall",
-          "text": "Open or widen a security group so attacker-controlled infrastructure can reach the tenant (T1686.001, Defense Impairment)"
-        },
-        {
-          "id": "step-instance",
-          "text": "Launch a new compute instance that answers only to the attacker (T1578.002, Defense Impairment)"
-        },
-        {
-          "id": "step-snapshot",
-          "text": "Create a snapshot of a valuable volume and share it directly to an attacker-controlled AWS account (T1578.001 Defense Impairment, then T1537 Exfiltration)"
-        },
-        {
-          "id": "step-lockout",
-          "text": "Remove every legitimate administrator's account access (T1531, Impact)"
-        }
-      ],
-      "correct_order": [
-        "step-privesc",
-        "step-firewall",
-        "step-instance",
-        "step-snapshot",
-        "step-lockout"
-      ],
-      "explanation": "This is the typical order this room's reading on putting the chain together walked (typical, not a rigid law: a real intrusion can skip or reorder steps, but this is the sequence that reading gives): privilege escalation (T1068, with the breakout itself T1611) is what typically hands the attacker enough permission to touch security groups and IAM at all; opening the firewall (T1686.001) removes the network obstacle standing between the attacker's own infrastructure and the tenant; launching an independent instance (T1578.002) gives the attacker infrastructure that answers only to them, attached to the group just opened; creating and sharing a snapshot (T1578.001, then T1537) moves valuable data out without crossing a monitored perimeter; and removing administrator access (T1531) is the final, most visible act, reserved for the end of an intrusion because it is the step guaranteed to be noticed immediately and to end the organization's own ability to respond to everything that came before it.",
-      "xp": 25
     },
     {
       "type": "reading" as const,
@@ -455,46 +391,6 @@ const cloudAttackerDefenseEvasionRoom = {
       "xp": 25
     },
     {
-      "type": "matching" as const,
-      "id": "cad-m1",
-      "heading": "Match Each Attacker Action to Its Real CloudTrail eventName",
-      "instructions": "Match each action an attacker takes inside a compromised tenant to the exact AWS CloudTrail eventName that action produces.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Open a security group's inbound rules to the entire internet (T1686.001, Disable or Modify System Firewall: Cloud Firewall)",
-          "right": "AuthorizeSecurityGroupIngress"
-        },
-        {
-          "id": "p2",
-          "left": "Launch a new EC2 instance to sidestep the restrictions on existing ones (T1578.002, Create Cloud Instance)",
-          "right": "RunInstances"
-        },
-        {
-          "id": "p3",
-          "left": "Create a point-in-time copy of an EBS volume before sharing it externally (T1578.001, Create Snapshot)",
-          "right": "CreateSnapshot"
-        },
-        {
-          "id": "p4",
-          "left": "Grant an external AWS account permission to build a volume from a shared snapshot (T1537, Transfer Data to Cloud Account)",
-          "right": "ModifySnapshotAttribute"
-        },
-        {
-          "id": "p5",
-          "left": "Permanently remove a compromised instance to destroy forensic evidence (T1578.003, Delete Cloud Instance)",
-          "right": "TerminateInstances"
-        },
-        {
-          "id": "p6",
-          "left": "Delete the account's GuardDuty threat-detection engine so future findings never fire (T1685, Disable or Modify Tools, formerly T1562.001)",
-          "right": "DeleteDetector"
-        }
-      ],
-      "explanation": "Each of these six eventName values is the exact API action this room's readings walked through: AuthorizeSecurityGroupIngress adds an inbound firewall rule; RunInstances launches a new compute instance; CreateSnapshot makes a point-in-time volume copy; ModifySnapshotAttribute is the specific call that grants an external account id the createVolumePermission needed to build a volume from a shared snapshot; TerminateInstances permanently removes an instance (and any EBS volume marked to delete on termination, which by default is the root volume); and DeleteDetector is the AWS GuardDuty API action that removes the account's own threat-detection engine entirely, disabling a security tool (T1685, the current id for what was T1562.001) distinct from, and less commonly taught than, the CloudTrail StopLogging pattern this platform's AWS Security room already covers in depth.",
-      "xp": 25
-    },
-    {
       "type": "question" as const,
       "id": "cad-q4",
       "question": "An incident response team reconstructs a NexaCorp intrusion with this timeline: 09:14 a process inside an application pod on EKS node ip-10-20-4-17 begins making AWS API calls with that node's instance-role credentials, minutes after a crash in the node's container runtime, no IAM change to any role precedes it; 09:30 the same role opens a security group to 0.0.0.0/0 on port 3389; 09:41 the same role launches a new EC2 instance in ap-southeast-1 attached to that group; 10:15 the same role creates a snapshot of the production database's EBS volume and shares it with an undocumented external AWS account; 14:20 the same role deletes the instance created at 09:41; 14:25 the organization's global administrator accounts are all disabled. Which technique most plausibly explains the 09:14 event specifically, and why is that technique harder to catch than every other event in this timeline?",
@@ -515,7 +411,9 @@ const cloudAttackerDefenseEvasionRoom = {
       "answer": "sgr-0d4e5f6a7b8c9012d",
       "hint": "Look at what AWS sent back in its response, not at what the caller put in the request.",
       "xp": 15
-    }
+    },
+    // Signature exercise: inventory every impairment and write the exact revert (replaces cad-q1, cad-q2, cad-o1 and cad-m1).
+    CAD_IMPAIRMENT_INVENTORY,
   ]
 };
 
