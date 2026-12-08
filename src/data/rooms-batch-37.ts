@@ -14,6 +14,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { OKTA_MX1 } from "@/lib/missions/rooms/oktaIdentityFundamentals";
 
 // ===========================================================================
 // ROOM — Okta Identity & Authentication Fundamentals
@@ -116,7 +117,7 @@ const oktaIdentityFundamentalsRoom = {
   difficulty: "intermediate" as const,
   category: "Identity",
   estimatedMinutes: 60,
-  xp: 380,
+  xp: 315,
   icon: "🔐",
   prerequisites: ["identity-basics", "entra-id"],
   tasks: [
@@ -234,23 +235,6 @@ const oktaIdentityFundamentalsRoom = {
         "**The common factor types.** Okta Verify push is the most widely deployed: Okta's own mobile app receives a real-time approve/deny prompt tied to a specific sign-in attempt. Okta Verify can also generate a one-time passcode (OTP) the user types in manually, useful when push notifications aren't practical. WebAuthn/FIDO2 (physical security keys, or a platform authenticator like Touch ID) provides phishing-resistant authentication, meaningfully stronger than push, because it's cryptographically tied to the specific site being authenticated to and cannot be tricked into approving a login on a different, spoofed site. SMS and voice-call factors exist but are considered materially weaker, because a phone number can be hijacked (SIM-swapped) independently of anything the legitimate user does wrong.\n\n" +
         "**Why push factors specifically are a favorite attacker target.** A push notification demands only a single tap from the legitimate user to approve: no code to read or type, no cryptographic binding to the specific site requesting it. An attacker who already has a valid password can simply trigger repeated push challenges, hoping the user eventually approves one out of habit, annoyance, or genuine confusion about which login is legitimate. This pattern is significant enough that it has its own name and its own detection posture, covered in this platform's dedicated MFA fatigue content. This room's job is only to make sure the underlying Okta factor vocabulary (which factor, enrolled when, challenged how) is already familiar before that pattern is studied.\n\n" +
         "**Reading a full mfa-related event.** Put together, a single MFA event (for example system.push.send_factor_verify_push or user.mfa.okta_verify.deny_push) names: which account (actor), which factor (target.0.displayName), what happened (outcome.result/reason), and from where the challenge was ultimately triggered (client.ipAddress on the challenge, which is the requester's address, not the device the factor notification itself was delivered to).",
-    },
-    // ── Question 2 ───────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "oktaf-q2",
-      question:
-        "Why is a WebAuthn/FIDO2 security key considered meaningfully stronger against phishing than an Okta Verify push notification, even though both count as a second factor?",
-      options: [
-        "WebAuthn is cryptographically bound to the specific site being authenticated to, so it cannot approve a login on a spoofed site: a push only asks for a single tap with no such binding",
-        "WebAuthn responses have a much shorter validity window than a push approval, so a phished credential expires before an attacker can relay it to the real site",
-        "Push approvals are delivered through the carrier network and are exposed to SIM swapping, while a WebAuthn key exchanges nothing over any network path that could be intercepted",
-        "WebAuthn keeps the user's password inside a hardware secure element, so a phishing page has no password to collect, whereas a push still requires typing one",
-      ],
-      answer: 0,
-      explanation:
-        "Reading 5 named this precisely: WebAuthn's cryptographic binding to the requesting site is what makes it phishing-resistant, whereas a push approval is just a tap with no such binding, which is exactly why push-fatigue attacks work at all against push but not against WebAuthn. Validity-window timing is not the actual security distinction, and push notifications are not carrier-delivered or SIM-swappable: Okta Verify push uses the app's own secure channel, not SMS. WebAuthn also does not store or replace the password; it is a second factor tied to the site's origin.",
-      xp: 25,
     },
     // ── Reading 6: Okta vs Entra contrast ─────────────────────────────────────
     {
@@ -437,69 +421,7 @@ const oktaIdentityFundamentalsRoom = {
         },
       ],
     },
-    // ── Matching: eventType prefix to category ────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "oktaf-m1",
-      heading: "Match the eventType Prefix to Its Category",
-      instructions: "Match each Okta System Log eventType prefix to the category of activity it represents.",
-      pairs: [
-        { id: "usersession", left: "user.session.*", right: "A person signing in to Okta, successfully or not, and the session that follows" },
-        { id: "usermfa", left: "user.mfa.*", right: "An MFA factor's lifecycle on an account, such as a factor being enrolled, reset or removed (user.mfa.factor.activate, .deactivate, .reset_all), plus a few verify results such as a denied Okta Verify push" },
-        { id: "groupmembership", left: "group.user_membership.*", right: "Someone gaining or losing access because they were added to or removed from a collection of users" },
-        { id: "policyrule", left: "policy.rule.*", right: "A change to the rules deciding when a second factor is demanded, such as loosening an MFA requirement" },
-        { id: "systemorg", left: "system.org.*", right: "Okta's own infrastructure acting on itself, such as a rate-limit warning: actor.type is SystemPrincipal" },
-      ],
-      explanation:
-        "The dot-notation pattern is the whole point: once you recognize object.verb, an eventType value you've never seen before is still readable at a glance from its leading segment alone.",
-      xp: 35,
-    },
-    // ── Ordering: triage sequence ──────────────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "oktaf-o1",
-      heading: "Order the Triage of an Okta Sign-In Anomaly",
-      instructions: "Arrange these steps in the order an analyst should actually work them when a burst of Okta sign-in activity is flagged.",
-      items: [
-        { id: "securitycontext", text: "Check securityContext (asOrg, asNumber, isProxy) on the source of the activity: is this infrastructure an ordinary employee would plausibly use" },
-        { id: "outcome", text: "Read outcome.result AND outcome.reason together across the whole burst, watching specifically for any reason value that differs from the rest" },
-        { id: "step", text: "Check the MFA events that follow for the same account and transaction (push sent, denied, or approved) to confirm how far the sign-in actually progressed" },
-        { id: "pivot", text: "Pivot on the account and the source IP to find any other System Log events in the surrounding window: group, policy, or admin changes" },
-        { id: "scope", text: "Scope the full impact: was a password confirmed correct, was any privilege or group membership changed, was a session ever created" },
-        { id: "contain", text: "Contain based on everything actually found: reset credentials, revert privilege changes, document the full chain" },
-      ],
-      correct_order: ["securitycontext", "outcome", "step", "pivot", "scope", "contain"],
-      explanation:
-        "Start with the network context, since a hosting-ASN source is a fast, high-signal reason to keep investigating at all. From there, read the outcome fields across the whole burst rather than just the final event, since the single most important fact, a password confirmed correct, can sit anywhere inside a long run of ordinary-looking failures. Checking the follow-on MFA events (a push sent, denied or approved) corroborates that reading independently. Only once the sign-in picture is clear does it make sense to pivot on the account and source IP for follow-on activity, exactly the way the group-membership finding in this room extended the password finding into a larger incident. Scoping and containment come last, once the full chain (not just the first event) is actually known.",
-      xp: 35,
-    },
-    // ── Flag ──────────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "oktaf-f1",
-      prompt:
-        "In the group-membership finding for n.abara@globallogis.com, find the Okta ID of the group the account was added to. You will need it to check which applications and admin rights that group grants. Enter the ID.",
-      answer: "00g4kx19mZQ7pLbT417v",
-      hint: "The event has two targets. One is a user and one is a group; check each target's type.",
-      xp: 20,
-    },
-    // ── Question 4: Okta vs Entra applied ─────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "oktaf-q4",
-      question:
-        "An analyst is handed two tickets on the same morning: one from a company running Entra ID, one from a company running Okta. Both describe a suspicious sign-in. Which statement correctly reflects how the analyst should approach the two investigations?",
-      options: [
-        "Reuse the Entra query logic on the Okta tenant, since SIEM normalization maps both vendors onto the same field names",
-        "Carry the concepts across, but read each tenant's native fields: Entra status codes and ConditionalAccessStatus, Okta outcome and eventType",
-        "Triage the Okta ticket from IP and geography, the attributes both platforms share, and escalate anything deeper",
-        "Assume Okta's System Log covers sign-ins alone, since Entra keeps admin and policy changes in a separate audit log",
-      ],
-      answer: 1,
-      explanation:
-        "This is the exact synthesis Reading 6 built toward: the concepts rhyme (both are identity providers doing the same underlying job), but the schemas do not, and treating them as interchangeable is the mistake this room is designed to prevent. Reducing the Okta ticket to IP and geography throws away the outcome.reason and eventType fields that carry the real signal, and Okta absolutely tracks admin and policy changes, just within its own unified System Log rather than a separate audit log.",
-      xp: 25,
-    },
+    OKTA_MX1,
     // ── Question 5: synthesis ──────────────────────────────────────────────────
     {
       type: "question" as const,

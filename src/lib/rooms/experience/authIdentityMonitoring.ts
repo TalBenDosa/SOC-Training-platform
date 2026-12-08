@@ -5,7 +5,7 @@ import type { BriefingLab, RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // New task order, because the stored order puts all three readings first:
-// auth-r1, auth-q3 | auth-r2, auth-q1, auth-q2 | auth-r3, auth-o1 | auth-la1, auth-flag1.
+// auth-r1, auth-q3 | auth-r2, auth-q1 | auth-r3 | auth-la1, auth-mx1.
 //
 // Silverpine Credit Union (fictional), not the graded tasks' corp.internal records.
 // Signature: read the pattern, not the row. An Entra-style portal where three identical
@@ -207,7 +207,7 @@ export const AUTH_IDENTITY_MONITORING: RoomExperience = {
       topic: "Password spray · credential stuffing · impossible travel · Golden Ticket indicators",
       tagline: "Same event, three stories",
       building: "lab",
-      taskIds: ["auth-r2", "auth-q1", "auth-q2"],
+      taskIds: ["auth-r2", "auth-q1"],
     },
     {
       id: "watch",
@@ -215,25 +215,23 @@ export const AUTH_IDENTITY_MONITORING: RoomExperience = {
       topic: "Threshold rules · the seven-step authentication investigation · how an attack unfolds in the log",
       tagline: "How wide, how fast",
       building: "control",
-      taskIds: ["auth-r3", "auth-o1"],
+      taskIds: ["auth-r3"],
     },
     {
       id: "door",
       label: "Who Goes There?",
-      topic: "Working a live authentication alert from the raw event to the next action",
+      topic: "Working a live authentication alert from the raw event to the accounts that fell and the escalation",
       tagline: "Your shift, your call",
       building: "ticket",
-      taskIds: ["auth-la1", "auth-flag1"],
+      taskIds: ["auth-la1", "auth-mx1"],
       boss: true,
     },
   ],
   personas: {
     "auth-q3": { name: "Tove Ramirez", role: "Identity Security Lead", line: "Two records, two machines, seconds apart. What am I looking at?" },
     "auth-q1": { name: "Tove Ramirez", role: "Identity Security Lead", line: "Don't read me the lines. Tell me what they add up to." },
-    "auth-q2": { name: "Tove Ramirez", role: "Identity Security Lead", line: "Two green logons, one account. What do you make of them?" },
-    "auth-o1": { name: "Tove Ramirez", role: "Identity Security Lead", line: "The auditors want this in order, first step to last." },
     "auth-la1": { name: "Tove Ramirez", role: "Identity Security Lead", line: "The alert is yours. Walk me through it, field by field." },
-    "auth-flag1": { name: "Tove Ramirez", role: "Identity Security Lead", line: "Same event, one more question. What goes in the search box?" },
+    "auth-mx1": { name: "Tove Ramirez", role: "Identity Security Lead", line: "Now the whole night. Find who it got and where they went." },
   },
   briefings: {
     // ── Reading 1: the logon book ──

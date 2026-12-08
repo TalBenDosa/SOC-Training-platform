@@ -1,3 +1,6 @@
+import { AUTH_MX1 } from "@/lib/missions/rooms/authIdentityMonitoring";
+import { CLOUD_MX1 } from "@/lib/missions/rooms/cloudSecurityMonitoring";
+import { PRIV_MX1 } from "@/lib/missions/rooms/privilegedAccessMonitoring";
 
 const rooms = [
   // ─────────────────────────────────────────────────────────────
@@ -11,7 +14,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Threat Detection",
     estimatedMinutes: 45,
-    xp: 185,
+    xp: 180,
     icon: "🔑",
     // identity-basics teaches authn-vs-authz, MFA, sessions/tokens — the ground
     // this room assumes. It was authored later (batch 21) and never wired in as a
@@ -98,23 +101,6 @@ const rooms = [
           "This is a textbook password spray: one source IP, many target accounts, very low attempt count per account (1 attempt each, staying under lockout threshold), and SubStatus 0xC000006A meaning 'wrong password', the attacker is trying the same guessed password against every account. Credential stuffing would show mixed SubStatus results including some 4624 successes. Brute force concentrates many attempts on one account. Pass-the-Hash does not generate 4625 events with 0xC000006A.",
         xp: 20,
       },
-      // ── Question 2 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "auth-q2",
-        question:
-          "A user's account shows a successful logon (Event 4624) from London at 08:00 UTC, and another successful logon from Sydney at 08:50 UTC, 50 minutes later. The distance is approximately 17,000 km. What is this detection technique called, and what is the MOST likely conclusion?",
-        options: [
-          "Atypical location: a first-seen country for this user, which is low severity and closes once the user confirms recent travel",
-          "Impossible travel: the implied speed between the two logons is physically unachievable, so the account is likely compromised",
-          "Pass-the-Ticket: a stolen Kerberos ticket was replayed from Sydney, and the two 4624 events alone prove ticket theft",
-          "Concurrent session: the user is legitimately signed in on two devices, so the Sydney logon is benign without further evidence",
-        ],
-        answer: 1,
-        explanation:
-          "Impossible travel detection identifies when the implied speed between two consecutive successful logons is physically impossible. London to Sydney (17,000 km) in 50 minutes requires ~20,000 km/h: far beyond any aircraft. The most likely conclusion is account compromise: an attacker in Sydney obtained the user's credentials, though before acting you rule out the benign explanation, a VPN or proxy that exits in another country. An atypical-location alert only flags a first-seen country and ignores the time between logons, so it does not capture the physical impossibility here. A concurrent session on a second device cannot explain two continents within 50 minutes, and two 4624 events alone do not prove Kerberos ticket theft (Pass-the-Ticket would need ticket-level evidence such as 4768/4769 anomalies).",
-        xp: 20,
-      },
       // ── Reading 3 ──────────────────────────────────────────────
       {
         type: "reading",
@@ -123,24 +109,6 @@ const rooms = [
         content:
           "**Analogy:** When a fire alarm goes off in a building, a good fire marshal doesn't just check one room and declare 'all clear.' They check the source room, check adjacent rooms, look at the alarm panel history, and figure out *how* the fire started. An authentication alert works the same way: the first event is just the alarm; your job is to find the fire.\n\nHere is the step-by-step approach a SOC analyst uses when an authentication alert fires:\n\n**Step 1. Confirm the pattern.** Pull all 4625 events from the alerted source IP in the last 60 minutes. How many target accounts? What's the SubStatus? Is this one user mistyping their password (1 account, 5 attempts) or a spray (50 accounts, 1-2 attempts each)?\n\n**Step 2. Check for success.** Did any 4624 follow the failures from that same IP? A 4624 after a spray pattern is an 'access gained' indicator. Priority escalates immediately.\n\n**Step 3. Geolocate the source IP.** Every 4625 and 4624 event contains `IpAddress`. Plug it into your SIEM's IP enrichment or a threat intel feed. Is it from a known corporate VPN range? An employee's home ISP? A Tor exit node? A datacenter in a country you don't operate in?\n\n**Step 4. Examine the target accounts.** In a spray, the attacker usually tries all accounts alphabetically or from a harvested directory. Look at whether the targets are real accounts vs guesses. If `SubStatus = 0xC0000064` (account doesn't exist) appears alongside `0xC000006A`, the attacker is also doing user enumeration.\n\n**Step 5. Check lockout state.** Query Active Directory or SIEM for Event 4740 (lockout) on any of the targeted accounts. Multiple lockouts from a spray means the attacker got impatient and increased attempt frequency.\n\n**Step 6. Check for lateral movement after success.** If an account was successfully authenticated, did it immediately access file shares (Event 5140), log on to other hosts (4624 Type 3 from that account on a different machine), or run privileged commands?\n\n**Step 7. Document and escalate.** Write a timeline: first failure timestamp, last failure, any successes, source IP geolocation, affected accounts. If a success was recorded from a suspicious IP, escalate to Tier 2 immediately. That account should be disabled while investigation continues.\n\n**Threshold-based detection rules** in your SIEM automate Step 1. A typical rule looks like: 'Fire an alert if a single source IP generates more than 20 failed logon events (4625) targeting more than 10 distinct accounts within 5 minutes.' Tuning these thresholds is an ongoing process. Set them too low and you alert on every user who mistyped their password; set them too high and a slow spray goes undetected.\n\n**Key takeaway:** authentication logs are the most densely populated logs in any Windows environment. The skill is not reading individual events. It is recognizing patterns across thousands of events and knowing which patterns indicate human error versus an active attack.",
       },
-      // ── Ordering Task — Password Spray Attack Sequence ──────────
-      {
-        type: "ordering" as const,
-        id: "auth-o1",
-        heading: "Order the Password Spray Attack Stages",
-        instructions: "A password spray attack follows a specific sequence. Arrange these stages from the very first attacker action to the final post-compromise activity. Select an item on the right, then click a numbered slot on the left.",
-        items: [
-          { id: "recon",    text: "Username enumeration: attacker gathers a list of valid domain usernames (LinkedIn, email format guessing, LDAP query)" },
-          { id: "single",   text: "Single-password spray: one common password tried against ALL accounts to stay below lockout threshold" },
-          { id: "success",  text: "Credential validation: one or more accounts authenticate successfully with the sprayed password" },
-          { id: "logon",    text: "Logon and reconnaissance: attacker logs in as the compromised account and maps the environment" },
-          { id: "lateral",  text: "Lateral movement: attacker uses compromised credentials to access additional systems or elevate privileges" },
-        ],
-        correct_order: ["recon", "single", "success", "logon", "lateral"],
-        explanation: "Password spray must follow this sequence because each stage depends on the previous. Reconnaissance comes first because the attacker needs valid usernames before they can spray. Single-password spray is the distinguishing feature of spray vs. brute force: one guess per account stays under lockout thresholds (if nothing matches, the attacker simply repeats this stage later with the next common password). Successful authentication is the pivot point where the attack shifts from credential theft to active intrusion. Understanding this sequence helps analysts recognize spray at earlier stages, catching it at 'single-password spray' or even 'username enumeration' prevents the lateral movement stage entirely.",
-        xp: 30,
-      },
-
       // ── Log Analysis ───────────────────────────────────────────
       {
         type: "log_analysis",
@@ -228,16 +196,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "auth-flag1",
-        prompt:
-          "To find the three successful logons that followed the spray, you will search for 4624 events from the same origin as these failures. From the spray event above, enter the network address you would search on.",
-        answer: "10.20.40.87",
-        hint: "The event records both the server that logged the failure and where the attempt came from. You want the second.",
-        xp: 35,
-      },
+    AUTH_MX1,
     ],
   },
 
@@ -252,7 +211,7 @@ const rooms = [
     difficulty: "advanced",
     category: "Threat Detection",
     estimatedMinutes: 50,
-    xp: 270,
+    xp: 265,
     icon: "👑",
     prerequisites: ["auth-identity-monitoring"],
     tasks: [
@@ -278,23 +237,6 @@ const rooms = [
         heading: "Key Windows Events for Privileged Activity Detection",
         content:
           "**Analogy:** A high-security vault doesn't just have a lock. It has a camera, a visitor log, a guard who signs people in and out, and an alarm on the door. Windows privileged access events are that multi-layer record: every privilege grant, every group change, every special logon is written down.\n\nHere are the critical event IDs every SOC analyst must know for privileged access monitoring:\n\n**Event 4672: Special Logon (Admin Rights Granted):**\nThis event fires every time a user logs on with administrator-equivalent privileges. The `PrivilegeList` field lists every elevated privilege right their token carries. Key fields: `SubjectUserName` (who logged on), `SubjectLogonId` (their session ID, links to 4624), `PrivilegeList` (list of special privileges). Normal: your Domain Admin logging on from their admin workstation generates this. Abnormal: a service account (`svc-` prefix) generating 4672 with dangerous privileges like `SeDebugPrivilege`, or any 4672 at an unusual time.\n\n**Event 4728: A member was added to a security-enabled global group:**\n**Event 4732: A member was added to a security-enabled local group:**\n**Event 4756: A member was added to a security-enabled universal group:**\nAll three record group membership changes. The critical version: `Domain Admins`, `Enterprise Admins`, `Administrators` as the target group. Any addition to these groups should be a change-ticket in your organization, if no ticket exists, treat it as unauthorized until someone proves otherwise. Field to watch: `MemberSid` (who was added) and `TargetUserName` (name of the group).\n\n**Event 4673: Sensitive Privilege Use:**\nFires when a process actually *uses* a sensitive privilege (SeDebugPrivilege, SeBackupPrivilege, etc.), not just holds it. This is noisier than 4672 (fires per-use, not per-logon) but can catch active abuse. Look for process names that shouldn't be using these privileges: `cmd.exe`, `powershell.exe`, or unknown executables using `SeDebugPrivilege` is very suspicious. Two caveats: use of SeBackupPrivilege and SeRestorePrivilege is only audited when the \"Audit: Audit the use of Backup and Restore privilege\" policy is enabled (off by default, because it is extremely noisy), and many environments don't enable Sensitive Privilege Use auditing at all. For the classic debug-privilege abuse, a tool opening LSASS memory, the practical detection is process-access telemetry: Sysmon Event 10 (ProcessAccess) with `TargetImage` = `lsass.exe`, or your EDR's LSASS-access alerts.\n\n**Event 4688 / Sysmon Event 1: Process Creation:**\nAttackers use tools like `PsExec` (legitimate remote admin tool, heavily abused) and `wmic.exe` to move laterally and execute commands as SYSTEM. PsExec generates an Event 7045 (service installed) on the target machine when it creates its remote service. Watch for `psexec` in process command lines and for 7045 services named `PSEXESVC` (PsExec's default) or with random names (Impacket's psexec, or PsExec run with -r).\n\n**LSASS access patterns (Sysmon Event 10: Process Access):**\nLSASS.EXE is the Windows process that holds credential material (password hashes, Kerberos tickets) in memory. Normally only a short list of processes opens LSASS: Windows system components and security tools such as antivirus and EDR agents, which detections filter out so everything else stands out. Mimikatz and similar tools access LSASS with `GrantedAccess = 0x1FFFFF` (full access) or `0x1010` (read virtual memory). Sysmon's Event 10 records which process opened which handle to LSASS, and with what access rights. This is one of the most reliable detections for credential dumping.\n\n**PAM (Privileged Access Management) Solutions:**\nIn mature organizations, privileged accounts are managed by PAM vaults: systems like **CyberArk** or **BeyondTrust** that:\n- Store admin passwords in an encrypted vault (analysts never know the actual password)\n- Require checkout with a reason before granting access\n- Rotate passwords automatically after each use\n- Record every keystroke and command during privileged sessions\n\nPAM logs to monitor: vault checkout events (who checked out which account, when, and with what justification), session recordings reviewed post-incident, and any attempt to access a privileged account *outside* the PAM vault (bypassing controls). **Just-in-time (JIT) access** is a modern pattern where an account only receives admin privileges for the duration it's needed: a 2-hour window rather than permanent membership.\n\nA service account checking out a Domain Admin credential from the PAM vault with no associated change ticket is an immediate escalation trigger.",
-      },
-      // ── Question 3 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "priv-q3",
-        question:
-          "What is the PRIMARY security purpose of a PAM (Privileged Access Management) vault solution like CyberArk?",
-        options: [
-          "To keep a shared, encrypted store of admin passwords that administrators look up and type in when needed",
-          "To hold privileged credentials so admins never learn them, with justified checkout, session recording and rotation",
-          "To make admin rights temporary by adding accounts to Domain Admins for a fixed window, then removing them",
-          "To detect credential dumping by alerting whenever a non-system process opens a handle to LSASS",
-        ],
-        answer: 1,
-        explanation:
-          "The reading lists the PAM vault's functions: encrypted storage where analysts never know the password, checkout with a reason, rotation after each use and recording of every privileged session. “A shared, encrypted store ... administrators look up and type in” is a plain password manager: the human learns the password and can reuse it, which PAM is designed to prevent. “Make admin rights temporary” describes just-in-time (JIT) access, a related pattern the reading treats separately. “Detect credential dumping” is LSASS-access telemetry (Sysmon Event 10 / EDR), not a vault.",
-        xp: 20,
       },
       // ── Reading 3 ──────────────────────────────────────────────
       {
@@ -331,23 +273,6 @@ const rooms = [
         answer: 1,
         explanation:
           "GrantedAccess 0x1FFFFF is PROCESS_ALL_ACCESS, and the reading names it as the classic Mimikatz access mask against LSASS. “A Windows Defender scan” is wrong because legitimate system processes that touch LSASS use far narrower masks, and the source here is powershell.exe, not a Defender binary. “Session administration in PowerShell” is wrong: listing logged-on users uses query APIs, not a handle into LSASS memory. “A VSS backup snapshot” works at the volume level and does not open process memory at all.",
-        xp: 20,
-      },
-      // ── Question 2 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "priv-q2",
-        question:
-          "In the reading's Step 6, the attacker sets up persistence with a brand-new backdoor identity placed in Domain Admins. Which pair of DC events should your correlation rule join to catch that step?",
-        options: [
-          "4720 (user account created) + 4732 (member added to a security-enabled local group)",
-          "4720 (user account created) + 4728 (member added to a security-enabled global group)",
-          "4672 (special logon) + 4728 (member added to a security-enabled global group)",
-          "4662 (directory service access) + 4756 (member added to a security-enabled universal group)",
-        ],
-        answer: 1,
-        explanation:
-          "Step 6 generates 4720 for the new account and 4728, because Domain Admins is a global group. “4720 + 4732” picks the local-group event, which covers groups like a server's local Administrators, not Domain Admins. “4672 + 4728” swaps creation for a special logon: 4672 only appears once the new account logs on, so it misses the creation itself. “4662 + 4756” pairs the DCSync-style directory-access event with the universal-group event. Neither records creating a user or adding it to Domain Admins.",
         xp: 20,
       },
       // ── Reading 4 — Privilege abuse beyond Windows: xp_cmdshell ──
@@ -534,17 +459,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "priv-flag1", logTask: "priv-la1",
-        prompt:
-          "In the svc-backup special-logon event on DC01, you now want the matching 4624 logon event to see which machine this session came from. Enter the exact value you would search for in DC01's logon events to tie them to this 4672.",
-        answer: "0x7F4A21C",
-        hint: "A 4672 and the 4624 that started the same session share one identifier. The “Key Windows Events” reading names the 4672 field that carries it.",
-        xp: 40,
-      },
-
+    PRIV_MX1,
       // ── Analyst Choice — Privileged Access ──────────────────────
       {
         type: "analyst_choice" as const,
@@ -612,7 +527,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Cloud Security",
     estimatedMinutes: 55,
-    xp: 195,
+    xp: 185,
     icon: "☁️",
     prerequisites: ["auth-identity-monitoring"],
     tasks: [
@@ -636,23 +551,6 @@ const rooms = [
             "The reading says many `AccessDenied` errors from the same identity indicate reconnaissance: an attacker testing what a stolen credential is allowed to do. The spread across four services is the tell. “A misconfigured application retrying one API call” would repeat a single eventName, not dozens of calls across IAM, S3, EC2 and Secrets Manager. “CloudTrail failing to deliver these events” misreads the field: `errorCode` records why the API call itself failed, not a logging problem. “A password-guessing attack on the console login” would appear as failed ConsoleLogin events, not as AccessDenied on API calls to other services.",
         },
       },
-      // ── Question 3 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "cloud-q3",
-        question:
-          "In AWS CloudTrail, what does `userIdentity.type = \"Root\"` in a CloudTrail event indicate, and why should SOC analysts treat this as high-priority?",
-        options: [
-          "The action was made by an IAM user holding AdministratorAccess, which CloudTrail labels Root because that policy grants every permission",
-          "The action was performed by the account root user, which sits outside IAM policy limits and should almost never be used day to day",
-          "The call came from a Lambda function whose execution role has full-account permissions, which CloudTrail records as a Root identity",
-          "The action was made by a federated SSO user mapped to the top administrator permission set, recorded as the root of that session",
-        ],
-        answer: 1,
-        explanation:
-          "The AWS root account is the email/password account used to originally create the AWS account. It cannot be restricted by IAM policies (Service Control Policies restrict it only in member accounts of an AWS Organization, never in the management account), and it has access to billing and account closure. AWS's own best practices say root should be used only for a handful of specific tasks (e.g., closing the account, restoring a locked-out admin) and should have MFA enabled with the access keys deleted. Any `Root` event in CloudTrail (especially API calls rather than console logins) is a Tier 1 alert. Attackers who obtain root access own that account, and if it is the Organization's management account, effectively the whole organization. The distractors describe other identities that CloudTrail labels differently: an IAM user holding AdministratorAccess is still type `IAMUser`; a Lambda execution role and a federated SSO session are both `AssumedRole`. Broad permissions never turn an identity into `Root`.",
-        xp: 20,
-      },
       // ── Reading 2 ──────────────────────────────────────────────
       {
         type: "reading",
@@ -672,23 +570,6 @@ const rooms = [
           explanation:
             "The metadata service's `iam/security-credentials/` path returns temporary credentials for the instance's attached IAM role, and under IMDSv1 any code on the instance can query it. “/dynamic/instance-identity/document” is on the same metadata service but returns the instance's identity (account, region, instance ID), not role credentials. “sts.amazonaws.com ... GetSessionToken” is an API that needs valid credentials before it will answer. “iam.amazonaws.com ... ListAccessKeys” only lists key IDs, never secrets, and also needs credentials first.",
         },
-      },
-      // ── Question 1 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "cloud-q1",
-        question:
-          "An AWS CloudTrail query returns a `CreateUser` event for user `svc-cloudmonitor` followed 90 seconds later by an `AttachUserPolicy` event attaching policy `arn:aws:iam::aws:policy/AdministratorAccess` to that user. Both events originate from IP `203.0.113.145`, which your threat-intel enrichment tags as a Tor exit node. What is this MOST likely?",
-        options: [
-          "A DevOps engineer provisioning a monitoring service account, where attaching AdministratorAccess is a common CI shortcut",
-          "An IAM backdoor: compromised credentials used to create a new user and give it persistent administrator access",
-          "An AWS service-linked role being created automatically when a new monitoring feature is activated in the account",
-          "A scheduled IAM access-review automation recreating service users and reattaching policies to correct permission drift",
-        ],
-        answer: 1,
-        explanation:
-          "`CreateUser` followed within minutes by `AttachUserPolicy` with `AdministratorAccess` is the reading's IAM backdoor sequence, and a Tor source IP is one of the aggravating signs it names. “A DevOps engineer provisioning a monitoring service account” does not fit a Tor source: engineers and CI work from corporate, home or known pipeline ranges. “An AWS service-linked role” is created by AWS as a role, not through `CreateUser`, and never from an external Tor IP. “A scheduled IAM access-review automation” would run from your own known infrastructure and would not hand a brand-new user full administrator rights.",
-        xp: 20,
       },
       // ── Question 2 ──────────────────────────────────────────────
       {
@@ -801,16 +682,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "cloud-flag1", logTask: "cloud-la1",
-        prompt:
-          "Containment Step 5 says to disable or delete any backdoor identity the attacker created. In the CloudTrail CreateUser event, find the name of the IAM user that will need to be removed (the one that received AdministratorAccess 47 seconds later) and enter it exactly.",
-        answer: "svc-cloudmonitor-prod",
-        hint: "The event holds two identities: the one making the call and the one being created. Only one of them is a brand-new IAM user, and the arguments sent to the API sit in a different field group from the caller.",
-        xp: 45,
-      },
+    CLOUD_MX1,
       // ── Analyst Choice — Cloud IAM ───────────────────────────────
       {
         type: "analyst_choice" as const,

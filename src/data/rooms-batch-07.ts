@@ -9,6 +9,11 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import type { MissionTask } from "@/lib/missions/types";
+import { S1_MX1 } from "@/lib/missions/rooms/sentinelOne";
+import { IOC_MX1 } from "@/lib/missions/rooms/iocAnalysis";
+import { CS_FALCON_MX1 } from "@/lib/missions/rooms/crowdstrikeFalcon";
+import { MAFUND_MX1, MAFUND_MX2 } from "@/lib/missions/rooms/malwareAnalysisFundamentals";
 
 // ---------------------------------------------------------------------------
 // Task types (mirrored from rooms.ts for standalone use)
@@ -76,7 +81,7 @@ interface AnalystChoiceTask {
   xp: number;
 }
 
-type RoomTask = ReadingTask | QuestionTask | LogAnalysisTask | FlagTask | AnalystChoiceTask;
+type RoomTask = ReadingTask | QuestionTask | LogAnalysisTask | FlagTask | AnalystChoiceTask | MissionTask;
 
 interface Room {
   id: string;
@@ -103,7 +108,7 @@ const crowdstrikeFalcon: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 50,
-  xp: 395,
+  xp: 370,
   icon: "🦅",
   prerequisites: ["endpoint-security-fundamentals", "security-products-behaviour"],
   tasks: [
@@ -222,24 +227,6 @@ Beyond protecting managed endpoints, **Falcon Discover** lists devices that do *
       },
     },
 
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q3",
-      question:
-        "Your company has no night shift. At 03:00 a managed detection appears in the Falcon console with a written analysis of hands-on-keyboard activity that no automated detection had flagged. Who produced it?",
-      options: [
-        "Falcon Prevent, whose ML model blocked a file and annotated why",
-        "OverWatch, CrowdStrike's managed 24/7 threat-hunting team",
-        "Falcon Discover, which flagged a device that has no sensor",
-        "Falcon Insight's behavioral rules running in the cloud",
-      ],
-      answer: 1,
-      explanation:
-        "OverWatch is CrowdStrike's team of human threat hunters who search customer telemetry around the clock for activity automated detections miss, and send a managed detection with their analysis to the console, which fits a written analysis of activity no rule flagged. Falcon Prevent blocks files automatically; it does not write analyses of hands-on activity. Falcon Discover reports unmanaged devices, not attacker activity. Falcon Insight's behavioral rules are the automated detections, and the stem says none of them fired.",
-      xp: 35,
-    },
-
     // ── Reading 3: RTR & Real-World Scenarios ─────────────────────────────────
     {
       type: "reading",
@@ -297,6 +284,7 @@ After compromising one machine, attackers move to others. A common tool is **PsE
 6. Kills the malicious processes and removes what would start them again
 7. Documents findings, updates tickets, requests remediation`,
     },
+    CS_FALCON_MX1,
 
     // ── Question 1 ────────────────────────────────────────────────────────────
     {
@@ -331,24 +319,6 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       answer: 2,
       explanation:
         "The Falcon Sensor records activity from kernel mode, the most privileged layer, so malware running in user mode struggles to hide from it. That is why attackers try to blind or unload the sensor itself (EDR-killer tools and vulnerable signed drivers (BYOVD)) and why a sensor going silent right after a driver load is an alert. 'A reboot is pending' explains the silence away without evidence. 'Local signature database' misdescribes Falcon: it is cloud-native and does not depend on a local signature file. 'Cloud proxy' confuses the sensor with a web proxy: it streams telemetry to the cloud, it does not route the host's web traffic.",
-      xp: 35,
-    },
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q4",
-      question:
-        "You need a copy of the suspicious file C:\\Users\\Public\\upd.exe from a laptop in another country so it can be analyzed. Which approach fits Falcon's tooling?",
-      options: [
-        "Search its hash in Investigate, which copies the file from the endpoint",
-        "Ask OverWatch to collect it, since file collection is the hunters' role",
-        "Open an RTR session to the laptop and retrieve the file with 'get'",
-        "Download it from the device's page in Host Management's inventory",
-      ],
-      answer: 2,
-      explanation:
-        "Real Time Response opens a remote shell through the sensor's existing channel, and its 'get' command retrieves a file from the endpoint for analysis: no VPN or RDP needed. Investigate searches telemetry (for example, which hosts ran this hash) but does not pull files off a device. OverWatch hunts and sends managed detections; collecting evidence from your endpoints is your team's job through RTR. Host Management shows sensor health and inventory details, not the files on the device.",
       xp: 35,
     },
 
@@ -458,24 +428,6 @@ After compromising one machine, attackers move to others. A common tool is **PsE
       xp: 40,
     },
 
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "cs-falcon-q5",
-      question:
-        "A Falcon process tree shows PsExec on one compromised workstation launching the same command on five different servers within two minutes, using an admin account. Which ATT&CK tactic best describes this activity?",
-      options: [
-        "Initial Access",
-        "Lateral Movement",
-        "Credential Access",
-        "Exfiltration",
-      ],
-      answer: 1,
-      explanation:
-        "Using a remote-administration utility from one compromised machine to run code on several others in quick succession is the lateral-movement pattern Falcon flags for PsExec. Initial Access is how the attacker first got into the network (for example a phishing attachment); here they are already on a workstation. Credential Access is stealing credentials (like the LSASS dump earlier): the admin account is being used here, not stolen. Exfiltration is moving data out of the network, and nothing in this activity sends data out.",
-      xp: 35,
-    },
-
     // ── Analyst Choice: Office macro spawning PowerShell that injects into explorer.exe ──
     {
       type: "analyst_choice",
@@ -548,7 +500,7 @@ const sentinelOne: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 50,
-  xp: 365,
+  xp: 305,
   icon: "🔮",
   prerequisites: ["endpoint-security-fundamentals", "security-products-behaviour"],
   tasks: [
@@ -598,24 +550,6 @@ Think of it as the difference between receiving 47 separate puzzle pieces in dif
         explanation:
           "Behavioral AI watches what running processes do (files touched, registry keys, network connections, child processes) so it can flag a 'fileless' attack even when every program involved is legitimate. Static AI screens files before they run, so an attack with no malware file gives it nothing to scan. Deep Visibility is the telemetry store analysts search when hunting; it records the activity but is not what raises the alarm here. Rollback is a response action that undoes file changes, not a detection engine.",
       },
-    },
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q4",
-      question:
-        "An attacker changes one byte in a known malware file, giving it a hash no antivirus vendor has seen. Why can SentinelOne's Static AI still block it before it runs, when a signature-based antivirus would not?",
-      options: [
-        "It matches files against a larger, faster-updated signature list than legacy antivirus uses",
-        "Its ML model judges the file's structural traits, so never-seen variants can still be flagged",
-        "It watches what the process does after launch and stops it once the behavior looks malicious",
-        "It restores the file's original state from the agent's snapshots before the file can execute",
-      ],
-      answer: 1,
-      explanation:
-        "Signature-based antivirus matches exact known samples, so a one-byte change produces a new hash and slips past it. Static AI uses machine-learning models trained on the structure of millions of files, so it recognizes malicious traits in a file it has never seen, including zero-days, before execution. 'A larger signature list' is still signature matching, and a brand-new hash is on no list. 'Watches the process after launch' describes Behavioral AI, not a pre-execution check. 'Restores from snapshots' describes Rollback, a response action used after damage, not a way to judge a file.",
-      xp: 35,
     },
 
     // ── Reading 2: Management Console & Response ──────────────────────────────
@@ -757,24 +691,6 @@ SentinelOne detects Cobalt Strike through:
       xp: 35,
     },
 
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q3",
-      question:
-        "After a ransomware incident on one laptop, you need to know whether the same dropper ran on any other endpoint in the last month, including machines where nothing was detected. Where in the SentinelOne console do you look?",
-      options: [
-        "The Sentinels (Agents) page, filtered to agents in Protect Mode",
-        "Deep Visibility, searching the telemetry of every endpoint",
-        "The Threats page, filtered to the dropper's threat name",
-        "The Endpoint (Devices) page, checking each device's software",
-      ],
-      answer: 1,
-      explanation:
-        "Deep Visibility is the raw telemetry search across the whole fleet. It records every process that ran, so it can find the dropper even on hosts where no threat was raised. The Sentinels page shows agent health and mode, not what executed. The Threats page lists only detected threats, so it misses exactly the quiet machines you are worried about. The Devices page shows installed software and hardware details; a dropped executable is not 'installed software', and checking device by device does not scale.",
-      xp: 35,
-    },
-
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
       type: "log_analysis",
@@ -893,24 +809,8 @@ SentinelOne detects Cobalt Strike through:
       hint: "The reading calls it the StorylineID. The threat record carries it as one of its fields, a 16-character hex value.",
       xp: 40,
     },
+    S1_MX1,
 
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "s1-q5",
-      question:
-        "During a new rollout, the team wants SentinelOne to show for two weeks what it would catch, without blocking anything, so false positives cannot break business applications. Which choice fits, and what changes when they move on?",
-      options: [
-        "Protect Mode with alerts muted, so it blocks threats while keeping the console quiet",
-        "Detect Mode, which logs threats for review; Protect Mode later responds automatically",
-        "Detect Mode, which blocks known malware; Protect Mode later adds behavioral blocking",
-        "Protect Mode, which asks an analyst to approve each block before the agent acts on it",
-      ],
-      answer: 1,
-      explanation:
-        "Detect Mode records and reports threats but takes no automatic blocking action, which is why it is used while a team calibrates a new deployment. Protect Mode then acts on its own (killing processes, quarantining files, even rolling back changes) without waiting for a human. 'Protect Mode with alerts muted' still blocks, which is exactly the risk the team wants to avoid. 'Detect Mode blocks known malware' is wrong: Detect Mode blocks nothing automatically. 'Protect Mode asks for approval' describes the opposite of autonomous response.",
-      xp: 35,
-    },
   ],
 };
 
@@ -926,7 +826,7 @@ const malwareAnalysisFundamentals: Room = {
   difficulty: "intermediate",
   category: "Threat Intelligence",
   estimatedMinutes: 55,
-  xp: 365,
+  xp: 385,
   icon: "🦠",
   prerequisites: ["endpoint-security-fundamentals", "malware-types"],
   tasks: [
@@ -1143,24 +1043,7 @@ YARA rules are widely shared in the security community. **VirusTotal** runs YARA
         "0/72 means none of the engines' signatures or models flagged the file, not that it is safe. Attackers test new samples against these engines and change them until nothing fires, so a zero score is expected for a fresh or tailored sample; the next step is behavioral (sandbox) analysis. 'Every engine examined the code' overstates what a score is: it is pattern matching, and a new sample matches no known pattern. 'A known supplier' does not help. Supplier mailboxes are compromised and spoofed, and the phishing context is the reason for suspicion. 'No record yet' is wrong: a hash VirusTotal has never seen returns no result at all, whereas 0/72 is a scan result.",
       xp: 35,
     },
-
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "malware-q2",
-      question:
-        "While performing PE file analysis in PEStudio, an analyst notices the malware imports functions from 'WS2_32.dll' and 'WinINet.dll'. What does this reveal about the malware's capabilities?",
-      options: [
-        "It manipulates the registry: WS2_32 and WinINet expose configuration-hive APIs",
-        "It can talk over the network: raw sockets plus HTTP/S, likely to reach a C2 server",
-        "It injects code into other processes: these DLLs provide memory-allocation routines",
-        "It encrypts files on disk: WS2_32 and WinINet are Windows cryptographic libraries",
-      ],
-      answer: 1,
-      explanation:
-        "Imports show what a program can do. WS2_32.dll (Winsock 2) provides raw TCP/UDP sockets and WinINet.dll provides HTTP/HTTPS functions, so together they point to network communication: most likely with a command-and-control (C2) server. The next step is a sandbox run to capture the actual IPs and domains. Registry functions such as RegSetValueEx come from Advapi32.dll, not these two. Injection relies on calls like VirtualAllocEx and CreateRemoteThread, which these DLLs do not provide. Neither DLL is a cryptographic library.",
-      xp: 35,
-    },
+    MAFUND_MX1,
 
     // ── Reading 4: Writing a YARA Rule ────────────────────────────────────────
     {
@@ -1227,6 +1110,7 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
           "'N of (...)' means at least N of the listed patterns must match, so $s1 and $s2 satisfy '2 of ($s1, $s2, $re1)', and '$s3 at 0' is satisfied because the file starts with MZ. Both clauses joined by 'and' are true. 'Every string must be found' describes 'all of them', which this rule does not use. 'Exactly two, including the regex' invents conditions: 'N of' is a minimum and treats every listed pattern equally. '$s1 must appear twice' confuses counting patterns with counting occurrences of one pattern.",
       },
     },
+    MAFUND_MX2,
 
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
@@ -1324,17 +1208,6 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       ],
     },
 
-    // ── Flag Task ─────────────────────────────────────────────────────────────
-    {
-      type: "flag",
-      id: "malware-flag1",
-      prompt:
-        "You are sharing the Defender sample above with a partner team. Use the hash type this room calls the preferred standard for malware IOCs, and enter its first 8 characters.",
-      answer: "fdfb6e68",
-      hint: "The detection carries more than one hash. Hash types can be told apart by their length.",
-      xp: 40,
-    },
-
     // ── Question 3 ────────────────────────────────────────────────────────────
     {
       type: "question",
@@ -1353,23 +1226,6 @@ Beyond your own machine, VirusTotal lets you run YARA rules against its enormous
       xp: 35,
     },
 
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "malware-q5",
-      question:
-        "A sandbox report for a suspicious executable shows it queried the Windows registry key 'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' and wrote a new value pointing to itself. What does this behavior indicate?",
-      options: [
-        "The malware is registering itself as a Windows service so it runs at boot",
-        "The malware is establishing persistence: this key runs programs automatically at user logon",
-        "The malware is changing file-association handlers so it launches whenever a document opens",
-        "The malware is escalating privileges, writing to the Run key grants its process SYSTEM rights",
-      ],
-      answer: 1,
-      explanation:
-        "The Run registry key is one of the oldest and most common persistence mechanisms in Windows. A program listed under HKEY_CURRENT_USER\\...\\Run starts automatically every time that user logs on, so the malware comes back after a reboot or sign-out, which is why sandbox reports highlight Run-key writes. A Windows service is a different persistence mechanism (installed with CreateService and started by the system at boot), not a Run-key value. File-association handlers live under different keys and fire when a file type is opened. Writing to the user's own Run key needs no special rights and grants none: the program later runs with that user's normal privileges, not SYSTEM.",
-      xp: 35,
-    },
   ],
 };
 
@@ -1385,7 +1241,7 @@ const iocAnalysis: Room = {
   difficulty: "intermediate",
   category: "Threat Intelligence",
   estimatedMinutes: 50,
-  xp: 365,
+  xp: 340,
   icon: "🔎",
   prerequisites: ["malware-analysis-fundamentals", "encoding-encryption-hashing"],
   tasks: [
@@ -1455,41 +1311,6 @@ IOCs have a shelf-life. A domain used for a phishing campaign last month may be 
       },
     },
 
-    // ── Question 1 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ioc-q1",
-      question:
-        "After an intrusion, the SOC can deploy only one of these detections. Which would be hardest for the same attacker to evade next time?",
-      options: [
-        "Alert on the SHA-256 of the loader found on the first infected host",
-        "Block the three C2 IP addresses named in last week's threat report",
-        "Alert when an Office app spawns PowerShell that then reads LSASS memory",
-        "Block the phishing domains that delivered the first-stage document",
-      ],
-      answer: 2,
-      explanation:
-        "Detecting the behavior (Office spawning PowerShell that goes on to read LSASS memory) targets the attacker's TTPs, the top of the Pyramid of Pain; to evade it they must change how they operate, not just swap a component. The loader's hash is the bottom level: one recompile produces a new hash. C2 IP addresses are easy to replace with a new server or proxy. Phishing domains are cheap to re-register. All three are still worth blocking, but they cost the attacker little.",
-      xp: 35,
-    },
-
-    // ── Question 5 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ioc-q5",
-      question:
-        "An analyst finds an IP address in a threat intelligence report published 14 months ago. Should they immediately add it to their firewall blocklist? Why or why not?",
-      options: [
-        "Yes: an IP tied to an attack should stay blocked in case the same actor returns to it",
-        "Not blindly: it may now belong to someone else; check for recent reports before blocking",
-        "Yes: a hosting provider keeps an IP with the same customer for as long as it exists",
-        "No: intelligence older than a few weeks has no value and should simply be discarded",
-      ],
-      answer: 1,
-      explanation:
-        "IPs are leased from hosting and cloud providers, so a C2 address from 14 months ago may have been released and reassigned to a legitimate customer; blocking it blindly risks breaking normal traffic for no gain. Check the last-seen date and look for recent corroboration first. 'Keep it blocked in case the actor returns' ignores reassignment and the false positives it causes. 'The same customer keeps the IP' is not how leasing works. Addresses are returned and reissued. 'Older than a few weeks has no value' throws away useful context: old IOCs still help with retro-hunting and attribution, they just need validation before blocking.",
-      xp: 35,
-    },
     // ── Reading 2: VirusTotal & OSINT Tools ───────────────────────────────────
     {
       type: "reading",
@@ -1668,24 +1489,7 @@ Before adding an IOC to your blocklist, ask:
         "Passive DNS shows which domains have resolved to an IP over time, which makes it a strong pivot, but each result needs its dates and context. Four look-alike domains appearing together this month fit one actor's infrastructure and are worth blocking and hunting for internally. The two old sites most likely belonged to a previous tenant of the address, before it was reassigned, so blocking them blindly risks false positives. 'Block all six' ignores the IOC lifecycle. 'Only MX lookups' is wrong. Passive DNS records the domain-to-IP resolutions you are looking at. 'Shared host, so clean' does not follow: several domains on one IP can mean shared hosting, but it does not cancel the C2 evidence that brought you here.",
       xp: 35,
     },
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ioc-q4",
-      question:
-        "A security analyst receives an IOC list from a threat intelligence feed containing 500 IP addresses associated with a recent attack campaign. What is the MOST effective way to operationalize these IOCs in the SOC?",
-      options: [
-        "Load the IPs into the SIEM as a quarterly report and review matches at the next audit",
-        "Import them into the SIEM and firewall as a watchlist that alerts on any match in real time",
-        "Block the IPs at the perimeter with no alerting, since blocked traffic needs no triage",
-        "Keep the list in a shared spreadsheet and check IPs by hand once an incident is reported",
-      ],
-      answer: 1,
-      explanation:
-        "IOCs only help when they are operationalized in automated systems: a SIEM watchlist matches every log event against the list as it arrives, and a firewall feed blocks connections, so any internal host touching one of the 500 IPs raises an alert at once (after the usual quality checks on age and confidence). A quarterly report finds a compromise months late. Blocking with no alerting stops the connection but hides the fact that a host tried to reach attacker infrastructure. That host may already be infected and needs triage. A spreadsheet checked by hand only helps after someone already suspects an incident.",
-      xp: 35,
-    },
+    IOC_MX1,
 
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {

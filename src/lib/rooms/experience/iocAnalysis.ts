@@ -5,7 +5,7 @@ import type { RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // New task order (the room lists every reading first, so it does not group):
-//   ioc-r1, ioc-q1, ioc-q5 | ioc-r2, ioc-q3 | ioc-r3, ioc-q2, ioc-q4 | ioc-la1, ioc-flag1
+//   ioc-r1 | ioc-r2, ioc-q3 | ioc-r3, ioc-q2, ioc-mx1 | ioc-la1, ioc-flag1
 //
 // Kestrel Vale Insurance (fictional), not the graded tasks' corp.example records.
 // Signature mechanic: the Pivot Board, a trace lab that starts from one quarantined hash and
@@ -60,7 +60,7 @@ export const IOC_ANALYSIS: RoomExperience = {
       topic: "What IOCs are · the IOC types · the Pyramid of Pain · IOC lifecycle",
       tagline: "One fingerprint. What is it worth?",
       building: "lab",
-      taskIds: ["ioc-r1", "ioc-q1", "ioc-q5"],
+      taskIds: ["ioc-r1"],
     },
     {
       id: "sources",
@@ -76,7 +76,7 @@ export const IOC_ANALYSIS: RoomExperience = {
       topic: "IOC pivoting · passive DNS · WHOIS · MISP, STIX and TAXII · watchlists · the IOC quality checklist",
       tagline: "One hash in. A whole crew out.",
       building: "control",
-      taskIds: ["ioc-r3", "ioc-q2", "ioc-q4"],
+      taskIds: ["ioc-r3", "ioc-q2", "ioc-mx1"],
     },
     {
       id: "lastcrumb",
@@ -89,11 +89,9 @@ export const IOC_ANALYSIS: RoomExperience = {
     },
   ],
   personas: {
-    "ioc-q1": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "We get one new detection this quarter. Make the case for it." },
-    "ioc-q5": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "An old report just landed in the change queue. What do you do with it?" },
     "ioc-q3": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "Which source do you open first for this one?" },
     "ioc-q2": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "Here's the passive DNS. What goes on the board?" },
-    "ioc-q4": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "The feed arrived. Where does it go from here?" },
+    "ioc-mx1": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "The ISAC feed arrived. Ask our logs before the firewall does." },
     "ioc-la1": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "One more match from the feed. Walk me through it." },
     "ioc-flag1": { name: "Bao Lindgren", role: "Threat Intel Analyst", line: "The network team needs one value from that alert." },
   },
@@ -200,8 +198,8 @@ export const IOC_ANALYSIS: RoomExperience = {
         lesson: "Three lines changed, and they're the three cheapest things the crew owns. The import hash, mutex, scheduled task, URI, User-Agent and behavior all survived the rebuild. That's where a detection keeps working on the build you haven't seen yet: look for what they didn't bother to change.",
       },
     ],
-    // Drill before q5: an indicator has a shelf life.
-    "ioc-q5": [
+    // Drill before mx1: an indicator has a shelf life.
+    "ioc-mx1": [
       {
         kind: "evidence",
         title: "Is This Indicator Still True?",

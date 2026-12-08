@@ -49,7 +49,7 @@ export const CLOUD_SECURITY_MONITORING: RoomExperience = {
       topic: "Control plane and data plane · CloudTrail fields · Azure and GCP audit logs · reading denied calls",
       tagline: "Every call leaves a record",
       building: "control",
-      taskIds: ["cloud-r1", "cloud-q3"],
+      taskIds: ["cloud-r1"],
     },
     {
       id: "caller",
@@ -57,7 +57,7 @@ export const CLOUD_SECURITY_MONITORING: RoomExperience = {
       topic: "Following a key through CloudTrail · S3 theft patterns · the instance metadata service",
       tagline: "Follow the key",
       building: "lab",
-      taskIds: ["cloud-r2", "cloud-q1", "cloud-q2"],
+      taskIds: ["cloud-r2", "cloud-q2"],
     },
     {
       id: "door",
@@ -65,7 +65,7 @@ export const CLOUD_SECURITY_MONITORING: RoomExperience = {
       topic: "Scoping one session · containment by identity type · which management events deserve a page",
       tagline: "Find it, close it, catch it next time",
       building: "office",
-      taskIds: ["cloud-r3", "cloud-la1", "cloud-flag1"],
+      taskIds: ["cloud-r3", "cloud-la1", "cloud-mx1"],
     },
     {
       id: "last",
@@ -78,11 +78,9 @@ export const CLOUD_SECURITY_MONITORING: RoomExperience = {
     },
   ],
   personas: {
-    "cloud-q3": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "One field in that record tells me how worried to be. Which value is this, and why does it matter?" },
-    "cloud-q1": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "Two records, ninety seconds apart. What am I looking at?" },
     "cloud-q2": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "The fix won't ship this week. What do we change today?" },
     "cloud-la1": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "Read the record, then tell me what each field does and doesn't prove." },
-    "cloud-flag1": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "I need one exact name for the removal ticket." },
+    "cloud-mx1": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "The key is the identity. Follow it to the end." },
     "cloud-ac1": { name: "Kofi Sandoval", role: "Cloud Security Analyst", line: "This one landed just before the release window. Your verdict." },
   },
   briefings: {

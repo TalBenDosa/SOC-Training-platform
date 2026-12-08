@@ -8,7 +8,7 @@
  *   m2  peeling the loader: rotation, the branch, the clipboard command        (fields, fields)
  *   m3  what she ran, and when: RunMRU, the second stage                       (fields, fields)
  *   m4  the chain, the script blocks, the call-out                             (fields, fields, fields)
- *   m5  ATT&CK and the finding                                                 (fields, report)
+ *   m5  the block list and the finding (ATT&CK is a slot of the finding)       (iocs, report)
  *
  * Every answer below was read off the image with the workstation's own tools;
  * pasteTrap.case.test.ts runs those commands and checks they still agree.
@@ -341,7 +341,7 @@ export const PASTE_TRAP_M4: MissionTask = {
     },
     {
       kind: "fields", id: "c2", xp: 35,
-      prompt: "Which **domain** does EdgeUpdateHelper.exe call, and how often (**seconds**)?",
+      prompt: "Which **domain** does EdgeUpdateHelper.exe call?",
       fields: [
         {
           id: "domain", label: "C2 domain", format: "domain", accept: ["api.meshpoint-sync.example"],
@@ -351,11 +351,6 @@ export const PASTE_TRAP_M4: MissionTask = {
             { value: "static.cartmetrics.example", say: "That is the lure script's host, contacted by the browser." },
             { value: "203.0.113.58", say: "That is the address. The field asks for the name it resolves." },
           ],
-        },
-        {
-          id: "interval", label: "Interval (seconds)", format: "int", accept: ["60"], tolerance: 6,
-          coach: "Subtract consecutive DNS queries (or POST /v2/hb requests) of the helper.",
-          traps: [{ value: "1", say: "One minute is right in minutes; the field asks for seconds." }],
         },
       ],
       hint: "A beacon is the same name again and again at a steady interval. The helper's DNS queries are in Sysmon 22; its requests are in the proxy log (POST /v2/hb).",
@@ -367,54 +362,55 @@ export const PASTE_TRAP_M4: MissionTask = {
   ],
 };
 
-// ─── M5. ATT&CK and the finding ─────────────────────────────────────────────
+const HOSTS = [
+  "first_seen_utc  host                              dst_ip          requests  user_agent                          process (Sysmon 3)",
+  "09:12:38        shop.brouwer-medsupply.example    192.0.2.44      14        ... Chrome/142.0.0.0 ... Edg/142     msedge.exe",
+  "09:12:39        cdn.shopinsight.example           192.0.2.80      3         ... Chrome/142.0.0.0 ... Edg/142     msedge.exe",
+  "09:12:39        static.cartmetrics.example        203.0.113.19    1         ... Chrome/142.0.0.0 ... Edg/142     msedge.exe",
+  "09:13:42        cfg.tasknode-cdn.example          203.0.113.140   2         ... WindowsPowerShell/5.1.19041.6216  powershell.exe",
+  "09:13:49        api.meshpoint-sync.example        203.0.113.58    19        Mozilla/5.0 (Windows NT 10.0; Win64; x64)  EdgeUpdateHelper.exe",
+  "09:14:20        SRV-MEDCORE-EMR01.medcore.local   192.168.10.200  41        ... Chrome/142.0.0.0 ... Edg/142     msedge.exe",
+  "",
+  "Client 192.168.10.87 (WS-RECEP-07). Internet rows from the Squid log on SRV-MEDCORE-PRX01 (192.168.10.12); the EMR row from Sysmon 3. Host isolated at 09:31:08 UTC.",
+].join("\n");
+
+// ─── M5. The block list and the finding ─────────────────────────────────────────────
 
 export const PASTE_TRAP_M5: MissionTask = {
   type: "mission",
   id: "paste-trap-m5",
-  heading: "ATT&CK and the Finding",
+  heading: "The Block List and the Finding",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"Last part,\" Joost says. \"Map it to ATT&CK v19 for the incident review, then the finding. The review board are clinicians and managers: short sentences, every claim from evidence.\"",
-  objective: "Map the case's behaviors to ATT&CK and write the finding.",
+  story: "\"Last part,\" Joost says. \"Network wants a block list before lunch, and the review board wants the finding. The board are clinicians and managers: short sentences, every claim from evidence, and the ATT&CK line for the threat intel team.\"",
+  objective: "Build the block list without cutting off a supplier, then write the finding with its ATT&CK line.",
+  artifacts: [{ id: "hosts", title: "WS-RECEP-07 outbound hosts, 2026-11-23 09:10 to 09:32 UTC (Squid log and Sysmon 3)", format: "mono", body: HOSTS }],
   steps: [
     {
-      kind: "fields", id: "attack", xp: 35,
-      prompt: "The technique or sub-technique ID for each behavior (ATT&CK v19).",
-      fields: [
-        {
-          id: "paste", label: "The user pasted and ran a command the page put on her clipboard", format: "text", placeholder: "Txxxx.xxx", accept: ["T1204.004"],
-          coach: "User Execution has a sub-technique for exactly this lure.",
-          traps: [
-            { value: "T1204.002", say: "T1204.002 is a malicious file the user opens. Nothing was downloaded or opened here: the user pasted a command." },
-            { value: "T1189", say: "T1189 (Drive-by Compromise) covers the compromised site delivering code to visitors' browsers. It is part of the story, but the question is about the user running the command." },
-            { value: "T1204", say: "T1204 is the parent. Name the sub-technique." },
-          ],
-        },
-        {
-          id: "ps", label: "PowerShell ran the stages", format: "text", placeholder: "Txxxx.xxx", accept: ["T1059.001"],
-          traps: [{ value: "T1059", say: "T1059 is the parent. Name the PowerShell sub-technique." }],
-          coach: "Command and Scripting Interpreter has a PowerShell sub-technique.",
-        },
-        {
-          id: "obf", label: "The layered obfuscation of the loader script and the XORed stage", format: "text", placeholder: "Txxxx", accept: ["T1027"],
-          coach: "Obfuscated Files or Information.",
-          traps: [
-            { value: "T1140", say: "T1140 (Deobfuscate/Decode) is the attacker's code decoding at run time, like the -bxor loop. The question asks about hiding the content: Obfuscated Files or Information." },
-            { value: "T1027.010", say: "T1027.010 (Command Obfuscation) is for obfuscated command lines. Here whole scripts are hidden in layers; map the parent technique." },
-            { value: "T1027.013", say: "T1027.013 (Encrypted/Encoded File) fits the XORed stage alone. This field covers the JavaScript layers too, so map the parent, Obfuscated Files or Information." },
-          ],
-        },
-        {
-          id: "run", label: "The HKCU Run value for EdgeUpdateHelper", format: "text", placeholder: "Txxxx.xxx", accept: ["T1547.001"],
-          traps: [{ value: "T1053.005", say: "No scheduled task was made by the attacker. MedCore's Map-Drives task is IT's own." }],
-          coach: "Boot or Logon Autostart Execution has a sub-technique for Run keys.",
-        },
+      kind: "iocs", id: "block", xp: 35,
+      prompt: "1. Read the hosts WS-RECEP-07 contacted during the incident window.\n2. Add to the notebook every indicator the network team should block: the attacker's hosts and addresses, and the dropped program's file name.\n3. Leave out what belongs to MedCore, the supplier or the supplier's honest services. A wrong block cuts off a business.",
+      artifactIds: ["hosts"],
+      expect: [
+        { type: "domain", value: "static.cartmetrics.example", label: "the host of the injected script" },
+        { type: "domain", value: "cfg.tasknode-cdn.example", label: "the second-stage host" },
+        { type: "domain", value: "api.meshpoint-sync.example", label: "the host the dropped program calls" },
+        { type: "ip", value: "203.0.113.140", label: "the second-stage host's address" },
+        { type: "ip", value: "203.0.113.58", label: "the call-out address" },
+        { type: "filename", value: "EdgeUpdateHelper.exe", label: "the dropped program" },
       ],
-      hint: "One ID per behavior: user execution by paste, PowerShell, obfuscation, Run key.",
-      where: "User Execution: Malicious Copy and Paste. Command and Scripting Interpreter: PowerShell. Obfuscated Files or Information. Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder.",
-      worked: "**T1204.004** (User Execution: Malicious Copy and Paste), **T1059.001** (PowerShell), **T1027** (Obfuscated Files or Information), **T1547.001** (Registry Run Keys). The compromised supplier page adds T1189 (Drive-by Compromise) for the delivery, the downloads T1105 (Ingress Tool Transfer), systeminfo T1082 and the 60-second HTTPS calls T1071.001.",
-      debrief: "T1204.004 is recent in ATT&CK, added because this lure became so common: it names the one control that would have stopped it, the user not pasting. The others point at controls too: PowerShell constrained language or blocking from Explorer, script block logging, Run key monitoring.",
+      forbidden: [
+        { value: "shop.brouwer-medsupply.example", say: "That is the supplier's real web shop, compromised, not attacker-owned. Blocking it cuts MedCore off from a supplier: tell Brouwer instead, and block the injected script's host." },
+        { value: "192.0.2.44", say: "That is the supplier shop's address. The shop is a victim too." },
+        { value: "cdn.shopinsight.example", say: "That is the shop's own analytics script, loaded by every visitor before and after the lure. Nothing in the case ties it to the attack." },
+        { value: "192.0.2.80", say: "That is the shop's analytics service, not part of the attack." },
+        { value: "192.168.10.200", say: "That is MedCore's own EMR server, SRV-MEDCORE-EMR01." },
+        { value: "192.168.10.12", say: "That is MedCore's own proxy. Every request passes through it." },
+        { value: "192.168.10.87", say: "That is WS-RECEP-07 itself: the affected host goes in the case, not on the block list. It is already isolated." },
+      ],
+      hint: "Ask of each host: who owns it, and did it serve something only the attack needed?",
+      where: "The host table, column by column: the page that loaded the script, the script's host, the hosts PowerShell and the helper talked to, and the internal servers.",
+      worked: "Block:\n- `static.cartmetrics.example` (the injected loader)\n- `cfg.tasknode-cdn.example` / `203.0.113.140` (second stage and payload)\n- `api.meshpoint-sync.example` / `203.0.113.58` (the helper's call-out)\n- `EdgeUpdateHelper.exe` (file name, for the EDR hunt)\n\nDo not block: `shop.brouwer-medsupply.example` and `192.0.2.44` (the compromised supplier, tell them), `cdn.shopinsight.example` (the shop's honest analytics), and MedCore's own `192.168.10.x` servers and the isolated PC.",
+      debrief: "A watering-hole case puts a victim's site in your logs next to the attacker's. Block the attacker's infrastructure; for the compromised site, notify the owner and, if the business can live without it for a while, ask before you block it. A file name is a weak indicator on its own: use it to hunt, not as proof.",
     },
     {
       kind: "report", id: "finding", xp: 45,
@@ -458,6 +454,18 @@ export const PASTE_TRAP_M5: MissionTask = {
           ],
         },
         {
+          id: "attack", label: "ATT&CK (technique IDs with the behavior each one maps)", maxWords: 50, placeholder: "Txxxx.xxx behavior; ...",
+          checks: [
+            { label: "Maps the paste to User Execution: Malicious Copy and Paste (T1204.004)", anyOf: ["T1204.004"] },
+            { label: "Maps PowerShell (T1059.001)", anyOf: ["T1059.001"] },
+            { label: "Maps the Run value (T1547.001)", anyOf: ["T1547.001"] },
+          ],
+          forbidden: [
+            { pattern: "re:\\bT1204\\.002\\b", say: "T1204.002 is a malicious file the user opens. Nothing was downloaded or opened: the user pasted a command, T1204.004." },
+            { pattern: "re:\\bT1053(\\.005)?\\b", say: "No scheduled task was made by the attacker. MedCore's Map-Drives task is IT's own." },
+          ],
+        },
+        {
           id: "actions", label: "Recommended actions", maxWords: 70, placeholder: "Contain, eradicate, prevent",
           checks: [
             { label: "Keeps it isolated / removes the Run value and the helper", anyOf: ["isolat", "run value", "run key", "edgeupdatehelper", "reimage"] },
@@ -473,12 +481,13 @@ export const PASTE_TRAP_M5: MissionTask = {
           how: "At 09:13:41 UTC explorer.exe started PowerShell with -w hidden, which fetched cfg.tasknode-cdn.example/v/e7741, decoded an XORed block, dropped EdgeUpdateHelper.exe with an HKCU Run value and started it.",
           evidence: "RunMRU in NTUSER.DAT (the command, LastWrite 09:13:41), Sysmon 1/11/13/22 (chain, file, Run value, DNS), PowerShell 4104 (all three blocks), the Squid proxy log (page, script, stages, call-outs).",
           scope: "Only WS-RECEP-07 pasted. WS-MED-045 (192.168.10.45) saw the overlay, copied nothing. The helper called api.meshpoint-sync.example every 60 s and uploaded systeminfo until isolation.",
+          attack: "T1204.004 the user pasted the page's command; T1059.001 PowerShell ran the stages; T1027 the layered obfuscation; T1547.001 the HKCU Run value; delivery by T1189 from the supplier site.",
           actions: "Keep WS-RECEP-07 isolated and reimage it; block static.cartmetrics.example, cfg.tasknode-cdn.example and api.meshpoint-sync.example; tell Brouwer their site is compromised; warn staff; block the Run box and PowerShell for front-desk users by policy.",
         },
       },
       hint: "One slot, one job. The checklist looks for the facts, not for length.",
       where: "Everything is in your earlier answers: the site and script, the command and its time, the stages, the helper and its domain, the other client.",
-      worked: "What: True positive, a fake human check on the compromised supplier site; the user pasted the command into Win+R.\nHow: 09:13:41 UTC, explorer.exe > PowerShell -w hidden > second stage from cfg.tasknode-cdn.example > XOR-decoded block > EdgeUpdateHelper.exe + Run value.\nEvidence: RunMRU, Sysmon 1/11/13/22, PowerShell 4104, Squid proxy log.\nScope: WS-MED-045 saw it, no paste; C2 api.meshpoint-sync.example every 60 s, systeminfo uploaded.\nActions: Isolate and reimage, block the three hosts, tell the supplier, staff warning, block Run box and PowerShell for front-desk users.",
+      worked: "What: True positive, a fake human check on the compromised supplier site; the user pasted the command into Win+R.\nHow: 09:13:41 UTC, explorer.exe > PowerShell -w hidden > second stage from cfg.tasknode-cdn.example > XOR-decoded block > EdgeUpdateHelper.exe + Run value.\nEvidence: RunMRU, Sysmon 1/11/13/22, PowerShell 4104, Squid proxy log.\nScope: WS-MED-045 saw it, no paste; C2 api.meshpoint-sync.example every 60 s, systeminfo uploaded.\nATT&CK: T1204.004 (Malicious Copy and Paste), T1059.001, T1027, T1547.001; delivery T1189.\nActions: Isolate and reimage, block the three hosts, tell the supplier, staff warning, block Run box and PowerShell for front-desk users.",
       debrief: "The helper uploaded the PC's system information and ran for 17 minutes with the user's rights, so treat the session as exposed: reset Sanne's password and review what she can reach from that PC. A finding that ends with a control against the paste itself, not only a cleanup, is the one that stops the next one.",
     },
   ],

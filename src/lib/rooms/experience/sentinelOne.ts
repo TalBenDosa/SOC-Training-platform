@@ -43,7 +43,7 @@ export const SENTINEL_ONE: RoomExperience = {
       topic: "Static AI, Behavioral AI and the cloud · the agent's verdicts and statuses",
       tagline: "Read before you click",
       building: "control",
-      taskIds: ["s1-r1", "s1-q4"],
+      taskIds: ["s1-r1"],
     },
     {
       id: "shell",
@@ -59,7 +59,7 @@ export const SENTINEL_ONE: RoomExperience = {
       topic: "XDR, ransomware patterns and hunting across the fleet",
       tagline: "Know it when you see it",
       building: "vault",
-      taskIds: ["s1-r3", "s1-q2", "s1-q3"],
+      taskIds: ["s1-r3", "s1-q2"],
     },
     {
       id: "monday",
@@ -71,19 +71,18 @@ export const SENTINEL_ONE: RoomExperience = {
     },
     {
       id: "rollout",
-      label: "The Rollout",
-      topic: "Detect Mode and Protect Mode",
-      tagline: "Deploy without breaking the pubs",
+      label: "Close It Out",
+      topic: "Mitigation status · Deep Visibility hunt · Detect Mode blind spots",
+      tagline: "Green on two lines is not done",
       building: "ticket",
-      taskIds: ["s1-q5"],
+      taskIds: ["s1-mx1"],
       boss: true,
     },
   ],
   personas: {
-    "s1-q4": { name: "Ingrid Solberg", role: "Endpoint Security Lead", line: "One changed byte, a brand-new hash. How does the agent still stop it?" },
     "s1-q1": { name: "Ingrid Solberg", role: "Endpoint Security Lead", line: "A beacon every 60 seconds on a file server, and we don't know which process yet. First move?" },
     "s1-la1": { name: "Ingrid Solberg", role: "Endpoint Security Lead", line: "Critical, 09:14, finance laptop. Read it with me." },
-    "s1-q5": { name: "Ingrid Solberg", role: "Endpoint Security Lead", line: "Two weeks to see what it would catch, without breaking the tills. Which mode?" },
+    "s1-mx1": { name: "Ingrid Solberg", role: "Endpoint Security Lead", line: "Two green lines on the card. Read every action before anyone says resolved." },
   },
   briefings: {
     // ── Reading 1: signature mechanic, the Threat Center status bar ──

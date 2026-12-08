@@ -41,15 +41,15 @@ export const ENDPOINT_SECURITY_FUNDAMENTALS: RoomExperience = {
       topic: "Signature AV · NGAV · EDR · XDR",
       tagline: "Which generation would have caught each attack?",
       building: "archive",
-      taskIds: ["ep-sec-r1", "ep-sec-q1", "ep-sec-q4"],
+      taskIds: ["ep-sec-r1"],
     },
     {
       id: "recorder",
       label: "The Flight Recorder",
-      topic: "EDR telemetry · isolation and what it costs",
+      topic: "EDR telemetry · normal parents · isolation and what it costs",
       tagline: "Scan first, then decide what to isolate",
       building: "control",
-      taskIds: ["ep-sec-r2", "ep-sec-q3"],
+      taskIds: ["ep-sec-r2", "ep-sec-mx1"],
     },
     {
       id: "tree",
@@ -62,18 +62,17 @@ export const ENDPOINT_SECURITY_FUNDAMENTALS: RoomExperience = {
     {
       id: "alert",
       label: "The Alert",
-      topic: "Reading a real Falcon detection end to end",
+      topic: "Reading a real detection end to end · choosing the response",
       tagline: "Read the detection the way Hana would",
       building: "ticket",
-      taskIds: ["ep-sec-la1", "ep-sec-f1"],
+      taskIds: ["ep-sec-la1", "ep-sec-mx2"],
       boss: true,
     },
   ],
   personas: {
-    "ep-sec-q1": { name: "Hana Kobayashi", role: "EDR Engineer", line: "The board asks why we replaced antivirus. One sentence." },
     "ep-sec-q2": { name: "Hana Kobayashi", role: "EDR Engineer", line: "Word, then cmd, then encoded PowerShell. What am I looking at?" },
-    "ep-sec-q3": { name: "Hana Kobayashi", role: "EDR Engineer", line: "It's spreading from that laptop right now. First move?" },
-    "ep-sec-q4": { name: "Hana Kobayashi", role: "EDR Engineer", line: "And XDR. What does it add?" },
+    "ep-sec-mx1": { name: "Hana Kobayashi", role: "EDR Engineer", line: "Four trees from one PC. Which ones have the wrong parent?" },
+    "ep-sec-mx2": { name: "Hana Kobayashi", role: "EDR Engineer", line: "Walk it from the top, then tell me what you do with the machine." },
   },
   briefings: {
     // ── Reading 1: four generations ──

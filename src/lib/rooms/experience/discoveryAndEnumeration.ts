@@ -85,7 +85,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
       topic: "Weighing a real discovery command · every technique in the room · the value you pivot on",
       tagline: "The rule fired. Now what?",
       building: "ticket",
-      taskIds: ["disc-ac1", "disc-m1", "disc-f1"],
+      taskIds: ["disc-mx1", "disc-ac1", "disc-f1"],
       boss: true,
     },
   ],
@@ -98,7 +98,7 @@ export const DISCOVERY_AND_ENUMERATION: RoomExperience = {
     "disc-o1": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "Put the steps back in the order they happened." },
     "disc-q4": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "Two sources, one hour. What does each one get from you?" },
     "disc-ac1": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "This one came in from a partner's SOC. Read it properly before you touch it." },
-    "disc-m1": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "Last job on the chart: label it." },
+    "disc-mx1": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "An exception is a rule too. Narrow it to what the register approved." },
     "disc-f1": { name: "Bahar Nkemelu", role: "Detection Analyst", line: "One value to carry out of this room. Go back to the record if you need to." },
   },
   briefings: {

@@ -23,6 +23,8 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { MALWARE_CHG1, MALWARE_MX1 } from "@/lib/missions/rooms/malwareTypes";
+import { ASSET_CHG1, ASSET_MX1 } from "@/lib/missions/rooms/assetContextPrioritisation";
 
 // =============================================================================
 // ROOM 1: malware-types
@@ -124,9 +126,9 @@ const pupEvent: TelemetryEvent = {
   hostname: "WKS-MKT22.meridian.local",
   it_verify_result: "confirmed",
   it_verify_message:
-    "IT Service Desk ticket SD-30217 confirms PDFSuiteProEnterprise_Setup.exe is the licensed installer pushed to the Marketing team this week; the bundled browser toolbar it installs is listed as an accepted low-risk component in the software catalog entry for this title.",
+    "IT confirms WKS-MKT22 is a managed Marketing workstation and that Configuration Manager pushes software from C:\\Windows\\ccmcache as SYSTEM. Which rollout, if any, covers this installer is in the deployment tickets.",
   description:
-    "Microsoft Defender flagged a browser toolbar component installed alongside PDFSuiteProEnterprise_Setup.exe, a package the Marketing team received this week as part of an approved software rollout.",
+    "Microsoft Defender flagged a browser toolbar component installed alongside PDFSuiteProEnterprise_Setup.exe on a Marketing workstation.",
   raw: {
     ActionType: "AntivirusDetection",
     FileName: "SearchAssistantToolbar.exe",
@@ -149,7 +151,7 @@ const malwareTypesRoom: Room = {
   difficulty: "beginner",
   category: "Threat Intelligence",
   estimatedMinutes: 55,
-  xp: 290,
+  xp: 325,
   icon: "🧬",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -343,22 +345,6 @@ const malwareTypesRoom: Room = {
         "=======================================================",
     },
     {
-      type: "question",
-      id: "malware-q2",
-      question:
-        "Which network pattern is the strongest indicator of an active RAT/backdoor rather than a one-time loader fetch?",
-      options: [
-        "A single outbound connection right after execution that does not repeat: a RAT's beacon is strongest before the attacker issues commands",
-        "Recurring outbound connections to one destination at regular or semi-regular intervals, continuing for hours or days after launch",
-        "A large one-time download of an executable right after launch, since that is the defining network fingerprint of a RAT",
-        "A connection that occurs during business hours, since RATs schedule check-ins to blend with working hours",
-      ],
-      answer: 1,
-      explanation:
-        "Reading 3's key distinction is recurrence over time, not any single technical detail of one connection: a loader's fetch is typically a single event, while a RAT's beacon keeps repeating for as long as the attacker wants access. A single connection that never repeats is the loader pattern, not a RAT. A large one-time executable download is a loader fetching its stage 2. Beaconing intervals are chosen by the attacker for stealth and often run around the clock, not only during business hours.",
-      xp: 20,
-    },
-    {
       type: "reading",
       id: "malware-r4",
       heading: "Infostealer: Grab and Leave, Why the Response Is Revocation, Not Cleanup",
@@ -480,25 +466,7 @@ const malwareTypesRoom: Room = {
           "The sequence can look identical, but intent is the difference: ransomware has a genuine, sellable decryption key, while a wiper has none at all. Wipers often drop a fake ransom note purely to mislead investigators, so a note proves nothing. They run the same pre-encryption steps, shadow-copy deletion included. And some wipers do encrypt (with no key to undo it) so seeing encryption does not rule a wiper out.",
       },
     },
-    {
-      type: "matching",
-      id: "malware-m1",
-      heading: "Match Each Malware Type to Its Defining Trait",
-      instructions: "Match each malware type to the trait that most reliably identifies it.",
-      pairs: [
-        { id: "worm", left: "Worm", right: "Spreads across a network by itself, machine to machine, with no user interaction needed after the first infection" },
-        { id: "trojan", left: "Trojan", right: "Disguises itself as something the user wants, and relies entirely on the user choosing to launch it" },
-        { id: "dropper", left: "Dropper", right: "Carries its full malicious payload embedded inside itself: no stage-2 download to intercept, though the payload may still beacon later" },
-        { id: "loader", left: "Loader", right: "Fetches its real payload from the network shortly after execution, giving defenders a blockable destination and a window to act" },
-        { id: "rat", left: "RAT / Backdoor", right: "Maintains a live command-and-control channel, giving an attacker interactive, hands-on-keyboard control of the machine" },
-        { id: "infostealer", left: "Infostealer", right: "Harvests credentials, cookies, and wallet files fast and exits: the damage is already done by the time it's detected" },
-        { id: "ransomware", left: "Ransomware (double extortion)", right: "Exfiltrates data quietly first, then encrypts it, so backups alone no longer remove the attacker's leverage" },
-        { id: "wiper", left: "Wiper", right: "Follows the same pre-encryption steps as ransomware, but has no working key and never intends to restore anything" },
-      ],
-      explanation:
-        "Each trait is the one detail that most reliably tells this type apart from its closest look-alike: worm vs trojan is about who does the spreading; dropper vs loader is about whether the payload arrives over the network at all; RAT vs infostealer is about ongoing interactive control versus a fast one-time grab; and ransomware vs wiper is about whether a real key and genuine intent to restore ever existed behind an identical-looking pre-encryption sequence.",
-      xp: 40,
-    },
+    MALWARE_MX1,
     {
       type: "reading",
       id: "malware-r7",
@@ -542,16 +510,17 @@ const malwareTypesRoom: Room = {
         "This is Reading 7's core point about fileless/living-off-the-land techniques: they're specifically effective because they route around signature-based detection by never introducing a new file to scan in the first place, so 'nothing new on disk, clean scan' is the expected signature of a fileless attack, not proof one didn't happen. Fileless techniques are widely and actively used in real intrusions, and a clean AV scan doesn't indicate the product is malfunctioning. It indicates the product was checking the wrong thing for this technique.",
       xp: 20,
     },
+    MALWARE_CHG1,
     {
       type: "analyst_choice",
       id: "malware-ac2",
       heading: "Verdict: A PUA Toolbar Detection on WKS-MKT22",
       scenario:
-        "Defender flagged a browser toolbar component that installed alongside a PDF editor on a Marketing workstation. Review the detection, including the installer's path and account, and the IT verification note below, then decide whether this deserves incident-level escalation.",
+        "Defender flagged a browser toolbar component that installed alongside a PDF editor on a Marketing workstation. You have already matched it against the deployment tickets. Review the detection, including the installer's path and account, then decide whether this deserves incident-level escalation.",
       event: pupEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "Defender's PUA (Potentially Unwanted Application) category exists precisely for borderline software like bundled toolbars: it's a heuristic warning about unwantedness, not a malware verdict. The installer ran from the Configuration Manager cache (C:\\Windows\\ccmcache) under the SYSTEM account, how a managed rollout looks, and the IT ticket (SD-30217) confirms this toolbar arrived through the organization's own approved deployment, not a drive-by install from an untrusted site. Per Reading 7, correct PUP triage means checking distribution channel and authorization before escalating, not treating every PUA detection identically to a trojan alert. That makes this a benign true positive: Defender correctly identified a real bundled toolbar, exactly what its PUA category targets, and the approved rollout under ticket SD-30217 is the justification you cite when closing it. It is not a false positive, because the detection did not misfire, and that label would invite weakening PUA detection that should keep catching uninvited bundles.",
+        "Defender's PUA (Potentially Unwanted Application) category exists precisely for borderline software like bundled toolbars: it's a heuristic warning about unwantedness, not a malware verdict. The installer ran from the Configuration Manager cache (C:\\Windows\\ccmcache) under the SYSTEM account, how a managed rollout looks, and SD-30217, the deployment you matched, pushed this exact installer to the Marketing Workstations collection that WKS-MKT22 belongs to, with a catalog entry that accepts the bundled toolbar (SD-30209, the Standard edition for Sales, would not have covered it). This toolbar arrived through the organization's own approved deployment, not a drive-by install from an untrusted site. Per Reading 7, correct PUP triage means checking distribution channel and authorization before escalating, not treating every PUA detection identically to a trojan alert. That makes this a benign true positive: Defender correctly identified a real bundled toolbar, exactly what its PUA category targets, and the approved rollout under ticket SD-30217 is the justification you cite when closing it. It is not a false positive, because the detection did not misfire, and that label would invite weakening PUA detection that should keep catching uninvited bundles.",
       fp_trap:
         "The word 'PUA' next to a detection that lights up red in the console primes an analyst to treat it exactly like a backdoor or trojan finding, but the category was built specifically to flag software that is unwanted, not software that is malicious. Escalating a confirmed, catalog-approved bundled toolbar as a full incident wastes response capacity that a genuinely uninvited PUP install (arriving via a random ad-laden download site, with no IT ticket behind it at all) would actually deserve.",
       xp: 30,
@@ -599,7 +568,7 @@ const sandboxSprayEvent: TelemetryEvent = {
   hostname: "SANDBOX-DET04.meridian.local",
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-91004 confirms SANDBOX-DET04 is a malware-detonation VM on its own isolated VLAN with no route to the corporate domain; its nightly detonation controller (172.31.9.5) submits a list of known-bad test credentials over the network to each sample VM to observe how each sample reacts to failed authentication.",
+    "IT confirms SANDBOX-DET04 is a malware-detonation VM on its own isolated VLAN with no route to the corporate domain; its local test accounts exist only on the VM. IT does not say whether tonight's burst was planned: that is what the change calendar is for.",
   description:
     "SANDBOX-DET04 recorded a failed logon for account test_operator from the detonation controller 172.31.9.5 on the same isolated VLAN; this is one of a run of failed logon attempts against 9 local test accounts from the same source within a three-minute window, all on a host with no connectivity to the production domain.",
   raw: {
@@ -626,7 +595,7 @@ const assetContextRoom: Room = {
   difficulty: "intermediate",
   category: "SOC Operations",
   estimatedMinutes: 50,
-  xp: 275,
+  xp: 300,
   icon: "🎯",
   prerequisites: ["soc-structure", "alert-triage"],
   tasks: [
@@ -737,39 +706,6 @@ const assetContextRoom: Room = {
       },
     },
     {
-      type: "question",
-      id: "asset-q2",
-      question:
-        "An attacker gains full control of a hypervisor hosting 40 virtual machines, including three domain controllers and the ticketing system's database server. Why does compromising the hypervisor represent a larger blast radius than compromising any single one of those 40 VMs individually?",
-      options: [
-        "It keeps its own master copy of the data inside all 40 VMs, which makes it the richest single store to steal from",
-        "It sits beneath every guest OS and its security tooling, so one compromise can reach all 40 VMs at once",
-        "It issues the authentication tickets all 40 VMs trust, so an attacker can impersonate any user on any of them",
-        "It is the build source all 40 VMs trust, so a compromise can ship malicious code into every one of them",
-      ],
-      answer: 1,
-      explanation:
-        "This is the force-multiplier point from Reading 3: the hypervisor's position underneath every guest VM's own security stack means one compromise there can reach all 40 VMs at once, bypassing whatever protections exist inside each individual guest. The other reasons belong to other assets: Reading 2 says a hypervisor holds no data of its own, it is a domain controller's KDC that issues authentication tickets, and shipping code into everything that trusts its builds is a CI/CD pipeline server's reach.",
-      xp: 20,
-    },
-    {
-      type: "matching",
-      id: "asset-m1",
-      heading: "Match Each Asset Type to Why Its Blast Radius Is Large (or Small)",
-      instructions: "Match each asset type to the reasoning that explains its blast radius.",
-      pairs: [
-        { id: "dc", left: "Domain Controller", right: "Controls authentication for every identity in the domain; a compromise here can be leveraged against anything that trusts domain logons" },
-        { id: "hv", left: "Hypervisor", right: "Sits below every guest VM's own security controls, so a compromise can affect every VM it hosts at once: a force multiplier, not one host among many" },
-        { id: "bk", left: "Backup infrastructure", right: "Holds the organization's ability to recover after an incident; compromising it can remove the safety net a ransomware response depends on" },
-        { id: "ci", left: "CI/CD pipeline server", right: "Can push code into every system that trusts its build output, giving an attacker a path into production far beyond the pipeline server itself" },
-        { id: "jh", left: "Jump host / bastion", right: "Is the trusted hop used to reach segmented networks, so compromising it can bypass the segmentation it was meant to protect" },
-        { id: "lab", left: "Isolated lab VM with no production connectivity", right: "Has almost nowhere to go from a compromise, since it holds no sensitive data and has no trust relationship with production systems" },
-      ],
-      explanation:
-        "Blast radius is always about what a full compromise of THIS asset hands the attacker next: identity infrastructure, every guest VM, recovery capability, deployment trust, or a bypass of segmentation, versus, at the low end, nothing beyond itself. Criticality isn't only about what an asset holds; very often it's almost entirely about what it controls or bridges.",
-      xp: 40,
-    },
-    {
       type: "log_analysis",
       id: "asset-la1",
       heading: "A Failed Logon Burst: Against a Domain Controller",
@@ -842,22 +778,6 @@ const assetContextRoom: Room = {
         `A CVSS (Common Vulnerability Scoring System) score measures theoretical severity (how bad the vulnerability is if an attacker can reach and exploit it) but it says nothing about how hard reaching it actually is in your specific environment. The exact same critical vulnerability on an internet-facing web server and on a segmented internal server reachable only via VPN, MFA, and a jump host represents very different real-world exploitability: the internet-facing case can be attempted by literally anyone scanning the internet right now with no other access needed at all, while the segmented case requires an attacker to already have breached several other layers of control first. Neither one is safe to ignore (the segmented system still needs to be patched) but they don't deserve the same urgency, and exposure is exactly the missing variable that a raw CVSS score can't tell you on its own.`,
     },
     {
-      type: "question",
-      id: "asset-q3",
-      question:
-        "The exact same critical vulnerability (CVSS 9.8) is found on two servers: one is a customer-facing web portal reachable from the open internet, the other is an internal reporting server reachable only from a management VLAN that requires VPN plus MFA, with no route from ordinary user workstations. Both have identical CVSS scores. Why might these still warrant different urgency?",
-      options: [
-        "They shouldn't: identical CVSS means identical urgency, since the score already accounts for each environment's topology and access controls",
-        "Exposure differs: the portal needs no foothold, while the internal server first needs a VPN and MFA breach; CVSS rates severity, not reachability",
-        "The internal 9.8 is probably a scoring error: CVSS is automatically lower for internal systems, so report it to the scanner team",
-        "The internal server is more urgent: internal systems are more trusted and more damaging to lose, whatever controls stand in front of them",
-      ],
-      answer: 1,
-      explanation:
-        "This is exactly Reading 4's distinction: CVSS captures how bad exploitation would be, not how easy reaching the vulnerable system is. Exposure fills that gap, and the internet-facing system is reachable by a vastly larger, lower-effort population of attackers than the segmented one. CVSS scores aren't automatically adjusted downward for internal systems (that's exactly why exposure has to be considered separately), and 'internal is always more urgent' ignores that the internet-facing system here is dramatically easier for an attacker to actually reach.",
-      xp: 20,
-    },
-    {
       type: "reading",
       id: "asset-r5",
       heading: "Business Context Beats Technical Severity",
@@ -880,16 +800,17 @@ const assetContextRoom: Room = {
           "A product can only measure what it can technically observe; it cannot know what's launching this week or whose account this is. Priority is the analyst folding that business context on top of the product's severity label, not a score the SIEM adjusts and not a measure of how long an alert has waited.",
       },
     },
+    ASSET_CHG1,
     {
       type: "analyst_choice",
       id: "asset-ac1",
       heading: "Verdict: A Failed-Logon Burst on an Isolated Detonation VM",
       scenario:
-        "The same detection rule that fired on DC02 in Log Analysis 1 just fired again: this time on SANDBOX-DET04. Review the event and the attached change ticket before deciding whether this deserves the same response as the domain controller case.",
+        "The same detection rule that fired on DC02 in Log Analysis 1 just fired again: this time on SANDBOX-DET04. You have already matched the burst against the change calendar. Review the event, the asset behind it and the record you found, then decide whether this deserves the same response as the domain controller case.",
       event: sandboxSprayEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The technical signature (a burst of failed logons against several accounts from one source in a short window) is shaped identically to the DC02 spray in Log Analysis 1, but asset context changes the verdict entirely: SANDBOX-DET04 is an isolated detonation VM with local-only test accounts and no route to the production domain, and the confirmed change ticket explains the burst as an automated nightly test script, not an attacker. Nothing this host holds or controls extends beyond itself, which is the core idea of this whole room. That makes this a benign true positive: the rule correctly detected a real burst of failed logons, and the change ticket for the automated nightly test script is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the same spray rule that protects DC02.",
+        "The technical signature (a burst of failed logons against several accounts from one source in a short window) is shaped identically to the DC02 spray in Log Analysis 1, but asset context changes the verdict entirely: SANDBOX-DET04 is an isolated detonation VM with local-only test accounts and no route to the production domain, and change record CHG-91004, filed for this host, this nightly window and the controller DET-CTRL01 (172.31.9.5), explains the burst as an automated nightly test, not an attacker. CHG-91017 describes the same test but for SANDBOX-DET02, so it would not have covered this alert. Nothing this host holds or controls extends beyond itself, which is the core idea of this whole room. That makes this a benign true positive: the rule correctly detected a real burst of failed logons, and CHG-91004 is the record you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the same spray rule that protects DC02.",
       fp_trap:
         "It's tempting to escalate this exactly like Log Analysis 1, because the log pattern (account count, time window, repeated failures) looks just as alarming on paper. But the asset behind SANDBOX-DET04 has effectively zero blast radius (no production data, no domain trust, an isolated VLAN) and a documented, authorized reason for the behavior, which the domain controller case had neither of. Matching alert shape without checking the asset behind it is exactly the mistake this room is built to prevent.",
       xp: 30,
@@ -941,6 +862,7 @@ const assetContextRoom: Room = {
         "  E --> F2[HIGH severity + isolated, decommissioned lab box = ranked below its label]",
       diagramCaption: "Severity times criticality times confidence: not severity alone",
     },
+    ASSET_MX1,
     {
       type: "ordering",
       id: "asset-o1",

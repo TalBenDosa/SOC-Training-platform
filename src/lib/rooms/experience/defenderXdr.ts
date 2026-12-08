@@ -48,7 +48,7 @@ export const DEFENDER_XDR: RoomExperience = {
       topic: "The four Defender products · device inventory · the incident page · Live Response",
       tagline: "Nine alerts, or one story?",
       building: "control",
-      taskIds: ["def-xdr-r1", "def-xdr-q1", "def-xdr-q3"],
+      taskIds: ["def-xdr-r1", "def-xdr-q1"],
     },
     {
       id: "timeline",
@@ -64,7 +64,7 @@ export const DEFENDER_XDR: RoomExperience = {
       topic: "KQL · the Advanced Hunting tables · joins · custom detections · Secure Score",
       tagline: "Find what no alert caught",
       building: "office",
-      taskIds: ["def-xdr-r3", "def-xdr-q2", "def-xdr-q4"],
+      taskIds: ["def-xdr-r3", "def-xdr-mx1", "def-xdr-q4"],
     },
     {
       id: "lastword",
@@ -78,10 +78,9 @@ export const DEFENDER_XDR: RoomExperience = {
   ],
   personas: {
     "def-xdr-q1": { name: "Nkechi Holloway", role: "SOC Lead", line: "That laptop has no agent on it. So who saw this?" },
-    "def-xdr-q3": { name: "Nkechi Holloway", role: "SOC Lead", line: "The board asks why we pay for one portal. What do I tell them?" },
     "def-xdr-la1": { name: "Nkechi Holloway", role: "SOC Lead", line: "Read the record, not the alert title." },
     "def-xdr-f1": { name: "Nkechi Holloway", role: "SOC Lead", line: "Give me the number I filter the timeline on." },
-    "def-xdr-q2": { name: "Nkechi Holloway", role: "SOC Lead", line: "Which two tables get you there?" },
+    "def-xdr-mx1": { name: "Nkechi Holloway", role: "SOC Lead", line: "The incident shows one server. The hunt shows the morning." },
     "def-xdr-q4": { name: "Nkechi Holloway", role: "SOC Lead", line: "Forty rows came back. Where do you spend your morning?" },
     "def-xdr-ac1": { name: "Nkechi Holloway", role: "SOC Lead", line: "Three signals, one account, and the publisher is on the phone. Your call." },
   },

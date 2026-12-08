@@ -69,7 +69,7 @@ export const INCIDENT_REPORT_WRITING: RoomExperience = {
       topic: "Defensibility · chain of custody · who, what, when, where, why, how · saying what you did not check",
       tagline: "Will it hold up in six months?",
       building: "control",
-      taskIds: ["doc-r4", "doc-q2", "doc-ac1", "doc-q4"],
+      taskIds: ["doc-r4", "doc-q2", "doc-chg1", "doc-ac1", "doc-q4"],
     },
     {
       id: "gap",
@@ -97,6 +97,7 @@ export const INCIDENT_REPORT_WRITING: RoomExperience = {
     "doc-f1": { name: "Priyanka Hale", role: "IR Report Lead", line: "The IOC section closes today. Give me the line." },
     "doc-qf1": { name: "Priyanka Hale", role: "IR Report Lead", line: "Show me how you got that record." },
     "doc-q2": { name: "Priyanka Hale", role: "IR Report Lead", line: "A reviewer has a question about something from three weeks ago." },
+    "doc-chg1": { name: "Priyanka Hale", role: "IR Report Lead", line: "Patch waves every night this week. Which record covers this one?" },
     "doc-ac1": { name: "Priyanka Hale", role: "IR Report Lead", line: "One more record from that night. Look at it before you decide." },
     "doc-q4": { name: "Priyanka Hale", role: "IR Report Lead", line: "The reviewer has circled one word in your timeline." },
     "doc-q3": { name: "Priyanka Hale", role: "IR Report Lead", line: "Read the draft's Recommendations and tell me what you think." },
@@ -512,8 +513,8 @@ export const INCIDENT_REPORT_WRITING: RoomExperience = {
         ],
       },
     ],
-    // ── Analyst choice: what stays out of the findings ──
-    "doc-ac1": [
+    // ── Before the change-calendar check: what stays out of the findings ──
+    "doc-chg1": [
       {
         kind: "queue",
         title: "Does It Go in the Report?",

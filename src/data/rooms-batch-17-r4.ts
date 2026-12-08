@@ -12,6 +12,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { WINPROTO_CHG1, WINPROTO_MX1 } from "@/lib/missions/rooms/windowsProtocolsLateral";
 
 // ── Log analysis event 1: admin-share / named-pipe access consistent with
 //    remote service-based lateral movement ──────────────────────────────────
@@ -79,7 +80,7 @@ const winProtoRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 70,
-  xp: 400,
+  xp: 315,
   icon: "🗝️",
   prerequisites: ["active-directory", "windows-event-logs"],
   tasks: [
@@ -203,26 +204,6 @@ const winProtoRoom = {
         explanation:
           "The service ticket inside a TGS-REP is encrypted with a key derived from the password of the account that owns the SPN, which is exactly why Kerberoasting works and why service accounts need long, rotated passwords. “The krbtgt account's…” is true for TGTs, not service tickets. “The requester's own…” confuses the ticket with the outer part of the AS-REP, which carries the session key for the client. “No one's…” mixes up the per-ticket session key with the long-term key that encrypts the ticket itself.",
       },
-    },
-
-    // ── Ordering: Kerberos AS/TGS exchange for a normal service logon ────────
-    {
-      type: "ordering" as const,
-      id: "winproto-o1",
-      heading: "Order a Normal Kerberos Authentication and Service-Access Sequence",
-      instructions: "Arrange these steps in the order they occur when a user authenticates to the domain and then accesses a specific service.",
-      items: [
-        { id: "asreq", text: "Client sends AS-REQ to the KDC, including PA-DATA (encrypted timestamp proving password knowledge)" },
-        { id: "asrep", text: "KDC validates pre-authentication and replies with AS-REP, containing the TGT" },
-        { id: "tgsreq", text: "Client sends TGS-REQ to the KDC, presenting the TGT and the target service's SPN" },
-        { id: "tgsrep", text: "KDC validates the TGT and replies with TGS-REP, containing a service ticket encrypted with the target service account's key" },
-        { id: "apreq", text: "Client sends AP-REQ directly to the target SERVICE (not the KDC), presenting the service ticket and a fresh authenticator" },
-        { id: "granted", text: "The service decrypts the ticket with its own key, verifies the authenticator, and grants access" },
-      ],
-      correct_order: ["asreq", "asrep", "tgsreq", "tgsrep", "apreq", "granted"],
-      explanation:
-        "This is the complete normal Kerberos flow: prove password knowledge to get a TGT (AS-REQ/AS-REP), exchange that TGT for a specific service ticket (TGS-REQ/TGS-REP), then present that service ticket directly to the target service itself, not back to the KDC (AP-REQ). Every attack covered in this room targets a specific point in this sequence: Kerberoasting targets the TGS-REP's encryption, AS-REP roasting targets a version of the AS-REQ/AS-REP step with pre-authentication skipped, and Pass-the-Ticket skips the legitimate request process entirely by replaying an already-issued ticket.",
-      xp: 35,
     },
 
     // ── Reading 3: Kerberoasting/AS-REP roasting/PtT at the protocol level ───
@@ -416,7 +397,9 @@ const winProtoRoom = {
         `**WMI-based lateral movement: a different transport, same RPC foundation**\n\n` +
         `Tools using WMI (Windows Management Instrumentation) for remote execution, including Impacket's wmiexec, instead connect via DCOM/RPC directly, typically hitting TCP port 135 first (the endpoint mapper) to be told which dynamically-assigned high port the actual WMI service is listening on for this session, then issuing a Win32_Process Create call over that connection to launch a process remotely. This produces a different network fingerprint (a connection to 135, then a second connection to a dynamic high port, rather than SMB/445 the whole way through) but accomplishes a very similar remote-execution outcome, and is popular specifically because it avoids leaving a new SERVICE artifact (Event ID 7045) behind at all: the process it starts is not registered as a service, which is exactly why detection strategies for WMI-based lateral movement lean more heavily on Sysmon process-creation telemetry (a new process on the target with WmiPrvSE.exe as its parent) than on service-installation events.\n\n` +
         `**WinRM and RDP: remote access without named pipes**\n\n` +
-        `Two other common remote-access methods do not use RPC or named pipes at all. **WinRM** (Windows Remote Management, the service behind PowerShell Remoting) carries commands over HTTP on TCP port 5985 or HTTPS on TCP port 5986, and **RDP** (Remote Desktop Protocol) gives the user a whole remote desktop on TCP port 3389.\n\n` +
+        `Two other common remote-access methods do not use RPC or named pipes at all. **WinRM** (Windows Remote Management, the service behind PowerShell Remoting) carries commands over HTTP on TCP port 5985 or HTTPS on TCP port 5986, and **RDP** (Remote Desktop Protocol) gives the user a whole remote desktop on TCP port 3389. On the target, a PowerShell Remoting session runs inside **wsmprovhost.exe**, so commands sent over WinRM appear as its children, and the Microsoft-Windows-WinRM/Operational log records the shell being created (event 91).\n\n` +
+        `**Reading a hop from both ends**\n\n` +
+        `Each remote action leaves records on two machines, and each side answers a different question. On the **target**, the network logon (4624, LogonType 3) carries a **TargetLogonId**; the same value comes back as **SubjectLogonId** in the share and pipe records (5140, 5145) of that session. Logon IDs are local to one host and one session, so tie the target's records together by that ID, not by the clock alone: two logons can arrive in the same second. On the **source**, when someone runs a tool with credentials other than their own (PsExec -u, WMIC /user, Enter-PSSession -Credential), Windows writes **4648** (a logon was attempted using explicit credentials): SubjectUserName is who was signed in at the keyboard, TargetUserName is whose credential was used, and TargetServerName is where it was sent. Reading every 4648 of that session lists every door the credential was pointed at; the parent process on each target (PSEXESVC.exe or another service binary, WmiPrvSE.exe, wsmprovhost.exe) tells you which door was used.\n\n` +
         `**The detection throughline**\n\n` +
         `Across the RPC-based techniques above, the common thread is: authentication from one internal host to another (rarely a legitimate pattern for workstation-to-workstation, as opposed to workstation-to-server, traffic), followed by activity on a specific named pipe or RPC interface that corresponds to a real administrative capability, followed by observable evidence on the TARGET (a new service, a new process with an unusual parent, or a new scheduled task), the pipe name or RPC interface itself tells you which specific capability was invoked, and that's the detail that turns "SMB traffic between two workstations" into "someone remotely created and started a service on this machine." WinRM and RDP have no pipe step, so they show up instead as logons and processes on the target.\n\n` +
         `**What to do next, and what to call it**\n\n` +
@@ -487,25 +470,6 @@ const winProtoRoom = {
       xp: 25,
     },
 
-    // ── Matching: lateral movement tool -> transport ─────────────────────────
-    {
-      type: "matching" as const,
-      id: "winproto-m1",
-      heading: "Match Each Remote-Access Technique to Its Underlying Transport",
-      instructions: "Match each Windows remote-access/lateral-movement technique to the protocol/transport it actually rides on.",
-      pairs: [
-        { id: "psexec", left: "PsExec-style service execution", right: "SMB (ADMIN$ file copy, then IPC$ + \\PIPE\\svcctl RPC calls to the Service Control Manager)" },
-        { id: "wmi", left: "WMI-based remote execution (e.g. Impacket wmiexec)", right: "DCOM/RPC: connects to TCP/135 (endpoint mapper) then a dynamically assigned high port; leaves no new-service artifact" },
-        { id: "winrm", left: "WinRM / PowerShell Remoting", right: "HTTP or HTTPS on TCP 5985/5986" },
-        { id: "rdp", left: "RDP (Remote Desktop Protocol)", right: "TCP 3389, full graphical session, not RPC/named-pipe based" },
-        { id: "atsvc", left: "Remote scheduled task creation", right: "Task Scheduler RPC interface, commonly reached through the SMB named pipe \\PIPE\\atsvc" },
-        { id: "kerbrelay", left: "Kerberos service ticket presentation to a target service", right: "AP-REQ sent directly to the target service (not the KDC), verified using the service's own long-term key" },
-      ],
-      explanation:
-        "Recognizing which transport a technique uses lets you predict exactly which log source will show evidence of it: SMB/named-pipe techniques (PsExec, scheduled tasks) leave IPC$ access and Event ID 7045/4698 artifacts; DCOM/RPC-based WMI execution leaves TCP/135 connections and Sysmon process-creation events with WmiPrvSE.exe as parent, but no service artifact; WinRM and RDP are entirely different transports altogether (HTTP-based and full graphical-session-based respectively) with their own distinct log signatures.",
-      xp: 40,
-    },
-
     // ── Log Analysis 1: admin share / named pipe access ──────────────────────
     {
       type: "log_analysis" as const,
@@ -570,88 +534,15 @@ const winProtoRoom = {
       hint: "Reading 1 says which folder ADMIN$ and %SystemRoot% map to on a default installation.",
       xp: 25,
     },
-    // ── Log Analysis 2: Kerberoasting sweep ──────────────────────────────────
-    {
-      type: "log_analysis" as const,
-      id: "winproto-la2",
-      heading: "A Rapid Sequence of Service Ticket Requests for Different SPNs",
-      context:
-        "m.reyes's account (the same account from the previous investigation) has been active on DC02 as well. In a two-minute window, DC02 logged 47 separate Kerberos service ticket requests from this account, for SPNs owned by 44 distinct service accounts (a 4769's ServiceName field records the account that owns the requested SPN), 45 of the 47 came back RC4-HMAC (0x17) and 2 came back AES-256 (0x12). DC02 has not yet received the 2026 Kerberos updates, so it still falls back to RC4 for service accounts with no encryption types set. Review the representative event below, one of those 47 requests.",
-      event: kerberoastSweepEvent,
-      questions: [
-        {
-          question:
-            "TicketEncryptionType on this sample is 0x17 (RC4-HMAC); across the sweep, 45 of 47 tickets were RC4 and 2 were AES-256 (0x12). What is the most defensible reading of the encryption types?",
-          options: [
-            "m.reyes's own account allows only RC4, so every ticket issued to m.reyes comes back as RC4",
-            "RC4 may partly reflect legacy service accounts, but RC4 across a 44-account sweep fits roasting",
-            "0x17 marks a failed request that the KDC retried with a weaker cipher after repeated attempts",
-            "The 0x12 tickets are the suspicious ones, since attackers request AES to blend in with users",
-          ],
-          answer: 1,
-          explanation:
-            "The ticket’s encryption type depends on what the target service account supports, so some RC4 could come from legacy accounts without AES keys; but RC4 on almost every ticket in a two-minute sweep across 44 service accounts, in a domain where AES is clearly available, fits tooling that requests the faster-to-crack cipher. “m.reyes's own account allows only RC4…” looks at the wrong account: the requester’s settings do not choose the service ticket’s cipher. “0x17 marks a failed request…” misreads the log: Status 0x0 is success, and 0x17 is simply RC4-HMAC. “The 0x12 tickets are the suspicious ones…” inverts it: roasting tools prefer RC4 because it cracks far faster.",
-          xp: 25,
-        },
-        {
-          question:
-            "47 requests covering 44 distinct service accounts is nearly one request per service. What does this aggregate show that the single request in the raw event cannot?",
-          options: [
-            "That the cracking worked: repeated requests show the offline attack is already paying off",
-            "That tickets are being harvested: one for a service you use is normal, dozens in two minutes is not",
-            "That m.reyes is a service account, since only service accounts request many tickets at once",
-            "That a user opened an intranet portal, which fetches tickets for every backend at once",
-          ],
-          answer: 1,
-          explanation:
-            "A single service-ticket request is everyday Kerberos; tickets for 44 different service accounts in two minutes has no normal user explanation and matches a tool working through a list of roastable SPNs, likely from the LDAP servicePrincipalName=* query. “That the cracking worked…” misreads the log: cracking happens offline with no further Kerberos traffic, so these requests show only that tickets were collected. “That m.reyes is a service account…” is contradicted by the context: m.reyes is a regular user. “That a user opened an intranet portal…” is the benign hypothesis that fails: the portal’s server fetches tickets for its backends, not the user’s workstation, and not dozens within two minutes.",
-          xp: 25,
-        },
-        {
-          question:
-            "Given this is the SAME account (m.reyes) and likely the same compromised source (10.40.6.90) from the previous investigation, what should the analyst conclude and do?",
-          options: [
-            "Treat it as separate from the PsExec case, since Kerberos and SMB activity log on different hosts",
-            "One incident: disable m.reyes, rotate the 44 targeted accounts, scope 10.40.6.90",
-            "Rotate only sqlrpt_svc, the account in the sample event, since the others are not in the log",
-            "Disable RC4 domain-wide and close, since without RC4 the captured tickets become useless",
-          ],
-          answer: 1,
-          explanation:
-            "Same account, same source, one escalating intrusion: lateral movement with PsExec and now a Kerberoasting sweep. Contain the identity (disable the account so the KDC stops issuing it tickets, and keep watching its sessions, since Kerberos cannot recall tickets already issued and they work until they expire), assume the 44 targeted service accounts’ tickets are being cracked offline and rotate them, and keep scoping 10.40.6.90. “Treat it as separate…” lets where events are logged split one attacker into two cases. “Rotate only sqlrpt_svc…” forgets that the sample is one of 47 requests. “Disable RC4 domain-wide and close…” is a sound hardening step later, but tickets already captured stay crackable and the compromised account is still in use.",
-          xp: 30,
-        },
-      ],
-    },
-
-    // ── Query Fill: KQL for detecting a Kerberoasting sweep ──────────────────
-    {
-      type: "query_fill" as const,
-      id: "winproto-qf1",
-      heading: "Write It Yourself: Detect a Kerberoasting Sweep in KQL",
-      language: "kql",
-      context: KQL_PRIMER +
-        "Using the pattern confirmed in Log Analysis 2 (one account requesting RC4-encrypted service tickets for many distinct SPNs in a short window), write the KQL a detection engineer would deploy to catch this pattern across the whole domain. Team guidance for this rule: aggregate over a window of 2 to 15 minutes, and alert above a threshold somewhere between 5 and 30 distinct service accounts. One detail of the table: in Sentinel's SecurityEvent, the ticket fields of a 4769 (the requesting account TargetUserName, ServiceName and TicketEncryptionType) are read from the EventData XML, so the template's `parse` line pulls them out into Requester, Svc and EncType before the filter.",
-      template:
-        "SecurityEvent\n| where EventID == {{eventid}}\n| parse EventData with * 'TargetUserName\">' Requester '<' * 'ServiceName\">' Svc '<' * 'TicketEncryptionType\">' EncType '<' *\n| where EncType == \"{{enctype}}\"\n| summarize DistinctSPNs = dcount(Svc) by Requester, bin(TimeGenerated, {{window}})\n| where DistinctSPNs > {{threshold}}",
-      blanks: [
-        { id: "eventid", answers: ["4769"], placeholder: "Kerberos service ticket request Event ID" },
-        { id: "enctype", answers: ["0x17"], placeholder: "RC4-HMAC encryption type value" },
-        { id: "window", answers: ["2m", "3m", "4m", "5m", "6m", "7m", "8m", "9m", "10m", "11m", "12m", "13m", "14m", "15m", "2min", "3min", "4min", "5min", "6min", "7min", "8min", "9min", "10min", "11min", "12min", "13min", "14min", "15min", "120s", "180s", "240s", "300s", "360s", "420s", "480s", "540s", "600s", "660s", "720s", "780s", "840s", "900s"], placeholder: "aggregation window" },
-        { id: "threshold", answers: ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"], placeholder: "distinct-SPN count threshold" },
-      ],
-      explanation:
-        "This mirrors the exact aggregate pattern you evaluated in Log Analysis 2: filter to 4769 (TGS-REQ/service ticket requests), parse the ticket fields out of EventData (SecurityEvent has no TicketEncryptionType column, so a `where TicketEncryptionType == ...` line fails to resolve), keep the tickets that specifically obtained RC4-HMAC (0x17) (the encryption type Kerberoasting tooling favors), group by the requesting account within a short window, count distinct SPNs targeted, and alert when that count is far higher than any single legitimate application access pattern would ever produce. A production version of this rule would typically also exclude known, approved vulnerability-scanning or security-assessment service accounts to reduce noise from authorized testing.",
-      xp: 35,
-    },
-
-    // ── Analyst Choice: authorized helpdesk remote service install ──────────
+    WINPROTO_MX1,
+    // ── Request check, then the authorized helpdesk remote service install ──
+    WINPROTO_CHG1,
     {
       type: "analyst_choice" as const,
       id: "winproto-ac1",
       heading: "Verdict: A Remote Service Installation During Business Hours",
       scenario:
-        "A detection rule fired on IPC$/svcctl access followed by a new service installation, this time on WKS-ENG44, originating from 10.40.1.12. IT change records show 10.40.1.12 is the Helpdesk team's designated remote-support jump host, and the access occurred at 10:14 AM on a weekday, matching an open support ticket for a software installation on WKS-ENG44 submitted by that workstation's user earlier that morning. The follow-up record is a System log Event ID 7045 on WKS-ENG44: ServiceName SolvixDeployAgent, ImagePath C:\\ProgramData\\SolvixIT\\deploy_agent.exe, StartType demand start, AccountName LocalSystem.",
+        "A detection rule fired on IPC$/svcctl access followed by a new service installation, this time on WKS-ENG44, originating from 10.40.1.12. 10.40.1.12 is the Helpdesk team's designated remote-support jump host, the access occurred at 10:14 AM on a weekday, and you have already checked the Helpdesk request queue for this host. The follow-up record is a System log Event ID 7045 on WKS-ENG44: ServiceName SolvixDeployAgent, ImagePath C:\\ProgramData\\SolvixIT\\deploy_agent.exe, StartType demand start, AccountName LocalSystem.",
       event: {
         id: "evt-winproto-ac1-001",
         ts: "2026-05-13T10:14:22.000Z",
@@ -662,7 +553,7 @@ const winProtoRoom = {
         hostname: "WKS-ENG44.solvix.local",
         src_ip: "10.40.1.12",
         it_verify_result: "confirmed",
-        it_verify_message: "10.40.1.12 is the Helpdesk remote-support jump host. Ticket #48221 requests a software install on WKS-ENG44, opened 09:02 the same morning by the workstation's assigned user.",
+        it_verify_message: "10.40.1.12 is the Helpdesk remote-support jump host and helpdesk-svc is its deployment account. Whether this install was requested is in the Helpdesk request queue, not in this note.",
         description:
           "A remote session from 10.40.1.12 accessed WKS-ENG44's IPC$ share and svcctl pipe at 10:14 AM, followed by a service installation matching a deployment tool's expected footprint",
         authentication: { method: "Kerberos", result: "Success", logon_type: 3 },
@@ -682,7 +573,7 @@ const winProtoRoom = {
       },
       correct_verdict: "benign_true_positive",
       explanation:
-        "Every raw technical detail here (IPC$/svcctl access, a new service installed via 7045) matches the same mechanism seen in the malicious lateral-movement example earlier in this room, which is exactly why context, not the mechanism alone, determines the verdict. IT verification confirmed the context: the source (10.40.1.12) is the documented Helpdesk jump host, the account (helpdesk-svc) is a known IT service account with a legitimate administrative function, the timing (10:14 AM weekday) matches an open, user-submitted support ticket, and the installed service (SolvixDeployAgent, running from a known internal software-deployment path, not a generic tool like PSEXESVC) is consistent with the organization's own documented software deployment mechanism. That makes this a benign true positive: the detection fired correctly on a real remote service installation, and the open support ticket (#48221) is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening a lateral-movement rule that works.",
+        "Every raw technical detail here (IPC$/svcctl access, a new service installed via 7045) matches the same mechanism seen in the malicious lateral-movement example earlier in this room, which is exactly why context, not the mechanism alone, determines the verdict. IT verification confirmed the context: the source (10.40.1.12) is the documented Helpdesk jump host, the account (helpdesk-svc) is a known IT service account with a legitimate administrative function, the timing (10:14 AM weekday) is covered by RITM0048221, an open request for this host opened at 09:02 by its assigned user (RITM0048214 was for WKS-ENG47, and RITM0048226 was yesterday's, already closed), and the installed service (SolvixDeployAgent, running from a known internal software-deployment path, not a generic tool like PSEXESVC) is consistent with the organization's own documented software deployment mechanism. That makes this a benign true positive: the detection fired correctly on a real remote service installation, and RITM0048221 is the record you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening a lateral-movement rule that works.",
       fp_trap:
         "IPC$/svcctl access followed by a new service installation is precisely the mechanism this room just taught you to treat as a strong lateral-movement indicator, and it's tempting to escalate any instance of it reflexively. But the room was equally explicit that this mechanism is also exactly how legitimate remote administration and software deployment work. The differentiators that actually separate this case from the earlier malicious one are the verified source host (a documented jump host vs. an unexplained peer workstation), the account (a known IT service account vs. a regular user with no admin role), the corroborating change ticket, and the installed service's identity (a named, known internal deployment tool vs. a generic remote-execution tool's default artifacts). Escalating purely on 'IPC$ + svcctl + 7045' without checking any of that context is exactly the kind of pattern-matching-without-verification that burns analyst time on legitimate IT operations.",
       xp: 30,

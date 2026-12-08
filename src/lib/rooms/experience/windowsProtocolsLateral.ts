@@ -15,7 +15,7 @@ import type { RoomExperience } from "./types";
 // TASK ORDER CHANGED. The room lists all six readings first, so it cannot be cut into stations.
 // New order, for the integrator. It keeps the readings in their 1 to 6 order, so the "Reading N"
 // cross-references inside their text stay true, and la1 stays before f1 and la2 before qf1:
-//   r1 | r2, o1, r3, q2 | r4, r5, q3 | r6, q1, m1, la1, f1 | la2, qf1, ac1
+//   r1 | r2, r3, q2 | r4, r5, q3 | r6, q1, la1, f1, mx1 | chg1, ac1 (wave 2: o1, m1, la2, qf1 removed; Kerberoasting lives in kerberos-authentication)
 //
 // Lab data differs from the graded tasks. Hosts, accounts and addresses are all Pinehurst, none
 // from solvix.local. The service hop is fixdrv.exe by a named admin, never PSEXESVC or m.reyes
@@ -70,7 +70,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
       topic: "AS and TGS exchanges · ticket fields · Kerberoasting · AS-REP roasting · Pass-the-Ticket",
       tagline: "A ticket works wherever it's carried",
       building: "vault",
-      taskIds: ["winproto-r2", "winproto-o1", "winproto-r3", "winproto-q2"],
+      taskIds: ["winproto-r2", "winproto-r3", "winproto-q2"],
     },
     {
       id: "relayrecon",
@@ -86,28 +86,26 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
       topic: "Named pipes · DCERPC · PsExec · WMI · WinRM · RDP · scheduled tasks · Event ID 5145 and 7045",
       tagline: "One account, five shapes",
       building: "factory",
-      taskIds: ["winproto-r6", "winproto-q1", "winproto-m1", "winproto-la1", "winproto-f1"],
+      taskIds: ["winproto-r6", "winproto-q1", "winproto-la1", "winproto-f1", "winproto-mx1"],
     },
     {
       id: "oursortheirs",
       label: "Ours or Theirs",
-      topic: "Reading a ticket sweep · what to cut · writing the rule · weighing a verdict",
+      topic: "Checking the request queue · what to cut · weighing a verdict",
       tagline: "The mechanism never tells you whose hand it was",
       building: "ticket",
-      taskIds: ["winproto-la2", "winproto-qf1", "winproto-ac1"],
+      taskIds: ["winproto-chg1", "winproto-ac1"],
       boss: true,
     },
   ],
   personas: {
-    "winproto-o1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Put the exchange back in order for me." },
     "winproto-q2": { name: "Nomvula Strand", role: "Threat Hunter", line: "One user, two machines. What do the DC's records say?" },
     "winproto-q3": { name: "Nomvula Strand", role: "Threat Hunter", line: "It's only a directory query. So why am I asking you about it?" },
     "winproto-q1": { name: "Nomvula Strand", role: "Threat Hunter", line: "What would you want to know before you called this anything?" },
-    "winproto-m1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Tell me what each one rides on." },
     "winproto-la1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Read the record from where it was written." },
     "winproto-f1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Give me the path as it sits on disk." },
-    "winproto-la2": { name: "Nomvula Strand", role: "Threat Hunter", line: "Read it as a whole, not line by line." },
-    "winproto-qf1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Write it so nobody has to find this by hand again." },
+    "winproto-mx1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Both ends of the hop, tied by the logon. Then follow the same hands." },
+    "winproto-chg1": { name: "Nomvula Strand", role: "Threat Hunter", line: "Helpdesk does this all day. Show me the request for this desk." },
     "winproto-ac1": { name: "Nomvula Strand", role: "Threat Hunter", line: "One more on the board. Your verdict." },
   },
   briefings: {
@@ -581,8 +579,8 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
         },
       },
     ],
-    // Drill before m1: the hop no service log recorded.
-    "winproto-m1": [
+    // Drill before mx1: the hop no service log recorded.
+    "winproto-mx1": [
       {
         kind: "hunt",
         title: "Find the Hop No Service Log Saw",
@@ -708,7 +706,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
       },
     ],
     // ── The boss station: the sweep, the rule, the verdict ──
-    "winproto-la2": [
+    "winproto-ac1": [
       {
         kind: "outbreak",
         title: "Chasing One Account Host by Host",
@@ -752,45 +750,7 @@ export const WINDOWS_PROTOCOLS_LATERAL: RoomExperience = {
         ],
       },
     ],
-    "winproto-qf1": [
-      {
-        kind: "worksheet",
-        title: "Count or Distinct Count?",
-        prompt: "Before the rule goes in, Nomvula tests the thinking on an old case from another site. These are Event ID 4768 records with PreAuthType 0, grouped by source into 5-minute bins. One source is noise and one is a roaster. Work out which measure can tell them apart.",
-        caption: "4768, PreAuthType 0 · summarize attempts = count(), accounts = dcount(TargetUserName) by IpAddress, bin(TimeGenerated, 5m)",
-        columns: ["Bin", "IpAddress", "attempts", "accounts"],
-        rows: [
-          ["01:05", "172.16.9.12", "9", "9"],
-          ["01:10", "172.16.9.12", "2", "2"],
-          ["09:00", "172.16.1.41", "38", "1"],
-          ["09:05", "172.16.1.41", "41", "1"],
-          ["13:15", "172.16.4.18", "3", "2"],
-        ],
-        questions: [
-          { id: "count", q: "A rule of attempts > 20 fires on which IP?", hint: "Read the attempts column only.", answer: ["172.16.1.41"], why: "An old scanner retrying one no-preauth account over and over. Raw count catches the loud, not the wide." },
-          { id: "dcount", q: "A rule of accounts > 5 fires on how many bins?", hint: "Read the accounts column only.", answer: ["1"], why: "Nine different accounts in one bin. dcount asks 'how many different targets', which is the shape of a sweep." },
-          { id: "stretch", q: "The same nine requests, spread evenly over 30 minutes. Would accounts > 5 in a 5-minute bin still fire? (yes/no)", hint: "How many accounts land in each bin now?", answer: ["no"], why: "One or two per bin. The window and the threshold work together: a window too short misses slow sweeps, too long and everyday work adds up. Pick both from your own baseline." },
-        ],
-        primer: {
-          title: "Measuring a sweep",
-          points: [
-            "`count()` counts rows. `dcount(x)` counts **different values** of x.",
-            "`bin(TimeGenerated, 5m)` groups rows into fixed time slots.",
-            "One source touching many targets shows in `dcount`, even when the raw count is small.",
-          ],
-          example: {
-            label: "Worked example: password spraying",
-            lines: [
-              "`summarize tried = dcount(TargetAccount) by IpAddress, bin(TimeGenerated, 10m)`",
-              "A locked-out user retrying 30 times: `tried` is 1.",
-              "A spray of one password at 30 users: `tried` is 30.",
-            ],
-          },
-          fold: true,
-        },
-      },
-    ],
-    "winproto-ac1": [
+    "winproto-chg1": [
       {
         kind: "queue",
         title: "What Does the Record Have to Prove?",

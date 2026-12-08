@@ -7,7 +7,7 @@ import type { RoomExperience } from "./types";
 //
 // TASK ORDER: r1 (case letter), r2 (paste lures, the proxy, peeling a loader) | q1, mt1, m1 (the
 // page and the script) | m2 (peel the loader) | r3 (RunMRU, TypedPaths, 4104), q2, m3 (what she ran,
-// and when) | m4 (the chain, the script blocks, the call-out) | m5 (ATT&CK, the finding), o1 (boss).
+// and when) | m4 (the chain, the script blocks, the call-out) | m5 (the block list, the finding with its ATT&CK line), o1 (boss).
 //
 // Signature: the decode bench. Every lab is field work on ANOTHER site's evidence (Tandartspraktijk
 // Kade, PC KADE-BALIE1, fictional): a four-source trace from the proxy to the hive, a beautified
@@ -27,7 +27,7 @@ export const PASTE_TRAP: RoomExperience = {
     "A window flashed. The SOC isolated the PC twenty minutes later. The lure, the proxy log and the PC's hive and event logs are on your bench.",
     "Decode the lure without running it, prove what she ran and when, and follow PowerShell layer by layer to what it left behind.",
   ],
-  mission: "On your analysis workstation: find the injected script, peel its string array, escapes, Base64 and charCode layers to the exact clipboard command, prove the paste and its minute from RunMRU, confirm the fetch in the proxy, read every script block PowerShell logged, name the call-out, map ATT&CK and write the finding.",
+  mission: "On your analysis workstation: find the injected script, peel its string array, escapes, Base64 and charCode layers to the exact clipboard command, prove the paste and its minute from RunMRU, confirm the fetch in the proxy, read every script block PowerShell logged, name the call-out, build a block list that spares the supplier, and write the finding with its ATT&CK line.",
   estimate: "~110 min",
   look: { primary: "#5eead4", secondary: "#fbbf24", warn: "#fb7185" },
   scene: "facilitypastetrap",
@@ -76,7 +76,7 @@ export const PASTE_TRAP: RoomExperience = {
     {
       id: "finding",
       label: "The Finding",
-      topic: "ATT&CK v19 · the written finding · the morning, in order",
+      topic: "The block list · the written finding · the morning, in order",
       tagline: "Could it happen again?",
       building: "ticket",
       taskIds: ["paste-trap-m5", "paste-trap-o1"],

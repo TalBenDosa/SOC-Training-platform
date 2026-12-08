@@ -11,6 +11,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { SOAR_CHG1, SOAR_MX1 } from "@/lib/missions/rooms/soarAutomation";
 
 // ── Log analysis event 1: raw brute-force alert BEFORE enrichment ──────────
 const bruteForceRawEvent: TelemetryEvent = {
@@ -121,7 +122,7 @@ const soarRoom = {
   difficulty: "intermediate" as const,
   category: "SOC Operations",
   estimatedMinutes: 60,
-  xp: 380,
+  xp: 350,
   icon: "⚙️",
   prerequisites: ["siem-fundamentals", "alert-triage"],
   tasks: [
@@ -172,24 +173,6 @@ const soarRoom = {
       },
     },
 
-    // ── Question 1 ──────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "soar-q1",
-      question:
-        "Using the smoke detector / sprinkler analogy from this room, which statement correctly describes the relationship between a SIEM and a SOAR platform?",
-      options: [
-        "SOAR replaces the SIEM: the sprinkler does its own sensing, so log correlation is redundant once playbooks run",
-        "SOAR extends the SIEM: the detector still does the detecting, and the sprinkler acts on the alert it raises",
-        "SOAR is a second detector: a dashboard over the SIEM's alerts, with no means of taking action of its own",
-        "The roles run the other way: the SIEM is the sprinkler that acts, and SOAR is the detector that raises alerts"
-      ],
-      answer: 1,
-      explanation:
-        "SIEM and SOAR play complementary, not competing, roles. The SIEM is the smoke detector: it ingests and correlates logs to decide something is worth looking at, so it is not replaced and the roles do not swap. SOAR is the sprinkler plus the call to the fire department: it takes what the SIEM found, enriches it, coordinates a workflow across multiple tools, and takes response actions, with approval gates for anything high-risk, so it is far more than a dashboard.",
-      xp: 30,
-    },
-
     // ── Reading 2: Playbooks, workflows, and enrichment automation ─────────
     {
       type: "reading" as const,
@@ -220,59 +203,6 @@ const soarRoom = {
         "  Result: an alert that arrived with 2 bare fields now arrives with\n" +
         "  a full context package attached, in seconds, not minutes of\n" +
         "  manual clicking across five different consoles.",
-    },
-
-    // ── Question 2 ──────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "soar-q2",
-      question:
-        "A SOAR playbook automatically looks up an IP address's reputation, resolves its geo-location, and identifies which team owns the affected server, all within seconds of an alert arriving. What is this category of automation called?",
-      options: [
-        "Automated containment",
-        "Case management",
-        "Enrichment",
-        "Auto-triage"
-      ],
-      answer: 2,
-      explanation:
-        "This is enrichment: automatically gathering additional context (IP reputation, geo-IP, asset ownership, user role, etc.) about an alert so a human analyst does not have to manually look each piece up across separate tools. Enrichment is low-risk because it only gathers information. It does not change anything in the environment, which is why it is safe to fully automate without an approval gate.",
-      xp: 30,
-    },
-
-    // ── Ordering: phishing-report playbook ────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "soar-o1",
-      heading: "Order the Steps of a Phishing-Report Playbook",
-      instructions:
-        "An employee clicks the 'Report Phishing' button in their email client, which triggers a SOAR playbook. Arrange the playbook's steps in the order they actually execute, from the trigger to the final human decision point.",
-      items: [
-        {
-          id: "trigger",
-          text: "Employee clicks 'Report Phishing' in their email client, which sends the reported email to the SOAR platform as a new case",
-        },
-        {
-          id: "extract",
-          text: "The playbook automatically extracts the sender address, embedded URLs, and any attachment file hashes from the reported email",
-        },
-        {
-          id: "enrich",
-          text: "Using the extracted indicators, the playbook runs its lookups in parallel: sender-domain reputation and age, sandbox detonation of any attachment, and a search for the same email in other mailboxes",
-        },
-        {
-          id: "ticket",
-          text: "The playbook opens a ticket summarizing all findings, with a recommended action (quarantine sender-wide, notify affected users) awaiting human review",
-        },
-        {
-          id: "human_decision",
-          text: "A human analyst reviews the assembled case and approves or adjusts the final response action",
-        },
-      ],
-      correct_order: ["trigger", "extract", "enrich", "ticket", "human_decision"],
-      explanation:
-        "The playbook starts from the employee's report and mechanically extracts the raw indicators (sender, URLs, hashes). Every later lookup needs them. It then runs its enrichment lookups in parallel, as the reading describes: reputation and domain age, sandbox detonation, and the search for the same email elsewhere to find the true blast radius. Only THEN does it assemble everything into a ticket for a human to make the final, judgment-requiring call on quarantine and notification. This mirrors the general SOAR principle: automate the mechanical gathering, gate the disruptive decision behind a human.",
-      xp: 40,
     },
 
     // ── Reading 3: Automated containment + the human approval gate ─────────
@@ -337,50 +267,6 @@ const soarRoom = {
       explanation:
         "The approval gate exists because containment actions are not reversible-and-harmless the way enrichment lookups are: they actively change something (blocking traffic, disabling a login). No detection or reputation signal is ever 100% certain, so a playbook that fires disruptive actions with no human check will eventually act on a false positive, and at that point the automation itself becomes an incident (e.g., blocking a legitimate business partner's IP). The gate keeps the speed of automation while bounding the cost of being wrong.",
       xp: 30,
-    },
-
-    // ── Matching: SOAR action ↔ what it does ─────────────────────────────
-    {
-      type: "matching" as const,
-      id: "soar-m1",
-      heading: "Match Each SOAR Action to What It Actually Does",
-      instructions:
-        "SOAR playbooks combine many different kinds of actions. Match each action on the left to the correct description of what it does on the right.",
-      pairs: [
-        {
-          id: "enrich",
-          left: "IP/hash/user reputation enrichment",
-          right: "Automatically queries threat intel feeds, AD, and asset inventories to attach context to a bare alert: a read-only lookup with no risk of changing anything",
-        },
-        {
-          id: "isolate",
-          left: "Host isolation",
-          right: "The EDR agent cuts the endpoint off from the network (except a channel back to security tooling) while leaving it running for forensic collection",
-        },
-        {
-          id: "disable",
-          left: "Disable user account",
-          right: "The identity provider refuses new sign-ins for that identity. Sessions already issued need a separate revoke",
-        },
-        {
-          id: "block",
-          left: "Block IP address",
-          right: "The firewall or WAF adds a rule that stops further traffic from one specific source",
-        },
-        {
-          id: "approval_gate",
-          left: "Human approval gate",
-          right: "The playbook drafts a recommended high-impact action, then stops and waits for an analyst to say yes before anything executes",
-        },
-        {
-          id: "case_mgmt",
-          left: "Case management / ticketing integration",
-          right: "Every playbook run leaves an auditable history of each step, its results, and the people who signed off",
-        },
-      ],
-      explanation:
-        "SOAR combines information-gathering actions (enrichment, which is safe to fully automate) with state-changing actions (isolate, disable, block, which carry real operational risk if wrong), and ties an approval gate to the risky ones. Case management ensures every one of these actions leaves an auditable trail, which matters both for post-incident review and for compliance.",
-      xp: 40,
     },
 
     // ── Log analysis 1: raw vs enriched brute-force ─────────────────────
@@ -478,7 +364,9 @@ const soarRoom = {
         "**MTTR (Mean Time To Respond/Resolve)**: the average time from when an alert fires to when the appropriate response action is complete. If enrichment and initial containment that used to take an analyst fifteen minutes of manual work now happens in under sixty seconds automatically, MTTR for that alert category drops dramatically, often the single most visible, most reportable SOAR win.\n\n" +
         "**Analyst time saved / alerts auto-handled**: how many alerts per week are now closed, escalated, or enriched without requiring a human to manually perform each lookup step? This is usually expressed as hours of analyst time reclaimed per week, and it is the number that justifies the tool's cost to leadership, freeing analysts to spend that reclaimed time on genuine investigation, threat hunting, and the ambiguous cases that actually need a human brain.\n\n" +
         "**The Real Risk: Over-Automation**\n\n" +
-        "Every one of these benefits comes with a matching risk, and it is the single most important caution in this entire room: **a playbook is only as good as the confidence of the enrichment feeding it, and confidence is never 100%.** A playbook that auto-blocks any IP with more than 20 failed logins in ten minutes sounds reasonable, until that exact pattern shows up from a legitimate SaaS integration partner whose credentials just got rotated and whose connector hasn't been updated yet. If that IP gets auto-blocked with no human approval gate, you have just broken a real business integration, potentially causing an outage, based entirely on a rule that could not tell the difference between an attacker guessing passwords and a broken but legitimate service losing its credential. The verdict on a case like that is a benign true positive with a harmless cause: the logons really failed and the rule counted them correctly. A false positive would mean the rule fired on something that never happened. This is exactly why the approval-gate design from the previous reading is not optional caution. It is the difference between a SOAR platform that makes your SOC faster and one that occasionally becomes its own incident.",
+        "Every one of these benefits comes with a matching risk, and it is the single most important caution in this entire room: **a playbook is only as good as the confidence of the enrichment feeding it, and confidence is never 100%.** A playbook that auto-blocks any IP with more than 20 failed logins in ten minutes sounds reasonable, until that exact pattern shows up from a legitimate SaaS integration partner whose credentials just got rotated and whose connector hasn't been updated yet. If that IP gets auto-blocked with no human approval gate, you have just broken a real business integration, potentially causing an outage, based entirely on a rule that could not tell the difference between an attacker guessing passwords and a broken but legitimate service losing its credential. The verdict on a case like that is a benign true positive with a harmless cause: the logons really failed and the rule counted them correctly. A false positive would mean the rule fired on something that never happened. This is exactly why the approval-gate design from the previous reading is not optional caution. It is the difference between a SOAR platform that makes your SOC faster and one that occasionally becomes its own incident.\n\n" +
+        "**Reading a Playbook Run Before You Approve**\n\n" +
+        "At the approval gate the console shows the recommendation; the run log shows how the playbook got there. Read it task by task before you click. Check each task's state and timing: an enrichment that timed out may have fallen back to a **cached** result, and the cache timestamp tells you how old that verdict is (a reputation from weeks ago says nothing about who holds the address today). Check the target against your own asset, vendor and partner records, not only external reputation. Then read the decision condition itself: which inputs it compared, and which allowlist it consulted. Your approval comment states the decision, the evidence for it, and what the playbook owner must fix so the next run does not ask the same wrong question.",
       codeExample:
         "SOAR VALUE METRICS: WHAT LEADERSHIP ACTUALLY WANTS TO SEE\n" +
         "==============================================================\n" +
@@ -496,73 +384,25 @@ const soarRoom = {
         "    business partner's IP, YOUR automation just caused an outage.\n" +
         "    Fast + wrong, at scale, is worse than slow + right.",
     },
+    SOAR_MX1,
 
-    // ── Analyst choice: the over-automation trap ─────────────────────────
+    // ── Change calendar check, then the over-automation trap ──────────────
+    SOAR_CHG1,
     {
       type: "analyst_choice" as const,
       id: "soar-ac1",
       heading: "Verdict: Should the Playbook Auto-Block This IP?",
       scenario:
-        "The 'Brute Force - Auto Containment v3' playbook flags 23 failed logons against the shared helpdesk-integration account over 40 minutes, all from 203.0.113.201 at a steady interval of roughly 100 seconds, and recommends an automatic IP block. The rule behind the playbook counts failed logons against one account from one source; it says nothing about intent. Its enrichment panel shows: VirusTotal 0/89 malicious, no tags; asset inventory, 203.0.113.201 is registered to TicketHarbor's outbound integration servers (vendor integration ticket VEND-2291); user context, helpdesk-integration is used only by the TicketHarbor connector. The change calendar lists CHG-30117: helpdesk-integration password rotated by IT today at 08:20. Review the raw event alongside this context and decide: is this an attack the playbook should be allowed to contain, or something else?",
+        "The 'Brute Force - Auto Containment v3' playbook flags 23 failed logons against the shared helpdesk-integration account over 40 minutes, all from 203.0.113.201 at a steady interval of roughly 100 seconds, and recommends an automatic IP block. The rule behind the playbook counts failed logons against one account from one source; it says nothing about intent. Its enrichment panel shows: VirusTotal 0/89 malicious, no tags; asset inventory, 203.0.113.201 is registered to TicketHarbor's outbound integration servers (vendor integration ticket VEND-2291); user context, helpdesk-integration is used only by the TicketHarbor connector. You have already matched the failures to the change calendar. Review the raw event alongside this context and decide: is this an attack the playbook should be allowed to contain, or something else?",
       event: overAutomationEvent,
       correct_verdict: "benign_true_positive" as const,
       explanation:
-        "This is a benign true positive, and it is the exact over-automation trap this room warns about: the brute-force detection fired correctly on 23 real failed logons, but their cause is legitimate, a documented integration still holding its old password after a ticketed rotation. The enrichment itself, if actually read rather than rubber-stamped, tells the real story: the IP reputation score is 0/89 malicious with no threat tags at all, nothing here looks like attacker infrastructure. The asset inventory places 203.0.113.201 as a documented address belonging to TicketHarbor's outbound integration (vendor ticket VEND-2291), and the account is used only by that connector. The change calendar supplies the cause: IT rotated the helpdesk-integration password at 08:20 today, minutes before the first failure, and a connector still holding the old password fails on every scheduled attempt, which matches the raw event's SubStatus 0xC000006A (wrong password) and the steady ~100-second rhythm from one stable IP, a machine retry loop rather than the bursty pattern of someone guessing. Auto-blocking this IP would sever a legitimate, documented business integration and likely trigger a helpdesk outage: a self-inflicted incident caused by trusting the playbook's raw pattern match instead of reading the enrichment it already provided. Close it citing VEND-2291 and CHG-30117 and have the connector's credential updated; it is not a false positive, because the rule saw exactly the failure pattern it targets, and calling it a misfire would invite loosening a brute-force rule that is working.",
+        "This is a benign true positive, and it is the exact over-automation trap this room warns about: the brute-force detection fired correctly on 23 real failed logons, but their cause is legitimate, a documented integration still holding its old password after a ticketed rotation. The enrichment itself, if actually read rather than rubber-stamped, tells the real story: the IP reputation score is 0/89 malicious with no threat tags at all, nothing here looks like attacker infrastructure. The asset inventory places 203.0.113.201 as a documented address belonging to TicketHarbor's outbound integration (vendor ticket VEND-2291), and the account is used only by that connector. The change calendar supplies the cause: CHG-30117 rotated the helpdesk-integration password in its 08:15-08:45 window, after the last good logon at 08:12:21 and minutes before the first failure at 08:24:01 (CHG-30121, in the same window, was the test account), and a connector still holding the old password fails on every scheduled attempt, which matches the raw event's SubStatus 0xC000006A (wrong password) and the steady ~100-second rhythm from one stable IP, a machine retry loop rather than the bursty pattern of someone guessing. Auto-blocking this IP would sever a legitimate, documented business integration and likely trigger a helpdesk outage: a self-inflicted incident caused by trusting the playbook's raw pattern match instead of reading the enrichment it already provided. Close it citing VEND-2291 and CHG-30117 and have the connector's credential updated; it is not a false positive, because the rule saw exactly the failure pattern it targets, and calling it a misfire would invite loosening a brute-force rule that is working.",
       fp_trap:
-        "The scary-looking surface pattern ('23 failed logins, playbook recommends auto-block') is designed to tempt you into rubber-stamping the recommended containment action without reading the enrichment fields the playbook already gathered. This is precisely the over-automation risk from the reading: a detection rule that is accurate most of the time will still occasionally flag a legitimate, documented, business-critical source, and if a human (or a fully automated rule with no approval gate) approves the block reflexively instead of checking the IP reputation score (0/89, no tags), the asset inventory (a known TicketHarbor integration IP) and the change calendar (a password rotation minutes before the failures began), you cause exactly the kind of self-inflicted outage this room warns about.",
+        "The scary-looking surface pattern ('23 failed logins, playbook recommends auto-block') is designed to tempt you into rubber-stamping the recommended containment action without reading the enrichment fields the playbook already gathered. This is precisely the over-automation risk from the reading: a detection rule that is accurate most of the time will still occasionally flag a legitimate, documented, business-critical source, and if a human (or a fully automated rule with no approval gate) approves the block reflexively instead of checking the IP reputation score (0/89, no tags), the asset inventory (a known TicketHarbor integration IP) and the change calendar (CHG-30117, a rotation of this account minutes before the failures began), you cause exactly the kind of self-inflicted outage this room warns about.",
       xp: 40,
     },
 
-    // ── Flag ──────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "soar-flag1",
-      prompt:
-        "You are rejecting the playbook's recommended block on 203.0.113.201 and must cite, in the case record, the ticket that explains WHY the helpdesk-integration failures started. The enrichment carries a vendor registration reference and a change reference (ignore the incident id). Enter the reference that explains why the failures began, exactly as written.",
-      answer: "CHG-30117",
-      hint: "One reference tells you who the IP is registered to; the other tells you what changed shortly before the failures began.",
-      xp: 30,
-      event: {
-        id: "evt-soar-flag1-001",
-        ts: "2024-11-19T09:04:02.000Z",
-        source: "soar",
-        vendor: "Cortex XSOAR",
-        event_type: "auth_failure",
-        severity: "medium",
-        hostname: "HD-API-01.nexacorp.com",
-        user_email: "helpdesk-integration@nexacorp.com",
-        src_ip: "203.0.113.201",
-        description: "Playbook 'Brute Force - Auto Containment v3' enriched the alert and recommends blocking the source IP",
-        mitre_technique: "T1110",
-        mitre_tactic: "Credential Access",
-        raw: {
-          "incident.id": "90417",
-          "incident.name": "Brute Force - helpdesk-integration",
-          "incident.playbook": "Brute Force - Auto Containment v3",
-          "DBotScore.Indicator": "203.0.113.201",
-          "DBotScore.Type": "ip",
-          "DBotScore.Vendor": "VirusTotal",
-          "DBotScore.Score": 1,
-          "IP.Address": "203.0.113.201",
-          "IP.PositiveDetections": 0,
-          "IP.DetectionEngines": 89,
-          "IP.Tags": [],
-          "Account.Username": "helpdesk-integration",
-          "Account.Type": "service_account",
-          "incident.accountnormalsources": ["TicketHarbor connector"],
-          "incident.assetowner": "TicketHarbor outbound integration servers",
-          "incident.vendorregistrationref": "VEND-2291",
-          "incident.changeref": "CHG-30117",
-          "incident.changetime": "2024-11-19T08:20:00Z",
-          "incident.changesummary": "helpdesk-integration password rotated by IT",
-          "incident.failedlogoncount": "23",
-          "incident.failedlogonwindowminutes": "40",
-          "incident.recommendedaction": "block_ip",
-          "incident.approvalrequired": "true",
-          "incident.approvalstatus": "pending",
-        },
-      } as TelemetryEvent,
-    },
   ],
 };
 

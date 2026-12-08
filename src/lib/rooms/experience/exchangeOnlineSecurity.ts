@@ -155,7 +155,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
       topic: "SPF, DKIM and DMARC · alignment · reading Authentication-Results",
       tagline: "Who really sent this?",
       building: "office",
-      taskIds: ["exch-sec-r2", "exch-sec-q1"],
+      taskIds: ["exch-sec-r2"],
     },
     {
       id: "rule",
@@ -163,7 +163,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
       topic: "BEC · inbox rules · the audit operations · the analyst's workflow",
       tagline: "Clean mail, wrong hands",
       building: "lab",
-      taskIds: ["exch-sec-r3", "exch-sec-q2", "exch-sec-q3"],
+      taskIds: ["exch-sec-r3", "exch-mx1"],
     },
     {
       id: "wire",
@@ -176,9 +176,7 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
     },
   ],
   personas: {
-    "exch-sec-q1": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "Two passes and a fail. Read me that header." },
-    "exch-sec-q2": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "Everything passed. So what's wrong with it?" },
-    "exch-sec-q3": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "The search came back empty. That isn't the end of it." },
+    "exch-mx1": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "Defender says auto-remediated. Prove it, mailbox by mailbox." },
     "exch-sec-la1": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "Finance has this one open right now. Read the record." },
     "exch-sec-f1": { name: "Sefa Mensah", role: "Mail Security Engineer", line: "One more thing for the mail-flow team." },
   },

@@ -50,7 +50,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       topic: "Tenant, sites and OneDrive · how Teams maps onto SharePoint · permissions, sharing links and guests · reading a SharePoint audit record",
       tagline: "Where does it live, and who can reach it?",
       building: "control",
-      taskIds: ["spt-teams-r1", "spt-teams-q1"],
+      taskIds: ["spt-teams-r1"],
     },
     {
       id: "channel",
@@ -58,7 +58,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       topic: "Four ways an outsider reaches your users · Teams phishing patterns · Teams audit records · triaging a reported chat",
       tagline: "Who are you really talking to?",
       building: "office",
-      taskIds: ["spt-teams-r2", "spt-teams-q2"],
+      taskIds: ["spt-teams-r2"],
     },
     {
       id: "override",
@@ -66,7 +66,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
       topic: "Purview DLP policies and records · DlpRuleMatch, DlpRuleUndo and DlpInfo · insider risk · bulk-download indicators and the investigation workflow",
       tagline: "Access they already had",
       building: "lab",
-      taskIds: ["spt-teams-r3", "spt-teams-q3"],
+      taskIds: ["spt-teams-r3", "spt-mx1"],
     },
     {
       id: "lastday",
@@ -79,9 +79,7 @@ export const SHAREPOINT_TEAMS_MONITORING: RoomExperience = {
     },
   ],
   personas: {
-    "spt-teams-q1": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "We found one of these on the bid. Tell me what it costs us." },
-    "spt-teams-q2": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "That username isn't one of ours. Read it for me." },
-    "spt-teams-q3": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "No alert, and HR wants an answer. Where do you go?" },
+    "spt-mx1": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "HR wants an answer by noon. Who could open it, and who did?" },
     "spt-teams-la1": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "Don't call it yet. Read all of it." },
     "spt-teams-f1": { name: "Annika Bergström", role: "Collaboration Security Lead", line: "The files went somewhere. Give me the next thread to pull." },
   },
