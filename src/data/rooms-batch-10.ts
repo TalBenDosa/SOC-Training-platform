@@ -1,4 +1,5 @@
 import { VPN_SESSION_SCOPE } from "@/lib/missions/rooms/vpnMonitoring";
+import { FW_WHO_ELSE } from "@/lib/missions/rooms/firewallLogAnalysis";
 
 const rooms = [
   // ─────────────────────────────────────────────
@@ -619,23 +620,6 @@ const rooms = [
         },
       },
 
-      // ── Question 3 ──
-      {
-        type: "question",
-        id: "fw-q3",
-        question:
-          "In a FortiGate firewall log, you see: action=deny, srcip=10.10.22.87, dstip=198.51.100.208, dstport=443, proto=6 (TCP), sentbyte=0, rcvdbyte=0, duration=0. What do the zero byte counters tell you about this specific event?",
-        options: [
-          "The session completed first; FortiGate does not count bytes on denied sessions",
-          "The attempt was stopped before any data moved, so no session ever formed",
-          "The syslog forwarder truncated the byte fields, so the real size is unknown",
-          "The server answered with an empty response, so both counters stayed at zero",
-        ],
-        answer: 1,
-        explanation:
-          "Zero bytes in both directions with duration 0 means the policy matched the first packet (source, destination, port, protocol) and the TCP handshake never completed: no C2 data moved for this attempt. A completed session would show bytes, since counters are recorded for the traffic that actually passed. Truncation would leave the fields missing or malformed, not neatly zero in both directions alongside a zero duration. An “empty response” still needs a completed handshake, which carries bytes. The host 10.10.22.87 still needs investigating: the block stopped the connection, not whatever tried to make it.",
-        xp: 20,
-      },
 
       // ── Reading 2 ──
       {
@@ -676,23 +660,6 @@ const rooms = [
         xp: 20,
       },
 
-      // ── Question 2 ──
-      {
-        type: "question",
-        id: "fw-q2",
-        question:
-          "Firewall logs show that internal host 10.50.0.122 makes an outbound connection to 203.0.113.202:443 every 300 seconds (exactly 5 minutes) for the past 6 hours. Each connection transfers approximately 450 bytes out and 200 bytes in, then closes. What does this pattern indicate?",
-        options: [
-          "Normal web browsing: it is encrypted HTTPS on port 443 like most traffic",
-          "Data exfiltration: the connections have continued for six hours straight",
-          "Beaconing: fixed five-minute check-ins with tiny payloads to one external IP",
-          "An inbound probe: 203.0.113.202 keeps reaching the host every five minutes",
-        ],
-        answer: 2,
-        explanation:
-          "A fixed 300-second interval, ~450/200-byte payloads and one external destination over hours is the beacon shape, so treat it as possible C2 and identify the process behind it (some legitimate agents also poll on a timer, which is why you confirm before you conclude). Port 443 does not make traffic browsing: real browsing has irregular timing, varied sizes and many destinations. Six hours of 650-byte check-ins moves almost no data, so this is not exfiltration. And the internal host opens each connection outbound; the external IP is not reaching in.",
-        xp: 20,
-      },
 
       // ── Reading 3 ──
       {
@@ -700,7 +667,7 @@ const rooms = [
         id: "fw-r3",
         heading: "Firewall Investigation Methodology and Rule Analysis",
         content:
-          "A bank vault has a sophisticated alarm system. Every time someone touches the vault door, it logs the event. But the vault door is touched hundreds of times a day legitimately. The security guard's job is not to review every single log line: that is impossible. Their job is to find the patterns that indicate someone is testing the lock, probing for weaknesses, or has managed to open it when they shouldn't have.\n\nFirewall analysis is the same discipline. In a medium-sized enterprise, firewalls generate millions of log events per day. The SOC analyst needs efficient methods to find signal in all that noise.\n\n**Starting an investigation: what triggered the alert?**\n\nMost firewall investigations start with a SIEM alert, not raw log browsing. The alert tells you something anomalous was detected. Common starting points:\n- Threat intelligence match: a connection to/from a known malicious IP or domain\n- Volume anomaly: unusual spike in bytes transferred from a normally quiet machine\n- Policy violation: traffic on a port that should never appear (e.g., internal machine connecting to external on port 4444)\n- IDS/IPS signature: the NGFW's built-in intrusion detection fired on content inside a packet\n\n**Pivot: from alert to investigation**\n\nOnce you have a suspicious source IP (srcip), you pivot:\n\n1. **What else has this IP done?** Search all firewall logs for this srcip over the last 24 hours. What other destinations did it contact? What ports? Were any blocked?\n\n2. **What machine is this?** Look up the srcip in your DHCP logs or asset inventory to find the hostname and who owns the machine.\n\n3. **Has this destination IP (dstip) been contacted by others?** If one machine contacts a suspicious external IP, check whether other machines also contacted the same IP. If 20 machines all connect to 198.51.100.208:443 at regular intervals, you likely have a widespread malware infection.\n\n4. **What does threat intelligence say about the external IP?** Check VirusTotal, AbuseIPDB, and your SIEM's built-in threat feeds. If it is categorized as \"Malware C2\", the investigation becomes a confirmed incident.\n\n5. **What application/service?** If you have App-ID or proxy integration, determine the actual application. Is port 443 traffic actually HTTPS (benign-looking) or is it a known C2 framework tool like Cobalt Strike or Metasploit HTTPS listener?\n\n**Rule hit analysis**\n\nFirewall policies contain dozens or hundreds of rules. Rules are evaluated top-to-bottom, and the first matching rule wins. Monitoring rule hit counts reveals:\n- **High-hit deny rules**: which traffic is being blocked most often? High hits on an inbound-deny rule from diverse external IPs may indicate scanning activity against your perimeter.\n- **Permissive rules with unexpected traffic**: a rule that was created for a specific application but is now seeing traffic on unexpected ports. Someone may be using it as a bypass.\n- **Shadowed and unused rules**: a rule placed below a broader rule that already catches its traffic can never match (it is shadowed); a rule with zero hits may be shadowed, duplicated or outdated. Rules that used to have hits but suddenly stopped may indicate a service has moved.\n\n**Containment actions via firewall**\n\nWhen you confirm malicious activity, your firewall is a key containment tool:\n- **Block specific external IP**: add a deny rule for the malicious destination IP (C2 server). This may interrupt active malware but does not remove it from the endpoint.\n- **Block source IP**: if you identify an attacking external IP (scanning, brute force), block it inbound.\n- **Quarantine segment**: if a machine is confirmed compromised, work with network operations to move it to an isolated VLAN that has no access to the internal network (only access to the SOC's analysis systems).\n- **Emergency rule**: add a temporary \"log and alert\" rule above existing rules to capture all traffic from a suspicious internal IP in high resolution while you investigate.",
+          "A bank vault has a sophisticated alarm system. Every time someone touches the vault door, it logs the event. But the vault door is touched hundreds of times a day legitimately. The security guard's job is not to review every single log line: that is impossible. Their job is to find the patterns that indicate someone is testing the lock, probing for weaknesses, or has managed to open it when they shouldn't have.\n\nFirewall analysis is the same discipline. In a medium-sized enterprise, firewalls generate millions of log events per day. The SOC analyst needs efficient methods to find signal in all that noise.\n\n**Starting an investigation: what triggered the alert?**\n\nMost firewall investigations start with a SIEM alert, not raw log browsing. The alert tells you something anomalous was detected. Common starting points:\n- Threat intelligence match: a connection to/from a known malicious IP or domain\n- Volume anomaly: unusual spike in bytes transferred from a normally quiet machine\n- Policy violation: traffic on a port that should never appear (e.g., internal machine connecting to external on port 4444)\n- IDS/IPS signature: the NGFW's built-in intrusion detection fired on content inside a packet\n\n**Pivot: from alert to investigation**\n\nOnce you have a suspicious source IP (srcip), you pivot:\n\n1. **What else has this IP done?** Search all firewall logs for this srcip over the last 24 hours. What other destinations did it contact? What ports? Were any blocked?\n\n2. **What machine is this?** Look up the srcip in your DHCP logs or asset inventory to find the hostname and who owns the machine.\n\n3. **Has this destination IP (dstip) been contacted by others?** If one machine contacts a suspicious external IP, check whether other machines also contacted the same IP. If 20 machines all connect to 198.51.100.208:443 at regular intervals, you likely have a widespread malware infection.\n\n   When you map those sources to machines, use the source MAC (FortiGate writes srcmac) and the time of the session, not the IP alone. DHCP leases expire and addresses change hands: the Windows DHCP server audit log (DhcpSrvLog) records each Assign (ID 10), Renew (ID 11) and Release (ID 12) with the IP, the host name and the MAC without colons. Then separate the machines: an accept with bytes in both directions is a real conversation with the server; a deny with sentbyte=0 and rcvdbyte=0 is only an attempt.\n\n   After a block, look at what the blocked machine did next. Malware often carries a fallback: a DNS lookup for a backup name within seconds of the deny, then accepted sessions to a new address with the same duration and byte shape as the old ones.\n\n4. **What does threat intelligence say about the external IP?** Check VirusTotal, AbuseIPDB, and your SIEM's built-in threat feeds. If it is categorized as \"Malware C2\", the investigation becomes a confirmed incident.\n\n5. **What application/service?** If you have App-ID or proxy integration, determine the actual application. Is port 443 traffic actually HTTPS (benign-looking) or is it a known C2 framework tool like Cobalt Strike or Metasploit HTTPS listener?\n\n**Rule hit analysis**\n\nFirewall policies contain dozens or hundreds of rules. Rules are evaluated top-to-bottom, and the first matching rule wins. Monitoring rule hit counts reveals:\n- **High-hit deny rules**: which traffic is being blocked most often? High hits on an inbound-deny rule from diverse external IPs may indicate scanning activity against your perimeter.\n- **Permissive rules with unexpected traffic**: a rule that was created for a specific application but is now seeing traffic on unexpected ports. Someone may be using it as a bypass.\n- **Shadowed and unused rules**: a rule placed below a broader rule that already catches its traffic can never match (it is shadowed); a rule with zero hits may be shadowed, duplicated or outdated. Rules that used to have hits but suddenly stopped may indicate a service has moved.\n\n**Containment actions via firewall**\n\nWhen you confirm malicious activity, your firewall is a key containment tool:\n- **Block specific external IP**: add a deny rule for the malicious destination IP (C2 server). This may interrupt active malware but does not remove it from the endpoint.\n- **Block source IP**: if you identify an attacking external IP (scanning, brute force), block it inbound.\n- **Quarantine segment**: if a machine is confirmed compromised, work with network operations to move it to an isolated VLAN that has no access to the internal network (only access to the SOC's analysis systems).\n- **Emergency rule**: add a temporary \"log and alert\" rule above existing rules to capture all traffic from a suspicious internal IP in high resolution while you investigate.",
       },
 
       // ── Log Analysis ──
@@ -786,34 +753,9 @@ const rooms = [
         ],
       },
 
-      // ── Flag ──
-      {
-        type: "flag",
-        id: "fw-flag1",
-        prompt:
-          "The FortiGate denied an outbound connection from 10.10.22.87 (srcmac 00:1a:2b:3c:4d:5e) to the C2 server. You have decided to isolate that machine, and you pulled the DHCP server's lease record for the address to find out what it is. What is the machine's hostname?",
-        answer: "WKSTN-ACCT-087",
-        hint: "The firewall only knows the machine by IP and MAC. Read the client fields of the DHCP lease record; the DHCP server's own name is not the answer.",
-        event: {
-          id: "evt-fw-flag1-dhcp-001",
-          ts: "2026-06-24T08:02:41.000Z",
-          source: "dhcp",
-          event_type: "dhcp_lease",
-          hostname: "dhcp-01.caldersteel.example",
-          src_ip: "10.10.22.87",
-          severity: "informational",
-          vendor: "Windows DHCP Server",
-          raw: {
-            "event.code": "11",
-            "dhcp.event_type": "renew",
-            "dhcp.client_ip": "10.10.22.87",
-            "dhcp.client_hostname": "WKSTN-ACCT-087",
-            "dhcp.mac": "001A2B3C4D5E",
-            "dhcp.lease_duration_hours": "8",
-          },
-        },
-        xp: 35,
-      },
+      // Rule 1 production task: who else called the C2, by MAC and time, and the fallback channel (replaces q3, q2 and flag1).
+      FW_WHO_ELSE,
+
       // ── Analyst Choice ──
       {
         type: "analyst_choice" as const,
