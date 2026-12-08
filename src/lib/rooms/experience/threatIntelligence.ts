@@ -19,7 +19,7 @@ import type { RoomExperience } from "./types";
 // not stale IPs (r1 checkpoint). The sector peer source is E-ISAC for energy, not a hospital (q5).
 // The two-way exchange is three neighbouring utilities, not a CERT's invitation (q4). The alias
 // questions use Voodoo Bear, APT44, Wicked Panda and Vanguard Panda, never Fancy Bear with APT29
-// (q2); the crosswalk shows the graded recall facts only as data in rows, and never asks them
+// (q2); the crosswalk has no APT28 or APT29 row, so it never shows the graded pair or ID
 // (q2, flag1). No card asks about plain TLP:AMBER: it appears as a labelled line in the primer, and
 // the cards test the other levels (q3). The hit is on a jump host with a medium-confidence domain,
 // every 15 minutes, not a domain controller with a high-confidence IP every 5 minutes (la1).
@@ -368,8 +368,7 @@ export const THREAT_INTELLIGENCE: RoomExperience = {
         caption: "Threat intel platform · actor crosswalk · ATT&CK Groups and vendor reporting",
         columns: ["ATT&CK group", "ATT&CK ID", "CrowdStrike", "Mandiant", "Microsoft", "Sponsor or motive"],
         rows: [
-          ["APT28", "G0007", "Fancy Bear", "APT28", "Forest Blizzard", "Russia, GRU"],
-          ["APT29", "G0016", "Cozy Bear", "APT29", "Midnight Blizzard", "Russia, SVR"],
+          ["Kimsuky", "G0094", "Velvet Chollima", "APT43", "Emerald Sleet", "North Korea, RGB"],
           ["Sandworm Team", "G0034", "Voodoo Bear", "APT44", "Seashell Blizzard", "Russia, GRU"],
           ["APT41", "G0096", "Wicked Panda", "APT41", "Brass Typhoon", "China, espionage and crime"],
           ["Volt Typhoon", "G1017", "Vanguard Panda", "UNC3236", "Volt Typhoon", "China, state-backed"],

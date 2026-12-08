@@ -472,7 +472,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
           { key: "product", value: "Microsoft IIS httpd", label: "What answers", note: "The software named by the service's banner." },
           { key: "version", value: "7.5" },
           { key: "hostnames", value: "[\"oldbooking.larkhillvets.example\"]", note: "The names the scanner holds for this address." },
-          { key: "ssl.cert.subject.cn", value: "oldbooking.larkhillvets.example", label: "Certificate name", note: "CN is the Common Name on the TLS certificate. Some tools print it as CN=name. A name starting *. is a wildcard: it covers any single label under that domain." },
+          { key: "ssl.cert.subject.CN", value: "oldbooking.larkhillvets.example", label: "Certificate name", note: "CN is the Common Name on the TLS certificate. Some tools print it as CN=name. A name starting *. is a wildcard: it covers any single label under that domain." },
           { key: "ssl.cert.expired", value: "true", note: "The certificate's end date has passed, and the server still presents it." },
           { key: "tags", value: "[\"eol-product\"]", label: "Classed as", note: "The scanner's own labels for what this host is, from a fixed list. eol-product means end of life: the vendor no longer supports the software." },
           { key: "timestamp", value: "2026-10-29T03:11:08.412993", label: "Last seen", note: "When the scanner made this connection. The server may have changed since." },
