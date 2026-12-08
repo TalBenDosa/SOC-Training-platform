@@ -75,7 +75,7 @@ export const PACKET_CAPTURE_CLI_AND_DECRYPTION: RoomExperience = {
       topic: "RSA key exchange and forward secrecy · key logs in Wireshark and tshark · RDP and the server key",
       tagline: "Know which key opens which door",
       building: "vault",
-      taskIds: ["pcd-r5", "pcd-q4", "pcd-r6", "pcd-o1", "pcd-q5"],
+      taskIds: ["pcd-r5", "pcd-r6", "pcd-m2", "pcd-q5"],
     },
     {
       id: "evidence",
@@ -93,8 +93,6 @@ export const PACKET_CAPTURE_CLI_AND_DECRYPTION: RoomExperience = {
     "pcd-f1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Add up the bits." },
     "pcd-m1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Match each question to the report that answers it." },
     "pcd-q3": { name: "Ines Duarte", role: "Network Forensics Lead", line: "One line per handshake. Which command gives me that?" },
-    "pcd-q4": { name: "Ines Duarte", role: "Network Forensics Lead", line: "They sent the key. Read the ServerHello before you thank them." },
-    "pcd-o1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Order matters here. Get one step early and you get nothing." },
     "pcd-q5": { name: "Ines Duarte", role: "Network Forensics Lead", line: "The key did not work. What does the capture still tell us?" },
     "pcd-la1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Someone else is capturing. Read what they asked for." },
     "pcd-f2": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Where did it go? We collect it before anything restarts." },

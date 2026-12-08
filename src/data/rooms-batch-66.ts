@@ -32,6 +32,7 @@
  * "linux-auditd" in scripts/log-field-registry.json.
  */
 import { PCD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { PCD_DECRYPT } from "@/lib/missions/rooms/packetCaptureCliAndDecryption";
 
 const L = (...lines: string[]) => lines.join("\n");
 
@@ -604,20 +605,6 @@ export const roomsBatch66 = [
         xp: 5,
       },
       {
-        type: "question" as const,
-        id: "pcd-q4",
-        question: "Corvane's web team hands you the private key of portal.corvane.example and a capture of a suspicious session. The ServerHello in the capture shows Version TLS 1.2 and Cipher Suite TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (0xc02f), and the full handshake is present. What is the correct conclusion?",
-        options: [
-          "The key cannot decrypt it, because ECDHE kept the secret off the wire; only a key log or the terminating proxy can",
-          "The key decrypts it, because the full handshake is present and the suite name includes RSA for the certificate",
-          "The key decrypts it once the capture is converted to pcapng, since pcap files cannot carry RSA-decrypted data",
-          "The key cannot decrypt it because TLS 1.2 itself is forward secret; only TLS 1.0 and SSLv3 can be decrypted",
-        ],
-        answer: 0,
-        explanation: "The suite starts TLS_ECDHE, so the pre-master secret was agreed with ephemeral values and never transmitted; the server key only signed, and a full handshake changes nothing. The RSA in the name refers to the certificate's signature, not the key exchange, which is the trap in the second option. File format has nothing to do with it: pcap and pcapng both decrypt when the right secret is available. TLS 1.2 is not forward secret by itself: TLS 1.2 sessions with TLS_RSA_WITH suites are decryptable with the server key.",
-        xp: 25,
-      },
-      {
         type: "reading" as const,
         id: "pcd-r6",
         heading: "Decrypting in Practice: Key Logs in Wireshark and tshark, and RDP With the Server Key",
@@ -730,22 +717,8 @@ export const roomsBatch66 = [
         },
         xp: 5,
       },
-      {
-        type: "ordering" as const,
-        id: "pcd-o1",
-        heading: "Decrypt a Sandbox Detonation's HTTPS Traffic",
-        instructions: "Corvane's malware analyst will detonate a suspicious installer in a sandbox and wants to read the HTTPS it sends. Put the steps in the order this room's key-log reading describes, from preparation to evidence.",
-        items: [
-          { id: "env", text: "Set SSLKEYLOGFILE in the sandbox environment and start the packet capture on its network interface" },
-          { id: "run", text: "Launch the installer and let it make its connections" },
-          { id: "load", text: "Open the capture with tls.keylog_file pointing at the key log" },
-          { id: "verify", text: "Confirm decryption: inner HTTP or HTTP/2 shows, and the Decrypted TLS tab appears" },
-          { id: "inject", text: "Embed the secrets with editcap --inject-secrets and store the file as sensitive evidence" },
-        ],
-        correct_order: ["env", "run", "load", "verify", "inject"],
-        explanation: "The variable must be in the environment before the process starts, because a library reads it when it initializes; setting it afterwards logs nothing for that process. The capture must be running before the installer connects, or the ClientHellos (and their client randoms) are missing. Only then do you load the key log, check that decryption really happened, and finally embed the secrets so the evidence decrypts anywhere, which also makes the file sensitive.",
-        xp: 30,
-      },
+      // Signature exercise: match sessions to the key log and read the decrypted requests (replaces pcd-o1 and pcd-q4).
+      PCD_DECRYPT,
       {
         type: "question" as const,
         id: "pcd-q5",
