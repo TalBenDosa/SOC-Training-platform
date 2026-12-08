@@ -1406,7 +1406,7 @@ const KEEP_NEUTRAL_EXACT = new Set(["action_result", "quarantine.status", "polic
 // EDR product names that appear in prose/raw values - mapped to the company's own EDR
 // so a description like "CrowdStrike Falcon killed…" can't out the attack elsewhere.
 const EDR_PRODUCT_NAMES = [
-  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender",
+  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender", "Defender for Endpoint",
   "CrowdStrike Falcon Elite", "CrowdStrike Falcon", "SentinelOne Singularity",
   "Sophos Intercept X", "Cortex XDR", "Carbon Black",
   "CrowdStrike", "SentinelOne", "Sophos", "Falcon", "Defender",
@@ -2054,6 +2054,15 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     // ...but a registry key or install folder keeps its name: it is Windows, not the product. The
     // marker is restored last (shortest pair) so no product pair can reach the path in between.
     if (!/defender/i.test(companyEdr)) pairs.push(["\\Windows Defender", "\\Windows\u0001"], ["\u0001", " Defender"]);
+    // Microsoft's other Defender products are not the endpoint agent: an identity, mail, cloud or SaaS alert keeps
+    // its product's name ("Defender for Identity raised ..." never reads "SentinelOne Singularity for Identity").
+    // Each is parked behind a two-character private-use marker before the bare "Defender" pair runs, and restored last.
+    if (!/defender/i.test(companyEdr)) {
+      // With and without "Microsoft " (a bare "Defender for Cloud" is as long as "Microsoft Defender" and would tie).
+      ["Defender for Identity", "Defender for Office 365", "Defender for Cloud Apps", "Defender for Cloud", "Defender for IoT", "Defender XDR"]
+        .flatMap(name => [`Microsoft ${name}`, name])
+        .forEach((name, i) => { const mark = String.fromCharCode(0xE000 + i).repeat(2); pairs.push([name, mark], [mark, name]); });
+    }
   }
 
   const clean = pairs.filter(([f, t]) => f && t && f !== t).sort((a, b) => b[0].length - a[0].length);
