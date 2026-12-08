@@ -34,7 +34,7 @@ export const roomsBatch70 = [
     estimatedMinutes: 35,
     xp: 200,
     icon: "🧱",
-    prerequisites: ["firewall-network-security"],
+    prerequisites: ["firewall-network-security", "linux-log-analysis"],
     tasks: [
       {
         type: "reading" as const,
@@ -58,7 +58,7 @@ export const roomsBatch70 = [
     estimatedMinutes: 40,
     xp: 200,
     icon: "🔑",
-    prerequisites: ["identity-basics"],
+    prerequisites: ["identity-basics", "windows-event-logs", "linux-log-analysis"],
     tasks: [
       {
         type: "reading" as const,

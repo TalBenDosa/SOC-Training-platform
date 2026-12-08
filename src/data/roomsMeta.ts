@@ -1347,7 +1347,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "exch-sec-la1",
         "type": "log_analysis",
         "xp": 80,
-        "mitreTechnique": "T1566.002"
+        "mitreTechnique": "T1566"
       },
       {
         "id": "exch-sec-f1",
@@ -3388,7 +3388,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "edr-la1",
         "type": "log_analysis",
         "xp": 75,
-        "mitreTechnique": "T1055.002"
+        "mitreTechnique": "T1055"
       },
       {
         "id": "edr-f1",
@@ -6688,7 +6688,7 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "inv7-la2",
         "type": "log_analysis",
         "xp": 95,
-        "mitreTechnique": "T1021.002"
+        "mitreTechnique": "T1078"
       },
       {
         "id": "inv7-qf1",
@@ -7172,7 +7172,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "bec-investigation",
     "title": "Business Email Compromise (BEC): End-to-End Investigation",
-    "description": "Walk a real Business Email Compromise case from account takeover to a fraudulent wire transfer and back to full analyst response: the single costliest reported category of cybercrime, and one that runs almost entirely without malware. Covers the four BEC vectors (account takeover, lookalike domains, thread hijacking, vendor email compromise), how to read Entra ID sign-in logs for token replay and impossible travel (isInteractive, incomingTokenType, conditionalAccessStatus, riskLevelDuringSignIn, deviceDetail), the inbox-rule concealment techniques attackers build specifically to hide wire-fraud threads, timeline reconstruction, and the full response: technical containment, financial recall, scoping, and reporting.",
+    "description": "Walk a real Business Email Compromise case from account takeover to a fraudulent wire transfer and back to full analyst response: one of the costliest reported categories of cybercrime, and one that runs almost entirely without malware. Covers the four BEC vectors (account takeover, lookalike domains, thread hijacking, vendor email compromise), how to read Entra ID sign-in logs for token replay and impossible travel (isInteractive, incomingTokenType, conditionalAccessStatus, riskLevelDuringSignIn, deviceDetail), the inbox-rule concealment techniques attackers build specifically to hide wire-fraud threads, timeline reconstruction, and the full response: technical containment, financial recall, scoping, and reporting.",
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 65,
@@ -8105,7 +8105,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "discovery-and-enumeration",
     "title": "Discovery & Enumeration in the Logs: The Recon Before the Breach",
-    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion -- host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039) -- yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
+    "description": "MITRE ATT&CK's Discovery tactic (TA0007) is practiced in nearly every real intrusion: host-level recon (T1033), domain account and privileged-group enumeration (T1087.002, T1069.002), cloud infrastructure and storage discovery (T1580, T1526, T1619), and network share discovery feeding data collection (T1135 -> T1039): yet almost every command that performs it is a completely legitimate, built-in feature. Learn to read the pattern, not the single event.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 75,
@@ -8531,7 +8531,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "cloud-attacker-defense-evasion",
     "title": "Cloud Attacker Actions: Defense Impairment & Manipulation Inside a Compromised Tenant",
-    "description": "The platform's existing cloud rooms teach you to monitor a tenant: what CloudTrail, Azure Activity Log, and GCP Audit Logs record, and how GuardDuty or Defender for Cloud raise findings. This room teaches the other side of that same coin, the exact actions a real attacker takes once they are already sitting inside a compromised cloud account with a working identity: opening a security group to the entire internet, spinning up a new instance to sidestep the restrictions on the ones already running, sharing a snapshot of a sensitive volume with an external account, escalating privilege through a vulnerable workload, and finally destroying evidence and locking administrators out. Every technique is verified against MITRE ATT&CK's current (2026) classification, including a real, dated restructuring (ATT&CK v19's split of Defense Evasion into Stealth and Defense Impairment) that changed the technique IDs this exact subject matter uses.",
+    "description": "The platform's existing cloud rooms teach you to monitor a tenant: what CloudTrail, Azure Activity Log, and GCP Audit Logs record, and how GuardDuty or Defender for Cloud raise findings. This room teaches the other side of that same coin, the exact actions a real attacker takes once they are already sitting inside a compromised cloud account with a working identity: opening a security group to the entire internet, spinning up a new instance to sidestep the restrictions on the ones already running, sharing a snapshot of a sensitive volume with an external account, escalating privilege through a vulnerable workload, and finally destroying evidence and locking administrators out. Every technique is verified against MITRE ATT&CK's 2026 classification, including a real, dated restructuring introduced in ATT&CK v19 (April 2026) and still current (the split of Defense Evasion into Stealth and Defense Impairment) that changed the technique IDs this exact subject matter uses.",
     "difficulty": "advanced",
     "category": "Cloud Security",
     "estimatedMinutes": 60,
@@ -8732,7 +8732,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "vishing-helpdesk-social-engineering",
     "title": "Vishing and Voice-Based Social Engineering: The Help-Desk Attack",
-    "description": "Every technical email control this platform's other rooms teach -- SPF/DKIM/DMARC, URL sandboxing, attachment detonation -- inspects a message, and a phone call has no message to inspect. This room covers vishing (voice phishing), MITRE ATT&CK's T1566.004 (Spearphishing Voice), through the single highest-leverage target it exploits inside almost every organization: the IT help desk, whose job is to say yes to a locked-out caller. Follow the full attack arc from LinkedIn-sourced reconnaissance (T1589/T1591) through impersonation (T1684.001, formerly T1656) to a help-desk-performed password or MFA reset and the resulting valid-account access (T1078); study four real, publicly documented incidents -- MGM Resorts and Caesars Entertainment (Scattered Spider/UNC3944, September 2023, per CISA advisory AA23-320A), Retool's 2023 deepfake voice call, and the Twilio/Cisco 2022 MFA-push pattern; read genuine Microsoft Entra ID identity-administration and sign-in log fields for the fingerprints a call leaves behind; and learn the one fact that actually separates a legitimate help-desk reset from a vishing-driven takeover -- an out-of-band identity check the caller cannot control, not the sound of a voice a deepfake can now convincingly fake.",
+    "description": "Every technical email control this platform's other rooms teach (SPF/DKIM/DMARC, URL sandboxing, attachment detonation) inspects a message, and a phone call has no message to inspect. This room covers vishing (voice phishing), MITRE ATT&CK's T1566.004 (Spearphishing Voice), through the single highest-leverage target it exploits inside almost every organization: the IT help desk, whose job is to say yes to a locked-out caller. Follow the full attack arc from LinkedIn-sourced reconnaissance (T1589/T1591) through impersonation (T1684.001, formerly T1656) to a help-desk-performed password or MFA reset and the resulting valid-account access (T1078); study four real, publicly documented incidents: MGM Resorts and Caesars Entertainment (Scattered Spider/UNC3944, September 2023, per CISA advisory AA23-320A), Retool's 2023 deepfake voice call, and the Twilio/Cisco 2022 MFA-push pattern; read genuine Microsoft Entra ID identity-administration and sign-in log fields for the fingerprints a call leaves behind; and learn the one fact that actually separates a legitimate help-desk reset from a vishing-driven takeover: an out-of-band identity check the caller cannot control, not the sound of a voice a deepfake can now convincingly fake.",
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 80,
@@ -14449,7 +14449,7 @@ export const ROOMS_META: RoomMeta[] = [
     "id": "quiet-installer-returns",
     "title": "The Day After: The Quiet Installer Comes Back",
     "description": "A sequel case on the same RocketStack laptop, the first morning after the quiet-installer case was closed. Start from your own handover note, prove from the event logs that Friday's cleanup held, then find how the attacker got back in anyway, and why the telemetry and all but one of Friday's detections stayed quiet. Write the rule that survives the attacker's next change, and send the follow-up to the incident manager.",
-    "difficulty": "intermediate",
+    "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 95,
     "xp": 515,
@@ -14615,7 +14615,8 @@ export const ROOMS_META: RoomMeta[] = [
     "xp": 200,
     "icon": "🧱",
     "prerequisites": [
-      "firewall-network-security"
+      "firewall-network-security",
+      "linux-log-analysis"
     ],
     "tasks": [
       {
@@ -14660,7 +14661,9 @@ export const ROOMS_META: RoomMeta[] = [
     "xp": 200,
     "icon": "🔑",
     "prerequisites": [
-      "identity-basics"
+      "identity-basics",
+      "windows-event-logs",
+      "linux-log-analysis"
     ],
     "tasks": [
       {
@@ -14698,7 +14701,7 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "siem-queue-drill",
     "title": "Field Drill: Monday's SIEM Queue",
-    "description": "A field drill in a Microsoft Sentinel workspace after a weekend of alerts. Ten questions in a row, one fact each, answered with KQL over SecurityIncident, SecurityAlert and SigninLogs: what is still untouched, what to pick first, the spray behind it, and the noisiest rule for the tuning meeting. No reading: this is speed with accuracy on the SIEM queue and the queries the SIEM room taught.",
+    "description": "A field drill in a Microsoft Sentinel workspace after a weekend of alerts. Ten questions in a row, one fact each, answered with KQL over SecurityIncident, SecurityAlert and SigninLogs: what is still untouched, what to pick first, the spray behind it, and the noisiest rule for the tuning meeting. One short brief, then ten questions in a row: the queries from the Sentinel rooms, plus one new idiom the brief shows you (arg_max per incident).",
     "difficulty": "intermediate",
     "category": "SIEM",
     "estimatedMinutes": 35,

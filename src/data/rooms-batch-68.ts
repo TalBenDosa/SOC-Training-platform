@@ -22,7 +22,7 @@ export const roomsBatch68 = [
     id: "quiet-installer-returns",
     title: "The Day After: The Quiet Installer Comes Back",
     description: "A sequel case on the same RocketStack laptop, the first morning after the quiet-installer case was closed. Start from your own handover note, prove from the event logs that Friday's cleanup held, then find how the attacker got back in anyway, and why the telemetry and all but one of Friday's detections stayed quiet. Write the rule that survives the attacker's next change, and send the follow-up to the incident manager.",
-    difficulty: "intermediate" as const,
+    difficulty: "advanced" as const,
     category: "Incident Response",
     estimatedMinutes: 95,
     xp: 515,

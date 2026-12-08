@@ -167,7 +167,7 @@ export const LOOSE_THREAD_M2A: MissionTask = {
         ],
       },
       worked: "```\nEmailEvents\n| where SenderFromDomain == \"probate-registry-uk.example\"\n| project RecipientEmailAddress, DeliveryAction\n```\nThree recipients: m.oduya Delivered (Inbox), j.pellow and a.fairweather Junked. The solicitor's mail about the same estate is a different sender and stays out.",
-      debrief: "One message, one row per recipient: three copies, one in an inbox, two in Junk. Junk is not safe, because a user can still open it, so the click log is the next hop for all three.",
+      debrief: "One message, one row per recipient: three copies, one in an inbox, two in Junk. Junk is not safe: a user can move it back or the client can re-enable its links, so the click log is the next hop for all three.",
     },
     {
       kind: "kql", id: "hop2", xp: 20,

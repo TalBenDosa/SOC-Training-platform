@@ -302,7 +302,7 @@ const MINIMAL: Record<string, Record<string, string>> = {
   statement: { scope: "Since 01:58 on 9 Nov: SUP01, DC01, FS02, BKP01; hesketh, svc_sqlbak, kc.support; ntds copied; 35.1 GB of Engineering and Payroll left. File-level content unknown." },
   plan: { containment: "Capture memory first. One window: isolate SUP01, FS02, BKP01; block 198.51.100.149; disable the field-service portal; disable kc.support, svc_sqlbak, hesketh. Plant 2 manager approves. Verify deny logs. Cost: dashboards down." },
   plans: {
-    eradication: "Remove AnyDesk, disable kc.support. Reset KRBTGT twice with a 10 hours wait. svc_sqlbak to a gMSA. Reset every user. Rebuild SUP01 and FS02. MFA on the VPN.",
+    eradication: "Remove AnyDesk, disable kc.support. Reset KRBTGT twice with a 10 hours wait. svc_sqlbak to a gMSA. Reset every user. Rebuild SUP01, FS02 and BKP01. MFA on the VPN.",
     recovery: "Identity first, then BKP01, then FS02, then SUP01 from RP-1109, taken before 01:58, with Plant 2 sign-off. Validate: no new logon. 30-day watch.",
   },
   report: {

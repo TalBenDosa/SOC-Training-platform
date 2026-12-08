@@ -952,6 +952,7 @@ export const NIGHT_SHIFT_M7: MissionTask = {
             { label: "Fixes the service account", anyOf: ["re:domain admins|managed service account|gmsa|least privilege|rotate|rc4|aes"] },
             { label: "Every user", anyOf: ["re:(all|every) (user|account)"] },
             { label: "Rebuild", anyOf: ["re:rebuild|reimage|known[- ]good"] },
+            { label: "The backup server", anyOf: ["re:(bkp01|backup server)[^.]{0,60}(rebuil|reimag)|(rebuil|reimag)\w*[^.]{0,60}(bkp01|backup server)"] },
             { label: "MFA", anyOf: ["re:\\bmfa\\b"] },
             { label: "On the entry point", anyOf: ["re:field[- ]service|vpn|portal"] },
           ],

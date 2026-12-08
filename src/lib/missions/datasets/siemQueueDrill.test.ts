@@ -43,7 +43,7 @@ describe("siem-queue-drill workspace: native shapes", () => {
     const set = (query: string) => q(query).map(r => String(Object.values(r)[0])).sort();
     expect(set("SecurityIncident | distinct Status")).toEqual(["Active", "Closed", "New"]);
     expect(set("SecurityIncident | where isnotempty(Classification) | distinct Classification")).toEqual(["BenignPositive", "FalsePositive", "TruePositive"]);
-    expect(set("SecurityIncident | where isnotempty(ClassificationReason) | distinct ClassificationReason")).toEqual(["IncorrectAlertLogic", "SuspiciousActivity", "SuspiciousButExpected"]);
+    expect(set("SecurityIncident | where isnotempty(ClassificationReason) | distinct ClassificationReason")).toEqual(["InaccurateData", "IncorrectAlertLogic", "SuspiciousActivity", "SuspiciousButExpected"]);
     expect(set("SigninLogs | distinct ResultType")).toEqual(["0", "50034", "50053", "50126"]);
   });
 

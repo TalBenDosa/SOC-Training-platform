@@ -91,6 +91,8 @@ const ANALYST: Record<string, { name: string; upn: string }> = {
 };
 
 const FP = (owner: string, afterMin: number, comment: string): Fate => ({ kind: "closed", owner, afterMin, cls: "FalsePositive", reason: "IncorrectAlertLogic", comment });
+/** A false positive caused by wrong input data (here a carrier address the geolocation feed places abroad). */
+const FP_DATA = (owner: string, afterMin: number, comment: string): Fate => ({ kind: "closed", owner, afterMin, cls: "FalsePositive", reason: "InaccurateData", comment });
 const BP = (owner: string, afterMin: number, comment: string): Fate => ({ kind: "closed", owner, afterMin, cls: "BenignPositive", reason: "SuspiciousButExpected", comment });
 
 const LOCKOUT_FP = "User mistyped after a password change; sign-ins from their usual device and address.";
@@ -109,7 +111,7 @@ const VISIBLE: Cast = {
     { num: 4811, rule: "adminTool", created: T(20, 18, 40), alerts: 1, entity: "NX-SRV-FS02", fate: BP("oduya", 80, "PsExec run by the server team under change CHG-20114.") },
     { num: 4812, rule: "travel", created: T(20, 21, 5), alerts: 1, entity: "p.akhtar", fate: FP("oduya", 40, TRAVEL_FP) },
     { num: 4813, rule: "fails", created: T(20, 23, 48), alerts: 4, entity: "h.sato", fate: FP("oduya", 70, LOCKOUT_FP) },
-    { num: 4814, rule: "newCountry", created: T(21, 2, 17), alerts: 1, entity: "c.ferreira", fate: FP("oduya", 210, "Traveling to a conference in Lisbon, confirmed with the user; MFA satisfied.") },
+    { num: 4814, rule: "newCountry", created: T(21, 2, 17), alerts: 1, entity: "c.ferreira", fate: FP_DATA("oduya", 210, "Geolocation wrong: the new country is the mobile carrier's egress address; the user never left the UK and signed in from their usual phone.") },
     { num: 4815, rule: "fails", created: T(21, 6, 30), alerts: 2, entity: "y.tanaka", fate: FP("oduya", 60, LOCKOUT_FP) },
     { num: 4816, rule: "download", created: T(21, 9, 14), alerts: 1, entity: "w.castillo", fate: BP("oduya", 95, "Quarter-end archive copied to the team site by the records manager.") },
     { num: 4817, rule: "fails", created: T(21, 10, 2), alerts: 5, entity: "l.brennan", fate: FP("oduya", 45, LOCKOUT_FP) },
@@ -118,7 +120,7 @@ const VISIBLE: Cast = {
     { num: 4820, rule: "travel", created: T(21, 14, 51), alerts: 2, entity: "e.kruger", fate: BP("oduya", 65, "Commuter on a train; mobile network egress in another region.") },
     { num: 4821, rule: "adminTool", created: T(21, 16, 3), alerts: 1, entity: "NX-SRV-SQL01", fate: BP("oduya", 50, "DBA ran the vendor's support tool during the maintenance window.") },
     { num: 4822, rule: "fails", created: T(21, 18, 25), alerts: 4, entity: "b.ilunga", fate: FP("oduya", 30, LOCKOUT_FP) },
-    { num: 4823, rule: "newCountry", created: T(21, 20, 44), alerts: 1, entity: "x.holm", fate: FP("oduya", 85, "Holiday in Spain booked through HR; sign-in from the user's own phone.") },
+    { num: 4823, rule: "newCountry", created: T(21, 20, 44), alerts: 1, entity: "x.holm", fate: FP_DATA("oduya", 85, "Geolocation wrong: carrier egress. The address belongs to the user's mobile carrier and is placed abroad by the geolocation feed; the user was at home on their own phone.") },
     { num: 4824, rule: "travel", created: T(21, 23, 9), alerts: 1, entity: "u.fontaine", fate: FP("brandvold", 520, TRAVEL_FP) },
     { num: 4825, rule: "fails", created: T(22, 2, 41), alerts: 3, entity: "z.ward", fate: FP("brandvold", 390, LOCKOUT_FP) },
     { num: 4826, rule: "appCred", created: T(22, 6, 18), alerts: 1, entity: "NexaCorp-Payroll-Connector", fate: { kind: "active", owner: "brandvold", afterMin: 25 } },
