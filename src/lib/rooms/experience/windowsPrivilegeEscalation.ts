@@ -67,7 +67,7 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
       topic: "SeImpersonatePrivilege and Potatoes · unquoted paths · weak service ACLs",
       tagline: "From a service account to SYSTEM",
       building: "office",
-      taskIds: ["privesc-r4", "privesc-q2", "privesc-r5", "privesc-q3"],
+      taskIds: ["privesc-r4", "privesc-q2", "privesc-r5", "privesc-q3", "privesc-mx1"],
     },
     {
       id: "jump",
@@ -75,7 +75,7 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
       topic: "Consent, auto-elevation or something else · hunting it fleet-wide",
       tagline: "Approved elevation or stolen one?",
       building: "ticket",
-      taskIds: ["privesc-ac1", "privesc-m1", "privesc-o1", "privesc-qf1"],
+      taskIds: ["privesc-mx2", "privesc-ac1", "privesc-qf1"],
       boss: true,
     },
   ],
@@ -84,6 +84,8 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
     "privesc-la1": { name: "Priya Natarajan", role: "Threat Hunter", line: "fodhelper parenting a High shell, and no consent prompt. Walk me through it." },
     "privesc-q2": { name: "Priya Natarajan", role: "Threat Hunter", line: "A web shell as an app-pool identity. How far is the attacker from SYSTEM?" },
     "privesc-q3": { name: "Priya Natarajan", role: "Threat Hunter", line: "A new Meridian.exe in Program Files, and an unquoted service path. Coincidence?" },
+    "privesc-mx1": { name: "Priya Natarajan", role: "Threat Hunter", line: "Now find the next one before an attacker does. Which service turns a user into SYSTEM?" },
+    "privesc-mx2": { name: "Priya Natarajan", role: "Threat Hunter", line: "The prompt was accepted. Find the record that asked her to." },
     "privesc-ac1": { name: "Priya Natarajan", role: "Threat Hunter", line: "Medium to High on a finance laptop. Stolen or approved?" },
   },
   briefings: {
