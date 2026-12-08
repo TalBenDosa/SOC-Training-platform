@@ -67,7 +67,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       topic: "T1560.001 Archive via Utility · -hp and -p · what a password does to DLP · the four signs",
       tagline: "A new file in the wrong folder",
       building: "vault",
-      taskIds: ["dsx-r3", "dsx-q2", "dsx-r4", "dsx-f1"],
+      taskIds: ["dsx-r3", "dsx-q2", "dsx-r4"],
     },
     {
       id: "exit",
@@ -75,7 +75,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       topic: "T1052.001 USB · T1567.002 cloud storage · T1048 alternative protocols · T1030 size limits",
       tagline: "Four ways out, and each looks like something else",
       building: "factory",
-      taskIds: ["dsx-r5", "dsx-r6", "dsx-q3", "dsx-m1", "dsx-o1"],
+      taskIds: ["dsx-r5", "dsx-r6", "dsx-q3"],
     },
     {
       id: "bytes",
@@ -83,7 +83,7 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       topic: "The backup look-alike · the investigation workflow · matching sizes across logs · reading a firewall session",
       tagline: "The sizes are the proof",
       building: "control",
-      taskIds: ["dsx-r8", "dsx-r7", "dsx-la1"],
+      taskIds: ["dsx-r8", "dsx-r7", "dsx-la1", "dsx-mx1"],
     },
     {
       id: "verdict",
@@ -91,18 +91,17 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
       topic: "Weighing shape against context · Benign True Positive and False Positive",
       tagline: "Same shape. Now what?",
       building: "ticket",
-      taskIds: ["dsx-ac1", "dsx-q4"],
+      taskIds: ["dsx-mx2", "dsx-ac1", "dsx-q4"],
       boss: true,
     },
   ],
   personas: {
     "dsx-q1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Two steps on one host. Give me the names for the case note." },
     "dsx-q2": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Someone in the meeting has a strong opinion about this. Help me answer it." },
-    "dsx-f1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "The responders have the file. They need one string, exactly." },
     "dsx-q3": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "A different host, a different shape. What am I looking at?" },
-    "dsx-m1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "The report needs every technique under the right heading." },
-    "dsx-o1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Lay it out in the order it happens, for the timeline." },
     "dsx-la1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Read the record line by line, then tell me what you would still check." },
+    "dsx-mx1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "One session is a sample. Add them up and tell me if it all left." },
+    "dsx-mx2": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Big, nightly and boring is still a claim. Find the change." },
     "dsx-ac1": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "Another large transfer, another alert in the queue. Your call." },
     "dsx-q4": { name: "Helene Vaszary", role: "Data Protection Analyst", line: "The auditor will ask which facts actually decided it." },
   },
@@ -385,8 +384,8 @@ export const DATA_STAGING_EXFILTRATION_CHANNELS: RoomExperience = {
         lesson: "Summing by host and destination over a window defeats chunking: LuminousMoth split files to pass a 5 MB limit, and APT28 went under 1 MB, but the total still adds up. Tie a volume line to history, because a neat round number would have missed the 470 MB run. The tender portal stays as a false alarm you accept. The DNS run never trips a byte rule: at 6 MB it needs its own detection on query length and unique names.",
       },
     ],
-    // ── Matching drill ──
-    "dsx-m1": [
+    // ── Tactic drill (before the channel question) ──
+    "dsx-q3": [
       {
         kind: "rush",
         title: "On the Host or Off It?",
