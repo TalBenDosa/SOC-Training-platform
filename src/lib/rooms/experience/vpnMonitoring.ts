@@ -156,7 +156,7 @@ export const VPN_MONITORING: RoomExperience = {
         ],
         goal: { catch: 4, maxFalse: 0 },
         deploys: 3,
-        lesson: "Impossible travel needs two limits. Speed alone trips on mobile hotspots and bad geo data that jump a few hundred kilometers in minutes, and a speed set at a plane's cruise misses a theft that still leaves no time to fly. Add a minimum distance, and put the speed just above honest long-haul flights.",
+        lesson: "Impossible travel needs two limits. Speed alone trips on mobile hotspots and bad geo data that jump a few hundred kilometers in minutes, and a speed set at a plane's cruise misses a theft that still leaves no time to fly. Add a minimum distance, and put the speed just above what a real door-to-door journey can average.",
       },
     ],
     // ── Reading 3: following a session inside ──
@@ -252,7 +252,7 @@ export const VPN_MONITORING: RoomExperience = {
               { id: "three", label: "Reset the three that succeeded and review their sessions" },
             ],
             cut: "three", hint: "Which accounts did the attacker actually get into?",
-            why: "Spraying rotates addresses, so one block does nothing. Locking forty accounts cuts off engineers on boats for the sake of three. The accounts that succeeded are the compromised ones.",
+            why: "Rotating addresses make one block useless, whatever the attack is called. Locking forty accounts cuts off engineers on boats for the sake of three. The accounts that succeeded are the compromised ones.",
           },
         ],
         lesson: "Response has an order: end the live session, find what it touched through the inside address, check whether the oddness has an explanation before acting on it, and act on the accounts that actually succeeded.",
