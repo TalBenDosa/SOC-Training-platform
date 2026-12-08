@@ -1,4 +1,5 @@
 import { AUTH_MX1 } from "@/lib/missions/rooms/authIdentityMonitoring";
+import { CLOUD_MX1 } from "@/lib/missions/rooms/cloudSecurityMonitoring";
 
 const rooms = [
   // ─────────────────────────────────────────────────────────────
@@ -569,7 +570,7 @@ const rooms = [
     difficulty: "intermediate",
     category: "Cloud Security",
     estimatedMinutes: 55,
-    xp: 195,
+    xp: 185,
     icon: "☁️",
     prerequisites: ["auth-identity-monitoring"],
     tasks: [
@@ -593,23 +594,6 @@ const rooms = [
             "The reading says many `AccessDenied` errors from the same identity indicate reconnaissance: an attacker testing what a stolen credential is allowed to do. The spread across four services is the tell. “A misconfigured application retrying one API call” would repeat a single eventName, not dozens of calls across IAM, S3, EC2 and Secrets Manager. “CloudTrail failing to deliver these events” misreads the field: `errorCode` records why the API call itself failed, not a logging problem. “A password-guessing attack on the console login” would appear as failed ConsoleLogin events, not as AccessDenied on API calls to other services.",
         },
       },
-      // ── Question 3 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "cloud-q3",
-        question:
-          "In AWS CloudTrail, what does `userIdentity.type = \"Root\"` in a CloudTrail event indicate, and why should SOC analysts treat this as high-priority?",
-        options: [
-          "The action was made by an IAM user holding AdministratorAccess, which CloudTrail labels Root because that policy grants every permission",
-          "The action was performed by the account root user, which sits outside IAM policy limits and should almost never be used day to day",
-          "The call came from a Lambda function whose execution role has full-account permissions, which CloudTrail records as a Root identity",
-          "The action was made by a federated SSO user mapped to the top administrator permission set, recorded as the root of that session",
-        ],
-        answer: 1,
-        explanation:
-          "The AWS root account is the email/password account used to originally create the AWS account. It cannot be restricted by IAM policies (Service Control Policies restrict it only in member accounts of an AWS Organization, never in the management account), and it has access to billing and account closure. AWS's own best practices say root should be used only for a handful of specific tasks (e.g., closing the account, restoring a locked-out admin) and should have MFA enabled with the access keys deleted. Any `Root` event in CloudTrail (especially API calls rather than console logins) is a Tier 1 alert. Attackers who obtain root access own that account, and if it is the Organization's management account, effectively the whole organization. The distractors describe other identities that CloudTrail labels differently: an IAM user holding AdministratorAccess is still type `IAMUser`; a Lambda execution role and a federated SSO session are both `AssumedRole`. Broad permissions never turn an identity into `Root`.",
-        xp: 20,
-      },
       // ── Reading 2 ──────────────────────────────────────────────
       {
         type: "reading",
@@ -629,23 +613,6 @@ const rooms = [
           explanation:
             "The metadata service's `iam/security-credentials/` path returns temporary credentials for the instance's attached IAM role, and under IMDSv1 any code on the instance can query it. “/dynamic/instance-identity/document” is on the same metadata service but returns the instance's identity (account, region, instance ID), not role credentials. “sts.amazonaws.com ... GetSessionToken” is an API that needs valid credentials before it will answer. “iam.amazonaws.com ... ListAccessKeys” only lists key IDs, never secrets, and also needs credentials first.",
         },
-      },
-      // ── Question 1 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "cloud-q1",
-        question:
-          "An AWS CloudTrail query returns a `CreateUser` event for user `svc-cloudmonitor` followed 90 seconds later by an `AttachUserPolicy` event attaching policy `arn:aws:iam::aws:policy/AdministratorAccess` to that user. Both events originate from IP `203.0.113.145`, which your threat-intel enrichment tags as a Tor exit node. What is this MOST likely?",
-        options: [
-          "A DevOps engineer provisioning a monitoring service account, where attaching AdministratorAccess is a common CI shortcut",
-          "An IAM backdoor: compromised credentials used to create a new user and give it persistent administrator access",
-          "An AWS service-linked role being created automatically when a new monitoring feature is activated in the account",
-          "A scheduled IAM access-review automation recreating service users and reattaching policies to correct permission drift",
-        ],
-        answer: 1,
-        explanation:
-          "`CreateUser` followed within minutes by `AttachUserPolicy` with `AdministratorAccess` is the reading's IAM backdoor sequence, and a Tor source IP is one of the aggravating signs it names. “A DevOps engineer provisioning a monitoring service account” does not fit a Tor source: engineers and CI work from corporate, home or known pipeline ranges. “An AWS service-linked role” is created by AWS as a role, not through `CreateUser`, and never from an external Tor IP. “A scheduled IAM access-review automation” would run from your own known infrastructure and would not hand a brand-new user full administrator rights.",
-        xp: 20,
       },
       // ── Question 2 ──────────────────────────────────────────────
       {
@@ -758,16 +725,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "cloud-flag1", logTask: "cloud-la1",
-        prompt:
-          "Containment Step 5 says to disable or delete any backdoor identity the attacker created. In the CloudTrail CreateUser event, find the name of the IAM user that will need to be removed (the one that received AdministratorAccess 47 seconds later) and enter it exactly.",
-        answer: "svc-cloudmonitor-prod",
-        hint: "The event holds two identities: the one making the call and the one being created. Only one of them is a brand-new IAM user, and the arguments sent to the API sit in a different field group from the caller.",
-        xp: 45,
-      },
+    CLOUD_MX1,
       // ── Analyst Choice — Cloud IAM ───────────────────────────────
       {
         type: "analyst_choice" as const,
