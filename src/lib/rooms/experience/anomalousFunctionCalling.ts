@@ -68,7 +68,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       topic: "The confused deputy · downstream audit records · pairing a call with its record · comparing values",
       tagline: "Every call leaves a second record",
       building: "archive",
-      taskIds: ["fcall-o1", "fcall-r3", "fcall-m1", "fcall-la2"],
+      taskIds: ["fcall-r3", "fcall-la2"],
     },
     {
       id: "payee",
@@ -76,7 +76,7 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       topic: "Benign true positive · calls without records · records without calls",
       tagline: "Does the approval cover what ran?",
       building: "vault",
-      taskIds: ["fcall-ac2", "fcall-q3", "fcall-f1"],
+      taskIds: ["fcall-cv1", "fcall-ac2", "fcall-mx1"],
       boss: true,
     },
   ],
@@ -85,12 +85,8 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
     "fcall-la1": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "Quiet morning. Read this span before the queue fills up." },
     "fcall-q2": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "The treasury pilot's spans look thin. What does that mean for us?" },
     "fcall-ac1": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "The new-domain rule fired on an AP clerk. Work it through." },
-    "fcall-o1": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "Walk me through one payment call, start to finish." },
-    "fcall-m1": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "For each call, tell me which record should exist downstream." },
     "fcall-la2": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "Here is the database's side of that call. Read it carefully." },
     "fcall-ac2": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "A big batch fired the size rule. Give me a verdict I can sign." },
-    "fcall-q3": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "The database saw something at two in the morning. Where do you start?" },
-    "fcall-f1": { name: "Corrie Thistlewood", role: "AI Security Lead", line: "Five calls, three rows. Find the one I have to explain." },
   },
   briefings: {
     // ── Reading 1: the round trip and the span ──
@@ -528,8 +524,8 @@ export const ANOMALOUS_FUNCTION_CALLING: RoomExperience = {
       },
     ],
 
-    // ── Drill before the graded pairing tasks ──
-    "fcall-q3": [
+    // ── Drill before the graded reconciliation mission ──
+    "fcall-mx1": [
       {
         kind: "worksheet",
         title: "Pair a Day of Reads",

@@ -61,7 +61,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       topic: "True positive, benign true positive and false positive · what the row cannot tell you",
       tagline: "The rule fired. Was it wrong?",
       building: "office",
-      taskIds: ["shai-ac1"],
+      taskIds: ["shai-cv1", "shai-ac1"],
     },
     {
       id: "beyond",
@@ -85,7 +85,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
       topic: "The AI inventory · the decision options · people first · ranking by data sent",
       tagline: "Every tool gets an entry",
       building: "archive",
-      taskIds: ["shai-r3", "shai-o1", "shai-q3", "shai-f1"],
+      taskIds: ["shai-r3", "shai-q3", "shai-mx1"],
       boss: true,
     },
   ],
@@ -97,9 +97,7 @@ export const SHADOW_AI_DETECTION: RoomExperience = {
     "shai-q2": { name: "Lennox Tolliver", role: "IT Security Lead", line: "The board wants company accounts only on approved tools. How do we enforce that on our network?" },
     "shai-m1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Five questions, five logs. Put each where it is answered." },
     "shai-ac2": { name: "Lennox Tolliver", role: "IT Security Lead", line: "A DNS alert from the warehouse, just after six in the morning. What is it really?" },
-    "shai-o1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "I want this to run every quarter without you. Give me the steps in order." },
     "shai-q3": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Dispatch has a habit and the supplier failed review. What do we decide?" },
-    "shai-f1": { name: "Lennox Tolliver", role: "IT Security Lead", line: "Here is the weekly summary. Which name goes to the top of the register?" },
   },
   briefings: {
     // ── Reading 1: the gateway row ──
