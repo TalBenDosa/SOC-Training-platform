@@ -287,7 +287,10 @@ describe("paste-trap: the learner's commands give the missions' answers", () => 
     expect(say(gradeMissionStep(PASTE_TRAP_M2, 0, { values: { string: "addEventListener", offset: "31", browser: "Microsoft Edge" } }, 1, 0), "string")).toMatch(/rotation/);
     expect(say(gradeMissionStep(PASTE_TRAP_M3, 0, { values: { letter: "f", time: "10:13" } }, 1, 0), "time")).toMatch(/local time/);
     expect((g => g.ok && g.correct)(gradeMissionStep(PASTE_TRAP_M3, 0, { values: { letter: "F", time: "09:13" } }, 1, 0))).toBe(true);
-    expect((g => g.ok && g.correct)(gradeMissionStep(PASTE_TRAP_M4, 2, { values: { domain: "api.meshpoint-sync.example", interval: "61" } }, 1, 0))).toBe(true);
-    expect(say(gradeMissionStep(PASTE_TRAP_M5, 0, { values: { paste: "T1204.002", ps: "T1059.001", obf: "T1027", run: "T1547.001" } }, 1, 0), "paste")).toMatch(/pasted/);
+    expect((g => g.ok && g.correct)(gradeMissionStep(PASTE_TRAP_M4, 2, { values: { domain: "api.meshpoint-sync.example" } }, 1, 0))).toBe(true);
+    const blockList = ["static.cartmetrics.example", "cfg.tasknode-cdn.example", "api.meshpoint-sync.example", "203.0.113.140", "203.0.113.58"].map(value => ({ value })).concat([{ value: "EdgeUpdateHelper.exe", type: "filename" } as { value: string; type?: string }]);
+    expect((g => g.ok && g.correct)(gradeMissionStep(PASTE_TRAP_M5, 0, { iocs: blockList }, 1, 0))).toBe(true);
+    const withShop = gradeMissionStep(PASTE_TRAP_M5, 0, { iocs: [...blockList, { value: "shop.brouwer-medsupply.example" }] }, 1, 0);
+    expect(withShop.ok && !withShop.correct && JSON.stringify(withShop.reveal.iocs)).toMatch(/compromised/);
   });
 });
