@@ -373,6 +373,21 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
             </div>
             <p className="text-sm leading-relaxed text-white"><InlineMd text={step.prompt} /></p>
 
+            {step.kind === "fields" && step.checkAgainst && step.checkAgainst.length > 0 && (
+              <div role="note" aria-label="Check against the alert" className="rounded-lg border border-amber-400/40 bg-amber-400/[0.07] px-3 py-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Check every record against the alert</p>
+                <dl className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1.5">
+                  {step.checkAgainst.map(c => (
+                    <div key={c.label} className="flex items-baseline gap-1.5">
+                      <dt className="text-xs text-slate-400">{c.label}</dt>
+                      <dd className="font-mono text-[13px] font-semibold text-white">{c.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-1.5 text-xs text-slate-300">Find the record that matches all of them. A record that matches only some does not cover the alert.</p>
+              </div>
+            )}
+
             {"artifactIds" in step && step.artifactIds && step.artifactIds.length > 0 && (
               <div className="space-y-2">
                 {step.artifactIds.map(id => artifacts.get(id)).filter(Boolean).map(a => (

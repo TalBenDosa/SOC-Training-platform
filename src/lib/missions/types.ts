@@ -139,6 +139,11 @@ export interface FieldsStep {
   prompt: string;
   /** Artefact ids (from the mission) shown beside the fields. */
   artifactIds?: string[];
+  /**
+   * Shown in a bar above the evidence: the facts of the alert every record must match (account,
+   * host, date, time...). Only facts the alert itself shows; never the covering record.
+   */
+  checkAgainst?: { label: string; value: string }[];
   fields: MissionField[];
 }
 

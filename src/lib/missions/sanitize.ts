@@ -5,6 +5,7 @@
  * worked answer or the debrief (those come back from the grader).
  */
 import { stringCorpusCounts } from "./grade";
+import { CHECK_AGAINST } from "./checkAgainst";
 import { buildSample, extractStrings } from "./yara/samples";
 import type { ConsoleStep, FieldsStep, IocStep, KqlStep, MissionField, MissionTask, ReportStep, RuleStep, StepWithXp, StringsStep } from "./types";
 
@@ -34,7 +35,8 @@ function sanitizeStep(s: StepWithXp, task: MissionTask): SanitizedStep {
     }
     case "fields": {
       const { worked: _w, debrief: _d, solution: _s, fields, ...rest } = s;
-      return { ...rest, ...common, fields: fields.map(({ accept: _x, tolerance: _t, coach: _c, traps: _tr, ...f }) => f) };
+      const checkAgainst = rest.checkAgainst ?? CHECK_AGAINST[`${task.id}/${s.id}`];
+      return { ...rest, ...common, ...(checkAgainst?.length ? { checkAgainst } : {}), fields: fields.map(({ accept: _x, tolerance: _t, coach: _c, traps: _tr, ...f }) => f) };
     }
     case "iocs": {
       const { expect, forbidden: _f, worked: _w, debrief: _d, solution: _s, ...rest } = s;
