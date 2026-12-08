@@ -235,3 +235,46 @@ export const EDGE_FIREWALL_DRILL_M5: MissionTask = {
     },
   ],
 };
+
+// ─── M6. The sort (variety audit: this drill's own mechanic) ─────────────────
+// One verdict per entity across the whole night, the way a firewall review ends:
+// every address goes into one pile, and each pile has its own next step.
+
+const PILES = [
+  "Internet noise, denied: no action",
+  "Scan that reached an open service: check that service's logs",
+  "Inside PC trying SMB out: endpoint check",
+  "Beacon: escalate",
+  "Data sent out: escalate with the beacon",
+  "Expected traffic: the README or the policy names it",
+];
+
+export const EDGE_FIREWALL_DRILL_M6: MissionTask = {
+  type: "mission",
+  id: "edge-firewall-drill-m6",
+  heading: "Sort the Night",
+  mentor: MENTOR,
+  machine: MACHINE,
+  story: "Lena: \"Ten answers are not a handover. The morning shift wants one sheet: every address that mattered tonight, the pile it goes in, and so the next step for each. Use the log, the README and the policy file, not your memory.\"",
+  objective: "Put each of the night's seven addresses into the pile that decides its next step.",
+  steps: [
+    {
+      kind: "fields", id: "sort", xp: 40,
+      prompt: "**Sort each address.** For each one: 1. grep it in the log and read the action, the direction (srcintfrole) and the policy; 2. check the README for scheduled traffic; 3. choose the pile.",
+      fields: [
+        { id: "a1", label: "192.0.2.201", format: "choice", options: PILES, accept: [PILES[0]], coach: "What did it try, and did any of it get through?" },
+        { id: "a2", label: "198.51.100.73", format: "choice", options: PILES, accept: [PILES[1]], coach: "It swept many ports. Did any answer, and did it come back for a real request?", traps: [{ value: PILES[0], say: "Most of its probes were denied, but one port answered and it came back with a real HTTPS request to the portal. That service's own logs are the next place to look." }] },
+        { id: "a3", label: "10.50.2.37", format: "choice", options: PILES, accept: [PILES[2]], coach: "An inside address: what port was it trying, and towards where?" },
+        { id: "a4", label: "198.51.100.214", format: "choice", options: PILES, accept: [PILES[3]], coach: "Look at the times of its sessions: how regular are they?" },
+        { id: "a5", label: "203.0.113.188", format: "choice", options: PILES, accept: [PILES[4]], coach: "How many bytes went to it, and from which PC?" },
+        { id: "a6", label: "192.0.2.80", format: "choice", options: PILES, accept: [PILES[5]], coach: "Read the README's Scheduled and expected section.", traps: [{ value: PILES[4], say: "Gigabytes leave for 192.0.2.80, but from GL-BKP-01 at 01:00 under policy 30: the README names it as the nightly offsite backup." }] },
+        { id: "a7", label: "192.0.2.60", format: "choice", options: PILES, accept: [PILES[5]], coach: "Who talks to it, when, and through which policy?", traps: [{ value: PILES[4], say: "192.0.2.60 receives about 130 KB from the IT admin's PC at 20:3x through the normal web policy: a vendor portal visit, not a send." }] },
+      ],
+      hint: "One grep per address: `grep '=<address> ' fgt-gl-edge01/forward-traffic.log | head -3`, then count and read.",
+      where: "For each destination or source, decide what the rows show: only denied knocks, a sweep then a real request, an internal host denied going out, a steady interval, a large transfer, or a name the README explains.",
+      try: ["grep -c '=192.0.2.201 ' fgt-gl-edge01/forward-traffic.log", "grep 'dstip=192.0.2.60 ' fgt-gl-edge01/forward-traffic.log | head -2"],
+      worked: "**Noise:** 192.0.2.201. **Scan that reached an open service:** 198.51.100.73 (check the portal's web logs). **SMB out, endpoint check:** 10.50.2.37. **Beacon, escalate:** 198.51.100.214. **Data out, escalate with it:** 203.0.113.188 (same PC, GL-WS-0217). **Expected:** 192.0.2.80 (README backup) and 192.0.2.60 (vendor portal).",
+      debrief: "A firewall review ends in piles, because each pile has a different owner: the web team for the scanned portal, the endpoint team for the SMB PC, the incident queue for the beacon and the send (one case, one PC), and nobody for the noise and the backup. Writing the expected ones down is part of the job too: the next shift will not have to re-prove them.",
+    },
+  ],
+};

@@ -20,19 +20,19 @@
  *  - siem-queue-drill: NexaCorp's Sentinel workspace (SecurityIncident, SecurityAlert,
  *    SigninLogs; src/lib/missions/datasets/siemQueueDrill.ts), KQL.
  */
-import { EDGE_FIREWALL_DRILL_M1, EDGE_FIREWALL_DRILL_M2, EDGE_FIREWALL_DRILL_M3, EDGE_FIREWALL_DRILL_M4, EDGE_FIREWALL_DRILL_M5 } from "@/lib/missions/rooms/edgeFirewallDrill";
-import { LOGON_TRAIL_DRILL_M1, LOGON_TRAIL_DRILL_M2, LOGON_TRAIL_DRILL_M3, LOGON_TRAIL_DRILL_M4, LOGON_TRAIL_DRILL_M5 } from "@/lib/missions/rooms/logonTrailDrill";
+import { EDGE_FIREWALL_DRILL_M1, EDGE_FIREWALL_DRILL_M2, EDGE_FIREWALL_DRILL_M3, EDGE_FIREWALL_DRILL_M4, EDGE_FIREWALL_DRILL_M5, EDGE_FIREWALL_DRILL_M6 } from "@/lib/missions/rooms/edgeFirewallDrill";
+import { LOGON_TRAIL_DRILL_M1, LOGON_TRAIL_DRILL_M2, LOGON_TRAIL_DRILL_M3, LOGON_TRAIL_DRILL_M4, LOGON_TRAIL_DRILL_M5, LOGON_TRAIL_DRILL_M6 } from "@/lib/missions/rooms/logonTrailDrill";
 import { SIEM_QUEUE_DRILL_M1, SIEM_QUEUE_DRILL_M2, SIEM_QUEUE_DRILL_M3, SIEM_QUEUE_DRILL_M4, SIEM_QUEUE_DRILL_M5 } from "@/lib/missions/rooms/siemQueueDrill";
 
 export const roomsBatch70 = [
   {
     id: "edge-firewall-drill",
     title: "Field Drill: The Edge Firewall's Night",
-    description: "A field drill on one night of raw FortiGate forward-traffic logs from a logistics company's edge firewall. Ten questions in a row, one fact each, answered on your workstation with grep, awk, sed, sort and uniq: the denials, a port sweep, SMB going out, a beacon and a large upload. No reading: this is speed with accuracy on what the firewall room taught.",
+    description: "A field drill on one night of raw FortiGate forward-traffic logs from a logistics company's edge firewall. Ten questions in a row, one fact each, answered on your workstation with grep, awk, sed, sort and uniq: the denials, a port sweep, SMB going out, a beacon and a large upload. Then one sheet for the morning shift: every address that mattered, sorted into the pile that decides its next step. No reading: this is speed with accuracy on what the firewall room taught.",
     difficulty: "beginner" as const,
     category: "Network Security",
     estimatedMinutes: 35,
-    xp: 200,
+    xp: 240,
     icon: "🧱",
     prerequisites: ["firewall-network-security"],
     tasks: [
@@ -40,23 +40,24 @@ export const roomsBatch70 = [
         type: "reading" as const,
         id: "edge-firewall-drill-r1",
         heading: "The Brief",
-        content: `**Field drill: the edge firewall's night.** GlobalLogis's night shift lead, Lena Hofmann, has left you the edge FortiGate's forward-traffic log for last night (20:00 to 06:30 local time) and ten questions she needs answered before the morning handover: how many sessions were denied and by whom, how wide one port sweep went and which port answered, which inside PC tried SMB to the internet, which PC called one address on tcp/8443 all night, and where the night's largest upload went. The log is at /cases/edge-firewall-drill/fgt-gl-edge01/forward-traffic.log on your workstation, with the README (address plan, the scheduled backup) and the policy list beside it. Every answer is one fact you can count or read with grep, awk, sed, sort and uniq; each step offers a starting command. The firewall reading is the one you already practiced; some of the text tools are new here (grep -c, -o and -v, sort -u and -nr, sed -E), and each step's first hint shows the one you need.`,
+        content: `**Field drill: the edge firewall's night.** GlobalLogis's night shift lead, Lena Hofmann, has left you the edge FortiGate's forward-traffic log for last night (20:00 to 06:30 local time) and ten questions she needs answered before the morning handover: how many sessions were denied and by whom, how wide one port sweep went and which port answered, which inside PC tried SMB to the internet, which PC called one address on tcp/8443 all night, and where the night's largest upload went. The log is at /cases/edge-firewall-drill/fgt-gl-edge01/forward-traffic.log on your workstation, with the README (address plan, the scheduled backup) and the policy list beside it. Every answer is one fact you can count or read with grep, awk, sed, sort and uniq; each step offers a starting command. The firewall reading is the one you already practiced; some of the text tools are new here (grep -c, -o and -v, sort -u and -nr, sed -E), and each step's first hint shows the one you need. Last comes the handover sheet: you sort the night's seven key addresses into piles, each with its own next step.`,
       },
       EDGE_FIREWALL_DRILL_M1,
       EDGE_FIREWALL_DRILL_M2,
       EDGE_FIREWALL_DRILL_M3,
       EDGE_FIREWALL_DRILL_M4,
       EDGE_FIREWALL_DRILL_M5,
+      EDGE_FIREWALL_DRILL_M6,
     ],
   },
   {
     id: "logon-trail-drill",
     title: "Field Drill: A Logon Trail Across Two Servers",
-    description: "A field drill on the Security event logs of a hospital's remote desktop server and file server. Ten questions in a row, one fact each: parse the .evtx files with EvtxECmd and follow failed logons, the one that worked, its desktop session and the share it opened next. No reading: this is speed with accuracy on 4624, 4625 and logon types.",
+    description: "A field drill on the Security event logs of a hospital's remote desktop server and file server. Ten questions in a row, one fact each: parse the .evtx files with EvtxECmd and follow failed logons, the one that worked, its desktop session and the share it opened next, then write the whole trail with the logon id that ties each hop to the next. No reading: this is speed with accuracy on 4624, 4625 and logon types.",
     difficulty: "beginner" as const,
     category: "Identity",
     estimatedMinutes: 40,
-    xp: 200,
+    xp: 270,
     icon: "🔑",
     prerequisites: ["identity-basics"],
     tasks: [
@@ -71,6 +72,7 @@ export const roomsBatch70 = [
       LOGON_TRAIL_DRILL_M3,
       LOGON_TRAIL_DRILL_M4,
       LOGON_TRAIL_DRILL_M5,
+      LOGON_TRAIL_DRILL_M6,
     ],
   },
   {

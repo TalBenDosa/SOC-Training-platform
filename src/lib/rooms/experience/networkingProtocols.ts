@@ -48,7 +48,7 @@ export const NETWORKING_PROTOCOLS: RoomExperience = {
       topic: "SSH · SMB · RDP · FTP · email protocols · ICMP",
       tagline: "A contractor's capture: which doors send your password in the clear?",
       building: "vault",
-      taskIds: ["net-prot-r2", "net-prot-q2", "net-prot-q3"],
+      taskIds: ["net-prot-r2"],
     },
     {
       id: "abuse",
@@ -61,28 +61,23 @@ export const NETWORKING_PROTOCOLS: RoomExperience = {
     {
       id: "dga",
       label: "The 03:22 Lookups",
-      topic: "Spotting malware in DNS logs",
-      tagline: "A workstation is asking for names nobody has ever heard of",
+      topic: "Spotting malware in DNS logs · naming every conversation in conn.log",
+      tagline: "A workstation is asking for names nobody has ever heard of. Then name the whole minute",
       building: "ticket",
-      taskIds: ["net-prot-la1", "net-prot-f1"],
+      taskIds: ["net-prot-la1", "net-prot-m1"],
       boss: true,
     },
   ],
   personas: {
-    "net-prot-q2": {
-      name: "Elif Arslan",
-      role: "Senior Network Analyst",
-      line: "Remote Desktop, an external address, a wall of failures and then one success. Where do you start?",
-    },
-    "net-prot-q3": {
-      name: "Marco Ruiz",
-      role: "IT Manager",
-      line: "The board asked me about 2017's worst worm. Remind me how it moved between machines.",
-    },
     "net-prot-q1": {
       name: "Elif Arslan",
       role: "Senior Network Analyst",
       line: "The web server is compromised and only three ports go out. If you were the attacker, which way would you leave?",
+    },
+    "net-prot-m1": {
+      name: "Elif Arslan",
+      role: "Senior Network Analyst",
+      line: "The sensor lost its protocol names. Read the ports and tell me which conversations do not belong.",
     },
   },
   briefings: {

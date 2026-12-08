@@ -57,7 +57,7 @@ export const WINDOWS_FUNDAMENTALS: RoomExperience = {
       topic: "Processes and parents · masquerading · PowerShell abuse · LOLBins",
       tagline: "Real or impostor? Triage the process list, then decode what an attacker ran",
       building: "lab",
-      taskIds: ["win-fund-r3", "win-fund-q1", "win-fund-q3"],
+      taskIds: ["win-fund-r3", "win-fund-m1"],
     },
     {
       id: "defenders",
@@ -83,15 +83,10 @@ export const WINDOWS_FUNDAMENTALS: RoomExperience = {
       role: "Endpoint Security Lead",
       line: "The attacker never got admin rights, yet the implant survives reboots. Where could it have written itself?",
     },
-    "win-fund-q1": {
+    "win-fund-m1": {
       name: "Sam Whitlock",
       role: "Incident Responder",
-      line: "Look at where this one is running from. Tell me what you think it is.",
-    },
-    "win-fund-q3": {
-      name: "Sam Whitlock",
-      role: "Incident Responder",
-      line: "New service on a server, Microsoft-sounding name. Something about it bothers me.",
+      line: "Here is everything running on the box. Tell me which ones are wearing a costume.",
     },
   },
   briefings: {

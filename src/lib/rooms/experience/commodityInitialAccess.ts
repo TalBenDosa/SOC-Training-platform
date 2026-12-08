@@ -52,7 +52,7 @@ export const COMMODITY_INITIAL_ACCESS: RoomExperience = {
       topic: "ClickFix: paste-and-run through the Run dialog (T1204.004)",
       tagline: "Take the lure apart, then find what it made the user run",
       building: "lab",
-      taskIds: ["mcia-r2", "mcia-q1", "mcia-ac1"],
+      taskIds: ["mcia-r2", "mcia-q1", "mcia-chg1", "mcia-ac1"],
     },
     {
       id: "clipper",

@@ -49,15 +49,15 @@ export const LOG_MANAGEMENT: RoomExperience = {
       topic: "Agents, syslog and APIs · normalization and ECS · the log lifecycle",
       tagline: "Work on the syslog collector, then teach every source to speak one language",
       building: "factory",
-      taskIds: ["log-mgmt-r2", "log-mgmt-q1", "log-mgmt-q4"],
+      taskIds: ["log-mgmt-r2"],
     },
     {
       id: "store",
       label: "Store and Retain",
       topic: "Events per second · storage sizing · retention rules (PCI-DSS, HIPAA, SOX, GDPR)",
-      tagline: "Size the storage, then decide how long each kind of log must live",
+      tagline: "Size the storage, then find out where an old incident's first day still lives",
       building: "vault",
-      taskIds: ["log-mgmt-q2", "log-mgmt-q3"],
+      taskIds: ["log-mgmt-q2", "log-mgmt-m1"],
     },
     {
       id: "tamper",
@@ -78,10 +78,8 @@ export const LOG_MANAGEMENT: RoomExperience = {
     },
   ],
   personas: {
-    "log-mgmt-q1": { name: "Grace Liu", role: "SIEM Engineer", line: "Three sources, three names for the same IP field. What is the step that fixes that called?" },
-    "log-mgmt-q4": { name: "Grace Liu", role: "SIEM Engineer", line: "The new firewall cannot run any agent. How do we get its logs?" },
     "log-mgmt-q2": { name: "Victor Sandoval", role: "IT Finance Manager", line: "I need a storage number for the budget. Give me a day's worth of raw logs." },
-    "log-mgmt-q3": { name: "Grace Liu", role: "SIEM Engineer", line: "The attacker's first login was months ago. Before you search, tell me what to expect." },
+    "log-mgmt-m1": { name: "Grace Liu", role: "SIEM Engineer", line: "The attacker's first login was months ago. Before anyone searches, tell me where day one still lives." },
   },
   briefings: {
     // ── Reading 1: what logs are, sources, formats ──
@@ -222,8 +220,8 @@ export const LOG_MANAGEMENT: RoomExperience = {
         ],
       },
     ],
-    // Drill before the retention question.
-    "log-mgmt-q3": [
+    // Drill before the retention check.
+    "log-mgmt-m1": [
       {
         kind: "match",
         title: "Retention Rules",

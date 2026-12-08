@@ -5,7 +5,7 @@ import type { RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // TASK ORDER: r1 (case letter), r2 (tools), q1 | m1 (the spray) | m2 (the way in, wtmp) |
-// m3 (sudo to root, the new account) | m4 (persistence, ATT&CK, the finding: boss).
+// m3 (sudo to root, the new account) | m4 (persistence, the finding: boss).
 // The missions ARE the practice: every step is worked on the workstation over the case image
 // ("cold-bastion", src/lib/missions/machines/coldBastion.ts), so the room has no arcade or
 // field labs (mission rooms are exempt from the game mix, labIntegrity.test.ts). No films yet.
@@ -63,7 +63,7 @@ export const COLD_BASTION: RoomExperience = {
     {
       id: "doors",
       label: "Every Door Closed",
-      topic: "authorized_keys · cron.d · ATT&CK mapping · the finding",
+      topic: "authorized_keys · cron.d · the change-board finding",
       tagline: "What did they leave behind?",
       building: "ticket",
       taskIds: ["cold-bastion-m4"],

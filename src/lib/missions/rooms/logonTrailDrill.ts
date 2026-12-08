@@ -225,3 +225,76 @@ export const LOGON_TRAIL_DRILL_M5: MissionTask = {
     },
   ],
 };
+
+// ─── M6. Write the trail (variety audit: this drill's own mechanic) ─────────
+// The pivot chain, end to end: each step starts from the identifier the learner found in
+// the step before (never quoted here, so the client never sees an answer), and the drill
+// closes with the trail written as the escalation note.
+
+export const LOGON_TRAIL_DRILL_M6: MissionTask = {
+  type: "mission",
+  id: "logon-trail-drill-m6",
+  heading: "Follow the Logon Id, Then Write the Trail",
+  mentor: MENTOR,
+  machine: MACHINE,
+  story: "The incident lead wants the whole trail in one note, every hop tied to the next by an identifier, not by \"around the same time\". Two links are still missing: the network logon that came before the desktop session, and the logon that opened the share on the file server.",
+  objective: "Find the two missing logon ids, then write the trail from the guessing PC to the share.",
+  steps: [
+    {
+      kind: "fields", id: "nla", xp: 20,
+      prompt: "**The link before the desktop.** With Network Level Authentication, Remote Desktop first makes a type 3 network logon for the same account from the same address, a second or two before the type 10 desktop logon. 1. On MC-RDS-02, find the 4624 type 3 for the account that got in, from the guessing address, just before the desktop logon you found. 2. Read its TargetLogonId and its authentication package.",
+      fields: [
+        { id: "id", label: "Logon id of that network logon", format: "text", placeholder: "0x...", accept: ["0x4f29e07"], coach: "Filter 4624 for the account and LogonType 3 on MC-RDS-02, and look just before the desktop logon.", traps: [{ value: "0x4f2a91c", say: "That is the type 10 desktop logon. The network logon that Network Level Authentication makes comes a moment before it, with its own id." }] },
+        { id: "pkg", label: "Its AuthenticationPackageName", format: "choice", options: ["NTLM", "Kerberos", "Negotiate"], accept: ["NTLM"], coach: "Read AuthenticationPackageName on that record. The guessing PC is not in the domain." },
+      ],
+      hint: "EvtxECmd or chainsaw, then filter: Security 4624, LogonType 3, the account, the guessing address.",
+      where: "Filter MC-RDS-02 on 4624 for the account, read the first success after the guesses: its TargetLogonId and AuthenticationPackageName. The type 10 logon two seconds later is the desktop.",
+      worked: "**0x4f29e07**, an **NTLM** type 3 logon from 10.20.88.143 at 21:33:05, two seconds before the desktop logon. It is the same pattern as the failures (type 3 NTLM), because Network Level Authentication checks the password over the network first.",
+      debrief: "One RDP sign-in with NLA leaves two logon ids: the network logon that proves the password and the desktop session. Both belong in the trail; the network one ties the desktop session back to the guessing client's name and address.",
+    },
+    {
+      kind: "fields", id: "fs", xp: 20,
+      prompt: "**The link on the file server.** 1. On MC-FS-01, find the 5140 for the share you found. 2. Read its SubjectLogonId. 3. Find the 4624 with that TargetLogonId and read its authentication package.",
+      fields: [
+        { id: "id", label: "Logon id that opened the share", format: "text", placeholder: "0x...", accept: ["0x2b7d4e1"], coach: "5140 names the session in SubjectLogonId." },
+        { id: "pkg", label: "AuthenticationPackageName of that logon", format: "choice", options: ["NTLM", "Kerberos", "Negotiate"], accept: ["Kerberos"], coach: "Read the 4624 whose TargetLogonId matches.", traps: [{ value: "NTLM", say: "The guessing PC used NTLM. This hop starts on MC-RDS-02, a domain member, so the file server sees Kerberos." }] },
+      ],
+      hint: "On the file server, the share access and the logon are tied by the logon id.",
+      where: "On MC-FS-01, read SubjectLogonId of the 5140 share access, then find the 4624 whose TargetLogonId matches and read its package.",
+      worked: "**0x2b7d4e1**: a **Kerberos** type 3 logon from MC-RDS-02 (10.20.6.12) at 21:41:10, which opened HR-Records$ a fraction of a second later and logged off at 22:18:52.",
+      debrief: "The authentication package changes along the trail: NTLM from the outside PC, Kerberos from the domain server onward. That is normal, and it is why you pivot on logon ids and addresses, not on one field's value.",
+    },
+    {
+      kind: "report", id: "trail", xp: 30,
+      prompt: "**Write the trail for the incident lead.** One line per hop, each with its identifier and time (UTC): 1. the guessing and the way in; 2. the desktop session; 3. the hop to the file server and the share; 4. how the session ended.",
+      slots: [
+        { id: "in", label: "1. The way in", maxWords: 60, checks: [
+          { label: "The guessing address or client name", anyOf: ["10.20.88.143", "WIN-8HV2K0Q1RJS"] },
+          { label: "The account that got in", anyOf: ["l.osei"] },
+          { label: "The network logon id", anyOf: ["0x4f29e07"] },
+        ] },
+        { id: "desk", label: "2. The desktop session", maxWords: 50, checks: [
+          { label: "The desktop logon id", anyOf: ["0x4f2a91c"] },
+          { label: "Remote Desktop (type 10) on MC-RDS-02", anyOf: ["type 10", "logontype 10", "remote desktop", "rdp", "mc-rds-02"] },
+        ] },
+        { id: "hop", label: "3. The hop and the share", maxWords: 60, checks: [
+          { label: "The file server session id", anyOf: ["0x2b7d4e1"] },
+          { label: "The share", anyOf: ["hr-records"] },
+        ] },
+        { id: "end", label: "4. The end", maxWords: 40, checks: [
+          { label: "When the desktop session ended", anyOf: ["22:19", "4647", "4634", "signed out", "logged off"] },
+        ] },
+      ],
+      hint: "Every hop names its id: 0x... on MC-RDS-02 twice, 0x... on MC-FS-01 once.",
+      where: "Write it as a chain of IDs: the source host, the first logon ID on the RDS server, the desktop logon ID, the hop to the file server with its own ID and the share, and the sign-out time.",
+      worked: "1. 21:20 to 21:33 UTC, 10.20.88.143 (WIN-8HV2K0Q1RJS) guesses over RDP; l.osei works at 21:33:05, network logon **0x4f29e07** (NTLM). 2. Desktop session **0x4f2a91c**, LogonType 10 on MC-RDS-02, 21:33:07. 3. 21:41:10 from MC-RDS-02 (10.20.6.12) to MC-FS-01, Kerberos logon **0x2b7d4e1**, opens **HR-Records$**. 4. File server session ends 22:18:52; l.osei signs out of MC-RDS-02 at 22:19:47 (4647, then 4634).",
+      debrief: "This is the deliverable the drill was building towards: a trail where each hop is proven by an identifier the next hop shares. Anyone can re-run it from the note. It also scopes the response: reset l.osei, block the VPN-pool client, and ask HR which files in HR-Records$ matter.",
+      solution: { slots: {
+        in: "10.20.88.143 (WIN-8HV2K0Q1RJS) guessed passwords; l.osei worked at 21:33:05, network logon 0x4f29e07.",
+        desk: "Desktop session 0x4f2a91c, LogonType 10 on MC-RDS-02.",
+        hop: "Kerberos logon 0x2b7d4e1 on MC-FS-01 opened HR-Records$ at 21:41:10.",
+        end: "Signed out at 22:19:47 (4647 then 4634).",
+      } },
+    },
+  ],
+};

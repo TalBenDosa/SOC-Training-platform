@@ -17,6 +17,7 @@
  *     and drive-by in-browser cryptomining (T1189, T1496).
  */
 
+import { MCIA_CHANGE_CHECK } from "@/lib/missions/rooms/g1ChangeChecks";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 // ===========================================================================
@@ -126,9 +127,6 @@ const legitPasteRunEvent: TelemetryEvent = {
   user_email: "y.cohen@nexacorp.com",
   user_title: "DevOps Engineer",
   src_ip: "10.14.10.44",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Change ticket CHG-44190 approves the DevOps team's rollout of the Chocolatey package manager across engineering workstations this week; y.cohen's install falls inside the approved rollout window.",
   description:
     "explorer.exe launched an elevated PowerShell process on WS-6820 that downloaded a script from community.chocolatey.org and ran it in memory.",
   process: {
@@ -178,7 +176,7 @@ const commodityInitialAccessRoom = {
   difficulty: "beginner" as const,
   category: "Threat Detection",
   estimatedMinutes: 55,
-  xp: 375,
+  xp: 395,
   icon: "🪤",
   prerequisites: ["intro-cybersecurity", "malware-types"],
   tasks: [
@@ -248,18 +246,19 @@ const commodityInitialAccessRoom = {
       xp: 20,
     },
     // ── Analyst Choice: legitimate paste-run install ────────────────────────────
+    MCIA_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "mcia-ac1",
       heading: "Verdict: PowerShell Download-and-Run, Launched by explorer.exe",
       scenario:
-        "A Falcon detection fires on WS-6820 for a High-severity PowerShell Command and Scripting Interpreter pattern: explorer.exe launching a powershell.exe process that downloads a script from the internet and runs it in memory. Read the command line, the destination it pulls from, the user and host, and the IT verification note under the record, then give your verdict.",
+        "A Falcon detection fires on WS-6820 for a High-severity PowerShell Command and Scripting Interpreter pattern: explorer.exe launching a powershell.exe process that downloads a script from the internet and runs it in memory. Read the command line, the destination it pulls from, the user and host, and the change record you matched in the previous task, then give your verdict.",
       event: legitPasteRunEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The command line downloads and runs the install script from community.chocolatey.org: the real, publicly documented installation method for the Chocolatey package manager, not a lookalike or newly-registered domain. The IT verification on the record is 'confirmed': change ticket CHG-44190 approves the DevOps team's Chocolatey rollout across engineering workstations this week, and y.cohen's install falls inside that approved window on their own workstation. process.code_signature.trusted is true for powershell.exe itself, which is expected either way: powershell.exe is a Microsoft-signed interpreter on every Windows machine, so its signature says nothing about the intent of the script it is told to run: the deciding fields here are the verified domain and the confirmed change ticket, not the signature. This is a benign true positive: the detection fired correctly on a real download-and-run, and change ticket CHG-44190 is the justification for closing it; it is not a false positive, because the pattern really happened, and calling it a misfire would invite weakening a ClickFix-style detection you need.",
+        "The command line downloads and runs the install script from community.chocolatey.org: the real, publicly documented installation method for the Chocolatey package manager, not a lookalike or newly-registered domain. In the change calendar, CHG-44190 approves the DevOps team's Chocolatey rollout across engineering workstations this week, and y.cohen's install falls inside that approved window on their own workstation. process.code_signature.trusted is true for powershell.exe itself, which is expected either way: powershell.exe is a Microsoft-signed interpreter on every Windows machine, so its signature says nothing about the intent of the script it is told to run: the deciding fields here are the verified domain and the change record that covers this host and day, not the signature. This is a benign true positive: the detection fired correctly on a real download-and-run, and change ticket CHG-44190 is the justification for closing it; it is not a false positive, because the pattern really happened, and calling it a misfire would invite weakening a ClickFix-style detection you need.",
       fp_trap:
-        "explorer.exe launching a PowerShell process that pulls a script straight from the internet is precisely the shape this room has been teaching you to treat as ClickFix-style paste-and-run. But real software vendors, Chocolatey among them, genuinely publish official one-line install commands that look identical in telemetry to a malicious paste-and-run chain. Escalating this pattern on shape alone, without checking the destination domain and it_verify_result, trains a team to drown in noise on the exact pattern that most needs real scrutiny when it's actually malicious.",
+        "explorer.exe launching a PowerShell process that pulls a script straight from the internet is precisely the shape this room has been teaching you to treat as ClickFix-style paste-and-run. But real software vendors, Chocolatey among them, genuinely publish official one-line install commands that look identical in telemetry to a malicious paste-and-run chain. Escalating this pattern on shape alone, without checking the destination domain and the change calendar, trains a team to drown in noise on the exact pattern that most needs real scrutiny when it's actually malicious.",
       xp: 30,
     },
     // ── Reading 3: Clipboard clippers ─────────────────────────────────────────

@@ -10,6 +10,8 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { MissionTask } from "@/lib/missions/types";
 import { CLEAR_SKY_M0, CLEAR_SKY_M1, CLEAR_SKY_M2, CLEAR_SKY_M3, CLEAR_SKY_M4, CLEAR_SKY_M5 } from "@/lib/missions/rooms/clearSky";
+import { LOG_MGMT_RETENTION } from "@/lib/missions/rooms/logManagement";
+import { WAZUH_FIM } from "@/lib/missions/rooms/wazuhFundamentals";
 
 // ---------------------------------------------------------------------------
 // Task type re-exports (mirrors rooms.ts to keep rooms-batch-04 self-contained)
@@ -240,41 +242,6 @@ When several rules apply, the logs must satisfy all of them, so the longest peri
 Storing logs is expensive. A busy environment can generate **millions of events per day**. Log volume is measured in **EPS: Events Per Second**. A small organization might generate 500 EPS; a large enterprise can exceed 100,000 EPS. At 1,000 EPS with an average event size of 500 bytes, you accumulate approximately **43 GB of raw log data per day**. SIEMs typically compress and index logs, reducing storage by 70-80%, but retention costs are still significant and must be budgeted carefully.`,
     } satisfies ReadingTask,
 
-    // ----- Question 1 -------------------------------------------------------
-    {
-      type: "question",
-      id: "log-mgmt-q1",
-      question:
-        "A SOC team collects logs from firewalls, Windows endpoints, and Linux servers. Each source uses a different field name for the source IP address. Which process converts these different field names into a single standard field called 'source.ip'?",
-      options: [
-        "Log collection",
-        "Log normalization",
-        "Log enrichment",
-        "Log correlation",
-      ],
-      answer: 1,
-      explanation:
-        "Log normalization maps inconsistent vendor-specific field names (srcip, src_address, IpAddress, etc.) into a single standardized schema such as ECS. This allows analysts to write one search query that works across all log sources simultaneously.",
-      xp: 20,
-    } satisfies QuestionTask,
-
-    // ----- Question 4 -------------------------------------------------------
-    {
-      type: "question",
-      id: "log-mgmt-q4",
-      question:
-        "Which log collection method is most appropriate for a Palo Alto firewall that cannot have third-party software installed on it?",
-      options: [
-        "Agent-based: install Filebeat on PAN-OS through its underlying Linux shell",
-        "Agentless syslog: the firewall forwards logs to a remote syslog server on port 514",
-        "Scheduled CSV export: an admin exports logs from the PAN-OS web UI each morning",
-        "SNMP polling: the SIEM reads traffic and threat logs from the firewall's MIB",
-      ],
-      answer: 1,
-      explanation:
-        "Network appliances like firewalls, switches, and routers cannot have agents installed on them. The standard approach is agentless syslog: the device is configured to forward log messages to a remote syslog server over UDP (default) or TCP port 514. Most enterprise SIEMs include a built-in syslog listener for this purpose.",
-      xp: 20,
-    } satisfies QuestionTask,
     // ----- Question 2: storage calculation ----------------------------------
     {
       type: "question",
@@ -292,24 +259,8 @@ Storing logs is expensive. A busy environment can generate **millions of events 
         "1,000 EPS × 500 bytes × 86,400 seconds = 43,200,000,000 bytes = approximately 43.2 GB per day of raw uncompressed logs. After SIEM compression (typically 70-80%), storage drops to roughly 8-13 GB per day, but this still adds up quickly over months of retention.",
       xp: 25,
     } satisfies QuestionTask,
+    LOG_MGMT_RETENTION,
 
-    // ----- Question 3 -------------------------------------------------------
-    {
-      type: "question",
-      id: "log-mgmt-q3",
-      question:
-        "A retailer that takes card payments keeps its logs exactly to the PCI-DSS minimum in the reading. During an incident, you find the attacker's first login was about 5 months ago. What should you expect when you search for that first login?",
-      options: [
-        "It is gone for good: PCI-DSS only requires 3 months of logs to be kept",
-        "It is in the live SIEM index, because PCI-DSS keeps all 12 months searchable",
-        "It is still retained, but in archive: it must be restored before it can be searched",
-        "It survives only on the endpoint, because central logs are purged after 90 days",
-      ],
-      answer: 2,
-      explanation:
-        "PCI-DSS requires at least 12 months of audit log history, but only the most recent 3 months must be immediately available. A login from 5 months ago is still retained, most likely in archive storage, so you ask for it to be restored before you can search it. The 3 months is the immediately available window, not the total retention period, and nothing in the requirement keeps all 12 months in the live index. Central logs are not purged at 90 days, and relying on the endpoint ignores the point of central collection.",
-      xp: 20,
-    } satisfies QuestionTask,
 
     // ----- Reading 3: Log tampering and SIEM vs. aggregator ----------------
     {
@@ -1092,6 +1043,8 @@ When a monitored file changes, Wazuh generates a FIM alert containing:
 - The SHA256 hash before and after the change
 - The user account that made the change (where available)
 
+Two settings make a FIM alert far more useful. With **report_changes** on for a text file such as /etc/sudoers, the alert carries **syscheck.diff**: the exact lines removed (<) and added (>). In **who-data** mode (realtime monitoring backed by the Linux audit system), the alert carries a **syscheck.audit** block: **audit.login_user** is the person who originally logged in, and it survives sudo, while **audit.effective_user** is the account the change ran as (often root), and **audit.process** names the program that wrote the file and its parent. The default rule for a modified file, 550, fires at level 7, which pages nobody, so on sensitive files the content of the alert matters more than its level.
+
 FIM alerts on /etc/passwd or /etc/sudoers on a Linux server should always be investigated, adding a new user or granting sudo access are classic post-exploitation actions. When you review a new account, also check its login shell: service accounts are normally created with a non-login shell such as /usr/sbin/nologin or /bin/false, so a new "service" account given /bin/bash can be used for interactive logins, a common backdoor pattern.
 
 **Security Configuration Assessment (SCA)**
@@ -1225,53 +1178,7 @@ The Wazuh Dashboard includes several built-in sections:
         },
       ],
     } satisfies LogAnalysisTask,
-
-    // ----- Flag: rule level -------------------------------------------------
-    {
-      type: "flag",
-      id: "wazuh-flag1",
-      prompt:
-        "Using the reading's table of rule-ID ranges, which built-in range does the rule in this alert belong to? Enter the lower bound of that range (numbers only).",
-      answer: "5300",
-      hint: "Wazuh groups its built-in rule IDs into blocks by log source.",
-      xp: 15,
-    } satisfies FlagTask,
-
-    // ----- Question 2 -------------------------------------------------------
-    {
-      type: "question",
-      id: "wazuh-q2",
-      question:
-        "A Wazuh decoder processes a raw Linux syslog line and extracts fields like 'data.srcip', 'data.srcuser' and 'data.srcport'. What happens to these extracted fields NEXT in the Wazuh processing pipeline?",
-      options: [
-        "They are written straight to the dashboard's Discover view, which is what assigns each event its alert level",
-        "They are encrypted with the agent key and sent to the Wazuh Indexer, which runs the rule engine at index time",
-        "They are evaluated against the rule engine. Each active rule checks whether its conditions match the extracted fields",
-        "They are forwarded back to the Wazuh Agent, which stores them in local_rules.xml on the endpoint",
-      ],
-      answer: 2,
-      explanation:
-        "After a decoder extracts structured fields from a raw log, the Wazuh analysis engine evaluates ALL active rules against those fields. If a rule's conditions match (e.g., predecoder.program_name == 'useradd' AND data.dstuser is set), the rule fires and generates an alert. Decoders parse; rules detect. The two steps are sequential and inseparable in Wazuh's pipeline.",
-      xp: 20,
-    } satisfies QuestionTask,
-
-    // ----- Question 3 -------------------------------------------------------
-    {
-      type: "question",
-      id: "wazuh-q3",
-      question:
-        "Your organization wants Wazuh to automatically block an attacker's IP address in the Linux firewall (iptables) when a brute force rule fires. Which Wazuh feature provides this capability?",
-      options: [
-        "File Integrity Monitoring (FIM)",
-        "Security Configuration Assessment (SCA)",
-        "Active Response",
-        "A frequency/timeframe rule such as 5712",
-      ],
-      answer: 2,
-      explanation:
-        "Active Response is Wazuh's automated countermeasure system. A frequency/timeframe rule such as 5712 (SSH brute force) detects the attack and raises the alert, but detecting is not blocking. Active Response is what acts on that alert. FIM watches files and SCA checks configuration against benchmarks; neither blocks traffic. When a specified rule fires, Wazuh can trigger scripts on the monitored endpoint, including the built-in 'firewall-drop' script that blocks the source IP using iptables. Active responses can run on the agent that generated the alert, on a different agent, or on the Wazuh Manager itself.",
-      xp: 20,
-    } satisfies QuestionTask,
+    WAZUH_FIM,
   ],
 };
 

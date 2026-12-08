@@ -25,6 +25,7 @@ import type {
   FlagTask,
 } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { RISKFUND_RANK, RISKFUND_REGISTER } from "@/lib/missions/rooms/riskFundamentals";
 
 // ---------------------------------------------------------------------------
 // Shared event — analyst_choice
@@ -82,7 +83,7 @@ const riskFundamentalsRoom: Room = {
   difficulty: "beginner",
   category: "Foundations",
   estimatedMinutes: 40,
-  xp: 180,
+  xp: 150,
   icon: "⚖️",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -169,42 +170,11 @@ Security uses three precisely different words for the pieces of that story, and 
           "Removing unused exposure and dormant accounts is attack surface reduction: it cuts the total number of entry points, and it does not require knowing any specific CVE in advance. “Nothing measurable yet” ties exposure to known vulnerabilities, but the reading shows surface and known-vulnerability count are different measurements. “A smaller attack vector” misuses the term: a vector is the one path a real attacker uses in a particular attack, and no attack has happened here. “A lower threat level” changes the wrong component: the actors and their intent are unchanged; what shrank is what they could reach.",
       },
     } satisfies ReadingTask,
+    RISKFUND_RANK,
 
     // ----- Question 2 ---------------------------------------------------------
-    {
-      type: "question",
-      id: "riskfund-q2",
-      question:
-        "A company's public website, VPN gateway, and email service are internet-facing, while its internal file shares and unpatched workstations are only reachable once inside the network. An attacker eventually breaks in through a phishing email that tricks an employee into entering their password on a fake login page. Which statement correctly distinguishes attack surface from attack vector in this scenario?",
-      options: [
-        "The full set of internet-facing systems, internal systems and employees who could be targeted is the attack surface; the phishing email actually used is the vector",
-        "The phishing email is the attack surface, being the one artifact investigators collected, and the VPN gateway is the vector because it is the most exposed system",
-        "The attack surface is the internal file shares and workstations reached after entry, and the vector is the set of internet-facing systems the attacker came through",
-        "Incident response names the attack vector after it confirms the breach; until then the scenario has an attack surface but no vector at all",
-      ],
-      answer: 0,
-      explanation:
-        "Attack surface is the total inventory of everything that could theoretically be targeted: every internet-facing system, internal system, and employee. Attack vector is the one specific path actually used in this attack: the phishing email. Calling the phishing email the surface because it was the artifact collected, with the VPN gateway as the vector, swaps the two terms, and the VPN was not the path used. Calling the internal systems the surface and the internet-facing systems the vector splits one inventory into two parts instead of separating “everything reachable” from “the path used”. And a vector does not wait for incident response to confirm a breach: an attacker choosing and attempting a specific path is already using that vector, whether or not it succeeds.",
-      xp: 25,
-    } satisfies QuestionTask,
 
     // ----- Question 3 ---------------------------------------------------------
-    {
-      type: "question",
-      id: "riskfund-q3",
-      question:
-        "Without telling IT or security, the marketing team connects a new third-party analytics app to the company CRM through an API integration that can read customer records. No vulnerability is known in the app, and no attack has been seen. What has changed?",
-      options: [
-        "Nothing yet: exposure grows when a flaw is found in the app, not before",
-        "The attack vector: the API integration is now the path an attacker is using",
-        "The impact rose as data sits with a vendor, but the entry points are unchanged",
-        "The attack surface grew: an unreviewed integration is a new entry point",
-      ],
-      answer: 3,
-      explanation:
-        "Every new integration adds a potential entry point, and this one is unreviewed and outside security's visibility, so the attack surface grew the moment it was connected, with no known vulnerability required. “Nothing yet” ties exposure to known flaws, but surface and known-vulnerability count are different measurements. “The attack vector” misuses the term: a vector is the path a real attacker uses in a particular attack, and no attack has been seen. “The impact rose … entry points are unchanged” is wrong about the entry points: the integration itself is a new way in to customer records.",
-      xp: 25,
-    } satisfies QuestionTask,
 
     // ----- Analyst Choice ---------------------------------------------------------
     {
@@ -221,62 +191,11 @@ Security uses three precisely different words for the pieces of that story, and 
         "A CVSS score of 6.5 reads as 'Medium' next to a queue full of 'Critical' findings, and it is tempting to file this under 'handle it in the next scheduled maintenance cycle' purely on that number. That instinct skips the Threat component entirely. Confirmed active exploitation by a known threat actor, a CISA KEV listing, a VPR far above the CVSS score, and an internet-facing gateway role are exactly the factors that can make a moderate-severity vulnerability the most urgent item in the entire queue. Reading severity in isolation, without checking whether an active threat currently exists, is precisely the mistake this task is built to catch.",
       xp: 40,
     } satisfies AnalystChoiceTask,
+    RISKFUND_REGISTER,
 
     // ----- Matching ---------------------------------------------------------
-    {
-      type: "matching",
-      id: "riskfund-m1",
-      heading: "Match Each Scenario to the Term It Represents",
-      instructions:
-        "Match each short scenario to the risk term it demonstrates.",
-      pairs: [
-        {
-          id: "threat",
-          left: "A known ransomware-affiliated group is actively scanning the internet for a specific unpatched VPN flaw",
-          right: "Threat: an actor or circumstance with the potential and intent to cause harm",
-        },
-        {
-          id: "vulnerability",
-          left: "An SSL-VPN gateway is running firmware with a known authentication bypass flaw that has not yet been patched",
-          right: "Vulnerability: a weakness that could be exploited to cause harm",
-        },
-        {
-          id: "impact",
-          left: "If successfully exploited, the attacker gains a foothold on the network hosting financial and HR systems",
-          right: "Impact: the consequence to the organization if a threat successfully exploits a vulnerability",
-        },
-        {
-          id: "risk",
-          left: "The combined likelihood and consequence of this specific threat exploiting this specific vulnerability against this specific asset",
-          right: "Risk: the outcome of Threat, Vulnerability, and Impact considered together",
-        },
-        {
-          id: "attack-surface",
-          left: "Every internet-facing service, internal system, employee, and cloud integration that could theoretically be targeted",
-          right: "Attack Surface: the total set of potential entry points, whether or not anyone is currently trying to use them",
-        },
-        {
-          id: "attack-vector",
-          left: "The specific phishing email an actual attacker sent, or the specific exposed port they actually used, to get in",
-          right: "Attack Vector: the specific path or method used in one particular attack",
-        },
-      ],
-      explanation:
-        "Each scenario maps onto exactly one term from Reading 1 and Reading 2: Threat is the actor with capability and intent, Vulnerability is the weakness itself, Impact is the consequence of a successful exploit, Risk is all three considered together, Attack Surface is the full inventory of potential entry points, and Attack Vector is the one specific path actually used in a given attack.",
-      xp: 35,
-    } satisfies MatchingTask,
 
     // ----- Flag ---------------------------------------------------------
-    {
-      type: "flag",
-      id: "riskfund-f1",
-      prompt:
-        "Three findings arrive in this week's queue. WEB-DEV03: CVSS 9.8, internal lab server holding no real data, no known exploitation. HR-FS02: CVSS 8.1, internal HR file share, no known exploitation. PAY-API01: CVSS 7.2, internet-facing payment API, threat intelligence confirms active exploitation of this CVE against retailers like yours. Applying Threat x Vulnerability x Impact, enter the hostname you would remediate first.",
-      answer: "PAY-API01",
-      event: null,
-      hint: "Rate each finding on all three components (who is exploiting it, how exposed it is, and what its compromise would cost) instead of sorting by the score.",
-      xp: 30,
-    } satisfies FlagTask,
   ],
 };
 
