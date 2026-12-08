@@ -71,7 +71,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
     {
       id: "court",
       label: "Holds Up in Court",
-      topic: "Proving integrity · reading malfind",
+      topic: "Proving integrity · memory leads",
       tagline: "Make it stand up",
       building: "ticket",
       taskIds: ["dfir-q2", "dfir-q5"],
@@ -107,12 +107,12 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
       {
         kind: "deduce",
         title: "Which Process Is the Intruder?",
-        prompt: "Rosalind captured RAM from the second bidding server, ASH-BID-02, while the auction was live. Six processes look odd at a glance. Strike out the ones that are normal and accuse the one that is not. In Volatility 3 the windows.pstree plugin shows the process tree and parents and windows.netscan lists network connections.",
+        prompt: "Rosalind captured RAM from the second bidding server, ASH-BID-02, while the auction was live. Six processes look odd at a glance. Strike out the ones that are normal and accuse the one that is not. In Volatility 3 the windows.pstree plugin shows the process tree and parents.",
         nameColumn: "Process",
         columns: ["Parent", "Started", "Connects to", "Image path", "Arguments (windows.cmdline)"],
         suspects: [
           { id: "bid", name: "BidEngine.exe", cells: ["services.exe", "06:03", "10.20.4.12:1433", "D:\\Ashcombe\\Bid\\", "--site ASH-BID-02"] },
-          { id: "host", name: "svchost.exe", cells: ["services.exe", "06:02", "none", "C:\\Windows\\System32\\", "-k RPCSS -p"] },
+          { id: "host", name: "spoolsv.exe", cells: ["services.exe", "06:02", "none", "C:\\Windows\\System32\\", "none"] },
           { id: "winlogon", name: "winlogon.exe", cells: ["(parent exited)", "06:02", "none", "C:\\Windows\\System32\\", "none"] },
           { id: "dllhost", name: "dllhost.exe", cells: ["svchost.exe", "21:49", "10.20.4.30:135", "C:\\Windows\\System32\\", "/Processid:{F9717507-6FA5-4E4D-9A7E-1C2F3B2B4B11}"] },
           { id: "edge", name: "msedge.exe", cells: ["explorer.exe", "21:44", "198.51.100.20:443", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\", "--profile-directory=Default"] },
@@ -124,7 +124,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
           "Volatility's module list shows it has a DLL mapped from C:\\ProgramData\\Intel\\cache\\, a folder no Windows component uses.",
         ],
         culprit: "rundll",
-        why: "rundll32.exe is a genuine Windows binary in the genuine folder, so name and path clear nobody here. What convicts it is the combination: a user-session parent, a start after the auction opened, an outside address, and a DLL loaded from a folder no Windows component uses. svchost.exe is what a healthy one looks like: System32, parent services.exe, and a -k service group in its arguments. winlogon.exe with an exited parent is normal (smss.exe hands off and quits), dllhost.exe only talks to an internal host, and msedge.exe talks outside but loads only its own modules.",
+        why: "rundll32.exe is a genuine Windows binary in the genuine folder, so name and path clear nobody here. What convicts it is the combination: a user-session parent, a start after the auction opened, an outside address, and a DLL loaded from a folder no Windows component uses. spoolsv.exe is the print spooler, normal on every check you can see in its row. winlogon.exe with an exited parent is normal (smss.exe hands off and quits), dllhost.exe only talks to an internal host, and msedge.exe talks outside but loads only its own modules.",
       },
     ],
     // ── Reading 3: disk and timeline ──
@@ -199,7 +199,7 @@ export const DIGITAL_FORENSICS_BASICS: RoomExperience = {
             why: "The offset goes in the case notes and is applied on the working timeline, so every reader can see both values. Editing the evidence destroys it, and trusting a known-wrong clock puts the event at 21:46 when it really happened at 21:32.",
           },
         ],
-        lesson: "Admissible evidence is protected twice: nothing writes to the original, and every correction or oddity is written in the notes, never into the evidence. In the RAM you capture, the Volatility plugin windows.malfind flags memory that is executable but not backed by a file on disk, a lead for injected code that you dump and analyze.",
+        lesson: "Admissible evidence is protected twice: nothing writes to the original, and every correction or oddity is written in the notes, never into the evidence.",
       },
     ],
   },
