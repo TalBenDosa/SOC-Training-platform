@@ -18,6 +18,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { REMC_TICKET_CHECK, DEVREG_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ===========================================================================
 // ROOM 1 — Remote Email Collection & Malicious Inbox Rules (T1114.002)
@@ -81,9 +82,6 @@ const remcDelegateEvent: TelemetryEvent = {
     api_call: "MailItemsAccessed",
     resource: "c.reyes@northgate-logistics.example",
   },
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Helpdesk ticket HD-88213 confirms j.tan (Executive Assistant) was granted Editor delegate access to c.reyes's (CFO) calendar and mailbox folders on 2026-05-02, as part of standard executive assistant (EA) onboarding. Delegate access is reviewed quarterly.",
   description:
     "The Unified Audit Log recorded a MailItemsAccessed sync against c.reyes's Inbox performed by j.tan, client string Client=Outlook;Microsoft Office/16.0.17328.",
   raw: {
@@ -345,17 +343,19 @@ const remoteEmailCollectionRoom = {
         "**Migration and compliance service accounts.** Mailbox migrations, backup tools, and eDiscovery/compliance searches all use service accounts (often named with a recognizable prefix such as 'svc-') that legitimately touch large volumes of mail, frequently outside business hours, as part of a scheduled or ticketed operation. High volume alone, from an account like this, is expected; the same volume from a human user's individual account is the anomaly.\n\n" +
         "**The questions that separate routine from suspicious.** Does the LogonType match a relationship you can actually verify? Does the ClientInfoString and IP match a device or service this account is known to use? Is there a change ticket, onboarding record, or scheduled job that explains the timing? Is the access shape (Sync vs repeated Bind, volume, hours) consistent with what that role or tool would normally do? None of these questions can be answered from a single field in isolation, which is exactly why the analyst_choice task that follows gives you the same kind of surrounding context this reading described, for you to weigh yourself.",
     },
+    // Verdict fix: the learner names the delegation ticket before the verdict.
+    REMC_TICKET_CHECK,
     // ── Analyst Choice: legitimate EA delegate access ───────────────────────
     {
       type: "analyst_choice" as const,
       id: "remc-ac1",
       heading: "Verdict: An Assistant Accessing the CFO's Mailbox",
       scenario:
-        "A MailItemsAccessed record shows j.tan (Executive Assistant) accessing c.reyes's (CFO) Inbox. Any non-owner access to a CFO's mailbox is exactly the kind of high-value target this room has been teaching you to watch for. For reference, Northgate's only corporate VPN egress is 198.51.100.5 in Chicago. Review the record, and the IT verification note under it, before deciding how to handle it.",
+        "A MailItemsAccessed record shows j.tan (Executive Assistant) accessing c.reyes's (CFO) Inbox. Any non-owner access to a CFO's mailbox is exactly the kind of high-value target this room has been teaching you to watch for. For reference, Northgate's only corporate VPN egress is 198.51.100.5 in Chicago. Review the record, and the ticket you matched in the previous task, before deciding how to handle it.",
       event: remcDelegateEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "data.office365.LogonType is '2' (Delegate), not '0' (Owner). This is someone else accessing the mailbox through a granted relationship, not the account itself being used to read its own mail from an unexpected place. data.office365.MailAccessType is 'Sync', the normal behavior of a real Outlook desktop client pulling its assigned folder, not the repeated per-item Bind pattern this room's log analysis task associated with automated collection. The source IP, 198.51.100.5, is Northgate's corporate VPN egress, and the IT verification note confirms Helpdesk ticket HD-88213 authorizing exactly this delegate relationship as part of standard executive assistant (EA) onboarding. That makes this a benign true positive: the record shows real non-owner access to the CFO's mailbox, exactly what this monitoring targets, and ticket HD-88213 authorizing the delegate relationship is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the VIP-mailbox monitoring that catches real collection.",
+        "data.office365.LogonType is '2' (Delegate), not '0' (Owner). This is someone else accessing the mailbox through a granted relationship, not the account itself being used to read its own mail from an unexpected place. data.office365.MailAccessType is 'Sync', the normal behavior of a real Outlook desktop client pulling its assigned folder, not the repeated per-item Bind pattern this room's log analysis task associated with automated collection. The source IP, 198.51.100.5, is Northgate's corporate VPN egress, and Helpdesk ticket HD-88213, the one you matched, grants exactly this delegate relationship (HD-88207 is j.tan's grant on the CEO's mailbox, not this one) as part of standard executive assistant (EA) onboarding. That makes this a benign true positive: the record shows real non-owner access to the CFO's mailbox, exactly what this monitoring targets, and ticket HD-88213 authorizing the delegate relationship is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the VIP-mailbox monitoring that catches real collection.",
       fp_trap:
         "Non-owner access to an executive's mailbox is precisely the pattern that gets escalated on reflex. It looks, at a glance, like exactly what this room has spent several readings teaching you to catch. But LogonType Delegate, MailAccessType Sync, a matching corporate IP, and a confirmed ticket are the specific fields that separate this from the compromised-account pattern in the log analysis task. Escalating every instance of a non-owner touching a VIP mailbox, without checking these fields, trains a team to drown in noise on exactly the accounts that most need real attention when something is actually wrong.",
       xp: 30,
@@ -477,9 +477,6 @@ const devregLegitimateRegistrationEvent: TelemetryEvent = {
   user_email: "p.oduya@nexacorp.com",
   src_ip: "192.0.2.150",
   geo: { country: "United Kingdom", city: "London" },
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Helpdesk ticket HD-51142: p.oduya reported her phone was replaced under the corporate device-upgrade program and called in to confirm the correct steps for re-registering Microsoft Authenticator on the new device.",
   description:
     "A second Microsoft Authenticator registration was added on p.oduya's account.",
   raw: {
@@ -738,17 +735,19 @@ const deviceRegistrationPersistenceRoom = {
         "**The habit to build.** Don't ask 'was this self-service?' as your first question, Reading 4 already established that self-service is the default, expected case. Ask instead whether the timing correlates with anything risky, whether a ticket or enrollment record explains it, and whether it matches what you already know about that account's devices. The analyst_choice task that follows gives you a registration that looks structurally identical to the one in the log analysis exercise (same operation, same self-service pattern) specifically so you have to actually check those correlating facts rather than pattern-match on the operation name alone.\n\n" +
         "**Closing it with the right label.** When you close an alert like this, the label matters. A false positive means the rule matched something it was not built to catch. A benign true positive means the rule caught a real event of the kind it watches for, and the surrounding context shows that event was authorized, so the ticket or record that proves it is what you cite at closure.",
     },
+    // Verdict fix: the learner names the helpdesk ticket before the verdict.
+    DEVREG_TICKET_CHECK,
     // ── Analyst Choice: legitimate second-device registration ──────────────
     {
       type: "analyst_choice" as const,
       id: "devreg-ac1",
       heading: "Verdict: A Second Authenticator on p.oduya's Account",
       scenario:
-        "p.oduya@nexacorp.com's account shows a 'User registered security info' record, self-service, adding a second PhoneAppNotification method. Structurally this looks like the log analysis case you just worked through: same operation name, same self-service actor/target match. For reference, NexaCorp's London office egress is 192.0.2.150, and every sign-in on her account that day shows riskLevelDuringSignIn none with MFA completed by a fresh push approval. Review the record and the IT verification note under it before deciding.",
+        "p.oduya@nexacorp.com's account shows a 'User registered security info' record, self-service, adding a second PhoneAppNotification method. Structurally this looks like the log analysis case you just worked through: same operation name, same self-service actor/target match. For reference, NexaCorp's London office egress is 192.0.2.150, and every sign-in on her account that day shows riskLevelDuringSignIn none with MFA completed by a fresh push approval. Review the record, and the helpdesk ticket you matched in the previous task, before deciding.",
       event: devregLegitimateRegistrationEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The source IP (192.0.2.150) matches p.oduya's normal corporate egress in London, the event occurred at 11:05 UTC, during London business hours, and the IT verification note confirms Helpdesk ticket HD-51142, where she proactively called in about the exact device-replacement process this registration reflects. Nothing in the surrounding context matches the risky-sign-in correlation Reading 4 described. That makes this a benign true positive: a second authenticator really was registered, which is what the rule watches for, and Helpdesk ticket HD-51142 for her device replacement is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening an MFA-registration rule that catches real persistence.",
+        "The source IP (192.0.2.150) matches p.oduya's normal corporate egress in London, the event occurred at 11:05 UTC, during London business hours, and Helpdesk ticket HD-51142, the one you matched (HD-51139 is the same request from p.odell, another user), is where she proactively called in about the exact device-replacement process this registration reflects. Nothing in the surrounding context matches the risky-sign-in correlation Reading 4 described. That makes this a benign true positive: a second authenticator really was registered, which is what the rule watches for, and Helpdesk ticket HD-51142 for her device replacement is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening an MFA-registration rule that catches real persistence.",
       fp_trap:
         "initiatedBy.user.roles is empty here too, and the operation name, category, and self-service actor/target match are identical in shape to the log analysis case, which is deliberate, because a student who escalates based on the operation name alone will flag this exactly the same way. The difference is entirely in the surrounding facts Reading 4 taught you to check: no risky or unfamiliar sign-in nearby, an IP matching known baseline, and a confirmed ticket explaining the timing. Escalating every self-service registration, rather than correlating it the way this room has taught, either buries real incidents in noise or, just as dangerous, trains an analyst to stop trusting their own alerts.",
       xp: 30,

@@ -11,6 +11,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { TLS_ASSET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ── Log analysis event 1: TLS beacon session (metadata only, no decryption) ─
 const tlsBeaconEvent: TelemetryEvent = {
@@ -656,13 +657,16 @@ const tlsRoom = {
       xp: 40,
     },
 
+    // Verdict fix: the learner ties the session to the asset register before the verdict.
+    TLS_ASSET_CHECK,
+
     // ── Analyst Choice: internal self-signed appliance benign true positive ──────────────
     {
       type: "analyst_choice" as const,
       id: "tls-ac1",
       heading: "Verdict: A Self-Signed Certificate With an Unusual JA3 on an Internal Segment",
       scenario:
-        "A detection rule flagged a TLS session from SRV-BACKUP02 to 10.40.1.40 on port 8007 using a self-signed certificate and a JA3 hash that does not match any common browser or standard library signature in the threat-intel feed. IT change records confirm 10.40.1.40 is the management interface of the company's on-premises backup appliance (a Proxmox Backup Server instance), which has used a vendor-default self-signed certificate since its installation eight months ago, and the connection recurs nightly at the scheduled backup job time. The SIEM shows this certificate first seen about 5,832 hours (8 months) ago, 244 sessions to this destination before today, nightly at 01:00 local.",
+        "A detection rule flagged a TLS session from SRV-BACKUP02 to 10.40.1.40 on port 8007 using a self-signed certificate and a JA3 hash that does not match any common browser or standard library signature in the threat-intel feed. In the previous task you matched the destination against the asset register and named the asset on the other end. The SIEM shows this certificate first seen about 5,832 hours (8 months) ago, 244 sessions to this destination before today, nightly at 01:00 local.",
       event: {
         id: "evt-tls-ac1-001",
         ts: "2026-04-06T01:00:04.000Z",
@@ -675,8 +679,6 @@ const tlsRoom = {
         dst_ip: "10.40.1.40",
         dst_port: 8007,
         protocol: "tcp",
-        it_verify_result: "confirmed",
-        it_verify_message: "10.40.1.40 is the Proxmox Backup Server management appliance, in production since 2025-08; self-signed cert is the vendor default and has not been rotated. Nightly connection matches the scheduled 01:00 backup job.",
         description:
           "SRV-BACKUP02 connects nightly at 01:00 to 10.40.1.40:8007 using a self-signed certificate that has been in place for eight months, with a JA3 not present in the standard-browser reference list",
         raw: {
@@ -691,9 +693,9 @@ const tlsRoom = {
       },
       correct_verdict: "benign_true_positive",
       explanation:
-        "Every individual element here (self-signed certificate, unrecognized JA3) is exactly the kind of raw signal that this room teaches you to weigh, but the surrounding context resolves it clearly as a benign true positive (the rule correctly saw a real self-signed certificate and an unlisted JA3, on traffic that is legitimate): it_verify_result is confirmed by IT (a legitimate management appliance with a documented, unrotated vendor-default certificate), the certificate was first seen nearly 5,832 hours (about 8 months) ago, not recently issued, and the SIEM counts 244 earlier sessions to this destination, meaning this is a well-established, frequently-used internal destination, not a rare, first-seen one. Many internal appliances and management interfaces (backup servers, hypervisor management, network gear web UIs) ship with self-signed certificates by default and are never issued a proper internal-CA certificate: this is common, if not ideal, practice, and does not by itself indicate compromise. Close it citing the IT confirmation and the nightly backup schedule; it is not a false positive, since the detection matched exactly what it looks for, and calling it a misfire invites loosening the rule instead of adding a narrow, owned exclusion for this one appliance.",
+        "Every individual element here (self-signed certificate, unrecognized JA3) is exactly the kind of raw signal that this room teaches you to weigh, but the surrounding context resolves it clearly as a benign true positive (the rule correctly saw a real self-signed certificate and an unlisted JA3, on traffic that is legitimate): the asset register ties 10.40.1.40:8007 to AT-21304, SOLVIX-PBS-01, the production backup appliance with a documented, unrotated vendor-default certificate (AT-21877 presents the same certificate but is 10.40.1.44), the certificate was first seen nearly 5,832 hours (about 8 months) ago, not recently issued, and the SIEM counts 244 earlier sessions to this destination, meaning this is a well-established, frequently-used internal destination, not a rare, first-seen one. Many internal appliances and management interfaces (backup servers, hypervisor management, network gear web UIs) ship with self-signed certificates by default and are never issued a proper internal-CA certificate: this is common, if not ideal, practice, and does not by itself indicate compromise. Close it citing the asset record and the nightly backup schedule; it is not a false positive, since the detection matched exactly what it looks for, and calling it a misfire invites loosening the rule instead of adding a narrow, owned exclusion for this one appliance.",
       fp_trap:
-        "A self-signed certificate plus an unfamiliar JA3 is exactly the combination Reading 3 and Reading 4 taught you to weigh as suspicious, but those readings were explicit that these signals build a case only in combination with rarity, recency, and lack of business justification. Here, the certificate is old (not recently issued), the destination has been seen from 244 hosts (not rare or first-seen), and IT has explicitly confirmed the appliance's identity and purpose. Escalating purely because a system triggers two individually-suspicious-sounding facts, without checking their actual values (age, rarity) or available IT verification, is exactly the kind of alert fatigue trap that erodes trust in a detection program over time. Not every self-signed certificate is a C2 beacon: most, in most networks, are boring internal appliances that were never properly issued a real certificate.",
+        "A self-signed certificate plus an unfamiliar JA3 is exactly the combination Reading 3 and Reading 4 taught you to weigh as suspicious, but those readings were explicit that these signals build a case only in combination with rarity, recency, and lack of business justification. Here, the certificate is old (not recently issued), the destination has been seen from 244 hosts (not rare or first-seen), and IT has explicitly confirmed the appliance's identity and purpose. Escalating purely because a system triggers two individually-suspicious-sounding facts, without checking their actual values (age, rarity) or the asset register, is exactly the kind of alert fatigue trap that erodes trust in a detection program over time. Not every self-signed certificate is a C2 beacon: most, in most networks, are boring internal appliances that were never properly issued a real certificate.",
       xp: 30,
     },
 

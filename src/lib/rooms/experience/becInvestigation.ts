@@ -61,7 +61,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
       topic: "Inbox rule levers · IP and time correlation · vectors and fields · verdicts on ordinary rules",
       tagline: "What did Erin never see?",
       building: "archive",
-      taskIds: ["bec-r4", "bec-la2", "bec-m1", "bec-ac1"],
+      taskIds: ["bec-r4", "bec-la2", "bec-m1", "bec-chg1", "bec-ac1"],
     },
     {
       id: "timeline",

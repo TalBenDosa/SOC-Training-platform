@@ -138,7 +138,7 @@ export const REMOTE_EMAIL_COLLECTION: RoomExperience = {
       topic: "Delegates, migrations and service accounts · proving a relationship · benign true positives",
       tagline: "Most mailbox access is fine",
       building: "reception",
-      taskIds: ["remc-r5", "remc-ac1", "remc-q3"],
+      taskIds: ["remc-r5", "remc-chg1", "remc-ac1", "remc-q3"],
     },
     {
       id: "left",

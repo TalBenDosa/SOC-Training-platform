@@ -243,7 +243,7 @@ export const DEVICE_REGISTRATION_PERSISTENCE: RoomExperience = {
       topic: "New phones, planned refreshes and helpdesk help · closing with a reason",
       tagline: "Most of these are fine",
       building: "office",
-      taskIds: ["devreg-r5", "devreg-ac1", "devreg-q3"],
+      taskIds: ["devreg-r5", "devreg-chg1", "devreg-ac1", "devreg-q3"],
     },
     {
       id: "close",

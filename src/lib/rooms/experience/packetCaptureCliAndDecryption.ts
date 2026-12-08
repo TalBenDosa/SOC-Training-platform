@@ -83,7 +83,7 @@ export const PACKET_CAPTURE_CLI_AND_DECRYPTION: RoomExperience = {
       topic: "Following streams · exporting objects · complete or partial · attackers who capture",
       tagline: "From statistics to a file you can stand behind",
       building: "ticket",
-      taskIds: ["pcd-r7", "pcd-la1", "pcd-f2", "pcd-ac1"],
+      taskIds: ["pcd-r7", "pcd-la1", "pcd-f2", "pcd-chg1", "pcd-ac1"],
       boss: true,
     },
   ],

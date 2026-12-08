@@ -31,6 +31,7 @@
  * graded answer. Linux auditd records use the Elastic auditd field names listed for
  * "linux-auditd" in scripts/log-field-registry.json.
  */
+import { PCD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 const L = (...lines: string[]) => lines.join("\n");
 
@@ -945,11 +946,13 @@ export const roomsBatch66 = [
         hint: "It follows the -w option in the command line.",
         xp: 15,
       },
+      // Verdict fix: the learner names the covering change before the verdict.
+      PCD_CHANGE_CHECK,
       {
         type: "analyst_choice" as const,
         id: "pcd-ac1",
         heading: "Triage: tcpdump on the WAN Monitoring Host",
-        scenario: "The same auditd rule fired on a different Corvane host. Read the command line and use Verify with IT before you decide.",
+        scenario: "The same auditd rule fired on a different Corvane host. Read the command line, and use the change you matched in the previous task, before you decide.",
         event: {
           id: "evt-pcd-ac1-001",
           ts: "2026-03-24T09:05:41.000Z",
@@ -961,8 +964,6 @@ export const roomsBatch66 = [
           mitre_technique: "T1040",
           mitre_tactic: "Credential Access",
           description: "auditd recorded an execve of /usr/sbin/tcpdump on cs-netmon01.",
-          it_verify_result: "confirmed" as const,
-          it_verify_message: "Change CHG-20431 (Network Operations): header-only capture on the WAN uplink of cs-netmon01 to investigate packet loss to the Rotterdam office, 24-26 March, run by n.ferreira. Ring buffer on the /data/pcap volume, deleted at close of the change.",
           process: {
             name: "tcpdump",
             pid: 3318,
@@ -998,7 +999,7 @@ export const roomsBatch66 = [
           },
         },
         correct_verdict: "benign_true_positive" as const,
-        explanation: "The rule did its job: tcpdump really ran on a server. Everything about the run matches an engineering capture rather than credential harvesting: a monitoring host rather than a production server, a 128-byte snaplen sized for headers (it still keeps the first few dozen payload bytes of each packet, so the files must be handled as sensitive), a ring buffer of 24 files in a dedicated /data/pcap volume, privileges dropped to the pcap user, and a filter that excludes only the sensor's own SSH. Verify with IT confirms change CHG-20431 for this host, these dates and this purpose. That makes it a benign true positive: real activity the rule was built to see, authorized, closed with the change number. It is not a false positive, because the rule did not misfire.",
+        explanation: "The rule did its job: tcpdump really ran on a server. Everything about the run matches an engineering capture rather than credential harvesting: a monitoring host rather than a production server, a 128-byte snaplen sized for headers (it still keeps the first few dozen payload bytes of each packet, so the files must be handled as sensitive), a ring buffer of 24 files in a dedicated /data/pcap volume, privileges dropped to the pcap user, and a filter that excludes only the sensor's own SSH. Change CHG-20431 covers this host, this person (auid 1044, n.ferreira), these dates and this purpose; CHG-20417 was the same capture two weeks earlier and is closed. That makes it a benign true positive: real activity the rule was built to see, authorized, closed with the change number. It is not a false positive, because the rule did not misfire.",
         fp_trap: "Having just worked a malicious tcpdump on the ERP server, it is tempting to escalate every tcpdump run as sniffing. The discriminators are the ones this room's last reading names: where it runs, what the snaplen keeps, which ports it selects, where the file goes, and whether a change covers it. A header-sized ring buffer on a monitoring host under a ticket is the opposite of a full-payload capture of clear-text login ports into a hidden file in /dev/shm.",
         xp: 25,
       },

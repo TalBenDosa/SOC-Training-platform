@@ -75,7 +75,7 @@ export const ACTIVE_DIRECTORY: RoomExperience = {
       topic: "LLMNR/NBT-NS poisoning · NTLM relay · a privileged logon to the DC",
       tagline: "Borrowed logons and a 3 a.m. session",
       building: "ticket",
-      taskIds: ["ad-r5", "ad-la2", "ad-flag2", "ad-ac1"],
+      taskIds: ["ad-r5", "ad-la2", "ad-flag2", "ad-chg1", "ad-ac1"],
       boss: true,
     },
   ],

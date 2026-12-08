@@ -245,7 +245,7 @@ export const TLS_ENCRYPTED_TRAFFIC: RoomExperience = {
       topic: "Reading age, rarity, recurrence and owner into one verdict",
       tagline: "Read the values behind the flag",
       building: "ticket",
-      taskIds: ["tls-ac1"],
+      taskIds: ["tls-chg1", "tls-ac1"],
       boss: true,
     },
   ],

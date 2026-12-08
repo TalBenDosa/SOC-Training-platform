@@ -15,6 +15,7 @@ import type {
   FlagTask,
   AnalystChoiceTask,
 } from "@/data/rooms";
+import { AD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ---------------------------------------------------------------------------
 // Room 1 — Active Directory Fundamentals
@@ -451,6 +452,9 @@ const activeDirectory: Room = {
       logTask: "ad-la2",
     } satisfies FlagTask,
 
+    // Verdict fix: the learner names the covering change record before the verdict.
+    AD_CHANGE_CHECK,
+
     // -------------------------------------------------------------------------
     // Analyst Choice — Off-hours privileged RDP logon to a Domain Controller
     // -------------------------------------------------------------------------
@@ -459,7 +463,7 @@ const activeDirectory: Room = {
       id: "ad-ac1",
       heading: "Verdict: Off-Hours Privileged RDP Logon to the Domain Controller",
       scenario:
-        "Your SIEM raises a medium-severity alert at 03:12 AM: the account 'svc-patchmgmt' established an interactive RDP session (LogonType 10) directly onto DC01, the primary Domain Controller. Any interactive logon to a Domain Controller outside business hours is configured to alert automatically, since DCs should almost never receive direct interactive sessions. The asset inventory lists JMP-PATCHMGT01 at 10.10.50.12 as the organization's patch-management jump host. Check the account, time, source workstation and source IP in the log against the IT-verification note shown with the event, then give your verdict.",
+        "Your SIEM raises a medium-severity alert at 03:12 AM: the account 'svc-patchmgmt' established an interactive RDP session (LogonType 10) directly onto DC01, the primary Domain Controller. Any interactive logon to a Domain Controller outside business hours is configured to alert automatically, since DCs should almost never receive direct interactive sessions. The asset inventory lists JMP-PATCHMGT01 at 10.10.50.12 as the organization's patch-management jump host. In the previous task you compared the account, host, source and time with the change calendar and named the record that covers this session (or found that none does). Use that, and the log, to give your verdict.",
       event: {
         id: "ad-ac1-evt-001",
         ts: "2024-11-09T03:12:00.000Z",
@@ -477,9 +481,6 @@ const activeDirectory: Room = {
           result: "Success",
           logon_type: 10,
         },
-        it_verify_result: "confirmed",
-        it_verify_message:
-          "Change ticket CHG0041932 authorizes svc-patchmgmt to RDP into DC01 during the 02:00-04:00 UTC monthly patch-validation window; approved by IT Ops on 2024-11-04.",
         raw: {
           "event.code": "4624",
           "winlog.channel": "Security",
@@ -499,9 +500,9 @@ const activeDirectory: Room = {
       } satisfies TelemetryEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "On the surface this alert has the shape this room teaches you to worry about: LogonType 10 (RemoteInteractive, an RDP session) landing directly on a Domain Controller, at 03:12 AM, from a privileged account. Without context that is a strong lateral-movement or credential-abuse indicator. But every detail checks out against the evidence: the IT-verification note confirms change ticket CHG0041932 allows svc-patchmgmt to RDP into DC01 between 02:00 and 04:00, and 03:12 falls inside that window; the WorkstationName is JMP-PATCHMGT01 and the IpAddress is 10.10.50.12, which the asset inventory lists as the patch-management jump host. Account, target, time and source all match the approved change, so this is a benign true positive: the off-hours Domain Controller logon rule fired correctly on a real privileged RDP session, and change ticket CHG0041932 is what makes that session authorized. Close it citing the ticket; it is not a false positive, because the rule did exactly its job and calling it a misfire would invite weakening a detection you want to keep.",
+        "On the surface this alert has the shape this room teaches you to worry about: LogonType 10 (RemoteInteractive, an RDP session) landing directly on a Domain Controller, at 03:12 AM, from a privileged account. Without context that is a strong lateral-movement or credential-abuse indicator. But every detail checks out against the evidence: change record CHG0041932 in the calendar allows svc-patchmgmt to RDP into DC01 from JMP-PATCHMGT01 between 02:00 and 04:00 UTC, and 03:12 falls inside that window (CHG0041927, the look-alike, is for DC02); the WorkstationName is JMP-PATCHMGT01 and the IpAddress is 10.10.50.12, which the asset inventory lists as the patch-management jump host. Account, target, time and source all match the approved change, so this is a benign true positive: the off-hours Domain Controller logon rule fired correctly on a real privileged RDP session, and change ticket CHG0041932 is what makes that session authorized. Close it citing the ticket; it is not a false positive, because the rule did exactly its job and calling it a misfire would invite weakening a detection you want to keep.",
       fp_trap:
-        "It is tempting to escalate immediately purely on pattern-matching: privileged account + Domain Controller + interactive logon type + off-hours timestamp is exactly the shape of the AD attack patterns this room teaches. But context always outranks pattern alone. If either corroborating fact had been missing (an unrecognized source workstation, or no matching change ticket) the correct verdict would flip immediately to escalate, because a privileged interactive session on a DC with no explanation is one of the highest-risk things a SOC analyst can see. Always check the WorkstationName against known admin infrastructure and the account's IT verification status before closing an alert like this.",
+        "It is tempting to escalate immediately purely on pattern-matching: privileged account + Domain Controller + interactive logon type + off-hours timestamp is exactly the shape of the AD attack patterns this room teaches. But context always outranks pattern alone. If either corroborating fact had been missing (an unrecognized source workstation, or no matching change ticket) the correct verdict would flip immediately to escalate, because a privileged interactive session on a DC with no explanation is one of the highest-risk things a SOC analyst can see. Always check the WorkstationName against known admin infrastructure and the change calendar before closing an alert like this.",
       xp: 30,
     } satisfies AnalystChoiceTask,
   ],

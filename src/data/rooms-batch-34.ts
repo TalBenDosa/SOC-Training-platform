@@ -24,6 +24,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { BEC_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ===========================================================================
 // ROOM — Business Email Compromise (BEC): End-to-End Investigation
@@ -157,9 +158,6 @@ const becLegitimateForwardEvent: TelemetryEvent = {
   user_email: "t.reyes@meridianstructural.com",
   src_ip: "198.51.100.22",
   geo: { country: "United States", city: "Denver" },
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Helpdesk ticket HD-30410: t.reyes requested a forwarding rule to a.walsh (Accounts Payable Team Lead) covering March 2 through March 16 while on approved leave, per Meridian's standard AP coverage procedure.",
   description:
     "A New-InboxRule operation created a rule on t.reyes's mailbox forwarding mail to a.walsh@meridianstructural.com, an internal colleague.",
   raw: {
@@ -460,17 +458,19 @@ const becInvestigationRoom = {
         "Notice that the four vectors point to completely different places to look for evidence. ATO and thread hijacking live in your own tenant's identity and mail-audit logs, a lookalike domain lives in the message headers of a single email, and VEC lives nowhere in your own telemetry at all. Confusing which vector you're facing wastes time looking for evidence that was never going to exist in that location.",
       xp: 30,
     },
+    // Verdict fix: the learner names the covering ticket before the verdict.
+    BEC_TICKET_CHECK,
     // ── Analyst Choice: legitimate internal forwarding rule ─────────────────
     {
       type: "analyst_choice" as const,
       id: "bec-ac1",
       heading: "Verdict: An Employee's Leave-Coverage Forwarding Rule",
       scenario:
-        "After two tasks built around a malicious New-InboxRule operation, a routine alert fires on a third: t.reyes@meridianstructural.com's mailbox now has a New-InboxRule record forwarding mail to a.walsh@meridianstructural.com. Review the record and its surrounding facts before deciding how to handle it.",
+        "After two tasks built around a malicious New-InboxRule operation, a routine alert fires on a third: t.reyes@meridianstructural.com's mailbox now has a New-InboxRule record forwarding mail to a.walsh@meridianstructural.com. Review the record, and the ticket you matched in the previous task, before deciding how to handle it.",
       event: becLegitimateForwardEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The forwarding destination (a.walsh@meridianstructural.com) is an internal, same-tenant colleague, not an external or lookalike address. data.office365.ClientIP (198.51.100.22) matches Meridian's known corporate egress. The rule uses ForwardTo, which forwards a copy and leaves the original in t.reyes's own mailbox, not the MoveToFolder/StopProcessingRules suppression pattern from this room's log analysis exercise, and StopProcessingRules is explicitly False. it_verify_result confirms Helpdesk ticket HD-30410 authorizing exactly this leave-coverage arrangement. That makes it a benign true positive: the rule correctly caught a real forwarding rule, and ticket HD-30410 is the justification; it is not a false positive, because calling it a misfire would invite weakening an inbox-rule detection that BEC investigations depend on.",
+        "The forwarding destination (a.walsh@meridianstructural.com) is an internal, same-tenant colleague, not an external or lookalike address. data.office365.ClientIP (198.51.100.22) matches Meridian's known corporate egress. The rule uses ForwardTo, which forwards a copy and leaves the original in t.reyes's own mailbox, not the MoveToFolder/StopProcessingRules suppression pattern from this room's log analysis exercise, and StopProcessingRules is explicitly False. Helpdesk ticket HD-30410 authorizes exactly this leave-coverage arrangement for 2 to 16 March (HD-29177 was January's leave, closed with the rule removed). That makes it a benign true positive: the rule correctly caught a real forwarding rule, and ticket HD-30410 is the justification; it is not a false positive, because calling it a misfire would invite weakening an inbox-rule detection that BEC investigations depend on.",
       fp_trap:
         "After two tasks centered on a malicious New-InboxRule operation, seeing the same operation name a third time reads as an obvious escalation on reflex. But the destination is internal, the copy is preserved rather than hidden or redirected, the source IP matches the known corporate baseline, and a ticket independently confirms the business reason. None of the correlating facts this room has built up (unfamiliar sign-in, IP mismatch, suppression-shaped parameters, no ticket) are present here. Escalating every ForwardTo rule regardless of destination and context trains a SOC to drown in noise on the exact operation this room has spent several tasks teaching you to take seriously when it actually matters.",
       xp: 30,
