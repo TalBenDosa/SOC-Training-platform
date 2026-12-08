@@ -209,7 +209,7 @@ export const FIREWALL_NETWORK_SECURITY: RoomExperience = {
         kind: "anatomy",
         title: "Anatomy of a Suricata Alert",
         prompt: "Before the graded alert: one from Meridale's inline Suricata sensor, in its native eve.json format.",
-        source: "Suricata · eve.json · event_type alert · sensor ids-edge-01",
+        source: "Suricata · eve.json · event_type alert · sensor ips-dmz-01",
         fields: [
           { key: "timestamp", value: "2026-11-04T01:58:20.114+0000", label: "When" },
           { key: "event_type", value: "alert" },

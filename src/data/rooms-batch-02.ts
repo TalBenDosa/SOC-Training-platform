@@ -183,7 +183,9 @@ Not all IP addresses are the same. The internet authority (IANA) reserved certai
 - **172.16.0.0 – 172.31.255.255** (Class B private: medium networks)
 - **192.168.0.0 – 192.168.255.255** (Class C private: home networks, small offices)
 
-Everything outside those ranges is a **public IP address**: an address that can be reached from anywhere on the internet.
+These three ranges are defined in RFC 1918, so analysts often call them "RFC 1918 space". Two other special ranges you will meet: **127.0.0.0/8** (loopback, the machine talking to itself; traffic never leaves the host) and **169.254.0.0/16** (link-local, an address a machine gives itself when no DHCP server answers).
+
+Apart from these special ranges, everything else is a **public IP address**: an address that can be reached from anywhere on the internet.
 
 This matters enormously for SOC analysts. If you see a network connection going from **10.5.2.44** (private) to **203.0.113.45** (public), that's a connection going *out* to the internet. If you see connections between two private IPs, that's *internal* traffic. Different IP types require different levels of suspicion.
 
@@ -449,7 +451,7 @@ When you're investigating a security incident, these networking concepts form yo
         id: "net-fund-la1",
         heading: "Suspicious Outbound Connection: Can You Spot It?",
         context:
-          "You are a SOC analyst reviewing firewall logs from a corporate workstation. The company policy states that workstations should only connect outbound on ports 80 (HTTP), 443 (HTTPS), and 53 (DNS). All other outbound connections are unusual and require investigation. The following event was flagged by an automated rule.",
+          "You are a SOC analyst reviewing firewall logs from a corporate workstation. The company policy states that workstations should only connect outbound on ports 80 (HTTP), 443 (HTTPS), and 53 (DNS). All other outbound connections are unusual and require investigation. The following event was flagged by an automated rule. (The destination is a documentation address, 203.0.113.0/24, used in place of the real one; the firewall's GeoIP lookup placed the real address in Russia.)",
         event: {
           id: "evt-net-001",
           ts: "2025-11-14T02:47:33Z",
@@ -702,7 +704,7 @@ Before SSH, administrators used **Telnet** (port 23) to remotely manage servers.
 **SMB** (Server Message Block) is Microsoft's file-sharing protocol, running on **port 445** (and legacy port 139). It's how Windows machines share files, printers, and communicate with Active Directory servers.
 
 SMB is also one of the most exploited protocols in history:
-- **EternalBlue (MS17-010):** A critical vulnerability in SMB v1 was discovered by the NSA and later leaked. It allowed unauthenticated remote code execution. The **WannaCry** ransomware (May 2017) used EternalBlue to spread to 200,000+ computers in 150 countries within hours. **NotPetya**, which caused over $10 billion in damage, used the same exploit. If you ever see port 445 traffic between machines that shouldn't be communicating, take it very seriously.
+- **EternalBlue (MS17-010):** A critical vulnerability in SMB v1 was discovered by the NSA and later leaked. It allowed unauthenticated remote code execution. The **WannaCry** ransomware (May 2017) used EternalBlue to spread to 200,000+ computers in 150 countries within days. **NotPetya**, which caused over $10 billion in damage, used the same exploit. If you ever see port 445 traffic between machines that shouldn't be communicating, take it very seriously.
 - **SMB relay attacks:** Attackers intercept SMB authentication and relay it to other servers
 - **SMB brute force:** Like SSH, SMB is targeted by password-guessing attacks
 
@@ -835,9 +837,9 @@ If you see authentication traffic on these unencrypted ports, someone's credenti
 - **DGA malware** (Domain Generation Algorithms). Malware families like Conficker, CryptoLocker variants, and Necurs generate thousands of random domains daily and try to reach them. Only one domain needs to work for the attacker.
 - Detection: High volume of DNS queries to random-looking domains, DNS queries with unusually long subdomains, DNS over unusual IPs (not your corporate DNS servers)
 
-**SMB (port 445):** The #1 protocol for lateral movement in enterprise attacks. Ransomware operations have relied on SMB for internal spread for over a decade. **Conti**, **LockBit** and **BlackCat/ALPHV** are the most-documented examples, and their leaked playbooks are still the best public record of how this works in practice. Note that all three are now historical: Conti broke up in 2022 after its internal chats leaked, ALPHV exit-scammed in early 2024, and LockBit's infrastructure was seized in Operation Cronos. Named groups come and go every year or two; the SMB tradecraft they used outlives all of them, which is why you learn the technique rather than the brand. For who is active *right now*, read a current threat-intelligence report, never a training course. After initial access, attackers map SMB shares across the network to find valuable data.
+**SMB (port 445):** The #1 protocol for lateral movement in enterprise attacks. Ransomware operations have relied on SMB for internal spread for over a decade. **Conti**, **LockBit** and **BlackCat/ALPHV** are the most-documented examples: Conti's leaked operator playbook and the published research on LockBit and BlackCat/ALPHV are still the best public record of how this works in practice. Note that all three are now historical: Conti broke up in 2022 after its internal chats leaked, ALPHV exit-scammed in early 2024, and LockBit's infrastructure was seized in Operation Cronos. Named groups come and go every year or two; the SMB tradecraft they used outlives all of them, which is why you learn the technique rather than the brand. For who is active *right now*, read a current threat-intelligence report, never a training course. After initial access, attackers map SMB shares across the network to find valuable data.
 
-**RDP (port 3389):** The #1 initial access vector for ransomware according to multiple threat intelligence reports. Exposed RDP = huge risk. Even behind VPN, RDP should be closely monitored.
+**RDP (port 3389):** For years one of the top initial access vectors for ransomware; exposed RDP remains a huge risk. Even behind VPN, RDP should be closely monitored.
 
 **HTTPS (port 443):** Paradoxically, encrypted traffic can be a security problem. C2 (Command and Control) frameworks like **Cobalt Strike**, **Sliver**, and **Havoc** all support HTTPS C2 to blend in with normal web traffic. Without SSL/TLS inspection, these connections look identical to legitimate HTTPS traffic.
 
@@ -1052,12 +1054,12 @@ The bouncer now has a scanner, a background-check database, and can read the con
 - **SSL/TLS Inspection:** Decrypts HTTPS traffic for inspection, then re-encrypts it. Controversial (privacy implications) but necessary to catch malware using HTTPS for C2.
 - **Threat Intelligence Feeds:** Automatically blocks connections to known malicious IPs and domains, updated in real-time.
 
-Examples of NGFW vendors: Palo Alto Networks, Check Point, Fortinet FortiGate, Cisco Firepower, Sophos XG.
+Examples of NGFW vendors: Palo Alto Networks, Check Point, Fortinet FortiGate, Cisco Secure Firewall (formerly Firepower), Sophos Firewall (formerly XG).
 
 **Firewall Rules: The Logic of Allow and Deny**
 
 Rules are evaluated **top to bottom** and the first matching rule wins. A typical rule has:
-- **Action:** ALLOW or DENY/DROP (DENY sends a rejection message back; DROP silently discards)
+- **Action:** ALLOW, or DENY/DROP to block it. Some products answer the sender (a TCP reset or ICMP unreachable, often a separate "reject" or "reset" action) and some discard silently; check what your vendor's word means.
 - **Source:** IP address, subnet, or "any"
 - **Destination:** IP address, subnet, or "any"
 - **Protocol:** TCP, UDP, ICMP, or "any"
@@ -1239,7 +1241,7 @@ A typical firewall log entry contains these key fields:
 
 **src_ip (Source IP):** Where the traffic came from. If this is a private IP (10.x.x.x, 192.168.x.x, 172.16-31.x.x), the traffic is from inside your network. If it's a public IP, the traffic came from the internet.
 
-**src_port (Source Port):** The port the traffic originated from. Usually an ephemeral high port (49000+) for outbound connections.
+**src_port (Source Port):** The port the traffic originated from. Usually an ephemeral high port (49152 and up on Windows, 32768 and up on most Linux) for outbound connections.
 
 **dst_ip (Destination IP):** Where the traffic was trying to go.
 
@@ -1249,10 +1251,11 @@ A typical firewall log entry contains these key fields:
 
 **action:** What the firewall did:
 - **ALLOW / PERMIT:** Traffic was allowed through
-- **DENY:** Traffic was blocked and the sender received an error response
+- **DENY:** Traffic was blocked. Whether the sender gets any answer depends on the vendor: a FortiGate policy deny, for example, is a silent drop, while other products send a reset or an ICMP unreachable only when the rule says "reject" or "reset"
 - **DROP:** Traffic was silently discarded (no response to sender. This makes port scanning harder)
-- *Scan types you will see named in IDS alerts:* a **connect scan** completes the full SYN → SYN-ACK → ACK handshake on each port, while a **SYN (half-open) scan** sends only the SYN, reads the SYN-ACK or RST that comes back, and never sends the final ACK, so many SYNs with no matching ACK are its fingerprint.
 - **RESET:** Connection was terminated with a TCP RST
+
+*Scan types you will see named in IDS alerts:* a **connect scan** completes the full SYN → SYN-ACK → ACK handshake on each port, while a **SYN (half-open) scan** sends only the SYN, reads the SYN-ACK or RST that comes back, and never sends the final ACK, so many SYNs with no matching ACK are its fingerprint.
 
 **rule_name / rule_id:** Which firewall rule matched this traffic. Critical for understanding why a decision was made.
 
@@ -1425,7 +1428,7 @@ The most important directory on a Windows system. Contains core OS files: the Wi
 - cmd.exe: Command Prompt
 - powershell.exe: PowerShell
 - svchost.exe: Service Host (runs Windows services)
-- lsass.exe (Local Security Authority Subsystem Service (manages authentication) primary target for credential dumping attacks like Mimikatz)
+- lsass.exe: Local Security Authority Subsystem Service. Manages authentication; the primary target of credential-dumping tools like Mimikatz.
 - wscript.exe / cscript.exe: Windows Script Host (runs .vbs and .js scripts)
 
 Note one important exception: **explorer.exe** (Windows Explorer, the graphical shell) does NOT live in System32, the genuine binary is **C:\\Windows\\explorer.exe**, one level up.
@@ -1473,7 +1476,7 @@ Before Windows Vista, most users ran as full administrators all the time, instal
 **How UAC works for security:**
 Even if you're logged in as an administrator, your normal processes run with standard user privileges. When something needs admin rights, UAC prompts you to confirm (or requests credentials if you're a standard user).
 
-**UAC Bypass attacks:** A significant portion of malware research focuses on bypassing UAC without triggering the prompt. Common techniques include DLL hijacking, using trusted Windows processes to spawn elevated processes, and various COM object (Component Object Model) abuses. When you see a process gaining elevated privileges without a UAC prompt in your logs, that's a UAC bypass: a serious finding.`,
+**UAC Bypass attacks:** A significant portion of malware research focuses on bypassing UAC without triggering the prompt. Common techniques include DLL hijacking, using trusted Windows processes to spawn elevated processes, and various COM object (Component Object Model) abuses. Logs do not record whether a prompt was shown. What you see is a process started by a Medium-integrity parent running at High integrity with no consent.exe in between (often through an auto-elevating binary such as fodhelper.exe): suspect a UAC bypass, a serious finding.`,
         checkpoint: {
           question: "According to the reading, which Windows process manages authentication and is the primary target of credential-dumping tools like Mimikatz?",
           options: [
@@ -1782,7 +1785,7 @@ This is exactly why the indicators from the previous reading matter as much as t
             "Get-ChildItem -Path 'C:\\Windows\\System32\\winevt' -Filter '*4625*' | Export-Csv -Path report.csv",
           ],
           answer: 1,
-          explanation: "Get-WinEvent with -FilterHashtable is built specifically for querying event logs by LogName, Id, and time range: the correct tool for this task. Get-Process lists running processes, not log entries, and has no Id property matching event IDs. Get-Service lists service states, not security events. Get-ChildItem lists files and folders, searching filenames for '4625' would not find anything, since event data lives inside the .evtx log file, not in file names.",
+          explanation: "Get-WinEvent with -FilterHashtable is built specifically for querying event logs by LogName, Id, and time range: the correct tool for this task. Get-Process lists running processes, not log entries; its Id property is a process ID, not an event ID. Get-Service lists service states, not security events. Get-ChildItem lists files and folders, searching filenames for '4625' would not find anything, since event data lives inside the .evtx log file, not in file names.",
         },
       },
       {
