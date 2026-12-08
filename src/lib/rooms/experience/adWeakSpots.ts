@@ -43,7 +43,7 @@ export const AD_WEAK_SPOTS: RoomExperience = {
       topic: "description, info, userPassword, unixUserPassword · LDAP searches · 1644 and 4662",
       tagline: "Often readable by everyone",
       building: "archive",
-      taskIds: ["adw-r3", "adw-qf1", "adw-ac1"],
+      taskIds: ["adw-r3", "adw-qf1", "adw-chg", "adw-ac1"],
     },
     {
       id: "gpo",

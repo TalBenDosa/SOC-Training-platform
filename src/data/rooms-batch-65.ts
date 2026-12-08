@@ -45,6 +45,7 @@
  * MITRE ATT&CK T1187, T1558, T1552, T1484.001 and T1557.001.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { ADW_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 /** Authoring helper: String.raw keeps Windows paths readable; § stands for a backtick. */
 const md = (s: TemplateStringsArray, ...v: unknown[]) => String.raw(s, ...v).replace(/§/g, "`");
@@ -112,7 +113,7 @@ const honeyAttributeRead: TelemetryEvent = {
   hostname: "MCU-DC02.marlowecu.local",
   it_verify_result: "confirmed",
   it_verify_message:
-    "Identity team: svc-idsync is the connector account of the identity governance platform on MCU-IGA01. Its nightly full import runs at 01:00 and reads description, title and manager for every user object in OU=Staff. The decoy account was created in OU=Staff on 14 Nov and was not excluded from the import; change CHG-51204 moves it to a separate OU on 19 Nov.",
+    "Identity team: svc-idsync is the connector account of the identity governance platform on MCU-IGA01. Its nightly full import (standard change CHG-47310) runs at 01:00 and reads description, title and manager for every user object in OU=Staff. The decoy account was created in OU=Staff on 14 Nov and was not excluded from the import; change CHG-51204 moves it to a separate OU on 19 Nov.",
   description:
     "Directory Service Access event on MCU-DC02 for the user object with GUID 7d3e91a4-2c5b-4f60-8e1d-93a6b0c4f2e7, the decoy account svc-backup-old, whose SACL audits reads of its description.",
   raw: {
@@ -184,7 +185,7 @@ const adWeakSpotsRoom = {
   difficulty: "advanced" as const,
   category: "Identity",
   estimatedMinutes: 105,
-  xp: 380,
+  xp: 410,
   icon: "🧩",
   prerequisites: ["active-directory", "kerberos-authentication"],
   tasks: [
@@ -585,16 +586,17 @@ Remove the values and rotate the real passwords; stop processes that write them;
         "-LDAPFilter passes an LDAP filter string straight to the DC, which is how the substring searches on description and info are written. Get-ADObject returns objects of every class, so contacts, computers and inetOrgPerson objects holding a stored password are found too; Get-ADUser would miss them. userPassword is the RFC 2256 attribute that AD stores as written unless fUserPwdSupport is set, and unixUserPassword is its UNIX-integration sibling. -Filter takes PowerShell-style expressions, not an LDAP string.",
       xp: 30,
     },
+    ADW_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "adw-ac1",
       heading: "Triage: The Decoy Account Was Read at 01:00",
       scenario:
-        "Marlowe planted a decoy account, svc-backup-old, with a fake password in its description and a SACL auditing reads of that attribute. Its rule fired on MCU-DC02. Decoy alerts are usually high-fidelity. Read the event and the IT verification before choosing a verdict.",
+        "Marlowe planted a decoy account, svc-backup-old, with a fake password in its description and a SACL auditing reads of that attribute. Its rule fired on MCU-DC02. Decoy alerts are usually high-fidelity. You matched the read to a change record in the calendar. Read the event and the identity team's answer when you verify with IT before choosing a verdict.",
       event: honeyAttributeRead,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The 4662 is real: svc-idsync read the decoy's description (Read Property %%7684 on the description schemaIDGUID bf967950-...). But the reader is the identity platform's documented connector account, the time matches its nightly 01:00 full import, and the identity team confirms the decoy sits in the OU that import reads and will be moved under CHG-51204. The rule fired on exactly what it was built to catch, a read of the decoy, and the read is authorized: a benign true positive. Record the change and make sure the exclusion is by account AND schedule, so a read by svc-idsync at 15:00 or from another host would still alert. It is not a false positive, because nothing misfired.",
+        "The 4662 is real: svc-idsync read the decoy's description (Read Property %%7684 on the description schemaIDGUID bf967950-...). But the reader is the identity platform's documented connector account, the time matches its nightly 01:00 full import, standard change CHG-47310 authorizes that import, and the identity team confirms the decoy sits in the OU that import reads and will be moved under CHG-51204. The rule fired on exactly what it was built to catch, a read of the decoy, and the read is authorized: a benign true positive. Record the change and make sure the exclusion is by account AND schedule, so a read by svc-idsync at 15:00 or from another host would still alert. It is not a false positive, because nothing misfired.",
       fp_trap:
         "Decoy rules are rarely wrong, which pushes toward escalation by reflex. The discriminators are who read it (a known bulk reader), when (its schedule) and whether the decoy was placed where that reader looks. Escalating would page the identity team for their own nightly job.",
       xp: 25,

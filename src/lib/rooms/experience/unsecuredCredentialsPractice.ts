@@ -63,7 +63,7 @@ export const UNSECURED_CREDENTIALS_PRACTICE: RoomExperience = {
       topic: "Cloud metadata · secrets stores · baselining who reads what · rotation · verdicts on bursts",
       tagline: "The theft wrote no log. Now what?",
       building: "control",
-      taskIds: ["uc-r5", "uc-la1", "uc-r6", "uc-ac1"],
+      taskIds: ["uc-r5", "uc-la1", "uc-r6", "uc-chg", "uc-ac1"],
     },
     {
       id: "lockedfile",

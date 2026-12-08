@@ -77,7 +77,7 @@ export const WEB_ATTACKS_PRACTICE: RoomExperience = {
       topic: "Telling an authorized scan from a real attacker",
       tagline: "Same payloads, different story",
       building: "vault",
-      taskIds: ["web-q2", "web-ac1"],
+      taskIds: ["web-q2", "web-chg", "web-ac1"],
     },
     {
       id: "shell",

@@ -17,6 +17,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { UC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ===========================================================================
 // ROOM — Unsecured Credentials & Credential Stores
@@ -152,7 +153,7 @@ export const roomsBatch43 = [
     difficulty: "advanced",
     category: "Threat Detection",
     estimatedMinutes: 65,
-    xp: 385,
+    xp: 415,
     icon: "🗝️",
     prerequisites: ["credential-attacks-practice", "aws-security", "identity-basics"],
     tasks: [
@@ -373,12 +374,13 @@ export const roomsBatch43 = [
           `**Naming the verdict.** When an alert correctly describes activity that really happened, and an approved ticket or known schedule makes it legitimate, the verdict is a benign true positive: you close it and cite the ticket. A false positive is different: the rule misfired on something it was never meant to catch, and the fix is tuning the rule.\n\n` +
           `The next task puts practice 4 directly to the test: a real cloud event that LOOKS exactly like the attack you just investigated. Check it before you call it.`,
       },
+      UC_CHANGE_CHECK,
       {
         type: "analyst_choice",
         id: "uc-ac1",
         heading: "Verdict: 42 Secrets Read at 03:00",
         scenario:
-          "BrightLoop's change management system shows an open, approved change ticket (CHG-4471) authorizing the 'secrets-rotation-lambda' role to run an automated secrets rotation every night at 03:00 UTC. Review the CloudTrail record below and decide whether it matches that authorized job or is an attacker reusing the same shape: check the identity, source, call, and timing against the ticket yourself. The same role's next 84 records in the following six minutes are PutSecretValue and UpdateSecretVersionStage calls against the same 42 secret ARNs.",
+          "You matched this read to the nightly rotation's standing change in the change calendar. Review the CloudTrail record below and decide whether it matches that authorized job or is an attacker reusing the same shape: check the identity, source, call, and timing against the ticket yourself. The same role's next 84 records in the following six minutes are PutSecretValue and UpdateSecretVersionStage calls against the same 42 secret ARNs.",
         event: rotationJobEvent,
         correct_verdict: "benign_true_positive",
         explanation:

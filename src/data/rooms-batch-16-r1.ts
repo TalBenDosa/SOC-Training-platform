@@ -1,4 +1,5 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { AZURE_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // ── Event 1 (log_analysis): over-privileged managed identity used to read Key Vault secrets ──
 const managedIdentityKeyVaultEvent: TelemetryEvent = {
@@ -140,7 +141,7 @@ const azureSecurityRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 100,
-  xp: 425,
+  xp: 455,
   icon: "🔷",
   prerequisites: ["cloud-security-monitoring"],
   tasks: [
@@ -701,12 +702,13 @@ const azureSecurityRoom = {
     },
 
     // ── Analyst Choice: scheduled automation service principal benign true positive trap ──────
+    AZURE_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "azure-ac1",
       heading: "Verdict: Is This Service Principal's Storage Key Listing Suspicious?",
       scenario:
-        "A SIEM correlation rule flagged a 'listKeys' action against a production storage account, since storage account keys grant full read/write access to all data in the account. Two records are open beside the alert. NexaCorp's asset register lists 198.51.100.27 as the outbound (egress) address of its Azure automation worker. The change calendar holds standing change CHG0041823, for the nightly backup automation on nexacorpbackupsa, daily at 06:00 UTC. Compare the event below with those records. Is this event suspicious?",
+        "A SIEM correlation rule flagged a 'listKeys' action against a production storage account, since storage account keys grant full read/write access to all data in the account. Two records are open beside the alert. NexaCorp's asset register lists 198.51.100.27 as the outbound (egress) address of its Azure automation worker. In the previous task you matched the call to its standing change in the change calendar. Compare the event below with those records. Is this event suspicious?",
       event: automationServicePrincipalEvent,
       correct_verdict: "benign_true_positive",
       explanation:

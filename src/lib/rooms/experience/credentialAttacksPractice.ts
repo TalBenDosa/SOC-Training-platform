@@ -133,7 +133,7 @@ export const CREDENTIAL_ATTACKS_PRACTICE: RoomExperience = {
       topic: "Bursts with an honest cause · verdicts · what follows a success",
       tagline: "Explain it, or follow it",
       building: "office",
-      taskIds: ["cred-ac1", "cred-o1"],
+      taskIds: ["cred-chg", "cred-ac1", "cred-o1"],
     },
     {
       id: "detection",

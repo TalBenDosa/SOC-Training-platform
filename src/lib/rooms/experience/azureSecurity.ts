@@ -80,7 +80,7 @@ export const AZURE_SECURITY: RoomExperience = {
       topic: "Containing an identity · reading a vault record · verdicts · the triage checklist",
       tagline: "Stop it, then read the next one",
       building: "ticket",
-      taskIds: ["azure-r8", "azure-la1", "azure-ac1", "azure-m1", "azure-r6"],
+      taskIds: ["azure-r8", "azure-la1", "azure-chg", "azure-ac1", "azure-m1", "azure-r6"],
     },
     {
       id: "boss",
