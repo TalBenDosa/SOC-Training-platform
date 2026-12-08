@@ -41,7 +41,10 @@ function ssrfMetadata(): TelemetryEvent[] {
   const role = "app-web-instance-role", session = "i-0a1b2c3d4e5f60718", key = "ASIAIOSFODNN7EXAMPLE";
   const arn = `arn:aws:sts::${accountId}:assumed-role/${role}/${session}`;
   const bucket = "rocketstack-customer-exports";
-  const actor = { accountId, actorType: "AssumedRole" as const, arn, accessKeyId: key, sessionIssuerName: role, region: "eu-west-1" };
+  // The instance still allows IMDSv1 (http_tokens optional): the one-hop GET through the preview
+  // redirect can only read credentials delivered that way, so every session of this role says 1.0.
+  const imdsV1 = { "aws.cloudtrail.userIdentity.sessionContext.ec2RoleDelivery": "1.0" };
+  const actor = { accountId, actorType: "AssumedRole" as const, arn, accessKeyId: key, sessionIssuerName: role, region: "eu-west-1", extra: imdsV1 };
   const p = "/api/preview";
   return [
     ticket({ id: "web_ss_001", ts: T(0), table: "change_request", number: "CHG0044301", state: "Implement", severity: "informational",
@@ -54,7 +57,7 @@ function ssrfMetadata(): TelemetryEvent[] {
     wafRequest(w, { id: "web_ss_006", ts: T(63), srcIp: atk, path: p, query: "url=https://img.static-files.example/r1.png", action: "allow", ua, bytes: 1312, description: "WAF passed a request to /api/preview" }),
     webAccess(w, { id: "web_ss_007", ts: T(63), srcIp: atk, path: p, query: "url=https://img.static-files.example/r1.png", bytes: 1312, ua, mitre: "T1190", tactic: IA, description: "Application answered a link preview" }),
     webAccess(w, { id: "web_ss_008", ts: T(64), srcIp: atk, path: p, query: "url=https://img.static-files.example/r2.png", bytes: 1518, ua, mitre: "T1552.005", tactic: CRED, severity: "medium", description: "Application answered a link preview" }),
-    cloudTrailEvent({ id: "web_ss_009", ts: T(69), ...actor, srcIp: cloudIp, eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: cli, readOnly: true, mitre: "T1078.004", tactic: IA, severity: "medium", description: "Role session called GetCallerIdentity" }),
+    cloudTrailEvent({ id: "web_ss_009", ts: T(69), ...actor, srcIp: cloudIp, eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", userAgent: cli, readOnly: true, mitre: "T1078.004", tactic: IA, severity: "medium", description: "Role session called GetCallerIdentity; the session's credentials were delivered by IMDSv1 (ec2RoleDelivery 1.0)" }),
     cloudTrailEvent({ id: "web_ss_011", ts: T(70.5), ...actor, srcIp: cloudIp, eventName: "ListBuckets", eventSource: "s3.amazonaws.com", userAgent: cli, readOnly: true, mitre: "T1530", tactic: COLLECT, severity: "medium", description: "Role session called ListBuckets" }),
     cloudTrailEvent({ id: "web_ss_012", ts: T(73), ...actor, srcIp: cloudIp, eventName: "GetObject", eventSource: "s3.amazonaws.com", s3Bucket: bucket, s3Key: "2026/q3/customers-full.csv.gz", bytes: 214880113, userAgent: cli, readOnly: true, mitre: "T1530", tactic: COLLECT, severity: "high", description: "Role session read an object from an export bucket" }),
     guardDutyFinding({ id: "web_ss_010", ts: T(76), findingType: "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS", gdSeverity: 8, title: "Credentials for an EC2 instance role used from an external IP address", srcIp: cloudIp, api: "ListBuckets", serviceName: "s3.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: key, accountId, region: "eu-west-1", mitre: "T1552.005", tactic: CRED, severity: "high", description: "GuardDuty raised a finding on an instance role" }),
