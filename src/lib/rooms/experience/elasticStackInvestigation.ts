@@ -87,7 +87,7 @@ export const ELASTIC_STACK_INVESTIGATION: RoomExperience = {
       topic: "Rule types, schedule and look-back, exceptions, alert triage, Timeline",
       tagline: "From rule to alert to verdict",
       building: "emergency",
-      taskIds: ["es-r7", "es-m1", "es-ac1", "es-ac2", "es-la2"],
+      taskIds: ["es-r7", "es-m1", "es-cv1", "es-ac1", "es-ac2", "es-la2"],
     },
     {
       id: "hunt",

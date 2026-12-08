@@ -42,6 +42,8 @@
 
 const L = (...lines: string[]) => lines.join("\n");
 
+import { ES_CHANGE } from "@/lib/missions/rooms/elasticStackInvestigation";
+
 export const roomsBatch60 = [
   {
     "id": "elastic-stack-investigation",
@@ -50,7 +52,7 @@ export const roomsBatch60 = [
     "difficulty": "intermediate",
     "category": "SIEM",
     "estimatedMinutes": 110,
-    "xp": 315,
+    "xp": 335,
     "icon": "🔎",
     "prerequisites": [
       "siem-fundamentals",
@@ -906,11 +908,12 @@ export const roomsBatch60 = [
         "explanation": "Counting matches per group, with a minimum number of unique values, is exactly what a threshold rule does. An ordered pair of events on one host is an EQL sequence. Comparing event fields with an indicator index is indicator match. A single condition on single documents is a custom query. Something never seen before in a history window is a new terms rule; neither a query nor a threshold remembers the past.",
         "xp": 20
       },
+      ES_CHANGE,
       {
         "type": "analyst_choice",
         "id": "es-ac1",
         "heading": "Triage: A Threshold Alert from One Source",
-        "scenario": "At 22:16 UTC on 17 November the rule \"Brightwater - 25+ failed logons from one source\" (threshold, grouped by source.ip, runs every 5 minutes) raised a high alert for 10.30.8.15 with a count of 212 failures against 48 hosts. 10.30.8.15 is bw-vscan01, the vulnerability scanner. Change ticket CHG-20481 schedules an authenticated scan of the server network from 22:00 to 23:00 every Tuesday, and the IT security team rotated the scanner's credential svc_vscan last week. Every one of the 212 failures is for the account svc_vscan. The event below is one of the failures. Pick your verdict.",
+        "scenario": "At 22:16 UTC on 17 November the rule \"Brightwater - 25+ failed logons from one source\" (threshold, grouped by source.ip, runs every 5 minutes) raised a high alert for 10.30.8.15 with a count of 212 failures against 48 hosts. 10.30.8.15 is bw-vscan01, the vulnerability scanner, and you checked the change calendar for it in the previous task. Every one of the 212 failures is for the account svc_vscan. The event below is one of the failures. Pick your verdict.",
         "event": {
           "id": "evt-es-ac1-001",
           "ts": "2026-11-17T22:12:48.930Z",
